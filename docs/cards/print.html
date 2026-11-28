@@ -110,6 +110,13 @@
       <option value="end">the back sheets all at the end</option>
     </select>
   </label>
+  <label>picture quality
+    <select id="quality">
+      <option value="m">Standard — fast, good for home printing</option>
+      <option value="s">Draft — smallest, fastest preview</option>
+      <option value="">Best — full original, slow</option>
+    </select>
+  </label>
   <label><input type="checkbox" id="opt-guides" checked> cut lines</label>
   <label>preview
     <select id="zoom">
@@ -372,7 +379,8 @@
            plate it draws, and the plate is the card. */
         var obj = document.createElement('object');
         obj.type = 'image/svg+xml';
-        obj.data = card.code + '.svg';
+        var q = document.getElementById('quality').value;
+        obj.data = q ? 'web/' + card.code + (q === 'm' ? '-m' : '') + '.svg' : card.code + '.svg';
         obj.setAttribute('aria-label', card.name);
         obj.style.left = '-' + BLEED + 'mm';
         obj.style.top = '-' + BLEED + 'mm';
@@ -448,7 +456,7 @@
     });
   }
 
-  ['paper', 'spacing', 'copies', 'backs', 'opt-guides'].forEach(function (id) {
+  ['paper', 'spacing', 'copies', 'backs', 'quality', 'opt-guides'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', render);
   });
   zoom.addEventListener('change', function () { applyScale(); });

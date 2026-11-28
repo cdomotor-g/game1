@@ -92,9 +92,13 @@ const generated = () => {
   return out;
 };
 
-const webCopy = (svg) => svg
+/* Three sizes of one card. The PNG is the plate (3-4 MB, what a print shop wants), `-m` reads the
+   plate's own pixels as a JPEG (~0.4 MB, indistinguishable at 63 mm), the default web copy reads the
+   screen-sized one (~70 KB). print.html offers all three as a quality choice, because nine PNGs on
+   a phone is a minute of waiting for a preview. */
+const webCopy = (svg, suffix = '-s') => svg
   .replace(/href="\.\.\/art\/renders\/([^"]+)\.png"/g, (m, id) =>
-    (existsSync(join(ROOT, 'docs', 'book', 'art', `${id}-s.jpg`)) ? `href="../../book/art/${id}-s.jpg"` : m))
+    (existsSync(join(ROOT, 'docs', 'book', 'art', `${id}${suffix === '-m' ? '' : suffix}.jpg`)) ? `href="../../book/art/${id}${suffix === '-m' ? '' : suffix}.jpg"` : m))
   /* one level deeper than the card it was copied from, so what is left relative moves with it */
   .replace(/="\.\.\/(?!\.\.\/)/g, '="../../');
 const checkOnly = process.argv.includes('--check');
@@ -1660,6 +1664,13 @@ const print = `<!doctype html>
       <option value="end">the back sheets all at the end</option>
     </select>
   </label>
+  <label>picture quality
+    <select id="quality">
+      <option value="m">Standard — fast, good for home printing</option>
+      <option value="s">Draft — smallest, fastest preview</option>
+      <option value="">Best — full original, slow</option>
+    </select>
+  </label>
   <label><input type="checkbox" id="opt-guides" checked> cut lines</label>
   <label>preview
     <select id="zoom">
@@ -1929,7 +1940,8 @@ const print = `<!doctype html>
            plate it draws, and the plate is the card. */
         var obj = document.createElement('object');
         obj.type = 'image/svg+xml';
-        obj.data = card.code + '.svg';
+        var q = document.getElementById('quality').value;
+        obj.data = q ? 'web/' + card.code + (q === 'm' ? '-m' : '') + '.svg' : card.code + '.svg';
         obj.setAttribute('aria-label', card.name);
         obj.style.left = '-' + BLEED + 'mm';
         obj.style.top = '-' + BLEED + 'mm';
@@ -2005,7 +2017,7 @@ const print = `<!doctype html>
     });
   }
 
-  ['paper', 'spacing', 'copies', 'backs', 'opt-guides'].forEach(function (id) {
+  ['paper', 'spacing', 'copies', 'backs', 'quality', 'opt-guides'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', render);
   });
   zoom.addEventListener('change', function () { applyScale(); });
@@ -2034,6 +2046,7 @@ for (const deck of DECKS) {
       const svg = card(spec, geom);
       wanted.set(`${spec.code}.svg`, svg);
       wanted.set(`${WEB_DIR}/${spec.code}.svg`, webCopy(svg));
+      wanted.set(`${WEB_DIR}/${spec.code}-m.svg`, webCopy(svg, '-m'));
     }
   }
   /* Every declared deck gets a back, cards or no cards. A deck that is still
