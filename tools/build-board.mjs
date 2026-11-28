@@ -958,7 +958,8 @@ const index = `<!doctype html>
   <a href="../minimaps/index.html">The mini-map sheets</a>
   <a href="../tiles/index.html">The building tiles</a>
   <a href="../map/index.html">The map</a>
-  <a class="primary" href="#" onclick="window.print();return false;">Print the board →</a>
+  <span id="ink"></span>
+  <a class="primary" href="#" onclick="InkSaver.print();return false;">Print the board →</a>
 </div>
 <h1>The player board</h1>
 <p class="note">${esc(spec.board.summary)}</p>
@@ -1008,6 +1009,13 @@ card pocket they sit in.</p>
   <figure><img src="${ITEMS_FILE}" alt="The items board"></figure>
 </div>
 </div>
+<!-- Less colour ink, same detail: docs/js/inksaver.js redraws the two boards through its curve. -->
+<script src="../data/inksaver.js"></script>
+<script src="../js/inksaver.js"></script>
+<script>
+  InkSaver.controls(document.getElementById('ink'));
+  InkSaver.apply(document.querySelector('.boards'));
+</script>
 </body>
 </html>
 `;

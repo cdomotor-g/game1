@@ -79,7 +79,7 @@ jobs:
       # diffing here makes that a loud failure instead of a silent wrong answer.
       - name: Fail if the committed bundle is stale
         run: |
-          if ! git diff --quiet -- docs/data/bundle.js; then
+          if ! git diff --quiet -- docs/data/bundle.js docs/data/inksaver.js; then
             echo "::error file=docs/data/bundle.js::docs/data/bundle.js does not match data/*.json. Run 'node tools/build-data.mjs' and commit the result."
             git --no-pager diff --stat -- docs/data/bundle.js
             exit 1

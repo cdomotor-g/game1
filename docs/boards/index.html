@@ -53,7 +53,8 @@
   <a href="../minimaps/index.html">The mini-map sheets</a>
   <a href="../tiles/index.html">The building tiles</a>
   <a href="../map/index.html">The map</a>
-  <a class="primary" href="#" onclick="window.print();return false;">Print the board →</a>
+  <span id="ink"></span>
+  <a class="primary" href="#" onclick="InkSaver.print();return false;">Print the board →</a>
 </div>
 <h1>The player board</h1>
 <p class="note">One per player, one per vehicle in play, and one spare for the table, and every one identical. The card in play top left, ten tracks up the middle, one kit card on the right with its wear and capacity ladders against it, and the round's phases under the card in play. Everything else a figure carries goes on the items board.</p>
@@ -107,5 +108,12 @@ card pocket they sit in.</p>
   <figure><img src="items-board.svg" alt="The items board"></figure>
 </div>
 </div>
+<!-- Less colour ink, same detail: docs/js/inksaver.js redraws the two boards through its curve. -->
+<script src="../data/inksaver.js"></script>
+<script src="../js/inksaver.js"></script>
+<script>
+  InkSaver.controls(document.getElementById('ink'));
+  InkSaver.apply(document.querySelector('.boards'));
+</script>
 </body>
 </html>

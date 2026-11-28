@@ -16521,6 +16521,113 @@ window.GAME_DATA = {
       "figureLongSidePx": 640,
       "plateJpegQuality": 0.72,
       "figureJpegQuality": 0.78
+    },
+    "inkSaver": {
+      "$comment": "How every print page saves colour ink without losing detail. Each colour family can be printed lighter; the lightening is a curve, not a fade - every pixel's ink is raised to a power, so a pale wash (little ink) almost vanishes while a dark line (nearly full ink) barely moves. That is what keeps coasts, hatching, text and edges while the big flat areas of colour go pale. docs/js/inksaver.js applies it to pictures and drawings alike; tools/build-data.mjs writes this block to docs/data/inksaver.js so a print page can load it without the whole bundle.",
+      "families": [
+        {
+          "id": "blues",
+          "label": "Blues",
+          "hint": "sea, rivers, sky, ice",
+          "hue": [
+            175,
+            255
+          ]
+        },
+        {
+          "id": "greens",
+          "label": "Greens",
+          "hint": "grassland, forest, verdigris",
+          "hue": [
+            65,
+            175
+          ]
+        },
+        {
+          "id": "warm",
+          "label": "Warm colours",
+          "hint": "land, mountains, wood, reds, yellows, purples",
+          "hue": [
+            255,
+            65
+          ]
+        },
+        {
+          "id": "paper",
+          "label": "Paper tint",
+          "hint": "the parchment background and pale greys",
+          "neutral": true
+        }
+      ],
+      "$familiesNote": "hue is a range on the colour wheel in degrees, [from, to], read anticlockwise and wrapping past 360. A neutral family is everything with too little colour to have a hue, and only its light end: dark greys and black are line work and text, and are never touched.",
+      "hueSoftDeg": 12,
+      "chroma": [
+        0.05,
+        0.16
+      ],
+      "$chromaNote": "Below the first figure a pixel is grey and belongs to the neutral family; above the second it is fully coloured; between, it is shared.",
+      "neutralLightness": [
+        0.55,
+        0.75
+      ],
+      "levels": [
+        {
+          "id": "full",
+          "label": "Full colour",
+          "power": 1
+        },
+        {
+          "id": "lighter",
+          "label": "Lighter",
+          "power": 1.8
+        },
+        {
+          "id": "pale",
+          "label": "Pale",
+          "power": 3
+        },
+        {
+          "id": "faint",
+          "label": "Barely there",
+          "power": 7
+        }
+      ],
+      "$levelsNote": "power is what each pixel's ink coverage (0 white .. 1 solid) is raised to. 1 changes nothing; 7 takes a mid-tone wash to almost white and leaves a solid line nearly where it was.",
+      "presets": [
+        {
+          "id": "none",
+          "label": "Off",
+          "set": {}
+        },
+        {
+          "id": "sea",
+          "label": "Save blue",
+          "set": {
+            "blues": "pale",
+            "paper": "lighter"
+          }
+        },
+        {
+          "id": "eco",
+          "label": "Ink saver",
+          "set": {
+            "blues": "pale",
+            "greens": "lighter",
+            "warm": "lighter",
+            "paper": "faint"
+          }
+        },
+        {
+          "id": "draft",
+          "label": "Draft",
+          "set": {
+            "blues": "faint",
+            "greens": "pale",
+            "warm": "pale",
+            "paper": "faint"
+          }
+        }
+      ]
     }
   },
   "mint": {

@@ -1679,6 +1679,7 @@ const print = `<!doctype html>
       <option value="0.5">50%</option>
     </select>
   </label>
+  <span id="ink"></span>
   <span class="spacer"></span>
   <a href="index.html">← the cards</a>
   <a href="../index.html">Explorer</a>
@@ -1709,6 +1710,8 @@ const print = `<!doctype html>
 <div class="picker" id="picker"></div>
 <div class="sheets" id="sheets"></div>
 
+<script src="../data/inksaver.js"></script>
+<script src="../js/inksaver.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1987,6 +1990,8 @@ const print = `<!doctype html>
 
     current = g;
     applyScale();
+    /* Less colour ink, same detail - docs/js/inksaver.js recolours what was just laid out. */
+    InkSaver.apply(host, { backgrounds: true });
   }
 
   /* -------------------------------------------------------- preview scale */
@@ -2027,9 +2032,10 @@ const print = `<!doctype html>
      to that pair of braces: a card must never reach paper at 86%. */
   window.addEventListener('beforeprint', function () { applyScale(1); });
   window.addEventListener('afterprint', function () { applyScale(); });
-  document.getElementById('go-print').addEventListener('click', function () { window.print(); });
+  document.getElementById('go-print').addEventListener('click', function () { InkSaver.print(); });
 
   syncPicker();
+  InkSaver.controls(document.getElementById('ink'));
   render();
 })();
 </script>
@@ -2055,6 +2061,7 @@ for (const deck of DECKS) {
   const backSvg = back(deck);
   wanted.set(`back-${deck.prefix}.svg`, backSvg);
   wanted.set(`${WEB_DIR}/back-${deck.prefix}.svg`, webCopy(backSvg));
+  wanted.set(`${WEB_DIR}/back-${deck.prefix}-m.svg`, webCopy(backSvg, '-m'));
 }
 wanted.set('index.html', index);
 wanted.set('print.html', print);

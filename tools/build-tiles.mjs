@@ -655,6 +655,7 @@ const printPage = `<!doctype html>
       <option value="0.5">50%</option>
     </select>
   </label>
+  <span id="ink"></span>
   <span class="spacer"></span>
   <a href="index.html">← the tiles</a>
   <a href="../index.html">Explorer</a>
@@ -692,6 +693,8 @@ ${rows.map((r) => `<div data-tile="${esc(r.id)}" data-side="face">${inline(`${r.
 <div data-tile="${esc(r.id)}" data-side="back">${inline(`back-${r.id}.svg`)}</div>`).join('\n')}
 </div>
 
+<script src="../data/inksaver.js"></script>
+<script src="../js/inksaver.js"></script>
 <script>
 (function () {
   'use strict';
@@ -984,6 +987,8 @@ ${rows.map((r) => `<div data-tile="${esc(r.id)}" data-side="face">${inline(`${r.
 
     current = { w: PAGE_W, h: PAGE_H };
     applyScale();
+    /* Less colour ink, same detail - docs/js/inksaver.js recolours what was just laid out. */
+    InkSaver.apply(host, { backgrounds: true });
   }
 
   /* -------------------------------------------------------- preview scale */
@@ -1024,9 +1029,10 @@ ${rows.map((r) => `<div data-tile="${esc(r.id)}" data-side="face">${inline(`${r.
      to that pair of braces: a piece must never reach paper at 86%. */
   window.addEventListener('beforeprint', function () { applyScale(1); });
   window.addEventListener('afterprint', function () { applyScale(); });
-  document.getElementById('go-print').addEventListener('click', function () { window.print(); });
+  document.getElementById('go-print').addEventListener('click', function () { InkSaver.print(); });
 
   syncPicker();
+  InkSaver.controls(document.getElementById('ink'));
   render();
 })();
 </script>

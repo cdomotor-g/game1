@@ -657,6 +657,7 @@ const printPage = `<!doctype html>
       <option value="0.25">25%</option>
     </select>
   </label>
+  <span id="ink"></span>
   <span class="spacer"></span>
   <a href="index.html">← the sheets</a>
   <a href="../index.html">Explorer</a>
@@ -683,6 +684,8 @@ const printPage = `<!doctype html>
 <div class="picker" id="picker"></div>
 <div class="mm-sheets" id="sheets"></div>
 
+<script src="../data/inksaver.js"></script>
+<script src="../js/inksaver.js"></script>
 <script>
 (function () {
   'use strict';
@@ -842,6 +845,8 @@ const printPage = `<!doctype html>
 
     current = { w: SHEET_W, h: SHEET_H };
     applyScale();
+    /* Less colour ink, same detail - docs/js/inksaver.js recolours what was just laid out. */
+    InkSaver.apply(host, { backgrounds: true });
   }
 
   /* -------------------------------------------------------- preview scale */
@@ -880,9 +885,10 @@ const printPage = `<!doctype html>
      to that pair of braces: a cell must never reach paper at 86%. */
   window.addEventListener('beforeprint', function () { applyScale(1); });
   window.addEventListener('afterprint', function () { applyScale(); });
-  document.getElementById('go-print').addEventListener('click', function () { window.print(); });
+  document.getElementById('go-print').addEventListener('click', function () { InkSaver.print(); });
 
   syncPicker();
+  InkSaver.controls(document.getElementById('ink'));
   render();
 })();
 </script>

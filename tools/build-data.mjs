@@ -106,3 +106,15 @@ console.log(
   `wrote docs/data/bundle.js (${(bytes / 1024).toFixed(1)} kB) from ` +
     `${manifest.datasets.length} datasets and ${maps} map(s)`
 );
+
+/* The ink saver's settings, on their own. Every print page loads this and not the
+   bundle: the bundle is a megabyte, and a print page on a phone should not wait for
+   a whole ruleset to find out how pale to make the sea. */
+const INK = join(OUT_DIR, 'inksaver.js');
+writeFileSync(
+  INK,
+  `/* GENERATED FILE - do not edit. From data/components.json inkSaver by tools/build-data.mjs */\n` +
+    `window.INK_SAVER = ${JSON.stringify(bundle.components?.inkSaver ?? null)};\n`,
+  'utf8'
+);
+console.log('wrote docs/data/inksaver.js');

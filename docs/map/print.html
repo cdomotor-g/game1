@@ -115,6 +115,7 @@
   <label><input type="checkbox" id="opt-wash"> terrain</label>
   <label><input type="checkbox" id="opt-routes"> routes</label>
   <span id="atlas-opts" style="display:contents"></span>
+  <span id="ink"></span>
   <label>preview
     <select id="zoom">
       <option value="fit">fit the window</option>
@@ -136,6 +137,8 @@
 <div class="sheets" id="sheets"></div>
 
 <script src="../data/bundle.js"></script>
+<script src="../data/inksaver.js"></script>
+<script src="../js/inksaver.js"></script>
 <script src="map.js"></script>
 <script src="export.js"></script>
 <script>
@@ -467,6 +470,7 @@
 
     current = { preset: preset, sheetW: sheetW, sheetH: sheetH };
     applyScale();
+    InkSaver.apply(host, { backgrounds: true });
   }
 
   /* ------------------------------------------------------------ preview scale */
@@ -514,7 +518,7 @@
     said.classList.toggle('bad', !!bad);
   }
 
-  document.getElementById('go-print').addEventListener('click', function () { window.print(); });
+  document.getElementById('go-print').addEventListener('click', function () { InkSaver.print(); });
 
   /* One image of the whole map rather than one per sheet. A PNG carries no
      paper size with it, so a per-sheet PNG would be a tile that nothing can
@@ -561,6 +565,8 @@
   });
 
   fillAtlasOpts();
+  /* Less colour ink, same detail: docs/js/inksaver.js. It recolours whatever render() just drew. */
+  InkSaver.controls(document.getElementById('ink'));
   render();
 })();
 </script>
