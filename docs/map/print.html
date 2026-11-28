@@ -114,6 +114,7 @@
   <label><input type="checkbox" id="opt-labels" checked> coords</label>
   <label><input type="checkbox" id="opt-wash"> terrain</label>
   <label><input type="checkbox" id="opt-routes"> routes</label>
+  <span id="atlas-opts" style="display:contents"></span>
   <label>preview
     <select id="zoom">
       <option value="fit">fit the window</option>
@@ -207,12 +208,40 @@
     map = boards.filter(function (m) { return m.id === boardPick.value; })[0];
     query.delete('preset');
     fillPresets();
+    fillAtlasOpts();
     render();
   });
 
   ['preset', 'opt-grid', 'opt-codes', 'opt-labels', 'opt-wash', 'opt-routes'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', render);
   });
+
+  /* The Atlas brings its own layers, drawn by tools/build-atlas.mjs on the plate's own pixels
+     (the same ones the map page offers). Ports are on by default: a board you print for play
+     wants to show where the harbours are. They are offered only for a board that has them. */
+  var ATLAS_LAYERS = [['ports', 'places', 'ports', true], ['lanes', 'lanes', 'trade lanes', false],
+                      ['airships', 'airships', 'airships', false], ['winds', 'winds', 'winds', false],
+                      ['boards', 'boards', 'region boards', false]];
+  var atlasHost = document.getElementById('atlas-opts');
+  function fillAtlasOpts() {
+    var keep = {};
+    ATLAS_LAYERS.forEach(function (a) { var el = document.getElementById('opt-' + a[0]); if (el) keep[a[0]] = el.checked; });
+    atlasHost.innerHTML = '';
+    if (!map.atlas) return;
+    ATLAS_LAYERS.forEach(function (a) {
+      var lab = document.createElement('label');
+      var box = document.createElement('input');
+      box.type = 'checkbox'; box.id = 'opt-' + a[0];
+      box.checked = a[0] in keep ? keep[a[0]] : a[3];
+      box.addEventListener('change', render);
+      lab.appendChild(box); lab.appendChild(document.createTextNode(' ' + a[2]));
+      atlasHost.appendChild(lab);
+    });
+  }
+  function atlasWanted() {
+    return map.atlas ? ATLAS_LAYERS.filter(function (a) { var el = document.getElementById('opt-' + a[0]); return el && el.checked; }) : [];
+  }
+  function atlasHref(a) { return 'layers/' + map.id + '/' + a[1] + '.svg'; }
 
   function presetNow() {
     return map.print.presets.filter(function (p) { return p.id === select.value; })[0];
@@ -368,6 +397,13 @@
         if (wantCodes) svg.appendChild(built.layers.codes.cloneNode(true));
         if (wantRoutes) svg.appendChild(built.layers.routes.cloneNode(true));
         if (wantLabels) svg.appendChild(built.layers.labels.cloneNode(true));
+        atlasWanted().forEach(function (a) {
+          var im = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+          im.setAttribute('href', atlasHref(a));
+          im.setAttribute('x', 0); im.setAttribute('y', 0);
+          im.setAttribute('width', map.plate.width); im.setAttribute('height', map.plate.height);
+          svg.appendChild(im);
+        });
         if (built.layers.graticule.childNodes.length) svg.appendChild(built.layers.graticule.cloneNode(true));
         /* The replacement key always prints: the plate's own names four terrains
            this game does not have. */
@@ -505,7 +541,16 @@
 
     dl.disabled = true;
     say('Building the PNG…');
-    MapExport.png(map, layers).then(function (blob) {
+    /* A picture inside an SVG that is itself drawn as a picture is never fetched, so the Atlas's
+       layers are read and their drawing put straight in. */
+    Promise.all(atlasWanted().map(function (a) {
+      return fetch(atlasHref(a)).then(function (r) { return r.text(); }).then(function (t) {
+        var doc = new DOMParser().parseFromString(t, 'image/svg+xml');
+        var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.appendChild(document.importNode(doc.documentElement, true));
+        layers.push(g);
+      });
+    })).then(function () { return MapExport.png(map, layers); }).then(function (blob) {
       MapExport.save(blob, name);
       say('Saved ' + name + ' — the whole map at ' + map.plate.width + ' × ' + map.plate.height +
           ' px, which is ' + dpi + ' dpi printed at ' + preset.mapWidthMm + ' × ' +
@@ -515,6 +560,7 @@
     }).then(function () { dl.disabled = false; });
   });
 
+  fillAtlasOpts();
   render();
 })();
 </script>

@@ -20257,8 +20257,8 @@ window.GAME_DATA = {
             "overlapMm": 0,
             "note": "Two by two, printed landscape. The working size for a table.",
             "mapWidthMm": 562,
-            "mapHeightMm": 377.4,
-            "hexAcrossFlatsMm": 16.9
+            "mapHeightMm": 303.9,
+            "hexAcrossFlatsMm": 22.3
           },
           {
             "id": "nine-sheet",
@@ -20271,8 +20271,8 @@ window.GAME_DATA = {
             "overlapMm": 0,
             "note": "Three by three. A vector plate prints at this size without asking.",
             "mapWidthMm": 843,
-            "mapHeightMm": 566.1,
-            "hexAcrossFlatsMm": 25.4
+            "mapHeightMm": 455.9,
+            "hexAcrossFlatsMm": 33.4
           },
           {
             "id": "one-sheet",
@@ -20285,8 +20285,8 @@ window.GAME_DATA = {
             "overlapMm": 0,
             "note": "The whole board on one page, for reading rather than playing.",
             "mapWidthMm": 281,
-            "mapHeightMm": 188.7,
-            "hexAcrossFlatsMm": 8.6
+            "mapHeightMm": 152,
+            "hexAcrossFlatsMm": 11.1
           }
         ]
       },
