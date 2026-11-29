@@ -84,6 +84,8 @@
   <aside class="side">
     <a class="back" href="../index.html">← explorer</a>
     <a class="back" href="../mint/index.html">the mint — how a map is made</a>
+    <label class="sub" style="display:block;margin:8px 0">Map
+      <select id="board-pick" aria-label="Choose a map"></select></label>
     <h1 id="title">…</h1>
     <p class="sub" id="subtitle"></p>
 
@@ -131,6 +133,13 @@
   /* ?map=earth-mediterranean picks a board by id; with none it is the first, as it always was. */
   var wanted = new URLSearchParams(location.search).get('map');
   var map = boards.filter(function (m) { return m.id === wanted; })[0] || boards[0];
+  var pick = document.getElementById('board-pick');
+  boards.forEach(function (m) {
+    var o = document.createElement('option'); o.value = m.id; o.textContent = m.name;
+    if (m.id === map.id) o.selected = true;
+    pick.appendChild(o);
+  });
+  pick.onchange = function () { location.search = '?map=' + encodeURIComponent(pick.value); };
   var relief = !!(map.plate && map.plate.relief);
   var palette = null;
 
