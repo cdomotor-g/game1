@@ -1003,163 +1003,18 @@ function markerCuts() {
     `<circle cx="${num(x0 + (i % cols) * pitch)}" cy="${num(y0 + Math.floor(i / cols) * pitch)}" r="${num(PIP / 2)}"/>`);
 }
 
-/**
- * THE FRAME AS PARTS. The one-sheet frame throws away the middle of every
- * pocket - a card's worth of ply each time. Cut as parts and glued down, it is:
- *
- *   STRIPS  the full height of the sheet, wherever no pocket stands - the track
- *           block, the ladder pairs, the bars at the sheet's edges - carrying
- *           every track slot and head window inside them;
- *   RAILS   above, between and below the pockets, as wide as the pocket and as
- *           tall as the wood is, carrying the finger notches as bites.
- *
- * The cuts are found, not listed: every pocket edge is a line down the sheet,
- * a band between two lines with no pocket in it is a strip, and a band with
- * pockets in it is cut into rails round them. A pocket's rounded corner comes
- * out square (FR.parts.square). Labels run left to right, top to bottom.
- */
-function frameParts(sheet) {
-  const EPS = 0.01;
-  const xs = [...new Set([TRIM.x, TRIM.x + TRIM.w, ...POCKETS.flatMap((p) => [p.x, p.x + p.w])].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
-  const parts = [];
-  let open = [];
-  for (let i = 0; i < xs.length - 1; i++) {
-    const a = xs[i];
-    const b = xs[i + 1];
-    if (b - a < EPS) continue;
-    const over = POCKETS.filter((p) => p.x <= a + EPS && p.x + p.w >= b - EPS).sort((p, q) => p.y - q.y);
-    const bands = [];
-    let y = TRIM.y;
-    for (const p of over) {
-      if (p.y - y > EPS) bands.push([y, p.y]);
-      y = Math.max(y, p.y + p.h);
-    }
-    if (TRIM.y + TRIM.h - y > EPS) bands.push([y, TRIM.y + TRIM.h]);
-    const next = [];
-    for (const [y0, y1] of bands) {
-      const kind = over.length ? 'rail' : 'strip';
-      const prev = open.find((q) => q.kind === kind && Math.abs(q.y - y0) < EPS && Math.abs(q.y + q.h - y1) < EPS && Math.abs(q.x + q.w - a) < EPS);
-      if (prev) { prev.w = b - prev.x; next.push(prev); continue; }
-      const part = { kind, x: a, y: y0, w: b - a, h: y1 - y0, holes: [], score: [], bites: [] };
-      parts.push(part);
-      next.push(part);
-    }
-    open = next;
-  }
-  const inside = (box, q) => box[0] >= q.x - EPS && box[2] <= q.x + q.w + EPS && box[1] >= q.y - EPS && box[3] <= q.y + q.h + EPS;
-  for (const hole of HOLES) {
-    const home = parts.find((q) => inside(hole.box, q));
-    if (!home) throw new Error(`${sheet}: a track slot straddles two parts of the glued frame - a pocket edge runs through it`);
-    home.holes.push(hole.d);
-  }
-  for (const sc of SCORE) {
-    const home = parts.find((q) => inside(sc.box, q));
-    if (!home) throw new Error(`${sheet}: a pointer straddles two parts of the glued frame`);
-    home.score.push(sc.d);
-  }
-  for (const p of POCKETS) {
-    if (!p.notch) continue;
-    const { side, cx, c, R } = p.notch;
-    const edgeY = side === 'top' ? p.y : p.y + p.h;
-    const home = parts.find((q) => q.kind === 'rail' && Math.abs((side === 'top' ? q.y + q.h : q.y) - edgeY) < EPS &&
-      cx - c >= q.x - EPS && cx + c <= q.x + q.w + EPS);
-    if (!home) throw new Error(`${sheet}: a finger notch falls across two rails of the glued frame`);
-    home.bites.push({ side: side === 'top' ? 'bottom' : 'top', cx, c, R });
-  }
-  /* a part too thin to handle is a part that breaks before it is glued */
-  for (const q of parts) {
-    if (Math.min(q.w, q.h) < FLOOR - EPS) throw new Error(`${sheet}: a ${q.kind} of the glued frame is ${num(Math.min(q.w, q.h) / U)}mm across, under the ${FR.minWallMm}mm floor`);
-  }
-  parts.sort((p, q) => (Math.abs(p.x - q.x) > EPS ? p.x - q.x : p.y - q.y));
-  parts.forEach((q, i) => { q.label = `P${i + 1}`; });
-  return parts;
-}
-
-/** A part's outline in sheet coordinates: a rectangle, rounded where it takes
-    a corner of the sheet, with a finger notch bitten out of a rail's edge. */
-function partOutline(q) {
-  const x1 = q.x + q.w;
-  const y1 = q.y + q.h;
-  const at = (x, y) => Math.abs(x - TRIM.x) + Math.abs(y - TRIM.y) < 0.01 || Math.abs(x - TRIM.x - TRIM.w) + Math.abs(y - TRIM.y) < 0.01 ||
-    Math.abs(x - TRIM.x) + Math.abs(y - TRIM.y - TRIM.h) < 0.01 || Math.abs(x - TRIM.x - TRIM.w) + Math.abs(y - TRIM.y - TRIM.h) < 0.01;
-  const r = (x, y) => (at(x, y) ? Math.min(CORNER, q.w, q.h) : 0);
-  const [rTL, rTR, rBR, rBL] = [r(q.x, q.y), r(x1, q.y), r(x1, y1), r(q.x, y1)];
-  const bite = (side) => q.bites.filter((bt) => bt.side === side).sort((m, n) => (side === 'top' ? m.cx - n.cx : n.cx - m.cx));
-  /* travelling right along the top edge or left along the bottom one, a bite
-     bulging INTO the part is sweep 0 */
-  let d = `M ${num(q.x + rTL)},${num(q.y)}`;
-  for (const bt of bite('top')) d += ` H ${num(bt.cx - bt.c)} A ${num(bt.R)},${num(bt.R)} 0 0 0 ${num(bt.cx + bt.c)},${num(q.y)}`;
-  d += ` H ${num(x1 - rTR)}`;
-  if (rTR) d += ` A ${num(rTR)},${num(rTR)} 0 0 1 ${num(x1)},${num(q.y + rTR)}`;
-  d += ` V ${num(y1 - rBR)}`;
-  if (rBR) d += ` A ${num(rBR)},${num(rBR)} 0 0 1 ${num(x1 - rBR)},${num(y1)}`;
-  for (const bt of bite('bottom')) d += ` H ${num(bt.cx + bt.c)} A ${num(bt.R)},${num(bt.R)} 0 0 0 ${num(bt.cx - bt.c)},${num(y1)}`;
-  d += ` H ${num(q.x + rBL)}`;
-  if (rBL) d += ` A ${num(rBL)},${num(rBL)} 0 0 1 ${num(q.x)},${num(y1 - rBL)}`;
-  d += ` V ${num(q.y + rTL)}`;
-  if (rTL) d += ` A ${num(rTL)},${num(rTL)} 0 0 1 ${num(q.x + rTL)},${num(q.y)}`;
-  return d + ' Z';
-}
-
-/** Nest the parts on a billet as tall as the sheet: every part stood on end,
-    packed into columns, a column as wide as the first part put in it and
-    filled while the next part fits; then the markers in what is left. */
-function nestParts(parts) {
-  const gap = mm(FR.parts.gapMm);
-  const HB = TRIM.h;
-  const items = parts.map((q) => {
-    const turn = q.w > q.h;
-    return { q, turn, w: turn ? q.h : q.w, h: turn ? q.w : q.h };
-  }).sort((m, n) => n.h - m.h || n.w - m.w);
-  const cols = [];
-  let cursor = 0;
-  for (const it of items) {
-    const fit = cols.filter((c) => it.w <= c.w + 0.01 && c.used + gap + it.h <= HB + 0.01).sort((m, n) => m.w - n.w)[0];
-    const col = fit ?? (() => { const c = { x: cursor, w: it.w, used: -gap }; cols.push(c); cursor += it.w + gap; return c; })();
-    it.x = col.x;
-    it.y = col.used + gap;
-    col.used = it.y + it.h;
-  }
-  /* the markers, in whatever room the columns have left, then a column of their own */
-  const dots = [];
-  let n = markerCount();
-  for (const c of [...cols].sort((m, k) => m.x - k.x)) {
-    const across = Math.floor((c.w + 0.01) / MARKER_PITCH);
-    const down = Math.floor((HB - c.used - gap + 0.01) / MARKER_PITCH);
-    for (let j = 0; j < down && n; j++) for (let i = 0; i < across && n; i++, n--) {
-      dots.push([c.x + (c.w - across * MARKER_PITCH) / 2 + (i + 0.5) * MARKER_PITCH, c.used + gap + (j + 0.5) * MARKER_PITCH]);
-    }
-  }
-  while (n) {
-    const down = Math.floor(HB / MARKER_PITCH);
-    for (let j = 0; j < down && n; j++, n--) dots.push([cursor + MARKER_PITCH / 2, (j + 0.5) * MARKER_PITCH]);
-    cursor += MARKER_PITCH + gap;
-  }
-  return { items, dots, length: cursor - gap };
-}
-
-/** A part moved from where it lies on the board to where it lies on the billet. */
-function placed(it) {
-  const { q } = it;
-  return it.turn
-    ? `translate(${num(it.x + q.y + q.h)} ${num(it.y - q.x)}) rotate(90)`
-    : `translate(${num(it.x - q.x)} ${num(it.y - q.y)})`;
-}
-
 const hairline = () => `stroke-width="${num(mm(0.1))}"`;
-const label = (q, size = mm(3)) =>
-  `<text x="${num(q.x + q.w / 2)}" y="${num(q.y + q.h / 2 + size * 0.35)}" font-size="${num(Math.min(size, Math.min(q.w, q.h) * 0.8))}" text-anchor="middle" font-family="${SANS}">${q.label}</text>`;
 
 /** The frame for whichever sheet was drawn last, cut from one sheet: its
     outline, and every hole the drawing pushed. A machine file in millimetres -
-    red hairline is cut, blue line is scored, black is engraved, green is the
-    part labels and is never output - so it takes no colour from the palette. */
-function frameSvg(name, parts) {
+    red hairline is cut, blue line is scored, black is engraved - so it takes no
+    colour from the palette. */
+function frameSvg(name) {
   const cut = FR.cutStroke;
   const markers = markerCuts();
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${num(TRIM.x)} ${num(TRIM.y)} ${num(TRIM.w)} ${num(TRIM.h)}" width="${B.sheet.widthMm}mm" height="${B.sheet.heightMm}mm">
 <title>${esc(name)} - frame</title>
-<desc>Laser-cut frame for the ${esc(name)}: ${FR.thicknessMm} mm sheet, ${B.sheet.widthMm} x ${B.sheet.heightMm} mm. Red hairline is cut, blue line is scored (vector engrave), black is engraved. Green is the part labels for the glued version and is never output. Generated by tools/build-board.mjs from the same geometry as the board - do not edit.</desc>
+<desc>Laser-cut frame for the ${esc(name)}: ${FR.thicknessMm} mm sheet, ${B.sheet.widthMm} x ${B.sheet.heightMm} mm. Red hairline is cut, blue line is scored (vector engrave), black is engraved. Generated by tools/build-board.mjs from the same geometry as the board - do not edit.</desc>
 <g id="engrave" fill="${FR.engraveFill}">
   ${ENGRAVE.map((d) => `<path d="${d}"/>`).join('\n  ')}
 </g>
@@ -1175,41 +1030,8 @@ function frameSvg(name, parts) {
 <g id="markers" fill="none" stroke="${cut}" ${hairline()}>
   ${markers.join('\n  ')}
 </g>
-<!-- the assembly map for the glued frame: where each part of the parts file goes. Not output. -->
-<g id="guide" fill="${FR.guideFill}" opacity="0.8">
-  ${parts.map((q) => label(q)).join('\n  ')}
-</g>
 </svg>
 `;
-}
-
-/** The same frame as a kit of parts, nested on a billet as tall as the board. */
-function partsSvg(name, parts) {
-  const cut = FR.cutStroke;
-  const nest = nestParts(parts);
-  const Lmm = nest.length / U;
-  const Hmm = TRIM.h / U;
-  const saved = 1 - Lmm / B.sheet.widthMm;
-  const body = nest.items.map((it) => {
-    const { q } = it;
-    return `<g transform="${placed(it)}">` +
-      `<g fill="none" stroke="${cut}" ${hairline()}><path d="${partOutline(q)}"/>${q.holes.map((d) => `<path d="${d}"/>`).join('')}</g>` +
-      (q.score.length ? `<g fill="none" stroke="${FR.scoreStroke}" stroke-width="${num(mm(FR.scoreWidthMm))}" stroke-linecap="round" stroke-linejoin="round">${q.score.map((d) => `<path d="${d}"/>`).join('')}</g>` : '') +
-      `<g fill="${FR.guideFill}" opacity="0.8">${label(q)}</g></g>`;
-  });
-  return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(nest.length)} ${num(TRIM.h)}" width="${num(Lmm)}mm" height="${num(Hmm)}mm">
-<title>${esc(name)} - frame as glued parts</title>
-<desc>The ${esc(name)} frame cut as ${parts.length} parts on a ${num(Lmm)} x ${num(Hmm)} mm billet of ${FR.thicknessMm} mm ply, ${Math.round(saved * 100)}% less than the ${B.sheet.widthMm} x ${B.sheet.heightMm} mm sheet the one-piece frame takes. Glue each part onto the printed board where the board prints its outline, label to label with the one-piece frame file. Red hairline is cut, blue line is scored, green labels are never output. Generated by tools/build-board.mjs - do not edit.</desc>
-${body.join('\n')}
-<!-- the markers: ${MARKERS} for the tracks and ${FR.spareMarkers} spare -->
-<g id="markers" fill="none" stroke="${cut}" ${hairline()}>
-  ${nest.dots.map(([x, y]) => `<circle cx="${num(x)}" cy="${num(y)}" r="${num(PIP / 2)}"/>`).join('\n  ')}
-</g>
-</svg>
-`,
-    lengthMm: Lmm, saved, count: parts.length,
-  };
 }
 
 /* ------------------------------------------------------------------ output */
@@ -1217,14 +1039,10 @@ ${body.join('\n')}
 const BOARD_FILE = `${spec.board.id}.svg`;
 const ITEMS_FILE = `${itemSpec.board.id}.svg`;
 const svg = board();
-const playerParts = frameParts('the player board');
-const playerFrame = frameSvg(spec.board.name, playerParts);
-const playerKit = partsSvg(spec.board.name, playerParts);
+const playerFrame = frameSvg(spec.board.name);
 
 const itemsSvg = itemsBoard();
-const itemsParts = frameParts('the items board');
-const itemsFrame = frameSvg(itemSpec.board.name, itemsParts);
-const itemsKit = partsSvg(itemSpec.board.name, itemsParts);
+const itemsFrame = frameSvg(itemSpec.board.name);
 
 const index = `<!doctype html>
 <html lang="en">
@@ -1317,20 +1135,9 @@ laser-cut frame over it - the same print does both. The frame is ${FR.thicknessM
 and a notched slot for every track, so a bumped board moves nothing and boards stack. Every notch is rounded at the
 back to the marker's own shape and eased at the mouth, so a marker rolls in and sits still. The markers are cut from the
 same sheet, ${FR.spareMarkers} spare. In the cutting files <b>red is cut</b>, <b>blue is scored</b> (a vector engrave - the
-pointer from each ladder to its card), and <b>green is a label</b> that is never output: turn that layer off.
-Cut the markers before the card pocket they sit in.</p>
+pointer from each ladder to its card). Cut the markers before the card pocket they sit in.</p>
 <p class="note"><a href="${spec.board.id}-frame.svg" download>Player board frame (SVG, for the laser)</a> ·
 <a href="${itemSpec.board.id}-frame.svg" download>Items board frame (SVG, for the laser)</a></p>
-<p class="note"><b>Or cut it as parts and glue it down, and keep the middle of every pocket.</b> The one-sheet frame
-drops a card-sized offcut out of every pocket. The parts files cut the same frame as strips and rails nested side by
-side - the player board's ${playerKit.count} parts on a ${num(playerKit.lengthMm)}&nbsp;&times;&nbsp;${B.sheet.heightMm}&nbsp;mm
-billet (${Math.round(playerKit.saved * 100)}% less ply), the items board's ${itemsKit.count} on
-${num(itemsKit.lengthMm)}&nbsp;&times;&nbsp;${B.sheet.heightMm}&nbsp;mm (${Math.round(itemsKit.saved * 100)}% less). Mount the
-printed board on a plain backing sheet, then glue each part onto the outline the board prints for it; the green label on
-each part matches the same label on the one-sheet frame file, which is the map. The pocket corners come out square,
-which a card drops into all the same.</p>
-<p class="note"><a href="${spec.board.id}-frame-parts.svg" download>Player board frame as parts (SVG)</a> ·
-<a href="${itemSpec.board.id}-frame-parts.svg" download>Items board frame as parts (SVG)</a></p>
 
 <h2>The board</h2>
 <div class="boards">
@@ -1356,8 +1163,8 @@ which a card drops into all the same.</p>
 </html>
 `;
 
-const outputs = [[BOARD_FILE, svg], [`${spec.board.id}-frame.svg`, playerFrame], [`${spec.board.id}-frame-parts.svg`, playerKit.svg],
-  [ITEMS_FILE, itemsSvg], [`${itemSpec.board.id}-frame.svg`, itemsFrame], [`${itemSpec.board.id}-frame-parts.svg`, itemsKit.svg], ['index.html', index]];
+const outputs = [[BOARD_FILE, svg], [`${spec.board.id}-frame.svg`, playerFrame],
+  [ITEMS_FILE, itemsSvg], [`${itemSpec.board.id}-frame.svg`, itemsFrame], ['index.html', index]];
 const keep = new Set(outputs.map(([f]) => f));
 
 /* Boards that are no longer built - the five per-people sheets this replaced -

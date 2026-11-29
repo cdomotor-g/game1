@@ -15549,20 +15549,13 @@ window.GAME_DATA = {
         "engraveFill": "#000000",
         "scoreStroke": "#0000FF",
         "scoreWidthMm": 0.35,
-        "guideFill": "#00A000",
-        "$colourNote": "The laser's own convention, not the palette's: red hairline is cut, blue line is engraved by following the line (a vector engrave, or score), black fill is engraved by sweeping (raster). Green is a guide - the part labels - and is never output: set that layer to off. This is a machine file, never printed. The pointer from a ladder to its card is a blue line, because a line costs one pass of the head where a filled shape costs a raster sweep across the whole bed.",
+        "$colourNote": "The laser's own convention, not the palette's: red hairline is cut, blue line is engraved by following the line (a vector engrave, or score), black fill is engraved by sweeping (raster). This is a machine file, never printed. The pointer from a ladder to its card is a blue line, because a line costs one pass of the head where a filled shape costs a raster sweep across the whole bed.",
         "pointer": {
           "lengthMm": 6.2,
           "headMm": 1.5,
           "insetMm": 0.7
         },
-        "$pointerNote": "The arrow from a ladder pair to the card it counts: a shaft and an open head, scored on the tooth nearest the card's middle and run across the bar of ply to the card's pocket. It stops insetMm short of every cut, so the line is never clipped by the pocket it points at - which is what the filled triangle it replaced had been, against a pocket a wall away.",
-        "parts": {
-          "$comment": "The frame as a kit of glued parts, for a player who would rather not throw the middle of every card pocket away. The one-sheet frame drops a card-sized offcut out of every pocket; cut as parts it is strips the full height of the sheet - the tracks, and the bars between the pockets - and short rails above and below each pocket, all nested side by side on a billet as tall as the board and only as long as they need. They are glued onto the printed board, which is mounted on a plain backing sheet (no offcut at all); every part lands on the outline the board already prints for it, and a green label on each part matches the same label on the one-sheet frame file, which is the assembly map. Nothing here is a position: the parts are worked out from the pockets, every one, so a new pocket makes new parts.",
-          "gapMm": 2,
-          "$gapNote": "Between two parts on the billet. A wall's width would do; two millimetres keeps a strip from scorching its neighbour.",
-          "square": "The pocket corners come out square in the glued frame - a part is a rectangle - which a round-cornered card drops into all the same, with a little more room at its corners."
-        }
+        "$pointerNote": "The arrow from a ladder pair to the card it counts: a shaft and an open head, scored on the tooth nearest the card's middle and run across the bar of ply to the card's pocket. It stops insetMm short of every cut, so the line is never clipped by the pocket it points at - which is what the filled triangle it replaced had been, against a pocket a wall away."
       },
       "kitTrack": {
         "$comment": "The WEAR ladder against each kit recess: a narrow numbered strip, one per slot, walked by a pip (tokens.pip). What it counts is content and lives in data/playerboard.json as the track with place `kit`; this is only its shape.\n\nIt is the first thing on this board that is not about the figure in the big recess. The four columns up the middle belong to whoever is sitting there; these four belong to the CARDS - the axe, the sword, the lantern - and they are drawn against the card they count so nobody has to remember which ladder is which. That is also why there are four of them and not one: a player carries four things, and one W column could only ever have counted one of them.\n\nNothing below is a position. The ladder is as wide as the piece that stands on it plus its clearance, exactly as a market strip cell was; it is as TALL as the recess beside it, so its rungs are the card's height over the board's own rung count. Change the pip and the ladder widens and the columns narrow, in that order, and the build fails before a column gets too narrow for a bar.",
