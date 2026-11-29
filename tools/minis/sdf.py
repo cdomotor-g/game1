@@ -221,6 +221,22 @@ def intersect(a, b, k=0.0):
     return Shape(lambda P: smax(a(P), b(P), k), np.maximum(a.lo, b.lo), np.minimum(a.hi, b.hi))
 
 
+def lay(shape, thick, centre, axis, half, bevel=None):
+    """A layer of cloth `thick` laid over shape, `half` either side of centre
+    along axis (a belt, a cuff, a rag binding). Its LOWER edge is bevelled at
+    45 degrees into the shape underneath instead of stopping in a step, so the
+    printer never meets a ledge facing down. Its upper edge is a plain step,
+    which faces up and prints. Axis should point roughly up."""
+    c, a = np.asarray(centre, F), norm(axis)
+    bevel = thick if bevel is None else bevel
+
+    def f(P):
+        s = (P - c) @ a
+        t = thick * np.clip((s + half) / bevel, 0, 1)
+        return np.maximum(shape(P) - t, np.maximum(s - half, -half - s))
+    return Shape(f, shape.lo - thick, shape.hi + thick)
+
+
 def displace(shape, fn, amp):
     """Add a small surface texture fn(P) * amp (keep amp well under a mm)."""
     return Shape(lambda P: shape(P) + amp * fn(P), shape.lo - amp, shape.hi + amp)
@@ -300,16 +316,21 @@ def engrave_plane(shape, text, height, origin, u_axis, normal, depth=0.3):
     return carve(shape, Shape(tool, lo, hi))
 
 
-def engrave_wall(shape, text, height, radius_at, z_mid, depth=0.3, centre_deg=0):
+def engrave_wall(shape, text, height, radius_at, z_mid, depth=0.3, centre_deg=0, vee=False):
     """Cut text round a vertical cylindrical wall facing the viewer (-y).
-    radius_at(z) gives the wall's radius at that height."""
+    radius_at(z) gives the wall's radius at that height. vee=True cuts each
+    stroke as a V, deepest down its middle, so the top of a letter is a 45
+    degree slope and not a little ceiling (it needs no support)."""
     g = lettering(text, height)
 
     def tool(P):
         r = np.sqrt(P[:, 0] ** 2 + P[:, 1] ** 2)
         R = radius_at(P[:, 2])
         ang = np.arctan2(P[:, 0], -P[:, 1]) - math.radians(centre_deg)
-        return np.maximum(g(ang * R, P[:, 2] - z_mid), (R - depth) - r)
+        gg = g(ang * R, P[:, 2] - z_mid)
+        if vee:
+            return np.maximum(gg, (R - np.minimum(depth, np.maximum(-gg, 0))) - r)
+        return np.maximum(gg, (R - depth) - r)
     span = g.width / 2 + height
     R0 = radius_at(np.asarray([z_mid], F))[0]
     lo = (-span - 1, -R0 - 1, z_mid - height)
@@ -512,6 +533,62 @@ def thin_parts(grid, step, min_wall):
     return float(thin.sum()) * step ** 3, clusters
 
 
+def support_report(grid, lo, step, angle=45.0, floor=0.15, min_area=0.3):
+    """Does the solid need supports, printed upright? Read layer by layer, the
+    way the printer builds it.
+
+    ISLANDS: a piece of a layer that touches nothing in the layer below. The
+    printer would start it in mid-air, so it needs a support whatever its size.
+
+    OVERHANGS: solid that sticks out over the layer below further than a
+    surface `angle` degrees from upright allows (45 is the usual rule). Small
+    ones - an eyebrow, the top edge of a cut letter - print fine; a broad one,
+    like the underside of a held-out arm or a flat hem, sags or fails.
+
+    Returns {"islands": [(mm2, z, x, y)], "overhangs": [(mm2, z0, z1, x, y)],
+    "overhang_mm2": total}. Clusters under min_area are counted in the total
+    and not listed."""
+    from scipy import ndimage
+    solid = grid < 0
+    n = solid.shape
+    reach = step * math.tan(math.radians(angle))
+    r = max(1, int(round(reach / step)))
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    disk = (xx * xx + yy * yy) <= r * r
+    k0 = int(math.ceil((floor - lo[2]) / step))
+    islands = []
+    unsup = np.zeros(n, bool)
+    for k in range(max(k0, 1), n[2]):
+        here, below = solid[:, :, k], solid[:, :, k - 1]
+        if not here.any():
+            continue
+        lab, m = ndimage.label(here)
+        if m:
+            held = set(np.unique(lab[below & here]).tolist())
+            for c in range(1, m + 1):
+                if c not in held:
+                    ii, jj = np.nonzero(lab == c)
+                    islands.append((round(len(ii) * step * step, 3), round(float(lo[2] + k * step), 2),
+                                    round(float(lo[0] + ii.mean() * step), 1),
+                                    round(float(lo[1] + jj.mean() * step), 1)))
+        unsup[:, :, k] = here & ~ndimage.binary_dilation(below, structure=disk)
+    lab, m = ndimage.label(unsup)
+    overhangs = []
+    total = float(unsup.sum()) * step * step
+    if m:
+        idx = range(1, m + 1)
+        sizes = ndimage.sum(unsup, lab, idx) * step * step
+        boxes = ndimage.find_objects(lab)
+        for s, b in sorted(zip(sizes, boxes), key=lambda t: -t[0]):
+            if s < min_area:
+                break
+            overhangs.append((round(float(s), 2),
+                              round(float(lo[2] + b[2].start * step), 1), round(float(lo[2] + b[2].stop * step), 1),
+                              round(float(lo[0] + (b[0].start + b[0].stop) / 2 * step), 1),
+                              round(float(lo[1] + (b[1].start + b[1].stop) / 2 * step), 1)))
+    return {"islands": islands, "overhangs": overhangs, "overhang_mm2": round(total, 1)}
+
+
 def overhang_report(mesh_tm, tilts, base_z_tol=0.05):
     """For each (name, rotation) orientation: area facing down steeper than 45
     degrees, and islands - vertices lower than every neighbour, which is where a
@@ -532,3 +609,70 @@ def overhang_report(mesh_tm, tilts, base_z_tol=0.05):
                 islands += 1
         out.append((name, area, islands))
     return out
+
+
+# ---------------------------------------------------------------- one figure, start to finish
+
+def build(stem, shape, title, out_dir, proof_dir, step=0.075, faces_target=300_000,
+          lo=(-13.5, -13.5, -0.6), hi=(13.5, 13.5, 37.5), supportless=False, log=print):
+    """Mesh a figure, photograph it, prove it a closed solid, write the STL and
+    say how it prints. supportless=True makes it a failure for the piece to
+    have an island (a bit that would start printing in mid-air)."""
+    import time
+    import trimesh
+    import fast_simplification
+    import manifold3d
+    t0 = time.time()
+    lo, hi = np.asarray(lo, F), np.asarray(hi, F)
+    grid = field(shape, lo, hi, step, log=log)
+    verts, faces, normals = mesh(grid, lo, step)
+    log(f"  marching cubes: {len(faces):,} triangles ({time.time() - t0:.0f}s)")
+    dense = trimesh.Trimesh(verts, faces, vertex_normals=normals, process=False)
+    # A shell wound inward is a sealed pocket of air inside the solid: leaving it
+    # out fills it. A loose shell that is big is a part that has come off.
+    parts = dense.split(only_watertight=False)
+    parts.sort(key=lambda p: -p.volume)
+    pockets = [p for p in parts[1:] if p.volume < 0]
+    loose = [p for p in parts[1:] if p.volume >= 0]
+    big = [p for p in loose if p.volume >= 0.05]
+    if big:
+        raise SystemExit(f"  {len(big)} loose part(s) would fall off: " +
+                         ", ".join(f"{p.volume:.2f} mm3 at {np.round(p.centroid, 1)}" for p in big))
+    log(f"  filled {len(pockets)} sealed air pocket(s); dropped {len(loose)} speck(s) under 0.05 mm3")
+    dense = parts[0]
+    proof = proof_dir / f"{stem}.png"
+    proof_sheet(np.asarray(dense.vertices, F), np.asarray(dense.faces), np.asarray(dense.vertex_normals, F),
+                title, proof)
+    log(f"  proof sheet {proof}")
+    pts, tri = fast_simplification.simplify(dense.vertices.astype(np.float32), dense.faces.astype(np.int32),
+                                            target_reduction=max(0.0, 1 - faces_target / len(dense.faces)))
+    man = manifold3d.Manifold(manifold3d.Mesh(pts.astype(np.float32), tri.astype(np.uint32)))
+    status = man.status()
+    bits = sorted(man.decompose(), key=lambda b: -b.volume())
+    if len(bits) > 1:
+        if any(b.volume() >= 0.05 for b in bits[1:]):
+            raise SystemExit("  decimation split a real part off")
+        man = bits[0]
+    out = man.to_mesh()
+    m = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    stl = out_dir / f"{stem}.stl"
+    m.export(stl)
+    thin, clusters = thin_parts(grid, step, 0.6)
+    sup = support_report(grid, lo, step)
+    ext = m.bounds[1] - m.bounds[0]
+    report = {
+        "stl": str(stl), "triangles": len(m.faces), "size_mm": [round(float(x), 1) for x in ext],
+        "watertight": bool(m.is_watertight), "winding_consistent": bool(m.is_winding_consistent),
+        "manifold3d": str(status), "pieces": len(m.split(only_watertight=False)),
+        "volume_ml": round(float(m.volume) / 1000, 2), "thin_mm3_under_0.6mm": round(thin, 2),
+        "thin_clusters": [(round(s, 3), [round(x, 1) for x in (np.asarray(c) + lo)]) for s, c in clusters[:5]],
+        "islands_upright": sup["islands"],
+        "overhang_mm2_upright": sup["overhang_mm2"],
+        "overhangs_over_0.3mm2": sup["overhangs"][:8],
+        "seconds": round(time.time() - t0),
+    }
+    for k, val in report.items():
+        log(f"  {k}: {val}")
+    if supportless and sup["islands"]:
+        raise SystemExit(f"  {len(sup['islands'])} island(s): this piece would need supports")
+    return report

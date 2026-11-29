@@ -764,6 +764,20 @@ Almanac's alone.
 
 When reporting a rules change, say which leaves the build said to reprint.
 
+## A miniature is built to print with no supports
+
+`docs/minis/` holds 3D-printable figures of the characters; each is a script in
+`tools/minis/` read off the card's plate, built from the shared kit `sdf.py`.
+**A new figure is designed so the printer never starts anything in mid-air**,
+and that is checked, not hoped: `sdf.build(..., supportless=True)` reads the
+solid layer by layer and fails on a single island. The eleven rules are in
+`docs/minis/README.md` under *Printing with no supports* - the cloak to the
+ground, arms down or rising at 45 degrees to a staff that stands on the base,
+a beard or hood under the head, every cloth edge bevelled underneath, a hem
+hung from the legs, V-cut lettering. Change the pose and the costume, never
+add supports. Start a new figure from `athena.py`, not `corin-vale.py` (Corin
+predates the rules and prints with supports). Put the proof sheet in the reply.
+
 ## Nothing here draws the thing you are about to ship — so look at it
 
 Every check in this repository proves something about the numbers. None of them
