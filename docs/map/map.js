@@ -229,6 +229,12 @@
     }
 
     const RANK_SIZE = { seat: 1.0, city: 0.82, town: 0.62, village: 0.45 };
+    /* A relief picture letters nothing, so on one the PORTS are named here -
+       styled inline, because the PNG and print copies carry no stylesheet. A
+       drawn or generated plate engraves its own names and keeps them hidden.
+       A name that would land on one already set drops below its mark. */
+    const nameHere = !!(map.plate && map.plate.relief);
+    const taken = [];
     for (const s of map.settlements || []) {
       const c = L.centre(s.col, s.row);
       const r = L.radius * 0.34 * (RANK_SIZE[s.rank] || 0.6);
@@ -240,6 +246,20 @@
         'text-anchor': 'middle',
       });
       label.textContent = s.name;
+      if (nameHere && s.harbour) {
+        const fs = L.radius * 0.5;
+        const w = fs * 0.56 * s.name.length;
+        const box = (y) => ({ x0: c.x - w / 2, x1: c.x + w / 2, y0: y - fs, y1: y });
+        const hits = (b) => taken.some((t) => b.x0 < t.x1 && b.x1 > t.x0 && b.y0 < t.y1 && b.y1 > t.y0);
+        let y = c.y - r - L.radius * 0.16;
+        if (hits(box(y))) y = c.y + r + fs * 0.95;
+        taken.push(box(y));
+        label.setAttribute('y', y.toFixed(1));
+        label.setAttribute('font-size', fs.toFixed(1));
+        label.setAttribute('style', `display:inline;fill:#1A1714;opacity:1;font-family:Georgia,'Times New Roman',serif;` +
+          `font-weight:bold;stroke:#EDE4D1;stroke-width:${(fs * 0.22).toFixed(1)}px;stroke-linejoin:round;paint-order:stroke`);
+        label.setAttribute('class', 'port-name');
+      }
       g.appendChild(label);
       layers.places.appendChild(g);
     }
