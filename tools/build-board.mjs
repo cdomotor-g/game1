@@ -881,11 +881,13 @@ function itemsBoard() {
   const half = kit.count % SLOTS_PER_BAY;
   const units = full + half;
   /* THE KEY stands between two bays, so no ladder pair is ever back to back with
-     another one belonging to a different card. It is as wide as its title needs
-     (an estimate of the set width, the way wrap() estimates) plus a margin. */
-  const titleW = itemSpec.key.title.length * (mm(3.2) * 0.64 + mm(0.8));
+     another one belonging to a different card. The gap it stands in is at least
+     the key's own width (board.keyPanelMm) and a clear band either side of it;
+     the panel itself stays that narrow and is centred in whatever the gap ends
+     up being, so the ladders either side are not read as its own. */
+  const PANEL_W = mm(B.keyPanelMm);
   const keyAt = units >= 2 ? Math.floor(units / 2) : -1;
-  let keyW = keyAt >= 0 ? titleW + mm(10) : 0;
+  let keyW = keyAt >= 0 ? PANEL_W + 2 * GUT : 0;
   /* THE STAGGER is what tells a card from its mirror-image partner in the same
      bay: the top card steps towards the pair on its left, the bottom card
      towards the pair on its right. It takes everything the bays and the key
@@ -912,18 +914,25 @@ function itemsBoard() {
   const key = [];
   const keyWash = [];
   if (kx !== null) {
-    const lines = itemSpec.key.lines.map((line) => wrap(line, Math.floor(keyW / mm(1.45))));
-    const keyH = mm(14) + mm(4) + mm(9) + KIT_TRACKS.length * mm(10) + lines.reduce((n, l) => n + l.length * mm(3.8) + mm(1.5), 0) + mm(8);
+    kx += (keyW - PANEL_W) / 2;
+    keyW = PANEL_W;
+    /* the title wraps to the panel, by the same estimate of set width wrap() uses */
+    const titleRows = wrap(itemSpec.key.title, Math.floor((keyW - mm(6)) / (mm(3.2) * 0.64 + mm(0.8))));
+    const lines = itemSpec.key.lines.map((line) => wrap(line, Math.floor((keyW - mm(4)) / mm(1.45))));
+    const keyH = mm(11) + (titleRows.length - 1) * mm(4.6) + mm(4) + mm(9) + KIT_TRACKS.length * mm(10) + lines.reduce((n, l) => n + l.length * mm(3.8) + mm(1.5), 0) + mm(11);
     const keyTop = CONTENT.y + (CONTENT.h - keyH) / 2;
     addPocket(kx, keyTop, keyW, keyH, mm(2.5));
     key.push(`<rect x="${num(kx)}" y="${num(keyTop)}" width="${num(keyW)}" height="${num(keyH)}" rx="${num(mm(2.5))}" fill="none" stroke="${SOOT}" stroke-width="1.6"/>`);
     const cx = kx + keyW / 2;
     let ky = keyTop + mm(11);
-    key.push(`<text x="${num(cx)}" y="${num(ky)}" font-size="${num(mm(3.2))}" text-anchor="middle" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T70}">${esc(itemSpec.key.title)}</text>`);
+    titleRows.forEach((row, i) => {
+      if (i) ky += mm(4.6);
+      key.push(`<text x="${num(cx)}" y="${num(ky)}" font-size="${num(mm(3.2))}" text-anchor="middle" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T70}">${esc(row)}</text>`);
+    });
     ky += mm(4);
     key.push(`<path d="M ${num(kx + mm(4))},${num(ky)} H ${num(kx + keyW - mm(4))}" stroke="${SOOT}" stroke-width="1.2"/>`);
     ky += mm(9);
-    const sx = cx - mm(14);
+    const sx = cx - mm(11);
     for (const t of KIT_TRACKS) {
       keyWash.push(`<rect x="${num(sx)}" y="${num(ky - mm(5))}" width="${num(mm(7))}" height="${num(mm(7))}" fill="${inkHex(t.ink)}" opacity="0.3"/>`);
       key.push(
@@ -940,7 +949,9 @@ function itemsBoard() {
       }
       ky += mm(1.5);
     }
-    key.push(`<text x="${num(cx)}" y="${num(keyTop + keyH - mm(3.4))}" font-size="${num(mm(2.3))}" text-anchor="middle" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T40}">game1 · ${esc(itemSpec.board.name.toUpperCase())}</text>`);
+    /* the maker's mark, on two short lines so it sets inside a narrow key */
+    key.push(`<text x="${num(cx)}" y="${num(keyTop + keyH - mm(7.2))}" font-size="${num(mm(2.3))}" text-anchor="middle" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T40}">game1</text>`);
+    key.push(`<text x="${num(cx)}" y="${num(keyTop + keyH - mm(3.6))}" font-size="${num(mm(2.3))}" text-anchor="middle" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T40}">${esc(itemSpec.board.name.toUpperCase())}</text>`);
   }
   const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(W)} ${num(H)}" width="${num(W)}" height="${num(H)}" font-family="${SERIF}">
 <title>${esc(itemSpec.board.name)}</title>
