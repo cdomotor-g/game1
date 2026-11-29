@@ -31,6 +31,13 @@
   .layer-legend .legend-title { font-family: Georgia, "Times New Roman", serif; }
   .layer-legend .legend-item { font-family: Georgia, "Times New Roman", serif; }
 
+  /* Which board this is, on the board itself: the side panel sits under the map on
+     a phone, so a picker in it was out of sight. Pinned top-left of the map. */
+  .mapbar { position: absolute; top: 10px; left: 10px; z-index: 5; display: flex; gap: 8px; align-items: center;
+            padding: 6px 10px; border-radius: 9px; background: var(--bg-raised); border: 1px solid var(--line-strong);
+            box-shadow: var(--shadow); font-size: .85rem; font-weight: 600; color: var(--ink); cursor: default; }
+  .mapbar select { font: inherit; font-weight: 400; font-size: 1rem; padding: 5px 8px; border-radius: 7px;
+                   border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
   .side { border-left: 1px solid var(--line); background: var(--bg-raised);
           overflow-y: auto; padding: 14px 16px 40px; }
   @media (max-width: 900px) { .side { border-left: none; border-top: 1px solid var(--line); max-height: 45vh; } }
@@ -75,6 +82,8 @@
 
 <div class="maproot">
   <div class="stage" id="stage">
+    <label class="mapbar" id="mapbar">Map
+      <select id="board-pick" aria-label="Choose a map"></select></label>
     <div class="stage-inner" id="inner">
       <img id="plate" alt="The Korvane Reach" draggable="false">
       <svg id="overlay" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
@@ -84,8 +93,6 @@
   <aside class="side">
     <a class="back" href="../index.html">← explorer</a>
     <a class="back" href="../mint/index.html">the mint — how a map is made</a>
-    <label class="sub" style="display:block;margin:8px 0">Map
-      <select id="board-pick" aria-label="Choose a map"></select></label>
     <h1 id="title">…</h1>
     <p class="sub" id="subtitle"></p>
 
@@ -138,6 +145,9 @@
     var o = document.createElement('option'); o.value = m.id; o.textContent = m.name;
     if (m.id === map.id) o.selected = true;
     pick.appendChild(o);
+  });
+  ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'dblclick'].forEach(function (ev) {
+    document.getElementById('mapbar').addEventListener(ev, function (e) { e.stopPropagation(); });
   });
   pick.onchange = function () { location.search = '?map=' + encodeURIComponent(pick.value); };
   var relief = !!(map.plate && map.plate.relief);
