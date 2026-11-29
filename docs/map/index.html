@@ -91,7 +91,7 @@
     <div class="actions">
       <button class="btn small primary" type="button" id="dl-png">Download PNG</button>
       <button class="btn small" type="button" id="dl-svg">Overlay SVG</button>
-      <a class="btn small" href="print.html">Print…</a>
+      <a class="btn small" id="print-link" href="print.html">Print…</a>
     </div>
     <p class="status" id="status"></p>
 
@@ -429,12 +429,13 @@
     key.appendChild(row);
   });
 
+  document.getElementById('print-link').href = 'print.html?map=' + encodeURIComponent(map.id);
   var printBox = document.getElementById('print');
   (map.print.presets || []).forEach(function (p) {
     var a = document.createElement('div');
     a.className = 'keyrow';
     a.innerHTML =
-      '<a href="print.html?preset=' + p.id + '" style="color:var(--accent)">' + p.name + '</a>' +
+      '<a href="print.html?map=' + encodeURIComponent(map.id) + '&preset=' + p.id + '" style="color:var(--accent)">' + p.name + '</a>' +
       '<code>' + p.mapWidthMm + '×' + p.mapHeightMm + 'mm · ' + p.hexAcrossFlatsMm + 'mm hex</code>';
     printBox.appendChild(a);
   });

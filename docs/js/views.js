@@ -763,8 +763,8 @@
             pill(`${m.grid.leaguesAcrossFlats} leagues a hex`),
           ]),
           el('div.flow', { style: 'margin-top:12px' }, [
-            el('a.btn', { href: 'map/index.html' }, 'Open the map'),
-            el('a.btn.small', { href: 'map/print.html' }, 'Print it'),
+            el('a.btn', { href: `map/index.html?map=${encodeURIComponent(m.id)}` }, 'Open the map'),
+            el('a.btn.small', { href: `map/print.html?map=${encodeURIComponent(m.id)}` }, 'Print it'),
           ]),
           el('h4', { style: 'margin-top:16px' }, 'Terrain'),
           el('div.grid.wide', D.terrains.filter((t) => tally[t.id]).map((t) =>
