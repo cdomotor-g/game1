@@ -520,17 +520,22 @@ if (boardSpec && boardShape) {
      tools/build-board.mjs, so the two cannot agree by sharing a bug. */
   const mark = pipMm + FR.clearanceMm;
   const wall = FR.minWallMm;
+  const aim = FR.wallMm ?? wall;
+  if (aim < wall) errors.push(`components: board.frame.wallMm (${aim}) is under minWallMm (${wall}) - the wall the layout aims for cannot be thinner than the one it refuses`);
   if (kitTracks.length > 2) errors.push(`playerboard: ${kitTracks.length} kit tracks - a kit ladder shares one lane between at most two`);
   const pairW = (kitTracks.length + 1) * mark;
-  const gap = Math.max(KT.gapMm, wall);
+  const gap = Math.max(KT.gapMm, aim);
   const bayW = 2 * pairW + 2 * gap + slotW + KT.staggerMm;
   const fullBays = Math.floor(kitCount / 2);
   const halfBays = kitCount % 2;
   const bays = fullBays + halfBays;
   const kitW = fullBays * bayW + halfBays * (slotW + gap + pairW) + (bays - 1) * boardShape.gutterMm;
-  const columnW = (contentW - slotW - kitW - 2 * boardShape.gutterMm) / (columnTracks.length || 1);
-  if (columnW < 2 * mark + wall) {
-    errors.push(`playerboard: ${columnTracks.length} column tracks and ${bays} kit bay(s) leave ${columnW.toFixed(1)}mm a column, and a lane, a notch and a wall need ${(2 * mark + wall).toFixed(1)}mm - the board has run out of middle`);
+  /* the wood between the card pocket and the kit is shared out evenly: one more
+     bar than there are columns, all the same width */
+  const n = columnTracks.length || 1;
+  const columnWall = (contentW - slotW - kitW - n * 2 * mark) / (n + 1);
+  if (columnWall < wall) {
+    errors.push(`playerboard: ${columnTracks.length} column tracks and ${bays} kit bay(s) leave ${columnWall.toFixed(2)}mm of ply between two columns, under the frame's ${wall}mm floor - the board has run out of middle`);
   }
   const colRung = (contentH - boardShape.track.headMm) / (boardShape.track.to - boardShape.track.from + 1);
   const kitRung = (contentH - KT.headMm) / (KT.to - KT.from + 1);

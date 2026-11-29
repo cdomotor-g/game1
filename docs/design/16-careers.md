@@ -29,7 +29,7 @@ Renown was a third career track that took a little off every toll and every hire
 
 ## Why the board changed shape
 
-A second kit slot went to Wisdom and Level. A hero still has six kit cards in play, one on the player board and five on the items board. The space under the single kit card now holds the two reference panels a hero needs every round: what a meal, a draught and a deed are worth. Every figure in them is read from the rules, so the board cannot drift from the rulebook.
+A second kit slot went to Wisdom and Level. A hero has five kit cards in play, one on the player board and four on the items board - the items board gave up its fifth so its cards could stand clear of each other. The space under the single kit card now holds the two reference panels a hero needs every round: what a meal, a draught and a deed are worth. Every figure in them is read from the rules, so the board cannot drift from the rulebook.
 
 The new letters are I and L. W was already Wear, so Wisdom took I, for insight. A building card's minimum rounds and lodging moved from R and L to RD and LG, because a track letter outranks a card-only one.
 

@@ -1,15 +1,15 @@
 {
-  "$comment": "The items board: a second A4 sheet for a player who carries more than the two kit cards their player board holds. It is not a new kind of furniture - it is the player board's own kit bay (a ladder pair, two staggered cards, a ladder pair) printed twice, so a card counts its damage and its capacity the same way wherever it is lying. What the ladders COUNT is the kit tracks in data/playerboard.json and is not restated here; how the sheet is DRAWN is components.json board. This file says only what the sheet is and how many cards it takes.",
+  "$comment": "The items board: a second A4 sheet for a player who carries more than the two kit cards their player board holds. It is not a new kind of furniture - it is the player board's own kit bay (a ladder pair, two staggered cards, a ladder pair) printed twice, so a card counts its damage and its capacity the same way wherever it is lying. It took five cards once, and a fifth card's half bay left two ladder pairs standing back to back with no room to stagger anything - a player could not tell which pair was whose. Four cards is two whole bays, each card stepped well clear of its mirror-image partner, with the key standing between the bays so no two pairs touch. What the ladders COUNT is the kit tracks in data/playerboard.json and is not restated here; how the sheet is DRAWN is components.json board. This file says only what the sheet is and how many cards it takes.",
   "version": "0.1.0",
   "board": {
     "id": "items-board",
     "name": "Items Board",
     "sheet": "A4 landscape",
-    "summary": "Five more kit cards, each with its own damage and capacity ladders, for a figure carrying more than its player board holds.",
+    "summary": "Four more kit cards, each with its own damage and capacity ladders, for a figure carrying more than its player board holds.",
     "tracksFrom": "playerboard"
   },
   "slots": [
-    { "id": "kit", "name": "Kit slots", "label": "ITEM", "count": 5,
+    { "id": "kit", "name": "Kit slots", "label": "ITEM", "count": 4,
       "takes": ["items", "tools", "modifications", "quests", "commodities"],
       "note": "The same four things a kit slot on the player board takes, counted on the same two ladders." }
   ],
