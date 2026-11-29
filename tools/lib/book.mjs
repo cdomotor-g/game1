@@ -267,7 +267,7 @@ export function openCatalogue(root, { data }) {
         })}${strip([
           { letter: L.health, value: c.health, tint: 'oxide' }, { letter: L.strength, value: c.strength, tint: 'ochre' },
           { letter: L.burden, value: c.start.burden, tint: 'slate' }, { letter: L.charisma, value: c.start.charisma, tint: 'verdigris' },
-          { letter: L.mana, value: c.manaCapacity ?? 0, tint: 'bruise' }, { letter: L.gold, value: c.startingGold, tint: 'ochre' },
+          { letter: L.pace, value: c.start.pace, tint: 'verdigris' }, { letter: L.mana, value: c.manaCapacity ?? 0, tint: 'bruise' }, { letter: L.gold, value: c.startingGold, tint: 'ochre' },
         ])}${cardInset(c.cardCode)}${facts([
           ...(c.traits ?? []).map(inline),
           kit.length ? `<em>Starts with</em> ${esc(andList(kit))}.` : null,
@@ -362,10 +362,10 @@ export function openCatalogue(root, { data }) {
           pre: `${code(v.cardCode, v.campaign)} · ${esc(v.mode === 'mounted' ? 'horse' : name(modes, v.mode))}`,
           name: esc(v.name), plain: mode ? esc(mode.summary) : '',
         })}${strip([
-          { letter: L.health, value: v.hull, tint: 'oxide' }, { letter: L.cargo, value: v.cargoCapacity, tint: 'slate' },
+          { letter: L.health, value: v.hull, tint: 'oxide' }, { letter: L.pace, value: v.start.pace, tint: 'verdigris' }, { letter: L.cargo, value: v.cargoCapacity, tint: 'slate' },
         ])}${cardInset(v.cardCode)}${facts([
           inline(v.quirk),
-          mode ? `<em>Runs as ${esc(aOrAn(mode.name.toLowerCase()))}:</em> speed ${mode.speed}${mode.speedOnRoad ? ` (${mode.speedOnRoad} on a road)` : ''}, ${mode.capacity} bulk, ${mode.requires && mode.requires !== 'none' ? `needs ${esc(aOrAn(name(buildings, mode.requires).toLowerCase()))}` : 'needs nothing'}${mode.upkeep ? `, upkeep ${esc(String(mode.upkeep))}` : ''}.` : null,
+          mode ? `<em>Runs as ${esc(aOrAn(mode.name.toLowerCase()))}:</em> ${mode.capacity} bulk, ${mode.requires && mode.requires !== 'none' ? `needs ${esc(aOrAn(name(buildings, mode.requires).toLowerCase()))}` : 'needs nothing'}${mode.upkeep ? `, upkeep ${esc(String(mode.upkeep))}` : ''}.` : null,
         ])}${story(v.story)}</div>`,
     };
   }

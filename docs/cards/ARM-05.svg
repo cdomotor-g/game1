@@ -40,8 +40,8 @@
   <!-- the card's working text -->
   <g font-size="18">
     <text x="50" y="583" font-size="18" >+3 to your battle total.</text>
-    <text x="50" y="605" font-size="18" >-1 move point, which is also -1 pace when</text>
-    <text x="50" y="627" font-size="18" >you are running from something.</text>
+    <text x="50" y="605" font-size="18" >-1 pace, which is also -1 when you are</text>
+    <text x="50" y="627" font-size="18" >running from something.</text>
     <text x="50" y="649" font-size="18" >Wears 1 per round of battle.</text>
     <text x="50" y="671" font-size="18" >Made at the blacksmith by a smith: 3 steel,</text>
     <text x="50" y="693" font-size="18" >2 leather · 8 h.</text>

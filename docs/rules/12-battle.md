@@ -20,7 +20,7 @@ Meeting one is a choice, and the choice is yours unless the card says otherwise.
 | **Enslave** | Beat it by 2 or more without taking it to 0 — say so before you roll | A worker that rolls a d4 in one of your towns, eats 1 food a round, and adds 1 unrest while it lives there. No mana |
 | **Befriend** | Give the gift its card names, then roll a d6 and add your Charisma (the C track): {{rules.charisma.befriend.threshold}} or more | It guards its hex for you, or travels with your party as an escort of its own strength. It leaves the first round you cannot feed it. No mana |
 | **Domesticate** | Befriend it, or win without killing it; then spend two rounds in a row with it at a pasture | Livestock, with the benefit its card names. No mana |
-| **Flee** | Only if your pace is greater than its P | Nothing — and no discovery roll this leg |
+| **Flee** | Only if your running pace is greater than its P | Nothing — and no discovery roll this leg |
 
 A monster whose card allows none of the three is fought or fled and nothing else. Some monsters carry a special rule on their card in place of a fight, and the card is the rule.
 
@@ -30,11 +30,11 @@ A monster whose card allows none of the three is fought or fled and nothing else
 
 {{fig:plate:monster-dust-devil|margin|A dust devil's pace: equal is not greater, and it stays with you.}}
 
-You may run only if your party's pace for the leg it is on — the number on the P track — is **greater** than the monster's P. Equal is not greater: a thing that matches you stays with you, and there is no roll to make it otherwise. A party that cannot outpace what it has met may not decline the fight; it may still befriend it, offer it something, or fight.
+You may run only if your party's **running pace** is **greater** than the monster's P. Your running pace is the P on your card — the lowest in a party on foot, the vehicle's if you are aboard one — and not what is left on the track, less 1 for every point the hex you stand on costs above 1. Equal is not greater: a thing that matches you stays with you, and there is no roll to make it otherwise. A party that cannot outpace what it has met may not decline the fight; it may still befriend it, offer it something, or fight.
 
 If you can run: withdraw the way you came, end your movement, make no discovery roll for this leg, and loot nothing. A monster of strength 4 or more gets one free exchange against a fleeing cargo vehicle whatever its pace.
 
-A party on foot in the mountains has a pace of 1 and outruns nothing. A party under a lantern at night has half its pace, and pushing on past dark is the cheapest way in the game to be caught.
+A walker of pace 4 in the mountains runs at 1 and outruns nothing; the same walker on open grass runs at 4. A party under a lantern at night runs on half its pace, and pushing on past dark is the cheapest way in the game to be caught.
 
 ## The battle roll
 

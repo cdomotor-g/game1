@@ -124,9 +124,9 @@ Weapons, armour and talismans are dealt from their own decks the same way. Tools
 
 ## Moving goods
 
-{{fig:plate:vehicle-veh-09,plate:vehicle-veh-14,plate:vehicle-veh-02,plate:vehicle-veh-16|Caravan, ship, train and airship; capacity is bulk and speed is pace.}}
+{{fig:plate:vehicle-veh-09,plate:vehicle-veh-14,plate:vehicle-veh-02,plate:vehicle-veh-16|Caravan, ship, train and airship; capacity is bulk and reach is pace.}}
 
-A commodity moves between towns as cargo, on a route, by one of eight modes. Capacity is bulk; speed is the pace in [The map and travel](08-the-map-and-travel.md).
+A commodity moves between towns as cargo, on a route, by one of eight modes. Capacity is bulk. How far it goes is the mode's pace, spent on what each hex costs it, in [The map and travel](08-the-map-and-travel.md); a porter walks.
 
 | Mode | Carries | Needs | Costs to buy | Eats a round |
 | --- | --- | --- | --- | --- |
@@ -147,7 +147,7 @@ Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs
 
 1. **Load Cargo** is a job at the town hall: one hour, plus the mode's own loading effort — {{transport.modes[id=porter].effortToLoad}} for a porter or a cart, {{transport.modes[id=caravan].effortToLoad}} for a caravan, {{transport.modes[id=ship].effortToLoad}} for a ship. The goods leave the stockpile and go on the vehicle's board, or on a cargo token for a mode with no card.
 2. **Packaging goes with it.** Every mode needs crates or sacks from the stockpile — two sacks for a porter, two crates and two sacks for a cart, twelve crates for a ship; the full list is in Annex I, *Transport modes*. They travel with the cargo and come back with the empty vehicle.
-3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A cart or a caravan runs at road pace on a road; a train needs rail on every hex. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
+3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A road hex costs a cart or a caravan 1 whatever lies under it; a train needs rail on every hex. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
 4. **Move it a leg a round.** Cargo in transit is on the map for everyone to see, and can be robbed by event cards and raided by players. Where it ends a leg it rolls for discovery like any traveller.
 5. **Arriving cargo goes into the destination's stockpile** at the Production Tick. If there is no room for it, it spoils.
 

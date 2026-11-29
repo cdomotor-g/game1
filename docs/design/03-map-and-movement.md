@@ -140,10 +140,14 @@ coal seam is in trouble around round 15 if they have not found the second.
 
 {{fig:plate:item-torch,plate:item-lantern|Torch and lantern: a night leg needs a light, and goes slower for it.}}
 
-**Figures** — prospector, merchant, soldier, hero — have move points and spend terrain
-move cost. Four points crosses four tiles of grassland, one tile of mountain, or two of
-forest. The printed form of the same arithmetic is the travel-speed table in
-`data/travel.json`: hexes per day leg, by mode and terrain letter code.
+**Everything moves on pace.** A hero's is on their character card, a vehicle's on its
+card, a hired figure's in its entry, and anything with no card moves on its mode's. The
+P track is set to it at the start of every round and every hex entered spends the
+ground's cost for that mode: four pace crosses four tiles of grassland, one of mountain,
+or two of forest on foot. `data/travel.json` holds the cost table; its on-foot row is
+the terrain's own move cost, and the validator keeps the two the same. This replaced a
+table of hexes per leg, which could not pace a leg over mixed ground and could not apply
+any of the gear, all of which was already written as costs.
 
 **Days and nights.** Each round gives a moving figure or vehicle one day leg; pushing
 on into a night leg needs a lit torch or lantern and is slower — the full rules,
@@ -154,7 +158,7 @@ including what each light allows and why the night discovery roll is nastier, ar
 merchants on roads, monsters in the waste, and very occasionally something worth
 surveying. Also in [13-adventure.md](13-adventure.md).
 
-**Cargo** does not use move points. It uses transport modes with capacity and speed,
+**Cargo** moves the same way, on its mode's pace; what a mode carries, costs and eats is
 covered in [04-trade.md](04-trade.md).
 
 ## Roads, rail, bridges
@@ -164,7 +168,8 @@ covered in [04-trade.md](04-trade.md).
 All three are **infrastructure**: built onto a tile rather than into a town, and their
 build-point cost is multiplied by the terrain.
 
-**Roads** (3 base points) halve land movement and let carts run at double speed. Cheap
+**Roads** (3 base points) make every hex cost 1 whatever lies under it, which is three
+times a cart's reach over grass and the only way a cart crosses forest at a useful pace. Cheap
 enough to be an obvious early buy on the routes you use twice.
 
 **Rail** (8 base points, plus a steelworks and 2 steel per tile) ignores terrain move

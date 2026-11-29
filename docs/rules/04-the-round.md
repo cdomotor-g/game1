@@ -60,7 +60,7 @@ In turn order, each player takes one **turn**: they spend their hours, their coi
 
 - **Allocate** hours to jobs — a recipe run at a site, with the tool, the inputs and the worker it needs. [Effort and jobs](05-effort-and-jobs.md)
 - **Build** — found a site, paying its materials in full, and put hours into it as build points. [Effort and jobs](05-effort-and-jobs.md)
-- **Move** a figure, a party, a vehicle or a cargo: one day leg, and a night leg after it if you carry a lit torch or lantern. A discovery roll is made where every leg ends. [The map and travel](08-the-map-and-travel.md), [Discovery and encounters](11-discovery.md)
+- **Move** a figure, a party, a vehicle or a cargo: one day leg on the pace its card set on the P track when the round began, and a night leg after it if you carry a lit torch or lantern. A discovery roll is made where every leg ends. [The map and travel](08-the-map-and-travel.md), [Discovery and encounters](11-discovery.md)
 - **Trade** — with the board, at the price the ledger shows, or with another player at whatever the two of you agree. [Trade and the market](09-trade-and-the-market.md)
 - **Forage**, hunt, survey and prospect — jobs done on the ground rather than in a building. [Effort and jobs](05-effort-and-jobs.md), [Discovery and encounters](11-discovery.md)
 - **Fight**, or refuse to — the monster the road turned up, a town somebody else owns, or in defence of your own. [Monsters and battle](12-battle.md)
@@ -82,7 +82,7 @@ Nothing is chosen in this phase. Every progress track on the table advances one 
 - **Construction.** Every building site counts another round towards its minimum. A site whose build points are all in and whose minimum rounds have passed is a finished building. [Effort and jobs](05-effort-and-jobs.md)
 - **Crops.** Every growing crop advances one step on its growth track. A crop at the end of its track is ripe; harvesting it is a job, next round. [Commodities, recipes and buildings](06-the-economy.md)
 - **Maturing goods.** Wine in the barrel, livestock breeding in the pasture — anything a recipe says takes rounds — comes one round closer, and what has waited its full time is ready. [Commodities, recipes and buildings](06-the-economy.md)
-- **Transport.** Cargo in transit advances along its route at its mode's speed. [The map and travel](08-the-map-and-travel.md)
+- **Transport.** Cargo in transit advances along its route on its mode's pace. [The map and travel](08-the-map-and-travel.md)
 
 ## 5. Feeding
 

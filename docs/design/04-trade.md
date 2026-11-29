@@ -476,15 +476,17 @@ being free money.
 
 {{fig:plate:vehicle-veh-07,plate:vehicle-veh-04,plate:vehicle-veh-01|Caravan, ship and train: twenty-four, sixty and eighty bulk.}}
 
-Six modes, in `data/transport.json`. Capacity is bulk, speed is tiles per round.
+Six modes, in `data/transport.json`. Capacity is bulk; pace — how far a mode goes in a
+round, before the ground takes its cost — is in `data/travel.json`, the one home of
+movement, which is also why a named vehicle card can print its own.
 
-| Mode | Capacity | Speed | Needs | Theft risk |
+| Mode | Capacity | Pace | Needs | Theft risk |
 | --- | --- | --- | --- | --- |
-| Porter | 3 | 2 | — | ★ |
-| Cart | 8 | 2 (4 on road) | — | ★★ |
-| Caravan | 24 | 2 (3 on road) | Road | ★ |
+| Porter | 3 | 4 (walks) | — | ★ |
+| Cart | 8 | 6 (grass costs it 2, a road 1) | — | ★★ |
+| Caravan | 24 | 4 (grass costs it 2, a road 1) | Road | ★ |
 | Barge | 30 | 3 | Dock | ★★ |
-| Ship | 60 | 4 | Harbour | ★★★ |
+| Ship | 60 | 5 (shallows cost it 2) | Harbour | ★★★ |
 | Train | 80 | 6 | Rail depot | ★★ |
 
 A porter is a worker who is gone for the whole journey — they do not roll a die for you

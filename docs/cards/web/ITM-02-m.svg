@@ -39,8 +39,8 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="504" font-size="18" >Travel night legs at lantern speed - see</text>
-    <text x="50" y="526" font-size="18" >travel.json.</text>
+    <text x="50" y="504" font-size="18" >Travel night legs by lantern light, at</text>
+    <text x="50" y="526" font-size="18" >half pace - see travel.json.</text>
     <text x="50" y="548" font-size="18" >Explore caves without spending uses.</text>
     <text x="50" y="570" font-size="18" >Does not wear out, but it can be lost,</text>
     <text x="50" y="592" font-size="18" >sold or stolen like any item.</text>

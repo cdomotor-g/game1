@@ -233,13 +233,49 @@ if (!carrying) errors.push('rules: no "carrying" block - items have mass and not
 for (const c of characters) {
   if (typeof c.start?.burden !== 'number') errors.push(`characters: "${c.id}" has no start.burden - the B box prints the kilograms a hero can take on`);
   if (typeof c.start?.charisma !== 'number') errors.push(`characters: "${c.id}" has no start.charisma`);
-  for (const k of ['hunger', 'thirst', 'pace', 'level']) if (c.start?.[k] !== 0) errors.push(`characters: "${c.id}" start.${k} is not 0 - a card starts a hero fed and watered, with no leg set, and on their first road (the record sheet carries a returning hero's level)`);
+  for (const k of ['hunger', 'thirst', 'level']) if (c.start?.[k] !== 0) errors.push(`characters: "${c.id}" start.${k} is not 0 - a card starts a hero fed and watered, and on their first road (the record sheet carries a returning hero's level)`);
+  if (!(Number.isInteger(c.start?.pace) && c.start.pace >= 1)) errors.push(`characters: "${c.id}" has no start.pace of at least 1 - the P box is how far a hero walks in a round, and the track is set from it every round (travel.json pace)`);
   if (!(c.start?.wisdom >= 1)) errors.push(`characters: "${c.id}" has no start.wisdom of at least 1 - the I box is what a task card tests`);
 }
 for (const [set, list] of [['monsters', datasets.monsters?.monsters ?? []], ['vehicles', datasets.vehicles?.vehicles ?? []]]) {
   for (const m of list) {
     for (const k of ['burden', 'charisma', 'hunger', 'thirst']) if (typeof m.start?.[k] !== 'number') errors.push(`${set}: "${m.id}" has no start.${k} - every card prints a starting value for every track it walks`);
     for (const k of ['wisdom', 'level', 'renown']) if (k in (m.start ?? {})) errors.push(`${set}: "${m.id}" has start.${k} - wisdom and level are a character's career, and a ${set.slice(0, -1)} has none (and there is no renown)`);
+  }
+}
+/* PACE IS ON THE CARD AND THE GROUND IS WHAT IT COSTS (travel.json pace). One
+   home for movement: every vehicle and every transport mode must name a travel
+   mode, every vehicle prints a pace to set its board from, and the on-foot row
+   of the cost table is terrain.json moveCost - the two are one fact, so they
+   may not disagree about what a hex of ground costs a walker. */
+{
+  const travelModes = datasets.travel?.modes?.list ?? [];
+  const tById = new Map(travelModes.map((t) => [t.id, t]));
+  const codes = datasets.travel?.terrainCodes ?? [];
+  if (!travelModes.length) errors.push('travel: no modes.list - nothing says what a hex costs');
+  for (const t of travelModes) {
+    if (!(Number.isInteger(t.pace) && t.pace >= 1)) errors.push(`travel: mode "${t.id}" has no pace of at least 1 - a vehicle or figure with no card of its own moves on it`);
+    for (const c of codes) {
+      const v = t.hexCost?.[c];
+      if (!(v === null || (Number.isInteger(v) && v >= 1))) errors.push(`travel: mode "${t.id}" hexCost.${c} is ${v} - a cost is a whole number of at least 1, or null for ground it cannot enter`);
+    }
+  }
+  const foot = tById.get('on-foot');
+  for (const ter of datasets.terrain?.terrains ?? []) {
+    if (!foot || ter.moveCost >= 99) continue;
+    if (foot.hexCost?.[ter.code] !== ter.moveCost) errors.push(`travel: on-foot hexCost.${ter.code} is ${foot.hexCost?.[ter.code]} but terrain "${ter.id}" moveCost is ${ter.moveCost} - a walker pays what the ground says it costs`);
+  }
+  for (const v of datasets.vehicles?.vehicles ?? []) {
+    if (!tById.has(v.mode)) errors.push(`vehicles: "${v.id}" mode "${v.mode}" is not a travel.json mode - nothing says what a hex costs it`);
+    if (!(Number.isInteger(v.start?.pace) && v.start.pace >= 1)) errors.push(`vehicles: "${v.id}" has no start.pace of at least 1 - its board's P track is set from it every round`);
+  }
+  for (const m of datasets.transport?.modes ?? []) {
+    const id = m.travels ?? m.id;
+    if (!tById.has(id)) errors.push(`transport: mode "${m.id}" travels as "${id}", which is not a travel.json mode`);
+    if ('speed' in m || 'speedOnRoad' in m) errors.push(`transport: mode "${m.id}" carries a speed - pace and costs live in travel.json, once`);
+  }
+  for (const f of datasets.transport?.figures ?? []) {
+    if (f.id !== 'hero' && !(Number.isInteger(f.pace) && f.pace >= 1)) errors.push(`transport: figure "${f.id}" has no pace - a hired figure with no card moves on it`);
   }
 }
 /* A CAREER is a closed set of rules that point at each other - level,

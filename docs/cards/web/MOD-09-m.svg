@@ -39,8 +39,8 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="526" font-size="18" >+2 hexes on every day leg, whatever the</text>
-    <text x="50" y="548" font-size="18" >mode and whatever the ground. An airship</text>
+    <text x="50" y="526" font-size="18" >+2 pace every round, whatever the mode</text>
+    <text x="50" y="548" font-size="18" >and whatever the ground. An airship</text>
     <text x="50" y="570" font-size="18" >instead re-rolls one wind roll per</text>
     <text x="50" y="592" font-size="18" >journey.</text>
     <text x="50" y="614" font-size="18" >Bound at the alchemist. At most one</text>

@@ -214,15 +214,20 @@ third is the one that earned it:
 | --- | --- | --- | --- | --- |
 | **H** | Health | 1 | 0–14 | The figure, hurt and mended — and only medical aid mends it. A vehicle reads the same column as its hull |
 | **S** | Strength | 1 | 0–14 | Set from the card; a rung down for every night without a camp, all of it back after one night's sleep |
-| **P** | Pace | 1 hex | 0–14 | Hexes left in this leg — and what you have to beat to run from a monster |
+| **P** | Pace | 1 | 0–14 | Set from the card every round; what is left to spend on the ground this leg. The card's figure, less the ground underfoot, is what you have to beat to run from a monster |
 | **M** | Mana | 1 | 0–14 | The body and every talisman in a slot |
 | **W** ×4 | Wear | 1 | 0–14 | **One ladder per kit slot**, set from the card's W box, down a rung every time the thing is used, walked by a pip |
 
-**Pace** is the board's own: a party counts hexes off a speed table every single round of
-the game and has never had anywhere to count them — set the token at the start of a leg,
-walk it down a rung a hex, halve it for a night leg under a lantern. At zero the leg is
-over and the discovery roll is where you stopped. It is called pace rather than speed
-because strength has the S.
+**Pace** is set off the card like every other track. It used to be the board's own,
+read off a speed table of hexes per leg at the start of each leg, which is why every card
+once printed P 0 — and a player who read the card first, the way the strip invites, saw a
+hero who could not walk. Now the card says how far its figure or vehicle goes in a round
+on easy ground, the token goes there at the start of every round, and each hex entered
+takes its ground's cost off: 1 for grass or a road, 4 for a mountain on foot. That is the
+move-point arithmetic the gear and the peoples were always written in, so "costs 1 less"
+finally means something, and a leg over two kinds of ground is just the sum of its hexes.
+At zero the leg is over and the discovery roll is where you stopped. It is called pace
+rather than speed because strength has the S.
 
 **There is no V.** There was: a sixth column called Vehicle, counting damage on the wagon
 the player was running — printed on every board in the game whether anybody was running one

@@ -42,7 +42,7 @@
     <text x="50" y="539" font-size="18" >One vehicle - any mode, including a wagon or a sled -</text>
     <text x="50" y="561" font-size="18" >is lifted over one impassable hex and set down on the</text>
     <text x="50" y="583" font-size="18" >far side. An airship instead ignores its next wind</text>
-    <text x="50" y="605" font-size="18" >roll and moves at full speed.</text>
+    <text x="50" y="605" font-size="18" >roll and moves at full pace.</text>
   </g>
   <path d="M 48,652.5 H 504" stroke="#1A1714" stroke-width="1.2"/>
   <g font-style="italic" fill="#3D3630">

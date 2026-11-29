@@ -208,29 +208,30 @@ table(
 );
 
 /* ------------------------------------------------------------------- travel */
-say('## Travel speeds — hexes per day leg');
+say('## Pace — what a hex costs');
+say();
+say(travel.pace.round + ' ' + travel.pace.spend);
 say();
 const codes = travel.terrainCodes;
 table(
-  ['Mode', ...codes.map((c) => `**${c}**`)],
-  travel.speeds.modes.map((m) => [m.name, ...codes.map((c) => m.hexesPerDayLeg[c] || '—')])
+  ['Mode', 'Pace', ...codes.map((c) => `**${c}**`), 'Road', 'Rail'],
+  travel.modes.list.map((m) => [m.name, m.pace, ...codes.map((c) => m.hexCost[c] ?? '—'), m.road ?? '—', m.rail ?? '—'])
 );
-say('Overrides: ' + travel.speeds.overrides.map((o) =>
-  `**${o.name}** — ${Object.entries(o.hexesPerDayLeg).map(([m, v]) => `${m} ${v}`).join(', ')}`).join('; ') + '.');
+say('A dash is ground that mode cannot enter. The pace is for a figure or vehicle with no card of its own; a card prints its own. ' + travel.pace.minimum);
 say();
 say('## Night legs');
 say();
 table(
-  ['Light', 'Night speed'],
+  ['Light', 'Night leg'],
   [
     ['None', 'No travel at all, even on a road'],
     ['Torch', '1 hex (2 on a road); spends one use'],
-    ['Lantern', 'Half day speed, rounded up'],
+    ['Lantern', 'Set the pace track again to half your pace, rounded up'],
     ['Owl’s Eye potion', 'As a lantern, for one round'],
   ]
 );
 say('A night leg triggers a second discovery roll with the monster band widened by 1.');
-say('Trains run at night at full speed with a lantern fitted; ships sail at half speed with one rigged.');
+say('Trains run at night at full pace with a lantern fitted; ships sail at half pace with one rigged.');
 say('Caves can only be entered with a lit torch or lantern.');
 say();
 
@@ -827,10 +828,10 @@ for (const cls of items.classes) {
 say('## Transport modes');
 say();
 table(
-  ['Mode', 'Tier', 'Capacity', 'Speed', 'Needs', 'Buy', 'Upkeep', 'Theft risk'],
+  ['Mode', 'Tier', 'Capacity', 'Pace', 'Needs', 'Buy', 'Upkeep', 'Theft risk'],
   transport.modes.map((m) => [
     m.name, m.tier, m.capacity,
-    m.speedOnRoad ? `${m.speed} (${m.speedOnRoad} on road)` : m.speed,
+    travel.modes.list.find((t) => t.id === (m.travels ?? m.id))?.pace ?? '—',
     m.requires === 'none' ? '—' : m.requires, m.buyCost || 'free', m.upkeep, '★'.repeat(m.theftRisk || 0) || '—',
   ])
 );
@@ -838,15 +839,15 @@ table(
 /* ----------------------------------------------------------------- vehicles */
 say('## Vehicle deck');
 say();
-say('**H** is the hull, **C** the bulk of its hold — the two boxes of a vehicle');
-say('card\'s summary strip. A vehicle in play is dealt a player board of its own and');
+say('**H** is the hull, **P** its pace, **C** the bulk of its hold — the boxes of a vehicle');
+say('card\'s summary strip that count. A vehicle in play is dealt a player board of its own and');
 say('run like a player who is not a person: the hull walks that board\'s health');
 say('track, and the cargo and modifications lie in its four kit slots.');
 say();
 table(
-  ['Code', 'Vehicle', 'Kind', 'Cargo', 'Hull', 'Quirk'],
+  ['Code', 'Vehicle', 'Kind', 'Pace', 'Cargo', 'Hull', 'Quirk'],
   vehicles.vehicles.map((v) => [
-    v.cardCode, v.name, v.mode, v.cargoCapacity, v.hull, v.quirk,
+    v.cardCode, v.name, v.mode, v.start.pace, v.cargoCapacity, v.hull, v.quirk,
   ])
 );
 
@@ -898,7 +899,9 @@ say(`most of them decorative. ${rules.conflict.flee.rule} ${rules.conflict.flee.
 say(rules.conflict.flee.cargo);
 say();
 const FASTEST = monsters.monsters.reduce((a, b) => (b.pace > a.pace ? b : a));
-say(`Half the bestiary above cannot be outrun on foot at all, and the P column tops out at`);
+const WALK = [...characters.characters.map((c) => c.start.pace)].sort((a, b) => a - b)[Math.floor(characters.characters.length / 2)];
+const UNRUNNABLE = monsters.monsters.filter((m) => m.pace >= WALK).length;
+say(`${UNRUNNABLE} of the ${monsters.monsters.length} monsters above cannot be outrun by a hero of the commonest pace, ${WALK}, on open ground, and the P column tops out at`);
 say(`**${FASTEST.pace}** — the ${FASTEST.name.toLowerCase()}. That is what puts a road, a horse and a night's sleep`);
 say('into the same decision as a sword.');
 say();
@@ -916,15 +919,15 @@ say('## Character deck');
 say();
 say('The two rows of boxes across the top of every character card: a starting value for');
 say('every track on the player board, in the board\'s own order, then coin. Setting up is');
-say('reading along the strip and placing a marker for each. Hunger, Thirst, Pace and Level');
-say('start at 0 on every card and are left out of the table; Burden is kilograms, and the');
+say('reading along the strip and placing a marker for each. Hunger, Thirst and Level start');
+say('at 0 on every card and are left out of the table; P is the pace the track is set to every round; Burden is kilograms, and the');
 say('purse counts against it like everything else. I is Wisdom, which a task card tests.');
 say();
 table(
-  ['Code', 'Character', 'People', 'Calling', 'H', 'S', 'B', 'C', 'M', 'I', rules.currency.symbol, 'Traits'],
+  ['Code', 'Character', 'People', 'Calling', 'H', 'S', 'B', 'C', 'P', 'M', 'I', rules.currency.symbol, 'Traits'],
   characters.characters.map((c) => [
     c.cardCode, c.name, c.people, c.calling,
-    c.health, c.strength, c.start.burden, c.start.charisma, c.manaCapacity || '—', c.start.wisdom, c.startingGold,
+    c.health, c.strength, c.start.burden, c.start.charisma, c.start.pace, c.manaCapacity || '—', c.start.wisdom, c.startingGold,
     (c.traits || []).join(' '),
   ])
 );

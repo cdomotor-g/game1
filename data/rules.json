@@ -286,14 +286,13 @@
 
   "movement": {
     "landMoveCostDefault": 1,
-    "figureMovePointsPerRound": 4,
     "cargoRequiresRoute": true,
     "legs": {
-      "day": "Every moving figure, party or vehicle gets one day leg per round, at the speed in data/travel.json for its mode and the terrain letter codes it crosses.",
-      "night": "After its day leg a party may push on into the dark - but only with a lit torch or lantern, and slower. Night speeds, and what each light allows, are in data/travel.json.",
+      "day": "Every moving figure, party or vehicle gets one day leg per round. At the start of the round its P track is set to the P on its card, and every hex it enters takes that hex's cost for its mode off the track (data/travel.json pace).",
+      "night": "After its day leg a party may push on into the dark - but only with a lit torch or lantern, and slower. What each light allows is in data/travel.json night.",
       "nightRisk": "A party that travels a night leg makes a second discovery roll where it stops, with the monster band widened by 1. The dark is not neutral."
     },
-    "notes": "Figures (prospectors, merchants, soldiers, characters) use move points. Cargo uses transport modes with capacity and speed - see transport.json. The printed speed table by mode, terrain code and time of day is data/travel.json."
+    "notes": "One way of moving for everything: a pace off a card (or a figure's or a mode's entry when there is no card), spent hex by hex at the cost the ground charges that mode. Figures, characters, cargo and vehicles all move on data/travel.json; transport.json says what a mode carries and costs to keep."
   },
 
   "exploration": {
@@ -387,11 +386,11 @@
     "flee": {
       "$comment": "The option a party has always had, and now the one it has to earn. Fleeing used to be free - withdraw the way you came, lose your discovery roll, done - which made every monster optional and most of them decorative. You have to be FASTER than the thing you are running from, and half the bestiary is faster than a person on foot.",
       "rule": "A party may run only if its pace is GREATER than the monster's. Equal is not greater: a thing that matches you stays with you.",
-      "pace": "The party's pace for the leg it is on - the number on the P track, off travel.json for its mode and the ground. The monster's is printed on its card.",
+      "pace": "The party's RUNNING pace: the P on its card - the lowest in a party on foot, the vehicle's when it is aboard one - not what is left on the track, less 1 for every point the hex it stands on costs above 1 (travel.json pace.running). The monster's is printed on its card.",
       "succeeds": "Withdraw the way you came and end your movement. No discovery roll this leg, and nothing is looted.",
       "refused": "A party that cannot outpace the monster may not decline the fight. It may still befriend it, or offer it something, or die.",
       "cargo": "Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle, whatever its pace.",
-      "$whyNote": "It puts a road, a horse and a night's sleep into the same decision as a sword. A mounted party outruns nearly everything; a party on foot at the end of a hard week has a pace of 2 and outruns a mire strangler and nothing else."
+      "$whyNote": "It puts a road, a horse and a night's sleep into the same decision as a sword. A mounted party outruns nearly everything; a party on foot in the mountains runs at 1 and outruns nothing at all."
     },
     "notes": "One roll, one loser, one wound. Both sides total strength, gear and dice; the lower total loses health equal to the difference; and a tie hurts nobody."
   },

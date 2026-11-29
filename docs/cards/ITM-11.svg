@@ -39,9 +39,9 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="504" font-size="18" >+1 hex on a day leg between two</text>
-    <text x="50" y="526" font-size="18" >settlements printed on it (travel.json</text>
-    <text x="50" y="548" font-size="18" >legs.day).</text>
+    <text x="50" y="504" font-size="18" >+1 pace on a round spent travelling</text>
+    <text x="50" y="526" font-size="18" >between two settlements printed on it</text>
+    <text x="50" y="548" font-size="18" >(travel.json pace).</text>
     <text x="50" y="570" font-size="18" >Once a round, learn the price band of one</text>
     <text x="50" y="592" font-size="18" >commodity family in any settlement it</text>
     <text x="50" y="614" font-size="18" >covers, without going there.</text>

@@ -39,7 +39,7 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="504" font-size="18" >+1 move point for the figure wearing it.</text>
+    <text x="50" y="504" font-size="18" >+1 pace for the figure wearing it.</text>
     <text x="50" y="526" font-size="18" >Made at the tailor: 2 cloth, 1 leather · 3</text>
     <text x="50" y="548" font-size="18" >h.</text>
   </g>

@@ -66,9 +66,9 @@ When a thing goes into a slot, set the pip on the wear ladder beside it to the *
 
 {{fig:plate:vehicle-veh-01,plate:vehicle-veh-05,plate:vehicle-veh-07,plate:vehicle-veh-11,plate:vehicle-veh-13,plate:vehicle-veh-17|One vehicle of each mode: train, ship, caravan, mount, sled and airship}}
 
-A vehicle card is a specific machine — a named engine, a ship with a history, a horse — and it runs on the rules of its **mode**: the capacity, pace, needs, fuel and upkeep in [Trade and the market](09-trade-and-the-market.md) and [The map and travel](08-the-map-and-travel.md). The card prints two numbers, **H** the hull and **C** the bulk its hold takes, and a quirk, and where the card and the mode differ the card wins. Every vehicle is in Annex II, *Vehicles*.
+A vehicle card is a specific machine — a named engine, a ship with a history, a horse — and it runs on the rules of its **mode**: the capacity, pace, needs, fuel and upkeep in [Trade and the market](09-trade-and-the-market.md) and [The map and travel](08-the-map-and-travel.md). The card prints three numbers, **H** the hull, **P** its pace and **C** the bulk its hold takes, and a quirk, and where the card and the mode differ the card wins. Every vehicle is in Annex II, *Vehicles*.
 
-{{fig:card:VEH-04|margin|Gullwing's card: H the hull, C the bulk its hold takes, and a quirk}}
+{{fig:card:VEH-04|margin|Gullwing's card: H the hull, P its pace, C the bulk its hold takes, and a quirk}}
 
 A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a barge at a dock, a ship at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
 

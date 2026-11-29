@@ -93,7 +93,7 @@ window.GAME_DATA = {
         "key": "travel",
         "file": "travel.json",
         "collection": null,
-        "summary": "Travel speeds by mode, terrain code and time of day; night, light and cave rules."
+        "summary": "Pace and what a hex costs it, by mode and terrain code; night, light, wind and cave rules."
       },
       {
         "key": "discovery",
@@ -1136,14 +1136,13 @@ window.GAME_DATA = {
     },
     "movement": {
       "landMoveCostDefault": 1,
-      "figureMovePointsPerRound": 4,
       "cargoRequiresRoute": true,
       "legs": {
-        "day": "Every moving figure, party or vehicle gets one day leg per round, at the speed in data/travel.json for its mode and the terrain letter codes it crosses.",
-        "night": "After its day leg a party may push on into the dark - but only with a lit torch or lantern, and slower. Night speeds, and what each light allows, are in data/travel.json.",
+        "day": "Every moving figure, party or vehicle gets one day leg per round. At the start of the round its P track is set to the P on its card, and every hex it enters takes that hex's cost for its mode off the track (data/travel.json pace).",
+        "night": "After its day leg a party may push on into the dark - but only with a lit torch or lantern, and slower. What each light allows is in data/travel.json night.",
         "nightRisk": "A party that travels a night leg makes a second discovery roll where it stops, with the monster band widened by 1. The dark is not neutral."
       },
-      "notes": "Figures (prospectors, merchants, soldiers, characters) use move points. Cargo uses transport modes with capacity and speed - see transport.json. The printed speed table by mode, terrain code and time of day is data/travel.json."
+      "notes": "One way of moving for everything: a pace off a card (or a figure's or a mode's entry when there is no card), spent hex by hex at the cost the ground charges that mode. Figures, characters, cargo and vehicles all move on data/travel.json; transport.json says what a mode carries and costs to keep."
     },
     "exploration": {
       "tilesFaceDownAtStart": true,
@@ -1272,11 +1271,11 @@ window.GAME_DATA = {
       "flee": {
         "$comment": "The option a party has always had, and now the one it has to earn. Fleeing used to be free - withdraw the way you came, lose your discovery roll, done - which made every monster optional and most of them decorative. You have to be FASTER than the thing you are running from, and half the bestiary is faster than a person on foot.",
         "rule": "A party may run only if its pace is GREATER than the monster's. Equal is not greater: a thing that matches you stays with you.",
-        "pace": "The party's pace for the leg it is on - the number on the P track, off travel.json for its mode and the ground. The monster's is printed on its card.",
+        "pace": "The party's RUNNING pace: the P on its card - the lowest in a party on foot, the vehicle's when it is aboard one - not what is left on the track, less 1 for every point the hex it stands on costs above 1 (travel.json pace.running). The monster's is printed on its card.",
         "succeeds": "Withdraw the way you came and end your movement. No discovery roll this leg, and nothing is looted.",
         "refused": "A party that cannot outpace the monster may not decline the fight. It may still befriend it, or offer it something, or die.",
         "cargo": "Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle, whatever its pace.",
-        "$whyNote": "It puts a road, a horse and a night's sleep into the same decision as a sword. A mounted party outruns nearly everything; a party on foot at the end of a hard week has a pace of 2 and outruns a mire strangler and nothing else."
+        "$whyNote": "It puts a road, a horse and a night's sleep into the same decision as a sword. A mounted party outruns nearly everything; a party on foot in the mountains runs at 1 and outruns nothing at all."
       },
       "notes": "One roll, one loser, one wound. Both sides total strength, gear and dice; the lower total loses health equal to the difference; and a tie hurts nobody."
     },
@@ -7392,7 +7391,7 @@ window.GAME_DATA = {
     ]
   },
   "transport": {
-    "$comment": "Moving commodities between towns. Capacity is in bulk points; speed is tiles per round. Cargo in transit sits on the board as a token and can be robbed.",
+    "$comment": "Moving commodities between towns. Capacity is in bulk points. How far a mode goes is not here: its pace and what each hex costs it are travel.json modes, under the same id, the one home of movement - a porter walks, so it moves as on-foot. Cargo in transit sits on the board as a token and can be robbed.",
     "version": "0.1.0",
     "modes": [
       {
@@ -7401,7 +7400,7 @@ window.GAME_DATA = {
         "tier": 1,
         "summary": "A worker with a sack. Free, slow, and barely worth it - but it is what you have in round one.",
         "capacity": 3,
-        "speed": 2,
+        "travels": "on-foot",
         "requires": "none",
         "buyCost": 0,
         "effortToLoad": 1,
@@ -7420,10 +7419,8 @@ window.GAME_DATA = {
         "id": "cart",
         "name": "Cart",
         "tier": 1,
-        "summary": "The workhorse. Doubles its speed on roads.",
+        "summary": "The workhorse. Triples its reach on a road.",
         "capacity": 8,
-        "speed": 2,
-        "speedOnRoad": 4,
         "requires": "none",
         "buyCost": 35,
         "effortToLoad": 1,
@@ -7440,7 +7437,7 @@ window.GAME_DATA = {
         "upgrade": {
           "commodity": "horse",
           "qty": 1,
-          "effect": "+1 speed while the horse is hitched"
+          "effect": "+1 pace while the horse is hitched"
         },
         "craft": {
           "building": "carpenter",
@@ -7459,7 +7456,7 @@ window.GAME_DATA = {
         "upkeep": 0,
         "theftRisk": 2,
         "waterCapable": false,
-        "notes": "Hitch a horse to raise speed by 1."
+        "notes": "Hitch a horse to raise its pace by 1."
       },
       {
         "id": "caravan",
@@ -7467,8 +7464,6 @@ window.GAME_DATA = {
         "tier": 2,
         "summary": "Several carts moving together. Slower to assemble, much harder to rob.",
         "capacity": 24,
-        "speed": 2,
-        "speedOnRoad": 3,
         "requires": "road",
         "buyCost": 120,
         "effortToLoad": 3,
@@ -7485,7 +7480,7 @@ window.GAME_DATA = {
         "upgrade": {
           "commodity": "horse",
           "qty": 2,
-          "effect": "+1 speed while the horses are hitched"
+          "effect": "+1 pace while the horses are hitched"
         },
         "upkeep": 2,
         "theftRisk": 1,
@@ -7499,7 +7494,6 @@ window.GAME_DATA = {
         "tier": 2,
         "summary": "River and lake freight. Cheap per unit, and it goes where the water goes.",
         "capacity": 30,
-        "speed": 3,
         "requires": "dock",
         "buyCost": 110,
         "effortToLoad": 2,
@@ -7538,7 +7532,6 @@ window.GAME_DATA = {
         "tier": 3,
         "summary": "Sea freight between harbours. The cheapest bulk movement in the game once the harbours exist.",
         "capacity": 60,
-        "speed": 4,
         "requires": "harbour",
         "buyCost": 280,
         "effortToLoad": 4,
@@ -7585,7 +7578,6 @@ window.GAME_DATA = {
         "tier": 3,
         "summary": "Rail freight between depots. Fast, huge, and it only runs where you laid the track.",
         "capacity": 80,
-        "speed": 6,
         "requires": "rail-depot",
         "buyCost": 350,
         "effortToLoad": 3,
@@ -7630,7 +7622,6 @@ window.GAME_DATA = {
         "tier": 2,
         "summary": "A team in harness and a load on runners. The only thing that crosses tundra faster than it crosses grass.",
         "capacity": 10,
-        "speed": 3,
         "requires": "none",
         "buyCost": 90,
         "effortToLoad": 2,
@@ -7669,7 +7660,6 @@ window.GAME_DATA = {
         "tier": 4,
         "summary": "A gasbag, a gondola and a great deal of nerve. It goes over everything - and it is at the mercy of the wind.",
         "capacity": 18,
-        "speed": 5,
         "requires": "none",
         "buyCost": 520,
         "effortToLoad": 3,
@@ -7714,10 +7704,10 @@ window.GAME_DATA = {
       }
     ],
     "routes": {
-      "$comment": "A route is a chain of tiles between two towns. Cargo moves along it at the mode's speed, spending the tile move cost.",
+      "$comment": "A route is a chain of tiles between two towns. Cargo moves along it on its mode's pace, spending what each hex costs that mode (travel.json).",
       "rules": [
         "A route must start and end at a town, and each tile in it must be passable by the chosen mode.",
-        "Carts and caravans halve their tile costs on road tiles. Trains ignore tile costs entirely but need rail on every tile.",
+        "A road hex costs a cart or a caravan 1, whatever lies under it. A train pays 1 a hex of rail and may enter nothing else.",
         "Cargo in transit is a token on the board. It is visible to all players and can be targeted by theft events and by raids.",
         "Arriving cargo is added to the destination town's stockpile during the Production Tick phase - if there is no room, it spoils.",
         "A route crossing a water tile needs a bridge, or the cargo must change to a water mode at a dock or harbour."
@@ -7727,7 +7717,7 @@ window.GAME_DATA = {
       {
         "id": "prospector",
         "name": "Prospector",
-        "movePoints": 4,
+        "pace": 4,
         "cost": 40,
         "summary": "Flips face-down tiles and surveys deposits. Carries a surveyor's kit.",
         "carries": 1
@@ -7735,7 +7725,7 @@ window.GAME_DATA = {
       {
         "id": "merchant",
         "name": "Merchant",
-        "movePoints": 4,
+        "pace": 4,
         "cost": 60,
         "summary": "Trades with any player whose merchant or trading house is in or adjacent to the same town. Removes the market spread wherever it stands.",
         "carries": 4
@@ -7743,7 +7733,7 @@ window.GAME_DATA = {
       {
         "id": "soldier",
         "name": "Soldier",
-        "movePoints": 3,
+        "pace": 3,
         "cost": 30,
         "summary": "Fights, escorts caravans, garrisons towns. Eats 1 food per round whether it fights or not.",
         "carries": 2
@@ -7751,9 +7741,8 @@ window.GAME_DATA = {
       {
         "id": "hero",
         "name": "Hero",
-        "movePoints": 5,
         "cost": 0,
-        "summary": "One per player, free at setup. Carries potions and equipment, rolls an extra combat die, and never starves. A character card from data/characters.json gives the hero a name, a face, and the summary strip every other number is read off.",
+        "summary": "One per player, free at setup. Carries potions and equipment, rolls an extra combat die, and never starves. A character card from data/characters.json gives the hero a name, a face, and the summary strip every other number is read off - its pace among them.",
         "carries": 3,
         "unique": true
       }
@@ -9863,7 +9852,7 @@ window.GAME_DATA = {
         "wear": 5,
         "story": "Heavy wool, a deep hood, and a hem turned up and restitched by two different owners. It does not make anybody walk faster; it makes them stop less, which the road cannot tell apart.",
         "effects": [
-          "+1 move point for the figure wearing it."
+          "+1 pace for the figure wearing it."
         ]
       },
       {
@@ -9987,7 +9976,7 @@ window.GAME_DATA = {
         "story": "Fitted to one body and worth a farm. It turns a blade and it turns an arrow, and it turns a running man into a walking one.",
         "effects": [
           "+3 to your battle total.",
-          "-1 move point, which is also -1 pace when you are running from something.",
+          "-1 pace, which is also -1 when you are running from something.",
           "Wears 1 per round of battle."
         ],
         "armour": 3,
@@ -10353,7 +10342,7 @@ window.GAME_DATA = {
         "effects": [
           "+3 to your battle total.",
           "Roll a third blue die and keep the best two.",
-          "-1 move point. Two hands: no shield.",
+          "-1 pace. Two hands: no shield.",
           "Worth 1 victory point at game end.",
           "Wears 1 per round of battle."
         ],
@@ -10681,7 +10670,7 @@ window.GAME_DATA = {
         "wear": 6,
         "story": "Four sheets sewn into a folding case, copied off a merchant house's road book. The coast is careful, the interior optimistic, and three of its towns have changed hands.",
         "effects": [
-          "+1 hex on a day leg between two settlements printed on it (travel.json legs.day).",
+          "+1 pace on a round spent travelling between two settlements printed on it (travel.json pace).",
           "Once a round, learn the price band of one commodity family in any settlement it covers, without going there.",
           "Wears 1 for every round it is unfolded."
         ]
@@ -10710,7 +10699,7 @@ window.GAME_DATA = {
         "wear": 8,
         "story": "A lodestone needle on a pin under glass, in a copper case that shuts with a click you can hear across a camp. It says not where you are, but which way you have been walking.",
         "effects": [
-          "A night leg under a lantern runs at full day speed rather than half (travel.json night.lantern).",
+          "A night leg under a lantern runs on your full pace rather than half (travel.json night.lantern).",
           "Its extra discovery roll is made at the ordinary monster band (rules.json movement.legs.nightRisk).",
           "Wears 1 for every night leg it steers."
         ]
@@ -10939,7 +10928,7 @@ window.GAME_DATA = {
         "baseValue": 140,
         "massKg": 0.25,
         "effects": [
-          "Double one figure's move points, or move one cargo token its full speed again this round."
+          "Double one figure's pace, or give one cargo token its full pace again, this round."
         ]
       },
       {
@@ -11225,7 +11214,7 @@ window.GAME_DATA = {
         "wear": 1,
         "uses": 2,
         "effects": [
-          "Travel one night leg at torch speed - see travel.json.",
+          "Travel one night leg by torchlight - see travel.json.",
           "Enter a cave.",
           "Each night leg or cave visit spends one use; at zero it is gone."
         ]
@@ -11251,7 +11240,7 @@ window.GAME_DATA = {
         "massKg": 0.75,
         "wear": 8,
         "effects": [
-          "Travel night legs at lantern speed - see travel.json.",
+          "Travel night legs by lantern light, at half pace - see travel.json.",
           "Explore caves without spending uses.",
           "Does not wear out, but it can be lost, sold or stolen like any item."
         ]
@@ -11405,12 +11394,12 @@ window.GAME_DATA = {
     ]
   },
   "travel": {
-    "$comment": "The travel-speed table: hexes per leg, by mode of travel, terrain letter code and time of day. This is the printed table a player reads at the table - one row per mode, one column per terrain code from terrain.json. It is hand-tuned rather than derived, because 'a horse is fast on grass and useless on a scree slope' is a judgement, not an equation. A speed of 0 means that mode cannot cross that terrain at all without a road.",
+    "$comment": "How far things go. Every figure and vehicle has a PACE - the P on its card, or its mode's below - and every hex it enters costs some of it, by mode of travel and terrain letter code. The cost table is hand-tuned rather than derived, because 'a horse is fast on grass and useless on a scree slope' is a judgement, not an equation.",
     "version": "0.1.0",
     "legs": {
-      "$comment": "A round gives every moving figure, party or vehicle one DAY leg. A NIGHT leg is optional extra movement immediately after, and it needs light. rules.json movement.legs states when; this file states how fast.",
-      "day": "Move up to the listed speed, hex by hex; each hex entered must have a listed speed above 0 for your mode (or a road/rail).",
-      "night": "Only with a lit torch or lantern. Speeds below. A night leg triggers a second discovery roll with the monster band widened by 1."
+      "$comment": "A round gives every moving figure, party or vehicle one DAY leg, on the pace set at the start of the round. A NIGHT leg is optional extra movement immediately after, and it needs light. rules.json movement.legs states when; this file states how far.",
+      "day": "Set the P track from the card and spend it hex by hex, at the cost for your mode and each hex's ground (pace, below).",
+      "night": "Only with a lit torch or lantern, after the day leg. What each light allows is below. A night leg triggers a second discovery roll with the monster band widened by 1."
     },
     "terrainCodes": [
       "G",
@@ -11425,168 +11414,190 @@ window.GAME_DATA = {
       "S",
       "O"
     ],
-    "speeds": {
-      "$comment": "Hexes per day leg. Columns follow terrainCodes: G grassland, F forest, H hills, M mountain, B marsh, T tundra, D desert, R river, L lake, S shallow water, O deep water. The four water columns are 0 for every land mode: a river or a lake stops a cart the way the sea does, and the way across one is a bridge, where the road row rules instead. The road and rail rows override the terrain underneath: on a road use the road number whatever the ground; on rail a train moves at the rail number and nothing else moves at all.",
-      "modes": [
+    "pace": {
+      "$comment": "Pace is a NUMBER ON A CARD and the ground is what it costs to spend it. It used to be the other way round: a table of hexes per leg by mode and ground, and a P box printed 0 on every card because the number only existed once you had looked the ground up. That table could not pace a leg across two kinds of ground, and none of the gear - boots, rope, a cloak, a dwarf's feet - could be applied to it, because all of them were already written as costs (review R-02, proposal P-02). So the card says how far a figure or a vehicle goes in a round on easy ground, and every hex entered takes its cost off the P track. The old table is exactly reproduced on one kind of ground: a pace divided by a cost is the hexes the table used to print.",
+      "round": "At the start of each round set the P track to the P on the card in the recess - a character's for a hero, a vehicle's for a vehicle. A party on foot moves together on the LOWEST P among its figures. A figure aboard a vehicle does not spend its own pace: the vehicle's board does the walking.",
+      "spend": "Every hex entered takes its cost off the P track: the cost for your way of travelling on that hex's ground, in the table below. You may not enter a hex that costs more pace than you have left, nor one whose cost is a dash - except that a hex costing more than your whole pace may be entered as the whole of a leg, begun with a full track, so a slow walker can still climb a mountain in a day. When the track reaches 0, or you choose to stop, the leg is over - roll for discovery where you stopped.",
+      "road": "A road hex costs 1 whatever lies under it, for any mode with a road cost. This is what a road is for.",
+      "minimum": "Nothing makes a hex cost less than 1. Gear and traits that say 'costs 1 less' stop there.",
+      "noCard": "A figure or vehicle with no card of its own - a hired prospector, a porter, a cart bought from the carpenter - moves on the pace its own entry gives: a figure's in transport.json figures, a mode's here.",
+      "running": "Running from a monster compares a RUNNING pace with the monster's P: your full P, not what is left on the track, less 1 for every point the hex you stand on costs above 1. The ground you have to run over is the ground you are on."
+    },
+    "modes": {
+      "$comment": "One row per way of travelling. `pace` is that mode's P for a figure or vehicle with no card of its own - a vehicle card prints its own and the card wins. `hexCost` is the pace a hex of each ground takes; null is a dash, ground that mode cannot enter at all. Columns follow terrainCodes. The on-foot row IS terrain.json moveCost - validate-data holds them together - so a walker pays exactly what a terrain says it costs to enter.",
+      "list": [
         {
           "id": "on-foot",
           "name": "On Foot",
-          "hexesPerDayLeg": {
-            "G": 4,
+          "pace": 4,
+          "hexCost": {
+            "G": 1,
             "F": 2,
             "H": 2,
-            "M": 1,
-            "B": 1,
+            "M": 4,
+            "B": 3,
             "T": 2,
             "D": 2,
-            "R": 0,
-            "L": 0,
-            "S": 0,
-            "O": 0
-          }
+            "R": null,
+            "L": null,
+            "S": null,
+            "O": null
+          },
+          "road": 1,
+          "note": "A hero walks on the P of their character card; 4 is for anybody on foot with no card or figure entry of their own."
         },
         {
           "id": "mounted",
           "name": "Mounted",
-          "hexesPerDayLeg": {
-            "G": 6,
-            "F": 2,
-            "H": 3,
-            "M": 1,
-            "B": 1,
-            "T": 3,
-            "D": 3,
-            "R": 0,
-            "L": 0,
-            "S": 0,
-            "O": 0
+          "pace": 6,
+          "hexCost": {
+            "G": 1,
+            "F": 3,
+            "H": 2,
+            "M": 6,
+            "B": 6,
+            "T": 2,
+            "D": 2,
+            "R": null,
+            "L": null,
+            "S": null,
+            "O": null
           },
-          "note": "Requires a horse - a horse commodity ridden, or a horse vehicle card."
+          "road": 1,
+          "note": "Requires a horse - a horse commodity ridden (pace 6), or a horse vehicle card, which prints its own. A horse is quick in the open and no better than a walker among trees, on a scree slope or in a bog."
         },
         {
           "id": "cart",
           "name": "Cart",
-          "hexesPerDayLeg": {
-            "G": 3,
-            "F": 1,
-            "H": 1,
-            "M": 0,
-            "B": 0,
-            "T": 1,
-            "D": 2,
-            "R": 0,
-            "L": 0,
-            "S": 0,
-            "O": 0
-          }
+          "pace": 6,
+          "hexCost": {
+            "G": 2,
+            "F": 6,
+            "H": 6,
+            "M": null,
+            "B": null,
+            "T": 6,
+            "D": 3,
+            "R": null,
+            "L": null,
+            "S": null,
+            "O": null
+          },
+          "road": 1
         },
         {
           "id": "caravan",
           "name": "Caravan",
-          "hexesPerDayLeg": {
+          "pace": 4,
+          "hexCost": {
             "G": 2,
-            "F": 1,
-            "H": 1,
-            "M": 0,
-            "B": 0,
-            "T": 1,
+            "F": 4,
+            "H": 4,
+            "M": null,
+            "B": null,
+            "T": 4,
             "D": 2,
-            "R": 0,
-            "L": 0,
-            "S": 0,
-            "O": 0
-          }
+            "R": null,
+            "L": null,
+            "S": null,
+            "O": null
+          },
+          "road": 1
         },
         {
           "id": "barge",
           "name": "Barge",
-          "hexesPerDayLeg": {
-            "G": 0,
-            "F": 0,
-            "H": 0,
-            "M": 0,
-            "B": 0,
-            "T": 0,
-            "D": 0,
-            "R": 3,
-            "L": 3,
-            "S": 3,
-            "O": 0
+          "pace": 3,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": 1,
+            "L": 1,
+            "S": 1,
+            "O": null
           }
         },
         {
           "id": "ship",
           "name": "Ship",
-          "hexesPerDayLeg": {
-            "G": 0,
-            "F": 0,
-            "H": 0,
-            "M": 0,
-            "B": 0,
-            "T": 0,
-            "D": 0,
-            "R": 0,
-            "L": 0,
-            "S": 3,
-            "O": 5
-          }
+          "pace": 5,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": null,
+            "L": null,
+            "S": 2,
+            "O": 1
+          },
+          "note": "Shallow water is shoals, sandbars and a leadsman in the bows: half the pace of open sea."
         },
         {
           "id": "sled",
           "name": "Sled",
-          "hexesPerDayLeg": {
-            "G": 1,
-            "F": 1,
+          "pace": 5,
+          "hexCost": {
+            "G": 5,
+            "F": 5,
             "H": 2,
             "M": 2,
             "B": 2,
-            "T": 5,
-            "D": 0,
+            "T": 1,
+            "D": null,
             "R": 2,
             "L": 2,
             "S": 2,
-            "O": 0
+            "O": null
           },
           "note": "Runners want snow and ice. Tundra is its road; frozen marsh, river, lake and shallow water carry it where nothing wheeled will go; on bare grass it is a heavy box being dragged. The water columns count only while a frost is on - see the winter rule below."
         },
         {
           "id": "airship",
           "name": "Airship",
-          "hexesPerDayLeg": {
-            "G": 5,
-            "F": 5,
-            "H": 5,
-            "M": 4,
-            "B": 5,
-            "T": 5,
-            "D": 5,
-            "R": 5,
-            "L": 5,
-            "S": 5,
-            "O": 5
+          "pace": 5,
+          "hexCost": {
+            "G": 1,
+            "F": 1,
+            "H": 1,
+            "M": 1,
+            "B": 1,
+            "T": 1,
+            "D": 1,
+            "R": 1,
+            "L": 1,
+            "S": 1,
+            "O": 1
           },
-          "note": "One number for every terrain, because there is no terrain up there - only the mountain reaches high enough to matter. What an airship pays instead is the wind: see wind, below."
-        }
-      ],
-      "overrides": [
-        {
-          "id": "road",
-          "name": "On a Road",
-          "hexesPerDayLeg": {
-            "on-foot": 5,
-            "mounted": 8,
-            "cart": 6,
-            "caravan": 4
-          },
-          "note": "Whatever the terrain under the road. This is what a road is for."
+          "note": "One cost for every ground, because there is no ground up there. What an airship pays instead is the wind: see wind, below."
         },
         {
-          "id": "rail",
-          "name": "On Rail",
-          "hexesPerDayLeg": {
-            "train": 6
+          "id": "train",
+          "name": "Train",
+          "pace": 6,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": null,
+            "L": null,
+            "S": null,
+            "O": null
           },
-          "note": "Trains only, depot to depot, whatever the terrain. Trains stop rarely - see discovery.json railNote - which quietly makes the train the safest way to cross the map."
+          "rail": 1,
+          "note": "Rail only, depot to depot: a hex of rail costs 1 whatever lies under it, and a train may enter nothing else. Trains stop rarely - see discovery.json railNote - which quietly makes the train the safest way to cross the map."
         }
       ]
     },
@@ -11602,15 +11613,15 @@ window.GAME_DATA = {
         "note": "One hex, two on a road, whatever the mode. Spends one use of the torch."
       },
       "lantern": {
-        "rule": "half day speed, rounded up",
-        "note": "A lantern-lit party moves at half its day speed for the terrain, rounded up. Nothing to spend."
+        "rule": "half your pace, rounded up",
+        "note": "Set the P track again, to half the P on the card rounded up, and spend it hex by hex as by day. Nothing to spend but the lantern's wear."
       },
       "trains": {
-        "rule": "trains run at night at full rail speed if the engine carries a lantern",
+        "rule": "trains run at night at full pace if the engine carries a lantern",
         "note": "Fitted as cargo of 0 bulk. Some vehicle cards carry one already."
       },
       "ships": {
-        "rule": "no night sailing without a lantern rigged; with one, half speed",
+        "rule": "no night sailing without a lantern rigged; with one, half pace",
         "note": null
       },
       "potions": {
@@ -11628,24 +11639,24 @@ window.GAME_DATA = {
         },
         {
           "d6": "2-3",
-          "result": "Contrary. Half speed, rounded down."
+          "result": "Contrary. Half pace, rounded down."
         },
         {
           "d6": "4-5",
-          "result": "Fair. Full speed."
+          "result": "Fair. Full pace."
         },
         {
           "d6": "6",
-          "result": "Following. Full speed +2 hexes."
+          "result": "Following. Full pace +2."
         }
       ],
-      "sweeps": "An airship with a sweep-rig - fixed upper beam, working lower beam, rowed by the crew - treats any Foul or Contrary result as Contrary at full speed instead, at the cost of 1 extra crew fed that round. It cannot beat the wind; it can refuse to be beaten by it.",
+      "sweeps": "An airship with a sweep-rig - fixed upper beam, working lower beam, rowed by the crew - treats any Foul or Contrary result as Contrary at full pace instead, at the cost of 1 extra crew fed that round. It cannot beat the wind; it can refuse to be beaten by it.",
       "spells": "Fair Wind (arcana.json) sets the result to Following without rolling. Stormcall against an airship counts as Foul."
     },
     "winter": {
-      "$comment": "A sled is the first mode in the game whose speeds depend on the season, so the season needs stating somewhere. It is stated here and nowhere else.",
+      "$comment": "A sled is the first mode in the game whose costs depend on the season, so the season needs stating somewhere. It is stated here and nowhere else.",
       "when": "While a Hard Frost card (events.json) is in play, and on any tundra or mountain tile at any time.",
-      "effect": "Marsh, river, lake and shallow water tiles count as frozen: sleds cross them at the listed speed and no other land mode may enter frozen water at all. Barges and ships may not enter a frozen tile.",
+      "effect": "Marsh, river, lake and shallow water tiles count as frozen: sleds cross them at the listed cost and no other land mode may enter frozen water at all. Barges and ships may not enter a frozen tile.",
       "thaw": "When the frost lifts, any sled standing on a marsh or water tile is lost with its cargo. Move it before the round ends."
     },
     "caves": {
@@ -11708,7 +11719,7 @@ window.GAME_DATA = {
       {
         "id": "pirates",
         "name": "Pirates",
-        "summary": "Strength 3. Fight, pay 30% of cargo value, or run - lose half speed on your next leg."
+        "summary": "Strength 3. Fight, pay 30% of cargo value, or run - half pace on your next leg."
       },
       {
         "id": "flotsam",
@@ -12404,7 +12415,7 @@ window.GAME_DATA = {
         "name": "Fair Wind",
         "element": "air",
         "cost": 2,
-        "effect": "+2 hexes on one leg, any mode. A ship gets +3.",
+        "effect": "+2 pace for one round, any mode. A ship gets +3.",
         "story": "Bargemen buy it by the mile and reckon it cheap at the price."
       },
       {
@@ -12467,7 +12478,7 @@ window.GAME_DATA = {
         "name": "Loft",
         "element": "air",
         "cost": 4,
-        "effect": "One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full speed.",
+        "effect": "One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full pace.",
         "story": "Over, not across. What was badly roped on does not come over with it."
       }
     ],
@@ -13152,7 +13163,7 @@ window.GAME_DATA = {
     ]
   },
   "vehicles": {
-    "$comment": "The vehicle deck: named, individual vehicles as cards - seventeen now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, C for the bulk of its hold - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
+    "$comment": "The vehicle deck: named, individual vehicles as cards - seventeen now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, C for the bulk of its hold - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
     "version": "0.1.0",
     "cardIdScheme": {
       "$comment": "Every card in every deck carries a code: a deck prefix, a dash, a two-digit sequence. VEH vehicles, MON monsters, CHR characters, QST quests, TAL talismans, EVT events, ITM items, SPL spells. A revision suffix (VEH-03 v2) marks a reprinted card; unrevised cards carry no suffix. The numbering is this repository's own - anyone forking the game is free to renumber, which is why the code is data, not identity: the id field is the identity.",
@@ -13179,7 +13190,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 7,
           "mana": 0,
           "coin": 0
         },
@@ -13188,7 +13199,7 @@ window.GAME_DATA = {
         "mode": "train",
         "cargoCapacity": 40,
         "hull": 8,
-        "quirk": "+1 hex per leg, and she carries 4 passengers (figures or characters) free among the mail sacks.",
+        "quirk": "She carries 4 passengers (figures or characters) free among the mail sacks.",
         "story": "The pride of the Steppe Line, polished brass and impatience. She has made Vossgard to Brassford in a day and a night, and the fireman has the burns to prove it."
       },
       {
@@ -13199,7 +13210,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 6,
           "mana": 0,
           "coin": 0
         },
@@ -13219,7 +13230,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 6,
           "mana": 0,
           "coin": 0
         },
@@ -13228,7 +13239,7 @@ window.GAME_DATA = {
         "mode": "train",
         "cargoCapacity": 60,
         "hull": 6,
-        "quirk": "Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps, and the journey takes twice as long.",
+        "quirk": "Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps at half pace, rounded up, until she reaches a depot.",
         "story": "The first engine ever to cross the pass, sold on, patched, sold again. Every engineer in the Reach has driven her once and speaks of her the way you speak of a difficult grandmother."
       },
       {
@@ -13239,7 +13250,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 6,
           "mana": 0,
           "coin": 0
         },
@@ -13248,7 +13259,7 @@ window.GAME_DATA = {
         "mode": "ship",
         "cargoCapacity": 30,
         "hull": 8,
-        "quirk": "+1 hex per leg, and she carries a rigged lantern: she may sail night legs at half speed.",
+        "quirk": "She carries a rigged lantern: she may sail night legs at half pace.",
         "story": "A courier sloop built for the packet run, all sail and no patience. She has outrun two storms and one embargo, and her skipper mentions all three before you have sat down."
       },
       {
@@ -13259,7 +13270,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13279,7 +13290,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13299,7 +13310,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 4,
           "mana": 0,
           "coin": 0
         },
@@ -13308,7 +13319,7 @@ window.GAME_DATA = {
         "mode": "caravan",
         "cargoCapacity": 28,
         "hull": 8,
-        "quirk": "Desert-wise: crosses desert at 2 hexes per leg, and hazard results in desert cost her nothing.",
+        "quirk": "Desert-wise: a desert hex costs her 1, and hazard results in desert cost her nothing.",
         "story": "Forty years of the Kholvar crossing, water butts strapped three deep. The Column has never lost a wagon to the sand, and its masters intend to be buried saying so."
       },
       {
@@ -13319,7 +13330,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 4,
           "mana": 0,
           "coin": 0
         },
@@ -13328,7 +13339,7 @@ window.GAME_DATA = {
         "mode": "caravan",
         "cargoCapacity": 20,
         "hull": 6,
-        "quirk": "Broad marsh-rigged wheels: may cross marsh at 1 hex per leg, which no other wheeled thing can do at all.",
+        "quirk": "Broad marsh-rigged wheels: a marsh hex costs her 4, where no other wheeled thing may enter marsh at all.",
         "story": "Wide-wheeled, willow-sprung, waterproofed with fen pitch. The Fenway crews sell the safe road through the Mirewash, and the toll is knowing which tussocks are lying."
       },
       {
@@ -13339,7 +13350,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 4,
           "mana": 0,
           "coin": 0
         },
@@ -13348,7 +13359,7 @@ window.GAME_DATA = {
         "mode": "caravan",
         "cargoCapacity": 24,
         "hull": 7,
-        "quirk": "Hill-country teams: crosses hills at 2 hexes per leg.",
+        "quirk": "Hill-country teams: a hills hex costs her 2.",
         "story": "Ox-teams bred in the highlands, drivers born in the wagons. The Wagonrow takes the upland road the maps advise against and arrives, insufferably, early."
       },
       {
@@ -13359,7 +13370,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 7,
           "mana": 0,
           "coin": 0
         },
@@ -13368,7 +13379,7 @@ window.GAME_DATA = {
         "mode": "mounted",
         "cargoCapacity": 2,
         "hull": 4,
-        "quirk": "+1 hex on grassland legs. The fastest honest thing on four legs in the Reach.",
+        "quirk": "The fastest honest thing on four legs in the Reach: no other horse has her pace.",
         "story": "A racing bay out of the Vossgard studs, all nerves and speed. She has carried three riders to fame and thrown two of them at the finish."
       },
       {
@@ -13379,7 +13390,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 6,
           "mana": 0,
           "coin": 0
         },
@@ -13388,7 +13399,7 @@ window.GAME_DATA = {
         "mode": "mounted",
         "cargoCapacity": 3,
         "hull": 5,
-        "quirk": "Ignores tundra penalties and forages for herself: no feed, ever.",
+        "quirk": "A tundra hex costs her 1, and she forages for herself: no feed, ever.",
         "story": "Shaggy, short-legged, unimpressed. The steppe pony has carried the mail through three winters that killed better-looking horses, and her opinion of better-looking horses is on record."
       },
       {
@@ -13399,7 +13410,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 6,
           "mana": 0,
           "coin": 0
         },
@@ -13419,7 +13430,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13428,7 +13439,7 @@ window.GAME_DATA = {
         "mode": "sled",
         "cargoCapacity": 10,
         "hull": 5,
-        "quirk": "Nine dogs and a lead bitch called Drum. +2 hexes on any tundra leg, and the team smells a crevasse: ignore the first hazard result of every journey.",
+        "quirk": "Nine dogs and a lead bitch called Drum. +2 pace on any round begun on tundra, and the team smells a crevasse: ignore the first hazard result of every journey.",
         "story": "Eight in the traces, one spare running loose, and Drum out front deciding what the driver meant. She has brought two drivers home unconscious on the load and takes the view that this is the arrangement."
       },
       {
@@ -13439,7 +13450,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13448,7 +13459,7 @@ window.GAME_DATA = {
         "mode": "ship",
         "cargoCapacity": 70,
         "hull": 11,
-        "quirk": "Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 hexes and no wind roll at all. Her battened sails take no damage from storms.",
+        "quirk": "Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 pace and no wind roll at all. Her battened sails take no damage from storms.",
         "story": "Five battened sails the colour of dried blood, a squat iron funnel amidships, and a hull built in sealed compartments so a holed one is an inconvenience rather than a funeral. She came the long way round the southern ocean and her master has never once explained why."
       },
       {
@@ -13459,7 +13470,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13479,7 +13490,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13499,7 +13510,7 @@ window.GAME_DATA = {
           "charisma": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0,
+          "pace": 5,
           "mana": 0,
           "coin": 0
         },
@@ -13508,13 +13519,13 @@ window.GAME_DATA = {
         "mode": "airship",
         "cargoCapacity": 14,
         "hull": 7,
-        "quirk": "Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full speed, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it.",
+        "quirk": "Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it.",
         "story": "Havik Coalbrand drew the rig on the back of a timetable: fix the top spar, hinge the bottom one, and let eight strong people row the air. It looks absurd, it sounds like a mill, and it is the only airship in the Reach that has ever kept an appointment in a headwind."
       }
     ]
   },
   "characters": {
-    "$comment": "The character deck: named adventurers a player's hero figure can be. Each player deals or picks one at setup; the card gives the hero a face, a summary of their numbers and a story.\n\nCard layout: name and card code at the top, then a SUMMARY STRIP across the card - one lettered box per number, the letter the same one the player board's track carries, so H 10 on the card and the H track on the board are obviously the same thing. The strip prints the MAXIMUM and nothing else: there is no bar to walk on a card any more, because the board took the walking over and a card in a recess is a card whose edges you cannot reach. Under the strip the portrait runs the full width the frame allows, and the story sits low.\n\nThe strip is two rows: a starting value for every track on the player board (health, strength, burden, charisma, thirst, pace, mana, wisdom, level, renown) and then coin. `start` holds the ones a character has no field of their own for; the rest are read off health, strength, manaCapacity and startingGold. Burden is a printed number of kilograms - not a sum - and the coin in the purse counts against it like everything else (rules.json carrying.coin). Thirst starts at 0, and so does pace; level and renown start at 0 on the card and at whatever the character record sheet says for a hero who has played before (rules.json career), which is set when a leg begins. DEFENCE has gone off the strip along with the to-hit roll it existed to shift: a battle is one opposed total now (rules.json conflict.battle), and what a character brings to it besides strength is the gear in their kit slots. A character at 0 health is carried to the nearest settlement and mends only under medical aid (rules.json rest); a character at 0 strength does not fight and carries nothing, and one night's sleep puts all of it back. Art prompts in docs/art/prompts/characters.md.",
+    "$comment": "The character deck: named adventurers a player's hero figure can be. Each player deals or picks one at setup; the card gives the hero a face, a summary of their numbers and a story.\n\nCard layout: name and card code at the top, then a SUMMARY STRIP across the card - one lettered box per number, the letter the same one the player board's track carries, so H 10 on the card and the H track on the board are obviously the same thing. The strip prints the MAXIMUM and nothing else: there is no bar to walk on a card any more, because the board took the walking over and a card in a recess is a card whose edges you cannot reach. Under the strip the portrait runs the full width the frame allows, and the story sits low.\n\nThe strip is two rows: a starting value for every track on the player board (health, strength, burden, charisma, thirst, pace, mana, wisdom, level, renown) and then coin. `start` holds the ones a character has no field of their own for; the rest are read off health, strength, manaCapacity and startingGold. Burden is a printed number of kilograms - not a sum - and the coin in the purse counts against it like everything else (rules.json carrying.coin). Thirst starts at 0; level and renown start at 0 on the card and at whatever the character record sheet says for a hero who has played before (rules.json career). PACE is the hexes of easy ground the hero walks in a round - the P track is set to it at the start of every round and each hex entered takes its cost off (travel.json pace). It used to print 0 here, because the number was read off a table of the ground once a leg began; the card now carries it and the ground is what it costs to spend. DEFENCE has gone off the strip along with the to-hit roll it existed to shift: a battle is one opposed total now (rules.json conflict.battle), and what a character brings to it besides strength is the gear in their kit slots. A character at 0 health is carried to the nearest settlement and mends only under medical aid (rules.json rest); a character at 0 strength does not fight and carries nothing, and one night's sleep puts all of it back. Art prompts in docs/art/prompts/characters.md.",
     "version": "0.3.0",
     "characters": [
       {
@@ -13526,7 +13537,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 5
         },
         "cardCode": "CHR-01",
         "name": "Corin Vale",
@@ -13554,7 +13565,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 3
         },
         "cardCode": "CHR-02",
         "name": "Berga Understone",
@@ -13582,7 +13593,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 5
         },
         "cardCode": "CHR-03",
         "name": "Sylvae of the Duskmere",
@@ -13609,7 +13620,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 3
         },
         "cardCode": "CHR-04",
         "name": "Tilly Goodbarrel",
@@ -13635,7 +13646,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 5
         },
         "cardCode": "CHR-05",
         "name": "Ruk of the Red Road",
@@ -13663,7 +13674,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-06",
         "name": "Doctor Elspeth Marrow",
@@ -13691,7 +13702,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 3
         },
         "cardCode": "CHR-07",
         "name": "Havik Coalbrand",
@@ -13717,7 +13728,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 3
         },
         "cardCode": "CHR-08",
         "name": "Old Mother Keswick",
@@ -13746,7 +13757,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 5
         },
         "cardCode": "CHR-09",
         "name": "Odysseus",
@@ -13775,7 +13786,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-10",
         "name": "Eurylochus",
@@ -13805,7 +13816,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-11",
         "name": "Polites",
@@ -13833,7 +13844,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-12",
         "name": "Perimedes",
@@ -13863,7 +13874,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 5
         },
         "cardCode": "CHR-13",
         "name": "Elpenor",
@@ -13891,7 +13902,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-14",
         "name": "Antiphus",
@@ -13921,7 +13932,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 5
         },
         "cardCode": "CHR-15",
         "name": "Telemachus",
@@ -13950,7 +13961,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 3
         },
         "cardCode": "CHR-16",
         "name": "Penelope",
@@ -13979,7 +13990,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-17",
         "name": "Eumaeus",
@@ -14008,7 +14019,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-18",
         "name": "Nausicaa",
@@ -14037,7 +14048,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-19",
         "name": "Circe",
@@ -14067,7 +14078,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 3
         },
         "cardCode": "CHR-20",
         "name": "Calypso",
@@ -14095,7 +14106,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 6
         },
         "cardCode": "CHR-21",
         "name": "Athena",
@@ -14125,7 +14136,7 @@ window.GAME_DATA = {
           "level": 0,
           "hunger": 0,
           "thirst": 0,
-          "pace": 0
+          "pace": 4
         },
         "cardCode": "CHR-22",
         "name": "Antinous",
@@ -15134,7 +15145,7 @@ window.GAME_DATA = {
         "effortHours": 6,
         "baseValue": 160,
         "massKg": 40,
-        "effect": "+2 hexes on any leg run with the wind - which at sea means any leg that is not into a storm. Cancel the bonus in a Storms at Sea round: the spinnaker is the first thing struck, and a skipper who leaves it up loses it.",
+        "effect": "+2 pace on any leg run with the wind - which at sea means any leg that is not into a storm. Cancel the bonus in a Storms at Sea round: the spinnaker is the first thing struck, and a skipper who leaves it up loses it.",
         "story": "An enormous belly of dyed cloth flown from the bow, and the reason the western packet run is a day and a half rather than three. Setting it is a two-person job; getting it down in a squall is a four-person job, and the fourth person is usually the one who wanted it up."
       },
       {
@@ -15168,7 +15179,7 @@ window.GAME_DATA = {
         "effortHours": 9,
         "baseValue": 240,
         "massKg": 120,
-        "effect": "A fixed upper beam and a hinged lower one down each flank, worked by the crew: treat any Foul or Contrary wind roll as Contrary at full speed, for 1 extra crew fed that round. It cannot beat the wind - it can refuse to be beaten by it.",
+        "effect": "A fixed upper beam and a hinged lower one down each flank, worked by the crew: treat any Foul or Contrary wind roll as Contrary at full pace, for 1 extra crew fed that round. It cannot beat the wind - it can refuse to be beaten by it.",
         "story": "Sail is a wing when there is wind and a bedsheet when there is not. Hinge the bottom spar, put eight strong people on the handles, and the bedsheet becomes an oar. It sounds like a mill and looks like a lunatic's drawing, and it is the reason the Vossgard mail arrives in a headwind."
       },
       {
@@ -15285,7 +15296,7 @@ window.GAME_DATA = {
         "effortHours": 5,
         "baseValue": 130,
         "massKg": 70,
-        "effect": "Shod runners that swap for the wheels in an hour. While the winter rule in travel.json is in force the vehicle moves at sled speeds; the rest of the year it is 70 kg of steel in the bed and does nothing at all.",
+        "effect": "Shod runners that swap for the wheels in an hour. While the winter rule in travel.json is in force the vehicle pays sled costs; the rest of the year it is 70 kg of steel in the bed and does nothing at all.",
         "story": "The Varl wagonrows carry them from the first frost, and unbolt them the week the thaw starts - a week early, every year, and every year somebody argues."
       },
       {
@@ -15352,7 +15363,7 @@ window.GAME_DATA = {
         "effortHours": 0,
         "baseValue": 0,
         "massKg": 0,
-        "effect": "+2 hexes on every day leg, whatever the mode and whatever the ground. An airship instead re-rolls one wind roll per journey.",
+        "effect": "+2 pace every round, whatever the mode and whatever the ground. An airship instead re-rolls one wind roll per journey.",
         "story": "Four mana of moving air laid along the axle, the keel, the rail or the traces, depending on what you are enchanting and how patient the alchemist is. The oldest and most-copied binding in the book, and still the one every carter asks for first."
       },
       {
@@ -17770,14 +17781,16 @@ window.GAME_DATA = {
         "covers": {
           "value": 8,
           "paths": [
-            "monsters.monsters[].pace"
+            "monsters.monsters[].pace",
+            "characters.characters[].start.pace",
+            "vehicles.vehicles[].start.pace"
           ],
-          "note": "Mounted on a road - the fastest anything crosses country in a day leg (travel.json speeds.overrides road) - and, on the same number, the storm roc, which is why nobody on foot has ever got away from one."
+          "note": "The storm roc, which is why nobody on foot has ever got away from one. The fastest card a player can set it from is a horse or a train at 7, and a Fair Wind or a Fleetfoot Binding on top of that still lands on the board."
         },
-        "walks": "Set it at the start of a leg to the speed in travel.json for the mode and the ground, then walk it down a rung per hex entered. Halve it for a night leg under a lantern; a torch buys one hex, two on a road.",
+        "walks": "Set it at the start of every round to the P on the card in the recess, then walk it down by what each hex entered costs - 1 on open grass or a road, more on harder ground (travel.json pace). For a night leg under a lantern set it again to half the P, rounded up; a torch buys one hex, two on a road.",
         "atZero": "The leg is over. Roll for discovery where you stopped.",
-        "note": "The one track that is not a number off a card. A party counts hexes every single round of the game and has had nowhere to count them, which is what a board is for. It rules in verdigris - the ground you cross - so it cannot be mistaken for harm or for a rating at a glance. It is called pace rather than speed because strength has the S.",
-        "rule": "travel.json speeds, rules.json movement.legs"
+        "note": "Set off the card like every other track: the P box is how far its figure or vehicle goes in a round on easy ground. It printed 0 once, when the number was read off a table of the ground at the start of a leg; now the card says how fast and the ground says what it costs. A party spends pace every single round of the game and has had nowhere to count it, which is what a board is for. It rules in verdigris - the ground you cross - so it cannot be mistaken for harm or for a rating at a glance. It is called pace rather than speed because strength has the S.",
+        "rule": "travel.json pace, rules.json movement.legs"
       },
       {
         "id": "mana",
@@ -17912,6 +17925,8 @@ window.GAME_DATA = {
         "monsters.monsters[].health",
         "monsters.monsters[].strength",
         "monsters.monsters[].pace",
+        "characters.characters[].start.pace",
+        "vehicles.vehicles[].start.pace",
         "monsters.monsters[].manaYield",
         "vehicles.vehicles[].hull",
         "items.items[].manaCapacity",

@@ -34,43 +34,48 @@ A table playing on loose hex tiles instead of a drawn map deals them face down, 
 
 A figure is a piece that moves rather than works. Your **hero** is the figure your character card belongs to, one per player, free at setup. The other three are bought in the Actions phase at a town of yours and appear on its hex:
 
-| Figure | Costs | Does |
-| --- | --- | --- |
-| Prospector | {{transport.figures[id=prospector].cost}} coin | Surveys deposits and plans routes; carries the surveyor's kit |
-| Merchant | {{transport.figures[id=merchant].cost}} coin | Trades without the spread wherever it stands, and reaches other players' merchants and trading houses |
-| Soldier | {{transport.figures[id=soldier].cost}} coin | Fights, escorts, garrisons; eats every round whether it fights or not |
+| Figure | Costs | Pace | Does |
+| --- | --- | --- | --- |
+| Prospector | {{transport.figures[id=prospector].cost}} coin | {{transport.figures[id=prospector].pace}} | Surveys deposits and plans routes; carries the surveyor's kit |
+| Merchant | {{transport.figures[id=merchant].cost}} coin | {{transport.figures[id=merchant].pace}} | Trades without the spread wherever it stands, and reaches other players' merchants and trading houses |
+| Soldier | {{transport.figures[id=soldier].cost}} coin | {{transport.figures[id=soldier].pace}} | Fights, escorts, garrisons; eats every round whether it fights or not |
 
-Figures that travel together are a **party**, and a party moves as one at the pace of its slowest member. A vehicle carries figures as passengers where its card says so.
+Figures that travel together are a **party**, and a party moves as one on the pace of its slowest member. A vehicle carries figures as passengers where its card says so.
 
 ## Legs
 
-{{fig:plate:vehicle-veh-10,plate:vehicle-veh-07,plate:vehicle-veh-05,plate:vehicle-veh-03,plate:vehicle-veh-17|Mounted, caravan, ship, train and airship; each mode has its own pace on each ground.}}
+{{fig:plate:vehicle-veh-10,plate:vehicle-veh-07,plate:vehicle-veh-05,plate:vehicle-veh-03,plate:vehicle-veh-17|Mounted, caravan, ship, train and airship; each card prints its pace, and each mode pays its own cost for each ground.}}
 
-Every moving figure, party or vehicle gets one **day leg** a round, in the Actions phase. How far it goes is its **pace**: the number of hexes for its mode of travel on the ground it is crossing, read from the travel table. Set the P track on the board to that number at the start of the leg and walk it down one rung for every hex entered; at 0 the leg is over.
+Every moving figure, party or vehicle gets one **day leg** a round, in the Actions phase. At the start of the round, set the P track to the **pace** on the card in the recess: your character's, or a vehicle's on that vehicle's own board. Pace is how many hexes of easy ground it covers in a round.
 
-| Mode | On foot | Mounted | Cart | Caravan | Barge | Ship | Sled | Airship |
+A party on foot moves together on the lowest pace among its figures. A figure aboard a vehicle spends none of its own pace; the vehicle's board does the walking. Anything with no card of its own moves on the pace its mode is given in the table below, and a hired figure on the pace in its entry above.
+
+Every hex you enter takes its **cost** off the P track: the cost for your way of travelling on that hex's ground, from the table. You may not enter a hex that costs more than you have left, with one exception: a hex that costs more than your whole pace may be entered as the whole of a leg, begun with a full track. A hero of pace 3 can still climb a mountain; it takes the day. When the track reaches 0, or you choose to stop, the leg is over.
+
+| Ground | On foot | Mounted | Cart | Caravan | Barge | Ship | Sled | Airship |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Grassland | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.G}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.G}} | {{travel.speeds.modes[id=cart].hexesPerDayLeg.G}} | {{travel.speeds.modes[id=caravan].hexesPerDayLeg.G}} | — | — | {{travel.speeds.modes[id=sled].hexesPerDayLeg.G}} | {{travel.speeds.modes[id=airship].hexesPerDayLeg.G}} |
-| Forest | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.F}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.F}} | {{travel.speeds.modes[id=cart].hexesPerDayLeg.F}} | {{travel.speeds.modes[id=caravan].hexesPerDayLeg.F}} | — | — | {{travel.speeds.modes[id=sled].hexesPerDayLeg.F}} | {{travel.speeds.modes[id=airship].hexesPerDayLeg.F}} |
-| Hills | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.H}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.H}} | {{travel.speeds.modes[id=cart].hexesPerDayLeg.H}} | {{travel.speeds.modes[id=caravan].hexesPerDayLeg.H}} | — | — | {{travel.speeds.modes[id=sled].hexesPerDayLeg.H}} | {{travel.speeds.modes[id=airship].hexesPerDayLeg.H}} |
-| Mountain | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.M}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.M}} | — | — | — | — | {{travel.speeds.modes[id=sled].hexesPerDayLeg.M}} | {{travel.speeds.modes[id=airship].hexesPerDayLeg.M}} |
-| Marsh | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.B}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.B}} | — | — | — | — | {{travel.speeds.modes[id=sled].hexesPerDayLeg.B}} | {{travel.speeds.modes[id=airship].hexesPerDayLeg.B}} |
-| Tundra | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.T}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.T}} | {{travel.speeds.modes[id=cart].hexesPerDayLeg.T}} | {{travel.speeds.modes[id=caravan].hexesPerDayLeg.T}} | — | — | {{travel.speeds.modes[id=sled].hexesPerDayLeg.T}} | {{travel.speeds.modes[id=airship].hexesPerDayLeg.T}} |
-| Desert | {{travel.speeds.modes[id=on-foot].hexesPerDayLeg.D}} | {{travel.speeds.modes[id=mounted].hexesPerDayLeg.D}} | {{travel.speeds.modes[id=cart].hexesPerDayLeg.D}} | {{travel.speeds.modes[id=caravan].hexesPerDayLeg.D}} | — | — | — | {{travel.speeds.modes[id=airship].hexesPerDayLeg.D}} |
-| River, lake | — | — | — | — | {{travel.speeds.modes[id=barge].hexesPerDayLeg.R}} | — | frozen only | {{travel.speeds.modes[id=airship].hexesPerDayLeg.R}} |
-| Shallow water | — | — | — | — | {{travel.speeds.modes[id=barge].hexesPerDayLeg.S}} | {{travel.speeds.modes[id=ship].hexesPerDayLeg.S}} | frozen only | {{travel.speeds.modes[id=airship].hexesPerDayLeg.S}} |
-| Deep water | — | — | — | — | — | {{travel.speeds.modes[id=ship].hexesPerDayLeg.O}} | — | {{travel.speeds.modes[id=airship].hexesPerDayLeg.O}} |
-| On a road | {{travel.speeds.overrides[id=road].hexesPerDayLeg.on-foot}} | {{travel.speeds.overrides[id=road].hexesPerDayLeg.mounted}} | {{travel.speeds.overrides[id=road].hexesPerDayLeg.cart}} | {{travel.speeds.overrides[id=road].hexesPerDayLeg.caravan}} | — | — | — | — |
+| **Pace with no card** | {{travel.modes.list[id=on-foot].pace}} | {{travel.modes.list[id=mounted].pace}} | {{travel.modes.list[id=cart].pace}} | {{travel.modes.list[id=caravan].pace}} | {{travel.modes.list[id=barge].pace}} | {{travel.modes.list[id=ship].pace}} | {{travel.modes.list[id=sled].pace}} | {{travel.modes.list[id=airship].pace}} |
+| Grassland | {{travel.modes.list[id=on-foot].hexCost.G}} | {{travel.modes.list[id=mounted].hexCost.G}} | {{travel.modes.list[id=cart].hexCost.G}} | {{travel.modes.list[id=caravan].hexCost.G}} | — | — | {{travel.modes.list[id=sled].hexCost.G}} | {{travel.modes.list[id=airship].hexCost.G}} |
+| Forest | {{travel.modes.list[id=on-foot].hexCost.F}} | {{travel.modes.list[id=mounted].hexCost.F}} | {{travel.modes.list[id=cart].hexCost.F}} | {{travel.modes.list[id=caravan].hexCost.F}} | — | — | {{travel.modes.list[id=sled].hexCost.F}} | {{travel.modes.list[id=airship].hexCost.F}} |
+| Hills | {{travel.modes.list[id=on-foot].hexCost.H}} | {{travel.modes.list[id=mounted].hexCost.H}} | {{travel.modes.list[id=cart].hexCost.H}} | {{travel.modes.list[id=caravan].hexCost.H}} | — | — | {{travel.modes.list[id=sled].hexCost.H}} | {{travel.modes.list[id=airship].hexCost.H}} |
+| Mountain | {{travel.modes.list[id=on-foot].hexCost.M}} | {{travel.modes.list[id=mounted].hexCost.M}} | — | — | — | — | {{travel.modes.list[id=sled].hexCost.M}} | {{travel.modes.list[id=airship].hexCost.M}} |
+| Marsh | {{travel.modes.list[id=on-foot].hexCost.B}} | {{travel.modes.list[id=mounted].hexCost.B}} | — | — | — | — | {{travel.modes.list[id=sled].hexCost.B}} | {{travel.modes.list[id=airship].hexCost.B}} |
+| Tundra | {{travel.modes.list[id=on-foot].hexCost.T}} | {{travel.modes.list[id=mounted].hexCost.T}} | {{travel.modes.list[id=cart].hexCost.T}} | {{travel.modes.list[id=caravan].hexCost.T}} | — | — | {{travel.modes.list[id=sled].hexCost.T}} | {{travel.modes.list[id=airship].hexCost.T}} |
+| Desert | {{travel.modes.list[id=on-foot].hexCost.D}} | {{travel.modes.list[id=mounted].hexCost.D}} | {{travel.modes.list[id=cart].hexCost.D}} | {{travel.modes.list[id=caravan].hexCost.D}} | — | — | — | {{travel.modes.list[id=airship].hexCost.D}} |
+| River, lake | — | — | — | — | {{travel.modes.list[id=barge].hexCost.R}} | — | {{travel.modes.list[id=sled].hexCost.R}}, frozen only | {{travel.modes.list[id=airship].hexCost.R}} |
+| Shallow water | — | — | — | — | {{travel.modes.list[id=barge].hexCost.S}} | {{travel.modes.list[id=ship].hexCost.S}} | {{travel.modes.list[id=sled].hexCost.S}}, frozen only | {{travel.modes.list[id=airship].hexCost.S}} |
+| Deep water | — | — | — | — | — | {{travel.modes.list[id=ship].hexCost.O}} | — | {{travel.modes.list[id=airship].hexCost.O}} |
+| On a road | {{travel.modes.list[id=on-foot].road}} | {{travel.modes.list[id=mounted].road}} | {{travel.modes.list[id=cart].road}} | {{travel.modes.list[id=caravan].road}} | — | — | — | — |
 
-A dash is ground that mode cannot enter at all. Mounted travel needs a horse, either the commodity ridden or a horse card. A train runs only on rail, depot to depot, at {{travel.speeds.overrides[id=rail].hexesPerDayLeg.train}} hexes a leg whatever the ground. On a road, use the road number whatever lies under it. A dwarf crosses mountain and hills a hex cheaper, an elf forest, and a party with a coil of rope hills and mountain; a travelling cloak, a staff, a map between two printed settlements, and a Fair Wind each add to a leg as their cards say.
+A dash is ground that mode cannot enter at all. Mounted travel needs a horse, either the commodity ridden or a horse card, and a horse card prints its own pace. A train runs only on rail, depot to depot, and a hex of rail costs it {{travel.modes.list[id=train].rail}} whatever the ground; a train card prints its pace and one with no card has {{travel.modes.list[id=train].pace}}. On a road, use the road cost whatever lies under it.
 
-> **Open.** The table gives a pace for each kind of ground, and not for a leg that crosses more than one kind. Until it does, a leg is paced by the slowest ground it enters.
+Gear and peoples change the cost of ground. A dwarf pays 1 less for mountain and hills, and an elf pays 1 for forest. Boots take 1 off marsh and mountain, and a party with a coil of rope pays 1 less for hills and mountain. A travelling cloak, a staff, a map between two printed settlements and a Fair Wind each add pace as their cards say. Nothing makes a hex cost less than 1.
 
 Every hex a leg enters that carries another player's road or rail pays that player a toll, below. When the leg ends, roll for discovery where you stopped — [Discovery and encounters](11-discovery.md).
 
 ### Night legs
 
-{{fig:plate:item-torch,plate:item-lantern|A torch spends its one use; a lantern takes a wear and goes half the day pace.}}
+{{fig:plate:item-torch,plate:item-lantern|A torch spends its one use; a lantern takes a wear and goes on half your pace.}}
 
 After its day leg a party may push on into the dark, and only with a light in hand:
 
@@ -78,11 +83,11 @@ After its day leg a party may push on into the dark, and only with a light in ha
 | --- | --- |
 | None | No travel at all, even on a road |
 | A torch | {{travel.night.torch.hexesPerNightLeg}} hex, or {{travel.night.torch.hexesOnRoad}} on a road, whatever the mode. The torch's one use is spent |
-| A lantern | Half the day pace, rounded up; the lantern takes 1 wear |
-| A lantern and a compass | The full day pace, and the second discovery roll is made at the ordinary monster band |
+| A lantern | Set the P track again to half your pace, rounded up, and spend it as by day; the lantern takes 1 wear |
+| A lantern and a compass | Your full pace, and the second discovery roll is made at the ordinary monster band |
 | An Owl's Eye potion | As a lantern, for one round |
 
-A train with a lantern fitted runs at night at full speed; a ship with one rigged sails at half. A night leg is never free: where it ends the party makes a second discovery roll with the monster band widened by 1, and every figure in it loses 1 strength for the night without a camp (below).
+A train with a lantern fitted runs at night on its full pace; a ship with one rigged sails on half. A night leg is never free: where it ends the party makes a second discovery roll with the monster band widened by 1, and every figure in it loses 1 strength for the night without a camp (below).
 
 ### Caves
 
@@ -94,13 +99,13 @@ A discovery roll on hills or mountain can leave a **cave mouth** on the hex. A p
 
 {{fig:plate:vehicle-veh-16,plate:modification-sweep-rig,plate:spell-fair-wind|An airship, a sweep rig and a Fair Wind; the last two change the wind roll.}}
 
-An airship pays no heed to the ground and every heed to the wind. Roll a d6 before each of its day legs: on a 1 the wind is foul and the ship moves 1 hex in a direction the player on your left chooses; on a 2 or 3 it is contrary and the ship makes half pace, rounded down; on a 4 or 5 full pace; on a 6 full pace and 2 hexes more. A sweep rig, a Fair Wind and an Aeronaut's Draught each change that roll as their cards say.
+An airship pays no heed to the ground and every heed to the wind. Roll a d6 before each of its day legs: on a 1 the wind is foul and the ship moves 1 hex in a direction the player on your left chooses; on a 2 or 3 it is contrary and the ship sets half its pace, rounded down; on a 4 or 5 its full pace; on a 6 its full pace and 2 more. A sweep rig, a Fair Wind and an Aeronaut's Draught each change that roll as their cards say.
 
 ### Winter
 
 {{fig:plate:event-hard-frost,plate:vehicle-veh-13|Under a Hard Frost the water freezes and only a sled team crosses it.}}
 
-While a Hard Frost card is in play, and on tundra and mountain at any time, marsh, river, lake and shallow water are frozen. A sled crosses frozen water at the pace in the table; no other land mode may enter it, and no barge or ship may. When the frost lifts, a sled standing on a marsh or a water hex is lost with its cargo, so move it before the round ends.
+While a Hard Frost card is in play, and on tundra and mountain at any time, marsh, river, lake and shallow water are frozen. A sled crosses frozen water at the cost in the table; no other land mode may enter it, and no barge or ship may. When the frost lifts, a sled standing on a marsh or a water hex is lost with its cargo, so move it before the round ends.
 
 ## Roads, rail and bridges
 
@@ -108,7 +113,7 @@ While a Hard Frost card is in play, and on tundra and mountain at any time, mars
 
 A road, a rail line or a bridge is built onto a hex rather than into a town, and it belongs to the player who paid for it for the rest of the game. Lay a route token along the hex's edge as it is finished; the token is the record, and an unmarked road belongs to nobody.
 
-- A **road** costs {{buildings.buildings[id=road].cost[0].qty}} stone and {{buildings.buildings[id=road].buildPoints}} build points a hex. Carts may use it, and everything on it moves at the road pace.
+- A **road** costs {{buildings.buildings[id=road].cost[0].qty}} stone and {{buildings.buildings[id=road].buildPoints}} build points a hex. Carts may use it, and a road hex costs anything on it 1.
 - A **rail line** costs {{buildings.buildings[id=rail].cost[0].qty}} steel and {{buildings.buildings[id=rail].cost[1].qty}} lumber and {{buildings.buildings[id=rail].buildPoints}} build points a hex, and you must own a steelworks. Only trains use it, and they board and leave it at a rail depot. Every hex of rail scores {{buildings.buildings[id=rail].victoryPointsPerTile}} victory point as it is laid.
 - A **bridge** costs {{buildings.buildings[id=bridge].cost[0].qty}} stone, {{buildings.buildings[id=bridge].cost[1].qty}} lumber, {{buildings.buildings[id=bridge].cost[2].qty}} ironware and {{buildings.buildings[id=bridge].buildPoints}} build points, and carries a road or a rail across one river, lake or shallow-water hex. Deep water is never bridged.
 

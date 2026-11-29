@@ -27,9 +27,9 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 {{fig:terrain:grassland,terrain:forest,terrain:hills,terrain:mountain,terrain:marsh|The five grounds a figure pays move points to enter, dearest last.}}
 
-**The rule.** A figure moves on move points: {{rules.movement.figureMovePointsPerRound}} by default, or the number printed for its kind — a hero {{transport.figures[id=hero].movePoints}}, a soldier {{transport.figures[id=soldier].movePoints}}. Set the P track to that number at the start of the leg. Entering a hex costs its ground's move cost — grassland {{terrain.terrains[id=grassland].moveCost}}, forest {{terrain.terrains[id=forest].moveCost}}, hills {{terrain.terrains[id=hills].moveCost}}, mountain {{terrain.terrains[id=mountain].moveCost}}, marsh {{terrain.terrains[id=marsh].moveCost}} — or 1 on a road whatever lies under it, and a leg that stays on a road is a point longer. Gear and traits that say "cost 1 less", "+1 move point" and "minimum 1" apply to these numbers as written. A vehicle moves on the travel table, hexes a leg for its mode and the ground, and a party aboard one moves as the vehicle does.
+**Adopted.** This proposal is now the rule in *The map and travel*, and R-02 is marked Corrected. As adopted it went one step past what was proposed here: vehicles do not keep the old table either. Every card prints a pace, from {{characters.characters[id=berga-understone].start.pace}} for a dwarf to {{vehicles.vehicles[id=bay-courser].start.pace}} for the Bay Courser; the P track is set to it at the start of every round; every hex takes its ground's cost for that mode off the track; and a figure or vehicle with no card moves on its mode's pace — {{travel.modes.list[id=on-foot].pace}} on foot, {{travel.modes.list[id=cart].pace}} for a cart.
 
-**The data.** The on-foot row of the travel table is already this rule tabulated; the mounted row becomes a mount's move points and a forest cost for a mount. The *Open* note in the travel chapter goes.
+**The data.** `characters.json` and `vehicles.json` print `start.pace`; `travel.json` holds a `pace` block and a `modes` table of pace and hex costs in place of hexes per leg, its on-foot row held to `terrain.json` move costs by the validator; `transport.json` figures carry a pace and the modes carry none of their own.
 
 ### P-03 · Muster (R-03)
 

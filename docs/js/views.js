@@ -15,6 +15,8 @@
 
   let open = () => {};           // set by app.js — opens the detail drawer
   const setOpener = (fn) => { open = fn; };
+  /* A transport mode's pace and costs live in travel.json under the same id (or the id it `travels` as). */
+  const travelOf = (m) => ((D.raw.travel && D.raw.travel.modes && D.raw.travel.modes.list) || []).find((t) => t.id === (m.travels || m.id));
 
   const state = { filters: {} };
 
@@ -413,14 +415,14 @@
       pageHead('Transport & trade', 'Capacity is in bulk points, speed in tiles per round. The packaging travels with the cargo and comes back with the empty vehicle.'),
       el('div.table-wrap', el('div.panel', el('table', [
         el('thead', el('tr', [
-          el('th', 'Mode'), el('th.num', 'Capacity'), el('th.num', 'Speed'), el('th', 'Needs'),
+          el('th', 'Mode'), el('th.num', 'Capacity'), el('th.num', 'Pace'), el('th', 'Needs'),
           el('th.num', 'Buy'), el('th.num', 'Upkeep'), el('th.num', 'Theft'),
         ])),
         el('tbody', D.modes.map((m) =>
           el('tr', { style: 'cursor:pointer', onclick: () => open('mode', m.id) }, [
             el('td', [el('strong', m.name), el('div.card-sub', m.summary)]),
             el('td.num', String(m.capacity)),
-            el('td.num', m.speedOnRoad ? `${m.speed} (${m.speedOnRoad} on road)` : String(m.speed)),
+            el('td.num', String(travelOf(m)?.pace ?? '—')),
             el('td', m.requires === 'none' ? '—' : D.name('building', m.requires) || m.requires),
             el('td.num', m.buyCost ? `${m.buyCost}${R.currency.symbol}` : '—'),
             el('td.num', String(m.upkeep)),
@@ -433,7 +435,7 @@
         el('div.panel', [
           el('h3', 'Figures'),
           el('div.linklist', D.figures.map((f) =>
-            el('div.linkrow', { style: 'cursor:default' }, [el('strong', f.name), ` — ${f.movePoints} move, carries ${f.carries}`, el('div.lr-sub', f.summary)])
+            el('div.linkrow', { style: 'cursor:default' }, [el('strong', f.name), f.pace ? ` — pace ${f.pace}, carries ${f.carries}` : ` — pace off the character card, carries ${f.carries}`, el('div.lr-sub', f.summary)])
           )),
         ]),
       ]),
@@ -544,6 +546,7 @@
           pill(`health ${c.health}`, 'bad'),
           pill(`strength ${c.strength}`),
           pill(`burden ${c.start.burden} kg`),
+          pill(`pace ${c.start.pace}`),
           pill(`${c.startingGold}${R.currency.symbol} to start`),
           c.manaCapacity ? pill(`mana ${c.manaCapacity}`, 'accent') : null,
         ])
@@ -551,6 +554,7 @@
       ...section('Vehicles', 'Specific machines with a history; transport modes are the generic rules they run on.', q(D.vehicles).map((v) =>
         deckCard('vehicle', v, v.quirk, [
           pill(D.name('mode', v.mode) || UI.titleize(v.mode)),
+          pill(`pace ${v.start.pace}`),
           pill(`cargo ${v.cargoCapacity}`),
           pill(`hull ${v.hull}`, 'bad'),
         ])
@@ -1360,6 +1364,7 @@
         el('h4', 'The card'),
         el('div.deflist', [
           el('dt', 'Hull'), el('dd', `${v.hull} — the H of its summary strip, walked on the health track of its own player board`),
+          el('dt', 'Pace'), el('dd', `${v.start.pace} — the P its board's pace track is set to every round; each hex takes what its ground costs a ${(D.name('mode', v.mode) || v.mode).toLowerCase()}`),
           el('dt', 'Cargo'), el('dd', `${v.cargoCapacity} bulk — capacity bar, right edge`),
         ]),
         el('p.prose', `A vehicle whose damage bar fills is wrecked: cargo spills onto the hex, and salvage is whoever reaches it first.`),
@@ -1384,7 +1389,8 @@
           el('dt', `${R.currency.symbol} — gold`), el('dd', `${c.startingGold} to start.`),
           el('dt', 'B — burden'), el('dd', `${c.start.burden} kg still to take on, counting down as things are picked up.`),
           el('dt', 'C — charisma'), el('dd', `${c.start.charisma}. Added to a roll to befriend a monster.`),
-          el('dt', 'F, T, P'), el('dd', 'Hunger and thirst start at 0 and climb every round: eat to bring hunger down, drink to bring thirst down. Pace is set when a leg starts.'),
+          el('dt', 'P — pace'), el('dd', `${c.start.pace}. Set the pace track to it at the start of every round; each hex walked takes its ground's cost off.`),
+          el('dt', 'F, T'), el('dd', 'Hunger and thirst start at 0 and climb every round: eat to bring hunger down, drink to bring thirst down.'),
           el('dt', 'I — wisdom'), el('dd', `${c.start.wisdom}. What a task card tests; drink takes it down until the next sleep.`),
           el('dt', 'L — level'), el('dd', `0 on a first road. A returning hero starts where their character record sheet says: level ${R.level.from} to ${R.level.to}, ${R.level.toTop} deeds from bottom to top.`),
           ...(c.manaNote ? [el('dt', 'Note'), el('dd', c.manaNote)] : []),
@@ -1500,7 +1506,7 @@
         el('h4', 'Numbers'),
         el('div.deflist', [
           el('dt', 'Capacity'), el('dd', `${m.capacity} bulk`),
-          el('dt', 'Speed'), el('dd', m.speedOnRoad ? `${m.speed} tiles (${m.speedOnRoad} on road)` : `${m.speed} tiles`),
+          el('dt', 'Pace'), el('dd', travelOf(m) ? `${travelOf(m).pace}${travelOf(m).road ? ', a road hex costs 1' : ''}${m.travels ? ` (travels ${travelOf(m).name.toLowerCase()})` : ''}` : '—'),
           el('dt', 'Needs'), el('dd', m.requires === 'none' ? '—' : D.name('building', m.requires) || m.requires),
           el('dt', 'Loading'), el('dd', `${m.effortToLoad}h`),
           el('dt', 'Upkeep'), el('dd', `${m.upkeep}${R.currency.symbol} / round`),

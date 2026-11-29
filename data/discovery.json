@@ -13,7 +13,7 @@
     { "id": "cave-mouth", "name": "Cave Mouth", "summary": "Place a cave tile on the hex. A party with a lit torch or lantern may enter, now or any later visit - entering resolves one draw on the cave table." },
     { "id": "quest-omen", "name": "Omen", "summary": "Something stranger than the road. Draw the top card of the quest deck; accept it or put it on the bottom." },
     { "id": "hazard", "name": "Hazard", "summary": "A washed-out track, a sand-slip, rotten ice. The leg ends here. Each character takes 1 damage unless the party discards a rope or lets a tool take 4 wear." },
-    { "id": "pirates", "name": "Pirates", "summary": "Strength 3. Fight, pay 30% of cargo value, or run - lose half speed on your next leg." },
+    { "id": "pirates", "name": "Pirates", "summary": "Strength 3. Fight, pay 30% of cargo value, or run - half pace on your next leg." },
     { "id": "flotsam", "name": "Flotsam", "summary": "A wreck, or the leavings of one. Gain 2 bulk of a random commodity - roll on the commodity reference, rerolling livestock." },
     { "id": "hoard", "name": "Hoard", "summary": "Something laired here once, and left in a hurry. Gain 20 coin and one item card dealt from the item deck." }
   ],

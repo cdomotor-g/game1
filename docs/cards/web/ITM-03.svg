@@ -39,7 +39,7 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="504" font-size="18" >Travel one night leg at torch speed - see</text>
+    <text x="50" y="504" font-size="18" >Travel one night leg by torchlight - see</text>
     <text x="50" y="526" font-size="18" >travel.json.</text>
     <text x="50" y="548" font-size="18" >Enter a cave.</text>
     <text x="50" y="570" font-size="18" >Each night leg or cave visit spends one</text>

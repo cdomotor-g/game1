@@ -138,32 +138,35 @@ travel and discovery tables below.
 | **S** | Shallow Water | boat | — | — | fish | — |
 | **O** | Deep Water | boat | — | — | fish | — |
 
-## Travel speeds — hexes per day leg
+## Pace — what a hex costs
 
-| Mode | **G** | **F** | **H** | **M** | **B** | **T** | **D** | **R** | **L** | **S** | **O** |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| On Foot | 4 | 2 | 2 | 1 | 1 | 2 | 2 | — | — | — | — |
-| Mounted | 6 | 2 | 3 | 1 | 1 | 3 | 3 | — | — | — | — |
-| Cart | 3 | 1 | 1 | — | — | 1 | 2 | — | — | — | — |
-| Caravan | 2 | 1 | 1 | — | — | 1 | 2 | — | — | — | — |
-| Barge | — | — | — | — | — | — | — | 3 | 3 | 3 | — |
-| Ship | — | — | — | — | — | — | — | — | — | 3 | 5 |
-| Sled | 1 | 1 | 2 | 2 | 2 | 5 | — | 2 | 2 | 2 | — |
-| Airship | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+At the start of each round set the P track to the P on the card in the recess - a character's for a hero, a vehicle's for a vehicle. A party on foot moves together on the LOWEST P among its figures. A figure aboard a vehicle does not spend its own pace: the vehicle's board does the walking. Every hex entered takes its cost off the P track: the cost for your way of travelling on that hex's ground, in the table below. You may not enter a hex that costs more pace than you have left, nor one whose cost is a dash - except that a hex costing more than your whole pace may be entered as the whole of a leg, begun with a full track, so a slow walker can still climb a mountain in a day. When the track reaches 0, or you choose to stop, the leg is over - roll for discovery where you stopped.
 
-Overrides: **On a Road** — on-foot 5, mounted 8, cart 6, caravan 4; **On Rail** — train 6.
+| Mode | Pace | **G** | **F** | **H** | **M** | **B** | **T** | **D** | **R** | **L** | **S** | **O** | Road | Rail |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| On Foot | 4 | 1 | 2 | 2 | 4 | 3 | 2 | 2 | — | — | — | — | 1 | — |
+| Mounted | 6 | 1 | 3 | 2 | 6 | 6 | 2 | 2 | — | — | — | — | 1 | — |
+| Cart | 6 | 2 | 6 | 6 | — | — | 6 | 3 | — | — | — | — | 1 | — |
+| Caravan | 4 | 2 | 4 | 4 | — | — | 4 | 2 | — | — | — | — | 1 | — |
+| Barge | 3 | — | — | — | — | — | — | — | 1 | 1 | 1 | — | — | — |
+| Ship | 5 | — | — | — | — | — | — | — | — | — | 2 | 1 | — | — |
+| Sled | 5 | 5 | 5 | 2 | 2 | 2 | 1 | — | 2 | 2 | 2 | — | — | — |
+| Airship | 5 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | — | — |
+| Train | 6 | — | — | — | — | — | — | — | — | — | — | — | — | 1 |
+
+A dash is ground that mode cannot enter. The pace is for a figure or vehicle with no card of its own; a card prints its own. Nothing makes a hex cost less than 1. Gear and traits that say 'costs 1 less' stop there.
 
 ## Night legs
 
-| Light | Night speed |
+| Light | Night leg |
 | --- | --- |
 | None | No travel at all, even on a road |
 | Torch | 1 hex (2 on a road); spends one use |
-| Lantern | Half day speed, rounded up |
+| Lantern | Set the pace track again to half your pace, rounded up |
 | Owl’s Eye potion | As a lantern, for one round |
 
 A night leg triggers a second discovery roll with the monster band widened by 1.
-Trains run at night at full speed with a lantern fitted; ships sail at half speed with one rigged.
+Trains run at night at full pace with a lantern fitted; ships sail at half pace with one rigged.
 Caves can only be entered with a lit torch or lantern.
 
 ## Discovery tables — d20, roll where the leg ends
@@ -825,7 +828,7 @@ Protects against weather and event penalties.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tunic | tailor | 1 cloth | 2 | 26 | 0.5 kg | 3 | Ignore the first -1 weather effort penalty each round. |
 | Winter Coat | tailor | 2 cloth + 2 wool | 3 | 60 | 1.5 kg | 5 | Immune to Hard Frost. No tundra or mountain effort penalty. |
-| Travelling Cloak (ITM-07) | tailor | 2 cloth + 1 leather | 3 | 55 | 1 kg | 5 | +1 move point for the figure wearing it. |
+| Travelling Cloak (ITM-07) | tailor | 2 cloth + 1 leather | 3 | 55 | 1 kg | 5 | +1 pace for the figure wearing it. |
 | Sturdy Boots | tailor | 1 leather | 2 | 30 | 0.75 kg | 4 | Marsh and mountain tiles cost 1 less to move through, minimum 1. |
 | Fine Robes | tailor | 2 fine-cloth + 1 gold | 4 | 180 | 0.75 kg | 3 | A merchant wearing these gets a further 10% on every market sale. Worth 2 victory points at game end. |
 
@@ -837,7 +840,7 @@ Adds its armour number to your battle total. Wears 1 for every round of every ba
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Leather Jerkin (ARM-01) | tailor | 2 leather | 3 | 50 | 2.5 kg | 5 | 1 | +1 to your battle total. Wears 1 per round of battle. At 0 it is a coat. |
 | Chain Mail (ARM-04) | blacksmith | 2 ironware + 1 leather | 5 | 130 | 6 kg | 8 | 2 | +2 to your battle total. Wears 1 per round of battle. |
-| Plate Harness (ARM-05) | blacksmith | 3 steel + 2 leather | 8 | 320 | 12.5 kg | 12 | 3 | +3 to your battle total. -1 move point, which is also -1 pace when you are running from something. Wears 1 per round of battle. |
+| Plate Harness (ARM-05) | blacksmith | 3 steel + 2 leather | 8 | 320 | 12.5 kg | 12 | 3 | +3 to your battle total. -1 pace, which is also -1 when you are running from something. Wears 1 per round of battle. |
 | Helm (ARM-02) | blacksmith | 1 ironware | 2 | 45 | 1.25 kg | 6 | 1 | +1 to your battle total. Wears 1 per round of battle, and a helm that goes at 0 has done its whole job once. |
 | Shield (ARM-03) | carpenter | 1 lumber + 1 ironware | 2 | 40 | 2 kg | 5 | 1 | +1 to your battle total. Wears 1 per round of battle. Boards are cheap - a shield is the thing you expect to replace. |
 
@@ -857,7 +860,7 @@ Adds its battle number to your battle total. Wears 1 for every round of every ba
 | Crossbow (WPN-05) | blacksmith | 1 steel + 2 lumber + 1 rope | 5 | 175 | 2.5 kg | 8 | 3 | +3 to your battle total, and 1 off the other sides armour. Slow: it counts in the first round of a battle and every second round after. In the rounds it is spanning you fight on strength alone. Two hands. Needs a quiver to fight. Wears 1 per round it counts in. |
 | Harpoon | blacksmith | 1 pig-iron + 1 lumber + 2 rope | 3 | 75 | 2 kg | 5 | 1 | +1 to your battle total, and +3 instead against any water-element monster or anything bigger than a horse. The line holds it: a struck monster cannot flee, and neither can you while it holds. It breaks on a d6 roll of 1 each round. Two hands. +1 output on Fish. Wears 1 per round of battle. |
 | Dirk | blacksmith | 1 pig-iron | 2 | 35 | 0.4 kg | 5 | 1 | +1 to your battle total. Carried out of sight: bandits, tolls and confiscations never take it, and it is not lost when a character falls. Wears 1 per round of battle. |
-| Greatsword | blacksmith | 3 steel + 1 leather | 7 | 340 | 2 kg | 11 | 3 | +3 to your battle total. Roll a third blue die and keep the best two. -1 move point. Two hands: no shield. Worth 1 victory point at game end. Wears 1 per round of battle. |
+| Greatsword | blacksmith | 3 steel + 1 leather | 7 | 340 | 2 kg | 11 | 3 | +3 to your battle total. Roll a third blue die and keep the best two. -1 pace. Two hands: no shield. Worth 1 victory point at game end. Wears 1 per round of battle. |
 | Boar Spear | blacksmith | 1 pig-iron + 1 lumber | 2 | 55 | 1.5 kg | 5 | 1 | +1 to your battle total, and +3 instead in the first round against any monster that charges - anything of strength 4 or more that attacks first. The crossbar holds it off you: take no wound at all in that first round, whatever the difference. Two hands. +1 output on Hunt Game. Wears 1 per round of battle. |
 | Dagger (WPN-06) | blacksmith | 1 pig-iron | 1 | 20 | 0.3 kg | 4 | 1 | +1 to your battle total. Light enough that it never fills a hand: a dagger sits in a kit slot with another weapon and both may be used. Wears 1 per round of battle. |
 | Staff (WPN-07) | carpenter | 1 lumber | 1 | 25 | 1.25 kg | 6 | 1 | +1 to your battle total, and +2 instead for a figure holding any mana at all. A staff is a road as much as a weapon: +1 pace on any leg made on foot. Two hands: it cannot be used with a shield. Wears 1 per round of battle. |
@@ -876,8 +879,8 @@ Kit that is not for fighting, wearing or drinking: rope, a hook, a bag, a glass.
 | Quiver of Arrows (ITM-09) | carpenter | 1 lumber + 1 leather | 2 | 30 | 1 kg | 6 | Holds 3 arrows (the K box). Each battle with a bow or a crossbow spends 1, and a refill from a sheaf puts them back. Capacity is what is left to shoot; wear is the leather, and is counted on its own ladder. |
 | Waterskin (ITM-10) | tailor | 1 leather | 1 | 20 | 1 kg | 6 | Holds 3 draughts (the K box). Filled in an hour at a well, a marsh or fresh water, with no barrel (recipes.json draw-water). Spend a draught to Forage on desert or tundra, which recipes.json forage otherwise forbids. Capacity is what is left to drink and wear is the hide, counted separately; it wears 1 each time it is drunk dry. |
 | Wineskin (ITM-17) | tailor | 1 leather | 1 | 20 | 1 kg | 6 | Holds 3 draughts of ale, wine or mead. Filled by the cup at any inn, or brim-full from one unit of drink in your stock (rules.json drink). Each draught eases Thirst like water, and is drink: Charisma +1, Wisdom -1 until you next sleep. Wears 1 each time it is drunk dry. |
-| Map (ITM-11) | trading-house | 1 parchment | 3 | 70 | 0.25 kg | 6 | +1 hex on a day leg between two settlements printed on it (travel.json legs.day). Once a round, learn the price band of one commodity family in any settlement it covers, without going there. Wears 1 for every round it is unfolded. |
-| Compass (ITM-12) | blacksmith | 1 copper + 1 glass | 4 | 95 | 0.25 kg | 8 | A night leg under a lantern runs at full day speed rather than half (travel.json night.lantern). Its extra discovery roll is made at the ordinary monster band (rules.json movement.legs.nightRisk). Wears 1 for every night leg it steers. |
+| Map (ITM-11) | trading-house | 1 parchment | 3 | 70 | 0.25 kg | 6 | +1 pace on a round spent travelling between two settlements printed on it (travel.json pace). Once a round, learn the price band of one commodity family in any settlement it covers, without going there. Wears 1 for every round it is unfolded. |
+| Compass (ITM-12) | blacksmith | 1 copper + 1 glass | 4 | 95 | 0.25 kg | 8 | A night leg under a lantern runs on your full pace rather than half (travel.json night.lantern). Its extra discovery roll is made at the ordinary monster band (rules.json movement.legs.nightRisk). Wears 1 for every night leg it steers. |
 | Ten Arrows (ITM-15) | carpenter | 1 lumber | 1 | 14 | 0.25 kg | 5 | Shot from a quiver, and no use to anybody without one. Each battle with a bow or a crossbow spends 1, from the sheaf before the quiver. Its capacity is its arrows: an empty sheaf is a spent sheaf. |
 | Twenty Arrows (ITM-16) | carpenter | 2 lumber | 2 | 26 | 0.5 kg | 10 | Shot from a quiver, and no use to anybody without one. Each battle with a bow or a crossbow spends 1, from the bag before the quiver. Its capacity is its arrows: an empty bag is a spent bag. |
 
@@ -900,7 +903,7 @@ One-shot consumable, usually spent during the Labour Roll or a battle.
 | Tireless Toil | alchemist | 1 arcane-herb + 2 mushrooms | 3 | 60 | 0.25 kg | — | Re-roll every effort die of one worker and keep the better result. |
 | Brewmaster's Round | alchemist | 1 ale + 2 arcane-herb | 4 | 120 | 0.25 kg | — | +1 flat effort to every worker in one town this round. |
 | Healing Draught | alchemist | 2 arcane-herb + 2 berries | 3 | 85 | 0.25 kg | — | Cancel one worker loss, or ignore one Plague card. Or restore 3 health to one character. |
-| Swiftfoot | alchemist | 1 arcane-herb + 1 mana-crystal | 3 | 140 | 0.25 kg | — | Double one figure's move points, or move one cargo token its full speed again this round. |
+| Swiftfoot | alchemist | 1 arcane-herb + 1 mana-crystal | 3 | 140 | 0.25 kg | — | Double one figure's pace, or give one cargo token its full pace again, this round. |
 | Stonehide | alchemist | 1 mana-crystal + 2 mushrooms | 4 | 150 | 0.25 kg | — | One unit ignores all hits in one battle. |
 | Prospector's Clarity | alchemist | 1 mana-crystal + 2 arcane-herb | 4 | 160 | 0.25 kg | — | Automatically succeed on one survey, and reveal all deposits on adjacent tiles. |
 | Merchant's Fortune | alchemist | 1 gold + 2 arcane-herb | 4 | 200 | 0.25 kg | — | Shift one commodity family's price band two steps in your favour for your next sale only. |
@@ -919,8 +922,8 @@ Lets a party travel at night and enter caves. See travel.json.
 
 | Item | Made at | Inputs | Hours | Value | Mass | W | Effects |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Torch (ITM-03) | carpenter | 1 lumber + 1 cloth | 1 | 10 | 0.25 kg | 1 | Travel one night leg at torch speed - see travel.json. Enter a cave. Each night leg or cave visit spends one use; at zero it is gone. |
-| Lantern (ITM-02) | blacksmith | 1 ironware + 1 glass | 2 | 55 | 0.75 kg | 8 | Travel night legs at lantern speed - see travel.json. Explore caves without spending uses. Does not wear out, but it can be lost, sold or stolen like any item. |
+| Torch (ITM-03) | carpenter | 1 lumber + 1 cloth | 1 | 10 | 0.25 kg | 1 | Travel one night leg by torchlight - see travel.json. Enter a cave. Each night leg or cave visit spends one use; at zero it is gone. |
+| Lantern (ITM-02) | blacksmith | 1 ironware + 1 glass | 2 | 55 | 0.75 kg | 8 | Travel night legs by lantern light, at half pace - see travel.json. Explore caves without spending uses. Does not wear out, but it can be lost, sold or stolen like any item. |
 
 ### Talisman
 
@@ -937,43 +940,43 @@ Stores mana. Most peoples cannot hold mana in the body at all - see peoples.json
 
 ## Transport modes
 
-| Mode | Tier | Capacity | Speed | Needs | Buy | Upkeep | Theft risk |
+| Mode | Tier | Capacity | Pace | Needs | Buy | Upkeep | Theft risk |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Porter | 1 | 3 | 2 | — | free | 0 | ★ |
-| Cart | 1 | 8 | 2 (4 on road) | — | 35 | 0 | ★★ |
-| Caravan | 2 | 24 | 2 (3 on road) | road | 120 | 2 | ★ |
+| Porter | 1 | 3 | 4 | — | free | 0 | ★ |
+| Cart | 1 | 8 | 6 | — | 35 | 0 | ★★ |
+| Caravan | 2 | 24 | 4 | road | 120 | 2 | ★ |
 | Barge | 2 | 30 | 3 | dock | 110 | 1 | ★★ |
-| Ship | 3 | 60 | 4 | harbour | 280 | 3 | ★★★ |
+| Ship | 3 | 60 | 5 | harbour | 280 | 3 | ★★★ |
 | Train | 3 | 80 | 6 | rail-depot | 350 | 4 | ★★ |
-| Sled | 2 | 10 | 3 | — | 90 | 2 | ★ |
+| Sled | 2 | 10 | 5 | — | 90 | 2 | ★ |
 | Airship | 4 | 18 | 5 | — | 520 | 5 | — |
 
 ## Vehicle deck
 
-**H** is the hull, **C** the bulk of its hold — the two boxes of a vehicle
-card's summary strip. A vehicle in play is dealt a player board of its own and
+**H** is the hull, **P** its pace, **C** the bulk of its hold — the boxes of a vehicle
+card's summary strip that count. A vehicle in play is dealt a player board of its own and
 run like a player who is not a person: the hull walks that board's health
 track, and the cargo and modifications lie in its four kit slots.
 
-| Code | Vehicle | Kind | Cargo | Hull | Quirk |
-| --- | --- | --- | --- | --- | --- |
-| VEH-01 | The Reach Flyer | train | 40 | 8 | +1 hex per leg, and she carries 4 passengers (figures or characters) free among the mail sacks. |
-| VEH-02 | Steppe Hauler | train | 100 | 10 | Burns 1 extra coal per leg. Nothing else on rails carries close to her hundred bulk. |
-| VEH-03 | Old Smoke | train | 60 | 6 | Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps, and the journey takes twice as long. |
-| VEH-04 | Gullwing | ship | 30 | 8 | +1 hex per leg, and she carries a rigged lantern: she may sail night legs at half speed. |
-| VEH-05 | Saltreach Pride | ship | 80 | 12 | Takes the first 2 hits of any battle or storm on her oak sides without marking damage. |
-| VEH-06 | Ember Coast Trader | ship | 55 | 10 | Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth. |
-| VEH-07 | The Dunhaven Column | caravan | 28 | 8 | Desert-wise: crosses desert at 2 hexes per leg, and hazard results in desert cost her nothing. |
-| VEH-08 | The Fenway Wagons | caravan | 20 | 6 | Broad marsh-rigged wheels: may cross marsh at 1 hex per leg, which no other wheeled thing can do at all. |
-| VEH-09 | The Varl Wagonrow | caravan | 24 | 7 | Hill-country teams: crosses hills at 2 hexes per leg. |
-| VEH-10 | Bay Courser | mounted | 2 | 4 | +1 hex on grassland legs. The fastest honest thing on four legs in the Reach. |
-| VEH-11 | Steppe Pony | mounted | 3 | 5 | Ignores tundra penalties and forages for herself: no feed, ever. |
-| VEH-12 | Black Malchior | mounted | 2 | 4 | Night-eyed: may travel one night leg per journey with no light at all. |
-| VEH-13 | Nine and the Drum | sled | 10 | 5 | Nine dogs and a lead bitch called Drum. +2 hexes on any tundra leg, and the team smells a crevasse: ignore the first hazard result of every journey. |
-| VEH-14 | The Red Lantern | ship | 70 | 11 | Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 hexes and no wind roll at all. Her battened sails take no damage from storms. |
-| VEH-15 | The Carrion Queen | ship | 45 | 12 | +3 combat dice at sea, and any ship she catches must hand over one cargo token or fight. Nobody legitimate will berth her: she may not use a harbour she does not own, and pays double at any market that takes her coin at all. |
-| VEH-16 | The Pilgrim's Patience | airship | 18 | 6 | Goes over everything: no terrain costs her anything, and she cannot be robbed on the road. Roll the wind each leg (travel.json) - she has no answer to it. |
-| VEH-17 | The Sweep of Vossgard | airship | 14 | 7 | Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full speed, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it. |
+| Code | Vehicle | Kind | Pace | Cargo | Hull | Quirk |
+| --- | --- | --- | --- | --- | --- | --- |
+| VEH-01 | The Reach Flyer | train | 7 | 40 | 8 | She carries 4 passengers (figures or characters) free among the mail sacks. |
+| VEH-02 | Steppe Hauler | train | 6 | 100 | 10 | Burns 1 extra coal per leg. Nothing else on rails carries close to her hundred bulk. |
+| VEH-03 | Old Smoke | train | 6 | 60 | 6 | Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps at half pace, rounded up, until she reaches a depot. |
+| VEH-04 | Gullwing | ship | 6 | 30 | 8 | She carries a rigged lantern: she may sail night legs at half pace. |
+| VEH-05 | Saltreach Pride | ship | 5 | 80 | 12 | Takes the first 2 hits of any battle or storm on her oak sides without marking damage. |
+| VEH-06 | Ember Coast Trader | ship | 5 | 55 | 10 | Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth. |
+| VEH-07 | The Dunhaven Column | caravan | 4 | 28 | 8 | Desert-wise: a desert hex costs her 1, and hazard results in desert cost her nothing. |
+| VEH-08 | The Fenway Wagons | caravan | 4 | 20 | 6 | Broad marsh-rigged wheels: a marsh hex costs her 4, where no other wheeled thing may enter marsh at all. |
+| VEH-09 | The Varl Wagonrow | caravan | 4 | 24 | 7 | Hill-country teams: a hills hex costs her 2. |
+| VEH-10 | Bay Courser | mounted | 7 | 2 | 4 | The fastest honest thing on four legs in the Reach: no other horse has her pace. |
+| VEH-11 | Steppe Pony | mounted | 6 | 3 | 5 | A tundra hex costs her 1, and she forages for herself: no feed, ever. |
+| VEH-12 | Black Malchior | mounted | 6 | 2 | 4 | Night-eyed: may travel one night leg per journey with no light at all. |
+| VEH-13 | Nine and the Drum | sled | 5 | 10 | 5 | Nine dogs and a lead bitch called Drum. +2 pace on any round begun on tundra, and the team smells a crevasse: ignore the first hazard result of every journey. |
+| VEH-14 | The Red Lantern | ship | 5 | 70 | 11 | Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 pace and no wind roll at all. Her battened sails take no damage from storms. |
+| VEH-15 | The Carrion Queen | ship | 5 | 45 | 12 | +3 combat dice at sea, and any ship she catches must hand over one cargo token or fight. Nobody legitimate will berth her: she may not use a harbour she does not own, and pays double at any market that takes her coin at all. |
+| VEH-16 | The Pilgrim's Patience | airship | 5 | 18 | 6 | Goes over everything: no terrain costs her anything, and she cannot be robbed on the road. Roll the wind each leg (travel.json) - she has no answer to it. |
+| VEH-17 | The Sweep of Vossgard | airship | 5 | 14 | 7 | Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it. |
 
 ## Monster deck
 
@@ -1035,7 +1038,7 @@ the way you came, lose your discovery roll, done — which made every monster op
 most of them decorative. A party may run only if its pace is GREATER than the monster's. Equal is not greater: a thing that matches you stays with you. A party that cannot outpace the monster may not decline the fight. It may still befriend it, or offer it something, or die.
 Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle, whatever its pace.
 
-Half the bestiary above cannot be outrun on foot at all, and the P column tops out at
+12 of the 19 monsters above cannot be outrun by a hero of the commonest pace, 4, on open ground, and the P column tops out at
 **8** — the storm roc. That is what puts a road, a horse and a night's sleep
 into the same decision as a sword.
 
@@ -1051,34 +1054,34 @@ living asset, and none of them pays any.
 
 The two rows of boxes across the top of every character card: a starting value for
 every track on the player board, in the board's own order, then coin. Setting up is
-reading along the strip and placing a marker for each. Hunger, Thirst, Pace and Level
-start at 0 on every card and are left out of the table; Burden is kilograms, and the
+reading along the strip and placing a marker for each. Hunger, Thirst and Level start
+at 0 on every card and are left out of the table; P is the pace the track is set to every round; Burden is kilograms, and the
 purse counts against it like everything else. I is Wisdom, which a task card tests.
 
-| Code | Character | People | Calling | H | S | B | C | M | I | ¤ | Traits |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CHR-01 | Corin Vale | human | Wayfarer | 10 | 3 | 9 | 4 | — | 3 | 45 | Wayfinder: +1 hex on any day leg that starts on a road. Knows the inns: resting costs Corin no coin, anywhere. |
-| CHR-02 | Berga Understone | dwarf | Prospector | 12 | 4 | 12 | 2 | — | 3 | 55 | Nose for Ore: +1 on survey rolls, and trace results widen by 1 for her party. Surefooted, like all her people: hills and mountain cost 1 less to cross, minimum 1. |
-| CHR-03 | Sylvae of the Duskmere | elf | Herbalist | 8 | 2 | 6 | 4 | 3 | 5 | 70 | Greenwise: +1 on forage rolls, and Sylvae harvests arcane herbs without a knife. The wood remembers her: forest costs her party 1 to cross. |
-| CHR-04 | Tilly Goodbarrel | halfling | Provisioner | 8 | 2 | 6 | 5 | — | 2 | 80 | Iron Stomach: Tilly and her party ignore illness event cards. Quartermaster: food carried by her party never perishes. |
-| CHR-05 | Ruk of the Red Road | orc | Caravan Guard | 13 | 6 | 18 | 1 | — | 1 | 50 | Scarred Escort: bandits never demand a toll of Ruk's party - they fight, or they leave. +1 combat die in any battle protecting cargo. |
-| CHR-06 | Doctor Elspeth Marrow | human | Physician | 9 | 2 | 6 | 3 | — | 5 | 65 | Physician: once per round, cure one illness marker or restore 2 health, anywhere she stands - no infirmary needed. Her party ignores Camp Fever. |
-| CHR-07 | Havik Coalbrand | dwarf | Engineer | 10 | 4 | 12 | 2 | — | 4 | 60 | Linesman: a train Havik rides spends 1 less coal per leg. Tinker: repairs 1 point of vehicle hull per round, free, wherever the vehicle stands. |
-| CHR-08 | Old Mother Keswick | human | Hedge-Witch | 7 | 2 | 6 | 3 | — | 6 | 35 | Hedge Magic: spells cost Keswick 1 less mana, minimum 1. Second Sight: once per round she may look at the top card of the event deck. |
-| CHR-09 | Odysseus | human | King of Ithaca | 12 | 4 | 12 | 5 | — | 6 | 40 | Man of many turns: once per round, re-roll one of his blue dice and keep the second roll. Nobody: once per game, after a battle, he gives a false name - the monster does not pursue, whatever its pace. (Book IX.) |
-| CHR-10 | Eurylochus | human | Second in command | 11 | 4 | 12 | 3 | — | 3 | 25 | Will not go in: he never enters a hall, cave or wood the party has not seen someone come out of, and so is never the first to take a wound. Mutineer: when the crew is asked, his voice counts double. He talked them into the cattle of the Sun. |
-| CHR-11 | Polites | human | Dearest of the companions | 10 | 3 | 9 | 4 | — | 3 | 20 | First through the door: +1 on any roll to befriend. Steady at the oar: the fleet's pace never falls below 3 while he lives. |
-| CHR-12 | Perimedes | human | Companion | 10 | 3 | 9 | 2 | — | 2 | 20 | Steady hands: he ties the knots, and a bound figure cannot free itself while Perimedes holds the rope. Holds the victims: at any sacrifice, the party's offering counts as one more. |
-| CHR-13 | Elpenor | human | Youngest of the crew | 8 | 2 | 6 | 1 | — | 1 | 10 | Not the bravest in a fight nor the steadiest of head - Homer's words: -1 on his blue total, but nobody looks at him twice, and a monster that has a choice never picks him. Asked for a burial: his oar planted on his grave, and the party goes back for it. |
-| CHR-14 | Antiphus | human | Companion | 10 | 4 | 12 | 2 | — | 2 | 15 | Spearman: +1 on his blue total against anything of strength 5 or more. Egyptius's son: an old man in Ithaca is waiting for him, and he knows it - he never abandons a companion. |
-| CHR-15 | Telemachus | human | Prince of Ithaca | 10 | 3 | 9 | 3 | — | 3 | 60 | Athena's charge: +1 on any roll while a character with the Mentor trait stands in his hex. Coming of age: the first time he wounds an enemy, add 1 strength for the rest of the game - the board has the room. |
-| CHR-16 | Penelope | human | Queen of Ithaca | 9 | 2 | 6 | 5 | — | 6 | 90 | The loom: once per round, undo one thing made this round - a die, a market roll, a suitor's demand - and nobody may object. Three years the shroud was woven by day and unpicked by night. The house is hers: resting in Ithaca costs nothing and mends 1 health while she holds it. |
-| CHR-17 | Eumaeus | human | Swineherd | 11 | 3 | 9 | 3 | — | 4 | 15 | Guest-friendship: any character resting at his steading mends 2 health, free, and is not asked their name. Keeps the pigs: starts with 4 pig in the sty, and sows and herds count as his workers. |
-| CHR-18 | Nausicaa | human | Princess of the Phaeacians | 9 | 2 | 6 | 5 | — | 4 | 70 | Hospitality: a stranger she brings to a settlement is fed, clothed and given a bed at no cost. The washing: cloth and clothing in her party never take wear. |
-| CHR-19 | Circe | immortal | Enchantress of Aeaea | 12 | 3 | 9 | 4 | 6 | 5 | 30 | Wand and drug: once per round, spend 2 mana to turn one figure in her hex into a pig until the round ends - it cannot fight, carry or speak. A figure holding moly is proof against it. Knows the way: a party she counsels ignores one discovery roll on its next leg. |
-| CHR-20 | Calypso | immortal | Nymph of Ogygia | 12 | 2 | 6 | 4 | 5 | 4 | 20 | The cave on Ogygia: a character resting there mends 2 health a round - and may not leave the island while she wishes it, unless a god says otherwise. Raft-wright: she gives axe, adze and augur, and a character builds a raft - run as a barge, hull 4 - in one round. |
-| CHR-21 | Athena | immortal | Goddess, as Mentor | 14 | 4 | 12 | 6 | 8 | 6 | 10 | Mentor: one character in her hex adds 1 to every roll. Disguise: once per round she may make one character a beggar, a shepherd or a stranger - nobody can name them until she chooses. |
-| CHR-22 | Antinous | human | Chief of the suitors | 11 | 4 | 12 | 3 | — | 1 | 80 | The hall behind him: in Ithaca's hall he rolls a third red die and keeps the best two. There are a hundred and eight of them. Throws a stool: in the first exchange of any battle he is in, the other side counts no armour. |
+| Code | Character | People | Calling | H | S | B | C | P | M | I | ¤ | Traits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CHR-01 | Corin Vale | human | Wayfarer | 10 | 3 | 9 | 4 | 5 | — | 3 | 45 | Wayfinder: +1 hex on any day leg that starts on a road. Knows the inns: resting costs Corin no coin, anywhere. |
+| CHR-02 | Berga Understone | dwarf | Prospector | 12 | 4 | 12 | 2 | 3 | — | 3 | 55 | Nose for Ore: +1 on survey rolls, and trace results widen by 1 for her party. Surefooted, like all her people: hills and mountain cost 1 less to cross, minimum 1. |
+| CHR-03 | Sylvae of the Duskmere | elf | Herbalist | 8 | 2 | 6 | 4 | 5 | 3 | 5 | 70 | Greenwise: +1 on forage rolls, and Sylvae harvests arcane herbs without a knife. The wood remembers her: forest costs her party 1 to cross. |
+| CHR-04 | Tilly Goodbarrel | halfling | Provisioner | 8 | 2 | 6 | 5 | 3 | — | 2 | 80 | Iron Stomach: Tilly and her party ignore illness event cards. Quartermaster: food carried by her party never perishes. |
+| CHR-05 | Ruk of the Red Road | orc | Caravan Guard | 13 | 6 | 18 | 1 | 5 | — | 1 | 50 | Scarred Escort: bandits never demand a toll of Ruk's party - they fight, or they leave. +1 combat die in any battle protecting cargo. |
+| CHR-06 | Doctor Elspeth Marrow | human | Physician | 9 | 2 | 6 | 3 | 4 | — | 5 | 65 | Physician: once per round, cure one illness marker or restore 2 health, anywhere she stands - no infirmary needed. Her party ignores Camp Fever. |
+| CHR-07 | Havik Coalbrand | dwarf | Engineer | 10 | 4 | 12 | 2 | 3 | — | 4 | 60 | Linesman: a train Havik rides spends 1 less coal per leg. Tinker: repairs 1 point of vehicle hull per round, free, wherever the vehicle stands. |
+| CHR-08 | Old Mother Keswick | human | Hedge-Witch | 7 | 2 | 6 | 3 | 3 | — | 6 | 35 | Hedge Magic: spells cost Keswick 1 less mana, minimum 1. Second Sight: once per round she may look at the top card of the event deck. |
+| CHR-09 | Odysseus | human | King of Ithaca | 12 | 4 | 12 | 5 | 5 | — | 6 | 40 | Man of many turns: once per round, re-roll one of his blue dice and keep the second roll. Nobody: once per game, after a battle, he gives a false name - the monster does not pursue, whatever its pace. (Book IX.) |
+| CHR-10 | Eurylochus | human | Second in command | 11 | 4 | 12 | 3 | 4 | — | 3 | 25 | Will not go in: he never enters a hall, cave or wood the party has not seen someone come out of, and so is never the first to take a wound. Mutineer: when the crew is asked, his voice counts double. He talked them into the cattle of the Sun. |
+| CHR-11 | Polites | human | Dearest of the companions | 10 | 3 | 9 | 4 | 4 | — | 3 | 20 | First through the door: +1 on any roll to befriend. Steady at the oar: the fleet's pace never falls below 3 while he lives. |
+| CHR-12 | Perimedes | human | Companion | 10 | 3 | 9 | 2 | 4 | — | 2 | 20 | Steady hands: he ties the knots, and a bound figure cannot free itself while Perimedes holds the rope. Holds the victims: at any sacrifice, the party's offering counts as one more. |
+| CHR-13 | Elpenor | human | Youngest of the crew | 8 | 2 | 6 | 1 | 5 | — | 1 | 10 | Not the bravest in a fight nor the steadiest of head - Homer's words: -1 on his blue total, but nobody looks at him twice, and a monster that has a choice never picks him. Asked for a burial: his oar planted on his grave, and the party goes back for it. |
+| CHR-14 | Antiphus | human | Companion | 10 | 4 | 12 | 2 | 4 | — | 2 | 15 | Spearman: +1 on his blue total against anything of strength 5 or more. Egyptius's son: an old man in Ithaca is waiting for him, and he knows it - he never abandons a companion. |
+| CHR-15 | Telemachus | human | Prince of Ithaca | 10 | 3 | 9 | 3 | 5 | — | 3 | 60 | Athena's charge: +1 on any roll while a character with the Mentor trait stands in his hex. Coming of age: the first time he wounds an enemy, add 1 strength for the rest of the game - the board has the room. |
+| CHR-16 | Penelope | human | Queen of Ithaca | 9 | 2 | 6 | 5 | 3 | — | 6 | 90 | The loom: once per round, undo one thing made this round - a die, a market roll, a suitor's demand - and nobody may object. Three years the shroud was woven by day and unpicked by night. The house is hers: resting in Ithaca costs nothing and mends 1 health while she holds it. |
+| CHR-17 | Eumaeus | human | Swineherd | 11 | 3 | 9 | 3 | 4 | — | 4 | 15 | Guest-friendship: any character resting at his steading mends 2 health, free, and is not asked their name. Keeps the pigs: starts with 4 pig in the sty, and sows and herds count as his workers. |
+| CHR-18 | Nausicaa | human | Princess of the Phaeacians | 9 | 2 | 6 | 5 | 4 | — | 4 | 70 | Hospitality: a stranger she brings to a settlement is fed, clothed and given a bed at no cost. The washing: cloth and clothing in her party never take wear. |
+| CHR-19 | Circe | immortal | Enchantress of Aeaea | 12 | 3 | 9 | 4 | 4 | 6 | 5 | 30 | Wand and drug: once per round, spend 2 mana to turn one figure in her hex into a pig until the round ends - it cannot fight, carry or speak. A figure holding moly is proof against it. Knows the way: a party she counsels ignores one discovery roll on its next leg. |
+| CHR-20 | Calypso | immortal | Nymph of Ogygia | 12 | 2 | 6 | 4 | 3 | 5 | 4 | 20 | The cave on Ogygia: a character resting there mends 2 health a round - and may not leave the island while she wishes it, unless a god says otherwise. Raft-wright: she gives axe, adze and augur, and a character builds a raft - run as a barge, hull 4 - in one round. |
+| CHR-21 | Athena | immortal | Goddess, as Mentor | 14 | 4 | 12 | 6 | 6 | 8 | 6 | 10 | Mentor: one character in her hex adds 1 to every roll. Disguise: once per round she may make one character a beggar, a shepherd or a stranger - nobody can name them until she chooses. |
+| CHR-22 | Antinous | human | Chief of the suitors | 11 | 4 | 12 | 3 | 4 | — | 1 | 80 | The hall behind him: in Ithaca's hall he rolls a third red die and keeps the best two. There are a hundred and eight of them. Throws a stool: in the first exchange of any battle he is in, the other side counts no armour. |
 
 There is no D box. What a character brings to a battle besides strength is the gear in
 their kit slots, and that is a thing they can change.
@@ -1445,14 +1448,14 @@ fire the same way. `tools/build-icons.mjs` draws them.
 | SPL-04 | Bulwark | ![](../art/icons/element-earth.svg) earth | 4 | One unit or character ignores 2 hits in one battle. |
 | SPL-05 | Cleanse | ![](../art/icons/element-water.svg) water | 2 | Cure one illness marker, or restore 2 health to one character. |
 | SPL-06 | Mist Veil | ![](../art/icons/element-water.svg) water | 4 | Treat one monster, bandit or pirate discovery result as Nothing. Cast after the roll. |
-| SPL-07 | Fair Wind | ![](../art/icons/element-air.svg) air | 2 | +2 hexes on one leg, any mode. A ship gets +3. |
+| SPL-07 | Fair Wind | ![](../art/icons/element-air.svg) air | 2 | +2 pace for one round, any mode. A ship gets +3. |
 | SPL-08 | Stormcall | ![](../art/icons/element-air.svg) air | 5 | One party, vehicle or cargo you can see loses its next leg entirely. |
 | SPL-09 | Wayfire | ![](../art/icons/element-fire.svg) fire | 3 | Burn one blockage clear: a route blocked by an event card reopens, or one tile of forest or marsh costs your party nothing to cross this leg. The tile is scorched - nothing may be foraged there for the rest of the game. |
 | SPL-10 | Seam-Sense | ![](../art/icons/element-earth.svg) earth | 3 | Look at the deposit token under your hex and under every hex adjacent to it, then put them back face down. You may tell the truth about them or not. |
 | SPL-11 | Root-Snare | ![](../art/icons/element-earth.svg) earth | 3 | One monster, party or figure in your hex or adjacent to it may not move next round. A vehicle instead marks 1 damage tearing itself free. |
 | SPL-12 | Deep Draught | ![](../art/icons/element-water.svg) water | 2 | Fill every empty barrel in one town with water, free, wherever it stands - and that town ignores Drought this round. |
 | SPL-13 | Farspeak | ![](../art/icons/element-air.svg) air | 2 | Speak to any other character on the board, wherever they are. You may agree a trade, a price or an alliance at that distance, and either of you may hold to it or not, exactly as if you had met. |
-| SPL-14 | Loft | ![](../art/icons/element-air.svg) air | 4 | One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full speed. |
+| SPL-14 | Loft | ![](../art/icons/element-air.svg) air | 4 | One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full pace. |
 
 ## Enchantments
 
@@ -1475,15 +1478,15 @@ shipwright and a hedge-witch are competing for the same hull.
 
 | Code | Modification | Class | Fits | Cost | Effect |
 | --- | --- | --- | --- | --- | --- |
-| MOD-01 | Spinnaker | rigging | ship, barge | 4 fine-cloth + 3 rope + 1 lumber | +2 hexes on any leg run with the wind - which at sea means any leg that is not into a storm. Cancel the bonus in a Storms at Sea round: the spinnaker is the first thing struck, and a skipper who leaves it up loses it. |
-| MOD-02 | Sweep Rig | rigging | airship | 4 lumber + 3 fine-cloth + 4 rope + 2 ironware | A fixed upper beam and a hinged lower one down each flank, worked by the crew: treat any Foul or Contrary wind roll as Contrary at full speed, for 1 extra crew fed that round. It cannot beat the wind - it can refuse to be beaten by it. |
+| MOD-01 | Spinnaker | rigging | ship, barge | 4 fine-cloth + 3 rope + 1 lumber | +2 pace on any leg run with the wind - which at sea means any leg that is not into a storm. Cancel the bonus in a Storms at Sea round: the spinnaker is the first thing struck, and a skipper who leaves it up loses it. |
+| MOD-02 | Sweep Rig | rigging | airship | 4 lumber + 3 fine-cloth + 4 rope + 2 ironware | A fixed upper beam and a hinged lower one down each flank, worked by the crew: treat any Foul or Contrary wind roll as Contrary at full pace, for 1 extra crew fed that round. It cannot beat the wind - it can refuse to be beaten by it. |
 | MOD-03 | Copper Sheathing | hull | ship, barge | 6 copper + 2 ironware | +1 hex per leg, permanently - a foul bottom is a slow bottom. The hull takes no damage from reef, ice or grounding, and worms and rot never touch her. |
 | MOD-04 | Iron Ram | hull | ship | 4 ironware + 2 steel + 3 lumber | +3 combat dice in the first round of any battle at sea, attacking only. -1 hex per leg, always: it is a great deal of iron a long way forward. |
 | MOD-05 | Storm Shutters | hull | ship, barge, airship, train | 3 lumber + 2 leather + 1 ironware | Cargo aboard loses nothing to weather: ignore every cargo-loss effect from a weather or disaster event card. The vehicle itself still takes its damage. |
-| MOD-06 | Ice Runners | running-gear | cart, caravan, sled | 2 steel + 2 lumber | Shod runners that swap for the wheels in an hour. While the winter rule in travel.json is in force the vehicle moves at sled speeds; the rest of the year it is 70 kg of steel in the bed and does nothing at all. |
+| MOD-06 | Ice Runners | running-gear | cart, caravan, sled | 2 steel + 2 lumber | Shod runners that swap for the wheels in an hour. While the winter rule in travel.json is in force the vehicle pays sled costs; the rest of the year it is 70 kg of steel in the bed and does nothing at all. |
 | MOD-07 | Compound Boiler | powerplant | train, ship, airship | 4 steel + 3 copper + 2 ironware | Uses the same steam twice. Halve the vehicle's fuel per leg, rounded up, and +1 hex per leg. It is delicate: on any hazard or battle result, roll d6 and on a 1 the boiler is out until repaired at a steelworks. |
 | MOD-08 | Keelbound | enchantment | ship, barge | 5 water mana | She will not sink. A hull run down to nothing leaves her swamped to the gunwales on her hex instead of wrecked - cargo is lost, the crew are not, and one round of repairs at any harbour has her afloat. Once used, the binding is spent and the card comes off. |
-| MOD-09 | Fleetfoot Binding | enchantment | any | 4 air mana | +2 hexes on every day leg, whatever the mode and whatever the ground. An airship instead re-rolls one wind roll per journey. |
+| MOD-09 | Fleetfoot Binding | enchantment | any | 4 air mana | +2 pace every round, whatever the mode and whatever the ground. An airship instead re-rolls one wind roll per journey. |
 | MOD-10 | Warded Hold | enchantment | any | 4 earth mana | Nothing is taken from this vehicle that its owner did not hand over. Cancel every theft, robbery, piracy and heist card aimed at its cargo. A boarder who wins a battle may still take the vehicle entire - the ward is on the hold, not on the owner. |
 | MOD-11 | Salamander Grate | enchantment | train, ship, airship | 6 fire mana | The firebox burns without fuel: the vehicle pays no fuel per leg, ever. It also never runs cold - the vehicle may take a night leg with no light, because the glare from the grate is light enough. |
 

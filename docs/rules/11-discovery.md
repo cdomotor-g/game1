@@ -55,7 +55,7 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Hazard.** A washed-out track, a sand-slip, rotten ice. The leg ends here, and each character takes 1 damage unless the party discards a coil of rope or lets one tool take 4 wear.
 
-**Pirates.** Strength 3. Fight, pay three tenths of the cargo's value, or run and lose half your pace on your next leg.
+**Pirates.** Strength 3. Fight, pay three tenths of the cargo's value, or run and set only half your pace next round.
 
 **Flotsam.** A wreck, or the leavings of one. Gain 2 bulk of one commodity, chosen at random from the *Commodities* table in Annex I, and rolled again if it is livestock.
 

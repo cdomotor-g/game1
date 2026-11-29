@@ -66,7 +66,7 @@
       "effect": "Treat one monster, bandit or pirate discovery result as Nothing. Cast after the roll.",
       "story": "Nothing is hidden. The road simply stops being worth anybody's trouble." },
     { "id": "fair-wind", "cardCode": "SPL-07", "name": "Fair Wind", "element": "air", "cost": 2,
-      "effect": "+2 hexes on one leg, any mode. A ship gets +3.",
+      "effect": "+2 pace for one round, any mode. A ship gets +3.",
       "story": "Bargemen buy it by the mile and reckon it cheap at the price." },
     { "id": "stormcall", "cardCode": "SPL-08", "name": "Stormcall", "element": "air", "cost": 5,
       "effect": "One party, vehicle or cargo you can see loses its next leg entirely.",
@@ -88,7 +88,7 @@
       "effect": "Speak to any other character on the board, wherever they are. You may agree a trade, a price or an alliance at that distance, and either of you may hold to it or not, exactly as if you had met.",
       "story": "The distance costs nothing. Keeping your word costs exactly what it always did." },
     { "id": "loft", "cardCode": "SPL-14", "name": "Loft", "element": "air", "cost": 4,
-      "effect": "One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full speed.",
+      "effect": "One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full pace.",
       "story": "Over, not across. What was badly roped on does not come over with it." }
   ],
 

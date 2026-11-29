@@ -18,24 +18,25 @@ here, numbers there.
 
 {{fig:card:ITM-03,card:ITM-02|Torch and lantern: one wear against eight, in the same W box.}}
 
-Every moving figure, party or vehicle gets one **day leg** per round, at the
-speed in `travel.json` for its mode and the terrain letter codes it crosses.
-The letter in the bottom corner of every hex is the ruling: G4 means a walker
-crosses four grassland hexes in a day.
+Every moving figure, party or vehicle gets one **day leg** per round, on the pace
+printed on its card: the P track is set to it at the start of the round, and every hex
+entered takes what its ground costs that mode off it (`travel.json` pace and modes).
+The letter in the bottom corner of every hex is the ruling: a G costs a walker 1, an M
+costs 4, so a hero of pace 4 crosses four grassland hexes in a day or one of mountain.
 
 After the day leg a party may push on into a **night leg** — but the dark in the
 Reach is genuinely dark:
 
-| Light | Night speed |
+| Light | Night leg |
 | --- | --- |
 | None | No travel. Even on a road. |
 | Torch | 1 hex (2 on a road); **1 wear**, which is the whole of a torch |
-| Lantern | Half day speed, rounded up; 1 wear of its eight |
+| Lantern | Half your pace, rounded up; 1 wear of its eight |
 | Owl's Eye potion | As a lantern, for one round |
 
 A night leg is never free: it triggers a second discovery roll where the party
-stops, with the monster band widened by 1. Trains run at night at full speed
-with a lantern fitted; ships need one rigged and sail at half speed. Torches
+stops, with the monster band widened by 1. Trains run at night at full pace
+with a lantern fitted; ships need one rigged and sail at half pace. Torches
 burn out; lanterns are capital — and that is now the wear track saying it rather
 than a special rule about torches. A torch has **1 wear** and a lantern **8**: the
 same number in the same box on the same ladder, and the whole economy of light

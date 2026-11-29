@@ -63,7 +63,7 @@ Take a player board. Every board is identical; who is sitting behind it is print
 4. **B** — put a bar on the burden track at the kilograms in the B box. It walks down as you pick things up.
 5. **C** — put a bar on the charisma track at the figure in the C box. It stays there.
 6. **F** and **T** — put a bar on the hunger and thirst tracks at the figure in each box, 0 on every card. Hunger climbs every round; thirst climbs where there is no water.
-7. **P** — put a bar on the pace track at the figure in the P box, 0. Pace is set when a leg begins and walked down as hexes are entered.
+7. **P** — put a bar on the pace track at the figure in the P box. It goes back there every round, and each hex entered takes its cost off.
 8. **M** — put a bar on the mana track at 0. Nobody starts holding mana; it is won from slain monsters and from some quests. The M box on your card, plus the M box of every talisman in a kit slot, is the most the track may ever climb to.
 9. **I** and **L** — put a bar on the wisdom track at the I box, and on the level track at 0. A hero who has played before sets these from their character record sheet instead — see below.
 10. Lay any card dealt with your character in a kit slot. If it has a **W** box, put a pip on the wear ladder beside that slot at the W figure — the travelling cloak's is {{items.items[id=travelling-cloak].wear}}, the war axe's {{items.items[id=war-axe].wear}}. A potion has no W box and takes no pip; a talisman never wears.

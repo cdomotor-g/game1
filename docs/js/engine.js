@@ -812,6 +812,13 @@
   const canFlee = (partyPace, monster) => partyPace > (monster.pace ?? 0);
 
   /**
+   * A party's RUNNING pace (travel.json pace.running): the P on its card, not
+   * what is left on the track, less 1 for every point the hex it stands on
+   * costs above 1. A walker in the mountains runs at 1; a horse on grass at its P.
+   */
+  const runningPace = (pace, hexCost) => pace - Math.max(0, (hexCost ?? 1) - 1);
+
+  /**
    * What a slain monster is worth: the LESSER of the number in its Y box and a
    * roll of the purple mana die. The yield is a ceiling, never a payment - which
    * is what stopped the biggest fight in the game being an errand with a known
@@ -1220,7 +1227,7 @@
     newGame, startRound, endRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
-    battle, canFlee, manaFrom, depletionModifier,
+    battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, usedSlots, capacity, remainingEffort, findTool, ownedBuilding,
     toolMax,
     deedsToReach, addDeeds, questDeeds, canAccept,

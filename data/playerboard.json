@@ -84,11 +84,11 @@
     {
       "id": "pace", "name": "Pace", "letter": "P", "label": "PACE", "unit": "hexes",
       "kind": "leg", "ink": "verdigris", "step": 1,
-      "covers": { "value": 8, "paths": ["monsters.monsters[].pace"], "note": "Mounted on a road - the fastest anything crosses country in a day leg (travel.json speeds.overrides road) - and, on the same number, the storm roc, which is why nobody on foot has ever got away from one." },
-      "walks": "Set it at the start of a leg to the speed in travel.json for the mode and the ground, then walk it down a rung per hex entered. Halve it for a night leg under a lantern; a torch buys one hex, two on a road.",
+      "covers": { "value": 8, "paths": ["monsters.monsters[].pace", "characters.characters[].start.pace", "vehicles.vehicles[].start.pace"], "note": "The storm roc, which is why nobody on foot has ever got away from one. The fastest card a player can set it from is a horse or a train at 7, and a Fair Wind or a Fleetfoot Binding on top of that still lands on the board." },
+      "walks": "Set it at the start of every round to the P on the card in the recess, then walk it down by what each hex entered costs - 1 on open grass or a road, more on harder ground (travel.json pace). For a night leg under a lantern set it again to half the P, rounded up; a torch buys one hex, two on a road.",
       "atZero": "The leg is over. Roll for discovery where you stopped.",
-      "note": "The one track that is not a number off a card. A party counts hexes every single round of the game and has had nowhere to count them, which is what a board is for. It rules in verdigris - the ground you cross - so it cannot be mistaken for harm or for a rating at a glance. It is called pace rather than speed because strength has the S.",
-      "rule": "travel.json speeds, rules.json movement.legs"
+      "note": "Set off the card like every other track: the P box is how far its figure or vehicle goes in a round on easy ground. It printed 0 once, when the number was read off a table of the ground at the start of a leg; now the card says how fast and the ground says what it costs. A party spends pace every single round of the game and has had nowhere to count it, which is what a board is for. It rules in verdigris - the ground you cross - so it cannot be mistaken for harm or for a rating at a glance. It is called pace rather than speed because strength has the S.",
+      "rule": "travel.json pace, rules.json movement.legs"
     },
     {
       "id": "mana", "name": "Mana", "letter": "M", "label": "MANA", "unit": null,
@@ -157,6 +157,8 @@
       "monsters.monsters[].health",
       "monsters.monsters[].strength",
       "monsters.monsters[].pace",
+      "characters.characters[].start.pace",
+      "vehicles.vehicles[].start.pace",
       "monsters.monsters[].manaYield",
       "vehicles.vehicles[].hull",
       "items.items[].manaCapacity",

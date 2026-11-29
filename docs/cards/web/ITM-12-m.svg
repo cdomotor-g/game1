@@ -39,8 +39,8 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="504" font-size="18" >A night leg under a lantern runs at full</text>
-    <text x="50" y="526" font-size="18" >day speed rather than half (travel.json</text>
+    <text x="50" y="504" font-size="18" >A night leg under a lantern runs on your</text>
+    <text x="50" y="526" font-size="18" >full pace rather than half (travel.json</text>
     <text x="50" y="548" font-size="18" >night.lantern).</text>
     <text x="50" y="570" font-size="18" >Its extra discovery roll is made at the</text>
     <text x="50" y="592" font-size="18" >ordinary monster band (rules.json</text>
