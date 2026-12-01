@@ -798,7 +798,7 @@
   function priceOf(state, commodityId) {
     const c = D.byId.commodity.get(commodityId);
     const band = R.market.priceBands[state.market.bands[c.id] ?? R.market.startingBandIndex];
-    return { base: c.baseValue * band, band };
+    return { base: Math.max(1, Math.round(c.baseValue * band)), band };
   }
 
   const hasFreeMarket = (state) => ownedBuilding(state, 'trading-house') || hasSpecialist(state, 'merchant');

@@ -1,0 +1,61 @@
+# Playtests
+
+A playtest here is a whole game played through `tools/play.mjs`, the text
+version of the game, and kept as **the list of moves that were played**, not
+as a saved position. Every time the tool opens a game it plays the moves again
+from the seed, so the file is both the save and the record. Anybody can follow
+a game move by move and see exactly what the dice did.
+
+What a game found goes into the review (`docs/review/`, Addendum I in the
+book), as findings and proposals, never straight into the rules. This folder
+keeps the games themselves.
+
+## Playing one
+
+```bash
+node tools/play.mjs new docs/playtests/<date>-game-N.json --seats human,dwarf --names Ada,Bo --seed 11
+node tools/play.mjs docs/playtests/<date>-game-N.json "1 job fell-timber" "2 found farm" "1 pass" "2 pass"
+node tools/play.mjs docs/playtests/<date>-game-N.json "jobs 1" "builds 2" prices gaps
+```
+
+Seats are numbered from 1. `--mode turns` plays the Actions phase as Book I
+prints it today, one turn each. The default, `simultaneous`, plays it the way
+proposal P-20 would: everybody at once, first come first served at the board.
+`time` is the hourglass running out. `note <text>` writes a note into the file
+against the round it was made in. The full list of moves is at the top of
+`tools/play.mjs`.
+
+## A game is tied to the rules it was played on
+
+The file records the commit it was played on and a fingerprint of the
+finished position. Change the data or the engine and an old game plays out
+differently, and the tool will say so rather than quietly show you a
+different game. To look at an old game, check out its commit. This is
+deliberate: the point of keeping the moves is that the same moves under new
+rules are a new game.
+
+## What the tool will not settle
+
+Wherever Book I does not say what happens, or the engine cannot yet do what
+the book says, the table does the least it can and writes it down. `gaps`
+lists them. Two kinds:
+
+- **The rules are silent.** Who is first player, who the leader is, which
+  region a local card hits, who seats a ledger token. These became findings.
+- **The engine cannot do it yet.** Most event cards' effects (a raid, a
+  plague, an offer), the worker who leaves at 5 unrest, a riot that lasts
+  until unrest is cleared, a Strike halving effort. These are the digital
+  twin's to-do list, not the rulebook's.
+
+## The games
+
+| Game | Seats | Mode | Commit | Result | What it found |
+| --- | --- | --- | --- | --- | --- |
+| [2026-12-01 game 1](2026-12-01-game-1.json) | human (Ada), dwarf (Bo), one market | simultaneous | `63ae1d6` | Ada 35, Bo 19 | R-40 to R-48 in Addendum I |
+
+Game 1 also turned up three faults in the digital twin itself, all fixed:
+storage overflow ran before the town ate (most of why the simulator said every
+game ended in riots), modifiers earned at night were spent before the morning
+roll, and the engine traded at the bare product of base and band (grain at
+2.5) rather than at the six figures the annex prints. The last fix came after
+the game, which is why game 1 replays only on its own commit.

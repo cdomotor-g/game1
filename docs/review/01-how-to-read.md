@@ -8,7 +8,7 @@ Book I was read the way an opponent reads a contract: to find where a table woul
 
 {{fig:graph:dependencies|wide|The web of the data, against which every chapter was read}}
 
-The fifteen chapters of Book I, read against the data every number in them is drawn from, the design notes at the back of this book, and the digital twin of the game — the one reader of the rules that has to finish a game every time it is asked. The reading was done on six lenses in turn: contradictions between chapters; chapters against the data; playability from the book alone; exploits; ambiguity and edge cases; and the *Open* notes themselves, to see whether each interim rule holds. Every finding was then argued against before it was allowed to stand, and the ones that did not survive are not printed.
+The fifteen chapters of Book I, read against the data every number in them is drawn from, the design notes at the back of this book, and the digital twin of the game — the one reader of the rules that has to finish a game every time it is asked. The reading was done on six lenses in turn: contradictions between chapters; chapters against the data; playability from the book alone; exploits; ambiguity and edge cases; and the *Open* notes themselves, to see whether each interim rule holds. Every finding was then argued against before it was allowed to stand, and the ones that did not survive are not printed. After the reading came a played game, kept move by move so that anyone can replay it; what it found is in *What a played game found*.
 
 ## Severity
 
@@ -20,6 +20,7 @@ The fifteen chapters of Book I, read against the data every number in them is dr
 | **Wrong** | The chapter contradicts the data or another chapter |
 | **Exploit** | A legal line of play that trivialises a system or the win |
 | **Unclear** | Two reasonable tables would rule differently |
+| **Balance** | It plays as printed, but a number or a timing makes it lopsided in a way only play shows |
 | **Nit** | A slip worth fixing and not worth arguing about |
 
 ## Status
@@ -34,6 +35,6 @@ Every finding carries one of three words.
 
 ## The tally
 
-{{fig:board:ledger|third|Thirty-nine findings, entered one to a row like prices}}
+{{fig:board:ledger|third|Forty-eight findings, entered one to a row like prices}}
 
-Thirty-nine findings, numbered R-01 onward in the order they are printed and not in the order of their weight, point at eighteen proposals, P-01 onward. Read *What breaks play* first: those are the handful that decide whether a game can be finished from this book tonight. Everything else is a game that plays, played slightly differently at two tables.
+Forty-eight findings, numbered R-01 onward in the order they are printed and not in the order of their weight, point at twenty-three proposals, P-01 onward. The first thirty-nine came from reading and the last nine from play. Read *What breaks play* first: those are the handful that decide whether a game can be finished from this book tonight. Everything else is a game that plays, played slightly differently at two tables.

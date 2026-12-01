@@ -158,3 +158,43 @@ Seven edits to card and job text, none of them a decision:
 **The rule.** A job on a bare hex or on a figure takes at most {{rules.construction.workersPerSiteDefault}} workers. Cut Peat is a job on a peat bog and Dig Sand a job on a sand bar; neither draws the deposit down, and a hex with one is worth finding.
 
 **The data.** A worker cap for open ground on the construction rules; the two recipes name their deposit as their site; the two deposits carry no yield.
+
+### P-19 · A token is seated by the first trade (R-40)
+
+**The rule.** The first time anybody buys or sells a good at a market, stand its token in the next empty seat of that town's ledger. It trades at the figure its row stands on, which is its base value until the first Market phase it is rolled in, and the board rolls {{pricing.dice.sets[id=supply].count}} red dice for its stock at once, whatever the round. A ledger with no empty seat starts a second sheet. A good nobody has traded at a market is not rolled for there.
+
+**The data.** A `seating` line in the market rules saying so. Setting up already prints the round-one case, and this extends it to every round.
+
+### P-20 · The day is played at once (R-44)
+
+{{fig:plate:tile-market|margin|The board's stall, where a short stock is shared out one unit at a time}}
+
+This one comes from the designer, not from a defect: the Actions phase is to be played by everyone at once, against a timer, with turns kept as a variant. R-44 is the one place the printed rules stop working once that is done.
+
+**The rule.** When the Labour Roll is done, turn the hourglass. Every player spends their hours, coin and goods in their own town at the same time, in whatever order they like. A player who has finished says so. When every player has finished, or the sand runs out, the Actions phase ends and any hours not spent are gone. A deal between two players can be struck at any moment in the phase. The board serves whoever asks first. When two or more players want a good the board has less of than they want together, they take it one unit at a time in turn order until each has had enough or it is gone. Turn order still decides the Events phase, who rolls the market, and every tie.
+
+*Variant: in turn.* A table that would rather wait its turn plays the Actions phase one turn each, in turn order, with no hourglass, as the book prints it now.
+
+> **Open.** How long the sand runs. Three minutes is the guess to try first; play should settle it.
+
+**The data.** A `round.actions` block in the rules: the mode (`simultaneous`, with `turns` as the variant), the hourglass, and the sharing rule, so the chapter prints them as tokens and the digital twin plays both. The twin already does: the playtest record that found R-44 was played at once.
+
+### P-21 · Weather comes once a round (R-41)
+
+{{fig:plate:event-hard-frost|margin|Hard Frost, turned twice in two rounds by the same player, stalled both towns twice}}
+
+**The rule.** The first player turns the round's first card, and it resolves by its scope as printed. Every other player then turns a card of their own. If that card is global, lay it on the discard pile unresolved and turn another. A table therefore meets one global card a round however many sit at it, two from round {{events.deck.lateGame.round}}, when the first player turns a second.
+
+**The data.** A `globalPerRound` count on the event deck rules, and the Events phase steps printed from it.
+
+### P-22 · Beds fill in the morning; a riot ends at the line (R-42, R-43)
+
+**The rule.** When a housing building is finished, its new workers move in at the end of the round, after the Market phase. They roll in the next Labour Roll and eat in the next Feeding phase. A riot ends as soon as the town's unrest falls below {{rules.population.starvation.unrestToRiot}}. When a Feeding phase takes a town's unrest from below 5 to 5 or more, one worker leaves the town for good. A town that stays at 5 or more loses nobody else until its unrest has fallen below 5 and risen past it again.
+
+**The data.** A `workerLeavesAt` figure beside `unrestToRiot` in the starvation rules, printed as a token where the chapter now types 5. A `movesIn` timing on housing.
+
+### P-23 · Two event cards say what they mean (R-45, R-46)
+
+**The rule.** Raiders is a crime card: it hits the leader, as its text has always said. Foreign Demand sends the family it rolls up two bands once, and the market's own dice bring it back.
+
+**The data.** In `events.json`: Raiders' category becomes `crime`; Foreign Demand loses its `rounds`, and its text reads "it goes up two bands".
