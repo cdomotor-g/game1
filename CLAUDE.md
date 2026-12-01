@@ -1,5 +1,15 @@
 # Notes for agents working in this repository
 
+## The Law of the Land is the primary rules reference
+
+**The Law of the Land** (`docs/book/law.html`, its clauses numbered from `docs/book/law-register.json`) is the primary reference for the rules; the Almanac (Book I and its annexes) is secondary. Findings, proposals, commit messages and replies cite a rule by its **Law clause number** first (for example Law 9.1.2), with the Almanac chapter name second. Where the two disagree, the Law is the rule and the Almanac is the thing to fix. A change to the proof rule (what makes a leaf one sheet) goes with `tools/law-proof.mjs`; never edit the register by hand, change `docs/rules/` and run `node tools/build-law.mjs`.
+
+## Every hand-over says where the work is on the roadmap
+
+Every hand-over prompt states where the work is on `ROADMAP.md`: "step N of M", every step in one line, which step this run moved, and which step is next. Keep `ROADMAP.md` true in the same commit as the work.
+
+Every hand-over prompt also carries a **hash code** on its first line, `Hand-over H-xxxxxx`, so it can be named in a later chat: the first six characters of the SHA-1 of the prompt text below that line (`printf %s "$TEXT" | sha1sum | cut -c1-6`). Compute it; do not invent it.
+
 ## `docs/` is the published website. Do not reorganise it.
 
 GitHub Pages serves `docs/` directly. The committed files in that folder *are* the

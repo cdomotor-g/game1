@@ -14,7 +14,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-40 · Who stands a token in a ledger seat
 
-**Severity** unclear · **Where** Trade and the market, *The price ledger*; Setting up · **Status** Proposed
+**Severity** unclear · **Where** Law 9.2, 2.6.1: Trade and the market, *The price ledger*; Law 3.5.3, 3.5.4: Setting up · **Status** Proposed
 
 **As printed.** A column belongs to a good only once its token stands in the seat. A good is not rolled for until then, and a token seated before the first Market phase gets two red dice of stock. Nothing says who seats a token, or when, or what stock and price a good has if it is first seated in round nine.
 
@@ -24,7 +24,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-41 · Every player's weather
 
-**Severity** balance · **Where** The round, *1. Events* · **Status** Proposed
+**Severity** balance · **Where** Law 4.3, 4.3.2: The round, *1. Events* · **Status** Proposed
 
 **As printed.** Each player turns {{events.deck.drawPerPlayerPerRound}} card a round, and a global card hits every player, whoever drew it.
 
@@ -34,7 +34,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-42 · The hut that eats before it works
 
-**Severity** balance · **Where** People, food and unrest, *Workers*; The round, *4. Production Tick* · **Status** Proposed
+**Severity** balance · **Where** Law 7.1: People, food and unrest, *Workers*; Law 4.6: The round, *4. Production Tick* · **Status** Proposed
 
 **As printed.** A building is finished in the Production Tick, and its workers move in at once. The Feeding phase comes straight after.
 
@@ -44,7 +44,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-43 · A riot that will not end
 
-**Severity** unclear · **Where** People, food and unrest, *Unrest* · **Status** Proposed
+**Severity** unclear · **Where** Law 7.3, 7.3.1.1, 7.3.1.2: People, food and unrest, *Unrest* · **Status** Proposed
 
 **As printed.** At {{rules.population.starvation.unrestToRiot}} unrest a town riots, and its workers roll a d4 "until the unrest is cleared". At 5 unrest a worker leaves. A town fed in full clears 1.
 
@@ -54,7 +54,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-44 · First come, first served, when nobody takes turns
 
-**Severity** unclear · **Where** Trade and the market, *Two kinds of trade* · **Status** Proposed
+**Severity** unclear · **Where** Law 9.1, 9.1.2: Trade and the market, *Two kinds of trade* · **Status** Proposed
 
 **As printed.** The board sells at most its red dice of a good, "first come first served in turn order through the Actions phase".
 
@@ -66,7 +66,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 {{fig:card:EVT-17|margin|Raiders: targeted in scope, and aimed at the leader in its own text}}
 
-**Severity** wrong · **Where** Events; The round, *1. Events* · **Status** Proposed
+**Severity** wrong · **Where** Law 10.2, 10.2.8: Events; Law 4.3, 4.3.2: The round, *1. Events* · **Status** Proposed
 
 **As printed.** A targeted card hits the player who drew it, except a crime card, which hits the leader. Raiders is targeted, its category is {{events.cards[id=raiders].category}} rather than crime, and its text says it comes "at whoever looks richest". The chapter and the card disagree about whom it hits.
 
@@ -74,7 +74,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-46 · A shove for two rounds, and nothing to remember it
 
-**Severity** unclear · **Where** Events; Trade and the market · **Status** Proposed
+**Severity** unclear · **Where** Law 10.3, 10.3.2: Events; Law 9.3.5: Trade and the market · **Status** Proposed
 
 **As printed.** Foreign Demand sends a family of goods "up two bands for two rounds". Nothing on the ledger records that the shove has to come off again after two rounds, and the market rules are built so that nothing on any board remembers anything.
 
@@ -82,7 +82,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-47 · An axe and a market are a better farm
 
-**Severity** balance · **Where** Trade and the market; Effort and jobs · **Status** Proposed
+**Severity** balance · **Where** Law 9.1, 9.1.1: Trade and the market; Law 5.3: Effort and jobs · **Status** Proposed
 
 **In play.** From round 11 the human town fed four workers by felling timber, two logs for two hours, selling the logs to the board and buying grain with the coin. Selling never moved the price of logs, and logs climbed to the top of their row on the dice anyway. That beat farming hour for hour and needed no farm. The reading found this in R-17, and play bears it out: the sell side of the board is a tap. Hewing goes the other way: three logs and three hours make one lumber that sells for less than the three logs did.
 
@@ -90,6 +90,6 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-48 · A dwarf's gift is behind its dearest building
 
-**Severity** balance · **Where** Annex I, *Peoples, traits and professions* · **Status** Open
+**Severity** balance · **Where** Annex I, *Peoples, traits and professions* (no Law clause: the Law prints no annex) · **Status** Open
 
 **In play.** A dwarf farms at half yield and mines at half as much again. The first mine needs lumber and ironware, which a starting dwarf town has no way to make. The dwarf town spent the game buying grain, rioting twice, and never came near a mine. One game is one game, and the digital twin plays a dwarf's traits as output multipliers rather than as the printed die steps, so this needs more play before it becomes a proposal. It is written down so that the next game against a dwarf looks for it.

@@ -8,7 +8,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:tile-manor,plate:tile-rail-depot|A manor's printed points against rail, the one score that grows without limit}}
 
-**Severity** breaks play · **Where** The game, *The object of the game* · **Status** Open, with a proposal
+**Severity** breaks play · **Where** Law 1.6, 1.6.1.5: The game, *The object of the game* · **Status** Open, with a proposal
 
 **As printed.** Three victory conditions — Prosperity, Industry, Network — are named and described, and no number is attached to any of them. The chapter's interim rule counts only the points printed on things: {{buildings.buildings[id=manor].victoryPoints}} on a manor, {{buildings.buildings[id=rail].victoryPointsPerTile}} a hex of rail, and so on.
 
@@ -24,7 +24,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:item-coil-of-rope,plate:item-travelling-cloak,plate:item-plate-harness,plate:people-dwarf,plate:people-elf|Gear and peoples written in move points, which a table of hexes cannot apply}}
 
-**Severity** breaks play · **Where** The map and travel, *Legs*; Setting up; every character and vehicle card · **Status** Corrected
+**Severity** breaks play · **Where** Law 8.4, 8.4.3: The map and travel, *Legs*; Law 3.2.5.1.4C: Setting up; Law 2.2.2.4: every character and vehicle card · **Status** Corrected
 
 **As printed.** A leg's pace was a number of hexes read from the travel table for the mode and the ground, walked down one rung a hex on the P track, and every character and vehicle card printed **P 0** because the number did not exist until a leg began. The chapter admitted it could not pace a leg that crossed two kinds of ground.
 
@@ -36,7 +36,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:tile-barracks|margin|The barracks holds soldiers and names no job that makes one}}
 
-**Severity** breaks play · **Where** People, food and unrest, *Soldiers* · **Status** Open, with a proposal
+**Severity** breaks play · **Where** Law 7.5, 7.5.2: People, food and unrest, *Soldiers* · **Status** Open, with a proposal
 
 **As printed.** A soldier is a worker under arms; a barracks holds {{buildings.buildings[id=barracks].garrison}} of them. The chapter's interim rule pays {{transport.figures[id=soldier].cost}} coin at a town with a barracks and takes a worker off the labour roll.
 
@@ -50,7 +50,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:map:korvane-reach|wide|The drawn map carries terrain, settlements and routes, and nowhere to hide a token}}
 
-**Severity** breaks play · **Where** Setting up, *The deposits* · **Status** Open, with a proposal
+**Severity** breaks play · **Where** Law 3.3, 3.3.4: Setting up, *The deposits* · **Status** Open, with a proposal
 
 **As printed.** Deposit tokens go down face down at setup and stay hidden until surveyed. The chapter admits it cannot say which hexes take them, how many, or how a token hides on a drawn map with no tile to slide it under.
 
@@ -64,7 +64,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:tile-hut,plate:tile-timber-house,plate:tile-brick-house,plate:event-migrants|Three housings, and the card that only means something if their beds can be empty}}
 
-**Severity** breaks play · **Where** People, food and unrest, *Workers* · **Status** Proposed
+**Severity** breaks play · **Where** Law 7.1, 7.1.3: People, food and unrest, *Workers* · **Status** Proposed
 
 **As printed.** Workers come from housing and only from housing; when housing is finished, worker pieces are put in the town up to the beds it adds.
 
@@ -80,7 +80,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:board:player|wide|Four kit slots and four wear ladders, drawn for what a figure carries}}
 
-**Severity** breaks play · **Where** Effort and jobs, *Tools*; Setting up, *Set your player board* · **Status** Proposed
+**Severity** breaks play · **Where** Law 5.4, 5.4.1: Effort and jobs, *Tools*; Law 3.2.5, 3.2.5.1: Setting up, *Set your player board* · **Status** Proposed
 
 **As printed.** A tool in play lies in a kit slot on the player board and its wear is walked on the ladder beside that slot. At setup the hero's board takes the starting axe and shovel in two of its four slots.
 
@@ -96,7 +96,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:event-caravan-robbery|third|Bandits on the road, with a strength and a price and nothing else}}
 
-**Severity** breaks play · **Where** Discovery and encounters, *The results* · **Status** Open, with a proposal
+**Severity** breaks play · **Where** Law 11.2, 11.2.13: Discovery and encounters, *The results* · **Status** Open, with a proposal
 
 **As printed.** Bandits are strength 2, plus 1 per full 20 bulk of cargo; pirates are strength 3. Neither has health, armour or pace, and both are fought "on the encounter board like a monster", which needs all four. The chapter's interim rule gives them armour 0 and one exchange.
 

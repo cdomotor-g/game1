@@ -33,6 +33,8 @@ Every finding carries one of three words.
 - **Proposed.** The fix needs a decision — a number chosen, a data file edited, a rule settled — and the proposal is written out in full in *Proposals*, at the end of this addendum, so it can be taken or refused without re-reading the argument.
 - **Open.** The chapter already says the point is undecided and offers an interim rule. The finding says whether that interim rule holds up.
 
+Every finding's **Where** line names the clause of *The Law of the Land* first (for example Law 9.1.2), then the Almanac chapter and section it was read in. Where a clause is amended by a proposal, the proposal's heading says so.
+
 ## The tally
 
 {{fig:board:ledger|third|Forty-eight findings, entered one to a row like prices}}

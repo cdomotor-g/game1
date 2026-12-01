@@ -8,7 +8,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:plate:tile-granary|margin|The granary: its card says no spoilage, the strip says one row up}}
 
-**Severity** wrong · **Where** Effort and jobs, *Storage*; Annex II, *Buildings* · **Status** Corrected in the chapter; the card text is Proposed
+**Severity** wrong · **Where** Law 5.7, 5.7.4: Effort and jobs, *Storage*; Annex II, *Buildings* · **Status** Corrected in the chapter; the card text is Proposed
 
 **As printed.** The granary's own card says food inside it "does not perish". The spoil rule says a stack in a granary reads one row up the spoil strip — a 5 or 6 costs what a 3 or 4 costs, a 1 or 2 nothing.
 
@@ -22,7 +22,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:flow:blacksmith|third|The blacksmith's flow, printing the Repair Tool job in its own older words}}
 
-**Severity** wrong · **Where** Effort and jobs, *Repair*; Annex I, *The flows of work* · **Status** Corrected in the chapter; the data is Proposed
+**Severity** wrong · **Where** Law 5.4.6, 5.4.6.1: Effort and jobs, *Repair*; Annex I, *The flows of work* · **Status** Corrected in the chapter; the data is Proposed
 
 **As printed.** The wear rule: {{rules.wear.repair.wearPerRound}} rungs a round, {{rules.wear.repair.coinPerPoint}} coin a rung, {{rules.wear.repair.effortHours}} hours at a blacksmith, never to full. The Repair Tool job's own text: "restore a tool's durability track to full for half its craft inputs". The tools data: repair costs half the build cost.
 
@@ -34,7 +34,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:plate:item-lantern|margin|The lantern, wear printed on its strip and denied in its text}}
 
-**Severity** wrong · **Where** The map and travel, *Night legs*; Annex II, *Items* · **Status** Corrected in the chapter; the card text is Proposed
+**Severity** wrong · **Where** Law 8.4.6, 8.4.6.1, 8.4.6.3: The map and travel, *Night legs*; Annex II, *Items* · **Status** Corrected in the chapter; the card text is Proposed
 
 **As printed.** The wear rule says a light wears one point a night leg; the lantern prints W {{items.items[id=lantern].wear}}; the lantern's own text says it "does not wear out".
 
@@ -44,7 +44,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:plate:tool-pick|margin|A tool wears by the job, whoever swings it}}
 
-**Severity** wrong · **Where** People, food and unrest, *The five peoples*; Annex I, *Traits* · **Status** Proposed
+**Severity** wrong · **Where** Law 7.7, 7.7.3: People, food and unrest, *The five peoples*; Annex I, *Traits* · **Status** Proposed
 
 **As printed.** The orc trait says tools "take 2 wear per effort hour instead of 1". Wear is one point a job, never an hour.
 
@@ -56,7 +56,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:card:SPL-02,card:SPL-04,card:MOD-04,card:BLD-45,card:EVT-10,card:EVT-18|Six cards still printed in the language of hits and combat dice}}
 
-**Severity** wrong · **Where** Monsters and battle; Mana, talismans, spells and potions; Annex II throughout · **Status** Proposed
+**Severity** wrong · **Where** Law 12.2: Monsters and battle; Law 13.3: Mana, talismans, spells and potions; Annex II throughout · **Status** Proposed
 
 **As printed.** A battle is one opposed total: the lower loses health equal to the difference. Fourteen strings in the data still speak the old language of hits landed and dice added, and the catalogue prints every one of them on its card:
 
@@ -83,7 +83,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:plate:character-chr-09|margin|A hero on the road eats like any figure, and rolls no extra die}}
 
-**Severity** wrong · **Where** The map and travel, *Food and sleep on the road* · **Status** Proposed
+**Severity** wrong · **Where** Law 8.6, 8.6.1.5: The map and travel, *Food and sleep on the road* · **Status** Proposed
 
 **As printed.** The figure list describes a hero as one who "rolls an extra combat die, and never starves". The upkeep rule feeds every figure on the road or costs it health; the battle rule gives nobody a die for being a hero.
 
@@ -93,7 +93,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:plate:character-chr-08|margin|Old Mother Keswick, whose card sets the smallest purse; the card's purse is the purse}}
 
-**Severity** wrong · **Where** The game, *Players*; Setting up, *Take your coin* · **Status** Corrected
+**Severity** wrong · **Where** Law 1.2, 1.2.2: The game, *Players*; Law 3.2.4, 3.2.4.1: Setting up, *Take your coin* · **Status** Corrected
 
 **As printed.** The first chapter gave every player a purse of {{rules.currency.startingAmount}}; the setup chapter takes the coin printed on the character card, from {{characters.characters[id=mother-keswick].startingGold}} to {{characters.characters[id=penelope].startingGold}}.
 
@@ -105,7 +105,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 {{fig:plate:tile-market|margin|The merchant's stock, sold at any settlement of town rank or better}}
 
-**Severity** nit · **Where** Trade and the market, *Shopping* · **Status** Proposed
+**Severity** nit · **Where** Law 9.6, 9.6.1: Trade and the market, *Shopping* · **Status** Proposed
 
 **As printed.** The note under the merchant's stock is garbled, and the chapter read it as a town of town rank or better with a blacksmith. Printed settlements list no buildings, so nobody can tell which of them has one.
 

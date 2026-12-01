@@ -6,7 +6,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-20 · How much the board sells in round one
 
-**Severity** unclear · **Where** Setting up, *Prices at the start* · **Status** Corrected
+**Severity** unclear · **Where** Law 3.5, 3.5.3: Setting up, *Prices at the start* · **Status** Corrected
 
 **As printed.** The board sells at most what this round's red dice rolled, and the dice are first rolled in the Market phase at the end of round one. Before that, the cap was undefined: nothing, or anything.
 
@@ -16,7 +16,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:card:CHR-01,card:CHR-02,card:CHR-03,card:CHR-04|Four character cards; the strip prints the coin and health the proposal reads.}}
 
-**Severity** unclear · **Where** Setting up; The round · **Status** Open, with a proposal
+**Severity** unclear · **Where** Law 3.6, 3.6.2: Setting up; Law 4.2, 4.2.3: The round · **Status** Open, with a proposal
 
 **As printed.** Two chapters say the first player is not decided and tell the table to agree one. The first player draws the first event, spends hours first, buys from the board first — and from round {{events.deck.lateGame.round}} draws a second event card.
 
@@ -26,7 +26,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:map:korvane-reach|wide|Korvane Reach names thirteen regions; the d20 is rolled against them.}}
 
-**Severity** unclear · **Where** Events, *What a card says* · **Status** Open, with a proposal
+**Severity** unclear · **Where** Law 10.2, 10.2.8: Events, *What a card says* · **Status** Open, with a proposal
 
 **As printed.** A crime card hits the leader; a local card hits a region, rolled for. Neither is defined. The interim rule counts victory points by the first chapter's count, which R-01 found does not exist yet, and numbers "the board's regions", which the drawn map prints — Korvane Reach names thirteen.
 
@@ -36,7 +36,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:talisman-tal-01,plate:talisman-tal-02,plate:talisman-tal-03,plate:talisman-tal-04,plate:talisman-tal-05|The talismans, each adding its own M to a track that stops at fourteen.}}
 
-**Severity** unclear · **Where** Mana, talismans, spells and potions, *Mana* · **Status** Proposed
+**Severity** unclear · **Where** Law 13.1, 13.1.1.2: Mana, talismans, spells and potions, *Mana* · **Status** Proposed
 
 **As printed.** Your M track may climb to the M on your card plus the M of every talisman in your slots. An elf holds {{peoples.peoples[id=elf].manaStorage.innate}}; a crystal phylactery holds {{items.items[id=talisman-crystal-phylactery].manaCapacity}}; there are four slots. An elf with four phylacteries may hold 43 on a track that stops at {{components.board.track.to}}.
 
@@ -48,7 +48,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:event-wolf-pack|third|A party meets a wolf, and the chapter does not say who fights it.}}
 
-**Severity** unclear · **Where** Monsters and battle, *The battle roll*; *Fighting other players* · **Status** Proposed
+**Severity** unclear · **Where** Law 12.2: Monsters and battle, *The battle roll*; Law 12.6: *Fighting other players* · **Status** Proposed
 
 **As printed.** Against a monster, "you" add up your strength, your gear and two dice, and the wound comes off "the loser's H track". Against another player, "each side totals its figures". A party of a hero, a soldier and a hireling meets a wolf: whether all three strengths are added, or one figure fights, and whose track takes the wound, the chapter does not say. The bandits result says an escort "rolls first", which is a third reading.
 
@@ -60,7 +60,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:tile:watchtower|margin|The watchtower cancels the raid whether or not anybody is home.}}
 
-**Severity** unclear · **Where** Monsters and battle, *Fighting other players*; Events, *Raiders* · **Status** Proposed
+**Severity** unclear · **Where** Law 12.6, 12.6.2: Monsters and battle, *Fighting other players*; Law 10.3.1.9: Events, *Raiders* · **Status** Proposed
 
 **As printed.** Each side totals its figures; the winner takes {{pct:rules.conflict.lootFraction}} of the loser's stockpile. A town with no garrison and no hero totals nothing and rolls two red dice; a town has no H track for the wound to come off; and whether it can lose the roll at all, and what its attackers lose if it wins, is unsaid.
 
@@ -68,7 +68,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-26 · A stranger on the road
 
-**Severity** unclear · **Where** Discovery and encounters, *Strangers* · **Status** Proposed
+**Severity** unclear · **Where** Law 11.3, 11.3.3: Discovery and encounters, *Strangers* · **Status** Proposed
 
 **As printed.** A stranger dealt from the character deck is run by the player to the left, and "what they want of you is theirs to say". That player may choose to have the stranger attack, rob, trade, or walk on, and nothing bounds the choice.
 
@@ -76,7 +76,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-27 · Flotsam
 
-**Severity** nit · **Where** Discovery and encounters, *The results* · **Status** Proposed
+**Severity** nit · **Where** Law 11.2, 11.2.11: Discovery and encounters, *The results* · **Status** Proposed
 
 **As printed.** Two bulk of one commodity "chosen at random" from a table of {{count:commodities.commodities}} rows, with no die named that reaches sixty-six.
 
@@ -86,7 +86,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:vehicle-veh-05|margin|A ship at harbour with a full hold; in use, or laid up.}}
 
-**Severity** unclear · **Where** Trade and the market, *Moving goods* · **Status** Proposed
+**Severity** unclear · **Where** Law 9.7, 9.7.3: Trade and the market, *Moving goods* · **Status** Proposed
 
 **As printed.** Upkeep is paid each round the vehicle is in use. A ship that sits at a harbour with a hold full of wine is either in use or laid up, and {{transport.modes[id=ship].upkeep}} coin a round turns on the word.
 
@@ -96,7 +96,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:item-sword,plate:item-dagger|Sword and dagger in one slot; one is swung and one wears.}}
 
-**Severity** unclear · **Where** Heroes, vehicles and gear, *Kit* · **Status** Proposed
+**Severity** unclear · **Where** Law 14.4, 14.4.1: Heroes, vehicles and gear, *Kit* · **Status** Proposed
 
 **As printed.** A dagger sits in a slot with another weapon. Gear is "your weapon's battle number", singular; nothing says whether the dagger's +{{items.items[id=dagger].battle}} is added to the sword's, or whether both wear.
 
@@ -106,7 +106,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:tile:manor|margin|The manor tile; four beds and a specialist's, or five in all.}}
 
-**Severity** nit · **Where** People, food and unrest, *Workers* · **Status** Proposed
+**Severity** nit · **Where** Law 7.1, 7.1.4: People, food and unrest, *Workers*; Law 6.6.4.1: housing · **Status** Proposed
 
 **As printed.** A manor lodges {{buildings.buildings[id=manor].housing}} workers and {{buildings.buildings[id=manor].specialistHousing}} specialist. A specialist is a trained worker, who already had a bed. Whether a manor lodges five, or four of whom one may be a specialist, is not said.
 
@@ -114,7 +114,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-31 · What a figure carries
 
-**Severity** unclear · **Where** Heroes, vehicles and gear, *Burden: what a figure carries* · **Status** Proposed
+**Severity** unclear · **Where** Law 14.2, 14.2.1: Heroes, vehicles and gear, *Burden: what a figure carries* · **Status** Proposed
 
 **As printed.** A figure's Burden, printed on its card, is the kilograms of items and coin it can take on. The figure table also gives every figure a *carries* number — a hero {{transport.figures[id=hero].carries}}, a merchant {{transport.figures[id=merchant].carries}} — in units of nothing the chapter names. It is bulk, the measure of cargo, but no rule says a figure may carry cargo at all.
 
@@ -122,7 +122,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-32 · A fifth soldier
 
-**Severity** nit · **Where** People, food and unrest, *Soldiers* · **Status** Proposed
+**Severity** nit · **Where** Law 7.5, 7.5.1: People, food and unrest, *Soldiers* · **Status** Proposed
 
 **As printed.** A barracks holds {{buildings.buildings[id=barracks].garrison}} soldiers without a bed of housing. Where the fifth lives, and whether a soldier on the road needs a bed at home, is not said.
 
@@ -132,7 +132,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:card:VEH-07,card:VEH-08,card:VEH-09|Three cards of the vehicle deck, not equal, drawn blind for the same inputs.}}
 
-**Severity** unclear · **Where** Heroes, vehicles and gear, *Vehicles* · **Status** Open, with a proposal
+**Severity** unclear · **Where** Law 14.5, 14.5.3: Heroes, vehicles and gear, *Vehicles* · **Status** Open, with a proposal
 
 **As printed.** Build a cart and draw from the vehicle deck until a cart turns up. The deck is small and its cards are not equal, so the draw hands one player a better cart than another for the same inputs.
 
@@ -142,7 +142,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:monster-ash-drake|margin|A drake left on its hex is a lair, and mends a health a round.}}
 
-**Severity** unclear · **Where** Monsters and battle, *The battle roll* · **Status** Open; the interim rule holds
+**Severity** unclear · **Where** Law 12.2, 12.2.7: Monsters and battle, *The battle roll* · **Status** Open; the interim rule holds
 
 **As printed.** A monster neither fled nor felled waits on its hex at the health it has, as a lair.
 
@@ -150,7 +150,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-35 · A trade across the map moves coin, and then what
 
-**Severity** unclear · **Where** Trade and the market, *Who may trade with whom* · **Status** Proposed
+**Severity** unclear · **Where** Law 9.5, 9.5.1: Trade and the market, *Who may trade with whom* · **Status** Proposed
 
 **As printed.** Trading houses joined by a route trade "at any distance", and Farspeak strikes a bargain across the whole board. Whether the goods change hands where they lie, or arrive in the buyer's town, is not said, and a hundred bulk of stone that teleports is a haulage rule with a hole in it.
 
@@ -160,7 +160,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:tile-mine|margin|A mine on a deposit whose survey difficulty no rule has read.}}
 
-**Severity** unclear · **Where** The economy, *Deposits*; The map and travel, *Surveying* · **Status** Open, with a proposal
+**Severity** unclear · **Where** Law 6.5, 6.5.3.3: The economy, *Deposits*; Law 8.2, 8.2.1.2: The map and travel, *Surveying* · **Status** Open, with a proposal
 
 **As printed.** Every deposit carries a survey difficulty, from {{deposits.deposits[id=clay-bed].surveyDifficulty}} for a clay bed to {{deposits.deposits[id=mana-vein].surveyDifficulty}} for a mana vein; the survey rule rolls a d6 against fixed thresholds and never reads it.
 
@@ -168,7 +168,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-37 · Peat bogs and sand bars
 
-**Severity** unclear · **Where** The economy, *Deposits* · **Status** Open, with a proposal
+**Severity** unclear · **Where** Law 6.5, 6.5.4.2: The economy, *Deposits* · **Status** Open, with a proposal
 
 **As printed.** Both are dealt as deposit tokens, and the jobs that cut peat and dig sand need no deposit and draw none down, so finding one changes nothing.
 
@@ -176,7 +176,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-38 · Workers on bare ground
 
-**Severity** unclear · **Where** Effort and jobs, *Worker slots* · **Status** Open; the interim rule holds
+**Severity** unclear · **Where** Law 5.2, 5.2.2.3, 5.2.3: Effort and jobs, *Worker slots* · **Status** Open; the interim rule holds
 
 **As printed.** No worker cap is given for a job on a bare hex or on a figure; the interim rule allows a bare hex the {{rules.construction.workersPerSiteDefault}} workers a construction site takes.
 
@@ -186,7 +186,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:event-caravan-robbery|third|Bandits take a quarter of the cargo; at which ledger is the question.}}
 
-**Severity** nit · **Where** Discovery and encounters, *Bandits* · **Status** Proposed
+**Severity** nit · **Where** Law 11.2.4: Discovery and encounters, *Bandits* · **Status** Proposed
 
 **As printed.** The toll is a quarter of the cargo's value; pirates take three tenths. Value at which ledger — the last town's, the next one's, or the base — is not said, and the three can differ by half.
 

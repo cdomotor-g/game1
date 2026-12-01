@@ -4,7 +4,7 @@ Every finding marked *Proposed* or *Open* points here. Each proposal is written 
 
 {{fig:plate:tile-barracks,plate:tile-granary,plate:item-lantern,plate:event-migrants|frieze}}
 
-### P-01 · A scoring schedule (R-01, R-22)
+### P-01 · A scoring schedule (R-01, R-22) — amends Law 1.6.1.5
 
 {{fig:plate:tile-harbour|margin|The harbour, scored at its printed points under Network.}}
 
@@ -23,7 +23,7 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 **The data.** A `points` block under the victory rules with one line per row above, so the chapter prints it as tokens and the digital twin scores the same table; the twin already scores every line but Network.
 
-### P-02 · One way of moving (R-02)
+### P-02 · One way of moving (R-02) — amends Law 8.4, 3.2.5.1.4C
 
 {{fig:terrain:grassland,terrain:forest,terrain:hills,terrain:mountain,terrain:marsh|The five grounds a figure pays move points to enter, dearest last.}}
 
@@ -31,13 +31,13 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 **The data.** `characters.json` and `vehicles.json` print `start.pace`; `travel.json` holds a `pace` block and a `modes` table of pace and hex costs in place of hexes per leg, its on-foot row held to `terrain.json` move costs by the validator; `transport.json` figures carry a pace and the modes carry none of their own.
 
-### P-03 · Muster (R-03)
+### P-03 · Muster (R-03) — amends Law 7.5.2
 
 **The rule.** Muster is a job at a barracks: 1 hour and {{transport.figures[id=soldier].cost}} coin, and one worker of that town is a soldier from the next round. Stand Down is the same job in reverse and costs nothing. A soldier is bought nowhere else.
 
 **The data.** One civic recipe naming the barracks; the soldier's price comes off the figure table, which then lists what a soldier does and not what it costs.
 
-### P-04 · Deposits are drawn, not hidden (R-04, R-36)
+### P-04 · Deposits are drawn, not hidden (R-04, R-36) — amends Law 3.3.4, 6.5.3.3
 
 {{fig:plate:tile-mine|margin|A mine stands on a token drawn from a stack, not found under the hex.}}
 
@@ -45,13 +45,13 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 **The data.** Each deposit already names its difficulty and its ground; each needs a count of tokens in the box, and a mana vein's is two.
 
-### P-05 · Housing brings its people (R-05)
+### P-05 · Housing brings its people (R-05) — amends Law 7.1.3, 6.6.4.1
 
 **The rule.** When a housing building is finished, put a worker in the town for every bed it adds. A bed empties only when its worker leaves, dies or is taken; a Migrants card fills empty beds and nothing else.
 
 **The data.** One field on the population rules saying so, and the chapter already reads it that way.
 
-### P-06 · A town has a board (R-06)
+### P-06 · A town has a board (R-06) — amends Law 5.4.1, 3.2.5.1
 
 {{fig:board:player|half|The player board, dealt once more for every town founded.}}
 
@@ -59,7 +59,7 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 **The data.** The board's own summary says one per player, one per vehicle and one spare. Add one per town.
 
-### P-07 · Bandits and pirates get a card (R-07)
+### P-07 · Bandits and pirates get a card (R-07) — amends Law 11.2.13
 
 {{fig:plate:event-piracy|third|Pirates, henceforth H 8, S 3, A 1, dealt onto the encounter board.}}
 
@@ -67,7 +67,7 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 **The data.** Five numbers on each of the two discovery results, and a ceiling check that reads them.
 
-### P-08 · Text that says the old rule (R-08 to R-13, R-15)
+### P-08 · Text that says the old rule (R-08 to R-13, R-15) — amends Law 5.7.4, 5.4.6.1, 8.4.6.3, 7.7, 8.6.1.5, 9.6.1
 
 {{fig:card:BLD-36,card:ITM-02,card:TOL-01|Three cards whose rules text is rewritten; nothing on their strips moves.}}
 
@@ -81,7 +81,7 @@ Seven edits to card and job text, none of them a decision:
 6. The hero's summary: "One per player, free at setup. The figure your character card belongs to; it carries and fights on the card's own numbers."
 7. The merchant-stock note: "Tools are sold at any settlement of town rank or better."
 
-### P-09 · Haulage is earned by hauling (R-16)
+### P-09 · Haulage is earned by hauling (R-16) — amends Law 8.5.4.1
 
 {{fig:plate:tile-rail-depot|margin|The rail depot; three hexes of your own rail before the tenth is paid.}}
 
@@ -89,7 +89,7 @@ Seven edits to card and job text, none of them a decision:
 
 **The data.** A minimum-hexes field on the haulage rule, read by the chapter and by the twin.
 
-### P-10 · The board buys up to demand (R-17)
+### P-10 · The board buys up to demand (R-17) — amends Law 9.1.1
 
 {{fig:plate:tile-market|margin|The market, which now buys at full price only up to the blue dice.}}
 
@@ -97,19 +97,19 @@ Seven edits to card and job text, none of them a decision:
 
 **The data.** A `demand` cap beside the supply cap, mirrored: supply caps what the board sells, demand caps what it buys at full price.
 
-### P-11 · A bed is worth five coin (R-19)
+### P-11 · A bed is worth five coin (R-19) — amends Law 8.6
 
 **The rule.** A camp on open ground restores every figure's strength to one under the number printed on its card. A bed restores it in full.
 
 **The data.** One number on the night rule: a camp's shortfall of 1.
 
-### P-12 · First player, leader, region (R-21, R-22)
+### P-12 · First player, leader, region (R-21, R-22) — amends Law 3.6.2, 4.2.3, 10.2.8
 
 **The rule.** In round one the first player is whoever's character card prints the least coin, then the least health. The leader, whenever a card names one, is the player with the most points by P-01 counted now, ties to the fuller purse. A local card's region is rolled on the discovery d20 against the regions the map prints, numbered in Annex III, rerolling above the count.
 
 **The data.** Two sentences in the constants; the map already names its regions.
 
-### P-13 · The M track is the cap (R-23)
+### P-13 · The M track is the cap (R-23) — amends Law 13.1.1.2
 
 {{fig:plate:people-elf|margin|The elf, who holds the most mana of anybody and no more than fourteen.}}
 
@@ -117,7 +117,7 @@ Seven edits to card and job text, none of them a decision:
 
 **The data.** The arcane rules state the cap as the board's ceiling, and the ceiling sweep learns to add a body's mana to the largest talisman's.
 
-### P-14 · How a side fights (R-18, R-24, R-25)
+### P-14 · How a side fights (R-18, R-24, R-25) — amends Law 12.2, 12.6, 10.3.1.9
 
 {{fig:plate:tile-palisade|margin|The palisade adds two armour to the defending fighter, and no die.}}
 
@@ -125,7 +125,7 @@ Seven edits to card and job text, none of them a decision:
 
 **The data.** The battle rule gains the *one fighter, plus one a figure* clause; the palisade's text changes from a die to armour so the two sides of R-12 agree.
 
-### P-15 · Hirelings can fall (R-18)
+### P-15 · Hirelings can fall (R-18) — amends Law 12.5.1
 
 {{fig:plate:event-mercenaries-for-hire,plate:tile-town-hall|Mercenaries for hire, and the town hall that pays them; each now has a health.}}
 
@@ -133,7 +133,7 @@ Seven edits to card and job text, none of them a decision:
 
 **The data.** A health and a cap on the hirelings block.
 
-### P-16 · Small rulings (R-26 to R-32, R-35, R-39)
+### P-16 · Small rulings (R-26 to R-32, R-35, R-39) — amends Law 11.3.3, 11.2.11, 9.7.3, 14.4.1, 7.1.4, 14.2.1, 7.5.1, 9.5.1, 11.2.4
 
 - **A stranger.** The player running one rolls a d6: 1–2, a pedlar — deal {{rules.market.merchantStock.roadside}} items for sale as a merchant on the road; 3–4, a bearer of news — draw a quest card and offer it; 5, in need — give 1 food and 1 coin or lose nothing but the chance, and a fed stranger tells you the next event card; 6, a robber — fight as bandits (P-07), the card's own strength standing in for theirs.
 - **Flotsam.** Roll the discovery d20 for the tens and a d6 for the units, and count that many rows down the *Commodities* table, rerolling past the end and rerolling livestock.
@@ -145,7 +145,7 @@ Seven edits to card and job text, none of them a decision:
 - **Trade at a distance.** Coin changes hands at once; goods change owner where they lie, and the buyer hauls them.
 - **Tolls.** A bandits' or pirates' toll is reckoned at base value.
 
-### P-17 · Vehicles and lairs (R-33, R-34)
+### P-17 · Vehicles and lairs (R-33, R-34) — amends Law 14.5.3, 12.2.7
 
 {{fig:plate:monster-hoarwyrm|margin|The Hoarwyrm as a lair, mending one health a round up to its printed H.}}
 
@@ -153,19 +153,19 @@ Seven edits to card and job text, none of them a decision:
 
 **The data.** The vehicle *Open* note goes; a `lairHealsPerRound` of 1 on the encounter rules.
 
-### P-18 · Two numbers the notes are carrying (R-37, R-38)
+### P-18 · Two numbers the notes are carrying (R-37, R-38) — amends Law 6.5.4.2, 5.2.3
 
 **The rule.** A job on a bare hex or on a figure takes at most {{rules.construction.workersPerSiteDefault}} workers. Cut Peat is a job on a peat bog and Dig Sand a job on a sand bar; neither draws the deposit down, and a hex with one is worth finding.
 
 **The data.** A worker cap for open ground on the construction rules; the two recipes name their deposit as their site; the two deposits carry no yield.
 
-### P-19 · A token is seated by the first trade (R-40)
+### P-19 · A token is seated by the first trade (R-40) — amends Law 3.5.3, 3.5.4, 9.2.2
 
 **The rule.** The first time anybody buys or sells a good at a market, stand its token in the next empty seat of that town's ledger. It trades at the figure its row stands on, which is its base value until the first Market phase it is rolled in, and the board rolls {{pricing.dice.sets[id=supply].count}} red dice for its stock at once, whatever the round. A ledger with no empty seat starts a second sheet. A good nobody has traded at a market is not rolled for there.
 
 **The data.** A `seating` line in the market rules saying so. Setting up already prints the round-one case, and this extends it to every round.
 
-### P-20 · The day is played at once (R-44)
+### P-20 · The day is played at once (R-44) — amends Law 9.1.2, 4.5.1
 
 {{fig:plate:tile-market|margin|The board's stall, where a short stock is shared out one unit at a time}}
 
@@ -179,7 +179,7 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The data.** A `round.actions` block in the rules: the mode (`simultaneous`, with `turns` as the variant), the hourglass, and the sharing rule, so the chapter prints them as tokens and the digital twin plays both. The twin already does: the playtest record that found R-44 was played at once.
 
-### P-21 · Weather comes once a round (R-41)
+### P-21 · Weather comes once a round (R-41) — amends Law 4.3.1, 4.3.2
 
 {{fig:plate:event-hard-frost|margin|Hard Frost, turned twice in two rounds by the same player, stalled both towns twice}}
 
@@ -187,13 +187,13 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The data.** A `globalPerRound` count on the event deck rules, and the Events phase steps printed from it.
 
-### P-22 · Beds fill in the morning; a riot ends at the line (R-42, R-43)
+### P-22 · Beds fill in the morning; a riot ends at the line (R-42, R-43) — amends Law 4.6, 7.3.1.1, 7.3.1.2
 
 **The rule.** When a housing building is finished, its new workers move in at the end of the round, after the Market phase. They roll in the next Labour Roll and eat in the next Feeding phase. A riot ends as soon as the town's unrest falls below {{rules.population.starvation.unrestToRiot}}. When a Feeding phase takes a town's unrest from below 5 to 5 or more, one worker leaves the town for good. A town that stays at 5 or more loses nobody else until its unrest has fallen below 5 and risen past it again.
 
 **The data.** A `workerLeavesAt` figure beside `unrestToRiot` in the starvation rules, printed as a token where the chapter now types 5. A `movesIn` timing on housing.
 
-### P-23 · Two event cards say what they mean (R-45, R-46)
+### P-23 · Two event cards say what they mean (R-45, R-46) — amends Law 10.2.5, 10.3.1.3, 10.3.2
 
 **The rule.** Raiders is a crime card: it hits the leader, as its text has always said. Foreign Demand sends the family it rolls up two bands once, and the market's own dice bring it back.
 
