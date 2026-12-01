@@ -1,0 +1,57 @@
+# The world in three dimensions
+
+The board game is meant to have a twin you can walk around in: the same world, seen from inside, in first person, played by the same rules. This note sets down what that twin is for, what it must never be allowed to do, and the order it gets built in. Nothing here has been built yet. It is written now so that the work leading up to it is shaped for it, and so that whoever starts on it starts from the decisions already made rather than from scratch.
+
+{{fig:plate:tile-market,plate:tile-farm,plate:character-chr-01,plate:vehicle-veh-08|frieze}}
+
+## What it is for
+
+The same thing the board game is for: a game that teaches without saying so. That means geography from walking and sailing a real-shaped world with real winds, economics from markets whose prices move in front of you, and the arithmetic of dice from rolling them. The campaigns teach history and story, starting with the Odyssey. Between one and four players, at first one or two at home, and computer-controlled players for anyone short of a table.
+
+## The one rule it must keep
+
+**The rules exist once.** The 3D world is a view of the game, the way the cards, the book and the boards are views of the data. It never holds a rule of its own. Every price, every harvest and every fight is settled by the same engine the simulator and the playtest tool run, reading the same data. If walking around the world needs something the rules do not say, the answer is a finding in the review and a rule in the book, never a number typed into the 3D code.
+
+That is why ready-made voxel games were set aside. Minecraft and Luanti (an open-source Minecraft-like engine) would each mean writing the rules a second time inside them, in a second language, and building square blocks on top of hexes. Minecraft also needs a paid licence per player. The world is built instead in the browser, with a free 3D library such as Three.js or Babylon.js, so it runs the engine as it is and can be served from the same website as everything else.
+
+## Time: the day is played, the night is not
+
+Of the six phases of a round, only the Actions phase asks anybody to choose anything. So in the 3D world **the Actions phase is the day** and the other five are **the night**. You walk around your town during the day, the rules settle everything else overnight, and nobody ever plays through a night or waits for one.
+
+The rules count days and hours of effort, never seconds, so **how long a day lasts is a setting, not a rule**. At the table it is an hourglass (P-20). Online, with players together, it might be fifteen minutes. In a slow game played whenever people have a moment, it might be one real day. The rules are the same in every case.
+
+- **Travel is an order, not a walk.** "Sail to Ithaca, three days" is set during the day and moves on each night. You can play the encounters along the way, and the voyage holds nobody up.
+- **Time passes while you are away.** A town left alone runs on **standing orders**: the jobs it was given, what to sell and at what price. Each night it plays them, and things can go wrong. Food spoils, unrest rises, a card hits. When you come back you put it right.
+- **There is a safety net.** A town left alone for about a week goes quiet and stops changing, so a holiday never wipes out a player's town.
+- **Days are the same length for everybody**, because the markets are shared.
+
+Because the engine's dice can be replayed from a seed, a server does not have to run the world around the clock. It keeps the game and the time it was last brought up to date, and whenever somebody opens it, it works out the missing days, all towns together, one day at a time. The playtest tool already keeps a game this way.
+
+## Markets, plural
+
+There will be many markets, so that a player can buy where a good is cheap and sell where it is dear, and learn arbitrage by doing it. The engine already treats a market as a place rather than as part of a town. Travel between markets is the next piece of rules work, and it comes before any 3D work.
+
+## Players you can meet
+
+Computer-controlled players make their decisions the way the simulator's bots do: with fixed strategies that are free to run and cannot cheat. Talking to people in the world (a quest-giver, a merchant, a god in a doorway) could be done with an AI language model. That costs money per conversation and needs a small server, so the key that pays for it stays private.
+
+## How it looks
+
+At first, the drawn plates are stood up as paper cut-outs in a 3D world. This is cheap, it matches the house style, and it needs no modelling. Later come simple low-poly 3D models (built from a small number of flat faces), and the miniatures tools already turn a character's plate into a 3D figure. Every person and building is drawn through one slot that says how it looks, so changing cut-outs for models is a change in one place.
+
+## Where it lives
+
+One player and the bots fit entirely in the website as it is published now, free of charge. Two players in different houses need somewhere to keep the shared game and pass moves between them, such as a small database or a small always-on server. Supabase and Cloudflare are both already connected to this project, and both have free tiers.
+
+## The order of work
+
+1. **Finish the rules by playing them in text.** The engine grows to cover the whole game, and games are played through the playtest tool, with findings going into the review. This is happening now.
+2. **Several markets and travel between them**, playtested.
+3. **The event cards**, which the engine mostly cannot play yet.
+4. **The clock**: the day-length setting, standing orders, catching up on missed days, and the safety net.
+5. **The 3D world for one player**: one hex of ground, buildings as cut-outs, the day and the night, and the market as a stall.
+6. **Computer-controlled players** walking about in it.
+7. **Two players on a server.**
+8. **Low-poly models.**
+
+The 3D work starts at step 5, once the engine can play a whole game across more than one market and the review's open proposals on the round have been settled. Starting earlier would mean building a world on rules that are still moving.

@@ -134,3 +134,6 @@ The natural order, in rising cost:
    state out, no hidden globals.
 6. **A card generator** — render printable components from the same data, so the
    physical game cannot drift from the digital one.
+7. **A world to walk in** — the same game in first person, the rules still settled here
+   and nowhere else. Its intent, its time model and its order of work are in
+   *The world in three dimensions*.
