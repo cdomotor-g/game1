@@ -261,7 +261,7 @@ const claim = (ok, what) => checks.push({ ok, what });
     }
     Engine.rollMarket(state);
     for (const c of D.commodities) {
-      const band = state.bands[c.id];
+      const band = state.market.bands[c.id];
       if (band < 0 || band > top) offLadder += 1;
       if (c.pricing === 'deplete') {
         const m = Engine.marketOf(state, c.id).modifier;

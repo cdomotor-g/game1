@@ -1,0 +1,2508 @@
+{
+ "version": 1,
+ "commit": "bf0ec18",
+ "setup": {
+  "seed": 11,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada"
+   },
+   {
+    "peopleId": "dwarf",
+    "name": "Bo"
+   }
+  ]
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "6"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "offer",
+    "to": 0,
+    "give": {
+     "logs": 3,
+     "coin": 12
+    },
+    "get": {
+     "grain": 4
+    }
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "accept",
+    "offer": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "104",
+    "hours": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "hew-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "105",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "hew-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "9"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "offer",
+    "to": 0,
+    "give": {
+     "coin": 16
+    },
+    "get": {
+     "grain": 5
+    }
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "accept",
+    "offer": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "107",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "105",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "axe",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "lumber",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "9"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "6"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "6"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "110",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "107",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "fishing-line",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "113",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "axe",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "offer",
+    "to": 0,
+    "give": {
+     "coin": 22
+    },
+    "get": {
+     "grain": 5
+    }
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "accept",
+    "offer": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "116",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "5"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "6"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "7"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "8"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "fishing-line",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "6"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "axe",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "lumber-camp"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "quarry"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "120",
+    "hours": "6"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "121",
+    "hours": "8"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "7"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "angle-fish"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "well"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "124",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "125",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "109",
+    "hours": "6"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "logs",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "clay-pit"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "sand-pit"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "128",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "129",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "130",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "131",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "132",
+    "hours": "5"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "133",
+    "hours": "5"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "111",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 8,
+   "text": "Raiders is scope targeted but its text says it hits whoever looks richest; Book I says a targeted card hits the drawer unless it is a crime card. Card text and scope rule disagree."
+  },
+  {
+   "round": 10,
+   "text": "Engine price for grain at band x0.5 is 2.5 coin, but Book I says a price is always one of six printed figures (grain 3 4 5 6 8 10). The engine multiplies base by band instead of reading the printed row."
+  },
+  {
+   "round": 12,
+   "text": "Round 11: both seats wanted grain from a board stock of 7 in the same Actions phase. In simultaneous play the first hand on the stall took it and Ada went a mouth short. Book I's 'first come first served in turn order' has no meaning once nobody takes turns; a simultaneous rule needs a fair way to share a short stock."
+  },
+  {
+   "round": 12,
+   "text": "Round 11: Ada fed four workers by felling timber and selling logs to the board (3 coin a log, 2 logs per 2h) and buying grain. Felling and selling is as good as farming, needs no farm, and the board takes any quantity: R-17 seen in play."
+  },
+  {
+   "round": 12,
+   "text": "Hew Timber turns 3 logs and 3h into 1 lumber that sells for 8; the 3 logs sold for 9. Processing destroys value at board prices in this game."
+  },
+  {
+   "round": 19,
+   "text": "Hard Frost is global and was turned by Bo in rounds 18 and 19, stalling every crop on the table both times. With two players turning a card each, every town takes every player's global cards: a town in a four-player game faces about four times the global weather of a solo town."
+  },
+  {
+   "round": 19,
+   "text": "The engine draws event cards with replacement (no deck, no discard), so the same card can come twice in a row. Book I has a deck and a discard pile; the engine should too."
+  }
+ ],
+ "digest": "8e278d6a3336"
+}

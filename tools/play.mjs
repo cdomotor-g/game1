@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+/**
+ * Play the game in text, one move at a time - the playtest harness.
+ *
+ * The same engine the sandbox and the simulator run, seated at a table of two
+ * or more (docs/js/table.js). A game is kept in a JSON file as its setup and
+ * the list of moves that were played, never as a saved state: every call
+ * replays the moves from the seed and then plays the new ones, so a game file
+ * is also the record of the game, readable by anybody.
+ *
+ * A replay is exact on the version of the rules it was played on; the file
+ * notes the commit. Change the data and an old game replays as a different
+ * game, which is the point of keeping the moves rather than the outcome.
+ *
+ * Usage:
+ *   node tools/play.mjs new <game.json> [--seats human,dwarf] [--names Ada,Bo]
+ *                         [--seed 7] [--mode simultaneous|turns]
+ *   node tools/play.mjs <game.json> "<command>" ["<command>" ...]
+ *
+ * Commands that are moves (seats are numbered from 1):
+ *   1 job <recipe>            1 found <building>       1 work <site> <hours>
+ *   1 buy <commodity> <n>     1 sell <commodity> <n>
+ *   1 buy-tool <tool> [size]  1 craft-tool <tool> [size]   1 train <profession>
+ *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>
+ *   1 pass                    time    (the hourglass runs out: everyone passes)
+ *   note <text>               a playtest note, kept in the file with its round
+ *
+ * Commands that only look (never recorded):
+ *   show [seat]   jobs <seat> [all]   builds <seat>   prices   gaps   log <seat> [n]
+ *   score   notes
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
+shim.window = shim;
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/table.js']) {
+  const src = readFileSync(join(ROOT, file), 'utf8');
+  new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table',
+    `with (this) { ${src} }`
+  ).call(shim, shim, undefined, shim.UI, shim.Engine, shim.GameData, shim.Table);
+}
+const { Engine: E, GameData: D, Table: T } = shim;
+const R = D.rules;
+
+const argv = process.argv.slice(2);
+const flag = (name, fallback) => {
+  const i = argv.indexOf('--' + name);
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
+};
+
+/* ------------------------------------------------------------ the file */
+
+function commit() {
+  try { return execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch { return 'unknown'; }
+}
+
+if (argv[0] === 'new') {
+  const file = argv[1];
+  if (!file) die('new needs a file name');
+  if (existsSync(file)) die(`${file} already exists; a game file is never overwritten`);
+  const peoples = flag('seats', 'human,human').split(',');
+  const names = flag('names', '').split(',').filter(Boolean);
+  const game = {
+    version: 1,
+    commit: commit(),
+    setup: {
+      seed: Number(flag('seed', String(Math.floor(Math.random() * 1e9)))),
+      mode: flag('mode', 'simultaneous'),
+      seats: peoples.map((p, i) => ({ peopleId: p, name: names[i] || `Seat ${i + 1}` })),
+    },
+    moves: [],
+    notes: [],
+  };
+  const t = build(game);
+  game.digest = digest(t);
+  writeFileSync(file, JSON.stringify(game, null, 1) + '\n');
+  console.log(`New game in ${file}.`);
+  printTable(t);
+  process.exit(0);
+}
+
+const file = argv[0];
+if (!file || !existsSync(file)) die('usage: node tools/play.mjs <game.json> "<command>" ... (or: new <game.json>)');
+const game = JSON.parse(readFileSync(file, 'utf8'));
+const t = build(game);
+if (game.digest && game.digest !== digest(t)) {
+  die(`${file} replays to a different game than the one that was saved (played on ${game.commit}). The rules or the engine have moved since; start a new game, or check out that commit to look at this one.`);
+}
+const commands = argv.slice(1);
+let changed = false;
+
+for (const raw of commands) {
+  const words = raw.trim().split(/\s+/);
+  if (!words[0]) continue;
+  const lead = words[0];
+  if (/^\d+$/.test(lead)) {
+    const seat = Number(lead) - 1;
+    const action = parseAction(words.slice(1));
+    if (!action) { console.log(`? ${raw}`); continue; }
+    const roundBefore = t.round;
+    const res = T.act(t, seat, action);
+    console.log(`${res.ok ? '✓' : '✗'} ${raw}`);
+    for (const l of res.lines) { console.log(`    ${l}`); if (/^Passed/.test(l)) break; }
+    /* A move that failed is kept too, marked: standing a token in a ledger seat
+       rolls dice even when the trade it was for then fails, so leaving a failed
+       move out of the file would replay a different game. */
+    game.moves.push(res.ok ? { seat, action } : { seat, action, failed: true });
+    changed = true;
+    if (t.round !== roundBefore || t.phase === 'over') printNight(t, roundBefore);
+  } else if (lead === 'time') {
+    const roundBefore = t.round;
+    if (T.callTime(t)) { game.moves.push({ time: true }); changed = true; console.log('✓ time — the hourglass is out.'); }
+    printNight(t, roundBefore);
+  } else if (lead === 'note') {
+    game.notes.push({ round: t.round, text: words.slice(1).join(' ') });
+    changed = true;
+    console.log(`noted (round ${t.round})`);
+  } else {
+    look(words);
+  }
+}
+
+if (changed) { game.digest = digest(t); writeFileSync(file, JSON.stringify(game, null, 1) + '\n'); }
+if (!commands.length || commands.every((c) => /^\d+\s/.test(c) || /^time|^note/.test(c))) printTable(t);
+
+/* ------------------------------------------------------------ replay */
+
+/** A fingerprint of everything on the table, so a file that no longer replays to itself says so. */
+function digest(table) {
+  const towns = table.seats.map((s) => { const { log, rng, onGap, market, ...rest } = s.town; return rest; });
+  return createHash('sha1').update(JSON.stringify({ round: table.round, phase: table.phase, towns, markets: table.markets })).digest('hex').slice(0, 12);
+}
+
+function build(g) {
+  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats });
+  for (const m of g.moves) {
+    if (m.time) { T.callTime(table); continue; }
+    const r = T.act(table, m.seat, m.action);
+    if (!r.ok !== Boolean(m.failed)) die(`the game file no longer replays: move ${JSON.stringify(m)} failed in round ${table.round} (${r.lines.join(' / ')}). It was played on ${g.commit}.`);
+  }
+  return table;
+}
+
+function parseBundle(s) {
+  const out = {};
+  for (const part of (s || '').split(',').filter(Boolean)) {
+    const [k, n] = part.split(':');
+    out[k] = Number(n) || 0;
+  }
+  return out;
+}
+
+function parseAction(w) {
+  const [verb, a, b] = w;
+  switch (verb) {
+    case 'job': case 'found': case 'train': return { kind: verb, id: a };
+    case 'work': return { kind: 'work', site: a, hours: b };
+    case 'buy': case 'sell': return { kind: verb, id: a, qty: b };
+    case 'buy-tool': case 'craft-tool': return { kind: verb, id: a, size: b || 'small' };
+    case 'offer': {
+      const give = parseBundle((w.find((x) => x.startsWith('give=')) || '').slice(5));
+      const get = parseBundle((w.find((x) => x.startsWith('get=')) || '').slice(4));
+      return { kind: 'offer', to: Number(a) - 1, give, get };
+    }
+    case 'accept': case 'decline': return { kind: verb, offer: a };
+    case 'pass': return { kind: 'pass' };
+    default: return null;
+  }
+}
+
+/* ------------------------------------------------------------ looking */
+
+function list(obj) { return Object.entries(obj).map(([k, n]) => `${k} ${n}`).join(', ') || '—'; }
+
+function printTable(table) {
+  const head = table.phase === 'over' ? 'GAME OVER' :
+    `Round ${table.round}/${R.victory.gameLengthRounds} · ${table.phase} · ${table.mode}` +
+    ` · first: ${table.seats[table.first].name}` + (table.mode === 'turns' ? ` · turn: ${table.seats[table.turn].name}` : '');
+  console.log(`\n== ${head}`);
+  if (table.phase !== 'over') for (const l of table.log.filter((x) => x.round === table.round && !/^Market/.test(x.text))) console.log(`   ${l.text}`);
+  table.seats.forEach((s, i) => printSeat(table, i));
+  if (table.offers.length) console.log(`  open offers: ${table.offers.map((o) => `#${o.id} ${o.from + 1}→${o.to + 1}`).join(', ')}`);
+  if (table.phase === 'over') look(['score']);
+}
+
+function printSeat(table, i) {
+  const s = table.seats[i];
+  const w = s.town;
+  const sc = E.score(w);
+  console.log(`\n[${i + 1}] ${s.name} (${w.peopleId})${s.done ? ' — passed' : ''}  hours ${E.remainingEffort(w)}/${w.effort} (dice ${w.dice.map((d) => d.value).join(' ')})` +
+    `  coin ${w.coin}  workers ${w.workers}${w.specialists.length ? ` +${w.specialists.join(',')}` : ''}  unrest ${w.unrest}  store ${E.usedSlots(w)}/${E.capacity(w)}  score ${sc.total}`);
+  console.log(`    stock: ${list(w.stock)}`);
+  console.log(`    built: ${w.buildings.map((b) => b.id).join(', ')}`);
+  if (w.sites.length) console.log(`    sites: ${w.sites.map((x) => `#${x.uid} ${x.id} ${x.points}/${x.need}pts ${x.rounds}/${x.minRounds}rd`).join('; ')}`);
+  console.log(`    tools: ${w.tools.map((x) => `${x.id}${x.size !== 'small' ? `(${x.size})` : ''} ${x.wear}/${x.max}`).join(', ') || '—'}`);
+  if (w.pending.length) console.log(`    waiting: ${w.pending.map((p) => `${p.label} (${Math.max(0, p.roundsLeft)})`).join('; ')}`);
+  if (w.event && table.phase !== 'over') console.log(`    event: ${w.event.name} (${w.event.scope})`);
+}
+
+function printNight(table, round) {
+  console.log(`\n-- night of round ${round}`);
+  for (const l of table.log.filter((x) => x.round === round)) if (/^Market/.test(l.text)) console.log(`   ${l.text}`);
+  table.seats.forEach((s, i) => {
+    const lines = s.town.log.filter((l) => l.round === round && (l.kind === 'good' || l.kind === 'bad') && !/^(Bought|Sold|Seated|Deal|Offer)/.test(l.text));
+    const night = lines.filter((l) => /Fed|unfed|riot|Spoiled|No room|Ready|ripe|finished|Game over/.test(l.text));
+    console.log(`   [${i + 1}] ${night.map((l) => l.text).join(' | ') || 'quiet'}`);
+  });
+  if (table.phase !== 'over') {
+    console.log(`\n-- round ${table.round} morning`);
+    for (const l of table.log.filter((x) => x.round === table.round)) console.log(`   ${l.text}`);
+  }
+}
+
+function look(w) {
+  const seat = Number(w[1]) - 1;
+  switch (w[0]) {
+    case 'show':
+      if (w[1]) { console.log(''); printSeat(t, seat); } else printTable(t);
+      break;
+    case 'jobs': {
+      const town = t.seats[seat].town;
+      const all = E.jobs(town);
+      const shown = w[2] === 'all' ? all : all.filter((j) => j.runnable);
+      console.log(`\njobs for [${seat + 1}] (${shown.length} of ${all.length}${w[2] === 'all' ? '' : ' runnable'}):`);
+      for (const j of shown) {
+        const outs = (j.variant?.outputs || []).map((o) => `${o.qty} ${o.commodity}`).join('+');
+        const ins = (j.variant?.inputs || []).map((o) => `${o.qty} ${o.commodity}`).join('+');
+        const extra = j.recipe.cropStage ? `sow ${j.recipe.cropStage}` : j.recipe.rollTable ? `roll ${j.recipe.rollTable}` : j.recipe.buildPointsPerHour ? 'build points' : '';
+        console.log(`  ${j.recipe.id} ${j.hours}h${ins ? ` [${ins}]` : ''} → ${outs || extra || j.recipe.effect || '?'}${j.runnable ? '' : `  ✗ ${j.blockers.join('; ')}`}`);
+      }
+      break;
+    }
+    case 'builds': {
+      const town = t.seats[seat].town;
+      for (const o of E.buildOptions(town)) {
+        const cost = (o.def.cost || []).map((c) => `${c.qty} ${c.commodity}`).join('+');
+        if (o.runnable || w[2] === 'all') console.log(`  ${o.def.id} [${cost}] ${o.def.buildPoints}pts${o.runnable ? '' : `  ✗ ${o.blockers.join('; ')}`}`);
+      }
+      break;
+    }
+    case 'prices': {
+      for (const [place, m] of Object.entries(t.markets)) {
+        const seated = m.seated || D.commodities.map((c) => c.id);
+        console.log(`\nmarket at ${place}: ${seated.length} seated`);
+        const town = t.seats[0].town;
+        for (const id of (w[1] ? [w[1]] : seated)) {
+          const p = E.priceOf(town, id);
+          console.log(`  ${id} ${p.base}${R.currency.symbol} (band ×${p.band}, moved ${m.lastMove[id] || 0}) stock ${m.stock[id] ?? '—'} · buy ${Math.round(p.base * (1 + R.market.buySpread))} sell ${Math.round(p.base * (1 + R.market.sellSpread))}`);
+        }
+      }
+      break;
+    }
+    case 'gaps':
+      console.log(`\n${t.gaps.length} gaps:`);
+      for (const g of t.gaps) console.log(`  r${g.round}${g.seat !== null ? ` [${g.seat + 1}]` : ''} ${g.kind}: ${g.text}`);
+      break;
+    case 'log': {
+      const town = t.seats[seat].town;
+      const n = Number(w[2]) || 20;
+      for (const l of town.log.slice(-n)) console.log(`  r${l.round} ${l.text}`);
+      break;
+    }
+    case 'score':
+      for (const s of T.scores(t)) console.log(`  ${s.name}: ${s.total} (buildings ${s.buildings}, population ${s.population}, luxury ${s.luxury}, industry ${s.industry})`);
+      break;
+    case 'notes':
+      for (const n of game.notes) console.log(`  r${n.round} ${n.text}`);
+      break;
+    default:
+      console.log(`? ${w.join(' ')}`);
+  }
+}
+
+function die(msg) { console.error(`play: ${msg}`); process.exit(1); }

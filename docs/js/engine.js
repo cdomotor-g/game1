@@ -98,21 +98,23 @@
       effortSpent: 0,
       modifiers: [],
       event: null,
-      /* One market line per commodity, exactly as the market board has one:
-         which band the price stands on, how many places it moved LAST round
-         (which is the whole of a sought good's memory), how many pips are on its
-         depletion grid, and how many the board will still sell this round. */
-      bands: {},
-      lastMove: {},
-      depletion: {},
-      discharged: {},
-      marketStock: {},
+      /* The market this town trades at. It is NOT part of the town: a market is
+         a place, and every town standing at that place trades at the same one -
+         the same prices, the same board stock, the same depletion grids. A game
+         at one table passes the same market to every seat (docs/js/table.js);
+         a sandbox on its own gets a market of its own. Keeping it outside the
+         town is what lets a second market be added later for arbitrage without
+         taking the town apart again. */
+      market: opts.market || null,
       log: [],
       uid: 100,
       over: false,
     };
 
-    dealTheBoard(state);
+    /* Seats at one table share one stream of dice, so a seed replays the whole
+       table - not each town on a private stream that happens to start alike. */
+    if (opts.rng) state.rng = opts.rng;
+    if (!state.market) state.market = newMarket('home', state.rng);
     for (const t of state.tools) t.max = toolMax(t);
 
     log(state, 'head', `${people.name} settle a new valley. Seed ${seed}.`);
@@ -582,7 +584,7 @@
    * and this is that reading, done in arithmetic because a program has no eyes.
    */
   function depletionModifier(state, commodityId) {
-    const pips = state.depletion[commodityId] ?? 0;
+    const pips = state.market.depletion[commodityId] ?? 0;
     return clamp(Math.floor(pips / P.depletion.per) * P.depletion.step, 0, P.depletion.top);
   }
 
@@ -602,18 +604,65 @@
     if (!c) return;
     const model = P.models.find((m) => m.id === c.pricing);
     if (!model || !model.tokensOnUse) return;
-    state.depletion[commodityId] = (state.depletion[commodityId] ?? 0) + qty;
+    state.market.depletion[commodityId] = (state.market.depletion[commodityId] ?? 0) + qty;
   }
 
-  /** Setup: every price on the starting band, no grid touched, nothing moved
-      yet, and one supply roll each so the board has something to sell in round one. */
-  function dealTheBoard(state) {
+  /**
+   * A market, dealt: one line per commodity, exactly as the market board has
+   * one - which band the price stands on, how many places it moved LAST round
+   * (which is the whole of a sought good's memory), how many pips are on its
+   * depletion grid, and how many the board will still sell this round.
+   *
+   * Setup puts every price on the starting band, touches no grid, moves
+   * nothing, and rolls supply once for each line so the board has something to
+   * sell in round one. `place` names where the market stands; today every game
+   * has one, called 'home', and nothing here assumes there is only one.
+   */
+  function newMarket(place, rng, options) {
+    const o = options || {};
+    /* The depletion sheet is ONE sheet for the whole table (Setting up: "a fresh
+       depletion sheet"), because a seam is in the ground and not in a town: coal
+       burnt in one town is coal gone from every market's price. So a table hands
+       every market the same grids; a market on its own gets its own. */
+    const market = {
+      place, bands: {}, lastMove: {}, depletion: o.depletion || {}, stock: {},
+      /* Which goods stand in this ledger's seats. null means every good is
+         seated, which is what the sandbox has always done; a table's market
+         starts with none, and a good is seated the first time it is traded
+         there (seatLine). */
+      seated: o.seated ? [] : null,
+    };
+    const dealer = { rng, market };
     for (const c of D.commodities) {
-      state.bands[c.id] = R.market.startingBandIndex;
-      state.lastMove[c.id] = 0;
-      state.depletion[c.id] = 0;
-      state.marketStock[c.id] = rollDice(state, diceSet('supply'));
+      market.bands[c.id] = R.market.startingBandIndex;
+      market.lastMove[c.id] = 0;
+      if (market.depletion[c.id] === undefined) market.depletion[c.id] = 0;
+      if (!market.seated) market.stock[c.id] = rollDice(dealer, diceSet('supply'));
     }
+    return market;
+  }
+
+  const isSeated = (market, commodityId) => !market.seated || market.seated.includes(commodityId);
+
+  /**
+   * Stand a commodity's token in an empty seat on this market's ledger.
+   *
+   * Book I says a column is nobody's until a token stands in it, that a good is
+   * not rolled for until then, and that a token seated BEFORE the first Market
+   * phase gets two red dice of stock. It does not say who seats a token, when,
+   * or what stock a good seated LATER has - so this is the playtest's interim
+   * ruling, and the harness reports it every time it is used: the first trade
+   * of a good at a market seats it, at the price its band stands on, and rolls
+   * its stock then, whatever the round.
+   */
+  function seatLine(state, commodityId) {
+    const m = state.market;
+    if (isSeated(m, commodityId)) return false;
+    m.seated.push(commodityId);
+    m.stock[commodityId] = rollDice(state, diceSet('supply'));
+    log(state, '', `Seated ${D.name('commodity', commodityId)} on the ${m.place} ledger; the board rolls ${m.stock[commodityId]} for its stock.`);
+    if (state.onGap) state.onGap('seat', `${D.name('commodity', commodityId)} seated on the ${m.place} ledger in round ${state.round}: who seats a token, and what stock a good seated after round 1 has, is not in Book I (interim: first trade seats it and rolls its stock).`);
+    return true;
   }
 
   /**
@@ -627,7 +676,7 @@
     if (typeof model.modifier === 'number') return model.modifier;
     if (model.id === 'deplete') return depletionModifier(state, commodityId);
     if (model.id === 'hype') {
-      return clamp(state.lastMove[commodityId] ?? 0, P.sought.from, P.sought.to);
+      return clamp(state.market.lastMove[commodityId] ?? 0, P.sought.from, P.sought.to);
     }
     return 0;
   }
@@ -641,16 +690,16 @@
     const modifier = modifierOf(state, commodityId);
     const net = (demand - supply) + step.add + modifier;
 
-    const was = state.bands[commodityId] ?? R.market.startingBandIndex;
+    const was = state.market.bands[commodityId] ?? R.market.startingBandIndex;
     const top = R.market.priceBands.length - 1;
     const now = clamp(was + rulerMove(net), 0, top);
-    state.bands[commodityId] = now;
+    state.market.bands[commodityId] = now;
     /* The move box on the ledger row, which is next round's modifier for a sought
        good and a record of the season for everybody else. */
-    state.lastMove[commodityId] = now - was;
+    state.market.lastMove[commodityId] = now - was;
     /* The board sells no more than it has: this round's supply roll is the cap,
        and buying draws it down (pricing.json stockCap). */
-    state.marketStock[commodityId] = supply;
+    state.market.stock[commodityId] = supply;
     return { demand, supply, green, step, modifier, net, moved: now - was };
   }
 
@@ -671,7 +720,8 @@
    */
   function rollMarket(state) {
     const moved = [];
-    for (const c of D.commodities) {
+    const lines = D.commodities.filter((c) => isSeated(state.market, c.id));
+    for (const c of lines) {
       const roll = rollLine(state, c.id);
       if (roll.moved) moved.push({ c, roll });
     }
@@ -680,14 +730,14 @@
       .sort((a, b) => Math.abs(b.roll.moved) - Math.abs(a.roll.moved))
       .slice(0, 3);
     for (const { c, roll } of shown) {
-      const bandNow = R.market.priceBands[state.bands[c.id]];
+      const bandNow = R.market.priceBands[state.market.bands[c.id]];
       log(state, roll.moved > 0 ? 'good' : '',
         `Market: ${c.name} ${roll.moved > 0 ? 'up' : 'down'} ${Math.abs(roll.moved)} ` +
         `band${Math.abs(roll.moved) === 1 ? '' : 's'} to ×${bandNow} ` +
         `(D${roll.demand} S${roll.supply} ${roll.step.label}` +
         `${roll.modifier ? `, ${modelOf(c.id).name.toLowerCase()} ${roll.modifier > 0 ? '+' : ''}${roll.modifier}` : ''}).`);
     }
-    log(state, '', `Market: ${moved.length} of ${D.commodities.length} lines moved.`);
+    log(state, '', `Market${state.market.seated ? ` at ${state.market.place}` : ''}: ${moved.length} of ${lines.length} lines moved.`);
     return moved;
   }
 
@@ -729,18 +779,25 @@
   function marketOf(state, commodityId) {
     const model = modelOf(commodityId);
     return {
-      band: state.bands[commodityId] ?? R.market.startingBandIndex,
-      lastMove: state.lastMove[commodityId] ?? 0,
+      band: state.market.bands[commodityId] ?? R.market.startingBandIndex,
+      lastMove: state.market.lastMove[commodityId] ?? 0,
       modifier: modifierOf(state, commodityId),
-      depletion: state.depletion[commodityId] ?? 0,
-      stock: state.marketStock[commodityId] ?? 0,
+      depletion: state.market.depletion[commodityId] ?? 0,
+      stock: state.market.stock[commodityId] ?? 0,
       model,
     };
   }
 
+  /**
+   * The price on the ledger: one of the six figures printed in the commodity's
+   * row in Annex I, never the bare product of base and band. Grain at the
+   * bottom band is 3, not 2.5 - the engine used to trade at 2.5, a figure no
+   * table could ever write. The row is rounded exactly the way
+   * tools/build-annex.mjs priceRow() prints it.
+   */
   function priceOf(state, commodityId) {
     const c = D.byId.commodity.get(commodityId);
-    const band = R.market.priceBands[state.bands[c.id] ?? R.market.startingBandIndex];
+    const band = R.market.priceBands[state.market.bands[c.id] ?? R.market.startingBandIndex];
     return { base: c.baseValue * band, band };
   }
 
@@ -832,10 +889,11 @@
 
   function trade(state, commodityId, qty, side) {
     if (!ownedBuilding(state, 'market')) return fail(state, 'You need a Market to trade with the board.');
+    seatLine(state, commodityId);
     /* The board sells what it rolled and no more. It will buy any quantity — a
        market always has room for more of what nobody wants (pricing.stockCap). */
     if (side === 'buy') {
-      const stock = state.marketStock[commodityId] ?? 0;
+      const stock = state.market.stock[commodityId] ?? 0;
       if (qty > stock) {
         return fail(state, `The board has ${stock} ${D.name('commodity', commodityId)} left this round — that was the supply roll.`);
       }
@@ -849,7 +907,7 @@
       if (state.coin < total) return fail(state, `Not enough coin: ${total} needed.`);
       state.coin -= total;
       give(state, commodityId, qty);
-      state.marketStock[commodityId] -= qty;
+      state.market.stock[commodityId] -= qty;
       /* No pip goes on any grid here. Trading moves a commodity; it does not
          spend one, and a seam only ever notices the spending - see spend(). */
       log(state, '', `Bought ${qty} ${D.name('commodity', commodityId)} for ${total}${R.currency.symbol}.`);
@@ -916,13 +974,40 @@
 
   /* ---------------------------------------------------------------- rounds */
 
-  function startRound(state) {
+  /**
+   * A round opens: the counter moves on and last round's hours are gone. The
+   * round itself is then three things in the order Book I prints them - the
+   * event card, the Labour Roll, and the Actions phase - and startRound() does
+   * the first two for a town on its own. A table of several seats does them
+   * itself (docs/js/table.js), because a global card is turned once and hits
+   * every town, and the market it shoves must be shoved once, not once a seat.
+   */
+  function openRound(state) {
     if (state.over) return false;
     state.round += 1;
     state.effortSpent = 0;
+    return true;
+  }
 
+  function startRound(state) {
+    if (!openRound(state)) return false;
     drawEvent(state);
+    labourRoll(state);
+    return true;
+  }
 
+  /**
+   * Phase 2. Every worker rolls, with whatever is stepping or adding to the die
+   * this round - and then the modifiers that were for this roll are spent.
+   *
+   * They used to be spent at the END of the round, after the Feeding phase had
+   * just pushed its own: the variety bonus ("+1 an hour next round") and a riot
+   * ("d4 until it settles") were each added with one round to run and struck
+   * off a moment later, so neither ever reached a die. Spending them here, after
+   * the roll they were for, is what lets a modifier earned at night be felt in
+   * the morning.
+   */
+  function labourRoll(state) {
     const people = D.byId.people.get(state.peopleId);
     let die = people.effortDie;
     let flat = 0;
@@ -940,35 +1025,60 @@
     }
     state.effort = state.dice.reduce((n, d) => n + d.value, 0);
 
+    for (const m of state.modifiers) m.roundsLeft -= 1;
+    state.modifiers = state.modifiers.filter((m) => m.roundsLeft > 0);
+
     const note = flat ? ` (${flat > 0 ? '+' : ''}${flat} each)` : '';
     log(state, 'head', `— Round ${state.round} — ${state.workers} workers roll ${die}${note}: ${state.effort} hours.`);
     return true;
   }
 
-  function drawEvent(state) {
+  /** The top card of the event deck, off the shared dice. */
+  function drawCard(state) {
     const deck = D.cards;
-    const card = deck[Math.floor(state.rng() * deck.length)];
+    return deck[Math.floor(state.rng() * deck.length)];
+  }
+
+  function drawEvent(state) {
+    const card = drawCard(state);
     state.event = card;
     log(state, 'head', `Event: ${card.name} — ${card.text}`);
+    applyEvent(state, card, { town: true, market: true });
+    if (card.scope === 'offer' || card.scope === 'targeted') {
+      log(state, '', 'This card needs a table decision — the sandbox leaves it to you.');
+    }
+  }
 
-    // Only the mechanical effects a single-town sandbox can honestly apply.
+  /**
+   * Only the mechanical effects a town engine can honestly apply. `parts` says
+   * which half to apply: what the card does to a TOWN (its workers, its crops)
+   * and what it does to the MARKET (a family of prices shoved). A table applies
+   * the town half to every town the card's scope reaches and the market half
+   * once, to the market itself.
+   */
+  function applyEvent(state, card, parts) {
+    const p = parts || { town: true, market: true };
     for (const fx of card.effects || []) {
-      if (fx.type === 'effort' && (fx.target === 'all-workers' || fx.target === 'workers-on-terrain')) {
+      if (p.town && fx.type === 'effort' && (fx.target === 'all-workers' || fx.target === 'workers-on-terrain')) {
         if (fx.op === 'flat') state.modifiers.push({ flat: fx.value, roundsLeft: fx.rounds || 1, from: card.id });
         if (fx.op === 'die-step') state.modifiers.push({ dieStep: fx.value, roundsLeft: fx.rounds || 1, from: card.id });
       }
-      if (fx.type === 'crop' && fx.op === 'advance') {
-        state.pending.filter((p) => p.kind === 'crop').forEach((p) => { p.roundsLeft = Math.max(0, p.roundsLeft - fx.value); });
+      if (p.town && fx.type === 'crop' && fx.op === 'advance') {
+        state.pending.filter((x) => x.kind === 'crop').forEach((x) => { x.roundsLeft = Math.max(0, x.roundsLeft - fx.value); });
       }
-      if (fx.type === 'crop' && fx.op === 'pause') {
-        state.pending.filter((p) => p.kind === 'crop').forEach((p) => { p.roundsLeft += fx.rounds || 1; });
+      if (p.town && fx.type === 'crop' && fx.op === 'pause') {
+        state.pending.filter((x) => x.kind === 'crop').forEach((x) => { x.roundsLeft += fx.rounds || 1; });
       }
-      if (fx.type === 'price' && fx.op === 'shift' && fx.family) {
+      if (p.town && fx.type === 'commodity-loss' && fx.op === 'coin-per-building') {
+        const owed = state.buildings.length;
+        const paid = Math.min(owed, Math.floor(state.coin / fx.value));
+        state.coin -= paid * fx.value;
+        if (paid < owed) state.unrest += owed - paid;
+        log(state, 'bad', `${card.name}: paid ${paid * fx.value}${R.currency.symbol} for ${paid} of ${owed} buildings${paid < owed ? `; ${owed - paid} unrest for the rest` : ''}.`);
+      }
+      if (p.market && fx.type === 'price' && fx.op === 'shift' && fx.family) {
         shiftBand(state, fx.family, fx.value);
       }
-    }
-    if (card.scope === 'offer' || card.scope === 'targeted') {
-      log(state, '', 'This card needs a table decision — the sandbox leaves it to you.');
     }
   }
 
@@ -982,12 +1092,26 @@
     if (!hit.length) return;
     const top = R.market.priceBands.length - 1;
     for (const c of hit) {
-      state.bands[c.id] = clamp((state.bands[c.id] ?? R.market.startingBandIndex) + steps, 0, top);
+      state.market.bands[c.id] = clamp((state.market.bands[c.id] ?? R.market.startingBandIndex) + steps, 0, top);
     }
   }
 
+  /**
+   * Phases 4 to 6, for a town on its own. A table runs the same three pieces
+   * itself - every town's tick, every town's feeding, then each MARKET rolled
+   * once - because the market is a place, not a town (docs/js/table.js).
+   */
   function endRound(state) {
-    // 1. maturation and crops
+    productionTick(state);
+    feedingPhase(state);
+    rollMarket(state);
+    closeRound(state);
+    return true;
+  }
+
+  /** Phase 4. Nothing is chosen: every progress track advances one step. */
+  function productionTick(state) {
+    // maturation and crops
     for (const p of state.pending) p.roundsLeft -= 1;
     const arrived = state.pending.filter((p) => p.kind === 'output' && p.roundsLeft <= 0);
     for (const p of arrived) {
@@ -999,7 +1123,7 @@
       if (p.kind === 'crop' && p.roundsLeft === 0) log(state, 'good', `${D.name('commodity', p.crop)} is ripe.`);
     }
 
-    // 2. construction
+    // construction
     for (const site of state.sites) site.rounds += 1;
     const done = state.sites.filter((s) => s.points >= s.need && s.rounds >= s.minRounds);
     for (const s of done) {
@@ -1013,8 +1137,19 @@
       }
     }
     state.sites = state.sites.filter((s) => !done.includes(s));
+  }
 
-    // 3. storage overflow
+  /**
+   * Phase 5, in the order Book I prints it: the town eats, THEN what is left
+   * over its storage is lost, THEN the spoil die is rolled.
+   *
+   * The overflow used to come first, which shed food to the weather before the
+   * town had eaten it - a town holding exactly enough to eat, and a few slots
+   * over its cap, lost dinner to a storage rule the chapter applies afterwards.
+   */
+  function feedingPhase(state) {
+    feed(state);
+
     const over = usedSlots(state) - capacity(state);
     if (over > 0) {
       const sorted = Object.keys(state.stock).sort(
@@ -1031,31 +1166,17 @@
       }
     }
 
-    // 4. feeding — before spoilage, because you eat the fresh food first.
-    feed(state);
-
-    // 5. spoilage — the ochre die, once per perishable stack still held.
-    //
-    // This used to be an approximation and it is not any more. The tabletop game
-    // ONCE aged each batch and lost it after `perishRounds`, which needed a token
-    // per stack with an age on it, so this file lost a flat quarter instead and
-    // said so. Both are gone: the rule is a die roll now (pricing.json spoil),
-    // which is exactly as easy at a table as it is here, and this plays the
-    // printed rule rather than an approximation of a rule nobody liked.
+    // The spoil check: the ochre die, once per perishable stack still held
+    // (pricing.json spoil) - a die roll at the table, and the same die here.
     rollSpoil(state);
+  }
 
-    // 6. the Market phase
-    rollMarket(state);
-
-    // 7. tidy modifiers
-    for (const m of state.modifiers) m.roundsLeft -= 1;
-    state.modifiers = state.modifiers.filter((m) => m.roundsLeft > 0);
-
+  /** The end of the round, after the Market phase: is that the last one? */
+  function closeRound(state) {
     if (state.round >= R.victory.gameLengthRounds) {
       state.over = true;
       log(state, 'head', `Game over after ${state.round} rounds. Score: ${score(state).total} points.`);
     }
-    return true;
   }
 
   function feed(state) {
@@ -1224,7 +1345,8 @@
   const eat = (hunger) => Math.max(0, hunger - R.upkeep.hunger.eased.perMeal);
 
   global.Engine = {
-    newGame, startRound, endRound,
+    newGame, newMarket, seatLine, isSeated, startRound, endRound,
+    openRound, labourRoll, drawCard, applyEvent, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
