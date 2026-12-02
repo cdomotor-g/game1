@@ -180,7 +180,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-56 · Pass is the end of the day, and a day is short
 
-**Severity** unclear · **Where** Law 4.5, 4.5.1 · **Status** Proposed
+**Severity** unclear · **Where** Law 4.5, 4.5.1 · **Status** Corrected
 
 **In play.** Twenty of the twenty-four days ended because both players had passed. Only four were ended by the sand, and each of those was the tester fast-forwarding a dead round. The average player spent about three actions a round and never more than seven, so a five-minute day was ample at this size of town; a town of twelve buildings and many fields has many more things to do, and a five-player table has more people to wait for. Fifteen of the 185 moves failed — a site number guessed wrong in round 3 cost that town a whole round's building hours, an axe broke in the middle of a day, and several jobs wanted hours that were gone — and in a real-time day each of those is time as well as a mistake.
 
@@ -232,13 +232,13 @@ The road took five rounds of both towns' spare hours. Each hex costs a stone and
 
 - **Iron Shortage** shoves "metal", and metal is not a family of goods: no commodity has it for a category, so the shove moved nothing. It is a tag, carried by pig iron, steel, copper and gold. The engine now reads a family as a category or a tag. *Corrected.*
 - **New Tolls** and **Guild Embargo** both say "for 3 rounds" in their text and carried no rounds in their effect, so a table that read only the data would have kept either forever. Both effects now carry `rounds: 3`. *Corrected.*
-- **Black Sails**, **Piracy**, **Train Heist** and **Caravan Robbery** all print `value`, and it means a fraction in Piracy (one half) and a count in Black Sails (one token), and Black Sails' count is `1`, which as a fraction is everything. The table read a figure under 1 as a fraction and 1 or more as a number of tokens, and took the odd token on a fraction. *Open*: the cards should say which, in the data and not by convention (P-26).
+- **Black Sails**, **Piracy**, **Train Heist** and **Caravan Robbery** all print `value`, and it means a fraction in Piracy (one half) and a count in Black Sails (one token), and Black Sails' count is `1`, which as a fraction is everything. The table read a figure under 1 as a fraction and 1 or more as a number of tokens, and took the odd token on a fraction. *Corrected* by P-26: every cargo effect now carries a `unit`, and the validator refuses one that does not.
 
 **Open.** **Guild Embargo** puts one player's sales two bands worse and every other player's one band better. A market is one board for every seller, so the table moved the whole place and could not make it better for anybody. Nobody counts sales either, so the "family you sell most of" was taken as the family the drawer holds most of.
 
 ### R-62 · A card that lasts three rounds needs something on the table to say so
 
-**Severity** unclear · **Where** Law 10.2.5, 10.3.2 · **Status** Proposed · see R-46, P-23, P-26
+**Severity** unclear · **Where** Law 10.2.5, 10.3.2 · **Status** Corrected · see R-46, P-23, P-26
 
 **In play.** Ten cards last more than the round they are turned: Iron Shortage (3 rounds), Glut (2), Foreign Demand (2), New Tolls (3) and Guild Embargo (3) shove prices or charge tolls, and Storms, Gale, Dragon Sighting, Early Thaw and Earthquake block or slow the roads for one or two. The engine plays them by keeping a count, and the tabletop game has nothing on any board to keep one on — which is exactly why R-46 asked for Foreign Demand to lose its rounds. Playing them showed it was not one card but ten, and that "nothing on any board remembers anything" has to mean the card on the table does: the card stays face up in front of the drawer and a coin goes on it for every round it has left.
 

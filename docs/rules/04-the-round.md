@@ -70,7 +70,9 @@ When the Labour Roll is done, turn the hourglass. Every player spends their hour
 
 *Variant: in turn.* A table that would rather wait its turn plays the Actions phase one turn each, in turn order, with no hourglass, spending hours, coin and goods as above before play passes to the left.
 
-> **Open.** How long the sand runs. {{clock.dayMinutes}} minutes is the figure to try first; play should settle it.
+**How long the sand runs is a setting.** Announce it when the game begins; it is {{clock.dayMinutes}} minutes unless the table agrees otherwise. When every player has passed, the Actions phase ends at once without waiting out the sand. A table playing in turns, or playing slowly over days, uses the same rules with a different clock.
+
+> **Open.** Whether a pass can be taken back while the sand still runs. A table with a slow player and a quick one may want to.
 
 Three things to hold onto while you play:
 

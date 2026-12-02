@@ -82,10 +82,9 @@
   }
 
   /**
-   * Cargo on the road. `value` under 1 is a fraction of the tokens carried, and 1
-   * or more is a number of tokens - the cards say "half", "three quarters" and
-   * "one cargo token", and "value: 1" has to mean the last of those. A fraction
-   * rounds up (a thief takes the odd token). Highest value first.
+   * Cargo on the road. `unit` says whether `value` is a `fraction` of the tokens carried or a
+   * number of `tokens` (P-26), so nothing is read off the size of the figure. A
+   * fraction rounds up (a thief takes the odd token). Highest value first.
    */
   function cargo(t, card, fx, ctx) {
     const targets = card.scope === 'global' || fx.target === 'all-players' ? t.seats.map((_, k) => k) : ctx.hit;
@@ -95,12 +94,12 @@
       if (fx.modes && !fx.modes.includes(tr.mode)) continue;
       const tokens = Object.entries(tr.pack.stock).flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => valueOf(b) - valueOf(a));
       if (!tokens.length) continue;
-      const take = fx.value < 1 ? Math.ceil(tokens.length * fx.value) : Math.min(tokens.length, fx.value);
+      const take = fx.unit === 'tokens' ? Math.min(tokens.length, fx.value) : Math.ceil(tokens.length * fx.value);
       const gone = {};
       for (const id of tokens.slice(0, take)) { gone[id] = (gone[id] || 0) + 1; tr.pack.stock[id] -= 1; if (!tr.pack.stock[id]) delete tr.pack.stock[id]; }
       town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: ${Object.entries(gone).map(([id, n]) => `${n} ${D.name('commodity', id)}`).join(', ')} ${fx.op === 'steal' ? 'taken from' : 'lost off'} the ${tr.mode} on the road.` });
     }
-    if (fx.value === 1 && fx.op === 'steal') ctx.gap(ctx.drawerIndex, 'unit', `${card.name}: "value": 1 means one token in its text and all of them as a fraction; the table took one token (values under 1 are fractions).`);
+    if (!fx.unit) ctx.gap(ctx.drawerIndex, 'unit', `${card.name}: the effect does not say whether its value is a fraction or a number of tokens (P-26); the table took a fraction.`);
     return true;
   }
 

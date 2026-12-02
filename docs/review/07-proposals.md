@@ -219,6 +219,8 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 ### P-25 · A day is a setting, and the table may end it early (R-56) — amends Law 4.5.1
 
+**Adopted.** The scale below stays a thing to try and is not a rule.
+
 **The rule.** How long the sand runs is a setting, announced when the game begins, and it is {{clock.dayMinutes}} minutes unless the table agrees otherwise. When every player has passed, the Actions phase ends at once. A table playing in turns, or playing slowly over days, uses the same rules with a different clock.
 
 **A scale to try, not a rule.** A fixed day will not fit every game: a first game of two small towns wants less than a game of five large ones. Two things a table can read off its own boards vary with the size of the game: the most hours any one player has to spend this round, and the number of players. A day of the base length plus a fixed time for each of the most hours any one player has this round, rounded up to a whole minute, grows with the biggest town and not with the number of players, which is right because everybody acts at once. Whether the number of players should add anything, because there are more deals to strike, is what a five-player game will say. Game 2 gives one figure to start from: about three actions a round, one to two minutes of thinking each at a first table, against the five minutes set.
@@ -228,6 +230,8 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 > **Open.** Whether a pass can be taken back while the sand still runs. Game 2 never wanted to; a table with a slow player and a quick one may.
 
 ### P-26 · A card that lasts says how long, and says it where the table can see it (R-46, R-61, R-62) — amends Law 10.2.5, 10.3.1, 10.3.2
+
+**Adopted,** with Foreign Demand playing once (P-23) and Glut and Iron Shortage keeping their rounds, now shown by coins on the card. One more card found by the new check, Ley Drought, said "2 rounds" in its text without carrying them; fixed.
 
 **The rule.** A card whose effect lasts more than the round it was turned stays face up in front of whoever turned it, with one coin on it for every round it has left, and a coin comes off at the end of every night. When the last coin is off, the effect ends and the card is discarded. A card's effect says whether a figure is a fraction of what is carried or a number of tokens, and a shove that is meant to last says for how many rounds: a card that says nothing about rounds happens once, and the market's own dice bring it back.
 

@@ -39,7 +39,9 @@ A card carries its name, its category, its **scope**, a line of story, and then 
 
 {{fig:plate:event-iron-shortage|margin|An iron shortage stands face up beside the deck until its rounds have passed.}}
 
-A card that lasts — a frost for a round, a shortage for three, a widened monster band for two — stays face up beside the deck until its rounds have passed, and its effect stands through every phase in between. Mark the round it ends on.
+A card that lasts — a frost for a round, a shortage for three, a widened monster band for two — stays face up in front of whoever turned it, with one coin on it for every round it has left. A coin comes off at the end of every night, in the Market phase's last step. When the last coin is off, the effect ends and the card goes to the discard pile. A card whose text names no number of rounds happens once, and the market's own dice bring any price it moved back.
+
+A card that takes cargo says which it takes: a *fraction* of the tokens carried, rounded up so that a thief takes the odd token, or a number of *tokens*. Either way the highest-value token goes first.
 
 ## What a card can do
 

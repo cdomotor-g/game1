@@ -8248,7 +8248,7 @@ window.GAME_DATA = {
       "population": "Add or remove workers.",
       "unrest": "Add or remove unrest.",
       "movement": "Change movement or block routes.",
-      "cargo": "Affect goods in transit.",
+      "cargo": "Affect goods in transit. Every value says its unit: `fraction` of the tokens carried (rounded up) or a number of `tokens`.",
       "combat": "Spawn or resolve a fight.",
       "crop": "Affect growing crops.",
       "choice": "Player picks between listed branches.",
@@ -8367,6 +8367,7 @@ window.GAME_DATA = {
             "type": "cargo",
             "op": "loss-fraction",
             "value": 0.5,
+            "unit": "fraction",
             "modes": [
               "ship"
             ],
@@ -8526,6 +8527,7 @@ window.GAME_DATA = {
             "type": "cargo",
             "op": "steal",
             "value": 1,
+            "unit": "tokens",
             "modes": [
               "cart",
               "caravan",
@@ -8551,6 +8553,7 @@ window.GAME_DATA = {
             "type": "cargo",
             "op": "steal",
             "value": 0.75,
+            "unit": "fraction",
             "modes": [
               "train"
             ],
@@ -8580,6 +8583,7 @@ window.GAME_DATA = {
             "type": "cargo",
             "op": "steal",
             "value": 0.5,
+            "unit": "fraction",
             "modes": [
               "ship",
               "barge"
@@ -9315,6 +9319,7 @@ window.GAME_DATA = {
             "type": "cargo",
             "op": "steal",
             "value": 1,
+            "unit": "tokens",
             "modes": [
               "ship",
               "barge"
@@ -9658,6 +9663,7 @@ window.GAME_DATA = {
             "type": "effort",
             "op": "flat",
             "value": -1,
+            "rounds": 2,
             "target": "workers-at-arcane-buildings",
             "text": "Every spell costs 1 extra mana for 2 rounds, and mana veins yield nothing."
           }
@@ -18747,7 +18753,7 @@ window.GAME_DATA = {
     ]
   },
   "clock": {
-    "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. Not yet a rule: Addendum I, P-25.",
+    "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. A rule since P-25 (Addendum I): the length is announced when the game begins.",
     "version": "0.1.0",
     "dayMinutes": 5,
     "dayMinutes$note": "The Actions phase's hourglass. Five minutes is the first guess to try (the proposal P-20 said three). Play settles it, and the table may change it at the start of any game.",

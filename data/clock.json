@@ -1,5 +1,5 @@
 {
-  "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. Not yet a rule: Addendum I, P-25.",
+  "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. A rule since P-25 (Addendum I): the length is announced when the game begins.",
   "version": "0.1.0",
   "dayMinutes": 5,
   "dayMinutes$note": "The Actions phase's hourglass. Five minutes is the first guess to try (the proposal P-20 said three). Play settles it, and the table may change it at the start of any game.",

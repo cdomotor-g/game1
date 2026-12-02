@@ -1273,6 +1273,14 @@ const sayEffect = (code, fx, path) => {
   if (fx.type === 'choice' && !(fx.branches?.length || (typeof fx.text === 'string' && fx.text.trim()))) {
     errors.push(`events: ${code} effect ${path} is a choice with neither branches nor "text" - nothing to choose between`);
   }
+  // P-26: a cargo effect says whether its value is a fraction or a number of tokens, and a
+  // text that names a number of rounds says so in the data too, so no table has to guess.
+  if (fx.type === 'cargo' && !['fraction', 'tokens'].includes(fx.unit)) {
+    errors.push(`events: ${code} effect ${path} (cargo/${fx.op}) needs "unit": "fraction" or "tokens" - the size of a figure is not a unit`);
+  }
+  if (typeof fx.text === 'string' && /\bfor (two|three|four|five|\d+) rounds\b/i.test(fx.text) && !fx.rounds) {
+    errors.push(`events: ${code} effect ${path} says "${fx.text.match(/for \w+ rounds/i)[0]}" in its text and carries no "rounds"`);
+  }
   (fx.branches ?? []).forEach((b, i) => (b.effects ?? []).forEach((f, j) => sayEffect(code, f, `${path}.${i}.${j}`)));
 };
 for (const c of datasets.events?.cards ?? []) {
