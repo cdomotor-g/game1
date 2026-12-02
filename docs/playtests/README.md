@@ -53,7 +53,7 @@ lists them. Two kinds:
 | Game | Seats | Mode | Commit | Result | What it found |
 | --- | --- | --- | --- | --- | --- |
 | [2026-12-01 game 1](2026-12-01-game-1.json) | human (Ada), dwarf (Bo), one market | simultaneous | `63ae1d6` | Ada 35, Bo 19 | R-40 to R-48 in Addendum I |
-| [2026-12-02 game 2](2026-12-01-game-2.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), two markets and a six-hex road | simultaneous | `f8a4342` | Ada −10, Bo −15 | R-49 to R-57, P-24, P-25; three arbitrage trips, two of which paid |
+| [2026-12-02 game 2](2026-12-01-game-2.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), two markets and a six-hex road | simultaneous | `fa8c2c6` | Ada −10, Bo −15 | R-49 to R-57, P-24, P-25; three arbitrage trips, two of which paid |
 
 Game 1 also turned up three faults in the digital twin itself, all fixed:
 storage overflow ran before the town ate (most of why the simulator said every
@@ -62,7 +62,7 @@ roll, and the engine traded at the bare product of base and band (grain at
 2.5) rather than at the six figures the annex prints. The last fix came after
 the game, which is why game 1 replays only on its own commit.
 
-Game 2 was played on `f8a4342`, and a later change to the data or
+Game 2 was played on `fa8c2c6`, and a later change to the data or
 the engine will stop it replaying, as the note above says. Game 1 stopped
 replaying when game 2's engine landed (a second market changes how the dice are
 dealt); check out `63ae1d6` to look at it.
