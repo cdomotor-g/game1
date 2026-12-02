@@ -86,10 +86,108 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 **In play.** From round 11 the human town fed four workers by felling timber, two logs for two hours, selling the logs to the board and buying grain with the coin. Selling never moved the price of logs, and logs climbed to the top of their row on the dice anyway. That beat farming hour for hour and needed no farm. The reading found this in R-17, and play bears it out: the sell side of the board is a tap. Hewing goes the other way: three logs and three hours make one lumber that sells for less than the three logs did.
 
-**Fix.** P-10 as written: the board buys up to its blue dice at the ledger price, and below that past them. Hew Timber is fair as the poor cousin of a sawmill, but it should not lose coin as well as hours — a nit for the recipe.
+**Fix.** P-10 as written: the board buys up to its blue dice at the ledger price, and below that past them. Hew Timber is fair as the poor cousin of a sawmill, but it should not lose coin as well as hours — a nit for the recipe. *Game 2 qualifies this.* Both towns' only axe wore out inside nine rounds, and a new one costs 35 coin. With logs standing at 2 or 3 coin through most of that game, an axe's whole life of ten fellings paid back little more than itself. The tap is real when logs stand high and a thin trickle when they stand low, so P-10 matters less than the axe's price does; this wants a third game before it is a proposal.
 
 ### R-48 · A dwarf's gift is behind its dearest building
 
 **Severity** balance · **Where** Annex I, *Peoples, traits and professions* (no Law clause: the Law prints no annex) · **Status** Open
 
-**In play.** A dwarf farms at half yield and mines at half as much again. The first mine needs lumber and ironware, which a starting dwarf town has no way to make. The dwarf town spent the game buying grain, rioting twice, and never came near a mine. One game is one game, and the digital twin plays a dwarf's traits as output multipliers rather than as the printed die steps, so this needs more play before it becomes a proposal. It is written down so that the next game against a dwarf looks for it.
+**In play.** A dwarf farms at half yield and mines at half as much again. The first mine needs lumber and ironware, which a starting dwarf town has no way to make. The dwarf town spent the game buying grain, rioting twice, and never came near a mine. One game is one game, and the digital twin plays a dwarf's traits as output multipliers rather than as the printed die steps, so this needs more play before it becomes a proposal. It is written down so that the next game against a dwarf looks for it. *Game 2 looked and saw it again:* the dwarf town's harvest was 3 grain from a field that gave the human town 6, every time, and its first mine was still out of reach at the end.
+
+## Game 2: two markets and a road between them
+
+{{fig:plate:tile-harbour,plate:vehicle-veh-06,plate:tile-market,plate:event-piracy|frieze}}
+
+The second game put each town at a market of its own — a human town in the Vale, a dwarf town at Saltmarsh Harbour, six hexes of meadow, wood and hill apart — with the same {{rules.victory.gameLengthRounds}} rounds, played at once. Each market had its own ledger and its own board stock, and the depletion grids stayed one for the table. A trader (a worker with cargo) could carry goods or coin between them. The aim was not to win but to find where Book I stops explaining how to buy in one place and sell in another. The record is in the playtests folder and replays move for move.
+
+{{fig:board:ledger|third|Two ledgers now, one a place; the same good stood a band or two apart on them for most of the game}}
+
+### How the game went
+
+The first nine rounds were game 1 again: both towns built a farm and a market, both ran out of food before the first harvest, and both rioted in rounds 4 and 5. Neither could afford a trip before round 11. The dwarf town's unrest reached 15 and its score finished at −15; the human town finished on −10. A trip took the human town's only spare worker away for five rounds, and one of those rounds the town went hungry for lack of the two grain it carried. Two of the three trips paid, and the one that did not carried the wrong good.
+
+The prices did what the dice do. The two ledgers began on the same band for every good and by round 15 stood one to three bands apart on most of them. Two bands is what it took: the board pays {{pct:rules.market.sellSpread}} under the price and charges {{pct:rules.market.buySpread}} over it, so a good bought on one ledger and sold on another loses nearly a third of its price to the two spreads before it has moved an inch, and a gap of one band did not cover that on any good the game stood on. Grain, at equal or one-band gaps, never paid. Arcane herb, which stood at ×0.5 at the harbour against ×1 to ×1.5 in the Vale, paid every time.
+
+| Trip | Carried | Bought at | Sold at | Net |
+| --- | --- | --- | --- | --- |
+| Round 11, Vale to harbour | 2 grain | — | 14 at the harbour (the same grain fetched about the same in the Vale) | no gain |
+| Rounds 15 to 19 | 28 coin | 2 arcane herb for 23 at the harbour | 43 in the Vale | +20 |
+| Rounds 20 to 24 | 36 coin | 3 arcane herb for 35 at the harbour | 77 in the Vale | +42 |
+
+### R-49 · A place is a market, and nothing says who owns the board
+
+**Severity** unclear · **Where** Law 9.5.1, 9.1.1: Trade and the market; Law 9.5.2 · **Status** Proposed
+
+**As printed.** "A market is your own once you have built one, and every printed settlement keeps one." A merchant figure trades without the spread "wherever it stands". Nothing says what a player's own town is when somebody else stands in it, or whether a visitor may use a market the town's owner built.
+
+**In play.** The trader traded at the harbour because the dwarf town had built a market there. Had it not, there was no board in the place, and the table ruled that nobody could trade there. That was the least the table could do, and it is a ruling rather than a rule. It also meant that one player's building was another player's way to trade.
+
+**Fix.** A place keeps one board and one ledger, whoever built the market, and a visitor trades at it with the spread — P-24.
+
+### R-50 · Nobody can read the other ledger, or must
+
+**Severity** unclear · **Where** Law 9.2.1: Trade and the market, *The price ledger*; Law 3.5.3, 3.5.4 · **Status** Proposed
+
+**As printed.** "Every town whose market you use has a ledger." A column belongs to a good only when its token stands in the seat, which the first trade does (P-19).
+
+**In play.** Arbitrage is a decision about a price a player is not standing at. A good that nobody has traded at a place has no column there, so its price at that place is unknowable until somebody buys or sells one, and the herbs only ever looked worth carrying because both ledgers had already been seated by earlier single sales. The playtest tool prints both ledgers to the player, which is a thing the book has never said a player may see.
+
+**Fix.** Every ledger at the table is open to every player, as it would be on a table; a good that has no column yet is read at the figure its band would stand on, which is the middle one — P-24.
+
+### R-51 · A cart is slower than a porter on this road
+
+**Severity** wrong · **Where** Law 8.4.3, 8.5: The map and travel; Law 9.7.2, 9.7.4: Moving goods · **Status** Open
+
+**As printed.** A cart carries {{transport.modes[id=cart].capacity}}, a porter {{transport.modes[id=porter].capacity}}; a cart costs {{transport.modes[id=cart].buyCost}} to buy and is the "workhorse".
+
+**In play.** The six-hex route has a wood and a rise on it. Worked out from the pace table, the porter crosses it in two days and the cart in five, because the cart pays 6 for a wood or a rise against a pace of 6 and has to wait for a whole day for each. A cart is the better mode only where there is a road, and the book says how a road is laid but nothing says what a road between two towns costs. So on the one route this game had, the porter's 3 bulk was the only vehicle worth buying, and its 3 bulk is six units of an arcane herb or three of grain.
+
+**Open.** What a road between two places costs in hours and materials, and who owns it. Until a table has played a roaded route, nothing here is a proposal. The next game should lay one.
+
+### R-52 · What a trip costs and what it earns
+
+**Severity** balance · **Where** Law 9.7.4, 9.5.2 · **Status** Open
+
+**In play.** Loading cost 2 hours and 2 sacks, which come back; the worker was gone for five rounds on a two-day road each way; a town with two workers lost half its dice for those rounds. Against that, the two paying trips netted 20 and 42 coin, and the best of them was worth about the cost of a single axe. That is a reasonable price for a first lesson in arbitrage and a poor living. It is also what the design wants: a margin that exists only for dense, dear goods carried a long way is the whole teaching. A cart on a road, or a ship on a sea, is where a trade could become a living, and this game had neither.
+
+### R-53 · Who feeds the trader
+
+**Severity** unclear · **Where** Law 8.6: Food and sleep on the road; Law 9.7.4, 7.1 · **Status** Proposed
+
+**As printed.** A porter is "a worker, and rolls no effort until home". Food and sleep on the road are written for a hero's party, and say nothing of a trader.
+
+**In play.** The table fed the trader from the home stockpile as if they sat at the table, which is why the first trip left the town hungry — the grain on the road was grain the town could not eat — and which is wrong either way: a worker five days from home eats nothing at home.
+
+**Fix.** A trader carries their own food, one meal of grain for each day of the road, packed with the cargo, and eats nothing at home while away — P-24.
+
+### R-54 · What a region is
+
+**Severity** unclear · **Where** Law 10.2, 10.2.8; Law 4.3.2 · **Status** Proposed
+
+**As printed.** A local event hits "one region, rolled". Nothing says what a region is.
+
+**In play.** With two places there is something to roll, and the table took a place for a region. Earthquake, Plague, Boom Town, Flood and New Tolls each hit one town and not the other, in the first three of them the town that had turned the card. A local card now means a roll between places, which is the difference between a game of cards that touch everybody and a game of places that have a bad month.
+
+**Fix.** A local card hits the places where somebody has a town, one chosen by a die — P-24.
+
+### R-55 · A trader's coin has no weight
+
+**Severity** unclear · **Where** Law 9.7.2; the carrying rules for coin in Heroes, vehicles and gear · **Status** Open
+
+**In play.** A porter's 3 bulk was never used up by coin, because the table does not count coin's weight against a vehicle's bulk. Coin weighs {{rules.currency.massKgEach}} kg a piece in the carrying rules, and a vehicle's capacity is bulk, not kilograms; no chapter says how the two meet. A trader taking 36 coin to buy herbs is the case that asks.
+
+**Open.** Whether coin in a strongbox on a vehicle counts as bulk (the chapter says it does on a wagon) and at what rate. Nothing was settled; the table let it ride.
+
+### R-56 · Pass is the end of the day, and a day is short
+
+**Severity** unclear · **Where** Law 4.5, 4.5.1 · **Status** Proposed
+
+**In play.** Twenty of the twenty-four days ended because both players had passed. Only four were ended by the sand, and each of those was the tester fast-forwarding a dead round. The average player spent about three actions a round and never more than seven, so a five-minute day was ample at this size of town; a town of twelve buildings and many fields has many more things to do, and a five-player table has more people to wait for. Fifteen of the 185 moves failed — a site number guessed wrong in round 3 cost that town a whole round's building hours, an axe broke in the middle of a day, and several jobs wanted hours that were gone — and in a real-time day each of those is time as well as a mistake.
+
+**Fix.** The length of a day is a setting, a table may end it early by everyone passing, and there is a scale to try for long games — P-25.
+
+### R-57 · The hunger problem is still the game
+
+**Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Proposed
+
+**In play.** The first two findings of game 1 (R-42, R-43) happened again to the letter: both towns were short of grain by round 3 and rioting by round 5, and neither had any spare worker for a trip until round 11. A game about markets that teach arbitrage will not teach it while the first ten rounds are about eating. P-22 already moves a hut's workers to the morning; this game suggests the starting grain, not only the order of the night, is what is short.

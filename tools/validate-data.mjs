@@ -1410,5 +1410,23 @@ console.log(`\n${counts}`);
   }
 }
 
+
+/* ---- places: a route is ground a mode can cross, between two places that exist */
+{
+  const pl = readJson('places.json');
+  const tv = readJson('travel.json');
+  const ck = readJson('clock.json');
+  if (pl && tv) {
+    const ids = new Set(pl.places.map((p) => p.id));
+    for (const r of pl.routes) {
+      if (r.between.length !== 2 || !r.between.every((x) => ids.has(x))) errors.push(`places: route ${r.id} must join two places that exist`);
+      for (const g of r.ground) if (!tv.terrainCodes.includes(g)) errors.push(`places: route ${r.id} has ground "${g}", which is not a terrain code in travel.json`);
+      if (!r.ground.length) errors.push(`places: route ${r.id} has no ground to cross, so no journey would take any time`);
+    }
+    for (const p of pl.places) if (!pl.routes.some((r) => r.between.includes(p.id)) && pl.places.length > 1) errors.push(`places: ${p.id} is joined to nothing`);
+  }
+  if (ck && !(Number.isFinite(ck.dayMinutes) && ck.dayMinutes > 0)) errors.push('clock: dayMinutes must be a positive number');
+}
+
 console.log(`${errors.length} error(s), ${warnings.length} warning(s)`);
 process.exit(errors.length ? 1 : 0);

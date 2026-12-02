@@ -14,12 +14,16 @@
  *
  * Usage:
  *   node tools/play.mjs new <game.json> [--seats human,dwarf] [--names Ada,Bo]
- *                         [--seed 7] [--mode simultaneous|turns]
+ *                         [--places vale,harbour] [--seed 7] [--mode simultaneous|turns]
+ *                         [--minutes 5]
  *   node tools/play.mjs <game.json> "<command>" ["<command>" ...]
  *
  * Commands that are moves (seats are numbered from 1):
  *   1 job <recipe>            1 found <building>       1 work <site> <hours>
  *   1 buy <commodity> <n>     1 sell <commodity> <n>
+ *   1 trip <place> <mode> [grain:2,spices:1,coin:20]   send a trader with cargo
+ *   1 buy <commodity> <n> at <place>   1 sell ... at <place>   (the trader's pack)
+ *   1 return                  the trader sets off home
  *   1 buy-tool <tool> [size]  1 craft-tool <tool> [size]   1 train <profession>
  *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>
  *   1 pass                    time    (the hourglass runs out: everyone passes)
@@ -66,13 +70,15 @@ if (argv[0] === 'new') {
   if (existsSync(file)) die(`${file} already exists; a game file is never overwritten`);
   const peoples = flag('seats', 'human,human').split(',');
   const names = flag('names', '').split(',').filter(Boolean);
+  const places = flag('places', '').split(',').filter(Boolean);
   const game = {
     version: 1,
     commit: commit(),
     setup: {
       seed: Number(flag('seed', String(Math.floor(Math.random() * 1e9)))),
       mode: flag('mode', 'simultaneous'),
-      seats: peoples.map((p, i) => ({ peopleId: p, name: names[i] || `Seat ${i + 1}` })),
+      seats: peoples.map((p, i) => ({ peopleId: p, name: names[i] || `Seat ${i + 1}`, place: places[i] || places[0] || undefined })),
+      ...(flag('minutes', '') ? { dayMinutes: Number(flag('minutes', '')) } : {}),
     },
     moves: [],
     notes: [],
@@ -138,7 +144,7 @@ function digest(table) {
 }
 
 function build(g) {
-  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats });
+  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes });
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }
     const r = T.act(table, m.seat, m.action);
@@ -161,7 +167,9 @@ function parseAction(w) {
   switch (verb) {
     case 'job': case 'found': case 'train': return { kind: verb, id: a };
     case 'work': return { kind: 'work', site: a, hours: b };
-    case 'buy': case 'sell': return { kind: verb, id: a, qty: b };
+    case 'buy': case 'sell': return { kind: verb, id: a, qty: b, ...(w[3] === 'at' ? { at: w[4] } : {}) };
+    case 'trip': return { kind: 'trip', to: a, mode: b || 'porter', load: parseBundle(w[3]) };
+    case 'return': return { kind: 'return' };
     case 'buy-tool': case 'craft-tool': return { kind: verb, id: a, size: b || 'small' };
     case 'offer': {
       const give = parseBundle((w.find((x) => x.startsWith('give=')) || '').slice(5));
@@ -182,7 +190,7 @@ function printTable(table) {
   const head = table.phase === 'over' ? 'GAME OVER' :
     `Round ${table.round}/${R.victory.gameLengthRounds} · ${table.phase} · ${table.mode}` +
     ` · first: ${table.seats[table.first].name}` + (table.mode === 'turns' ? ` · turn: ${table.seats[table.turn].name}` : '');
-  console.log(`\n== ${head}`);
+  console.log(`\n== ${head}${table.phase === 'actions' ? ` · day ${table.clock.dayMinutes} min` : ''}`);
   if (table.phase !== 'over') for (const l of table.log.filter((x) => x.round === table.round && !/^Market/.test(x.text))) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => printSeat(table, i));
   if (table.offers.length) console.log(`  open offers: ${table.offers.map((o) => `#${o.id} ${o.from + 1}→${o.to + 1}`).join(', ')}`);
@@ -193,13 +201,14 @@ function printSeat(table, i) {
   const s = table.seats[i];
   const w = s.town;
   const sc = E.score(w);
-  console.log(`\n[${i + 1}] ${s.name} (${w.peopleId})${s.done ? ' — passed' : ''}  hours ${E.remainingEffort(w)}/${w.effort} (dice ${w.dice.map((d) => d.value).join(' ')})` +
+  console.log(`\n[${i + 1}] ${s.name} (${w.peopleId}, ${s.place})${s.done ? ' — passed' : ''}  hours ${E.remainingEffort(w)}/${w.effort} (dice ${w.dice.map((d) => d.value).join(' ')})` +
     `  coin ${w.coin}  workers ${w.workers}${w.specialists.length ? ` +${w.specialists.join(',')}` : ''}  unrest ${w.unrest}  store ${E.usedSlots(w)}/${E.capacity(w)}  score ${sc.total}`);
   console.log(`    stock: ${list(w.stock)}`);
   console.log(`    built: ${w.buildings.map((b) => b.id).join(', ')}`);
   if (w.sites.length) console.log(`    sites: ${w.sites.map((x) => `#${x.uid} ${x.id} ${x.points}/${x.need}pts ${x.rounds}/${x.minRounds}rd`).join('; ')}`);
   console.log(`    tools: ${w.tools.map((x) => `${x.id}${x.size !== 'small' ? `(${x.size})` : ''} ${x.wear}/${x.max}`).join(', ') || '—'}`);
   if (w.pending.length) console.log(`    waiting: ${w.pending.map((p) => `${p.label} (${Math.max(0, p.roundsLeft)})`).join('; ')}`);
+  if (w.trader) { const x = w.trader; console.log(`    trader: ${x.mode} ${x.at ? `AT ${x.at}` : `${x.from}→${x.to}, ${x.legsLeft}d`} · pack ${list(x.pack.stock)}, coin ${x.pack.coin}`); }
   if (w.event && table.phase !== 'over') console.log(`    event: ${w.event.name} (${w.event.scope})`);
 }
 
@@ -248,7 +257,7 @@ function look(w) {
       for (const [place, m] of Object.entries(t.markets)) {
         const seated = m.seated || D.commodities.map((c) => c.id);
         console.log(`\nmarket at ${place}: ${seated.length} seated`);
-        const town = t.seats[0].town;
+        const town = { market: m };
         for (const id of (w[1] ? [w[1]] : seated)) {
           const p = E.priceOf(town, id);
           console.log(`  ${id} ${p.base}${R.currency.symbol} (band ×${p.band}, moved ${m.lastMove[id] || 0}) stock ${m.stock[id] ?? '—'} · buy ${Math.round(p.base * (1 + R.market.buySpread))} sell ${Math.round(p.base * (1 + R.market.sellSpread))}`);

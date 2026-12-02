@@ -175,7 +175,7 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 *Variant: in turn.* A table that would rather wait its turn plays the Actions phase one turn each, in turn order, with no hourglass, as the book prints it now.
 
-> **Open.** How long the sand runs. Three minutes is the guess to try first; play should settle it.
+> **Open.** How long the sand runs. Five minutes is the guess to try first (P-25 makes it a setting); play should settle it.
 
 **The data.** A `round.actions` block in the rules: the mode (`simultaneous`, with `turns` as the variant), the hourglass, and the sharing rule, so the chapter prints them as tokens and the digital twin plays both. The twin already does: the playtest record that found R-44 was played at once.
 
@@ -198,3 +198,21 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **The rule.** Raiders is a crime card: it hits the leader, as its text has always said. Foreign Demand sends the family it rolls up two bands once, and the market's own dice bring it back.
 
 **The data.** In `events.json`: Raiders' category becomes `crime`; Foreign Demand loses its `rounds`, and its text reads "it goes up two bands".
+
+### P-24 · A place keeps one market, and a trader carries their own food (R-49, R-50, R-53, R-54, R-55) — amends Law 9.5.1, 9.5.2, 9.7.4, 10.2.8
+
+{{fig:plate:tile-harbour|margin|A harbour town: a second market, a few days over the hill}}
+
+**The rule.** Every place has one market, one board and one ledger, whoever built it, and the ledger lies open on the table for everyone to read. A good that has no column on it yet is read at the middle figure of its row. A trader is one worker, who leaves with cargo for another place and eats nothing at home until home again; they carry one meal of grain for each day of the road, packed with the cargo and counted in its bulk. At a place that is not their own a trader buys and sells at the board with the spread, and a merchant specialist or a trading house of their own does without it. Coin in a trader's pack is bulk at the rate the carrying rules give it. A local event card hits one place, chosen by a die among the places where somebody has a town; global cards hit every place once.
+
+**The data.** `places.json` already holds the places and their routes; a `meals per day` figure beside the porter's entry in `transport.json` and a `coinBulk` rate in the carrying rules would let the chapter print both.
+
+### P-25 · A day is a setting, and the table may end it early (R-56) — amends Law 4.5.1
+
+**The rule.** How long the sand runs is a setting, announced when the game begins, and it is {{clock.dayMinutes}} minutes unless the table agrees otherwise. When every player has passed, the Actions phase ends at once. A table playing in turns, or playing slowly over days, uses the same rules with a different clock.
+
+**A scale to try, not a rule.** A fixed day will not fit every game: a first game of two small towns wants less than a game of five large ones. Two things a table can read off its own boards vary with the size of the game: the most hours any one player has to spend this round, and the number of players. A day of the base length plus a fixed time for each of the most hours any one player has this round, rounded up to a whole minute, grows with the biggest town and not with the number of players, which is right because everybody acts at once. Whether the number of players should add anything, because there are more deals to strike, is what a five-player game will say. Game 2 gives one figure to start from: about three actions a round, one to two minutes of thinking each at a first table, against the five minutes set.
+
+**The data.** `clock.json` holds the base length and whether the day ends early; a `perHour` figure joins it only if play shows the scale is wanted.
+
+> **Open.** Whether a pass can be taken back while the sand still runs. Game 2 never wanted to; a table with a slow player and a quick one may.

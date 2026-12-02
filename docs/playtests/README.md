@@ -14,6 +14,7 @@ keeps the games themselves.
 
 ```bash
 node tools/play.mjs new docs/playtests/<date>-game-N.json --seats human,dwarf --names Ada,Bo --seed 11
+node tools/play.mjs new docs/playtests/<date>-game-N.json --seats human,dwarf --places vale,harbour --seed 21
 node tools/play.mjs docs/playtests/<date>-game-N.json "1 job fell-timber" "2 found farm" "1 pass" "2 pass"
 node tools/play.mjs docs/playtests/<date>-game-N.json "jobs 1" "builds 2" prices gaps
 ```
@@ -21,7 +22,7 @@ node tools/play.mjs docs/playtests/<date>-game-N.json "jobs 1" "builds 2" prices
 Seats are numbered from 1. `--mode turns` plays the Actions phase as Book I
 prints it today, one turn each. The default, `simultaneous`, plays it the way
 proposal P-20 would: everybody at once, first come first served at the board.
-`time` is the hourglass running out. `note <text>` writes a note into the file
+`--places` stands each seat's town at one of the places in `data/places.json`; each place has a market of its own. A seat sends a trader with cargo (`1 trip harbour porter grain:2,coin:20`), trades with the board where the trader stands (`1 sell grain 2 at harbour`) and sends them home (`1 return`). How many days the road takes is worked out from the ground, never typed. `--minutes` overrides the length of the day in `data/clock.json`; a day's length is a setting that no rule reads, so the tool prints it and never enforces it. `time` is the hourglass running out. `note <text>` writes a note into the file
 against the round it was made in. The full list of moves is at the top of
 `tools/play.mjs`.
 
@@ -52,6 +53,7 @@ lists them. Two kinds:
 | Game | Seats | Mode | Commit | Result | What it found |
 | --- | --- | --- | --- | --- | --- |
 | [2026-12-01 game 1](2026-12-01-game-1.json) | human (Ada), dwarf (Bo), one market | simultaneous | `63ae1d6` | Ada 35, Bo 19 | R-40 to R-48 in Addendum I |
+| [2026-12-02 game 2](2026-12-01-game-2.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), two markets and a six-hex road | simultaneous | `f8a4342` | Ada −10, Bo −15 | R-49 to R-57, P-24, P-25; three arbitrage trips, two of which paid |
 
 Game 1 also turned up three faults in the digital twin itself, all fixed:
 storage overflow ran before the town ate (most of why the simulator said every
@@ -59,3 +61,8 @@ game ended in riots), modifiers earned at night were spent before the morning
 roll, and the engine traded at the bare product of base and band (grain at
 2.5) rather than at the six figures the annex prints. The last fix came after
 the game, which is why game 1 replays only on its own commit.
+
+Game 2 was played on `f8a4342`, and a later change to the data or
+the engine will stop it replaying, as the note above says. Game 1 stopped
+replaying when game 2's engine landed (a second market changes how the dice are
+dealt); check out `63ae1d6` to look at it.

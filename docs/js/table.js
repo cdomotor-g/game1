@@ -46,9 +46,12 @@
   const MODES = ['simultaneous', 'turns'];
 
   /**
-   * A new table. `seats` is [{ name, peopleId }]; every town stands at the one
-   * market place, 'home', for now. `mode` is 'simultaneous' (the default) or
-   * 'turns'.
+   * A new table. `seats` is [{ name, peopleId, place }]; `place` is one of
+   * data/places.json and defaults to the first. Every place has a market of its
+   * own - its own prices and its own board stock - while the depletion sheet
+   * stays one for the whole table. `mode` is 'simultaneous' (the default) or
+   * 'turns'. `dayMinutes` overrides the hourglass setting in data/clock.json:
+   * how long a day lasts is a setting and no rule reads it.
    */
   function newTable(options) {
     const o = options || {};
@@ -57,8 +60,11 @@
     if (!MODES.includes(mode)) throw new Error(`mode must be one of ${MODES.join(', ')}`);
     const rng = mulberry32(seed);
     const depletion = {};
+    const places = D.raw.places.places;
+    const clock = D.raw.clock;
     const t = {
       seed, rng, mode,
+      clock: { dayMinutes: o.dayMinutes || clock.dayMinutes, endEarly: clock.endEarly },
       round: 0,
       phase: 'setup',
       first: 0,
@@ -71,17 +77,23 @@
       log: [],
       gaps: [],
     };
-    t.markets.home = E.newMarket('home', rng, { depletion, seated: true });
+    for (const pl of places) t.markets[pl.id] = E.newMarket(pl.id, rng, { depletion, seated: true });
 
     const list = o.seats && o.seats.length ? o.seats : [{ peopleId: 'human' }, { peopleId: 'human' }];
     list.forEach((s, i) => {
-      const town = E.newGame({ peopleId: s.peopleId || 'human', seed, rng, market: t.markets.home });
+      const place = s.place || places[0].id;
+      if (!t.markets[place]) throw new Error(`no such place: ${place}`);
+      const town = E.newGame({ peopleId: s.peopleId || 'human', seed, rng, market: t.markets[place] });
+      town.place = place;
+      town.trader = null;
+      town.vehicles = [];
       town.log.length = 0;
       town.onGap = (kind, text) => gap(t, i, kind, text);
-      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, town, done: false });
+      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false });
     });
 
-    note(t, `${t.seats.length} seats at one market, ${mode} play, seed ${seed}.`);
+    const where = [...new Set(t.seats.map((x) => x.place))];
+    note(t, `${t.seats.length} seats at ${where.length} market${where.length === 1 ? '' : 's'} (${where.join(', ')}), ${mode} play, a ${t.clock.dayMinutes}-minute day, seed ${seed}.`);
     /* Book I does not say who is first player in round 1 (its own Open note;
        Addendum I, R-21 and P-12). Until it does, seat 1 is. */
     gap(t, null, 'first-player', 'Who is first player in round 1 is Open in Book I; seat 1 was taken (P-12 would settle it).');
@@ -138,13 +150,22 @@
     note(t, `${drawer.name} turns ${card.name} (${card.scope}): ${card.text}`);
 
     let hit = [i];
-    if (card.scope === 'global') hit = t.seats.map((_, k) => k);
+    let reach = [drawer.place];
+    const seated = [...new Set(t.seats.map((x) => x.place))];
+    if (card.scope === 'global') { hit = t.seats.map((_, k) => k); reach = Object.keys(t.markets); }
     if (card.scope === 'targeted' && card.category === 'crime') {
       hit = [leader(t)];
+      reach = [t.seats[hit[0]].place];
       gap(t, i, 'leader', 'A crime card hits "the leader", and Book I does not say how the leader is counted (R-22, P-12). The table used the highest score so far, ties to the drawer.');
     }
     if (card.scope === 'local') {
-      gap(t, i, 'region', `${card.name} is local, and a game at one market place has no regions to roll between; the drawer took it.`);
+      /* One region, rolled: with several places that is a real roll, one die
+         over the places where somebody has a town. Book I does not say what a
+         region is, so a place is taken for one (R-22, P-12). */
+      const pick = seated.length === 1 ? seated[0] : seated[Math.floor(t.rng() * seated.length)];
+      hit = t.seats.map((x, k) => (x.place === pick ? k : -1)).filter((k) => k >= 0);
+      reach = [pick];
+      gap(t, i, 'region', `${card.name} is local. Book I does not say what a region is; a place was taken for one and ${seated.length === 1 ? 'there was only one to roll' : `rolled: ${pick}`}.`);
     }
     if (card.scope === 'offer') {
       gap(t, i, 'offer', `${card.name} is an offer; the harness does not resolve offers, so it is listed for the players and not applied.`);
@@ -165,8 +186,8 @@
       if (k !== i) t.seats[k].town.log.push({ round: t.round, kind: 'head', text: `Event (turned by ${drawer.name}): ${card.name} — ${card.text}` });
       else t.seats[k].town.log.push({ round: t.round, kind: 'head', text: `Event: ${card.name} — ${card.text}` });
     }
-    /* The market half once, at the market - never once per town it hit. */
-    E.applyEvent(drawer.town, card, { town: false, market: true });
+    /* The market half once to each market it reaches - never once per town it hit. */
+    for (const place of reach) E.applyEvent({ market: t.markets[place] }, card, { town: false, market: true });
   }
 
   /** The seat with the most points now; a tie goes to the earlier seat in turn order. */
@@ -199,7 +220,11 @@
    *   job {id}            run a recipe
    *   found {id}          found a building site, paying its materials
    *   work {site, hours}  put hours into a site (site is its uid)
-   *   buy / sell {id, qty} trade with the board at this town's market
+   *   buy / sell {id, qty} trade with the board at this town's market; with
+   *                       `at` set, the trader's pack trades at that place's
+   *   trip {to, mode, load}  send a trader with cargo to another place
+   *   return              the trader sets off for home
+
    *   buy-tool {id, size} / craft-tool {id, size}
    *   train {id}          train a specialist
    *   offer {to, give, get}  propose a deal to another seat (give/get: {commodity: qty, coin: n})
@@ -216,7 +241,13 @@
       case 'job': ok = E.runJob(town, action.id); break;
       case 'found': ok = E.foundSite(town, action.id); break;
       case 'work': ok = E.workSite(town, Number(action.site), Number(action.hours) || 1); break;
-      case 'buy': case 'sell': ok = E.trade(town, action.id, Number(action.qty) || 1, action.kind); break;
+      case 'buy': case 'sell':
+        ok = action.at && action.at !== t.seats[i].place
+          ? tradeAway(t, i, action)
+          : E.trade(town, action.id, Number(action.qty) || 1, action.kind);
+        break;
+      case 'trip': ok = setOut(t, i, action); break;
+      case 'return': ok = setHome(t, i); break;
       case 'buy-tool': ok = E.buyTool(town, action.id, action.size); break;
       case 'craft-tool': ok = E.craftTool(town, action.id, action.size); break;
       case 'train': ok = E.trainSpecialist(town, action.id); break;
@@ -256,7 +287,7 @@
    * whom), and it is the one line that will have to learn it.
    */
   function canReach(t, i, j) {
-    return t.seats[i].town.market.place === t.seats[j].town.market.place;
+    return t.seats[i].place === t.seats[j].place;
   }
 
   function makeOffer(t, i, a) {
@@ -315,6 +346,154 @@
     return true;
   }
 
+
+  /* ------------------------------------------------------------ the road */
+
+  const transportMode = (id) => D.raw.transport.modes.find((m) => m.id === id);
+  const bulkOf = (b) => Object.entries(b || {}).reduce((n, [k, q]) => n + (k === 'coin' ? 0 : (D.byId.commodity.get(k) || { bulk: 0 }).bulk * q), 0);
+
+  /**
+   * How many day legs a journey takes, worked out and never written down: the
+   * route's ground, hex by hex, against the mode's pace and what each hex costs
+   * it (data/travel.json, Pace). A hex that costs more than what is left of
+   * today's pace waits for tomorrow; one that costs more than a whole day's
+   * pace may be entered as the whole of a leg begun with a full track. Returns
+   * null where the mode cannot cross a hex of the ground at all.
+   */
+  function legsFor(routeId, modeId, fromPlace) {
+    const route = D.raw.places.routes.find((r) => r.id === routeId);
+    const tm = transportMode(modeId);
+    const move = D.raw.travel.modes.list.find((m) => m.id === ((tm && tm.travels) || modeId));
+    if (!route || !move) return null;
+    const ground = fromPlace && route.between[0] !== fromPlace ? route.ground.slice().reverse() : route.ground;
+    const pace = move.pace;
+    let legs = 1, left = pace;
+    for (const g of ground) {
+      const cost = move.hexCost[g];
+      if (cost === null || cost === undefined) return null;
+      if (left < cost && left < pace) { legs += 1; left = pace; }
+      left = Math.max(0, left - cost);
+    }
+    return legs;
+  }
+
+  function routeBetween(a, b) {
+    return D.raw.places.routes.find((r) => r.between.includes(a) && r.between.includes(b));
+  }
+
+  const bad = (town, round, text) => { town.log.push({ round, kind: 'bad', text }); return false; };
+
+  /**
+   * Phase "Load Cargo" and the first leg: one trader (a worker) leaves with
+   * cargo for another place. Book I (Loading and routes) says the goods leave
+   * the stockpile for the vehicle's board, packaging goes with them, the job is
+   * an hour plus the mode's loading effort, and a porter is a worker gone the
+   * whole journey. It does NOT say who a trader is, whether they eat on the
+   * road, or whether a vehicle must be bought first; the table did the least.
+   */
+  function setOut(t, i, a) {
+    const s = t.seats[i], town = s.town;
+    const r = t.round;
+    if (town.trader) return bad(town, r, 'Your trader is already out.');
+    const to = a.to;
+    if (!t.markets[to] || to === s.place) return bad(town, r, `Trip to where? Places: ${Object.keys(t.markets).join(', ')}.`);
+    const route = routeBetween(s.place, to);
+    if (!route) return bad(town, r, `No route joins ${s.place} and ${to}.`);
+    const mode = transportMode(a.mode || 'porter');
+    if (!mode) return bad(town, r, `No such mode: ${a.mode}.`);
+    if (mode.requires !== 'none') return bad(town, r, `A ${mode.name} needs a ${mode.requires}, and a town cannot build one yet.`);
+    const legs = legsFor(route.id, mode.id, s.place);
+    if (legs === null) return bad(town, r, `A ${mode.name} cannot cross that ground.`);
+    if (town.workers < 2) return bad(town, r, 'You cannot spare the worker.');
+
+    const load = Object.fromEntries(bundle(a.load).filter(([k]) => k !== 'coin'));
+    const coin = Number((a.load || {}).coin) || 0;
+    if (bulkOf(load) > mode.capacity) return bad(town, r, `That is ${bulkOf(load)} bulk and a ${mode.name} carries ${mode.capacity}.`);
+    if (coin > town.coin) return bad(town, r, 'You do not hold that much coin.');
+    const need = {};
+    for (const [k, n] of Object.entries(load)) need[k] = (need[k] || 0) + n;
+    for (const p of mode.packaging || []) need[p.commodity] = (need[p.commodity] || 0) + p.qty;
+    const short = Object.entries(need).filter(([k, n]) => (town.stock[k] || 0) < n);
+    if (short.length) return bad(town, r, `Short of ${short.map(([k, n]) => `${n} ${D.name('commodity', k)}`).join(', ')} (packaging goes with the cargo).`);
+    const owns = town.vehicles.includes(mode.id);
+    const price = mode.buyCost && !owns ? mode.buyCost : 0;
+    if (price && town.coin < price + coin) return bad(town, r, `A ${mode.name} costs ${price}${R.currency.symbol} to buy.`);
+    const hours = 1 + (mode.effortToLoad || 0);
+    if (!E.spendHours(town, hours)) return false;
+
+    for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
+    town.coin -= coin + price;
+    if (price) { town.vehicles.push(mode.id); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
+    town.trader = { mode: mode.id, route: route.id, from: s.place, to, at: null, legsLeft: legs, pack: { stock: load, coin }, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
+    town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
+    gap(t, i, 'trader', 'Book I never says who a trader is, or whether they eat on the road. The table sent a worker, who rolls no effort while away and is fed at home as usual.');
+    return true;
+  }
+
+  /** The trader, already at the far place, sets off home. */
+  function setHome(t, i) {
+    const s = t.seats[i], town = s.town, tr = town.trader;
+    if (!tr || tr.at === null) return bad(town, t.round, 'Your trader is not at a market.');
+    const from = tr.at;
+    const legs = legsFor(tr.route, tr.mode, from);
+    tr.legsLeft = legs; tr.to = s.place; tr.from = from; tr.at = null;
+    town.log.push({ round: t.round, kind: '', text: `Trader sets off home: ${legs} day${legs === 1 ? '' : 's'}.` });
+    return true;
+  }
+
+  /**
+   * The trader's pack trades at the place it stands in, through the engine's
+   * own trade(): a stand-in town that holds the pack, the market of that place
+   * and the owner's merchant specialist, if there is one. Nothing is priced
+   * here. Book I says "every printed settlement keeps a market"; these places
+   * are towns, so the table asks that somebody at the place has built one.
+   */
+  function tradeAway(t, i, a) {
+    const s = t.seats[i], town = s.town, tr = town.trader;
+    if (!tr || tr.at !== a.at) return bad(town, t.round, `Your trader is not at ${a.at}.`);
+    if (!t.seats.some((x) => x.place === a.at && E.ownedBuilding(x.town, 'market'))) {
+      return bad(town, t.round, `Nobody at ${a.at} has built a market, so there is no board to trade with.`);
+    }
+    const qty = Number(a.qty) || 1;
+    if (a.kind === 'buy') {
+      const room = mode_capacity(tr) - bulkOf(tr.pack.stock);
+      const c = D.byId.commodity.get(a.id);
+      if (c.bulk * qty > room) return bad(town, t.round, `The pack has ${room} bulk of room and that is ${c.bulk * qty}.`);
+    }
+    const proxy = {
+      coin: tr.pack.coin, stock: tr.pack.stock, market: t.markets[a.at], rng: t.rng, round: t.round,
+      buildings: [{ id: 'market' }], specialists: town.specialists, log: [], onGap: town.onGap,
+    };
+    const ok = E.trade(proxy, a.id, qty, a.kind);
+    tr.pack.coin = proxy.coin;
+    for (const l of proxy.log) town.log.push({ ...l, text: `${a.at}: ${l.text}` });
+    return ok;
+  }
+
+  const mode_capacity = (tr) => transportMode(tr.mode).capacity;
+
+  /**
+   * Night, before the Production Tick: every trader on the road goes a day leg
+   * and may arrive. Arriving at the far place leaves them standing there for
+   * the morning; arriving home unloads into the stockpile - which is where
+   * Book I says arriving cargo goes, at the Production Tick - and the worker
+   * is home to roll.
+   */
+  function travelNight(t) {
+    for (const s of t.seats) {
+      const town = s.town, tr = town.trader;
+      if (!tr || tr.at !== null) continue;
+      tr.legsLeft -= 1;
+      if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `Trader on the road to ${tr.to}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
+      if (tr.to !== s.place) { tr.at = tr.to; town.log.push({ round: t.round, kind: 'good', text: `Trader reaches ${tr.to}.` }); continue; }
+      for (const [k, n] of Object.entries(tr.pack.stock)) town.stock[k] = (town.stock[k] || 0) + n;
+      for (const p of tr.packaging) town.stock[p.commodity] = (town.stock[p.commodity] || 0) + p.qty;
+      town.coin += tr.pack.coin;
+      town.log.push({ round: t.round, kind: 'good', text: `Trader home with ${describe({ ...tr.pack.stock, coin: tr.pack.coin })}; packaging back in the stockpile.` });
+      town.trader = null;
+    }
+  }
+
   /* ------------------------------------------------------------ the night */
 
   /**
@@ -327,6 +506,7 @@
    */
   function night(t) {
     t.phase = 'night';
+    travelNight(t);
     for (const s of t.seats) E.productionTick(s.town);
     for (const s of t.seats) E.feedingPhase(s.town);
     for (const place of Object.keys(t.markets)) {
@@ -351,5 +531,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { newTable, act, pass, callTime, cannotAct, turnOrder, scores, leader, canReach, MODES };
+  global.Table = { newTable, act, pass, callTime, cannotAct, turnOrder, scores, leader, canReach, legsFor, MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

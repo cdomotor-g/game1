@@ -29,7 +29,7 @@ Because the engine's dice can be replayed from a seed, a server does not have to
 
 ## Markets, plural
 
-There will be many markets, so that a player can buy where a good is cheap and sell where it is dear, and learn arbitrage by doing it. The engine already treats a market as a place rather than as part of a town. Travel between markets is the next piece of rules work, and it comes before any 3D work.
+There will be many markets, so that a player can buy where a good is cheap and sell where it is dear, and learn arbitrage by doing it. The engine already treats a market as a place rather than as part of a town. Travel between markets is now in the engine and was played once (game 2, step 2 of the order of work): each place keeps its own ledger and board, and a trader walks the road a day leg a night. The first game found that the road, not the price, is what decides whether a trade pays, so the 3D world will need the same worked-out journey times the engine already gives it.
 
 ## Players you can meet
 

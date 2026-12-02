@@ -229,6 +229,20 @@ window.GAME_DATA = {
         "summary": "Building tiles: hex pieces cut so one cell is a mini-map cell, which is a world-map hex. How many cells a building takes is worked out from its own numbers through the ground model and the ladder here - it is never written on the building. The shapes it is drawn into are components.json buildingTile."
       },
       {
+        "key": "places",
+        "file": "places.json",
+        "collection": "places",
+        "idField": "id",
+        "summary": "Where a town can stand and the routes between places, as ground a traveller crosses. A place is a market; a journey's length is worked out from the ground and the mode's pace, never written here."
+      },
+      {
+        "key": "clock",
+        "file": "clock.json",
+        "collection": null,
+        "idField": null,
+        "summary": "How long a day lasts, as a setting and not a rule: the hourglass length and whether the day ends early when everybody has passed."
+      },
+      {
         "key": "campaigns",
         "file": "campaigns.json",
         "collection": "campaigns",
@@ -18638,6 +18652,48 @@ window.GAME_DATA = {
       "note": "Buildings are built more than once and by more than one player, so a tile is a supply piece rather than a card. The bill of materials is in docs/design/08-components.md; the print sheet in docs/tiles/ prints one kind at a time and asks how many, exactly as the mini-map print page does.",
       "guide": "Three or four of the cheap tier-1 tiles per player, one or two of everything above tier 2, and one of anything marked unique."
     }
+  },
+  "places": {
+    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24.",
+    "version": "0.1.0",
+    "places": [
+      {
+        "id": "vale",
+        "name": "The Vale",
+        "note": "Where every earlier playtest stood: farmland, timber and a river."
+      },
+      {
+        "id": "harbour",
+        "name": "Saltmarsh Harbour",
+        "note": "A second town on the coast, a few days over the hill."
+      }
+    ],
+    "routes": [
+      {
+        "id": "vale-harbour",
+        "between": [
+          "vale",
+          "harbour"
+        ],
+        "ground": [
+          "G",
+          "G",
+          "F",
+          "G",
+          "H",
+          "G"
+        ],
+        "note": "Six hexes: two of meadow, a wood, meadow, a rise, meadow into the harbour."
+      }
+    ]
+  },
+  "clock": {
+    "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. Not yet a rule: Addendum I, P-25.",
+    "version": "0.1.0",
+    "dayMinutes": 5,
+    "dayMinutes$note": "The Actions phase's hourglass. Five minutes is the first guess to try (the proposal P-20 said three). Play settles it, and the table may change it at the start of any game.",
+    "endEarly": true,
+    "endEarly$note": "When every player has passed, the sand is not waited out: the Actions phase ends at once. That is how the table already plays, since the last pass is what ends the day."
   },
   "campaigns": {
     "$comment": "The CAMPAIGN system: a storyline laid over the game, and the deck that carries it.\n\nThere are two ways to sit down at this table and this file names both. FREE PLAY is the game as rules.json describes it - any board, every deck shuffled, victory by rules.json victory.conditions. A CAMPAIGN is one story chosen at setup: it names its map, deals its cast, and its cards are read IN ORDER rather than shuffled. Nothing about the economy, the market, travel or battle changes between the two modes; a campaign says where the party is and what happens there, and the same rules resolve it.\n\nA campaign brings things with it - characters, monsters, a map - and every one of them is a full citizen of its own deck. Odysseus is a character card in characters.json with a summary strip like anyone else's, Polyphemus is a monster card in monsters.json with a P box, and the Wine-Dark Sea is a board in data/maps/. Each is tagged `campaign` so the explorer and the annex can say where it came from, and the tag changes nothing about how it plays: a free-play table may draw Scylla on a deep-water hex, or take Circe at setup. The campaign is the only place the ORDER lives.\n\nWHY THE DECK IS ITS OWN. A quest card is accepted or declined; a campaign card is neither, it is read when the story reaches it. The QUESTS deck's staged cards are called 'campaign quests' in quests.json, from before this file existed; they are a quest with stages, taken or left, and they stay what they are. This deck is prefixed CAM.\n\nWHAT A CARD HOLDS. `told` is the story as its source tells it, in a few sentences, and it is the reason the campaign exists - a table that finishes the Odyssey deck should be able to say what happens in the poem, in order, with the book numbers. `play` is what the table DOES, in the vocabulary the rest of the game already has: a leg, a discovery roll, the encounter board, the blue and the red dice. `cost` is what it takes from the party and is printed beside `play`. `lesson` is one thing to take away and is in the rulebook and the explorer. `xenia` names whether guest-friendship - the poem's moral spine - was kept or broken at this place, because a game about trade and hospitality has a rule for it already: an inn, a bed, a gift.\n\nSTAYING TRUE. A card never offers the table a fork the poem did not take. Where Odysseus chose, the card says what he chose and the table does the same; what the dice decide is the price - men lost, health lost, rounds spent - never the outcome. A chapter that goes wrong at the table is replayed from its first line with the losses kept, because the poem has one ending and the table is learning it, not writing it.",

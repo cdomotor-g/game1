@@ -887,6 +887,13 @@
     return Math.min(monster.manaYield ?? 0, roll);
   }
 
+  /** Spend hours of effort on something the engine does not know the name of (loading cargo). */
+  function spendHours(state, hours) {
+    if (hours > remainingEffort(state)) return fail(state, `Needs ${hours}h of effort and ${Math.max(0, remainingEffort(state))}h are left.`);
+    state.effortSpent += hours;
+    return true;
+  }
+
   function trade(state, commodityId, qty, side) {
     if (!ownedBuilding(state, 'market')) return fail(state, 'You need a Market to trade with the board.');
     seatLine(state, commodityId);
@@ -1019,7 +1026,11 @@
 
     const size = dieSize(die);
     state.dice = [];
-    for (let i = 0; i < state.workers; i++) {
+    /* A worker on the road (state.trader, docs/js/table.js) is not at the town to
+       roll: a porter is "gone for the whole journey" and rolls no effort until
+       home (Trade and the market, Loading and routes). */
+    const home = state.workers - (state.trader ? 1 : 0);
+    for (let i = 0; i < home; i++) {
       const roll = 1 + Math.floor(state.rng() * size);
       state.dice.push({ value: Math.max(0, roll + flat), die, spent: false });
     }
@@ -1348,7 +1359,7 @@
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, applyEvent, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
-    trade, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
+    trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, usedSlots, capacity, remainingEffort, findTool, ownedBuilding,
     toolMax,
