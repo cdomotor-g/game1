@@ -54,7 +54,7 @@ lists them. Two kinds:
 | --- | --- | --- | --- | --- | --- |
 | [2026-12-01 game 1](2026-12-01-game-1.json) | human (Ada), dwarf (Bo), one market | simultaneous | `63ae1d6` | Ada 35, Bo 19 | R-40 to R-48 in Addendum I |
 | [2026-12-02 game 2](2026-12-01-game-2.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), two markets and a six-hex road | simultaneous | `fa8c2c6` | Ada −10, Bo −15 | R-49 to R-57, P-24, P-25; three arbitrage trips, two of which paid |
-| [2026-12-02 game 3](2026-12-02-game-3.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), a road laid on all six hexes | simultaneous | `COMMIT` | stopped at round 10: Ada 8, Bo −5 | R-58 to R-63, P-26; the cart goes from five days to one; a trip, a toll and a short pack |
+| [2026-12-02 game 3](2026-12-02-game-3.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), a road laid on all six hexes | simultaneous | `201f8ee` | stopped at round 10: Ada 8, Bo −5 | R-58 to R-63, P-26; the cart goes from five days to one; a trip, a toll and a short pack |
 
 Game 1 also turned up three faults in the digital twin itself, all fixed:
 storage overflow ran before the town ate (most of why the simulator said every
