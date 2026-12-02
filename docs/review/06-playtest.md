@@ -270,11 +270,11 @@ Both farms were finished in round 2, the sowing was done in round 3, and the fir
 
 ### R-68 · Twenty grain is enough for a human town and not for a dwarf one
 
-**Severity** balance · **Where** Annex I, *Peoples, traits and professions*; Law 7.1 · **Status** Open · see R-48
+**Severity** balance · **Where** Annex I, *Peoples, traits and professions*; Law 7.1 · **Status** Corrected in part · see R-48
 
 **In play.** The human town's twenty grain, with a farm sown in round 3 and a harvest of 6 grain in round 6, never ran short in ten rounds. The dwarf town's harvest was 3 grain from the same field. It had used all its starting grain by round 7 and was two mouths short in round 8 and one in round 10, with a harvest that does not feed three workers and a hero. A larger starting stock does not mend that: it only moves the day the dwarf town runs out. It is R-48 again, and the cause is the same half yield.
 
-**Fix.** P-28 gives a dwarf town the makings of a mine, which is the dwarf's gift. The hunger wants its own answer: the dwarf town's half yield should be paid for somewhere else, for example a dwarf worker eating a little less, or a first field that is already half sown. One more game on a dwarf should decide which.
+**Fix.** The designer chose a first field that costs nothing to sow: the dwarf's *Stored Seed* trait makes a dwarf town's first Sow Grain free of grain and hours. It is a small help, once. A larger cause is that the digital twin halves every dwarf harvest, where the printed trait is only "−1 effort for any dwarf allocated to a farm". The twin is harsher than the book, so some of what this game saw is the twin and not the rule. P-28 still gives the dwarf town the makings of a mine, and a game played with the printed trait, not the twin's halving, should say whether more is wanted.
 
 ### R-69 · Grain is now a trade good, and the first arbitrage in four games is on it
 

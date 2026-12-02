@@ -21,7 +21,8 @@
         { "name": "Smiths", "effect": "Forge Tool and Make Jewellery cost 1 fewer hour." },
         { "name": "Surefooted", "effect": "Mountain and hills tiles cost 1 less to move through, minimum 1." },
         { "name": "Thirsty", "effect": "A dwarf fed mead rolls one die size up next round." },
-        { "name": "Sun-shy", "effect": "-1 effort for any dwarf allocated to a farm, orchard or vineyard." }
+        { "name": "Sun-shy", "effect": "-1 effort for any dwarf allocated to a farm, orchard or vineyard." },
+        { "name": "Stored Seed", "effect": "The first Sow Grain job a dwarf town runs costs no grain and no hours: the seed came in with the town." }
       ],
       "foodPreference": ["mead", "meat", "mushrooms"], "terrainComfort": ["mountain", "hills", "tundra"],
       "strength": { "base": 4, "note": "Low, braced and used to swinging something heavy in a confined space." },

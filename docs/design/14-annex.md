@@ -773,6 +773,7 @@ what is between it and the blow is the armour it is wearing.
 | Dwarves | Surefooted | Mountain and hills tiles cost 1 less to move through, minimum 1. |
 | Dwarves | Thirsty | A dwarf fed mead rolls one die size up next round. |
 | Dwarves | Sun-shy | -1 effort for any dwarf allocated to a farm, orchard or vineyard. |
+| Dwarves | Stored Seed | The first Sow Grain job a dwarf town runs costs no grain and no hours: the seed came in with the town. |
 | Elves | Woodwise | Forage and Harvest Arcane Herbs yield double. |
 | Elves | Fine Hands | Weave Fine Cloth produces 2 instead of 1. |
 | Elves | Longstriders | Forest tiles cost 1 to move through. |

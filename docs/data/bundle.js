@@ -7854,6 +7854,10 @@ window.GAME_DATA = {
           {
             "name": "Sun-shy",
             "effect": "-1 effort for any dwarf allocated to a farm, orchard or vineyard."
+          },
+          {
+            "name": "Stored Seed",
+            "effect": "The first Sow Grain job a dwarf town runs costs no grain and no hours: the seed came in with the town."
           }
         ],
         "foodPreference": [

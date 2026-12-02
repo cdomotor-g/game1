@@ -355,6 +355,15 @@
     if (fuel) for (const i of fuel.inputs) { take(state, i.commodity, i.qty); spend(state, i.commodity, i.qty); }
     state.effortSpent += hours;
 
+    /* Stored Seed (dwarf trait, R-68): a dwarf town's first sowing is free of seed and hours,
+       so the half yield of its first field is not also paid for by an empty larder. */
+    if (state.peopleId === 'dwarf' && recipe.cropStage === 'grain' && !state.storedSeedUsed) {
+      state.storedSeedUsed = true;
+      state.effortSpent -= hours;
+      for (const i of variant.inputs) give(state, i.commodity, i.qty);
+      log(state, 'good', 'Stored Seed: the first sowing costs the town nothing.');
+    }
+
     let multiplier = peopleBonus(state, recipe);
     let tool = null;
     if (recipe.tool) {
