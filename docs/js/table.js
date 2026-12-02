@@ -513,7 +513,7 @@
    * is home to roll.
    */
   function travelNight(t) {
-    for (const s of t.seats) {
+    for (const [i, s] of t.seats.entries()) {
       const town = s.town, tr = town.trader;
       if (!tr || tr.at !== null) continue;
       const route = D.raw.places.routes.find((x) => x.id === tr.route);

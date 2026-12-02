@@ -22,7 +22,7 @@ node tools/play.mjs docs/playtests/<date>-game-N.json "jobs 1" "builds 2" prices
 Seats are numbered from 1. `--mode turns` plays the Actions phase as Book I
 prints it today, one turn each. The default, `simultaneous`, plays it the way
 proposal P-20 would: everybody at once, first come first served at the board.
-`--places` stands each seat's town at one of the places in `data/places.json`; each place has a market of its own. A seat sends a trader with cargo (`1 trip harbour porter grain:2,coin:20`), trades with the board where the trader stands (`1 sell grain 2 at harbour`) and sends them home (`1 return`). How many days the road takes is worked out from the ground, never typed. `--minutes` overrides the length of the day in `data/clock.json`; a day's length is a setting that no rule reads, so the tool prints it and never enforces it. `time` is the hourglass running out. `note <text>` writes a note into the file
+`--places` stands each seat's town at one of the places in `data/places.json`; each place has a market of its own. A seat lays one hex of a route's road (`1 lay vale-harbour 3`; `roads` shows what a hex costs and what a road does to the days). A seat sends a trader with cargo (`1 trip harbour porter grain:2,coin:20`), trades with the board where the trader stands (`1 sell grain 2 at harbour`) and sends them home (`1 return`). How many days the road takes is worked out from the ground, never typed. `--minutes` overrides the length of the day in `data/clock.json`; a day's length is a setting that no rule reads, so the tool prints it and never enforces it. `time` is the hourglass running out. `note <text>` writes a note into the file
 against the round it was made in. The full list of moves is at the top of
 `tools/play.mjs`.
 
@@ -54,6 +54,7 @@ lists them. Two kinds:
 | --- | --- | --- | --- | --- | --- |
 | [2026-12-01 game 1](2026-12-01-game-1.json) | human (Ada), dwarf (Bo), one market | simultaneous | `63ae1d6` | Ada 35, Bo 19 | R-40 to R-48 in Addendum I |
 | [2026-12-02 game 2](2026-12-01-game-2.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), two markets and a six-hex road | simultaneous | `fa8c2c6` | Ada −10, Bo −15 | R-49 to R-57, P-24, P-25; three arbitrage trips, two of which paid |
+| [2026-12-02 game 3](2026-12-02-game-3.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), a road laid on all six hexes | simultaneous | `COMMIT` | stopped at round 10: Ada 8, Bo −5 | R-58 to R-63, P-26; the cart goes from five days to one; a trip, a toll and a short pack |
 
 Game 1 also turned up three faults in the digital twin itself, all fixed:
 storage overflow ran before the town ate (most of why the simulator said every

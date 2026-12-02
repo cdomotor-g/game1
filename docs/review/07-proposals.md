@@ -216,3 +216,11 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **The data.** `clock.json` holds the base length and whether the day ends early; a `perHour` figure joins it only if play shows the scale is wanted.
 
 > **Open.** Whether a pass can be taken back while the sand still runs. Game 2 never wanted to; a table with a slow player and a quick one may.
+
+### P-26 · A card that lasts says how long, and says it where the table can see it (R-46, R-61, R-62) — amends Law 10.2.5, 10.3.1, 10.3.2
+
+**The rule.** A card whose effect lasts more than the round it was turned stays face up in front of whoever turned it, with one coin on it for every round it has left, and a coin comes off at the end of every night. When the last coin is off, the effect ends and the card is discarded. A card's effect says whether a figure is a fraction of what is carried or a number of tokens, and a shove that is meant to last says for how many rounds: a card that says nothing about rounds happens once, and the market's own dice bring it back.
+
+**The data.** In `events.json`: every effect that lasts carries `rounds`; every `value` on a `cargo` effect is joined by `unit` (`fraction` or `tokens`), so the table never has to guess; Guild Embargo's text changes to "everybody sells it one band better", or it becomes a targeted card that hits the drawer's own sales only if a trader's pack is ever sold to a person.
+
+> **Open.** Whether Foreign Demand, Glut and Iron Shortage lose their rounds (P-23's answer for Foreign Demand) or keep them under this rule. The engine plays either.

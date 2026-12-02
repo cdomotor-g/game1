@@ -142,7 +142,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 **In play.** The six-hex route has a wood and a rise on it. Worked out from the pace table, the porter crosses it in two days and the cart in five, because the cart pays 6 for a wood or a rise against a pace of 6 and has to wait for a whole day for each. A cart is the better mode only where there is a road, and the book says how a road is laid but nothing says what a road between two towns costs. So on the one route this game had, the porter's 3 bulk was the only vehicle worth buying, and its 3 bulk is six units of an arcane herb or three of grain.
 
-**Open.** What a road between two places costs in hours and materials, and who owns it. Until a table has played a roaded route, nothing here is a proposal. The next game should lay one.
+**Open.** What a road between two places costs in hours and materials, and who owns it. Until a table has played a roaded route, nothing here is a proposal. The next game should lay one. Game 3 laid one: see R-58.
 
 ### R-52 · What a trip costs and what it earns
 
@@ -191,3 +191,57 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 **Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Proposed
 
 **In play.** The first two findings of game 1 (R-42, R-43) happened again to the letter: both towns were short of grain by round 3 and rioting by round 5, and neither had any spare worker for a trip until round 11. A game about markets that teach arbitrage will not teach it while the first ten rounds are about eating. P-22 already moves a hut's workers to the morning; this game suggests the starting grain, not only the order of the night, is what is short.
+
+## Game 3: a road laid on the route, and the event cards that touch the road
+
+{{fig:plate:tile-harbour,plate:vehicle-veh-06,plate:tile-market,plate:event-caravan-robbery|frieze}}
+
+The third game stood the same two towns on the same two places as game 2 — a human town in the Vale, a dwarf town at Saltmarsh Harbour — and laid a road on the six hexes between them before anything was carried, because game 2 left the cart untested (R-51). It also ran with the event cards that touch roads and markets played for the first time: gales and a block on ships, clipped coin, a guild embargo, a toll. The game was stopped at round 10 of {{rules.victory.gameLengthRounds}}, with a trip made and one town rioting, because what it was for had been answered. The moves are in the playtest record.
+
+The road took five rounds of both towns' spare hours. Each hex costs a stone and a job: {{buildings.buildings[id=road].cost[0].qty}} stone and {{buildings.buildings[id=road].buildPoints}} build points, doubled on a wood or a rise, which is 2 hours on meadow and 3 on the others, and each stone is 3 hours of gathering. The human town laid the four hexes at its end and the dwarf town the two at its own.
+
+### R-58 · What a road costs, what it earns, and what it does to a day
+
+**Severity** balance · **Where** Law 8.5: The map and travel (Roads, rail and bridges; The toll); Law 9.7.4 · **Status** Open · answers R-51
+
+**In play.** The six hexes cost 6 stone and 14 hours of laying, and the stone is 18 more hours: 32 hours, about four town-rounds of effort between two towns that each had 6 to 11 hours a round. The ground sets what it saves. A porter crosses in two days with or without the road, because his pace is 4 and the road costs 1 a hex. A cart goes from five days to one. The toll paid for it: the first trip, dwarf to Vale, paid the Vale town 4 coin for the four hexes it owned, and the trip home 1 of the 4 it owed, because the pack had run out of coin. Five coin against 32 hours is not a return, and the book says it is small on purpose; but the haulage bonus ("sells a tenth more") that is meant to be the real money is not played by the table yet, and nothing in this game could say whether it is.
+
+**Open.** Whether a single road between two places earns its cost on any cargo this small. This game cannot answer it: the margin per token between the ledgers was about two coin, and a cart carries eight bulk.
+
+### R-59 · A cart is only the start of what a trip costs
+
+**Severity** balance · **Where** Law 9.7.2, 9.7.4 · **Status** Open · sharpens R-52
+
+**In play.** The cart is 35 coin. Its packaging, 2 crates and 2 sacks, was bought off the board at 9 coin a crate and 4.5 a sack — 27 coin that comes back, but cannot be found in the first place by a town that has sold its last logs. A trip that was meant to be the cheapest use of a road took 62 coin of working money before a single token moved, and the dwarf town, which had 58 coin, spent all but 1 and could not feed its own people while its worker was away. The first trip that went was a trip of 12 coin to buy one grain.
+
+**Open.** Where packaging comes from. A town that makes its own sacks is the book's intention (the Weaver is on the building list), and no game has had the hours to try it.
+
+### R-60 · The road came before dinner, and both towns rioted
+
+**Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Proposed · third game running; see R-57
+
+**In play.** Eight grain a town lasts two nights and a half. Neither town had a farm when it ran out in round 3, because the hours that game 2 spent on farms went on a road; the human town went hungry in round 4 and the dwarf town in round 7, and the dwarf town's unrest was at 7 by round 9 and its workers rolled the smaller die. This is not a fault in the road. It is the starting-food finding of R-57 turning up for the third game in a row, which is the reason to take it seriously: the first ten rounds of every game are about eating, and no game has yet got to the part that is about trade without being told to.
+
+### R-61 · Three cards said something their data did not
+
+**Severity** wrong · **Where** Law 10.2.5, 10.3.1, 10.3.2 · **Status** Corrected, with one left Open
+
+**In play.** Playing the cards turned up three faults in the cards' own data:
+
+- **Iron Shortage** shoves "metal", and metal is not a family of goods: no commodity has it for a category, so the shove moved nothing. It is a tag, carried by pig iron, steel, copper and gold. The engine now reads a family as a category or a tag. *Corrected.*
+- **New Tolls** and **Guild Embargo** both say "for 3 rounds" in their text and carried no rounds in their effect, so a table that read only the data would have kept either forever. Both effects now carry `rounds: 3`. *Corrected.*
+- **Black Sails**, **Piracy**, **Train Heist** and **Caravan Robbery** all print `value`, and it means a fraction in Piracy (one half) and a count in Black Sails (one token), and Black Sails' count is `1`, which as a fraction is everything. The table read a figure under 1 as a fraction and 1 or more as a number of tokens, and took the odd token on a fraction. *Open*: the cards should say which, in the data and not by convention (P-26).
+
+**Open.** **Guild Embargo** puts one player's sales two bands worse and every other player's one band better. A market is one board for every seller, so the table moved the whole place and could not make it better for anybody. Nobody counts sales either, so the "family you sell most of" was taken as the family the drawer holds most of.
+
+### R-62 · A card that lasts three rounds needs something on the table to say so
+
+**Severity** unclear · **Where** Law 10.2.5, 10.3.2 · **Status** Proposed · see R-46, P-23, P-26
+
+**In play.** Ten cards last more than the round they are turned: Iron Shortage (3 rounds), Glut (2), Foreign Demand (2), New Tolls (3) and Guild Embargo (3) shove prices or charge tolls, and Storms, Gale, Dragon Sighting, Early Thaw and Earthquake block or slow the roads for one or two. The engine plays them by keeping a count, and the tabletop game has nothing on any board to keep one on — which is exactly why R-46 asked for Foreign Demand to lose its rounds. Playing them showed it was not one card but ten, and that "nothing on any board remembers anything" has to mean the card on the table does: the card stays face up in front of the drawer and a coin goes on it for every round it has left.
+
+### R-63 · A toll with nothing to pay it with
+
+**Severity** unclear · **Where** Law 8.5: The toll · **Status** Open
+
+**In play.** "A player may decline to pay and go round; they may not decline to pay and go through." The dwarf trader came home with 1 coin and owed 4. There is no way round on a single road between two towns, and there was nothing to pay with. The table let the trader through having paid what the pack held and wrote the gap down. The book does not say what happens to a trader who cannot pay, and a one-road map will produce it every game.
