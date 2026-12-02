@@ -64,10 +64,10 @@ Across the top of a card is a row of lettered boxes, the letter first and the fi
 | K | Capacity — what a container still holds: arrows, draughts, meals | the capacity ladder beside its kit slot |
 | A | Armour — a monster's hide, added to its battle total | nowhere; it does not change |
 | Y | Mana yield — the most a slain monster gives up | nowhere; a ceiling on the purple die |
-| CG | Cargo — the bulk a vehicle's hold takes | nowhere; the cargo itself sits in the kit slots |
+| CG | Cargo — the kilograms a vehicle's hold carries, set in tonnes (t, 1,000 kg) when it is a thousand or more | nowhere; the cargo itself sits in the kit slots |
 | {{rules.currency.symbol}} | Coin — a figure's starting purse, or what a thing is worth | nowhere; coin is counted in coin |
 | KG | Kilograms — what a thing weighs | nowhere; it comes off the B track when the thing is picked up |
-| BP, RD, LG, J, G, V | A building's build points, minimum rounds, lodging, jobs, goods stored, victory points | nowhere; a building walks nothing |
+| BP, RD, LG, J, G, V | A building's build points, minimum rounds, lodging, jobs, goods stored (in kilograms, set in tonnes from a thousand), victory points | nowhere; a building walks nothing |
 
 | Deck | Strip |
 | --- | --- |
@@ -160,7 +160,7 @@ How an encounter plays out is in [Discovery and encounters](11-discovery.md) and
 
 {{fig:plate:vehicle-veh-03,plate:modification-compound-boiler|Old Smoke on a board of its own; the boiler lies in a kit slot.}}
 
-A vehicle in play is dealt a board of its own and run the same way: its card in the recess, its hull on the H track, its cargo and modifications in the {{playerboard.slots[id=kit].count}} kit slots. CG on the card is how much bulk the hold takes, and there is no token for it — the cargo is what is in the slots. At zero hull the vehicle is wrecked. See [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
+A vehicle in play is dealt a board of its own and run the same way: its card in the recess, its hull on the H track, its cargo and modifications in the {{playerboard.slots[id=kit].count}} kit slots. CG on the card is how many kilograms the hold carries, and there is no token for it — the cargo is what is in the slots. At zero hull the vehicle is wrecked. See [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
 ## Dice
 

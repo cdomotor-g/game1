@@ -5,7 +5,7 @@
 
 66 of them, in eleven categories. Every commodity carries five numbers that matter:
 
-- **bulk** — storage slots per unit, and capacity cost when shipped
+- **massKg** — what one unit weighs, which is what it costs to store and to ship
 - **baseValue** — coin at price band 1.0
 - **perishRounds** — how well it keeps, if it perishes at all. It used to be a countdown
   and it is now a threshold: below 3 the stack keeps *poorly* and reads the harsher column
@@ -38,9 +38,21 @@ can watch more than half the box decline to use is a rule with a shape. The stap
 is a balance hanging level. It is the only symmetrical one in the set, because the other
 three all lean.
 
-The interesting derived number is **value per slot**: `baseValue / bulk`. Logs are 2
-coin per slot; jewellery is 220. That ratio is the entire logistics game. Nobody ships
+The interesting derived number is **value per kilogram**: `baseValue / massKg`. Logs are
+0.04 coin a kilogram; jewellery is 55. That ratio is the entire logistics game. Nobody ships
 raw logs across the map; everybody ships jewellery.
+
+**One scale of weight.** Goods used to cost *bulk points* — logs 2, grain 1, gems 0.5 — to
+store and ship, while a figure's back was counted in kilograms, and the two were said
+never to convert. That was fine until coin went on the scales at 25 g a piece: a trader's
+purse then had a weight in kilograms and a cart had a capacity in points, and nothing
+joined them. So bulk went. Every unit of every commodity has a real weight, a stockpile and
+a hold are measured in kilograms, and a load is just its weights added up. The figures are
+round and roughly real — a 25 kg sack of grain, a 100 kg load of logs, a 500 kg cow, a 2 kg
+case of jewellery — and storage was set at about 100 kg for each old slot, so a town holds
+much what it held before. The cost of realism is that light goods got much lighter against
+heavy ones than the old 0.5-to-2 bulk scale said, which makes the luxury and arcane trades
+easier to carry: that is a balance change on purpose, and a playtest should watch it.
 
 ## Recipes
 
@@ -108,12 +120,12 @@ compounding investment in the game and the reason the first thing anyone builds 
 
 {{fig:tile:hut,tile:timber-house,tile:brick-house,tile:manor|Housing, one to four workers; the tile grows with the beds.}}
 
-**Storage** is the quiet constraint. A town starts with 10 free slots plus 6 from its
-town hall. Logs are bulk 2. You will hit the cap sooner than you expect, and overflow
-spoils half. Warehouses hold 12 of anything; granaries hold 10 of food and drink and
-stop it perishing.
+**Storage** is the quiet constraint. A town starts with 1,000 kg of room plus 600 from its
+town hall. A load of logs is 100 kg. You will hit the cap sooner than you expect, and overflow
+spoils half of what is over. Warehouses hold 1,200 kg of anything; granaries hold 1,000 kg of
+food and drink and slow it perishing.
 
-{{fig:plate:tile-warehouse|margin|A warehouse holds twelve of anything and nothing in it keeps.}}
+{{fig:plate:tile-warehouse|margin|A warehouse holds twelve hundred kilograms of anything.}}
 
 **Extraction** sits on terrain or on a deposit. Mines are the gate to the industrial
 half of the game, and they exhaust: a coal seam holds 30 coal and then it is done.
@@ -151,8 +163,8 @@ permanently rather than round by round.
 steel is the only route to rail. High capital cost, and it depends on a deposit you
 have to find first.
 
-**Luxury.** Gold plus gems plus a smith gets jewellery at 110 coin and bulk 0.5 — 220
-coin per storage slot, the densest value in the game. Slow, deposit-dependent, and
+**Luxury.** Gold plus gems plus a smith gets jewellery at 110 coin for a 2 kg case — 55
+coin a kilogram, the densest value in the game. Slow, deposit-dependent, and
 the single most attractive thing on the board for a thief.
 
 **Roads.** New, and the only strategy that takes money off other players rather than off

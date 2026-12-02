@@ -118,7 +118,7 @@
       "text": "Someone offers to move goods without the market's cut - and without any guarantees.",
       "effects": [
         { "type": "choice", "branches": [
-          { "label": "Deal", "effects": [{ "type": "commodity-gain", "op": "sell-at-premium", "value": 1.5, "qty": 6, "text": "Sell up to 6 bulk at 150% of base value." }, { "type": "unrest", "op": "add", "value": 1, "text": "Gain 1 unrest." }] },
+          { "label": "Deal", "effects": [{ "type": "commodity-gain", "op": "sell-at-premium", "value": 1.5, "qty": 6, "text": "Sell up to 6 units at 150% of base value." }, { "type": "unrest", "op": "add", "value": 1, "text": "Gain 1 unrest." }] },
           { "label": "Decline", "effects": [] }
         ] }
       ] },

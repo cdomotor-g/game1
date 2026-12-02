@@ -423,7 +423,7 @@ long or a table that opens a seventh market should not have to stop.
 This was an open question in the brief — merchant figure, trading house, or both. The
 answer is both, doing different jobs:
 
-**Merchant figure.** Moves on the board, 4 move points, carries 4 bulk. Wherever it
+**Merchant figure.** Moves on the board, 4 move points, carries what its Burden allows. Wherever it
 stands, its owner trades at that town without the spread, and may deal with any player
 whose merchant or trading house is in or adjacent to the same town. The merchant is
 *reach*: it goes to where the deal is.
@@ -474,9 +474,9 @@ being free money.
 
 ## Moving commodities
 
-{{fig:plate:vehicle-veh-07,plate:vehicle-veh-04,plate:vehicle-veh-01|Caravan, ship and train: twenty-four, sixty and eighty bulk.}}
+{{fig:plate:vehicle-veh-07,plate:vehicle-veh-04,plate:vehicle-veh-01|Caravan, ship and train: 2.4, 60 and 80 tonnes.}}
 
-Six modes, in `data/transport.json`. Capacity is bulk; pace — how far a mode goes in a
+Six modes, in `data/transport.json`. Capacity is kilograms; pace — how far a mode goes in a
 round, before the ground takes its cost — is in `data/travel.json`, the one home of
 movement, which is also why a named vehicle card can print its own.
 
@@ -505,7 +505,7 @@ theft risk — and the soldier eats every round whether anything happens or not.
 
 {{fig:plate:tile-butcher|margin|Meat rolls the ochre die every round it is held; salted, it is a staple and rolls nothing.}}
 
-Because prices differ by town and bulk differs by commodity. The whole logistics puzzle
+Because prices differ by town and weight differs by commodity. The whole logistics puzzle
 is the interaction of three numbers:
 
 - **value per slot** — is this worth the capacity it eats?

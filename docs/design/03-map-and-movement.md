@@ -163,7 +163,7 @@ covered in [04-trade.md](04-trade.md).
 
 ## Roads, rail, bridges
 
-{{fig:plate:vehicle-veh-03|margin|Rail ignores terrain: eighty bulk at six hexes a round, and a point a tile.}}
+{{fig:plate:vehicle-veh-03|margin|Rail ignores terrain: eighty tonnes at six hexes a round, and a point a tile.}}
 
 All three are **infrastructure**: built onto a tile rather than into a town, and their
 build-point cost is multiplied by the terrain.
@@ -173,7 +173,7 @@ times a cart's reach over grass and the only way a cart crosses forest at a usef
 enough to be an obvious early buy on the routes you use twice.
 
 **Rail** (8 base points, plus a steelworks and 2 steel per tile) ignores terrain move
-costs entirely and carries 80 bulk at 6 tiles a round. It is the biggest capital
+costs entirely and carries 80 tonnes at 6 tiles a round. It is the biggest capital
 project in the game and it scores a victory point per tile, because the alternative is
 that nobody ever builds it.
 
@@ -233,7 +233,7 @@ board fits a mini-map lane too.
 
 ## Water
 
-{{fig:plate:vehicle-veh-05,plate:event-storms|A ship carries sixty bulk out of a harbour, and a storm can sink the whole thing.}}
+{{fig:plate:vehicle-veh-05,plate:event-storms|A ship carries sixty tonnes out of a harbour, and a storm can sink the whole thing.}}
 
 Four water terrains, and they are not interchangeable. **Rivers** and **lakes** are
 inland fresh water: barges work them, a bridge crosses them, and nothing wheeled
@@ -246,6 +246,6 @@ reaches a lake. Neither is a terrain: waterside is read off the board (see above
 and `tools/validate-map.mjs` fails a board whose harbour no sea can reach.
 
 Sea freight is slow to set up — a harbour is 22 build-points on top of a dock, and a
-ship is 280 coin or fourteen hours of shipwrighting — and then it is the cheapest bulk
-movement in the game at 60 capacity. It is the long-game infrastructure play for anyone
+ship is 280 coin or fourteen hours of shipwrighting — and then it is the cheapest heavy
+movement in the game at 60 tonnes. It is the long-game infrastructure play for anyone
 who started on the coast, and storms can sink the whole thing.

@@ -18,7 +18,7 @@ A commodity is a good you can hold in a stockpile, load on a cart, sell at a mar
 | Drink | Counts as food, and most drinks lift a worker's effort as well |
 | Livestock | Living animals. They breed, they eat, and they yield |
 | Container | Barrels, crates and sacks. A liquid needs a barrel |
-| Luxury | Low bulk, high value, and scores at the end of the game |
+| Luxury | Light, high value, and scores at the end of the game |
 | Arcane | Herbs, roots, lichen and mana crystal: what potions and enchantments are made of |
 | Manufactured | Finished goods of several materials: ironware and parchment |
 
@@ -26,21 +26,21 @@ A commodity is a good you can hold in a stockpile, load on a cart, sell at a mar
 
 An event card that shoves a family shoves every commodity in it.
 
-### Bulk
+### Weight
 
-Every commodity has a **bulk**: the storage slots one unit takes in a stockpile, and the capacity it takes in a hold. Most goods are bulk 1. The exceptions are worth learning, because they decide what is worth carrying:
+Every weight in the game is in **kilograms**, and there is only one scale: a unit of a commodity, an item on a figure's back, a coin, a stockpile's room, a cart's hold and a figure's Burden are all kilograms, and they add together. Every commodity's unit has a weight, printed in Annex I, *Commodities*. A few to learn, because they decide what is worth carrying:
 
-- **Bulk {{commodities.commodities[id=logs].bulk}}:** logs, stone, clay, sand, every ore, coal, peat, crude oil, brick, a barrel of ale, mead or wine, and a sheep or a pig.
-- **Bulk {{commodities.commodities[id=cattle].bulk}}:** cattle and horses.
-- **Bulk {{commodities.commodities[id=gems].bulk}}:** sacks, spices, gems, jewellery and all five arcane goods.
+- **Heavy:** a load of logs, stone, clay, sand, any ore, coal or peat is {{kg:commodities.commodities[id=logs].massKg}}; a barrel of ale, mead or wine {{kg:commodities.commodities[id=ale].massKg}}; a head of cattle {{kg:commodities.commodities[id=cattle].massKg}} and a horse {{kg:commodities.commodities[id=horse].massKg}}.
+- **Middling:** a sack of grain or flour is {{kg:commodities.commodities[id=grain].massKg}}, an ingot of steel {{kg:commodities.commodities[id=steel].massKg}}, a bolt of cloth {{kg:commodities.commodities[id=cloth].massKg}}.
+- **Light:** a chest of spices is {{kg:commodities.commodities[id=spices].massKg}}, a case of jewellery {{kg:commodities.commodities[id=jewellery].massKg}}, a pouch of gems {{kg:commodities.commodities[id=gems].massKg}}, and the arcane goods {{kg:commodities.commodities[id=mana-crystal].massKg}} to {{kg:commodities.commodities[id=arcane-herb].massKg}}.
 
-Bulk is not mass. Bulk is what a commodity costs to store and ship; mass, in kilograms, is what an item costs a figure to carry. The two never convert into each other: see [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
+A coin weighs {{rules.currency.massKgEach}} kg, {{rules.carrying.coin.perKg}} to the kilogram, wherever it is carried: see [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
 ### Value
 
-{{fig:plate:talisman-tal-05|margin|Gems and jewellery: the most value in the least bulk, so the thing worth shipping.}}
+{{fig:plate:talisman-tal-05|margin|Gems and jewellery: the most value for the least weight, so the thing worth shipping.}}
 
-Every commodity has a **base value** in coin ({{rules.currency.symbol}}), and the price a town pays is that value stepped along its price row: see [Trade and the market](09-trade-and-the-market.md). Value divided by bulk is what a storage slot or a cart is really carrying. Logs are worth {{commodities.commodities[id=logs].baseValue}} at bulk {{commodities.commodities[id=logs].bulk}}; jewellery is worth {{commodities.commodities[id=jewellery].baseValue}} at bulk {{commodities.commodities[id=jewellery].bulk}}. Nobody ships raw logs across the map.
+Every commodity has a **base value** in coin ({{rules.currency.symbol}}), and the price a town pays is that value stepped along its price row: see [Trade and the market](09-trade-and-the-market.md). Value for its weight is what a stockpile or a cart is really carrying. A load of logs is worth {{commodities.commodities[id=logs].baseValue}} for {{kg:commodities.commodities[id=logs].massKg}}; a case of jewellery is worth {{commodities.commodities[id=jewellery].baseValue}} for {{kg:commodities.commodities[id=jewellery].massKg}}. Nobody ships raw logs across the map.
 
 ### Containers and animals
 
@@ -197,7 +197,7 @@ A building stands on a hex, costs commodities to raise, takes build-points of wo
 | Housing | Brings workers into a town |
 | Extraction | Sits on a feature or a deposit and pulls raw goods out of it |
 | Production | Turns commodities into other commodities |
-| Storage | Adds slots to a town's stockpile |
+| Storage | Adds room, in kilograms, to a town's stockpile |
 | Civic | Trade, order and the machinery of a town |
 | Military | Raising, housing and hiding behind soldiers |
 | Arcane | Where the strange work happens |
@@ -220,11 +220,11 @@ A hut houses {{buildings.buildings[id=hut].housing}} worker, a timber house {{bu
 
 ### Extraction and production
 
-Extraction buildings are where the land is worked: the lumber camp lets you fell on any forest hex within one, and stores {{buildings.buildings[id=lumber-camp].storage}} bulk of logs on site; the quarry, clay pit, sand pit, mine and derrick dig; the well draws water; the farm sows on its {{buildings.buildings[id=farm].fieldSlots}} field slots; the pasture holds {{buildings.buildings[id=pasture].livestockSlots}} head; the orchard, vineyard and apiary crop; and the dock nets fish. Production buildings turn one thing into another, and two of them work harder for where they stand: a sawmill on a waterside hex gives one extra lumber per batch, and a mill on hills or waterside gives extra flour. The steelworks only really works on coal. What each one takes and gives is in Annex I, *The flows of work*.
+Extraction buildings are where the land is worked: the lumber camp lets you fell on any forest hex within one, and stores {{kg:buildings.buildings[id=lumber-camp].storage}} of logs on site; the quarry, clay pit, sand pit, mine and derrick dig; the well draws water; the farm sows on its {{buildings.buildings[id=farm].fieldSlots}} field slots; the pasture holds {{buildings.buildings[id=pasture].livestockSlots}} head; the orchard, vineyard and apiary crop; and the dock nets fish. Production buildings turn one thing into another, and two of them work harder for where they stand: a sawmill on a waterside hex gives one extra lumber per batch, and a mill on hills or waterside gives extra flour. The steelworks only really works on coal. What each one takes and gives is in Annex I, *The flows of work*.
 
 ### Storage
 
-A town holds {{rules.storage.stockpileFreeSlotsPerTown}} slots of its own and {{buildings.buildings[id=town-hall].storage}} more in its town hall. A warehouse adds {{buildings.buildings[id=warehouse].storage}} slots for anything, and a granary {{buildings.buildings[id=granary].storage}} for food and drink only, where a perishable stack reads the spoil die one row kinder. Both are what a thief looks for first. What happens above the cap is in [Effort and jobs](05-effort-and-jobs.md).
+A town holds {{kg:rules.storage.stockpileFreeKgPerTown}} of its own and {{kg:buildings.buildings[id=town-hall].storage}} more in its town hall. A warehouse adds {{kg:buildings.buildings[id=warehouse].storage}} for anything, and a granary {{kg:buildings.buildings[id=granary].storage}} for food and drink only, where a perishable stack reads the spoil die one row kinder. Both are what a thief looks for first. What happens above the cap is in [Effort and jobs](05-effort-and-jobs.md).
 
 ### Civic, military and arcane
 

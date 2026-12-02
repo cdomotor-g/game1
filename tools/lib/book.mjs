@@ -30,6 +30,7 @@ import { plateIdFor } from './plates.mjs';
 import { loadPorts } from './ports.mjs';
 import { tileSubjects } from './tiles.mjs';
 import { inlineSvg } from './book-art.mjs';
+import { kg as kgText, kgShort } from './kg.mjs';
 
 /* ------------------------------------------------------------------- data */
 
@@ -75,6 +76,7 @@ function walk(root, path) {
  *   {{rules.wear.perUse}}          a number or string, or a flat array joined with commas
  *   {{count:monsters.monsters}}    an array's length
  *   {{pct:rules.market.buySpread}} a fraction as a percentage, 0.15 -> 15%
+ *   {{kg:transport.modes[id=cart].capacity}} a weight, 2400 -> 2,400 kg
  *   {{abs:rules.drink.perDraught.wisdom}} a number without its sign, -1 -> 1, for
  *                                  a cost the sentence already says is a loss
  * Throws, naming `where`, on a path that does not resolve - a rulebook that
@@ -82,7 +84,7 @@ function walk(root, path) {
  * stopped.
  */
 export function interpolate(text, data, where = 'text') {
-  return text.replace(/\{\{\s*(?:(count|pct|abs):)?([^}]+?)\s*\}\}/g, (_, fn, path) => {
+  return text.replace(/\{\{\s*(?:(count|pct|abs|kg):)?([^}]+?)\s*\}\}/g, (_, fn, path) => {
     const [key, ...rest] = path.split('.');
     if (!(key in data)) throw new Error(`${where}: {{${path}}} - "${key}" is not a dataset in data/manifest.json`);
     const v = walk(data[key], rest.join('.'));
@@ -94,6 +96,10 @@ export function interpolate(text, data, where = 'text') {
     if (fn === 'abs') {
       if (typeof v !== 'number') throw new Error(`${where}: {{abs:${path}}} is not a number`);
       return String(Math.abs(v));
+    }
+    if (fn === 'kg') {
+      if (typeof v !== 'number') throw new Error(`${where}: {{kg:${path}}} is not a number`);
+      return kgText(v);
     }
     if (fn === 'pct') {
       if (typeof v !== 'number') throw new Error(`${where}: {{pct:${path}}} is not a number`);
@@ -316,7 +322,7 @@ export function openCatalogue(root, { data }) {
       b.livestockSlots ? `${b.livestockSlots} animals` : null,
       b.garrison ? `${b.garrison} soldiers` : null,
       b.fieldSlots ? `${b.fieldSlots} fields beside it` : null,
-      b.storage ? `${b.storage} slots of goods` : null,
+      b.storage ? `${kgText(b.storage)} of goods` : null,
     ].filter(Boolean);
     const jobs = (jobsAt.get(b.id) ?? []).map((r) => `${esc(r.name)} <span class="hrs">${r.effortHours} h</span>`);
     const makes = madeAt.get(b.id) ?? [];
@@ -339,7 +345,7 @@ export function openCatalogue(root, { data }) {
           { letter: L.build, value: b.buildPoints, tint: 'slate' }, { letter: L.rounds, value: b.minRounds, tint: 'soot-tint-12' },
           ...(lodging ? [{ letter: L.lodging, value: lodging, tint: 'ochre' }] : []),
           ...(b.workerSlots ? [{ letter: L.jobs, value: b.workerSlots, tint: 'verdigris' }] : []),
-          ...(b.storage ? [{ letter: L.goods, value: b.storage, tint: 'oxide' }] : []),
+          ...(b.storage ? [{ letter: L.goods, value: kgShort(b.storage), tint: 'oxide' }] : []),
           ...(b.victoryPoints ? [{ letter: L.victory, value: b.victoryPoints, tint: 'bruise' }] : []),
         ])}${cardInset(b.cardCode)}${facts([
           bill(b.cost) ? `<em>Raise it from</em> ${esc(bill(b.cost))}.` : null,
@@ -362,10 +368,10 @@ export function openCatalogue(root, { data }) {
           pre: `${code(v.cardCode, v.campaign)} · ${esc(v.mode === 'mounted' ? 'horse' : name(modes, v.mode))}`,
           name: esc(v.name), plain: mode ? esc(mode.summary) : '',
         })}${strip([
-          { letter: L.health, value: v.hull, tint: 'oxide' }, { letter: L.pace, value: v.start.pace, tint: 'verdigris' }, { letter: L.cargo, value: v.cargoCapacity, tint: 'slate' },
+          { letter: L.health, value: v.hull, tint: 'oxide' }, { letter: L.pace, value: v.start.pace, tint: 'verdigris' }, { letter: L.cargo, value: kgShort(v.cargoCapacity), tint: 'slate' },
         ])}${cardInset(v.cardCode)}${facts([
           inline(v.quirk),
-          mode ? `<em>Runs as ${esc(aOrAn(mode.name.toLowerCase()))}:</em> ${mode.capacity} bulk, ${mode.requires && mode.requires !== 'none' ? `needs ${esc(aOrAn(name(buildings, mode.requires).toLowerCase()))}` : 'needs nothing'}${mode.upkeep ? `, upkeep ${esc(String(mode.upkeep))}` : ''}.` : null,
+          mode ? `<em>Runs as ${esc(aOrAn(mode.name.toLowerCase()))}:</em> ${kgText(mode.capacity)}, ${mode.requires && mode.requires !== 'none' ? `needs ${esc(aOrAn(name(buildings, mode.requires).toLowerCase()))}` : 'needs nothing'}${mode.upkeep ? `, upkeep ${esc(String(mode.upkeep))}` : ''}.` : null,
         ])}${story(v.story)}</div>`,
     };
   }

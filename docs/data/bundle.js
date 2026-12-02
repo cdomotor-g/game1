@@ -923,15 +923,15 @@ window.GAME_DATA = {
       "notes": "Output multipliers round down, minimum 1. A size-3 tool never lets one worker exceed a site's worker cap - it just makes that worker's hours count for more."
     },
     "storage": {
-      "stockpileFreeSlotsPerTown": 20,
-      "warehouseSlotsEach": 12,
-      "granarySlotsEach": 10,
+      "stockpileFreeKgPerTown": 1000,
+      "warehouseKgEach": 1200,
+      "granaryKgEach": 1000,
       "granaryAcceptsOnly": [
         "food",
         "drink"
       ],
-      "overflowRule": "Commodities above capacity spoil at the end of the Feeding phase: lose half, rounded up.",
-      "notes": "Bulk values on commodities are slot costs. One slot holds one bulk point."
+      "overflowRule": "Commodities over the town's storage spoil at the end of the Feeding phase: lose half the kilograms over, rounded up to whole units, the cheapest per kilogram first.",
+      "notes": "Storage is kilograms, the same kilograms a commodity's massKg and a figure's Burden count. A stockpile holds what its free allowance and its buildings add up to; coin in a town takes no room."
     },
     "market": {
       "priceBands": [
@@ -992,7 +992,7 @@ window.GAME_DATA = {
       "notes": "None of this makes a road a private road. Anyone may walk it, and paying the toll is the price of the walk - which is exactly the relationship a turnpike had with the people who used it."
     },
     "carrying": {
-      "$comment": "What a figure carries on its own back, in kilograms, and the number that counts it down. It is BURDEN: the kilograms a figure can still take on. Its card prints the figure it starts with, the player board has a track for it, and a token walks DOWN it as things are picked up and back UP as they are put down. Strength has nothing to do with it any more - strength is for battle only (conflict.strength) - so a strong figure is not a strong porter unless its card says so.\n\nMass and bulk are two different measures and never mix: bulk is a commodity's storage-slot and shipping cost (commodities.json, transport.json), mass is what one item weighs (items.json massKg). Cargo in a cart is bulk; the axe on your shoulder is mass.",
+      "$comment": "What a figure carries on its own back, in kilograms, and the number that counts it down. It is BURDEN: the kilograms a figure can still take on. Its card prints the figure it starts with, the player board has a track for it, and a token walks DOWN it as things are picked up and back UP as they are put down. Strength has nothing to do with it any more - strength is for battle only (conflict.strength) - so a strong figure is not a strong porter unless its card says so.\n\nThere is one measure of weight in the game, the kilogram. A commodity's massKg, an item's massKg, a coin's 25 g, a stockpile's room, a cart's hold and a figure's Burden are all kilograms, and they add together without a conversion.",
       "unit": "kg",
       "track": "burden",
       "$scaleNote": "Burden is a printed kilogram figure on every card, 0 to the board's ceiling of 20 (playerboard.json), and the figures on the cards that existed before burden had a track were each a strength times three, which is where a character's number started from. A figure with no card of its own - a worker, a soldier, a hireling - starts with the burden of its people (peoples.json burden.base).",
@@ -1004,10 +1004,10 @@ window.GAME_DATA = {
         "massKgEach": "rules.currency.massKgEach",
         "perKg": 40,
         "counts": "Against the same limit as everything else. Total what the figure is wearing, wielding, stowing and carrying in its purse.",
-        "elsewhere": "Coin in a strongbox on a wagon is cargo like any other and is measured in bulk, not on a figure's back. Coin left in a town is not being carried by anybody."
+        "elsewhere": "Coin on a vehicle or in a trader's pack is cargo and weighs the same: perKg to the kilogram, counted against the hold. Coin left in a town is not being carried by anybody and takes no stockpile room."
       },
       "notCarried": [
-        "Commodities in transit, which travel by transport mode and are measured in bulk.",
+        "Commodities in transit, which travel by transport mode and count against the hold's kilograms, not a figure's Burden.",
         "Mana, in the body or in a talisman - the talisman itself has mass, its charge does not."
       ],
       "onZeroHealth": "A figure carried to a settlement at 0 health loses everything it was carrying on the way.",
@@ -1336,7 +1336,7 @@ window.GAME_DATA = {
     }
   },
   "commodities": {
-    "$comment": "A commodity is a storable, tradeable good that sits in a stockpile and occupies storage slots. Effort, time and tool durability are NOT commodities - see docs/GLOSSARY.md.",
+    "$comment": "A commodity is a storable, tradeable good that sits in a stockpile. Every unit has a real weight, massKg, and that one figure is what it costs to store (a stockpile holds kilograms) and to ship (a hold carries kilograms). It is the same kilogram a figure's Burden counts, and coin weighs 25 g a piece on the same scale. Effort, time and tool durability are NOT commodities - see docs/GLOSSARY.md.",
     "version": "0.1.0",
     "categories": [
       {
@@ -1377,12 +1377,12 @@ window.GAME_DATA = {
       {
         "id": "container",
         "name": "Container",
-        "summary": "Needed to hold liquids and to ship bulk goods."
+        "summary": "Needed to hold liquids and to ship heavy goods."
       },
       {
         "id": "luxury",
         "name": "Luxury",
-        "summary": "Low bulk, high value, scores at game end."
+        "summary": "Light, high value, scores at game end."
       },
       {
         "id": "arcane",
@@ -1401,7 +1401,7 @@ window.GAME_DATA = {
         "name": "Logs",
         "category": "raw",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 4,
         "pricing": "staple",
         "tags": [
@@ -1414,7 +1414,7 @@ window.GAME_DATA = {
         "name": "Stone",
         "category": "raw",
         "unit": "block",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 5,
         "pricing": "staple",
         "tags": [
@@ -1426,7 +1426,7 @@ window.GAME_DATA = {
         "name": "Clay",
         "category": "raw",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 3,
         "pricing": "deplete",
         "tags": [
@@ -1438,7 +1438,7 @@ window.GAME_DATA = {
         "name": "Sand",
         "category": "raw",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 2,
         "pricing": "deplete",
         "tags": [
@@ -1450,7 +1450,7 @@ window.GAME_DATA = {
         "name": "Iron Ore",
         "category": "raw",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 6,
         "pricing": "deplete",
         "tags": [
@@ -1463,7 +1463,7 @@ window.GAME_DATA = {
         "name": "Copper Ore",
         "category": "raw",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 7,
         "pricing": "deplete",
         "tags": [
@@ -1476,7 +1476,7 @@ window.GAME_DATA = {
         "name": "Gold Ore",
         "category": "raw",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 14,
         "pricing": "deplete",
         "tags": [
@@ -1489,7 +1489,7 @@ window.GAME_DATA = {
         "name": "Salt",
         "category": "raw",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 50,
         "baseValue": 6,
         "pricing": "deplete",
         "tags": [
@@ -1501,7 +1501,7 @@ window.GAME_DATA = {
         "name": "Water",
         "category": "raw",
         "unit": "barrel",
-        "bulk": 1,
+        "massKg": 100,
         "baseValue": 1,
         "pricing": "staple",
         "tags": [
@@ -1514,7 +1514,7 @@ window.GAME_DATA = {
         "name": "Coal",
         "category": "fuel",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 8,
         "pricing": "deplete",
         "tags": [
@@ -1528,7 +1528,7 @@ window.GAME_DATA = {
         "name": "Peat",
         "category": "fuel",
         "unit": "load",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 3,
         "pricing": "deplete",
         "tags": [
@@ -1542,7 +1542,7 @@ window.GAME_DATA = {
         "name": "Charcoal",
         "category": "fuel",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 7,
         "pricing": "staple",
         "tags": [
@@ -1554,7 +1554,7 @@ window.GAME_DATA = {
         "name": "Crude Oil",
         "category": "fuel",
         "unit": "barrel",
-        "bulk": 2,
+        "massKg": 150,
         "baseValue": 16,
         "pricing": "deplete",
         "tags": [
@@ -1568,7 +1568,7 @@ window.GAME_DATA = {
         "name": "Lumber",
         "category": "material",
         "unit": "bundle",
-        "bulk": 1,
+        "massKg": 50,
         "baseValue": 9,
         "pricing": "staple",
         "tags": [
@@ -1580,7 +1580,7 @@ window.GAME_DATA = {
         "name": "Brick",
         "category": "material",
         "unit": "pallet",
-        "bulk": 2,
+        "massKg": 150,
         "baseValue": 12,
         "pricing": "staple",
         "tags": [
@@ -1592,7 +1592,7 @@ window.GAME_DATA = {
         "name": "Pig Iron",
         "category": "material",
         "unit": "ingot",
-        "bulk": 1,
+        "massKg": 50,
         "baseValue": 14,
         "pricing": "deplete",
         "tags": [
@@ -1604,7 +1604,7 @@ window.GAME_DATA = {
         "name": "Steel",
         "category": "material",
         "unit": "ingot",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 26,
         "pricing": "deplete",
         "tags": [
@@ -1617,7 +1617,7 @@ window.GAME_DATA = {
         "name": "Copper",
         "category": "material",
         "unit": "ingot",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 18,
         "pricing": "deplete",
         "tags": [
@@ -1629,7 +1629,7 @@ window.GAME_DATA = {
         "name": "Gold",
         "category": "material",
         "unit": "ingot",
-        "bulk": 1,
+        "massKg": 12,
         "baseValue": 40,
         "pricing": "hype",
         "tags": [
@@ -1642,7 +1642,7 @@ window.GAME_DATA = {
         "name": "Glass",
         "category": "material",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 30,
         "baseValue": 20,
         "pricing": "staple",
         "tags": [
@@ -1654,7 +1654,7 @@ window.GAME_DATA = {
         "name": "Rope",
         "category": "material",
         "unit": "coil",
-        "bulk": 1,
+        "massKg": 15,
         "baseValue": 8,
         "pricing": "staple"
       },
@@ -1663,7 +1663,7 @@ window.GAME_DATA = {
         "name": "Leather",
         "category": "material",
         "unit": "roll",
-        "bulk": 1,
+        "massKg": 10,
         "baseValue": 11,
         "pricing": "staple"
       },
@@ -1672,7 +1672,7 @@ window.GAME_DATA = {
         "name": "Ironware",
         "category": "manufactured",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 40,
         "baseValue": 22,
         "pricing": "staple",
         "tags": [
@@ -1685,7 +1685,7 @@ window.GAME_DATA = {
         "name": "Parchment",
         "category": "manufactured",
         "unit": "bundle",
-        "bulk": 1,
+        "massKg": 5,
         "baseValue": 15,
         "pricing": "staple"
       },
@@ -1694,7 +1694,7 @@ window.GAME_DATA = {
         "name": "Wool",
         "category": "textile",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 6,
         "pricing": "staple"
       },
@@ -1703,7 +1703,7 @@ window.GAME_DATA = {
         "name": "Flax",
         "category": "textile",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 5,
         "pricing": "staple"
       },
@@ -1712,7 +1712,7 @@ window.GAME_DATA = {
         "name": "Cotton",
         "category": "textile",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 7,
         "pricing": "staple"
       },
@@ -1721,7 +1721,7 @@ window.GAME_DATA = {
         "name": "Yarn",
         "category": "textile",
         "unit": "bundle",
-        "bulk": 1,
+        "massKg": 10,
         "baseValue": 12,
         "pricing": "staple"
       },
@@ -1730,7 +1730,7 @@ window.GAME_DATA = {
         "name": "Cloth",
         "category": "textile",
         "unit": "bolt",
-        "bulk": 1,
+        "massKg": 15,
         "baseValue": 20,
         "pricing": "staple"
       },
@@ -1739,7 +1739,7 @@ window.GAME_DATA = {
         "name": "Fine Cloth",
         "category": "textile",
         "unit": "bolt",
-        "bulk": 1,
+        "massKg": 10,
         "baseValue": 38,
         "pricing": "hype",
         "tags": [
@@ -1751,7 +1751,7 @@ window.GAME_DATA = {
         "name": "Hide",
         "category": "textile",
         "unit": "roll",
-        "bulk": 1,
+        "massKg": 15,
         "baseValue": 6,
         "pricing": "staple"
       },
@@ -1760,7 +1760,7 @@ window.GAME_DATA = {
         "name": "Grain",
         "category": "food",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 5,
         "pricing": "staple",
         "tags": [
@@ -1774,7 +1774,7 @@ window.GAME_DATA = {
         "name": "Flour",
         "category": "food",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 25,
         "baseValue": 9,
         "pricing": "staple"
       },
@@ -1783,7 +1783,7 @@ window.GAME_DATA = {
         "name": "Bread",
         "category": "food",
         "unit": "batch",
-        "bulk": 1,
+        "massKg": 10,
         "baseValue": 14,
         "pricing": "perish",
         "perishRounds": 3,
@@ -1798,7 +1798,7 @@ window.GAME_DATA = {
         "shortName": "Greens",
         "category": "food",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 20,
         "baseValue": 6,
         "pricing": "perish",
         "perishRounds": 3
@@ -1808,7 +1808,7 @@ window.GAME_DATA = {
         "name": "Mushrooms",
         "category": "food",
         "unit": "basket",
-        "bulk": 1,
+        "massKg": 5,
         "baseValue": 7,
         "pricing": "perish",
         "perishRounds": 2,
@@ -1822,7 +1822,7 @@ window.GAME_DATA = {
         "name": "Berries",
         "category": "food",
         "unit": "basket",
-        "bulk": 1,
+        "massKg": 5,
         "baseValue": 5,
         "pricing": "perish",
         "perishRounds": 2,
@@ -1836,7 +1836,7 @@ window.GAME_DATA = {
         "name": "Apples",
         "category": "food",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 20,
         "baseValue": 6,
         "pricing": "perish",
         "perishRounds": 4
@@ -1846,7 +1846,7 @@ window.GAME_DATA = {
         "name": "Fish",
         "category": "food",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 20,
         "baseValue": 7,
         "pricing": "perish",
         "perishRounds": 2
@@ -1856,7 +1856,7 @@ window.GAME_DATA = {
         "name": "Meat",
         "category": "food",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 20,
         "baseValue": 10,
         "pricing": "perish",
         "perishRounds": 2
@@ -1866,7 +1866,7 @@ window.GAME_DATA = {
         "name": "Salted Meat",
         "category": "food",
         "unit": "barrel",
-        "bulk": 1,
+        "massKg": 60,
         "baseValue": 18,
         "pricing": "staple",
         "tags": [
@@ -1879,7 +1879,7 @@ window.GAME_DATA = {
         "name": "Milk",
         "category": "food",
         "unit": "churn",
-        "bulk": 1,
+        "massKg": 40,
         "baseValue": 4,
         "pricing": "perish",
         "perishRounds": 1,
@@ -1892,7 +1892,7 @@ window.GAME_DATA = {
         "name": "Cheese",
         "category": "food",
         "unit": "wheel",
-        "bulk": 1,
+        "massKg": 15,
         "baseValue": 16,
         "pricing": "staple",
         "tags": [
@@ -1904,7 +1904,7 @@ window.GAME_DATA = {
         "name": "Honey",
         "category": "food",
         "unit": "jar",
-        "bulk": 1,
+        "massKg": 5,
         "baseValue": 12,
         "pricing": "staple",
         "tags": [
@@ -1916,7 +1916,7 @@ window.GAME_DATA = {
         "name": "Eggs",
         "category": "food",
         "unit": "tray",
-        "bulk": 1,
+        "massKg": 5,
         "baseValue": 5,
         "pricing": "perish",
         "perishRounds": 2
@@ -1926,7 +1926,7 @@ window.GAME_DATA = {
         "name": "Grapes",
         "category": "food",
         "unit": "crate",
-        "bulk": 1,
+        "massKg": 15,
         "baseValue": 8,
         "pricing": "perish",
         "perishRounds": 2
@@ -1936,7 +1936,7 @@ window.GAME_DATA = {
         "name": "Hops",
         "category": "food",
         "unit": "sack",
-        "bulk": 1,
+        "massKg": 10,
         "baseValue": 7,
         "pricing": "staple"
       },
@@ -1945,7 +1945,7 @@ window.GAME_DATA = {
         "name": "Ale",
         "category": "drink",
         "unit": "barrel",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 24,
         "pricing": "staple",
         "tags": [
@@ -1959,7 +1959,7 @@ window.GAME_DATA = {
         "name": "Mead",
         "category": "drink",
         "unit": "barrel",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 32,
         "pricing": "hype",
         "tags": [
@@ -1973,7 +1973,7 @@ window.GAME_DATA = {
         "name": "Wine",
         "category": "drink",
         "unit": "barrel",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 40,
         "pricing": "hype",
         "tags": [
@@ -1987,7 +1987,7 @@ window.GAME_DATA = {
         "name": "Sheep",
         "category": "livestock",
         "unit": "head",
-        "bulk": 2,
+        "massKg": 50,
         "baseValue": 18,
         "pricing": "staple",
         "tags": [
@@ -2000,7 +2000,7 @@ window.GAME_DATA = {
         "name": "Cattle",
         "category": "livestock",
         "unit": "head",
-        "bulk": 3,
+        "massKg": 500,
         "baseValue": 30,
         "pricing": "staple",
         "tags": [
@@ -2013,7 +2013,7 @@ window.GAME_DATA = {
         "name": "Pig",
         "category": "livestock",
         "unit": "head",
-        "bulk": 2,
+        "massKg": 100,
         "baseValue": 20,
         "pricing": "staple",
         "tags": [
@@ -2026,7 +2026,7 @@ window.GAME_DATA = {
         "name": "Chickens",
         "category": "livestock",
         "unit": "coop",
-        "bulk": 1,
+        "massKg": 15,
         "baseValue": 9,
         "pricing": "staple",
         "tags": [
@@ -2039,7 +2039,7 @@ window.GAME_DATA = {
         "name": "Horse",
         "category": "livestock",
         "unit": "head",
-        "bulk": 3,
+        "massKg": 450,
         "baseValue": 45,
         "pricing": "hype",
         "tags": [
@@ -2054,7 +2054,7 @@ window.GAME_DATA = {
         "name": "Barrel",
         "category": "container",
         "unit": "each",
-        "bulk": 1,
+        "massKg": 20,
         "baseValue": 8,
         "pricing": "staple",
         "tags": [
@@ -2067,7 +2067,7 @@ window.GAME_DATA = {
         "name": "Crate",
         "category": "container",
         "unit": "each",
-        "bulk": 1,
+        "massKg": 10,
         "baseValue": 6,
         "pricing": "staple",
         "tags": [
@@ -2079,7 +2079,7 @@ window.GAME_DATA = {
         "name": "Sack",
         "category": "container",
         "unit": "each",
-        "bulk": 0.5,
+        "massKg": 1,
         "baseValue": 3,
         "pricing": "staple",
         "tags": [
@@ -2091,7 +2091,7 @@ window.GAME_DATA = {
         "name": "Spices",
         "category": "luxury",
         "unit": "chest",
-        "bulk": 0.5,
+        "massKg": 10,
         "baseValue": 45,
         "pricing": "hype",
         "tags": [
@@ -2105,7 +2105,7 @@ window.GAME_DATA = {
         "name": "Gems",
         "category": "luxury",
         "unit": "pouch",
-        "bulk": 0.5,
+        "massKg": 1,
         "baseValue": 60,
         "pricing": "deplete",
         "tags": [
@@ -2118,7 +2118,7 @@ window.GAME_DATA = {
         "name": "Jewellery",
         "category": "luxury",
         "unit": "case",
-        "bulk": 0.5,
+        "massKg": 2,
         "baseValue": 110,
         "pricing": "hype",
         "tags": [
@@ -2132,7 +2132,7 @@ window.GAME_DATA = {
         "name": "Arcane Herb",
         "category": "arcane",
         "unit": "bundle",
-        "bulk": 0.5,
+        "massKg": 2,
         "baseValue": 20,
         "pricing": "staple",
         "tags": [
@@ -2145,7 +2145,7 @@ window.GAME_DATA = {
         "name": "Mana Crystal",
         "category": "arcane",
         "unit": "shard",
-        "bulk": 0.5,
+        "massKg": 1,
         "baseValue": 55,
         "pricing": "deplete",
         "tags": [
@@ -2158,7 +2158,7 @@ window.GAME_DATA = {
         "name": "Moon Blossom",
         "category": "arcane",
         "unit": "posy",
-        "bulk": 0.5,
+        "massKg": 1,
         "baseValue": 14,
         "pricing": "perish",
         "perishRounds": 2,
@@ -2173,7 +2173,7 @@ window.GAME_DATA = {
         "name": "Ember Root",
         "category": "arcane",
         "unit": "bundle",
-        "bulk": 0.5,
+        "massKg": 2,
         "baseValue": 16,
         "pricing": "staple",
         "tags": [
@@ -2187,7 +2187,7 @@ window.GAME_DATA = {
         "name": "Frost Lichen",
         "category": "arcane",
         "unit": "pouch",
-        "bulk": 0.5,
+        "massKg": 1,
         "baseValue": 12,
         "pricing": "staple",
         "tags": [
@@ -2540,7 +2540,7 @@ window.GAME_DATA = {
         "reads": "pricing.sought",
         "spoils": false,
         "tokensOnUse": false,
-        "assigns": "The luxury trade: low bulk, high value, wanted for what it is rather than for what it does.",
+        "assigns": "The luxury trade: light, high value, wanted for what it is rather than for what it does.",
         "mark": {
           "id": "rising-run",
           "path": "M 3 19 L 8.5 13.5 L 12.5 16.5 L 20 7 M 20 7 L 14.5 7 M 20 7 L 20 12.5",
@@ -3100,7 +3100,7 @@ window.GAME_DATA = {
       {
         "id": "storage",
         "name": "Storage",
-        "summary": "Adds slots to a town's stockpile."
+        "summary": "Adds room, in kilograms, to a town's stockpile."
       },
       {
         "id": "civic",
@@ -3275,7 +3275,7 @@ window.GAME_DATA = {
         "minRounds": 1,
         "yard": "works",
         "workerSlots": 3,
-        "storage": 4,
+        "storage": 400,
         "terrain": [
           "forest"
         ]
@@ -4096,7 +4096,7 @@ window.GAME_DATA = {
         "cardCode": "BLD-35",
         "category": "storage",
         "tier": 2,
-        "summary": "Twelve storage slots for anything. A prime target for thieves.",
+        "summary": "Twelve hundred kilograms of room for anything. A prime target for thieves.",
         "story": "Twelve bays, a strong door and a ledger nailed by the entrance. It will hold anything at all, which is exactly why it is the first place a thief asks after.",
         "cost": [
           {
@@ -4112,7 +4112,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "yard",
         "workerSlots": 1,
-        "storage": 12,
+        "storage": 1200,
         "theftTarget": true
       },
       {
@@ -4121,7 +4121,7 @@ window.GAME_DATA = {
         "cardCode": "BLD-36",
         "category": "storage",
         "tier": 1,
-        "summary": "Ten slots for food and drink only - and food inside it does not perish.",
+        "summary": "A thousand kilograms of room for food and drink only - and food inside it spoils less.",
         "story": "Raised on staddle stones, floor swept, dry and dark and shut against the weather. What goes in comes out the same the following spring, and that is the whole trick of it.",
         "cost": [
           {
@@ -4137,7 +4137,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "yard",
         "workerSlots": 1,
-        "storage": 10,
+        "storage": 1000,
         "storageFilter": [
           "food",
           "drink"
@@ -4219,7 +4219,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 1,
-        "storage": 6,
+        "storage": 600,
         "unique": "per-town"
       },
       {
@@ -6491,7 +6491,7 @@ window.GAME_DATA = {
         "effortHours": 1,
         "inputs": [],
         "outputs": [],
-        "effect": "Buy or sell up to 6 bulk of commodities at the town's current price band, paying the spread. Each extra hour buys another 6 bulk."
+        "effect": "Buy or sell up to 150 kg of commodities at the town's current price band, paying the spread. Each extra hour buys another 150 kg."
       },
       {
         "id": "broker-trade",
@@ -7425,12 +7425,12 @@ window.GAME_DATA = {
     ]
   },
   "transport": {
-    "$comment": "Moving commodities between towns. Capacity is in bulk points. How far a mode goes is not here: its pace and what each hex costs it are travel.json modes, under the same id, the one home of movement - a porter walks, so it moves as on-foot. Cargo in transit sits on the board as a token and can be robbed.",
+    "$comment": "Moving commodities between towns. Capacity is kilograms: what the hold carries, cargo, coin, the trader's food and the packaging together, on the same scale as a commodity's massKg. How far a mode goes is not here: its pace and what each hex costs it are travel.json modes, under the same id, the one home of movement - a porter walks, so it moves as on-foot. Cargo in transit sits on the board as a token and can be robbed.",
     "version": "0.1.0",
     "trader": {
-      "mealsPerDay": 1,
+      "daysPerMeal": 4,
       "meal": "grain",
-      "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away; they carry one meal of grain for every day of the road, packed with the cargo and counted in its bulk (P-24)."
+      "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. A unit of grain feeds a household for a round, and one traveller for four days of the road, so a trader packs one grain for every four days of the round trip, rounded up, and it counts against the hold like the cargo (P-24, amended when weights became kilograms)."
     },
     "modes": [
       {
@@ -7438,7 +7438,7 @@ window.GAME_DATA = {
         "name": "Porter",
         "tier": 1,
         "summary": "A worker with a sack. Free, slow, and barely worth it - but it is what you have in round one.",
-        "capacity": 3,
+        "capacity": 60,
         "travels": "on-foot",
         "requires": "none",
         "buyCost": 0,
@@ -7459,7 +7459,7 @@ window.GAME_DATA = {
         "name": "Cart",
         "tier": 1,
         "summary": "The workhorse. Triples its reach on a road.",
-        "capacity": 8,
+        "capacity": 400,
         "requires": "none",
         "buyCost": 35,
         "effortToLoad": 1,
@@ -7502,7 +7502,7 @@ window.GAME_DATA = {
         "name": "Caravan",
         "tier": 2,
         "summary": "Several carts moving together. Slower to assemble, much harder to rob.",
-        "capacity": 24,
+        "capacity": 2400,
         "requires": "road",
         "buyCost": 120,
         "effortToLoad": 3,
@@ -7532,7 +7532,7 @@ window.GAME_DATA = {
         "name": "Barge",
         "tier": 2,
         "summary": "River and lake freight. Cheap per unit, and it goes where the water goes.",
-        "capacity": 30,
+        "capacity": 30000,
         "requires": "dock",
         "buyCost": 110,
         "effortToLoad": 2,
@@ -7569,8 +7569,8 @@ window.GAME_DATA = {
         "id": "ship",
         "name": "Ship",
         "tier": 3,
-        "summary": "Sea freight between harbours. The cheapest bulk movement in the game once the harbours exist.",
-        "capacity": 60,
+        "summary": "Sea freight between harbours. The cheapest heavy haulage in the game once the harbours exist.",
+        "capacity": 60000,
         "requires": "harbour",
         "buyCost": 280,
         "effortToLoad": 4,
@@ -7616,7 +7616,7 @@ window.GAME_DATA = {
         "name": "Train",
         "tier": 3,
         "summary": "Rail freight between depots. Fast, huge, and it only runs where you laid the track.",
-        "capacity": 80,
+        "capacity": 80000,
         "requires": "rail-depot",
         "buyCost": 350,
         "effortToLoad": 3,
@@ -7660,7 +7660,7 @@ window.GAME_DATA = {
         "name": "Sled",
         "tier": 2,
         "summary": "A team in harness and a load on runners. The only thing that crosses tundra faster than it crosses grass.",
-        "capacity": 10,
+        "capacity": 300,
         "requires": "none",
         "buyCost": 90,
         "effortToLoad": 2,
@@ -7698,7 +7698,7 @@ window.GAME_DATA = {
         "name": "Airship",
         "tier": 4,
         "summary": "A gasbag, a gondola and a great deal of nerve. It goes over everything - and it is at the mercy of the wind.",
-        "capacity": 18,
+        "capacity": 3000,
         "requires": "none",
         "buyCost": 520,
         "effortToLoad": 3,
@@ -7807,7 +7807,7 @@ window.GAME_DATA = {
           },
           {
             "name": "Builders",
-            "effect": "All housing costs 1 less of its bulkiest material."
+            "effect": "All housing costs 1 less of its heaviest material."
           }
         ],
         "foodPreference": [],
@@ -8617,7 +8617,7 @@ window.GAME_DATA = {
                     "op": "sell-at-premium",
                     "value": 1.5,
                     "qty": 6,
-                    "text": "Sell up to 6 bulk at 150% of base value."
+                    "text": "Sell up to 6 units at 150% of base value."
                   },
                   {
                     "type": "unrest",
@@ -9790,7 +9790,7 @@ window.GAME_DATA = {
     }
   },
   "items": {
-    "$comment": "Equipment carried by workers, figures and soldiers. EVERYTHING HERE WEARS OUT except the things that are drunk and the things that hold mana. `wear` is the most wear a thing will take: printed as the W box on its card, set on the W track beside that card's own slot on the player board, and knocked down a rung every time the thing is used (rules.json wear). It used to be tools alone that wore, which made a sword immortal, a rope eternal and buying an axe the only equipment decision anybody ever made twice.\n\nA weapon adds its `battle` number to your side of the battle roll and a piece of armour adds its `armour` number. Both are straight additions to one opposed total (rules.json conflict.battle). They were `combatDice` and `armourValue` - dice granted and hits cancelled - which were two different currencies for the same job in a system that no longer counts hits at all, and the effects that used to say 'ignore the first two hits' now say what they are worth.\n\nEvery item has a massKg - what it weighs, in kilograms - because a figure's carrying capacity is measured the same way: see rules.json carrying, where the limit is the Burden a character card prints in its summary strip. Mass is not bulk; bulk is the storage and shipping cost of a commodity (commodities.json), and no item has one. A talisman card prints its capacity as an M box in the strip like everything else; the mana itself is walked on the player board's M track, because that is where every track in the game lives now (data/playerboard.json).",
+    "$comment": "Equipment carried by workers, figures and soldiers. EVERYTHING HERE WEARS OUT except the things that are drunk and the things that hold mana. `wear` is the most wear a thing will take: printed as the W box on its card, set on the W track beside that card's own slot on the player board, and knocked down a rung every time the thing is used (rules.json wear). It used to be tools alone that wore, which made a sword immortal, a rope eternal and buying an axe the only equipment decision anybody ever made twice.\n\nA weapon adds its `battle` number to your side of the battle roll and a piece of armour adds its `armour` number. Both are straight additions to one opposed total (rules.json conflict.battle). They were `combatDice` and `armourValue` - dice granted and hits cancelled - which were two different currencies for the same job in a system that no longer counts hits at all, and the effects that used to say 'ignore the first two hits' now say what they are worth.\n\nEvery item has a massKg - what it weighs, in kilograms - because a figure's carrying capacity is measured the same way: see rules.json carrying, where the limit is the Burden a character card prints in its summary strip. It is the same kilogram a commodity's massKg counts (commodities.json): there is one measure of weight in the game. A talisman card prints its capacity as an M box in the strip like everything else; the mana itself is walked on the player board's M track, because that is where every track in the game lives now (data/playerboard.json).",
     "version": "0.3.0",
     "classes": [
       {
@@ -11669,7 +11669,7 @@ window.GAME_DATA = {
       },
       "trains": {
         "rule": "trains run at night at full pace if the engine carries a lantern",
-        "note": "Fitted as cargo of 0 bulk. Some vehicle cards carry one already."
+        "note": "Fitted as cargo too light to count. Some vehicle cards carry one already."
       },
       "ships": {
         "rule": "no night sailing without a lantern rigged; with one, half pace",
@@ -11740,7 +11740,7 @@ window.GAME_DATA = {
       {
         "id": "bandits",
         "name": "Bandits",
-        "summary": "Strength 2, +1 per full 20 bulk of cargo in the party. Fight them, or pay a toll of a quarter of the carried value. An escort (soldier or hireling) rolls first."
+        "summary": "Strength 2, +1 per full 500 kg of cargo in the party. Fight them, or pay a toll of a quarter of the carried value. An escort (soldier or hireling) rolls first."
       },
       {
         "id": "monster",
@@ -11775,7 +11775,7 @@ window.GAME_DATA = {
       {
         "id": "flotsam",
         "name": "Flotsam",
-        "summary": "A wreck, or the leavings of one. Gain 2 bulk of a random commodity - roll on the commodity reference, rerolling livestock."
+        "summary": "A wreck, or the leavings of one. Gain 2 units of a random commodity - roll on the commodity reference, rerolling livestock."
       },
       {
         "id": "hoard",
@@ -12343,7 +12343,7 @@ window.GAME_DATA = {
     }
   },
   "arcana": {
-    "$comment": "Mana, elements and spells. Mana is NOT a commodity: it has no bulk, sits in no stockpile, and cannot be crated. It lives in bodies (rarely - see peoples.json manaStorage) and in talismans (items.json, class talisman), tracked with a token on the player board's M track, against the capacity the talisman's card prints. Mana crystals in commodities.json are a different thing: frozen mana as a trade good and potion ingredient - a crystal can be shattered by its holder to yield 2 mana of any one element, but mana can never be pressed back into a crystal.",
+    "$comment": "Mana, elements and spells. Mana is NOT a commodity: it weighs nothing, sits in no stockpile, and cannot be crated. It lives in bodies (rarely - see peoples.json manaStorage) and in talismans (items.json, class talisman), tracked with a token on the player board's M track, against the capacity the talisman's card prints. Mana crystals in commodities.json are a different thing: frozen mana as a trade good and potion ingredient - a crystal can be shattered by its holder to yield 2 mana of any one element, but mana can never be pressed back into a crystal.",
     "version": "0.1.0",
     "elementMarks": {
       "$comment": "One drawn mark per element, so that a card, a chit, a page of the book and the explorer all say fire the same way. The path is the whole mark: stroked, never filled, on the grid and at the weight data/components.json declares under marks.element - so a mark reads at chit size and survives the black-and-white edition, which is the whole point of putting it on the ink plate. The marks are built on one construction, a ground line and what the element does to it: fire puts three tongues above it, earth puts a stone on it and a root under it, water replaces it with three swells, air lifts three streamers clear of it. None of them is a borrowed alchemical sign - see docs/art/04-iconography.md, which bans letterforms and real-world symbols alike.",
@@ -12925,7 +12925,7 @@ window.GAME_DATA = {
         },
         "gift": "any 1 luxury commodity - it likes what glitters",
         "story": "It nests in the wind-hollowed ice and collects what shines: coins, gems, buckles, once famously an entire surveyor's kit. Its voice is a dead friend's, badly rehearsed.",
-        "befriended": "Once per round it flies a message or 0.5 bulk between any two of your towns, instantly."
+        "befriended": "Once per round it flies a message or 10 kg between any two of your towns, instantly."
       },
       {
         "id": "dust-devil",
@@ -13047,7 +13047,7 @@ window.GAME_DATA = {
           "befriend": false,
           "domesticate": true
         },
-        "domesticated": "Two full winters at a pasture on tundra, fed 4 meat a round the whole time. Then it flies cargo: 12 bulk, 6 hexes a leg, over any terrain and any weather, and no wind roll. It will not fight, and it will not go south of the frost line.",
+        "domesticated": "Two full winters at a pasture on tundra, fed 4 meat a round the whole time. Then it flies cargo: 2,000 kg, 6 hexes a leg, over any terrain and any weather, and no wind roll. It will not fight, and it will not go south of the frost line.",
         "story": "White-scaled, wingless at rest and forty feet of it, riding the cold air off the ice the way a gull rides a cliff. It does not hoard gold - it hoards weather, or the herders think so, because where it winters the frost comes early and stays. Two families in the north have raised one from the shell. Neither will tell you how, and both are very rich."
       },
       {
@@ -13214,7 +13214,7 @@ window.GAME_DATA = {
     ]
   },
   "vehicles": {
-    "$comment": "The vehicle deck: named, individual vehicles as cards - seventeen now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, C for the bulk of its hold - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
+    "$comment": "The vehicle deck: named, individual vehicles as cards - seventeen now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
     "version": "0.1.0",
     "cardIdScheme": {
       "$comment": "Every card in every deck carries a code: a deck prefix, a dash, a two-digit sequence. VEH vehicles, MON monsters, CHR characters, QST quests, TAL talismans, EVT events, ITM items, SPL spells. A revision suffix (VEH-03 v2) marks a reprinted card; unrevised cards carry no suffix. The numbering is this repository's own - anyone forking the game is free to renumber, which is why the code is data, not identity: the id field is the identity.",
@@ -13248,7 +13248,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-01",
         "name": "The Reach Flyer",
         "mode": "train",
-        "cargoCapacity": 40,
+        "cargoCapacity": 40000,
         "hull": 8,
         "quirk": "She carries 4 passengers (figures or characters) free among the mail sacks.",
         "story": "The pride of the Steppe Line, polished brass and impatience. She has made Vossgard to Brassford in a day and a night, and the fireman has the burns to prove it."
@@ -13268,9 +13268,9 @@ window.GAME_DATA = {
         "cardCode": "VEH-02",
         "name": "Steppe Hauler",
         "mode": "train",
-        "cargoCapacity": 100,
+        "cargoCapacity": 100000,
         "hull": 10,
-        "quirk": "Burns 1 extra coal per leg. Nothing else on rails carries close to her hundred bulk.",
+        "quirk": "Burns 1 extra coal per leg. Nothing else on rails carries close to her hundred tonnes.",
         "story": "Twelve trucks and a boiler like a chapel. When the Hauler passes a village, the village comes out to watch; when she is late, the ironworks stand idle and everybody knows why."
       },
       {
@@ -13288,7 +13288,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-03",
         "name": "Old Smoke",
         "mode": "train",
-        "cargoCapacity": 60,
+        "cargoCapacity": 60000,
         "hull": 6,
         "quirk": "Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps at half pace, rounded up, until she reaches a depot.",
         "story": "The first engine ever to cross the pass, sold on, patched, sold again. Every engineer in the Reach has driven her once and speaks of her the way you speak of a difficult grandmother."
@@ -13308,7 +13308,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-04",
         "name": "Gullwing",
         "mode": "ship",
-        "cargoCapacity": 30,
+        "cargoCapacity": 30000,
         "hull": 8,
         "quirk": "She carries a rigged lantern: she may sail night legs at half pace.",
         "story": "A courier sloop built for the packet run, all sail and no patience. She has outrun two storms and one embargo, and her skipper mentions all three before you have sat down."
@@ -13328,7 +13328,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-05",
         "name": "Saltreach Pride",
         "mode": "ship",
-        "cargoCapacity": 80,
+        "cargoCapacity": 80000,
         "hull": 12,
         "quirk": "Takes the first 2 hits of any battle or storm on her oak sides without marking damage.",
         "story": "The great trader of the western run, oak-ribbed and stubborn. She has been dismasted twice and come home twice, and Saltreach's harbour rates are set to whatever her master will pay."
@@ -13348,7 +13348,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-06",
         "name": "Ember Coast Trader",
         "mode": "ship",
-        "cargoCapacity": 55,
+        "cargoCapacity": 55000,
         "hull": 10,
         "quirk": "Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth.",
         "story": "A fat, cheerful coaster that has worked the southern run so long the reef serpents recognise her hull. Her hold smells of salt, spice and forty years of honest smuggling."
@@ -13368,7 +13368,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-07",
         "name": "The Dunhaven Column",
         "mode": "caravan",
-        "cargoCapacity": 28,
+        "cargoCapacity": 2800,
         "hull": 8,
         "quirk": "Desert-wise: a desert hex costs her 1, and hazard results in desert cost her nothing.",
         "story": "Forty years of the Kholvar crossing, water butts strapped three deep. The Column has never lost a wagon to the sand, and its masters intend to be buried saying so."
@@ -13388,7 +13388,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-08",
         "name": "The Fenway Wagons",
         "mode": "caravan",
-        "cargoCapacity": 20,
+        "cargoCapacity": 2000,
         "hull": 6,
         "quirk": "Broad marsh-rigged wheels: a marsh hex costs her 4, where no other wheeled thing may enter marsh at all.",
         "story": "Wide-wheeled, willow-sprung, waterproofed with fen pitch. The Fenway crews sell the safe road through the Mirewash, and the toll is knowing which tussocks are lying."
@@ -13408,7 +13408,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-09",
         "name": "The Varl Wagonrow",
         "mode": "caravan",
-        "cargoCapacity": 24,
+        "cargoCapacity": 2400,
         "hull": 7,
         "quirk": "Hill-country teams: a hills hex costs her 2.",
         "story": "Ox-teams bred in the highlands, drivers born in the wagons. The Wagonrow takes the upland road the maps advise against and arrives, insufferably, early."
@@ -13428,7 +13428,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-10",
         "name": "Bay Courser",
         "mode": "mounted",
-        "cargoCapacity": 2,
+        "cargoCapacity": 100,
         "hull": 4,
         "quirk": "The fastest honest thing on four legs in the Reach: no other horse has her pace.",
         "story": "A racing bay out of the Vossgard studs, all nerves and speed. She has carried three riders to fame and thrown two of them at the finish."
@@ -13448,7 +13448,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-11",
         "name": "Steppe Pony",
         "mode": "mounted",
-        "cargoCapacity": 3,
+        "cargoCapacity": 150,
         "hull": 5,
         "quirk": "A tundra hex costs her 1, and she forages for herself: no feed, ever.",
         "story": "Shaggy, short-legged, unimpressed. The steppe pony has carried the mail through three winters that killed better-looking horses, and her opinion of better-looking horses is on record."
@@ -13468,7 +13468,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-12",
         "name": "Black Malchior",
         "mode": "mounted",
-        "cargoCapacity": 2,
+        "cargoCapacity": 100,
         "hull": 4,
         "quirk": "Night-eyed: may travel one night leg per journey with no light at all.",
         "story": "A tall black gelding the port is named after, or the other way round - the ostlers argue. He walks the dark road at an even pace, and riders swear he sees the ruts before the moon does."
@@ -13488,7 +13488,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-13",
         "name": "Nine and the Drum",
         "mode": "sled",
-        "cargoCapacity": 10,
+        "cargoCapacity": 300,
         "hull": 5,
         "quirk": "Nine dogs and a lead bitch called Drum. +2 pace on any round begun on tundra, and the team smells a crevasse: ignore the first hazard result of every journey.",
         "story": "Eight in the traces, one spare running loose, and Drum out front deciding what the driver meant. She has brought two drivers home unconscious on the load and takes the view that this is the arrangement."
@@ -13508,7 +13508,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-14",
         "name": "The Red Lantern",
         "mode": "ship",
-        "cargoCapacity": 70,
+        "cargoCapacity": 70000,
         "hull": 11,
         "quirk": "Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 pace and no wind roll at all. Her battened sails take no damage from storms.",
         "story": "Five battened sails the colour of dried blood, a squat iron funnel amidships, and a hull built in sealed compartments so a holed one is an inconvenience rather than a funeral. She came the long way round the southern ocean and her master has never once explained why."
@@ -13528,7 +13528,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-15",
         "name": "The Carrion Queen",
         "mode": "ship",
-        "cargoCapacity": 45,
+        "cargoCapacity": 45000,
         "hull": 12,
         "quirk": "+3 combat dice at sea, and any ship she catches must hand over one cargo token or fight. Nobody legitimate will berth her: she may not use a harbour she does not own, and pays double at any market that takes her coin at all.",
         "story": "Black hull, black sails gone to ribbons, and a boiler bolted in below by somebody who did not care what it did to her lines. She makes eleven knots on a dead calm, which is the whole trick and the whole terror: outrunning the Queen used to be a matter of weather."
@@ -13548,7 +13548,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-16",
         "name": "The Pilgrim's Patience",
         "mode": "airship",
-        "cargoCapacity": 18,
+        "cargoCapacity": 3000,
         "hull": 6,
         "quirk": "Goes over everything: no terrain costs her anything, and she cannot be robbed on the road. Roll the wind each leg (travel.json) - she has no answer to it.",
         "story": "A varnished silk envelope the length of a chapel, a wicker gondola, and a crew of four who have agreed not to discuss the drop. She carries mail, medicine and very expensive people, and has twice arrived somewhere nobody asked her to go."
@@ -13568,7 +13568,7 @@ window.GAME_DATA = {
         "cardCode": "VEH-17",
         "name": "The Sweep of Vossgard",
         "mode": "airship",
-        "cargoCapacity": 14,
+        "cargoCapacity": 2300,
         "hull": 7,
         "quirk": "Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it.",
         "story": "Havik Coalbrand drew the rig on the back of a timetable: fix the top spar, hinge the bottom one, and let eight strong people row the air. It looks absurd, it sounds like a mill, and it is the only airship in the Reach that has ever kept an appointment in a headwind."
@@ -18516,7 +18516,7 @@ window.GAME_DATA = {
     ],
     "$placeNote": "A track's `place` says where on the sheet it is ruled. `column` is the grid up the middle - one column per track, all the same height, the shape this board has always had. `kit` is a short ladder against a card recess, drawn `count` times, once per slot. The distinction is not decoration: a column track counts something about the FIGURE in the recess, and there is one of those; a kit track counts something about a CARD in a slot, and there are four of those. tools/build-board.mjs partitions on it and never on a track's name.",
     "ceiling": {
-      "$comment": "The board's ceiling is the game's ceiling. Every number a token walks in this game has to fit between components.json board.track.from and .to, and these are all of them - tools/validate-data.mjs sweeps the lot and fails the build on anything that has grown past it. That is the whole reason the mass scale was halved: a hero carrying 28 kg could not stand on a track that stops at 14, so the kilogram got smaller rather than the board getting longer.\n\nWhat is deliberately NOT here: a vehicle's cargoCapacity, which runs to 100. Cargo is bulk in a hold, printed once on the vehicle's card as a maximum, and counted by the cargo itself sitting in the kit slots - no token stands on a column for it. A number only belongs on this list if the board has a column for it.",
+      "$comment": "The board's ceiling is the game's ceiling. Every number a token walks in this game has to fit between components.json board.track.from and .to, and these are all of them - tools/validate-data.mjs sweeps the lot and fails the build on anything that has grown past it. That is the whole reason the mass scale was halved: a hero carrying 28 kg could not stand on a track that stops at 14, so the kilogram got smaller rather than the board getting longer.\n\nWhat is deliberately NOT here: a vehicle's cargoCapacity, which runs to 100,000 kg. Cargo is kilograms in a hold, printed once on the vehicle's card as a maximum, and counted by the cargo itself sitting in the kit slots - no token stands on a column for it. A number only belongs on this list if the board has a column for it.",
       "paths": [
         "characters.characters[].health",
         "characters.characters[].strength",
@@ -19059,8 +19059,8 @@ window.GAME_DATA = {
         },
         {
           "field": "storage",
-          "weight": 0.15,
-          "why": "A slot of stock on the floor. Twelve of them is a warehouse and it is most of why a warehouse is bigger than the shop next door."
+          "weight": 0.0015,
+          "why": "Stock on the floor, counted in kilograms: 0.15 of a cell for every hundred. Twelve hundred kilograms is a warehouse and it is most of why a warehouse is bigger than the shop next door."
         },
         {
           "field": "livestockSlots",

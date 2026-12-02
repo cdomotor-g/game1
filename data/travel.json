@@ -46,7 +46,7 @@
     "noLight": { "hexesPerNightLeg": 0, "note": "No travel at all. Even on a road." },
     "torch": { "hexesPerNightLeg": 1, "hexesOnRoad": 2, "note": "One hex, two on a road, whatever the mode. Spends one use of the torch." },
     "lantern": { "rule": "half your pace, rounded up", "note": "Set the P track again, to half the P on the card rounded up, and spend it hex by hex as by day. Nothing to spend but the lantern's wear." },
-    "trains": { "rule": "trains run at night at full pace if the engine carries a lantern", "note": "Fitted as cargo of 0 bulk. Some vehicle cards carry one already." },
+    "trains": { "rule": "trains run at night at full pace if the engine carries a lantern", "note": "Fitted as cargo too light to count. Some vehicle cards carry one already." },
     "ships": { "rule": "no night sailing without a lantern rigged; with one, half pace", "note": null },
     "potions": { "rule": "Owl's Eye (items.json) counts as a lantern for one round", "note": null }
   },

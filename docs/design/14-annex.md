@@ -369,7 +369,7 @@ smallest number left on it, and a fresh grid reads nought.
 
 At the top row the seam is as good as worked out: the line spends the rest of the game bid up by six before a die is thrown, which on the swing ruler is two bands of rally with no help from anybody. The town that owns the last deposit owns the market, and it always did - this is the version of that sentence you can see across a table.
 
-**![](../art/icons/pricing-hype.svg) Sought — “It is bought because it is going up.”** The luxury trade: low bulk, high value, wanted for what it is rather than for what it does.
+**![](../art/icons/pricing-hype.svg) Sought — “It is bought because it is going up.”** The luxury trade: light, high value, wanted for what it is rather than for what it does.
 
 The market that runs on its own reputation. Nobody needs a jewel, a bolt of fine cloth or a famous horse - they want it because of what owning it says, and what it says is loudest when everybody can see the price climbing. So a rise makes buyers and buyers make a rise, until the day it does not and the whole thing runs the other way just as fast.
 
@@ -554,74 +554,74 @@ ever pays: what a town pays is the un-struck figure in that commodity’s ledger
 **Keeps** is the column of the spoil strip a stack of it reads at the end of a round, and
 only a perishable has one.
 
-| Commodity | Category | Bulk | Value | Prices by | Keeps | Tags |
+| Commodity | Category | Weight | Value | Prices by | Keeps | Tags |
 | --- | --- | --- | --- | --- | --- | --- |
-| Logs | raw | 2 | 4 | ![](../art/icons/pricing-staple.svg) Staple | — | bulky |
-| Stone | raw | 2 | 5 | ![](../art/icons/pricing-staple.svg) Staple | — | bulky |
-| Clay | raw | 2 | 3 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky |
-| Sand | raw | 2 | 2 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky |
-| Iron Ore | raw | 2 | 6 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, ore |
-| Copper Ore | raw | 2 | 7 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, ore |
-| Gold Ore | raw | 2 | 14 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, ore |
-| Salt | raw | 1 | 6 | ![](../art/icons/pricing-deplete.svg) Finite | — | preservative |
-| Water | raw | 1 | 1 | ![](../art/icons/pricing-staple.svg) Staple | — | liquid |
-| Coal | fuel | 2 | 8 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, fuel |
-| Peat | fuel | 2 | 3 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, fuel |
-| Charcoal | fuel | 1 | 7 | ![](../art/icons/pricing-staple.svg) Staple | — | fuel |
-| Crude Oil | fuel | 2 | 16 | ![](../art/icons/pricing-deplete.svg) Finite | — | liquid, fuel, late-game |
-| Lumber | material | 1 | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | building-material |
-| Brick | material | 2 | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | building-material |
-| Pig Iron | material | 1 | 14 | ![](../art/icons/pricing-deplete.svg) Finite | — | metal |
-| Steel | material | 1 | 26 | ![](../art/icons/pricing-deplete.svg) Finite | — | metal, tier3 |
-| Copper | material | 1 | 18 | ![](../art/icons/pricing-deplete.svg) Finite | — | metal |
-| Gold | material | 1 | 40 | ![](../art/icons/pricing-hype.svg) Sought | — | metal, precious |
-| Glass | material | 1 | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | fragile |
-| Rope | material | 1 | 8 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Leather | material | 1 | 11 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Ironware | manufactured | 1 | 22 | ![](../art/icons/pricing-staple.svg) Staple | — | fittings |
-| Parchment | manufactured | 1 | 15 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Wool | textile | 1 | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Flax | textile | 1 | 5 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Cotton | textile | 1 | 7 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Yarn | textile | 1 | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Cloth | textile | 1 | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Fine Cloth | textile | 1 | 38 | ![](../art/icons/pricing-hype.svg) Sought | — | tier3 |
-| Hide | textile | 1 | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Grain | food | 1 | 5 | ![](../art/icons/pricing-staple.svg) Staple | — | staple, seed |
-| Flour | food | 1 | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Bread | food | 1 | 14 | ![](../art/icons/pricing-perish.svg) Perishable | well | staple |
-| Vegetables | food | 1 | 6 | ![](../art/icons/pricing-perish.svg) Perishable | well | — |
-| Mushrooms | food | 1 | 7 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | foraged, potion-ingredient |
-| Berries | food | 1 | 5 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | foraged, potion-ingredient |
-| Apples | food | 1 | 6 | ![](../art/icons/pricing-perish.svg) Perishable | well | — |
-| Fish | food | 1 | 7 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
-| Meat | food | 1 | 10 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
-| Salted Meat | food | 1 | 18 | ![](../art/icons/pricing-staple.svg) Staple | — | preserved |
-| Milk | food | 1 | 4 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | liquid |
-| Cheese | food | 1 | 16 | ![](../art/icons/pricing-staple.svg) Staple | — | preserved |
-| Honey | food | 1 | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | potion-ingredient |
-| Eggs | food | 1 | 5 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
-| Grapes | food | 1 | 8 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
-| Hops | food | 1 | 7 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
-| Ale | drink | 2 | 24 | ![](../art/icons/pricing-staple.svg) Staple | — | liquid, morale |
-| Mead | drink | 2 | 32 | ![](../art/icons/pricing-hype.svg) Sought | — | liquid, morale |
-| Wine | drink | 2 | 40 | ![](../art/icons/pricing-hype.svg) Sought | — | liquid, morale, luxury-adjacent |
-| Sheep | livestock | 2 | 18 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
-| Cattle | livestock | 3 | 30 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
-| Pig | livestock | 2 | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
-| Chickens | livestock | 1 | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
-| Horse | livestock | 3 | 45 | ![](../art/icons/pricing-hype.svg) Sought | — | breeds, eats, draught |
-| Barrel | container | 1 | 8 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
-| Crate | container | 1 | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
-| Sack | container | 0.5 | 3 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
-| Spices | luxury | 0.5 | 45 | ![](../art/icons/pricing-hype.svg) Sought | — | trade-good, import-only |
-| Gems | luxury | 0.5 | 60 | ![](../art/icons/pricing-deplete.svg) Finite | — | trade-good, theft-target |
-| Jewellery | luxury | 0.5 | 110 | ![](../art/icons/pricing-hype.svg) Sought | — | trade-good, theft-target, tier3 |
-| Arcane Herb | arcane | 0.5 | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | foraged, potion-ingredient |
-| Mana Crystal | arcane | 0.5 | 55 | ![](../art/icons/pricing-deplete.svg) Finite | — | potion-ingredient, theft-target |
-| Moon Blossom | arcane | 0.5 | 14 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | foraged, potion-ingredient |
-| Ember Root | arcane | 0.5 | 16 | ![](../art/icons/pricing-staple.svg) Staple | — | foraged, potion-ingredient |
-| Frost Lichen | arcane | 0.5 | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | foraged, potion-ingredient |
+| Logs | raw | 100 kg a load | 4 | ![](../art/icons/pricing-staple.svg) Staple | — | bulky |
+| Stone | raw | 100 kg a block | 5 | ![](../art/icons/pricing-staple.svg) Staple | — | bulky |
+| Clay | raw | 100 kg a load | 3 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky |
+| Sand | raw | 100 kg a load | 2 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky |
+| Iron Ore | raw | 100 kg a load | 6 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, ore |
+| Copper Ore | raw | 100 kg a load | 7 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, ore |
+| Gold Ore | raw | 100 kg a load | 14 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, ore |
+| Salt | raw | 50 kg a sack | 6 | ![](../art/icons/pricing-deplete.svg) Finite | — | preservative |
+| Water | raw | 100 kg a barrel | 1 | ![](../art/icons/pricing-staple.svg) Staple | — | liquid |
+| Coal | fuel | 100 kg a load | 8 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, fuel |
+| Peat | fuel | 100 kg a load | 3 | ![](../art/icons/pricing-deplete.svg) Finite | — | bulky, fuel |
+| Charcoal | fuel | 25 kg a sack | 7 | ![](../art/icons/pricing-staple.svg) Staple | — | fuel |
+| Crude Oil | fuel | 150 kg a barrel | 16 | ![](../art/icons/pricing-deplete.svg) Finite | — | liquid, fuel, late-game |
+| Lumber | material | 50 kg a bundle | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | building-material |
+| Brick | material | 150 kg a pallet | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | building-material |
+| Pig Iron | material | 50 kg a ingot | 14 | ![](../art/icons/pricing-deplete.svg) Finite | — | metal |
+| Steel | material | 25 kg a ingot | 26 | ![](../art/icons/pricing-deplete.svg) Finite | — | metal, tier3 |
+| Copper | material | 25 kg a ingot | 18 | ![](../art/icons/pricing-deplete.svg) Finite | — | metal |
+| Gold | material | 12 kg a ingot | 40 | ![](../art/icons/pricing-hype.svg) Sought | — | metal, precious |
+| Glass | material | 30 kg a crate | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | fragile |
+| Rope | material | 15 kg a coil | 8 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Leather | material | 10 kg a roll | 11 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Ironware | manufactured | 40 kg a crate | 22 | ![](../art/icons/pricing-staple.svg) Staple | — | fittings |
+| Parchment | manufactured | 5 kg a bundle | 15 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Wool | textile | 25 kg a sack | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Flax | textile | 25 kg a sack | 5 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Cotton | textile | 25 kg a sack | 7 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Yarn | textile | 10 kg a bundle | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Cloth | textile | 15 kg a bolt | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Fine Cloth | textile | 10 kg a bolt | 38 | ![](../art/icons/pricing-hype.svg) Sought | — | tier3 |
+| Hide | textile | 15 kg a roll | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Grain | food | 25 kg a sack | 5 | ![](../art/icons/pricing-staple.svg) Staple | — | staple, seed |
+| Flour | food | 25 kg a sack | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Bread | food | 10 kg a batch | 14 | ![](../art/icons/pricing-perish.svg) Perishable | well | staple |
+| Vegetables | food | 20 kg a crate | 6 | ![](../art/icons/pricing-perish.svg) Perishable | well | — |
+| Mushrooms | food | 5 kg a basket | 7 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | foraged, potion-ingredient |
+| Berries | food | 5 kg a basket | 5 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | foraged, potion-ingredient |
+| Apples | food | 20 kg a crate | 6 | ![](../art/icons/pricing-perish.svg) Perishable | well | — |
+| Fish | food | 20 kg a crate | 7 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
+| Meat | food | 20 kg a crate | 10 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
+| Salted Meat | food | 60 kg a barrel | 18 | ![](../art/icons/pricing-staple.svg) Staple | — | preserved |
+| Milk | food | 40 kg a churn | 4 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | liquid |
+| Cheese | food | 15 kg a wheel | 16 | ![](../art/icons/pricing-staple.svg) Staple | — | preserved |
+| Honey | food | 5 kg a jar | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | potion-ingredient |
+| Eggs | food | 5 kg a tray | 5 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
+| Grapes | food | 15 kg a crate | 8 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | — |
+| Hops | food | 10 kg a sack | 7 | ![](../art/icons/pricing-staple.svg) Staple | — | — |
+| Ale | drink | 100 kg a barrel | 24 | ![](../art/icons/pricing-staple.svg) Staple | — | liquid, morale |
+| Mead | drink | 100 kg a barrel | 32 | ![](../art/icons/pricing-hype.svg) Sought | — | liquid, morale |
+| Wine | drink | 100 kg a barrel | 40 | ![](../art/icons/pricing-hype.svg) Sought | — | liquid, morale, luxury-adjacent |
+| Sheep | livestock | 50 kg a head | 18 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
+| Cattle | livestock | 500 kg a head | 30 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
+| Pig | livestock | 100 kg a head | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
+| Chickens | livestock | 15 kg a coop | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
+| Horse | livestock | 450 kg a head | 45 | ![](../art/icons/pricing-hype.svg) Sought | — | breeds, eats, draught |
+| Barrel | container | 20 kg a each | 8 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
+| Crate | container | 10 kg a each | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
+| Sack | container | 1 kg a each | 3 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
+| Spices | luxury | 10 kg a chest | 45 | ![](../art/icons/pricing-hype.svg) Sought | — | trade-good, import-only |
+| Gems | luxury | 1 kg a pouch | 60 | ![](../art/icons/pricing-deplete.svg) Finite | — | trade-good, theft-target |
+| Jewellery | luxury | 2 kg a case | 110 | ![](../art/icons/pricing-hype.svg) Sought | — | trade-good, theft-target, tier3 |
+| Arcane Herb | arcane | 2 kg a bundle | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | foraged, potion-ingredient |
+| Mana Crystal | arcane | 1 kg a shard | 55 | ![](../art/icons/pricing-deplete.svg) Finite | — | potion-ingredient, theft-target |
+| Moon Blossom | arcane | 1 kg a posy | 14 | ![](../art/icons/pricing-perish.svg) Perishable | **poorly** | foraged, potion-ingredient |
+| Ember Root | arcane | 2 kg a bundle | 16 | ![](../art/icons/pricing-staple.svg) Staple | — | foraged, potion-ingredient |
+| Frost Lichen | arcane | 1 kg a pouch | 12 | ![](../art/icons/pricing-staple.svg) Staple | — | foraged, potion-ingredient |
 
 ## Wear
 
@@ -767,7 +767,7 @@ what is between it and the blow is the armour it is wearing.
 | People | Trait | Effect |
 | --- | --- | --- |
 | Humans | Adaptable | Ignore the first terrain effort penalty each round. |
-| Humans | Builders | All housing costs 1 less of its bulkiest material. |
+| Humans | Builders | All housing costs 1 less of its heaviest material. |
 | Dwarves | Deep Delvers | Roll d8 instead of d6 for any worker allocated to a mine or quarry. |
 | Dwarves | Smiths | Forge Tool and Make Jewellery cost 1 fewer hour. |
 | Dwarves | Surefooted | Mountain and hills tiles cost 1 less to move through, minimum 1. |
@@ -806,8 +806,8 @@ what is between it and the blow is the armour it is wearing.
 ## Items
 
 Mass is what the thing weighs. It counts against what the carrier can lift —
-its Burden in kg, printed on every character card — and it is not
-bulk: bulk is a commodity's storage and shipping cost, and no item has one.
+its Burden in kg, printed on every character card. It is the same
+kilogram a commodity, a hold and a stockpile are measured in: there is one scale of weight.
 
 No figure in the game shoulders more than 18 kg unaided, and
 nothing walks a token for it: a load either fits under the printed limit or
@@ -943,41 +943,41 @@ Stores mana. Most peoples cannot hold mana in the body at all - see peoples.json
 
 | Mode | Tier | Capacity | Pace | Needs | Buy | Upkeep | Theft risk |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Porter | 1 | 3 | 4 | — | free | 0 | ★ |
-| Cart | 1 | 8 | 6 | — | 35 | 0 | ★★ |
-| Caravan | 2 | 24 | 4 | road | 120 | 2 | ★ |
-| Barge | 2 | 30 | 3 | dock | 110 | 1 | ★★ |
-| Ship | 3 | 60 | 5 | harbour | 280 | 3 | ★★★ |
-| Train | 3 | 80 | 6 | rail-depot | 350 | 4 | ★★ |
-| Sled | 2 | 10 | 5 | — | 90 | 2 | ★ |
-| Airship | 4 | 18 | 5 | — | 520 | 5 | — |
+| Porter | 1 | 60 kg | 4 | — | free | 0 | ★ |
+| Cart | 1 | 400 kg | 6 | — | 35 | 0 | ★★ |
+| Caravan | 2 | 2,400 kg | 4 | road | 120 | 2 | ★ |
+| Barge | 2 | 30,000 kg | 3 | dock | 110 | 1 | ★★ |
+| Ship | 3 | 60,000 kg | 5 | harbour | 280 | 3 | ★★★ |
+| Train | 3 | 80,000 kg | 6 | rail-depot | 350 | 4 | ★★ |
+| Sled | 2 | 300 kg | 5 | — | 90 | 2 | ★ |
+| Airship | 4 | 3,000 kg | 5 | — | 520 | 5 | — |
 
 ## Vehicle deck
 
-**H** is the hull, **P** its pace, **C** the bulk of its hold — the boxes of a vehicle
+**H** is the hull, **P** its pace, **CG** what its hold carries in kilograms — the boxes of a vehicle
 card's summary strip that count. A vehicle in play is dealt a player board of its own and
 run like a player who is not a person: the hull walks that board's health
 track, and the cargo and modifications lie in its four kit slots.
 
 | Code | Vehicle | Kind | Pace | Cargo | Hull | Quirk |
 | --- | --- | --- | --- | --- | --- | --- |
-| VEH-01 | The Reach Flyer | train | 7 | 40 | 8 | She carries 4 passengers (figures or characters) free among the mail sacks. |
-| VEH-02 | Steppe Hauler | train | 6 | 100 | 10 | Burns 1 extra coal per leg. Nothing else on rails carries close to her hundred bulk. |
-| VEH-03 | Old Smoke | train | 6 | 60 | 6 | Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps at half pace, rounded up, until she reaches a depot. |
-| VEH-04 | Gullwing | ship | 6 | 30 | 8 | She carries a rigged lantern: she may sail night legs at half pace. |
-| VEH-05 | Saltreach Pride | ship | 5 | 80 | 12 | Takes the first 2 hits of any battle or storm on her oak sides without marking damage. |
-| VEH-06 | Ember Coast Trader | ship | 5 | 55 | 10 | Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth. |
-| VEH-07 | The Dunhaven Column | caravan | 4 | 28 | 8 | Desert-wise: a desert hex costs her 1, and hazard results in desert cost her nothing. |
-| VEH-08 | The Fenway Wagons | caravan | 4 | 20 | 6 | Broad marsh-rigged wheels: a marsh hex costs her 4, where no other wheeled thing may enter marsh at all. |
-| VEH-09 | The Varl Wagonrow | caravan | 4 | 24 | 7 | Hill-country teams: a hills hex costs her 2. |
-| VEH-10 | Bay Courser | mounted | 7 | 2 | 4 | The fastest honest thing on four legs in the Reach: no other horse has her pace. |
-| VEH-11 | Steppe Pony | mounted | 6 | 3 | 5 | A tundra hex costs her 1, and she forages for herself: no feed, ever. |
-| VEH-12 | Black Malchior | mounted | 6 | 2 | 4 | Night-eyed: may travel one night leg per journey with no light at all. |
-| VEH-13 | Nine and the Drum | sled | 5 | 10 | 5 | Nine dogs and a lead bitch called Drum. +2 pace on any round begun on tundra, and the team smells a crevasse: ignore the first hazard result of every journey. |
-| VEH-14 | The Red Lantern | ship | 5 | 70 | 11 | Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 pace and no wind roll at all. Her battened sails take no damage from storms. |
-| VEH-15 | The Carrion Queen | ship | 5 | 45 | 12 | +3 combat dice at sea, and any ship she catches must hand over one cargo token or fight. Nobody legitimate will berth her: she may not use a harbour she does not own, and pays double at any market that takes her coin at all. |
-| VEH-16 | The Pilgrim's Patience | airship | 5 | 18 | 6 | Goes over everything: no terrain costs her anything, and she cannot be robbed on the road. Roll the wind each leg (travel.json) - she has no answer to it. |
-| VEH-17 | The Sweep of Vossgard | airship | 5 | 14 | 7 | Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it. |
+| VEH-01 | The Reach Flyer | train | 7 | 40,000 kg | 8 | She carries 4 passengers (figures or characters) free among the mail sacks. |
+| VEH-02 | Steppe Hauler | train | 6 | 100,000 kg | 10 | Burns 1 extra coal per leg. Nothing else on rails carries close to her hundred tonnes. |
+| VEH-03 | Old Smoke | train | 6 | 60,000 kg | 6 | Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps at half pace, rounded up, until she reaches a depot. |
+| VEH-04 | Gullwing | ship | 6 | 30,000 kg | 8 | She carries a rigged lantern: she may sail night legs at half pace. |
+| VEH-05 | Saltreach Pride | ship | 5 | 80,000 kg | 12 | Takes the first 2 hits of any battle or storm on her oak sides without marking damage. |
+| VEH-06 | Ember Coast Trader | ship | 5 | 55,000 kg | 10 | Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth. |
+| VEH-07 | The Dunhaven Column | caravan | 4 | 2,800 kg | 8 | Desert-wise: a desert hex costs her 1, and hazard results in desert cost her nothing. |
+| VEH-08 | The Fenway Wagons | caravan | 4 | 2,000 kg | 6 | Broad marsh-rigged wheels: a marsh hex costs her 4, where no other wheeled thing may enter marsh at all. |
+| VEH-09 | The Varl Wagonrow | caravan | 4 | 2,400 kg | 7 | Hill-country teams: a hills hex costs her 2. |
+| VEH-10 | Bay Courser | mounted | 7 | 100 kg | 4 | The fastest honest thing on four legs in the Reach: no other horse has her pace. |
+| VEH-11 | Steppe Pony | mounted | 6 | 150 kg | 5 | A tundra hex costs her 1, and she forages for herself: no feed, ever. |
+| VEH-12 | Black Malchior | mounted | 6 | 100 kg | 4 | Night-eyed: may travel one night leg per journey with no light at all. |
+| VEH-13 | Nine and the Drum | sled | 5 | 300 kg | 5 | Nine dogs and a lead bitch called Drum. +2 pace on any round begun on tundra, and the team smells a crevasse: ignore the first hazard result of every journey. |
+| VEH-14 | The Red Lantern | ship | 5 | 70,000 kg | 11 | Junk-rigged and steam-fitted: sails free, or burns 1 coal per leg for +2 pace and no wind roll at all. Her battened sails take no damage from storms. |
+| VEH-15 | The Carrion Queen | ship | 5 | 45,000 kg | 12 | +3 combat dice at sea, and any ship she catches must hand over one cargo token or fight. Nobody legitimate will berth her: she may not use a harbour she does not own, and pays double at any market that takes her coin at all. |
+| VEH-16 | The Pilgrim's Patience | airship | 5 | 3,000 kg | 6 | Goes over everything: no terrain costs her anything, and she cannot be robbed on the road. Roll the wind each leg (travel.json) - she has no answer to it. |
+| VEH-17 | The Sweep of Vossgard | airship | 5 | 2,300 kg | 7 | Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it. |
 
 ## Monster deck
 
@@ -1540,7 +1540,7 @@ the build if an effect ever loses its sentence.
 | EVT-10 | Caravan Robbery | crime | targeted | 2 | The highest-value cargo token in transit by road is taken. |
 | EVT-11 | Train Heist | crime | targeted | 1 | Three quarters of the cargo tokens on that train are taken, highest value first. That line carries nothing for one round. |
 | EVT-12 | Piracy | crime | global | 1 | Every player loses half the cargo tokens they have afloat, highest value first. |
-| EVT-13 | Smuggling Ring | crime | offer | 2 | **Deal:** Sell up to 6 bulk at 150% of base value. Gain 1 unrest. **Decline:** nothing happens. |
+| EVT-13 | Smuggling Ring | crime | offer | 2 | **Deal:** Sell up to 6 units at 150% of base value. Gain 1 unrest. **Decline:** nothing happens. |
 | EVT-14 | Wolf Pack | wildlife | local | 2 | Every pasture in the region loses 2 sheep. A wolf pack, strength 2, is placed in the region and stays until it is killed. |
 | EVT-15 | Boar in the Fields | wildlife | local | 2 | One crop on one farm in the region is destroyed. **Hunt it:** Gain 3 meat. Spend 3 effort. **Let it be:** nothing happens. |
 | EVT-16 | Dragon Sighting | wildlife | global | 1 | Nothing crosses a mountain hex for two rounds. A dragon, strength 8, settles on a random mountain hex and stays there. Panic buying of portable wealth. |

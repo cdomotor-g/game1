@@ -41,8 +41,8 @@
   <g font-size="18">
     <text x="50" y="495" font-size="18" >Offer: An opportunity. The drawer decides first; if</text>
     <text x="50" y="517" font-size="18" >they pass, it goes round in turn order.</text>
-    <text x="50" y="539" font-size="18" >Deal: Sell up to 6 bulk at 150% of base value. Gain 1</text>
-    <text x="50" y="561" font-size="18" >unrest.</text>
+    <text x="50" y="539" font-size="18" >Deal: Sell up to 6 units at 150% of base value. Gain</text>
+    <text x="50" y="561" font-size="18" >1 unrest.</text>
     <text x="50" y="583" font-size="18" >Decline: nothing happens.</text>
   </g>
   <path d="M 48,652.5 H 504" stroke="#1A1714" stroke-width="1.2"/>

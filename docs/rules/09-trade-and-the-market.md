@@ -125,20 +125,20 @@ Weapons, armour and talismans are dealt from their own decks the same way. Tools
 
 ## Moving goods
 
-{{fig:plate:vehicle-veh-09,plate:vehicle-veh-14,plate:vehicle-veh-02,plate:vehicle-veh-16|Caravan, ship, train and airship; capacity is bulk and reach is pace.}}
+{{fig:plate:vehicle-veh-09,plate:vehicle-veh-14,plate:vehicle-veh-02,plate:vehicle-veh-16|Caravan, ship, train and airship; capacity is kilograms and reach is pace.}}
 
-A commodity moves between towns as cargo, on a route, by one of eight modes. Capacity is bulk. How far it goes is the mode's pace, spent on what each hex costs it, in [The map and travel](08-the-map-and-travel.md); a porter walks.
+A commodity moves between towns as cargo, on a route, by one of eight modes. Capacity is kilograms: everything aboard counts, the goods, the coin and the trader's food, at its own weight. How far it goes is the mode's pace, spent on what each hex costs it, in [The map and travel](08-the-map-and-travel.md); a porter walks.
 
 | Mode | Carries | Needs | Costs to buy | Eats a round |
 | --- | --- | --- | --- | --- |
-| Porter | {{transport.modes[id=porter].capacity}} | a worker, gone for the whole journey | nothing | — |
-| Cart | {{transport.modes[id=cart].capacity}} | nothing; a horse hitched adds 1 pace | {{transport.modes[id=cart].buyCost}} | — |
-| Caravan | {{transport.modes[id=caravan].capacity}} | a road; two horses add 1 pace | {{transport.modes[id=caravan].buyCost}} | {{transport.modes[id=caravan].upkeep}} |
-| Barge | {{transport.modes[id=barge].capacity}} | a dock | {{transport.modes[id=barge].buyCost}} | {{transport.modes[id=barge].upkeep}} |
-| Ship | {{transport.modes[id=ship].capacity}} | a harbour | {{transport.modes[id=ship].buyCost}} | {{transport.modes[id=ship].upkeep}} |
-| Train | {{transport.modes[id=train].capacity}} | a rail depot; {{transport.modes[id=train].fuelPerTile[0].qty}} coal a hex | {{transport.modes[id=train].buyCost}} | {{transport.modes[id=train].upkeep}} |
-| Sled | {{transport.modes[id=sled].capacity}} | nothing; the team eats 2 meat a round on the road | {{transport.modes[id=sled].buyCost}} | {{transport.modes[id=sled].upkeep}} |
-| Airship | {{transport.modes[id=airship].capacity}} | nothing; {{transport.modes[id=airship].fuelPerTile[0].qty}} charcoal a hex | {{transport.modes[id=airship].buyCost}} | {{transport.modes[id=airship].upkeep}} |
+| Porter | {{kg:transport.modes[id=porter].capacity}} | a worker, gone for the whole journey | nothing | — |
+| Cart | {{kg:transport.modes[id=cart].capacity}} | nothing; a horse hitched adds 1 pace | {{transport.modes[id=cart].buyCost}} | — |
+| Caravan | {{kg:transport.modes[id=caravan].capacity}} | a road; two horses add 1 pace | {{transport.modes[id=caravan].buyCost}} | {{transport.modes[id=caravan].upkeep}} |
+| Barge | {{kg:transport.modes[id=barge].capacity}} | a dock | {{transport.modes[id=barge].buyCost}} | {{transport.modes[id=barge].upkeep}} |
+| Ship | {{kg:transport.modes[id=ship].capacity}} | a harbour | {{transport.modes[id=ship].buyCost}} | {{transport.modes[id=ship].upkeep}} |
+| Train | {{kg:transport.modes[id=train].capacity}} | a rail depot; {{transport.modes[id=train].fuelPerTile[0].qty}} coal a hex | {{transport.modes[id=train].buyCost}} | {{transport.modes[id=train].upkeep}} |
+| Sled | {{kg:transport.modes[id=sled].capacity}} | nothing; the team eats 2 meat a round on the road | {{transport.modes[id=sled].buyCost}} | {{transport.modes[id=sled].upkeep}} |
+| Airship | {{kg:transport.modes[id=airship].capacity}} | nothing; {{transport.modes[id=airship].fuelPerTile[0].qty}} charcoal a hex | {{transport.modes[id=airship].buyCost}} | {{transport.modes[id=airship].upkeep}} |
 
 Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs as its mode with its own hull and hold: [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
@@ -147,7 +147,7 @@ Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs
 {{fig:flow:town-hall|third|Load Cargo is a job at the town hall, one hour plus the mode's own loading effort.}}
 
 1. **Load Cargo** is a job at the town hall: one hour, plus the mode's own loading effort — {{transport.modes[id=porter].effortToLoad}} for a porter or a cart, {{transport.modes[id=caravan].effortToLoad}} for a caravan, {{transport.modes[id=ship].effortToLoad}} for a ship. The goods leave the stockpile and go on the vehicle's board, or on a cargo token for a mode with no card.
-2. **Packaging goes with it.** Every mode needs crates or sacks from the stockpile — two sacks for a porter, two crates and two sacks for a cart, twelve crates for a ship; the full list is in Annex I, *Transport modes*. They travel with the cargo and come back with the empty vehicle.
+2. **Packaging goes with it.** Every mode needs crates or sacks from the stockpile — two sacks for a porter, two crates and two sacks for a cart, twelve crates for a ship; the full list is in Annex I, *Transport modes*. They travel with the cargo, weigh against the load like the cargo does, and come back with the empty vehicle.
 3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A road hex costs a cart or a caravan 1 whatever lies under it; a train needs rail on every hex. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
 4. **Move it a leg a round.** Cargo in transit is on the map for everyone to see, and can be robbed by event cards and raided by players. Where it ends a leg it rolls for discovery like any traveller.
 5. **Arriving cargo goes into the destination's stockpile** at the Production Tick. If there is no room for it, it spoils.
@@ -156,8 +156,6 @@ Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs
 
 An escort — a soldier, or a hireling from an inn — drops a cargo's theft risk to nothing, and eats every round of the journey. A porter is a worker, and it rolls no effort until it is home.
 
-**A trader eats on the road.** A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. They carry {{transport.trader.mealsPerDay}} meal of grain for every day of the road, packed with the cargo and counted in its bulk, and they must hold the same again to start for home. At a place that is not their own, a trader buys and sells at the board with the spread; a merchant specialist, or a trading house of their own, does without it.
+**A trader eats on the road.** A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. They pack one grain for every {{transport.trader.daysPerMeal}} days of the road there and back, rounded up, and it counts against the hold like the cargo. Nothing more is needed to start home. At a place that is not their own, a trader buys and sells at the board with the spread; a merchant specialist, or a trading house of their own, does without it.
 
-Coin is cargo too, when there is enough of it to matter: on a figure's back it weighs {{rules.carrying.coin.perKg}} to the kilogram ([Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md)); in a strongbox on a wagon it is bulk, and it is stolen like anything else on the road.
-
-> **Open.** At what rate coin in a trader's pack counts as bulk against a vehicle's capacity is not settled; until it is, a trader's coin takes no room.
+Coin is cargo too, and weighs the same everywhere: {{rules.carrying.coin.perKg}} to the kilogram, on a figure's back, in a trader's pack or in a strongbox on a wagon ([Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md)). It counts against the hold with everything else, and it is stolen like anything else on the road.

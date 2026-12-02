@@ -172,11 +172,13 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-55 · A trader's coin has no weight
 
-**Severity** unclear · **Where** Law 9.7.2; the carrying rules for coin in Heroes, vehicles and gear · **Status** Open
+**Severity** unclear · **Where** Law 9.7.2; the carrying rules for coin in Heroes, vehicles and gear · **Status** Corrected
 
 **In play.** A porter's 3 bulk was never used up by coin, because the table does not count coin's weight against a vehicle's bulk. Coin weighs {{rules.currency.massKgEach}} kg a piece in the carrying rules, and a vehicle's capacity is bulk, not kilograms; no chapter says how the two meet. A trader taking 36 coin to buy herbs is the case that asks.
 
 **Still open after P-24:** the rate at which coin counts as bulk. Whether coin in a strongbox on a vehicle counts as bulk (the chapter says it does on a wagon) and at what rate. Nothing was settled; the table let it ride.
+
+**Corrected.** Bulk is gone. Every unit of every commodity now has a weight in kilograms, and a stockpile, a hold and every way of moving goods are measured in kilograms too: a porter carries {{kg:transport.modes[id=porter].capacity}}, a cart {{kg:transport.modes[id=cart].capacity}}. Coin is weighed on the same scale, {{rules.currency.massKgEach}} kg a piece, and counts against the load of whatever carries it, a back or a hold. There is nothing left to convert.
 
 ### R-56 · Pass is the end of the day, and a day is short
 
@@ -190,7 +192,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 **Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Corrected in part
 
-**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8, then 12, then 14, then 20), with the free slots per town raised to {{rules.storage.stockpileFreeSlotsPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
+**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8, then 12, then 14, then 20), with the free room per town raised to {{kg:rules.storage.stockpileFreeKgPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
 
 **In play.** The first two findings of game 1 (R-42, R-43) happened again to the letter: both towns were short of grain by round 3 and rioting by round 5, and neither had any spare worker for a trip until round 11. A game about markets that teach arbitrage will not teach it while the first ten rounds are about eating. P-22 already moves a hut's workers to the morning; this game suggests the starting grain, not only the order of the night, is what is short.
 
@@ -260,13 +262,15 @@ Both farms were finished in round 2, the sowing was done in round 3, and the fir
 
 ### R-67 · A trader with no coin cannot get home
 
-**Severity** wrong · **Where** Law 9.7.4: Moving goods, *A trader eats on the road* · **Status** Proposed
+**Severity** wrong · **Where** Law 9.7.4: Moving goods, *A trader eats on the road* · **Status** Corrected
 
 **As printed.** A trader carries one meal of grain for each day of the road out and must hold the same again to start for home.
 
 **In play.** The human trader walked to the harbour with a single herb and no coin. The herb sold for less than the 18 coin that two grain cost at a harbour ledger standing at 9, so the trader could not buy the meals to start home and was stranded there. A porter's 3 bulk leaves no room to pack the return meals as well as the way out.
 
 **Fix.** A trader starts for home on whatever the pack holds; every day of the road after the meals run out adds 1 unrest to the home town, because the town has sent a worker out on too little. Or the trader may carry coin for the meals, which needs R-55 settled. The first is the lighter rule.
+
+**Corrected, a third way.** A trader now packs the food for the whole trip, there and back, before setting out: one {{transport.trader.meal}} for every {{transport.trader.daysPerMeal}} days of road, counted both ways, and weighed against the load with the cargo and the coin. Nothing is bought for the way home, so nobody is stranded. With kilograms a porter has room for it: two days out and two back is one sack of grain, {{kg:commodities.commodities[id=grain].massKg}} of the porter's {{kg:transport.modes[id=porter].capacity}}. P-31 is not needed.
 
 ### R-68 · Twenty grain is enough for a human town and not for a dwarf one
 
@@ -288,8 +292,42 @@ Both farms were finished in round 2, the sowing was done in round 3, and the fir
 
 **In play.** The dwarf town stood on 30 of its 26 slots in round 4, lost a water to the weather that night, and never noticed the cause: nine logs at 2 slots each are eighteen slots. A bigger free allowance did not remove the pressure, it only moved the point where it began.
 
+**Since.** Weight is in kilograms now and a load of logs is {{kg:commodities.commodities[id=logs].massKg}} against a free {{kg:rules.storage.stockpileFreeKgPerTown}}, so nine loads are still more than half the room. The pressure is the same; it is easier to see, because the stockpile line now reads in kilograms.
+
 ### R-71 · Nothing on the table says a market is open
 
 **Severity** unclear · **Where** Law 9.2.2 · **Status** Open · see R-40
 
 **In play.** Neither market had any goods on it until somebody bought one, which seated the column and rolled its stock that moment. Both towns had a market from round 6 and traded nothing for two more rounds, because nobody knew there was nothing to see. P-19 says the first trade seats a good, and the tool already plays it; the chapter still does not say so.
+
+## Game 5: the kilogram rules
+
+The fifth game was a short test of the change from bulk to kilograms: every good, every stockpile, every vehicle and every coin weighed on one scale, the trader's food for the whole trip packed before setting out, and the sacks and crates weighed with the load. It was the same two peoples on the same two places, played badly on purpose to reach a trip early, and stopped at round 12 of {{rules.victory.gameLengthRounds}} once the trip had come home. The moves are in the playtest record.
+
+### How the game went
+
+The opening was the same as game 4's, and the same hunger followed: both towns were short by round 9 and lived on foraging. The stockpile line read in kilograms from the first round (820 of 1,600 kg: two loads of logs, twenty sacks of grain, a load of water and a barrel), and it never came near full. In round 8 the dwarf town sent a porter to the Vale with one sack of grain and twenty coin. The table refused two loads first, and each refusal said why in kilograms, which is the change working. The porter came home in round 12 with its coin, having found no market built at the Vale to sell to.
+
+### R-73 · A porter cannot carry one load of logs
+
+**Severity** balance · **Where** Law 9.7 · **Status** Open
+
+**In play.** A load of logs is {{kg:commodities.commodities[id=logs].massKg}} and a porter carries {{kg:transport.modes[id=porter].capacity}}, so a porter cannot take a single unit of logs, stone, clay, ore, coal or water. That is true to life, since a person does not carry a tonne of timber, and it means the heavy raw goods need a cart from the start. A cart needs two crates, which a new town has to buy or make before its first heavy trip.
+
+**Watch for.** Whether a town that wants to sell timber early is shut out until it has crates. If so, the answer is a cheaper first cart, not a lighter log.
+
+### R-74 · Sacks and crates weighed nothing
+
+**Severity** wrong · **Where** Law 9.7.2 · **Status** Corrected
+
+**In play.** A trip's packaging came out of the stockpile and travelled with the cargo, but the table did not count it against the load. On one scale for everything, that was the one thing left without a weight. With it counted, a 50 kg porter could not carry a sack of grain to sell once its own food and two sacks were packed.
+
+**Corrected.** Packaging now weighs against the load like the cargo does, and the porter carries {{kg:transport.modes[id=porter].capacity}}, which leaves room for a sack of grain, its food and a purse.
+
+### R-72 · Light goods got lighter when weight went to kilograms
+
+**Severity** balance · **Where** Law 6.1.4, The economy: *Weight*; Law 9.7 · **Status** Open
+
+**What changed.** Under bulk, the lightest good cost 0.5 and the heaviest 2, so a herb was a quarter of a log to carry. In kilograms a herb is {{kg:commodities.commodities[id=arcane-herb].massKg}} and a load of logs {{kg:commodities.commodities[id=logs].massKg}}, fifty times as much, and a porter that once carried six herbs now has room for more than twenty once its food and sacks are packed. The luxury and arcane trades are much easier to carry than they were, and the heavy goods much harder. That is how the real world is, and it was chosen on purpose. Game 5 was too short and too hungry to try it: nobody had the coin to buy herbs.
+
+**Watch for.** A trader who carries nothing but herbs, gems or jewellery and makes money on every trip, while nobody moves stone or logs off their own town. If that happens, the cure is in the price or the rarity of the light goods, not in their weight.

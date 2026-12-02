@@ -218,7 +218,7 @@
       "reads": "pricing.sought",
       "spoils": false,
       "tokensOnUse": false,
-      "assigns": "The luxury trade: low bulk, high value, wanted for what it is rather than for what it does.",
+      "assigns": "The luxury trade: light, high value, wanted for what it is rather than for what it does.",
       "mark": {
         "id": "rising-run",
         "path": "M 3 19 L 8.5 13.5 L 12.5 16.5 L 20 7 M 20 7 L 14.5 7 M 20 7 L 20 12.5",

@@ -230,7 +230,7 @@ is the fifth and last die in the box — blue is what you want, red is what stan
 in your way, green is the weather on a market, ochre is what the season takes back,
 and bruise is what a dead monster gives up. Five inks, five dice, no sixth.
 
-Mana is not a commodity: no bulk, no stockpile, no crate. It must be *held* — and
+Mana is not a commodity: no weight, no stockpile, no crate. It must be *held* — and
 almost nobody can hold
 it in the body. Elves carry up to 3 innately; humans, dwarves, halflings and
 orcs carry none at all. Everyone else's mana lives in a **talisman**
@@ -320,8 +320,8 @@ Two more decks give the moving pieces names:
 ship, caravan and horse. A card is a specific vehicle with a story and a quirk:
 the Reach Flyer is fast and takes passengers, Old Smoke is cheap and limps, the
 Fenway Wagons cross marsh that stops everything else on wheels. Each card
-prints two boxes in its summary strip — **H** for the hull, **C** for the bulk of
-its hold. A vehicle in play is dealt a **player board of its own** and run like a
+prints two boxes in its summary strip — **H** for the hull, **CG** for the kilograms
+its hold carries. A vehicle in play is dealt a **player board of its own** and run like a
 player who is not a person: its card in the recess, its cargo and modifications in
 the four kit slots, and its hull on that board's health track. At nothing it is
 wrecked — it spills its cargo on the hex, and salvage is whoever reaches it first.
@@ -382,10 +382,10 @@ character carried to a settlement at 0 health loses the lot on the way.
 Burden and strength were the same arm doing the same job under two numbers, and
 one of them was a track a player moved every time they picked up a rope.
 
-**Mass is not bulk.** Bulk is a commodity's storage-slot and shipping cost and
-belongs to the cart; mass is what a thing weighs and belongs to whoever is
-holding it. They never convert into each other, and nothing in the data has
-both. Full rules in `rules.json → carrying`; the whole item table with masses is
+**One scale of weight.** This used to say mass is not bulk, and it was true while
+goods cost bulk points and figures carried kilograms. Bulk has gone: a commodity's unit
+has a massKg like an item does, a cart's hold and a town's stockpile are kilograms, and
+a load is its weights added up whoever or whatever is carrying it. Full rules in `rules.json → carrying`; the whole item table with masses is
 in the [annex](14-annex.md#items).
 
 ### Armour — the only thing between you and the blow

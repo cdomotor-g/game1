@@ -209,7 +209,7 @@ function printSeat(table, i) {
   const w = s.town;
   const sc = E.score(w);
   console.log(`\n[${i + 1}] ${s.name} (${w.peopleId}, ${s.place})${s.done ? ' — passed' : ''}  hours ${E.remainingEffort(w)}/${w.effort} (dice ${w.dice.map((d) => d.value).join(' ')})` +
-    `  coin ${w.coin}  workers ${w.workers}${w.specialists.length ? ` +${w.specialists.join(',')}` : ''}  unrest ${w.unrest}  store ${E.usedSlots(w)}/${E.capacity(w)}  score ${sc.total}`);
+    `  coin ${w.coin}  workers ${w.workers}${w.specialists.length ? ` +${w.specialists.join(',')}` : ''}  unrest ${w.unrest}  store ${E.usedKg(w)}/${E.capacity(w)} kg  score ${sc.total}`);
   console.log(`    stock: ${list(w.stock)}`);
   console.log(`    built: ${w.buildings.map((b) => b.id).join(', ')}`);
   if (w.sites.length) console.log(`    sites: ${w.sites.map((x) => `#${x.uid} ${x.id} ${x.points}/${x.need}pts ${x.rounds}/${x.minRounds}rd`).join('; ')}`);

@@ -43,7 +43,7 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Traveller.** News on the road. Look at the top card of the event deck and put it back, or look at the top card of the quest deck.
 
-**Bandits.** Strength 2, plus 1 for every full 20 bulk of cargo the party carries. Fight them, or pay a toll of a quarter of the value of what you are carrying. An escort — a soldier or a hireling — rolls first.
+**Bandits.** Strength 2, plus 1 for every full 500 kg of cargo the party carries. Fight them, or pay a toll of a quarter of the value of what you are carrying. An escort — a soldier or a hireling — rolls first.
 
 **Monster.** Draw from the monster deck until the drawn monster's ground includes this hex's terrain, shuffling the others back. Deal it onto the encounter board and resolve it — [Monsters and battle](12-battle.md).
 
@@ -57,7 +57,7 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Pirates.** Strength 3. Fight, pay three tenths of the cargo's value, or run and set only half your pace next round.
 
-**Flotsam.** A wreck, or the leavings of one. Gain 2 bulk of one commodity, chosen at random from the *Commodities* table in Annex I, and rolled again if it is livestock.
+**Flotsam.** A wreck, or the leavings of one. Gain 2 units of one commodity, chosen at random from the *Commodities* table in Annex I, and rolled again if it is livestock.
 
 **Hoard.** Something laired here once and left in a hurry. Gain 20 coin and one card dealt from the items deck.
 

@@ -12,6 +12,7 @@
  * Usage: node tools/build-annex.mjs [--check]
  */
 import { loadPorts } from './lib/ports.mjs';
+import { kg } from './lib/kg.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -667,13 +668,13 @@ say('**Keeps** is the column of the spoil strip a stack of it reads at the end o
 say('only a perishable has one.');
 say();
 table(
-  ['Commodity', 'Category', 'Bulk', 'Value', 'Prices by', 'Keeps', 'Tags'],
+  ['Commodity', 'Category', 'Weight', 'Value', 'Prices by', 'Keeps', 'Tags'],
   commodities.commodities.map((c) => {
     const model = pricing.models.find((m) => m.id === c.pricing);
     const keeps = model?.spoils
       ? (c.perishRounds < pricing.spoil.keepsThreshold ? '**poorly**' : 'well')
       : '—';
-    return [c.name, c.category, c.bulk, c.baseValue, priceModel(c.pricing), keeps, list(c.tags)];
+    return [c.name, c.category, `${kg(c.massKg)} a ${c.unit}`, c.baseValue, priceModel(c.pricing), keeps, list(c.tags)];
   })
 );
 
@@ -782,8 +783,8 @@ table(
 say('## Items');
 say();
 say('Mass is what the thing weighs. It counts against what the carrier can lift —');
-say(`its Burden in ${rules.carrying.unit}, printed on every character card — and it is not`);
-say('bulk: bulk is a commodity\'s storage and shipping cost, and no item has one.');
+say(`its Burden in ${rules.carrying.unit}, printed on every character card. It is the same`);
+say('kilogram a commodity, a hold and a stockpile are measured in: there is one scale of weight.');
 say();
 say(`No figure in the game shoulders more than ${Math.max(...peoples.peoples.map((p) => p.burden?.base ?? 0), ...characters.characters.map((c) => c.start.burden))} ${rules.carrying.unit} unaided, and`);
 say('nothing walks a token for it: a load either fits under the printed limit or');
@@ -830,7 +831,7 @@ say();
 table(
   ['Mode', 'Tier', 'Capacity', 'Pace', 'Needs', 'Buy', 'Upkeep', 'Theft risk'],
   transport.modes.map((m) => [
-    m.name, m.tier, m.capacity,
+    m.name, m.tier, kg(m.capacity),
     travel.modes.list.find((t) => t.id === (m.travels ?? m.id))?.pace ?? '—',
     m.requires === 'none' ? '—' : m.requires, m.buyCost || 'free', m.upkeep, '★'.repeat(m.theftRisk || 0) || '—',
   ])
@@ -839,7 +840,7 @@ table(
 /* ----------------------------------------------------------------- vehicles */
 say('## Vehicle deck');
 say();
-say('**H** is the hull, **P** its pace, **C** the bulk of its hold — the boxes of a vehicle');
+say('**H** is the hull, **P** its pace, **CG** what its hold carries in kilograms — the boxes of a vehicle');
 say('card\'s summary strip that count. A vehicle in play is dealt a player board of its own and');
 say('run like a player who is not a person: the hull walks that board\'s health');
 say('track, and the cargo and modifications lie in its four kit slots.');
@@ -847,7 +848,7 @@ say();
 table(
   ['Code', 'Vehicle', 'Kind', 'Pace', 'Cargo', 'Hull', 'Quirk'],
   vehicles.vehicles.map((v) => [
-    v.cardCode, v.name, v.mode, v.start.pace, v.cargoCapacity, v.hull, v.quirk,
+    v.cardCode, v.name, v.mode, v.start.pace, kg(v.cargoCapacity), v.hull, v.quirk,
   ])
 );
 

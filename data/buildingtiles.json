@@ -38,8 +38,8 @@
       },
       {
         "field": "storage",
-        "weight": 0.15,
-        "why": "A slot of stock on the floor. Twelve of them is a warehouse and it is most of why a warehouse is bigger than the shop next door."
+        "weight": 0.0015,
+        "why": "Stock on the floor, counted in kilograms: 0.15 of a cell for every hundred. Twelve hundred kilograms is a warehouse and it is most of why a warehouse is bigger than the shop next door."
       },
       {
         "field": "livestockSlots",

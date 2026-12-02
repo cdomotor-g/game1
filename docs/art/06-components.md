@@ -47,7 +47,7 @@ design first and pictures second**.
 - Large chit-style icon at the top, at plate size, with the category hatch behind it
 - The category hatch also runs as a 4mm band down the left edge, so a sorted stack is
   readable from the side
-- Value, bulk and category as a fixed three-cell table, same position on every card
+- Value, weight and category as a fixed three-cell table, same position on every card
 - "Made from" and "makes" as [chain-linked](00-art-direction.md#motifs) icon rows — the
   production chain visible without reading a word
 - Price band track along the bottom, 11 steps, marked with tally notches

@@ -7,14 +7,14 @@
     { "id": "nothing", "name": "Nothing", "summary": "The country is long and empty. Move on." },
     { "id": "merchant", "name": "Travelling Merchant", "summary": "Deal item cards face up per rules.json market.merchantStock (roadside stock, 2 cards). Buy at base value +10%. He has heard prices: learn the current band of one commodity family in the nearest settlement." },
     { "id": "traveller", "name": "Traveller", "summary": "News on the road. Look at the top card of the event deck and put it back, or look at the top card of the quest deck." },
-    { "id": "bandits", "name": "Bandits", "summary": "Strength 2, +1 per full 20 bulk of cargo in the party. Fight them, or pay a toll of a quarter of the carried value. An escort (soldier or hireling) rolls first." },
+    { "id": "bandits", "name": "Bandits", "summary": "Strength 2, +1 per full 500 kg of cargo in the party. Fight them, or pay a toll of a quarter of the carried value. An escort (soldier or hireling) rolls first." },
     { "id": "monster", "name": "Monster", "summary": "Draw from the monster deck until the drawn monster's terrain list includes this hex's terrain; shuffle the rest back. Resolve the encounter - see monsters.json encounterOptions." },
     { "id": "commodity-trace", "name": "Trace", "summary": "Something worth digging showed in a cutting or a stream bed. Place a trace tile: a survey on this hex is at +2 until the deposit is found or ruled out." },
     { "id": "cave-mouth", "name": "Cave Mouth", "summary": "Place a cave tile on the hex. A party with a lit torch or lantern may enter, now or any later visit - entering resolves one draw on the cave table." },
     { "id": "quest-omen", "name": "Omen", "summary": "Something stranger than the road. Draw the top card of the quest deck; accept it or put it on the bottom." },
     { "id": "hazard", "name": "Hazard", "summary": "A washed-out track, a sand-slip, rotten ice. The leg ends here. Each character takes 1 damage unless the party discards a rope or lets a tool take 4 wear." },
     { "id": "pirates", "name": "Pirates", "summary": "Strength 3. Fight, pay 30% of cargo value, or run - half pace on your next leg." },
-    { "id": "flotsam", "name": "Flotsam", "summary": "A wreck, or the leavings of one. Gain 2 bulk of a random commodity - roll on the commodity reference, rerolling livestock." },
+    { "id": "flotsam", "name": "Flotsam", "summary": "A wreck, or the leavings of one. Gain 2 units of a random commodity - roll on the commodity reference, rerolling livestock." },
     { "id": "hoard", "name": "Hoard", "summary": "Something laired here once, and left in a hurry. Gain 20 coin and one item card dealt from the item deck." }
   ],
 

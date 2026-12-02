@@ -300,9 +300,9 @@
     return total / yielded;
   }
 
-  /** Coin value per storage slot — the number that decides what is worth shipping. */
+  /** Coin value per kilogram — the number that decides what is worth shipping. */
   function valueDensity(commodity) {
-    return commodity.bulk ? commodity.baseValue / commodity.bulk : commodity.baseValue;
+    return commodity.massKg ? commodity.baseValue / commodity.massKg : commodity.baseValue;
   }
 
   function search(query) {

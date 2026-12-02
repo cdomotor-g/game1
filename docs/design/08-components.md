@@ -72,7 +72,7 @@ how big each one is comes out of `data/buildingtiles.json` and is never typed on
 {{fig:card:CHR-01,card:MON-13,card:VEH-01,card:BLD-36,card:WPN-01,card:ARM-03|Six decks, one geometry: the lettered strip across the top prints every number once, as a maximum.}}
 
 - **69 event cards** — the deck in `data/events.json`
-- **66 commodity reference cards** — one per commodity, showing value, bulk, and what
+- **66 commodity reference cards** — one per commodity, showing value, weight, and what
   makes it. These double as the market price reference.
 - **87 recipe cards** — or, more likely, 8 double-sided player reference sheets grouped
   by category. 87 cards is a lot of shuffling for something nobody shuffles.

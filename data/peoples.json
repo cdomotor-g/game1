@@ -7,7 +7,7 @@
       "summary": "No edges and no gaps. Cheapest buildings, widest recipe access.",
       "traits": [
         { "name": "Adaptable", "effect": "Ignore the first terrain effort penalty each round." },
-        { "name": "Builders", "effect": "All housing costs 1 less of its bulkiest material." }
+        { "name": "Builders", "effect": "All housing costs 1 less of its heaviest material." }
       ],
       "foodPreference": [], "terrainComfort": ["grassland", "forest", "hills"],
       "strength": { "base": 3, "note": "The middle of every scale, this one included - a human wins no fight on build alone." },

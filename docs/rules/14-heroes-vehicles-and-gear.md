@@ -23,7 +23,7 @@ Strength is for battle only. What a figure carries is its **Burden**: the kilogr
 3. A figure may not take up an item that would take its Burden below 0: load the thing onto a vehicle, hand it to someone with room, or leave it where it lies.
 4. A bag adds 2 kg to the Burden and a satchel 4; a Weightless Hand enchantment adds 10.
 
-Commodities in transit are cargo and measured in bulk, not mass; mana weighs nothing, though the talisman holding it does. A figure with no card starts with its people's Burden ([People, food and unrest](07-people.md)).
+Commodities in transit are cargo, weighed in the same kilograms, and count against the vehicle's hold rather than a figure's Burden; mana weighs nothing, though the talisman holding it does. A figure with no card starts with its people's Burden ([People, food and unrest](07-people.md)).
 
 ## Health and strength at nothing
 
@@ -66,9 +66,9 @@ When a thing goes into a slot, set the pip on the wear ladder beside it to the *
 
 {{fig:plate:vehicle-veh-01,plate:vehicle-veh-05,plate:vehicle-veh-07,plate:vehicle-veh-11,plate:vehicle-veh-13,plate:vehicle-veh-17|One vehicle of each mode: train, ship, caravan, mount, sled and airship}}
 
-A vehicle card is a specific machine — a named engine, a ship with a history, a horse — and it runs on the rules of its **mode**: the capacity, pace, needs, fuel and upkeep in [Trade and the market](09-trade-and-the-market.md) and [The map and travel](08-the-map-and-travel.md). The card prints three numbers, **H** the hull, **P** its pace and **C** the bulk its hold takes, and a quirk, and where the card and the mode differ the card wins. Every vehicle is in Annex II, *Vehicles*.
+A vehicle card is a specific machine — a named engine, a ship with a history, a horse — and it runs on the rules of its **mode**: the capacity, pace, needs, fuel and upkeep in [Trade and the market](09-trade-and-the-market.md) and [The map and travel](08-the-map-and-travel.md). The card prints three numbers, **H** the hull, **P** its pace and **CG** the kilograms its hold carries, and a quirk, and where the card and the mode differ the card wins. Every vehicle is in Annex II, *Vehicles*.
 
-{{fig:card:VEH-04|margin|Gullwing's card: H the hull, P its pace, C the bulk its hold takes, and a quirk}}
+{{fig:card:VEH-04|margin|Gullwing's card: H the hull, P its pace, CG the kilograms its hold carries, and a quirk}}
 
 A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a barge at a dock, a ship at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
 
@@ -79,7 +79,7 @@ A vehicle is built at the building its mode names — a cart or a sled at a carp
 {{fig:plate:event-storms|third|Storms at sea; damage walks the hull down, and at 0 the cargo spills on the hex}}
 
 1. **Deal it a player board of its own.** The card goes in the IN PLAY recess and the hull on the H track, set from the H box.
-2. **Its cargo and its modifications lie in the {{playerboard.slots[id=kit].count}} kit slots.** C is how much bulk the hold takes; there is no token for it — the cargo is what is in the slots.
+2. **Its cargo and its modifications lie in the {{playerboard.slots[id=kit].count}} kit slots.** CG is how many kilograms the hold carries, coin and goods together; there is no token for it — the cargo is what is in the slots.
 3. **It moves as its mode**, one leg a round, rolling for discovery where it stops, and it may carry figures where its card says.
 4. **Damage** from a fight, a hazard or an event walks the hull down. It is repaired at any settlement of town rank or better, 1 rung a round for 5 coin a rung; an engineer character mends one free.
 5. **At 0 hull it is wrecked.** It spills its cargo on the hex, and salvage belongs to whoever reaches it first. Its fittings are salvaged on a d6 of 5 or more, one roll each; an enchantment never survives.

@@ -116,7 +116,7 @@ turns a successful trip into a logistics problem. A strength-3 figure shoulders 
 they could carry 360 coin and nothing else; the 60 they start with is a kilogram and a half,
 a rounding error against a blade. The weight only bites at the moment it should: a party
 that has just sold a hold of jewellery has to work out how the money is getting home, and
-the answer is a strongbox on a wagon, which is **cargo**, measured in bulk and stealable
+the answer is a strongbox on a wagon, which is **cargo**, weighed against the hold on the same scale and stealable
 like any other cargo on the road. A fortune is heavy. Full rules in
 `rules.json → carrying.coin`.
 

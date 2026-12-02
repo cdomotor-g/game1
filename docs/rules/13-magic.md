@@ -10,7 +10,7 @@ Magic is small and it is economic. Mana comes out of dead monsters, is held in a
 
 {{fig:plate:people-elf|margin|An elf holds mana in the body; everyone else needs a talisman}}
 
-Mana is not a commodity. It has no bulk, sits in no stockpile and goes in no crate. It is **held**, and it is counted on the M track of the player board whose card holds it ([On the table](02-on-the-table.md)).
+Mana is not a commodity. It weighs nothing, sits in no stockpile and goes in no crate. It is **held**, and it is counted on the M track of the player board whose card holds it ([On the table](02-on-the-table.md)).
 
 - **Gained.** Slaying a monster yields mana of its element: the lesser of the monster's Y and one roll of the purple die, split among the characters who fought ([Monsters and battle](12-battle.md)). Some quests and hoards give mana outright, at the number they name, with no die.
 - **Held.** Mana lives in a body that can hold it — an elf holds up to {{peoples.peoples[id=elf].manaStorage.innate}}, and a few characters print an M of their own — or in a **talisman** in a kit slot. Your M track may climb to the M on your card plus the M of every talisman in your slots, and no higher. Mana you gain with nowhere to hold it blows away at the end of the round.
@@ -75,7 +75,7 @@ There are {{count:arcana.enchantments.cards}} enchantments for buildings, tools,
 
 {{fig:plate:event-ley-surge|third|A ley surge; the crystal and the herbs are goods, and are priced and stolen as goods}}
 
-Two arcane commodities feed the trade, and unlike mana they are goods: stored, carried in bulk, priced and stolen.
+Two arcane commodities feed the trade, and unlike mana they are goods: stored, carried by weight, priced and stolen.
 
 - **Mana crystal** is mined from a mana vein, the scarcest deposit on the board (survey difficulty {{deposits.deposits[id=mana-vein].surveyDifficulty}}). Its holder may shatter one for 2 mana of any one element, held at once or lost; mana never freezes back into crystal. Elves will not mine it.
 - **Arcane herbs, moon blossom, ember root and frost lichen** are foraged and gathered. Forage needs nothing at all and finds an arcane herb on a 6; Harvest Arcane Herbs needs a knife on forest, marsh or mountain, and an elf takes two. Moon blossom opens only after dark and is picked on a night leg.

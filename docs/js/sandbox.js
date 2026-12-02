@@ -32,7 +32,7 @@
   function stats(s) {
     const score = Engine.score(s);
     const cap = Engine.capacity(s);
-    const used = Engine.usedSlots(s);
+    const used = Engine.usedKg(s);
     const stat = (label, value, alert) =>
       el('div.stat' + (alert ? '.alert' : ''), [el('div.stat-label', label), el('div.stat-value', String(value))]);
 
@@ -309,7 +309,7 @@
         foodHeld < foodNeed ? el('p.hint.bad', `${foodNeed - foodHeld} short — that is ${foodNeed - foodHeld} unrest.`) : null,
       ]),
       el('div.panel', [
-        el('h3', 'Stockpile', el('span.count', `${Math.round(Engine.usedSlots(s))}/${Engine.capacity(s)} slots`)),
+        el('h3', 'Stockpile', el('span.count', `${UI.kg(Math.round(Engine.usedKg(s)))} of ${UI.kg(Engine.capacity(s))}`)),
         stockRows.length ? el('div.stock', stockRows) : el('p.empty', 'Empty.'),
       ]),
       s.pending.length ? el('div.panel', [

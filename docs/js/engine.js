@@ -160,17 +160,19 @@
     state.stock[id] = (state.stock[id] || 0) + qty;
   }
 
-  function usedSlots(state) {
-    let bulk = 0;
+  /** Kilograms in the stockpile: every unit at its own massKg. Coin in a town takes no room. */
+  function usedKg(state) {
+    let kg = 0;
     for (const id in state.stock) {
       const c = D.byId.commodity.get(id);
-      bulk += (c ? c.bulk : 1) * state.stock[id];
+      kg += (c ? c.massKg : 0) * state.stock[id];
     }
-    return bulk;
+    return kg;
   }
 
+  /** Kilograms the town can store: its free allowance plus every building's storage. */
   function capacity(state) {
-    let cap = R.storage.stockpileFreeSlotsPerTown;
+    let cap = R.storage.stockpileFreeKgPerTown;
     for (const b of state.buildings) {
       const def = D.byId.building.get(b.id);
       if (def && def.storage) cap += def.storage;
@@ -459,12 +461,12 @@
     return null;
   }
 
-  /** Humans: "Builders" — housing costs 1 less of its bulkiest material. */
+  /** Humans: "Builders" — housing costs 1 less of its heaviest material. */
   function housingDiscount(state, def) {
     const cost = (def.cost || []).map((c) => ({ ...c }));
     if (state.peopleId !== 'human' || def.category !== 'housing' || !cost.length) return cost;
     const bulkiest = cost.slice().sort((a, b) =>
-      (D.byId.commodity.get(b.commodity)?.bulk || 1) * b.qty - (D.byId.commodity.get(a.commodity)?.bulk || 1) * a.qty
+      (D.byId.commodity.get(b.commodity)?.massKg || 1) * b.qty - (D.byId.commodity.get(a.commodity)?.massKg || 1) * a.qty
     )[0];
     bulkiest.qty = Math.max(1, bulkiest.qty - 1);
     return cost;
@@ -1197,7 +1199,7 @@
   function feedingPhase(state) {
     feed(state);
 
-    const over = usedSlots(state) - capacity(state);
+    const over = usedKg(state) - capacity(state);
     if (over > 0) {
       const sorted = Object.keys(state.stock).sort(
         (a, b) => D.valueDensity(D.byId.commodity.get(a)) - D.valueDensity(D.byId.commodity.get(b))
@@ -1206,9 +1208,9 @@
       for (const id of sorted) {
         if (toShed <= 0) break;
         const c = D.byId.commodity.get(id);
-        const units = Math.min(state.stock[id], Math.ceil(toShed / c.bulk));
+        const units = Math.min(state.stock[id], Math.ceil(toShed / c.massKg));
         take(state, id, units);
-        toShed -= units * c.bulk;
+        toShed -= units * c.massKg;
         log(state, 'bad', `No room: ${units} ${c.name} lost to the weather.`);
       }
     }
@@ -1420,7 +1422,7 @@
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
-    score, raiseUnrest, usedSlots, capacity, remainingEffort, findTool, ownedBuilding,
+    score, raiseUnrest, usedKg, capacity, remainingEffort, findTool, ownedBuilding,
     toolMax,
     deedsToReach, addDeeds, questDeeds, canAccept,
     drink, sober, test, thirstAfterRound, hungerAfterRound, eat,

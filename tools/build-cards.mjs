@@ -59,6 +59,7 @@ import { loadPorts } from './lib/ports.mjs';
 import { cardsOfDeck } from './lib/decks.mjs';
 import { tileSubjects } from './lib/tiles.mjs';
 import { cardsOfDeck as mintCardsOfDeck } from './lib/mint.mjs';
+import { kg, kgShort } from './lib/kg.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -948,11 +949,11 @@ for (const v of vehicles) {
   specs.push({
     code: v.cardCode, name: v.name, portrait: render,
     kicker: v.mode === 'mounted' ? 'horse' : v.mode,
-    desc: `Vehicle card: ${v.name} (${v.mode}). Hull ${v.hull}, ${v.cargoCapacity} bulk of hold.`,
+    desc: `Vehicle card: ${v.name} (${v.mode}). Hull ${v.hull}, a hold of ${kg(v.cargoCapacity)}.`,
     /* A hull's damage is its HEALTH, on the same letter and the same column a
        character's is: a vehicle in play is dealt a player board of its own and
        run like anybody else (data/playerboard.json). There is no V any more. */
-    stats: [...startStrip({ ...v.start, health: v.hull }), cell('cargo', v.cargoCapacity, 'slate')],
+    stats: [...startStrip({ ...v.start, health: v.hull }), cell('cargo', kgShort(v.cargoCapacity), 'slate')],
     facts: [v.quirk],
     story: v.story,
   });
@@ -1192,7 +1193,7 @@ for (const b of buildings) {
     cell('rounds', b.minRounds, 'soot-tint-12'),
     lodging ? cell('lodging', lodging, 'ochre') : null,
     b.workerSlots ? cell('jobs', b.workerSlots, 'verdigris') : null,
-    b.storage ? cell('goods', b.storage, 'oxide') : null,
+    b.storage ? cell('goods', kgShort(b.storage), 'oxide') : null,
     b.victoryPoints ? cell('victory', b.victoryPoints, 'bruise') : null,
   ].filter(Boolean);
 

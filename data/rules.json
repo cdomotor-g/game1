@@ -111,12 +111,12 @@
   },
 
   "storage": {
-    "stockpileFreeSlotsPerTown": 20,
-    "warehouseSlotsEach": 12,
-    "granarySlotsEach": 10,
+    "stockpileFreeKgPerTown": 1000,
+    "warehouseKgEach": 1200,
+    "granaryKgEach": 1000,
     "granaryAcceptsOnly": ["food", "drink"],
-    "overflowRule": "Commodities above capacity spoil at the end of the Feeding phase: lose half, rounded up.",
-    "notes": "Bulk values on commodities are slot costs. One slot holds one bulk point."
+    "overflowRule": "Commodities over the town's storage spoil at the end of the Feeding phase: lose half the kilograms over, rounded up to whole units, the cheapest per kilogram first.",
+    "notes": "Storage is kilograms, the same kilograms a commodity's massKg and a figure's Burden count. A stockpile holds what its free allowance and its buildings add up to; coin in a town takes no room."
   },
 
   "market": {
@@ -169,7 +169,7 @@
   },
 
   "carrying": {
-    "$comment": "What a figure carries on its own back, in kilograms, and the number that counts it down. It is BURDEN: the kilograms a figure can still take on. Its card prints the figure it starts with, the player board has a track for it, and a token walks DOWN it as things are picked up and back UP as they are put down. Strength has nothing to do with it any more - strength is for battle only (conflict.strength) - so a strong figure is not a strong porter unless its card says so.\n\nMass and bulk are two different measures and never mix: bulk is a commodity's storage-slot and shipping cost (commodities.json, transport.json), mass is what one item weighs (items.json massKg). Cargo in a cart is bulk; the axe on your shoulder is mass.",
+    "$comment": "What a figure carries on its own back, in kilograms, and the number that counts it down. It is BURDEN: the kilograms a figure can still take on. Its card prints the figure it starts with, the player board has a track for it, and a token walks DOWN it as things are picked up and back UP as they are put down. Strength has nothing to do with it any more - strength is for battle only (conflict.strength) - so a strong figure is not a strong porter unless its card says so.\n\nThere is one measure of weight in the game, the kilogram. A commodity's massKg, an item's massKg, a coin's 25 g, a stockpile's room, a cart's hold and a figure's Burden are all kilograms, and they add together without a conversion.",
     "unit": "kg",
     "track": "burden",
     "$scaleNote": "Burden is a printed kilogram figure on every card, 0 to the board's ceiling of 20 (playerboard.json), and the figures on the cards that existed before burden had a track were each a strength times three, which is where a character's number started from. A figure with no card of its own - a worker, a soldier, a hireling - starts with the burden of its people (peoples.json burden.base).",
@@ -181,9 +181,9 @@
       "massKgEach": "rules.currency.massKgEach",
       "perKg": 40,
       "counts": "Against the same limit as everything else. Total what the figure is wearing, wielding, stowing and carrying in its purse.",
-      "elsewhere": "Coin in a strongbox on a wagon is cargo like any other and is measured in bulk, not on a figure's back. Coin left in a town is not being carried by anybody."
+      "elsewhere": "Coin on a vehicle or in a trader's pack is cargo and weighs the same: perKg to the kilogram, counted against the hold. Coin left in a town is not being carried by anybody and takes no stockpile room."
     },
-    "notCarried": ["Commodities in transit, which travel by transport mode and are measured in bulk.", "Mana, in the body or in a talisman - the talisman itself has mass, its charge does not."],
+    "notCarried": ["Commodities in transit, which travel by transport mode and count against the hold's kilograms, not a figure's Burden.", "Mana, in the body or in a talisman - the talisman itself has mass, its charge does not."],
     "onZeroHealth": "A figure carried to a settlement at 0 health loses everything it was carrying on the way.",
     "notes": "Burden has had three lives: a bar up the right edge of every card, then nothing at all while strength swallowed it, and now a track again. It came back because a limit that is only a sum at the table is a sum nobody does, and a token that walks down as the pack fills is one everybody can see."
   },

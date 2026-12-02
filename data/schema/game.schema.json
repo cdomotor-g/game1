@@ -19,13 +19,13 @@
     },
     "commodity": {
       "type": "object",
-      "required": ["id", "name", "category", "unit", "bulk", "baseValue"],
+      "required": ["id", "name", "category", "unit", "massKg", "baseValue"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "type": "string" },
         "category": { "$ref": "#/$defs/id", "description": "Must match an entry in commodities.categories." },
         "unit": { "type": "string", "description": "What one point of this commodity looks like on the table: a sack, a barrel, a head." },
-        "bulk": { "type": "number", "description": "Storage slots consumed per unit. Also the capacity cost when shipped." },
+        "massKg": { "type": "number", "description": "What one unit weighs, in kilograms. It is what the unit costs to store and to ship: stockpiles and holds are measured in kilograms." },
         "baseValue": { "type": "number", "description": "Coin value at price band 1.0, before the market spread." },
         "perishRounds": { "type": "integer", "description": "Rounds before it spoils outside a granary. Omit for imperishable." },
         "tags": { "type": "array", "items": { "type": "string" } },
@@ -268,7 +268,7 @@
         "cardCode": { "$ref": "#/$defs/cardCode" },
         "name": { "type": "string" },
         "mode": { "type": "string", "description": "A transport.json mode id, or 'mounted' for horses." },
-        "cargoCapacity": { "type": "integer", "description": "The C box of the card's summary strip: the bulk of the hold." },
+        "cargoCapacity": { "type": "integer", "description": "The CG box of the card's summary strip: what the hold carries, in kilograms." },
         "hull": { "type": "integer", "description": "The H box on the card, walked on the HEALTH track of the vehicle own player board - a vehicle in play is dealt one and run like a player who is not a person. At zero it is wrecked and the cargo spills." },
         "quirk": { "type": "string", "description": "The one rule that makes this vehicle itself." },
         "story": { "type": "string" }

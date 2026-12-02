@@ -265,4 +265,4 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The rule.** A trader starts for home on whatever the pack holds. For every day of the road home that the pack cannot feed, add 1 unrest to the trader's home town in the Feeding phase of the night they reach it.
 
-**The data.** A `shortMealUnrest` of 1 beside `mealsPerDay` in `transport.json`; the chapter reads it as a token. Not adopted: it wants the designer's say on whether hunger on the road should cost unrest at home or a worker.
+**The data.** A `shortMealUnrest` of 1 beside the trader's meal rate in `transport.json`; the chapter reads it as a token. **Not needed.** When weight went to kilograms the trader began packing the food for the whole trip, there and back, before setting out (`transport.json trader`), so a trader is never stranded for want of meals and this rule has nothing left to do.

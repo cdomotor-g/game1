@@ -7,7 +7,7 @@ this project uses, and the ones it deliberately does not.
 ## The core distinction
 
 **Commodity** — a storable, tradeable good that sits in a stockpile and takes up
-storage slots. Logs, grain, steel, wine, gems. If it can be put in a warehouse, moved
+its weight in kilograms of room. Logs, grain, steel, wine, gems. If it can be put in a warehouse, moved
 by cart, sold at a market or stolen by an event card, it is a commodity. Defined in
 `data/commodities.json`.
 
@@ -93,9 +93,8 @@ waterside on fresh. A building says which with `waterside` (a requirement) or
 A building is finished when its track is full *and* its minimum-rounds floor has
 passed, so no amount of effort finishes a manor in one round.
 
-**Bulk** — the storage slot cost of one unit of a commodity, and the capacity it eats
-when shipped. Logs are bulk 2, gems are bulk 0.5. Bulk is why raw materials are worth
-processing before moving them. Bulk is *not* mass: see **Mass**.
+**Bulk** — retired. Commodities used to cost "bulk points" to store and ship, beside the
+kilograms that figures carried. Now everything is kilograms: see **Mass**.
 
 **Day leg / night leg** — one round's movement for a figure, party or vehicle. The
 day leg is free; the night leg needs a lit torch or lantern, is slower, and makes the
@@ -117,11 +116,10 @@ merchant, soldier, hero.
 **Job** — a runnable instance of a recipe. The recipe is the rule; the job is you,
 this round, at this site, with these tools.
 
-**Mass** — what one item weighs, in kilograms — `massKg` in `data/items.json`. Mass
-is the cost of carrying a thing on a back; **bulk** is the cost of storing and shipping
-a commodity. They measure different things for different components and never convert
-into each other: cargo in a cart is bulk, the axe on your shoulder is mass. A commodity
-has bulk and no mass; an item has mass and no bulk.
+**Mass** — what a thing weighs, in kilograms: `massKg` on every item (`data/items.json`)
+and on every commodity's unit (`data/commodities.json`). It is the one scale of weight in
+the game. A figure's Burden, a stockpile's room, a cart's hold and a coin (25 g, forty to
+the kilogram) are all on it, so a load is just its weights added up.
 
 **Mana** — the arcane charge a slain monster yields, element-matched. Not a commodity:
 no bulk, no stockpile, no crate. It lives in bodies (rarely) and in talismans, and it
@@ -154,7 +152,7 @@ plain workers cannot run.
 **Spread** — the cut the board takes when you trade with the market rather than with
 another player. A trading house or a merchant removes it.
 
-**Stockpile** — a town's held commodities, limited by storage slots.
+**Stockpile** — a town's held commodities, limited by its room in kilograms.
 
 **Strength** — one number doing the whole job of an arm: what a figure swings with
 (the attacker *subtracts* their own strength from the number they need) and what a

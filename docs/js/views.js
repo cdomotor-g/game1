@@ -207,7 +207,7 @@
         c.notes || c.summary || `${UI.plural(D.producersOf(c.id).length, 'way')} to make it, ${UI.plural(D.consumersOf(c.id).length, 'use')}.`,
         [
           pill(`${c.baseValue}${R.currency.symbol}`, 'accent'),
-          pill(`bulk ${c.bulk}`),
+          pill(UI.kg(c.massKg)),
           pill(`tier ${D.tierOf(c.id)}`),
           c.pricing ? pill(D.byId.pricing.get(c.pricing)?.name || c.pricing) : null,
           c.perishRounds ? pill(`perishes ${c.perishRounds}r`, 'warn') : null,
@@ -271,7 +271,7 @@
           pill(`${b.buildPoints} pts`, 'accent'),
           b.workerSlots ? pill(`${b.workerSlots} slots`) : null,
           b.housing ? pill(`+${b.housing} workers`, 'good') : null,
-          b.storage ? pill(`${b.storage} storage`) : null,
+          b.storage ? pill(`${UI.kg(b.storage)} storage`) : null,
           b.tier ? pill(`T${b.tier}`) : null,
         ].filter(Boolean),
         () => open('building', b.id)
@@ -412,7 +412,7 @@
 
   views.transport = function () {
     return el('div', [
-      pageHead('Transport & trade', 'Capacity is in bulk points, speed in tiles per round. The packaging travels with the cargo and comes back with the empty vehicle.'),
+      pageHead('Transport & trade', 'Capacity is kilograms, speed in tiles per round. The packaging travels with the cargo and comes back with the empty vehicle.'),
       el('div.table-wrap', el('div.panel', el('table', [
         el('thead', el('tr', [
           el('th', 'Mode'), el('th.num', 'Capacity'), el('th.num', 'Pace'), el('th', 'Needs'),
@@ -421,7 +421,7 @@
         el('tbody', D.modes.map((m) =>
           el('tr', { style: 'cursor:pointer', onclick: () => open('mode', m.id) }, [
             el('td', [el('strong', m.name), el('div.card-sub', m.summary)]),
-            el('td.num', String(m.capacity)),
+            el('td.num', UI.kg(m.capacity)),
             el('td.num', String(travelOf(m)?.pace ?? '—')),
             el('td', m.requires === 'none' ? '—' : D.name('building', m.requires) || m.requires),
             el('td.num', m.buyCost ? `${m.buyCost}${R.currency.symbol}` : '—'),
@@ -1044,7 +1044,7 @@
         el('h4', 'Numbers'),
         el('div.deflist', [
           el('dt', 'Unit'), el('dd', c.unit),
-          el('dt', 'Bulk'), el('dd', String(c.bulk)),
+          el('dt', 'Weight'), el('dd', `${UI.kg(c.massKg)} a ${c.unit}`),
           el('dt', 'Base value'), el('dd', `${c.baseValue}${R.currency.symbol}`),
           el('dt', 'Value / slot'), el('dd', D.valueDensity(c).toFixed(1)),
           el('dt', 'Chain tier'), el('dd', String(D.tierOf(c.id))),
@@ -1365,7 +1365,7 @@
         el('div.deflist', [
           el('dt', 'Hull'), el('dd', `${v.hull} — the H of its summary strip, walked on the health track of its own player board`),
           el('dt', 'Pace'), el('dd', `${v.start.pace} — the P its board's pace track is set to every round; each hex takes what its ground costs a ${(D.name('mode', v.mode) || v.mode).toLowerCase()}`),
-          el('dt', 'Cargo'), el('dd', `${v.cargoCapacity} bulk — capacity bar, right edge`),
+          el('dt', 'Cargo'), el('dd', `${UI.kg(v.cargoCapacity)} — the CG box on the card`),
         ]),
         el('p.prose', `A vehicle whose damage bar fills is wrecked: cargo spills onto the hex, and salvage is whoever reaches it first.`),
       ]),
@@ -1506,7 +1506,7 @@
       el('section', [
         el('h4', 'Numbers'),
         el('div.deflist', [
-          el('dt', 'Capacity'), el('dd', `${m.capacity} bulk`),
+          el('dt', 'Capacity'), el('dd', UI.kg(m.capacity)),
           el('dt', 'Pace'), el('dd', travelOf(m) ? `${travelOf(m).pace}${travelOf(m).road ? ', a road hex costs 1' : ''}${m.travels ? ` (travels ${travelOf(m).name.toLowerCase()})` : ''}` : '—'),
           el('dt', 'Needs'), el('dd', m.requires === 'none' ? '—' : D.name('building', m.requires) || m.requires),
           el('dt', 'Loading'), el('dd', `${m.effortToLoad}h`),

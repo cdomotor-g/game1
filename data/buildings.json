@@ -5,7 +5,7 @@
     { "id": "housing", "name": "Housing", "summary": "Brings workers into a town." },
     { "id": "extraction", "name": "Extraction", "summary": "Sits on a terrain feature or deposit and pulls raw commodities out of it." },
     { "id": "production", "name": "Production", "summary": "Turns commodities into other commodities." },
-    { "id": "storage", "name": "Storage", "summary": "Adds slots to a town's stockpile." },
+    { "id": "storage", "name": "Storage", "summary": "Adds room, in kilograms, to a town's stockpile." },
     { "id": "civic", "name": "Civic", "summary": "Trade, order and the machinery of a town." },
     { "id": "military", "name": "Military", "summary": "Raising, housing and hiding behind soldiers." },
     { "id": "arcane", "name": "Arcane", "summary": "Where the strange work happens." },
@@ -47,7 +47,7 @@
       "summary": "Lets you fell trees on any forest tile within 1 tile, and stores logs on site.",
       "story": "A saw pit, a bunkhouse and a road of churned mud running back to town. It moves every few seasons, always deeper in, and the stumps behind it map every year it has worked.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 6, "minRounds": 1, "yard": "works",
-      "workerSlots": 3, "storage": 4, "terrain": ["forest"]
+      "workerSlots": 3, "storage": 400, "terrain": ["forest"]
     },
     {
       "id": "quarry", "name": "Quarry", "cardCode": "BLD-06", "category": "extraction", "tier": 1,
@@ -258,17 +258,17 @@
 
     {
       "id": "warehouse", "name": "Warehouse", "shortName": "Stores", "cardCode": "BLD-35", "category": "storage", "tier": 2,
-      "summary": "Twelve storage slots for anything. A prime target for thieves.",
+      "summary": "Twelve hundred kilograms of room for anything. A prime target for thieves.",
       "story": "Twelve bays, a strong door and a ledger nailed by the entrance. It will hold anything at all, which is exactly why it is the first place a thief asks after.",
       "cost": [{ "commodity": "lumber", "qty": 5 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 12, "minRounds": 2, "yard": "yard",
-      "workerSlots": 1, "storage": 12, "theftTarget": true
+      "workerSlots": 1, "storage": 1200, "theftTarget": true
     },
     {
       "id": "granary", "name": "Granary", "cardCode": "BLD-36", "category": "storage", "tier": 1,
-      "summary": "Ten slots for food and drink only - and food inside it does not perish.",
+      "summary": "A thousand kilograms of room for food and drink only - and food inside it spoils less.",
       "story": "Raised on staddle stones, floor swept, dry and dark and shut against the weather. What goes in comes out the same the following spring, and that is the whole trick of it.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "yard",
-      "workerSlots": 1, "storage": 10, "storageFilter": ["food", "drink"], "theftTarget": true,
+      "workerSlots": 1, "storage": 1000, "storageFilter": ["food", "drink"], "theftTarget": true,
       "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of."
     },
 
@@ -292,7 +292,7 @@
       "summary": "Founds a town on a tile and marks its stockpile. One per town, always the first thing placed.",
       "story": "A room, a table and a locked chest, and the first thing anybody sets down. Everything else on the tile is measured from its door, including how much the town thinks of itself.",
       "cost": [{ "commodity": "logs", "qty": 4 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
-      "workerSlots": 1, "storage": 6, "unique": "per-town"
+      "workerSlots": 1, "storage": 600, "unique": "per-town"
     },
     {
       "id": "guildhall", "name": "Guildhall", "shortName": "Guild", "cardCode": "BLD-40", "category": "civic", "tier": 3,

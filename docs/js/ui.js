@@ -52,6 +52,12 @@
     return String(id).split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   }
 
+  /** A weight, always in kilograms, with thousands grouped: 400 kg, 2,400 kg, 60,000 kg. */
+  function kg(n) {
+    const v = Math.round(n * 1000) / 1000;
+    return `${v.toLocaleString('en-GB')} kg`;
+  }
+
   function plural(n, one, many) {
     return `${n} ${n === 1 ? one : many || one + 's'}`;
   }
@@ -76,5 +82,5 @@
     return el('div.bar' + (extraClass ? '.' + extraClass : ''), [el('span', { style: `width:${pct}%` })]);
   }
 
-  global.UI = { el, clear, append, titleize, plural, matches, pill, bar };
+  global.UI = { el, clear, append, titleize, plural, kg, matches, pill, bar };
 })(window);

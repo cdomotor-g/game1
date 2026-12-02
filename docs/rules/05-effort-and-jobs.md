@@ -193,16 +193,16 @@ Turn the tile face up. From then on it is a site, it houses whoever it houses, a
 
 ## Storage and overflow
 
-Every commodity has a bulk, and bulk is what it costs to store: one slot holds one point of bulk. Logs are bulk {{commodities.commodities[id=logs].bulk}}, lumber is bulk {{commodities.commodities[id=lumber].bulk}}, gems are bulk {{commodities.commodities[id=gems].bulk}}. Bulk is why raw goods are worth processing before they are stored or moved. Tools and items have no bulk: they are owned, not stored, and take no slot.
+Storage is kilograms. Every unit of a commodity has a weight, and that weight is what it costs to store: a load of logs is {{kg:commodities.commodities[id=logs].massKg}}, a bundle of lumber {{kg:commodities.commodities[id=lumber].massKg}}, a pouch of gems {{kg:commodities.commodities[id=gems].massKg}}. Weight is why raw goods are worth processing before they are stored or moved. Tools and items are owned, not stored, and take no room in a stockpile; coin in a town takes none either.
 
 {{fig:plate:tile-granary|margin|Food and drink only, and a perishable stack inside reads the spoil strip a row kinder.}}
 
-A town's stockpile is one pool of slots. It starts with {{rules.storage.stockpileFreeSlotsPerTown}} free slots and {{buildings.buildings[id=town-hall].storage}} more from its town hall, and buildings add to it:
+A town's stockpile is one pool, counted in kilograms. It starts with {{kg:rules.storage.stockpileFreeKgPerTown}} of room and {{kg:buildings.buildings[id=town-hall].storage}} more in its town hall, and buildings add to it:
 
-| Building | Slots | Holds |
+| Building | Room | Holds |
 | --- | --- | --- |
-| Warehouse | {{rules.storage.warehouseSlotsEach}} | anything |
-| Granary | {{rules.storage.granarySlotsEach}} | food and drink only; a perishable stack in it reads one row up the spoil strip |
-| Lumber camp | {{buildings.buildings[id=lumber-camp].storage}} | logs, on site |
+| Warehouse | {{kg:rules.storage.warehouseKgEach}} | anything |
+| Granary | {{kg:rules.storage.granaryKgEach}} | food and drink only; a perishable stack in it reads one row up the spoil strip |
+| Lumber camp | {{kg:buildings.buildings[id=lumber-camp].storage}} | logs, on site |
 
-**Overflow.** At the end of the Feeding phase, whatever is above the town's capacity spoils: lose half of it, rounded up. A perishable stack outside a granary also rolls the spoil die in that same phase — see [Trade and the market](09-trade-and-the-market.md).
+**Overflow.** At the end of the Feeding phase, whatever weight is over the town's room spoils: lose half of the kilograms over, rounded up to whole units, the cheapest goods for their weight first. A perishable stack outside a granary also rolls the spoil die in that same phase — see [Trade and the market](09-trade-and-the-market.md).
