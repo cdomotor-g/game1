@@ -9532,6 +9532,7 @@ window.GAME_DATA = {
           {
             "type": "price",
             "op": "band",
+            "rounds": 3,
             "value": -2,
             "family": "one-of-yours",
             "target": "drawer",
@@ -9555,6 +9556,7 @@ window.GAME_DATA = {
           {
             "type": "movement",
             "op": "toll",
+            "rounds": 3,
             "value": 5,
             "target": "region",
             "text": "5 coin per cargo token entering or leaving the region by road, for 3 rounds. Pay, or go round."

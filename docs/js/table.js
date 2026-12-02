@@ -30,6 +30,7 @@
   const D = global.GameData;
   const R = D.rules;
   const E = global.Engine;
+  const TE = global.TableEvents;
 
   /* The engine's own dice, reached through a town it deals for us. One stream
      for the whole table, so the seed replays everything at once. */
@@ -74,6 +75,10 @@
       seats: [],
       offers: [],
       nextOffer: 1,
+      holds: [],   // movement blocks and slowings an event card put on the roads
+      tolls: [],   // tolls an event card put on a place
+      roads: {},   // a route's laid road, one slot a hex, the seat that owns it
+
       log: [],
       gaps: [],
     };
@@ -174,7 +179,10 @@
     const applied = (fx) => (fx.type === 'effort' && (fx.target === 'all-workers' || fx.target === 'workers-on-terrain')) ||
       (fx.type === 'crop' && (fx.op === 'advance' || fx.op === 'pause')) || (fx.type === 'price' && fx.op === 'shift' && fx.family) ||
       (fx.type === 'commodity-loss' && fx.op === 'coin-per-building');
-    const skipped = (card.effects || []).filter((fx) => !applied(fx));
+    const handled = TE.resolve(t, card, {
+      drawerIndex: i, hit, reach, note: (x) => note(t, x), gap: (seat, kind, text) => gap(t, seat, kind, text),
+    });
+    const skipped = (card.effects || []).filter((fx) => !applied(fx) && !handled.includes(fx));
     if (skipped.length) {
       gap(t, i, 'engine', `${card.name}: the engine does not yet apply ${skipped.map((fx) => `${fx.type}/${fx.op || fx.target || '?'}`).join(', ')}, so the table must ("${card.text}").`);
     }
@@ -224,6 +232,7 @@
    *                       `at` set, the trader's pack trades at that place's
    *   trip {to, mode, load}  send a trader with cargo to another place
    *   return              the trader sets off for home
+   *   lay {route, hex}    lay one hex of road (Lay Roadbed) on a route, hex 1 being the end the route is written from
 
    *   buy-tool {id, size} / craft-tool {id, size}
    *   train {id}          train a specialist
@@ -248,6 +257,7 @@
         break;
       case 'trip': ok = setOut(t, i, action); break;
       case 'return': ok = setHome(t, i); break;
+      case 'lay': ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); break;
       case 'buy-tool': ok = E.buyTool(town, action.id, action.size); break;
       case 'craft-tool': ok = E.craftTool(town, action.id, action.size); break;
       case 'train': ok = E.trainSpecialist(town, action.id); break;
@@ -360,21 +370,32 @@
    * pace may be entered as the whole of a leg begun with a full track. Returns
    * null where the mode cannot cross a hex of the ground at all.
    */
-  function legsFor(routeId, modeId, fromPlace) {
+  function planLegs(routeId, modeId, fromPlace, roads) {
     const route = D.raw.places.routes.find((r) => r.id === routeId);
     const tm = transportMode(modeId);
     const move = D.raw.travel.modes.list.find((m) => m.id === ((tm && tm.travels) || modeId));
     if (!route || !move) return null;
-    const ground = fromPlace && route.between[0] !== fromPlace ? route.ground.slice().reverse() : route.ground;
+    const order = route.ground.map((_, k) => k);
+    if (fromPlace && route.between[0] !== fromPlace) order.reverse();
     const pace = move.pace;
-    let legs = 1, left = pace;
-    for (const g of ground) {
-      const cost = move.hexCost[g];
+    const legs = [[]];
+    let left = pace;
+    for (const h of order) {
+      /* A hex with a road on it costs the mode's road cost whatever lies under
+         it - for a mode that has one (travel.json: "road"). */
+      const laid = roads && roads[h] !== null && roads[h] !== undefined && move.road !== undefined;
+      const cost = laid ? move.road : move.hexCost[route.ground[h]];
       if (cost === null || cost === undefined) return null;
-      if (left < cost && left < pace) { legs += 1; left = pace; }
+      if (left < cost && left < pace) { legs.push([]); left = pace; }
+      legs[legs.length - 1].push(h);
       left = Math.max(0, left - cost);
     }
     return legs;
+  }
+
+  function legsFor(routeId, modeId, fromPlace, roads) {
+    const plan = planLegs(routeId, modeId, fromPlace, roads);
+    return plan === null ? null : plan.length;
   }
 
   function routeBetween(a, b) {
@@ -402,8 +423,11 @@
     const mode = transportMode(a.mode || 'porter');
     if (!mode) return bad(town, r, `No such mode: ${a.mode}.`);
     if (mode.requires !== 'none') return bad(town, r, `A ${mode.name} needs a ${mode.requires}, and a town cannot build one yet.`);
-    const legs = legsFor(route.id, mode.id, s.place);
-    if (legs === null) return bad(town, r, `A ${mode.name} cannot cross that ground.`);
+    const stop = TE.stoppedBy(t, mode.id, route);
+    if (stop) return bad(town, r, `A ${mode.name} cannot set out: ${stop.from} holds it for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
+    const plan = planLegs(route.id, mode.id, s.place, TE.roadsOf(t, route.id));
+    if (plan === null) return bad(town, r, `A ${mode.name} cannot cross that ground.`);
+    const legs = plan.length;
     if (town.workers < 2) return bad(town, r, 'You cannot spare the worker.');
 
     const load = Object.fromEntries(bundle(a.load).filter(([k]) => k !== 'coin'));
@@ -419,12 +443,17 @@
     const price = mode.buyCost && !owns ? mode.buyCost : 0;
     if (price && town.coin < price + coin) return bad(town, r, `A ${mode.name} costs ${price}${R.currency.symbol} to buy.`);
     const hours = 1 + (mode.effortToLoad || 0);
+    /* A toll an event card put on a place is paid at the gate, on the cargo, out of the town's own purse. */
+    const gate = TE.tollFor(t, route, load);
+    if (gate && coin + price + gate > town.coin) return bad(town, r, `There is a toll of ${gate}${R.currency.symbol} on this cargo and you cannot pay it.`);
     if (!E.spendHours(town, hours)) return false;
+    town.coin -= gate;
+    if (gate) town.log.push({ round: r, kind: 'bad', text: `Toll at the gate: ${gate}${R.currency.symbol}.` });
 
     for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
     town.coin -= coin + price;
     if (price) { town.vehicles.push(mode.id); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
-    town.trader = { mode: mode.id, route: route.id, from: s.place, to, at: null, legsLeft: legs, pack: { stock: load, coin }, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
+    town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
     gap(t, i, 'trader', 'Book I never says who a trader is, or whether they eat on the road. The table sent a worker, who rolls no effort while away and is fed at home as usual.');
     return true;
@@ -435,8 +464,12 @@
     const s = t.seats[i], town = s.town, tr = town.trader;
     if (!tr || tr.at === null) return bad(town, t.round, 'Your trader is not at a market.');
     const from = tr.at;
-    const legs = legsFor(tr.route, tr.mode, from);
-    tr.legsLeft = legs; tr.to = s.place; tr.from = from; tr.at = null;
+    const route = D.raw.places.routes.find((x) => x.id === tr.route);
+    const stop = TE.stoppedBy(t, tr.mode, route);
+    if (stop) return bad(town, t.round, `Your trader cannot set off: ${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
+    const plan = planLegs(tr.route, tr.mode, from, TE.roadsOf(t, tr.route));
+    const legs = plan.length;
+    tr.legsLeft = legs; tr.plan = plan; tr.progress = 0; tr.to = s.place; tr.from = from; tr.at = null;
     town.log.push({ round: t.round, kind: '', text: `Trader sets off home: ${legs} day${legs === 1 ? '' : 's'}.` });
     return true;
   }
@@ -483,6 +516,18 @@
     for (const s of t.seats) {
       const town = s.town, tr = town.trader;
       if (!tr || tr.at !== null) continue;
+      const route = D.raw.places.routes.find((x) => x.id === tr.route);
+      const stop = TE.stoppedBy(t, tr.mode, route);
+      if (stop) { town.log.push({ round: t.round, kind: 'bad', text: `Trader held on the road to ${tr.to} by ${stop.from}: no leg tonight.` }); continue; }
+      tr.progress = (tr.progress || 0) + TE.paceTonight(t, tr.mode, route);
+      if (tr.progress < 1) { town.log.push({ round: t.round, kind: 'bad', text: `Trader slowed on the road to ${tr.to}: half a leg tonight.` }); continue; }
+      tr.progress = 0;
+      const hexes = (tr.plan || [])[tr.plan.length - tr.legsLeft] || [];
+      for (const p of TE.legToll(t, tr, hexes)) {
+        town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their road: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
+        t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} road toll from ${s.name}'s trader.` });
+        if (p.paid < p.owed) gap(t, i, 'toll', 'A trader who cannot pay a road toll may not decline and go through (Book I, The toll); the table let them through owing the rest and took what the pack held.');
+      }
       tr.legsLeft -= 1;
       if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `Trader on the road to ${tr.to}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
       if (tr.to !== s.place) { tr.at = tr.to; town.log.push({ round: t.round, kind: 'good', text: `Trader reaches ${tr.to}.` }); continue; }
@@ -515,6 +560,10 @@
       for (const l of roller.log) note(t, l.text);
     }
     for (const s of t.seats) E.closeRound(s.town);
+    for (const place of Object.keys(t.markets)) {
+      for (const sh of E.ageMarket(t.markets[place])) note(t, `A shove on the market at ${place} has run its rounds and comes back.`);
+    }
+    TE.ageHolds(t);
     t.offers = [];
     t.first = (t.first + 1) % t.seats.length;
     if (t.seats.some((s) => s.town.over)) {
@@ -531,5 +580,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { newTable, act, pass, callTime, cannotAct, turnOrder, scores, leader, canReach, legsFor, MODES };
+  global.Table = { newTable, act, pass, callTime, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -338,13 +338,13 @@
     { "id": "guild-embargo", "cardCode": "EVT-46", "name": "Guild Embargo", "category": "market", "scope": "targeted", "copies": 2,
       "text": "You have undercut them once too often.",
       "effects": [
-        { "type": "price", "op": "band", "value": -2, "family": "one-of-yours", "target": "drawer", "text": "Pick the commodity family you sell most of: you sell it at two bands worse for 3 rounds. Everyone else sells it at one band better." }
+        { "type": "price", "op": "band", "rounds": 3, "value": -2, "family": "one-of-yours", "target": "drawer", "text": "Pick the commodity family you sell most of: you sell it at two bands worse for 3 rounds. Everyone else sells it at one band better." }
       ],
       "mitigations": ["A player with a merchant or a trading house may pay the guild off: 60 coin, and the card is discarded.", "Selling to another player instead of to the board sidesteps the embargo entirely - which is the whole point of having friends."] },
     { "id": "new-tolls", "cardCode": "EVT-47", "name": "New Tolls", "category": "social", "scope": "local", "copies": 2,
       "text": "A gate, a rope and a man with a ledger, on a road you paid to build.",
       "effects": [
-        { "type": "movement", "op": "toll", "value": 5, "target": "region", "text": "5 coin per cargo token entering or leaving the region by road, for 3 rounds. Pay, or go round." }
+        { "type": "movement", "op": "toll", "rounds": 3, "value": 5, "target": "region", "text": "5 coin per cargo token entering or leaving the region by road, for 3 rounds. Pay, or go round." }
       ],
       "mitigations": ["The player who built the road in that region collects the toll instead of paying it.", "Rail, water and air pay nothing - which is how everyone learns what a road is worth."] },
     { "id": "green-man", "cardCode": "EVT-48", "name": "The Sign of the Green Man", "category": "social", "scope": "offer", "copies": 2,

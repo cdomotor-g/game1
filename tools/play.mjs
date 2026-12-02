@@ -24,6 +24,7 @@
  *   1 trip <place> <mode> [grain:2,spices:1,coin:20]   send a trader with cargo
  *   1 buy <commodity> <n> at <place>   1 sell ... at <place>   (the trader's pack)
  *   1 return                  the trader sets off home
+ *   1 lay <route> <hex>       lay one hex of road (Lay Roadbed) on a route; hexes count from the end the route is written from
  *   1 buy-tool <tool> [size]  1 craft-tool <tool> [size]   1 train <profession>
  *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>
  *   1 pass                    time    (the hourglass runs out: everyone passes)
@@ -31,7 +32,7 @@
  *
  * Commands that only look (never recorded):
  *   show [seat]   jobs <seat> [all]   builds <seat>   prices   gaps   log <seat> [n]
- *   score   notes
+ *   score   notes   roads
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,11 +44,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/table.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/table.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
-  new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table',
+  new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents',
     `with (this) { ${src} }`
-  ).call(shim, shim, undefined, shim.UI, shim.Engine, shim.GameData, shim.Table);
+  ).call(shim, shim, undefined, shim.UI, shim.Engine, shim.GameData, shim.Table, shim.TableEvents);
 }
 const { Engine: E, GameData: D, Table: T } = shim;
 const R = D.rules;
@@ -170,6 +171,7 @@ function parseAction(w) {
     case 'buy': case 'sell': return { kind: verb, id: a, qty: b, ...(w[3] === 'at' ? { at: w[4] } : {}) };
     case 'trip': return { kind: 'trip', to: a, mode: b || 'porter', load: parseBundle(w[3]) };
     case 'return': return { kind: 'return' };
+    case 'lay': return { kind: 'lay', route: a, hex: b };
     case 'buy-tool': case 'craft-tool': return { kind: verb, id: a, size: b || 'small' };
     case 'offer': {
       const give = parseBundle((w.find((x) => x.startsWith('give=')) || '').slice(5));
@@ -193,6 +195,11 @@ function printTable(table) {
   console.log(`\n== ${head}${table.phase === 'actions' ? ` · day ${table.clock.dayMinutes} min` : ''}`);
   if (table.phase !== 'over') for (const l of table.log.filter((x) => x.round === table.round && !/^Market/.test(x.text))) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => printSeat(table, i));
+  for (const h of table.holds) console.log(`  in force: ${h.from} ${h.kind === 'slow' ? `slows ${(h.modes || []).join('/')} to ${h.value}` : `blocks ${[...(h.modes || []), ...(h.terrain || [])].join('/')}`}${h.places ? ` at ${h.places.join('/')}` : ''}, ${h.rounds} more round${h.rounds === 1 ? '' : 's'}`);
+  for (const x of table.tolls) console.log(`  in force: ${x.from} toll ${x.value}${R.currency.symbol} a token at ${x.place}, ${x.rounds} more round${x.rounds === 1 ? '' : 's'}`);
+  for (const [rid, hexes] of Object.entries(table.roads)) if (hexes.some((h) => h !== null)) {
+    console.log(`  road ${rid}: ${hexes.map((h, k) => (h === null ? '·' : table.seats[h].name[0])).join(' ')}`);
+  }
   if (table.offers.length) console.log(`  open offers: ${table.offers.map((o) => `#${o.id} ${o.from + 1}→${o.to + 1}`).join(', ')}`);
   if (table.phase === 'over') look(['score']);
 }
@@ -250,6 +257,16 @@ function look(w) {
       for (const o of E.buildOptions(town)) {
         const cost = (o.def.cost || []).map((c) => `${c.qty} ${c.commodity}`).join('+');
         if (o.runnable || w[2] === 'all') console.log(`  ${o.def.id} [${cost}] ${o.def.buildPoints}pts${o.runnable ? '' : `  ✗ ${o.blockers.join('; ')}`}`);
+      }
+      break;
+    }
+    case 'roads': {
+      for (const r of D.raw.places.routes) {
+        const roads = T.roadsOf(t, r.id);
+        console.log(`\n${r.id}: ${r.ground.map((g, k) => `${k + 1}:${g}${roads[k] === null ? '' : `(${t.seats[roads[k]].name})`}`).join('  ')}`);
+        const c = [...new Set(r.ground)].map((g) => { const x = T.roadCost(g); return `${g} ${x.stone.map((y) => `${y.qty} ${y.commodity}`).join('+')} ${x.points}pts ${x.hours}h`; });
+        console.log(`  a hex costs: ${c.join('; ')}`);
+        for (const m of ['porter', 'cart']) console.log(`  ${m}: ${T.legsFor(r.id, m, r.between[0], roads)} day(s) as laid, ${T.legsFor(r.id, m, r.between[0])} with no road`);
       }
       break;
     }

@@ -1088,7 +1088,7 @@
         log(state, 'bad', `${card.name}: paid ${paid * fx.value}${R.currency.symbol} for ${paid} of ${owed} buildings${paid < owed ? `; ${owed - paid} unrest for the rest` : ''}.`);
       }
       if (p.market && fx.type === 'price' && fx.op === 'shift' && fx.family) {
-        shiftBand(state, fx.family, fx.value);
+        shiftBand(state, fx.family, fx.value, fx.rounds);
       }
     }
   }
@@ -1098,13 +1098,38 @@
    * the way the market board's lines are, so a family shove is every line in
    * that family shoved — which is what "metals move two bands" always meant.
    */
-  function shiftBand(state, family, steps) {
-    const hit = D.commodities.filter((c) => c.category === family);
+  function shiftBand(state, family, steps, rounds) {
+    /* A card's family is a category (food, drink, luxury) or a tag (metal: pig iron,
+       steel, copper and gold are materials that carry it). */
+    const hit = D.commodities.filter((c) => c.category === family || (c.tags || []).includes(family));
     if (!hit.length) return;
     const top = R.market.priceBands.length - 1;
+    const moved = {};
     for (const c of hit) {
-      state.market.bands[c.id] = clamp((state.market.bands[c.id] ?? R.market.startingBandIndex) + steps, 0, top);
+      const was = state.market.bands[c.id] ?? R.market.startingBandIndex;
+      const now = clamp(was + steps, 0, top);
+      state.market.bands[c.id] = now;
+      if (now !== was) moved[c.id] = now - was;
     }
+    /* "For N rounds" is a shove that comes back: what it actually moved (after
+       the ends of the ruler cut it short) is written down and undone, and
+       nothing else is. No rounds given means the shove stays. */
+    if (rounds) (state.market.timed = state.market.timed || []).push({ moved, left: rounds });
+    return moved;
+  }
+
+  /** Night: age every timed shove on a market, and undo the ones that have run their rounds. */
+  function ageMarket(market) {
+    const top = R.market.priceBands.length - 1;
+    const ended = [];
+    for (const sh of market.timed || []) {
+      sh.left -= 1;
+      if (sh.left > 0) continue;
+      for (const [id, d] of Object.entries(sh.moved)) market.bands[id] = clamp((market.bands[id] ?? R.market.startingBandIndex) - d, 0, top);
+      ended.push(sh);
+    }
+    market.timed = (market.timed || []).filter((sh) => !ended.includes(sh));
+    return ended;
   }
 
   /**
@@ -1357,7 +1382,7 @@
 
   global.Engine = {
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
-    openRound, labourRoll, drawCard, applyEvent, productionTick, feedingPhase, closeRound,
+    openRound, labourRoll, drawCard, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
