@@ -8,7 +8,7 @@ A price is written on a ledger, moved once a round by dice, and read off a print
 
 {{fig:plate:tile-market|margin|A market is yours once built; every printed settlement keeps one.}}
 
-**With the board.** At any market you may buy or sell a commodity at the price the ledger shows, paying the house cut: buying costs {{pct:rules.market.buySpread}} over the price and selling pays {{pct:rules.market.sellSpread}} under it. The board sells at most as many units of a commodity as this round's red dice rolled for it, first come first served in turn order through the Actions phase; it buys any quantity. A market is your own once you have built one, and every printed settlement keeps one.
+**With the board.** At any market you may buy or sell a commodity at the price the ledger shows, paying the house cut: buying costs {{pct:rules.market.buySpread}} over the price and selling pays {{pct:rules.market.sellSpread}} under it. The board sells at most as many units of a commodity as this round's red dice rolled for it, first come first served through the Actions phase. When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. The board buys any quantity. A market is your own once you have built one, and every printed settlement keeps one.
 
 **With another player.** Any goods, any coin, any price the two of you agree, with no spread and no limit. Two players trade whenever they can reach each other — heroes or merchants standing in the same hex or settlement, or trading houses joined by a route, below. Nobody enforces a bargain but the table.
 

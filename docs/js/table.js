@@ -122,10 +122,14 @@
     for (const s of t.seats) { E.openRound(s.town); s.done = false; }
     t.phase = 'events';
 
+    /* P-21: weather comes once a round. The first player's card resolves as
+       printed; any later player's global card is laid on the discard pile
+       unresolved and another is turned. The late-game second card is the first
+       player's own, and it resolves whatever it is. */
     const order = turnOrder(t);
-    for (const i of order) turnCard(t, i);
+    order.forEach((i, k) => turnCard(t, i, { keepGlobal: k === 0 }));
     const late = D.raw.events && D.raw.events.deck && D.raw.events.deck.lateGame;
-    if (late && t.round >= late.round) turnCard(t, t.first);
+    if (late && t.round >= late.round) turnCard(t, t.first, { keepGlobal: true });
 
     for (const s of t.seats) E.labourRoll(s.town);
     t.phase = 'actions';
@@ -148,9 +152,13 @@
    *   offer    - the drawer decides, then round the table. A decision, so it is
    *              written down for the players and not applied.
    */
-  function turnCard(t, i) {
+  function turnCard(t, i, opts = {}) {
     const drawer = t.seats[i];
-    const card = E.drawCard(drawer.town);
+    let card = E.drawCard(drawer.town);
+    for (let guard = 0; !opts.keepGlobal && card.scope === 'global' && guard < 30; guard++) {
+      note(t, `${drawer.name} turns ${card.name} (global): the round's weather is already set, so it is laid on the discard pile unresolved and another is turned.`);
+      card = E.drawCard(drawer.town);
+    }
     drawer.town.event = card;
     note(t, `${drawer.name} turns ${card.name} (${card.scope}): ${card.text}`);
 

@@ -145,7 +145,7 @@
         { "type": "combat", "op": "spawn", "enemy": "dragon", "strength": 8, "target": "random-mountain", "text": "A dragon, strength 8, settles on a random mountain hex and stays there." },
         { "type": "price", "op": "shift", "family": "luxury", "value": 1, "text": "Panic buying of portable wealth." }
       ] },
-    { "id": "raiders", "cardCode": "EVT-17", "name": "Raiders", "category": "conflict", "scope": "targeted", "copies": 3,
+    { "id": "raiders", "cardCode": "EVT-17", "name": "Raiders", "category": "crime", "scope": "targeted", "copies": 3,
       "text": "An armed band comes over the border at whoever looks richest.",
       "effects": [
         { "type": "combat", "op": "attack", "enemy": "raiders", "strength": 3, "target": "leader-town", "text": "Raiders, strength 3, attack one of the leader's towns." },
@@ -212,7 +212,7 @@
       "effects": [{ "type": "price", "op": "shift", "family": "food", "value": -2, "rounds": 2, "text": "Food falls two bands for two rounds." }] },
     { "id": "foreign-demand", "cardCode": "EVT-27", "name": "Foreign Demand", "category": "market", "scope": "global", "copies": 3,
       "text": "A distant city sends buyers. Roll to see what they want.",
-      "effects": [{ "type": "price", "op": "shift-random-family", "value": 2, "rounds": 2, "text": "Roll for a commodity family: it goes up two bands for two rounds." }] },
+      "effects": [{ "type": "price", "op": "shift-random-family", "value": 2, "text": "Roll for a commodity family: it goes up two bands, once. The market's own dice bring it back." }] },
     { "id": "tax-levy", "cardCode": "EVT-28", "name": "Tax Levy", "category": "market", "scope": "global", "copies": 2,
       "text": "The crown remembers you exist.",
       "effects": [{ "type": "commodity-loss", "op": "coin-per-building", "value": 3, "text": "Pay 3 coin per completed building. If you cannot pay, gain 1 unrest per unpaid building." }] },
@@ -393,12 +393,13 @@
     "totalCards": 96,
     "$totalNote": "Sum of every card's copies, and it is generated rather than remembered: the figure has drifted twice already, which is exactly why the annex is built from this file.",
     "drawPerPlayerPerRound": 1,
+    "globalPerRound": 1,
     "drawnBy": "each-player",
-    "when": "In the Events phase, each player in turn order reveals one card and resolves it before the Labour Roll.",
+    "when": "In the Events phase, the first player turns the round's first card, then every other player turns one in turn order, and all resolve before the Labour Roll. A global card turned after the round's first is laid on the discard pile unresolved and another is turned, so a table meets one global card a round however many sit at it.",
     "lateGame": { "round": 13, "extra": "From round 13, the first player each round reveals and resolves a second card." },
     "reshuffle": "When the deck runs out, shuffle the discard pile and carry on.",
     "designNotes": [
-      "Every player turning a card means every player owns a piece of the round's weather. A global card is global whoever drew it; a targeted card is the drawer's problem.",
+      "Every player turns a card, but only the first player's global card counts: weather comes once a round however many sit at the table (P-21). A targeted card is the drawer's problem.",
       "Weather and market cards are the common ones - they should feel like the seasons turning, not like being punished.",
       "Crime cards target the leader by default. That is the catch-up mechanism, and it is deliberate.",
       "Every disaster card should have at least one mitigation a player could have bought in advance. Being wiped out should always be traceable to a decision.",

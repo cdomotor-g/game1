@@ -8,7 +8,7 @@ Workers are the game: every one of them is a die every round, and every one of t
 
 {{fig:plate:tile-hut,plate:tile-timber-house,plate:tile-brick-house,plate:tile-manor|The four housings, hut to manor; beds are the only source of workers.}}
 
-A worker lives in a town and rolls one effort die there every Labour Roll. Workers come from housing and only from housing: when a housing building is finished, put new worker pieces in the town up to the beds it adds. A town can never hold more workers than its housing lodges, and a migrant card only brings people you have beds and food for.
+A worker lives in a town and rolls one effort die there every Labour Roll. Workers come from housing and only from housing: when a housing building is finished, its new workers move in at the end of the round, after the Market phase: put worker pieces in the town up to the beds it adds. They roll in the next Labour Roll and eat in the next Feeding phase, never the night the hut is finished. A town can never hold more workers than its housing lodges, and a migrant card only brings people you have beds and food for.
 
 | Housing | Lodges |
 | --- | --- |
@@ -49,8 +49,8 @@ A specialist that is not fed cannot work its profession: a town whose only smith
 
 Unrest is a count on the town. It starts at 0 and rises {{rules.population.starvation.unrestPerUnfedWorker}} for every unfed mouth in a Feeding phase, and event cards can add to it.
 
-- **At {{rules.population.starvation.unrestToRiot}} unrest the town riots.** Every worker in it rolls a d4 instead of its own die until the unrest is cleared.
-- **At 5 unrest a worker leaves,** for good. Take one worker piece off the town.
+- **At {{rules.population.starvation.unrestToRiot}} unrest the town riots.** Every worker in it rolls a d4 instead of its own die. The riot ends the moment unrest falls below {{rules.population.starvation.unrestToRiot}}.
+- **When unrest rises to {{rules.population.starvation.workerLeavesAt}} or past it, a worker leaves,** for good: take one worker piece off the town. This happens when a Feeding phase takes unrest from below {{rules.population.starvation.workerLeavesAt}} to {{rules.population.starvation.workerLeavesAt}} or more. A town that stays at {{rules.population.starvation.workerLeavesAt}} or more loses nobody else until its unrest has fallen below {{rules.population.starvation.workerLeavesAt}} and risen to it again.
 - A Strike card halves the effort of any town with unrest on it for a round.
 
 Unrest clears slowly:

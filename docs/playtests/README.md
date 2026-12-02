@@ -67,3 +67,13 @@ Game 2 was played on `fa8c2c6`, and a later change to the data or
 the engine will stop it replaying, as the note above says. Game 1 stopped
 replaying when game 2's engine landed (a second market changes how the dice are
 dealt); check out `63ae1d6` to look at it.
+
+## After the games: P-20 to P-23 and the starting grain were adopted
+
+Games 1 to 3 were played on the rules before this change: one global card a
+round, huts filling at the end of the round, a riot that ends below the line,
+Raiders as a crime card, Foreign Demand once, and 12 starting grain. None of
+the three records replays on the new engine; check out the commit in the table
+to look at one. The tool plays the sharing rule at the board (one unit at a time
+in turn order) only in turn mode, because moves here are typed one at a time and
+two players cannot reach for the same unit at the same instant.

@@ -85,7 +85,7 @@
       // overflow just bleeds goods before the player has made a single choice.
       // The grain is sized to bridge the gap to a first harvest: build a farm,
       // sow, wait three rounds. Start with less and the opening is unwinnable.
-      stock: { logs: 2, grain: 8, water: 1, barrel: 1 },
+      stock: Object.assign({}, R.population.startingStock),
       buildings: [{ uid: 1, id: 'town-hall' }, { uid: 2, id: 'hut' }],
       sites: [],
       tools: [
@@ -1166,8 +1166,10 @@
       state.buildings.push({ uid: nextUid(state), id: s.id });
       const def = D.byId.building.get(s.id);
       if (def.housing) {
-        state.workers += def.housing;
-        log(state, 'good', `${def.name} finished — ${UI.plural(def.housing, 'worker')} move in.`);
+        /* P-22: a bed fills at the END of the round, after the Market phase, so a
+           new mouth is not fed the night its hut is finished. */
+        state.arriving = (state.arriving || 0) + def.housing;
+        log(state, 'good', `${def.name} finished — ${UI.plural(def.housing, 'worker')} will move in at the end of the round.`);
       } else {
         log(state, 'good', `${def.name} finished.`);
       }
@@ -1209,6 +1211,11 @@
 
   /** The end of the round, after the Market phase: is that the last one? */
   function closeRound(state) {
+    if (state.arriving) {
+      state.workers += state.arriving;
+      log(state, 'good', `${UI.plural(state.arriving, 'worker')} move in.`);
+      state.arriving = 0;
+    }
     if (state.round >= R.victory.gameLengthRounds) {
       state.over = true;
       log(state, 'head', `Game over after ${state.round} rounds. Score: ${score(state).total} points.`);
@@ -1239,12 +1246,14 @@
       eaten.push(`${wanted} ${c.name}`);
     }
 
+    const unrestBefore = state.unrest;
     if (need > 0) {
       state.unrest += need * R.population.starvation.unrestPerUnfedWorker;
       log(state, 'bad', `${need} mouth(s) went unfed. Unrest is now ${state.unrest}.`);
-      if (state.unrest >= R.population.starvation.unrestToRiot) {
-        log(state, 'bad', 'The town is rioting — workers roll d4 until it settles.');
-        state.modifiers.push({ dieStep: -2, roundsLeft: 1, from: 'riot' });
+      const leaves = R.population.starvation.workerLeavesAt;
+      if (unrestBefore < leaves && state.unrest >= leaves && state.workers > 1) {
+        state.workers -= 1;
+        log(state, 'bad', 'Unrest has risen to the leaving line: a worker leaves the town for good.');
       }
     } else {
       const variety = new Set(eaten.map((e) => e.split(' ').slice(1).join(' '))).size;
@@ -1258,6 +1267,11 @@
         line += ` Unrest eases to ${state.unrest}.`;
       }
       log(state, 'good', line);
+    }
+    // P-22: a riot lasts exactly as long as unrest stands at the riot line or above.
+    if (state.unrest >= R.population.starvation.unrestToRiot) {
+      log(state, 'bad', 'The town is rioting — workers roll d4 while unrest stands at the line.');
+      state.modifiers.push({ dieStep: -2, roundsLeft: 1, from: 'riot' });
     }
   }
 

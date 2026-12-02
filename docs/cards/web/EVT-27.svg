@@ -40,8 +40,8 @@
   <!-- the card's working text -->
   <g font-size="18">
     <text x="50" y="495" font-size="18" >Global: Applies to every player, whoever drew it.</text>
-    <text x="50" y="517" font-size="18" >Roll for a commodity family: it goes up two bands for</text>
-    <text x="50" y="539" font-size="18" >two rounds.</text>
+    <text x="50" y="517" font-size="18" >Roll for a commodity family: it goes up two bands,</text>
+    <text x="50" y="539" font-size="18" >once. The market's own dice bring it back.</text>
   </g>
   <path d="M 48,652.5 H 504" stroke="#1A1714" stroke-width="1.2"/>
   <g font-style="italic" fill="#3D3630">

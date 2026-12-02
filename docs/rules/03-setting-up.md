@@ -94,7 +94,7 @@ Print one board more than there are players and leave it empty. That is the enco
 1. **Choose a start hex.** It must be marked **G** or **F**, and at least three hexes from any other player's starting cluster. Your starting cluster is that hex and two hexes touching it.
 2. **Stand your town hall on the start hex,** face up — the finished picture, with the solid name band — and a hut with it. Both are already built; no materials and no build points are owed for them.
 3. **Put your workers in the town.**
-4. **Put the starting stock in the stockpile:** 2 logs, 8 grain, 1 water and 1 barrel. The grain is there to feed two or three workers until a first harvest comes in, and it is meant to be spent. It all sits well under the {{rules.storage.stockpileFreeSlotsPerTown}} slots every town has plus the town hall's {{buildings.buildings[id=town-hall].storage}}.
+4. **Put the starting stock in the stockpile:** {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water and {{rules.population.startingStock.barrel}} barrel. The grain is there to feed two or three workers until a first harvest comes in, and it is meant to be spent. It all fits inside the {{rules.storage.stockpileFreeSlotsPerTown}} slots every town has plus the town hall's {{buildings.buildings[id=town-hall].storage}}.
 5. **Take an axe and a shovel from the tools deck.** A tool is a card with a W box like anything else. Lay each in a kit slot on your board and put a pip on the ladder beside it: {{tools.tools[id=axe].baseWear}} for the axe, {{tools.tools[id=shovel].baseWear}} for the shovel.
 6. **Stand your hero figure on the town hall's hex.** It is the only figure you start with. Prospectors, merchants and soldiers are bought during play — see [The map and travel](08-the-map-and-travel.md).
 
@@ -154,7 +154,7 @@ Turn order runs clockwise, and the first seat passes one player to the left at t
 | Board | one, chosen by the table, printed settlements belonging to nobody |
 | Shared sheets | market board, a fresh depletion sheet, a fresh ledger for every town to be traded in, seats empty |
 | Dice | two blue, two red, one green, one ochre, one purple; a d6 per worker; the d4–d12 set; a d6 and a d20 |
-| Each player | a people; a character and what came with it; the {{rules.currency.symbol}} box in coin; a board with H and S set, P and M at 0; a town hall and a hut on a G or F hex; workers; 2 logs, 8 grain, 1 water, 1 barrel; an axe and a shovel; one hero figure |
+| Each player | a people; a character and what came with it; the {{rules.currency.symbol}} box in coin; a board with H and S set, P and M at 0; a town hall and a hut on a G or F hex; workers; {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water, {{rules.population.startingStock.barrel}} barrel; an axe and a shovel; one hero figure |
 | Spare | one empty player board for encounters |
 | Deposits | every token face down and hidden |
 | Decks | every deck shuffled, except the buildings deck (reference, face up) and the campaign deck (in the box) |

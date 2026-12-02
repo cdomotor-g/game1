@@ -167,6 +167,8 @@ Seven edits to card and job text, none of them a decision:
 
 ### P-20 · The day is played at once (R-44) — amends Law 9.1.2, 4.5.1
 
+**Adopted.** This proposal is now the rule, and the findings it answers are marked Corrected.
+
 {{fig:plate:tile-market|margin|The board's stall, where a short stock is shared out one unit at a time}}
 
 This one comes from the designer, not from a defect: the Actions phase is to be played by everyone at once, against a timer, with turns kept as a variant. R-44 is the one place the printed rules stop working once that is done.
@@ -181,6 +183,8 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 ### P-21 · Weather comes once a round (R-41) — amends Law 4.3.1, 4.3.2
 
+**Adopted.** This proposal is now the rule, and the findings it answers are marked Corrected.
+
 {{fig:plate:event-hard-frost|margin|Hard Frost, turned twice in two rounds by the same player, stalled both towns twice}}
 
 **The rule.** The first player turns the round's first card, and it resolves by its scope as printed. Every other player then turns a card of their own. If that card is global, lay it on the discard pile unresolved and turn another. A table therefore meets one global card a round however many sit at it, two from round {{events.deck.lateGame.round}}, when the first player turns a second.
@@ -189,11 +193,15 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 ### P-22 · Beds fill in the morning; a riot ends at the line (R-42, R-43) — amends Law 4.6, 7.3.1.1, 7.3.1.2
 
+**Adopted.** This proposal is now the rule, and the findings it answers are marked Corrected.
+
 **The rule.** When a housing building is finished, its new workers move in at the end of the round, after the Market phase. They roll in the next Labour Roll and eat in the next Feeding phase. A riot ends as soon as the town's unrest falls below {{rules.population.starvation.unrestToRiot}}. When a Feeding phase takes a town's unrest from below 5 to 5 or more, one worker leaves the town for good. A town that stays at 5 or more loses nobody else until its unrest has fallen below 5 and risen past it again.
 
 **The data.** A `workerLeavesAt` figure beside `unrestToRiot` in the starvation rules, printed as a token where the chapter now types 5. A `movesIn` timing on housing.
 
 ### P-23 · Two event cards say what they mean (R-45, R-46) — amends Law 10.2.5, 10.3.1.3, 10.3.2
+
+**Adopted.** This proposal is now the rule, and the findings it answers are marked Corrected.
 
 **The rule.** Raiders is a crime card: it hits the leader, as its text has always said. Foreign Demand sends the family it rolls up two bands once, and the market's own dice bring it back.
 
@@ -224,3 +232,19 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **The data.** In `events.json`: every effect that lasts carries `rounds`; every `value` on a `cargo` effect is joined by `unit` (`fraction` or `tokens`), so the table never has to guess; Guild Embargo's text changes to "everybody sells it one band better", or it becomes a targeted card that hits the drawer's own sales only if a trader's pack is ever sold to a person.
 
 > **Open.** Whether Foreign Demand, Glut and Iron Shortage lose their rounds (P-23's answer for Foreign Demand) or keep them under this rule. The engine plays either.
+
+### P-27 · A trader who cannot pay a toll owes it (R-63) — amends Law 8.5
+
+**The rule.** A trader who reaches a toll with less coin than is owed pays what the pack holds, writes the rest down as a debt to the road's owner, and goes through. The debt is paid from the trader's town stockpile at the next Feeding phase, before food; what that cannot pay becomes 1 unrest in the town for every full 5 coin still owed.
+
+**The data.** A `debt` clause on the toll rule. Not adopted: it wants a game that crosses a toll with an empty pack to say whether it is too soft.
+
+### P-28 · A dwarf town starts with the makings of its first mine (R-48)
+
+**The rule.** A dwarf town starts with 2 lumber and 1 ironware beside the common stock, which are what a first mine asks for beyond what the town can make.
+
+**The data.** A `startingStock` addition on the dwarf people. Not adopted: one game saw it twice, but the twin plays a dwarf's traits as multipliers rather than die steps, so a game played with the printed steps should confirm it first.
+
+### P-29 · A road is tried with a heavy cargo (R-58, R-59)
+
+**The rule.** None yet. The next playtest lays a road, switches on the haulage bonus of P-09, and carries a full cart of a dear good both ways, to settle whether a road earns its 32 hours.

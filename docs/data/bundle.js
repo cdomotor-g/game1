@@ -760,7 +760,7 @@ window.GAME_DATA = {
         {
           "id": "actions",
           "name": "Actions",
-          "summary": "In turn order, players spend effort, coin and commodities: allocate, build, move, trade, forage, fight."
+          "summary": "All players at once, against the hourglass, spend effort, coin and commodities: allocate, build, move, trade, forage, fight."
         },
         {
           "id": "production-tick",
@@ -778,7 +778,15 @@ window.GAME_DATA = {
           "summary": "Roll the market for every line on the ledger: two blue, two red, one green, plus whatever the good's own nature adds. Read the swing ruler, walk the band, write the new price and strike the old one through. Turn order passes to the left."
         }
       ],
-      "turnOrder": "clockwise-rotating"
+      "turnOrder": "clockwise-rotating",
+      "actions": {
+        "mode": "simultaneous",
+        "variant": "turns",
+        "hourglass": true,
+        "boardShortage": "When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. Everything else at the board is first come, first served.",
+        "summary": "Everybody spends their hours, coin and goods at once, against the hourglass. A player who has finished says so. The phase ends when everyone has finished or the sand runs out; hours not spent are gone."
+      },
+      "housingMovesIn": "end-of-round"
     },
     "effort": {
       "unit": "hour",
@@ -806,8 +814,15 @@ window.GAME_DATA = {
       "starvation": {
         "unrestPerUnfedWorker": 1,
         "unrestToRiot": 3,
-        "riotEffect": "Workers in that town roll d4 instead of their normal die until unrest clears; one worker leaves the town at 5 unrest.",
+        "workerLeavesAt": 5,
+        "riotEffect": "Workers in that town roll d4 instead of their normal die while unrest stands at the riot line or above; the riot ends the moment it falls below it. One worker leaves the town each time a Feeding phase takes its unrest from below the leaving line to the line or past it.",
         "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
+      },
+      "startingStock": {
+        "logs": 2,
+        "grain": 12,
+        "water": 1,
+        "barrel": 1
       },
       "specialistUpkeep": 1,
       "notes": "Specialists eat like everyone else, but a town without a fed specialist cannot run recipes that require that profession."
@@ -903,7 +918,7 @@ window.GAME_DATA = {
       "notes": "Output multipliers round down, minimum 1. A size-3 tool never lets one worker exceed a site's worker cap - it just makes that worker's hours count for more."
     },
     "storage": {
-      "stockpileFreeSlotsPerTown": 10,
+      "stockpileFreeSlotsPerTown": 12,
       "warehouseSlotsEach": 12,
       "granarySlotsEach": 10,
       "granaryAcceptsOnly": [
@@ -8713,7 +8728,7 @@ window.GAME_DATA = {
         "id": "raiders",
         "cardCode": "EVT-17",
         "name": "Raiders",
-        "category": "conflict",
+        "category": "crime",
         "scope": "targeted",
         "copies": 3,
         "text": "An armed band comes over the border at whoever looks richest.",
@@ -9013,8 +9028,7 @@ window.GAME_DATA = {
             "type": "price",
             "op": "shift-random-family",
             "value": 2,
-            "rounds": 2,
-            "text": "Roll for a commodity family: it goes up two bands for two rounds."
+            "text": "Roll for a commodity family: it goes up two bands, once. The market's own dice bring it back."
           }
         ]
       },
@@ -9738,15 +9752,16 @@ window.GAME_DATA = {
       "totalCards": 96,
       "$totalNote": "Sum of every card's copies, and it is generated rather than remembered: the figure has drifted twice already, which is exactly why the annex is built from this file.",
       "drawPerPlayerPerRound": 1,
+      "globalPerRound": 1,
       "drawnBy": "each-player",
-      "when": "In the Events phase, each player in turn order reveals one card and resolves it before the Labour Roll.",
+      "when": "In the Events phase, the first player turns the round's first card, then every other player turns one in turn order, and all resolve before the Labour Roll. A global card turned after the round's first is laid on the discard pile unresolved and another is turned, so a table meets one global card a round however many sit at it.",
       "lateGame": {
         "round": 13,
         "extra": "From round 13, the first player each round reveals and resolves a second card."
       },
       "reshuffle": "When the deck runs out, shuffle the discard pile and carry on.",
       "designNotes": [
-        "Every player turning a card means every player owns a piece of the round's weather. A global card is global whoever drew it; a targeted card is the drawer's problem.",
+        "Every player turns a card, but only the first player's global card counts: weather comes once a round however many sit at the table (P-21). A targeted card is the drawer's problem.",
         "Weather and market cards are the common ones - they should feel like the seasons turning, not like being punished.",
         "Crime cards target the leader by default. That is the catch-up mechanism, and it is deliberate.",
         "Every disaster card should have at least one mitigation a player could have bought in advance. Being wiped out should always be traceable to a decision.",

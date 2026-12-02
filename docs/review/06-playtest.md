@@ -24,7 +24,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-41 · Every player's weather
 
-**Severity** balance · **Where** Law 4.3, 4.3.2: The round, *1. Events* · **Status** Proposed
+**Severity** balance · **Where** Law 4.3, 4.3.2: The round, *1. Events* · **Status** Corrected
 
 **As printed.** Each player turns {{events.deck.drawPerPlayerPerRound}} card a round, and a global card hits every player, whoever drew it.
 
@@ -34,7 +34,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-42 · The hut that eats before it works
 
-**Severity** balance · **Where** Law 7.1: People, food and unrest, *Workers*; Law 4.6: The round, *4. Production Tick* · **Status** Proposed
+**Severity** balance · **Where** Law 7.1: People, food and unrest, *Workers*; Law 4.6: The round, *4. Production Tick* · **Status** Corrected
 
 **As printed.** A building is finished in the Production Tick, and its workers move in at once. The Feeding phase comes straight after.
 
@@ -44,7 +44,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-43 · A riot that will not end
 
-**Severity** unclear · **Where** Law 7.3, 7.3.1.1, 7.3.1.2: People, food and unrest, *Unrest* · **Status** Proposed
+**Severity** unclear · **Where** Law 7.3, 7.3.1.1, 7.3.1.2: People, food and unrest, *Unrest* · **Status** Corrected
 
 **As printed.** At {{rules.population.starvation.unrestToRiot}} unrest a town riots, and its workers roll a d4 "until the unrest is cleared". At 5 unrest a worker leaves. A town fed in full clears 1.
 
@@ -54,7 +54,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-44 · First come, first served, when nobody takes turns
 
-**Severity** unclear · **Where** Law 9.1, 9.1.2: Trade and the market, *Two kinds of trade* · **Status** Proposed
+**Severity** unclear · **Where** Law 9.1, 9.1.2: Trade and the market, *Two kinds of trade* · **Status** Corrected
 
 **As printed.** The board sells at most its red dice of a good, "first come first served in turn order through the Actions phase".
 
@@ -66,7 +66,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 {{fig:card:EVT-17|margin|Raiders: targeted in scope, and aimed at the leader in its own text}}
 
-**Severity** wrong · **Where** Law 10.2, 10.2.8: Events; Law 4.3, 4.3.2: The round, *1. Events* · **Status** Proposed
+**Severity** wrong · **Where** Law 10.2, 10.2.8: Events; Law 4.3, 4.3.2: The round, *1. Events* · **Status** Corrected
 
 **As printed.** A targeted card hits the player who drew it, except a crime card, which hits the leader. Raiders is targeted, its category is {{events.cards[id=raiders].category}} rather than crime, and its text says it comes "at whoever looks richest". The chapter and the card disagree about whom it hits.
 
@@ -74,7 +74,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-46 · A shove for two rounds, and nothing to remember it
 
-**Severity** unclear · **Where** Law 10.3, 10.3.2: Events; Law 9.3.5: Trade and the market · **Status** Proposed
+**Severity** unclear · **Where** Law 10.3, 10.3.2: Events; Law 9.3.5: Trade and the market · **Status** Corrected
 
 **As printed.** Foreign Demand sends a family of goods "up two bands for two rounds". Nothing on the ledger records that the shove has to come off again after two rounds, and the market rules are built so that nothing on any board remembers anything.
 
@@ -188,7 +188,9 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-57 · The hunger problem is still the game
 
-**Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Proposed
+**Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Corrected in part
+
+**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8), with the free slots per town raised to {{rules.storage.stockpileFreeSlotsPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
 
 **In play.** The first two findings of game 1 (R-42, R-43) happened again to the letter: both towns were short of grain by round 3 and rioting by round 5, and neither had any spare worker for a trip until round 11. A game about markets that teach arbitrage will not teach it while the first ten rounds are about eating. P-22 already moves a hut's workers to the morning; this game suggests the starting grain, not only the order of the night, is what is short.
 
@@ -218,7 +220,7 @@ The road took five rounds of both towns' spare hours. Each hex costs a stone and
 
 ### R-60 · The road came before dinner, and both towns rioted
 
-**Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Proposed · third game running; see R-57
+**Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Corrected in part · third game running; see R-57 for what changed
 
 **In play.** Eight grain a town lasts two nights and a half. Neither town had a farm when it ran out in round 3, because the hours that game 2 spent on farms went on a road; the human town went hungry in round 4 and the dwarf town in round 7, and the dwarf town's unrest was at 7 by round 9 and its workers rolled the smaller die. This is not a fault in the road. It is the starting-food finding of R-57 turning up for the third game in a row, which is the reason to take it seriously: the first ten rounds of every game are about eating, and no game has yet got to the part that is about trade without being told to.
 

@@ -1515,7 +1515,7 @@ the build if an effect ever loses its sentence.
 | EVT-14 | Wolf Pack | wildlife | local | 2 | Every pasture in the region loses 2 sheep. A wolf pack, strength 2, is placed in the region and stays until it is killed. |
 | EVT-15 | Boar in the Fields | wildlife | local | 2 | One crop on one farm in the region is destroyed. **Hunt it:** Gain 3 meat. Spend 3 effort. **Let it be:** nothing happens. |
 | EVT-16 | Dragon Sighting | wildlife | global | 1 | Nothing crosses a mountain hex for two rounds. A dragon, strength 8, settles on a random mountain hex and stays there. Panic buying of portable wealth. |
-| EVT-17 | Raiders | conflict | targeted | 3 | Raiders, strength 3, attack one of the leader's towns. If the defence fails, that town loses a quarter of everything in it. |
+| EVT-17 | Raiders | crime | targeted | 3 | Raiders, strength 3, attack one of the leader's towns. If the defence fails, that town loses a quarter of everything in it. |
 | EVT-18 | Border Dispute | conflict | global | 2 | **Concede:** Lose a tenth of the stock in one of your towns. **Contest:** Both players roll 2 combat dice. The loser gives the winner one tile's worth of infrastructure. |
 | EVT-19 | Mercenaries for Hire | conflict | offer | 2 | **Hire (50 coin):** Two soldiers join you for three rounds, then they leave. **Pass:** nothing happens. |
 | EVT-20 | Plague | social | local | 1 | Every town in the region loses a quarter of its workers. Workers in the region roll one die step lower for two rounds. |
@@ -1525,7 +1525,7 @@ the build if an effect ever loses its sentence.
 | EVT-24 | Travelling Master | social | offer | 2 | **Apprentice (30 coin):** Train one specialist without a guildhall. **Pass:** nothing happens. |
 | EVT-25 | Iron Shortage | market | global | 2 | Metal goes up two bands for three rounds. |
 | EVT-26 | Glut | market | global | 2 | Food falls two bands for two rounds. |
-| EVT-27 | Foreign Demand | market | global | 3 | Roll for a commodity family: it goes up two bands for two rounds. |
+| EVT-27 | Foreign Demand | market | global | 3 | Roll for a commodity family: it goes up two bands, once. The market's own dice bring it back. |
 | EVT-28 | Tax Levy | market | global | 2 | Pay 3 coin per completed building. If you cannot pay, gain 1 unrest per unpaid building. |
 | EVT-29 | Ley Surge | arcane | global | 1 | Every town with an alchemist gains 1 mana crystal. Every worker rolls one die step higher for one round. |
 | EVT-30 | Curdled Brew | arcane | targeted | 1 | One of your towns loses every arcane herb in it. One alembic of yours is broken and comes off the board. |
@@ -1552,7 +1552,7 @@ the build if an effect ever loses its sentence.
 | EVT-51 | Boom Town | market | local | 2 | The largest town in the region gains 2 workers. Food and drink in that region jump two bands. Everyone has to eat and nobody planted anything. Every town in the region gains 1 unrest. |
 | EVT-52 | The Frame-Breakers | industry | global | 2 | Every town holding 1+ unrest loses its best tool: broken, not worn. A town with none is walked past. **Settle the rate:** Pay 10 coin per unrest in that town. The unrest clears and the tool is spared. **Send for soldiers:** 20 coin to quarter them, the tool goes anyway, and the town gains 1 more unrest. |
 
-96 cards. In the Events phase, each player in turn order reveals one card and resolves it before the Labour Roll.
+96 cards. In the Events phase, the first player turns the round's first card, then every other player turns one in turn order, and all resolve before the Labour Roll. A global card turned after the round's first is laid on the discard pile unresolved and another is turned, so a table meets one global card a round however many sit at it.
 
 ### What could have prevented it
 

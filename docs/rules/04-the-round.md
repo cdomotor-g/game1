@@ -8,9 +8,9 @@ A game is {{rules.victory.gameLengthRounds}} rounds, and every round is the same
 
 | Phase | What happens | Who, and in what order |
 | --- | --- | --- |
-| 1. Events | Each player reveals an event card and resolves it | Every player, in turn order |
+| 1. Events | The first player's card sets the round's weather; every other player reveals a card too | Every player, in turn order |
 | 2. Labour Roll | Every worker's die is rolled; the pips are this round's hours | Every player, together, in the open |
-| 3. Actions | Hours, coin and commodities are spent: allocate, build, move, trade, forage, fight | One turn each, in turn order |
+| 3. Actions | Hours, coin and commodities are spent: allocate, build, move, trade, forage, fight | Every player at once, against the hourglass |
 | 4. Production Tick | Every progress track advances one step | Everything on the table, all at once |
 | 5. Feeding | Every town pays food; then the spoil die is rolled | Every town, then every player |
 | 6. Market | The market is rolled for every column on the ledger | One player rolls for the whole table |
@@ -32,9 +32,10 @@ At the end of every round, once the Market phase is done, **turn order passes to
 ## 1. Events
 
 1. Starting with the first player, each player in turn order turns over the top card of the event deck, reads it out and resolves it before the next player draws. Each player reveals {{events.deck.drawPerPlayerPerRound}} card.
-2. The card's **scope** says who it hits, whoever drew it. A *global* card hits every player. A *local* card hits one region of the board: roll for the region. A *targeted* card hits the player who drew it — except a crime card, which hits the leader. An *offer* is decided by the drawer first; if they pass, it goes round the table in turn order.
-3. From round {{events.deck.lateGame.round}}, the first player reveals and resolves a second card as well.
-4. When the deck runs out, shuffle the discard pile and carry on.
+2. **Weather comes once a round.** The first player's card resolves as printed. If any other player turns a *global* card, lay it on the discard pile unresolved and turn another. A table meets {{events.deck.globalPerRound}} global card a round however many sit at it.
+3. The card's **scope** says who it hits, whoever drew it. A *global* card hits every player. A *local* card hits one region of the board: roll for the region. A *targeted* card hits the player who drew it — except a crime card, which hits the leader. An *offer* is decided by the drawer first; if they pass, it goes round the table in turn order.
+4. From round {{events.deck.lateGame.round}}, the first player reveals and resolves a second card as well, whatever its scope.
+5. When the deck runs out, shuffle the discard pile and carry on.
 
 {{fig:card:EVT-02,card:EVT-05,card:EVT-17,card:EVT-24|Four scopes: a global drought, a local flood, a raid on the leader, an offer.}}
 
@@ -56,7 +57,7 @@ Every worker rolls {{rules.effort.dicePerWorker}} die. The pips are hours of **e
 
 ## 3. Actions
 
-In turn order, each player takes one **turn**: they spend their hours, their coin and their commodities, doing as much as they can afford in whatever order they like, and then play passes to the left. A round holds one turn per player. A turn can hold any mix of these:
+When the Labour Roll is done, turn the hourglass. Every player spends their hours, their coin and their commodities in their own town **at the same time**, in whatever order they like. A player who has finished says so. The phase ends when every player has finished or the sand runs out, and any hours not spent are gone. A deal between two players can be struck at any moment in the phase. Anything can be done in it:
 
 - **Allocate** hours to jobs — a recipe run at a site, with the tool, the inputs and the worker it needs. [Effort and jobs](05-effort-and-jobs.md)
 - **Build** — found a site, paying its materials in full, and put hours into it as build points. [Effort and jobs](05-effort-and-jobs.md)
@@ -67,9 +68,13 @@ In turn order, each player takes one **turn**: they spend their hours, their coi
 
 {{fig:plate:item-lantern|margin|A lit lantern buys a night leg after the day's, and wears a point for it.}}
 
-Three things to hold onto while you take a turn:
+*Variant: in turn.* A table that would rather wait its turn plays the Actions phase one turn each, in turn order, with no hourglass, spending hours, coin and goods as above before play passes to the left.
 
-- The price you trade at is the one already written on the ledger. The board sells at most as many of a commodity as its red supply dice rolled last Market phase, first come first served in turn order, and it buys any quantity. [Trade and the market](09-trade-and-the-market.md)
+> **Open.** How long the sand runs. {{clock.dayMinutes}} minutes is the figure to try first; play should settle it.
+
+Three things to hold onto while you play:
+
+- The price you trade at is the one already written on the ledger. The board sells at most as many of a commodity as its red supply dice rolled last Market phase, first come first served; when two or more players want more of a good than the board has left, they take it one unit at a time in turn order. It buys any quantity. [Trade and the market](09-trade-and-the-market.md)
 - Every unit of a finite commodity you **burn** — in a furnace, in an engine, in a recipe — puts a pip on its depletion grid then and there, in your turn. Trading it puts none.
 - When a leg ends, the discovery roll is made at once, and whatever it turns up is dealt with in the middle of your turn, not saved for later.
 

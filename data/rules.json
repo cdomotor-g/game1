@@ -12,12 +12,20 @@
     "phases": [
       { "id": "upkeep-events", "name": "Events", "summary": "In turn order, each player reveals one event card and resolves it. A card's scope decides who it hits: global cards hit everyone, whoever drew them." },
       { "id": "labour-roll", "name": "Labour Roll", "summary": "Each player rolls their effort dice: one die per worker. Pips = hours of effort available this round." },
-      { "id": "actions", "name": "Actions", "summary": "In turn order, players spend effort, coin and commodities: allocate, build, move, trade, forage, fight." },
+      { "id": "actions", "name": "Actions", "summary": "All players at once, against the hourglass, spend effort, coin and commodities: allocate, build, move, trade, forage, fight." },
       { "id": "production-tick", "name": "Production Tick", "summary": "Advance every progress track: construction, crop growth, transport in transit, maturing goods." },
       { "id": "feeding", "name": "Feeding", "summary": "Each town must pay food upkeep from stock held in or near that town. Shortfalls cause unrest. Then every player rolls the ochre spoil die once for each perishable stack they are still holding." },
       { "id": "market-turn", "name": "Market", "summary": "Roll the market for every line on the ledger: two blue, two red, one green, plus whatever the good's own nature adds. Read the swing ruler, walk the band, write the new price and strike the old one through. Turn order passes to the left." }
     ],
-    "turnOrder": "clockwise-rotating"
+    "turnOrder": "clockwise-rotating",
+    "actions": {
+      "mode": "simultaneous",
+      "variant": "turns",
+      "hourglass": true,
+      "boardShortage": "When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. Everything else at the board is first come, first served.",
+      "summary": "Everybody spends their hours, coin and goods at once, against the hourglass. A player who has finished says so. The phase ends when everyone has finished or the sand runs out; hours not spent are gone."
+    },
+    "housingMovesIn": "end-of-round"
   },
 
   "effort": {
@@ -41,9 +49,11 @@
     "starvation": {
       "unrestPerUnfedWorker": 1,
       "unrestToRiot": 3,
-      "riotEffect": "Workers in that town roll d4 instead of their normal die until unrest clears; one worker leaves the town at 5 unrest.",
+      "workerLeavesAt": 5,
+      "riotEffect": "Workers in that town roll d4 instead of their normal die while unrest stands at the riot line or above; the riot ends the moment it falls below it. One worker leaves the town each time a Feeding phase takes its unrest from below the leaving line to the line or past it.",
       "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
     },
+    "startingStock": { "logs": 2, "grain": 12, "water": 1, "barrel": 1 },
     "specialistUpkeep": 1,
     "notes": "Specialists eat like everyone else, but a town without a fed specialist cannot run recipes that require that profession."
   },
@@ -96,7 +106,7 @@
   },
 
   "storage": {
-    "stockpileFreeSlotsPerTown": 10,
+    "stockpileFreeSlotsPerTown": 12,
     "warehouseSlotsEach": 12,
     "granarySlotsEach": 10,
     "granaryAcceptsOnly": ["food", "drink"],
