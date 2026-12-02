@@ -247,3 +247,49 @@ The road took five rounds of both towns' spare hours. Each hex costs a stone and
 **Severity** unclear · **Where** Law 8.5: The toll · **Status** Open
 
 **In play.** "A player may decline to pay and go round; they may not decline to pay and go through." The dwarf trader came home with 1 coin and owed 4. There is no way round on a single road between two towns, and there was nothing to pay with. The table let the trader through having paid what the pack held and wrote the gap down. The book does not say what happens to a trader who cannot pay, and a one-road map will produce it every game.
+
+## Game 4: the same two towns, on the rules as adopted
+
+{{fig:plate:tile-granary,plate:tile-farm,plate:event-hard-frost,plate:tile-harbour|frieze}}
+
+The fourth game was played to see what the adopted changes did: {{rules.population.startingStock.grain}} starting grain, one global card a round (P-21), beds that fill at the end of the round (P-22), a trader who packs food (P-24), and a card that lasts counted in coins (P-26). It was the same two towns and the same two places as games 2 and 3, with no road. It was stopped at round 10 of {{rules.victory.gameLengthRounds}}, with the human town on 12 and the dwarf town on 8, because what it was for had been answered. The moves are in the playtest record.
+
+### How the game went
+
+Both farms were finished in round 2, the sowing was done in round 3, and the first grain came in at round 6 (round 7 for the second crop). The human town was never hungry in ten rounds and never rioted. The dwarf town was short in rounds 8 and 10, and its unrest peaked at 2. Beds filled at the end of the round as written, and nobody ate for a hut before it was working. Weather came once a round: a global card turned by a second player was laid aside and another was turned, which cost nothing at the table and happened in most rounds. Foraging, two hours a try, carried both towns through round 7, when stock ran out before the second harvest.
+
+### R-67 · A trader with no coin cannot get home
+
+**Severity** wrong · **Where** Law 9.7.4: Moving goods, *A trader eats on the road* · **Status** Proposed
+
+**As printed.** A trader carries one meal of grain for each day of the road out and must hold the same again to start for home.
+
+**In play.** The human trader walked to the harbour with a single herb and no coin. The herb sold for less than the 18 coin that two grain cost at a harbour ledger standing at 9, so the trader could not buy the meals to start home and was stranded there. A porter's 3 bulk leaves no room to pack the return meals as well as the way out.
+
+**Fix.** A trader starts for home on whatever the pack holds; every day of the road after the meals run out adds 1 unrest to the home town, because the town has sent a worker out on too little. Or the trader may carry coin for the meals, which needs R-55 settled. The first is the lighter rule.
+
+### R-68 · Twenty grain is enough for a human town and not for a dwarf one
+
+**Severity** balance · **Where** Annex I, *Peoples, traits and professions*; Law 7.1 · **Status** Open · see R-48
+
+**In play.** The human town's twenty grain, with a farm sown in round 3 and a harvest of 6 grain in round 6, never ran short in ten rounds. The dwarf town's harvest was 3 grain from the same field. It had used all its starting grain by round 7 and was two mouths short in round 8 and one in round 10, with a harvest that does not feed three workers and a hero. A larger starting stock does not mend that: it only moves the day the dwarf town runs out. It is R-48 again, and the cause is the same half yield.
+
+**Fix.** P-28 gives a dwarf town the makings of a mine, which is the dwarf's gift. The hunger wants its own answer: the dwarf town's half yield should be paid for somewhere else, for example a dwarf worker eating a little less, or a first field that is already half sown. One more game on a dwarf should decide which.
+
+### R-69 · Grain is now a trade good, and the first arbitrage in four games is on it
+
+**Severity** nit · **Where** Law 9.2, 9.7.4 · **Status** Open
+
+**In play.** In round 10 grain stood at 3 coin in the Vale (a ×0.5 band) and 8 coin at the harbour (×1.5), a gap of five coin on a good a porter can carry. Over three bands is more than the two spreads together, so this one pays, which the herbs did in game 2 and grain never had. It is a price the dice made, and one game is one game; it is written down so the next game looks for it.
+
+### R-70 · Logs fill a larger stockpile just as fast
+
+**Severity** nit · **Where** Law 3.5.4, 5.4 · **Status** Open
+
+**In play.** The dwarf town stood on 30 of its 26 slots in round 4, lost a water to the weather that night, and never noticed the cause: nine logs at 2 slots each are eighteen slots. A bigger free allowance did not remove the pressure, it only moved the point where it began.
+
+### R-71 · Nothing on the table says a market is open
+
+**Severity** unclear · **Where** Law 9.2.2 · **Status** Open · see R-40
+
+**In play.** Neither market had any goods on it until somebody bought one, which seated the column and rolled its stock that moment. Both towns had a market from round 6 and traded nothing for two more rounds, because nobody knew there was nothing to see. P-19 says the first trade seats a good, and the tool already plays it; the chapter still does not say so.

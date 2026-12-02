@@ -260,3 +260,9 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **The rule.** Served at the inn, one barrel a round: ale clears {{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}} and ends any Strike on the town, wine clears {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, mead clears {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}. The inn's list is the one place this is said; the chapter's table and the mini-map's notes print from it.
 
 **The data.** Adopted with wine left at 1 in `buildings.json` inn `drink.serves`, which keeps mead the inn's own trade. The Serve Drinks job's `effect` text no longer carries figures of its own, and the chapter's rows print each figure from the list.
+
+### P-31 · A trader that cannot pay for its meals goes home hungry (R-67) — amends Law 9.7.4
+
+**The rule.** A trader starts for home on whatever the pack holds. For every day of the road home that the pack cannot feed, add 1 unrest to the trader's home town in the Feeding phase of the night they reach it.
+
+**The data.** A `shortMealUnrest` of 1 beside `mealsPerDay` in `transport.json`; the chapter reads it as a token. Not adopted: it wants the designer's say on whether hunger on the road should cost unrest at home or a worker.
