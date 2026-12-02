@@ -209,9 +209,16 @@ The one un-struck figure in a column is the price now. The four kind-of-good mar
 
 ## Mini-maps
 
-{{fig:board:minimap-forest|wide|A forest hex opened out to sixty-one cells, encounter panel left, holdings right.}}
+{{fig:board:minimap-forest|wide|A forest hex opened out: the field of cells, the town's unrest track on the left and its population on the right.}}
 
-Some moments need more board than one hex — a battle, a settlement growing into a town. A **mini-map** is one hex of the world opened out: an A4 sheet per terrain, a hexagon of cells {{components.minimap.cellsPerSide}} to a side, sixty-one in all, in that terrain's colour and mark. Each cell is exactly a world-map hex, so a figure, a route bar or a building tile moves between the two as it is. The ENCOUNTER panel on the left has rows for Order, Round and Morale, out for a fight and put away after; the HOLDINGS panel on the right has Built, Garrison and Stores, in front of you as long as the settlement stands. The footer prints the sheet code and the terrain code, with a pencil blank for the map hex it stands in for. Play happens inside the sheet and the result is written back to the big map.
+Some moments need more board than one hex — a battle, a settlement growing into a town. A **mini-map** is one hex of the world opened out: an A4 sheet per terrain, a hexagon of cells {{components.minimap.cellsPerSide}} to a side in that terrain's colour and mark. Each cell is exactly a world-map hex, so a figure, a route bar or a building tile moves between the two as it is. Play happens inside the sheet and the result is carried back to the big map.
+
+A mini-map is a hard board, like the player board: nothing on it is written on. What is built on it is the building tiles standing on its cells. What it counts is walked by bars, one on each of its tracks, numbered from 0 at the bottom:
+
+- **UNREST**, on the left: one track from 0 to {{rules.population.starvation.unrestCeiling}}, the town's unrest. The rung at {{rules.population.starvation.unrestToRiot}} is marked RIOT, the rung at {{rules.population.starvation.workerLeavesAt}} LEAVES, and unrest never goes past the top. How unrest rises and clears is in [People, food and unrest](07-people.md).
+- **POPULATION**, on the right: three digit tracks, HUNDREDS, TENS and UNITS, each 0 to 9. Read the three bars left to right as one number: the town's mouths, every worker, specialist and soldier living in it, and your hero when at home. Move them whenever a piece comes into the town or leaves it.
+
+The footer prints the terrain and its code. Which hex of the world the sheet stands for is shown by the town's own piece on the world map.
 
 ## Building tiles
 
@@ -234,7 +241,7 @@ A **field** is its own one-cell tile laid beside the farm, touching the farm or 
 
 - **Commodity tokens** — {{components.tokens.commodity.acrossFlatsMm}} mm flat-topped hexagons carrying the family's mark and hatch, and the kind-of-good mark small in the corner. Never a number. One stands in a ledger seat to name a column, and one in a depletion seat to name a grid.
 - **Coin** — round, in three sizes for {{components.tokens.coin.denominations[0].value}}, {{components.tokens.coin.denominations[1].value}} and {{components.tokens.coin.denominations[2].value}}, stamped with the figure and the mark {{rules.currency.symbol}}. Coin has weight, {{rules.carrying.coin.perKg}} to the kilogram, on the same scales as everything else a figure carries.
-- **Bars** — the discs that walk the four column tracks, four per player board.
+- **Bars** — the discs that walk the four column tracks, four per player board, and the four tracks of a mini-map, four per town.
 - **Pips** — one walks each wear ladder and comes off when the thing is finished with; one covers each depletion cell and never comes off. A pip means one use of one thing has been spent, an axe or a coal seam alike. There is no reserve: running out of pips is running out of seam.
 - **Workers, specialists and soldiers** — meeples, a specialist a different shape from a worker. Workers and specialists live in a town and roll effort there; a soldier fights, escorts and garrisons, and moves as a figure does.
 - **The round marker, turn-order markers and the first-player token.**

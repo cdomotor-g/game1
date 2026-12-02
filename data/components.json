@@ -767,8 +767,8 @@
       "shape": "round",
       "diameterMm": 7,
       "engravable": false,
-      "carries": "nothing - it is the marker that walks a column track on the player board, or the band ladder at the head of a column on the price ledger",
-      "$note": "Four of these per player board, one per column track, plus one per commodity column in play on the ledger. It was six, and then five: the vehicle column went when a wagon was dealt a board of its own, and the defence column went when a battle became one opposed total."
+      "carries": "nothing - it is the marker that walks a column track on the player board, the band ladder at the head of a column on the price ledger, or a track on a town's mini-map",
+      "$note": "Four of these per player board, one per column track, plus one per commodity column in play on the ledger, plus one per track on every mini-map a town stands on. It was six, and then five: the vehicle column went when a wagon was dealt a board of its own, and the defence column went when a battle became one opposed total."
     },
     "pip": {
       "shape": "round",
@@ -887,8 +887,10 @@
       "$note": "A4 landscape, the same sheet as the player board."
     },
     "marginMm": 8,
-    "cellsPerSide": 5,
-    "$cellsNote": "Five to a side is 61 cells and nine across the middle row - the most that fits on A4 once the cell is pinned to the world hex, and the number the shelved drawn sheets were laid out to.",
+    "cellsPerSide": 6,
+    "$cellsNote": "Six to a side is 91 cells and eleven across the middle row. It is the MOST that fits: tools/build-minimaps.mjs fails if this field would come closer than fieldClearMm to the foot or the panels, and fails just the same if one more ring would still fit - so the number is typed but cannot be wrong in either direction. It was five, which left a third of the sheet's height bare; the field grew by adding a ring rather than by stretching the cell, because the cell is the world hex and a stretched one is a cell a figure no longer stands in.",
+    "fieldClearMm": 5,
+    "$fieldClearNote": "The comfortable margin: the least daylight the field must keep above and below it, inside the sheet margin, and between itself and either panel.",
     "cellFrom": "maps.<id>.print.presets[default].hexAcrossFlatsMm",
     "$cellFromNote": "Not a number. The cell IS the world hex, so it is read from whichever map and preset the table is playing on, and a bigger printed map makes a bigger mini-map cell without anything here changing.",
     "field": {
@@ -909,9 +911,20 @@
       "$bwNote": "In the black-and-white edition the field is bare paper and the grid, the letter code and the panels carry the sheet on their own."
     },
     "panels": {
-      "left": "encounter",
-      "right": "holdings",
-      "$note": "What a hexagon on a rectangle leaves over, either side of the field. Both print on every sheet, so no sheet is ever the wrong sheet."
+      "left": "unrest",
+      "right": "population",
+      "$note": "What a hexagon on a rectangle leaves over, either side of the field. Both print on every sheet, so no sheet is ever the wrong sheet. Their width is whatever the field leaves, never a number here.",
+      "gapMm": 4
+    },
+    "ladder": {
+      "$comment": "The tracks in the side panels. A mini-map is a hard board, like the player board: nothing on it is written on, so every number it keeps is a bar walking a ladder of numbered rungs, 0 at the bottom, exactly as a player board track reads. The rung pitch is shared by every ladder on the sheet, so a rung on the unrest track and a rung on a population track are the same size - it is the height the tallest ladder can have once its panel's head and lines have taken theirs, and never more than pitchMaxMm.",
+      "pitchMaxMm": 11,
+      "pitchMinMm": 8.4,
+      "$pitchNote": "The floor is a bar (tokens.bar, 7 mm) and a little: under it a disc covers the figures on the rungs either side, and the build fails rather than print one.",
+      "columnMaxMm": 15,
+      "gapMm": 3,
+      "ruleEvery": 5,
+      "strokeWidth": 1.1
     }
   },
   "marketBoard": {

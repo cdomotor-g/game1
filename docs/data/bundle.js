@@ -816,6 +816,11 @@ window.GAME_DATA = {
         "unrestToRiot": 3,
         "workerLeavesAt": 5,
         "riotEffect": "Workers in that town roll d4 instead of their normal die while unrest stands at the riot line or above; the riot ends the moment it falls below it. One worker leaves the town each time a Feeding phase takes its unrest from below the leaving line to the line or past it.",
+        "unrestCeiling": 9,
+        "atTheTop": "Unrest never rises past unrestCeiling, which is the top of the town's unrest track; a rise that would take it higher is lost. Above workerLeavesAt the only thing more unrest does is take longer to clear.",
+        "clearedByFullFeeding": 1,
+        "feastFoodPerWorker": 2,
+        "clearedByFeast": 2,
         "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
       },
       "startingStock": {
@@ -16223,8 +16228,8 @@ window.GAME_DATA = {
         "shape": "round",
         "diameterMm": 7,
         "engravable": false,
-        "carries": "nothing - it is the marker that walks a column track on the player board, or the band ladder at the head of a column on the price ledger",
-        "$note": "Four of these per player board, one per column track, plus one per commodity column in play on the ledger. It was six, and then five: the vehicle column went when a wagon was dealt a board of its own, and the defence column went when a battle became one opposed total."
+        "carries": "nothing - it is the marker that walks a column track on the player board, the band ladder at the head of a column on the price ledger, or a track on a town's mini-map",
+        "$note": "Four of these per player board, one per column track, plus one per commodity column in play on the ledger, plus one per track on every mini-map a town stands on. It was six, and then five: the vehicle column went when a wagon was dealt a board of its own, and the defence column went when a battle became one opposed total."
       },
       "pip": {
         "shape": "round",
@@ -16343,8 +16348,10 @@ window.GAME_DATA = {
         "$note": "A4 landscape, the same sheet as the player board."
       },
       "marginMm": 8,
-      "cellsPerSide": 5,
-      "$cellsNote": "Five to a side is 61 cells and nine across the middle row - the most that fits on A4 once the cell is pinned to the world hex, and the number the shelved drawn sheets were laid out to.",
+      "cellsPerSide": 6,
+      "$cellsNote": "Six to a side is 91 cells and eleven across the middle row. It is the MOST that fits: tools/build-minimaps.mjs fails if this field would come closer than fieldClearMm to the foot or the panels, and fails just the same if one more ring would still fit - so the number is typed but cannot be wrong in either direction. It was five, which left a third of the sheet's height bare; the field grew by adding a ring rather than by stretching the cell, because the cell is the world hex and a stretched one is a cell a figure no longer stands in.",
+      "fieldClearMm": 5,
+      "$fieldClearNote": "The comfortable margin: the least daylight the field must keep above and below it, inside the sheet margin, and between itself and either panel.",
       "cellFrom": "maps.<id>.print.presets[default].hexAcrossFlatsMm",
       "$cellFromNote": "Not a number. The cell IS the world hex, so it is read from whichever map and preset the table is playing on, and a bigger printed map makes a bigger mini-map cell without anything here changing.",
       "field": {
@@ -16365,9 +16372,20 @@ window.GAME_DATA = {
         "$bwNote": "In the black-and-white edition the field is bare paper and the grid, the letter code and the panels carry the sheet on their own."
       },
       "panels": {
-        "left": "encounter",
-        "right": "holdings",
-        "$note": "What a hexagon on a rectangle leaves over, either side of the field. Both print on every sheet, so no sheet is ever the wrong sheet."
+        "left": "unrest",
+        "right": "population",
+        "$note": "What a hexagon on a rectangle leaves over, either side of the field. Both print on every sheet, so no sheet is ever the wrong sheet. Their width is whatever the field leaves, never a number here.",
+        "gapMm": 4
+      },
+      "ladder": {
+        "$comment": "The tracks in the side panels. A mini-map is a hard board, like the player board: nothing on it is written on, so every number it keeps is a bar walking a ladder of numbered rungs, 0 at the bottom, exactly as a player board track reads. The rung pitch is shared by every ladder on the sheet, so a rung on the unrest track and a rung on a population track are the same size - it is the height the tallest ladder can have once its panel's head and lines have taken theirs, and never more than pitchMaxMm.",
+        "pitchMaxMm": 11,
+        "pitchMinMm": 8.4,
+        "$pitchNote": "The floor is a bar (tokens.bar, 7 mm) and a little: under it a disc covers the figures on the rungs either side, and the build fails rather than print one.",
+        "columnMaxMm": 15,
+        "gapMm": 3,
+        "ruleEvery": 5,
+        "strokeWidth": 1.1
       }
     },
     "marketBoard": {
@@ -18359,10 +18377,11 @@ window.GAME_DATA = {
       "id": "minimap",
       "name": "Mini-map",
       "sheet": "A4 landscape",
-      "summary": "One world hex, opened out: a hexagonal field of 61 cells in the terrain's own colour and patterned with its own map mark, each cell the size of a world-map hex, with an encounter panel and a holdings panel either side.",
-      "generic": "A sheet says nothing but its terrain. Which hex of which map it is standing in for is written in the footer in pencil when it is put down, and rubbed out when it is picked up.",
+      "summary": "One world hex, opened out: a hexagonal field of 91 cells in the terrain's own colour and patterned with its own map mark, each cell the size of a world-map hex, with a town's unrest track on the left and its population on the right.",
+      "generic": "A sheet says nothing but its terrain. Which hex of which map it is standing in for is said by the town's own piece on the world map, not by anything on the sheet.",
       "howMany": "One per terrain, printed once. A table needs whichever ground it is fighting or building on, which is rarely more than two sheets at a time.",
-      "note": "The colour and the mark are not a placeholder for artwork that has not been drawn. They are the specification. A drawn mini-map competes with the pieces standing on it, and every one of these sheets is a sheet somebody is standing pieces on - so the ground is said in the lightest possible way that still says it: the terrain's own map mark, three to a cell, on the ink plate at a third strength, quieter than the grid ruled over it."
+      "note": "The colour and the mark are not a placeholder for artwork that has not been drawn. They are the specification. A drawn mini-map competes with the pieces standing on it, and every one of these sheets is a sheet somebody is standing pieces on - so the ground is said in the lightest possible way that still says it: the terrain's own map mark, three to a cell, on the ink plate at a third strength, quieter than the grid ruled over it.",
+      "hard": "A mini-map is a hard board, like the player board and the items board: nobody writes on it. Everything it keeps count of is a bar walking a numbered ladder, and what is built on it is the building tiles standing on its cells. It had three write-in panels - ORDER, ROUND and MORALE for a fight, BUILT, GARRISON and STORES for a town - and every one of them was either a pencil list nobody could keep on a laminated board or a duplicate of something already on the table: the fight runs on the encounter board, the buildings are the tiles, the soldiers are pieces. So the sides now hold the two numbers a town has and no other piece counts: how restless it is, and how many mouths it feeds."
     },
     "hexGrid": {
       "$comment": "Kept for the record, because it is a decision that gets re-litigated every time somebody notices a square grid would be easier to draw.",
@@ -18372,60 +18391,78 @@ window.GAME_DATA = {
     },
     "panels": [
       {
-        "id": "encounter",
+        "id": "unrest",
         "side": "left",
-        "title": "ENCOUNTER",
-        "note": "Out for the fight, then away. A monster or a stranger met here is dealt onto a spare player board and run like a player who is not a person (rules.json exploration.discovery.encounter); this panel is only the order they act in and how the fight is going.",
-        "rows": [
+        "title": "UNREST",
+        "note": "The town's own count of unrest (rules.json population.starvation). One bar, from 0 at the bottom to the ceiling at the top. Nothing takes unrest past the ceiling, so the ladder goes no higher; it is the same height as a population digit, so the two sides of the sheet stand level.",
+        "ladders": [
           {
-            "label": "Order",
-            "count": 6,
-            "kind": "write"
-          },
-          {
-            "label": "Round",
-            "count": 6,
-            "kind": "box"
-          },
-          {
-            "label": "Morale",
-            "count": 6,
-            "kind": "box"
+            "label": "UNREST",
+            "from": 0,
+            "to": "rules.population.starvation.unrestCeiling"
           }
+        ],
+        "marks": [
+          {
+            "at": "rules.population.starvation.unrestToRiot",
+            "label": "RIOT",
+            "note": "workers roll d4"
+          },
+          {
+            "at": "rules.population.starvation.workerLeavesAt",
+            "label": "LEAVES",
+            "note": "a worker goes"
+          },
+          {
+            "at": "rules.population.starvation.unrestCeiling",
+            "label": "TOP",
+            "note": "no higher"
+          }
+        ],
+        "lines": [
+          "Each mouth unfed at Feeding: +{rules.population.starvation.unrestPerUnfedWorker}.",
+          "At {rules.population.starvation.unrestToRiot} or above the town riots: every worker here rolls a d4.",
+          "A Feeding that takes it from below {rules.population.starvation.workerLeavesAt} to {rules.population.starvation.workerLeavesAt} or more: a worker leaves for good.",
+          "It never passes {rules.population.starvation.unrestCeiling}.",
+          "Fed in full: -{rules.population.starvation.clearedByFullFeeding}. A feast, {rules.population.starvation.feastFoodPerWorker} food a mouth: -{rules.population.starvation.clearedByFeast}. Drink served at the inn clears more."
         ]
       },
       {
-        "id": "holdings",
+        "id": "population",
         "side": "right",
-        "title": "HOLDINGS",
-        "note": "In front of the player, possibly all game. What is built on this ground, who garrisons it and what is stored here.",
-        "rows": [
+        "title": "POPULATION",
+        "note": "How many mouths the town feeds, read off digit ladders: a bar on each - hundreds, tens, units - so 0 to 999 with three bars. Three is the count the sheet itself asks for, not a guess: tools/validate-data.mjs works out the biggest town a sheet can lodge (every cell under the housing or barracks that holds the most per cell) and fails if the ladders cannot read it. Today that is 136, so two digits would not do and four would be a ladder that never moves. A bar standing on 0 on the hundreds ladder is the usual case and costs nothing.",
+        "ladders": [
           {
-            "label": "Built",
-            "count": 8,
-            "kind": "write"
+            "label": "HUNDREDS",
+            "from": 0,
+            "to": 9
           },
           {
-            "label": "Garrison",
-            "count": 4,
-            "kind": "write"
+            "label": "TENS",
+            "from": 0,
+            "to": 9
           },
           {
-            "label": "Stores",
-            "count": 6,
-            "kind": "write"
+            "label": "UNITS",
+            "from": 0,
+            "to": 9
           }
+        ],
+        "lines": [
+          "A mouth is every worker, specialist and soldier living here, and your hero when at home.",
+          "Each Feeding the town pays {rules.population.foodPerWorkerPerRound} food a mouth.",
+          "Read the bars left to right as one number. Move them when a piece comes or goes; beds cap it."
         ]
       }
     ],
     "footer": {
-      "$comment": "The three things a sheet has to say about itself, and the only place a mini-map is ever specific.",
+      "$comment": "The two things a sheet has to say about itself, and the only place a mini-map is ever specific.",
       "fields": [
-        "sheet code",
-        "map hex (written in when placed)",
+        "terrain name",
         "terrain code"
       ],
-      "note": "The terrain code is printed - it is the one thing the sheet knows about itself. The map hex is a ruled blank, because it changes every time the sheet is put down."
+      "note": "The terrain code is printed - it is the one thing the sheet knows about itself. There used to be a ruled MAP HEX blank beside it; a hard board cannot take a pencil, and the town's own piece on the world map already says which hex this is."
     }
   },
   "buildingtiles": {

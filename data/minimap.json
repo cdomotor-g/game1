@@ -1,52 +1,95 @@
 {
   "$comment": "The mini-map: one hex of the world map, opened out onto a sheet you can put figures on.\n\nSome moments need more board than a single hex - a battle, a monster encounter, a farm growing into a walled town. Those moments zoom in: play happens inside the mini-map and the result is written back to the big map.\n\nWhat a mini-map IS, now: a flat colour, a pattern and a grid. One regular hexagon filled with the plain colour the terrain already declares (terrain.json terrains[].colour), that terrain's own MAP MARK scattered across the cells, a hexagonal grid ruled on top, and two working panels in the space a hexagon on a rectangle leaves over. No render, no plate, no artist, no framing entry and no place in the mint queue. A sheet is generated, not commissioned.\n\nThe pattern is a reversal of what this file used to say, and the reasoning is worth keeping rather than quietly overwriting. It said: no pattern, because drawn ground competes with the pieces standing on it, and every one of these sheets is a sheet somebody is standing pieces on. That is half right. A DRAWN sheet competes. A grass tuft at a third of a cell, on the ink plate, at a third of full strength does not - and it does the one job the flat colour was failing at, which is saying which ground this is from across the table, and in the black-and-white edition, where there is no colour on the sheet at all. The marks are the world map's own (terrain.json terrains[].mark, drawn per components.json marks.terrain), so the ground on a mini-map is the ground on the hex it opens out and not a second opinion about it.\n\nThe cell is the decision the rest follows from: a mini-map cell is EXACTLY the size of a world-map hex, read off whichever map and print preset the table is playing on. A figure standing on the campaign board picks up and stands on a mini-map cell without being re-based; a route token cut for the world map fits a mini-map lane; one ruler measures both. The scale is a fiction - the ground inside one hex is not sixty-one hexes of ground - and it is the right fiction, because everything physical about the two boards agrees.\n\nThis file is content: what the sheets are for, what the panels hold, what the footer says. How a sheet is DRAWN - the paper, the margin, how many cells to a side, how the grid rules - is components.json minimap, the same division as the player board and the market board.",
   "version": "0.1.0",
-
   "board": {
     "id": "minimap",
     "name": "Mini-map",
     "sheet": "A4 landscape",
-    "summary": "One world hex, opened out: a hexagonal field of 61 cells in the terrain's own colour and patterned with its own map mark, each cell the size of a world-map hex, with an encounter panel and a holdings panel either side.",
-    "generic": "A sheet says nothing but its terrain. Which hex of which map it is standing in for is written in the footer in pencil when it is put down, and rubbed out when it is picked up.",
+    "summary": "One world hex, opened out: a hexagonal field of 91 cells in the terrain's own colour and patterned with its own map mark, each cell the size of a world-map hex, with a town's unrest track on the left and its population on the right.",
+    "generic": "A sheet says nothing but its terrain. Which hex of which map it is standing in for is said by the town's own piece on the world map, not by anything on the sheet.",
     "howMany": "One per terrain, printed once. A table needs whichever ground it is fighting or building on, which is rarely more than two sheets at a time.",
-    "note": "The colour and the mark are not a placeholder for artwork that has not been drawn. They are the specification. A drawn mini-map competes with the pieces standing on it, and every one of these sheets is a sheet somebody is standing pieces on - so the ground is said in the lightest possible way that still says it: the terrain's own map mark, three to a cell, on the ink plate at a third strength, quieter than the grid ruled over it."
+    "note": "The colour and the mark are not a placeholder for artwork that has not been drawn. They are the specification. A drawn mini-map competes with the pieces standing on it, and every one of these sheets is a sheet somebody is standing pieces on - so the ground is said in the lightest possible way that still says it: the terrain's own map mark, three to a cell, on the ink plate at a third strength, quieter than the grid ruled over it.",
+    "hard": "A mini-map is a hard board, like the player board and the items board: nobody writes on it. Everything it keeps count of is a bar walking a numbered ladder, and what is built on it is the building tiles standing on its cells. It had three write-in panels - ORDER, ROUND and MORALE for a fight, BUILT, GARRISON and STORES for a town - and every one of them was either a pencil list nobody could keep on a laminated board or a duplicate of something already on the table: the fight runs on the encounter board, the buildings are the tiles, the soldiers are pieces. So the sides now hold the two numbers a town has and no other piece counts: how restless it is, and how many mouths it feeds."
   },
-
   "hexGrid": {
     "$comment": "Kept for the record, because it is a decision that gets re-litigated every time somebody notices a square grid would be easier to draw.",
     "why": "The grid is hexagonal rather than square to give movement more, and more equal, options. A hex has six neighbours and every one of them is the same distance away; a square has four at one distance and four more at root two, so a square grid either lies about diagonals or forbids them. Six equal exits is what makes a route a choice rather than a staircase - it is why a road can bend without costing more than a road that does not, why flanking is a real position rather than an arithmetic exception, and why a party fleeing a monster has five ways out instead of three.",
     "cost": "One: a hex grid is harder to draw and harder to describe in prose. The overlay tools carry that cost once (tools/lib/hexgrid.mjs) and nothing else in the game pays it.",
     "andSo": "terrain.json keeps `tileShape: hex` and lists square as an alternative it does not use, and a mini-map's own grid is hexagonal for exactly the same reason the campaign map's is - plus one more, which is that a cell has to line up with a world hex."
   },
-
   "panels": [
     {
-      "id": "encounter",
+      "id": "unrest",
       "side": "left",
-      "title": "ENCOUNTER",
-      "note": "Out for the fight, then away. A monster or a stranger met here is dealt onto a spare player board and run like a player who is not a person (rules.json exploration.discovery.encounter); this panel is only the order they act in and how the fight is going.",
-      "rows": [
-        { "label": "Order", "count": 6, "kind": "write" },
-        { "label": "Round", "count": 6, "kind": "box" },
-        { "label": "Morale", "count": 6, "kind": "box" }
+      "title": "UNREST",
+      "note": "The town's own count of unrest (rules.json population.starvation). One bar, from 0 at the bottom to the ceiling at the top. Nothing takes unrest past the ceiling, so the ladder goes no higher; it is the same height as a population digit, so the two sides of the sheet stand level.",
+      "ladders": [
+        {
+          "label": "UNREST",
+          "from": 0,
+          "to": "rules.population.starvation.unrestCeiling"
+        }
+      ],
+      "marks": [
+        {
+          "at": "rules.population.starvation.unrestToRiot",
+          "label": "RIOT",
+          "note": "workers roll d4"
+        },
+        {
+          "at": "rules.population.starvation.workerLeavesAt",
+          "label": "LEAVES",
+          "note": "a worker goes"
+        },
+        {
+          "at": "rules.population.starvation.unrestCeiling",
+          "label": "TOP",
+          "note": "no higher"
+        }
+      ],
+      "lines": [
+        "Each mouth unfed at Feeding: +{rules.population.starvation.unrestPerUnfedWorker}.",
+        "At {rules.population.starvation.unrestToRiot} or above the town riots: every worker here rolls a d4.",
+        "A Feeding that takes it from below {rules.population.starvation.workerLeavesAt} to {rules.population.starvation.workerLeavesAt} or more: a worker leaves for good.",
+        "It never passes {rules.population.starvation.unrestCeiling}.",
+        "Fed in full: -{rules.population.starvation.clearedByFullFeeding}. A feast, {rules.population.starvation.feastFoodPerWorker} food a mouth: -{rules.population.starvation.clearedByFeast}. Drink served at the inn clears more."
       ]
     },
     {
-      "id": "holdings",
+      "id": "population",
       "side": "right",
-      "title": "HOLDINGS",
-      "note": "In front of the player, possibly all game. What is built on this ground, who garrisons it and what is stored here.",
-      "rows": [
-        { "label": "Built", "count": 8, "kind": "write" },
-        { "label": "Garrison", "count": 4, "kind": "write" },
-        { "label": "Stores", "count": 6, "kind": "write" }
+      "title": "POPULATION",
+      "note": "How many mouths the town feeds, read off digit ladders: a bar on each - hundreds, tens, units - so 0 to 999 with three bars. Three is the count the sheet itself asks for, not a guess: tools/validate-data.mjs works out the biggest town a sheet can lodge (every cell under the housing or barracks that holds the most per cell) and fails if the ladders cannot read it. Today that is 136, so two digits would not do and four would be a ladder that never moves. A bar standing on 0 on the hundreds ladder is the usual case and costs nothing.",
+      "ladders": [
+        {
+          "label": "HUNDREDS",
+          "from": 0,
+          "to": 9
+        },
+        {
+          "label": "TENS",
+          "from": 0,
+          "to": 9
+        },
+        {
+          "label": "UNITS",
+          "from": 0,
+          "to": 9
+        }
+      ],
+      "lines": [
+        "A mouth is every worker, specialist and soldier living here, and your hero when at home.",
+        "Each Feeding the town pays {rules.population.foodPerWorkerPerRound} food a mouth.",
+        "Read the bars left to right as one number. Move them when a piece comes or goes; beds cap it."
       ]
     }
   ],
-
   "footer": {
-    "$comment": "The three things a sheet has to say about itself, and the only place a mini-map is ever specific.",
-    "fields": ["sheet code", "map hex (written in when placed)", "terrain code"],
-    "note": "The terrain code is printed - it is the one thing the sheet knows about itself. The map hex is a ruled blank, because it changes every time the sheet is put down."
+    "$comment": "The two things a sheet has to say about itself, and the only place a mini-map is ever specific.",
+    "fields": [
+      "terrain name",
+      "terrain code"
+    ],
+    "note": "The terrain code is printed - it is the one thing the sheet knows about itself. There used to be a ruled MAP HEX blank beside it; a hard board cannot take a pencil, and the town's own piece on the world map already says which hex this is."
   }
 }

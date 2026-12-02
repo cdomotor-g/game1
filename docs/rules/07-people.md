@@ -31,7 +31,7 @@ Three kinds of piece live in a town:
 
 The Feeding phase is the fifth phase of the round ([The round](04-the-round.md)). In it every town pays {{rules.population.foodPerWorkerPerRound}} food for every worker, specialist and soldier living in it, out of the stock held in that town. Food lying in another town does not count, and neither does food on a cart between the two.
 
-1. Count the mouths in the town.
+1. Count the mouths in the town: the number on its POPULATION tracks.
 2. Pay that much food and drink out of the town's stockpile. Any food commodity feeds one mouth per unit; bread feeds two; any drink feeds one, and a drink may lift a worker as well — ale gives one worker 1 extra hour next round, and a dwarf fed mead rolls one die size up.
 3. A halfling town pays 2 extra food, whatever else lives in it.
 4. Every mouth you could not feed adds {{rules.population.starvation.unrestPerUnfedWorker}} unrest to the town.
@@ -39,7 +39,7 @@ The Feeding phase is the fifth phase of the round ([The round](04-the-round.md))
 
 **The variety bonus.** Feed a town from {{rules.population.foodVarietyBonus.threshold}} or more different food or drink commodities in one Feeding phase, and every worker in it rolls 1 extra hour next round. A town fed on nothing but grain gets no bonus, however much grain it has.
 
-**A feast** is 2 food per mouth. It clears more unrest, below, and nothing else.
+**A feast** is {{rules.population.starvation.feastFoodPerWorker}} food per mouth. It clears more unrest, below, and nothing else.
 
 A specialist that is not fed cannot work its profession: a town whose only smith went hungry cannot forge anything this round, even if the smith is still there.
 
@@ -47,18 +47,19 @@ A specialist that is not fed cannot work its profession: a town whose only smith
 
 {{fig:plate:event-strike|margin|A Strike halves the effort of any town carrying unrest.}}
 
-Unrest is a count on the town. It starts at 0 and rises {{rules.population.starvation.unrestPerUnfedWorker}} for every unfed mouth in a Feeding phase, and event cards can add to it.
+Unrest is a count on the town, kept by a bar on the UNREST track of the town's mini-map. It starts at 0 and rises {{rules.population.starvation.unrestPerUnfedWorker}} for every unfed mouth in a Feeding phase, and event cards can add to it.
 
 - **At {{rules.population.starvation.unrestToRiot}} unrest the town riots.** Every worker in it rolls a d4 instead of its own die. The riot ends the moment unrest falls below {{rules.population.starvation.unrestToRiot}}.
-- **When unrest rises to {{rules.population.starvation.workerLeavesAt}} or past it, a worker leaves,** for good: take one worker piece off the town. This happens when a Feeding phase takes unrest from below {{rules.population.starvation.workerLeavesAt}} to {{rules.population.starvation.workerLeavesAt}} or more. A town that stays at {{rules.population.starvation.workerLeavesAt}} or more loses nobody else until its unrest has fallen below {{rules.population.starvation.workerLeavesAt}} and risen to it again.
+- **When unrest rises to {{rules.population.starvation.workerLeavesAt}} or past it, a worker leaves,** for good: take one worker piece off the town and move its POPULATION tracks down one. This happens when a Feeding phase takes unrest from below {{rules.population.starvation.workerLeavesAt}} to {{rules.population.starvation.workerLeavesAt}} or more. A town that stays at {{rules.population.starvation.workerLeavesAt}} or more loses nobody else until its unrest has fallen below {{rules.population.starvation.workerLeavesAt}} and risen to it again.
+- **{{rules.population.starvation.unrestCeiling}} is the top of the track.** Unrest never rises past it; a rise that would take it higher is lost.
 - A Strike card halves the effort of any town with unrest on it for a round.
 
 Unrest clears slowly:
 
 | Doing what | Clears |
 | --- | --- |
-| Feeding the town fully in a later round | 1 |
-| A feast — 2 food per mouth | 2 |
+| Feeding the town fully in a later round | {{rules.population.starvation.clearedByFullFeeding}} |
+| A feast — {{rules.population.starvation.feastFoodPerWorker}} food per mouth | {{rules.population.starvation.clearedByFeast}} |
 | Serving ale at the town's inn | 1, and any Strike on the town ends at once |
 | Serving wine at the inn | 2 |
 | A Draught of Forbearance broached at the inn | 2 |

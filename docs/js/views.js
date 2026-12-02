@@ -1203,7 +1203,7 @@
          and not an instruction to go and find the right one of eleven. */
       el('section', [
         el('h4', 'Mini-map'),
-        el('p.prose', `One world hex of ${t.name.toLowerCase()}, opened out: 61 cells of it on A4 landscape, each cell the size of a world-map hex, with an encounter panel and a holdings panel either side.`),
+        el('p.prose', `One world hex of ${t.name.toLowerCase()}, opened out: a hexagon of cells on A4 landscape, each cell the size of a world-map hex, with the town's unrest track on one side and its population on the other.`),
         el('div.flow', [
           el('a.btn.small', { href: `minimaps/print.html?terrain=${t.id}` }, 'Print this sheet'),
           el('a.btn.small', { href: 'minimaps/index.html' }, 'All the sheets'),

@@ -191,3 +191,21 @@ Places where two careful tables would rule two ways. None of these stops a game;
 **As printed.** The toll is a quarter of the cargo's value; pirates take three tenths. Value at which ledger — the last town's, the next one's, or the base — is not said, and the three can differ by half.
 
 **Fix.** Base value, the figure printed on the token's row in Annex I — P-16.
+
+### R-64 · Unrest had no top
+
+{{fig:board:minimap-hills|third|The unrest track on a town's mini-map: 0 to its ceiling, with the riot and leaving rungs marked.}}
+
+**Severity** unclear · **Where** Law 7.3.1: People, food and unrest, *Unrest* · **Status** Corrected
+
+**As printed.** Unrest rose one for every unfed mouth and nothing said how high it could go. Game 3 ran one town up to 7 (R-60). A count kept on a table needs a track, and a track needs a top.
+
+**Fix.** The town's unrest is kept by a bar on its mini-map, and the track runs 0 to {{rules.population.starvation.unrestCeiling}}: a rise that would take it higher is lost. That is the same height as a population digit, so the two sides of the sheet stand level. Who leaves and when is the rule P-22 settled and is unchanged; above {{rules.population.starvation.workerLeavesAt}} the only thing more unrest does is take longer to clear. The engine stops at the same rung.
+
+### R-65 · A hard board with pencil lines on it
+
+**Severity** unclear · **Where** Law 2.7: On the table, *Mini-maps* · **Status** Corrected
+
+**As printed.** The mini-map's two panels were ruled rows to write in — ORDER, ROUND and MORALE for a fight, BUILT, GARRISON and STORES for a town — and the footer had a pencil blank for the map hex. The sheet is meant to be mounted as a hard board like the player board, which nobody writes on. Every row was also a copy of something the table already had: a fight runs on the encounter board, what is built is the tiles standing on the cells, soldiers are pieces; and no rule anywhere uses morale.
+
+**Fix.** The panels are tracks walked by bars. UNREST on the left, 0 to {{rules.population.starvation.unrestCeiling}}, with the riot and leave rungs marked; POPULATION on the right, three digit tracks for the town's mouths. The field grew a ring, from five cells a side to {{components.minimap.cellsPerSide}}, because the sheet had a third of its height to spare; the cell is still exactly a world-map hex. The footer prints the terrain and nothing to fill in.

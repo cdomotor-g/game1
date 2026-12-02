@@ -1084,7 +1084,7 @@
         const owed = state.buildings.length;
         const paid = Math.min(owed, Math.floor(state.coin / fx.value));
         state.coin -= paid * fx.value;
-        if (paid < owed) state.unrest += owed - paid;
+        if (paid < owed) raiseUnrest(state, owed - paid);
         log(state, 'bad', `${card.name}: paid ${paid * fx.value}${R.currency.symbol} for ${paid} of ${owed} buildings${paid < owed ? `; ${owed - paid} unrest for the rest` : ''}.`);
       }
       if (p.market && fx.type === 'price' && fx.op === 'shift' && fx.family) {
@@ -1248,7 +1248,7 @@
 
     const unrestBefore = state.unrest;
     if (need > 0) {
-      state.unrest += need * R.population.starvation.unrestPerUnfedWorker;
+      raiseUnrest(state, need * R.population.starvation.unrestPerUnfedWorker);
       log(state, 'bad', `${need} mouth(s) went unfed. Unrest is now ${state.unrest}.`);
       const leaves = R.population.starvation.workerLeavesAt;
       if (unrestBefore < leaves && state.unrest >= leaves && state.workers > 1) {
@@ -1273,6 +1273,17 @@
       log(state, 'bad', 'The town is rioting — workers roll d4 while unrest stands at the line.');
       state.modifiers.push({ dieStep: -2, roundsLeft: 1, from: 'riot' });
     }
+  }
+
+  /**
+   * Unrest never rises past the top of the town's unrest track
+   * (rules.json population.starvation.unrestCeiling, atTheTop): a rise that
+   * would take it higher is lost. The mini-map's ladder stops there for the
+   * same reason. Who leaves, and when, is the Feeding phase's business.
+   */
+  function raiseUnrest(state, n) {
+    state.unrest = Math.min(R.population.starvation.unrestCeiling, state.unrest + n);
+    return state.unrest;
   }
 
   function score(state) {
@@ -1400,7 +1411,7 @@
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
-    score, usedSlots, capacity, remainingEffort, findTool, ownedBuilding,
+    score, raiseUnrest, usedSlots, capacity, remainingEffort, findTool, ownedBuilding,
     toolMax,
     deedsToReach, addDeeds, questDeeds, canAccept,
     drink, sober, test, thirstAfterRound, hungerAfterRound, eat,

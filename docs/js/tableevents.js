@@ -139,7 +139,8 @@
     for (const k of ctx.hit) {
       const town = t.seats[k].town;
       if (fx.target === 'all-towns-with-a-market' && !E.ownedBuilding(town, 'market')) continue;
-      town.unrest = Math.max(0, town.unrest + sign * fx.value);
+      if (sign > 0) E.raiseUnrest(town, fx.value);
+      else town.unrest = Math.max(0, town.unrest - fx.value);
       town.log.push({ round: t.round, kind: sign > 0 ? 'bad' : 'good', text: `${card.name}: ${sign > 0 ? '+' : '-'}${fx.value} unrest.` });
     }
     if (fx.condition) ctx.gap(ctx.drawerIndex, 'condition', `${card.name}: "${fx.condition}" was not checked.`);

@@ -123,18 +123,36 @@ const CELL_R = CELL_FLATS / Math.sqrt(3); // circumradius
 const ROWS = 2 * N - 1;
 
 /* A hexagon of pointy-top hexes: 2n-1 cells across the middle row, 2n-1 rows,
-   the rows pitched 1.5 circumradii apart. */
-const FIELD_W = ROWS * CELL_FLATS;
-const FIELD_H = 1.5 * CELL_R * (ROWS - 1) + 2 * CELL_R;
+   the rows pitched 1.5 circumradii apart - fieldSize() below. */
 const FOOT = mm(9);
+const CLEAR = mm(MM.fieldClearMm);
 
-if (FIELD_W > CONTENT.w || FIELD_H > CONTENT.h - FOOT) {
+/* The field is as big as the sheet comfortably holds, and no smaller. The number
+   of rings is typed (components.json minimap.cellsPerSide) because a chapter
+   prints it, but it is checked from both sides: a field that would crowd the
+   foot or the margin fails, and so does one with room for another ring. */
+function fieldSize(n) {
+  const rows = 2 * n - 1;
+  return { w: rows * CELL_FLATS, h: 1.5 * CELL_R * (rows - 1) + 2 * CELL_R };
+}
+const ROOM_H = CONTENT.h - FOOT - 2 * CLEAR;
+const fits = (n) => fieldSize(n).h <= ROOM_H && fieldSize(n).w <= CONTENT.w - 2 * CLEAR;
+if (!fits(N)) {
+  const f = fieldSize(N);
   throw new Error(
-    `a ${N}-a-side field of ${WORLD.mm}mm cells is ${num(FIELD_W / U)}x${num(FIELD_H / U)}mm ` +
-    `and the sheet has ${num(CONTENT.w / U)}x${num((CONTENT.h - FOOT) / U)}mm - ` +
-    `take a cell off the side, or print the map at a smaller preset`
+    `a ${N}-a-side field of ${WORLD.mm}mm cells is ${num(f.w / U)}x${num(f.h / U)}mm ` +
+    `and the sheet has ${num((CONTENT.w - 2 * CLEAR) / U)}x${num(ROOM_H / U)}mm once fieldClearMm is kept - ` +
+    `take a ring off components.json minimap.cellsPerSide, or print the map at a smaller preset`
   );
 }
+if (fits(N + 1)) {
+  throw new Error(
+    `a ${N + 1}-a-side field still fits the sheet with ${MM.fieldClearMm}mm clear - ` +
+    `components.json minimap.cellsPerSide is a ring short of the biggest field this paper holds`
+  );
+}
+const FIELD_W = fieldSize(N).w;
+const FIELD_H = fieldSize(N).h;
 
 const FIELD = {
   cx: CONTENT.x + CONTENT.w / 2,
@@ -142,7 +160,7 @@ const FIELD = {
 };
 /* Whatever the hexagon leaves either side is the panels', and they are equal
    because a sheet with a wide panel and a narrow one reads as a mistake. */
-const PANEL_W = (CONTENT.w - FIELD_W) / 2 - mm(4);
+const PANEL_W = (CONTENT.w - FIELD_W) / 2 - mm(MM.panels.gapMm);
 const PANEL_H = CONTENT.h - FOOT - mm(4);
 
 /* ---------------------------------------------------------------- utilities */
@@ -279,38 +297,140 @@ function ground(t, list) {
   );
 }
 
+/* ------------------------------------------------------------- the panels */
+
+/* Every data file, by name, for the dotted paths a panel points at - so a panel
+   prints the rule rather than a copy of it, exactly as the player board does. */
+const datasets = new Proxy({}, { get: (cache, key) => (cache[key] ??= read(`${String(key)}.json`)) });
+
+/** "rules.population.starvation.unrestToRiot" -> the number. */
+function dotted(path) {
+  const [key, ...rest] = path.split('.');
+  let node = datasets[key];
+  for (const part of rest) {
+    const pick = part.match(/^(.+)\[(\w+)=([^\]]+)\]$/);
+    node = pick ? node?.[pick[1]]?.find?.((r) => String(r[pick[2]]) === pick[3]) : node?.[part];
+  }
+  if (node === undefined) throw new Error(`minimap.json points at "${path}", which does not resolve`);
+  return node;
+}
+/** A figure is a number or a dotted path to one. */
+const figure = (v) => (typeof v === 'number' ? v : Number(dotted(v)));
+/** "{a.b.c}" inside a line -> the figure at that path. */
+const fill = (text) => String(text).replace(/\{([\w.\[\]=-]+)\}/g, (_, path) => String(dotted(path)));
+
+/** Greedy wrap by estimated glyph width - close enough for a sans at this size. */
+function wrap(text, widthMm, fontMm) {
+  const maxChars = Math.max(8, Math.floor(widthMm / (fontMm * 0.5)));
+  const out = [];
+  let line = '';
+  for (const w of String(text).split(/\s+/)) {
+    if (line && (line + ' ' + w).length > maxChars) { out.push(line); line = w; }
+    else line = line ? line + ' ' + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+const LADDER = MM.ladder;
+const PAD = mm(3.2);
+const HEAD = mm(14);          // the title, its rule and the gap under it
+const LABEL = mm(5);          // a ladder's own name, over its column
+const LINE_MM = 2.5;          // the type the lines are set in
+const LINE_PITCH = mm(3.5);
+const PARA_GAP = mm(1.6);
+
+/** One panel, laid out: its ladders resolved and its lines wrapped. */
+function layoutOf(p) {
+  const ladders = p.ladders.map((l) => ({ ...l, from: figure(l.from), to: figure(l.to) }));
+  const marks = (p.marks || []).map((m) => ({ ...m, at: figure(m.at) }));
+  for (const m of marks) {
+    for (const l of ladders) if (m.at < l.from || m.at > l.to) {
+      throw new Error(`minimap.json panel "${p.id}" marks rung ${m.at}, off the ${l.label} ladder (${l.from}-${l.to})`);
+    }
+  }
+  const innerW = PANEL_W - 2 * PAD;
+  const markW = marks.length ? mm(16) : 0;
+  const colW = Math.min(mm(LADDER.columnMaxMm), (innerW - markW - (ladders.length - 1) * mm(LADDER.gapMm)) / ladders.length);
+  const paras = (p.lines || []).map((t) => wrap(fill(t), (innerW) / U, LINE_MM));
+  const linesH = paras.reduce((h, ls) => h + ls.length * LINE_PITCH + PARA_GAP, 0);
+  const rungs = Math.max(...ladders.map((l) => l.to - l.from + 1));
+  const room = PANEL_H - HEAD - LABEL - mm(6) - linesH - mm(4);
+  return { p, ladders, marks, colW, markW, paras, rungs, room };
+}
+
+const LAYOUTS = spec.panels.map(layoutOf);
+/* One rung pitch for the whole sheet: the tallest ladder in the tightest panel
+   decides it, so a rung means the same height wherever it is printed. */
+const PITCH = Math.min(mm(LADDER.pitchMaxMm), ...LAYOUTS.map((l) => l.room / l.rungs));
+if (PITCH < mm(LADDER.pitchMinMm)) {
+  throw new Error(`a mini-map rung would be ${num(PITCH / U)}mm, under the ${LADDER.pitchMinMm}mm a bar needs - shorten a panel's lines or a ladder`);
+}
+for (const l of LAYOUTS) {
+  if (l.colW < mm(components.tokens.bar.diameterMm + 2)) {
+    throw new Error(`minimap.json panel "${l.p.id}" has ${l.ladders.length} ladders and its columns would be ${num(l.colW / U)}mm, too narrow for a ${components.tokens.bar.diameterMm}mm bar`);
+  }
+}
+
 /**
- * One panel: a titled box of ruled rows.
+ * One panel: a title, its ladders side by side, any marks against their rungs,
+ * and the rule it keeps in a few lines underneath.
  *
- * Both panels print on every sheet, so no sheet is ever the wrong sheet — a
- * battle uses the left one and ignores the right, a settlement lives out of the
- * right one and only needs the left the day it is attacked.
+ * A ladder is a column of numbered rungs, 0 at the bottom, every fifth rung
+ * ruled heavier - the player board's own track, so a player who can read one
+ * can read the other. Nothing here is written on: a bar sits on the rung.
  */
-function panel(p, x) {
-  const pad = mm(3.2);
+function panel(L, x) {
+  const { p, ladders, marks, colW, markW, paras } = L;
   const out = [];
   out.push(`<rect x="${num(x)}" y="${num(CONTENT.y)}" width="${num(PANEL_W)}" height="${num(PANEL_H)}" rx="${num(mm(2.5))}" fill="none" stroke="${SOOT}" stroke-width="1.6"/>`);
-  out.push(`<text x="${num(x + pad)}" y="${num(CONTENT.y + mm(6.4))}" font-size="${num(mm(2.9))}" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T70}">${esc(p.title)}</text>`);
-  out.push(`<path d="M ${num(x + pad)},${num(CONTENT.y + mm(9))} H ${num(x + PANEL_W - pad)}" stroke="${SOOT}" stroke-width="1.2"/>`);
+  out.push(`<text x="${num(x + PAD)}" y="${num(CONTENT.y + mm(6.4))}" font-size="${num(mm(2.9))}" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T70}">${esc(p.title)}</text>`);
+  out.push(`<path d="M ${num(x + PAD)},${num(CONTENT.y + mm(9))} H ${num(x + PANEL_W - PAD)}" stroke="${SOOT}" stroke-width="1.2"/>`);
 
-  let cursor = CONTENT.y + mm(14);
-  for (const row of p.rows) {
-    out.push(`<text x="${num(x + pad)}" y="${num(cursor)}" font-size="${num(mm(2.5))}" letter-spacing="${num(mm(0.3))}" font-family="${SANS}" fill="${T55}">${esc(row.label.toUpperCase())}</text>`);
-    cursor += mm(3);
-    for (let i = 0; i < row.count; i++) {
-      if (row.kind === 'box') {
-        const s = mm(5);
-        const perRow = Math.max(1, Math.floor((PANEL_W - 2 * pad) / (s + mm(1.4))));
-        const col = i % perRow;
-        if (col === 0 && i > 0) cursor += s + mm(1.4);
-        out.push(`<rect x="${num(x + pad + col * (s + mm(1.4)))}" y="${num(cursor)}" width="${num(s)}" height="${num(s)}" rx="${num(mm(0.8))}" fill="none" stroke="${T40}" stroke-width="1"/>`);
-        if (i === row.count - 1) cursor += s + mm(6);
-      } else {
-        cursor += mm(5.4);
-        out.push(`<path d="M ${num(x + pad)},${num(cursor)} H ${num(x + PANEL_W - pad)}" stroke="${T40}" stroke-width="0.8"/>`);
-        if (i === row.count - 1) cursor += mm(7.2);
-      }
+  const blockW = ladders.length * colW + (ladders.length - 1) * mm(LADDER.gapMm) + markW;
+  const left = x + (PANEL_W - blockW) / 2;
+  const top = CONTENT.y + HEAD + LABEL;
+  const tall = L.rungs * PITCH;
+  const fig = Math.min(PITCH * 0.42, mm(3.6));
+
+  ladders.forEach((l, i) => {
+    const cx0 = left + i * (colW + mm(LADDER.gapMm));
+    const count = l.to - l.from + 1;
+    const base = top + tall;                       // ladders stand on one line
+    /* A ladder's name sets no wider than its own column and the gap beside it:
+       HUNDREDS over a 10 mm column is the case this is for. */
+    const labelMm = Math.min(2.3, (colW / U + LADDER.gapMm * 0.5) / (l.label.length * 0.86));
+    if (l.label !== p.title) out.push(`<text x="${num(cx0 + colW / 2)}" y="${num(top - mm(1.8))}" font-size="${num(mm(labelMm))}" letter-spacing="${num(mm(labelMm * 0.12))}" text-anchor="middle" font-family="${SANS}" fill="${T55}">${esc(l.label)}</text>`);
+    for (let k = 0; k < count; k++) {
+      const v = l.from + k;
+      const y = base - (k + 1) * PITCH;
+      const heavy = v % LADDER.ruleEvery === 0;
+      const marked = marks.some((m) => m.at === v);
+      out.push(`<rect x="${num(cx0)}" y="${num(y)}" width="${num(colW)}" height="${num(PITCH)}" fill="none" stroke="${marked ? SOOT : T55}" stroke-width="${heavy || marked ? LADDER.strokeWidth * 1.8 : LADDER.strokeWidth}"/>`);
+      out.push(`<text x="${num(cx0 + colW / 2)}" y="${num(y + PITCH / 2 + fig * 0.36)}" font-size="${num(fig)}" text-anchor="middle" font-family="${SANS}" fill="${marked ? SOOT : T55}"${marked ? ' font-weight="bold"' : ''}>${v}</text>`);
     }
+  });
+
+  /* A mark names a rung on the ladder beside it - RIOT, LEAVES - so the
+     consequence is read where the bar is standing, not looked up. */
+  const lastRight = left + ladders.length * colW + (ladders.length - 1) * mm(LADDER.gapMm);
+  for (const m of marks) {
+    const l = ladders[0];
+    const y = top + tall - (m.at - l.from + 0.5) * PITCH;
+    out.push(`<path d="M ${num(lastRight)},${num(y)} h ${num(mm(1.8))}" stroke="${SOOT}" stroke-width="1.2"/>`);
+    out.push(`<text x="${num(lastRight + mm(2.4))}" y="${num(y - mm(0.3))}" font-size="${num(mm(2.4))}" letter-spacing="${num(mm(0.25))}" font-family="${SANS}" font-weight="bold" fill="${SOOT}">${esc(m.label)}</text>`);
+    if (m.note) out.push(`<text x="${num(lastRight + mm(2.4))}" y="${num(y + mm(2.6))}" font-size="${num(mm(1.9))}" font-family="${SANS}" fill="${T55}">${esc(m.note)}</text>`);
+  }
+
+  /* The rule the panel keeps, printed out of the data underneath it. */
+  let cursor = top + tall + mm(7);
+  out.push(`<path d="M ${num(x + PAD)},${num(cursor - mm(3.4))} H ${num(x + PANEL_W - PAD)}" stroke="${T40}" stroke-width="0.8"/>`);
+  for (const lines of paras) {
+    for (const line of lines) {
+      out.push(`<text x="${num(x + PAD)}" y="${num(cursor)}" font-size="${num(mm(LINE_MM))}" font-family="${SANS}" fill="${T70}">${esc(line)}</text>`);
+      cursor += LINE_PITCH;
+    }
+    cursor += PARA_GAP;
   }
   return out.join('\n    ');
 }
@@ -322,8 +442,6 @@ function footer(t) {
   return [
     `<path d="M ${num(CONTENT.x)},${num(y - mm(6.5))} H ${num(CONTENT.x + CONTENT.w)}" stroke="${SOOT}" stroke-width="1.2"/>`,
     `<text x="${num(CONTENT.x + pad)}" y="${num(y - mm(2))}" font-size="${num(mm(3))}" letter-spacing="${num(mm(0.6))}" font-family="${SANS}">${esc(t.name.toUpperCase())}</text>`,
-    `<text x="${num(CONTENT.x + CONTENT.w / 2)}" y="${num(y - mm(2))}" font-size="${num(mm(2.5))}" text-anchor="middle" fill="${T55}" font-family="${SANS}">MAP HEX</text>`,
-    `<path d="M ${num(CONTENT.x + CONTENT.w / 2 + mm(11))},${num(y - mm(1.6))} H ${num(CONTENT.x + CONTENT.w / 2 + mm(38))}" stroke="${T40}" stroke-width="0.9"/>`,
     `<text x="${num(CONTENT.x + CONTENT.w)}" y="${num(y - mm(2))}" font-size="${num(mm(3))}" text-anchor="end" font-family="${SANS}" font-weight="bold">${esc(t.code)}</text>`,
     `<text x="${num(CONTENT.x + CONTENT.w)}" y="${num(y + mm(2.4))}" font-size="${num(mm(2.1))}" text-anchor="end" letter-spacing="${num(mm(0.7))}" font-family="${SANS}" fill="${T40}">game1 &#183; MINI-MAP &#183; ${WORLD.mm} mm CELL</text>`,
   ].join('\n    ');
@@ -425,7 +543,7 @@ function sheet(t) {
   ${labels}
 
   <!-- both panels on every sheet, so no sheet is ever the wrong sheet -->
-  ${spec.panels.map((p) => panel(p, p.side === 'left' ? CONTENT.x : CONTENT.x + CONTENT.w - PANEL_W)).join('\n  ')}
+  ${LAYOUTS.map((L) => panel(L, L.p.side === 'left' ? CONTENT.x : CONTENT.x + CONTENT.w - PANEL_W)).join('\n  ')}
 
   ${footer(t)}
 </g>

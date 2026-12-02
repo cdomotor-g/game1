@@ -1135,6 +1135,32 @@ for (const b of buildings) {
   );
   const across = 2 * components.minimap.cellsPerSide - 1;
 
+  /* The population panel counts mouths on digit ladders, and how many ladders it
+     has is a claim about how big a town can get. The biggest town a sheet can
+     hold is every cell under the housing that lodges the most per cell, plus
+     every cell under barracks for the soldiers, who eat without a bed. If that
+     could pass what the ladders read, the panel is a ladder short. */
+  {
+    const nSide = components.minimap.cellsPerSide;
+    const fieldCells = 3 * nSide * (nSide - 1) + 1;
+    const cellsOf = new Map(rows.map((r) => [r.id, r.cells.length]));
+    const perCell = (datasets.buildings?.buildings ?? [])
+      .filter((b) => cellsOf.has(b.id) && (b.housing || b.specialistHousing || b.garrison))
+      .map((b) => ((b.housing || 0) + (b.specialistHousing || 0) + (b.garrison || 0)) / cellsOf.get(b.id));
+    const densest = Math.max(0, ...perCell);
+    const biggest = Math.floor(densest * fieldCells);
+    for (const panel of datasets.minimap?.panels ?? []) {
+      if (panel.id !== 'population') continue;
+      const digits = panel.ladders.filter((l) => l.from === 0 && l.to === 9).length;
+      if (digits !== panel.ladders.length) {
+        errors.push('minimap: every population ladder is a digit, 0 to 9 - a ladder that is not one cannot be read as a place in a number');
+      }
+      if (biggest > 10 ** digits - 1) {
+        errors.push(`minimap: a ${fieldCells}-cell sheet could lodge ${biggest} mouths and ${digits} population ladders read only to ${10 ** digits - 1} - add a ladder in front`);
+      }
+    }
+  }
+
   for (const row of rows) {
     /* Where a building may stand is no longer printed on the piece - the back is
        a drawn plate now - but it is still what the brief is written from, so a

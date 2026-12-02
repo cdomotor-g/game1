@@ -69,17 +69,31 @@ boards agrees.
 | Property | Value |
 | --- | --- |
 | Paper | A4 landscape, 297 × 210 mm, 8 mm margin |
-| Field | A hexagon of hexes, 5 cells to a side: 61 cells, 9 across, 150 × 135 mm |
+| Field | A hexagon of hexes, 6 cells to a side: 91 cells, 11 across, 184 × 164 mm — the largest that keeps 5 mm clear on A4 |
 | Cell | The world hex — 16.7 mm across the flats at the default preset |
 | Edge | Traced, not drawn: every cell edge with no cell on the other side of it |
-| Cells named | A1 … I5 — a row letter and a cell number in the corner of every cell |
-| Left panel | **Encounter** — order of acting, round count, morale boxes |
-| Right panel | **Holdings** — what is built here, the garrison, the stores |
-| Footer | The terrain and its letter code, and a ruled blank for the map hex |
+| Cells named | A1 … K6 — a row letter and a cell number in the corner of every cell |
+| Left panel | **Unrest** — one track, 0 to the rung where a worker leaves; RIOT and LEAVES marked |
+| Right panel | **Population** — three digit tracks, hundreds, tens and units, read as one number of mouths |
+| Footer | The terrain and its letter code |
 
-Both panels print on every sheet, so no sheet is ever the wrong sheet: a battle
-uses the left panel and ignores the right; a settlement lives out of the right
-panel and only needs the left the day it is attacked.
+**A mini-map is a hard board.** Nobody writes on it, so every number it keeps is
+a bar walking a numbered ladder, exactly as on the player board, and what is
+built on it is the building tiles standing on its cells. The panels used to be
+pencil rows (order, round and morale for a fight; built, garrison and stores for
+a town), every one of which either could not be kept on a laminated board or
+copied something already on the table.
+
+**The field grew by a ring, not by a bigger cell.** The cell is the world hex,
+and a stretched cell is one a figure no longer stands in. `cellsPerSide` is
+typed because a chapter prints it, but the build checks it both ways: it fails
+if the field crowds the margin, and fails if one more ring would still fit.
+
+**Three population tracks, because the data asks for three.**
+`validate-data.mjs` works out the biggest town a sheet can lodge — every cell
+under whichever housing or barracks holds the most per cell — and fails if the
+ladders cannot read it. That is 136 today, past what two digits read and far
+short of needing a fourth.
 
 **The grid is ruled at layout time, never drawn by an image model** — the same
 rule, for the same reasons, as [`docs/map/README.md`](../map/README.md).

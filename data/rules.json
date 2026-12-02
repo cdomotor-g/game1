@@ -51,6 +51,11 @@
       "unrestToRiot": 3,
       "workerLeavesAt": 5,
       "riotEffect": "Workers in that town roll d4 instead of their normal die while unrest stands at the riot line or above; the riot ends the moment it falls below it. One worker leaves the town each time a Feeding phase takes its unrest from below the leaving line to the line or past it.",
+      "unrestCeiling": 9,
+      "atTheTop": "Unrest never rises past unrestCeiling, which is the top of the town's unrest track; a rise that would take it higher is lost. Above workerLeavesAt the only thing more unrest does is take longer to clear.",
+      "clearedByFullFeeding": 1,
+      "feastFoodPerWorker": 2,
+      "clearedByFeast": 2,
       "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
     },
     "startingStock": { "logs": 2, "grain": 14, "water": 1, "barrel": 1 },

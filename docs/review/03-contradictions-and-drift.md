@@ -110,3 +110,11 @@ The chapters were written from the data, and the data was found in a few places 
 **As printed.** The note under the merchant's stock is garbled, and the chapter read it as a town of town rank or better with a blacksmith. Printed settlements list no buildings, so nobody can tell which of them has one.
 
 **Fix.** "Tools are sold at any settlement of town rank or better" — P-08, line 7.
+
+### R-66 · What a barrel of wine clears
+
+**Severity** wrong · **Where** Law 7.3.2: People, food and unrest, *Unrest*; Annex I, *Buildings* (the inn) · **Status** Proposed
+
+**As printed.** Three places disagree. The chapter's table says wine served at the inn clears 2. The Serve Drinks job says "remove 1 unrest … wine removes 2". The inn's own list of what it serves gives wine {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}} and mead {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}, and the chapter's table does not mention mead at all. The new unrest panel on the mini-map says only "drink served at the inn clears more" until this is settled.
+
+**Fix.** P-30.
