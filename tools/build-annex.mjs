@@ -998,20 +998,27 @@ table(
   const sym = rules.currency.symbol;
   say('## Port deck');
   say();
-  say(`One reference card for each real harbour on the ${read(`maps/${P.map}.json`).name}. A port card is not dealt or played; it sits beside the board.`);
+  const maps = [...new Set(portCards.map((p) => p.map))];
+  say(`One reference card for each real harbour on ${read(`maps/${P.map}.json`).name}, and one town card for every printed settlement on ${maps.filter((m) => m !== P.map).map((m) => read(`maps/${m}.json`).name).join(' and ')}. A card is not dealt or played: a port card sits beside the board, and a town card stands in the pocket of the mini-map its settlement is opened onto.`);
   say(`Every price is a place along the commodity's own printed row (the table of six prices earlier in this annex), and the figure is what that place lands on.`);
-  say(`The berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on.`);
+  say(`A harbour's berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on. A settlement with no harbour has no berth.`);
+  say(`What a settlement starts with on its mini-map is read off its rank: ${Object.entries(P.start.populationByRank).map(([r, n]) => `a ${r} ${n} mouths`).join(', ')}, and unrest ${P.start.unrest}.`);
   say();
-  table(
-    ['Code', 'Port', 'Rank', 'Quay', 'Berth', 'Cheap here', 'Dear here', 'Lanes'],
-    portCards.map((p) => [
-      p.cardCode, p.name, p.rank, p.trait.name, `${p.fee}${sym}`,
-      p.cheap.map((g) => `${g.name} ${g.price}${sym}`).join(', '),
-      p.dear.map((g) => `${g.name} ${g.price}${sym}`).join(', '),
-      [...p.sails.map((l) => `${l.to} ${l.hexes}`), ...p.voyages].join(', ') || '—',
-    ])
-  );
-  say();
+  for (const m of maps) {
+    const cards = portCards.filter((p) => p.map === m);
+    say(`### ${cards[0].mapName}`);
+    say();
+    table(
+      ['Code', 'Place', 'Rank', 'Starts', 'Quay', 'Berth', 'Cheap here', 'Dear here', 'Lanes and roads'],
+      cards.map((p) => [
+        p.cardCode, p.name, p.rank, `${p.start.population} mouths`, p.trait?.name ?? '—', p.trait ? `${p.fee}${sym}` : '—',
+        p.cheap.map((g) => `${g.name} ${g.price}${sym}`).join(', '),
+        p.dear.map((g) => `${g.name} ${g.price}${sym}`).join(', '),
+        [...p.sails.map((l) => `${l.to} ${l.hexes}`), ...p.voyages, ...p.roads].join(', ') || '—',
+      ])
+    );
+    say();
+  }
   say('### How a berth fee might move');
   say();
   say('None of these is a rule yet. The card prints the fee as fixed.');

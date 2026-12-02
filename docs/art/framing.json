@@ -2823,6 +2823,253 @@
         0.5
       ],
       "note": "Nicosia on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-vossgard": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Vossgard on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-saltreach": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Saltreach on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-port-malchior": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Port Malchior on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-coldwater": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.47
+      ],
+      "note": "Coldwater on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-duskmere": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Duskmere on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-rimegate": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Rimegate on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-oldkeep": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.47
+      ],
+      "note": "Oldkeep on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-kestrel-rock": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Kestrel Rock on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-ironwick": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Ironwick on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-thorngate": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.732,
+        0.5
+      ],
+      "note": "Thorngate on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-brassford": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.669,
+        0.5
+      ],
+      "note": "Brassford on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-stagmoor": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Stagmoor on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-umber-hollow": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Umber Hollow on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-dunhaven": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.689
+      ],
+      "note": "Dunhaven on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-taleowick": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Taleowick on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-fens-end": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Fen's End on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-grist": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Grist on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-dry-wells": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Dry Wells on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-redmare": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.794,
+        0.5
+      ],
+      "note": "Redmare on the The Korvane Reach plate, a 8-hex window of the painted map cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
     }
   }
 }

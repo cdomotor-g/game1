@@ -56,6 +56,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, unlinkSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createFrame } from './lib/frame.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -179,7 +180,7 @@ const PIP = mm(components.tokens.pip.diameterMm);
    down, and a NOTCH beside every rung that the marker is pushed sideways into and
    sits in. One marker size serves every track on both sheets - the pip - so a
    notch and a lane are each a pip plus the frame's clearance wide. */
-const MARK = PIP + mm(FR.clearanceMm);
+const MARK = PIP + mm(FR.clearanceMm);   // the same figure tools/lib/frame.mjs cuts to
 /* Two walls: the one the layout draws when it has the room (wallMm), and the
    floor it refuses to go under (minWallMm). */
 const WALL = mm(FR.wallMm);
@@ -303,7 +304,7 @@ function slot(x, y, label, notchSide = 'bottom') {
   const rowGap = CONTENT.h - 2 * SLOT.h;
   const atEdge = notchSide === 'top' ? y <= CONTENT.y + 1 : y + SLOT.h >= CONTENT.y + CONTENT.h - 1;
   const room = atEdge ? mm(B.marginMm) : (rowGap + WALL) / 2;
-  CUTS.push(pocketPath(x, y, SLOT.w, SLOT.h, SLOT.r, notchSide, room));
+  F.cuts.push(pocketPath(x, y, SLOT.w, SLOT.h, SLOT.r, notchSide, room));
   const g = B.slot.grooveInset;
   const b = mm(B.slot.bracketMm);
   const brackets = [
@@ -334,140 +335,12 @@ function slot(x, y, label, notchSide = 'bottom') {
  */
 /* ------------------------------------------------------------- the frame */
 
-/* What the frame cuts and engraves for the sheet being drawn. Every function
-   that draws a piece of the board pushes the hole it needs here as it goes, so
-   the frame is cut from exactly the geometry that was printed. */
-let CUTS = [];
-let ENGRAVE = [];
-let SCORE = [];
-let POCKETS = [];
-let HOLES = [];
-let MARKERS = 0;
-
-/** A hole that is not a pocket - a track slot or a head window. Its box is
-    kept so the glued frame knows which part it is cut in. */
-function addHole(d, box) {
-  CUTS.push(d);
-  HOLES.push({ d, box });
-  return d;
-}
-
-/** A closed orthogonal outline with every corner rounded. `pts` is a list of
-    [x, y, radius]; each radius is cut down to half of either edge it sits on, so
-    two neighbouring corners can never claim more edge than there is. */
-function roundedOutline(pts) {
-  const n = pts.length;
-  const corner = (i) => {
-    const [x0, y0] = pts[(i + n - 1) % n];
-    const [x1, y1, want] = pts[i];
-    const [x2, y2] = pts[(i + 1) % n];
-    const l1 = Math.hypot(x1 - x0, y1 - y0);
-    const l2 = Math.hypot(x2 - x1, y2 - y1);
-    const r = Math.max(0, Math.min(want, l1 / 2, l2 / 2));
-    const a = [x1 + ((x0 - x1) / l1) * r, y1 + ((y0 - y1) / l1) * r];
-    const b = [x1 + ((x2 - x1) / l2) * r, y1 + ((y2 - y1) / l2) * r];
-    /* y runs down the page, so a positive cross product is a clockwise turn,
-       which is SVG's sweep 1 */
-    const sweep = (x1 - x0) * (y2 - y1) - (y1 - y0) * (x2 - x1) > 0 ? 1 : 0;
-    return { a, b, r, sweep };
-  };
-  const cs = pts.map((_, i) => corner(i));
-  let d = `M ${num(cs[0].a[0])},${num(cs[0].a[1])}`;
-  cs.forEach((c, i) => {
-    if (i) d += ` L ${num(c.a[0])},${num(c.a[1])}`;
-    if (c.r > 0) d += ` A ${num(c.r)},${num(c.r)} 0 0 ${c.sweep} ${num(c.b[0])},${num(c.b[1])}`;
-  });
-  return d + ' Z';
-}
-
-/** A slot with a lane from laneX to laneX + MARK, and a notch MARK square
-    beside each rung centre, on the left, the right or both. Every corner is
-    rounded: the back of a notch is a half circle the marker's own size, its
-    mouth a small radius the marker rolls over, and the lane's ends round off. */
-function castellated(laneX, yTop, yBot, centres, sides) {
-  const L = laneX;
-  const R = laneX + MARK;
-  const h = MARK / 2;
-  const down = [...centres].sort((a, b) => a - b);
-  const pts = [[L, yTop, h], [R, yTop, h]];
-  if (sides.includes('right')) {
-    for (const cy of down) pts.push([R, cy - h, MOUTH], [R + MARK, cy - h, h], [R + MARK, cy + h, h], [R, cy + h, MOUTH]);
-  }
-  pts.push([R, yBot, h], [L, yBot, h]);
-  if (sides.includes('left')) {
-    for (const cy of [...down].reverse()) pts.push([L, cy + h, MOUTH], [L - MARK, cy + h, h], [L - MARK, cy - h, h], [L, cy - h, MOUTH]);
-  }
-  return roundedOutline(pts);
-}
-
-/** One notch on its own, for washing it in its track's ink: square at the mouth,
-    which the lane's wash covers anyway, and round at the back like the cut. */
-function notchShape(side, laneEdge, cy) {
-  const h = MARK / 2;
-  const back = side === 'left' ? laneEdge - MARK : laneEdge + MARK;
-  return roundedOutline([[laneEdge, cy - h, 0], [back, cy - h, h], [back, cy + h, h], [laneEdge, cy + h, 0]]);
-}
-
-const rectPath = (x, y, w, h, r = 0) =>
-  `M ${num(x + r)},${num(y)} H ${num(x + w - r)} A ${num(r)},${num(r)} 0 0 1 ${num(x + w)},${num(y + r)} ` +
-  `V ${num(y + h - r)} A ${num(r)},${num(r)} 0 0 1 ${num(x + w - r)},${num(y + h)} H ${num(x + r)} ` +
-  `A ${num(r)},${num(r)} 0 0 1 ${num(x)},${num(y + h - r)} V ${num(y + r)} A ${num(r)},${num(r)} 0 0 1 ${num(x + r)},${num(y)} Z`;
-
-/** A pocket with no finger notch - a panel the frame shows through. */
-function addPocket(x, y, w, h, r) {
-  const d = rectPath(x, y, w, h, r);
-  CUTS.push(d);
-  POCKETS.push({ x, y, w, h, r, notch: null });
-  return d;
-}
-
-/** A card pocket with a finger notch on one edge. The notch is a circular
-    segment cut OUTWARD from the pocket into the frame - on the top edge it bulges
-    up, on the bottom edge it bulges down - so it is a recess beside the card and
-    never a lip over it. `room` is how much frame stands behind that edge; the
-    notch takes no more of it than leaves a full wall. */
-function pocketPath(x, y, w, h, r, notchSide, room = Infinity) {
-  const c = mm(FR.thumb.widthMm) / 2;
-  const d = Math.min(mm(FR.thumb.depthMm), room - WALL);
-  if (d < mm(2)) throw new Error(`a card pocket has ${num(room / U)}mm of frame behind its ${notchSide} edge - no room for a finger notch`);
-  const R = (c * c + d * d) / (2 * d);
-  const cx = x + w / 2;
-  /* travelling right along the top edge, sweep 1 bulges up; travelling left
-     along the bottom edge, sweep 1 bulges down - outward either way */
-  const top = notchSide === 'top'
-    ? `H ${num(cx - c)} A ${num(R)},${num(R)} 0 0 1 ${num(cx + c)},${num(y)} H ${num(x + w - r)}`
-    : `H ${num(x + w - r)}`;
-  const bottom = notchSide === 'bottom'
-    ? `H ${num(cx + c)} A ${num(R)},${num(R)} 0 0 1 ${num(cx - c)},${num(y + h)} H ${num(x + r)}`
-    : `H ${num(x + r)}`;
-  POCKETS.push({ x, y, w, h, r, notch: { side: notchSide, cx, c, d, R } });
-  return `M ${num(x + r)},${num(y)} ${top} A ${num(r)},${num(r)} 0 0 1 ${num(x + w)},${num(y + r)} ` +
-    `V ${num(y + h - r)} A ${num(r)},${num(r)} 0 0 1 ${num(x + w - r)},${num(y + h)} ${bottom} ` +
-    `A ${num(r)},${num(r)} 0 0 1 ${num(x)},${num(y + h - r)} V ${num(y + r)} A ${num(r)},${num(r)} 0 0 1 ${num(x + r)},${num(y)} Z`;
-}
-
-/** Every finger notch has to leave a full wall between it and whatever cut is
-    beyond it - the sheet's edge or another pocket. The player board's kit card
-    once had its notch cut clean through into the panel under it. */
-function checkNotches(sheet) {
-  for (const p of POCKETS) {
-    if (!p.notch) continue;
-    const { side, cx, c, d } = p.notch;
-    const y0 = side === 'top' ? p.y - d : p.y + p.h;
-    const y1 = side === 'top' ? p.y : p.y + p.h + d;
-    const edge = side === 'top' ? y0 - TRIM.y : TRIM.y + TRIM.h - y1;
-    if (edge < WALL - 0.01) throw new Error(`${sheet}: a finger notch leaves ${num(edge / U)}mm of frame at the sheet's edge, under the ${FR.wallMm}mm wall`);
-    for (const q of [...POCKETS, ...HOLES.map((hh) => ({ x: hh.box[0], y: hh.box[1], w: hh.box[2] - hh.box[0], h: hh.box[3] - hh.box[1] }))]) {
-      if (q === p) continue;
-      const overlapX = cx + c > q.x && cx - c < q.x + q.w;
-      const gap = side === 'top' ? y0 - (q.y + q.h) : q.y - y1;
-      const beyond = side === 'top' ? q.y + q.h <= p.y : q.y >= p.y + p.h;
-      if (overlapX && beyond && gap < WALL - 0.01) {
-        throw new Error(`${sheet}: a finger notch on a card pocket comes within ${num(gap / U)}mm of the next cut - put it on the other edge`);
-      }
-    }
-  }
-}
+/* What the frame cuts and engraves for the sheet being drawn lives in
+   tools/lib/frame.mjs, shared with the mini-map: every function that draws a
+   piece of the board pushes the hole it needs into F as it goes, so the frame is
+   cut from exactly the geometry that was printed. */
+const F = createFrame({ U, frame: FR, pipMm: components.tokens.pip.diameterMm, trim: TRIM, corner: CORNER, sheetMm: { w: B.sheet.widthMm, h: B.sheet.heightMm } });
+const { addHole, roundedOutline, castellated, notchShape, rectPath, addPocket, pocketPath, checkNotches } = F;
 
 /**
  * A COLUMN TRACK: a lane, a notch beside every rung, and the numbers in the
@@ -484,7 +357,7 @@ function track(t, index) {
   const laneX = x + (CELL_W - 2 * MARK) / 2 + MARK;
   const centres = Array.from({ length: RUNGS }, (_, i) => bottom - (i + 0.5) * CELL_H);
   const outline = addHole(castellated(laneX, top, bottom, centres, ['left']), [laneX - MARK, top, laneX + MARK, bottom]);
-  MARKERS += 1;
+  F.markers += 1;
 
   const wash = `<path d="${outline}" fill="${inkHex(t.ink)}" opacity="0.3"/>`;
   const ink = [`<path d="${outline}" fill="none" stroke="${SOOT}" stroke-width="1.4" stroke-linejoin="round"/>`];
@@ -561,7 +434,7 @@ function kitPair(x, owner) {
   const centres = Array.from({ length: KIT_RUNGS }, (_, i) => bottom - (i + 0.5) * KIT_CELL_H);
   const sides = KIT_TRACKS.length === 2 ? ['left', 'right'] : ['left'];
   const outline = addHole(castellated(laneX, top, bottom, centres, sides), [laneX - MARK, top, laneX + (sides.includes('right') ? 2 : 1) * MARK, bottom]);
-  MARKERS += KIT_TRACKS.length;
+  F.markers += KIT_TRACKS.length;
   const wash = [`<path d="${outline}" fill="${T12}" opacity="0.5"/>`];
   const ink = [];
   /* each track's notches washed in its own ink, so a marker's colour of notch
@@ -618,7 +491,7 @@ function kitPair(x, owner) {
     const head = Math.min(mm(P.headMm), (KIT_CELL_H - MARK) / 2 - inset);
     const arrow = `M ${num(tail)},${num(ty)} H ${num(tip)} M ${num(tip - dir * head)},${num(ty - head)} L ${num(tip)},${num(ty)} L ${num(tip - dir * head)},${num(ty + head)}`;
     ink.push(`<path d="${arrow}" fill="none" stroke="${SOOT}" stroke-width="${num(mm(0.45))}" stroke-linecap="round" stroke-linejoin="round"/>`);
-    SCORE.push({ d: arrow, box: [Math.min(tail, tip), ty - head, Math.max(tail, tip), ty + head] });
+    F.score.push({ d: arrow, box: [Math.min(tail, tip), ty - head, Math.max(tail, tip), ty + head] });
   }
   return { wash: wash.join('\n  '), ink: ink.join('\n    ') };
 }
@@ -788,12 +661,7 @@ function grime(seed) {
 /* --------------------------------------------------------------- the board */
 
 function board() {
-  CUTS = [];
-  ENGRAVE = [];
-  SCORE = [];
-  POCKETS = [];
-  HOLES = [];
-  MARKERS = 0;
+  F.reset();
   const cols = COLUMN_TRACKS.map((t, i) => track(t, i));
   const kit = spec.slots.find((s) => s.id === 'kit');
   const figure = spec.slots.find((s) => s.id === 'figure');
@@ -870,12 +738,7 @@ function board() {
    here is a coordinate either: the bays are as wide as the bay module says, the
    key as wide as its own title, and the stagger takes what is left. */
 function itemsBoard() {
-  CUTS = [];
-  ENGRAVE = [];
-  SCORE = [];
-  POCKETS = [];
-  HOLES = [];
-  MARKERS = 0;
+  F.reset();
   const kit = itemSpec.slots.find((s) => s.id === 'kit');
   const full = Math.floor(kit.count / SLOTS_PER_BAY);
   const half = kit.count % SLOTS_PER_BAY;
@@ -981,58 +844,7 @@ function itemsBoard() {
   return out;
 }
 
-/* ------------------------------------------------------------- the frame */
-
-/** One marker per track the frame holds, and the spares. */
-const MARKER_PITCH = PIP + FLOOR + mm(2);
-const markerCount = () => MARKERS + FR.spareMarkers;
-
-/** The one-sheet frame cuts its markers from the waste inside the first card
-    pocket - the waste that drops out of it anyway. */
-function markerCuts() {
-  const n = markerCount();
-  const p = POCKETS[0];
-  const pitch = MARKER_PITCH;
-  const inset = mm(6);
-  const cols = Math.floor((p.w - 2 * inset) / pitch);
-  const rows = Math.ceil(n / cols);
-  if (rows * pitch > p.h - 2 * inset) throw new Error(`${n} markers do not fit in the waste of one card pocket`);
-  const x0 = p.x + (p.w - cols * pitch) / 2 + pitch / 2;
-  const y0 = p.y + p.h / 2 - (rows * pitch) / 2 + pitch / 2;
-  return Array.from({ length: n }, (_, i) =>
-    `<circle cx="${num(x0 + (i % cols) * pitch)}" cy="${num(y0 + Math.floor(i / cols) * pitch)}" r="${num(PIP / 2)}"/>`);
-}
-
-const hairline = () => `stroke-width="${num(mm(0.1))}"`;
-
-/** The frame for whichever sheet was drawn last, cut from one sheet: its
-    outline, and every hole the drawing pushed. A machine file in millimetres -
-    red hairline is cut, blue line is scored, black is engraved - so it takes no
-    colour from the palette. */
-function frameSvg(name) {
-  const cut = FR.cutStroke;
-  const markers = markerCuts();
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${num(TRIM.x)} ${num(TRIM.y)} ${num(TRIM.w)} ${num(TRIM.h)}" width="${B.sheet.widthMm}mm" height="${B.sheet.heightMm}mm">
-<title>${esc(name)} - frame</title>
-<desc>Laser-cut frame for the ${esc(name)}: ${FR.thicknessMm} mm sheet, ${B.sheet.widthMm} x ${B.sheet.heightMm} mm. Red hairline is cut, blue line is scored (vector engrave), black is engraved. Generated by tools/build-board.mjs from the same geometry as the board - do not edit.</desc>
-<g id="engrave" fill="${FR.engraveFill}">
-  ${ENGRAVE.map((d) => `<path d="${d}"/>`).join('\n  ')}
-</g>
-<g id="score" fill="none" stroke="${FR.scoreStroke}" stroke-width="${num(mm(FR.scoreWidthMm))}" stroke-linecap="round" stroke-linejoin="round">
-  ${SCORE.map((s) => `<path d="${s.d}"/>`).join('\n  ')}
-</g>
-<g id="cut" fill="none" stroke="${cut}" ${hairline()}>
-  <path id="outline" d="${rectPath(TRIM.x, TRIM.y, TRIM.w, TRIM.h, CORNER)}"/>
-  ${CUTS.map((d) => `<path d="${d}"/>`).join('\n  ')}
-</g>
-<!-- the markers: ${MARKERS} for the tracks and ${FR.spareMarkers} spare, cut from the waste inside a card pocket.
-     Cut these before the pocket around them, or they drop with it. -->
-<g id="markers" fill="none" stroke="${cut}" ${hairline()}>
-  ${markers.join('\n  ')}
-</g>
-</svg>
-`;
-}
+const frameSvg = (name) => F.svg(name, 'tools/build-board.mjs');
 
 /* ------------------------------------------------------------------ output */
 

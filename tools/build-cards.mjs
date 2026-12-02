@@ -1447,16 +1447,21 @@ for (const p of ports) {
   if (!hasRender(render)) { skipped.push(p.cardCode); continue; }
   const goods = (g) => g.map((x) => `${x.name} ${x.price}${cur}`).join(', ');
   const lanes = [...p.sails.map((l) => `${l.to} ${plural(l.hexes, 'hex')}`), ...p.voyages];
+  /* A town card is the same card with no quay: no berth, and roads where a
+     harbour has lanes. Every card says what its settlement starts with, because
+     it is the card a mini-map's pocket takes. */
   specs.push({
     code: p.cardCode, name: p.name, portrait: render,
-    kicker: `port · ${p.rank} · ${p.trait.name.toLowerCase()}`,
-    desc: `Port card: ${p.name}, a ${p.rank}. Berth ${p.fee} coin.`,
+    kicker: p.trait ? `port · ${p.rank} · ${p.trait.name.toLowerCase()}` : `${p.rank} · ${p.mapName}`,
+    desc: p.trait ? `Port card: ${p.name}, a ${p.rank}. Berth ${p.fee} coin.` : `Town card: ${p.name}, a ${p.rank}.`,
     stats: [],
     facts: [
-      `Berth ${p.fee}${cur} on arrival.`,
+      `Starts: population ${p.start.population}, unrest ${p.start.unrest}.`,
+      p.trait ? `Berth ${p.fee}${cur} on arrival.` : null,
       `Cheap here: ${goods(p.cheap)}.`,
       `Dear here: ${goods(p.dear)}.`,
       lanes.length ? `Lanes: ${lanes.join(', ')}.` : null,
+      p.roads.length ? `Roads: ${p.roads.join(', ')}.` : null,
     ].filter(Boolean),
     story: p.teach,
   });

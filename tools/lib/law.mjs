@@ -349,16 +349,25 @@ export function packStable(units, oldLeaves, cap, { sigOf, current }) {
     if (total <= cap) { out.push({ code: old.code, units: b, sig, since: current }); return; }
     const next = oldLeaves[i + 1]?.code ?? null;
     let prev = old.code;
-    packGreedy(b, cap).forEach((chunk, k) => {
+    const chunks = packGreedy(b, cap);
+    for (let k = 0; k < chunks.length; k++) {
       let code = old.code;
       if (k) {
         code = between(prev, next, usedCodes, false);
+        /* No code between this leaf and its companion (4-3 and 4-3a): the
+           companion is already the leaf that follows, so what does not fit
+           runs on into it, and it is reissued with it. It hands on in turn
+           to a companion of its own (4-3b) if it is now too full. */
+        if (!code && next != null && i + 1 < buckets.length) {
+          buckets[i + 1] = [...chunks.slice(k).flat(), ...buckets[i + 1]];
+          break;
+        }
         if (!code) throw new Error(`no leaf code is free between ${prev} and ${next}; consolidate the Law`);
         usedCodes.add(code);
       }
-      out.push({ code, units: chunk, sig: sigOf(chunk), since: current });
+      out.push({ code, units: chunks[k], sig: sigOf(chunks[k]), since: current });
       prev = code;
-    });
+    }
   });
   return { leaves: out, withdrawn };
 }

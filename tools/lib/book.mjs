@@ -491,9 +491,12 @@ export function openCatalogue(root, { data }) {
       id: `prt-${p.id}`, size: 'quarter', layout: 'landscape',
       html: plate(plateIdFor(deck, p), { format: 'landscape', deck, alt: p.name })
         + `<div class="text">${head({
-          pre: `${code(p.cardCode)} · port · ${p.rank} · ${esc(p.trait.name.toLowerCase())}`,
+          pre: p.trait ? `${code(p.cardCode)} · port · ${p.rank} · ${esc(p.trait.name.toLowerCase())}` : `${code(p.cardCode)} · town · ${p.rank} · ${esc(p.mapName ?? '')}`,
           name: esc(p.name),
-        })}<p class="hook">${esc(p.teach)}</p>${facts([`<em>Berth</em> ${p.fee}${sym} on arrival`, `<em>Cheap</em> ${goods(p.cheap)}`, `<em>Dear</em> ${goods(p.dear)}`])}</div>`,
+        })}<p class="hook">${esc(p.teach)}</p>${facts([
+          p.start ? `<em>Starts</em> population ${p.start.population}, unrest ${p.start.unrest}` : null,
+          p.trait ? `<em>Berth</em> ${p.fee}${sym} on arrival` : null,
+          `<em>Cheap</em> ${goods(p.cheap)}`, `<em>Dear</em> ${goods(p.dear)}`].filter(Boolean))}</div>`,
     };
   }
 

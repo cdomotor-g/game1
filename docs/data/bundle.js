@@ -6553,7 +6553,7 @@ window.GAME_DATA = {
             "outputs": []
           }
         ],
-        "effect": "Remove 1 unrest from this town and end any Strike affecting it. Wine removes 2."
+        "effect": "Remove unrest from this town as the inn's list of what it serves says (buildings.json inn drink.serves), and end any Strike affecting it."
       },
       {
         "id": "tend-the-sick",
@@ -14495,7 +14495,7 @@ window.GAME_DATA = {
     ]
   },
   "ports": {
-    "$comment": "The PORT deck: one reference card for each real harbour on the Mediterranean board (data/maps/earth-mediterranean.json). A port card is not dealt and not played; it sits beside the board and says three things about its place - what a berth costs, what is cheap and dear there, and one true fact. Everything else on the card is READ, never typed: name, rank and hex from the settlement, lanes from the shipping routes that start or end there, and every price from the commodity's own six-figure row (pricing: data/pricing.json, rules.json market.priceBands).\n\nA price on a port card is a STEP, 0 to 5, along that commodity's printed row - the same row the ledger steps along - and the card prints the figure that step lands on. Nobody types a coin number here, so a change to a commodity's base value moves every card that names it. `startsAt` on the ledger is the rule's own starting step (rules.json market.startingBandIndex); a port card says where THIS port begins instead.\n\nThe BERTH FEE is the same idea one storey down: a port's rank gives a base value (berth.baseByRank), the base is stepped along the same six bands as any good, and the port's trait says which step it starts on. A quiet port begins low on its row, a chokepoint high. What the fee does after the game starts is NOT decided: see roadmap.\n\nPorts are the harbours of the board with no cards of their own beyond these 19. Milan and Fez are flagged harbour on the board but stand inland on a river and a plain, so they are not here; if the board's flag is wrong, that is the board's to fix.",
+    "$comment": "The PORT deck: one reference card for each real harbour on the Mediterranean board (data/maps/earth-mediterranean.json), and one TOWN card for every printed settlement on the Korvane Reach (data/maps/korvane-reach.json), harbour or not. A card names its own `map`; one that names none is on the deck's `map` below. A town card is what a mini-map's card pocket takes, and it is what says which settlement that sheet is. A port card is not dealt and not played; it sits beside the board and says three things about its place - what a berth costs, what is cheap and dear there, and one true fact. Everything else on the card is READ, never typed: name, rank and hex from the settlement, lanes from the shipping routes that start or end there, and every price from the commodity's own six-figure row (pricing: data/pricing.json, rules.json market.priceBands).\n\nA price on a port card is a STEP, 0 to 5, along that commodity's printed row - the same row the ledger steps along - and the card prints the figure that step lands on. Nobody types a coin number here, so a change to a commodity's base value moves every card that names it. `startsAt` on the ledger is the rule's own starting step (rules.json market.startingBandIndex); a port card says where THIS port begins instead.\n\nThe BERTH FEE is the same idea one storey down: a port's rank gives a base value (berth.baseByRank), the base is stepped along the same six bands as any good, and the port's trait says which step it starts on. A quiet port begins low on its row, a chokepoint high. What the fee does after the game starts is NOT decided: see roadmap.\n\nPorts are the harbours of the board with no cards of their own beyond these 19. Milan and Fez are flagged harbour on the board but stand inland on a river and a plain, so they are not here; if the board's flag is wrong, that is the board's to fix.",
     "version": "0.1.0",
     "map": "earth-mediterranean",
     "berth": {
@@ -15110,8 +15110,555 @@ window.GAME_DATA = {
             "step": 4
           }
         ]
+      },
+      {
+        "id": "vossgard",
+        "cardCode": "PRT-20",
+        "name": "Vossgard",
+        "map": "korvane-reach",
+        "settlement": "vossgard",
+        "teach": "The seat of the Reach, where the Steppe Line and the Reach Line meet. Steppe grain is bought here before it is bought anywhere else.",
+        "cheap": [
+          {
+            "commodity": "grain",
+            "step": 1
+          },
+          {
+            "commodity": "horse",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "ironware",
+            "step": 4
+          },
+          {
+            "commodity": "wine",
+            "step": 5
+          }
+        ]
+      },
+      {
+        "id": "saltreach",
+        "cardCode": "PRT-21",
+        "name": "Saltreach",
+        "map": "korvane-reach",
+        "settlement": "saltreach",
+        "trait": "busy",
+        "teach": "The western harbour, with the Duskmere Wood at its back and salt pans along the shore.",
+        "cheap": [
+          {
+            "commodity": "salt",
+            "step": 0
+          },
+          {
+            "commodity": "lumber",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "grain",
+            "step": 4
+          },
+          {
+            "commodity": "wool",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "port-malchior",
+        "cardCode": "PRT-22",
+        "name": "Port Malchior",
+        "map": "korvane-reach",
+        "settlement": "port-malchior",
+        "trait": "busy",
+        "teach": "The southern rail head, at the mouth of the Duskmere river, where the Gulf Crossing starts.",
+        "cheap": [
+          {
+            "commodity": "fish",
+            "step": 1
+          },
+          {
+            "commodity": "logs",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "iron-ore",
+            "step": 4
+          },
+          {
+            "commodity": "cloth",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "coldwater",
+        "cardCode": "PRT-23",
+        "name": "Coldwater",
+        "map": "korvane-reach",
+        "settlement": "coldwater",
+        "teach": "The last town before the Rimewaste, at the far end of the sea route from Saltreach.",
+        "cheap": [
+          {
+            "commodity": "fish",
+            "step": 1
+          },
+          {
+            "commodity": "frost-lichen",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "grain",
+            "step": 5
+          },
+          {
+            "commodity": "ale",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "duskmere",
+        "cardCode": "PRT-24",
+        "name": "Duskmere",
+        "map": "korvane-reach",
+        "settlement": "duskmere",
+        "teach": "A timber town deep in the Duskmere Wood, under the western end of the Ironspine.",
+        "cheap": [
+          {
+            "commodity": "logs",
+            "step": 0
+          },
+          {
+            "commodity": "mushrooms",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "salt",
+            "step": 4
+          },
+          {
+            "commodity": "cloth",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "rimegate",
+        "cardCode": "PRT-25",
+        "name": "Rimegate",
+        "map": "korvane-reach",
+        "settlement": "rimegate",
+        "teach": "On the south shore of the Goldmere, the road north out of Vossgard.",
+        "cheap": [
+          {
+            "commodity": "fish",
+            "step": 1
+          },
+          {
+            "commodity": "wool",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "lumber",
+            "step": 4
+          },
+          {
+            "commodity": "bread",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "oldkeep",
+        "cardCode": "PRT-26",
+        "name": "Oldkeep",
+        "map": "korvane-reach",
+        "settlement": "oldkeep",
+        "teach": "The old keep that holds the Hollowfrost tundra, where the hunters bring their furs.",
+        "cheap": [
+          {
+            "commodity": "hide",
+            "step": 1
+          },
+          {
+            "commodity": "meat",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "grain",
+            "step": 4
+          },
+          {
+            "commodity": "rope",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "kestrel-rock",
+        "cardCode": "PRT-27",
+        "name": "Kestrel Rock",
+        "map": "korvane-reach",
+        "settlement": "kestrel-rock",
+        "teach": "At the neck between the steppe and the Hollowfrost, in the only wood north of the Ironspine.",
+        "cheap": [
+          {
+            "commodity": "logs",
+            "step": 1
+          },
+          {
+            "commodity": "berries",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "stone",
+            "step": 4
+          },
+          {
+            "commodity": "salt",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "ironwick",
+        "cardCode": "PRT-28",
+        "name": "Ironwick",
+        "map": "korvane-reach",
+        "settlement": "ironwick",
+        "teach": "An iron town on the open steppe, with no wood to burn and every road leading to it.",
+        "cheap": [
+          {
+            "commodity": "pig-iron",
+            "step": 1
+          },
+          {
+            "commodity": "ironware",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "logs",
+            "step": 4
+          },
+          {
+            "commodity": "vegetables",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "thorngate",
+        "cardCode": "PRT-29",
+        "name": "Thorngate",
+        "map": "korvane-reach",
+        "settlement": "thorngate",
+        "teach": "A hill town at the gate of the Ironspine, quarried out of the mountain it guards.",
+        "cheap": [
+          {
+            "commodity": "stone",
+            "step": 0
+          },
+          {
+            "commodity": "copper-ore",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "grain",
+            "step": 4
+          },
+          {
+            "commodity": "cheese",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "brassford",
+        "cardCode": "PRT-30",
+        "name": "Brassford",
+        "map": "korvane-reach",
+        "settlement": "brassford",
+        "teach": "The ford where steppe cattle cross, and the brassworks that grew beside it.",
+        "cheap": [
+          {
+            "commodity": "copper",
+            "step": 1
+          },
+          {
+            "commodity": "cattle",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "coal",
+            "step": 4
+          },
+          {
+            "commodity": "lumber",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "stagmoor",
+        "cardCode": "PRT-31",
+        "name": "Stagmoor",
+        "map": "korvane-reach",
+        "settlement": "stagmoor",
+        "teach": "Moor and woodland on the edge of the fens; venison is cheaper than mutton here.",
+        "cheap": [
+          {
+            "commodity": "meat",
+            "step": 1
+          },
+          {
+            "commodity": "hide",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "salt",
+            "step": 4
+          },
+          {
+            "commodity": "ironware",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "umber-hollow",
+        "cardCode": "PRT-32",
+        "name": "Umber Hollow",
+        "map": "korvane-reach",
+        "settlement": "umber-hollow",
+        "teach": "Down in the Mirewash Fens, where the river runs out to the sea and everything is built of clay.",
+        "cheap": [
+          {
+            "commodity": "peat",
+            "step": 0
+          },
+          {
+            "commodity": "clay",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "stone",
+            "step": 4
+          },
+          {
+            "commodity": "grain",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "dunhaven",
+        "cardCode": "PRT-33",
+        "name": "Dunhaven",
+        "map": "korvane-reach",
+        "settlement": "dunhaven",
+        "trait": "ordinary",
+        "teach": "The harbour on the shore of the Sands of Kholvar, at the end of the Kholvar Coast Run.",
+        "cheap": [
+          {
+            "commodity": "salt",
+            "step": 0
+          },
+          {
+            "commodity": "fish",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "water",
+            "step": 5
+          },
+          {
+            "commodity": "lumber",
+            "step": 5
+          }
+        ]
+      },
+      {
+        "id": "taleowick",
+        "cardCode": "PRT-34",
+        "name": "Taleowick",
+        "map": "korvane-reach",
+        "settlement": "taleowick",
+        "trait": "quiet",
+        "teach": "A fishing village under the mountains on the far northern shore. Few ships call.",
+        "cheap": [
+          {
+            "commodity": "fish",
+            "step": 0
+          },
+          {
+            "commodity": "frost-lichen",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "grain",
+            "step": 5
+          },
+          {
+            "commodity": "ironware",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "fens-end",
+        "cardCode": "PRT-35",
+        "name": "Fen's End",
+        "map": "korvane-reach",
+        "settlement": "fens-end",
+        "teach": "Where the northern fen meets the road, between Taleowick and Coldwater.",
+        "cheap": [
+          {
+            "commodity": "peat",
+            "step": 1
+          },
+          {
+            "commodity": "fish",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "lumber",
+            "step": 4
+          },
+          {
+            "commodity": "bread",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "grist",
+        "cardCode": "PRT-36",
+        "name": "Grist",
+        "map": "korvane-reach",
+        "settlement": "grist",
+        "teach": "A mill village by the water, which grinds the grain the steppe sends down.",
+        "cheap": [
+          {
+            "commodity": "flour",
+            "step": 1
+          },
+          {
+            "commodity": "grain",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "salt",
+            "step": 4
+          },
+          {
+            "commodity": "ironware",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "dry-wells",
+        "cardCode": "PRT-37",
+        "name": "Dry Wells",
+        "map": "korvane-reach",
+        "settlement": "dry-wells",
+        "teach": "At the heart of the Sands of Kholvar. The wells are the only reason anybody stops.",
+        "cheap": [
+          {
+            "commodity": "sand",
+            "step": 0
+          },
+          {
+            "commodity": "salt",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "water",
+            "step": 5
+          },
+          {
+            "commodity": "grain",
+            "step": 5
+          }
+        ]
+      },
+      {
+        "id": "redmare",
+        "cardCode": "PRT-38",
+        "name": "Redmare",
+        "map": "korvane-reach",
+        "settlement": "redmare",
+        "teach": "A horse village on the grass between the hills and the water.",
+        "cheap": [
+          {
+            "commodity": "horse",
+            "step": 1
+          },
+          {
+            "commodity": "wool",
+            "step": 1
+          }
+        ],
+        "dear": [
+          {
+            "commodity": "wine",
+            "step": 4
+          },
+          {
+            "commodity": "ironware",
+            "step": 4
+          }
+        ]
       }
-    ]
+    ],
+    "start": {
+      "$comment": "What a printed settlement starts with when its mini-map is opened, read off its rank and never typed on a card: the mouths its POPULATION tracks start at, and the unrest its UNREST track starts at. A printed settlement belongs to nobody, so these are the figures a table sets the tracks to the first time play goes inside its walls.",
+      "populationByRank": {
+        "village": 4,
+        "town": 8,
+        "city": 16,
+        "seat": 24
+      },
+      "unrest": 0,
+      "$note": "The sizes are a ladder that doubles each rank from the village, and every one sits well inside what a mini-map's three digit tracks read. A player's own town is not on this ladder - it starts with its people's starting workers (peoples.json)."
+    }
   },
   "modifications": {
     "$comment": "The modification deck: things bolted, stitched or bound onto a vehicle after it is built. A vehicle card (vehicles.json) is a specific machine; a transport mode (transport.json) is the rules it runs on; a modification is what its owner did to it afterwards, and it is the only one of the three a player creates during a game. Fittings and enchantments are in the same file and compete for the same slots on purpose - a shipwright and a hedge-witch are both trying to make the same hull go faster, and the player has to choose which. The general enchantments, the ones laid on buildings, tools and people, are in arcana.json. Card layout: the fitting drawn across the middle, name and code at the top, what it fits as the kicker, story low. A modification card carries no bars - it has neither harm nor capacity of its own; what it does is change the bars on the card it is tucked under. Art prompts in docs/art/prompts/modifications.md.",
@@ -16354,10 +16901,10 @@ window.GAME_DATA = {
         "$note": "A4 landscape, the same sheet as the player board."
       },
       "marginMm": 8,
-      "cellsPerSide": 6,
-      "$cellsNote": "Six to a side is 91 cells and eleven across the middle row. It is the MOST that fits: tools/build-minimaps.mjs fails if this field would come closer than fieldClearMm to the foot or the panels, and fails just the same if one more ring would still fit - so the number is typed but cannot be wrong in either direction. It was five, which left a third of the sheet's height bare; the field grew by adding a ring rather than by stretching the cell, because the cell is the world hex and a stretched one is a cell a figure no longer stands in.",
+      "cellsPerSide": 5,
+      "$cellsNote": "Five to a side is 61 cells and nine across the middle row. It is the MOST that fits once the town card's pocket stands on the left and the tracks on the right: tools/build-minimaps.mjs fails if this field would come closer than fieldClearMm to either of them or to the margin, and fails just the same if one more ring would still fit - so the number is typed, because a chapter prints it, but cannot be wrong in either direction. It went to six for one release, which filled the height, and came back to five the day the sheet took a card: a 63 mm card beside a six-ring field leaves the tracks about 23 mm, too narrow for them. The field grows by a ring or not at all, never by stretching the cell, because the cell is the world hex.",
       "fieldClearMm": 5,
-      "$fieldClearNote": "The comfortable margin: the least daylight the field must keep above and below it, inside the sheet margin, and between itself and either panel.",
+      "$fieldClearNote": "The comfortable margin: the least daylight the field must keep from the margin, the card pocket and the tracks.",
       "cellFrom": "maps.<id>.print.presets[default].hexAcrossFlatsMm",
       "$cellFromNote": "Not a number. The cell IS the world hex, so it is read from whichever map and preset the table is playing on, and a bigger printed map makes a bigger mini-map cell without anything here changing.",
       "field": {
@@ -16377,21 +16924,15 @@ window.GAME_DATA = {
         "$fromNote": "The PRINTED colour, not the screen one. data/terrain.json terrains[].colour is what the explorer paints a hex in; docs/art/palette.json terrain[].wash is what a press puts on paper, and it is already a tint because - as that file says - terrain is the largest printed area in the game and a full-strength ink across it is both ugly and expensive. A mini-map field is the largest printed area of all, so it takes the wash at full strength and the tint is already in it. It also means the ink grid ruled on top stays the darkest thing on the sheet, which the raw screen green did not.",
         "$bwNote": "In the black-and-white edition the field is bare paper and the grid, the letter code and the panels carry the sheet on their own."
       },
-      "panels": {
-        "left": "unrest",
-        "right": "population",
-        "$note": "What a hexagon on a rectangle leaves over, either side of the field. Both print on every sheet, so no sheet is ever the wrong sheet. Their width is whatever the field leaves, never a number here.",
-        "gapMm": 4
-      },
-      "ladder": {
-        "$comment": "The tracks in the side panels. A mini-map is a hard board, like the player board: nothing on it is written on, so every number it keeps is a bar walking a ladder of numbered rungs, 0 at the bottom, exactly as a player board track reads. The rung pitch is shared by every ladder on the sheet, so a rung on the unrest track and a rung on a population track are the same size - it is the height the tallest ladder can have once its panel's head and lines have taken theirs, and never more than pitchMaxMm.",
+      "hard": {
+        "$comment": "A mini-map is a HARD board, cut and printed exactly as the player board is: a printed sheet with a laser-cut frame of board.frame laid over it (the same ply, the same walls, the same markers, the same castellated slots, drawn by the same code in tools/lib/frame.mjs). The frame has four kinds of hole: the FIELD, cut round the traced edge of the outer cells, so tiles and figures stand on the print; the CARD pocket top left, where the player board keeps its character, with a finger notch at the top; one slot per TRACK down the right; and a WINDOW under the card that the notes are read through. Nothing on the sheet is written on.",
+        "trackHeadMm": 15,
         "pitchMaxMm": 11,
-        "pitchMinMm": 8.4,
-        "$pitchNote": "The floor is a bar (tokens.bar, 7 mm) and a little: under it a disc covers the figures on the rungs either side, and the build fails rather than print one.",
-        "columnMaxMm": 15,
-        "gapMm": 3,
-        "ruleEvery": 5,
-        "strokeWidth": 1.1
+        "$pitchNote": "A rung is the height the sheet gives ten of them once the head has taken its share, and never more than this - past it the notches stand so far apart that a marker looks lost. The floor is the frame's own (a notch plus board.frame.minWallMm) and the build fails under it.",
+        "groupGapMm": 4,
+        "$groupNote": "The gap between groups of tracks - unrest on its own, then the population digits together - so the eye reads two things, not four.",
+        "gutterMm": 6,
+        "windowRadiusMm": 2.5
       }
     },
     "marketBoard": {
@@ -18383,11 +18924,11 @@ window.GAME_DATA = {
       "id": "minimap",
       "name": "Mini-map",
       "sheet": "A4 landscape",
-      "summary": "One world hex, opened out: a hexagonal field of 91 cells in the terrain's own colour and patterned with its own map mark, each cell the size of a world-map hex, with a town's unrest track on the left and its population on the right.",
+      "summary": "One world hex, opened out: a hexagonal field of 61 cells in the terrain's own colour and patterned with its own map mark, each cell the size of a world-map hex, with a pocket for the town's card, the town's unrest and population tracks, and a laser-cut frame to lay over it.",
       "generic": "A sheet says nothing but its terrain. Which hex of which map it is standing in for is said by the town's own piece on the world map, not by anything on the sheet.",
       "howMany": "One per terrain, printed once. A table needs whichever ground it is fighting or building on, which is rarely more than two sheets at a time.",
       "note": "The colour and the mark are not a placeholder for artwork that has not been drawn. They are the specification. A drawn mini-map competes with the pieces standing on it, and every one of these sheets is a sheet somebody is standing pieces on - so the ground is said in the lightest possible way that still says it: the terrain's own map mark, three to a cell, on the ink plate at a third strength, quieter than the grid ruled over it.",
-      "hard": "A mini-map is a hard board, like the player board and the items board: nobody writes on it. Everything it keeps count of is a bar walking a numbered ladder, and what is built on it is the building tiles standing on its cells. It had three write-in panels - ORDER, ROUND and MORALE for a fight, BUILT, GARRISON and STORES for a town - and every one of them was either a pencil list nobody could keep on a laminated board or a duplicate of something already on the table: the fight runs on the encounter board, the buildings are the tiles, the soldiers are pieces. So the sides now hold the two numbers a town has and no other piece counts: how restless it is, and how many mouths it feeds."
+      "hard": "A mini-map is a hard board, like the player board and the items board: a printed sheet with a laser-cut frame over it, and nobody writes on it. Everything it keeps count of is a marker in the notches of a track, and what is built on it is the building tiles standing on its cells. Which settlement it is, is the card in its pocket: the town's own card from the port deck, with its name, its rank, what it starts with and what is cheap and dear there."
     },
     "hexGrid": {
       "$comment": "Kept for the record, because it is a decision that gets re-litigated every time somebody notices a square grid would be easier to draw.",
@@ -18395,80 +18936,83 @@ window.GAME_DATA = {
       "cost": "One: a hex grid is harder to draw and harder to describe in prose. The overlay tools carry that cost once (tools/lib/hexgrid.mjs) and nothing else in the game pays it.",
       "andSo": "terrain.json keeps `tileShape: hex` and lists square as an alternative it does not use, and a mini-map's own grid is hexagonal for exactly the same reason the campaign map's is - plus one more, which is that a cell has to line up with a world hex."
     },
-    "panels": [
-      {
-        "id": "unrest",
-        "side": "left",
-        "title": "UNREST",
-        "note": "The town's own count of unrest (rules.json population.starvation). One bar, from 0 at the bottom to the ceiling at the top. Nothing takes unrest past the ceiling, so the ladder goes no higher; it is the same height as a population digit, so the two sides of the sheet stand level.",
-        "ladders": [
-          {
-            "label": "UNREST",
-            "from": 0,
-            "to": "rules.population.starvation.unrestCeiling"
-          }
-        ],
-        "marks": [
-          {
-            "at": "rules.population.starvation.unrestToRiot",
-            "label": "RIOT",
-            "note": "workers roll d4"
-          },
-          {
-            "at": "rules.population.starvation.workerLeavesAt",
-            "label": "LEAVES",
-            "note": "a worker goes"
-          },
-          {
-            "at": "rules.population.starvation.unrestCeiling",
-            "label": "TOP",
-            "note": "no higher"
-          }
-        ],
-        "lines": [
-          "Each mouth unfed at Feeding: +{rules.population.starvation.unrestPerUnfedWorker}.",
-          "At {rules.population.starvation.unrestToRiot} or above the town riots: every worker here rolls a d4.",
-          "A Feeding that takes it from below {rules.population.starvation.workerLeavesAt} to {rules.population.starvation.workerLeavesAt} or more: a worker leaves for good.",
-          "It never passes {rules.population.starvation.unrestCeiling}.",
-          "Fed in full: -{rules.population.starvation.clearedByFullFeeding}. A feast, {rules.population.starvation.feastFoodPerWorker} food a mouth: -{rules.population.starvation.clearedByFeast}. Drink served at the inn clears more."
-        ]
-      },
-      {
-        "id": "population",
-        "side": "right",
-        "title": "POPULATION",
-        "note": "How many mouths the town feeds, read off digit ladders: a bar on each - hundreds, tens, units - so 0 to 999 with three bars. Three is the count the sheet itself asks for, not a guess: tools/validate-data.mjs works out the biggest town a sheet can lodge (every cell under the housing or barracks that holds the most per cell) and fails if the ladders cannot read it. Today that is 136, so two digits would not do and four would be a ladder that never moves. A bar standing on 0 on the hundreds ladder is the usual case and costs nothing.",
-        "ladders": [
-          {
-            "label": "HUNDREDS",
-            "from": 0,
-            "to": 9
-          },
-          {
-            "label": "TENS",
-            "from": 0,
-            "to": 9
-          },
-          {
-            "label": "UNITS",
-            "from": 0,
-            "to": 9
-          }
-        ],
-        "lines": [
-          "A mouth is every worker, specialist and soldier living here, and your hero when at home.",
-          "Each Feeding the town pays {rules.population.foodPerWorkerPerRound} food a mouth.",
-          "Read the bars left to right as one number. Move them when a piece comes or goes; beds cap it."
-        ]
-      }
-    ],
     "footer": {
-      "$comment": "The two things a sheet has to say about itself, and the only place a mini-map is ever specific.",
+      "$comment": "There is no footer. A frame covers the foot of the sheet, so what a sheet says about itself - its terrain and code - is printed at the head of the window under the card, where it can be read through the frame. The map hex blank went with the pencil.",
       "fields": [
         "terrain name",
         "terrain code"
-      ],
-      "note": "The terrain code is printed - it is the one thing the sheet knows about itself. There used to be a ruled MAP HEX blank beside it; a hard board cannot take a pencil, and the town's own piece on the world map already says which hex this is."
+      ]
+    },
+    "card": {
+      "id": "town",
+      "label": "TOWN CARD",
+      "deck": "ports",
+      "note": "Top left, where the player board keeps its character: the card that says which settlement this sheet is. Every printed settlement has one in the port deck (data/ports.json) - a harbour's card adds its berth."
+    },
+    "tracks": [
+      {
+        "id": "unrest",
+        "group": "unrest",
+        "head": "U",
+        "label": "UNREST",
+        "from": 0,
+        "to": "rules.population.starvation.unrestCeiling",
+        "ink": "oxide",
+        "limits": [
+          {
+            "at": "rules.population.starvation.unrestToRiot",
+            "ink": "ochre",
+            "says": "riot"
+          },
+          {
+            "at": "rules.population.starvation.workerLeavesAt",
+            "ink": "oxide",
+            "says": "a worker leaves"
+          }
+        ],
+        "note": "The town's unrest, 0 to the ceiling. The riot rung and the leaving rung have their notches filled in, the way a player board marks a limit."
+      },
+      {
+        "id": "tens",
+        "group": "population",
+        "head": "10",
+        "label": "TENS",
+        "from": 0,
+        "to": 9,
+        "ink": "slate"
+      },
+      {
+        "id": "units",
+        "group": "population",
+        "head": "1",
+        "label": "UNITS",
+        "from": 0,
+        "to": 9,
+        "ink": "slate"
+      }
+    ],
+    "populationNote": "Population is how many mouths the town feeds, read off digit tracks - tens and units - as one number. How many digits is not chosen: tools/validate-data.mjs works out the biggest town a sheet can lodge (every cell under the housing or barracks that holds the most per cell) and fails if the digits cannot read it, and fails just the same if one of them could never move. On a 61-cell sheet that is 91 mouths, so two.",
+    "notes": {
+      "$comment": "What the window under the card shows: the sheet's terrain, then the rule each track keeps, printed out of the data. Every {dotted.path} is resolved by tools/build-minimaps.mjs, never typed.",
+      "sections": [
+        {
+          "title": "UNREST",
+          "lines": [
+            "Each mouth unfed at Feeding: +{rules.population.starvation.unrestPerUnfedWorker}.",
+            "At {rules.population.starvation.unrestToRiot} or above the town riots: every worker here rolls a d4.",
+            "A Feeding that takes it from below {rules.population.starvation.workerLeavesAt} to {rules.population.starvation.workerLeavesAt} or more: a worker leaves for good.",
+            "It never passes {rules.population.starvation.unrestCeiling}.",
+            "Fed in full -{rules.population.starvation.clearedByFullFeeding}; a feast of {rules.population.starvation.feastFoodPerWorker} food a mouth -{rules.population.starvation.clearedByFeast}; ale at the inn -{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}, wine -{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}, mead -{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}."
+          ]
+        },
+        {
+          "title": "POPULATION",
+          "lines": [
+            "Every worker, specialist and soldier living here, and your hero when at home. Read the two digits as one number.",
+            "Each Feeding the town pays {rules.population.foodPerWorkerPerRound} food a mouth."
+          ]
+        }
+      ]
     }
   },
   "buildingtiles": {
@@ -33430,6 +33974,21 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "port-brassford": {
+        "file": "art/renders/port-brassford.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.669,
+          0.5
+        ]
+      },
       "port-cairo": {
         "file": "art/renders/port-cairo.png",
         "width": 1299,
@@ -33445,8 +34004,128 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "port-coldwater": {
+        "file": "art/renders/port-coldwater.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.47
+        ]
+      },
+      "port-dry-wells": {
+        "file": "art/renders/port-dry-wells.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-dunhaven": {
+        "file": "art/renders/port-dunhaven.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.689
+        ]
+      },
+      "port-duskmere": {
+        "file": "art/renders/port-duskmere.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-fens-end": {
+        "file": "art/renders/port-fens-end.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-grist": {
+        "file": "art/renders/port-grist.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-ironwick": {
+        "file": "art/renders/port-ironwick.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
       "port-istanbul": {
         "file": "art/renders/port-istanbul.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-kestrel-rock": {
+        "file": "art/renders/port-kestrel-rock.png",
         "width": 1299,
         "height": 866,
         "subject": [
@@ -33520,8 +34199,68 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "port-oldkeep": {
+        "file": "art/renders/port-oldkeep.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.47
+        ]
+      },
       "port-palermo": {
         "file": "art/renders/port-palermo.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-port-malchior": {
+        "file": "art/renders/port-port-malchior.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-redmare": {
+        "file": "art/renders/port-redmare.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.794,
+          0.5
+        ]
+      },
+      "port-rimegate": {
+        "file": "art/renders/port-rimegate.png",
         "width": 1299,
         "height": 866,
         "subject": [
@@ -33550,8 +34289,53 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "port-saltreach": {
+        "file": "art/renders/port-saltreach.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
       "port-seville": {
         "file": "art/renders/port-seville.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-stagmoor": {
+        "file": "art/renders/port-stagmoor.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-taleowick": {
+        "file": "art/renders/port-taleowick.png",
         "width": 1299,
         "height": 866,
         "subject": [
@@ -33577,6 +34361,21 @@ window.GAME_DATA = {
         ],
         "focal": [
           0.5,
+          0.5
+        ]
+      },
+      "port-thorngate": {
+        "file": "art/renders/port-thorngate.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.732,
           0.5
         ]
       },
@@ -33610,8 +34409,38 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "port-umber-hollow": {
+        "file": "art/renders/port-umber-hollow.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
       "port-venice": {
         "file": "art/renders/port-venice.png",
+        "width": 1299,
+        "height": 866,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.5
+        ]
+      },
+      "port-vossgard": {
+        "file": "art/renders/port-vossgard.png",
         "width": 1299,
         "height": 866,
         "subject": [

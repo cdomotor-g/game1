@@ -39,19 +39,23 @@
     const P = D.ports; if (!P) return [];
     const bands = D.rules.market.priceBands;
     const row = (base) => bands.map((b) => Math.max(1, Math.round(base * b)));
-    const board = (D.maps || []).find((m) => m.id === P.map) || { settlements: [], routes: {} };
+    /* A card names its own map, or is on the deck's (data/ports.json). */
+    const boardOf = (id) => (D.maps || []).find((m) => m.id === id) || { settlements: [], routes: {} };
     const byC = new Map(D.commodities.commodities.map((c) => [c.id, c]));
     const trait = new Map(P.traits.map((t) => [t.id, t]));
     const good = (g) => { const c = byC.get(g.commodity); return { id: c.id, name: c.name, step: g.step, price: row(c.baseValue)[g.step] }; };
     return P.ports.map((p) => {
+      const board = boardOf(p.map || P.map);
       const place = board.settlements.find((x) => x.id === p.settlement) || {};
-      const t = trait.get(p.trait);
-      const feeRow = row(P.berth.baseByRank[place.rank] || 0);
+      /* A town with no harbour has no quay, so no trait and no berth. */
+      const t = p.trait ? trait.get(p.trait) : null;
+      const feeRow = t ? row(P.berth.baseByRank[place.rank] || 0) : null;
+      const start = P.start ? { population: P.start.populationByRank[place.rank], unrest: P.start.unrest } : null;
       const sails = ((board.routes || {}).shipping || [])
         .filter((r) => r.id.startsWith(p.settlement + '-') || r.id.endsWith('-' + p.settlement))
         .map((r) => { const [a, b] = r.name.split(' to '); return { to: a.toLowerCase() === p.name.toLowerCase() ? b : a, hexes: r.hexes.length }; })
         .sort((x, y) => x.hexes - y.hexes || x.to.localeCompare(y.to));
-      return { ...p, rank: place.rank, trait: t, feeRow, fee: feeRow[t.step], cheap: p.cheap.map(good), dear: p.dear.map(good), sails };
+      return { ...p, map: p.map || P.map, mapName: board.name, rank: place.rank, trait: t, feeRow, fee: t ? feeRow[t.step] : null, start, cheap: p.cheap.map(good), dear: p.dear.map(good), sails };
     });
   })();
   /* The campaign system: the two modes, the campaigns, and the CAMPAIGN deck -

@@ -6,8 +6,10 @@
 <text x="23" y="86.5" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
 <line x1="66.02" y1="69.5" x2="296" y2="74.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
 <g class="f-token" data-kind="recipes" data-id="serve-drinks"><rect x="300" y="56" width="220" height="37" rx="5" fill="#e2cbb7" stroke="#A33B26" stroke-width="1.3"/><text x="410" y="70" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Serve Drinks</text><text x="410" y="82" text-anchor="middle" font-size="8" fill="#3D3630">1h effort</text></g>
-<text x="552" y="72.5" font-size="7.5" font-style="italic" fill="#5F564C">Remove 1 unrest from this town and end any</text>
-<text x="552" y="81.5" font-size="7.5" font-style="italic" fill="#5F564C">Strike affecting it. Wine removes 2.</text>
+<text x="552" y="63.5" font-size="7.5" font-style="italic" fill="#5F564C">Remove unrest from this town as the inn's</text>
+<text x="552" y="72.5" font-size="7.5" font-style="italic" fill="#5F564C">list of what it serves says</text>
+<text x="552" y="81.5" font-size="7.5" font-style="italic" fill="#5F564C">(buildings.json inn drink.serves), and end</text>
+<text x="552" y="90.5" font-size="7.5" font-style="italic" fill="#5F564C">any Strike affecting it.</text>
 <text x="24" y="104" font-size="8" fill="#3D3630" font-style="italic">or 1 Mead → nothing</text>
 <text x="24" y="115" font-size="8" fill="#3D3630" font-style="italic">or 1 Wine → nothing</text>
 </svg>

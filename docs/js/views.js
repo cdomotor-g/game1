@@ -595,11 +595,11 @@
           el('div.card-meta', [elementPill(e.element), pill(`${e.cost} mana`, 'accent'), pill(e.boundTo)]),
         ])
       )),
-      ...section('Ports', 'A reference card for each real harbour on the Mediterranean board: what a berth costs, what is cheap and dear, and a true fact about the place.', q(D.ports || []).map((p) =>
+      ...section('Ports and towns', 'A card for each real harbour on the Mediterranean board and for every printed settlement on the Korvane Reach: what it starts with, what a berth costs where there is one, what is cheap and dear. A town card is what stands in a mini-map\'s pocket.', q(D.ports || []).map((p) =>
         el('button.card', { type: 'button', onclick: () => open('port', p.id) }, [
           el('div.card-head', [el('span.card-title', p.name), el('span.card-code', p.cardCode)]),
           el('div.card-sub', p.teach),
-          el('div.card-meta', [pill(`berth ${p.fee}`, 'accent'), pill(p.rank), pill(p.trait.name)]),
+          el('div.card-meta', [p.trait ? pill(`berth ${p.fee}`, 'accent') : pill('town', 'accent'), pill(p.rank), p.trait ? pill(p.trait.name) : pill(p.mapName || '')]),
         ])
       )),
       ...section('Tasks', 'Dealt one at a time and kept face down: small deeds toward a hero\'s next level.', q(D.tasks || []).map((t) =>
@@ -1429,11 +1429,12 @@
   detail.port = function (p) {
     const goods = (g) => g.map((x) => `${x.name} ${x.price} (step ${x.step + 1} of ${D.rules.market.priceBands.length})`).join(' · ');
     return [
-      el('span.kicker', `port · ${p.rank} · ${p.trait.name.toLowerCase()}`),
+      el('span.kicker', p.trait ? `port · ${p.rank} · ${p.trait.name.toLowerCase()}` : `town · ${p.rank} · ${p.mapName || ''}`),
       el('h2', [p.name, ' ', el('span.card-code', p.cardCode)]),
       plateFull(D.art('port', p), p.name),
       el('p.prose', p.teach),
-      el('section', [el('h4', 'Berth'), el('p.prose', `${p.fee} coin on arrival. ${p.trait.says} The fee's six places along its row: ${p.feeRow.join(' · ')}.`)]),
+      p.start ? el('section', [el('h4', 'Starts with'), el('p.prose', `Population ${p.start.population}, unrest ${p.start.unrest}, set on its mini-map the first time play goes inside its walls.`)]) : null,
+      p.trait ? el('section', [el('h4', 'Berth'), el('p.prose', `${p.fee} coin on arrival. ${p.trait.says} The fee's six places along its row: ${p.feeRow.join(' · ')}.`)]) : null,
       el('section', [el('h4', 'Cheap here'), el('p.prose', goods(p.cheap))]),
       el('section', [el('h4', 'Dear here'), el('p.prose', goods(p.dear))]),
       p.sails.length ? el('section', [el('h4', 'Lanes'), el('p.prose', p.sails.map((l) => `${l.to}, ${l.hexes} hex${l.hexes === 1 ? '' : 'es'}`).join(' · '))]) : null,

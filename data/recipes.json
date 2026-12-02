@@ -325,7 +325,7 @@
         { "inputs": [{ "commodity": "mead", "qty": 1 }], "outputs": [] },
         { "inputs": [{ "commodity": "wine", "qty": 1 }], "outputs": [] }
       ],
-      "effect": "Remove 1 unrest from this town and end any Strike affecting it. Wine removes 2." },
+      "effect": "Remove unrest from this town as the inn's list of what it serves says (buildings.json inn drink.serves), and end any Strike affecting it." },
     { "id": "tend-the-sick", "name": "Tend the Sick", "category": "civic",
       "site": { "building": "infirmary" }, "specialist": "healer", "effortHours": 2,
       "inputs": [{ "commodity": "water", "qty": 1 }], "outputs": [],

@@ -1,5 +1,5 @@
 {
-  "$comment": "The PORT deck: one reference card for each real harbour on the Mediterranean board (data/maps/earth-mediterranean.json). A port card is not dealt and not played; it sits beside the board and says three things about its place - what a berth costs, what is cheap and dear there, and one true fact. Everything else on the card is READ, never typed: name, rank and hex from the settlement, lanes from the shipping routes that start or end there, and every price from the commodity's own six-figure row (pricing: data/pricing.json, rules.json market.priceBands).\n\nA price on a port card is a STEP, 0 to 5, along that commodity's printed row - the same row the ledger steps along - and the card prints the figure that step lands on. Nobody types a coin number here, so a change to a commodity's base value moves every card that names it. `startsAt` on the ledger is the rule's own starting step (rules.json market.startingBandIndex); a port card says where THIS port begins instead.\n\nThe BERTH FEE is the same idea one storey down: a port's rank gives a base value (berth.baseByRank), the base is stepped along the same six bands as any good, and the port's trait says which step it starts on. A quiet port begins low on its row, a chokepoint high. What the fee does after the game starts is NOT decided: see roadmap.\n\nPorts are the harbours of the board with no cards of their own beyond these 19. Milan and Fez are flagged harbour on the board but stand inland on a river and a plain, so they are not here; if the board's flag is wrong, that is the board's to fix.",
+  "$comment": "The PORT deck: one reference card for each real harbour on the Mediterranean board (data/maps/earth-mediterranean.json), and one TOWN card for every printed settlement on the Korvane Reach (data/maps/korvane-reach.json), harbour or not. A card names its own `map`; one that names none is on the deck's `map` below. A town card is what a mini-map's card pocket takes, and it is what says which settlement that sheet is. A port card is not dealt and not played; it sits beside the board and says three things about its place - what a berth costs, what is cheap and dear there, and one true fact. Everything else on the card is READ, never typed: name, rank and hex from the settlement, lanes from the shipping routes that start or end there, and every price from the commodity's own six-figure row (pricing: data/pricing.json, rules.json market.priceBands).\n\nA price on a port card is a STEP, 0 to 5, along that commodity's printed row - the same row the ledger steps along - and the card prints the figure that step lands on. Nobody types a coin number here, so a change to a commodity's base value moves every card that names it. `startsAt` on the ledger is the rule's own starting step (rules.json market.startingBandIndex); a port card says where THIS port begins instead.\n\nThe BERTH FEE is the same idea one storey down: a port's rank gives a base value (berth.baseByRank), the base is stepped along the same six bands as any good, and the port's trait says which step it starts on. A quiet port begins low on its row, a chokepoint high. What the fee does after the game starts is NOT decided: see roadmap.\n\nPorts are the harbours of the board with no cards of their own beyond these 19. Milan and Fez are flagged harbour on the board but stand inland on a river and a plain, so they are not here; if the board's flag is wrong, that is the board's to fix.",
   "version": "0.1.0",
   "map": "earth-mediterranean",
   "berth": {
@@ -614,6 +614,553 @@
           "step": 4
         }
       ]
+    },
+    {
+      "id": "vossgard",
+      "cardCode": "PRT-20",
+      "name": "Vossgard",
+      "map": "korvane-reach",
+      "settlement": "vossgard",
+      "teach": "The seat of the Reach, where the Steppe Line and the Reach Line meet. Steppe grain is bought here before it is bought anywhere else.",
+      "cheap": [
+        {
+          "commodity": "grain",
+          "step": 1
+        },
+        {
+          "commodity": "horse",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "ironware",
+          "step": 4
+        },
+        {
+          "commodity": "wine",
+          "step": 5
+        }
+      ]
+    },
+    {
+      "id": "saltreach",
+      "cardCode": "PRT-21",
+      "name": "Saltreach",
+      "map": "korvane-reach",
+      "settlement": "saltreach",
+      "trait": "busy",
+      "teach": "The western harbour, with the Duskmere Wood at its back and salt pans along the shore.",
+      "cheap": [
+        {
+          "commodity": "salt",
+          "step": 0
+        },
+        {
+          "commodity": "lumber",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 4
+        },
+        {
+          "commodity": "wool",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "port-malchior",
+      "cardCode": "PRT-22",
+      "name": "Port Malchior",
+      "map": "korvane-reach",
+      "settlement": "port-malchior",
+      "trait": "busy",
+      "teach": "The southern rail head, at the mouth of the Duskmere river, where the Gulf Crossing starts.",
+      "cheap": [
+        {
+          "commodity": "fish",
+          "step": 1
+        },
+        {
+          "commodity": "logs",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "iron-ore",
+          "step": 4
+        },
+        {
+          "commodity": "cloth",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "coldwater",
+      "cardCode": "PRT-23",
+      "name": "Coldwater",
+      "map": "korvane-reach",
+      "settlement": "coldwater",
+      "teach": "The last town before the Rimewaste, at the far end of the sea route from Saltreach.",
+      "cheap": [
+        {
+          "commodity": "fish",
+          "step": 1
+        },
+        {
+          "commodity": "frost-lichen",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 5
+        },
+        {
+          "commodity": "ale",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "duskmere",
+      "cardCode": "PRT-24",
+      "name": "Duskmere",
+      "map": "korvane-reach",
+      "settlement": "duskmere",
+      "teach": "A timber town deep in the Duskmere Wood, under the western end of the Ironspine.",
+      "cheap": [
+        {
+          "commodity": "logs",
+          "step": 0
+        },
+        {
+          "commodity": "mushrooms",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "salt",
+          "step": 4
+        },
+        {
+          "commodity": "cloth",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "rimegate",
+      "cardCode": "PRT-25",
+      "name": "Rimegate",
+      "map": "korvane-reach",
+      "settlement": "rimegate",
+      "teach": "On the south shore of the Goldmere, the road north out of Vossgard.",
+      "cheap": [
+        {
+          "commodity": "fish",
+          "step": 1
+        },
+        {
+          "commodity": "wool",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "lumber",
+          "step": 4
+        },
+        {
+          "commodity": "bread",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "oldkeep",
+      "cardCode": "PRT-26",
+      "name": "Oldkeep",
+      "map": "korvane-reach",
+      "settlement": "oldkeep",
+      "teach": "The old keep that holds the Hollowfrost tundra, where the hunters bring their furs.",
+      "cheap": [
+        {
+          "commodity": "hide",
+          "step": 1
+        },
+        {
+          "commodity": "meat",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 4
+        },
+        {
+          "commodity": "rope",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "kestrel-rock",
+      "cardCode": "PRT-27",
+      "name": "Kestrel Rock",
+      "map": "korvane-reach",
+      "settlement": "kestrel-rock",
+      "teach": "At the neck between the steppe and the Hollowfrost, in the only wood north of the Ironspine.",
+      "cheap": [
+        {
+          "commodity": "logs",
+          "step": 1
+        },
+        {
+          "commodity": "berries",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "stone",
+          "step": 4
+        },
+        {
+          "commodity": "salt",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "ironwick",
+      "cardCode": "PRT-28",
+      "name": "Ironwick",
+      "map": "korvane-reach",
+      "settlement": "ironwick",
+      "teach": "An iron town on the open steppe, with no wood to burn and every road leading to it.",
+      "cheap": [
+        {
+          "commodity": "pig-iron",
+          "step": 1
+        },
+        {
+          "commodity": "ironware",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "logs",
+          "step": 4
+        },
+        {
+          "commodity": "vegetables",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "thorngate",
+      "cardCode": "PRT-29",
+      "name": "Thorngate",
+      "map": "korvane-reach",
+      "settlement": "thorngate",
+      "teach": "A hill town at the gate of the Ironspine, quarried out of the mountain it guards.",
+      "cheap": [
+        {
+          "commodity": "stone",
+          "step": 0
+        },
+        {
+          "commodity": "copper-ore",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 4
+        },
+        {
+          "commodity": "cheese",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "brassford",
+      "cardCode": "PRT-30",
+      "name": "Brassford",
+      "map": "korvane-reach",
+      "settlement": "brassford",
+      "teach": "The ford where steppe cattle cross, and the brassworks that grew beside it.",
+      "cheap": [
+        {
+          "commodity": "copper",
+          "step": 1
+        },
+        {
+          "commodity": "cattle",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "coal",
+          "step": 4
+        },
+        {
+          "commodity": "lumber",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "stagmoor",
+      "cardCode": "PRT-31",
+      "name": "Stagmoor",
+      "map": "korvane-reach",
+      "settlement": "stagmoor",
+      "teach": "Moor and woodland on the edge of the fens; venison is cheaper than mutton here.",
+      "cheap": [
+        {
+          "commodity": "meat",
+          "step": 1
+        },
+        {
+          "commodity": "hide",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "salt",
+          "step": 4
+        },
+        {
+          "commodity": "ironware",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "umber-hollow",
+      "cardCode": "PRT-32",
+      "name": "Umber Hollow",
+      "map": "korvane-reach",
+      "settlement": "umber-hollow",
+      "teach": "Down in the Mirewash Fens, where the river runs out to the sea and everything is built of clay.",
+      "cheap": [
+        {
+          "commodity": "peat",
+          "step": 0
+        },
+        {
+          "commodity": "clay",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "stone",
+          "step": 4
+        },
+        {
+          "commodity": "grain",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "dunhaven",
+      "cardCode": "PRT-33",
+      "name": "Dunhaven",
+      "map": "korvane-reach",
+      "settlement": "dunhaven",
+      "trait": "ordinary",
+      "teach": "The harbour on the shore of the Sands of Kholvar, at the end of the Kholvar Coast Run.",
+      "cheap": [
+        {
+          "commodity": "salt",
+          "step": 0
+        },
+        {
+          "commodity": "fish",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "water",
+          "step": 5
+        },
+        {
+          "commodity": "lumber",
+          "step": 5
+        }
+      ]
+    },
+    {
+      "id": "taleowick",
+      "cardCode": "PRT-34",
+      "name": "Taleowick",
+      "map": "korvane-reach",
+      "settlement": "taleowick",
+      "trait": "quiet",
+      "teach": "A fishing village under the mountains on the far northern shore. Few ships call.",
+      "cheap": [
+        {
+          "commodity": "fish",
+          "step": 0
+        },
+        {
+          "commodity": "frost-lichen",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 5
+        },
+        {
+          "commodity": "ironware",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "fens-end",
+      "cardCode": "PRT-35",
+      "name": "Fen's End",
+      "map": "korvane-reach",
+      "settlement": "fens-end",
+      "teach": "Where the northern fen meets the road, between Taleowick and Coldwater.",
+      "cheap": [
+        {
+          "commodity": "peat",
+          "step": 1
+        },
+        {
+          "commodity": "fish",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "lumber",
+          "step": 4
+        },
+        {
+          "commodity": "bread",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "grist",
+      "cardCode": "PRT-36",
+      "name": "Grist",
+      "map": "korvane-reach",
+      "settlement": "grist",
+      "teach": "A mill village by the water, which grinds the grain the steppe sends down.",
+      "cheap": [
+        {
+          "commodity": "flour",
+          "step": 1
+        },
+        {
+          "commodity": "grain",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "salt",
+          "step": 4
+        },
+        {
+          "commodity": "ironware",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "dry-wells",
+      "cardCode": "PRT-37",
+      "name": "Dry Wells",
+      "map": "korvane-reach",
+      "settlement": "dry-wells",
+      "teach": "At the heart of the Sands of Kholvar. The wells are the only reason anybody stops.",
+      "cheap": [
+        {
+          "commodity": "sand",
+          "step": 0
+        },
+        {
+          "commodity": "salt",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "water",
+          "step": 5
+        },
+        {
+          "commodity": "grain",
+          "step": 5
+        }
+      ]
+    },
+    {
+      "id": "redmare",
+      "cardCode": "PRT-38",
+      "name": "Redmare",
+      "map": "korvane-reach",
+      "settlement": "redmare",
+      "teach": "A horse village on the grass between the hills and the water.",
+      "cheap": [
+        {
+          "commodity": "horse",
+          "step": 1
+        },
+        {
+          "commodity": "wool",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "wine",
+          "step": 4
+        },
+        {
+          "commodity": "ironware",
+          "step": 4
+        }
+      ]
     }
-  ]
+  ],
+  "start": {
+    "$comment": "What a printed settlement starts with when its mini-map is opened, read off its rank and never typed on a card: the mouths its POPULATION tracks start at, and the unrest its UNREST track starts at. A printed settlement belongs to nobody, so these are the figures a table sets the tracks to the first time play goes inside its walls.",
+    "populationByRank": {
+      "village": 4,
+      "town": 8,
+      "city": 16,
+      "seat": 24
+    },
+    "unrest": 0,
+    "$note": "The sizes are a ladder that doubles each rank from the village, and every one sits well inside what a mini-map's three digit tracks read. A player's own town is not on this ladder - it starts with its people's starting workers (peoples.json)."
+  }
 }

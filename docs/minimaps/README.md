@@ -69,31 +69,42 @@ boards agrees.
 | Property | Value |
 | --- | --- |
 | Paper | A4 landscape, 297 × 210 mm, 8 mm margin |
-| Field | A hexagon of hexes, 6 cells to a side: 91 cells, 11 across, 184 × 164 mm — the largest that keeps 5 mm clear on A4 |
+| Field | A hexagon of hexes, 5 cells to a side: 61 cells, 9 across, 150 × 135 mm — the largest that keeps 5 mm clear of the card and the tracks |
 | Cell | The world hex — 16.7 mm across the flats at the default preset |
-| Edge | Traced, not drawn: every cell edge with no cell on the other side of it |
-| Cells named | A1 … K6 — a row letter and a cell number in the corner of every cell |
-| Left panel | **Unrest** — one track, 0 to the rung where a worker leaves; RIOT and LEAVES marked |
-| Right panel | **Population** — three digit tracks, hundreds, tens and units, read as one number of mouths |
-| Footer | The terrain and its letter code |
+| Edge | Traced, not drawn: every cell edge with no cell on the other side of it, chained into one closed loop the frame cuts |
+| Cells named | A1 … I5 — a row letter and a cell number in the corner of every cell |
+| Top left | **Town card** — a pocket for the settlement's card from the port deck, with a finger notch |
+| Under the card | **Notes** — the terrain and its code, and the rule each track keeps, printed from the data |
+| Right | **Three tracks** — U (unrest, 0 to the ceiling, riot and leaving notches filled) and 10, 1 (population digits) |
+| Frame | [`mini-map-frame.svg`](mini-map-frame.svg) — one for every terrain, 3 mm ply, red is cut |
 
-**A mini-map is a hard board.** Nobody writes on it, so every number it keeps is
-a bar walking a numbered ladder, exactly as on the player board, and what is
-built on it is the building tiles standing on its cells. The panels used to be
-pencil rows (order, round and morale for a fight; built, garrison and stores for
-a town), every one of which either could not be kept on a laminated board or
-copied something already on the table.
+**A mini-map is a hard board, made exactly as the player board is.** The print
+goes under a laser-cut frame of the player board's own ply, cut by the player
+board's own code (`tools/lib/frame.mjs`): a pocket for the card, a window for the
+notes, the field cut round its stepped edge so tiles and figures stand on the
+print, and a castellated slot for each track — a lane with a rounded notch
+beside every number, which a marker is pushed into and sits still in. The
+markers are cut from the waste inside the card pocket. Nobody writes on the
+sheet; the panels it used to have were pencil rows, every one of which either
+could not be kept on a board or copied something already on the table.
 
-**The field grew by a ring, not by a bigger cell.** The cell is the world hex,
-and a stretched cell is one a figure no longer stands in. `cellsPerSide` is
-typed because a chapter prints it, but the build checks it both ways: it fails
-if the field crowds the margin, and fails if one more ring would still fit.
+**The card says which settlement this is.** Every printed settlement on the
+Korvane Reach has a card in the port deck — a town card, or a port card if it is
+a harbour — with its name, its rank, the population and unrest it starts with,
+and what is cheap and dear there.
 
-**Three population tracks, because the data asks for three.**
+**The field went to six rings and came back to five.** Six filled the height of
+the sheet, but a 63 mm card beside a six-ring field leaves the tracks about 23 mm,
+too narrow for them. The cell is the world hex, so the field changes by a
+whole ring or not at all. `cellsPerSide` is typed because a chapter prints it,
+and the build checks it both ways.
+
+**Two population tracks, because the data asks for two.**
 `validate-data.mjs` works out the biggest town a sheet can lodge — every cell
 under whichever housing or barracks holds the most per cell — and fails if the
-ladders cannot read it. That is 136 today, past what two digits read and far
-short of needing a fourth.
+digits cannot read it, or if one of them could never move. On a 61-cell sheet
+that is 91 mouths: tens and units. The six-ring sheet needed a hundreds track
+(136); it went when the field came back to five.
 
 **The grid is ruled at layout time, never drawn by an image model** — the same
 rule, for the same reasons, as [`docs/map/README.md`](../map/README.md).

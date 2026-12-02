@@ -7,7 +7,7 @@
  * A mini-map is a flat colour, a pattern and a grid, and that is the whole
  * specification. One regular hexagon filled with the plain colour the terrain
  * already declares, the terrain's own map mark scattered across the cells, a
- * hexagonal grid ruled on top, and two working panels in the space a hexagon on
+ * hexagonal grid ruled on top, and a town card's pocket and the town's tracks in the space a hexagon on
  * a rectangle leaves over. There is no render and no plate, so there is no
  * artist, no framing entry and nothing in the mint queue: a sheet is generated,
  * not commissioned.
@@ -33,12 +33,14 @@
  * ruler measures both. Print the map bigger and these sheets follow.
  *
  * The field then sizes itself: cellsPerSide gives 2n-1 cells across, the field
- * is that many cells wide, and the panels are what is left over either side.
+ * is that many cells wide, and it is the biggest that fits between the card on the
+ * left and the tracks on the right. A mini-map is a HARD board: the laser-cut frame
+ * that lies over it is drawn by tools/lib/frame.mjs, the player board's own code.
  * Nothing here is a coordinate, and a field that would not fit the paper fails
  * the build rather than running off it.
  *
  * Two plates, as everywhere (docs/art/01-two-plate-system.md): #wash is the
- * terrain colour and nothing else, #ink is the pattern, the grid, the panels and
+ * terrain colour and nothing else, #ink is the pattern, the grid, the card pocket, the tracks and
  * every letter in soot alone, #grime is the wear. Drop #wash and the sheet still
  * works - better than it used to, because the mark saying which ground this is
  * was never the colour's job either.
@@ -61,6 +63,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { worldHexMm } from './lib/tiles.mjs';
+import { createFrame } from './lib/frame.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -124,44 +127,65 @@ const ROWS = 2 * N - 1;
 
 /* A hexagon of pointy-top hexes: 2n-1 cells across the middle row, 2n-1 rows,
    the rows pitched 1.5 circumradii apart - fieldSize() below. */
-const FOOT = mm(9);
 const CLEAR = mm(MM.fieldClearMm);
+const HARD = MM.hard;
 
-/* The field is as big as the sheet comfortably holds, and no smaller. The number
-   of rings is typed (components.json minimap.cellsPerSide) because a chapter
-   prints it, but it is checked from both sides: a field that would crowd the
-   foot or the margin fails, and so does one with room for another ring. */
+/* THE FRAME. A mini-map is cut and printed as the player board is, with the
+   player board's own frame (components.json board.frame) and the same code
+   (tools/lib/frame.mjs): every piece below pushes the hole it needs into F as
+   it is drawn, so the frame is cut from exactly the geometry that is printed. */
+const FR = components.board.frame;
+const F = createFrame({ U, frame: FR, pipMm: components.tokens.pip.diameterMm, trim: TRIM, corner: CORNER, sheetMm: { w: MM.sheet.widthMm, h: MM.sheet.heightMm } });
+const { MARK: NOTCH, WALL, FLOOR } = F;
+
+/* THE CARD, top left, where the player board keeps its character: the card's
+   trim plus the board's own clearance, the board's own corner. */
+const CARD = components.stock.card;
+const SLOT = {
+  w: mm(CARD.widthMm + 2 * components.board.slot.clearanceMm),
+  h: mm(CARD.heightMm + 2 * components.board.slot.clearanceMm),
+  r: mm(components.board.slot.cornerRadiusMm),
+};
+const GUT = mm(HARD.gutterMm);
+
+/* THE TRACKS, down the right: each a notch and a lane, with a wall of ply
+   either side - a player board column with nothing changed but the count. */
+const TRACKS = spec.tracks;
+const GROUPS = [...new Set(TRACKS.map((t) => t.group))];
+const CELL_W = 2 * NOTCH + WALL;
+const TRACKS_W = TRACKS.length * CELL_W + (GROUPS.length - 1) * mm(HARD.groupGapMm);
+
+/* The field takes what the card and the tracks leave, and is the biggest
+   hexagon of hexes that fits it with fieldClearMm all round. */
 function fieldSize(n) {
   const rows = 2 * n - 1;
   return { w: rows * CELL_FLATS, h: 1.5 * CELL_R * (rows - 1) + 2 * CELL_R };
 }
-const ROOM_H = CONTENT.h - FOOT - 2 * CLEAR;
-const fits = (n) => fieldSize(n).h <= ROOM_H && fieldSize(n).w <= CONTENT.w - 2 * CLEAR;
+const ROOM = { w: CONTENT.w - SLOT.w - TRACKS_W - 2 * CLEAR, h: CONTENT.h - 2 * CLEAR };
+const fits = (n) => fieldSize(n).h <= ROOM.h && fieldSize(n).w <= ROOM.w;
 if (!fits(N)) {
   const f = fieldSize(N);
   throw new Error(
     `a ${N}-a-side field of ${WORLD.mm}mm cells is ${num(f.w / U)}x${num(f.h / U)}mm ` +
-    `and the sheet has ${num((CONTENT.w - 2 * CLEAR) / U)}x${num(ROOM_H / U)}mm once fieldClearMm is kept - ` +
+    `and the card and the tracks leave ${num(ROOM.w / U)}x${num(ROOM.h / U)}mm once fieldClearMm is kept - ` +
     `take a ring off components.json minimap.cellsPerSide, or print the map at a smaller preset`
   );
 }
 if (fits(N + 1)) {
   throw new Error(
-    `a ${N + 1}-a-side field still fits the sheet with ${MM.fieldClearMm}mm clear - ` +
-    `components.json minimap.cellsPerSide is a ring short of the biggest field this paper holds`
+    `a ${N + 1}-a-side field still fits beside the card and the tracks with ${MM.fieldClearMm}mm clear - ` +
+    `components.json minimap.cellsPerSide is a ring short of the biggest field this sheet holds`
   );
 }
 const FIELD_W = fieldSize(N).w;
 const FIELD_H = fieldSize(N).h;
-
 const FIELD = {
-  cx: CONTENT.x + CONTENT.w / 2,
-  cy: CONTENT.y + (CONTENT.h - FOOT) / 2,
+  cx: CONTENT.x + SLOT.w + (CONTENT.w - SLOT.w - TRACKS_W) / 2,
+  cy: CONTENT.y + CONTENT.h / 2,
 };
-/* Whatever the hexagon leaves either side is the panels', and they are equal
-   because a sheet with a wide panel and a narrow one reads as a mistake. */
-const PANEL_W = (CONTENT.w - FIELD_W) / 2 - mm(MM.panels.gapMm);
-const PANEL_H = CONTENT.h - FOOT - mm(4);
+
+/* The window under the card: what the notes are read through. */
+const WINDOW = { x: CONTENT.x, y: CONTENT.y + SLOT.h + GUT, w: SLOT.w, h: CONTENT.h - SLOT.h - GUT };
 
 /* ---------------------------------------------------------------- utilities */
 
@@ -297,9 +321,9 @@ function ground(t, list) {
   );
 }
 
-/* ------------------------------------------------------------- the panels */
+/* ------------------------------------------------------------- the pieces */
 
-/* Every data file, by name, for the dotted paths a panel points at - so a panel
+/* Every data file, by name, for the dotted paths the sheet points at - so it
    prints the rule rather than a copy of it, exactly as the player board does. */
 const datasets = new Proxy({}, { get: (cache, key) => (cache[key] ??= read(`${String(key)}.json`)) });
 
@@ -332,119 +356,155 @@ function wrap(text, widthMm, fontMm) {
   return out;
 }
 
-const LADDER = MM.ladder;
-const PAD = mm(3.2);
-const HEAD = mm(14);          // the title, its rule and the gap under it
-const LABEL = mm(5);          // a ladder's own name, over its column
-const LINE_MM = 2.5;          // the type the lines are set in
-const LINE_PITCH = mm(3.5);
-const PARA_GAP = mm(1.6);
-
-/** One panel, laid out: its ladders resolved and its lines wrapped. */
-function layoutOf(p) {
-  const ladders = p.ladders.map((l) => ({ ...l, from: figure(l.from), to: figure(l.to) }));
-  const marks = (p.marks || []).map((m) => ({ ...m, at: figure(m.at) }));
-  for (const m of marks) {
-    for (const l of ladders) if (m.at < l.from || m.at > l.to) {
-      throw new Error(`minimap.json panel "${p.id}" marks rung ${m.at}, off the ${l.label} ladder (${l.from}-${l.to})`);
-    }
-  }
-  const innerW = PANEL_W - 2 * PAD;
-  const markW = marks.length ? mm(16) : 0;
-  const colW = Math.min(mm(LADDER.columnMaxMm), (innerW - markW - (ladders.length - 1) * mm(LADDER.gapMm)) / ladders.length);
-  const paras = (p.lines || []).map((t) => wrap(fill(t), (innerW) / U, LINE_MM));
-  const linesH = paras.reduce((h, ls) => h + ls.length * LINE_PITCH + PARA_GAP, 0);
-  const rungs = Math.max(...ladders.map((l) => l.to - l.from + 1));
-  const room = PANEL_H - HEAD - LABEL - mm(6) - linesH - mm(4);
-  return { p, ladders, marks, colW, markW, paras, rungs, room };
+/** The data names an ink; this is the only place a name becomes a hex. */
+function inkHex(name) {
+  const ink = palette.inks[name];
+  if (!ink) throw new Error(`data names an ink the palette does not declare: ${name}`);
+  return ink.hex;
 }
 
-const LAYOUTS = spec.panels.map(layoutOf);
-/* One rung pitch for the whole sheet: the tallest ladder in the tightest panel
-   decides it, so a rung means the same height wherever it is printed. */
-const PITCH = Math.min(mm(LADDER.pitchMaxMm), ...LAYOUTS.map((l) => l.room / l.rungs));
-if (PITCH < mm(LADDER.pitchMinMm)) {
-  throw new Error(`a mini-map rung would be ${num(PITCH / U)}mm, under the ${LADDER.pitchMinMm}mm a bar needs - shorten a panel's lines or a ladder`);
+/* Every track, resolved: the same rung count for all of them is not assumed,
+   it is read - and the pitch is the one the tallest needs. */
+const RESOLVED = TRACKS.map((t) => ({
+  ...t, from: figure(t.from), to: figure(t.to),
+  limits: (t.limits || []).map((l) => ({ ...l, at: figure(l.at) })),
+}));
+for (const t of RESOLVED) for (const l of t.limits) {
+  if (l.at < t.from || l.at > t.to) throw new Error(`minimap.json track "${t.id}" marks rung ${l.at}, off its own ${t.from}-${t.to}`);
 }
-for (const l of LAYOUTS) {
-  if (l.colW < mm(components.tokens.bar.diameterMm + 2)) {
-    throw new Error(`minimap.json panel "${l.p.id}" has ${l.ladders.length} ladders and its columns would be ${num(l.colW / U)}mm, too narrow for a ${components.tokens.bar.diameterMm}mm bar`);
-  }
+const HEAD = mm(HARD.trackHeadMm);
+const RUNGS = Math.max(...RESOLVED.map((t) => t.to - t.from + 1));
+const CELL_H = Math.min(mm(HARD.pitchMaxMm), (CONTENT.h - HEAD) / RUNGS);
+if (CELL_H < NOTCH + FLOOR) {
+  throw new Error(`a mini-map rung would be ${num(CELL_H / U)}mm, and a notch (${num(NOTCH / U)}mm) plus the frame's thinnest wall (${FR.minWallMm}mm) needs more`);
+}
+
+/** Where each track's column starts: left to right, a gap between groups. */
+const TRACK_X = (() => {
+  let x = CONTENT.x + CONTENT.w - TRACKS_W;
+  let group = RESOLVED[0]?.group;
+  return RESOLVED.map((t) => {
+    if (t.group !== group) { x += mm(HARD.groupGapMm); group = t.group; }
+    const at = x;
+    x += CELL_W;
+    return at;
+  });
+})();
+
+/**
+ * One TRACK, cut and printed exactly as a player board column is: a head
+ * window, then a lane with a notch on its left beside every rung and the number
+ * in the lane. The marker sits in the notch beside its number; to move it, push
+ * it into the lane, slide it, and push it into the next notch. A LIMIT is a rung
+ * where something happens - the riot, a worker leaving - and its notch is filled
+ * in the limit's own ink, the way a player board marks one.
+ */
+function track(t, i) {
+  const x = TRACK_X[i];
+  const top = CONTENT.y + HEAD;
+  const count = t.to - t.from + 1;
+  const bottom = top + count * CELL_H;
+  const laneX = x + (CELL_W - 2 * NOTCH) / 2 + NOTCH;
+  const centres = Array.from({ length: count }, (_, k) => bottom - (k + 0.5) * CELL_H);
+  const outline = F.addHole(F.castellated(laneX, top, bottom, centres, ['left']), [laneX - NOTCH, top, laneX + NOTCH, bottom]);
+  F.markers += 1;
+
+  const wash = [`<path d="${outline}" fill="${inkHex(t.ink)}" opacity="0.3"/>`];
+  const ink = [`<path d="${outline}" fill="none" stroke="${SOOT}" stroke-width="1.4" stroke-linejoin="round"/>`];
+  const numbers = [];
+  centres.forEach((cy, k) => {
+    const value = t.from + k;
+    const limit = t.limits.find((l) => l.at === value);
+    if (limit) wash.push(`<path d="${F.notchShape('left', laneX, cy)}" fill="${inkHex(limit.ink)}" opacity="0.85"/>`);
+    const major = value !== 0 && value % components.board.track.ruleEvery === 0;
+    numbers.push(
+      `<text x="${num(laneX + NOTCH / 2)}" y="${num(cy + mm(1))}" font-size="${num(mm(3))}" text-anchor="middle" ` +
+      `font-family="${SANS}"${major || limit ? ' font-weight="bold"' : ''}>${value}</text>`
+    );
+  });
+  ink.push(`<g fill="${SOOT}">${numbers.join('')}</g>`);
+
+  /* The head is a window in the frame, a wall short of the slot below it so the
+     frame keeps a bridge between the two: the figure big, the word up its side. */
+  const hx = x + WALL / 2;
+  const hw = CELL_W - WALL;
+  const hh = HEAD - WALL;
+  F.addHole(F.rectPath(hx, CONTENT.y, hw, hh, mm(1)), [hx, CONTENT.y, hx + hw, CONTENT.y + hh]);
+  const headMm = Math.min(6.2, ((hw / U) - 3.4) / (t.head.length * 0.62));
+  ink.push(
+    `<rect x="${num(hx)}" y="${num(CONTENT.y)}" width="${num(hw)}" height="${num(hh)}" rx="${num(mm(1))}" fill="none" stroke="${T55}" stroke-width="0.9"/>` +
+    `<text x="${num(hx + mm(3.1) + (hw - mm(3.1)) / 2)}" y="${num(CONTENT.y + hh / 2 + mm(headMm * 0.36))}" font-size="${num(mm(headMm))}" text-anchor="middle" font-weight="bold" font-family="${SANS}">${esc(t.head)}</text>` +
+    `<text transform="translate(${num(hx + mm(2.4))} ${num(CONTENT.y + hh / 2)}) rotate(-90)" font-size="${num(mm(1.85))}" text-anchor="middle" ` +
+    `textLength="${num(Math.min(t.label.length * mm(1.45), hh - mm(3)))}" lengthAdjust="spacingAndGlyphs" ` +
+    `font-family="${SANS}" fill="${T70}">${esc(t.label)}</text>`
+  );
+  return { wash: wash.join('\n  '), ink: ink.join('\n    ') };
 }
 
 /**
- * One panel: a title, its ladders side by side, any marks against their rungs,
- * and the rule it keeps in a few lines underneath.
- *
- * A ladder is a column of numbered rungs, 0 at the bottom, every fifth rung
- * ruled heavier - the player board's own track, so a player who can read one
- * can read the other. Nothing here is written on: a bar sits on the rung.
+ * The CARD pocket, top left: a groove, corner brackets and the name of what
+ * belongs in it set faintly in the middle - the player board's own recess, with
+ * the finger notch at the top, against the sheet's edge, as the player board has
+ * it. It is the first pocket cut, so the markers come out of its waste.
  */
-function panel(L, x) {
-  const { p, ladders, marks, colW, markW, paras } = L;
-  const out = [];
-  out.push(`<rect x="${num(x)}" y="${num(CONTENT.y)}" width="${num(PANEL_W)}" height="${num(PANEL_H)}" rx="${num(mm(2.5))}" fill="none" stroke="${SOOT}" stroke-width="1.6"/>`);
-  out.push(`<text x="${num(x + PAD)}" y="${num(CONTENT.y + mm(6.4))}" font-size="${num(mm(2.9))}" letter-spacing="${num(mm(0.8))}" font-family="${SANS}" fill="${T70}">${esc(p.title)}</text>`);
-  out.push(`<path d="M ${num(x + PAD)},${num(CONTENT.y + mm(9))} H ${num(x + PANEL_W - PAD)}" stroke="${SOOT}" stroke-width="1.2"/>`);
-
-  const blockW = ladders.length * colW + (ladders.length - 1) * mm(LADDER.gapMm) + markW;
-  const left = x + (PANEL_W - blockW) / 2;
-  const top = CONTENT.y + HEAD + LABEL;
-  const tall = L.rungs * PITCH;
-  const fig = Math.min(PITCH * 0.42, mm(3.6));
-
-  ladders.forEach((l, i) => {
-    const cx0 = left + i * (colW + mm(LADDER.gapMm));
-    const count = l.to - l.from + 1;
-    const base = top + tall;                       // ladders stand on one line
-    /* A ladder's name sets no wider than its own column and the gap beside it:
-       HUNDREDS over a 10 mm column is the case this is for. */
-    const labelMm = Math.min(2.3, (colW / U + LADDER.gapMm * 0.5) / (l.label.length * 0.86));
-    if (l.label !== p.title) out.push(`<text x="${num(cx0 + colW / 2)}" y="${num(top - mm(1.8))}" font-size="${num(mm(labelMm))}" letter-spacing="${num(mm(labelMm * 0.12))}" text-anchor="middle" font-family="${SANS}" fill="${T55}">${esc(l.label)}</text>`);
-    for (let k = 0; k < count; k++) {
-      const v = l.from + k;
-      const y = base - (k + 1) * PITCH;
-      const heavy = v % LADDER.ruleEvery === 0;
-      const marked = marks.some((m) => m.at === v);
-      out.push(`<rect x="${num(cx0)}" y="${num(y)}" width="${num(colW)}" height="${num(PITCH)}" fill="none" stroke="${marked ? SOOT : T55}" stroke-width="${heavy || marked ? LADDER.strokeWidth * 1.8 : LADDER.strokeWidth}"/>`);
-      out.push(`<text x="${num(cx0 + colW / 2)}" y="${num(y + PITCH / 2 + fig * 0.36)}" font-size="${num(fig)}" text-anchor="middle" font-family="${SANS}" fill="${marked ? SOOT : T55}"${marked ? ' font-weight="bold"' : ''}>${v}</text>`);
-    }
-  });
-
-  /* A mark names a rung on the ladder beside it - RIOT, LEAVES - so the
-     consequence is read where the bar is standing, not looked up. */
-  const lastRight = left + ladders.length * colW + (ladders.length - 1) * mm(LADDER.gapMm);
-  for (const m of marks) {
-    const l = ladders[0];
-    const y = top + tall - (m.at - l.from + 0.5) * PITCH;
-    out.push(`<path d="M ${num(lastRight)},${num(y)} h ${num(mm(1.8))}" stroke="${SOOT}" stroke-width="1.2"/>`);
-    out.push(`<text x="${num(lastRight + mm(2.4))}" y="${num(y - mm(0.3))}" font-size="${num(mm(2.4))}" letter-spacing="${num(mm(0.25))}" font-family="${SANS}" font-weight="bold" fill="${SOOT}">${esc(m.label)}</text>`);
-    if (m.note) out.push(`<text x="${num(lastRight + mm(2.4))}" y="${num(y + mm(2.6))}" font-size="${num(mm(1.9))}" font-family="${SANS}" fill="${T55}">${esc(m.note)}</text>`);
-  }
-
-  /* The rule the panel keeps, printed out of the data underneath it. */
-  let cursor = top + tall + mm(7);
-  out.push(`<path d="M ${num(x + PAD)},${num(cursor - mm(3.4))} H ${num(x + PANEL_W - PAD)}" stroke="${T40}" stroke-width="0.8"/>`);
-  for (const lines of paras) {
-    for (const line of lines) {
-      out.push(`<text x="${num(x + PAD)}" y="${num(cursor)}" font-size="${num(mm(LINE_MM))}" font-family="${SANS}" fill="${T70}">${esc(line)}</text>`);
-      cursor += LINE_PITCH;
-    }
-    cursor += PARA_GAP;
-  }
-  return out.join('\n    ');
+function cardPocket() {
+  const x = CONTENT.x;
+  const y = CONTENT.y;
+  F.cuts.push(F.pocketPath(x, y, SLOT.w, SLOT.h, SLOT.r, 'top', mm(MM.marginMm)));
+  const S = components.board.slot;
+  const g = S.grooveInset;
+  const b = mm(S.bracketMm);
+  const brackets = [
+    [x, y, 1, 1], [x + SLOT.w, y, -1, 1],
+    [x, y + SLOT.h, 1, -1], [x + SLOT.w, y + SLOT.h, -1, -1],
+  ].map(([bx, by, sx, sy]) =>
+    `<path d="M ${num(bx + sx * mm(1))},${num(by + sy * b)} V ${num(by + sy * mm(1))} H ${num(bx + sx * b)}"/>`
+  ).join('');
+  return (
+    `<g fill="none" stroke="${SOOT}">` +
+    `<rect x="${num(x)}" y="${num(y)}" width="${num(SLOT.w)}" height="${num(SLOT.h)}" rx="${num(SLOT.r)}" stroke-width="${S.strokeWidth}"/>` +
+    `<rect x="${num(x + g)}" y="${num(y + g)}" width="${num(SLOT.w - 2 * g)}" height="${num(SLOT.h - 2 * g)}" rx="${num(Math.max(0, SLOT.r - g))}" stroke-width="0.9" stroke="${T40}"/>` +
+    `<g stroke-width="2.2" stroke-linecap="round">${brackets}</g>` +
+    `</g>` +
+    `<text x="${num(x + SLOT.w / 2)}" y="${num(y + SLOT.h / 2 + 4)}" font-size="${num(mm(3.1))}" text-anchor="middle" ` +
+    `letter-spacing="${num(mm(0.9))}" font-family="${SANS}" fill="${T40}">${esc(spec.card.label)}</text>`
+  );
 }
 
-/** The footer: what the sheet is, where it is standing in for, and the code. */
-function footer(t) {
-  const y = CONTENT.y + CONTENT.h - mm(2);
-  const pad = mm(1);
-  return [
-    `<path d="M ${num(CONTENT.x)},${num(y - mm(6.5))} H ${num(CONTENT.x + CONTENT.w)}" stroke="${SOOT}" stroke-width="1.2"/>`,
-    `<text x="${num(CONTENT.x + pad)}" y="${num(y - mm(2))}" font-size="${num(mm(3))}" letter-spacing="${num(mm(0.6))}" font-family="${SANS}">${esc(t.name.toUpperCase())}</text>`,
-    `<text x="${num(CONTENT.x + CONTENT.w)}" y="${num(y - mm(2))}" font-size="${num(mm(3))}" text-anchor="end" font-family="${SANS}" font-weight="bold">${esc(t.code)}</text>`,
-    `<text x="${num(CONTENT.x + CONTENT.w)}" y="${num(y + mm(2.4))}" font-size="${num(mm(2.1))}" text-anchor="end" letter-spacing="${num(mm(0.7))}" font-family="${SANS}" fill="${T40}">game1 &#183; MINI-MAP &#183; ${WORLD.mm} mm CELL</text>`,
-  ].join('\n    ');
+const PAD = mm(3.2);
+const LINE_MM = 2.4;
+const LINE_PITCH = mm(3.3);
+
+/**
+ * The WINDOW under the card: a shallow pocket the frame shows the print
+ * through, carrying the sheet's terrain and code at its head and the rule each
+ * track keeps under it, printed out of the data.
+ */
+function notesWindow(t) {
+  const { x, y, w, h } = WINDOW;
+  F.addPocket(x, y, w, h, mm(HARD.windowRadiusMm));
+  const out = [`<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" rx="${num(mm(HARD.windowRadiusMm))}" fill="none" stroke="${T55}" stroke-width="0.9"/>`];
+  out.push(`<text x="${num(x + PAD)}" y="${num(y + mm(6))}" font-size="${num(mm(3.2))}" letter-spacing="${num(mm(0.7))}" font-family="${SANS}">${esc(t.name.toUpperCase())}</text>`);
+  out.push(`<text x="${num(x + w - PAD)}" y="${num(y + mm(6))}" font-size="${num(mm(3.2))}" text-anchor="end" font-weight="bold" font-family="${SANS}">${esc(t.code)}</text>`);
+  out.push(`<path d="M ${num(x + PAD)},${num(y + mm(8.4))} H ${num(x + w - PAD)}" stroke="${SOOT}" stroke-width="1"/>`);
+  let cursor = y + mm(12.6);
+  for (const sec of spec.notes.sections) {
+    out.push(`<text x="${num(x + PAD)}" y="${num(cursor)}" font-size="${num(mm(2.3))}" letter-spacing="${num(mm(0.5))}" font-family="${SANS}" font-weight="bold" fill="${T70}">${esc(sec.title)}</text>`);
+    cursor += LINE_PITCH;
+    for (const para of sec.lines) {
+      for (const line of wrap(fill(para), (w - 2 * PAD) / U, LINE_MM)) {
+        out.push(`<text x="${num(x + PAD)}" y="${num(cursor)}" font-size="${num(mm(LINE_MM))}" font-family="${SANS}" fill="${T70}">${esc(line)}</text>`);
+        cursor += LINE_PITCH;
+      }
+      cursor += mm(0.9);
+    }
+    cursor += mm(1.6);
+  }
+  if (cursor - LINE_PITCH > y + h - mm(1.5)) {
+    throw new Error(`the notes under the card run ${num((cursor - y - h) / U)}mm past their window - shorten data/minimap.json notes`);
+  }
+  out.push(`<text x="${num(x + w - PAD)}" y="${num(y + h - mm(2))}" font-size="${num(mm(1.8))}" text-anchor="end" letter-spacing="${num(mm(0.5))}" font-family="${SANS}" fill="${T40}">game1 &#183; MINI-MAP &#183; ${WORLD.mm} mm CELL</text>`);
+  return out.join('\n    ');
 }
 
 function grime(seed) {
@@ -465,6 +525,38 @@ function grime(seed) {
     `<g fill="none" stroke="${SOOT}" stroke-width="1.2" opacity="0.32">${arcs.map((d) => `<path d="${d}"/>`).join('')}</g>` +
     `<g fill="${SOOT}" opacity="0.05">${specks}</g>`
   );
+}
+
+/**
+ * The field's edge, traced rather than drawn: every cell edge with no cell on
+ * the other side of it, chained into ONE closed path. A hexagon of hexes has a
+ * stepped boundary and a smooth hexagon laid over it lands on none of the cells;
+ * and it has to be one closed loop because the frame cuts it - a laser follows a
+ * path, and forty loose segments are forty cuts that may not meet.
+ */
+function fieldOutline(list, inField) {
+  const key = (p) => `${num(p.x)},${num(p.y)}`;
+  const next = new Map();
+  for (const c of list) {
+    const { x, y } = centreOf(c);
+    for (const [d, [dq, dr]] of AXIAL_EDGES) {
+      if (inField.has(`${c.q + dq},${c.r + dr}`)) continue;
+      const a = corner(x, y, d);
+      const b = corner(x, y, (d + 1) % 6);
+      next.set(key(a), b);
+    }
+  }
+  const [startKey] = next.keys();
+  const pts = [];
+  let k = startKey;
+  for (let guard = 0; guard <= next.size; guard++) {
+    const b = next.get(k);
+    pts.push(b);
+    k = key(b);
+    if (k === startKey) break;
+  }
+  if (pts.length !== next.size) throw new Error(`the field's edge did not close: ${pts.length} of ${next.size} edges chained`);
+  return `M ${pts.map((p) => `${num(p.x)},${num(p.y)}`).join(' L ')} Z`;
 }
 
 /* ---------------------------------------------------------------- the sheet */
@@ -498,20 +590,22 @@ function sheet(t) {
   /* The field's edge, traced rather than drawn: every cell edge with no cell on
      the other side of it. A hexagon of hexes has a stepped boundary, and a
      smooth hexagon laid over it lands on none of the cells. */
-  const outline = list.flatMap((c) => {
-    const { x, y } = centreOf(c);
-    return AXIAL_EDGES.flatMap(([d, [dq, dr]]) => {
-      if (inField.has(`${c.q + dq},${c.r + dr}`)) return [];
-      const a = corner(x, y, d);
-      const b = corner(x, y, (d + 1) % 6);
-      return [`M ${num(a.x)},${num(a.y)} L ${num(b.x)},${num(b.y)}`];
-    });
-  }).join(' ');
+  const outline = fieldOutline(list, inField);
 
   /* A row letter and a cell number in the corner of every cell, so a cell can be
      named across the table without anybody counting. A1 is the top-left cell of
      the top row; the rows run A down to whatever 2n-1 reaches. */
   const labels = MM.grid.coordinates ? labelsFor(list) : '';
+
+  /* The pieces, in the order the frame wants them: the card pocket first, so
+     the markers are cut from its waste; the field, cut round its own traced
+     edge so tiles stand on the print; the window; the tracks. */
+  F.reset();
+  const card = cardPocket();
+  F.addHole(outline, [FIELD.cx - FIELD_W / 2, FIELD.cy - FIELD_H / 2, FIELD.cx + FIELD_W / 2, FIELD.cy + FIELD_H / 2]);
+  const notes = notesWindow(t);
+  const tracks = RESOLVED.map((tr, i) => track(tr, i));
+  F.checkNotches(`the ${t.name.toLowerCase()} mini-map`);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(W)} ${num(H)}" width="${num(W)}" height="${num(H)}" font-family="${SERIF}">
 <title>Mini-map — ${esc(t.name)}</title>
@@ -525,6 +619,7 @@ function sheet(t) {
 <g id="wash">
   <rect x="0" y="0" width="${num(W)}" height="${num(H)}" fill="${TALLOW}"/>
   ${wash}
+  ${tracks.map((x) => x.wash).join('\n  ')}
 </g>
 
 <!-- ============================================================ INK -->
@@ -539,13 +634,15 @@ function sheet(t) {
   <g fill="none" stroke="${SOOT}" stroke-width="${MM.grid.strokeWidth}" opacity="${MM.grid.opacity}">
     ${grid}
   </g>
-  <path d="${outline}" fill="none" stroke="${SOOT}" stroke-width="${MM.field.strokeWidth}" stroke-linecap="round"/>
+  <path d="${outline}" fill="none" stroke="${SOOT}" stroke-width="${MM.field.strokeWidth}" stroke-linejoin="round"/>
   ${labels}
 
-  <!-- both panels on every sheet, so no sheet is ever the wrong sheet -->
-  ${LAYOUTS.map((L) => panel(L, L.p.side === 'left' ? CONTENT.x : CONTENT.x + CONTENT.w - PANEL_W)).join('\n  ')}
-
-  ${footer(t)}
+  <!-- the town card's pocket, the window under it, and the tracks: the same
+       holes the frame cuts, printed so a sheet used without its frame says the
+       same thing -->
+  ${card}
+  ${notes}
+  ${tracks.map((x) => x.ink).join('\n  ')}
 </g>
 
 <!-- ============================================================ GRIME -->
@@ -620,6 +717,7 @@ const index = `<!doctype html>
   <a href="../markets/index.html">The market board</a>
   <a href="../map/index.html">The map</a>
   <a class="primary" href="print.html">Print the sheets →</a>
+  <a href="mini-map-frame.svg" download>Frame (SVG, for the laser)</a>
 </div>
 <h1>The mini-map sheets</h1>
 <p class="note">${esc(spec.board.summary)}</p>
@@ -628,6 +726,12 @@ const index = `<!doctype html>
 paper, and every caption below links straight to its own sheet. A mini-map is A4 landscape and full
 bleed — printing the lot is eleven pages of solid colour, and a table almost never wants that.</p>
 <p class="note">${esc(spec.board.note)}</p>
+<p class="note"><strong>A hard board.</strong> ${esc(spec.board.hard)} The frame is the player board's own -
+${FR.thicknessMm}&nbsp;mm ply, cut by the same code: a pocket for the town card with a finger notch, the field cut
+round its stepped edge so tiles and figures stand on the print, a window for the notes, and a notched slot for each
+of the ${TRACKS.length} tracks. ${F.markerCount()} markers (${TRACKS.length} and ${FR.spareMarkers} spare) are cut from
+the waste inside the card pocket - cut them before the pocket. In the cutting file <b>red is cut</b>. One frame serves
+every terrain: <a href="mini-map-frame.svg" download>mini-map-frame.svg</a>.</p>
 <p class="note">The pattern on each field is that terrain's own <strong>map mark</strong>, from
 <code>data/terrain.json</code> — the same path the campaign map's legend swatch traces, drawn on the ink plate
 so a sheet still says which ground it is with the colour dropped.</p>
@@ -795,8 +899,9 @@ const printPage = `<!doctype html>
   and laid ${MM.sheet.bleedMm}&nbsp;mm out and up, so the colour runs past the paper rather than stopping short of
   it in a white line. A home printer keeps a few millimetres of margin it cannot print in; that margin eats
   bleed, and never the field.</p>
-  <p><strong>${esc(spec.board.howMany)}</strong> Both panels print on every sheet, so no sheet is ever the
-  wrong sheet.</p>
+  <p><strong>${esc(spec.board.howMany)}</strong> Every sheet carries the same card pocket and tracks, so no sheet is ever the
+  wrong sheet. The sheet is a hard board: print it, and lay the laser-cut frame
+  (<a href="mini-map-frame.svg" download>mini-map-frame.svg</a>) over it.</p>
 </div>
 
 <div class="picker" id="picker"></div>
@@ -1021,7 +1126,10 @@ const stale = existsSync(OUT_DIR) ? readdirSync(OUT_DIR).filter((f) => f.endsWit
 /* The two pages, checked and written the same way the sheets are: they carry the
    paper, the bleed and the cell in them, so a sheet that moves and a page that
    did not is exactly the drift --check is here to catch. */
-const pages = [['index.html', index], ['print.html', printPage]];
+/* ONE frame serves every terrain: nothing it cuts depends on the ground, so it
+   is cut from whichever sheet was drawn last and is the same file every run. */
+const frame = F.svg('mini-map', 'tools/build-minimaps.mjs');
+const pages = [['index.html', index], ['print.html', printPage], ['mini-map-frame.svg', frame]];
 
 if (checkOnly) {
   const drifted = [];
@@ -1048,7 +1156,7 @@ if (checkOnly) {
   console.log(
     `wrote ${sheets.length} mini-map sheets to docs/minimaps/sheets/ — ${MM.sheet.widthMm}x${MM.sheet.heightMm}mm, ` +
     `${ROWS} cells across (${cells().length} cells) at ${WORLD.mm}mm, the ${WORLD.map} hex on its ${WORLD.preset} preset; ` +
-    `field ${num(FIELD_W / U)}x${num(FIELD_H / U)}mm, panels ${num(PANEL_W / U)}mm; ` +
+    `field ${num(FIELD_W / U)}x${num(FIELD_H / U)}mm, a card pocket, a notes window and ${TRACKS.length} tracks of ${num(CELL_H / U)}mm rungs, and the frame that cuts them; ` +
     `and ${pages.length} pages to docs/minimaps/ — index.html shows them, print.html puts them on paper` +
     (stale.length ? `; removed ${stale.length} sheet(s) no longer built` : '')
   );

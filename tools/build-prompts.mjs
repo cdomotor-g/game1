@@ -412,6 +412,7 @@ function bandClashes() {
     const real = note && note.match(/middle (\d+)% of its height/);
     if (!real) continue;
     const file = hit.row.briefFile ?? hit.line.brief.file;
+    if (!file) continue;   /* a generated deck (the ports) has no brief to clash with */
     const md = readFileSync(join(ROOT, 'docs/art/prompts', file), 'utf8');
     const m = md.match(new RegExp(`^## ${plate}[^\\n]*\\n[\\s\\S]*?\`\`\`text\\n([\\s\\S]*?)\\n\`\`\``, 'm'));
     if (!m) continue;

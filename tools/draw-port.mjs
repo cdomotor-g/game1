@@ -39,19 +39,42 @@ const wanted = args.filter((a) => !a.startsWith('--'));
 const components = json('data/components.json');
 const deck = components.decks.find((d) => d.id === 'ports');
 const ports = loadPorts(ROOT);
-const map = json('data/maps', `${json('data/ports.json').map}.json`);
-
-/* The grid exactly as tools/draw-map.mjs laid it, so a hex is where the plate drew it. */
-const PLATE_W = map.plate.width;
-const BAND = components.mapPlate.frame.bandFraction;
-const across = PLATE_W / (map.grid.cols + 2 * BAND);
-const grid = layout({ cols: map.grid.cols, rows: map.grid.rows, acrossFlats: across, originX: Math.round(across * BAND), originY: Math.round(across * BAND) });
+/* Every card names its map (tools/lib/ports.mjs), and each map lays its grid
+   its own way. A GENERATED map is laid exactly as tools/draw-map.mjs drew it,
+   with a frame band round the grid; a DRAWN map's grid fits the painted field's
+   width and is centred on it, exactly as the map viewer lays it (docs/map/map.js
+   layoutFor), so a hex is where the painting has it. */
+const maps = new Map();
+function boardOf(id) {
+  if (maps.has(id)) return maps.get(id);
+  const map = json('data/maps', `${id}.json`);
+  let grid;
+  if (map.plate.kind === 'drawn') {
+    const f = map.plate.field;
+    const across = f.width / map.grid.cols;
+    const radius = across / Math.sqrt(3);
+    const originX = f.x + (f.width - across * (map.grid.cols + 0.5)) / 2;
+    const originY = f.y + (f.height - (1.5 * radius * (map.grid.rows - 1) + 2 * radius)) / 2;
+    grid = { across, ...layout({ cols: map.grid.cols, rows: map.grid.rows, acrossFlats: across, originX, originY }) };
+  } else {
+    const BAND = components.mapPlate.frame.bandFraction;
+    const across = map.plate.width / (map.grid.cols + 2 * BAND);
+    grid = { across, ...layout({ cols: map.grid.cols, rows: map.grid.rows, acrossFlats: across, originX: Math.round(across * BAND), originY: Math.round(across * BAND) }) };
+  }
+  /* The picture is the relief a player sees in the map viewer for a generated
+     map - the finished ground, the game grid, the settlements - and for a drawn
+     map the painting itself, committed as supplied and only ever shown. */
+  const stack = map.plate.kind === 'drawn'
+    ? [pathToFileURL(join(ROOT, 'docs/map', map.plate.file)).href]
+    : ['ground.jpg', 'hexes.svg', 'places.svg'].map((f) => pathToFileURL(join(ROOT, 'docs/map/layers', map.id, f)).href);
+  const out = { map, grid, stack, W: map.plate.width, H: map.plate.height };
+  maps.set(id, out);
+  return out;
+}
 
 /* The window: HEXES_ACROSS of the board wide, in the card's own page shape (3:2). */
 const HEXES_ACROSS = 8;
 const ASPECT = 3 / 2;
-const winW = across * HEXES_ACROSS;
-const winH = winW / ASPECT;
 
 const cardsLine = readMintFile(ROOT).lines.find((l) => l.id === 'cards');
 const { min, want } = minLongSideFor(ROOT, cardsLine, { format: deck.plateFormat });
@@ -61,14 +84,17 @@ const SIZE = { w: LONG, h: Math.round(LONG / ASPECT) };
 /* A window that would hang off the plate slides back onto it. The sea at the edge
    is plate too, and a window of nothing is not a picture of a port. */
 function windowOf(port) {
+  const { grid, W: PW, H: PH } = boardOf(port.map);
+  const winW = grid.across * HEXES_ACROSS;
+  const winH = winW / ASPECT;
   const c = grid.centre(port.hex[0], port.hex[1]);
-  const x = Math.min(Math.max(c.x - winW / 2, 0), PLATE_W - winW);
-  const y = Math.min(Math.max(c.y - winH / 2, 0), map.plate.height - winH);
-  return { x, y, cx: (c.x - x) / winW, cy: (c.y - y) / winH };
+  const x = Math.min(Math.max(c.x - winW / 2, 0), PW - winW);
+  const y = Math.min(Math.max(c.y - winH / 2, 0), PH - winH);
+  return { x, y, w: winW, h: winH, cx: (c.x - x) / winW, cy: (c.y - y) / winH };
 }
 
 const SUBJECT = [0.02, 0.02, 0.96, 0.96];
-const noteFor = (port) => `${port.name} on the ${map.name} plate, a ${HEXES_ACROSS}-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back.`;
+const noteFor = (port) => `${port.name} on the ${boardOf(port.map).map.name} plate, a ${HEXES_ACROSS}-hex window of ${boardOf(port.map).map.plate.kind === 'drawn' ? 'the painted map' : 'the relief picture (ground, grid and places)'} cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back.`;
 
 const framing = json('docs/art/framing.json');
 const subjects = ports.filter((p) => !wanted.length || wanted.includes(p.id) || wanted.includes(p.cardCode));
@@ -93,25 +119,19 @@ if (check) {
 const chromium = findChromium();
 if (!chromium) { console.error(noBrowser('draw-port', 'The port plates are rasterised from the map relief layers and cannot be made without one.')); process.exit(1); }
 mkdirSync(RENDERS, { recursive: true });
-/* The picture is the relief a player sees in the map viewer, not the flat plate: the
-   finished ground (colour x shade, coast and rivers on it), the game grid, and the
-   settlements with their names. Every layer is on the plate's own pixels
-   (docs/map/layers/<id>/layers.json), so they stack without registering by eye. */
-const layerUrl = (f) => pathToFileURL(join(ROOT, 'docs/map/layers', map.id, f)).href;
-const stack = ['ground.jpg', 'hexes.svg', 'places.svg'];
-
 for (const p of subjects) {
   const id = plateIdFor(deck, p);
   const w = windowOf(p);
   /* The map is drawn at its own size inside an overflow-hidden box and slid and
      scaled so the window fills the page: a vector, so it is sharp at any scale. */
-  const k = SIZE.w / winW;
+  const { stack, W: PLATE_W, H: PLATE_H } = boardOf(p.map);
+  const k = SIZE.w / w.w;
   shoot(chromium, {
-    html: `<!doctype html><meta charset="utf-8"><style>html,body{margin:0}#w{width:${SIZE.w}px;height:${SIZE.h}px;overflow:hidden;position:relative}img{position:absolute;left:${-w.x * k}px;top:${-w.y * k}px;width:${PLATE_W * k}px;height:${map.plate.height * k}px}</style><div id="w">${stack.map((f) => `<img src="${layerUrl(f)}">`).join('')}</div>`,
+    html: `<!doctype html><meta charset="utf-8"><style>html,body{margin:0}#w{width:${SIZE.w}px;height:${SIZE.h}px;overflow:hidden;position:relative}img{position:absolute;left:${-w.x * k}px;top:${-w.y * k}px;width:${PLATE_W * k}px;height:${PLATE_H * k}px}</style><div id="w">${stack.map((u) => `<img src="${u}">`).join('')}</div>`,
     out: join(RENDERS, `${id}.png`), width: SIZE.w, height: SIZE.h, scratchName: id,
   });
   framing.plates[id] = { subject: SUBJECT, focal: [Number(w.cx.toFixed(3)), Number(w.cy.toFixed(3))], note: noteFor(p) };
   console.log(`  ${p.cardCode}  ${id}  ${SIZE.w} x ${SIZE.h}`);
 }
 writeFileSync(FRAMING, JSON.stringify(framing, null, 2) + '\n');
-console.log(`\n${subjects.length} port plates cut from the ${map.id} relief layers.`);
+console.log(`\n${subjects.length} port plates cut from their maps.`);

@@ -1138,31 +1138,59 @@ a d6 plus the letter named, at the number or over.
 
 ## Port deck
 
-One reference card for each real harbour on the The Mediterranean. A port card is not dealt or played; it sits beside the board.
+One reference card for each real harbour on The Mediterranean, and one town card for every printed settlement on The Korvane Reach. A card is not dealt or played: a port card sits beside the board, and a town card stands in the pocket of the mini-map its settlement is opened onto.
 Every price is a place along the commodity's own printed row (the table of six prices earlier in this annex), and the figure is what that place lands on.
-The berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on.
+A harbour's berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on. A settlement with no harbour has no berth.
+What a settlement starts with on its mini-map is read off its rank: a village 4 mouths, a town 8 mouths, a city 16 mouths, a seat 24 mouths, and unrest 0.
 
-| Code | Port | Rank | Quay | Berth | Cheap here | Dear here | Lanes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| PRT-01 | Rome | seat | Busy quay | 10¤ | Brick 9¤, Stone 4¤ | Grain 10¤, Spices 68¤ | Naples 1, Venice 3, Palermo 7 |
-| PRT-02 | Athens | city | Busy quay | 8¤ | Honey 9¤, Wine 30¤ | Grain 10¤, Lumber 14¤ | Thessaloniki 3, Benghazi 5 |
-| PRT-03 | Istanbul | city | Chokepoint | 12¤ | Fish 5¤, Grain 4¤ | Spices 90¤, Fine Cloth 57¤ | — |
-| PRT-04 | Cairo | city | Ordinary quay | 6¤ | Flax 4¤, Cotton 5¤ | Lumber 18¤, Wine 60¤ | Alexandria 2, Beirut 4 |
-| PRT-05 | Alexandria | city | Busy quay | 8¤ | Grain 3¤, Flax 4¤ | Lumber 14¤, Wine 60¤ | Cairo 2, Benghazi 6 |
-| PRT-06 | Barcelona | city | Ordinary quay | 6¤ | Wool 5¤, Wine 30¤ | Spices 68¤, Fine Cloth 57¤ | Marseille 2, Algiers 4 |
-| PRT-07 | Marseille | city | Ordinary quay | 6¤ | Salt 5¤, Fish 5¤ | Lumber 14¤, Glass 30¤ | Barcelona 2, Milan 4 |
-| PRT-08 | Tunis | city | Customs house | 9¤ | Grain 4¤, Wool 5¤ | Lumber 18¤, Glass 30¤ | Palermo 4, Tripoli 5, Algiers 6 |
-| PRT-09 | Algiers | city | Customs house | 9¤ | Hide 5¤, Wool 5¤ | Grain 8¤, Ironware 33¤ | Barcelona 4, Tunis 6, Fez 7 |
-| PRT-10 | Lisbon | city | Busy quay | 8¤ | Salt 5¤, Fish 5¤ | Spices 90¤, Gems 90¤ | The Cape Route, The Treasure Fleet |
-| PRT-11 | Naples | city | Ordinary quay | 6¤ | Wine 30¤, Fish 5¤ | Lumber 14¤, Iron Ore 9¤ | Rome 1 |
-| PRT-12 | Venice | city | Busy quay | 8¤ | Salt 5¤, Glass 15¤ | Grain 10¤, Spices 68¤ | Rome 3 |
-| PRT-13 | Tripoli | city | Customs house | 9¤ | Salt 5¤, Hide 5¤ | Cloth 30¤, Glass 30¤ | Benghazi 5, Tunis 5 |
-| PRT-14 | Beirut | city | Ordinary quay | 6¤ | Lumber 7¤, Glass 15¤ | Grain 8¤, Ironware 33¤ | Nicosia 2, Cairo 4 |
-| PRT-15 | Seville | city | Ordinary quay | 6¤ | Wool 5¤, Grain 4¤ | Spices 68¤, Ironware 33¤ | — |
-| PRT-16 | Thessaloniki | town | Quiet quay | 3¤ | Lumber 7¤, Wool 5¤ | Glass 30¤, Salt 9¤ | Athens 3 |
-| PRT-17 | Benghazi | town | Quiet quay | 3¤ | Hide 5¤, Honey 9¤ | Cloth 30¤, Lumber 14¤ | Athens 5, Tripoli 5, Alexandria 6 |
-| PRT-18 | Palermo | town | Ordinary quay | 4¤ | Grain 4¤, Salt 5¤ | Cloth 30¤, Ironware 33¤ | Tunis 4, Rome 7 |
-| PRT-19 | Nicosia | town | Quiet quay | 3¤ | Copper Ore 5¤, Wine 30¤ | Lumber 18¤, Grain 8¤ | Beirut 2 |
+### The Mediterranean
+
+| Code | Place | Rank | Starts | Quay | Berth | Cheap here | Dear here | Lanes and roads |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRT-01 | Rome | seat | 24 mouths | Busy quay | 10¤ | Brick 9¤, Stone 4¤ | Grain 10¤, Spices 68¤ | Naples 1, Venice 3, Palermo 7, Milan, Naples, Venice |
+| PRT-02 | Athens | city | 16 mouths | Busy quay | 8¤ | Honey 9¤, Wine 30¤ | Grain 10¤, Lumber 14¤ | Thessaloniki 3, Benghazi 5, Thessaloniki |
+| PRT-03 | Istanbul | city | 16 mouths | Chokepoint | 12¤ | Fish 5¤, Grain 4¤ | Spices 90¤, Fine Cloth 57¤ | Ankara, Thessaloniki |
+| PRT-04 | Cairo | city | 16 mouths | Ordinary quay | 6¤ | Flax 4¤, Cotton 5¤ | Lumber 18¤, Wine 60¤ | Alexandria 2, Beirut 4, Alexandria, Beirut |
+| PRT-05 | Alexandria | city | 16 mouths | Busy quay | 8¤ | Grain 3¤, Flax 4¤ | Lumber 14¤, Wine 60¤ | Cairo 2, Benghazi 6, Cairo, Siwa Oasis |
+| PRT-06 | Barcelona | city | 16 mouths | Ordinary quay | 6¤ | Wool 5¤, Wine 30¤ | Spices 68¤, Fine Cloth 57¤ | Marseille 2, Algiers 4, Algiers, Madrid, Marseille |
+| PRT-07 | Marseille | city | 16 mouths | Ordinary quay | 6¤ | Salt 5¤, Fish 5¤ | Lumber 14¤, Glass 30¤ | Barcelona 2, Milan 4, Barcelona, Milan |
+| PRT-08 | Tunis | city | 16 mouths | Customs house | 9¤ | Grain 4¤, Wool 5¤ | Lumber 18¤, Glass 30¤ | Palermo 4, Tripoli 5, Algiers 6, Naples, Tripoli |
+| PRT-09 | Algiers | city | 16 mouths | Customs house | 9¤ | Hide 5¤, Wool 5¤ | Grain 8¤, Ironware 33¤ | Barcelona 4, Tunis 6, Fez 7, Barcelona |
+| PRT-10 | Lisbon | city | 16 mouths | Busy quay | 8¤ | Salt 5¤, Fish 5¤ | Spices 90¤, Gems 90¤ | The Cape Route, The Treasure Fleet, Seville |
+| PRT-11 | Naples | city | 16 mouths | Ordinary quay | 6¤ | Wine 30¤, Fish 5¤ | Lumber 14¤, Iron Ore 9¤ | Rome 1, Rome, Tunis |
+| PRT-12 | Venice | city | 16 mouths | Busy quay | 8¤ | Salt 5¤, Glass 15¤ | Grain 10¤, Spices 68¤ | Rome 3, Rome |
+| PRT-13 | Tripoli | city | 16 mouths | Customs house | 9¤ | Salt 5¤, Hide 5¤ | Cloth 30¤, Glass 30¤ | Benghazi 5, Tunis 5, Benghazi, Ghadames, Tunis |
+| PRT-14 | Beirut | city | 16 mouths | Ordinary quay | 6¤ | Lumber 7¤, Glass 15¤ | Grain 8¤, Ironware 33¤ | Nicosia 2, Cairo 4, Cairo, Damascus, Nicosia |
+| PRT-15 | Seville | city | 16 mouths | Ordinary quay | 6¤ | Wool 5¤, Grain 4¤ | Spices 68¤, Ironware 33¤ | Fez, Lisbon, Madrid |
+| PRT-16 | Thessaloniki | town | 8 mouths | Quiet quay | 3¤ | Lumber 7¤, Wool 5¤ | Glass 30¤, Salt 9¤ | Athens 3, Athens, Belgrade, Istanbul |
+| PRT-17 | Benghazi | town | 8 mouths | Quiet quay | 3¤ | Hide 5¤, Honey 9¤ | Cloth 30¤, Lumber 14¤ | Athens 5, Tripoli 5, Alexandria 6, Siwa Oasis, Tripoli |
+| PRT-18 | Palermo | town | 8 mouths | Ordinary quay | 4¤ | Grain 4¤, Salt 5¤ | Cloth 30¤, Ironware 33¤ | Tunis 4, Rome 7 |
+| PRT-19 | Nicosia | town | 8 mouths | Quiet quay | 3¤ | Copper Ore 5¤, Wine 30¤ | Lumber 18¤, Grain 8¤ | Beirut 2, Ankara, Beirut |
+
+
+### The Korvane Reach
+
+| Code | Place | Rank | Starts | Quay | Berth | Cheap here | Dear here | Lanes and roads |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRT-20 | Vossgard | seat | 24 mouths | — | — | Grain 4¤, Horse 34¤ | Ironware 33¤, Wine 80¤ | Ironwick, Rimegate |
+| PRT-21 | Saltreach | city | 16 mouths | Busy quay | 8¤ | Salt 3¤, Lumber 7¤ | Grain 8¤, Wool 9¤ | Duskmere |
+| PRT-22 | Port Malchior | city | 16 mouths | Busy quay | 8¤ | Fish 5¤, Logs 3¤ | Iron Ore 9¤, Cloth 30¤ | Duskmere, Grist, Stagmoor |
+| PRT-23 | Coldwater | town | 8 mouths | — | — | Fish 5¤, Frost Lichen 9¤ | Grain 10¤, Ale 36¤ | Sea Route 10, Fen's End |
+| PRT-24 | Duskmere | town | 8 mouths | — | — | Logs 2¤, Mushrooms 5¤ | Salt 9¤, Cloth 30¤ | Fen's End, Port Malchior, Saltreach |
+| PRT-25 | Rimegate | town | 8 mouths | — | — | Fish 5¤, Wool 5¤ | Lumber 14¤, Bread 21¤ | Vossgard |
+| PRT-26 | Oldkeep | town | 8 mouths | — | — | Hide 5¤, Meat 8¤ | Grain 8¤, Rope 12¤ | Kestrel Rock |
+| PRT-27 | Kestrel Rock | town | 8 mouths | — | — | Logs 3¤, Berries 4¤ | Stone 8¤, Salt 9¤ | Ironwick, Oldkeep |
+| PRT-28 | Ironwick | town | 8 mouths | — | — | Pig Iron 11¤, Ironware 17¤ | Logs 6¤, Vegetables 9¤ | Kestrel Rock, Thorngate, Vossgard |
+| PRT-29 | Thorngate | town | 8 mouths | — | — | Stone 3¤, Copper Ore 5¤ | Grain 8¤, Cheese 24¤ | Brassford, Ironwick |
+| PRT-30 | Brassford | town | 8 mouths | — | — | Copper 14¤, Cattle 23¤ | Coal 12¤, Lumber 14¤ | Redmare, Thorngate |
+| PRT-31 | Stagmoor | town | 8 mouths | — | — | Meat 8¤, Hide 5¤ | Salt 9¤, Ironware 33¤ | Port Malchior, Umber Hollow |
+| PRT-32 | Umber Hollow | town | 8 mouths | — | — | Peat 2¤, Clay 2¤ | Stone 8¤, Grain 8¤ | Dry Wells, Grist, Stagmoor |
+| PRT-33 | Dunhaven | town | 8 mouths | Ordinary quay | 4¤ | Salt 3¤, Fish 5¤ | Water 2¤, Lumber 18¤ | Dry Wells |
+| PRT-34 | Taleowick | village | 4 mouths | Quiet quay | 2¤ | Fish 4¤, Frost Lichen 9¤ | Grain 10¤, Ironware 33¤ | Fen's End |
+| PRT-35 | Fen's End | village | 4 mouths | — | — | Peat 2¤, Fish 5¤ | Lumber 14¤, Bread 21¤ | Coldwater, Duskmere, Taleowick |
+| PRT-36 | Grist | village | 4 mouths | — | — | Flour 7¤, Grain 4¤ | Salt 9¤, Ironware 33¤ | Port Malchior, Umber Hollow |
+| PRT-37 | Dry Wells | village | 4 mouths | — | — | Sand 1¤, Salt 5¤ | Water 2¤, Grain 10¤ | Dunhaven, Umber Hollow |
+| PRT-38 | Redmare | village | 4 mouths | — | — | Horse 34¤, Wool 5¤ | Wine 60¤, Ironware 33¤ | Brassford |
 
 
 ### How a berth fee might move

@@ -1135,11 +1135,11 @@ for (const b of buildings) {
   );
   const across = 2 * components.minimap.cellsPerSide - 1;
 
-  /* The population panel counts mouths on digit ladders, and how many ladders it
+  /* The population tracks count mouths as digits, and how many tracks there are it
      has is a claim about how big a town can get. The biggest town a sheet can
      hold is every cell under the housing that lodges the most per cell, plus
      every cell under barracks for the soldiers, who eat without a bed. If that
-     could pass what the ladders read, the panel is a ladder short. */
+     could pass what the digits read, the sheet is a track short. */
   {
     const nSide = components.minimap.cellsPerSide;
     const fieldCells = 3 * nSide * (nSide - 1) + 1;
@@ -1149,15 +1149,16 @@ for (const b of buildings) {
       .map((b) => ((b.housing || 0) + (b.specialistHousing || 0) + (b.garrison || 0)) / cellsOf.get(b.id));
     const densest = Math.max(0, ...perCell);
     const biggest = Math.floor(densest * fieldCells);
-    for (const panel of datasets.minimap?.panels ?? []) {
-      if (panel.id !== 'population') continue;
-      const digits = panel.ladders.filter((l) => l.from === 0 && l.to === 9).length;
-      if (digits !== panel.ladders.length) {
-        errors.push('minimap: every population ladder is a digit, 0 to 9 - a ladder that is not one cannot be read as a place in a number');
-      }
-      if (biggest > 10 ** digits - 1) {
-        errors.push(`minimap: a ${fieldCells}-cell sheet could lodge ${biggest} mouths and ${digits} population ladders read only to ${10 ** digits - 1} - add a ladder in front`);
-      }
+    const digitTracks = (datasets.minimap?.tracks ?? []).filter((t) => t.group === 'population');
+    if (digitTracks.some((t) => t.from !== 0 || t.to !== 9)) {
+      errors.push('minimap: every population track is a digit, 0 to 9 - a track that is not one cannot be read as a place in a number');
+    }
+    const digits = digitTracks.length;
+    if (biggest > 10 ** digits - 1) {
+      errors.push(`minimap: a ${fieldCells}-cell sheet could lodge ${biggest} mouths and ${digits} population tracks read only to ${10 ** digits - 1} - add a track in front`);
+    }
+    if (digits > 1 && biggest < 10 ** (digits - 1)) {
+      errors.push(`minimap: a ${fieldCells}-cell sheet lodges ${biggest} mouths at most, so the first of its ${digits} population tracks could never move - take it off`);
     }
   }
 
@@ -1412,23 +1413,54 @@ console.log(`\n${counts}`);
   const P = datasets.ports;
   if (P) {
     const top = datasets.rules.market.priceBands.length - 1;
-    let map = null;
-    try { map = JSON.parse(readFileSync(join(DATA, 'maps', `${P.map}.json`), 'utf8')); } catch { errors.push(`ports: map "${P.map}" is not in data/maps/`); }
-    const places = new Map((map?.settlements ?? []).map((x) => [x.id, x]));
+    /* A card names its own map, or is on the deck's. */
+    const mapCache = new Map();
+    const mapOf = (id) => {
+      if (!mapCache.has(id)) {
+        let m = null;
+        try { m = JSON.parse(readFileSync(join(DATA, 'maps', `${id}.json`), 'utf8')); } catch { errors.push(`ports: map "${id}" is not in data/maps/`); }
+        mapCache.set(id, m);
+      }
+      return mapCache.get(id);
+    };
     const traits = new Map(P.traits.map((t) => [t.id, t]));
     const codes = new Set();
+    const ranksAt = new Set();
     for (const t of P.traits) if (!Number.isInteger(t.step) || t.step < 0 || t.step > top) errors.push(`ports: trait "${t.id}" starts on step ${t.step}, and a row has steps 0 to ${top}`);
     for (const rank of Object.keys(P.berth.baseByRank)) if (!(P.berth.baseByRank[rank] > 0)) errors.push(`ports: berth base for "${rank}" must be a positive number of coin`);
+    /* What a settlement starts with has to stand on its own mini-map's tracks. */
+    const unrestTop = datasets.rules?.population?.starvation?.unrestCeiling;
+    const digitTracks = (datasets.minimap?.tracks ?? []).filter((t) => t.group === 'population').length;
+    if (!(P.start?.unrest >= 0) || (unrestTop != null && P.start.unrest > unrestTop)) errors.push(`ports: start.unrest must be 0 to the unrest ceiling (${unrestTop})`);
+    for (const [rank, n] of Object.entries(P.start?.populationByRank ?? {})) {
+      if (!Number.isInteger(n) || n < 0 || n > 10 ** digitTracks - 1) errors.push(`ports: a ${rank} starts at ${n} mouths, and a mini-map's ${digitTracks} population tracks read 0 to ${10 ** digitTracks - 1}`);
+    }
     for (const p of P.ports) {
       if (codes.has(p.cardCode)) errors.push(`ports: ${p.cardCode} is on two cards`);
       codes.add(p.cardCode);
-      const place = places.get(p.settlement);
-      if (map && !place) errors.push(`ports: ${p.cardCode} names settlement "${p.settlement}", which is not on ${P.map}`);
+      const mapId = p.map ?? P.map;
+      const map = mapOf(mapId);
+      const place = map?.settlements?.find((x) => x.id === p.settlement);
+      if (map && !place) errors.push(`ports: ${p.cardCode} names settlement "${p.settlement}", which is not on ${mapId}`);
       else if (place) {
-        if (!place.harbour) errors.push(`ports: ${p.cardCode} is "${p.settlement}", which the board does not mark as a harbour`);
-        if (!(place.rank in P.berth.baseByRank)) errors.push(`ports: ${p.cardCode} is a ${place.rank}, and berth.baseByRank has no figure for that rank`);
+        ranksAt.add(place.rank);
+        if (!(place.rank in (P.start?.populationByRank ?? {}))) errors.push(`ports: ${p.cardCode} is a ${place.rank}, and start.populationByRank has no figure for that rank`);
+        /* A berth is a harbour's: a harbour card must have a quay's character,
+           and a town with no harbour must not pretend to one. */
+        if (place.harbour && !p.trait) errors.push(`ports: ${p.cardCode} is "${p.settlement}", a harbour, and names no trait - its berth has nowhere to start`);
+        if (!place.harbour && p.trait) errors.push(`ports: ${p.cardCode} is "${p.settlement}", which the board does not mark as a harbour, and names a berth trait`);
+        if (p.trait && !(place.rank in P.berth.baseByRank)) errors.push(`ports: ${p.cardCode} is a ${place.rank}, and berth.baseByRank has no figure for that rank`);
+        if (mapId !== P.map && map) {
+          /* A board that has town cards has one for every printed settlement,
+             because any of them may be opened onto a mini-map. */
+          const missing = map.settlements.filter((x) => !P.ports.some((q) => (q.map ?? P.map) === mapId && q.settlement === x.id));
+          if (missing.length && !mapCache.get(`${mapId}#warned`)) {
+            errors.push(`ports: ${mapId} has town cards but none for ${missing.map((x) => x.id).join(', ')}`);
+            mapCache.set(`${mapId}#warned`, true);
+          }
+        }
       }
-      if (!traits.has(p.trait)) errors.push(`ports: ${p.cardCode} has trait "${p.trait}", which is not in ports.traits`);
+      if (p.trait && !traits.has(p.trait)) errors.push(`ports: ${p.cardCode} has trait "${p.trait}", which is not in ports.traits`);
       const seen = new Set();
       for (const [kind, rule] of [['cheap', P.goodsRule.cheap], ['dear', P.goodsRule.dear]]) {
         if (!p[kind]?.length) errors.push(`ports: ${p.cardCode} lists no ${kind} goods`);

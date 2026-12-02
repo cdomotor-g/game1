@@ -60,8 +60,8 @@ Unrest clears slowly:
 | --- | --- |
 | Feeding the town fully in a later round | {{rules.population.starvation.clearedByFullFeeding}} |
 | A feast — {{rules.population.starvation.feastFoodPerWorker}} food per mouth | {{rules.population.starvation.clearedByFeast}} |
-| Serving ale at the town's inn | 1, and any Strike on the town ends at once |
-| Serving wine at the inn | 2 |
+| Serving ale at the town's inn | {{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}}, and any Strike on the town ends at once |
+| Serving wine, or mead, at the inn | {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, or {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}} |
 | A Draught of Forbearance broached at the inn | 2 |
 
 {{fig:flow:inn|third|Serve Drinks at the inn, one hour and one barrel, is how unrest clears.}}

@@ -255,10 +255,8 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The rule.** None yet. The next playtest lays a road, switches on the haulage bonus of P-09, and carries a full cart of a dear good both ways, to settle whether a road earns its 32 hours.
 
-### P-30 · One list of what the inn's drink clears (R-66) — amends Law 7.3.2
+### P-30 · One list of what the inn's drink clears (R-66) — amends Law 7.3.2 · adopted
 
-**The rule.** Served at the inn, one barrel a round: ale clears {{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}} and ends any Strike on the town, wine clears 2, mead clears {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}. The inn's list is the one place this is said; the chapter's table and the mini-map's unrest panel print from it.
+**The rule.** Served at the inn, one barrel a round: ale clears {{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}} and ends any Strike on the town, wine clears {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, mead clears {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}. The inn's list is the one place this is said; the chapter's table and the mini-map's notes print from it.
 
-**The data.** `buildings.json` inn `drink.serves[wine].clearsUnrest` goes from 1 to 2, the Serve Drinks job's `effect` text stops carrying its own figures, and the chapter's rows print each figure from the inn's `drink.serves` list by commodity.
-
-> **Open.** Whether wine should equal mead. If mead is meant to be the inn's own trade, wine at 2 takes that away; wine at 1, with the chapter and the job corrected, keeps it.
+**The data.** Adopted with wine left at 1 in `buildings.json` inn `drink.serves`, which keeps mead the inn's own trade. The Serve Drinks job's `effect` text no longer carries figures of its own, and the chapter's rows print each figure from the list.

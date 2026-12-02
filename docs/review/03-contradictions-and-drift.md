@@ -113,8 +113,8 @@ The chapters were written from the data, and the data was found in a few places 
 
 ### R-66 · What a barrel of wine clears
 
-**Severity** wrong · **Where** Law 7.3.2: People, food and unrest, *Unrest*; Annex I, *Buildings* (the inn) · **Status** Proposed
+**Severity** wrong · **Where** Law 7.3.2: People, food and unrest, *Unrest*; Annex I, *Buildings* (the inn) · **Status** Corrected
 
-**As printed.** Three places disagree. The chapter's table says wine served at the inn clears 2. The Serve Drinks job says "remove 1 unrest … wine removes 2". The inn's own list of what it serves gives wine {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}} and mead {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}, and the chapter's table does not mention mead at all. The new unrest panel on the mini-map says only "drink served at the inn clears more" until this is settled.
+**As printed.** Three places disagree. The chapter's table says wine served at the inn clears 2. The Serve Drinks job says "remove 1 unrest … wine removes 2". The inn's own list of what it serves gives wine {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}} and mead {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}, and the chapter's table does not mention mead at all.
 
-**Fix.** P-30.
+**Fix.** P-30, adopted with wine at {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, so mead stays the inn's own trade. The inn's list is now the one place the figures live: the chapter's table prints from it and has a row for mead, the Serve Drinks job points at it rather than carrying its own, and the mini-map's notes print the same three figures.

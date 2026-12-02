@@ -21,11 +21,18 @@ export function loadPorts(root) {
   const ports = readJson(root, 'data', 'ports.json');
   const rules = readJson(root, 'data', 'rules.json');
   const commodities = new Map(readJson(root, 'data', 'commodities.json').commodities.map((c) => [c.id, c]));
-  const map = readJson(root, 'data', 'maps', `${ports.map}.json`);
+  /* A card names its own map; one that does not is on the deck's own board.
+     The deck was the Mediterranean's harbours and nothing else, and then every
+     printed settlement on the Korvane Reach took a card too - a town card is
+     what a mini-map's pocket takes. */
+  const maps = new Map();
+  const mapOf = (id) => {
+    if (!maps.has(id)) maps.set(id, readJson(root, 'data', 'maps', `${id}.json`));
+    return maps.get(id);
+  };
   const atlas = readJson(root, 'data', 'maps', 'earth-atlas.json');
   const bands = rules.market.priceBands;
   const traits = new Map(ports.traits.map((t) => [t.id, t]));
-  const places = new Map(map.settlements.map((s) => [s.id, s]));
 
   const price = (g) => {
     const c = commodities.get(g.commodity);
@@ -33,25 +40,38 @@ export function loadPorts(root) {
   };
 
   return ports.ports.map((p) => {
-    const place = places.get(p.settlement);
-    const trait = traits.get(p.trait);
-    const base = ports.berth.baseByRank[place.rank];
-    const feeRow = rowOf(base, bands);
+    const mapId = p.map ?? ports.map;
+    const map = mapOf(mapId);
+    const place = map.settlements.find((s) => s.id === p.settlement);
+    /* A berth is a harbour's: a town with no quay has no trait and no fee. */
+    const trait = p.trait ? traits.get(p.trait) : null;
+    const base = trait ? ports.berth.baseByRank[place.rank] : null;
+    const feeRow = trait ? rowOf(base, bands) : null;
+    /* What a settlement starts with when its mini-map is opened: read off its
+       rank, never typed on the card. */
+    const start = { population: ports.start.populationByRank[place.rank], unrest: ports.start.unrest };
 
     /* The board's own shipping lanes, read off the route id and name: "rome-venice"
        / "Rome to Venice". The other end is whichever side is not this port. */
-    const sails = map.routes.shipping
+    const sails = (map.routes?.shipping ?? [])
       .filter((r) => r.id.startsWith(`${p.settlement}-`) || r.id.endsWith(`-${p.settlement}`))
       .map((r) => {
         const [a, b] = r.name.split(' to ');
         return { to: a.toLowerCase() === p.name.toLowerCase() ? b : a, hexes: r.hexes.length };
       })
       .sort((x, y) => x.hexes - y.hexes || x.to.localeCompare(y.to));
+    /* The board's roads, which a drawn map records as links between settlements. */
+    const nameOf = (id) => map.settlements.find((x) => x.id === id)?.name ?? id;
+    const roads = (Array.isArray(map.routes?.road) ? map.routes.road : [])
+      .filter((r) => r.from === p.settlement || r.to === p.settlement)
+      .map((r) => nameOf(r.from === p.settlement ? r.to : r.from))
+      .sort();
     const voyages = (atlas.atlas?.lanes ?? []).filter((l) => l.ports.includes(p.settlement)).map((l) => l.name);
 
     return {
-      ...p, place, trait, feeBase: base, feeRow, fee: feeRow[trait.step],
-      cheap: p.cheap.map(price), dear: p.dear.map(price), sails, voyages,
+      ...p, map: mapId, mapName: map.name, place, trait, feeBase: base, feeRow, fee: trait ? feeRow[trait.step] : null, start,
+      harbour: Boolean(place.harbour),
+      cheap: p.cheap.map(price), dear: p.dear.map(price), sails, voyages, roads,
       /* Where on the plate this port stands, as the map's own offset hex. */
       hex: [place.col, place.row], rank: place.rank,
     };
