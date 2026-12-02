@@ -72,7 +72,7 @@ dealt); check out `63ae1d6` to look at it.
 
 Games 1 to 3 were played on the rules before this change: one global card a
 round, huts filling at the end of the round, a riot that ends below the line,
-Raiders as a crime card, Foreign Demand once, and 14 starting grain (14 free stockpile slots to hold it), a trader who packs one grain a road-day and eats nothing at home while away (P-24). None of
+Raiders as a crime card, Foreign Demand once, and 20 starting grain (20 free stockpile slots to hold it), a trader who packs one grain a road-day and eats nothing at home while away (P-24). None of
 the three records replays on the new engine; check out the commit in the table
 to look at one. The tool plays the sharing rule at the board (one unit at a time
 in turn order) only in turn mode, because moves here are typed one at a time and

@@ -190,7 +190,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 **Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Corrected in part
 
-**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8, then 12), with the free slots per town raised to {{rules.storage.stockpileFreeSlotsPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
+**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8, then 12, then 14, then 20), with the free slots per town raised to {{rules.storage.stockpileFreeSlotsPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
 
 **In play.** The first two findings of game 1 (R-42, R-43) happened again to the letter: both towns were short of grain by round 3 and rioting by round 5, and neither had any spare worker for a trip until round 11. A game about markets that teach arbitrage will not teach it while the first ten rounds are about eating. P-22 already moves a hut's workers to the morning; this game suggests the starting grain, not only the order of the night, is what is short.
 

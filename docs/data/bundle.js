@@ -825,7 +825,7 @@ window.GAME_DATA = {
       },
       "startingStock": {
         "logs": 2,
-        "grain": 14,
+        "grain": 20,
         "water": 1,
         "barrel": 1
       },
@@ -923,7 +923,7 @@ window.GAME_DATA = {
       "notes": "Output multipliers round down, minimum 1. A size-3 tool never lets one worker exceed a site's worker cap - it just makes that worker's hours count for more."
     },
     "storage": {
-      "stockpileFreeSlotsPerTown": 14,
+      "stockpileFreeSlotsPerTown": 20,
       "warehouseSlotsEach": 12,
       "granarySlotsEach": 10,
       "granaryAcceptsOnly": [

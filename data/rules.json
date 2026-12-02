@@ -58,7 +58,7 @@
       "clearedByFeast": 2,
       "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
     },
-    "startingStock": { "logs": 2, "grain": 14, "water": 1, "barrel": 1 },
+    "startingStock": { "logs": 2, "grain": 20, "water": 1, "barrel": 1 },
     "specialistUpkeep": 1,
     "notes": "Specialists eat like everyone else, but a town without a fed specialist cannot run recipes that require that profession."
   },
@@ -111,7 +111,7 @@
   },
 
   "storage": {
-    "stockpileFreeSlotsPerTown": 14,
+    "stockpileFreeSlotsPerTown": 20,
     "warehouseSlotsEach": 12,
     "granarySlotsEach": 10,
     "granaryAcceptsOnly": ["food", "drink"],
