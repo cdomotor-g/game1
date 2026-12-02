@@ -1224,7 +1224,7 @@
 
   function feed(state) {
     const people = D.byId.people.get(state.peopleId);
-    let need = state.workers * R.population.foodPerWorkerPerRound +
+    let need = (state.workers - (state.trader ? 1 : 0)) * R.population.foodPerWorkerPerRound +
       state.specialists.length * R.population.specialistUpkeep +
       (state.heroAtHome && R.upkeep && R.upkeep.food ? R.upkeep.food.perRound : 0) +
       (state.peopleId === 'halfling' ? 2 : 0); // Second Breakfast: a flat town surcharge

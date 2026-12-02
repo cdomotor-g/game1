@@ -209,6 +209,8 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 ### P-24 · A place keeps one market, and a trader carries their own food (R-49, R-50, R-53, R-54, R-55) — amends Law 9.5.1, 9.5.2, 9.7.4, 10.2.8
 
+**Adopted,** except the weight of coin in a trader's pack (R-55), which stays Open: no chapter yet gives a rate. A trader packs one meal of grain per road-day out and holds the same again to start home.
+
 {{fig:plate:tile-harbour|margin|A harbour town: a second market, a few days over the hill}}
 
 **The rule.** Every place has one market, one board and one ledger, whoever built it, and the ledger lies open on the table for everyone to read. A good that has no column on it yet is read at the middle figure of its row. A trader is one worker, who leaves with cargo for another place and eats nothing at home until home again; they carry one meal of grain for each day of the road, packed with the cargo and counted in its bulk. At a place that is not their own a trader buys and sells at the board with the spread, and a merchant specialist or a trading house of their own does without it. Coin in a trader's pack is bulk at the rate the carrying rules give it. A local event card hits one place, chosen by a die among the places where somebody has a town; global cards hit every place once.

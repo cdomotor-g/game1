@@ -820,7 +820,7 @@ window.GAME_DATA = {
       },
       "startingStock": {
         "logs": 2,
-        "grain": 12,
+        "grain": 14,
         "water": 1,
         "barrel": 1
       },
@@ -918,7 +918,7 @@ window.GAME_DATA = {
       "notes": "Output multipliers round down, minimum 1. A size-3 tool never lets one worker exceed a site's worker cap - it just makes that worker's hours count for more."
     },
     "storage": {
-      "stockpileFreeSlotsPerTown": 12,
+      "stockpileFreeSlotsPerTown": 14,
       "warehouseSlotsEach": 12,
       "granarySlotsEach": 10,
       "granaryAcceptsOnly": [
@@ -7422,6 +7422,11 @@ window.GAME_DATA = {
   "transport": {
     "$comment": "Moving commodities between towns. Capacity is in bulk points. How far a mode goes is not here: its pace and what each hex costs it are travel.json modes, under the same id, the one home of movement - a porter walks, so it moves as on-foot. Cargo in transit sits on the board as a token and can be robbed.",
     "version": "0.1.0",
+    "trader": {
+      "mealsPerDay": 1,
+      "meal": "grain",
+      "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away; they carry one meal of grain for every day of the road, packed with the cargo and counted in its bulk (P-24)."
+    },
     "modes": [
       {
         "id": "porter",

@@ -53,7 +53,7 @@
       "riotEffect": "Workers in that town roll d4 instead of their normal die while unrest stands at the riot line or above; the riot ends the moment it falls below it. One worker leaves the town each time a Feeding phase takes its unrest from below the leaving line to the line or past it.",
       "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
     },
-    "startingStock": { "logs": 2, "grain": 12, "water": 1, "barrel": 1 },
+    "startingStock": { "logs": 2, "grain": 14, "water": 1, "barrel": 1 },
     "specialistUpkeep": 1,
     "notes": "Specialists eat like everyone else, but a town without a fed specialist cannot run recipes that require that profession."
   },
@@ -106,7 +106,7 @@
   },
 
   "storage": {
-    "stockpileFreeSlotsPerTown": 12,
+    "stockpileFreeSlotsPerTown": 14,
     "warehouseSlotsEach": 12,
     "granarySlotsEach": 10,
     "granaryAcceptsOnly": ["food", "drink"],

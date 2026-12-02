@@ -8,7 +8,7 @@ A price is written on a ledger, moved once a round by dice, and read off a print
 
 {{fig:plate:tile-market|margin|A market is yours once built; every printed settlement keeps one.}}
 
-**With the board.** At any market you may buy or sell a commodity at the price the ledger shows, paying the house cut: buying costs {{pct:rules.market.buySpread}} over the price and selling pays {{pct:rules.market.sellSpread}} under it. The board sells at most as many units of a commodity as this round's red dice rolled for it, first come first served through the Actions phase. When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. The board buys any quantity. A market is your own once you have built one, and every printed settlement keeps one.
+**With the board.** At any market you may buy or sell a commodity at the price the ledger shows, paying the house cut: buying costs {{pct:rules.market.buySpread}} over the price and selling pays {{pct:rules.market.sellSpread}} under it. The board sells at most as many units of a commodity as this round's red dice rolled for it, first come first served through the Actions phase. When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. The board buys any quantity. Every place has one market, one board and one ledger, whoever built the market, and a visitor trades at it with the spread. Every printed settlement keeps one.
 
 **With another player.** Any goods, any coin, any price the two of you agree, with no spread and no limit. Two players trade whenever they can reach each other — heroes or merchants standing in the same hex or settlement, or trading houses joined by a route, below. Nobody enforces a bargain but the table.
 
@@ -18,7 +18,7 @@ Trading is an action, taken in the Actions phase at the price everyone can alrea
 
 {{fig:board:ledger|half|The price ledger: a column a commodity, a row a round; the last unstruck figure is the price.}}
 
-Every town whose market you use has a ledger: one column per commodity, headed by that commodity's token, one row per round. The figure in the last row that has not been struck through is the price now. Every commodity's six possible prices are printed as one row in Annex I, *Every price in the game* — grain's row is 3 · 4 · 5 · 6 · 8 · 10 — and a price is always one of those six figures. Nothing is ever multiplied at the table.
+Every place with a market has a ledger, and it lies open on the table for everyone to read: one column per commodity, headed by that commodity's token, one row per round. The figure in the last row that has not been struck through is the price now. Every commodity's six possible prices are printed as one row in Annex I, *Every price in the game* — grain's row is 3 · 4 · 5 · 6 · 8 · 10 — and a price is always one of those six figures. A good that has no column on a ledger yet is read at the middle figure of its row. Nothing is ever multiplied at the table.
 
 At setup every good stands on the middle figure of its row, its base value, and nothing is written. How the ledger is filled in, struck through and read is in [On the table](02-on-the-table.md).
 
@@ -87,7 +87,7 @@ Adds the move it made last round: the figure in the move box on the row above, f
 
 {{fig:plate:tile-trading-house|margin|A trading house drops the spread for good and reaches along any built route.}}
 
-- **A market** lets its town buy from and sell to the board at the ledger price, with the spread.
+- **A market** lets whoever stands in its place buy from and sell to the board at the ledger price, with the spread.
 - **A merchant figure** trades without the spread wherever it stands, and may deal with any player whose merchant or trading house is in or beside the same settlement.
 - **A trading house** removes the spread for its owner in that town for good, and reaches any other player's trading house or merchant along a built route, at any distance. Broker a Trade is the job that does it, one hour at the trading house.
 - **A merchant specialist**, trained at a trading house, may also broker a deal between two other players and take a tenth of the coin. A merchant wearing fine robes gets a tenth more on every sale.
@@ -155,4 +155,8 @@ Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs
 
 An escort — a soldier, or a hireling from an inn — drops a cargo's theft risk to nothing, and eats every round of the journey. A porter is a worker, and it rolls no effort until it is home.
 
+**A trader eats on the road.** A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. They carry {{transport.trader.mealsPerDay}} meal of grain for every day of the road, packed with the cargo and counted in its bulk, and they must hold the same again to start for home. At a place that is not their own, a trader buys and sells at the board with the spread; a merchant specialist, or a trading house of their own, does without it.
+
 Coin is cargo too, when there is enough of it to matter: on a figure's back it weighs {{rules.carrying.coin.perKg}} to the kilogram ([Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md)); in a strongbox on a wagon it is bulk, and it is stolen like anything else on the road.
+
+> **Open.** At what rate coin in a trader's pack counts as bulk against a vehicle's capacity is not settled; until it is, a trader's coin takes no room.

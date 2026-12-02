@@ -1,6 +1,7 @@
 {
   "$comment": "Moving commodities between towns. Capacity is in bulk points. How far a mode goes is not here: its pace and what each hex costs it are travel.json modes, under the same id, the one home of movement - a porter walks, so it moves as on-foot. Cargo in transit sits on the board as a token and can be robbed.",
   "version": "0.1.0",
+  "trader": { "mealsPerDay": 1, "meal": "grain", "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away; they carry one meal of grain for every day of the road, packed with the cargo and counted in its bulk (P-24)." },
   "modes": [
     { "id": "porter", "name": "Porter", "tier": 1,
       "summary": "A worker with a sack. Free, slow, and barely worth it - but it is what you have in round one.",

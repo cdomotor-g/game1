@@ -30,12 +30,12 @@ A card carries its name, its category, its **scope**, a line of story, and then 
 | Offer | {{events.scopes[id=offer].summary}} |
 
 - **A global card** is everyone's, whoever turned it.
-- **A local card** hits one region of the board. Roll for the region.
+- **A local card** hits one place: roll a die among the places where somebody has a town and take the one it picks. A global card hits every place once.
 - **A targeted card** hits the player who drew it — except a crime card, which hits the leader whoever drew it.
 - **An offer** is a chance rather than a blow. The player who drew it decides first; if they pass, it goes round the table in turn order until somebody takes it or everyone has passed.
 - **A choice** on a card names its branches. The player the card hits picks one and does what that branch says.
 
-> **Open.** Neither how a region is rolled for nor who counts as the leader is settled. Until it is: number the board's regions and roll a die for one, and the leader is the player with the most victory points by the count in [The game](01-the-game.md), the first player breaking a tie.
+> **Open.** Who counts as the leader is not settled. Until it is: the leader is the player with the most victory points by the count in [The game](01-the-game.md), the first player breaking a tie.
 
 {{fig:plate:event-iron-shortage|margin|An iron shortage stands face up beside the deck until its rounds have passed.}}
 

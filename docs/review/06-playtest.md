@@ -116,7 +116,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-49 · A place is a market, and nothing says who owns the board
 
-**Severity** unclear · **Where** Law 9.5.1, 9.1.1: Trade and the market; Law 9.5.2 · **Status** Proposed
+**Severity** unclear · **Where** Law 9.5.1, 9.1.1: Trade and the market; Law 9.5.2 · **Status** Corrected
 
 **As printed.** "A market is your own once you have built one, and every printed settlement keeps one." A merchant figure trades without the spread "wherever it stands". Nothing says what a player's own town is when somebody else stands in it, or whether a visitor may use a market the town's owner built.
 
@@ -126,7 +126,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-50 · Nobody can read the other ledger, or must
 
-**Severity** unclear · **Where** Law 9.2.1: Trade and the market, *The price ledger*; Law 3.5.3, 3.5.4 · **Status** Proposed
+**Severity** unclear · **Where** Law 9.2.1: Trade and the market, *The price ledger*; Law 3.5.3, 3.5.4 · **Status** Corrected
 
 **As printed.** "Every town whose market you use has a ledger." A column belongs to a good only when its token stands in the seat, which the first trade does (P-19).
 
@@ -152,7 +152,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-53 · Who feeds the trader
 
-**Severity** unclear · **Where** Law 8.6: Food and sleep on the road; Law 9.7.4, 7.1 · **Status** Proposed
+**Severity** unclear · **Where** Law 8.6: Food and sleep on the road; Law 9.7.4, 7.1 · **Status** Corrected
 
 **As printed.** A porter is "a worker, and rolls no effort until home". Food and sleep on the road are written for a hero's party, and say nothing of a trader.
 
@@ -162,7 +162,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 ### R-54 · What a region is
 
-**Severity** unclear · **Where** Law 10.2, 10.2.8; Law 4.3.2 · **Status** Proposed
+**Severity** unclear · **Where** Law 10.2, 10.2.8; Law 4.3.2 · **Status** Corrected
 
 **As printed.** A local event hits "one region, rolled". Nothing says what a region is.
 
@@ -176,7 +176,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 **In play.** A porter's 3 bulk was never used up by coin, because the table does not count coin's weight against a vehicle's bulk. Coin weighs {{rules.currency.massKgEach}} kg a piece in the carrying rules, and a vehicle's capacity is bulk, not kilograms; no chapter says how the two meet. A trader taking 36 coin to buy herbs is the case that asks.
 
-**Open.** Whether coin in a strongbox on a vehicle counts as bulk (the chapter says it does on a wagon) and at what rate. Nothing was settled; the table let it ride.
+**Still open after P-24:** the rate at which coin counts as bulk. Whether coin in a strongbox on a vehicle counts as bulk (the chapter says it does on a wagon) and at what rate. Nothing was settled; the table let it ride.
 
 ### R-56 · Pass is the end of the day, and a day is short
 
@@ -190,7 +190,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 **Severity** balance · **Where** Law 7.1, 4.6, 4.7 · **Status** Corrected in part
 
-**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8), with the free slots per town raised to {{rules.storage.stockpileFreeSlotsPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
+**Corrected.** The starting grain is now {{rules.population.startingStock.grain}} (it was 8, then 12), with the free slots per town raised to {{rules.storage.stockpileFreeSlotsPerTown}} so the whole starting stock still fits, and P-22 now holds. A text-play bot still goes hungry around round 5, so a fourth game should check whether it is enough.
 
 **In play.** The first two findings of game 1 (R-42, R-43) happened again to the letter: both towns were short of grain by round 3 and rioting by round 5, and neither had any spare worker for a trip until round 11. A game about markets that teach arbitrage will not teach it while the first ten rounds are about eating. P-22 already moves a hut's workers to the morning; this game suggests the starting grain, not only the order of the night, is what is short.
 

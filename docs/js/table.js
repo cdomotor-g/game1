@@ -440,10 +440,12 @@
 
     const load = Object.fromEntries(bundle(a.load).filter(([k]) => k !== 'coin'));
     const coin = Number((a.load || {}).coin) || 0;
-    if (bulkOf(load) > mode.capacity) return bad(town, r, `That is ${bulkOf(load)} bulk and a ${mode.name} carries ${mode.capacity}.`);
+    const meals = legs * D.raw.transport.trader.mealsPerDay;
+    if (bulkOf(load) + meals > mode.capacity) return bad(town, r, `That is ${bulkOf(load)} bulk of cargo and ${meals} of food for ${legs} day${legs === 1 ? '' : 's'} on the road, and a ${mode.name} carries ${mode.capacity}.`);
     if (coin > town.coin) return bad(town, r, 'You do not hold that much coin.');
     const need = {};
     for (const [k, n] of Object.entries(load)) need[k] = (need[k] || 0) + n;
+    need[D.raw.transport.trader.meal] = (need[D.raw.transport.trader.meal] || 0) + meals;
     for (const p of mode.packaging || []) need[p.commodity] = (need[p.commodity] || 0) + p.qty;
     const short = Object.entries(need).filter(([k, n]) => (town.stock[k] || 0) < n);
     if (short.length) return bad(town, r, `Short of ${short.map(([k, n]) => `${n} ${D.name('commodity', k)}`).join(', ')} (packaging goes with the cargo).`);
@@ -463,7 +465,7 @@
     if (price) { town.vehicles.push(mode.id); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
     town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
-    gap(t, i, 'trader', 'Book I never says who a trader is, or whether they eat on the road. The table sent a worker, who rolls no effort while away and is fed at home as usual.');
+    town.log.push({ round: r, kind: '', text: `The trader packed ${meals} meal${meals === 1 ? '' : 's'} of ${D.raw.transport.trader.meal} and eats nothing at home while away.` });
     return true;
   }
 
@@ -477,6 +479,9 @@
     if (stop) return bad(town, t.round, `Your trader cannot set off: ${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
     const plan = planLegs(tr.route, tr.mode, from, TE.roadsOf(t, tr.route));
     const legs = plan.length;
+    const meal = D.raw.transport.trader.meal, meals = legs * D.raw.transport.trader.mealsPerDay;
+    if ((tr.pack.stock[meal] || 0) < meals) return bad(town, t.round, `The way home is ${legs} day${legs === 1 ? '' : 's'}: the trader needs ${meals} ${D.name('commodity', meal)} in the pack to eat on it. Buy some here first.`);
+    tr.pack.stock[meal] -= meals; if (tr.pack.stock[meal] <= 0) delete tr.pack.stock[meal];
     tr.legsLeft = legs; tr.plan = plan; tr.progress = 0; tr.to = s.place; tr.from = from; tr.at = null;
     town.log.push({ round: t.round, kind: '', text: `Trader sets off home: ${legs} day${legs === 1 ? '' : 's'}.` });
     return true;
