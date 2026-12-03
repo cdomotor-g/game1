@@ -1468,6 +1468,28 @@ for (const p of ports) {
   });
 }
 
+/* The blank YOUR TOWN card (data/ports.json homeTown): one for each player, read
+   not typed - its population is each people's startingWorkers. */
+{
+  const H = read('ports.json').homeTown;
+  const render = plateIdFor(deckByPrefix('PRT'), H);
+  if (!hasRender(render)) skipped.push(H.cardCode);
+  else {
+    const peopleList = read('peoples.json').peoples.map((x) => `${x.name} ${x.startingWorkers}`).join(', ');
+    specs.push({
+      code: H.cardCode, name: H.name, portrait: render,
+      kicker: 'your own town · one for each player',
+      desc: `Town card: ${H.name}, blank, for a player's own town.`,
+      stats: [],
+      facts: [
+        `Starts: population is your people's starting workers (${peopleList}), unrest ${read('ports.json').start.unrest}.`,
+        'Write the name of your town in the notes window.',
+      ],
+      story: H.teach,
+    });
+  }
+}
+
 for (const c of campaignCards) {
   const render = plateIdFor(deckByPrefix('CAM'), c);
   if (!hasRender(render)) { skipped.push(c.cardCode); continue; }

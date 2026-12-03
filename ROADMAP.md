@@ -17,6 +17,6 @@ Where the work stands on building a first-person, three-dimensional twin of the 
 
 The 3D work starts at step 5, once the engine can play a whole game across more than one market and the review's open proposals on the round have been settled.
 
-**Now: step 2 of 8 done; step 3 under way (the movement and market cards are played; the offers and the targeted cards are not); step 1 still under way (its proposals await the designer).** **Next: finish step 3 of 8, then step 4.**
+**Now: step 2 of 8 done; step 3 under way (the movement and market cards are played; the offers and the targeted cards are not); step 1 still under way (its proposals await the designer).** The last runs were a side job, the town mini-map board and its cards, including the blank YOUR TOWN card for each player (PRT-39); they moved no roadmap step. **Next: finish step 3 of 8 (the offers and the targeted cards), then step 4.**
 
 Keep this file true: when a step moves, change its status and evidence here in the same commit.

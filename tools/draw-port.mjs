@@ -99,6 +99,21 @@ const noteFor = (port) => `${port.name} on the ${boardOf(port.map).map.name} pla
 const framing = json('docs/art/framing.json');
 const subjects = ports.filter((p) => !wanted.length || wanted.includes(p.id) || wanted.includes(p.cardCode));
 
+/* The blank YOUR TOWN card has no place on any map to be cut from, so its plate is
+   drawn here: a plain page with the first ring of the field on it, and nothing else. */
+const home = json('data/ports.json').homeTown;
+const homeId = plateIdFor(deck, home);
+const homeWanted = !wanted.length || wanted.includes(home.id) || wanted.includes(home.cardCode);
+const HOME_NOTE = "The blank YOUR TOWN card: a plain page with the first ring of the field drawn on it, made by tools/draw-port.mjs because no map holds a player's own town. Generated: the tool puts the ring at the centre and the subject is the whole page. Safe to delete; it comes back.";
+const homeHtml = () => {
+  const pal = json('docs/art/palette.json');
+  const r = SIZE.h * 0.125; const cx = SIZE.w / 2; const cy = SIZE.h / 2;
+  const hex = (x, y) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  const cells = [[0, 0]];
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; cells.push([Math.sqrt(3) * r * Math.cos(a + Math.PI / 6), Math.sqrt(3) * r * Math.sin(a + Math.PI / 6)]); }
+  return `<!doctype html><meta charset="utf-8"><style>html,body{margin:0}</style><svg xmlns="http://www.w3.org/2000/svg" width="${SIZE.w}" height="${SIZE.h}"><rect width="100%" height="100%" fill="${pal.paper.tallow.hex}"/>${cells.map(([dx, dy]) => `<polygon points="${hex(cx + dx, cy + dy)}" fill="none" stroke="${pal.ink.tints['40'].hex}" stroke-width="${(SIZE.h * 0.006).toFixed(1)}"/>`).join('')}</svg>`;
+};
+
 if (check) {
   let stale = 0;
   for (const p of subjects) {
@@ -111,8 +126,13 @@ if (check) {
       console.error(`docs/art/framing.json ${id}: drifted from where the tool puts the port.`); stale++;
     }
   }
+  if (homeWanted) {
+    const e = framing.plates[homeId];
+    if (!existsSync(join(RENDERS, `${homeId}.png`))) { console.error(`docs/art/renders/${homeId}.png is missing.`); stale++; }
+    if (!e) { console.error(`docs/art/framing.json has no entry for ${homeId}.`); stale++; }
+  }
   if (stale) { console.error('\nRun: node tools/draw-port.mjs'); process.exit(1); }
-  console.log(`port plates are up to date - ${subjects.length} windows, framed on ${JSON.stringify(SUBJECT)}`);
+  console.log(`port plates are up to date - ${subjects.length} windows and the blank town, framed on ${JSON.stringify(SUBJECT)}`);
   process.exit(0);
 }
 
@@ -132,6 +152,11 @@ for (const p of subjects) {
   });
   framing.plates[id] = { subject: SUBJECT, focal: [Number(w.cx.toFixed(3)), Number(w.cy.toFixed(3))], note: noteFor(p) };
   console.log(`  ${p.cardCode}  ${id}  ${SIZE.w} x ${SIZE.h}`);
+}
+if (homeWanted) {
+  shoot(chromium, { html: homeHtml(), out: join(RENDERS, `${homeId}.png`), width: SIZE.w, height: SIZE.h, scratchName: homeId });
+  framing.plates[homeId] = { subject: SUBJECT, focal: [0.5, 0.5], note: HOME_NOTE };
+  console.log(`  ${home.cardCode}  ${homeId}  ${SIZE.w} x ${SIZE.h}`);
 }
 writeFileSync(FRAMING, JSON.stringify(framing, null, 2) + '\n');
 console.log(`\n${subjects.length} port plates cut from their maps.`);

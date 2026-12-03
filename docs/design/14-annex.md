@@ -1143,6 +1143,7 @@ One reference card for each real harbour on The Mediterranean, and one town card
 Every price is a place along the commodity's own printed row (the table of six prices earlier in this annex), and the figure is what that place lands on.
 A harbour's berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on. A settlement with no harbour has no berth.
 What a settlement starts with on its mini-map is read off its rank: a village 4 mouths, a town 8 mouths, a city 16 mouths, a seat 24 mouths, and unrest 0.
+A player's own town takes the blank PRT-39 Your town card, one for each player, and starts at its people's starting workers: Humans 2, Dwarves 2, Elves 2, Halflings 3, Orcs 2.
 
 ### The Mediterranean
 

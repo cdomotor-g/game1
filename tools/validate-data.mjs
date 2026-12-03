@@ -1435,6 +1435,15 @@ console.log(`\n${counts}`);
     for (const [rank, n] of Object.entries(P.start?.populationByRank ?? {})) {
       if (!Number.isInteger(n) || n < 0 || n > 10 ** digitTracks - 1) errors.push(`ports: a ${rank} starts at ${n} mouths, and a mini-map's ${digitTracks} population tracks read 0 to ${10 ** digitTracks - 1}`);
     }
+    /* The blank YOUR TOWN card: a player's own town starts at its people's
+       startingWorkers, which two population tracks must be able to read. */
+    if (!P.homeTown?.cardCode || !P.homeTown?.id || !P.homeTown?.name) errors.push('ports: homeTown (the blank YOUR TOWN card) needs an id, a cardCode and a name');
+    else if (P.ports.some((q) => q.cardCode === P.homeTown.cardCode)) errors.push(`ports: ${P.homeTown.cardCode} is on two cards`);
+    else codes.add(P.homeTown.cardCode);
+    for (const pe of peoples) {
+      const n = pe.startingWorkers;
+      if (!Number.isInteger(n) || n < 0 || n > 10 ** digitTracks - 1) errors.push(`ports: ${pe.id} starts with ${n} workers, and a mini-map's ${digitTracks} population tracks read 0 to ${10 ** digitTracks - 1}`);
+    }
     for (const p of P.ports) {
       if (codes.has(p.cardCode)) errors.push(`ports: ${p.cardCode} is on two cards`);
       codes.add(p.cardCode);

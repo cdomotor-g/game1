@@ -222,7 +222,7 @@ A mini-map is a hard board, made the way the player board is: the printed sheet 
 
 How unrest rises and clears is in [People, food and unrest](07-people.md).
 
-> **Open.** A town of your own is not a printed settlement and has no card yet. Until one exists, its pocket is left empty and the sheet is yours by the pieces standing on it; set its population from your workers and its unrest at 0.
+**Your own town** takes the blank YOUR TOWN card in its pocket, one for each player. Write the town's name in the notes window. Set the two population tracks to your people's starting workers — humans {{peoples.peoples[id=human].startingWorkers}}, dwarves {{peoples.peoples[id=dwarf].startingWorkers}}, elves {{peoples.peoples[id=elf].startingWorkers}}, halflings {{peoples.peoples[id=halfling].startingWorkers}}, orcs {{peoples.peoples[id=orc].startingWorkers}} — and unrest at {{ports.start.unrest}}. A printed settlement's figures come from its rank instead, and its card says them.
 
 ## Building tiles
 

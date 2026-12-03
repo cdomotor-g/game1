@@ -1005,6 +1005,7 @@ table(
   say(`Every price is a place along the commodity's own printed row (the table of six prices earlier in this annex), and the figure is what that place lands on.`);
   say(`A harbour's berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on. A settlement with no harbour has no berth.`);
   say(`What a settlement starts with on its mini-map is read off its rank: ${Object.entries(P.start.populationByRank).map(([r, n]) => `a ${r} ${n} mouths`).join(', ')}, and unrest ${P.start.unrest}.`);
+  say(`A player's own town takes the blank ${P.homeTown.cardCode} ${P.homeTown.name} card, one for each player, and starts at its people's starting workers: ${read('peoples.json').peoples.map((x) => `${x.name} ${x.startingWorkers}`).join(', ')}.`);
   say();
   for (const m of maps) {
     const cards = portCards.filter((p) => p.map === m);
