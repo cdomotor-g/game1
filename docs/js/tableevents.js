@@ -300,15 +300,18 @@
     return true;
   }
 
-  /** Workers taken, and one unrest in that town. A town always keeps one worker. */
+  /** Workers taken (the card's own unrest line adds the unrest). A town always keeps one worker. */
   function pressGang(t, card, fx, ctx) {
     for (const k of ctx.hit) {
-      const town = t.seats[k].town, n = Math.min(fx.value, Math.max(0, town.workers - 1));
+      const town = t.seats[k].town;
+      /* The card's own mitigations: a palisade or a soldier, nobody; an inn, one fewer. */
+      const guarded = E.ownedBuilding(town, 'palisade') || (town.soldiers || []).some((x) => x.n > 0);
+      const want = guarded ? 0 : E.ownedBuilding(town, 'inn') ? fx.value - 1 : fx.value;
+      const n = Math.min(want, Math.max(0, town.workers - 1));
       town.workers -= n;
-      E.raiseUnrest(town, 1);
-      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: ${n} worker${n === 1 ? '' : 's'} taken, +1 unrest.` });
+      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: ${n} worker${n === 1 ? '' : 's'} taken${guarded ? ' - the town was guarded' : ''}.` });
     }
-    ctx.gap(ctx.drawerIndex, 'coastal', `${card.name} names a coastal town; the table has no coast to test, so the drawer's town took it, and the workers do not come back (the card's mitigation is not played).`);
+    ctx.gap(ctx.drawerIndex, 'coastal', `${card.name} names a coastal town; every town here has shallow water, so the drawer's took it. Its palisade, soldier and inn mitigations are played; the d6 for the pressed workers walking home is not.`);
     return true;
   }
 
