@@ -80,7 +80,7 @@
     { "id": "wildfire", "cardCode": "EVT-07", "name": "Wildfire", "category": "disaster", "scope": "local", "copies": 2,
       "text": "Fire runs through the timber.",
       "effects": [
-        { "type": "building", "op": "destroy", "target": "region-timber-buildings", "chance": "d6 4+", "text": "Roll a d6 for every timber building in the region: on 4 or more it burns down." },
+        { "type": "building", "op": "destroy", "target": "region-timber-buildings", "chance": "d6 4+", "text": "Roll a d6 for every timber building in the region: on 4 or more it burns down. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one." },
         { "type": "commodity-loss", "commodity": "logs", "qty": 4, "target": "region-towns", "text": "Every town in the region loses 4 logs." }
       ],
       "mitigations": ["A town with a well or on a water-access tile rolls at 5+ instead."] },
@@ -171,7 +171,7 @@
     { "id": "plague", "cardCode": "EVT-20", "name": "Plague", "category": "social", "scope": "local", "copies": 1,
       "text": "It moves faster than anyone can plan for.",
       "effects": [
-        { "type": "population", "op": "remove-fraction", "value": 0.25, "target": "region-towns", "text": "Every town in the region loses a quarter of its workers." },
+        { "type": "population", "op": "remove-fraction", "value": 0.25, "target": "region-towns", "text": "Every town in the region loses a quarter of its workers, rounded down: a town of three loses nobody." },
         { "type": "effort", "op": "die-step", "value": -1, "target": "region-workers", "rounds": 2, "text": "Workers in the region roll one die step lower for two rounds." }
       ],
       "mitigations": ["A town holding a Healing Draught spends it to ignore this card entirely."] },
@@ -370,7 +370,7 @@
     { "id": "boom-town", "cardCode": "EVT-51", "name": "Boom Town", "category": "market", "scope": "local", "copies": 2,
       "text": "A strike is announced, the road fills with hopefuls, and a village of forty becomes a town of four hundred in a month.",
       "effects": [
-        { "type": "population", "op": "add", "value": 2, "target": "region-largest-town", "text": "The largest town in the region gains 2 workers." },
+        { "type": "population", "op": "add", "value": 2, "target": "region-largest-town", "text": "The largest town in the region gains 2 workers at the end of the round, into empty beds only: a full town gains nobody." },
         { "type": "price", "op": "band", "value": 2, "family": "food", "target": "region", "text": "Food and drink in that region jump two bands. Everyone has to eat and nobody planted anything." },
         { "type": "unrest", "op": "add", "value": 1, "target": "region-towns", "text": "Every town in the region gains 1 unrest." }
       ],

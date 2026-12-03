@@ -73,6 +73,7 @@
   <label>How long a day lasts <select id="s-day"></select></label>
   <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Your trader can only trade at a place where somebody has built a market"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
+  <label title="Your town is played by a computer player too, and the days run on by themselves; walk about and watch"><input type="checkbox" id="s-watch"> Only computer players: watch them play</label>
   <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. Your game is kept in this browser.</p>
   <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
 </div></div>
@@ -113,13 +114,19 @@
   for (const [label, v] of [[`${day} minutes (the table's hourglass)`, day], ['15 minutes', 15], ['No hourglass: the day ends when you say', 0]]) $('s-day').append(new Option(label, v));
   const saved = loadSaved();
   if (saved) { $('s-load').hidden = false; $('s-load').textContent = `Carry on (${saved.name}, round ${saved.round || '?'})`; }
-  $('s-new').onclick = () => begin({ seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), moves: [] });
+  /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
+  const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0 }); };
+  $('s-new').onclick = () => {
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), moves: [] };
+    begin($('s-watch').checked ? watcher(g) : g);
+  };
   $('s-load').onclick = () => begin(saved);
   const params = new URLSearchParams(location.search);
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    setTimeout(() => begin({ seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1'), moves: [] }));
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1'), moves: [] };
+    setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
 
   function begin(g) {
@@ -132,19 +139,23 @@
   }
 
   /* ---- the computer players: every move a Table move, kept with yours */
-  const bots = () => t.seats.map((s, i) => i).filter((i) => i > 0);
+  const bots = () => t.seats.map((s, i) => i).filter((i) => i > 0 || game.watch);
   function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); return r.ok; }
+  const record = (i) => (a) => game.moves.push({ s: i, a });
+  /* Each morning, before its work: the cards put to it answered and its trader seen to (docs/js/bots.js). */
+  const choresDone = new Map();
   /** One move for seat i, when its figure has got where it was going. Returns false when it has passed. */
   function botStep(i, holdPass) {
     const s = t.seats[i];
     if (t.phase !== 'actions' || s.done) return false;
+    if (choresDone.get(i) !== t.round) { choresDone.set(i, t.round); if (Bots.answerCards(T, t, i, record(i)) + Bots.traderMoves(T, t, i, record(i))) return true; }
     const made = Bots.step(s.town, (a) => botMove(i, a));
-    if (!made && !holdPass) botMove(i, { kind: 'pass' });
+    if (!made && !holdPass) { Bots.answerCards(T, t, i, record(i)); botMove(i, { kind: 'pass' }); }
     return made;
   }
   /* Back from being away, you are still "away" to the table until your first
      move; the others keep their pass until then, so the day is not ended under you. */
-  const holding = () => t.seats[0].away && !t.seats[0].live;
+  const holding = () => !game.watch && t.seats[0].away && !t.seats[0].live;
   /** Everybody else finishes their day at once (you ended yours, or went away). */
   function finishBots() { const round = t.round; for (const i of bots()) { let g = 0; while (t.phase === 'actions' && t.round === round && !t.seats[i].done && g++ < 80) botStep(i); } }
   const walking = new Map();
@@ -163,10 +174,14 @@
       walking.delete(i);
     }
     if (moved) { game.round = t.round; save(); view.refresh(); hud(); if (open && open.kind === 'stall') show(open); }
+    /* Watching: the last computer player's pass turned the night by itself. */
+    if (game.watch && (t.round !== watchFrom.round || t.phase !== 'actions')) { dayOver = true; view.sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
   }
+  let watchFrom = { round: 0, from: 0, fromT: 0 };
 
   /* ---- moves: every one is a Table move, and the engine says yes or no */
   function act(a) {
+    if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
     const r = T.act(t, 0, a);
     if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); }
     toast(r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.'), !r.ok);
@@ -185,16 +200,16 @@
   function hud() {
     const s = t.seats[0], tw = s.town, sc = E.score(tw);
     const glass = game.dayMinutes ? Math.max(0, 1 - (Date.now() - dayStart) / (game.dayMinutes * 60000)) : null;
-    $('bar').innerHTML = `<span><b>Round ${t.round}</b> · ${t.phase === 'actions' ? 'day' : 'night'}</span>` +
+    $('bar').innerHTML = (game.watch ? `<span title="Every town is a computer player's; walk about and watch"><b>Watching</b> ${esc(s.name)}'s town</span>` : '') + `<span><b>Round ${t.round}</b> · ${t.phase === 'actions' ? 'day' : 'night'}</span>` +
       `<span title="Hours of effort left today, of what the labour roll gave">hours <b>${E.remainingEffort(tw)}</b>/${tw.effort}</span>` +
       `<span>coin <b>${money(tw.coin)}</b></span>` +
       `<span title="Workers, and the beds the town has for them">workers <b>${tw.workers}</b>/${E.bedsOf(tw)}</span>` +
       `<span title="Unrest: at the riot line workers roll a d4">unrest <b>${tw.unrest}</b></span>` +
       `<span>score <b>${sc.total}</b></span>` +
       (glass !== null ? `<span class="glass" title="The hourglass: when the sand runs out the day ends"><i style="width:${Math.round(glass * 100)}%"></i></span>` : '') +
-      `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end">End the day</button>`;
-    $('b-end').onclick = () => endDay(false);
-    $('b-away').onclick = () => show({ kind: 'orders' });
+      (game.watch ? '' : `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end">End the day</button>`);
+    if ($('b-end')) $('b-end').onclick = () => endDay(false);
+    if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     $('awaybar').style.display = s.away ? 'block' : 'none';
     const others = t.seats.slice(1).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
@@ -321,15 +336,25 @@
   function use() { const here = view && view.inReach(); if (here) show(here); }
 
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
+  let autoMorning = true, nightTimer = 0;
   function nightSheet(title, from, fromT) {
     const tw = t.seats[0].town;
     const lines = tw.log.slice(from).filter((l) => !/^Passed/.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
     const table = t.log.slice(fromT).filter((l) => !/turns /.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
-    $('nightsheet').innerHTML = `<h2 style="margin:0">${title}</h2><ul>${lines.concat(table).join('') || '<li>A quiet night.</li>'}</ul>` +
-      (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${x.total}`).join(', ')}</p><button id="n-new">Start another</button>` : '<button class="go" id="n-day">Morning</button>');
+    /* watching, every town's night is the news, not only seat 0's */
+    const asked = new Set(D.raw.events.cards.filter((c) => (c.effects || []).some((fx) => fx.type === 'choice') || c.id === 'dragons-tithe').map((c) => `${c.name}: `));
+    const news = (text) => /Loaded a|Trader home|: Sold|Trader reaches/.test(text) || [...asked].some((n) => text.startsWith(n));
+    const others = game.watch ? t.seats.slice(1).flatMap((x) => x.town.log.filter((l) => l.round >= watchFrom.round && news(l.text)).map((l) => `<li><b>${esc(x.name)}:</b> ${esc(l.text)}</li>`)) : [];
+    $('nightsheet').innerHTML = `<h2 style="margin:0">${title}</h2><ul>${lines.concat(others, table).join('') || '<li>A quiet night.</li>'}</ul>` +
+      (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${x.total}`).join(', ')}</p><button id="n-new">Start another</button>` : '<button class="go" id="n-day">Morning</button>') +
+      (game.watch && t.phase !== 'over' ? ` <label class="key"><input type="checkbox" id="n-auto" ${autoMorning ? 'checked' : ''}> morning comes by itself</label>` : '');
     $('night').style.display = 'flex';
     view.refresh(); hud();
-    if ($('n-day')) $('n-day').onclick = () => { $('night').style.display = 'none'; dawn(); };
+    const morning = () => { clearTimeout(nightTimer); $('night').style.display = 'none'; dawn(); };
+    if ($('n-day')) $('n-day').onclick = morning;
+    if ($('n-auto')) $('n-auto').onchange = (e) => { autoMorning = e.target.checked; clearTimeout(nightTimer); if (autoMorning) nightTimer = setTimeout(morning, 4000); };
+    clearTimeout(nightTimer);
+    if (game.watch && autoMorning && $('n-day')) nightTimer = setTimeout(morning, 4000);
     if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
   }
   function endDay(timeUp) {
@@ -369,9 +394,13 @@
     }, 900);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots };
+  window.WorldPage = { table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick };
 
-  function dawn() { dayOver = false; dayStart = Date.now(); view.sky('day'); view.refresh(); hud(); if ((t.choices || []).some((c) => c.seat === 0)) show({ kind: 'choices' }); }
+  function dawn() {
+    dayOver = false; dayStart = Date.now(); view.sky('day'); view.refresh(); hud();
+    watchFrom = { round: t.round, from: t.seats[0].town.log.length, fromT: t.log.length };
+    if (!game.watch && (t.choices || []).some((c) => c.seat === 0)) show({ kind: 'choices' });
+  }
 
   /* ---- keys, the pad, the prompt, the hourglass */
   addEventListener('keydown', (e) => {

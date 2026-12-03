@@ -147,22 +147,139 @@
     }
   }
 
+  /* ------------------------------------------------------------ cards (R-92) */
+
+  const coinIn = (text) => { const m = /(\d+) coin/.exec(text || ''); return m ? Number(m[1]) : 0; };
+  const reserve = 40; /* the coin a bot keeps for a tool, as wants() does */
+
   /**
-   * A whole day for seat i at a table, made at once: every move through
-   * Table.act, then a pass. `record(action)` is told about each move the table
-   * accepted or refused, so a game kept as its moves can play it again.
-   * Returns the number of moves made.
+   * How a bot answers a card put to it, as a branch number, or null to leave it
+   * (a forced choice then lapses the R-83 way, an offer as a pass). One fixed
+   * rule (R-92): take an offer the town can pay for when it is short of what the
+   * card gives; pass otherwise. A forced choice takes the first branch the town
+   * can pay for - Law 10.2.6 read as R-83 settled it - so a bot answers it out
+   * loud rather than letting it lapse, and the answer is the same.
+   */
+  function answer(t, i, c) {
+    const s = t.seats[i], town = s.town;
+    const card = D.raw.events.cards.find((x) => x.id === c.card);
+    if (!card) return null;
+    if (c.forced) {
+      if (card.id === 'frame-breakers') {
+        if (town.coin >= 10 * town.unrest) return 1;
+        return town.coin >= 20 ? 2 : null; /* worse than paying nothing, and still the first branch it can pay for */
+      }
+      return 1; /* concede the border, pay the tithe: both always payable */
+    }
+    const pass = (card.effects.find((fx) => fx.type === 'choice').branches || [0, 0]).length;
+    const hungry = foodHeld(town) < foodNeeded(town) * 2;
+    const spareBeds = E.bedsOf(town) - town.workers - (town.arriving || 0);
+    const take = (() => {
+      switch (card.id) {
+        case 'boar-in-the-fields': return hungry && E.remainingEffort(town) >= 3;
+        case 'migrants': return spareBeds >= 2 && (town.stock.grain || 0) >= 4;
+        case 'mercenaries-for-hire': return town.coin >= 50 + reserve && (t.lairs || []).some((l) => l.place === s.place);
+        case 'master-craftsman': return town.coin >= 30 + reserve && !town.specialists.length && town.workers >= 3;
+        case 'smuggling-ring': return town.coin < reserve && town.unrest === 0 && Object.keys(town.stock).length > 0;
+        case 'wandering-wizard': return (town.stock['mana-crystal'] || 0) > 0 && !(town.items || []).length;
+        case 'mead-run': return (town.stock.mead || 0) + (town.stock.ale || 0) > 0;
+        case 'green-man': return !E.ownedBuilding(town, 'inn') && town.coin >= coinIn(card.effects[0].text) + reserve;
+        default: return false; /* a ship or an airship's contract: a bot has neither */
+      }
+    })();
+    return take ? 1 : pass;
+  }
+
+  /** Every card waiting on seat i, answered through `act`. Returns the number answered. */
+  function answerCards(T, t, i, record) {
+    let n = 0;
+    for (const c of (t.choices || []).filter((x) => x.seat === i)) {
+      const pick = answer(t, i, c);
+      if (pick === null) continue;
+      const a = { kind: 'choose', id: c.id, pick };
+      T.act(t, i, a); if (record) record(a); n++;
+    }
+    return n;
+  }
+
+  /* ------------------------------------------------------------ a trader */
+
+  /**
+   * Where a bot sends a trader, if anywhere: one fixed rule. A light, dear good
+   * (the dearest per kilogram it holds) that the far board prices at half as
+   * much again as the home board - or any price at all, when the town has no
+   * market of its own to sell it in - carried by a porter as far as the porter's
+   * back allows, from a town of three workers or more with no unrest (so the
+   * trader is never the town's last spare hand, R-90), food for a round left
+   * behind it, and a market at the far end. Everything it reads is on the
+   * table: both boards, its own stockpile.
+   */
+  function tripPlan(T, t, i) {
+    const s = t.seats[i], town = s.town;
+    if (town.trader || town.workers < 3 || town.unrest > 0) return null;
+    const mode = D.raw.transport.modes.find((m) => m.id === 'porter');
+    if (!mode || (mode.packaging || []).some((p) => (town.stock[p.commodity] || 0) < p.qty)) return null;
+    const meal = D.raw.transport.trader.meal, perMeal = D.raw.transport.trader.daysPerMeal;
+    for (const r of D.raw.places.routes.filter((x) => x.between.includes(s.place))) {
+      const to = r.between.find((x) => x !== s.place);
+      if (!t.markets[to] || !t.seats.some((x) => x.place === to && E.ownedBuilding(x.town, 'market'))) continue;
+      const legs = T.legsFor(r.id, mode.id, s.place, T.roadsOf(t, r.id));
+      if (!legs) continue;
+      const meals = Math.ceil((2 * legs) / perMeal);
+      if ((town.stock[meal] || 0) < meals + foodNeeded(town)) continue;
+      const wrap = (mode.packaging || []).reduce((n, p) => n + p.qty * D.byId.commodity.get(p.commodity).massKg, 0);
+      const room = mode.capacity - wrap - meals * D.byId.commodity.get(meal).massKg;
+      const goods = Object.keys(town.stock).filter((id) => town.stock[id] > 0).map((id) => D.byId.commodity.get(id)).filter((c) => c && c.massKg > 0 && c.massKg <= room && c.category !== 'container')
+        .map((c) => {
+          /* a town with no market of its own cannot sell at home at all */
+          const home = E.ownedBuilding(town, 'market') ? E.priceOf({ market: t.markets[s.place] }, c.id).base : 0;
+          const far = E.priceOf({ market: t.markets[to] }, c.id).base;
+          return { c, home, far };
+        })
+        .filter((g) => g.far * 2 >= g.home * 3 && g.far / g.c.massKg >= 2)
+        .sort((a, b) => b.far / b.c.massKg - a.far / a.c.massKg);
+      const g = goods[0];
+      if (!g) continue;
+      const keep = g.c.category === 'food' ? foodNeeded(town) : 0;
+      const qty = Math.min(Math.floor(room / g.c.massKg), (town.stock[g.c.id] || 0) - keep - (g.c.id === meal ? meals : 0));
+      if (qty < 2) continue;
+      return { kind: 'trip', to, mode: mode.id, load: { [g.c.id]: qty } };
+    }
+    return null;
+  }
+
+  /** A trader at the far place sells its whole pack there and sets off home. */
+  function traderMoves(T, t, i, record) {
+    const town = t.seats[i].town, tr = town.trader;
+    let n = 0;
+    const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
+    if (tr && tr.at !== null) {
+      for (const [id, q] of Object.entries(tr.pack.stock)) if (q > 0) go({ kind: 'sell', id, qty: q, at: tr.at });
+      go({ kind: 'return' });
+    } else if (!tr && E.remainingEffort(town) >= 2) {
+      const plan = tripPlan(T, t, i);
+      if (plan) go(plan);
+    }
+    return n;
+  }
+
+  /**
+   * A whole day for seat i at a table, made at once: cards answered, a trader
+   * sent or brought home, every move through Table.act, then a pass.
+   * `record(action)` is told about each move the table accepted or refused, so
+   * a game kept as its moves can play it again. Returns the number of moves made.
    */
   function playDay(T, t, i, record) {
     const s = t.seats[i];
     let n = 0;
+    if (t.phase === 'actions' && !s.done) n += answerCards(T, t, i, record) + traderMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; });
       if (!made) break;
     }
-    if (t.phase === 'actions' && !s.done) { T.act(t, i, { kind: 'pass' }); if (record) record({ kind: 'pass' }); }
+    if (t.phase === 'actions' && !s.done) { n += answerCards(T, t, i, record); T.act(t, i, { kind: 'pass' }); if (record) record({ kind: 'pass' }); }
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, playDay };
+  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, tripPlan, traderMoves, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

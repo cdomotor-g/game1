@@ -42,7 +42,7 @@
     <text x="50" y="495" font-size="18" >Local: Applies to one region of the board - roll for</text>
     <text x="50" y="517" font-size="18" >the region.</text>
     <text x="50" y="539" font-size="18" >Every town in the region loses a quarter of its</text>
-    <text x="50" y="561" font-size="18" >workers.</text>
+    <text x="50" y="561" font-size="18" >workers, rounded down: a town of three loses nobody.</text>
     <text x="50" y="583" font-size="18" >Workers in the region roll one die step lower for two</text>
     <text x="50" y="605" font-size="18" >rounds.</text>
   </g>

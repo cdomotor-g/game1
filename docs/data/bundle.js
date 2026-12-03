@@ -839,7 +839,8 @@ window.GAME_DATA = {
         "logs": 2,
         "grain": 20,
         "water": 1,
-        "barrel": 1
+        "barrel": 1,
+        "sack": 2
       },
       "specialistUpkeep": 1,
       "refillPerRound": 1,
@@ -8483,7 +8484,7 @@ window.GAME_DATA = {
             "op": "destroy",
             "target": "region-timber-buildings",
             "chance": "d6 4+",
-            "text": "Roll a d6 for every timber building in the region: on 4 or more it burns down."
+            "text": "Roll a d6 for every timber building in the region: on 4 or more it burns down. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one."
           },
           {
             "type": "commodity-loss",
@@ -8883,7 +8884,7 @@ window.GAME_DATA = {
             "op": "remove-fraction",
             "value": 0.25,
             "target": "region-towns",
-            "text": "Every town in the region loses a quarter of its workers."
+            "text": "Every town in the region loses a quarter of its workers, rounded down: a town of three loses nobody."
           },
           {
             "type": "effort",
@@ -9721,7 +9722,7 @@ window.GAME_DATA = {
             "op": "add",
             "value": 2,
             "target": "region-largest-town",
-            "text": "The largest town in the region gains 2 workers."
+            "text": "The largest town in the region gains 2 workers at the end of the round, into empty beds only: a full town gains nobody."
           },
           {
             "type": "price",

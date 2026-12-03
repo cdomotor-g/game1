@@ -58,7 +58,7 @@
       "clearedByFeast": 2,
       "clearUnrest": "Feeding a town fully in a later round removes 1 unrest; a feast (2 food per worker) removes 2."
     },
-    "startingStock": { "logs": 2, "grain": 20, "water": 1, "barrel": 1 },
+    "startingStock": { "logs": 2, "grain": 20, "water": 1, "barrel": 1, "sack": 2 },
     "specialistUpkeep": 1,
     "refillPerRound": 1,
     "refill$note": "P-34, adopted: at the end of a round in which the town ate in full, this many empty beds fill. A bed is empty when a card, sickness or hunger took its worker; new housing still fills all its beds at once at the end of the round it is finished.",

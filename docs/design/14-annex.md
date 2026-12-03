@@ -1543,7 +1543,7 @@ the build if an effect ever loses its sentence.
 | EVT-04 | Storms at Sea | weather | global | 2 | No ship or barge moves for one round. Every ship at sea loses half the cargo tokens aboard it. |
 | EVT-05 | Flood | disaster | local | 2 | Every crop growing on a farm in the region is destroyed. Every building on a river hex in the region stops for one round. Silt: a small consolation. |
 | EVT-06 | Earthquake | disaster | local | 1 | Halve the build track - the building stops until it is repaired. Nothing crosses a mountain hex for two rounds. |
-| EVT-07 | Wildfire | disaster | local | 2 | Roll a d6 for every timber building in the region: on 4 or more it burns down. Every town in the region loses 4 logs. |
+| EVT-07 | Wildfire | disaster | local | 2 | Roll a d6 for every timber building in the region: on 4 or more it burns down. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one. Every town in the region loses 4 logs. |
 | EVT-08 | Mine Collapse | disaster | targeted | 2 | One of your mines stops for two rounds while the gallery is dug out. One worker is lost. |
 | EVT-09 | Warehouse Heist | crime | targeted | 3 | Lose half the contents of one warehouse, owner's choice of which items. |
 | EVT-10 | Caravan Robbery | crime | targeted | 2 | The highest-value cargo token in transit by road is taken. |
@@ -1556,7 +1556,7 @@ the build if an effect ever loses its sentence.
 | EVT-17 | Raiders | crime | targeted | 3 | Raiders, strength 3, attack one of the leader's towns. If the defence fails, that town loses a quarter of everything in it. |
 | EVT-18 | Border Dispute | conflict | global | 2 | **Concede:** Lose a tenth of the stock in one of your towns. **Contest:** Both players roll 2 combat dice. The loser gives the winner one tile's worth of infrastructure. |
 | EVT-19 | Mercenaries for Hire | conflict | offer | 2 | **Hire (50 coin):** Two soldiers join you for three rounds, then they leave. **Pass:** nothing happens. |
-| EVT-20 | Plague | social | local | 1 | Every town in the region loses a quarter of its workers. Workers in the region roll one die step lower for two rounds. |
+| EVT-20 | Plague | social | local | 1 | Every town in the region loses a quarter of its workers, rounded down: a town of three loses nobody. Workers in the region roll one die step lower for two rounds. |
 | EVT-21 | Migrants | social | offer | 3 | **Take them in:** Two workers join a town of yours that has housing and 4 food to spare. **Turn them away:** Gain 1 unrest. |
 | EVT-22 | Strike | social | targeted | 2 | Any town of yours with 1 or more unrest produces half its effort for one round. |
 | EVT-23 | Festival | social | global | 2 | Drink goes up two bands. Luxuries go up one band. Every town that can serve a drink loses 1 unrest. |
@@ -1587,7 +1587,7 @@ the build if an effect ever loses its sentence.
 | EVT-48 | The Sign of the Green Man | social | offer | 2 | Buy it for 70 coin: place an inn, free of build cost and build time, on any road or route tile you have travelled, inside or outside a town. It is yours, it earns like any inn, and other players may use it at your price. |
 | EVT-49 | The Mead Run | market | offer | 2 | Sell any quantity of mead or ale this round at double the current band, to the board, from any town connected to a route - no market building needed. Afterwards the cellars are full and the price falls a band. |
 | EVT-50 | Ley Drought | arcane | global | 2 | Every town loses 1 mana crystal. Every spell costs 1 extra mana for 2 rounds, and mana veins yield nothing. |
-| EVT-51 | Boom Town | market | local | 2 | The largest town in the region gains 2 workers. Food and drink in that region jump two bands. Everyone has to eat and nobody planted anything. Every town in the region gains 1 unrest. |
+| EVT-51 | Boom Town | market | local | 2 | The largest town in the region gains 2 workers at the end of the round, into empty beds only: a full town gains nobody. Food and drink in that region jump two bands. Everyone has to eat and nobody planted anything. Every town in the region gains 1 unrest. |
 | EVT-52 | The Frame-Breakers | industry | global | 2 | Every town holding 1+ unrest loses its best tool: broken, not worn. A town with none is walked past. **Settle the rate:** Pay 10 coin per unrest in that town. The unrest clears and the tool is spared. **Send for soldiers:** 20 coin to quarter them, the tool goes anyway, and the town gains 1 more unrest. |
 
 96 cards. In the Events phase, the first player turns the round's first card, then every other player turns one in turn order, and all resolve before the Labour Roll. A global card turned after the round's first is laid on the discard pile unresolved and another is turned, so a table meets one global card a round however many sit at it.

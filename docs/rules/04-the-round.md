@@ -84,9 +84,9 @@ Three things to hold onto while you play:
 
 In a game played over days you need not come to the table every day. Leave **standing orders** for your town: three lists, and nothing else.
 
-- **Buy** a commodity at your town's market, up to a number held, at no more than a price.
+- **Buy** a commodity at your town's market, up to a number held, while the price on the board is no more than yours. You pay the board's price with the spread on top, as any buyer does.
 - **Work** jobs, in the order you write them, round and round while the hours last.
-- **Sell** a commodity, down to a number kept, at no less than a price.
+- **Sell** a commodity, down to a number kept, while the price on the board is no less than yours.
 
 You write every number in them. On a day you make no move, your town keeps its hours until **dusk**, and then plays its orders — buy, work, sell, in that order — through the same rules as any move. Come back before dusk and the hours are yours to spend. At a table, dusk is when every player present has finished or the sand runs out; in a game whose day is a calendar day, it is the end of the day. Whatever the night brings, a town on orders takes: cards, spoil, hunger and unrest hit it exactly as they hit a town played by hand. Writing or changing your orders is not a move for dusk; it is one for the safety net.
 

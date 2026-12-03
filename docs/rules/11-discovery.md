@@ -79,6 +79,8 @@ A discovery roll that turns up a living thing hands it to the **encounter board*
 
 A monster left on its hex is a **lair**. It attacks any party that ends a leg there, and event cards may move it. The wild accumulates.
 
+**A trader alone.** A porter, a carter or any worker sent with cargo is not a party. Met by a monster, it fights one exchange at strength 0 on its two dice; if it loses, the monster scatters {{pct:rules.conflict.lootFraction}} of the cargo, the dearest token first, and goes on its way. That is the road's cost, and a cheap cargo is the way to risk little. An **escort** — a soldier, or a hireling from an inn — turns the monster away before the fight begins, as it turns a thief away, and eats every round of the journey for it.
+
 {{fig:plate:character-chr-17|margin|A stranger off the character deck, run by the player to the left.}}
 
 A stranger dealt from the character deck is a character like any other, run by the player to the left for the length of the encounter. What they want of you is theirs to say.

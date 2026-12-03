@@ -34,7 +34,7 @@ A card carries its name, its category, its **scope**, a line of story, and then 
 - **A card that names a region** — a wolf pack in it, a fever through it — hits one of the board's land regions; a sea is never one. Number the land regions the board names in alphabetical order and roll the discovery d20, rolling again on a number above the count. A board with more than twenty land regions, the Mediterranean among them, rolls the survey d6 beside it: on a 4, 5 or 6, add twenty to the d20.
 - **A targeted card** hits the player who drew it — except a crime card, which hits the leader whoever drew it.
 - **An offer** is a chance rather than a blow. The player who drew it decides first; if they pass, it goes round the table in turn order until somebody takes it or everyone has passed.
-- **A choice** on a card names its branches. The player the card hits picks one and does what that branch says.
+- **A choice** on a card names its branches. The player the card hits picks one and does what that branch says. A choice is not an offer and never goes round the table. One left unanswered at nightfall takes the first branch the card prints that the town can pay for; a town that can pay for none takes what the card does to a town that does nothing.
 
 **The leader** is the player whose V columns read highest the moment the card is turned; a tie goes to the fuller purse, then to the first player. Every score is on the table in front of its player, so nobody has to count — see [The game](01-the-game.md).
 
@@ -64,6 +64,8 @@ Cards do one or more of these, and each card's sentences say which:
 - widen or shrink the monster bands of the discovery tables.
 
 A price move from a card is taken in the Events phase and written in the ledger's move box like any other ([Trade and the market](09-trade-and-the-market.md)). A fight from a card is run on the encounter board like any other ([Monsters and battle](12-battle.md)). A widened or shrunk monster band is applied to every discovery roll while the card stands ([Discovery and encounters](11-discovery.md)).
+
+A monster a card leaves standing — a wolf pack in a region, a dragon on a mountain — is a **lair** ([Discovery and encounters](11-discovery.md)). A pack lairs on the first hex of a road out of the place the card hit; where more than one road leaves it, roll among them. A dragon lairs on a mountain hex that a road crosses, rolled among them; where no road crosses a mountain, it settles beyond the roads, and nobody meets it unless they go looking. A lair stays until it is killed. Soldiers in the place beside it go out to it every morning, one exchange a morning, and one exchange won kills it.
 
 ## Categories
 

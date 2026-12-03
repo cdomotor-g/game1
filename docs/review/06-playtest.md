@@ -417,25 +417,25 @@ The twin now plays every region and global card: the disasters, sickness, the mo
 
 ### R-83 · A card that asks a player to choose, and nobody answers
 
-**Severity** unclear · **Where** Law 10.2.6, *Offers*; Events: Border Dispute, The Frame-Breakers, The Dragon's Tithe · **Status** Open
+**Severity** unclear · **Where** Law 10.2.6, *Offers*; Events: Border Dispute, The Frame-Breakers, The Dragon's Tithe · **Status** Corrected · the designer chose the twin's reading on 2026-12-03: Book I, *Events*, *Reading a card*
 
 **In the twin.** Three cards that are not offers still ask a player to choose: concede or contest, settle the rate or send for soldiers, pay the tithe or refuse it. Law 10.2.6 says an offer left unanswered is a pass, and a pass goes round the table; none of these can go round the table, and none has a branch that is a pass. The twin takes the branch the card prints **first** that the town can pay for: concede, settle the rate, pay. A Frame-Breakers town that can pay for neither loses its best tool. So an absent player is never sent a dragon for being away, but always loses a tenth of their stock to a border dispute. The chapter should say which branch an unanswered choice takes, or that a card with a choice is always a pass-or-take card.
 
 ### R-84 · A trader on the road meets monsters now, and fights them alone
 
-**Severity** balance · **Where** Law 11.1, *The roll*; Law 11.4, *Running an encounter*; Law 12, *Fighting other players* · **Status** Open
+**Severity** balance · **Where** Law 11.1, *The roll*; Law 11.4, *Running an encounter*; Law 12, *Fighting other players* · **Status** Corrected · the designer chose "the cost stands, an escort buys it off" on 2026-12-03: Book I, *Discovery and encounters*, *A trader alone*. The twin sends no escort yet
 
 **In the twin.** Blood Moon and the Quiet Season move the monster band of every discovery table, so for them to do anything the twin had to roll for discovery. It rolls where a trader's leg ends on the road, on the hex's own table or the road table, with the band moved by any card standing and shrunk by 2 on the hexes next to a place. It plays only the monster band; merchants, travellers, traces, caves, omens, hazards and hoards are passed by, and so are bandits, which print no number the twin can read. A monster fights the trader for one exchange. A trader is a worker, so it brings strength 0 and its two dice; it almost always loses, and the monster scatters {{pct:rules.conflict.lootFraction}} of the pack, dearest first. On the Vale road a leg that ends in the wood meets a monster one time in four, more under a Blood Moon. That is a real cost on every trip, and nothing in Book I says whether a porter with a pack is meant to carry it. Two ways through: a trader may always withdraw from a monster, as a lantern lets a party do under a Blood Moon; or the cost stands, and an escort (a soldier, a hireling) is how a town buys it off.
 
 ### R-85 · Where a card puts a monster that stays
 
-**Severity** unclear · **Where** Law 11.4, a lair; Events: Wolf Pack, Dragon Sighting · **Status** Open
+**Severity** unclear · **Where** Law 11.4, a lair; Events: Wolf Pack, Dragon Sighting · **Status** Corrected · the designer kept the road-hex lair until the map lands, 2026-12-03: Book I, *Events*, *What a card can do*. Whether a pack attacks the town again is still open
 
 **In the twin.** A Wolf Pack goes "in the region" and stays until killed; a dragon settles on a mountain hex. The twin has no map, only routes laid hex by hex, so a pack lairs on the road hex next to the place the card rolled, and a dragon on a mountain hex of a road, rolled. The Vale road crosses no mountain, so the dragon settles beyond the roads, where nobody goes. A lair falls on any trader whose leg ends on its hex, and soldiers at the place go out to the pack every morning until one of them wins an exchange; one exchange won kills it, as the chapter's Open note on bandits does for strength-only foes. A pasture's sheep are spared only when soldiers win; the twin plays no hero in the town, so "any soldier or hero" is soldiers. Whether a pack attacks the town again while it lairs, and how a region is drawn, wait for the map (R-22, P-12).
 
 ### R-86 · A card that brings or burns people, against the beds
 
-**Severity** unclear · **Where** Law 7.1.1 and 7.1.1A, *Workers*; Events: Boom Town, Wildfire, Plague · **Status** Open
+**Severity** unclear · **Where** Law 7.1.1 and 7.1.1A, *Workers*; Events: Boom Town, Wildfire, Plague · **Status** Corrected · the twin's reading written into each card's sentence, 2026-12-03
 
 **In the twin.** Three cards meet the rule that no town holds more workers than its beds. Boom Town "gains 2 workers": the twin brings them into empty beds only, at the end of the round, the way migrants and new housing come, so a full town gains nobody. Wildfire burns a hut or a timber house: the twin takes its beds away, and a worker with nowhere to sleep leaves (a town always keeps one). Plague takes "a quarter" of a town's workers: the twin rounds down, so a town of two or three loses nobody, where a thief's fraction of cargo rounds up (Law 10.2.10). Since P-34 an empty bed fills again one a round in a fed town, so a plague costs a few rounds of labour and a fire costs the house. Each card's sentence should say which of these it means.
 
@@ -447,7 +447,7 @@ The trip that paid was the one the earlier games found: five arcane herbs, forag
 
 ### R-88 · A new town cannot send a trader: it has no sacks
 
-**Severity** unclear · **Where** Law 9.7.4.2, *Packaging*; Law 3, *Setting up*; Law 9.7.2, the modes · **Status** Open
+**Severity** unclear · **Where** Law 9.7.4.2, *Packaging*; Law 3, *Setting up*; Law 9.7.2, the modes · **Status** Corrected · the designer chose two sacks in the starting stock, 2026-12-03: Book I, *Setting up*
 
 **In play.** Every mode needs crates or sacks from the stockpile (Law 9.7.4.2): a porter two sacks, a cart two sacks and two crates. No town starts with either. A sack is made at a weaver, which costs lumber and stone and twelve build points, and a crate at a carpenter. The only other way is to buy them at your own market, and a market sells nothing until somebody has traded the good there (R-40, P-19): the player built a market in round 6, asked it for sacks in round 10, and the first sale seated the line and rolled six. So the earliest a town can send a trader is the round after it finishes a market, and only if it thinks to ask the board for a good it has never seen. Either the starting stock carries two sacks, or setting up says the packaging a first trader needs is borrowed from the bank, or the chapter says plainly that trade begins at the market.
 
@@ -465,12 +465,37 @@ The trip that paid was the one the earlier games found: five arcane herbs, forag
 
 ### R-91 · A standing order's price is the board's, and the town pays more
 
-**Severity** unclear · **Where** Law 4.5.5.1.1, *Away from the table* · **Status** Open
+**Severity** unclear · **Where** Law 4.5.5.1.1, *Away from the table* · **Status** Corrected · the designer chose the board's price, 2026-12-03: Book I, *The round*, *Away from the table*
 
 **In play.** The player left orders to buy grain "up to 4 at 12 or less" and went away for three days. The board stood at about 7, so the order bought, and paid 28 coin for 3 grain: the buy spread on top of the board's price. Law 4.5.5.1.1 says "at no more than a price" and does not say whether that is the price on the board or the price paid. The twin reads the board (the figure a player sees), which is the easier one to write an order against, and the chapter should say so. Otherwise orders worked as P-33 meant them to: nothing happened until dusk, the order bought, foraged and felled, the trader came home on the second night and paid its toll out of the pack, and the first move back cleared "away".
 
 ### R-92 · The computer players never answer a card, and still win
 
-**Severity** nit (the twin) · **Where** design note 17, *Players you can meet*; Law 10.2.6, *Offers*; R-83 · **Status** Open
+**Severity** nit (the twin) · **Where** design note 17, *Players you can meet*; Law 10.2.6, *Offers*; R-83 · **Status** Corrected · the computer players answer cards by that one rule from game 9 (`docs/js/bots.js`, `answer`)
 
 **In play.** The computer players play the simulator's strategy, which was written before the cards asked anybody anything. Every offer or choice put to them lapsed at nightfall, twenty-two in the game, so they took every forced choice's first branch and passed every offer, as R-83's reading has it. Their order of building is the simulator's too: four huts before a farm, a farm, then a market. It still beat a player who could answer cards, which says more about the player than about the cards. For step 6, a computer player needs one more fixed rule: take an offer it can pay for when its stock is short of what the card gives, and pass otherwise.
+
+**Since.** The rule is in: a computer player takes an offer it can pay for when it is short of what the card gives, passes otherwise, and answers a forced choice out loud with the first branch it can pay for. One gap is left. A seat that has passed for the day cannot answer anything, so an offer passed to it later the same day still lapses; in game 9 that was five cards of eighty-seven.
+
+## Game 9: nobody at the table
+
+The first game with no player in it, played through the 3D page's new watch mode (`docs/world/?seed=9&watch=1&beside=2&far=1`) and kept in [docs/playtests](../playtests/2026-12-03-game-9.json). Four computer players: Corin Vale, Berga Understone and Sylvae of the Duskmere sharing the Vale's market, Tilly Goodbarrel alone at Saltmarsh Harbour. All 24 rounds, about ten minutes to watch. Tilly won with 15 and 700 coin; the three at the Vale finished on 10, 8 and 5. They answered 87 cards between them and sent three traders, each a porter with a light, dear good: 2 arcane herbs for 34 coin, 8 ember root for 136, 7 arcane herbs for 149. No trader went before round 12, because a trader needs a market at the far end and the first markets were not finished until then. What the cards did to them is below.
+
+### R-93 · Migrants punish a full town, and taking them in with no bed is free
+
+**Severity** exploit · **Where** Law 10.2.6, *Offers*; Events: Migrants; Law 7.1.1 · **Status** Open
+
+**In play.** Migrants offer two workers to a town "that has housing and 4 food to spare", and turning them away costs 1 unrest. A town with no empty bed cannot use them, so for it the card is 1 unrest, and in game 9 it came round five times and cost the Vale's towns five unrest between them, two to Sylvae alone. The twin lets a town with no room choose *Take them in* anyway: nothing happens, and no unrest. The computer players follow their rule and turn them away; a player who has read the twin's log will always take them. One of three things should be written on the card: a town that cannot house them may not take them (so a full town always pays the unrest); a full town turns them away at no cost; or taking them in with no room puts them in the town's unrest as squatters, 1 unrest, the same as turning them away.
+
+### R-94 · An unanswered Frame-Breakers makes a town pay for soldiers it does not want
+
+**Severity** wrong · **Where** Law 10.2.6, the unanswered choice (R-83, settled); Events: The Frame-Breakers · **Status** Open
+
+**In play.** Berga's town held 5 unrest and 45 coin in round 9. *Settle the rate* cost 10 a point, 50 coin, which it could not pay; the first branch it could pay for was *Send for soldiers*, 20 coin, and the card's own sentence for that branch is "the tool goes anyway, and the town gains 1 more unrest". So the town paid 20 coin, lost its axe and gained an unrest, where a town with no coin at all loses only the axe. The rule written in from R-83 takes the first branch the town can pay for; on this card that is a branch strictly worse than paying for nothing. The computer player takes it too, because the rule it follows is the rule. Two ways: an unanswered choice takes the first branch that costs no more than doing nothing, or the Frame-Breakers card's second branch is struck out when it is not chosen out loud.
+
+### R-95 · An entering toll on a trader is always a debt
+
+**Severity** unclear · **Where** Law 8.5, *The toll*; Events: New Tolls; P-27 · **Status** Open
+
+**In play.** Two New Tolls cards stood on the Vale road from round 13. Sylvae's trader paid 40 coin at the gate going out, from the town's purse, and owed 40 more entering the harbour, from the pack. A trader setting out to sell carries goods and no coin, so the pack could pay none of it and the whole toll was owed, settled at home in the next Feeding under P-27. That works, but it means "paid out of the pack" (R-76) is never what happens on the way in: the town pays twice from its purse, once at once and once a day later. Tilly paid 35 coin on 7 herbs that sold for 149, about a quarter of the trip. A player can pack coin with the cargo for it, and the computer players do not; nothing in the chapter tells either to. If a toll on the way in is meant to be paid at home, the chapter should say so; if it is meant to come out of the pack, it should say a trader packs coin for the gates it knows about.
+

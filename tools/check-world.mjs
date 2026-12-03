@@ -40,14 +40,31 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
      this checks that it CAN happen through the table, not that it always does. */
   const t = T.newTable({ seed: 1, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
   let moves = 0, refused = 0;
+  const kinds = {};
   for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) {
-    for (let i = 0; i < t.seats.length; i++) moves += B.playDay(T, t, i, () => {});
+    for (let i = 0; i < t.seats.length; i++) moves += B.playDay(T, t, i, (a) => { kinds[a.kind] = (kinds[a.kind] || 0) + 1; });
   }
   for (const s of t.seats) refused += s.town.log.filter((l) => l.kind === 'bad' && /Unknown action/.test(l.text)).length;
   check(`three computer players play all ${LENGTH} rounds`, t.phase === 'over' && t.round === LENGTH, `round ${t.round}, ${t.phase}`);
   check('every computer player made moves and built something', t.seats.every((s) => s.town.buildings.length > 2), t.seats.map((s) => s.town.buildings.length).join(','));
   check('no computer player made a move the table does not know', refused === 0);
   check('a market was built at the far place, so a trader has a board there', t.seats.some((s) => s.place === 'harbour' && E.ownedBuilding(s.town, 'market')));
+  /* R-92: a computer player answers the cards put to it, rather than letting every one lapse */
+  const answered = t.seats.flatMap((s) => s.town.log).filter((l) => /^[^(]*: [^(]*$/.test(l.text) && !/not answered by nightfall/.test(l.text) && /^(Smuggling Ring|Boar in the Fields|Border Dispute|Mercenaries for Hire|Migrants|Travelling Master|Wandering Wizard|Letter of Marque|The Aerial Post|The Sign of the Green Man|Mead Run|The Frame-Breakers|The Dragon's Tithe): /.test(l.text));
+  check('computer players answer cards', (kinds.choose || 0) > 0 && answered.length > 0, `${kinds.choose || 0} answers`);
+  /* and sends a trader with a light, dear good and sells it at the far board (seed 1: the markets come late, round 17, so the one trip is in round 22) */
+  const soldAway = t.seats.some((s) => s.town.log.some((l) => new RegExp(`^${t.seats.find((x) => x.place !== s.place).place}: Sold`).test(l.text)));
+  check('a computer player sends a trader and sells at the far board', (kinds.trip || 0) > 0 && soldAway, `${kinds.trip || 0} trips tried`);
+}
+{ // a bot's answer to an offer follows its one rule: take it when it can pay and is short of what it gives
+  const t = T.newTable({ seed: 3, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }, { peopleId: 'dwarf', name: 'B', place: 'vale' }] });
+  const town = t.seats[0].town;
+  town.coin = 200; town.specialists = []; town.workers = 3;
+  check('a bot with coin and no specialist takes the travelling master', B.answer(t, 0, { card: 'master-craftsman' }) === 1);
+  town.coin = 10;
+  check('a bot that cannot pay passes it', B.answer(t, 0, { card: 'master-craftsman' }) === 2);
+  check('a forced choice takes the first branch (R-83)', B.answer(t, 0, { card: 'dragons-tithe', forced: true }) === 1);
+  check('a bot passes a ship\'s contract it cannot use', B.answer(t, 0, { card: 'letter-of-marque' }) === 2);
 }
 { // the simulator and a computer player at a table play the same strategy
   const a = E.newGame({ peopleId: 'human', seed: 5 });
