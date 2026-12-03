@@ -635,6 +635,21 @@ if (boardSpec && boardShape) {
   for (const c of conds) if (sc && !(sc.points ?? []).some((p) => p.condition === c)) errors.push(`score: nothing scores under the "${c}" condition - a heading with no points under it is a promise`);
   if (sc && !(sc.fame?.every > 0)) errors.push('score: fame.every has to be a number of points - how many make a deed');
   if (sc && sc.fame?.every && Math.log10(sc.fame.every) % 1 !== 0) errors.push(`score: fame.every is ${sc.fame.every}, and a deed of fame is read off a column moving, so it has to be a place in the number - 10, 100`);
+  /* A V box is a bonus for the building that prints one: it may not score less
+     than the tier it would have scored on a building that prints none. Two of
+     the four did, before the scale went up, and nothing said so. */
+  const perTier = sc?.points?.find((p) => p.id === 'building')?.perTier;
+  if (sc && !(perTier > 0)) errors.push('score: the building row has to say perTier - what a tier scores on a building with no V box');
+  for (const b of buildings) {
+    if (b.victoryPoints && perTier && b.victoryPoints <= (b.tier || 1) * perTier) errors.push(`buildings: "${b.id}" prints ${b.victoryPoints} in its V box, no more than its tier ${b.tier} would score without one (${(b.tier || 1) * perTier})`);
+  }
+  /* A card that scores says so twice - the field the rulebook prints and the
+     line on the card - so the two have to say the same figure. */
+  for (const it of datasets.items?.items ?? []) {
+    if (!it.victoryPoints) continue;
+    const line = `Scores ${it.victoryPoints.toLocaleString('en-GB')} victory point${it.victoryPoints === 1 ? '' : 's'}`;
+    if (!(it.effects ?? []).some((e) => e.startsWith(line))) errors.push(`items: "${it.id}" scores ${it.victoryPoints} and no line on its card says "${line}"`);
+  }
 }
 
 // Strength is on both sides of every fight, so both sides have to have one, and

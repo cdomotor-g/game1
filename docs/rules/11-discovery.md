@@ -72,9 +72,9 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 A discovery roll that turns up a living thing hands it to the **encounter board**, the spare player board every table prints ([On the table](02-on-the-table.md)):
 
 1. Shuffle the deck the result names — monsters for a beast, characters for a stranger on the road — and deal one card face up into the board's IN PLAY recess.
-2. Set the board's tracks from the card's strip, exactly as a player sets their own: H, S, P and M. Armour is printed and does not move. A monster's V columns are its **bounty**: set them to its S plus its H.
+2. Set the board's tracks from the card's strip, exactly as a player sets their own: H, S, P and M. Armour is printed and does not move. A monster's V columns are its **bounty**: set them to its S plus its H, times {{pts:score.monster.per}}.
 3. The player to the left of whoever drew it runs it, as a player who is not a person. It now has everything a player has.
-4. Every wound a monster deals to anybody puts its V columns up a point, so a beast that has been savaging a party is worth more to whoever finally brings it down.
+4. Every wound a monster deals to anybody puts its V columns up {{pts:score.monster.perWound}}, so a beast that has been savaging a party is worth more to whoever finally brings it down.
 5. When the encounter ends, put the card away: back into its deck; onto the hex as a lair, if the monster is left unresolved; or into the winner's hand, if it was befriended, enslaved or domesticated. Clear the board, its V columns back to 0. Nothing is written down; a lair met again starts again at its S plus its H.
 
 A monster left on its hex is a **lair**. It attacks any party that ends a leg there, and event cards may move it. The wild accumulates.

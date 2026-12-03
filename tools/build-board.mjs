@@ -685,7 +685,8 @@ function panel() {
 function sidePanel(x, y, w, h) {
   const kp = spec.sidePanel;
   if (!kp || h < mm(30)) return '';
-  const fill = (line) => line.replace(/\{([^}]+)\}/g, (_, path) => String(dotted(path)));
+  /* A figure of a thousand or more is set with its comma, the way the book sets one. */
+  const fill = (line) => line.replace(/\{([^}]+)\}/g, (_, path) => { const v = dotted(path); return typeof v === 'number' ? v.toLocaleString('en-GB') : String(v); });
   const pad = mm(4);
   const out = [];
   addPocket(x, y, w, h, mm(2.5));

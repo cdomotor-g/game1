@@ -36,10 +36,10 @@
     },
     {
       "id": "manor", "name": "Manor", "cardCode": "BLD-04", "category": "housing", "tier": 4,
-      "summary": "Houses four workers and one specialist, and scores at game end.",
+      "summary": "Houses four workers and one specialist, and scores once it is finished.",
       "story": "Glass in every window, a name cut over the door and a kitchen garden walled against the wind. Nobody needs one. The point of a manor is that everyone can see you did not need one.",
       "cost": [{ "commodity": "brick", "qty": 8 }, { "commodity": "stone", "qty": 4 }, { "commodity": "glass", "qty": 2 }, { "commodity": "fine-cloth", "qty": 1 }], "buildPoints": 30, "minRounds": 4, "yard": "yard",
-      "housing": 4, "specialistHousing": 1, "workerSlots": 0, "terrain": ["grassland", "hills"], "victoryPoints": 4
+      "housing": 4, "specialistHousing": 1, "workerSlots": 0, "terrain": ["grassland", "hills"], "victoryPoints": 5000
     },
 
     {
@@ -285,7 +285,7 @@
       "summary": "Removes the market spread for its owner in that town, and lets them trade with any player who has a merchant or trading house connected by a route.",
       "story": "A counting room, a strong box, and a clerk who knows the price in four towns without looking it up. What it deals in is not goods but the spread - and to its owner it sells that at nothing.",
       "cost": [{ "commodity": "brick", "qty": 5 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "parchment", "qty": 2 }], "buildPoints": 20, "minRounds": 3, "yard": "walls",
-      "workerSlots": 2, "specialist": "merchant", "requiresBuilding": "market", "victoryPoints": 2
+      "workerSlots": 2, "specialist": "merchant", "requiresBuilding": "market", "victoryPoints": 4000
     },
     {
       "id": "town-hall", "name": "Town Hall", "shortName": "Town", "cardCode": "BLD-39", "category": "civic", "tier": 2,
@@ -374,7 +374,7 @@
       "summary": "Once per round, re-roll one effort die in this town.",
       "story": "Four posts, a lintel, and a stone somebody stood upright a very long time ago. Nobody agrees what it is for. Everyone touches it on the way past, and the work goes better.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
-      "workerSlots": 0, "victoryPoints": 1
+      "workerSlots": 0, "victoryPoints": 3000
     },
 
     {
@@ -387,7 +387,7 @@
       "id": "rail", "name": "Railroad", "category": "infrastructure", "tier": 3,
       "summary": "Built onto a tile. Fast, high-capacity cargo, and expensive through anything but flat ground.",
       "cost": [{ "commodity": "steel", "qty": 2 }, { "commodity": "lumber", "qty": 2 }], "buildPoints": 8, "minRounds": 1, "perTile": true,
-      "terrainCostMultiplier": true, "requiresBuilding": "steelworks", "victoryPointsPerTile": 1
+      "terrainCostMultiplier": true, "requiresBuilding": "steelworks", "victoryPointsPerTile": 250
     },
     {
       "id": "bridge", "name": "Bridge", "category": "infrastructure", "tier": 2,
@@ -400,7 +400,7 @@
       "summary": "Lets ships load and unload. Sea routes are slow to set up and very cheap to run.",
       "story": "An arm of stone thrown out into the water, and behind it flat calm on the roughest day. The most expensive thing a coast town ever builds, and the reason there is a coast town at all.",
       "cost": [{ "commodity": "stone", "qty": 6 }, { "commodity": "lumber", "qty": 6 }, { "commodity": "rope", "qty": 2 }], "buildPoints": 22, "minRounds": 3, "yard": "works",
-      "workerSlots": 2, "waterside": "sea", "requiresBuilding": "dock", "victoryPoints": 2
+      "workerSlots": 2, "waterside": "sea", "requiresBuilding": "dock", "victoryPoints": 4000
     },
     {
       "id": "rail-depot", "name": "Rail Depot", "shortName": "Depot", "cardCode": "BLD-49", "category": "infrastructure", "tier": 3,

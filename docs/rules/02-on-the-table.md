@@ -156,7 +156,7 @@ When a discovery roll turns up a monster or a stranger, the spare board runs it:
 
 1. Deal the card face up into the IN PLAY recess.
 2. Set H, S, P and M from its strip, exactly as a player sets their own. A does not move; Y is not set anywhere.
-3. Set its V columns to its bounty: its strength plus its health, as its strip prints them. Every wound it deals to anybody puts its V columns up a point, and whoever slays it scores what they read.
+3. Set its V columns to its bounty: its strength plus its health, as its strip prints them, times {{pts:score.monster.per}}. Every wound it deals to anybody puts its V columns up {{pts:score.monster.perWound}}, and whoever slays it scores what they read.
 4. The player to the left of whoever drew it runs it, as a player who is not a person.
 5. When the encounter ends, put the card away as the outcome says and take the tokens off, the V columns back to 0. Nothing is written down.
 

@@ -1277,7 +1277,7 @@
       if (s.repair) { log(state, 'good', `${def.name} repaired.`); continue; }
       /* score.json building: its V box, or its tier where it prints none - once,
          the round it is finished; a repair scores nothing a second time. */
-      addPoints(state, def.victoryPoints || def.tier || 1, 'prosperity', `${def.name} finished`);
+      addPoints(state, def.victoryPoints || (def.tier || 1) * pointRow('building').perTier, 'prosperity', `${def.name} finished`);
       if (def.housing) {
         /* P-22: a bed fills at the END of the round, after the Market phase, so a
            new mouth is not fed the night its hut is finished. */

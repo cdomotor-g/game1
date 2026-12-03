@@ -955,7 +955,7 @@ table(
    they actually have to do. */
 const paid = (r) => [
   r?.coin ? `${r.coin}${rules.currency.symbol}` : null,
-  r?.vp ? `${r.vp} VP` : null,
+  r?.vp ? `${Number(r.vp).toLocaleString('en-GB')} VP` : null,
   r?.mana ? `${r.mana.qty} ${r.mana.element} mana` : null,
   ...(r?.items ?? []).map((id) => items.items.find((i) => i.id === id)?.name ?? id),
   r?.note,

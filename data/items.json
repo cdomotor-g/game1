@@ -27,7 +27,7 @@
       "effects": ["Marsh and mountain tiles cost 1 less to move through, minimum 1."] },
     { "id": "fine-robes", "name": "Fine Robes", "class": "clothing", "slot": "body", "madeAt": "tailor",
       "inputs": [{ "commodity": "fine-cloth", "qty": 2 }, { "commodity": "gold", "qty": 1 }], "effortHours": 4, "baseValue": 180, "massKg": 0.75, "wear": 3,
-      "effects": ["A merchant wearing these gets a further 10% on every market sale.", "Scores 2 victory points when made."] },
+      "effects": ["A merchant wearing these gets a further 10% on every market sale.", "Scores 2,000 victory points when made."], "victoryPoints": 2000 },
 
     { "id": "leather-jerkin", "name": "Leather Jerkin", "class": "armour", "cardCode": "ARM-01", "slot": "body", "madeAt": "tailor",
       "inputs": [{ "commodity": "leather", "qty": 2 }], "effortHours": 3, "baseValue": 50, "massKg": 2.5,
@@ -91,7 +91,7 @@
     { "id": "greatsword", "name": "Greatsword", "class": "weapon", "slot": "two-hand", "madeAt": "blacksmith",
       "inputs": [{ "commodity": "steel", "qty": 3 }, { "commodity": "leather", "qty": 1 }], "effortHours": 7, "baseValue": 340, "massKg": 2,
       "specialist": "smith",
-      "effects": ["+3 to your battle total.", "Roll a third blue die and keep the best two.", "-1 pace. Two hands: no shield.", "Scores 1 victory point when made.", "Wears 1 per round of battle."], "battle": 3, "extraDie": true, "wear": 11 },
+      "effects": ["+3 to your battle total.", "Roll a third blue die and keep the best two.", "-1 pace. Two hands: no shield.", "Scores 1,000 victory points when made.", "Wears 1 per round of battle."], "battle": 3, "extraDie": true, "wear": 11, "victoryPoints": 1000 },
     { "id": "boar-spear", "name": "Boar Spear", "class": "weapon", "slot": "two-hand", "madeAt": "blacksmith",
       "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 2, "baseValue": 55, "massKg": 1.5,
       "effects": ["+1 to your battle total, and +3 instead in the first round against any monster that charges - anything of strength 4 or more that attacks first.", "The crossbar holds it off you: take no wound at all in that first round, whatever the difference.", "Two hands. +1 output on Hunt Game.", "Wears 1 per round of battle."], "battle": 1, "wear": 5 },
@@ -248,6 +248,6 @@
     { "id": "talisman-crystal-phylactery", "name": "Crystal Phylactery", "class": "talisman", "cardCode": "TAL-06", "madeAt": "alchemist", "manaCapacity": 10, "specialist": "alchemist",
       "inputs": [{ "commodity": "mana-crystal", "qty": 1 }, { "commodity": "glass", "qty": 1 }, { "commodity": "gold", "qty": 1 }], "effortHours": 6, "baseValue": 320, "massKg": 0.5,
       "story": "A mana crystal sealed in blown glass and bound in gold wire. The pinnacle of the jeweller's and the alchemist's arts together, and the reason both of them lock their doors.",
-      "effects": ["Stores up to 10 mana.", "Scores 1 victory point when made."] }
+      "effects": ["Stores up to 10 mana.", "Scores 1,000 victory points when made."], "victoryPoints": 1000 }
   ]
 }

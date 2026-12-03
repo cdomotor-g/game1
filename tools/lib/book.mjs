@@ -31,6 +31,7 @@ import { loadPorts } from './ports.mjs';
 import { tileSubjects } from './tiles.mjs';
 import { inlineSvg } from './book-art.mjs';
 import { kg as kgText, kgShort } from './kg.mjs';
+import { points, pointsShort } from './points.mjs';
 
 /* ------------------------------------------------------------------- data */
 
@@ -77,6 +78,7 @@ function walk(root, path) {
  *   {{count:monsters.monsters}}    an array's length
  *   {{pct:rules.market.buySpread}} a fraction as a percentage, 0.15 -> 15%
  *   {{kg:transport.modes[id=cart].capacity}} a weight, 2400 -> 2,400 kg
+ *   {{pts:score.fame.every}}       a score, 10000 -> 10,000
  *   {{abs:rules.drink.perDraught.wisdom}} a number without its sign, -1 -> 1, for
  *                                  a cost the sentence already says is a loss
  * Throws, naming `where`, on a path that does not resolve - a rulebook that
@@ -84,7 +86,7 @@ function walk(root, path) {
  * stopped.
  */
 export function interpolate(text, data, where = 'text') {
-  return text.replace(/\{\{\s*(?:(count|pct|abs|kg):)?([^}]+?)\s*\}\}/g, (_, fn, path) => {
+  return text.replace(/\{\{\s*(?:(count|pct|abs|kg|pts):)?([^}]+?)\s*\}\}/g, (_, fn, path) => {
     const [key, ...rest] = path.split('.');
     if (!(key in data)) throw new Error(`${where}: {{${path}}} - "${key}" is not a dataset in data/manifest.json`);
     const v = walk(data[key], rest.join('.'));
@@ -100,6 +102,10 @@ export function interpolate(text, data, where = 'text') {
     if (fn === 'kg') {
       if (typeof v !== 'number') throw new Error(`${where}: {{kg:${path}}} is not a number`);
       return kgText(v);
+    }
+    if (fn === 'pts') {
+      if (typeof v !== 'number') throw new Error(`${where}: {{pts:${path}}} is not a number`);
+      return points(v);
     }
     if (fn === 'pct') {
       if (typeof v !== 'number') throw new Error(`${where}: {{pct:${path}}} is not a number`);
@@ -346,7 +352,7 @@ export function openCatalogue(root, { data }) {
           ...(lodging ? [{ letter: L.lodging, value: lodging, tint: 'ochre' }] : []),
           ...(b.workerSlots ? [{ letter: L.jobs, value: b.workerSlots, tint: 'verdigris' }] : []),
           ...(b.storage ? [{ letter: L.goods, value: kgShort(b.storage), tint: 'oxide' }] : []),
-          ...(b.victoryPoints ? [{ letter: L.victory, value: b.victoryPoints, tint: 'bruise' }] : []),
+          ...(b.victoryPoints ? [{ letter: L.victory, value: pointsShort(b.victoryPoints), tint: 'bruise' }] : []),
         ])}${cardInset(b.cardCode)}${facts([
           bill(b.cost) ? `<em>Raise it from</em> ${esc(bill(b.cost))}.` : null,
           esc(site),
@@ -468,7 +474,7 @@ export function openCatalogue(root, { data }) {
     if (!r) return [];
     const bits = [];
     if (r.coin) bits.push(`${r.coin}${rules.currency.symbol}`);
-    if (r.vp) bits.push(`${r.vp} victory point${r.vp === 1 ? '' : 's'}`);
+    if (r.vp) bits.push(`${points(r.vp)} victory point${r.vp === 1 ? '' : 's'}`);
     if (r.mana) bits.push(`${r.mana.qty} ${r.mana.element} mana`);
     for (const id of r.items ?? []) bits.push(name(items, id));
     if (r.note) bits.push(r.note);

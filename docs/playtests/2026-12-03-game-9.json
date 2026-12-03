@@ -9,22 +9,22 @@
   "scores": [
    [
     "Corin Vale",
-    8
+    8000
    ],
    [
     "Berga Understone",
-    5
+    5000
    ],
    [
     "Sylvae of the Duskmere",
-    10
+    9000
    ],
    [
     "Tilly Goodbarrel",
-    15
+    7800
    ]
   ],
-  "scoredBy": "data/score.json - points kept as they are earned"
+  "scoredBy": "data/score.json 0.2.0 - points kept as they are earned, on the scale where a cheap building is 1,000. Scored 8, 5, 10 and 15 under 0.1.0; Tilly fell from first to third because her points were beasts, which scale by 100 where a building scales by 1,000."
  },
  "game": {
   "seed": 9,

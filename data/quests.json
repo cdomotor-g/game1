@@ -16,7 +16,7 @@
       "name": "The Boar of Sardinia",
       "hook": "Something is rooting up the cork oaks of Sardinia by night, and the charcoal burners have opinions about its size.",
       "task": "Land on Sardinia and resolve a Stone Boar encounter on the island - slay it, or better, keep it.",
-      "reward": { "note": "If domesticated: keep the boar, and score 1 victory point. If slain: gain 4 meat, 2 hide and its earth mana." } },
+      "reward": { "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its earth mana." } },
     { "id": "word-to-siwa", "cardCode": "QST-04", "type": "mini", "complexity": 2,
       "name": "Word to Siwa",
       "hook": "A sealed letter, a worried clerk, and an oasis many days into the Libyan sand. Nobody says what is in the letter. The seal is the Seat's.",
@@ -31,7 +31,7 @@
       "name": "A Draught for Marseille",
       "hook": "The sisters who keep the Marseille sickhouse, out on the edge of the Camargue marsh, sent a list: one draught, properly brewed, before the ague season. The list is dated. The date is close.",
       "task": "Deliver a Healing Draught or Physic Tonic to Marseille within 5 rounds of accepting. Brewing it yourself or buying it both count.",
-      "reward": { "coin": 70, "note": "And word spreads of it: score 1 victory point." } },
+      "reward": { "coin": 70, "note": "And word spreads of it: score 1,000 victory points." } },
 
     { "id": "alpine-road", "cardCode": "QST-07", "minLevel": 3, "type": "campaign", "complexity": 4,
       "name": "The Alpine Road",
@@ -42,7 +42,7 @@
         { "name": "Prove the Road", "task": "Escort a caravan (yours or a hired one) from Milan to Marseille without losing any cargo to any event, bandit or monster.",
           "reward": { "coin": 100 } },
         { "name": "The Thing in the Tunnel", "task": "The old bore under the pass is not empty. Enter with light and resolve a Forge Wight encounter - slay it, befriend it, or enslave it.",
-          "reward": { "vp": 2, "note": "And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game." } }
+          "reward": { "vp": 2000, "note": "And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game." } }
       ],
       "notes": "Stages in order. Abandoning this campaign discards it for every player - the pass stays shut." },
     { "id": "drowned-bell", "cardCode": "QST-08", "minLevel": 4, "type": "campaign", "complexity": 5,
@@ -54,7 +54,7 @@
         { "name": "The Sounding", "task": "End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Thessaloniki. Each triggers its discovery roll as normal; survive whatever answers.",
           "reward": { "note": "The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key." } },
         { "name": "What Rings It", "task": "The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored.",
-          "reward": { "vp": 3, "mana": { "element": "water", "qty": 4 }, "items": ["talisman-crystal-phylactery"], "note": "The phylactery is found inside the bell, which the city lets you keep the story of." } }
+          "reward": { "vp": 3000, "mana": { "element": "water", "qty": 4 }, "items": ["talisman-crystal-phylactery"], "note": "The phylactery is found inside the bell, which the city lets you keep the story of." } }
       ],
       "notes": "Stages in order. If the Maw is slain by anyone else first, stage 3 completes at the Maw's hex with the clapper aboard - the bell falls silent either way." }
   ]

@@ -1,0 +1,1693 @@
+{
+ "version": 1,
+ "commit": "a903d56",
+ "setup": {
+  "seed": 9,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada",
+    "place": "vale"
+   },
+   {
+    "peopleId": "dwarf",
+    "name": "Bram",
+    "place": "harbour"
+   }
+  ]
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "clear-forest"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "lumber-camp"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "lumber-camp",
+    "hours": "6"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "6"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "1",
+    "pick": "1"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "1",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "104",
+    "hours": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "104",
+    "hours": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "106",
+    "hours": "2"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "107",
+    "hours": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "107",
+    "hours": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "107",
+    "hours": "3"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "clear-forest"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "cut-peat"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "3",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "6"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "quarry"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "4",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "109",
+    "hours": "8"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "apiary"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "clay-pit"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "axe",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "105",
+    "hours": "5"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "106",
+    "hours": "5"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "8"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "lumber-camp"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "palisade"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "dig-clay"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "110",
+    "hours": "9"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "cut-peat"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "113",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "5",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "111",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "114",
+    "hours": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "111",
+    "hours": "6"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "109",
+    "hours": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "109",
+    "hours": "6"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "116",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "clay",
+    "qty": "5"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "8"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "dig-clay"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "collect-honey"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "sell",
+    "id": "honey",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "3"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 24,
+   "text": "Played by hand to calibrate the score (data/score.json model). Both seats went hungry from round 9: Ada's quarry and two huts were lost, Bram lost his town hall to a card in the opening rounds and could not trade until his market stood in round 14. Every point either seat scored was a tier-one building: Ada 8, Bram 5 under score 0.1.0."
+  },
+  {
+   "round": 24,
+   "text": "The low end of the field, kept as score.json model.lean: 0.33 buildings a round, all tier one, no goods, rail, joins or monsters. On the 0.2.0 scale that is 8,000 and 5,000."
+  },
+  {
+   "round": 24,
+   "text": "Mistakes worth fixing at the table rather than in the rules: a site is worked by its number (#111), not its name - an unworked palisade cost Ada 11 hours in round 10; and a dwarf's free sowing refunds hours that are easy to leave unspent."
+  },
+  {
+   "round": 24,
+   "text": "Re-sealed after main gained step 6 (starting stock, card answers): the moves replay and the score is unchanged, 8,000 and 5,000."
+  }
+ ],
+ "digest": "f03932d79def"
+}

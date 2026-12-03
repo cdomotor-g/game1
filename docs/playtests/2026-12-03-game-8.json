@@ -9,18 +9,18 @@
   "scores": [
    [
     "You",
-    4
+    4000
    ],
    [
     "Berga Understone",
-    5
+    5000
    ],
    [
     "Sylvae of the Duskmere",
-    6
+    6000
    ]
   ],
-  "scoredBy": "data/score.json 0.1.0 - points kept as they are earned. Played and first recorded under the old end-of-game count, when it read You -5, Berga Understone 18, Sylvae of the Duskmere 16; the moves are unchanged and replay to the same end, and only how the end is scored moved."
+  "scoredBy": "data/score.json 0.2.0 - points kept as they are earned, on the scale where a cheap building is 1,000. Scored 4, 5 and 6 under 0.1.0. Played and first recorded under the old end-of-game count, when it read You -5, Berga Understone 18, Sylvae of the Duskmere 16; the moves are unchanged and replay to the same end, and only how the end is scored moved."
  },
  "game": {
   "seed": 2026,

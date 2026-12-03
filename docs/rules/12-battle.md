@@ -70,7 +70,7 @@ A character at 0 health falls. It is carried to the nearest settlement, stays th
 
 {{fig:icon:element-fire,icon:element-earth,icon:element-water,icon:element-air|Mana comes in the monster's own element, the lesser of its Y and the purple die.}}
 
-The moment a monster reaches 0 health, **score its bounty**: whatever its V columns read, onto the V columns of whoever slew it, split among the players whose heroes fought it as they agree, the odd point to the one who dealt the last wound. A beast an event card set loose, with no card of its own, is worth twice its strength to the player whose soldiers kill it.
+The moment a monster reaches 0 health, **score its bounty**: whatever its V columns read, onto the V columns of whoever slew it, split among the players whose heroes fought it as they agree, the odd hundred to the one who dealt the last wound. A beast an event card set loose, with no card of its own, is worth its strength times {{pts:score.monster.eventBeastPerStrength}} to the player whose soldiers kill it.
 
 Then roll the purple mana die once. You take the **lesser** of that roll and the monster's Y, in the monster's element, split among the characters who fought it as they agree. A cinder wolf yields 1 on any roll but a 1; Vhalrik yields 6 only on a 6. Mana with nowhere to be held blows away at the end of the round — [Mana, talismans, spells and potions](13-magic.md). Enslaving, befriending and domesticating pay no mana at all.
 

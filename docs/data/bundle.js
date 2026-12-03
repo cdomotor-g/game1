@@ -3249,7 +3249,7 @@ window.GAME_DATA = {
         "cardCode": "BLD-04",
         "category": "housing",
         "tier": 4,
-        "summary": "Houses four workers and one specialist, and scores at game end.",
+        "summary": "Houses four workers and one specialist, and scores once it is finished.",
         "story": "Glass in every window, a name cut over the door and a kitchen garden walled against the wind. Nobody needs one. The point of a manor is that everyone can see you did not need one.",
         "cost": [
           {
@@ -3279,7 +3279,7 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
-        "victoryPoints": 4
+        "victoryPoints": 5000
       },
       {
         "id": "lumber-camp",
@@ -4219,7 +4219,7 @@ window.GAME_DATA = {
         "workerSlots": 2,
         "specialist": "merchant",
         "requiresBuilding": "market",
-        "victoryPoints": 2
+        "victoryPoints": 4000
       },
       {
         "id": "town-hall",
@@ -4487,7 +4487,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 0,
-        "victoryPoints": 1
+        "victoryPoints": 3000
       },
       {
         "id": "road",
@@ -4527,7 +4527,7 @@ window.GAME_DATA = {
         "perTile": true,
         "terrainCostMultiplier": true,
         "requiresBuilding": "steelworks",
-        "victoryPointsPerTile": 1
+        "victoryPointsPerTile": 250
       },
       {
         "id": "bridge",
@@ -4584,7 +4584,7 @@ window.GAME_DATA = {
         "workerSlots": 2,
         "waterside": "sea",
         "requiresBuilding": "dock",
-        "victoryPoints": 2
+        "victoryPoints": 4000
       },
       {
         "id": "rail-depot",
@@ -9990,8 +9990,9 @@ window.GAME_DATA = {
         "wear": 3,
         "effects": [
           "A merchant wearing these gets a further 10% on every market sale.",
-          "Scores 2 victory points when made."
-        ]
+          "Scores 2,000 victory points when made."
+        ],
+        "victoryPoints": 2000
       },
       {
         "id": "leather-jerkin",
@@ -10436,12 +10437,13 @@ window.GAME_DATA = {
           "+3 to your battle total.",
           "Roll a third blue die and keep the best two.",
           "-1 pace. Two hands: no shield.",
-          "Scores 1 victory point when made.",
+          "Scores 1,000 victory points when made.",
           "Wears 1 per round of battle."
         ],
         "battle": 3,
         "extraDie": true,
-        "wear": 11
+        "wear": 11,
+        "victoryPoints": 1000
       },
       {
         "id": "boar-spear",
@@ -11481,8 +11483,9 @@ window.GAME_DATA = {
         "story": "A mana crystal sealed in blown glass and bound in gold wire. The pinnacle of the jeweller's and the alchemist's arts together, and the reason both of them lock their doors.",
         "effects": [
           "Stores up to 10 mana.",
-          "Scores 1 victory point when made."
-        ]
+          "Scores 1,000 victory points when made."
+        ],
+        "victoryPoints": 1000
       }
     ]
   },
@@ -12582,7 +12585,8 @@ window.GAME_DATA = {
         "who": "A character holding the mana - the same rule as casting. Binding takes the whole round.",
         "slots": "One enchantment per object. Binding a second breaks the first, and the mana in it is gone.",
         "broken": "A destroyed object takes its enchantment with it. Some event cards break enchantments outright; a broken enchantment refunds nothing.",
-        "value": "An enchanted object sells for its base value plus 20 coin per mana bound into it, and scores 1 victory point per 4 mana bound, rounded down, the moment it is enchanted."
+        "value": "An enchanted object sells for its base value plus 20 coin per mana bound into it, and scores 250 victory points per mana bound, the moment it is enchanted.",
+        "victoryPointsPerMana": 250
       },
       "cards": [
         {
@@ -14291,7 +14295,7 @@ window.GAME_DATA = {
         "hook": "Something is rooting up the cork oaks of Sardinia by night, and the charcoal burners have opinions about its size.",
         "task": "Land on Sardinia and resolve a Stone Boar encounter on the island - slay it, or better, keep it.",
         "reward": {
-          "note": "If domesticated: keep the boar, and score 1 victory point. If slain: gain 4 meat, 2 hide and its earth mana."
+          "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its earth mana."
         }
       },
       {
@@ -14336,7 +14340,7 @@ window.GAME_DATA = {
         "task": "Deliver a Healing Draught or Physic Tonic to Marseille within 5 rounds of accepting. Brewing it yourself or buying it both count.",
         "reward": {
           "coin": 70,
-          "note": "And word spreads of it: score 1 victory point."
+          "note": "And word spreads of it: score 1,000 victory points."
         }
       },
       {
@@ -14366,7 +14370,7 @@ window.GAME_DATA = {
             "name": "The Thing in the Tunnel",
             "task": "The old bore under the pass is not empty. Enter with light and resolve a Forge Wight encounter - slay it, befriend it, or enslave it.",
             "reward": {
-              "vp": 2,
+              "vp": 2000,
               "note": "And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game."
             }
           }
@@ -14400,7 +14404,7 @@ window.GAME_DATA = {
             "name": "What Rings It",
             "task": "The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored.",
             "reward": {
-              "vp": 3,
+              "vp": 3000,
               "mana": {
                 "element": "water",
                 "qty": 4
@@ -18802,10 +18806,10 @@ window.GAME_DATA = {
           "from": 0,
           "to": 9
         },
-        "walks": "Up, the moment a point is scored (data/score.json). The columns are digits read left to right as one number, ones on the right. Add to the ones column; past 9, take ten off it and put the column to its left up one. Every time the tens column moves, the hero has a deed of fame (score.json fame).",
+        "walks": "Up, the moment a point is scored (data/score.json). The columns are digits read left to right as one number, ones on the right. Add to the ones column; past 9, take ten off it and put the column to its left up one. Every time the ten-thousands column moves, the hero has a deed of fame (score.json fame).",
         "atZero": "Every column at 0 is a score of nothing - where everybody starts, where a vehicle stays, and where a monster's columns go when its card does.",
         "reads": "Everybody. The leader an event card names is whoever's columns read highest.",
-        "note": "On a monster's board the same columns are its BOUNTY: set to its strength plus its health when it is dealt, up a point for every wound it deals, and scored by whoever slays it (score.json monster). The board did not need a second idea for that - the columns were there, and empty.",
+        "note": "On a monster's board the same columns are its BOUNTY: set to its strength plus its health, times score.json monster.per, when it is dealt, up monster.perWound for every wound it deals, and scored by whoever slays it (score.json monster). The board did not need a second idea for that - the columns were there, and empty.",
         "rule": "score.json, rules.json victory"
       },
       {
@@ -18906,11 +18910,11 @@ window.GAME_DATA = {
         {
           "title": "SCORE AT ONCE",
           "lines": [
-            "A building finished: its V box, or its tier.",
+            "A building finished: its V box, or {score.points[id=building].perTier} a tier.",
             "A hex of rail: {buildings.buildings[id=rail].victoryPointsPerTile}. Your road or rail first joins a settlement: {score.points[id=joined].scores}.",
             "Made in your town: luxury {score.points[id=luxury].scores}, other tier-three goods {score.points[id=tier3].scores}.",
             "A deed: {score.points[id=deed].scores}. A monster slain: its V columns.",
-            "Every {score.fame.every} points (the tens column moves): one deed."
+            "Every {score.fame.every} points (the 10k column moves): one deed."
           ]
         },
         {
@@ -18975,8 +18979,8 @@ window.GAME_DATA = {
     }
   },
   "score": {
-    "$comment": "THE SCORE, KEPT AS YOU GO. Free play is won on victory points, and every point is scored the moment it is earned - a building the round it is finished, a good the moment it is made, a deed the moment it is done - and walked straight onto the V columns of the player board. Nothing is counted at the end of the game: when the last Market phase is done the boards already say who has won. That is also what lets an event card name 'the leader' at any moment (R-22): it is whoever's columns read highest.\n\nThe columns are DIGITS, 0 to 9, read left to right as one number, exactly as a mini-map's population is (data/minimap.json): ones on the right, then tens, hundreds and so on. How many there are is not chosen here - tools/build-board.mjs fits as many as the room the old kit card left will take at the frame's own column width, and tools/validate-data.mjs recomputes that and fails under `digits.min`. Adding to a digit past 9 carries: take ten off it and put the column to its left up one, the way a child is taught to add on paper.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF. The score only ever climbs, so a column only ever moves up or turns over - nobody has to borrow from the tens to pay for a fire. What a fire costs a town is the town, and that is already a great deal.\n\nThe score and the hero's level feed each other, once each way, and neither way can run away with the other. Every deed a hero earns is a victory point as well (`points[id=deed]`): the quests and the tasks a hero does for their career are worth something to the town's game too. And every `fame.every` points is a deed (`fame`): a player whose town is the talk of the coast has a hero people have heard of. A deed that fame gives scores nothing, so the two cannot feed each other round in a circle - which is also why the loop is a tenth, not a half. tools/simulate.mjs plays careers with fame counted and still fails if a first game reaches the top of the L track.\n\nThe four conditions in rules.json victory are still the four headings a point is scored under; they are here so a table can see where its points came from, and the twin keeps them apart for the same reason. They are added into one total, and the highest total wins.",
-    "version": "0.1.0",
+    "$comment": "THE SCORE, KEPT AS YOU GO. Free play is won on victory points, and every point is scored the moment it is earned - a building the round it is finished, a good the moment it is made, a deed the moment it is done - and walked straight onto the V columns of the player board. Nothing is counted at the end of the game: when the last Market phase is done the boards already say who has won. That is also what lets an event card name 'the leader' at any moment (R-22): it is whoever's columns read highest.\n\nThe columns are DIGITS, 0 to 9, read left to right as one number, exactly as a mini-map's population is (data/minimap.json): ones on the right, then tens, hundreds and so on. How many there are is not chosen here - tools/build-board.mjs fits as many as the room the old kit card left will take at the frame's own column width, and tools/validate-data.mjs recomputes that and fails under `digits.min`. Adding to a digit past 9 carries: take ten off it and put the column to its left up one, the way a child is taught to add on paper.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF. The score only ever climbs, so a column only ever moves up or turns over - nobody has to borrow from the tens to pay for a fire. What a fire costs a town is the town, and that is already a great deal.\n\nThe score and the hero's level feed each other, once each way, and neither way can run away with the other. Every deed a hero earns is a victory point as well (`points[id=deed]`): the quests and the tasks a hero does for their career are worth something to the town's game too. And every `fame.every` points is a deed (`fame`): a player whose town is the talk of the coast has a hero people have heard of. A deed that fame gives scores nothing, so the two cannot feed each other round in a circle - and a deed is 100 points where fame wants 10,000, so the loop is a hundredth. tools/simulate.mjs plays careers with fame counted and still fails if a first game reaches the top of the L track, or if fame shortens the median career by more than a quarter.\n\nTHE SCALE IS BIG ON PURPOSE. The board prints six columns, and a score that only ever used the right-hand two left four of them as decoration. So a point is small: a cheap building is 1,000, a manor 5,000, a unit of jewellery 300. A lean game - every point a tier-one building, the town hungry from the middle rounds on, which is what docs/playtests/2026-12-03-game-10.json was - ends in the high thousands; a steady one in the tens of thousands; and the hundred-thousands column is there for the rare game that does everything at once. `model` is how tools/simulate.mjs plays that, and it fails if the middle of the field leaves the five-figure range or if a hundred thousand is either never reached or common.\n\nThe four conditions in rules.json victory are still the four headings a point is scored under; they are here so a table can see where its points came from, and the twin keeps them apart for the same reason. They are added into one total, and the highest total wins.",
+    "version": "0.2.0",
     "track": "victory",
     "kept": "A point once scored is never taken off.",
     "points": [
@@ -18988,14 +18992,15 @@ window.GAME_DATA = {
         "scores": null,
         "printed": "buildings.json victoryPoints",
         "otherwise": "tier",
-        "rule": "Its V box, or its tier where it prints none. A building raised again after a fire or a quake scores nothing a second time."
+        "perTier": 1000,
+        "rule": "Its V box, or its tier times 1,000 where it prints none. A building raised again after a fire or a quake scores nothing a second time."
       },
       {
         "id": "luxury",
         "name": "Luxury goods made",
         "condition": "prosperity",
         "when": "A unit of luxury goods is made in your town",
-        "scores": 3,
+        "scores": 300,
         "rule": "Made, not bought: a unit off the market scores nothing, so the same jewel cannot be sold and bought back for points."
       },
       {
@@ -19003,7 +19008,7 @@ window.GAME_DATA = {
         "name": "Tier-three goods made",
         "condition": "industry",
         "when": "A unit of tier-three goods is made in your town",
-        "scores": 2,
+        "scores": 200,
         "rule": "A good that is both luxury and tier three - jewellery - scores once, as luxury."
       },
       {
@@ -19028,7 +19033,7 @@ window.GAME_DATA = {
         "name": "A settlement joined",
         "condition": "network",
         "when": "A road or rail you built first joins one of your towns to another settlement",
-        "scores": 3,
+        "scores": 2500,
         "rule": "Once for each settlement, the first time an unbroken line of your own road or rail runs from your town to it."
       },
       {
@@ -19036,7 +19041,7 @@ window.GAME_DATA = {
         "name": "A deed",
         "condition": "renown",
         "when": "Your hero earns a deed",
-        "scores": 1,
+        "scores": 100,
         "rule": "Every deed a quest or a task card pays is a point as well. A deed that fame gives scores nothing."
       },
       {
@@ -19046,7 +19051,7 @@ window.GAME_DATA = {
         "when": "Your hero, or your soldiers, slay a monster",
         "scores": null,
         "printed": "the monster's own V columns",
-        "rule": "Whatever its board's V columns read when it falls. A beast an event card puts on the board, with no card of its own, is worth twice its strength."
+        "rule": "Whatever its board's V columns read when it falls. A beast an event card puts on the board, with no card of its own, is worth its strength times 200."
       },
       {
         "id": "quest",
@@ -19059,20 +19064,65 @@ window.GAME_DATA = {
       }
     ],
     "fame": {
-      "every": 10,
+      "every": 10000,
       "deeds": 1,
-      "rule": "Every 10 points you score is a deed for your hero: each time your tens column goes up a rung, or turns over from 9 to 0, tick a deed on your record sheet.",
-      "note": "Tied to the tens column on purpose, so it is read off a token moving rather than worked out: the moment the tens token moves, tick a deed."
+      "rule": "Every 10,000 points you score is a deed for your hero: each time your ten-thousands column goes up a rung, or turns over from 9 to 0, tick a deed on your record sheet.",
+      "note": "Tied to the ten-thousands column on purpose, so it is read off a token moving rather than worked out: the moment the tens token moves, tick a deed."
     },
     "monster": {
       "start": "strength + health",
-      "perWound": 1,
-      "rule": "A monster dealt onto the encounter board sets its V columns to its strength plus its health, as its card prints them. Every wound it deals to anybody adds a point to its columns. Whoever slays it scores what the columns read; nobody scores a monster befriended, tamed or run from, and its columns go back to 0 with its card.",
+      "per": 100,
+      "perWound": 100,
+      "eventBeastPerStrength": 200,
+      "rule": "A monster dealt onto the encounter board sets its V columns to its strength plus its health, as its card prints them, times 100. Every wound it deals to anybody adds 100 to its columns. Whoever slays it scores what the columns read; nobody scores a monster befriended, tamed or run from, and its columns go back to 0 with its card.",
       "note": "So a monster that has been savaging the coast for three rounds is worth more than one met fresh - the board's own score columns, which a monster would otherwise leave empty, are its bounty."
     },
     "vehicle": "A vehicle scores nothing. Leave the V columns on its board at 0.",
     "campaign": "A campaign has no victory points. Leave the V columns at 0, or keep them for the table's own amusement; nothing in the story reads them.",
     "tie": "A tie goes to the fuller purse, and then to whoever was first player least recently.",
+    "model": {
+      "$comment": "How tools/simulate.mjs plays a town's score, round by round, so the claims about the scale are checked against numbers rather than hoped. It is a model, not a strategy: each game draws a table somewhere between `lean` and `strong` (skill = r ^ skillCurve x skillTop, so most tables sit nearer lean and a few run past strong), and every round that table finishes buildings, makes goods, lays rail, joins settlements and slays monsters at rates interpolated between the two. `lean` is MEASURED: docs/playtests/2026-12-03-game-10.json, two seats played by hand for 24 rounds, eight tier-one buildings and nothing else for the better seat. `strong` is a judgement of what a table that feeds itself does with the same 24 rounds, and is the number to move when a playtest says otherwise. Deeds are played by the career model as before; their 100 each are added on top.",
+      "measured": "docs/playtests/2026-12-03-game-10.json",
+      "lean": {
+        "buildingsPerRound": 0.33,
+        "tierMix": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "goodsPerRound": 0,
+        "luxuryShare": 0.33,
+        "railPerRound": 0,
+        "joinsPerGame": 0,
+        "monstersPerGame": 0,
+        "monsterBounty": 10
+      },
+      "strong": {
+        "buildingsPerRound": 0.75,
+        "tierMix": [
+          0.35,
+          0.35,
+          0.25,
+          0.05
+        ],
+        "goodsPerRound": 1.5,
+        "luxuryShare": 0.33,
+        "railPerRound": 0.5,
+        "joinsPerGame": 2,
+        "monstersPerGame": 1,
+        "monsterBounty": 14
+      },
+      "secondHalfFrom": 12,
+      "skillCurve": 2,
+      "skillTop": 2.2,
+      "typical": {
+        "from": 10000,
+        "to": 99999
+      },
+      "rareAbove": 100000,
+      "rareAtMost": 0.05
+    },
     "digits": {
       "min": 4,
       "note": "The fewest columns a board may print and still be a score: four, up to 9,999. The board prints as many as fit - six, today - and fails below this."

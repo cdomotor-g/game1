@@ -123,10 +123,10 @@
       "place": "score",
       "kind": "rating", "ink": "verdigris", "step": 1,
       "digits": { "from": 0, "to": 9 },
-      "walks": "Up, the moment a point is scored (data/score.json). The columns are digits read left to right as one number, ones on the right. Add to the ones column; past 9, take ten off it and put the column to its left up one. Every time the tens column moves, the hero has a deed of fame (score.json fame).",
+      "walks": "Up, the moment a point is scored (data/score.json). The columns are digits read left to right as one number, ones on the right. Add to the ones column; past 9, take ten off it and put the column to its left up one. Every time the ten-thousands column moves, the hero has a deed of fame (score.json fame).",
       "atZero": "Every column at 0 is a score of nothing - where everybody starts, where a vehicle stays, and where a monster's columns go when its card does.",
       "reads": "Everybody. The leader an event card names is whoever's columns read highest.",
-      "note": "On a monster's board the same columns are its BOUNTY: set to its strength plus its health when it is dealt, up a point for every wound it deals, and scored by whoever slays it (score.json monster). The board did not need a second idea for that - the columns were there, and empty.",
+      "note": "On a monster's board the same columns are its BOUNTY: set to its strength plus its health, times score.json monster.per, when it is dealt, up monster.perWound for every wound it deals, and scored by whoever slays it (score.json monster). The board did not need a second idea for that - the columns were there, and empty.",
       "rule": "score.json, rules.json victory"
     },
     {
@@ -194,11 +194,11 @@
     "id": "score-and-road",
     "sections": [
       { "title": "SCORE AT ONCE", "lines": [
-        "A building finished: its V box, or its tier.",
+        "A building finished: its V box, or {score.points[id=building].perTier} a tier.",
         "A hex of rail: {buildings.buildings[id=rail].victoryPointsPerTile}. Your road or rail first joins a settlement: {score.points[id=joined].scores}.",
         "Made in your town: luxury {score.points[id=luxury].scores}, other tier-three goods {score.points[id=tier3].scores}.",
         "A deed: {score.points[id=deed].scores}. A monster slain: its V columns.",
-        "Every {score.fame.every} points (the tens column moves): one deed."
+        "Every {score.fame.every} points (the 10k column moves): one deed."
       ] },
       { "title": "ON THE ROAD", "lines": [
         "Hunger +{rules.upkeep.hunger.risePerRound} a round, a meal -{rules.upkeep.hunger.eased.perMeal}; Thirst +{rules.upkeep.thirst.risePerRound}, a draught -{rules.upkeep.thirst.eased.perDraught}. At the top of either: {rules.upkeep.thirst.atLimit.health} H a round.",

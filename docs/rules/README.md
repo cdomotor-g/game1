@@ -27,6 +27,7 @@ data, so the chapter cannot print a figure the data has moved on from:
 {{count:monsters.monsters}}                    -> 19
 {{pct:rules.market.buySpread}}                 -> 15%
 {{abs:rules.upkeep.hunger.atLimit.health}}    -> 1   (the sign dropped: the sentence says it is a loss)
+{{pts:score.fame.every}}                       -> 10,000   (a score, set with its comma)
 {{peoples.peoples[id=elf].manaStorage.innate}} -> 3
 {{rules.market.priceBands}}                    -> 0.5, 0.75, 1, 1.25, 1.5, 2
 ```

@@ -831,7 +831,7 @@ Protects against weather and event penalties.
 | Winter Coat | tailor | 2 cloth + 2 wool | 3 | 60 | 1.5 kg | 5 | Immune to Hard Frost. No tundra or mountain effort penalty. |
 | Travelling Cloak (ITM-07) | tailor | 2 cloth + 1 leather | 3 | 55 | 1 kg | 5 | +1 pace for the figure wearing it. |
 | Sturdy Boots | tailor | 1 leather | 2 | 30 | 0.75 kg | 4 | Marsh and mountain tiles cost 1 less to move through, minimum 1. |
-| Fine Robes | tailor | 2 fine-cloth + 1 gold | 4 | 180 | 0.75 kg | 3 | A merchant wearing these gets a further 10% on every market sale. Scores 2 victory points when made. |
+| Fine Robes | tailor | 2 fine-cloth + 1 gold | 4 | 180 | 0.75 kg | 3 | A merchant wearing these gets a further 10% on every market sale. Scores 2,000 victory points when made. |
 
 ### Armour
 
@@ -861,7 +861,7 @@ Adds its battle number to your battle total. Wears 1 for every round of every ba
 | Crossbow (WPN-05) | blacksmith | 1 steel + 2 lumber + 1 rope | 5 | 175 | 2.5 kg | 8 | 3 | +3 to your battle total, and 1 off the other sides armour. Slow: it counts in the first round of a battle and every second round after. In the rounds it is spanning you fight on strength alone. Two hands. Needs a quiver to fight. Wears 1 per round it counts in. |
 | Harpoon | blacksmith | 1 pig-iron + 1 lumber + 2 rope | 3 | 75 | 2 kg | 5 | 1 | +1 to your battle total, and +3 instead against any water-element monster or anything bigger than a horse. The line holds it: a struck monster cannot flee, and neither can you while it holds. It breaks on a d6 roll of 1 each round. Two hands. +1 output on Fish. Wears 1 per round of battle. |
 | Dirk | blacksmith | 1 pig-iron | 2 | 35 | 0.4 kg | 5 | 1 | +1 to your battle total. Carried out of sight: bandits, tolls and confiscations never take it, and it is not lost when a character falls. Wears 1 per round of battle. |
-| Greatsword | blacksmith | 3 steel + 1 leather | 7 | 340 | 2 kg | 11 | 3 | +3 to your battle total. Roll a third blue die and keep the best two. -1 pace. Two hands: no shield. Scores 1 victory point when made. Wears 1 per round of battle. |
+| Greatsword | blacksmith | 3 steel + 1 leather | 7 | 340 | 2 kg | 11 | 3 | +3 to your battle total. Roll a third blue die and keep the best two. -1 pace. Two hands: no shield. Scores 1,000 victory points when made. Wears 1 per round of battle. |
 | Boar Spear | blacksmith | 1 pig-iron + 1 lumber | 2 | 55 | 1.5 kg | 5 | 1 | +1 to your battle total, and +3 instead in the first round against any monster that charges - anything of strength 4 or more that attacks first. The crossbar holds it off you: take no wound at all in that first round, whatever the difference. Two hands. +1 output on Hunt Game. Wears 1 per round of battle. |
 | Dagger (WPN-06) | blacksmith | 1 pig-iron | 1 | 20 | 0.3 kg | 4 | 1 | +1 to your battle total. Light enough that it never fills a hand: a dagger sits in a kit slot with another weapon and both may be used. Wears 1 per round of battle. |
 | Staff (WPN-07) | carpenter | 1 lumber | 1 | 25 | 1.25 kg | 6 | 1 | +1 to your battle total, and +2 instead for a figure holding any mana at all. A staff is a road as much as a weapon: +1 pace on any leg made on foot. Two hands: it cannot be used with a shield. Wears 1 per round of battle. |
@@ -937,7 +937,7 @@ Stores mana. Most peoples cannot hold mana in the body at all - see peoples.json
 | Copper Amulet (TAL-03) | blacksmith | 1 copper | 3 | 60 | 0.25 kg | — | 4 | Stores up to 4 mana. |
 | Gold Locket (TAL-04) | blacksmith | 1 gold | 4 | 120 | 0.25 kg | — | 6 | Stores up to 6 mana. |
 | Gemfire Pendant (TAL-05) | blacksmith | 1 gems + 1 copper | 5 | 190 | 0.25 kg | — | 8 | Stores up to 8 mana. |
-| Crystal Phylactery (TAL-06) | alchemist | 1 mana-crystal + 1 glass + 1 gold | 6 | 320 | 0.5 kg | — | 10 | Stores up to 10 mana. Scores 1 victory point when made. |
+| Crystal Phylactery (TAL-06) | alchemist | 1 mana-crystal + 1 glass + 1 gold | 6 | 320 | 0.5 kg | — | 10 | Stores up to 10 mana. Scores 1,000 victory points when made. |
 
 ## Transport modes
 
@@ -1109,10 +1109,10 @@ thing pays. The tasks are here. Stages are taken in order.
 | --- | --- | --- | --- | --- | --- |
 | QST-07 | The Alpine Road | 1 | Survey the Pass | End a leg on 2 different mountain hexes between Milan and Marseille and succeed at a survey on each. | The Seat's cartographers share their notes: Plan Route costs you no effort, all game. |
 |  |  | 2 | Prove the Road | Escort a caravan (yours or a hired one) from Milan to Marseille without losing any cargo to any event, bandit or monster. | 100¤ |
-|  |  | 3 | The Thing in the Tunnel | The old bore under the pass is not empty. Enter with light and resolve a Forge Wight encounter - slay it, befriend it, or enslave it. | 2 VP · And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game. |
+|  |  | 3 | The Thing in the Tunnel | The old bore under the pass is not empty. Enter with light and resolve a Forge Wight encounter - slay it, befriend it, or enslave it. | 2,000 VP · And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game. |
 | QST-08 | The Drowned Bell of Thessaloniki | 1 | The Tale at the Inn | Rest a round at Thessaloniki and pay 10 coin for the whole story. | The sexton's map of the old channel: your ships and barges treat the sea hexes round Crete as home water - no discovery rolls there. |
 |  |  | 2 | The Sounding | End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Thessaloniki. Each triggers its discovery roll as normal; survive whatever answers. | The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key. |
-|  |  | 3 | What Rings It | The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored. | 3 VP · 4 water mana · Crystal Phylactery · The phylactery is found inside the bell, which the city lets you keep the story of. |
+|  |  | 3 | What Rings It | The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored. | 3,000 VP · 4 water mana · Crystal Phylactery · The phylactery is found inside the bell, which the city lets you keep the story of. |
 
 **The Alpine Road.** Stages in order. Abandoning this campaign discards it for every player - the pass stays shut.
 **The Drowned Bell of Thessaloniki.** Stages in order. If the Maw is slain by anyone else first, stage 3 completes at the Maw's hex with the clapper aboard - the bell falls silent either way.

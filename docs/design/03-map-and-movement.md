@@ -163,7 +163,7 @@ covered in [04-trade.md](04-trade.md).
 
 ## Roads, rail, bridges
 
-{{fig:plate:vehicle-veh-03|margin|Rail ignores terrain: eighty tonnes at six hexes a round, and a point a tile.}}
+{{fig:plate:vehicle-veh-03|margin|Rail ignores terrain: eighty tonnes at six hexes a round, and points for every tile.}}
 
 All three are **infrastructure**: built onto a tile rather than into a town, and their
 build-point cost is multiplied by the terrain.

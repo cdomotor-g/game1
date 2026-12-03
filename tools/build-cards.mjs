@@ -60,6 +60,7 @@ import { cardsOfDeck } from './lib/decks.mjs';
 import { tileSubjects } from './lib/tiles.mjs';
 import { cardsOfDeck as mintCardsOfDeck } from './lib/mint.mjs';
 import { kg, kgShort } from './lib/kg.mjs';
+import { points, pointsShort } from './lib/points.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -1194,7 +1195,7 @@ for (const b of buildings) {
     lodging ? cell('lodging', lodging, 'ochre') : null,
     b.workerSlots ? cell('jobs', b.workerSlots, 'verdigris') : null,
     b.storage ? cell('goods', kgShort(b.storage), 'oxide') : null,
-    b.victoryPoints ? cell('victory', b.victoryPoints, 'bruise') : null,
+    b.victoryPoints ? cell('victory', pointsShort(b.victoryPoints), 'bruise') : null,
   ].filter(Boolean);
 
   const bill = (b.cost || []).map((c) => `${c.qty} ${commodityName.get(c.commodity) || c.commodity}`).join(', ');
@@ -1381,7 +1382,7 @@ const questPaid = (r) => {
   const bits = [];
   if (!r) return bits;
   if (r.coin) bits.push(`${r.coin}${rules.currency.symbol}`);
-  if (r.vp) bits.push(`${r.vp} victory point${r.vp === 1 ? '' : 's'}`);
+  if (r.vp) bits.push(`${points(r.vp)} victory point${r.vp === 1 ? '' : 's'}`);
   if (r.mana) bits.push(`${r.mana.qty} ${r.mana.element} mana`);
   for (const id of r.items ?? []) bits.push(itemName.get(id) ?? id);
   return bits;

@@ -92,17 +92,17 @@ Points come under {{count:rules.victory.conditions}} headings, so a mining-and-r
 
 | Heading | Score | When |
 | --- | --- | --- |
-| Prosperity | A building's V box — a manor {{buildings.buildings[id=manor].victoryPoints}}, a trading house {{buildings.buildings[id=trading-house].victoryPoints}}, a harbour {{buildings.buildings[id=harbour].victoryPoints}}, a shrine {{buildings.buildings[id=shrine].victoryPoints}} — or its tier where it prints none | The round it is finished |
-| Prosperity | {{score.points[id=luxury].scores}} for each unit of luxury goods | The moment it is made in your town |
-| Industry | {{score.points[id=tier3].scores}} for each unit of any other tier-three good | The moment it is made in your town |
-| Industry | A card that says it scores — Fine Robes 2, a Greatsword 1, a Crystal Phylactery 1, an enchanted object 1 for every 4 mana bound into it, rounded down | When it is made or first found |
-| Network | {{buildings.buildings[id=rail].victoryPointsPerTile}} for each hex of your rail | As it is laid |
-| Network | {{score.points[id=joined].scores}} for each settlement | The first time an unbroken line of your own road or rail runs from one of your towns to it |
-| Renown | {{score.points[id=deed].scores}} for each deed your hero earns | The moment it is earned |
+| Prosperity | A building's V box — a manor {{pts:buildings.buildings[id=manor].victoryPoints}}, a trading house {{pts:buildings.buildings[id=trading-house].victoryPoints}}, a harbour {{pts:buildings.buildings[id=harbour].victoryPoints}}, a shrine {{pts:buildings.buildings[id=shrine].victoryPoints}} — or {{pts:score.points[id=building].perTier}} for each tier of it where it prints none | The round it is finished |
+| Prosperity | {{pts:score.points[id=luxury].scores}} for each unit of luxury goods | The moment it is made in your town |
+| Industry | {{pts:score.points[id=tier3].scores}} for each unit of any other tier-three good | The moment it is made in your town |
+| Industry | A card that says it scores — Fine Robes {{pts:items.items[id=fine-robes].victoryPoints}}, a Greatsword {{pts:items.items[id=greatsword].victoryPoints}}, a Crystal Phylactery {{pts:items.items[id=talisman-crystal-phylactery].victoryPoints}}, an enchanted object {{pts:arcana.enchantments.binding.victoryPointsPerMana}} for every mana bound into it | When it is made or first found |
+| Network | {{pts:buildings.buildings[id=rail].victoryPointsPerTile}} for each hex of your rail | As it is laid |
+| Network | {{pts:score.points[id=joined].scores}} for each settlement | The first time an unbroken line of your own road or rail runs from one of your towns to it |
+| Renown | {{pts:score.points[id=deed].scores}} for each deed your hero earns | The moment it is earned |
 | Renown | What a monster's V columns read | The moment your hero or your soldiers slay it |
 | Renown | As a quest's reward says | When the quest is done |
 
-{{fig:plate:talisman-tal-06|margin|A crystal phylactery scores one point when it is made or first found, and never again for changing hands.}}
+{{fig:plate:talisman-tal-06|margin|A crystal phylactery scores when it is made or first found, and never again for changing hands.}}
 
 - **Made, not bought.** A good or a card scores in the town that makes it, or for the hero who first finds it. Buying one scores nothing, and selling one takes nothing off.
 - **Once.** A building raised again after a fire scores nothing a second time; a settlement already joined is not joined again.

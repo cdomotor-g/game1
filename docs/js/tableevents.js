@@ -742,7 +742,7 @@
           ctx.scratch.killed = true;
           say(t, k, 'good', `${card.name}: the soldiers kill the pack, ${res.yours} to ${res.theirs}.`);
           /* score.json monster: a beast with no card of its own is worth twice its strength */
-          E.addPoints(town, 2 * (spawn.strength || 0), 'renown', `the ${card.name} pack slain`);
+          E.addPoints(town, D.raw.score.monster.eventBeastPerStrength * (spawn.strength || 0), 'renown', `the ${card.name} pack slain`);
           continue;
         }
         say(t, k, 'bad', `${card.name}: the soldiers are beaten off, ${res.yours} to ${res.theirs}.`);
@@ -930,7 +930,7 @@
         if (res.wounded === 'them') {
           t.lairs = t.lairs.filter((x) => x !== lair);
           say(t, k, 'good', `The soldiers go out to the ${lair.name} by the road and kill it, ${res.yours} to ${res.theirs}.`);
-          E.addPoints(s.town, 2 * (lair.strength || 0), 'renown', `the ${lair.name} slain`);
+          E.addPoints(s.town, D.raw.score.monster.eventBeastPerStrength * (lair.strength || 0), 'renown', `the ${lair.name} slain`);
           break;
         }
         say(t, k, 'bad', `The soldiers go out to the ${lair.name} by the road and are beaten back, ${res.yours} to ${res.theirs}.`);

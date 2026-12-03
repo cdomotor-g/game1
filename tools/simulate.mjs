@@ -223,79 +223,116 @@ function boardDigits() {
   const CHANCE = { task: 0.25, questArrives: 0.2, questRoundsPer: 2, questFinished: 0.8 };
   /* THE SCORE FEEDS THE LEVEL (score.json fame): every deed is a point, and every
      fame.every points is a deed that scores nothing. The town's own points are
-     modelled generously - up to TOWN_MAX a round, a busy town every round of the
-     game - so the check below is against a table better than the bots, not worse. */
+     played by score.json `model` - a table drawn between the measured lean game
+     and a strong one, finishing buildings, making goods, laying rail, joining
+     settlements and slaying monsters at rates between the two - so the claims
+     about the SCALE are made against the same games the career is played in. */
   const SC = D.raw.score;
-  const DEED_POINTS = SC.points.find((p) => p.id === 'deed').scores;
-  const TOWN_MAX = 6;
-  let bestGamePoints = 0;
-  let bestGameFame = 0;
+  const M = SC.model;
+  const pts = (id) => SC.points.find((p) => p.id === id);
+  const DEED_POINTS = pts('deed').scores;
+  const PER_TIER = pts('building').perTier;
+  const RAIL = D.raw.buildings.buildings.find((b) => b.id === 'rail').victoryPointsPerTile;
+  const lerp = (a, b, t) => a + (b - a) * t;
   const shuffle = (r, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  /* A whole number of things from a rate: the whole part, and one more on the fraction. */
+  const count = (r, rate) => { const n = Math.floor(rate); return n + (r() < rate - n ? 1 : 0); };
   const hero = D.characters[0];
-  const careers = [];
-  let bestFirstGame = 0;
-  let bestGameDeeds = 0;
-  for (let c = 0; c < 100; c++) {
-    const r = rng(7000 + c);
-    let rec = { level: 0, deeds: 0, rises: [] };
-    let wisdom = hero.start.wisdom;
-    let gamesTo20 = null;
-    for (let g = 1; g <= 60 && gamesTo20 === null; g++) {
-      let tasks = shuffle(r, TASKS);
-      let quests = shuffle(r, QUESTS);
-      let task = tasks.shift();
-      const held = [];
-      let deedsThisGame = 0;
-      let points = 0;
-      let fameThisGame = 0;
-      for (let round = 1; round <= ROUNDS; round++) {
-        let earned = 0;
-        let scored = Math.floor(r() * (TOWN_MAX + 1));
-        if (task && r() < CHANCE.task) {
-          const ok = task.test ? Engine.test(r, wisdom, task.test.at).passed : true;
-          if (ok) { earned += task.deeds; tasks.push(task); task = tasks.shift(); }
-        }
-        if (held.length < 2 && quests.length && r() < CHANCE.questArrives) {
-          let q = quests.shift();
-          /* A quest above the hero's level goes to the bottom, as a declined card does. */
-          for (let k = 0; k < quests.length && !Engine.canAccept(rec.level, q); k++) { quests.push(q); q = quests.shift(); }
-          if (Engine.canAccept(rec.level, q)) held.push({ q, due: round + q.complexity * CHANCE.questRoundsPer * Math.max(1, (q.stages || []).length) });
-          else quests.push(q);
-        }
-        for (const h of held.slice()) {
-          if (round >= h.due) {
-            held.splice(held.indexOf(h), 1);
-            if (r() < CHANCE.questFinished) earned += Engine.questDeeds(h.q);
+
+  function townOf(r) {
+    const skill = r() ** M.skillCurve * M.skillTop;
+    const at = (k) => Math.max(0, lerp(M.lean[k], M.strong[k], skill));
+    const mix = M.lean.tierMix.map((v, i) => Math.max(0, lerp(v, M.strong.tierMix[i], Math.min(1, skill))));
+    const total = mix.reduce((a, b) => a + b, 0);
+    const tier = () => { let x = r() * total; for (let i = 0; i < mix.length; i++) { x -= mix[i]; if (x < 0) return i + 1; } return mix.length; };
+    return (round) => {
+      let n = 0;
+      for (let k = count(r, at('buildingsPerRound')); k > 0; k--) n += tier() * PER_TIER;
+      if (round >= M.secondHalfFrom) {
+        for (let k = count(r, at('goodsPerRound')); k > 0; k--) n += r() < at('luxuryShare') ? pts('luxury').scores : pts('tier3').scores;
+        n += count(r, at('railPerRound')) * RAIL;
+      }
+      n += count(r, at('joinsPerGame') / ROUNDS) * pts('joined').scores;
+      n += count(r, at('monstersPerGame') / ROUNDS) * Math.round(at('monsterBounty')) * SC.monster.per;
+      return n;
+    };
+  }
+
+  function careersOf(withFame) {
+    const careers = [];
+    const games = [];
+    let bestFirstGame = 0, bestGameDeeds = 0, bestGameFame = 0;
+    for (let c = 0; c < 100; c++) {
+      const r = rng(7000 + c);
+      let rec = { level: 0, deeds: 0, rises: [] };
+      let wisdom = hero.start.wisdom;
+      let gamesTo20 = null;
+      for (let g = 1; g <= 60 && gamesTo20 === null; g++) {
+        const tasks = shuffle(r, TASKS);
+        const quests = shuffle(r, QUESTS);
+        let task = tasks.shift();
+        const held = [];
+        const town = townOf(r);
+        let deedsThisGame = 0, points = 0, fameThisGame = 0;
+        for (let round = 1; round <= ROUNDS; round++) {
+          let earned = 0;
+          let scored = town(round);
+          if (task && r() < CHANCE.task) {
+            const ok = task.test ? Engine.test(r, wisdom, task.test.at).passed : true;
+            if (ok) { earned += task.deeds; tasks.push(task); task = tasks.shift(); }
+          }
+          if (held.length < 2 && quests.length && r() < CHANCE.questArrives) {
+            let q = quests.shift();
+            /* A quest above the hero's level goes to the bottom, as a declined card does. */
+            for (let k = 0; k < quests.length && !Engine.canAccept(rec.level, q); k++) { quests.push(q); q = quests.shift(); }
+            if (Engine.canAccept(rec.level, q)) held.push({ q, due: round + q.complexity * CHANCE.questRoundsPer * Math.max(1, (q.stages || []).length) });
+            else quests.push(q);
+          }
+          for (const h of held.slice()) {
+            if (round >= h.due) {
+              held.splice(held.indexOf(h), 1);
+              if (r() < CHANCE.questFinished) earned += Engine.questDeeds(h.q);
+            }
+          }
+          scored += earned * DEED_POINTS;
+          const fame = withFame ? (Math.floor((points + scored) / SC.fame.every) - Math.floor(points / SC.fame.every)) * SC.fame.deeds : 0;
+          points += scored;
+          fameThisGame += fame;
+          earned += fame;
+          if (earned) {
+            deedsThisGame += earned;
+            const res = Engine.addDeeds(rec, earned);
+            rec = res.record;
+            for (const _ of res.milestones) { rec.rises = [...rec.rises, 'wisdom']; wisdom += 1; }
           }
         }
-        scored += earned * DEED_POINTS;
-        const fame = (Math.floor((points + scored) / SC.fame.every) - Math.floor(points / SC.fame.every)) * SC.fame.deeds;
-        points += scored;
-        fameThisGame += fame;
-        earned += fame;
-        if (earned) {
-          deedsThisGame += earned;
-          const res = Engine.addDeeds(rec, earned);
-          rec = res.record;
-          for (const _ of res.milestones) { rec.rises = [...rec.rises, 'wisdom']; wisdom += 1; }
-        }
+        games.push(points);
+        bestGameDeeds = Math.max(bestGameDeeds, deedsThisGame);
+        bestGameFame = Math.max(bestGameFame, fameThisGame);
+        if (g === 1) bestFirstGame = Math.max(bestFirstGame, rec.level);
+        if (rec.level >= R.level.to) gamesTo20 = g;
       }
-      bestGameDeeds = Math.max(bestGameDeeds, deedsThisGame);
-      bestGamePoints = Math.max(bestGamePoints, points);
-      bestGameFame = Math.max(bestGameFame, fameThisGame);
-      if (g === 1) bestFirstGame = Math.max(bestFirstGame, rec.level);
-      if (rec.level >= R.level.to) gamesTo20 = g;
+      careers.push(gamesTo20);
     }
-    careers.push(gamesTo20);
+    const done = careers.filter((g) => g !== null).sort((a, b) => a - b);
+    return { careers, done, median: done.length ? done[Math.floor(done.length / 2)] : null, games: games.sort((a, b) => a - b), bestFirstGame, bestGameDeeds, bestGameFame };
   }
-  const done = careers.filter((g) => g !== null).sort((a, b) => a - b);
-  const median = done.length ? done[Math.floor(done.length / 2)] : null;
+
+  const plain = careersOf(false);
+  const run = careersOf(true);
+  const { done, median, games, bestFirstGame, bestGameDeeds, bestGameFame } = run;
+  const at = (q) => games[Math.min(games.length - 1, Math.floor(q * games.length))];
+  const rare = games.filter((p) => p >= M.rareAbove).length / games.length;
+  const best = games[games.length - 1];
   console.log(`\n  careers: a first game reaches level ${bestFirstGame} at best; the best single game earned ${bestGameDeeds} deeds of the ${R.level.toTop} to the top;`);
-  console.log(`  level ${R.level.to} took ${done[0] ?? '-'} games at the quickest, ${median ?? '-'} at the median, ${done[done.length - 1] ?? '-'} at the slowest (${done.length}/100 careers got there in 60 games).`);
-  console.log(`  score: the best game scored ${bestGamePoints} points, ${bestGameFame} of its deeds were fame; the board's ${'V'} columns read to ${10 ** boardDigits() - 1}.`);
-  claim(bestGamePoints <= 10 ** boardDigits() - 1, `a whole game's score fits the V columns (best ${bestGamePoints})`);
+  console.log(`  level ${R.level.to} took ${done[0] ?? '-'} games at the quickest, ${median ?? '-'} at the median, ${done[done.length - 1] ?? '-'} at the slowest (${done.length}/100 careers got there in 60 games); without fame, ${plain.median ?? '-'} at the median.`);
+  console.log(`  score over ${games.length} games: lowest ${games[0]}, a tenth ${at(0.1)}, median ${at(0.5)}, nine tenths ${at(0.9)}, best ${best}; ${(rare * 100).toFixed(1)}% reached ${M.rareAbove}; at most ${bestGameFame} deeds of fame in a game. The board's V columns read to ${10 ** boardDigits() - 1}.`);
+  claim(best <= 10 ** boardDigits() - 1, `a whole game's score fits the V columns (best ${best})`);
+  claim(at(0.5) >= M.typical.from && at(0.5) <= M.typical.to, `the median game ends in the five figures, ${M.typical.from} to ${M.typical.to} (median ${at(0.5)})`);
+  claim(rare > 0 && rare <= M.rareAtMost, `${M.rareAbove} is reached, and rarely: no more than ${M.rareAtMost * 100}% of games (${(rare * 100).toFixed(1)}%)`);
+  claim(plain.median !== null && median !== null && plain.median - median <= plain.median / 4, `fame shortens the median career by no more than a quarter (${plain.median} games without it, ${median} with)`);
   claim(bestFirstGame < R.level.to && bestGameDeeds < R.level.toTop, `no single game takes a fresh hero to level ${R.level.to} (best first game: level ${bestFirstGame})`);
-  claim(done.length === careers.length, `every career reaches level ${R.level.to} - the top is a long road, not a wall`);
+  claim(done.length === run.careers.length, `every career reaches level ${R.level.to} - the top is a long road, not a wall`);
   claim(median !== null && median >= 5 && median <= 20, `level ${R.level.to} takes a career of games, 5 to 20 at the median (median ${median})`);
 }
 

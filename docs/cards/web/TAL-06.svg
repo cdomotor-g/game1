@@ -40,7 +40,7 @@
   <!-- the card's working text -->
   <g font-size="18">
     <text x="50" y="566" font-size="18" >Stores up to 10 mana.</text>
-    <text x="50" y="588" font-size="18" >Scores 1 victory point when made.</text>
+    <text x="50" y="588" font-size="18" >Scores 1,000 victory points when made.</text>
   </g>
   <path d="M 48,613.5 H 504" stroke="#1A1714" stroke-width="1.2"/>
   <g font-style="italic" fill="#3D3630">
