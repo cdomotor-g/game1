@@ -1,0 +1,4049 @@
+{
+ "tool": "docs/world",
+ "played": "2026-12-03",
+ "commit": "the commit after 84046d9 (step 6 begins)",
+ "note": "Game 8: the first game played through the 3D page (docs/world/), you against two computer players. Findings R-87 to R-92 in docs/review/06-playtest.md.",
+ "result": {
+  "round": 24,
+  "phase": "over",
+  "scores": [
+   [
+    "You",
+    -5
+   ],
+   [
+    "Berga Understone",
+    18
+   ],
+   [
+    "Sylvae of the Duskmere",
+    16
+   ]
+  ]
+ },
+ "game": {
+  "seed": 2026,
+  "name": "You",
+  "people": "human",
+  "place": "vale",
+  "dayMinutes": 0,
+  "bots": [
+   {
+    "name": "Berga Understone",
+    "people": "dwarf",
+    "place": "vale"
+   },
+   {
+    "name": "Sylvae of the Duskmere",
+    "people": "elf",
+    "place": "harbour"
+   }
+  ],
+  "moves": [
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 101,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 101,
+     "hours": 1
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 1,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 101,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 101,
+     "hours": 2
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 103,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 103,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 101,
+     "hours": 5
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 103,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 103,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 105,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 105,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 106,
+     "hours": 1
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 101,
+     "hours": 3
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 5,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 102,
+     "hours": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 105,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 105,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 102,
+     "hours": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 106,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 106,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 106,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 102,
+     "hours": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 102,
+     "hours": 12
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "harvest-grain"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "a": {
+     "kind": "found",
+     "id": "lumber-camp"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 105,
+     "hours": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 9,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 105,
+     "hours": 7
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 11,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "farm"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "buy",
+     "id": "sack",
+     "qty": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "buy",
+     "id": "grain",
+     "qty": 3
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "harvest-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "harvest-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 111,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 111,
+     "hours": 1
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 15,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "found",
+     "id": "hut"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "harvest-grain"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 17,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 18,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 111,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "work",
+     "site": 111,
+     "hours": 3
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 21,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "market"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "harvest-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "buy",
+     "id": "grain",
+     "qty": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "trip",
+     "to": "harbour",
+     "mode": "porter",
+     "load": {
+      "arcane-herb": 5
+     }
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 1
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 1
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 24,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "work",
+     "site": 109,
+     "hours": 3
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "sow-grain"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "sell",
+     "id": "arcane-herb",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "sell",
+     "id": "arcane-herb",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "sell",
+     "id": "arcane-herb",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "sell",
+     "id": "arcane-herb",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "sell",
+     "id": "arcane-herb",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 27,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "buy",
+     "id": "grain",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "buy",
+     "id": "grain",
+     "qty": 1,
+     "at": "harbour"
+    }
+   },
+   {
+    "a": {
+     "kind": "return"
+    }
+   },
+   {
+    "a": {
+     "kind": "orders",
+     "jobs": [
+      "forage",
+      "fell-timber"
+     ],
+     "sell": [],
+     "buy": [
+      {
+       "id": "grain",
+       "upto": 4,
+       "max": 12
+      }
+     ]
+    }
+   },
+   {
+    "a": {
+     "kind": "away"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "buy-tool",
+     "id": "shovel",
+     "size": "small"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "buy-tool",
+     "id": "shovel",
+     "size": "small"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "a": {
+     "kind": "orders",
+     "clear": true
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 36,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "cut-peat"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "work",
+     "site": 107,
+     "hours": 1
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 41,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "choose",
+     "id": 43,
+     "pick": 2
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "forage"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "dig-ember-root"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "job",
+     "id": "fell-timber"
+    }
+   },
+   {
+    "s": 1,
+    "a": {
+     "kind": "pass"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "found",
+     "id": "granary"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "job",
+     "id": "gather-deadwood"
+    }
+   },
+   {
+    "s": 2,
+    "a": {
+     "kind": "pass"
+    }
+   }
+  ],
+  "round": 24
+ }
+}

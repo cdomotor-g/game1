@@ -26,126 +26,29 @@ const arg = (name, fallback) => {
 /* Load the browser modules into a minimal global shim. */
 const sandboxGlobal = { localStorage: { getItem: () => null, setItem: () => {} } };
 sandboxGlobal.window = sandboxGlobal;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/bots.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
   new Function('window', 'document', 'UI', 'Engine', 'GameData',
     `with (this) { ${src} }`
   ).call(sandboxGlobal, sandboxGlobal, undefined, sandboxGlobal.UI, sandboxGlobal.Engine, sandboxGlobal.GameData);
 }
-const { Engine, GameData: D } = sandboxGlobal;
+const { Engine, GameData: D, Bots } = sandboxGlobal;
 const R = D.rules;
 
-/* ----------------------------------------------------------------- policy */
+/* ----------------------------------------------------------------- policy
 
-/** What the town wants next, roughly in the order a sensible player wants it. */
-const BUILD_ORDER = [
-  'hut', 'farm', 'market', 'hut', 'granary', 'lumber-camp', 'hut', 'sawmill',
-  'blacksmith', 'well', 'hut', 'timber-house', 'mill', 'warehouse', 'bakery',
-  'clay-pit', 'brickworks', 'pasture', 'carpenter', 'quarry', 'timber-house',
-  'mine', 'smelter', 'guildhall', 'brewery', 'weaver',
-];
+   The strategy - feed everyone, then build, then produce - is docs/js/bots.js,
+   the same one the 3D world's computer players play (ROADMAP step 6). Here its
+   moves go straight into the engine; at a table they go through Table.act. */
 
-const foodValue = (id) => (id === 'bread' ? 2 : 1);
-
-function foodHeld(s) {
-  return Object.keys(s.stock).reduce((n, id) => {
-    const c = D.byId.commodity.get(id);
-    if (!c || (c.category !== 'food' && c.category !== 'drink')) return n;
-    return n + s.stock[id] * foodValue(id);
-  }, 0);
-}
-
-const foodNeeded = (s) =>
-  s.workers * R.population.foodPerWorkerPerRound + s.specialists.length + (s.peopleId === 'halfling' ? 2 : 0);
-
-const FOOD_JOBS = ['harvest-grain', 'harvest-vegetables', 'net-fish', 'collect-eggs', 'tend-orchard', 'hunt-game', 'forage'];
+const { foodHeld } = Bots;
 
 function playRound(s) {
   Engine.startRound(s);
-
   let guard = 0;
   while (Engine.remainingEffort(s) > 0 && guard++ < 60) {
-    const jobs = Engine.jobs(s).filter((j) => j.runnable);
-
-    // Aim for a round of slack, not break-even: spoilage and a bad forage roll
-    // will eat any margin thinner than that.
-    const hungry = foodHeld(s) < foodNeeded(s) * 2;
-
-    // 1. sow before eating the seed. One grain in the ground returns six, and a
-    //    town that eats its last seed grain never leaves the forage era.
-    const sow = jobs.find((j) => j.recipe.id === 'sow-grain');
-    if (sow && (s.stock.grain || 0) >= 1) { Engine.runJob(s, sow.recipe.id); continue; }
-
-    // 2. nobody starves if it can be helped
-    if (hungry) {
-      const food = FOOD_JOBS.map((id) => jobs.find((j) => j.recipe.id === id)).find(Boolean);
-      if (food) { Engine.runJob(s, food.recipe.id); continue; }
-    }
-
-    // 3. sell the surplus. Without an income the market safety net is a one-shot,
-    //    and the whole mid-game is bought with coin.
-    if (Engine.ownedBuilding(s, 'market') && foodHeld(s) > foodNeeded(s) * 3) {
-      const spare = Object.keys(s.stock).find((id) => {
-        const c = D.byId.commodity.get(id);
-        return c && c.category === 'food' && s.stock[id] > foodNeeded(s) * 2;
-      });
-      if (spare && Engine.trade(s, spare, 2, 'sell')) continue;
-    }
-
-    // 4. replace the tools that actually gate the early game
-    const wantsTool = ['axe', 'shovel'].find((id) => !Engine.findTool(s, id));
-    if (wantsTool && Engine.ownedBuilding(s, 'market') && s.coin >= 40) {
-      if (Engine.buyTool(s, wantsTool, 'small')) continue;
-    }
-
-    // 5. finish what has been started
-    const site = s.sites.find((x) => x.points < x.need);
-    if (site) {
-      const hours = Math.min(3, Engine.remainingEffort(s));
-      if (Engine.workSite(s, site.uid, hours)) continue;
-    }
-
-    // 6. start the next thing on the wish list
-    if (s.sites.length < 2) {
-      const wanted = BUILD_ORDER.find((id) => {
-        const built = s.buildings.filter((b) => b.id === id).length;
-        const planned = s.sites.filter((x) => x.id === id).length;
-        const target = BUILD_ORDER.filter((x) => x === id).length;
-        return built + planned < target;
-      });
-      if (wanted && Engine.foundSite(s, wanted)) continue;
-    }
-
-    // 7. make what the next building is short of. A purely greedy value heuristic
-    //    never makes an intermediate good that "loses" money on paper, so it would
-    //    never hew a single beam of lumber and the mid-game would never open.
-    const goal = BUILD_ORDER.find((id) => {
-      const built = s.buildings.filter((b) => b.id === id).length;
-      const planned = s.sites.filter((x) => x.id === id).length;
-      return built + planned < BUILD_ORDER.filter((x) => x === id).length;
-    });
-    if (goal) {
-      const short = (D.byId.building.get(goal).cost || []).find((c) => (s.stock[c.commodity] || 0) < c.qty);
-      if (short) {
-        const maker = jobs.find((j) => j.variant.outputs.some((o) => o.commodity === short.commodity));
-        if (maker) { Engine.runJob(s, maker.recipe.id); continue; }
-      }
-    }
-
-    // 8. otherwise, whatever produces the most value per hour
-    const best = jobs
-      .filter((j) => j.variant.outputs.length)
-      .map((j) => {
-        const gain = j.variant.outputs.reduce((n, o) => n + o.qty * (D.byId.commodity.get(o.commodity)?.baseValue || 0), 0);
-        const spend = j.variant.inputs.reduce((n, i) => n + i.qty * (D.byId.commodity.get(i.commodity)?.baseValue || 0), 0);
-        return { j, rate: (gain - spend) / j.hours };
-      })
-      .sort((a, b) => b.rate - a.rate)[0];
-    if (best && best.rate > 0) { Engine.runJob(s, best.j.recipe.id); continue; }
-
-    break;
+    if (!Bots.step(s, (a) => Bots.applyToEngine(s, a))) break;
   }
-
   Engine.endRound(s);
 }
 

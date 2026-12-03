@@ -26,6 +26,15 @@ proposal P-20 would: everybody at once, first come first served at the board.
 against the round it was made in. The full list of moves is at the top of
 `tools/play.mjs`.
 
+## A game played in the 3D world
+
+The 3D page (`docs/world/`) keeps a game the same way, as its seed and its
+moves, in the browser. Its file here says `"tool": "docs/world"` and holds the
+page's own save under `game`, with the computer players' moves kept beside the
+player's as `{ s, a }`. `node tools/check-world.mjs` replays every such file and
+fails if it no longer ends where it says it did, which is the same promise the
+text tool's fingerprint makes.
+
 ## A game is tied to the rules it was played on
 
 The file records the commit it was played on and a fingerprint of the
@@ -58,6 +67,7 @@ lists them. Two kinds:
 | [2026-12-02 game 4](2026-12-02-game-4.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), no road | simultaneous | `fe29f2a` | stopped at round 10: Ada 12, Bo 8 | R-67 to R-71; the opening is no longer a famine for a human town, but a dwarf's harvest is still half |
 | [2026-12-02 game 5](2026-12-02-game-5.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), no road | simultaneous | the commit after `b2fc993` (the kilogram change) | stopped at round 12: Ada 8, Bo 9 | R-72 to R-74; a short test of weight in kilograms: a porter cannot lift a load of logs, packaging now weighs, a trip packs its food both ways |
 | [2026-12-03 game 6](2026-12-03-game-6.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), three hexes of road laid in round 15 | simultaneous | `9bdbaaa` (Sun-shy played as printed) | all 24 rounds: Ada 11, Bo 4 | R-75 to R-78, P-32; four trips: every one that paid carried herbs, and the one cart of logs lost money; an unpaid road toll forgotten |
+| [2026-12-03 game 8](2026-12-03-game-8.json) | you (the Vale) on the 3D page, a dwarf computer player beside you, an elf computer player at Saltmarsh Harbour | simultaneous | the commit after `84046d9` (step 6 begins) | all 24 rounds: you −5, Berga 18, Sylvae 16 | R-88 to R-92; the first trader needed sacks from the market, five herbs sold at the harbour for 85 coin, three days away on standing orders |
 
 Game 1 also turned up three faults in the digital twin itself, all fixed:
 storage overflow ran before the town ate (most of why the simulator said every

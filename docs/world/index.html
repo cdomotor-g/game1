@@ -40,6 +40,10 @@
   .pad button { height: 46px; padding: 0; font-size: 18px; }
   .pad .use { grid-column: 2; }
   .key { font-size: 12px; opacity: .8; }
+  .panel input[type=number] { width: 4.5em; font: inherit; }
+  .panel select { font: inherit; max-width: 12em; }
+  .panel h3 { margin: 12px 0 4px; font-size: 16px; }
+  .away { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); padding: 4px 12px; background: var(--ochre); border: 2px solid var(--ink); display: none; }
   @media (max-width: 640px) { .stock { bottom: 168px; max-width: calc(100vw - 24px); } .panel { top: auto; height: 62vh; } }
 </style>
 </head>
@@ -52,6 +56,7 @@
 <div class="stock" id="stock"></div>
 <div class="panel" id="panel" role="dialog" aria-label="What is here"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="away" id="awaybar">You are away: your next move brings you back.</div>
 <div class="pad" id="pad" aria-label="Walk">
   <span></span><button data-m="fwd" title="Walk forward">▲</button><span></span>
   <button data-m="left" title="Step left">◀</button><button class="use" id="use" title="Use what is in front of you">Use</button><button data-m="right" title="Step right">▶</button>
@@ -66,7 +71,9 @@
   <label>Your people <select id="s-people"></select></label>
   <label>Your place <select id="s-place"></select></label>
   <label>How long a day lasts <select id="s-day"></select></label>
-  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Your game is kept in this browser.</p>
+  <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
+  <label title="Your trader can only trade at a place where somebody has built a market"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
+  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. Your game is kept in this browser.</p>
   <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
 </div></div>
 
@@ -78,6 +85,8 @@
 <script src="../js/tableevents.js"></script>
 <script src="../js/clock.js"></script>
 <script src="../js/table.js"></script>
+<script src="../js/bots.js"></script>
+<script src="../js/worldgame.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/world.js"></script>
 <script>
@@ -88,21 +97,14 @@
   const KEY = 'game1.world';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const money = (n) => `${n}${R.currency.symbol}`;
+  const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || {}).name || id;
 
-  /* ---- a game is its setup and its moves, replayed from the seed (the playtest tool keeps a game the same way) */
+  /* ---- a game is its setup and its moves, replayed from the seed: docs/js/worldgame.js. */
   let game = null, t = null, view = null, dayStart = 0, dayOver = false;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
 
-  function replay(g) {
-    const table = T.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: [{ peopleId: g.people, name: g.name, place: g.place }] });
-    for (const m of g.moves) {
-      if (m.pass) T.pass(table, 0);
-      else if (m.time) T.callTime(table);
-      else T.act(table, 0, m.a);
-    }
-    return table;
-  }
+  const replay = WorldGame.replay, botsFor = WorldGame.botsFor;
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
@@ -111,18 +113,56 @@
   for (const [label, v] of [[`${day} minutes (the table's hourglass)`, day], ['15 minutes', 15], ['No hourglass: the day ends when you say', 0]]) $('s-day').append(new Option(label, v));
   const saved = loadSaved();
   if (saved) { $('s-load').hidden = false; $('s-load').textContent = `Carry on (${saved.name}, round ${saved.round || '?'})`; }
-  $('s-new').onclick = () => begin({ seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), moves: [] });
+  $('s-new').onclick = () => begin({ seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), moves: [] });
   $('s-load').onclick = () => begin(saved);
   const params = new URLSearchParams(location.search);
-  if (params.has('seed')) begin({ seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place: params.get('place') || D.raw.places.places[0].id, dayMinutes: 0, moves: [] });
+  if (params.has('seed')) {
+    const place = params.get('place') || D.raw.places.places[0].id;
+    /* after the whole script has run, so everything begin() reaches is defined */
+    setTimeout(() => begin({ seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1'), moves: [] }));
+  }
 
   function begin(g) {
     game = g;
     t = replay(g);
     $('start').style.display = 'none';
-    if (!params.has('seed')) { game.round = t.round; save(); }
+    if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
     view = World.mount($('world'), t, 0);
     dawn();
+  }
+
+  /* ---- the computer players: every move a Table move, kept with yours */
+  const bots = () => t.seats.map((s, i) => i).filter((i) => i > 0);
+  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); return r.ok; }
+  /** One move for seat i, when its figure has got where it was going. Returns false when it has passed. */
+  function botStep(i, holdPass) {
+    const s = t.seats[i];
+    if (t.phase !== 'actions' || s.done) return false;
+    const made = Bots.step(s.town, (a) => botMove(i, a));
+    if (!made && !holdPass) botMove(i, { kind: 'pass' });
+    return made;
+  }
+  /* Back from being away, you are still "away" to the table until your first
+     move; the others keep their pass until then, so the day is not ended under you. */
+  const holding = () => t.seats[0].away && !t.seats[0].live;
+  /** Everybody else finishes their day at once (you ended yours, or went away). */
+  function finishBots() { const round = t.round; for (const i of bots()) { let g = 0; while (t.phase === 'actions' && t.round === round && !t.seats[i].done && g++ < 80) botStep(i); } }
+  const walking = new Map();
+  function botsTick() {
+    if (!t || t.phase !== 'actions' || dayOver) return;
+    let moved = false;
+    for (const i of bots()) {
+      const s = t.seats[i];
+      if (s.done) continue;
+      if (!view.arrived(i)) continue;
+      const want = Bots.intent(s.town);
+      /* a town drawn beside yours walks to where its next move is made; one out of sight just makes it */
+      const key = JSON.stringify(want);
+      if (walking.get(i) !== key) { walking.set(i, key); if (view.walkTo(i, want)) continue; }
+      if (botStep(i, holding()) || !holding()) moved = true;
+      walking.delete(i);
+    }
+    if (moved) { game.round = t.round; save(); view.refresh(); hud(); if (open && open.kind === 'stall') show(open); }
   }
 
   /* ---- moves: every one is a Table move, and the engine says yes or no */
@@ -130,6 +170,7 @@
     const r = T.act(t, 0, a);
     if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); }
     toast(r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.'), !r.ok);
+    if (r.ok && a.kind === 'orders') draft = null;
     view.refresh(); hud(); if (open) show(open);
     return r.ok;
   }
@@ -151,12 +192,20 @@
       `<span title="Unrest: at the riot line workers roll a d4">unrest <b>${tw.unrest}</b></span>` +
       `<span>score <b>${sc.total}</b></span>` +
       (glass !== null ? `<span class="glass" title="The hourglass: when the sand runs out the day ends"><i style="width:${Math.round(glass * 100)}%"></i></span>` : '') +
-      `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button class="go" id="b-end">End the day</button>`;
+      `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end">End the day</button>`;
     $('b-end').onclick = () => endDay(false);
+    $('b-away').onclick = () => show({ kind: 'orders' });
+    $('awaybar').style.display = s.away ? 'block' : 'none';
+    const others = t.seats.slice(1).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
     const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `${esc(D.name('commodity', id))} ${n}`);
+    const tr = tw.trader;
+    const trText = !tr ? '' : tr.at !== null ? `at ${esc(placeName(tr.at))}, waiting for you at the signpost` : `on the road to ${esc(placeName(tr.to))}, ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go`;
     $('stock').innerHTML = `<b>Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
-      (tw.event ? `<br><b>Today's card:</b> ${esc(tw.event.name)} - ${esc(tw.event.text)}` : '');
+      (tw.event ? `<br><b>Today's card:</b> ${esc(tw.event.name)} - ${esc(tw.event.text)}` : '') +
+      (tr ? `<br><b>Your trader:</b> ${trText}` : '') +
+      (s.orders ? `<br><b>Standing orders:</b> ${esc(Clock.describe(s.orders))}` : '') +
+      (others.length ? `<br><b>The others:</b> ${others.join('; ')}` : '');
   }
 
   /* ---- what is in front of you */
@@ -184,7 +233,9 @@
     } else if (what.kind === 'stall') {
       const ids = D.commodities.map((c) => c.id).filter((id) => (tw.market.stock[id] || 0) > 0 || (tw.stock[id] || 0) > 0);
       html += `<h2>The market</h2><p class="key">Prices are the board's, at this place; buying pays the spread on top. The board sells what its supply dice rolled, and buys anything.</p>` +
-        ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(tw, id).base)} · board ${tw.market.stock[id] || 0} · yours ${tw.stock[id] || 0}</span></span><span><button data-buy="${esc(id)}" ${(tw.market.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-sell="${esc(id)}" ${(tw.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('');
+        ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(tw, id).base)} · board ${tw.market.stock[id] || 0} · yours ${tw.stock[id] || 0}</span></span><span><button data-buy="${esc(id)}" ${(tw.market.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-sell="${esc(id)}" ${(tw.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('') +
+        /* a good nobody has traded here yet has no column on the board: the first trade seats it and the board rolls its stock */
+        `<h3>Ask for something else</h3><p class="key">The board only rolls stock for a good once somebody trades it here. Asking seats it.</p><div class="row"><select id="m-ask">${D.commodities.filter((c) => !ids.includes(c.id)).map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button id="m-askbuy">Buy 1</button></div>`;
     } else if (what.kind === 'choices') {
       const mine = (t.choices || []).filter((c) => c.seat === 0);
       if (!mine.length) return hide();
@@ -194,6 +245,48 @@
         const br = ch && ch.branches ? ch.branches.map((b) => b.label) : card.id === 'dragons-tithe' ? ['Pay', 'Refuse'] : ['Take it', 'Pass'];
         return `<div class="row"><span><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span></span><span>${br.map((b, n) => `<button data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</span></div>`;
       }).join('');
+    } else if (what.kind === 'theirs') {
+      const o = t.seats[what.seat], ot = o.town;
+      html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's fixed strategy (feed everyone, then build, then produce), through the same table you do.</p>` +
+        `<p>Score ${E.score(ot).total} · coin ${money(ot.coin)} · workers ${ot.workers}/${E.bedsOf(ot)} · unrest ${ot.unrest} · hours ${E.remainingEffort(ot)}/${ot.effort}</p>` +
+        `<p><b>Built:</b> ${ot.buildings.map((b) => esc(D.name('building', b.id))).join(', ')}</p>` +
+        `<p><b>Last moves:</b></p><ul>${ot.log.slice(-6).map((l) => `<li>${esc(l.text)}</li>`).join('')}</ul>`;
+    } else if (what.kind === 'orders') {
+      const s0 = t.seats[0], o = draft || (draft = s0.orders ? JSON.parse(JSON.stringify(s0.orders)) : { jobs: [], buy: [], sell: [] });
+      const goods = D.commodities.map((c) => c.id);
+      const sel = (name, k, v) => `<select data-o="${name}:${k}:id">${goods.map((id) => `<option value="${esc(id)}" ${id === v ? 'selected' : ''}>${esc(D.name('commodity', id))}</option>`).join('')}</select>`;
+      const num = (name, k, f, v) => `<input type="number" min="0" step="1" data-o="${name}:${k}:${f}" value="${v}">`;
+      html += `<h2>Going away</h2><p class="key">While you are away your town plays these orders at dusk on every day you make no move: buy, then work the jobs in turn while the hours last, then sell. Nothing is protected: the night's dice and cards hit it as they hit you. After ${D.raw.clock.safetyNet.quietAfterDays} days with no move of yours the town goes quiet and stops changing until you come back.</p>` +
+        `<p><b>Now:</b> ${esc(Clock.describe(s0.orders))}</p>` +
+        `<h3>Jobs, in turn</h3>` + E.jobs(tw).filter((j) => !(j.recipe.site && j.recipe.site.constructionSite) && !j.blockers.some((b) => /^needs (a|an) |^needs .* or /.test(b) && !/hour/.test(b))).map((j) => `<div class="row"><label><input type="checkbox" data-oj="${esc(j.recipe.id)}" ${o.jobs.includes(j.recipe.id) ? 'checked' : ''}> ${esc(j.recipe.name)} <span class="key">${j.hours}h</span></label></div>`).join('') +
+        `<h3>Buy at your market</h3>` + o.buy.map((b, k) => `<div class="row"><span>${sel('buy', k, b.id)} up to ${num('buy', k, 'upto', b.upto)} at ${num('buy', k, 'max', b.max)}${R.currency.symbol} or less</span><button data-odel="buy:${k}">×</button></div>`).join('') + `<p><button data-oadd="buy">Add a buy order</button></p>` +
+        `<h3>Sell at your market</h3>` + o.sell.map((b, k) => `<div class="row"><span>${sel('sell', k, b.id)} down to ${num('sell', k, 'keep', b.keep)} at ${num('sell', k, 'min', b.min)}${R.currency.symbol} or more</span><button data-odel="sell:${k}">×</button></div>`).join('') + `<p><button data-oadd="sell">Add a sell order</button></p>` +
+        `<p><button class="go" data-owrite="1">Write these orders</button> <button data-owrite="clear">Clear them</button></p>` +
+        `<h3>Leave</h3><p>Go away for <select id="o-days">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> days <button class="go" data-oaway="1">Go away</button></p>`;
+    } else if (what.kind === 'road') {
+      const tr = tw.trader, rt = D.raw.places.routes.find((r) => r.between.includes(t.seats[0].place));
+      const far = what.to;
+      html += `<h2>The road to ${esc(placeName(far))}</h2>`;
+      if (!tr) {
+        const modes = D.raw.transport.modes.list.filter((m) => m.requires === 'none');
+        const sendMode = load.mode || 'porter';
+        const days = T.legsFor(rt.id, sendMode, t.seats[0].place, T.roadsOf(t, rt.id));
+        const m = modes.find((x) => x.id === sendMode);
+        html += `<p class="key">A trader is one of your workers, gone for the whole journey with what you load. The road takes as many days as its ground and the way of carrying say; the trader eats food packed for there and back. At ${esc(placeName(far))} the trader trades with the board there - if somebody there has built a market.</p>` +
+          `<p>Carry it by <select id="r-mode">${modes.map((x) => `<option value="${x.id}" ${x.id === sendMode ? 'selected' : ''}>${esc(x.name)} (${x.capacity} kg${x.buyCost ? `, ${money(x.buyCost)} to buy` : ''})</option>`).join('')}</select> · <b>${days === null ? 'cannot cross this ground' : `${days} day${days === 1 ? '' : 's'} each way`}</b></p>` +
+          `<h3>Load</h3>` + Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">you hold ${n}, ${D.byId.commodity.get(id).massKg} kg each</span></span><span><button data-lminus="${esc(id)}">−</button> <b>${load.goods[id] || 0}</b> <button data-lplus="${esc(id)}" ${(load.goods[id] || 0) >= n ? 'disabled' : ''}>+</button></span></div>`).join('') +
+          `<div class="row"><span>Coin to take <span class="key">you hold ${money(tw.coin)}</span></span><input type="number" min="0" step="1" id="r-coin" value="${load.coin}"></div>` +
+          `<p><button class="go" data-send="1" ${m ? '' : 'disabled'}>Send the trader</button></p>`;
+      } else if (tr.at !== null) {
+        const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock };
+        const ids = D.commodities.map((c) => c.id).filter((id) => (fm.stock[id] || 0) > 0 || (tr.pack.stock[id] || 0) > 0);
+        html += `<p>Your trader stands at ${esc(placeName(tr.at))} with ${money(tr.pack.coin)} and ${Object.entries(tr.pack.stock).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ') || 'nothing'} in the pack.</p>` +
+          `<p class="key">These are ${esc(placeName(tr.at))}'s prices, not yours.</p>` +
+          ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(fake, id).base)} · board ${fm.stock[id] || 0} · pack ${tr.pack.stock[id] || 0}</span></span><span><button data-fbuy="${esc(id)}" ${(fm.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-fsell="${esc(id)}" ${(tr.pack.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('') +
+          `<p><button class="go" data-home="1">Send the trader home</button></p>`;
+      } else {
+        html += `<p>Your trader is on the road ${tr.to === t.seats[0].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>`;
+      }
     }
     p.innerHTML = html; p.style.display = 'block'; $('pad').style.display = 'none';
     $('p-close').onclick = hide;
@@ -202,31 +295,82 @@
     p.querySelectorAll('[data-work]').forEach((b) => { b.onclick = () => act({ kind: 'work', site: what.uid, hours: b.dataset.work === 'all' ? E.remainingEffort(tw) : 1 }); });
     p.querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.buy, qty: 1 }); });
     p.querySelectorAll('[data-sell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.sell, qty: 1 }); });
+    if ($('m-askbuy')) $('m-askbuy').onclick = () => act({ kind: 'buy', id: $('m-ask').value, qty: 1 });
     p.querySelectorAll('[data-choose]').forEach((b) => { b.onclick = () => { const [id, pick] = b.dataset.choose.split(':'); act({ kind: 'choose', id: Number(id), pick: Number(pick) }); }; });
+    /* the orders sheet: a draft on the page until it is written, then one Table move */
+    const readDraft = () => {
+      p.querySelectorAll('[data-o]').forEach((el) => { const [list, k, f] = el.dataset.o.split(':'); draft[list][k][f] = f === 'id' ? el.value : Math.max(0, Math.floor(Number(el.value) || 0)); });
+      draft.jobs = [...p.querySelectorAll('[data-oj]')].filter((el) => el.checked).map((el) => el.dataset.oj);
+    };
+    p.querySelectorAll('[data-oadd]').forEach((b) => { b.onclick = () => { readDraft(); const id = Object.keys(tw.stock)[0] || 'grain'; draft[b.dataset.oadd].push(b.dataset.oadd === 'buy' ? { id, upto: 5, max: E.priceOf(tw, id).base } : { id, keep: 5, min: E.priceOf(tw, id).base }); show(what); }; });
+    p.querySelectorAll('[data-odel]').forEach((b) => { b.onclick = () => { readDraft(); const [list, k] = b.dataset.odel.split(':'); draft[list].splice(Number(k), 1); show(what); }; });
+    p.querySelectorAll('[data-owrite]').forEach((b) => { b.onclick = () => { if (b.dataset.owrite === 'clear') { draft = null; act({ kind: 'orders', clear: true }); } else { readDraft(); act({ kind: 'orders', ...draft }); } }; });
+    p.querySelectorAll('[data-oaway]').forEach((b) => { b.onclick = () => goAway(Number($('o-days').value)); });
+    /* the signpost: load, send, trade from the pack, come home */
+    if ($('r-mode')) $('r-mode').onchange = () => { load.mode = $('r-mode').value; show(what); };
+    if ($('r-coin')) $('r-coin').onchange = () => { load.coin = Math.max(0, Math.floor(Number($('r-coin').value) || 0)); };
+    p.querySelectorAll('[data-lplus]').forEach((b) => { b.onclick = () => { load.goods[b.dataset.lplus] = (load.goods[b.dataset.lplus] || 0) + 1; show(what); }; });
+    p.querySelectorAll('[data-lminus]').forEach((b) => { b.onclick = () => { const k = b.dataset.lminus; load.goods[k] = Math.max(0, (load.goods[k] || 0) - 1); if (!load.goods[k]) delete load.goods[k]; show(what); }; });
+    p.querySelectorAll('[data-send]').forEach((b) => { b.onclick = () => { const l = { ...load.goods }; if (load.coin) l.coin = load.coin; if (act({ kind: 'trip', to: what.to, mode: load.mode || 'porter', load: l })) load = { mode: load.mode, goods: {}, coin: 0 }; }; });
+    p.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.fbuy, qty: 1, at: tw.trader.at }); });
+    p.querySelectorAll('[data-fsell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.fsell, qty: 1, at: tw.trader.at }); });
+    p.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => act({ kind: 'return' }); });
   }
-  function hide() { open = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
+  let draft = null, load = { mode: 'porter', goods: {}, coin: 0 };
+  function hide() { open = null; draft = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
   function use() { const here = view && view.inReach(); if (here) show(here); }
 
-  /* ---- the night: Table.pass settles the five phases nobody chooses in */
+  /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
+  function nightSheet(title, from, fromT) {
+    const tw = t.seats[0].town;
+    const lines = tw.log.slice(from).filter((l) => !/^Passed/.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
+    const table = t.log.slice(fromT).filter((l) => !/turns /.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
+    $('nightsheet').innerHTML = `<h2 style="margin:0">${title}</h2><ul>${lines.concat(table).join('') || '<li>A quiet night.</li>'}</ul>` +
+      (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${x.total}`).join(', ')}</p><button id="n-new">Start another</button>` : '<button class="go" id="n-day">Morning</button>');
+    $('night').style.display = 'flex';
+    view.refresh(); hud();
+    if ($('n-day')) $('n-day').onclick = () => { $('night').style.display = 'none'; dawn(); };
+    if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
+  }
   function endDay(timeUp) {
     if (!t || t.phase !== 'actions' || dayOver) return;
     dayOver = true; hide();
     view.sky('dusk');
-    const tw = t.seats[0].town, from = tw.log.length, fromT = t.log.length;
+    const from = t.seats[0].town.log.length, fromT = t.log.length;
     setTimeout(() => {
       view.sky('night');
-      if (timeUp) { T.callTime(t); game.moves.push({ time: true }); } else { T.pass(t, 0); game.moves.push({ pass: true }); }
+      if (timeUp) { T.callTime(t); game.moves.push({ time: true }); }
+      else { const a = { kind: 'pass' }; T.act(t, 0, a); game.moves.push({ a }); finishBots(); }
       game.round = t.round; save();
-      const lines = tw.log.slice(from).filter((l) => !/^Passed/.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
-      const table = t.log.slice(fromT).filter((l) => !/turns /.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
-      $('nightsheet').innerHTML = `<h2 style="margin:0">The night${timeUp ? ' (the sand ran out)' : ''}</h2><ul>${lines.concat(table).join('') || '<li>A quiet night.</li>'}</ul>` +
-        (t.phase === 'over' ? '<p><b>The game is over.</b></p><button id="n-new">Start another</button>' : '<button class="go" id="n-day">Morning</button>');
-      $('night').style.display = 'flex';
-      view.refresh(); hud();
-      if ($('n-day')) $('n-day').onclick = () => { $('night').style.display = 'none'; dawn(); };
-      if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
+      nightSheet(`The night${timeUp ? ' (the sand ran out)' : ''}`, from, fromT);
     }, 900);
   }
+  /**
+   * Going away: one Table move ('away', which passes today), then every day you
+   * are gone the others play their day and your town plays its orders at dusk -
+   * the catch-up a server would make, one day at a time (Law 4.5.5, P-33).
+   */
+  function goAway(days) {
+    if (!t || t.phase !== 'actions' || dayOver) return;
+    dayOver = true; hide();
+    view.sky('dusk');
+    const from = t.seats[0].town.log.length, fromT = t.log.length;
+    setTimeout(() => {
+      view.sky('night');
+      const a = { kind: 'away' };
+      T.act(t, 0, a); game.moves.push({ a }); finishBots();
+      for (let d = 1; d < days && t.phase === 'actions'; d++) {
+        const round = t.round;
+        finishBots();
+        if (t.phase === 'actions' && t.round === round) { T.wait(t, 1); game.moves.push({ wait: 1 }); }
+      }
+      game.round = t.round; save();
+      nightSheet(`You were away ${days} day${days === 1 ? '' : 's'}`, from, fromT);
+    }, 900);
+  }
+  /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
+  window.WorldPage = { table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots };
+
   function dawn() { dayOver = false; dayStart = Date.now(); view.sky('day'); view.refresh(); hud(); if ((t.choices || []).some((c) => c.seat === 0)) show({ kind: 'choices' }); }
 
   /* ---- keys, the pad, the prompt, the hourglass */
@@ -243,12 +387,13 @@
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
   });
   $('use').onclick = use;
-  const names = { building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: () => 'the market stall' };
+  const names = { building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: () => 'the market stall', road: (x) => `the road to ${placeName(x.to)}`, theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
     $('prompt').style.display = here ? 'block' : 'none';
     if (here) $('prompt').textContent = `E or Use: ${names[here.kind](here)}`;
+    botsTick();
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();
       if (Date.now() - dayStart >= game.dayMinutes * 60000) endDay(true);

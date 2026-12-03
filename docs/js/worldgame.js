@@ -1,0 +1,53 @@
+/*
+ * game1 world game - how the 3D world keeps a game (ROADMAP steps 5 and 6).
+ * A game is its setup and its moves, replayed from the seed, the way the
+ * playtest tool keeps one. Seat 0 is the player; any more seats are computer
+ * players (docs/js/bots.js), whose moves are kept beside the player's as
+ * { s, a }. Shared by the page (docs/world/) and tools/check-world.mjs, so a
+ * game saved in a browser replays the same in a check. No DOM, no rule.
+ *
+ * A move is one of:
+ *   { a }        the player's Table.act move
+ *   { s, a }     seat s's move (a computer player)
+ *   { pass }     the player passed (games kept before step 6)
+ *   { time }     the hourglass ran out (Table.callTime)
+ *   { wait: n }  n days went by with nobody at the table (Table.wait)
+ */
+(function (global) {
+  'use strict';
+
+  const D = global.GameData;
+
+  function seatsOf(g) {
+    return [{ peopleId: g.people, name: g.name, place: g.place }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place })));
+  }
+
+  function replay(g) {
+    const T = global.Table;
+    const table = T.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g) });
+    for (const m of g.moves) {
+      if (m.pass) T.pass(table, 0);
+      else if (m.time) T.callTime(table);
+      else if (m.wait) T.wait(table, m.wait);
+      else T.act(table, m.s || 0, m.a);
+    }
+    return table;
+  }
+
+  /**
+   * Computer players for a game at `place`: `beside` sharing the place (and so
+   * its market), and one at the other end of its road if `far`. Each is one of
+   * the characters after the first, in order - a name and a people a player
+   * can look up on a card.
+   */
+  function botsFor(place, beside, far) {
+    const chars = D.raw.characters.characters.filter((c) => D.peoples.some((p) => p.id === c.people)).slice(1);
+    const other = (D.raw.places.routes.find((r) => r.between.includes(place)) || { between: [] }).between.find((x) => x !== place);
+    const at = [];
+    for (let k = 0; k < beside; k++) at.push(place);
+    if (far && other) at.push(other);
+    return at.map((pl, k) => ({ name: chars[k].name, people: chars[k].people, place: pl }));
+  }
+
+  global.WorldGame = { replay, botsFor, seatsOf };
+})(typeof window !== 'undefined' ? window : globalThis);

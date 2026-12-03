@@ -1,6 +1,6 @@
 # The world in three dimensions
 
-The board game is meant to have a twin you can walk around in: the same world, seen from inside, in first person, played by the same rules. This note sets down what that twin is for, what it must never be allowed to do, and the order it gets built in. Nothing here has been built yet. It is written now so that the work leading up to it is shaped for it, and so that whoever starts on it starts from the decisions already made rather than from scratch.
+The board game is meant to have a twin you can walk around in: the same world, seen from inside, in first person, played by the same rules. This note sets down what that twin is for, what it must never be allowed to do, and the order it gets built in. It was written before any of it was built, so that the work leading up to it would be shaped for it; the one-player world (step 5 below) now stands, and its computer players have begun.
 
 {{fig:plate:tile-market,plate:tile-farm,plate:character-chr-01,plate:vehicle-veh-08|frieze}}
 
@@ -33,7 +33,7 @@ There will be many markets, so that a player can buy where a good is cheap and s
 
 ## Players you can meet
 
-Computer-controlled players make their decisions the way the simulator's bots do: with fixed strategies that are free to run and cannot cheat. Talking to people in the world (a quest-giver, a merchant, a god in a doorway) could be done with an AI language model. That costs money per conversation and needs a small server, so the key that pays for it stays private.
+Computer-controlled players make their decisions the way the simulator's bots do: with fixed strategies that are free to run and cannot cheat. The first of them is now in the world: the simulator's own strategy, kept once and played by both, says what it wants to do as the moves a person makes, and the table says yes or no to them exactly as it does to a person. One that shares your place stands its town in the hex beside yours and walks to the building, the site or the stall where its next move is made, so you can watch a strategy work; one at the far end of the road is what gives your trader a market to sell in. Talking to people in the world (a quest-giver, a merchant, a god in a doorway) could be done with an AI language model. That costs money per conversation and needs a small server, so the key that pays for it stays private.
 
 ## How it looks
 

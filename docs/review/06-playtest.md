@@ -438,3 +438,39 @@ The twin now plays every region and global card: the disasters, sickness, the mo
 **Severity** unclear · **Where** Law 7.1.1 and 7.1.1A, *Workers*; Events: Boom Town, Wildfire, Plague · **Status** Open
 
 **In the twin.** Three cards meet the rule that no town holds more workers than its beds. Boom Town "gains 2 workers": the twin brings them into empty beds only, at the end of the round, the way migrants and new housing come, so a full town gains nobody. Wildfire burns a hut or a timber house: the twin takes its beds away, and a worker with nowhere to sleep leaves (a town always keeps one). Plague takes "a quarter" of a town's workers: the twin rounds down, so a town of two or three loses nobody, where a thief's fraction of cargo rounds up (Law 10.2.10). Since P-34 an empty bed fills again one a round in a fed town, so a plague costs a few rounds of labour and a fire costs the house. Each card's sentence should say which of these it means.
+
+## Game 8: the first game walked through, against two computer players
+
+The first game played through the 3D page (`docs/world/`) rather than the text tool, kept as its seed and its moves in [docs/playtests](../playtests/2026-12-03-game-8.json). One player at the Vale, a dwarf computer player sharing the Vale's market from the hex beside it, and an elf computer player at Saltmarsh Harbour, both playing the simulator's fixed strategy through the same table. All 24 rounds. The computer players won easily, 18 and 16, and the player finished on −5: a farm sown once and never again, the seed grain eaten, hunger from round 9 and a riot from round 12 that never ended. That is a player's mistake, not a rule's, but the town made it very easy to make: nothing reminds you a field is empty. The things the rules did are below.
+
+The trip that paid was the one the earlier games found: five arcane herbs, foraged at home where nobody would buy them, sold at the harbour for 17 coin each, 85 coin for a two-day walk. Everything that went wrong on the way is a finding.
+
+### R-88 · A new town cannot send a trader: it has no sacks
+
+**Severity** unclear · **Where** Law 9.7.4.2, *Packaging*; Law 3, *Setting up*; Law 9.7.2, the modes · **Status** Open
+
+**In play.** Every mode needs crates or sacks from the stockpile (Law 9.7.4.2): a porter two sacks, a cart two sacks and two crates. No town starts with either. A sack is made at a weaver, which costs lumber and stone and twelve build points, and a crate at a carpenter. The only other way is to buy them at your own market, and a market sells nothing until somebody has traded the good there (R-40, P-19): the player built a market in round 6, asked it for sacks in round 10, and the first sale seated the line and rolled six. So the earliest a town can send a trader is the round after it finishes a market, and only if it thinks to ask the board for a good it has never seen. Either the starting stock carries two sacks, or setting up says the packaging a first trader needs is borrowed from the bank, or the chapter says plainly that trade begins at the market.
+
+### R-89 · A porter carries one sack of grain
+
+**Severity** balance · **Where** Law 9.7.2, the modes; Law 9.7.4.6A, *A trader eats on the road*; Law 6.1.4.1.2, weights · **Status** Open
+
+**In play.** A porter carries {{kg:transport.modes[id=porter].capacity}} and a sack of grain weighs {{kg:commodities.commodities[id=grain].massKg}}. The trader's own food for two days there and two back is one more sack, and the packaging two kilos, so the most grain a porter can bring home is two sacks, and the third was refused at the harbour board for want of eight kilos of room. The only cargo a porter is for is something light and dear: herbs, cloth, tools. That is a good lesson and probably the right one, but it means grain, the one good a hungry town needs, never travels on foot. Worth saying in the chapter's table, beside "barely worth it", so a player is not surprised by it at the far end of a road.
+
+### R-90 · The trader was the town's only spare worker, and then there was nobody
+
+**Severity** balance · **Where** Law 9.7.4.6A, *A trader eats on the road*; Law 7.3.1.2, *the leaving line* · **Status** Open
+
+**In play.** A trader can leave only a town of two workers or more, so a two-worker town sends half its people. In round 15 unrest reached the leaving line while the trader was on the road and the other worker left for good. For three days the town had one worker, and that worker was in Saltmarsh Harbour: three labour rolls of nothing, while the town still ate and rioted. Nothing in the rules is wrong here, but a rule that lets a town send its last worker away by accident is worth a sentence: either the trader counts towards the worker who leaves at the line (the trader is the one who does not come back), or a town may not send its trader below two workers at home.
+
+### R-91 · A standing order's price is the board's, and the town pays more
+
+**Severity** unclear · **Where** Law 4.5.5.1.1, *Away from the table* · **Status** Open
+
+**In play.** The player left orders to buy grain "up to 4 at 12 or less" and went away for three days. The board stood at about 7, so the order bought, and paid 28 coin for 3 grain: the buy spread on top of the board's price. Law 4.5.5.1.1 says "at no more than a price" and does not say whether that is the price on the board or the price paid. The twin reads the board (the figure a player sees), which is the easier one to write an order against, and the chapter should say so. Otherwise orders worked as P-33 meant them to: nothing happened until dusk, the order bought, foraged and felled, the trader came home on the second night and paid its toll out of the pack, and the first move back cleared "away".
+
+### R-92 · The computer players never answer a card, and still win
+
+**Severity** nit (the twin) · **Where** design note 17, *Players you can meet*; Law 10.2.6, *Offers*; R-83 · **Status** Open
+
+**In play.** The computer players play the simulator's strategy, which was written before the cards asked anybody anything. Every offer or choice put to them lapsed at nightfall, twenty-two in the game, so they took every forced choice's first branch and passed every offer, as R-83's reading has it. Their order of building is the simulator's too: four huts before a farm, a farm, then a market. It still beat a player who could answer cards, which says more about the player than about the cards. For step 6, a computer player needs one more fixed rule: take an offer it can pay for when its stock is short of what the card gives, and pass otherwise.

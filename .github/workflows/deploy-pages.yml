@@ -101,6 +101,11 @@ jobs:
       - name: Check the clock
         run: node tools/check-clock.mjs
 
+      # The 3D world's games: a game kept by docs/world/ replays to its recorded
+      # end, and computer players (docs/js/bots.js) play a whole game through the table.
+      - name: Check the 3D world's games and computer players
+        run: node tools/check-world.mjs
+
       # The dependency graph the annex prints and the explorer's Graph tab draws
       # live: nodes from data/graph.json, arrows computed from the manifest's own
       # reference checks, laid out deterministically so this rebuild is

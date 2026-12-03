@@ -17327,6 +17327,23 @@ window.GAME_DATA = {
         "edge": 0.86,
         "$note": "The market stall stands on the road, this far out towards the hex's edge."
       },
+      "signpost": {
+        "edge": 1.08,
+        "$note": "Where the road leaves your hex: the signpost you send a trader from."
+      },
+      "figure": {
+        "height": 2.6,
+        "aspect": 0.62,
+        "walkSpeed": 5,
+        "$note": "A person - your trader, a computer player - stood up as their character's plate, cut round the figure. They walk slower than you, so you can watch where they go."
+      },
+      "trader": {
+        "roadReach": 3.2,
+        "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table."
+      },
+      "neighbours": {
+        "$note": "Computer players who share your place stand their towns in the hexes beside yours, going round from the one after the road, so they share your market stall and you can watch them work."
+      },
       "sky": {
         "day": "#EDE4D1",
         "dusk": "#C4882B",
