@@ -3083,6 +3083,110 @@
         0.5
       ],
       "note": "The blank YOUR TOWN card: a plain page with the first ring of the field drawn on it, made by tools/draw-port.mjs because no map holds a player's own town. Generated: the tool puts the ring at the centre and the subject is the whole page. Safe to delete; it comes back."
+    },
+    "port-madrid": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Madrid on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-ankara": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Ankara on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-damascus": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Damascus on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-belgrade": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Belgrade on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-siwa": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Siwa Oasis on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-ghadames": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Ghadames on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-milan": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Milan on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "port-fez": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Fez on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
     }
   }
 }

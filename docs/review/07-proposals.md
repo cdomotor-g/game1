@@ -105,7 +105,7 @@ Seven edits to card and job text, none of them a decision:
 
 ### P-12 · First player, leader, region (R-21, R-22) — amends Law 3.6.2, 4.2.3, 10.2.8
 
-**The rule.** In round one the first player is whoever's character card prints the least coin, then the least health. The leader, whenever a card names one, is the player with the most points by P-01 counted now, ties to the fuller purse. A local card's region is rolled on the discovery d20 against the regions the map prints, numbered in Annex III, rerolling above the count.
+**The rule.** In round one the first player is whoever's character card prints the least coin, then the least health. The leader, whenever a card names one, is the player with the most points by P-01 counted now, ties to the fuller purse. A card's region is rolled among the board's land regions only, numbered alphabetically, on the discovery d20, rerolling above the count; a board with more than twenty adds the survey d6, twenty more on a 4 to 6. That last sentence is adopted and is in the chapter (Events, *What a card says*); the rest is still proposed.
 
 **The data.** Two sentences in the constants; the map already names its regions.
 

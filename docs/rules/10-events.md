@@ -31,6 +31,7 @@ A card carries its name, its category, its **scope**, a line of story, and then 
 
 - **A global card** is everyone's, whoever turned it.
 - **A local card** hits one place: roll a die among the places where somebody has a town and take the one it picks. A global card hits every place once.
+- **A card that names a region** — a wolf pack in it, a fever through it — hits one of the board's land regions; a sea is never one. Number the land regions the board names in alphabetical order and roll the discovery d20, rolling again on a number above the count. A board with more than twenty land regions, the Mediterranean among them, rolls the survey d6 beside it: on a 4, 5 or 6, add twenty to the d20.
 - **A targeted card** hits the player who drew it — except a crime card, which hits the leader whoever drew it.
 - **An offer** is a chance rather than a blow. The player who drew it decides first; if they pass, it goes round the table in turn order until somebody takes it or everyone has passed.
 - **A choice** on a card names its branches. The player the card hits picks one and does what that branch says.

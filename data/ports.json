@@ -1,5 +1,5 @@
 {
-  "$comment": "The PORT deck: one reference card for each real harbour on the Mediterranean board (data/maps/earth-mediterranean.json), and one TOWN card for every printed settlement on the Korvane Reach (data/maps/korvane-reach.json), harbour or not. A card names its own `map`; one that names none is on the deck's `map` below. A town card is what a mini-map's card pocket takes, and it is what says which settlement that sheet is. A port card is not dealt and not played; it sits beside the board and says three things about its place - what a berth costs, what is cheap and dear there, and one true fact. Everything else on the card is READ, never typed: name, rank and hex from the settlement, lanes from the shipping routes that start or end there, and every price from the commodity's own six-figure row (pricing: data/pricing.json, rules.json market.priceBands).\n\nA price on a port card is a STEP, 0 to 5, along that commodity's printed row - the same row the ledger steps along - and the card prints the figure that step lands on. Nobody types a coin number here, so a change to a commodity's base value moves every card that names it. `startsAt` on the ledger is the rule's own starting step (rules.json market.startingBandIndex); a port card says where THIS port begins instead.\n\nThe BERTH FEE is the same idea one storey down: a port's rank gives a base value (berth.baseByRank), the base is stepped along the same six bands as any good, and the port's trait says which step it starts on. A quiet port begins low on its row, a chokepoint high. What the fee does after the game starts is NOT decided: see roadmap.\n\nPorts are the harbours of the board with no cards of their own beyond these 19. Milan and Fez are flagged harbour on the board but stand inland on a river and a plain, so they are not here; if the board's flag is wrong, that is the board's to fix.",
+  "$comment": "The PORT deck: one reference card for each real harbour on the Mediterranean board (data/maps/earth-mediterranean.json), and one TOWN card for each of its settlements with no harbour; the shelved Korvane Reach (data/maps/korvane-reach.json) keeps a card for every one of its printed settlements, harbour or not. A card names its own `map`; one that names none is on the deck's `map` below. A town card is what a mini-map's card pocket takes, and it is what says which settlement that sheet is. A port card is not dealt and not played; it sits beside the board and says three things about its place - what a berth costs, what is cheap and dear there, and one true fact. Everything else on the card is READ, never typed: name, rank and hex from the settlement, lanes from the shipping routes that start or end there, and every price from the commodity's own six-figure row (pricing: data/pricing.json, rules.json market.priceBands).\n\nA price on a port card is a STEP, 0 to 5, along that commodity's printed row - the same row the ledger steps along - and the card prints the figure that step lands on. Nobody types a coin number here, so a change to a commodity's base value moves every card that names it. `startsAt` on the ledger is the rule's own starting step (rules.json market.startingBandIndex); a port card says where THIS port begins instead.\n\nThe BERTH FEE is the same idea one storey down: a port's rank gives a base value (berth.baseByRank), the base is stepped along the same six bands as any good, and the port's trait says which step it starts on. A quiet port begins low on its row, a chokepoint high. What the fee does after the game starts is NOT decided: see roadmap.\n\nMilan and Fez really stand inland, but at this scale each one's hex touches the sea, and the board works out a harbour from that (tools/draw-map.mjs seaside), so each has a port card with a quiet quay and a line saying where the real city is.",
   "version": "0.1.0",
   "map": "earth-mediterranean",
   "berth": {
@@ -1147,6 +1147,224 @@
         },
         {
           "commodity": "ironware",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "madrid",
+      "cardCode": "PRT-40",
+      "name": "Madrid",
+      "settlement": "madrid",
+      "teach": "Made capital because it stood in the middle of Spain. The Merino flocks walked past it on the drove roads.",
+      "cheap": [
+        {
+          "commodity": "wool",
+          "step": 1
+        },
+        {
+          "commodity": "sheep",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "fish",
+          "step": 5
+        },
+        {
+          "commodity": "lumber",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "ankara",
+      "cardCode": "PRT-41",
+      "name": "Ankara",
+      "settlement": "ankara",
+      "teach": "Angora wool is named after this town's goats. The plateau round it is wheat country, dry and treeless.",
+      "cheap": [
+        {
+          "commodity": "wool",
+          "step": 1
+        },
+        {
+          "commodity": "grain",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "lumber",
+          "step": 4
+        },
+        {
+          "commodity": "fish",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "damascus",
+      "cardCode": "PRT-42",
+      "name": "Damascus",
+      "settlement": "damascus",
+      "teach": "Orchards watered by one river. Damask cloth is named after the city, and the caravans from Baghdad ended here.",
+      "cheap": [
+        {
+          "commodity": "fine-cloth",
+          "step": 1
+        },
+        {
+          "commodity": "apples",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "lumber",
+          "step": 5
+        },
+        {
+          "commodity": "iron-ore",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "belgrade",
+      "cardCode": "PRT-43",
+      "name": "Belgrade",
+      "settlement": "belgrade",
+      "teach": "A fortress where the Sava meets the Danube. Serbian pigs were driven from these plains to Vienna.",
+      "cheap": [
+        {
+          "commodity": "pig",
+          "step": 1
+        },
+        {
+          "commodity": "grain",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "salt",
+          "step": 5
+        },
+        {
+          "commodity": "cloth",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "siwa",
+      "cardCode": "PRT-44",
+      "name": "Siwa Oasis",
+      "settlement": "siwa",
+      "teach": "Springs and salt lakes deep in the desert. Alexander crossed the sand to ask its oracle if he was a god.",
+      "cheap": [
+        {
+          "commodity": "salt",
+          "step": 0
+        },
+        {
+          "commodity": "water",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 5
+        },
+        {
+          "commodity": "cloth",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "ghadames",
+      "cardCode": "PRT-45",
+      "name": "Ghadames",
+      "settlement": "ghadames",
+      "teach": "The pearl of the desert: roofed lanes on the caravan roads across the Sahara, known for its red leather.",
+      "cheap": [
+        {
+          "commodity": "leather",
+          "step": 1
+        },
+        {
+          "commodity": "salt",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "grain",
+          "step": 5
+        },
+        {
+          "commodity": "ironware",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "milan",
+      "cardCode": "PRT-46",
+      "name": "Milan",
+      "settlement": "milan",
+      "trait": "quiet",
+      "teach": "Really inland on the Po plain. Its harbour is the Navigli, canals dug to float marble to the cathedral.",
+      "cheap": [
+        {
+          "commodity": "ironware",
+          "step": 1
+        },
+        {
+          "commodity": "cheese",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "salt",
+          "step": 4
+        },
+        {
+          "commodity": "wool",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "fez",
+      "cardCode": "PRT-47",
+      "name": "Fez",
+      "settlement": "fez",
+      "trait": "quiet",
+      "teach": "Really inland, days from the sea. Its tanneries still dye leather in stone vats, as they have for a thousand years.",
+      "cheap": [
+        {
+          "commodity": "leather",
+          "step": 0
+        },
+        {
+          "commodity": "copper",
+          "step": 1
+        }
+      ],
+      "dear": [
+        {
+          "commodity": "fish",
+          "step": 4
+        },
+        {
+          "commodity": "lumber",
           "step": 4
         }
       ]

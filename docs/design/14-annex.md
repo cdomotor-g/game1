@@ -1168,6 +1168,14 @@ A player's own town takes the blank PRT-39 Your town card, one for each player, 
 | PRT-17 | Benghazi | town | 8 mouths | Quiet quay | 3¤ | Hide 5¤, Honey 9¤ | Cloth 30¤, Lumber 14¤ | Athens 5, Tripoli 5, Alexandria 6, Siwa Oasis, Tripoli |
 | PRT-18 | Palermo | town | 8 mouths | Ordinary quay | 4¤ | Grain 4¤, Salt 5¤ | Cloth 30¤, Ironware 33¤ | Tunis 4, Rome 7 |
 | PRT-19 | Nicosia | town | 8 mouths | Quiet quay | 3¤ | Copper Ore 5¤, Wine 30¤ | Lumber 18¤, Grain 8¤ | Beirut 2, Ankara, Beirut |
+| PRT-40 | Madrid | city | 16 mouths | — | — | Wool 5¤, Sheep 14¤ | Fish 14¤, Lumber 14¤ | Barcelona, Seville |
+| PRT-41 | Ankara | city | 16 mouths | — | — | Wool 5¤, Grain 4¤ | Lumber 14¤, Fish 11¤ | Istanbul, Nicosia |
+| PRT-42 | Damascus | city | 16 mouths | — | — | Fine Cloth 29¤, Apples 5¤ | Lumber 18¤, Iron Ore 9¤ | Beirut |
+| PRT-43 | Belgrade | town | 8 mouths | — | — | Pig 15¤, Grain 4¤ | Salt 12¤, Cloth 30¤ | Thessaloniki |
+| PRT-44 | Siwa Oasis | village | 4 mouths | — | — | Salt 3¤, Water 1¤ | Grain 10¤, Cloth 30¤ | Alexandria, Benghazi |
+| PRT-45 | Ghadames | village | 4 mouths | — | — | Leather 8¤, Salt 5¤ | Grain 10¤, Ironware 33¤ | Tripoli |
+| PRT-46 | Milan | town | 8 mouths | Quiet quay | 3¤ | Ironware 17¤, Cheese 12¤ | Salt 9¤, Wool 9¤ | Marseille 4, Marseille, Rome |
+| PRT-47 | Fez | town | 8 mouths | Quiet quay | 3¤ | Leather 6¤, Copper 14¤ | Fish 11¤, Lumber 14¤ | Algiers 7, Seville |
 
 
 ### The Korvane Reach (shelved)
