@@ -595,7 +595,7 @@
           el('div.card-meta', [elementPill(e.element), pill(`${e.cost} mana`, 'accent'), pill(e.boundTo)]),
         ])
       )),
-      ...section('Ports and towns', 'A card for each real harbour on the Mediterranean board and for every printed settlement on the Korvane Reach: what it starts with, what a berth costs where there is one, what is cheap and dear. A town card is what stands in a mini-map\'s pocket.', q(D.ports || []).map((p) =>
+      ...section('Ports and towns', 'A card for each real harbour: what it starts with, what a berth costs, what is cheap and dear. Cards for towns on a shelved board are kept in the data and not shown.', q(global.Gallery ? global.Gallery.livePorts() : (D.ports || [])).map((p) =>
         el('button.card', { type: 'button', onclick: () => open('port', p.id) }, [
           el('div.card-head', [el('span.card-title', p.name), el('span.card-code', p.cardCode)]),
           el('div.card-sub', p.teach),
@@ -740,12 +740,15 @@
   /* ------------------------------------------------------------------ maps */
 
   views.maps = function () {
-    const maps = D.raw.maps || [];
+    /* data/manifest.json maps.main is THE map and comes first; maps.shelved are
+       kept, and listed last under a fold, so nothing presents them by accident. */
+    const MM = (D.raw.manifest && D.raw.manifest.maps) || {};
+    const shelved = MM.shelved || [];
+    const rank = (m) => (m.id === MM.main ? 0 : shelved.includes(m.id) ? 2 : 1);
+    const maps = (D.raw.maps || []).slice().sort((a, b) => rank(a) - rank(b));
     if (!maps.length) return el('div', [pageHead('Maps', 'No maps in data/maps/ yet.')]);
 
-    return el('div', [
-      pageHead('Maps', 'A drawn map and the hex board read off it. The artwork is committed as it was supplied; the grid is an overlay, so a mistake about the terrain is a one-character edit and never a repaint.'),
-      maps.map((m) => {
+    const panel = (m) => {
         /* A commission is a map whose plate has not been drawn yet: the board is
            empty because there is nothing to read it off. It shows what was asked
            for rather than what is there. See docs/MINT.md. */
@@ -797,7 +800,18 @@
           sheetGallery('Places — the settlement sheets', 'One mini-map per named settlement, for play inside its walls.',
             (m.settlements || []).map((st) => [D.placeSheet(m, st.id), `${st.name} — ${st.rank}${st.harbour ? ', harbour' : ''}`])),
         ]);
-      }),
+    };
+
+    const live = maps.filter((m) => rank(m) < 2);
+    const kept = maps.filter((m) => rank(m) === 2);
+    return el('div', [
+      pageHead('Maps', 'The real Earth is the main map: the Atlas of the whole planet, and the Region boards that open out of it. The grid is always an overlay drawn at read time, never baked into the picture.'),
+      live.map(panel),
+      kept.length ? el('details.panel.shelved', [
+        el('summary', [el('strong', `Shelved: ${kept.map((m) => m.name).join(', ')}`), ' — kept for later, not in play now']),
+        el('p.prose', 'A shelved board is still valid and still prints; it is listed here so it can be found, and nowhere else. data/manifest.json maps.shelved says which.'),
+        kept.map(panel),
+      ]) : null,
       sheetGallery('Grounds — the battle sheets', 'One sheet per land terrain, plus the shallows for boarding actions. Out for the fight, then away.',
         D.terrains.map((t) => [D.groundSheet(t.id), t.name])),
       sheetGallery('Holdings — the player sheets', 'A near-empty stretch of good ground a settlement could grow on. One per player, possibly out all game.',

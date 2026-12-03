@@ -154,6 +154,10 @@
      long as there was one board. A picker rather than a default, because a board
      you cannot reach is a board you cannot print. */
   var boards = (D.maps || []).filter(function (m) { return (m.rows || []).length; });
+  /* data/manifest.json maps.main first, the shelved boards last: see docs/map/index.html. */
+  var MM = (D.manifest && D.manifest.maps) || {};
+  var rank = function (m) { return m.id === MM.main ? 0 : (MM.shelved || []).indexOf(m.id) >= 0 ? 2 : 1; };
+  boards.sort(function (a, b) { return rank(a) - rank(b); });
   var wantedMap = new URLSearchParams(location.search).get('map');
   var map = boards.filter(function (m) { return m.id === wantedMap; })[0] || boards[0];
   /* Over a relief picture the letter codes and the coordinates would only clutter it, so they start off. */

@@ -40,13 +40,16 @@ that GitHub Pages will publish. Read [Publishing](#publishing) before moving it.
 
 You get five things:
 
-- **The explorer** — every commodity, recipe, building, tool, event card and terrain
-  type, cross-linked. Click steel to see the whole chain behind it, the effort per unit,
-  and everything it goes on to make.
+- **The explorer** — every commodity, recipe, building, tool, card, port and terrain
+  type, cross-linked, in three looks you switch between: **Gallery** (a wall of the drawn
+  plates), **Ledger** (sortable tables) and **Map** (the real Earth, with the sections as a
+  hand of cards). Its **Review** section reads every finding (R-nn) and proposal (P-nn) the
+  review of the rules has made; type `P27` in the search box to jump to one.
 - **The sandbox** — a playable single-town slice using the real rules. Roll effort,
   allocate it, put up buildings, forge tools, feed your people, live with the event deck.
-- **The map** — a drawn continent with the hex board read off it, and a print page that
-  tiles it across four sheets of A4 for the table. See [Maps](#maps).
+- **The map** — the real Earth: an Atlas of the whole planet and the Region boards that
+  open out of it, with a viewer and a print page. The first board, the drawn continent of
+  Korvane Reach, is shelved and kept (`data/manifest.json maps.shelved`). See [Maps](#maps).
 - **The cards** — the adventure decks drawn from the same data, and a print page that
   collates them onto A4 at a true 63 × 88 mm with a dotted line round each one to cut
   along. See [Cards](#cards).
@@ -106,6 +109,7 @@ docs/          the published website AND the design documents — see Publishing
   css/, js/          the app — js/engine.js is the rules with no DOM in it,
                      js/data.js is indexes and graph queries with no rules in it
   data/bundle.js     generated from data/*.json, and committed
+  data/review.js     generated from docs/review/*.md by tools/build-review.mjs, and committed
   .nojekyll          serve docs/ as-is instead of running it through Jekyll
   map/               the map: the plate, an interactive viewer, and print sheets
                      see docs/map/README.md for the whole pipeline

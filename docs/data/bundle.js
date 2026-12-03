@@ -269,7 +269,12 @@ window.GAME_DATA = {
       "dir": "maps",
       "key": "maps",
       "idField": "id",
-      "validatedBy": "tools/validate-map.mjs"
+      "validatedBy": "tools/validate-map.mjs",
+      "main": "earth-atlas",
+      "shelved": [
+        "korvane-reach"
+      ],
+      "$mainNote": "Which board is THE map. The real Earth is: every screen that shows one map shows this one, opens on it, and lists it first - the explorer's Map view, the map viewer with no ?map=, the Maps page. A shelved board is kept, valid and printable, and is listed last under 'Shelved'; nothing presents it unless somebody asks for it by name. Korvane Reach was the first board and is shelved, not deleted: it comes back by taking it off this list."
     },
     "references": {
       "$comment": "Cross-file references the validator checks. Path is a dotted path from the dataset root; [] means 'every element'.",

@@ -3,73 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>game1 — design explorer</title>
+<title>game1</title>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/looks.css">
 </head>
-<body>
+<body data-look="gallery">
 
-<header class="topbar">
-  <button id="nav-toggle" class="icon-btn burger" type="button"
-          title="Menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav-tray">
+<header class="top">
+  <button id="nav-toggle" class="icon-btn burger" type="button" title="All sections" aria-label="All sections" aria-expanded="false" aria-controls="nav">
     <span class="burger-bars" aria-hidden="true"></span>
   </button>
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true"></span>
-    <div>
-      <h1>game1</h1>
-      <p class="brand-sub">design explorer &amp; prototype</p>
-    </div>
-  </div>
-  <div class="topbar-actions">
-    <input type="search" id="global-search" placeholder="Search everything…" aria-label="Search" autocomplete="off">
-    <button id="theme-toggle" class="icon-btn" title="Toggle light/dark" aria-label="Toggle theme">◐</button>
+  <a class="logo" href="#overview"><span class="logo-mark" aria-hidden="true">◆</span> game1</a>
+  <div class="looks" id="looks" role="radiogroup" aria-label="How to look at it"></div>
+  <div class="top-actions">
+    <input type="search" id="global-search" placeholder="Search, or type P27…" aria-label="Search everything, or go to a review number" autocomplete="off">
+    <button id="theme-toggle" class="icon-btn" type="button" title="Light, dark or the device's choice" aria-label="Toggle light or dark">◐</button>
   </div>
 </header>
 
 <div id="nav-scrim" class="nav-scrim"></div>
-<aside id="nav-tray" class="nav-tray" aria-label="Sections">
-  <div class="nav-tray-head">
-    <span class="nav-tray-title">Sections</span>
-    <button id="nav-close" class="icon-btn" type="button" aria-label="Close menu">×</button>
-  </div>
-  <nav class="tabs" id="tabs" role="tablist" aria-orientation="vertical"></nav>
-  <div class="nav-tray-sub">Read &amp; print</div>
-  <nav class="tabs tray-links" aria-label="Pages">
-    <a class="tab tab-link" href="book/index.html">The rulebook</a>
-    <a class="tab tab-link" href="cards/index.html">The card fronts</a>
-    <a class="tab tab-link" href="cards/print.html">Print &amp; cut the cards</a>
-    <a class="tab tab-link" href="boards/index.html">The player board</a>
-    <a class="tab tab-link" href="markets/index.html">The market board</a>
-    <a class="tab tab-link" href="minimaps/index.html">The mini-map sheets</a>
-    <a class="tab tab-link" href="minimaps/print.html">Print the mini-map sheets</a>
-    <a class="tab tab-link" href="tiles/index.html">The building tiles</a>
-    <a class="tab tab-link" href="tiles/print.html">Print the building tiles</a>
-    <a class="tab tab-link" href="map/index.html">The map</a>
-  </nav>
-  <div class="nav-tray-sub">Make</div>
-  <nav class="tabs tray-links" aria-label="Making things">
-    <a class="tab tab-link" href="mint/index.html">The mint — how art is made</a>
-    <a class="tab tab-link" href="mint/index.html#s-queue">What is waiting on what</a>
-  </nav>
-</aside>
+<nav id="nav" class="nav" aria-label="Sections"></nav>
 
+<div id="world" class="world-host" hidden></div>
 <main id="view" class="view" tabindex="-1"></main>
+<nav id="hand" class="hand" aria-label="Sections as cards"></nav>
 
-<div id="drawer" class="drawer" hidden>
+<aside id="drawer" class="drawer" hidden aria-label="Details">
   <div class="drawer-inner">
-    <button class="drawer-close" id="drawer-close" aria-label="Close">×</button>
+    <button class="drawer-close" id="drawer-close" type="button" aria-label="Close">×</button>
     <div id="drawer-body"></div>
   </div>
-</div>
+</aside>
 
 <footer class="footer">
   <span id="footer-stats"></span>
-  <span class="footer-note">
-    Data is generated from <code>data/*.json</code> — run <code>node tools/build-data.mjs</code> after editing.
-  </span>
+  <span class="footer-note">Everything here is read from <code>data/*.json</code>; run <code>node tools/build-data.mjs</code> after editing.</span>
 </footer>
 
 <script src="data/bundle.js"></script>
+<script src="data/review.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/framing.js"></script>
 <script src="js/decks.js"></script>
@@ -81,6 +53,10 @@
 <script src="js/flows.js"></script>
 <script src="js/flowsview.js"></script>
 <script src="js/sandbox.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/ledger.js"></script>
+<script src="js/worldmap.js"></script>
+<script src="js/reviewview.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -19,4 +19,6 @@ The 3D work starts at step 5, once the engine can play a whole game across more 
 
 **Now: steps 1, 2 and 3 of 8 done (P-24, P-25 and R-83 to R-86 await the designer); step 4 under way (P-33 and P-34 adopted).** This run moved steps 3 and 4. **Next: step 5, the 3D world for one player.**
 
+**Alongside the roadmap, not a step on it:** the explorer was rebuilt with three looks (Gallery, Ledger, Map), a Review section for reading findings and proposals by number, and the real Earth as the one map it shows (Korvane Reach shelved in `data/manifest.json`). No step moved for it.
+
 Keep this file true: when a step moves, change its status and evidence here in the same commit.

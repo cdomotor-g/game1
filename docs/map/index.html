@@ -137,14 +137,24 @@
      a map whose plate has not been drawn yet, with an empty `rows` - and there is
      nothing here to draw for one. See docs/MINT.md. */
   var boards = (D.maps || []).filter(function (m) { return (m.rows || []).length; });
-  /* ?map=earth-mediterranean picks a board by id; with none it is the first, as it always was. */
+  /* data/manifest.json maps.main is THE map - the real Earth - and maps.shelved
+     are boards kept but not presented (Korvane Reach). With no ?map= the viewer
+     opens on the main one; the shelved ones are listed last, under their own head. */
+  var MM = (D.manifest && D.manifest.maps) || {};
+  var shelved = MM.shelved || [];
+  var rank = function (m) { return m.id === MM.main ? 0 : shelved.indexOf(m.id) >= 0 ? 2 : 1; };
+  boards.sort(function (a, b) { return rank(a) - rank(b); });
   var wanted = new URLSearchParams(location.search).get('map');
   var map = boards.filter(function (m) { return m.id === wanted; })[0] || boards[0];
   var pick = document.getElementById('board-pick');
+  var shelf = null;
   boards.forEach(function (m) {
     var o = document.createElement('option'); o.value = m.id; o.textContent = m.name;
     if (m.id === map.id) o.selected = true;
-    pick.appendChild(o);
+    if (rank(m) === 2) {
+      if (!shelf) { shelf = document.createElement('optgroup'); shelf.label = 'Shelved'; pick.appendChild(shelf); }
+      shelf.appendChild(o);
+    } else pick.appendChild(o);
   });
   ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'dblclick'].forEach(function (ev) {
     document.getElementById('mapbar').addEventListener(ev, function (e) { e.stopPropagation(); });

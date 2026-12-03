@@ -10,6 +10,42 @@ Every hand-over prompt states where the work is on `ROADMAP.md`: "step N of M", 
 
 Every hand-over prompt also carries a **hash code** on its first line, `Hand-over H-xxxxxx`, so it can be named in a later chat: the first six characters of the SHA-1 of the prompt text below that line (`printf %s "$TEXT" | sha1sum | cut -c1-6`). Compute it; do not invent it.
 
+## The real Earth is THE map. Korvane Reach is shelved.
+
+`data/manifest.json maps.main` is `earth-atlas` and `maps.shelved` lists
+`korvane-reach`. The Earth Atlas, and the Region boards that open out of it, are
+what the game is played on now. Korvane Reach is **kept, not deleted**: its board,
+its plate, its port cards and its mini-map sheets stay valid and printable, and it
+comes back by taking it off `maps.shelved`.
+
+Until then **do not present it**. Do not open a reply, a proof, a mock-up, a
+screenshot or an example with it; do not pick it as "the map" for anything new;
+reach for the Atlas or a Region board instead. Every screen already obeys the
+field: the explorer's Map look and Maps page, the map viewer and the print page
+with no `?map=`, and the Ports deck (which hides the port cards of a shelved board).
+A new screen that shows "the map" reads `maps.main`, never the first map in the
+directory; `validate-data.mjs` fails if either name stops being a real board.
+
+## The explorer has three looks and one set of sections
+
+`docs/index.html` is one explorer seen three ways, which the reader switches
+between and keeps: **Gallery** (a wall of the drawn plates, facts in a side
+sheet), **Ledger** (ruled, sortable tables with the detail docked beside them)
+and **Map** (the main map as the table, the sections as a hand of cards). The
+sections are listed once in `docs/js/app.js`; what a deck is (its records, its
+plate, its filter) is said once in `docs/js/gallery.js`, its columns once in
+`docs/js/ledger.js`, and a section with neither is drawn by its original view in
+`docs/js/views.js` in every look. Add a deck in those two tables, not as a fourth
+look. Every screen view of a plate reads the JPEG copies in `docs/book/art/`,
+never the PNG.
+
+**The review is readable from the explorer.** Reviewers cite findings and
+proposals by number (R-63, P-27); the **Review** section, `#review/P-27`, and the
+search box (type `P27`) all go straight to one. It reads `docs/data/review.js`,
+written from `docs/review/*.md` by `tools/build-review.mjs`; CI fails when that
+copy is stale. Nothing in it is typed: status, severity and the links between
+numbers are read off the text the review already prints.
+
 ## `docs/` is the published website. Do not reorganise it.
 
 GitHub Pages serves `docs/` directly. The committed files in that folder *are* the
@@ -880,6 +916,7 @@ node tools/build-map.mjs       # map proof sheets, and the derived print sizes
 node tools/build-icons.mjs     # element marks -> docs/art/icons/
 node tools/draw-item.mjs       # generated plates: redraw docs/art/renders/{item,tool}-*
 node tools/build-data.mjs      # rebuild the web bundle
+node tools/build-review.mjs    # the explorer's copy of docs/review/ - after any finding or proposal moves
 node tools/build-graph.mjs     # redraw docs/art/graph/dependencies.svg - the web the annex prints
 node tools/build-flows.mjs     # redraw docs/art/flows/ - one diagram per place of work
 node tools/build-annex.mjs     # regenerate docs/design/14-annex.md

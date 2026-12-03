@@ -32,6 +32,18 @@ function readJson(file) {
 }
 
 const manifest = readJson('manifest.json');
+
+/* manifest.maps.main names THE map and maps.shelved the boards kept out of sight.
+   Both are names, so both must be boards that exist - a main map that has been
+   renamed would quietly hand every screen back to whichever board sorts first. */
+if (manifest.maps && (manifest.maps.main || manifest.maps.shelved)) {
+  const mapIds = new Set(readdirSync(join(DATA, manifest.maps.dir)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
+  if (manifest.maps.main && !mapIds.has(manifest.maps.main)) errors.push(`manifest: maps.main "${manifest.maps.main}" is not a file in data/${manifest.maps.dir}/`);
+  for (const id of manifest.maps.shelved || []) {
+    if (!mapIds.has(id)) errors.push(`manifest: maps.shelved "${id}" is not a file in data/${manifest.maps.dir}/`);
+    if (id === manifest.maps.main) errors.push(`manifest: "${id}" is both the main map and shelved`);
+  }
+}
 if (!manifest) {
   console.error('manifest.json is unreadable; nothing else can be checked.');
   process.exit(1);

@@ -86,6 +86,12 @@ jobs:
           fi
           echo "docs/data/bundle.js is up to date with data/*.json"
 
+      # The explorer's Review section reads the review (docs/review/*.md) from a
+      # generated copy, so a finding edited and not rebuilt is a finding the site
+      # shows the old text of.
+      - name: Check the explorer's copy of the review
+        run: node tools/build-review.mjs --check
+
       # The table plays the event cards and the clock off the same bundle: every
       # card the table plays, and standing orders, catch-up and the safety net,
       # checked against what their own text and data/clock.json say.
