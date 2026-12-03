@@ -966,7 +966,7 @@ track, and the cargo and modifications lie in its four kit slots.
 | VEH-03 | Old Smoke | train | 6 | 60,000 kg | 6 | Costs half a train's price to buy. Each journey, roll a d6: on a 1 she limps at half pace, rounded up, until she reaches a depot. |
 | VEH-04 | Gullwing | ship | 6 | 30,000 kg | 8 | She carries a rigged lantern: she may sail night legs at half pace. |
 | VEH-05 | Saltreach Pride | ship | 5 | 80,000 kg | 12 | Takes the first 2 hits of any battle or storm on her oak sides without marking damage. |
-| VEH-06 | Ember Coast Trader | ship | 5 | 55,000 kg | 10 | Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth. |
+| VEH-06 | Ember Coast Trader | ship | 5 | 55,000 kg | 10 | Sells at +10% at any harbour on the southern coast - Tunis and Alexandria know her flag and clear her berth. |
 | VEH-07 | The Dunhaven Column | caravan | 4 | 2,800 kg | 8 | Desert-wise: a desert hex costs her 1, and hazard results in desert cost her nothing. |
 | VEH-08 | The Fenway Wagons | caravan | 4 | 2,000 kg | 6 | Broad marsh-rigged wheels: a marsh hex costs her 4, where no other wheeled thing may enter marsh at all. |
 | VEH-09 | The Varl Wagonrow | caravan | 4 | 2,400 kg | 7 | Hill-country teams: a hills hex costs her 2. |
@@ -1091,14 +1091,14 @@ their kit slots, and that is a thing they can change.
 
 | Code | Quest | Type | Cx | Lvl | Task |
 | --- | --- | --- | --- | --- | --- |
-| QST-01 | The Miller's Debt | mini | 1 |  | Deliver 3 grain to Grist. |
-| QST-02 | Lanterns for Coldwater | mini | 1 |  | Deliver a lantern (the item) to Coldwater. |
-| QST-03 | The Boar of Bramblehold | mini | 2 |  | Travel to any Bramblehold Wood hex and resolve a Stone Boar encounter there - slay it, or better, keep it. |
-| QST-04 | Word to Dry Wells | mini | 2 |  | Carry the letter from Vossgard to Dry Wells within 4 rounds of accepting. |
-| QST-05 | The Strangler in the Mire | mini | 3 | 2 | Slay the Mire Strangler within 2 hexes of Umber Hollow. If no Strangler is on the board, travelling those marsh hexes finds it on any discovery monster result, automatically. |
-| QST-06 | A Draught for Fen's End | mini | 3 | 2 | Deliver a Healing Draught or Physic Tonic to Fen's End within 5 rounds of accepting. Brewing it yourself or buying it both count. |
-| QST-07 | The Ironspine Road | campaign | 4 | 3 | 3 stages: Survey the Pass → Prove the Road → The Thing in the Tunnel |
-| QST-08 | The Drowned Bell of Taleowick | campaign | 5 | 4 | 3 stages: The Tale at the Inn → The Sounding → What Rings It |
+| QST-01 | The Miller's Debt | mini | 1 |  | Deliver 3 grain to Alexandria. |
+| QST-02 | Lanterns for Ghadames | mini | 1 |  | Deliver a lantern (the item) to Ghadames. |
+| QST-03 | The Boar of Sardinia | mini | 2 |  | Land on Sardinia and resolve a Stone Boar encounter on the island - slay it, or better, keep it. |
+| QST-04 | Word to Siwa | mini | 2 |  | Carry the letter from Rome to Siwa Oasis within 4 rounds of accepting. |
+| QST-05 | The Strangler in the Mire | mini | 3 | 2 | Slay the Mire Strangler within 2 hexes of Venice. If no Strangler is on the board, travelling the marsh hexes there finds it on any discovery monster result, automatically. |
+| QST-06 | A Draught for Marseille | mini | 3 | 2 | Deliver a Healing Draught or Physic Tonic to Marseille within 5 rounds of accepting. Brewing it yourself or buying it both count. |
+| QST-07 | The Alpine Road | campaign | 4 | 3 | 3 stages: Survey the Pass → Prove the Road → The Thing in the Tunnel |
+| QST-08 | The Drowned Bell of Thessaloniki | campaign | 5 | 4 | 3 stages: The Tale at the Inn → The Sounding → What Rings It |
 
 ### The campaigns, stage by stage
 
@@ -1107,15 +1107,15 @@ thing pays. The tasks are here. Stages are taken in order.
 
 | Code | Quest | # | Stage | Task | Pays |
 | --- | --- | --- | --- | --- | --- |
-| QST-07 | The Ironspine Road | 1 | Survey the Pass | End a leg on 2 different mountain hexes between Vossgard and Port Malchior and succeed at a survey on each. | The Seat's cartographers share their notes: Plan Route costs you no effort, all game. |
-|  |  | 2 | Prove the Road | Escort a caravan (yours or a hired one) from Vossgard to Port Malchior without losing any cargo to any event, bandit or monster. | 100¤ |
+| QST-07 | The Alpine Road | 1 | Survey the Pass | End a leg on 2 different mountain hexes between Milan and Marseille and succeed at a survey on each. | The Seat's cartographers share their notes: Plan Route costs you no effort, all game. |
+|  |  | 2 | Prove the Road | Escort a caravan (yours or a hired one) from Milan to Marseille without losing any cargo to any event, bandit or monster. | 100¤ |
 |  |  | 3 | The Thing in the Tunnel | The old bore under the pass is not empty. Enter with light and resolve a Forge Wight encounter - slay it, befriend it, or enslave it. | 2 VP · And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game. |
-| QST-08 | The Drowned Bell of Taleowick | 1 | The Tale at the Inn | Rest a round at Taleowick and pay 10 coin for the whole story. | The sexton's map of the old channel: your ships and barges treat the four Splinter Isles hexes as home water - no discovery rolls there. |
-|  |  | 2 | The Sounding | End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Taleowick. Each triggers its discovery roll as normal; survive whatever answers. | The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key. |
-|  |  | 3 | What Rings It | The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored. | 3 VP · 4 water mana · Crystal Phylactery · The phylactery is found inside the bell, which the village lets you keep the story of. |
+| QST-08 | The Drowned Bell of Thessaloniki | 1 | The Tale at the Inn | Rest a round at Thessaloniki and pay 10 coin for the whole story. | The sexton's map of the old channel: your ships and barges treat the sea hexes round Crete as home water - no discovery rolls there. |
+|  |  | 2 | The Sounding | End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Thessaloniki. Each triggers its discovery roll as normal; survive whatever answers. | The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key. |
+|  |  | 3 | What Rings It | The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored. | 3 VP · 4 water mana · Crystal Phylactery · The phylactery is found inside the bell, which the city lets you keep the story of. |
 
-**The Ironspine Road.** Stages in order. Abandoning this campaign discards it for every player - the pass stays shut.
-**The Drowned Bell of Taleowick.** Stages in order. If the Maw is slain by anyone else first, stage 3 completes at the Maw's hex with the clapper aboard - the bell falls silent either way.
+**The Alpine Road.** Stages in order. Abandoning this campaign discards it for every player - the pass stays shut.
+**The Drowned Bell of Thessaloniki.** Stages in order. If the Maw is slain by anyone else first, stage 3 completes at the Maw's hex with the clapper aboard - the bell falls silent either way.
 
 ## Task deck
 
@@ -1139,7 +1139,7 @@ a d6 plus the letter named, at the number or over.
 
 ## Port deck
 
-One reference card for each real harbour on The Mediterranean, and one town card for every printed settlement on The Korvane Reach. A card is not dealt or played: a port card sits beside the board, and a town card stands in the pocket of the mini-map its settlement is opened onto.
+One reference card for each real harbour on The Mediterranean. A card is not dealt or played: a port card sits beside the board, and a town card stands in the pocket of the mini-map its settlement is opened onto. The town cards of The Korvane Reach are listed last: that board is shelved, kept for later and not in play now.
 Every price is a place along the commodity's own printed row (the table of six prices earlier in this annex), and the figure is what that place lands on.
 A harbour's berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on. A settlement with no harbour has no berth.
 What a settlement starts with on its mini-map is read off its rank: a village 4 mouths, a town 8 mouths, a city 16 mouths, a seat 24 mouths, and unrest 0.
@@ -1170,7 +1170,7 @@ A player's own town takes the blank PRT-39 Your town card, one for each player, 
 | PRT-19 | Nicosia | town | 8 mouths | Quiet quay | 3¤ | Copper Ore 5¤, Wine 30¤ | Lumber 18¤, Grain 8¤ | Beirut 2, Ankara, Beirut |
 
 
-### The Korvane Reach
+### The Korvane Reach (shelved)
 
 | Code | Place | Rank | Starts | Quay | Berth | Cheap here | Dear here | Lanes and roads |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

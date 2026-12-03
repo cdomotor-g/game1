@@ -6,9 +6,9 @@ The world is a drawn map with a hexagonal grid over it, and everything that move
 
 ## The ground
 
-{{fig:map:korvane-reach|wide|Korvane Reach under its hex grid; the letter in a hex's corner is the ruling.}}
+{{fig:map:earth-mediterranean|wide|The Mediterranean under its hex grid; each hex is one terrain, named in the key.}}
 
-Every hex prints a terrain letter in its corner, and the letter is the ruling when the drawing straddles a line. The eleven terrains, their codes and what each one offers are in [On the table](02-on-the-table.md) and in Annex I, *Terrain*; each has a page in Annex II.
+Every hex is one terrain, read off its colour and marks and the board's key. Where a board prints a terrain letter in a hex's corner, the letter is the ruling when the drawing straddles a line. The eleven terrains, their codes and what each one offers are in [On the table](02-on-the-table.md) and in Annex I, *Terrain*; each has a page in Annex II.
 
 **Waterside.** A land hex with any water hex beside it is waterside. It is never printed; read it off the map when a rule asks for it. A dock goes on any waterside hex — a river bank, a lake rim and a sea shore all do. A harbour needs the sea beside it, and a dock already there.
 

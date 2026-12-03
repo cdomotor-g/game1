@@ -32,7 +32,7 @@
       "story": "The great trader of the western run, oak-ribbed and stubborn. She has been dismasted twice and come home twice, and Saltreach's harbour rates are set to whatever her master will pay." },
     { "id": "ember-coast-trader", "start": { "strength": 0, "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "pace": 5, "mana": 0, "coin": 0 }, "cardCode": "VEH-06", "name": "Ember Coast Trader", "mode": "ship",
       "cargoCapacity": 55000, "hull": 10,
-      "quirk": "Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth.",
+      "quirk": "Sells at +10% at any harbour on the southern coast - Tunis and Alexandria know her flag and clear her berth.",
       "story": "A fat, cheerful coaster that has worked the southern run so long the reef serpents recognise her hull. Her hold smells of salt, spice and forty years of honest smuggling." },
 
     { "id": "dunhaven-column", "start": { "strength": 0, "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "pace": 4, "mana": 0, "coin": 0 }, "cardCode": "VEH-07", "name": "The Dunhaven Column", "mode": "caravan",

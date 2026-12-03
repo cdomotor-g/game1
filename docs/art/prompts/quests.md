@@ -10,8 +10,8 @@ A quest plate is a **threshold**. The events deck draws the aftermath — the
 thing has happened, here is the wreckage. A quest draws the approach: the errand
 is still to be run, and the picture is the invitation. So every one of these has
 one plain unfinished thing in it, drawn precisely and set where the eye lands —
-a hopper standing empty, a lantern hook with no lantern on it, a coppice rooted
-up, a track going into the fen and not coming out. The rest of the page is the
+a hopper standing empty, a lantern hook with no lantern on it, a grove rooted
+up, a track going into the lagoon and not coming out. The rest of the page is the
 ordinary place it sits in, at middle distance, from the road, in ordinary
 weather.
 
@@ -120,7 +120,8 @@ vignettes, split scene
 ```text
 [PREAMBLE]
 
-A working watermill at the edge of a small town, seen from the road at middle
+A working watermill on a canal at the edge of a Nile-delta harbour town,
+flat-roofed houses and a few date palms beyond, seen from the road at middle
 distance: wheel stopped, launder dry, the tail race running clear because
 nothing is being ground. The mill door stands open and the hopper inside is
 plainly empty - drawn so it reads as empty from across a table, a clean-swept
@@ -137,56 +138,57 @@ of the page height; the full width survives the crop. The wheel, the race and
 the far bank may run to the margins.
 ```
 
-## quest-lanterns-for-coldwater — Lanterns for Coldwater *(mini, QST-02)*
+## quest-lanterns-for-ghadames — Lanterns for Ghadames *(mini, QST-02)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-lanterns-for-coldwater.png` — see `docs/art/AGENTS.md` for how.
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-lanterns-for-ghadames.png` — see `docs/art/AGENTS.md` for how.
 
 ```text
 [PREAMBLE]
 
-A small northern harbour in a long winter dusk, seen from the quay road at
-middle distance. On the end of the mole stands an iron lantern post with its
-glazing frame open and NOTHING IN IT - the hook bare, the frame empty, the
-whole post drawn precisely and set where the eye lands. Below it the harbour
-ice is broken in one dark ragged hole with a boat's mast butt still standing up
-out of it at an angle. Two boats are hauled out on the hard, well kept, tarpaulins
-lashed. A window or two lit far back in the village, small. High horizon in the
-top third.
-Wash: cold slate blue on ice and water, warm ochre in the far windows, rust red
-on the boat hulls, flat.
+A walled oasis town on the edge of the desert at dusk, seen from the caravan
+track at middle distance. Beside the town gate stands an iron lantern post with
+its glazing frame open and NOTHING IN IT - the hook bare, the frame empty, the
+whole post drawn precisely and set where the eye lands. Below it, in the sand
+by the track, the corner of a camel's pack saddle sticks up out of a drift at an
+angle. Two camels are couched by the wall, well kept, loads lashed. A window or
+two lit far back in the white-walled town, small, with palm tops behind. High
+horizon in the top third.
+Wash: pale sand and warm ochre on the walls and dunes, cold slate in the dusk
+sky, rust red on the saddle cloth, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The empty lantern frame, the post and the broken ice all well inside the middle
-90% of the page height; the full width survives the crop. The mole, the hauled
-boats and the village may run to the margins.
+The empty lantern frame, the post and the buried saddle all well inside the
+middle 90% of the page height; the full width survives the crop. The wall, the
+camels and the town may run to the margins.
 ```
 
-## quest-boar-of-bramblehold — The Boar of Bramblehold *(mini, QST-03)*
+## quest-boar-of-sardinia — The Boar of Sardinia *(mini, QST-03)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-boar-of-bramblehold.png` — see `docs/art/AGENTS.md` for how.
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-boar-of-sardinia.png` — see `docs/art/AGENTS.md` for how.
 
 ```text
 [PREAMBLE]
 
-A worked hazel coppice at the edge of Bramblehold Wood, seen from the ride at
-middle distance - and a wide swathe of it rooted up: stools torn out whole with
-the soil still on them, cut rods scattered off their stacks, the ground turned
-over in long troughs. The damage is fresh and the earth is dark. A woodcutter's
-faggot bond and a billhook are left standing in a stack that was being tied
-when the work stopped. Deep cloven slots in the mud lead away into the standing
-coppice. The animal is not in the picture. High horizon in the top third.
-Wash: dusty grey-green on the coppice, warm ochre on the cut rods, rust red in
-the turned soil, flat.
+A stand of worked cork oaks on a Sardinian hillside, seen from the track at
+middle distance - and a wide swathe of the ground under them rooted up: low
+maquis bushes torn out whole with the soil still on them, stripped cork bark
+scattered off its stacks, the ground turned over in long troughs. The damage is
+fresh and the earth is dark. A charcoal burner's rake and an axe are left
+standing against a stack of bark that was being tied when the work stopped.
+Deep cloven slots in the soil lead away into the standing scrub. The animal is
+not in the picture. High horizon in the top third.
+Wash: dusty grey-green on the oaks and the scrub, warm ochre on the stripped
+trunks and the bark, rust red in the turned soil, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The rooted-up ground, the torn stools and the abandoned stack well inside the
+The rooted-up ground, the torn bushes and the abandoned stack well inside the
 middle 90% of the page height; the full width survives the crop. The standing
-coppice and the ride may run to the margins.
+oaks and the track may run to the margins.
 ```
 
-## quest-word-to-dry-wells — Word to Dry Wells *(mini, QST-04)*
+## quest-word-to-siwa — Word to Siwa *(mini, QST-04)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-word-to-dry-wells.png` — see `docs/art/AGENTS.md` for how.
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-word-to-siwa.png` — see `docs/art/AGENTS.md` for how.
 
 ```text
 [PREAMBLE]
@@ -215,55 +217,56 @@ thorn and the horizon may run to the margins.
 ```text
 [PREAMBLE]
 
-The head of a fen causeway on the edge of a village, seen from the last dry
+The head of a lagoon causeway on the edge of Venice, seen from the last dry
 ground at middle distance. The path is closed: a rough timber bar lashed across
 it at waist height, new rope on old posts, and beyond the bar the causeway runs
 two hundred paces into flat reed and standing water and stops being a path at
-all. Peat is stacked half-cut on the near side with the cutting spades still in
-the bank, left where the work was abandoned. Reflections in the water are drawn
-flat and quiet; there is nothing in them. High horizon in the top third,
-still grey light.
-Wash: dusty grey-green on the reed, cold slate on the standing water, rust red
-on the cut peat, flat.
+all. Cut reed is stacked in half-tied bundles on the near side with the sickles
+still in the bank, left where the work was abandoned, and a flat-bottomed boat
+is tied up empty. The city is a faint low line of roofs and one bell tower far
+off on the horizon. Reflections in the water are drawn flat and quiet; there is
+nothing in them. High horizon in the top third, still grey light.
+Wash: dusty grey-green on the reed, cold slate on the standing water, warm ochre
+on the cut bundles, rust red on the boat, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The barred causeway head, the abandoned peat cutting and the path going into
-the fen all well inside the middle 90% of the page height; the full width
+The barred causeway head, the abandoned reed cutting and the path going into
+the lagoon all well inside the middle 90% of the page height; the full width
 survives the crop. The reed beds and the water may run to the margins.
 ```
 
-## quest-draught-for-fens-end — A Draught for Fen's End *(mini, QST-06)*
+## quest-draught-for-marseille — A Draught for Marseille *(mini, QST-06)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-draught-for-fens-end.png` — see `docs/art/AGENTS.md` for how.
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-draught-for-marseille.png` — see `docs/art/AGENTS.md` for how.
 
 ```text
 [PREAMBLE]
 
-A village sickhouse of lime-washed stone, seen from the lane at middle distance
-with the fen behind it: a low building, a stone porch, shutters propped, a
+A sickhouse of lime-washed stone outside a harbour town, seen from the lane at
+middle distance with the flat Camargue marsh behind it: a low building, a stone porch, shutters propped, a
 drying rail of clean folded sheets along the wall. Beside the porch stands a
 plain medicine shelf brought outside to be scrubbed, and it is EMPTY - every
 bottle stop and ring on it bare, one square of unfaded lime-wash on the wall
 where a full shelf used to stand. A written list is pinned to the porch post,
 drawn as a small pale rectangle with no legible lettering on it. High horizon in
-the top third, thin morning light and mist off the fen.
-Wash: warm ochre on the lime-wash, dusty grey-green on the fen, cold slate in
+the top third, thin morning light and mist off the marsh.
+Wash: warm ochre on the lime-wash, dusty grey-green on the marsh, cold slate in
 the mist, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The empty medicine shelf, the porch and the pinned list all well inside the
 middle 90% of the page height; the full width survives the crop. The sickhouse
-roof, the drying sheets and the fen may run to the margins.
+roof, the drying sheets and the marsh may run to the margins.
 ```
 
-## quest-ironspine-road — The Ironspine Road *(campaign, QST-07)*
+## quest-alpine-road — The Alpine Road *(campaign, QST-07)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-ironspine-road.png` — see `docs/art/AGENTS.md` for how.
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-alpine-road.png` — see `docs/art/AGENTS.md` for how.
 
 ```text
 [PREAMBLE]
 
-The approach to a high mountain pass, seen from the last of the made road at
+The approach to a high Alpine pass, seen from the last of the made road at
 middle distance: two shoulders of grey rock with a saddle of snow-streaked
 scree between them, and the road climbing to it as a cart track that gives out
 into a footpath and then into nothing. In the near foreground a surveyor's
@@ -280,27 +283,28 @@ inside the middle 90% of the page height; the full width survives the crop. The
 peaks and the scree may run to the margins.
 ```
 
-## quest-drowned-bell — The Drowned Bell of Taleowick *(campaign, QST-08)*
+## quest-drowned-bell — The Drowned Bell of Thessaloniki *(campaign, QST-08)*
 
 > ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-drowned-bell.png` — see `docs/art/AGENTS.md` for how.
 
 ```text
 [PREAMBLE]
 
-A small coastal village on a flat-calm bay at slack water, seen from the shore
-road at middle distance. The chapel stands above the strand and its bell tower
+The quiet end of a harbour town's waterfront on a flat-calm gulf at slack water,
+seen from the shore road at middle distance. The chapel stands above the strand and its bell tower
 is OPEN AND EMPTY - the headstock still in place across the opening with the
 gudgeons in it and no bell hanging from them, drawn precisely and set where the
 eye lands. On the water below, a line of channel withies leans out towards the
-Splinter Isles, and one of them is snapped off short. A rowing boat is drawn up
-on the shingle with a net and a grapnel folded into it. The bay is glassy and
+open gulf, and one of them is snapped off short. A long mountain stands faint
+across the water. A rowing boat is drawn up
+on the shingle with a net and a grapnel folded into it. The gulf is glassy and
 gives back the sky. High horizon in the top third, still evening light, no
 sun in the picture.
-Wash: cold slate blue on the bay, warm ochre on the chapel stone, dusty
+Wash: cold slate blue on the gulf, warm ochre on the chapel stone, dusty
 grey-green on the headland, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The empty headstock in the tower opening, the chapel and the snapped withy all
 well inside the middle 90% of the page height; the full width survives the crop.
-The bay, the headland and the isles may run to the margins.
+The gulf, the headland and the far mountain may run to the margins.
 ```

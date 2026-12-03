@@ -122,7 +122,7 @@ Some recipes make nothing and do something instead. At a blacksmith a smith forg
 
 ## What the ground offers
 
-Bare ground is a site in its own right. Each terrain carries one or more features, and a feature says which jobs run there with nothing built. The terrain letter codes are on every hex and in Annex I, *Terrain*.
+Bare ground is a site in its own right. Each terrain carries one or more features, and a feature says which jobs run there with nothing built. The terrain letter codes are in [On the table](02-on-the-table.md) and in Annex I, *Terrain*.
 
 | Feature | Where | What it allows |
 | --- | --- | --- |

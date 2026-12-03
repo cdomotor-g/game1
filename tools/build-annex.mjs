@@ -1000,8 +1000,15 @@ table(
   const sym = rules.currency.symbol;
   say('## Port deck');
   say();
-  const maps = [...new Set(portCards.map((p) => p.map))];
-  say(`One reference card for each real harbour on ${read(`maps/${P.map}.json`).name}, and one town card for every printed settlement on ${maps.filter((m) => m !== P.map).map((m) => read(`maps/${m}.json`).name).join(' and ')}. A card is not dealt or played: a port card sits beside the board, and a town card stands in the pocket of the mini-map its settlement is opened onto.`);
+  /* A board on manifest.json maps.shelved is kept, not presented: its cards are
+     still listed, last and marked, so the annex stays a complete record of the
+     data without offering a shelved board as one to play on. */
+  const shelved = read('manifest.json').maps?.shelved ?? [];
+  const maps = [...new Set(portCards.map((p) => p.map))].sort((a, b) => shelved.includes(a) - shelved.includes(b));
+  const mapName = (m) => read(`maps/${m}.json`).name;
+  const townMaps = maps.filter((m) => m !== P.map && !shelved.includes(m));
+  const shelfMaps = maps.filter((m) => shelved.includes(m));
+  say(`One reference card for each real harbour on ${mapName(P.map)}${townMaps.length ? `, and one town card for every printed settlement on ${townMaps.map(mapName).join(' and ')}` : ''}. A card is not dealt or played: a port card sits beside the board, and a town card stands in the pocket of the mini-map its settlement is opened onto.${shelfMaps.length ? ` The town cards of ${shelfMaps.map(mapName).join(' and ')} are listed last: that board is shelved, kept for later and not in play now.` : ''}`);
   say(`Every price is a place along the commodity's own printed row (the table of six prices earlier in this annex), and the figure is what that place lands on.`);
   say(`A harbour's berth is the rank's base value stepped along the same six places; the quay's character says which place it starts on. A settlement with no harbour has no berth.`);
   say(`What a settlement starts with on its mini-map is read off its rank: ${Object.entries(P.start.populationByRank).map(([r, n]) => `a ${r} ${n} mouths`).join(', ')}, and unrest ${P.start.unrest}.`);
@@ -1009,7 +1016,7 @@ table(
   say();
   for (const m of maps) {
     const cards = portCards.filter((p) => p.map === m);
-    say(`### ${cards[0].mapName}`);
+    say(`### ${cards[0].mapName}${shelved.includes(m) ? ' (shelved)' : ''}`);
     say();
     table(
       ['Code', 'Place', 'Rank', 'Starts', 'Quay', 'Berth', 'Cheap here', 'Dear here', 'Lanes and roads'],

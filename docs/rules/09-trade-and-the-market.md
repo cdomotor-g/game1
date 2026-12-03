@@ -96,12 +96,14 @@ Adds the move it made last round: the figure in the move box on the row above, f
 
 {{fig:plate:port-venice|margin|A port card's picture is the map itself, cut around the harbour.}}
 
-There are {{count:ports.ports}} port cards. The Mediterranean board has one for each real harbour on it, and the Korvane Reach has one for every printed settlement, harbour or not; a card for a settlement with no harbour is a **town card**. None of them is dealt or played. A port card lies beside the board and is read when a ship ties up; a town card stands in the pocket of a mini-map, top left, and says which settlement that sheet is ([On the table](02-on-the-table.md)). A card says:
+The Mediterranean board has a port card for each real harbour on it. A board may also have a card for a settlement with no harbour, a **town card**. None of them is dealt or played. A port card lies beside the board and is read when a ship ties up; a town card stands in the pocket of a mini-map, top left, and says which settlement that sheet is ([On the table](02-on-the-table.md)). A card says:
 
 - **What the place starts with.** When a printed settlement is first opened onto a mini-map, set its tracks from the card: its population by its rank — a village {{ports.start.populationByRank.village}}, a town {{ports.start.populationByRank.town}}, a city {{ports.start.populationByRank.city}}, a seat {{ports.start.populationByRank.seat}} — and unrest {{ports.start.unrest}}.
 - **The berth,** on a harbour's card only. What the quay charges a ship that lies at it. A port's rank gives a base figure; the berth starts on one of the six places along that base's printed row, and the card prints the figure it lands on. A quiet quay starts low on its row and a chokepoint at the top.
 - **Cheap and dear.** The goods the place makes and sells for little, and the goods it lacks and pays well for. Each is a starting place along that commodity's own printed row, and the card prints the price at that place. They are where the price begins at this place; from the first Market phase the ledger owns it, and moves it as it moves any other.
 - **A line about the place,** and the lanes and roads that start or end there.
+
+> **Open.** The Mediterranean has no town cards yet, and its harbours at Milan and Fez have no port card, so those settlements have no card for a mini-map's pocket and nothing yet says what they start with.
 
 The berth is paid in coin, once, when a ship arrives.
 

@@ -303,10 +303,13 @@ through discovery **omens** or inn rumours, are read aloud, and are **accepted
 or declined** on the spot. Declined cards go to the bottom for someone else.
 
 They run a deliberate range of complexity, 1 to 5: from *deliver 3 grain to
-Grist* (an errand with a wage) through *slay the thing behind Umber Hollow's
-missing-persons ledger*, up to two staged **campaigns** — the Ironspine Road,
+Alexandria* (an errand with a wage) through *slay the thing behind Venice's
+missing-persons ledger*, up to two staged **campaigns** — the Alpine Road,
 which ends with cheap rail through the pass for whoever proved it, and the
-Drowned Bell of Taleowick, which ends with the Deepwater Maw. Campaign stages
+Drowned Bell of Thessaloniki, which ends with the Deepwater Maw. The cards name
+real places on the Mediterranean board; they named the Korvane Reach until that
+board was shelved, and each moved to the nearest real place that does the same
+job — a grain port, a desert oasis, a lagoon, a pass over the Alps. Campaign stages
 complete in order and pay per stage.
 
 This is the part of the game designed to grow fattest over time. New quests are
@@ -552,8 +555,9 @@ Three series, specified in [`docs/minimaps/`](../minimaps/README.md):
   you for as long as your farm, village or town stands on the big map.
 - **Grounds** — one battle sheet per land terrain plus the shallows, pulled out
   when an encounter needs positioning and put away when it is done.
-- **Places** — one sheet per named settlement on the Korvane Reach, used when
-  play goes inside Vossgard or Dunhaven or Fen's End.
+- **Places** — one sheet per named settlement on a board, used when play goes
+  inside one. The ones drawn so far are the Korvane Reach's and are shelved
+  with it; the Mediterranean's places have none yet.
 
 The side panels either side of the hexagon are working space: the **left panel
 is the encounter tracker** (initiative, round, morale), the **right panel is the
@@ -562,12 +566,12 @@ a settlement sheet mostly the right; both are printed on every sheet so no sheet
 is ever the wrong sheet.
 
 All thirty-two sheet artworks are accepted and live in
-[`docs/minimaps/img/`](../minimaps/img/) — one of each series:
+[`docs/minimaps/img/`](../minimaps/img/) — one of each series in play:
 
-| | | |
-| --- | --- | --- |
-| ![PSM-01 — The River Meadow](../minimaps/img/PSM-01.png) | ![TBM-05 — the marsh ground](../minimaps/img/TBM-05.png) | ![SET-01 — Vossgard](../minimaps/img/SET-01.png) |
-| *Holdings: The River Meadow (PSM-01)* | *Grounds: marsh (TBM-05)* | *Places: Vossgard (SET-01)* |
+| | |
+| --- | --- |
+| ![PSM-01 — The River Meadow](../minimaps/img/PSM-01.png) | ![TBM-05 — the marsh ground](../minimaps/img/TBM-05.png) |
+| *Holdings: The River Meadow (PSM-01)* | *Grounds: marsh (TBM-05)* |
 
 ## The player board
 

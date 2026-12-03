@@ -48,7 +48,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 ### R-04 · Hidden deposits on a map that hides nothing
 
-{{fig:map:korvane-reach|wide|The drawn map carries terrain, settlements and routes, and nowhere to hide a token}}
+{{fig:map:earth-mediterranean|wide|The drawn map carries terrain, settlements and routes, and nowhere to hide a token}}
 
 **Severity** breaks play · **Where** Law 3.3, 3.3.4: Setting up, *The deposits* · **Status** Open, with a proposal
 

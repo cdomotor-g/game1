@@ -68,7 +68,7 @@ and the spread · specialist training · the event deck.
 
 ## What it simplifies, and where the table rule differs
 
-{{fig:map:korvane-reach|wide|Designed and not implemented: the board the single-town sandbox has no room for.}}
+{{fig:map:earth-mediterranean|wide|Designed and not implemented: the board the single-town sandbox has no room for.}}
 
 {{fig:plate:people-dwarf|margin|A dwarf rolls d8 in a mine, if the game knows which worker is in it.}}
 

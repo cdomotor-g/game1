@@ -65,13 +65,13 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `EVT-51` | Boom Town | Events | `event-boom-town` | ✓ | · | · |
 | `EVT-52` | The Frame-Breakers | Events | `event-frame-breakers` | ✓ | · | · |
 | `QST-01` | The Miller's Debt | Quests | `quest-millers-debt` | ✓ | · | · |
-| `QST-02` | Lanterns for Coldwater | Quests | `quest-lanterns-for-coldwater` | ✓ | · | · |
-| `QST-03` | The Boar of Bramblehold | Quests | `quest-boar-of-bramblehold` | ✓ | · | · |
-| `QST-04` | Word to Dry Wells | Quests | `quest-word-to-dry-wells` | ✓ | · | · |
+| `QST-02` | Lanterns for Ghadames | Quests | `quest-lanterns-for-ghadames` | ✓ | · | · |
+| `QST-03` | The Boar of Sardinia | Quests | `quest-boar-of-sardinia` | ✓ | · | · |
+| `QST-04` | Word to Siwa | Quests | `quest-word-to-siwa` | ✓ | · | · |
 | `QST-05` | The Strangler in the Mire | Quests | `quest-strangler-in-the-mire` | ✓ | · | · |
-| `QST-06` | A Draught for Fen's End | Quests | `quest-draught-for-fens-end` | ✓ | · | · |
-| `QST-07` | The Ironspine Road | Quests | `quest-ironspine-road` | ✓ | · | · |
-| `QST-08` | The Drowned Bell of Taleowick | Quests | `quest-drowned-bell` | ✓ | · | · |
+| `QST-06` | A Draught for Marseille | Quests | `quest-draught-for-marseille` | ✓ | · | · |
+| `QST-07` | The Alpine Road | Quests | `quest-alpine-road` | ✓ | · | · |
+| `QST-08` | The Drowned Bell of Thessaloniki | Quests | `quest-drowned-bell` | ✓ | · | · |
 | `TSK-01` | Read the Old Stones | Tasks | `task-read-the-old-stones` | ✓ | · | · |
 | `TSK-02` | The Herbalist's Question | Tasks | `task-herbalists-question` | ✓ | · | · |
 | `TSK-03` | Three Countries | Tasks | `task-three-countries` | ✓ | · | · |

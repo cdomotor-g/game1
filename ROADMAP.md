@@ -19,6 +19,6 @@ The 3D work starts at step 5, once the engine can play a whole game across more 
 
 **Now: steps 1, 2 and 3 of 8 done (P-24, P-25 and R-83 to R-86 await the designer); steps 4 and 5 under way (P-33 and P-34 adopted; the 3D world's first slice is playable).** This run moved steps 3, 4 and 5. **Next: finish step 5 (orders and the road in the 3D page, then a playtest through it), then step 6.**
 
-**Alongside the roadmap, not a step on it:** the explorer was rebuilt with three looks (Gallery, Ledger, Map), a Review section for reading findings and proposals by number, and the real Earth as the one map it shows (Korvane Reach shelved in `data/manifest.json`). No step moved for it.
+**Alongside the roadmap, not a step on it:** the explorer was rebuilt with three looks (Gallery, Ledger, Map), a Review section for reading findings and proposals by number, and the real Earth as the one map it shows (Korvane Reach shelved in `data/manifest.json`), and then the rules chapters, the eight quest cards, the design notes and the review moved off Korvane onto the Mediterranean and the Atlas (Law amendment 6). No step moved for either.
 
 Keep this file true: when a step moves, change its status and evidence here in the same commit.

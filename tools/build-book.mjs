@@ -324,7 +324,7 @@ function annexChapters() {
 
 /* What a table with no named rows is about, as pictures: matched on its title. */
 const ANNEX_FRIEZE = [
-  [/travel|night legs/i, ['map:korvane-reach', 'item:lantern', 'item:torch', 'vehicle:veh-03', 'vehicle:veh-01']],
+  [/travel|night legs/i, ['map:earth-mediterranean', 'item:lantern', 'item:torch', 'vehicle:veh-03', 'vehicle:veh-01']],
   [/discovery/i, ['monster:cinder-wolf', 'event:caravan-robbery', 'monster:reef-serpent', 'event:piracy', 'monster:barrow-troll']],
   [/market/i, ['board:market', 'board:ledger', 'board:depletion', 'icon:pricing-deplete', 'icon:pricing-hype']],
   [/commodit/i, ['icon:pricing-staple', 'icon:pricing-perish', 'icon:pricing-deplete', 'icon:pricing-hype', 'building:granary']],

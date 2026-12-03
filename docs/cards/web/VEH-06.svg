@@ -40,8 +40,8 @@
   <!-- the card's working text -->
   <g font-size="18">
     <text x="50" y="480" font-size="18" >Sells at +10% at any harbour on the southern coast -</text>
-    <text x="50" y="502" font-size="18" >Dunhaven and Port Malchior know her flag and clear</text>
-    <text x="50" y="524" font-size="18" >her berth.</text>
+    <text x="50" y="502" font-size="18" >Tunis and Alexandria know her flag and clear her</text>
+    <text x="50" y="524" font-size="18" >berth.</text>
   </g>
   <path d="M 48,594 H 504" stroke="#1A1714" stroke-width="1.2"/>
   <g font-style="italic" fill="#3D3630">

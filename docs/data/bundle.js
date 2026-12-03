@@ -13379,7 +13379,7 @@ window.GAME_DATA = {
         "mode": "ship",
         "cargoCapacity": 55000,
         "hull": 10,
-        "quirk": "Sells at +10% at any harbour on the southern coast - Dunhaven and Port Malchior know her flag and clear her berth.",
+        "quirk": "Sells at +10% at any harbour on the southern coast - Tunis and Alexandria know her flag and clear her berth.",
         "story": "A fat, cheerful coaster that has worked the southern run so long the reef serpents recognise her hull. Her hold smells of salt, spice and forty years of honest smuggling."
       },
       {
@@ -14240,7 +14240,7 @@ window.GAME_DATA = {
     ]
   },
   "quests": {
-    "$comment": "The quest deck: mini-quests and campaigns. A quest reaches a player through a quest-omen discovery result, or by paying 5 coin at any inn to hear a rumour (draw one). The player reads it and ACCEPTS or DECLINES on the spot; declined cards go to the bottom of the deck for someone else. An accepted quest sits face up by the player's board until completed or abandoned - abandoning is free but the card is discarded from the game, and some campaigns say otherwise. Complexity runs 1 (an errand) to 5 (a campaign that shapes a whole game); the deck is meant to grow at every complexity. Settlement names refer to the Korvane Reach board; a future map brings its own quest cards. Card codes QST-nn. A quest may name a `minLevel` (0 when it does not): a hero whose L marker is below it may not accept the card, and it goes to the bottom of the deck for somebody else (rules.json level.questGate). It is a gate on ACCEPTING, never on finishing, and the card prints it in its kicker.",
+    "$comment": "The quest deck: mini-quests and campaigns. A quest reaches a player through a quest-omen discovery result, or by paying 5 coin at any inn to hear a rumour (draw one). The player reads it and ACCEPTS or DECLINES on the spot; declined cards go to the bottom of the deck for someone else. An accepted quest sits face up by the player's board until completed or abandoned - abandoning is free but the card is discarded from the game, and some campaigns say otherwise. Complexity runs 1 (an errand) to 5 (a campaign that shapes a whole game); the deck is meant to grow at every complexity. Place names refer to The Mediterranean (data/maps/earth-mediterranean.json), the first Region board of the real Earth; a campaign board brings quest cards of its own or none. Until 2026-12-03 these cards named the Korvane Reach, which is shelved (manifest.json maps.shelved); the cards kept their codes, their tasks and their rewards, and moved to the nearest real place that does the same job. Card codes QST-nn. A quest may name a `minLevel` (0 when it does not): a hero whose L marker is below it may not accept the card, and it goes to the bottom of the deck for somebody else (rules.json level.questGate). It is a gate on ACCEPTING, never on finishing, and the card prints it in its kicker.",
     "version": "0.1.0",
     "quests": [
       {
@@ -14249,46 +14249,46 @@ window.GAME_DATA = {
         "type": "mini",
         "complexity": 1,
         "name": "The Miller's Debt",
-        "hook": "The miller at Grist ground a season's flour on credit, and the credit was grain that never came.",
-        "task": "Deliver 3 grain to Grist.",
+        "hook": "The miller at Alexandria ground a season's flour on credit, and the credit was grain that never came down the Nile.",
+        "task": "Deliver 3 grain to Alexandria.",
         "reward": {
           "coin": 25,
-          "note": "And goodwill: your next purchase in Grist is at -10%."
+          "note": "And goodwill: your next purchase in Alexandria is at -10%."
         }
       },
       {
-        "id": "lanterns-for-coldwater",
+        "id": "lanterns-for-ghadames",
         "cardCode": "QST-02",
         "type": "mini",
         "complexity": 1,
-        "name": "Lanterns for Coldwater",
-        "hook": "The northern nights run eighteen hours in winter, and Coldwater's last lantern went through the harbour ice with the boat it was rigged to.",
-        "task": "Deliver a lantern (the item) to Coldwater.",
+        "name": "Lanterns for Ghadames",
+        "hook": "The caravans leave Ghadames after dark to spare the camels the sun, and the guide's last lantern went into a dune with the camel that carried it.",
+        "task": "Deliver a lantern (the item) to Ghadames.",
         "reward": {
           "coin": 40,
-          "note": "And a bed by the stove: resting at Coldwater is free for you, all game."
+          "note": "And a bed in the cool of the covered lanes: resting at Ghadames is free for you, all game."
         }
       },
       {
-        "id": "boar-of-bramblehold",
+        "id": "boar-of-sardinia",
         "cardCode": "QST-03",
         "type": "mini",
         "complexity": 2,
-        "name": "The Boar of Bramblehold",
-        "hook": "Something is rooting up the Bramblehold coppices by night, and the woodcutters have opinions about its size.",
-        "task": "Travel to any Bramblehold Wood hex and resolve a Stone Boar encounter there - slay it, or better, keep it.",
+        "name": "The Boar of Sardinia",
+        "hook": "Something is rooting up the cork oaks of Sardinia by night, and the charcoal burners have opinions about its size.",
+        "task": "Land on Sardinia and resolve a Stone Boar encounter on the island - slay it, or better, keep it.",
         "reward": {
           "note": "If domesticated: keep the boar, and score 1 victory point. If slain: gain 4 meat, 2 hide and its earth mana."
         }
       },
       {
-        "id": "word-to-dry-wells",
+        "id": "word-to-siwa",
         "cardCode": "QST-04",
         "type": "mini",
         "complexity": 2,
-        "name": "Word to Dry Wells",
-        "hook": "A sealed letter, a worried clerk, and a settlement three days into the sand. Nobody says what is in the letter. The seal is the Seat's.",
-        "task": "Carry the letter from Vossgard to Dry Wells within 4 rounds of accepting.",
+        "name": "Word to Siwa",
+        "hook": "A sealed letter, a worried clerk, and an oasis many days into the Libyan sand. Nobody says what is in the letter. The seal is the Seat's.",
+        "task": "Carry the letter from Rome to Siwa Oasis within 4 rounds of accepting.",
         "reward": {
           "coin": 60,
           "note": "And the well-keeper's gratitude: one free automatic survey success on any desert hex, once."
@@ -14301,50 +14301,50 @@ window.GAME_DATA = {
         "type": "mini",
         "complexity": 3,
         "name": "The Strangler in the Mire",
-        "hook": "Umber Hollow has stopped counting its missing in ones. The fen path is closed, the peat is cut short, and the inn is full of people who will not walk home.",
-        "task": "Slay the Mire Strangler within 2 hexes of Umber Hollow. If no Strangler is on the board, travelling those marsh hexes finds it on any discovery monster result, automatically.",
+        "hook": "Venice has stopped counting its missing in ones. The lagoon paths are closed, the reed beds are cut short, and the inns are full of people who will not row home.",
+        "task": "Slay the Mire Strangler within 2 hexes of Venice. If no Strangler is on the board, travelling the marsh hexes there finds it on any discovery monster result, automatically.",
         "reward": {
           "coin": 80,
           "mana": {
             "element": "water",
             "qty": 2
           },
-          "note": "And Umber Hollow's freedom of the house: its inn is free to you, all game."
+          "note": "And Venice's freedom of the house: its inn is free to you, all game."
         }
       },
       {
-        "id": "draught-for-fens-end",
+        "id": "draught-for-marseille",
         "cardCode": "QST-06",
         "minLevel": 2,
         "type": "mini",
         "complexity": 3,
-        "name": "A Draught for Fen's End",
-        "hook": "The sisters who keep the Fen's End sickhouse sent a list: one draught, properly brewed, before the ague season. The list is dated. The date is close.",
-        "task": "Deliver a Healing Draught or Physic Tonic to Fen's End within 5 rounds of accepting. Brewing it yourself or buying it both count.",
+        "name": "A Draught for Marseille",
+        "hook": "The sisters who keep the Marseille sickhouse, out on the edge of the Camargue marsh, sent a list: one draught, properly brewed, before the ague season. The list is dated. The date is close.",
+        "task": "Deliver a Healing Draught or Physic Tonic to Marseille within 5 rounds of accepting. Brewing it yourself or buying it both count.",
         "reward": {
           "coin": 70,
           "note": "And word spreads of it: score 1 victory point."
         }
       },
       {
-        "id": "ironspine-road",
+        "id": "alpine-road",
         "cardCode": "QST-07",
         "minLevel": 3,
         "type": "campaign",
         "complexity": 4,
-        "name": "The Ironspine Road",
-        "hook": "There is one pass over the Ironspine worth a rail bed, and three interests that would rather there were none. The Seat wants a road first, to prove the line can live.",
+        "name": "The Alpine Road",
+        "hook": "There is one pass over the Alps worth a rail bed, and three interests that would rather there were none. The Seat wants a road first, to prove the line can live.",
         "stages": [
           {
             "name": "Survey the Pass",
-            "task": "End a leg on 2 different mountain hexes between Vossgard and Port Malchior and succeed at a survey on each.",
+            "task": "End a leg on 2 different mountain hexes between Milan and Marseille and succeed at a survey on each.",
             "reward": {
               "note": "The Seat's cartographers share their notes: Plan Route costs you no effort, all game."
             }
           },
           {
             "name": "Prove the Road",
-            "task": "Escort a caravan (yours or a hired one) from Vossgard to Port Malchior without losing any cargo to any event, bandit or monster.",
+            "task": "Escort a caravan (yours or a hired one) from Milan to Marseille without losing any cargo to any event, bandit or monster.",
             "reward": {
               "coin": 100
             }
@@ -14366,19 +14366,19 @@ window.GAME_DATA = {
         "minLevel": 4,
         "type": "campaign",
         "complexity": 5,
-        "name": "The Drowned Bell of Taleowick",
-        "hook": "Taleowick's chapel bell went into the bay a lifetime ago, boat and bellringer with it, and on flat calm nights the village swears it still rings the hour. Lately it has been ringing the wrong one.",
+        "name": "The Drowned Bell of Thessaloniki",
+        "hook": "Thessaloniki's harbour chapel bell went into the gulf a lifetime ago, boat and bellringer with it, and on flat calm nights the waterfront swears it still rings the hour. Lately it has been ringing the wrong one.",
         "stages": [
           {
             "name": "The Tale at the Inn",
-            "task": "Rest a round at Taleowick and pay 10 coin for the whole story.",
+            "task": "Rest a round at Thessaloniki and pay 10 coin for the whole story.",
             "reward": {
-              "note": "The sexton's map of the old channel: your ships and barges treat the four Splinter Isles hexes as home water - no discovery rolls there."
+              "note": "The sexton's map of the old channel: your ships and barges treat the sea hexes round Crete as home water - no discovery rolls there."
             }
           },
           {
             "name": "The Sounding",
-            "task": "End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Taleowick. Each triggers its discovery roll as normal; survive whatever answers.",
+            "task": "End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Thessaloniki. Each triggers its discovery roll as normal; survive whatever answers.",
             "reward": {
               "note": "The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key."
             }
@@ -14395,7 +14395,7 @@ window.GAME_DATA = {
               "items": [
                 "talisman-crystal-phylactery"
               ],
-              "note": "The phylactery is found inside the bell, which the village lets you keep the story of."
+              "note": "The phylactery is found inside the bell, which the city lets you keep the story of."
             }
           }
         ],
@@ -16838,7 +16838,7 @@ window.GAME_DATA = {
         "howMany": "Four per player board, plus enough to fill every depletion grid in play - twenty-one to a grid (pricing.json depletion), so a table trading in five finite commodities will get through a hundred of them in a game. They are not recycled and there is no reserve: running out of pips is running out of seam, which is exactly the right thing for it to mean."
       },
       "route": {
-        "$comment": "Road and rail, laid on the map hex by hex, and the piece that finally puts a player's name on the thing they paid for (rules.json infrastructure). A route token is a BAR, not a chit: it lies along the line between two hex centres, which is where a road actually is, and it is the length of that line so a run of them reads as a continuous road rather than as a row of counters.\n\nThe sizing is not typed here, because it is not ours to type - a map hex is whatever the map's print preset makes it (data/maps/<id>.json print.presets[].hexAcrossFlatsMm), and the bar has to match. So the token is stated as fractions of the hex and tools/build-map.mjs prints the millimetres for every preset it derives. At the default four-sheet Korvane Reach board - a 16.7 mm hex - that is a 15 x 3.7 mm road bar and a 15 x 5.3 mm rail bar, both cuttable in 3 mm ply and both big enough to pick up.",
+        "$comment": "Road and rail, laid on the map hex by hex, and the piece that finally puts a player's name on the thing they paid for (rules.json infrastructure). A route token is a BAR, not a chit: it lies along the line between two hex centres, which is where a road actually is, and it is the length of that line so a run of them reads as a continuous road rather than as a row of counters.\n\nThe sizing is not typed here, because it is not ours to type - a map hex is whatever the map's print preset makes it (data/maps/<id>.json print.presets[].hexAcrossFlatsMm), and the bar has to match. So the token is stated as fractions of the hex and tools/build-map.mjs prints the millimetres for every preset it derives. At the default four-sheet Mediterranean board - a 16.9 mm hex - that is a 15.2 x 3.7 mm road bar and a 15.2 x 5.4 mm rail bar, both cuttable in 3 mm ply and both big enough to pick up.",
         "lengthFraction": 0.9,
         "$lengthNote": "Nine tenths of the centre-to-centre distance, which for a pointy-top hex IS acrossFlats. The missing tenth is the gap that keeps two abutting bars from looking like one long one, and it is what lets a finger get under an end.",
         "road": {

@@ -6,11 +6,13 @@ Everything in the box, and what each piece means. One rule runs through all of i
 
 ## The map
 
-The world is one drawn map with a hexagonal grid over it. The first map is the Korvane Reach; a campaign may bring its own (see [Quests and campaigns](15-quests-and-campaigns.md)). Hexes are pointy-topped, and every hex has a column and a row, counted from the top-left corner — that pair is the hex's name whenever a sheet asks for one.
+The world is the real Earth, printed as boards with a hexagonal grid over them. A game is played on a **Region board**, and the first is *The Mediterranean*: the sea from the Atlantic to the Euphrates, with every coast, mountain range and river where the planet put it. Every Region board opens out of *The Atlas*, the whole planet on one sheet at one hex to a time zone. A campaign may bring a board of its own (see [Quests and campaigns](15-quests-and-campaigns.md)). Hexes are pointy-topped, and every hex has a column and a row, counted from the top-left corner and printed round the board's frame. That pair is the hex's name whenever a sheet asks for one.
 
-{{fig:map:korvane-reach|wide|The Korvane Reach under its hex grid; the corner letter is the ruling.}}
+{{fig:map:earth-mediterranean|wide|The Mediterranean under its hex grid: columns numbered and rows lettered round the frame, each terrain named in the key.}}
 
-A single letter in the bottom corner of every hex is its **terrain code**. The letter is the ruling when the artwork straddles a grid line, and it is the key into the travel and discovery tables.
+{{fig:map:earth-atlas|wide|The Atlas: the whole Earth on one sheet, which every Region board opens out of.}}
+
+Every hex is one terrain, drawn in that terrain's colour and marks, and the key on the board names each one. Every terrain also has a one-letter **terrain code**, the key into the travel and discovery tables. Where a board prints the letter in a hex's bottom corner, the letter is the ruling when the artwork straddles a grid line.
 
 | Code | Terrain | Kind |
 | --- | --- | --- |
@@ -28,7 +30,7 @@ A single letter in the bottom corner of every hex is its **terrain code**. The l
 
 **Waterside** is never printed: a land hex with a water hex beside it is waterside, read off the map when a rule asks. Crossing costs and what waterside allows are in [The map and travel](08-the-map-and-travel.md).
 
-{{fig:terrain:grassland,terrain:forest,terrain:hills,terrain:mountain,terrain:marsh,terrain:tundra|Six land terrains and the code letter each hex carries.}}
+{{fig:terrain:grassland,terrain:forest,terrain:hills,terrain:mountain,terrain:marsh,terrain:tundra|Six land terrains and the code letter of each.}}
 
 What stands on the map:
 

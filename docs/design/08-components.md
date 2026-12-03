@@ -7,7 +7,7 @@ for a 4-player game and are estimates, not a manufacturing spec.
 
 ## Board
 
-{{fig:map:korvane-reach|wide|The board as currently built: one printed map plate, the hex grid an overlay read over it.}}
+{{fig:map:earth-mediterranean|wide|The board as currently built: one printed map plate, the hex grid an overlay read over it.}}
 
 > **The 61 terrain tiles are shelved — [#18](https://github.com/cdomotor-g/game1/issues/18).** They stay in the bill
 > of materials because they are still the right answer for a *tile set*; the board
@@ -628,8 +628,8 @@ the ledger carries no chromatic ink at all — a pencil is the only colour it is
   exactly the right thing for it to mean.
 - **Route tokens** — road and rail, laid on the map hex by hex, and the piece that puts a
   player's name on what they paid for. A bar the length of the line between two hex
-  centres: at the default four-sheet Korvane Reach board that is **15 × 3.7 mm** for road
-  and **15 × 5.3 mm** for rail, and `tools/build-map.mjs` prints the figures for every
+  centres: at the default four-sheet Mediterranean board that is **15.2 × 3.7 mm** for road
+  and **15.2 × 5.4 mm** for rail, and `tools/build-map.mjs` prints the figures for every
   print preset, because the size is the map's business and not the token's. Ownership is
   peg holes down the centre line — one for the first player, two for the second — as well
   as colour, so the toll (see [economy](02-economy.md)) is never an argument.

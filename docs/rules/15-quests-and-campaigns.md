@@ -6,7 +6,7 @@ A quest is a card you may take or leave; a campaign is a story the whole table p
 
 ## Quests
 
-{{fig:plate:tile-mill,plate:monster-stone-boar,plate:tile-well,tile:inn|The miller's debt, the boar of Bramblehold, Dry Wells, and the inn where a rumour costs 5 coin}}
+{{fig:plate:tile-mill,plate:monster-stone-boar,plate:tile-well,tile:inn|The miller's debt, the boar of Sardinia, the well at Siwa, and the inn where a rumour costs 5 coin}}
 
 There are {{count:quests.quests}} quests in the deck, from an errand with a wage to a five-stage campaign quest that shapes a game, and every one is in Annex II, *Quests*. A quest reaches you in one of two ways:
 
@@ -22,9 +22,9 @@ There are {{count:quests.quests}} quests in the deck, from an errand with a wage
 
 A **campaign quest** has stages, taken in order, each with its own task and its own reward; the card prints the stage names and what the whole thing pays, and the tasks are in Annex I, *The campaigns, stage by stage*. Some stage rewards stand for the rest of the game — a route surveyed, a pass proved — and the card says so. Every stage done is worth the campaign quest's complexity in deeds.
 
-{{fig:map:korvane-reach|wide|The Korvane Reach, whose settlements the quest cards name}}
+{{fig:map:earth-mediterranean|wide|The Mediterranean, whose places the quest cards name}}
 
-Settlement names on the quest cards are the Korvane Reach's; a campaign board brings quest cards of its own or none.
+Place names on the quest cards are the Mediterranean's; a campaign board brings quest cards of its own or none.
 
 ## Campaign mode
 

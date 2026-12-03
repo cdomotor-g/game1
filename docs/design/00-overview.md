@@ -1,6 +1,6 @@
 # 00 — Overview
 
-{{fig:plate:character-chr-01,plate:tile-town-hall,plate:monster-cinder-wolf,plate:vehicle-veh-03,map:korvane-reach|frieze}}
+{{fig:plate:character-chr-01,plate:tile-town-hall,plate:monster-cinder-wolf,plate:vehicle-veh-03,map:earth-atlas|frieze}}
 ## What this is
 
 A settlement-and-economy game where you turn worker-hours into buildings, buildings

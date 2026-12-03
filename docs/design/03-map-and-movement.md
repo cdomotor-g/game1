@@ -214,7 +214,7 @@ used it.
 
 ### Route tokens
 
-{{fig:map:korvane-reach|wide|Korvane Reach; a route bar is nine tenths of one hex, centre to centre.}}
+{{fig:map:earth-mediterranean|wide|The Mediterranean; a route bar is nine tenths of one hex, centre to centre.}}
 
 A road is marked on the map as it is laid, and the token **is** the record: an unmarked
 road belongs to nobody. A route token is a **bar**, not a chit — it lies along the line
@@ -223,8 +223,8 @@ line, so a run of them reads as a continuous road rather than as a row of counte
 
 The size is the map's business, not the token's. A pointy-top hex's centre-to-centre
 distance *is* its flat-to-flat width, so the bar is nine tenths of whatever the map's print
-preset makes a hex — **15 × 3.7 mm** for road and **15 × 5.3 mm** for rail on the default
-four-sheet Korvane Reach board, and `tools/build-map.mjs` prints the figures for every
+preset makes a hex — **15.2 × 3.7 mm** for road and **15.2 × 5.4 mm** for rail on the default
+four-sheet Mediterranean board, and `tools/build-map.mjs` prints the figures for every
 preset rather than anybody typing them. Rail carries sleepers across its width so it reads
 as rail at arm's length; ownership is peg holes down the centre line — one for the first
 player, two for the second — as well as colour, so a table that cannot use the colour can
