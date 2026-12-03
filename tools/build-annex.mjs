@@ -747,12 +747,13 @@ table(
 say('## Peoples');
 say();
 table(
-  ['People', 'Die', 'Workers', 'Terrain comfort', 'Strength', 'Carries', 'Mana'],
+  ['People', 'Die', 'Workers', 'Terrain comfort', 'Strength', 'Carries', 'Mana', 'Also starts with'],
   peoples.peoples.map((p) => [
     p.name, p.effortDie, p.startingWorkers, list(p.terrainComfort),
     p.strength?.base,
     `${p.burden?.base ?? 0} kg`,
     p.manaStorage?.innate ? `${p.manaStorage.innate} innate` : 'talisman only',
+    Object.entries(p.startingStock || {}).map(([k, n]) => `${n} ${k}`).join(', ') || '—',
   ])
 );
 say();

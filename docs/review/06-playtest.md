@@ -90,7 +90,7 @@ Five things decided the game, and each one is a finding below. The opening runs 
 
 ### R-48 · A dwarf's gift is behind its dearest building
 
-**Severity** balance · **Where** Annex I, *Peoples, traits and professions* (no Law clause: the Law prints no annex) · **Status** Open
+**Severity** balance · **Where** Annex I, *Peoples, traits and professions* (no Law clause: the Law prints no annex) · **Status** Corrected · P-28 adopted after game 6: a dwarf town starts with the makings of its first mine
 
 **In play.** A dwarf farms at half yield and mines at half as much again. The first mine needs lumber and ironware, which a starting dwarf town has no way to make. The dwarf town spent the game buying grain, rioting twice, and never came near a mine. One game is one game, and the digital twin plays a dwarf's traits as output multipliers rather than as the printed die steps, so this needs more play before it becomes a proposal. It is written down so that the next game against a dwarf looks for it. *Game 2 looked and saw it again:* the dwarf town's harvest was 3 grain from a field that gave the human town 6, every time, and its first mine was still out of reach at the end.
 
@@ -246,7 +246,7 @@ The road took five rounds of both towns' spare hours. Each hex costs a stone and
 
 ### R-63 · A toll with nothing to pay it with
 
-**Severity** unclear · **Where** Law 8.5: The toll · **Status** Open
+**Severity** unclear · **Where** Law 8.5: The toll · **Status** Corrected · P-27 adopted after game 6 (R-75)
 
 **In play.** "A player may decline to pay and go round; they may not decline to pay and go through." The dwarf trader came home with 1 coin and owed 4. There is no way round on a single road between two towns, and there was nothing to pay with. The table let the trader through having paid what the pack held and wrote the gap down. The book does not say what happens to a trader who cannot pay, and a one-road map will produce it every game.
 
@@ -342,7 +342,7 @@ Both farms were finished in round 2 and the markets in round 6, as in games 4 an
 
 ### R-75 · A toll nobody can pay is forgotten
 
-**Severity** unclear · **Where** Law 8.5.3.1, The map and travel: *The toll* · **Status** Open · see R-63, P-27
+**Severity** unclear · **Where** Law 8.5.3.1, The map and travel: *The toll* · **Status** Corrected · P-27 adopted: the debt is paid by the town at the next Feeding, or becomes unrest
 
 **In play.** In round 19 Bo's porter crossed Ada's road to the Vale with three ember roots and no coin. It owed 3 coin. The pack held nothing, so the table took nothing, let the porter through, and the debt was never seen again: the porter sold at the Vale and paid the toll in full on the way home, but only the toll for the way home. The chapter says a player may not decline to pay and go through; it does not say what happens to one who cannot pay. The twin's interim (take what the pack holds and wave the rest through) means an empty purse is a free pass.
 
@@ -370,7 +370,7 @@ Both farms were finished in round 2 and the markets in round 6, as in games 4 an
 
 ### R-77 · Sun-shy as printed: the harvest is whole, and the extra hour bites when the town is short-handed
 
-**Severity** balance · **Where** Annex I, *Peoples, traits and professions*; Law 7.1 · **Status** Open · see R-48, R-68, P-28
+**Severity** balance · **Where** Annex I, *Peoples, traits and professions*; Law 7.1 · **Status** Corrected · Sun-shy needs nothing; P-28 adopted for the mine
 
 **In play.** With Sun-shy played as printed, the dwarf harvest was six sacks, the same as the human one, and the dwarf town was never short for want of yield. The cost moved to the hours: sowing is five hours and harvest four for a dwarf. With one worker away on a trip, the town rolled one die, and in rounds 11, 14 and 16 it could not pay for a ripe harvest or a sowing. That is a fair price for a people who belong underground, and it does not need mending.
 

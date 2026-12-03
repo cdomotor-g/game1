@@ -85,7 +85,10 @@
       // overflow just bleeds goods before the player has made a single choice.
       // The grain is sized to bridge the gap to a first harvest: build a farm,
       // sow, wait three rounds. Start with less and the opening is unwinnable.
-      stock: Object.assign({}, R.population.startingStock),
+      /* A people may bring something of its own on top of the common stock:
+         a dwarf town brings the makings of its first mine (P-28). */
+      stock: Object.entries(people?.startingStock || {}).reduce(
+        (st, [k, n]) => ((st[k] = (st[k] || 0) + n), st), Object.assign({}, R.population.startingStock)),
       buildings: [{ uid: 1, id: 'town-hall' }, { uid: 2, id: 'hut' }],
       sites: [],
       tools: [

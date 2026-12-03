@@ -745,13 +745,13 @@ A size used to multiply durability as well, and it does not any more. A bigger l
 
 ## Peoples
 
-| People | Die | Workers | Terrain comfort | Strength | Carries | Mana |
-| --- | --- | --- | --- | --- | --- | --- |
-| Humans | d6 | 2 | grassland, forest, hills | 3 | 9 kg | talisman only |
-| Dwarves | d6 | 2 | mountain, hills, tundra | 4 | 12 kg | talisman only |
-| Elves | d6 | 2 | forest, hills, grassland | 2 | 6 kg | 3 innate |
-| Halflings | d6 | 3 | grassland, forest | 2 | 6 kg | talisman only |
-| Orcs | d8 | 2 | hills, marsh, tundra, mountain | 5 | 15 kg | talisman only |
+| People | Die | Workers | Terrain comfort | Strength | Carries | Mana | Also starts with |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Humans | d6 | 2 | grassland, forest, hills | 3 | 9 kg | talisman only | — |
+| Dwarves | d6 | 2 | mountain, hills, tundra | 4 | 12 kg | talisman only | 2 lumber, 1 ironware |
+| Elves | d6 | 2 | forest, hills, grassland | 2 | 6 kg | 3 innate | — |
+| Halflings | d6 | 3 | grassland, forest | 2 | 6 kg | talisman only | — |
+| Orcs | d8 | 2 | hills, marsh, tundra, mountain | 5 | 15 kg | talisman only | — |
 
 
 Carrying is its own track, Burden: the kilograms a figure of that people can still take on,

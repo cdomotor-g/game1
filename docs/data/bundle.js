@@ -974,7 +974,12 @@ window.GAME_DATA = {
           "Any party carrying a quest the owner accepted.",
           "Any hex whose road the moving player also owns a share of, where two networks meet."
         ],
-        "refused": "A player may decline to pay and go round. They may not decline to pay and go through."
+        "refused": "A player may decline to pay and go round. They may not decline to pay and go through.",
+        "debt": {
+          "paidAt": "feeding",
+          "unrestPerCoin": 5,
+          "rule": "A trader who reaches a toll with less coin than is owed pays what the pack holds and goes through owing the rest. The trader's town pays the debt to the road's owner out of its own coin in the next Feeding phase, before anybody eats; for every full unrestPerCoin coin it still cannot pay, the town takes 1 unrest, and the debt is cleared (P-27, R-63, R-75)."
+        }
       },
       "haulage": {
         "bonusPercent": 10,
@@ -7860,6 +7865,10 @@ window.GAME_DATA = {
             "effect": "The first Sow Grain job a dwarf town runs costs no grain and no hours: the seed came in with the town."
           }
         ],
+        "startingStock": {
+          "lumber": 2,
+          "ironware": 1
+        },
         "foodPreference": [
           "mead",
           "meat",

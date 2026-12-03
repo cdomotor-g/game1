@@ -544,7 +544,8 @@
       for (const p of TE.legToll(t, tr, hexes)) {
         town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their road: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
         t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} road toll from ${s.name}'s trader.` });
-        if (p.paid < p.owed) gap(t, i, 'toll', 'A trader who cannot pay a road toll may not decline and go through (Book I, The toll); the table let them through owing the rest and took what the pack held.');
+        /* P-27: what the pack could not pay is owed, and the town settles it at Feeding. */
+        if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
       }
       tr.legsLeft -= 1;
       if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `Trader on the road to ${tr.to}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
@@ -555,6 +556,27 @@
       town.log.push({ round: t.round, kind: 'good', text: `Trader home with ${describe({ ...tr.pack.stock, coin: tr.pack.coin })}; packaging back in the stockpile.` });
       town.trader = null;
     }
+  }
+
+  /**
+   * A road toll the pack could not pay (P-27, rules.json infrastructure.toll.debt):
+   * the town pays its owner in the Feeding phase, before anybody eats, and every
+   * full unrestPerCoin coin it cannot pay is 1 unrest. Then the debt is cleared.
+   */
+  function settleTollDebts(t, s) {
+    const town = s.town, debts = town.tollDebts || [];
+    if (!debts.length) return;
+    const per = R.infrastructure.toll.debt.unrestPerCoin;
+    for (const d of debts) {
+      const paid = Math.min(d.coin, Math.max(0, town.coin));
+      town.coin -= paid;
+      t.seats[d.owner].town.coin += paid;
+      const unrest = Math.floor((d.coin - paid) / per);
+      town.unrest += unrest;
+      town.log.push({ round: t.round, kind: 'bad', text: `Road toll owed to ${t.seats[d.owner].name}: paid ${paid}${R.currency.symbol} of ${d.coin}${R.currency.symbol}${unrest ? `; ${unrest} unrest for the rest` : ''}.` });
+      if (paid) t.seats[d.owner].town.log.push({ round: t.round, kind: 'good', text: `${paid}${R.currency.symbol} road toll owed by ${s.name}'s town, paid.` });
+    }
+    town.tollDebts = [];
   }
 
   /* ------------------------------------------------------------ the night */
@@ -571,6 +593,7 @@
     t.phase = 'night';
     travelNight(t);
     for (const s of t.seats) E.productionTick(s.town);
+    for (const s of t.seats) settleTollDebts(t, s);
     for (const s of t.seats) E.feedingPhase(s.town);
     for (const place of Object.keys(t.markets)) {
       const roller = { market: t.markets[place], rng: t.rng, stock: {}, log: [], round: t.round };

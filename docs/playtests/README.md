@@ -57,7 +57,7 @@ lists them. Two kinds:
 | [2026-12-02 game 3](2026-12-02-game-3.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), a road laid on all six hexes | simultaneous | `201f8ee` | stopped at round 10: Ada 8, Bo −5 | R-58 to R-63, P-26; the cart goes from five days to one; a trip, a toll and a short pack |
 | [2026-12-02 game 4](2026-12-02-game-4.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), no road | simultaneous | `fe29f2a` | stopped at round 10: Ada 12, Bo 8 | R-67 to R-71; the opening is no longer a famine for a human town, but a dwarf's harvest is still half |
 | [2026-12-02 game 5](2026-12-02-game-5.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), no road | simultaneous | the commit after `b2fc993` (the kilogram change) | stopped at round 12: Ada 8, Bo 9 | R-72 to R-74; a short test of weight in kilograms: a porter cannot lift a load of logs, packaging now weighs, a trip packs its food both ways |
-| [2026-12-03 game 6](2026-12-03-game-6.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), three hexes of road laid in round 15 | simultaneous | the commit after `8d48a04` (Sun-shy played as printed) | all 24 rounds: Ada 11, Bo 4 | R-75 to R-78, P-32; four trips: every one that paid carried herbs, and the one cart of logs lost money; an unpaid road toll forgotten |
+| [2026-12-03 game 6](2026-12-03-game-6.json) | human (Ada, the Vale), dwarf (Bo, Saltmarsh Harbour), three hexes of road laid in round 15 | simultaneous | `9bdbaaa` (Sun-shy played as printed) | all 24 rounds: Ada 11, Bo 4 | R-75 to R-78, P-32; four trips: every one that paid carried herbs, and the one cart of logs lost money; an unpaid road toll forgotten |
 
 Game 1 also turned up three faults in the digital twin itself, all fixed:
 storage overflow ran before the town ate (most of why the simulator said every
@@ -80,3 +80,12 @@ the three records replays on the new engine; check out the commit in the table
 to look at one. The tool plays the sharing rule at the board (one unit at a time
 in turn order) only in turn mode, because moves here are typed one at a time and
 two players cannot reach for the same unit at the same instant.
+
+## After game 6: P-27 and P-28 were adopted
+
+A road toll the pack cannot pay is now a debt the town pays at the next Feeding
+(P-27), and a dwarf town starts with 2 lumber and 1 ironware beside the common
+stock (P-28). Game 6 was played before both and does not replay on the engine
+after them; check out `9bdbaaa` to look at it. Replayed move for move on the new
+engine, nothing about the game changes except that Bo's town pays Ada the 3
+coin it walked past in round 19.
