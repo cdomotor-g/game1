@@ -10,6 +10,8 @@ Workers are the game: every one of them is a die every round, and every one of t
 
 A worker lives in a town and rolls one effort die there every Labour Roll. Workers come from housing and only from housing: when a housing building is finished, its new workers move in at the end of the round, after the Market phase: put worker pieces in the town up to the beds it adds. They roll in the next Labour Roll and eat in the next Feeding phase, never the night the hut is finished. A town can never hold more workers than its housing lodges, and a migrant card only brings people you have beds and food for.
 
+**An empty bed fills again.** At the end of a round in which your town ate in full, {{rules.population.refillPerRound}} empty bed fills: put a worker piece back in the town and move its POPULATION tracks up one. A bed is empty when a card, sickness or hunger took its worker. A town that went hungry that round fills none. New housing still fills all its beds at once.
+
 | Housing | Lodges |
 | --- | --- |
 | Hut | {{buildings.buildings[id=hut].housing}} worker |

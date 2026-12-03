@@ -388,7 +388,7 @@
         town.soldiers = (town.soldiers || []).concat([{ n: fx.value, rounds: fx.rounds, from: card.id }]);
         out.push(`${fx.value} soldiers for ${fx.rounds} rounds`);
       } else if (fx.op === 'add' && fx.type === 'population') {
-        const beds = town.buildings.reduce((n, x) => n + ((D.byId.building.get(x.id) || {}).housing || 0), 0);
+        const beds = E.bedsOf(town);
         const food = town.stock.grain || 0;
         if (beds - town.workers - (town.arriving || 0) >= fx.value && food >= 4) { town.arriving = (town.arriving || 0) + fx.value; out.push(`${fx.value} workers will move in at the end of the round`); }
         else out.push('no room or under 4 food, so they move on; nothing happens');

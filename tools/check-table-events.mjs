@@ -128,6 +128,12 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   check('curdled brew empties the herbs', !town.stock['arcane-herb']);
   TE.resolve(t, card('press-gang'), ctxFor(t));
   check('press gang takes workers and adds unrest', town.workers === Math.max(1, w - 2) && town.unrest >= 1, `${w}->${town.workers}`);
+  /* P-34 (amends Law 7.1.1): the bed the gang emptied fills again, one a round, in a fed town. */
+  const after = town.workers;
+  town.stock = { grain: 30 }; E.feedingPhase(town); E.closeRound(town);
+  check('a fed town fills one empty bed at the end of the round (P-34)', town.workers === Math.min(after + D.rules.population.refillPerRound, E.bedsOf(town)), `${after}->${town.workers} of ${E.bedsOf(town)} beds`);
+  town.stock = {}; const w2 = town.workers; E.feedingPhase(town); E.closeRound(town);
+  check('a hungry town fills none', town.workers === w2);
 }
 
 { // R-76: a toll card turned while the trader is on the road is paid on the way in, out of the pack

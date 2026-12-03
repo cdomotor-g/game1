@@ -124,7 +124,7 @@
   /** Phases 1 and 2: the event cards in turn order, then every town's labour roll. */
   function beginRound(t) {
     t.round += 1;
-    for (const s of t.seats) { E.openRound(s.town); s.done = false; s.live = false; }
+    for (const s of t.seats) { E.openRound(s.town); s.done = false; s.live = false; s.seen = false; }
     t.phase = 'events';
 
     /* P-21: weather comes once a round. The first player's card resolves as
@@ -142,10 +142,30 @@
       E.labourRoll(s.town);
     }
     t.phase = 'actions';
-    /* A seat whose player is away plays its standing orders and is done for the day. */
-    for (const [i, s] of t.seats.entries()) if (s.away && !s.quiet) { C.runOrders(t, i); s.done = true; s.town.log.push({ round: t.round, kind: '', text: `Away: standing orders played, ${E.remainingEffort(s.town)}h unspent.` }); }
+    /* P-33: a seat whose player is away keeps its hours until DUSK. If its
+       player comes back during the day the hours are theirs; if not, the town
+       plays its standing orders when everybody else has finished (dusk). */
+    for (const s of t.seats) if (s.away && !s.quiet) s.town.log.push({ round: t.round, kind: '', text: 'Away: the standing orders wait for dusk, in case you come back today.' });
     t.turn = t.first;
-    if (t.mode === 'turns' && t.seats[t.turn].done) { const next = turnOrder(t).find((k) => !t.seats[k].done); if (next !== undefined) t.turn = next; }
+    if (t.mode === 'turns' && !moving(t.seats[t.turn])) { const next = turnOrder(t).find((k) => moving(t.seats[k])); if (next !== undefined) t.turn = next; }
+  }
+
+  /* A seat still to move today: not passed, and not away with no move made. */
+  const moving = (s) => !s.done && !(s.away && !s.live);
+
+  /**
+   * Dusk (P-33, adopted): every seat whose player is away and made no move
+   * today plays its standing orders and is done. Comes when everybody present
+   * has passed, or when time is called - a calendar game's server calls it at
+   * the day's end, and a table waits out the hourglass.
+   */
+  function dusk(t) {
+    for (const [i, s] of t.seats.entries()) {
+      if (s.done || s.quiet) continue;
+      C.runOrders(t, i);
+      s.done = true;
+      s.town.log.push({ round: t.round, kind: '', text: `Dusk, nobody here: ${s.orders ? 'standing orders played' : 'no standing orders'}, ${E.remainingEffort(s.town)}h unspent.` });
+    }
   }
 
   /** Seat indices from the first player, going left. */
@@ -278,7 +298,10 @@
     }
     const why = (action.kind === 'accept' || action.kind === 'decline' || action.kind === 'orders') ? acceptBlocker(t, i) : cannotAct(t, i);
     if (why) return { ok: false, lines: [why] };
-    seat.live = true; seat.idle = 0;
+    /* Writing orders while away is a word left at the door, not a day at the
+       table: it resets the safety net but leaves the orders to dusk. */
+    seat.seen = true; seat.idle = 0;
+    if (!(action.kind === 'orders' && seat.away)) seat.live = true;
     const town = seat.town;
     const before = town.log.length;
     let ok = false;
@@ -381,10 +404,10 @@
     s.town.log.push({ round: t.round, kind: '', text: `Passed with ${E.remainingEffort(s.town)}h unspent.` });
     if (t.mode === 'turns') {
       const order = turnOrder(t);
-      const next = order.find((k) => !t.seats[k].done);
+      const next = order.find((k) => moving(t.seats[k]));
       if (next !== undefined) t.turn = next;
     }
-    if (t.seats.every((x) => x.done)) night(t);
+    if (t.seats.every((x) => !moving(x))) { dusk(t); night(t); }
     return true;
   }
 
@@ -395,7 +418,7 @@
   function goAway(t, i) {
     const s = t.seats[i];
     s.away = true;
-    s.town.log.push({ round: t.round, kind: '', text: s.orders ? 'Away from tomorrow: the town runs on its standing orders.' : 'Away from tomorrow, with no standing orders: the town will do nothing but eat.' });
+    s.town.log.push({ round: t.round, kind: '', text: s.orders ? 'Away from tomorrow: at dusk on any day you make no move, the town plays its standing orders.' : 'Away from tomorrow, with no standing orders: the town will do nothing but eat.' });
     if (!s.done) pass(t, i);
     return true;
   }
@@ -412,12 +435,7 @@
     for (; n < days; n++) {
       if (t.phase !== 'actions') break;
       if (t.seats.every((s) => s.quiet)) { note(t, 'Every town is quiet: no day turns until somebody comes back.'); break; }
-      for (const [i, s] of t.seats.entries()) {
-        if (s.done) continue;
-        C.runOrders(t, i);
-        s.done = true;
-        s.town.log.push({ round: t.round, kind: '', text: `Nobody at the table: ${s.orders ? 'standing orders played' : 'no standing orders'}, ${E.remainingEffort(s.town)}h unspent.` });
-      }
+      dusk(t);
       night(t);
     }
     return n;
@@ -445,7 +463,9 @@
   /** The hourglass has run out: every seat that has not passed, passes now. */
   function callTime(t) {
     if (t.phase !== 'actions') return false;
-    for (let i = 0; i < t.seats.length; i++) if (!t.seats[i].done) pass(t, i);
+    const round = t.round;
+    for (let i = 0; i < t.seats.length && t.round === round; i++) if (moving(t.seats[i])) pass(t, i);
+    if (t.round === round && t.phase === 'actions') { dusk(t); night(t); }
     return true;
   }
 

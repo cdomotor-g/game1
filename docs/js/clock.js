@@ -5,8 +5,9 @@
  * quiet is data/clock.json safetyNet, and every figure in a standing order is
  * written by the player who left it.
  *
- * STANDING ORDERS are three lists, played every morning the player is away, in
- * this order, through the same engine calls a player's own moves go through:
+ * STANDING ORDERS are three lists, played at DUSK on every day the player is
+ * away and has made no move (P-33, adopted - the hours wait for them until
+ * then), in this order, through the same engine calls a player's own moves go through:
  *
  *   buy   [{ id, upto, max }]  buy at the town's market until `upto` are held,
  *                              while the board's price is at most `max`
@@ -64,7 +65,7 @@
   const held = (town, id) => town.stock[id] || 0;
   const boardPrice = (town, id) => E.priceOf(town, id).base;
 
-  /** One morning of standing orders for seat i. Returns how many moves it made. */
+  /** One day's standing orders for seat i, played at dusk. Returns how many moves it made. */
   function runOrders(t, i) {
     const s = t.seats[i], town = s.town, o = s.orders;
     if (!o || s.quiet) return 0;
@@ -108,7 +109,7 @@
   function nightfall(t) {
     const days = net().quietAfterDays;
     for (const s of t.seats) {
-      if (s.live) { s.idle = 0; continue; }
+      if (s.live || s.seen) { s.idle = 0; continue; }
       if (s.quiet) continue;
       s.idle += 1;
       if (days && s.idle >= days) {

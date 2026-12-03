@@ -72,6 +72,11 @@
       peopleId,
       coin: R.currency.startingAmount,
       workers: people.startingWorkers,
+      /* Beds: every worker the town has room for. The starting workers' own, then
+         whatever each finished housing adds. A bed a card, sickness or hunger
+         emptied stays a bed, and fills again one a round in a fed town (P-34,
+         rules.json population.refillPerRound). */
+      beds: people.startingWorkers,
       specialists: [],
       /* The hero is one more mouth whenever they are in their own town
          (rules.json upkeep.food.atHome). The town engine does not move the hero
@@ -177,6 +182,12 @@
   }
 
   /** Kilograms the town can store: its free allowance plus every building's storage. */
+  /** Every worker the town has a bed for (P-34). A town from before beds were counted has one for every worker it holds. */
+  function bedsOf(state) {
+    if (state.beds == null) state.beds = state.workers + (state.arriving || 0);
+    return state.beds;
+  }
+
   function capacity(state) {
     let cap = R.storage.stockpileFreeKgPerTown;
     for (const b of state.buildings) {
@@ -1205,6 +1216,7 @@
       if (def.housing) {
         /* P-22: a bed fills at the END of the round, after the Market phase, so a
            new mouth is not fed the night its hut is finished. */
+        state.beds = bedsOf(state) + def.housing;
         state.arriving = (state.arriving || 0) + def.housing;
         log(state, 'good', `${def.name} finished — ${UI.plural(def.housing, 'worker')} will move in at the end of the round.`);
       } else {
@@ -1258,6 +1270,13 @@
       log(state, 'good', `${UI.plural(state.arriving, 'worker')} move in.`);
       state.arriving = 0;
     }
+    /* P-34: in a town that ate in full this round, an empty bed fills. */
+    const refill = Math.min(R.population.refillPerRound || 0, bedsOf(state) - state.workers);
+    if (state.fedInFull && refill > 0) {
+      state.workers += refill;
+      log(state, 'good', `The town ate well: ${UI.plural(refill, 'worker')} move${refill === 1 ? 's' : ''} into an empty bed.`);
+    }
+    state.fedInFull = false;
     if (state.round >= R.victory.gameLengthRounds) {
       state.over = true;
       log(state, 'head', `Game over after ${state.round} rounds. Score: ${score(state).total} points.`);
@@ -1289,6 +1308,7 @@
     }
 
     const unrestBefore = state.unrest;
+    state.fedInFull = need <= 0;
     if (need > 0) {
       raiseUnrest(state, need * R.population.starvation.unrestPerUnfedWorker);
       log(state, 'bad', `${need} mouth(s) went unfed. Unrest is now ${state.unrest}.`);
@@ -1453,7 +1473,7 @@
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
-    score, raiseUnrest, usedKg, capacity, remainingEffort, findTool, ownedBuilding,
+    score, raiseUnrest, usedKg, capacity, bedsOf, remainingEffort, findTool, ownedBuilding,
     toolMax,
     deedsToReach, addDeeds, questDeeds, canAccept,
     drink, sober, test, thirstAfterRound, hungerAfterRound, eat,

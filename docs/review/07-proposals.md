@@ -255,13 +255,15 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **Game 6.** Played with Sun-shy as printed (R-77). The dwarf town fed itself as well as the human one, so food is no longer the case for this. The case is the mine: in twenty-four rounds neither town came near one, because a mine is four lumber and an ironware and a new town can make neither without three more buildings. **Adopted** by the designer on 2026-12-03, as written. The data is `peoples.json` dwarf `startingStock: { "lumber": 2, "ironware": 1 }`, added to the common stock by the engine, and the Annex I table of peoples prints it in an *Also starts with* column. The setting-up chapter says it in one sentence.
 
-### P-29 · A road is tried with a heavy cargo (R-58, R-59)
+### P-29 · A road is tried with a heavy cargo (R-58, R-59) · closed
 
 **The rule.** None yet. The next playtest lays a road, switches on the haulage bonus of P-09, and carries a full cart of a dear good both ways, to settle whether a road earns its 32 hours.
 
 **Game 6.** Half tried. Three hexes of road (three stone and seven hours) took the cart from five days to three and earned their owner 6 coin in tolls over nine rounds, a third of what the stone cost. The cart carried the only heavy cargo of the game and lost money, but that was the price of logs (R-73), not the road. No dear heavy good exists between two places that can both make it. **Recommended: close P-29 with no rule.** The designer has kept it open for now. The question it asked becomes R-73's: a road pays when it joins a place that has something to another place that lacks it. The next game that wants to test a road should seat a town where its neighbour cannot fell timber or quarry stone.
 
 **Game 7.** Tried, and the answer is no. The harbour stood on meadow and salt marsh, with no forest and no hill, and it never needed the Vale: its own board sold logs at 5 coin all game (R-81). A board rolls its supply whatever its town can make, so a place with no wood buys timber at the price a forest pays. Ada laid two hexes of road and no cart went. A road will not pay while every board sells everything. **Recommended, again: close P-29 with no rule.** If heavy trade is wanted, the rule that would make it is a different one — a board seats only goods its place can make or a route has brought — and it would be a proposal of its own.
+
+**Closed with no rule** by the designer on 2026-12-03. A road pays where one place has what another lacks, and while every board sells everything no place lacks anything. R-81 stays as the record of why; a market that seats only what its place can make would be a new proposal.
 
 ### P-30 · One list of what the inn's drink clears (R-66) — amends Law 7.3.2 · adopted
 
@@ -285,7 +287,7 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The data.** `perRound: 1` on those four recipes in `recipes.json`, read by the twin's job list and printed as one sentence after Law 13.5.1.2 in the chapter on magic. The validator learns that `perRound` is a whole number of at least 1.
 
-### P-33 · Standing orders, catching up and the safety net (R-82) — a rule for a game played over days
+### P-33 · Standing orders, catching up and the safety net (R-82) — a rule for a game played over days · adopted
 
 **The rule.** In a game whose day is longer than a sitting (a day a calendar day, played online), a player may leave **standing orders** for their town: things to buy, up to a number held, at no more than a price; jobs to run, in order, round and round while the hours last; things to sell, down to a number kept, at no less than a price. Every day the player makes no move, the town plays its orders and nothing else, through the same rules as any move, and whatever the night brings it takes. A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, grows nothing, eats nothing, spoils nothing and pays nothing until its player makes a move. If every town is quiet, no day turns. Days missed while nobody looked are played one at a time, every town together, before anybody moves.
 
@@ -295,11 +297,15 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The data.** `clock.json`: `safetyNet.quietAfterDays` (already there, read by the twin) and a sentence on standing orders. The twin is `docs/js/clock.js`. On adoption, a section in Book I's chapter on the round, after the Actions phase.
 
-### P-34 · An empty bed fills again, one a round (R-79) — amends Law 7.1.1
+**Adopted** by the designer on 2026-12-03, with orders at **dusk**: on a day its player makes no move, a town keeps its hours until everybody present has finished, or the sand runs out, or (in a calendar game) the day ends, and then plays its orders. Book I prints it as *Away from the table*, a subsection of the Actions phase in *The round*. The twin plays it the same way: an away seat keeps its hours, and `dusk` in `docs/js/table.js` runs its orders when the last present seat passes or time is called. Writing orders while away resets the safety net's count but is not a move for dusk. R-82 is marked Corrected.
+
+### P-34 · An empty bed fills again, one a round (R-79) — amends Law 7.1.1 · adopted
 
 **The rule.** At the end of a round in which the town ate in full, one empty bed fills: one worker moves in. A bed is empty when a card took its worker, or sickness, or a soldier left it. New housing still fills all its beds at once, as now.
 
 **Why.** In game 7 Press Gang took half of a starting town in round 5, and that town never recovered: workers come only from new housing, and a town on one die cannot spare the hours to build. A card is meant to hurt, not to end the game for one player in the first quarter. One worker a round, and only in a fed town, means a loss costs a few rounds of labour rather than the rest of the game, and a starving town still cannot grow its way out.
 
 **The data.** `rules.json population.refillPerRound: 1`, read by the twin in the Feeding phase and printed as one sentence after Law 7.1.1.
+
+**Adopted** by the designer on 2026-12-03, as written, with hunger added to what empties a bed. The data is `rules.json population.refillPerRound: 1`. The engine counts a town's beds (its starting workers, and every bed a finished house adds), and at the end of a round in which the town ate in full fills one that a card, sickness or hunger emptied. Migrants count the same beds. Book I prints it as a paragraph after Law 7.1.1, *An empty bed fills again*. R-79 is marked Corrected.
 

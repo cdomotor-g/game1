@@ -80,6 +80,18 @@ Three things to hold onto while you play:
 - Every unit of a finite commodity you **burn** — in a furnace, in an engine, in a recipe — puts a pip on its depletion grid then and there, in your turn. Trading it puts none.
 - When a leg ends, the discovery roll is made at once, and whatever it turns up is dealt with in the middle of your turn, not saved for later.
 
+### Away from the table
+
+In a game played over days you need not come to the table every day. Leave **standing orders** for your town: three lists, and nothing else.
+
+- **Buy** a commodity at your town's market, up to a number held, at no more than a price.
+- **Work** jobs, in the order you write them, round and round while the hours last.
+- **Sell** a commodity, down to a number kept, at no less than a price.
+
+You write every number in them. On a day you make no move, your town keeps its hours until **dusk**, and then plays its orders — buy, work, sell, in that order — through the same rules as any move. Come back before dusk and the hours are yours to spend. At a table, dusk is when every player present has finished or the sand runs out; in a game whose day is a calendar day, it is the end of the day. Whatever the night brings, a town on orders takes: cards, spoil, hunger and unrest hit it exactly as they hit a town played by hand. Writing or changing your orders is not a move for dusk; it is one for the safety net.
+
+**The safety net.** A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, ticks nothing, eats nothing, spoils nothing and pays nothing. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. If every town is quiet, no day turns. Days missed while nobody was looking are played one at a time, every town together, before anybody moves.
+
 ## 4. Production Tick
 
 {{fig:plate:tile-winery|margin|Wine in the barrel comes one round closer; nobody chooses anything.}}

@@ -31,18 +31,31 @@ const act = (t, i, a) => T.act(t, i, a).ok;
   check('a good order is kept', act(t, 0, { kind: 'orders', jobs: ['forage'], sell: [{ id: 'grain', keep: 10, min: 3 }] }) && t.seats[0].orders.jobs[0] === 'forage');
   check('orders may be written out of turn, as a deal is answered', T.newTable({ seed: 3, mode: 'turns' }) && act(T.newTable({ seed: 3, mode: 'turns' }), 1, { kind: 'orders', jobs: ['forage'] }));
 }
-{ // an away seat plays its orders every morning and is done for the day
+{ // P-33: an away seat keeps its hours until dusk, then plays its orders
   const t = fresh();
   act(t, 0, { kind: 'orders', jobs: ['forage'] });
   act(t, 0, { kind: 'away' });
   check('going away passes for today', t.seats[0].done && t.seats[0].away);
   act(t, 1, { kind: 'pass' });
-  const r = t.round, s = t.seats[0];
-  check('night fell and a new day began', r === 2);
-  check('the away seat is done before anybody moves', s.done);
-  check('and its orders spent its hours foraging', s.town.log.some((l) => l.round === 2 && /Forage/i.test(l.text)) && E.remainingEffort(s.town) < E.jobs(s.town).find((j) => j.recipe.id === 'forage').hours, `${E.remainingEffort(s.town)}h left`);
+  const s = t.seats[0];
+  check('night fell and a new day began', t.round === 2);
+  check('at dawn the away seat still has every hour', !s.done && E.remainingEffort(s.town) === s.town.effort, `${E.remainingEffort(s.town)}h of ${s.town.effort}`);
+  check('and nobody waits on it: the day is the others\'', t.mode !== 'turns' || t.turn !== 0);
+  act(t, 1, { kind: 'pass' });
+  check('when the others pass, dusk plays its orders', t.round === 3 && s.town.log.some((l) => l.round === 2 && /Forage/i.test(l.text)) && s.town.log.some((l) => l.round === 2 && /^Dusk/.test(l.text)));
+  const full = E.remainingEffort(s.town) === s.town.effort;
   act(t, 0, { kind: 'job', id: 'forage' });
-  check('any move brings the player back', !s.away);
+  check('a player back before dusk finds the day\'s hours unspent', full && !s.away && s.town.log.some((l) => l.round === 3 && /Forage/i.test(l.text)));
+  act(t, 1, { kind: 'pass' });
+  check('and once back, dusk does not play the orders over them', t.round === 3 && !s.town.log.some((l) => l.round === 3 && /^Dusk/.test(l.text)));
+}
+{ // calling time is dusk too
+  const t = fresh();
+  act(t, 0, { kind: 'orders', jobs: ['forage'] });
+  act(t, 0, { kind: 'away' });
+  act(t, 1, { kind: 'pass' });
+  T.callTime(t);
+  check('time called with an away seat still to play: its orders run and night falls', t.round === 3 && t.seats[0].town.log.some((l) => l.round === 2 && /Forage/i.test(l.text)));
 }
 { // days go by with nobody at the table: the catch-up
   const t = fresh();
@@ -89,11 +102,11 @@ const act = (t, i, a) => T.act(t, i, a).ok;
   act(t, 0, { kind: 'orders', sell: [{ id: 'grain', keep: 25, min: price + 1 }] });
   act(t, 0, { kind: 'away' });
   act(t, 1, { kind: 'pass' });
-  check('a sell order under its floor sells nothing', !town.log.some((l) => /^Sold/.test(l.text)));
-  act(t, 0, { kind: 'orders', sell: [{ id: 'grain', keep: 25, min: 0 }] });
-  act(t, 0, { kind: 'away' });
   act(t, 1, { kind: 'pass' });
-  check('one at or over it sells down to what it keeps', town.log.some((l) => /^Sold 5 Grain|^Sold \d+ Grain/.test(l.text)));
+  check('a sell order under its floor sells nothing', t.round === 3 && !town.log.some((l) => /^Sold/.test(l.text)));
+  act(t, 0, { kind: 'orders', sell: [{ id: 'grain', keep: 25, min: 0 }] });
+  act(t, 1, { kind: 'pass' });
+  check('one at or over it sells down to what it keeps', town.log.some((l) => /^Sold \d+ Grain/.test(l.text)));
 }
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');
