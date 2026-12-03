@@ -34,7 +34,7 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   check('mountain block does not stop a route with no mountain', TE.stoppedBy(t, 'porter', route) === null);
   const fen = { between: ['vale', 'harbour'], ground: ['G', 'M', 'G'] };
   check('mountain block stops a route with a mountain', TE.stoppedBy(t, 'porter', fen) !== null);
-  TE.ageHolds(t); check('a two-round block lasts through the next round', t.holds.length === 1);
+  TE.ageHolds(t); check('a two-round block lasts through the next round', t.holds.filter((h) => h.from === 'dragon-sighting').length === 1);
   TE.ageHolds(t); check('and is gone after it', t.holds.length === 0);
 }
 { // storms block ships, not porters; cargo on a ship loses half
@@ -227,6 +227,191 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   town.stock = { 'mana-crystal': 1 };
   TE.offer(t, card('wandering-wizard'), 0, ctxFor(t));
   check('the wizard trades a crystal for two potions', TE.choose(t, 0, t.choices[0].id, 1, bad) && town.items.length === 2 && !town.stock['mana-crystal']);
+}
+
+/* ---- the last twenty: disasters, sickness and monsters (ROADMAP step 3) */
+const hitAll = (t) => ctxFor(t, { hit: [0, 1], reach: ['vale', 'harbour'] });
+const sow = (town, n = 1) => { for (let k = 0; k < n; k++) town.pending.push({ kind: 'crop', crop: 'grain', roundsLeft: 2, label: 'Grain growing' }); };
+const crops = (town) => town.pending.filter((p) => p.kind === 'crop');
+{ // drought: crops at half, water gone; a town with fresh water or a well is spared what the card says
+  const t = fresh(); const [a, b] = t.seats.map((s) => s.town);
+  a.terrain = ['grassland']; a.waters = []; b.terrain = ['grassland', 'marsh'];
+  sow(a); sow(b); a.stock.water = 3; b.stock.water = 3;
+  TE.resolve(t, card('drought'), hitAll(t));
+  check('drought halves a dry town\'s crop', crops(a)[0].yieldMult === 0.5);
+  check('and takes its water', a.stock.water === 1);
+  check('a town on a marsh is unaffected', crops(b)[0].yieldMult === undefined && b.stock.water === 3);
+  a.buildings.push({ uid: 91, id: 'well' }); a.stock.water = 3;
+  TE.resolve(t, card('drought'), hitAll(t));
+  check('a town with a well keeps its water', a.stock.water === 3);
+}
+{ // a halved crop harvests half of what the same harvest gives without it
+  const reap = (mult) => {
+    const t = fresh(); const town = t.seats[0].town;
+    town.buildings.push({ uid: 92, id: 'farm' }); town.tools.push({ uid: 93, id: 'scythe', size: 'small', wear: 0, max: 14 });
+    town.pending = [{ kind: 'crop', crop: 'grain', roundsLeft: 0, label: 'Grain growing', ...(mult ? { yieldMult: mult } : {}) }];
+    town.effort = 40; town.effortSpent = 0;
+    const before = town.stock.grain || 0;
+    E.runJob(town, D.recipes.find((r) => r.site && r.site.ripeCrop === 'grain').id);
+    return (town.stock.grain || 0) - before;
+  };
+  const half = reap(0.5), full = reap();
+  check('a drought crop harvests at half', half === Math.max(1, Math.floor(full / 2)), `${half} of ${full}`);
+}
+{ // flood and boar
+  const t = fresh(); const [a, b] = t.seats.map((s) => s.town);
+  a.pending = []; b.pending = []; sow(a, 2); sow(b, 1);
+  const clay = a.stock.clay || 0;
+  TE.resolve(t, card('flood'), ctxFor(t));
+  check('flood takes every crop in the region, and only there', crops(a).length === 0 && crops(b).length === 1);
+  check('and leaves silt', a.stock.clay === clay + 3);
+  sow(a, 2);
+  TE.resolve(t, card('boar-in-the-fields'), hitAll(t));
+  check('the boar tramples one crop in the region', crops(a).length + crops(b).length === 2);
+  const c = t.choices.find((x) => x.card === 'boar-in-the-fields');
+  const bad = (tw, r, text) => { tw.log.push({ round: r, kind: 'bad', text }); return false; };
+  a.effort = 10; a.effortSpent = 0; const meat = a.stock.meat || 0;
+  check('hunting it gives meat for 3 hours', TE.choose(t, c.seat, c.id, 1, bad) && a.stock.meat === meat + 3 && E.remainingEffort(a) === 7);
+}
+{ // earthquake and gale: a damaged building is a site until it is repaired
+  const t = fresh(); const town = t.seats[0].town;
+  town.buildings.push({ uid: 94, id: 'mine' }, { uid: 95, id: 'smelter' });
+  TE.resolve(t, card('earthquake'), ctxFor(t));
+  check('earthquake stops the mine and the masonry', !E.ownedBuilding(town, 'mine') && !E.ownedBuilding(town, 'smelter') && town.sites.filter((x) => x.repair).length >= 2);
+  const site = town.sites.find((x) => x.id === 'mine');
+  check('with half the track still to build', site.points === site.need - Math.ceil(site.need * 0.5));
+  check('timber buildings stand', E.ownedBuilding(town, 'hut'));
+  site.points = site.need; const beds = E.bedsOf(town);
+  E.productionTick(town);
+  check('worked back up, it is repaired and adds no beds', E.ownedBuilding(town, 'mine') && E.bedsOf(town) === beds);
+  check('timber is timber and masonry masonry', TE.fabricOf('hut') === 'timber' && TE.fabricOf('smelter') === 'masonry');
+}
+{ // wildfire: timber buildings burn on the card's die
+  const t = fresh(); const town = t.seats[0].town;
+  town.waters = []; town.stock.logs = 6;
+  for (let k = 0; k < 12; k++) town.buildings.push({ uid: 200 + k, id: 'farm' });
+  TE.resolve(t, card('wildfire'), ctxFor(t));
+  const left = town.buildings.filter((b) => b.id === 'farm').length;
+  check('wildfire burns some timber buildings and not others', left > 0 && left < 12, `${left} of 12 farms stand`);
+  check('and takes 4 logs', town.stock.logs === 2);
+}
+{ // wolf pack: sheep from pastures, a lair by the road; soldiers kill it
+  const t = fresh(); const town = t.seats[0].town;
+  town.buildings.push({ uid: 96, id: 'pasture' }); town.stock.sheep = 5;
+  TE.resolve(t, card('wolf-pack'), ctxFor(t));
+  check('wolves take 2 sheep a pasture', town.stock.sheep === 3);
+  check('and lair on the road beside the place', (t.lairs || []).some((l) => l.name === 'wolves' && l.hex === 0 && l.place === 'vale'));
+  town.soldiers = [{ n: 6, rounds: 3 }];
+  for (let k = 0; k < 6 && t.lairs.length; k++) TE.dawn(t);
+  check('soldiers at the place go out and kill the lair', !t.lairs.some((l) => l.name === 'wolves'));
+}
+{ // a lair attacks a trader who ends a leg on its hex
+  const t = fresh();
+  trader(t, 0, 'porter', { grain: 8 }, 0);
+  t.lairs = [{ name: 'wolves', strength: 6, route: route.id, hex: 2, place: null }];
+  TE.discover(t, 0, t.seats[0].town.trader, 2);
+  const tr = t.seats[0].town.trader;
+  check('a lair falls on a trader on its hex and scatters cargo, or is cleared', (tr.pack.stock.grain || 0) === 6 || !t.lairs.length, JSON.stringify(tr.pack.stock));
+}
+{ // blood moon widens the monster band; the quiet season shrinks it
+  const count = (id) => {
+    const t = fresh(); t.holds = [];
+    TE.resolve(t, card(id), ctxFor(t));
+    let met = 0;
+    for (let k = 0; k < 300; k++) { trader(t, 0, 'porter', { grain: 4 }); TE.discover(t, 0, t.seats[0].town.trader, 2); if ((t.seats[0].town.log.slice(-1)[0] || { text: '' }).text.startsWith('On the road: a')) met++; t.seats[0].town.log = []; }
+    return met;
+  };
+  const moon = count('blood-moon'), quiet = count('quiet-season');
+  check('a blood moon brings more monsters onto the road than a quiet season', moon > quiet, `${moon} against ${quiet} in 300 legs`);
+}
+{ // plague, marsh ague, grey pox; the potion and the infirmary
+  const t = fresh(); const [a, b] = t.seats.map((s) => s.town);
+  a.workers = 8; a.beds = 8; b.workers = 8; b.beds = 8; b.items = ['potion-healing'];
+  TE.resolve(t, card('plague'), hitAll(t));
+  check('plague takes a quarter of the workers', a.workers === 6);
+  check('and steps the dice down', a.modifiers.some((m) => m.from === 'plague' && m.dieStep === -1));
+  check('a Healing Draught spent ignores the card', b.workers === 8 && !b.items.length && !b.modifiers.some((m) => m.from === 'plague'));
+  a.terrain = ['marsh']; b.terrain = ['marsh']; b.buildings.push({ uid: 97, id: 'infirmary' }); b.specialists.push('healer');
+  TE.resolve(t, card('marsh-ague'), hitAll(t));
+  check('marsh ague takes a worker from a marsh town', a.workers === 5);
+  check('but not from one with an infirmary and a healer', b.workers === 8);
+  TE.resolve(t, card('grey-pox'), hitAll(t));
+  check('grey pox takes one from a town of 4 or more', a.workers === 4 && b.workers === 8);
+}
+{ // impure smelt: double wear today, brittle forging without coal
+  const t = fresh(); const town = t.seats[0].town;
+  TE.resolve(t, card('impure-smelt'), ctxFor(t));
+  check('every tool wears double this round', E.wearFactor(town) === 2);
+  town.round += 1;
+  check('and only this round', E.wearFactor(town) === 1);
+  town.round -= 1;
+  town.buildings.push({ uid: 98, id: 'blacksmith' }); town.effort = 30; town.effortSpent = 0;
+  const axe = D.byId.tool.get('axe'); for (const i of axe.craft.inputs) town.stock[i.commodity] = 20;
+  delete town.stock.coal;
+  E.craftTool(town, 'axe', 'small');
+  const forged = town.tools[town.tools.length - 1];
+  check('a tool forged without coal is brittle', forged.brittle === true);
+  town.stock.coal = 1; E.craftTool(town, 'axe', 'small');
+  check('a forge burning coal makes a sound one', !town.tools[town.tools.length - 1].brittle && !town.stock.coal);
+}
+{ // ley surge and ley drought
+  const t = fresh(); const [a, b] = t.seats.map((s) => s.town);
+  a.specialists.push('alchemist'); a.stock['mana-crystal'] = 0; b.stock['mana-crystal'] = 2;
+  TE.resolve(t, card('ley-surge'), hitAll(t));
+  check('ley surge gives a crystal to a town with an alchemist only', a.stock['mana-crystal'] === 1 && b.stock['mana-crystal'] === 2);
+  TE.resolve(t, card('ley-drought'), hitAll(t));
+  check('ley drought takes a crystal from every town', !a.stock['mana-crystal'] && b.stock['mana-crystal'] === 1);
+  check('and no crystal is cut while it stands', E.jobs(a).find((j) => j.recipe.id === 'mine-mana-crystal').blockers.some((x) => /yields nothing/.test(x)));
+}
+{ // boom town: the largest town in the region, into its empty beds
+  const t = fresh(); const town = t.seats[0].town;
+  town.workers = 2; town.beds = 5;
+  TE.resolve(t, card('boom-town'), ctxFor(t));
+  check('boom town brings 2 into empty beds at the end of the round', town.arriving === 2);
+}
+{ // the forced choices: border dispute, frame-breakers, the dragon's tithe
+  const bad = (tw, r, text) => { tw.log.push({ round: r, kind: 'bad', text }); return false; };
+  const t = fresh(); const [a, b] = t.seats.map((s) => s.town);
+  t.choices = [];
+  a.stock = { grain: 30, logs: 10 };
+  TE.resolve(t, card('border-dispute'), hitAll(t));
+  const bd = t.choices.find((c) => c.card === 'border-dispute');
+  check('border dispute asks the drawer', bd && bd.seat === 0 && bd.forced);
+  TE.choose(t, 0, bd.id, 1, bad);
+  check('conceding loses a tenth of each stack', a.stock.grain === 27 && a.stock.logs === 9);
+  a.unrest = 2; a.coin = 100; b.unrest = 0;
+  TE.resolve(t, card('frame-breakers'), hitAll(t));
+  const fb = t.choices.filter((c) => c.card === 'frame-breakers');
+  check('the frame-breakers visit only a town with unrest', fb.length === 1 && fb[0].seat === 0);
+  const tools = a.tools.length;
+  TE.choose(t, 0, fb[0].id, 1, bad);
+  check('settling the rate pays 10 an unrest, clears it and spares the tool', a.coin === 80 && a.unrest === 0 && a.tools.length === tools);
+  a.stock = { gold: 2, gems: 1 }; b.stock = { grain: 9, wine: 3 };
+  TE.resolve(t, card('dragons-tithe'), hitAll(t));
+  const dt = t.choices.filter((c) => c.card === 'dragons-tithe');
+  check('the tithe asks every player', dt.length === 2);
+  TE.choose(t, 0, dt[0].id, 1, bad);
+  check('paying hands over the cheapest of gold, gems or jewellery', a.stock.gold + (a.stock.gems || 0) === 2);
+  TE.choose(t, 1, dt[1].id, 2, bad);
+  check('refusing sends Vhalrik next round', (t.threats || []).some((x) => x.seat === 1 && x.round === t.round + 1));
+  t.round += 1; const coin = b.coin; TE.dawn(t);
+  check('and he comes at dawn', b.log.some((l) => /Vhalrik|Cinder/.test(l.text)) && !(t.threats || []).length);
+  /* a forced choice left at nightfall takes the first branch the town can pay for */
+  a.unrest = 3; a.coin = 5;
+  TE.resolve(t, card('frame-breakers'), hitAll(t));
+  TE.lapseChoices(t);
+  check('a frame-breakers lapse with no coin breaks the tool', a.tools.length === tools - 1);
+}
+{ // the twenty are played: nothing is left to the players but what a gap names
+  const t = fresh();
+  const applied = (fx) => (fx.type === 'effort' && (fx.target === 'all-workers' || fx.target === 'workers-on-terrain')) ||
+    (fx.type === 'crop' && (fx.op === 'advance' || fx.op === 'pause')) || (fx.type === 'price' && fx.op === 'shift' && fx.family) ||
+    (fx.type === 'commodity-loss' && fx.op === 'coin-per-building');
+  const left = D.raw.events.cards.filter((c) => c.scope !== 'offer').filter((c) => {
+    const done = TE.resolve(t, c, hitAll(t));
+    return (c.effects || []).some((fx) => !applied(fx) && !done.includes(fx));
+  }).map((c) => c.id);
+  check('every region, global and targeted card is played by the table', !left.length, left.join(', '));
 }
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

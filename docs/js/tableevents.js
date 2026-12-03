@@ -41,6 +41,7 @@
    */
   function resolve(t, card, ctx) {
     state(t);
+    ctx.scratch = ctx.scratch || {};
     const done = [];
     for (const fx of card.effects || []) {
       let did = false;
@@ -52,6 +53,7 @@
       else if (fx.type === 'price' && fx.op === 'shift-random-family') did = randomFamily(t, card, fx, ctx);
       else if (fx.type === 'unrest' && (fx.op === 'add' || fx.op === 'remove')) did = unrest(t, card, fx, ctx);
       else if (fx.type === 'commodity-loss' && fx.op === 'all-of') did = loseAll(t, card, fx, ctx);
+      else if (fx.type === 'tool' && fx.op === 'break' && fx.target === 'unrest-towns') did = frameBreakers(t, card, fx, ctx);
       else if (fx.type === 'tool' && fx.op === 'break') did = breakTool(t, card, fx, ctx);
       else if (fx.type === 'population' && fx.op === 'remove' && fx.target === 'one-coastal-town') did = pressGang(t, card, fx, ctx);
       else if (fx.type === 'population' && fx.op === 'remove' && fx.target === 'mine-town') did = mineWorker(t, card, fx, ctx);
@@ -63,9 +65,26 @@
       else if (fx.type === 'commodity-loss' && fx.op === 'fraction' && fx.condition && (card.effects || []).some((x) => x.type === 'combat')) did = true;
       else if (fx.type === 'health' && fx.op === 'damage' && fx.target === 'one-party') did = fever(t, card, fx, ctx);
       else if (fx.type === 'movement' && fx.op === 'multiplier' && fx.target === 'same-party') did = partySlow(t, card, fx, ctx);
+      /* the disasters, sickness and monsters */
+      else if (fx.type === 'crop' && fx.op === 'yield-multiplier') did = cropYield(t, card, fx, ctx);
+      else if (fx.type === 'crop' && (fx.op === 'destroy' || fx.op === 'destroy-one')) did = cropsLost(t, card, fx, ctx);
+      else if (fx.type === 'commodity-loss' && fx.commodity && fx.target === 'region-pastures') did = wolves(t, card, fx, ctx);
+      else if (fx.type === 'commodity-loss' && fx.commodity && fx.qty) did = lose(t, card, fx, ctx);
+      else if (fx.type === 'commodity-loss' && fx.op === 'choice') did = tithe(t, card, fx, ctx);
+      else if (fx.type === 'commodity-gain' && fx.commodity) did = gain(t, card, fx, ctx);
+      else if (fx.type === 'building' && fx.op === 'damage') did = damageBuildings(t, card, fx, ctx);
+      else if (fx.type === 'building' && fx.op === 'destroy') did = burn(t, card, fx, ctx);
+      else if (fx.type === 'combat' && fx.op === 'spawn') did = spawn(t, card, fx, ctx);
+      else if (fx.type === 'choice') did = choice(t, card, fx, ctx);
+      else if (fx.type === 'population' && (fx.op === 'remove-fraction' || (fx.op === 'remove' && /towns$/.test(fx.target || '')))) did = sickness(t, card, fx, ctx);
+      else if (fx.type === 'effort' && fx.op === 'die-step' && fx.target === 'region-workers') did = sickness(t, card, fx, ctx);
+      else if (fx.type === 'population' && fx.op === 'add' && fx.target === 'region-largest-town') did = boom(t, card, fx, ctx);
+      else if (fx.type === 'tool' && (fx.op === 'wear-multiplier' || fx.op === 'brittle-forge')) did = smelt(t, card, fx, ctx);
+      else if (fx.type === 'effort' && fx.op === 'flat' && fx.target === 'workers-at-arcane-buildings') did = leyQuiet(t, card, fx, ctx);
+      else if (fx.type === 'discovery' && fx.op === 'band') did = bandMove(t, card, fx, ctx);
       if (did) done.push(fx);
     }
-    if (done.length && (card.mitigations || []).length) {
+    if (done.length && (card.mitigations || []).length && !ctx.scratch.mitigated) {
       ctx.gap(ctx.drawerIndex, 'mitigation', `${card.name} has ${card.mitigations.length} mitigation${card.mitigations.length === 1 ? '' : 's'} ("${card.mitigations[0]}"${card.mitigations.length > 1 ? ', ...' : ''}) the table did not apply; the full effect was taken.`);
     }
     return done;
@@ -360,6 +379,7 @@
     const k = t.choices.findIndex((c) => c.id === id && c.seat === i);
     if (k < 0) return bad(town, r, `No choice #${id} is waiting for ${t.seats[i].name}.`);
     const pending = t.choices[k];
+    if (pending.forced) return decide(t, i, pending, pick, bad, lapsing);
     const card = D.raw.events.cards.find((c) => c.id === pending.card);
     const br = branchesOf(card);
     const b = br[Number(pick) - 1];
@@ -371,6 +391,8 @@
     if (card.id === 'wandering-wizard' && Number(pick) === 1 && !(town.stock['mana-crystal'] > 0)) return bad(town, r, 'The wizard wants a mana crystal, and the town holds none.');
     if (terms && card.id === 'aerial-post' && !town.vehicles.includes('airship')) return bad(town, r, 'Aerial Post is for a town that owns an airship, and this one does not.');
     if (terms && card.id === 'letter-of-marque' && !town.vehicles.includes('ship')) return bad(town, r, 'A letter of marque is for a town with a ship, and this one has none.');
+    const hours = b.effects.filter((fx) => fx.type === 'effort' && fx.op === 'spend').reduce((n, fx) => n + fx.value, 0);
+    if (hours && E.remainingEffort(town) < hours) return bad(town, r, `${b.label} needs ${hours}h, and the town has ${E.remainingEffort(town)}h left.`);
 
     const out = [];
     for (const fx of b.effects) {
@@ -403,7 +425,9 @@
         town.stock['mana-crystal'] -= 1; if (!town.stock['mana-crystal']) delete town.stock['mana-crystal'];
         town.items = (town.items || []).concat(got);
         out.push(`gave a mana crystal for ${got.map((id) => D.name('item', id)).join(' and ')}`);
-      } else if (fx.op === 'terms') {
+      } else if (fx.type === 'commodity-gain' && fx.commodity) { give(town, fx.commodity, fx.qty); out.push(`+${fx.qty} ${D.name('commodity', fx.commodity)}`); }
+      else if (fx.type === 'effort' && fx.op === 'spend') { town.effortSpent += fx.value; out.push(`${fx.value}h spent`); }
+      else if (fx.op === 'terms') {
         out.push(takeTerms(t, i, card, pending, what));
       } else out.push(`"${fx.text}" is not played by the table`);
     }
@@ -416,7 +440,7 @@
       const n = t.seats.length;
       for (let step = 1; step < n; step++) {
         const j = (i + step) % n;
-        if (pending.asked.includes(j) || t.seats[j].quiet) continue;
+        if (pending.asked.includes(j) || t.seats[j].quiet || (pending.among && !pending.among.includes(j))) continue;
         const nid = t.nextChoice++;
         t.choices.push({ ...pending, id: nid, seat: j, asked: pending.asked.concat([j]) });
         t.seats[j].town.log.push({ round: r, kind: '', text: `${t.seats[i].name} passed ${card.name}; it comes to you (#${nid}): ${br.map((x, q) => `${q + 1} ${x.label}`).join(' or ')}.` });
@@ -464,12 +488,502 @@
     state(t);
     const gone = t.choices.slice();
     for (const c of gone) {
+      if (!t.choices.includes(c)) continue;
+      if (c.forced) { decide(t, c.seat, c, null, () => false, true); continue; }
       const card = D.raw.events.cards.find((x) => x.id === c.card);
       choose(t, c.seat, c.id, branchesOf(card).length, () => false, undefined, true);
     }
     t.choices = [];
     return gone;
   }
+
+  /* ------------------------------------------------------------ disasters, sickness and monsters */
+
+  /*
+   * The last twenty region and global cards. Every figure is the card's own
+   * (value, qty, rounds, chance, strength) or the rules'; a card's mitigation is
+   * played where the twin has the thing it names (a well, an infirmary and a fed
+   * healer, a potion, soldiers, coal), and written down as a gap where it does not.
+   */
+  const say = (t, k, kind, text) => t.seats[k].town.log.push({ round: t.round, kind, text });
+  const d = (t, faces) => 1 + Math.floor(t.rng() * faces);
+  const chanceOf = (s) => { const m = /d(\d+)\s*(\d+)(\+)?/.exec(s || ''); return m ? { die: +m[1], at: +m[2], up: !!m[3] } : null; };
+  const freshWater = (town) => town.terrain.includes('marsh') || town.waters.some((w) => w === 'river' || w === 'lake');
+  const soldiersOf = (town) => (town.soldiers || []).reduce((n, x) => n + x.n, 0);
+  const strengthOf = (town) => soldiersOf(town) * (((D.byId.people.get(town.peopleId) || {}).strength || {}).base || 0);
+  const mentions = (card, word) => (card.mitigations || []).some((m) => m.toLowerCase().includes(word));
+  const take = (town, id, n) => { const q = Math.min(n, town.stock[id] || 0); if (q) { town.stock[id] -= q; if (!town.stock[id]) delete town.stock[id]; } return q; };
+  const give = (town, id, n) => { town.stock[id] = (town.stock[id] || 0) + n; };
+
+  /** TIMBER or MASONRY: whichever list in events.json `fabric` makes up more of the cost by weight. */
+  function fabricOf(id) {
+    const def = D.byId.building.get(id), f = D.raw.events.fabric || {};
+    let best = null, most = 0;
+    for (const [name, list] of Object.entries(f)) {
+      if (name.startsWith('$')) continue;
+      const kg = (def.cost || []).filter((c) => list.includes(c.commodity)).reduce((n, c) => n + c.qty * (D.byId.commodity.get(c.commodity) || { massKg: 0 }).massKg, 0);
+      if (kg > most) { most = kg; best = name; }
+    }
+    return best;
+  }
+  /* A mine is a building that works a deposit (the Mine, the Oil Derrick). */
+  const mineIds = () => new Set(D.recipes.filter((r) => r.site && r.site.building && r.site.deposit).map((r) => r.site.building));
+
+  /**
+   * A potion the card's own mitigation names, spent to cancel the card for one
+   * town (a Healing Draught against Plague or the Grey Pox, a Physic Tonic against
+   * Marsh Ague). Decided once per town per card, on its first effect.
+   */
+  function spared(t, card, ctx, k) {
+    ctx.scratch.spared = ctx.scratch.spared || {};
+    if (k in ctx.scratch.spared) return ctx.scratch.spared[k];
+    const town = t.seats[k].town;
+    const cure = potions().find((p) => (card.mitigations || []).some((m) => m.includes(p.name)) && (town.items || []).includes(p.id));
+    if (cure) {
+      town.items.splice(town.items.indexOf(cure.id), 1);
+      say(t, k, 'good', `${card.name}: the town spends its ${cure.name}, and the card passes it by.`);
+    }
+    return (ctx.scratch.spared[k] = !!cure);
+  }
+  /* An infirmary with a fed healer in it (the sickness cards' mitigation). */
+  const nursed = (town) => E.ownedBuilding(town, 'infirmary') && town.specialists.includes('healer') && town.fedLast !== false;
+
+  /** Drought: every crop growing in the region yields this fraction. A town with fresh water is unaffected. */
+  function cropYield(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      if (freshWater(town)) { say(t, k, 'good', `${card.name}: fresh water beside the town; the crops do not notice.`); continue; }
+      const crops = town.pending.filter((p) => p.kind === 'crop');
+      for (const c of crops) c.yieldMult = (c.yieldMult ?? 1) * fx.value;
+      say(t, k, crops.length ? 'bad' : '', `${card.name}: ${crops.length ? `${crops.length} crop${crops.length === 1 ? '' : 's'} will yield ${Math.round(fx.value * 100)}%` : 'nothing growing'}.`);
+    }
+    return true;
+  }
+
+  /** Flood: every crop growing in the region is lost. Boar: one crop in the region, rolled. */
+  function cropsLost(t, card, fx, ctx) {
+    if (fx.op === 'destroy-one') {
+      const all = ctx.hit.flatMap((k) => t.seats[k].town.pending.map((p, n) => ({ k, p, n })).filter((x) => x.p.kind === 'crop'));
+      if (!all.length) { ctx.note(`${card.name}: nothing growing in the region.`); return true; }
+      const pick = all[Math.floor(t.rng() * all.length)], town = t.seats[pick.k].town;
+      town.pending.splice(town.pending.indexOf(pick.p), 1);
+      say(t, pick.k, 'bad', `${card.name}: ${pick.p.label} is trampled.`);
+      return true;
+    }
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town, n = town.pending.filter((p) => p.kind === 'crop').length;
+      town.pending = town.pending.filter((p) => p.kind !== 'crop');
+      say(t, k, n ? 'bad' : '', `${card.name}: ${n ? `${n} crop${n === 1 ? '' : 's'} lost` : 'no crop in the ground to lose'}.`);
+    }
+    return true;
+  }
+
+  /** A fixed loss of one commodity from every town the card reaches (Drought's water, Wildfire's logs, Ley Drought's crystal). */
+  function lose(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    const ks = fx.target === 'all-towns' ? t.seats.map((_, k) => k).filter((k) => !t.seats[k].quiet) : ctx.hit;
+    for (const k of ks) {
+      const town = t.seats[k].town;
+      if (card.id === 'drought' && freshWater(town)) continue;
+      if (fx.commodity === 'water' && mentions(card, 'well') && E.ownedBuilding(town, 'well')) { say(t, k, 'good', `${card.name}: the well holds; no water lost.`); continue; }
+      const q = take(town, fx.commodity, fx.qty);
+      say(t, k, q ? 'bad' : '', `${card.name}: ${q ? `lost ${q} ${D.name('commodity', fx.commodity)}` : `no ${D.name('commodity', fx.commodity)} to lose`}.`);
+    }
+    return true;
+  }
+
+  /** Silt after a flood; a crystal for every town with an alchemist (Ley Surge). */
+  function gain(t, card, fx, ctx) {
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      if (fx.target === 'towns-with-alchemist' && !(E.ownedBuilding(town, 'alchemist') || town.specialists.includes('alchemist'))) continue;
+      give(town, fx.commodity, fx.qty);
+      say(t, k, 'good', `${card.name}: gained ${fx.qty} ${D.name('commodity', fx.commodity)}.`);
+    }
+    return true;
+  }
+
+  /**
+   * Damage takes points off a building's build track, and it stops until the
+   * track is full again: the building goes back to being a site with that much
+   * still to do, worked like any other. Earthquake halves the track of every mine
+   * and masonry building in the region; Gale takes 1 off a timber building on a 6.
+   */
+  function damageBuildings(t, card, fx, ctx) {
+    const mines = mineIds(), want = fx.target.includes('timber') ? 'timber' : 'masonry';
+    const ch = chanceOf(fx.chance);
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town, hurt = [];
+      for (const b of town.buildings.slice()) {
+        const def = D.byId.building.get(b.id);
+        if (!def || !def.buildPoints) continue;
+        const kind = want === 'masonry' ? (mines.has(b.id) || fabricOf(b.id) === 'masonry') : fabricOf(b.id) === 'timber';
+        if (!kind) continue;
+        if (ch) { const r = d(t, ch.die); if (ch.up ? r < ch.at : r !== ch.at) continue; }
+        const lost = fx.value < 1 ? Math.ceil(def.buildPoints * fx.value) : fx.value;
+        town.buildings = town.buildings.filter((x) => x.uid !== b.uid);
+        town.sites.push({ uid: b.uid, id: b.id, points: Math.max(0, def.buildPoints - lost), need: def.buildPoints, rounds: 0, minRounds: 0, repair: true });
+        hurt.push(`${def.name} (${lost} point${lost === 1 ? '' : 's'})`);
+      }
+      say(t, k, hurt.length ? 'bad' : '', `${card.name}: ${hurt.length ? `damaged and stopped until repaired - ${hurt.join(', ')}` : 'nothing damaged'}.`);
+    }
+    return true;
+  }
+
+  /** Wildfire: a d6 for every timber building in the region; on the card's number it burns down. A well or water beside the town raises it by one. */
+  function burn(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    const ch = chanceOf(fx.chance);
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town, lost = [];
+      const at = ch.at + (mentions(card, 'well') && (E.ownedBuilding(town, 'well') || town.waters.length) ? 1 : 0);
+      for (const b of town.buildings.slice()) {
+        if (fabricOf(b.id) !== 'timber' || d(t, ch.die) < at) continue;
+        town.buildings = town.buildings.filter((x) => x.uid !== b.uid);
+        const def = D.byId.building.get(b.id);
+        if (def.housing) town.beds = E.bedsOf(town) - def.housing;
+        lost.push(def.name);
+      }
+      /* A town can never hold more workers than its beds (Law 7.1.1): the homeless leave, one always stays. */
+      const over = Math.min(town.workers - 1, town.workers - E.bedsOf(town));
+      if (over > 0) { town.workers -= over; lost.push(`${over} worker${over === 1 ? '' : 's'} with nowhere to sleep`); }
+      say(t, k, lost.length ? 'bad' : 'good', `${card.name}: ${lost.length ? `burnt - ${lost.join(', ')}` : `nothing caught (${at}+ to burn)`}.`);
+    }
+    return true;
+  }
+
+  /** Sickness: a quarter of the workers, or one from each town that qualifies. A town always keeps one worker. */
+  function sickness(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    const ks = fx.target === 'all-towns' ? t.seats.map((_, k) => k).filter((k) => !t.seats[k].quiet) : ctx.hit;
+    for (const k of ks) {
+      const town = t.seats[k].town;
+      if (spared(t, card, ctx, k)) continue;
+      if (fx.type === 'effort') { town.modifiers.push({ dieStep: fx.value, roundsLeft: fx.rounds || 1, from: card.id }); say(t, k, 'bad', `${card.name}: workers roll one die step lower for ${fx.rounds || 1} rounds.`); continue; }
+      const min = /(\d+) or more workers/.exec(fx.condition || '');
+      if (min && town.workers < Number(min[1])) continue;
+      if (/marsh/.test(fx.condition || '') && !town.terrain.includes('marsh')) continue;
+      if (mentions(card, 'infirmary') && nursed(town)) { say(t, k, 'good', `${card.name}: the infirmary and its healer lose nobody.`); continue; }
+      const want = fx.op === 'remove-fraction' ? Math.floor(town.workers * fx.value) : fx.value;
+      const n = Math.min(want, Math.max(0, town.workers - 1));
+      town.workers -= n;
+      say(t, k, n ? 'bad' : '', `${card.name}: ${n ? `${n} worker${n === 1 ? '' : 's'} lost` : 'nobody lost'}.`);
+    }
+    if (fx.op === 'remove-fraction') ctx.gap(ctx.drawerIndex, 'fraction', `${card.name} takes "a quarter" of a town's workers and does not say which way the odd worker goes; the table rounded down.`);
+    return true;
+  }
+
+  /** Boom Town: the largest town in the region (most workers, ties in turn order) takes the hopefuls it has beds for. */
+  function boom(t, card, fx, ctx) {
+    const k = ctx.hit.slice().sort((a, b) => t.seats[b].town.workers - t.seats[a].town.workers)[0];
+    if (k === undefined) return true;
+    const town = t.seats[k].town;
+    const room = E.bedsOf(town) - town.workers - (town.arriving || 0);
+    const n = Math.max(0, Math.min(fx.value, room));
+    town.arriving = (town.arriving || 0) + n;
+    say(t, k, n ? 'good' : '', `${card.name}: ${n ? `${n} worker${n === 1 ? '' : 's'} will move in at the end of the round` : 'no empty bed, so the hopefuls move on'}.`);
+    if (n < fx.value) ctx.gap(ctx.drawerIndex, 'beds', `${card.name} says the town gains ${fx.value} workers; Law 7.1.1 says no town holds more than its beds, and the table kept to the beds.`);
+    return true;
+  }
+
+  /** Impure Smelt: every tool wears double this round, and a tool forged this round is brittle unless the forge burns coal (docs/js/engine.js). */
+  function smelt(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      if (fx.op === 'wear-multiplier') town.wearMult = { value: fx.value, round: t.round };
+      else town.brittle = { round: t.round };
+    }
+    if (fx.op === 'brittle-forge') ctx.gap(ctx.drawerIndex, 'mitigation', `${card.name}: a smith re-tempering a brittle tool for 2 hours is not played; a forge that burns coal makes a sound tool.`);
+    return true;
+  }
+
+  /** Ley Drought: no mana crystal is cut for the card's rounds. The twin casts no spells, so the extra spell cost has nothing to fall on. */
+  function leyQuiet(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      (town.barren = town.barren || []).push({ commodity: 'mana-crystal', rounds: fx.rounds || 1, from: card.name });
+    }
+    ctx.note(`${card.name}: mana veins yield nothing for ${fx.rounds || 1} rounds.`);
+    ctx.gap(ctx.drawerIndex, 'spells', `${card.name}: spells cost 1 more mana for ${fx.rounds || 1} rounds; the twin casts no spells, so only the veins are played.`);
+    return true;
+  }
+
+  /** Blood Moon and the Quiet Season: every discovery table's monster band moves while the card stands. */
+  function bandMove(t, card, fx, ctx) {
+    t.holds.push({ kind: 'band', value: fx.value, rounds: fx.rounds || 1, from: card.id, places: null, modes: null, terrain: null });
+    ctx.note(`${card.name}: monster bands ${fx.value > 0 ? 'widen' : 'shrink'} by ${Math.abs(fx.value)} for ${fx.rounds || 1} rounds.`);
+    return true;
+  }
+
+  /* ---- monsters a card puts on the board: a lair, until it is killed */
+
+  /** Every route hex next to a place, and every hex of a ground code. */
+  const hexNear = (place) => { for (const r of D.raw.places.routes) { const k = r.between.indexOf(place); if (k >= 0) return { route: r.id, hex: k === 0 ? 0 : r.ground.length - 1 }; } return null; };
+  const hexesOf = (code) => D.raw.places.routes.flatMap((r) => r.ground.map((g, h) => (g === code ? { route: r.id, hex: h } : null)).filter(Boolean));
+
+  /**
+   * Wolf Pack: every pasture in the region loses its sheep unless soldiers there
+   * fight the pack off (the card's mitigation); a pack not killed becomes a lair
+   * on the road next to the place. Dragon Sighting: a lair on a mountain hex of a
+   * road, rolled, or beyond the roads if no road crosses a mountain.
+   */
+  function wolves(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town, pastures = town.buildings.filter((b) => b.id === 'pasture').length;
+      if (!pastures) continue;
+      const spawn = (card.effects || []).find((x) => x.op === 'spawn') || {};
+      if (soldiersOf(town)) {
+        const res = E.battle(town, { strength: strengthOf(town), extraDie: E.ownedBuilding(town, 'palisade') }, { strength: spawn.strength || 0 });
+        if (res.wounded === 'them') { ctx.scratch.killed = true; say(t, k, 'good', `${card.name}: the soldiers kill the pack, ${res.yours} to ${res.theirs}.`); continue; }
+        say(t, k, 'bad', `${card.name}: the soldiers are beaten off, ${res.yours} to ${res.theirs}.`);
+      }
+      const q = take(town, fx.commodity, fx.qty * pastures);
+      say(t, k, q ? 'bad' : '', `${card.name}: ${q ? `${q} ${D.name('commodity', fx.commodity)} taken` : `no ${D.name('commodity', fx.commodity)} to take`}.`);
+    }
+    return true;
+  }
+
+  function spawn(t, card, fx, ctx) {
+    t.lairs = t.lairs || [];
+    if (fx.monster) return true; /* Vhalrik comes with the tithe, below */
+    if (ctx.scratch.killed) { ctx.note(`${card.name}: the pack is dead.`); return true; }
+    let at = null;
+    if (fx.target === 'random-mountain') { const all = hexesOf(terrainCode('mountain')); at = all.length ? all[Math.floor(t.rng() * all.length)] : null; }
+    else at = hexNear((ctx.reach || [])[0]);
+    t.lairs.push({ id: `${card.id}-${t.round}`, name: fx.enemy, strength: fx.strength, route: at && at.route, hex: at ? at.hex : null, place: fx.target === 'region' ? (ctx.reach || [])[0] : null, from: card.name });
+    ctx.note(`${card.name}: a ${fx.enemy}, strength ${fx.strength}, ${at ? `lairs on hex ${at.hex + 1} of the road ${at.route}` : 'settles beyond the roads, where no trader goes'}. It stays until it is killed.`);
+    return true;
+  }
+
+  /**
+   * A choice a card puts to a player that is not an offer: it is not passed round
+   * the table, and one left unanswered at nightfall takes the branch the card
+   * prints first (R-83). Border Dispute asks the drawer; the Frame-Breakers ask
+   * every town holding unrest; the Dragon's Tithe asks everybody.
+   */
+  function ask(t, card, k, ctx, extra = {}) {
+    const id = t.nextChoice++;
+    const br = card.id === 'dragons-tithe' ? titheBranches : branchesOf(card);
+    t.choices.push({ id, seat: k, card: card.id, round: t.round, reach: ctx.reach, asked: [k], forced: true, ...extra });
+    say(t, k, '', `${card.name} asks you (#${id}): ${br.map((b, n) => `${n + 1} ${b.label}`).join(' or ')}.`);
+  }
+
+  function choice(t, card, fx, ctx) {
+    if (card.id === 'frame-breakers') return true; /* asked by frameBreakers() */
+    if (card.scope === 'local') {
+      /* Boar in the Fields: one boar, offered to the region's towns in turn order, a pass going round them. */
+      const among = ctx.hit;
+      if (!among.length) return true;
+      const id = t.nextChoice++;
+      t.choices.push({ id, seat: among[0], card: card.id, round: t.round, reach: ctx.reach, asked: [among[0]], among });
+      say(t, among[0], '', `${card.name} (#${id}): ${fx.branches.map((b, n) => `${n + 1} ${b.label}`).join(' or ')}.`);
+      return true;
+    }
+    /* Border Dispute: the drawer and the next town round the table claim the same ground. */
+    const n = t.seats.length, j = (ctx.drawerIndex + 1) % n;
+    if (n < 2 || t.seats[ctx.drawerIndex].quiet) return true;
+    ask(t, card, ctx.drawerIndex, ctx, { rival: j });
+    ctx.gap(ctx.drawerIndex, 'which-towns', `${card.name} says two towns claim the same ground and not which; the table took the drawer's and the next seat's.`);
+    return true;
+  }
+
+  /** The Frame-Breakers: every town holding unrest is visited. An inn with ale, or a granary with 4+ food, settles 1 unrest first. */
+  function frameBreakers(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      if (town.unrest > 0 && ((E.ownedBuilding(town, 'inn') && take(town, 'ale', 1)) || (E.ownedBuilding(town, 'granary') && foodHeld(town) >= 4))) {
+        town.unrest -= 1;
+        say(t, k, 'good', `${card.name}: a grievance settled at a table - 1 unrest clears before they come.`);
+      }
+      if (town.unrest < 1) continue;
+      ask(t, card, k, ctx);
+    }
+    ctx.gap(ctx.drawerIndex, 'mitigation', `${card.name}: making an example of the ringleaders (40 coin and 1 unrest in every town, the card out of the deck) is not offered by the table.`);
+    return true;
+  }
+  const foodHeld = (town) => Object.entries(town.stock).filter(([id]) => (D.byId.commodity.get(id) || {}).category === 'food').reduce((n, [, q]) => n + q, 0);
+  /* The tool the frame-breakers break: the dearest the town owns. */
+  const bestTool = (town) => town.tools.slice().sort((a, b) => (D.byId.tool.get(b.id).baseValue || 0) - (D.byId.tool.get(a.id).baseValue || 0))[0];
+
+  /** The Dragon's Tithe: every awake player is asked to pay or refuse. */
+  function tithe(t, card, fx, ctx) {
+    ctx.scratch.mitigated = true;
+    for (const k of ctx.hit) ask(t, card, k, ctx);
+    ctx.gap(ctx.drawerIndex, 'mitigation', `${card.name}: befriending Vhalrik is not played; nobody has.`);
+    return true;
+  }
+  /* The tithe offers two choices; the card prints them as one sentence. */
+  const titheBranches = [{ label: 'Pay', effects: [] }, { label: 'Refuse', effects: [] }];
+
+  /** What the tithe takes: the cheapest of 1 gold, 1 gems or 2 jewellery held; with none, the dearest stack. */
+  function payTithe(town) {
+    const ways = [['gold', 1], ['gems', 1], ['jewellery', 2]].filter(([id, n]) => (town.stock[id] || 0) >= n)
+      .sort((a, b) => valueOf(a[0]) * a[1] - valueOf(b[0]) * b[1]);
+    if (ways.length) { take(town, ways[0][0], ways[0][1]); return `${ways[0][1]} ${D.name('commodity', ways[0][0])}`; }
+    const stacks = Object.entries(town.stock).sort((a, b) => valueOf(b[0]) * b[1] - valueOf(a[0]) * a[1]);
+    if (!stacks.length) return 'nothing, having nothing';
+    const [id, q] = stacks[0]; delete town.stock[id];
+    return `the town's dearest stack, ${q} ${D.name('commodity', id)}`;
+  }
+
+  /** A forced choice, answered (or lapsed: then the first branch the player can pay for, else what refusing costs). */
+  function decide(t, i, pending, pick, bad, lapsing) {
+    const town = t.seats[i].town, r = t.round;
+    const card = D.raw.events.cards.find((c) => c.id === pending.card);
+    const br = card.id === 'dragons-tithe' ? titheBranches : branchesOf(card);
+    const order = lapsing ? br.map((_, n) => n + 1) : [Number(pick)];
+    let text = null;
+    for (const p of order) {
+      const b = br[p - 1];
+      if (!b) return bad(town, r, `${card.name} has ${br.length} choices; pick 1 to ${br.length}.`);
+      text = settle(t, i, card, pending, p, b);
+      if (text !== null) { text = `${b.label} - ${text}`; break; }
+      if (!lapsing) return bad(town, r, `${card.name}: ${b.label} costs more coin than the town holds.`);
+    }
+    if (text === null && card.id === 'frame-breakers') { const tool = bestTool(town); if (tool) town.tools = town.tools.filter((x) => x.uid !== tool.uid); text = `nobody could pay: the ${tool ? D.name('tool', tool.id) : 'frames'} broken`; }
+    t.choices = t.choices.filter((c) => c !== pending);
+    town.log.push({ round: r, kind: lapsing ? '' : 'good', text: `${card.name}: ${text}${lapsing ? ' (not answered by nightfall, so the first choice the town could take)' : ''}.` });
+    return true;
+  }
+
+  /** One branch of a forced choice played. Returns what happened, or null if the town cannot pay for it. */
+  function settle(t, i, card, pending, p, b) {
+    const town = t.seats[i].town;
+    if (card.id === 'border-dispute') {
+      if (p === 1) {
+        const gone = [];
+        for (const [id, n] of Object.entries(town.stock)) { const q = Math.floor(n * b.effects[0].value); if (q) { take(town, id, q); gone.push(`${q} ${D.name('commodity', id)}`); } }
+        return `lost ${gone.join(', ') || 'nothing (no stack of ten or more)'}`;
+      }
+      const j = pending.rival, other = t.seats[j].town;
+      const res = E.battle(town, { strength: 0 }, { strength: 0 });
+      if (!res.wounded) return `${res.yours} to ${res.theirs}, a draw: the ground stays disputed`;
+      const [win, lose] = res.wounded === 'them' ? [i, j] : [j, i];
+      return `${res.yours} to ${res.theirs}; ${t.seats[lose].name} gives ${t.seats[win].name} ${handOver(t, lose, win)}`;
+    }
+    if (card.id === 'frame-breakers') {
+      const fee = coinIn(b.effects[0].text) * (p === 1 ? town.unrest : 1);
+      if (town.coin < fee) return null;
+      town.coin -= fee;
+      if (p === 1) { const u = town.unrest; town.unrest = 0; return `paid ${fee}${R.currency.symbol}; ${u} unrest clears and the tool is spared`; }
+      const tool = bestTool(town);
+      if (tool) town.tools = town.tools.filter((x) => x.uid !== tool.uid);
+      E.raiseUnrest(town, b.effects[0].value);
+      return `paid ${fee}${R.currency.symbol} to quarter soldiers; the ${tool ? D.name('tool', tool.id) : 'frames'} broken anyway, +${b.effects[0].value} unrest`;
+    }
+    if (card.id === 'dragons-tithe') {
+      if (p === 1) return `handed over ${payTithe(town)}`;
+      (t.threats = t.threats || []).push({ seat: i, monster: 'vhalrik-the-cinder-crowned', round: t.round + 1, from: card.name });
+      return 'Vhalrik will come to the town at the start of the next round';
+    }
+    return null;
+  }
+
+  /**
+   * "One tile's worth of infrastructure": a hex of the loser's road changes hands;
+   * a loser with no road pays one road hex's materials out of the stockpile, as
+   * far as it can.
+   */
+  function handOver(t, lose, win) {
+    for (const r of D.raw.places.routes) {
+      const roads = roadsOf(t, r.id), h = roads.indexOf(lose);
+      if (h >= 0) { roads[h] = win; return `hex ${h + 1} of the road ${r.id}`; }
+    }
+    const paid = [];
+    for (const c of roadDef().cost || []) { const q = take(t.seats[lose].town, c.commodity, c.qty); if (q) { give(t.seats[win].town, c.commodity, q); paid.push(`${q} ${D.name('commodity', c.commodity)}`); } }
+    return paid.length ? `a road hex's ${paid.join(', ')}` : 'nothing, having no road and no stone';
+  }
+
+  /**
+   * The start of a round, before any card: a monster a refusal sent comes to the
+   * town (Vhalrik), and soldiers at a place go out to the lair beside it.
+   */
+  function dawn(t) {
+    state(t);
+    for (const th of (t.threats || []).filter((x) => x.round === t.round)) {
+      const s = t.seats[th.seat], town = s.town, m = D.raw.monsters.monsters.find((x) => x.id === th.monster);
+      if (s.quiet) continue;
+      const res = E.battle(town, { strength: strengthOf(town), extraDie: E.ownedBuilding(town, 'palisade') }, { strength: m.strength, armour: m.armour });
+      if (res.wounded === 'them') { say(t, th.seat, 'good', `${m.name} comes for the tithe and is driven off, ${res.yours} to ${res.theirs}.`); continue; }
+      const frac = R.conflict.lootFraction, gone = [];
+      for (const [id, n] of Object.entries(town.stock)) { const q = Math.floor(n * frac); if (q) { take(town, id, q); gone.push(`${q} ${D.name('commodity', id)}`); } }
+      const coin = Math.floor(town.coin * frac); town.coin -= coin; if (coin) gone.push(`${coin}${R.currency.symbol}`);
+      say(t, th.seat, 'bad', `${m.name} takes his tithe himself, ${res.yours} to ${res.theirs}: ${gone.join(', ') || 'nothing to take'}.`);
+    }
+    t.threats = (t.threats || []).filter((x) => x.round > t.round);
+    for (const lair of (t.lairs || []).slice()) {
+      if (!lair.place) continue;
+      for (const [k, s] of t.seats.entries()) {
+        if (s.place !== lair.place || s.quiet || !soldiersOf(s.town)) continue;
+        const res = E.battle(s.town, { strength: strengthOf(s.town) }, { strength: lair.strength });
+        if (res.wounded === 'them') { t.lairs = t.lairs.filter((x) => x !== lair); say(t, k, 'good', `The soldiers go out to the ${lair.name} by the road and kill it, ${res.yours} to ${res.theirs}.`); break; }
+        say(t, k, 'bad', `The soldiers go out to the ${lair.name} by the road and are beaten back, ${res.yours} to ${res.theirs}.`);
+      }
+    }
+  }
+
+  /**
+   * The discovery roll a trader makes where a leg ends on the road (Law 11.1).
+   * A lair on the hex attacks instead. The twin plays the monster band, which is
+   * what Blood Moon and the Quiet Season move; a monster fights the trader one
+   * exchange (the trader a worker of strength 0) and, if it wins, scatters the
+   * conflict loot fraction of the pack. Every other result is passed by.
+   */
+  function discover(t, i, tr, hex) {
+    state(t);
+    const town = t.seats[i].town, route = routeOf(tr.route);
+    if (hex === undefined || hex === null || !route) return;
+    const lair = (t.lairs || []).find((x) => x.route === route.id && x.hex === hex);
+    let foe = null;
+    if (lair) foe = { name: lair.name, strength: lair.strength, lair };
+    else {
+      const roads = roadsOf(t, route.id);
+      const code = roads[hex] !== null ? 'road' : route.ground[hex];
+      const table = (D.raw.discovery.tables || []).find((x) => (code === 'road' ? x.id === 'road' : x.code === code));
+      if (!table) return;
+      const r = d(t, 20);
+      let shift = t.holds.filter((h) => h.kind === 'band').reduce((n, h) => n + h.value, 0);
+      if (hex === 0 || hex === route.ground.length - 1) shift -= 2;
+      const band = table.entries.find((e) => e.result === 'monster');
+      let result = (table.entries.find((e) => { const [a, b] = String(e.roll).split('-').map(Number); return r >= a && r <= (b || a); }) || {}).result;
+      if (band) {
+        const [a, b] = String(band.roll).split('-').map(Number), top = b || a, bottom = Math.max(2, a - shift);
+        if (r >= bottom && r <= top && bottom <= top && r < 20) result = 'monster';
+        else if (result === 'monster') result = 'nothing';
+      }
+      if (result !== 'monster') {
+        if (result && result !== 'nothing') town.log.push({ round: t.round, kind: '', text: `On the road (rolled ${r}): ${((D.raw.discovery.results || []).find((x) => x.id === result) || { name: result }).name}; the trader passes it by.` });
+        return;
+      }
+      const ground = (D.raw.terrain.terrains || []).find((x) => x.code === route.ground[hex]);
+      const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && (m.terrains || []).includes(ground && ground.id));
+      if (!deck.length) return;
+      const m = deck[Math.floor(t.rng() * deck.length)];
+      foe = { name: m.name, strength: m.strength, armour: m.armour };
+      if (t.holds.some((h) => h.kind === 'band' && h.value > 0) && (town.items || []).includes('lantern')) {
+        town.log.push({ round: t.round, kind: '', text: `On the road under the blood moon: a ${m.name}, and the trader's lantern shows it in time to withdraw.` });
+        return;
+      }
+    }
+    const res = E.battle(town, { strength: 0 }, { strength: foe.strength, armour: foe.armour || 0 });
+    if (res.wounded !== 'you') {
+      if (foe.lair) t.lairs = t.lairs.filter((x) => x !== foe.lair);
+      town.log.push({ round: t.round, kind: 'good', text: `On the road: a ${foe.name}${foe.lair ? ' in its lair' : ''}, and the trader gets the better of it, ${res.yours} to ${res.theirs}${foe.lair ? '. The lair is cleared' : ''}.` });
+      return;
+    }
+    const tokens = Object.entries(tr.pack.stock).flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => valueOf(b) - valueOf(a));
+    const lost = Math.ceil(tokens.length * R.conflict.lootFraction), gone = {};
+    for (const id of tokens.slice(0, lost)) { gone[id] = (gone[id] || 0) + 1; tr.pack.stock[id] -= 1; if (!tr.pack.stock[id]) delete tr.pack.stock[id]; }
+    const coin = Math.floor((tr.pack.coin || 0) * R.conflict.lootFraction); tr.pack.coin -= coin;
+    const what = Object.entries(gone).map(([id, n]) => `${n} ${D.name('commodity', id)}`).concat(coin ? [`${coin}${R.currency.symbol}`] : []);
+    town.log.push({ round: t.round, kind: 'bad', text: `On the road: a ${foe.name}${foe.lair ? ' in its lair' : ''} falls on the trader, ${res.yours} to ${res.theirs}. ${what.length ? `Scattered: ${what.join(', ')}` : 'The pack was empty'}.` });
+  }
+
 
   /* ------------------------------------------------------------ holds on the road */
 
@@ -590,5 +1104,5 @@
     return out;
   }
 
-  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, roadCost, lay, legToll, state };
+  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, roadCost, lay, legToll, state, dawn, discover, fabricOf };
 })(typeof window !== 'undefined' ? window : globalThis);

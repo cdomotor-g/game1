@@ -126,6 +126,8 @@
     t.round += 1;
     for (const s of t.seats) { E.openRound(s.town); s.done = false; s.live = false; s.seen = false; }
     t.phase = 'events';
+    /* Before any card: a monster a refusal sent comes, and soldiers go out to a lair by their place. */
+    TE.dawn(t);
 
     /* P-21: weather comes once a round. The first player's card resolves as
        printed; any later player's global card is laid on the discard pile
@@ -671,6 +673,8 @@
         if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
       }
       tr.legsLeft -= 1;
+      /* Where a leg ends on the road, the discovery roll (Law 11.1), or the lair on the hex. */
+      if (tr.legsLeft > 0) TE.discover(t, i, tr, hexes[hexes.length - 1]);
       if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `Trader on the road to ${tr.to}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
       /* The last leg enters the place: a card's toll there is paid on the way in (R-76). */
       cardToll(t, i, tr, tr.to, 'entering');

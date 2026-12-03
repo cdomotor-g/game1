@@ -410,3 +410,31 @@ The seventh game asked two things. The first was R-73's: does heavy trade, and a
 
 **In play.** Three things. First, orders do what they are told and nothing more: Bo's bought logs and sold herbs and bought no food, and his town went hungry three times while he was away. Second, orders run at dawn. Ada came back in round 22 to lay her road and found her orders had already spent the day's hours. Third, on orders, both towns came through two days with nobody at the table fed and calm, each with four fields sown, which is better than either player had done by hand. When Bo went quiet his town stopped changing as promised: his ripe grain stayed ripe, his second crop stayed one round off, and nobody ate, for two rounds. His first move woke the town, it rolled its labour that morning and he harvested the same grain.
 
+
+## The last twenty cards: what the twin had to decide to play them
+
+The twin now plays every region and global card: the disasters, sickness, the monsters, the arcane cards and the three that ask a player to choose. No game was played for this; each card was played against the checks in the repository, and four of them asked a question Book I does not answer. Each is written down here as a finding, so that a game can test the twin's answer and the chapter can settle it.
+
+### R-83 · A card that asks a player to choose, and nobody answers
+
+**Severity** unclear · **Where** Law 10.2.6, *Offers*; Events: Border Dispute, The Frame-Breakers, The Dragon's Tithe · **Status** Open
+
+**In the twin.** Three cards that are not offers still ask a player to choose: concede or contest, settle the rate or send for soldiers, pay the tithe or refuse it. Law 10.2.6 says an offer left unanswered is a pass, and a pass goes round the table; none of these can go round the table, and none has a branch that is a pass. The twin takes the branch the card prints **first** that the town can pay for: concede, settle the rate, pay. A Frame-Breakers town that can pay for neither loses its best tool. So an absent player is never sent a dragon for being away, but always loses a tenth of their stock to a border dispute. The chapter should say which branch an unanswered choice takes, or that a card with a choice is always a pass-or-take card.
+
+### R-84 · A trader on the road meets monsters now, and fights them alone
+
+**Severity** balance · **Where** Law 11.1, *The roll*; Law 11.4, *Running an encounter*; Law 12, *Fighting other players* · **Status** Open
+
+**In the twin.** Blood Moon and the Quiet Season move the monster band of every discovery table, so for them to do anything the twin had to roll for discovery. It rolls where a trader's leg ends on the road, on the hex's own table or the road table, with the band moved by any card standing and shrunk by 2 on the hexes next to a place. It plays only the monster band; merchants, travellers, traces, caves, omens, hazards and hoards are passed by, and so are bandits, which print no number the twin can read. A monster fights the trader for one exchange. A trader is a worker, so it brings strength 0 and its two dice; it almost always loses, and the monster scatters {{pct:rules.conflict.lootFraction}} of the pack, dearest first. On the Vale road a leg that ends in the wood meets a monster one time in four, more under a Blood Moon. That is a real cost on every trip, and nothing in Book I says whether a porter with a pack is meant to carry it. Two ways through: a trader may always withdraw from a monster, as a lantern lets a party do under a Blood Moon; or the cost stands, and an escort (a soldier, a hireling) is how a town buys it off.
+
+### R-85 · Where a card puts a monster that stays
+
+**Severity** unclear · **Where** Law 11.4, a lair; Events: Wolf Pack, Dragon Sighting · **Status** Open
+
+**In the twin.** A Wolf Pack goes "in the region" and stays until killed; a dragon settles on a mountain hex. The twin has no map, only routes laid hex by hex, so a pack lairs on the road hex next to the place the card rolled, and a dragon on a mountain hex of a road, rolled. The Vale road crosses no mountain, so the dragon settles beyond the roads, where nobody goes. A lair falls on any trader whose leg ends on its hex, and soldiers at the place go out to the pack every morning until one of them wins an exchange; one exchange won kills it, as the chapter's Open note on bandits does for strength-only foes. A pasture's sheep are spared only when soldiers win; the twin plays no hero in the town, so "any soldier or hero" is soldiers. Whether a pack attacks the town again while it lairs, and how a region is drawn, wait for the map (R-22, P-12).
+
+### R-86 · A card that brings or burns people, against the beds
+
+**Severity** unclear · **Where** Law 7.1.1 and 7.1.1A, *Workers*; Events: Boom Town, Wildfire, Plague · **Status** Open
+
+**In the twin.** Three cards meet the rule that no town holds more workers than its beds. Boom Town "gains 2 workers": the twin brings them into empty beds only, at the end of the round, the way migrants and new housing come, so a full town gains nobody. Wildfire burns a hut or a timber house: the twin takes its beds away, and a worker with nowhere to sleep leaves (a town always keeps one). Plague takes "a quarter" of a town's workers: the twin rounds down, so a town of two or three loses nobody, where a thief's fraction of cargo rounds up (Law 10.2.10). Since P-34 an empty bed fills again one a round in a fed town, so a plague costs a few rounds of labour and a fire costs the house. Each card's sentence should say which of these it means.

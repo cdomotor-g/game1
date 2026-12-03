@@ -218,7 +218,9 @@ function printTable(table) {
   console.log(`\n== ${head}${table.phase === 'actions' ? ` · day ${table.clock.dayMinutes} min` : ''}`);
   if (table.phase !== 'over') for (const l of table.log.filter((x) => x.round === table.round && !/^Market/.test(x.text))) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => printSeat(table, i));
-  for (const h of table.holds) console.log(`  in force: ${h.from} ${h.kind === 'slow' ? `slows ${(h.modes || []).join('/')} to ${h.value}` : `blocks ${[...(h.modes || []), ...(h.terrain || [])].join('/')}`}${h.places ? ` at ${h.places.join('/')}` : ''}, ${h.rounds} more round${h.rounds === 1 ? '' : 's'}`);
+  for (const h of table.holds) console.log(`  in force: ${h.from} ${h.kind === 'slow' ? `slows ${(h.modes || []).join('/')} to ${h.value}` : h.kind === 'band' ? `${h.value > 0 ? 'widens' : 'shrinks'} the monster band by ${Math.abs(h.value)}` : `blocks ${[...(h.modes || []), ...(h.terrain || [])].join('/')}`}${h.places ? ` at ${h.places.join('/')}` : ''}, ${h.rounds} more round${h.rounds === 1 ? '' : 's'}`);
+  for (const l of table.lairs || []) console.log(`  lair: a ${l.name}, strength ${l.strength}, ${l.route ? `on hex ${l.hex + 1} of ${l.route}` : 'beyond the roads'} (${l.from})`);
+  for (const x of table.threats || []) console.log(`  coming: ${x.monster} to ${table.seats[x.seat].name}'s town in round ${x.round}`);
   for (const x of table.tolls) console.log(`  in force: ${x.from} toll ${x.value}${R.currency.symbol} a token at ${x.place}, ${x.rounds} more round${x.rounds === 1 ? '' : 's'}`);
   for (const [rid, hexes] of Object.entries(table.roads)) if (hexes.some((h) => h !== null)) {
     console.log(`  road ${rid}: ${hexes.map((h, k) => (h === null ? '·' : table.seats[h].name[0])).join(' ')}`);

@@ -188,6 +188,11 @@
     return state.beds;
   }
 
+  /** How many times over a tool wears this round: Impure Smelt doubles it for one round (state.wearMult). */
+  function wearFactor(state) {
+    return state.wearMult && state.wearMult.round === state.round ? state.wearMult.value : 1;
+  }
+
   function capacity(state) {
     let cap = R.storage.stockpileFreeKgPerTown;
     for (const b of state.buildings) {
@@ -301,6 +306,9 @@
       if (stopped && stopped >= state.buildings.filter((b) => b.id === site.building).length) {
         blockers.push(`the ${D.name('building', site.building)} is stopped`);
       }
+      /* A card has quieted a good at its source (Ley Drought: mana veins yield nothing). */
+      const barren = (state.barren || []).find((b) => D.variants(recipe).some((v) => (v.outputs || []).some((o) => o.commodity === b.commodity)));
+      if (barren) blockers.push(`${D.name('commodity', barren.commodity)} yields nothing while ${barren.from} stands`);
       /* The twin plays no night legs yet, and a night-leg job needs one (R-78). */
       if (site.nightLeg) blockers.push('only on a night leg, and the twin plays none yet');
       if (site.figure) blockers.push(`needs a ${D.name('figure', site.figure)} on the board`);
@@ -408,7 +416,7 @@
          felling timber has run one job and blunted one axe by one - which is why
          the numbers came down to the board's 0-14 scale without anything getting
          shorter-lived (rules.json wear). Orcs are still hard on their tools. */
-      const wearRate = state.peopleId === 'orc' ? 2 : R.tools.wearPerJob;
+      const wearRate = (state.peopleId === 'orc' ? 2 : R.tools.wearPerJob) * wearFactor(state);
       tool.wear = Math.min(tool.max, tool.wear + wearRate);
       if (tool.wear >= tool.max) {
         log(state, 'bad', `The ${D.name('tool', tool.id)} breaks after ${D.name('recipe', recipe.id)}.`);
@@ -421,7 +429,7 @@
     // Optional tools: not required, but they wear down like any other when used.
     if (bonus) {
       multiplier *= (bonus.spec.outputMultiplier || 1) * toolOutputMultiplier(bonus.tool);
-      bonus.tool.wear = Math.min(bonus.tool.max, bonus.tool.wear + R.tools.wearPerJob);
+      bonus.tool.wear = Math.min(bonus.tool.max, bonus.tool.wear + R.tools.wearPerJob * wearFactor(state));
       if (bonus.tool.wear >= bonus.tool.max) {
         state.tools = state.tools.filter((t) => t.uid !== bonus.tool.uid);
         log(state, 'bad', `The ${D.name('tool', bonus.tool.id)} wears out.`);
@@ -431,6 +439,11 @@
     // Consume the ripe crop marker this harvest is drawing on.
     if (recipe.site?.ripeCrop) {
       const idx = state.pending.findIndex((p) => p.kind === 'crop' && p.crop === recipe.site.ripeCrop && p.roundsLeft <= 0);
+      /* A card may have cut this crop's yield while it grew (Drought: half). */
+      if (idx >= 0 && state.pending[idx].yieldMult !== undefined) {
+        multiplier *= state.pending[idx].yieldMult;
+        log(state, 'bad', `The ${D.name('commodity', recipe.site.ripeCrop)} grew poorly: ${Math.round(state.pending[idx].yieldMult * 100)}% of a harvest.`);
+      }
       if (idx >= 0) state.pending.splice(idx, 1);
     }
 
@@ -569,7 +582,7 @@
 
     if (tool) {
       const t = findTool(state, tool);
-      t.wear = Math.min(t.max, t.wear + R.tools.wearPerJob);
+      t.wear = Math.min(t.max, t.wear + R.tools.wearPerJob * wearFactor(state));
       if (t.wear >= t.max) {
         state.tools = state.tools.filter((x) => x.uid !== t.uid);
         log(state, 'bad', `The ${D.name('tool', tool)} breaks on the ${D.name('building', site.id)} site.`);
@@ -1005,6 +1018,12 @@
     state.effortSpent += hours;
     const tool = { uid: nextUid(state), id: toolId, size: sizeDef.id, wear: 0 };
     tool.max = toolMax(tool);
+    /* Impure Smelt: a tool forged this round is brittle - it breaks at half -
+       unless the forge burnt coal, which runs hot enough (the card's mitigation). */
+    if (state.brittle && state.brittle.round === state.round) {
+      if (has(state, 'coal', 1)) { take(state, 'coal', 1); spend(state, 'coal', 1); log(state, 'good', 'The forge burnt coal, hot enough to clear the bad flux: the tool is sound.'); }
+      else { tool.max = Math.ceil(tool.max / 2); tool.brittle = true; log(state, 'bad', 'Bad flux: the tool is brittle and breaks at half its wear.'); }
+    }
     state.tools.push(tool);
     log(state, 'good', `Forged a ${sizeDef.id} ${def.name} (${tool.max} wear points).`);
     return true;
@@ -1213,6 +1232,7 @@
     for (const s of done) {
       state.buildings.push({ uid: nextUid(state), id: s.id });
       const def = D.byId.building.get(s.id);
+      if (s.repair) { log(state, 'good', `${def.name} repaired.`); continue; }
       if (def.housing) {
         /* P-22: a bed fills at the END of the round, after the Market phase, so a
            new mouth is not fed the night its hut is finished. */
@@ -1265,6 +1285,10 @@
       for (const h of state.halted) h.rounds -= 1;
       state.halted = state.halted.filter((h) => h.rounds > 0);
     }
+    if (state.barren && state.barren.length) {
+      for (const b of state.barren) b.rounds -= 1;
+      state.barren = state.barren.filter((b) => b.rounds > 0);
+    }
     if (state.arriving) {
       state.workers += state.arriving;
       log(state, 'good', `${UI.plural(state.arriving, 'worker')} move in.`);
@@ -1276,6 +1300,7 @@
       state.workers += refill;
       log(state, 'good', `The town ate well: ${UI.plural(refill, 'worker')} move${refill === 1 ? 's' : ''} into an empty bed.`);
     }
+    state.fedLast = !!state.fedInFull;
     state.fedInFull = false;
     if (state.round >= R.victory.gameLengthRounds) {
       state.over = true;
@@ -1473,7 +1498,7 @@
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
-    score, raiseUnrest, usedKg, capacity, bedsOf, remainingEffort, findTool, ownedBuilding,
+    score, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,
     deedsToReach, addDeeds, questDeeds, canAccept,
     drink, sober, test, thirstAfterRound, hungerAfterRound, eat,

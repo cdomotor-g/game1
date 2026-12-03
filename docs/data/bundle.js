@@ -9780,6 +9780,18 @@ window.GAME_DATA = {
         "history": "The Luddites were not against machines. Between 1811 and 1816 the framework-knitters of Nottinghamshire, the croppers of the West Riding and the weavers of Lancashire broke a great deal of machinery, and what they broke belonged to the masters who had cut the piece rate or put out shoddy work made by unapprenticed hands. Frames belonging to masters who paid the going rate were left standing, sometimes in the same room. The aim was the wage, not the engine.\n\nThey had asked first. The framework-knitters petitioned Parliament for their old rates and their apprenticeship customs, which had had statutory backing since 1563, and were refused; the apprenticeship clauses were repealed outright in 1814. Combinations of workmen were illegal under the Acts of 1799 and 1800, so a trade that could not lawfully bargain broke its employers' capital instead. Eric Hobsbawm called it collective bargaining by riot.\n\nThe answer was the Frame Breaking Act of 1812, which made breaking a stocking frame a hanging offence. Byron spoke against it in his maiden speech in the Lords on 27 February 1812 and asked whether there was not blood enough upon the penal code; the bill passed. Some twelve thousand troops went into the disturbed districts, more than Wellington had taken to the Peninsula four years earlier. At York in January 1813 seventeen men were hanged and others transported, and it stopped.\n\nThe name is a folk one: Ned Ludd, an apprentice supposed to have smashed two frames at Anstey around 1779, who probably never existed. The letters came signed General Ludd and dated from Sherwood Forest, which is a joke with a point on it. The modern sense of the word - somebody against new technology on principle - is very nearly the reverse of what the men who wore the name said they wanted, and that reversal is why this card is aimed by unrest and not by how mechanised anybody is."
       }
     ],
+    "fabric": {
+      "timber": [
+        "logs",
+        "lumber"
+      ],
+      "masonry": [
+        "stone",
+        "brick",
+        "clay"
+      ],
+      "$note": "What a card means by a TIMBER building (Wildfire, Gale) and by MASONRY (Earthquake): whichever of these lists makes up more of the building's cost by weight. A tie is timber. Read by the table (docs/js/tableevents.js); a building's fabric is never written on the building."
+    },
     "deck": {
       "totalCards": 96,
       "$totalNote": "Sum of every card's copies, and it is generated rather than remembered: the figure has drifted twice already, which is exactly why the annex is built from this file.",
