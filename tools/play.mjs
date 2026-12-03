@@ -27,7 +27,11 @@
  *   1 lay <route> <hex>       lay one hex of road (Lay Roadbed) on a route; hexes count from the end the route is written from
  *   1 buy-tool <tool> [size]  1 craft-tool <tool> [size]   1 train <profession>
  *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>
- *   1 choose <id> <n>      answer an offer card's choice (n counts branches from 1)
+ *   1 choose <id> <n> [what]  answer an offer card's choice (n counts branches from 1; what = potion ids, or how many mead/ale)
+ *   1 orders buy=grain:20:6 jobs=sow-grain,harvest-grain sell=grain:12:5   standing orders
+ *                             (buy id:up-to:max-price, sell id:keep:min-price), or: 1 orders clear
+ *   1 away                    gone from tomorrow: the town plays its standing orders each morning
+ *   wait <days>               days go by with nobody at the table (the catch-up)
  *   1 pass                    time    (the hourglass runs out: everyone passes)
  *   note <text>               a playtest note, kept in the file with its round
  *
@@ -45,7 +49,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/table.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
   new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents',
     `with (this) { ${src} }`
@@ -125,6 +129,12 @@ for (const raw of commands) {
     const roundBefore = t.round;
     if (T.callTime(t)) { game.moves.push({ time: true }); changed = true; console.log('✓ time — the hourglass is out.'); }
     printNight(t, roundBefore);
+  } else if (lead === 'wait') {
+    const roundBefore = t.round;
+    const n = T.wait(t, Number(words[1]) || 1);
+    game.moves.push({ wait: Number(words[1]) || 1 }); changed = true;
+    console.log(`✓ wait — ${n} day${n === 1 ? '' : 's'} went by.`);
+    printNight(t, roundBefore);
   } else if (lead === 'note') {
     game.notes.push({ round: t.round, text: words.slice(1).join(' ') });
     changed = true;
@@ -135,7 +145,7 @@ for (const raw of commands) {
 }
 
 if (changed) { game.digest = digest(t); writeFileSync(file, JSON.stringify(game, null, 1) + '\n'); }
-if (!commands.length || commands.every((c) => /^\d+\s/.test(c) || /^time|^note/.test(c))) printTable(t);
+if (!commands.length || commands.every((c) => /^\d+\s/.test(c) || /^time|^note|^wait/.test(c))) printTable(t);
 
 /* ------------------------------------------------------------ replay */
 
@@ -149,6 +159,7 @@ function build(g) {
   const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes });
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }
+    if (m.wait) { T.wait(table, m.wait); continue; }
     const r = T.act(table, m.seat, m.action);
     if (!r.ok !== Boolean(m.failed)) die(`the game file no longer replays: move ${JSON.stringify(m)} failed in round ${table.round} (${r.lines.join(' / ')}). It was played on ${g.commit}.`);
   }
@@ -162,6 +173,14 @@ function parseBundle(s) {
     out[k] = Number(n) || 0;
   }
   return out;
+}
+
+/* orders buy=grain:20:6 jobs=a,b sell=herbs:0:15   (buy id:upto:max, sell id:keep:min)   or: orders clear */
+function parseOrders(w) {
+  if (w[0] === 'clear') return { kind: 'orders', clear: true };
+  const part = (k) => ((w.find((x) => x.startsWith(k + '=')) || '').slice(k.length + 1)).split(',').filter(Boolean);
+  const trip = (x, a, b) => { const [id, p, q] = x.split(':'); return { id, [a]: Number(p), [b]: Number(q) }; };
+  return { kind: 'orders', jobs: part('jobs'), buy: part('buy').map((x) => trip(x, 'upto', 'max')), sell: part('sell').map((x) => trip(x, 'keep', 'min')) };
 }
 
 function parseAction(w) {
@@ -180,7 +199,9 @@ function parseAction(w) {
       return { kind: 'offer', to: Number(a) - 1, give, get };
     }
     case 'accept': case 'decline': return { kind: verb, offer: a };
-    case 'choose': return { kind: 'choose', id: a, pick: b };
+    case 'choose': return { kind: 'choose', id: a, pick: b, ...(w[3] ? { what: w[3] } : {}) };
+    case 'away': return { kind: 'away' };
+    case 'orders': return parseOrders(w.slice(1));
     case 'pass': return { kind: 'pass' };
     default: return null;
   }
@@ -219,6 +240,9 @@ function printSeat(table, i) {
   if (w.pending.length) console.log(`    waiting: ${w.pending.map((p) => `${p.label} (${Math.max(0, p.roundsLeft)})`).join('; ')}`);
   if (w.trader) { const x = w.trader; console.log(`    trader: ${x.mode} ${x.at ? `AT ${x.at}` : `${x.from}→${x.to}, ${x.legsLeft}d`} · pack ${list(x.pack.stock)}, coin ${x.pack.coin}`); }
   if (w.event && table.phase !== 'over') console.log(`    event: ${w.event.name} (${w.event.scope})`);
+  if (s.orders || s.away || s.quiet) console.log(`    clock: ${s.quiet ? 'QUIET' : s.away ? 'away' : 'here'}, ${s.idle} idle day${s.idle === 1 ? '' : 's'}; orders: ${shim.Clock.describe(s.orders)}`);
+  if ((w.soldiers || []).length || (w.items || []).length || (w.halted || []).length) console.log(`    also: ${[...(w.soldiers || []).map((x) => `${x.n} soldiers (${x.rounds} rd)`), ...(w.items || []), ...(w.halted || []).map((x) => `${x.building} stopped (${x.rounds} rd)`)].join(', ')}`);
+  for (const c of (table.choices || []).filter((x) => x.seat === i)) console.log(`    choice #${c.id}: ${c.card} - answer with "${i + 1} choose ${c.id} <n>"`);
 }
 
 function printNight(table, round) {

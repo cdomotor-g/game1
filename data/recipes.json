@@ -290,7 +290,7 @@
       "inputs": [], "outputs": [{ "commodity": "arcane-herb", "qty": 1 }],
       "notes": "Elves take 2." },
     { "id": "pick-moon-blossom", "name": "Pick Moon Blossom", "category": "arcane",
-      "site": { "terrain": ["grassland", "forest"] }, "effortHours": 2,
+      "site": { "terrain": ["grassland", "forest"], "nightLeg": true }, "effortHours": 2,
       "inputs": [], "outputs": [{ "commodity": "moon-blossom", "qty": 1 }],
       "notes": "Only during a night leg - the flowers close at dawn. A lit torch or lantern is enough light to work by. See travel.json for the night rules." },
     { "id": "dig-ember-root", "name": "Dig Ember Root", "category": "arcane",

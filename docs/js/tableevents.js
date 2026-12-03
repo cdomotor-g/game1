@@ -54,6 +54,15 @@
       else if (fx.type === 'commodity-loss' && fx.op === 'all-of') did = loseAll(t, card, fx, ctx);
       else if (fx.type === 'tool' && fx.op === 'break') did = breakTool(t, card, fx, ctx);
       else if (fx.type === 'population' && fx.op === 'remove' && fx.target === 'one-coastal-town') did = pressGang(t, card, fx, ctx);
+      else if (fx.type === 'population' && fx.op === 'remove' && fx.target === 'mine-town') did = mineWorker(t, card, fx, ctx);
+      else if (fx.type === 'building' && fx.op === 'halt') did = halt(t, card, fx, ctx);
+      else if (fx.type === 'effort' && fx.op === 'multiplier' && fx.target === 'unrest-town') did = strike(t, card, fx, ctx);
+      else if (fx.type === 'commodity-loss' && fx.op === 'fraction-of-building') did = heist(t, card, fx, ctx);
+      else if (fx.type === 'combat' && fx.op === 'attack' && fx.target === 'leader-town') did = raid(t, card, fx, ctx);
+      /* the loss a raid inflicts if the defence fails is played inside raid() */
+      else if (fx.type === 'commodity-loss' && fx.op === 'fraction' && fx.condition && (card.effects || []).some((x) => x.type === 'combat')) did = true;
+      else if (fx.type === 'health' && fx.op === 'damage' && fx.target === 'one-party') did = fever(t, card, fx, ctx);
+      else if (fx.type === 'movement' && fx.op === 'multiplier' && fx.target === 'same-party') did = partySlow(t, card, fx, ctx);
       if (did) done.push(fx);
     }
     if (done.length && (card.mitigations || []).length) {
@@ -94,7 +103,7 @@
     const targets = card.scope === 'global' || fx.target === 'all-players' ? t.seats.map((_, k) => k) : ctx.hit;
     for (const k of targets) {
       const town = t.seats[k].town, tr = town.trader;
-      if (!tr || tr.at !== null) continue;
+      if (t.seats[k].quiet || !tr || tr.at !== null) continue;
       if (fx.modes && !fx.modes.includes(tr.mode)) continue;
       const tokens = Object.entries(tr.pack.stock).flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => valueOf(b) - valueOf(a));
       if (!tokens.length) continue;
@@ -164,6 +173,122 @@
     return true;
   }
 
+  /* A watchtower cancels one theft or raid a game against its town (Law, Monsters
+     and battle: defences). Spent the first time it is used. */
+  function watchtower(t, k, card) {
+    const town = t.seats[k].town;
+    if (!E.ownedBuilding(town, 'watchtower') || town.watchtowerSpent) return false;
+    town.watchtowerSpent = true;
+    town.log.push({ round: t.round, kind: 'good', text: `${card.name}: the watchtower saw them coming. Cancelled; the tower's one use this game is spent.` });
+    return true;
+  }
+
+  /** One of the town's mines stops for the card's rounds (Mine Collapse). No mine, nothing. */
+  function halt(t, card, fx, ctx) {
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town, b = fx.target === 'one-mine' ? 'mine' : fx.building;
+      if (!E.ownedBuilding(town, b)) { town.log.push({ round: t.round, kind: '', text: `${card.name}: no ${D.name('building', b)} to stop.` }); continue; }
+      (town.halted = town.halted || []).push({ building: b, rounds: fx.rounds || 1, from: card.id });
+      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: one ${D.name('building', b)} stops for ${fx.rounds || 1} round${(fx.rounds || 1) === 1 ? '' : 's'}.` });
+    }
+    return true;
+  }
+
+  /** A worker lost in the mine - only where there is a mine to lose one in. */
+  function mineWorker(t, card, fx, ctx) {
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      if (!E.ownedBuilding(town, 'mine')) continue;
+      const n = Math.min(fx.value, Math.max(0, town.workers - 1));
+      town.workers -= n;
+      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: ${n} worker${n === 1 ? '' : 's'} lost in the mine.` });
+    }
+    return true;
+  }
+
+  /** Half the town's effort this round, if it has any unrest (Strike). The labour roll comes after the cards. */
+  function strike(t, card, fx, ctx) {
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town;
+      if (town.unrest < 1) { town.log.push({ round: t.round, kind: '', text: `${card.name}: no unrest in the town, so nobody walks out.` }); continue; }
+      town.modifiers.push({ mult: fx.value, roundsLeft: fx.rounds || 1, from: card.id });
+      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: the town works at ${Math.round(fx.value * 100)}% this round.` });
+    }
+    return true;
+  }
+
+  /**
+   * Half of what one warehouse holds. A town's stock is one pile, so what is "in"
+   * the warehouse is what would not fit without it: the pile above the rest of
+   * the town's room, up to the warehouse's own. The owner chooses what goes, so
+   * the table gives up the least valuable kilograms first.
+   */
+  function heist(t, card, fx, ctx) {
+    for (const k of ctx.hit) {
+      const town = t.seats[k].town, def = D.byId.building.get(fx.building);
+      if (!E.ownedBuilding(town, fx.building)) { town.log.push({ round: t.round, kind: '', text: `${card.name}: no ${def.name}, nothing to empty.` }); continue; }
+      if (watchtower(t, k, card)) continue;
+      const inside = Math.max(0, Math.min(def.storage, E.usedKg(town) - (E.capacity(town) - def.storage)));
+      let kg = inside * fx.value;
+      const order = Object.keys(town.stock).sort((a, b) => D.valueDensity(D.byId.commodity.get(a)) - D.valueDensity(D.byId.commodity.get(b)));
+      const gone = {};
+      for (const id of order) {
+        if (kg <= 0) break;
+        const c = D.byId.commodity.get(id);
+        const n = Math.min(town.stock[id], Math.ceil(kg / c.massKg));
+        town.stock[id] -= n; if (!town.stock[id]) delete town.stock[id];
+        gone[id] = n; kg -= n * c.massKg;
+      }
+      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: ${Object.entries(gone).map(([id, n]) => `${n} ${D.name('commodity', id)}`).join(', ') || 'nothing (the warehouse was empty)'} taken.` });
+    }
+    ctx.gap(ctx.drawerIndex, 'owner-choice', `${card.name} lets the owner choose what goes; the table took the least valuable kilograms first, and counted the warehouse as holding whatever would not fit without it.`);
+    return true;
+  }
+
+  /**
+   * Raiders at the leader's town (Law, Monsters and battle). One exchange: the
+   * defenders - the soldiers the town has - total their strength, gear and two
+   * blue dice (a palisade a third, best two kept); the raiders their strength and
+   * two red. Lower loses. If the town loses, it loses the card's fraction of
+   * everything in it, rounded down a stack at a time.
+   */
+  function raid(t, card, fx, ctx) {
+    const k = ctx.leader ? ctx.leader() : ctx.drawerIndex;
+    const town = t.seats[k].town;
+    const loss = (card.effects || []).find((x) => x.type === 'commodity-loss' && x.op === 'fraction');
+    if (watchtower(t, k, card)) return true;
+    const people = D.byId.people.get(town.peopleId);
+    const soldiers = (town.soldiers || []).reduce((n, x) => n + x.n, 0);
+    const res = E.battle(town, { strength: soldiers * ((people.strength && people.strength.base) || 0), extraDie: E.ownedBuilding(town, 'palisade') }, { strength: fx.strength });
+    if (res.wounded !== 'you') {
+      town.log.push({ round: t.round, kind: 'good', text: `${card.name}: ${soldiers} soldier${soldiers === 1 ? '' : 's'} hold the gate, ${res.yours} to ${res.theirs}.` });
+    } else {
+      const gone = {};
+      for (const [id, n] of Object.entries(town.stock)) { const q = Math.floor(n * loss.value); if (q) { town.stock[id] -= q; if (!town.stock[id]) delete town.stock[id]; gone[id] = q; } }
+      const coin = Math.floor(town.coin * loss.value); town.coin -= coin;
+      town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: the defence fails, ${res.yours} to ${res.theirs}. Lost ${Object.entries(gone).map(([id, n]) => `${n} ${D.name('commodity', id)}`).concat(coin ? [`${coin}${R.currency.symbol}`] : []).join(', ') || 'nothing'}.` });
+    }
+    ctx.gap(ctx.drawerIndex, 'defence', `${card.name}: Book I says each side "totals its figures"; the table counted the town's soldiers at their people's strength, and a town with none defended on its two dice alone. The leader was the highest score, ties to the drawer.`);
+    return true;
+  }
+
+  /** Camp fever: the drawer's trader on the road is the travelling party. */
+  function fever(t, card, fx, ctx) {
+    const town = t.seats[ctx.drawerIndex].town;
+    if (!town.trader || town.trader.at !== null) { ctx.note(`${card.name}: ${t.seats[ctx.drawerIndex].name} has nobody on the road.`); return true; }
+    town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: the trader wakes shivering.` });
+    ctx.gap(ctx.drawerIndex, 'health', `${card.name} does ${fx.value} damage; a trader is a worker and carries no health track, so the damage is not counted.`);
+    return true;
+  }
+
+  function partySlow(t, card, fx, ctx) {
+    const k = ctx.drawerIndex, town = t.seats[k].town;
+    if (!town.trader || town.trader.at !== null) return true;
+    t.holds.push({ kind: 'slow', value: fx.value, modes: null, terrain: null, rounds: fx.rounds || 1, places: null, seat: k, from: card.id });
+    town.log.push({ round: t.round, kind: 'bad', text: `${card.name}: the trader goes ${fx.value} as far for ${fx.rounds || 1} round.` });
+    return true;
+  }
+
   /** One tool of the named kind comes off the board (the alembic). */
   function breakTool(t, card, fx, ctx) {
     for (const k of ctx.hit) {
@@ -189,39 +314,61 @@
 
   /* ------------------------------------------------------------ offers */
 
-  const coinIn = (label) => { const m = /\((\d+) coin\)/.exec(label || ''); return m ? Number(m[1]) : 0; };
+  const coinIn = (text) => { const m = /(\d+) coin/.exec(text || ''); return m ? Number(m[1]) : 0; };
+
+  /**
+   * The branches of an offer. Most cards print them; an "accept or pass" card
+   * prints its terms as one sentence, and is given the two branches it means,
+   * Take it and Pass, with the terms on the first.
+   */
+  function branchesOf(card) {
+    const ch = (card.effects || []).find((fx) => fx.type === 'choice');
+    if (!ch) return null;
+    if (ch.branches) return ch.branches;
+    return [{ label: 'Take it', effects: [{ op: 'terms', text: ch.text }] }, { label: 'Pass', effects: [] }];
+  }
 
   /**
    * An offer card is laid in front of the drawer as a pending choice. It is
-   * answered with `choose <id> <n>` (n counts the branches from 1) before the
-   * round ends; one left unanswered lapses and nothing happens. Cards that
-   * are only "accept or pass" text, with no branches, are listed and not played.
+   * answered with `choose <id> <n> [what]` (n counts the branches from 1) before
+   * the round ends; one left unanswered lapses and nothing happens.
    */
   function offer(t, card, i, ctx) {
     state(t);
-    const ch = (card.effects || []).find((fx) => fx.type === 'choice' && fx.branches);
-    if (!ch) {
-      ctx.gap(i, 'offer', `${card.name} is an offer whose terms are only prose; the table lists it and does not play it.`);
-      return false;
-    }
+    const br = branchesOf(card);
+    if (!br) { ctx.gap(i, 'offer', `${card.name} is an offer with no choice on it; the table lists it and does not play it.`); return false; }
     const id = t.nextChoice++;
-    t.choices.push({ id, seat: i, card: card.id, round: t.round });
-    ctx.note(`${t.seats[i].name} may choose on ${card.name} (#${id}): ${ch.branches.map((b, k) => `${k + 1} ${b.label}`).join(' or ')}. Answer: ${t.seats[i].name} choose ${id} <n>.`);
+    t.choices.push({ id, seat: i, card: card.id, round: t.round, reach: ctx.reach || [t.seats[i].place] });
+    ctx.note(`${t.seats[i].name} may choose on ${card.name} (#${id}): ${br.map((b, k) => `${k + 1} ${b.label}`).join(' or ')}.`);
     return true;
   }
 
-  /** Answer a pending choice. Returns true if it was settled (even by a refusal that costs something). */
-  function choose(t, i, id, pick, bad) {
+  const potions = () => (D.raw.items.items || []).filter((x) => x.class === 'potion');
+
+  /**
+   * Answer a pending choice. `what` is the branch's own detail where it has one:
+   * the potions a wizard's trade takes (ids, comma-separated) or the mead and
+   * ale a mead run sells (a number of each, default all). Returns true if the
+   * choice was settled.
+   */
+  function choose(t, i, id, pick, bad, what) {
     state(t);
     const town = t.seats[i].town, r = t.round;
     const k = t.choices.findIndex((c) => c.id === id && c.seat === i);
     if (k < 0) return bad(town, r, `No choice #${id} is waiting for ${t.seats[i].name}.`);
-    const card = D.raw.events.cards.find((c) => c.id === t.choices[k].card);
-    const ch = card.effects.find((fx) => fx.type === 'choice');
-    const b = ch.branches[Number(pick) - 1];
-    if (!b) return bad(town, r, `${card.name} has ${ch.branches.length} branches; pick 1 to ${ch.branches.length}.`);
-    const cost = coinIn(b.label);
-    if (cost && town.coin < cost) return bad(town, r, `${b.label} needs ${cost}${R.currency.symbol}.`);
+    const pending = t.choices[k];
+    const card = D.raw.events.cards.find((c) => c.id === pending.card);
+    const br = branchesOf(card);
+    const b = br[Number(pick) - 1];
+    if (!b) return bad(town, r, `${card.name} has ${br.length} choices; pick 1 to ${br.length}.`);
+    const terms = b.effects.find((fx) => fx.op === 'terms');
+    const cost = coinIn(terms ? terms.text.split(':')[0] : b.label);
+    if (cost && town.coin < cost) return bad(town, r, `${terms ? card.name : b.label} needs ${cost}${R.currency.symbol}.`);
+    /* What a branch needs before anything is paid. */
+    if (card.id === 'wandering-wizard' && Number(pick) === 1 && !(town.stock['mana-crystal'] > 0)) return bad(town, r, 'The wizard wants a mana crystal, and the town holds none.');
+    if (terms && card.id === 'aerial-post' && !town.vehicles.includes('airship')) return bad(town, r, 'Aerial Post is for a town that owns an airship, and this one does not.');
+    if (terms && card.id === 'letter-of-marque' && !town.vehicles.includes('ship')) return bad(town, r, 'A letter of marque is for a town with a ship, and this one has none.');
+
     const out = [];
     for (const fx of b.effects) {
       if (fx.op === 'sell-at-premium') {
@@ -235,7 +382,7 @@
         out.push(`sold ${sold.length} unit${sold.length === 1 ? '' : 's'} for ${gain}${R.currency.symbol}, dearest first`);
       } else if (fx.type === 'unrest' && fx.op === 'add') { E.raiseUnrest(town, fx.value); out.push(`+${fx.value} unrest`); }
       else if (fx.op === 'add-soldier') {
-        town.soldiers = (town.soldiers || []).concat([{ n: fx.value, rounds: fx.rounds }]);
+        town.soldiers = (town.soldiers || []).concat([{ n: fx.value, rounds: fx.rounds, from: card.id }]);
         out.push(`${fx.value} soldiers for ${fx.rounds} rounds`);
       } else if (fx.op === 'add' && fx.type === 'population') {
         const beds = town.buildings.reduce((n, x) => n + ((D.byId.building.get(x.id) || {}).housing || 0), 0);
@@ -244,14 +391,52 @@
         else out.push('no room or under 4 food, so they move on; nothing happens');
       } else if (fx.op === 'train-specialist') {
         const prof = (D.professions || [])[0];
-        if (town.workers < 2 || !prof) { out.push('no worker to spare; nothing happens'); }
+        if (town.workers < 2 || !prof) out.push('no worker to spare; nothing happens');
         else { town.specialists.push(prof.id); out.push(`a worker becomes a ${prof.name}`); }
-      } else { out.push(`"${fx.text}" is not played by the table`); }
+      } else if (fx.op === 'grant-potion') {
+        const list = potions();
+        const want = (what || '').split(',').filter(Boolean);
+        const got = (want.length ? want : list.slice(0, fx.value).map((x) => x.id)).slice(0, fx.value).filter((id) => list.some((x) => x.id === id));
+        town.stock['mana-crystal'] -= 1; if (!town.stock['mana-crystal']) delete town.stock['mana-crystal'];
+        town.items = (town.items || []).concat(got);
+        out.push(`gave a mana crystal for ${got.map((id) => D.name('item', id)).join(' and ')}`);
+      } else if (fx.op === 'terms') {
+        out.push(takeTerms(t, i, card, pending, what));
+      } else out.push(`"${fx.text}" is not played by the table`);
     }
     town.coin -= cost;
     t.choices.splice(k, 1);
     town.log.push({ round: r, kind: 'good', text: `${card.name}: ${b.label}${cost ? ` (paid ${cost}${R.currency.symbol})` : ''}${out.length ? ' - ' + out.join('; ') : ''}.` });
     return true;
+  }
+
+  /** The terms of an "accept or pass" card, taken. */
+  function takeTerms(t, i, card, pending, what) {
+    const town = t.seats[i].town;
+    if (card.id === 'mead-run') {
+      const market = t.markets[t.seats[i].place];
+      let gain = 0;
+      const sold = [];
+      for (const id of ['mead', 'ale']) {
+        const n = Math.min(town.stock[id] || 0, what ? Number(what) : Infinity);
+        if (!n) continue;
+        const each = 2 * Math.max(1, Math.round(valueOf(id) * R.market.priceBands[market.bands[id] ?? R.market.startingBandIndex]));
+        town.stock[id] -= n; if (!town.stock[id]) delete town.stock[id];
+        market.stock[id] = (market.stock[id] || 0) + n;
+        gain += n * each; sold.push(`${n} ${D.name('commodity', id)} at ${each}${R.currency.symbol}`);
+      }
+      town.coin += gain;
+      const after = (card.effects || []).find((fx) => fx.type === 'price' && fx.op === 'band');
+      if (after) E.shiftBand({ market }, after.family, after.value, after.rounds);
+      return `${sold.join(', ') || 'nothing to sell'}${gain ? `, ${gain}${R.currency.symbol}` : ''}; then drink falls a band at ${t.seats[i].place}`;
+    }
+    if (card.id === 'green-man') {
+      const uid = town.buildings.reduce((n, b) => Math.max(n, b.uid || 0), 0) + 1;
+      town.buildings.push({ uid, id: 'inn' });
+      t.gaps.push({ round: t.round, seat: i, kind: 'route-tile', text: 'Green Man places the inn on a road or route tile; the table has no tiles on a route, so the inn stands in the town.' });
+      return 'an inn, free of build cost and time';
+    }
+    return `"${card.name}" is taken, and its terms are not yet played by the table`;
   }
 
   /** End of round: a choice not answered lapses. */
@@ -274,17 +459,21 @@
   }
 
   /** The fraction of a day leg a trader makes tonight, 1 unless a hold slows them. */
-  function paceTonight(t, modeId, route) {
+  function paceTonight(t, modeId, route, seat) {
     state(t);
-    const h = t.holds.find((x) => x.kind === 'slow' && (!x.modes || x.modes.includes(modeId)));
+    const h = t.holds.find((x) => x.kind === 'slow' && (x.seat === undefined || x.seat === seat) && (!x.modes || x.modes.includes(modeId)));
     return h ? h.value : 1;
   }
 
-  /** Tolls in force on entering or leaving a place by a road mode. */
-  function tollFor(t, route, load) {
+  /**
+   * A card's toll in force at one place, on a load: every cargo token pays it,
+   * once leaving the place and once entering it (R-76). The gate a trader
+   * passes is the place itself, so this asks about one place, never a route.
+   */
+  function tollFor(t, place, load) {
     state(t);
     const units = Object.values(load).reduce((n, q) => n + q, 0);
-    return t.tolls.filter((x) => route.between.includes(x.place)).reduce((n, x) => n + x.value * units, 0);
+    return t.tolls.filter((x) => x.place === place).reduce((n, x) => n + x.value * units, 0);
   }
 
   /** End of night: every hold and toll has one round fewer. */

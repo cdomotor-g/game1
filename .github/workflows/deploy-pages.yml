@@ -86,6 +86,15 @@ jobs:
           fi
           echo "docs/data/bundle.js is up to date with data/*.json"
 
+      # The table plays the event cards and the clock off the same bundle: every
+      # card the table plays, and standing orders, catch-up and the safety net,
+      # checked against what their own text and data/clock.json say.
+      - name: Check the table's event cards
+        run: node tools/check-table-events.mjs
+
+      - name: Check the clock
+        run: node tools/check-clock.mjs
+
       # The dependency graph the annex prints and the explorer's Graph tab draws
       # live: nodes from data/graph.json, arrows computed from the manifest's own
       # reference checks, laid out deterministically so this rebuild is

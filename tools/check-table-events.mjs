@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/table.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js']) {
   new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`)
     .call(shim, shim, undefined, shim.UI, shim.Engine, shim.GameData, shim.Table, shim.TableEvents);
 }
@@ -74,9 +74,10 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
 { // a toll on a place is paid on the cargo
   const t = fresh();
   TE.resolve(t, card('new-tolls'), ctxFor(t, { hit: [0], reach: ['vale'] }));
-  check('a toll is charged on each token', TE.tollFor(t, route, { grain: 2 }) === 2 * card('new-tolls').effects[0].value);
+  check('a toll is charged on each token', TE.tollFor(t, 'vale', { grain: 2 }) === 2 * card('new-tolls').effects[0].value);
+  check('and is not charged at the other end', TE.tollFor(t, 'harbour', { grain: 2 }) === 0);
   for (let k = 0; k < 3; k++) TE.ageHolds(t);
-  check('and ends after its rounds', TE.tollFor(t, route, { grain: 2 }) === 0);
+  check('and ends after its rounds', TE.tollFor(t, 'vale', { grain: 2 }) === 0);
 }
 { // a laid road costs the ground's multiple and pays its owner
   const t = fresh();
@@ -117,6 +118,98 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   check('curdled brew empties the herbs', !town.stock['arcane-herb']);
   TE.resolve(t, card('press-gang'), ctxFor(t));
   check('press gang takes workers and adds unrest', town.workers === Math.max(1, w - 2) && town.unrest >= 1, `${w}->${town.workers}`);
+}
+
+{ // R-76: a toll card turned while the trader is on the road is paid on the way in, out of the pack
+  const t = fresh();
+  trader(t, 0, 'porter', { grain: 2 }, 3);
+  t.seats[0].town.trader.legsLeft = 1;
+  TE.resolve(t, card('new-tolls'), ctxFor(t, { hit: [1], reach: ['harbour'] }));
+  T.callTime(t);
+  const tr = t.seats[0].town.trader, owed = 2 * card('new-tolls').effects[0].value;
+  check('entering a tolled place pays the toll out of the pack', tr && tr.at === 'harbour' && tr.pack.coin === 0, JSON.stringify(tr && tr.pack));
+  check('and what the pack could not pay was owed and settled at Feeding', t.seats[0].town.log.some((l) => /Toll owed at a gate: paid/.test(l.text) && l.text.includes(`of ${owed - 3}`)));
+}
+{ // R-78: moon blossom is a night-leg job, and the twin plays none
+  const t = fresh();
+  const job = E.jobs(t.seats[0].town).find((j) => j.recipe.id === 'pick-moon-blossom');
+  check('moon blossom is refused in the day', !job.runnable && job.blockers.some((b) => /night leg/.test(b)));
+}
+{ // a place's ground: the harbour fells no timber and quarries no stone
+  const t = fresh();
+  const jobs = E.jobs(t.seats[1].town), vale = E.jobs(t.seats[0].town);
+  const blocked = (js, id) => js.find((j) => j.recipe.id === id).blockers.some((b) => /needs/.test(b));
+  check('the harbour has no forest to fell', blocked(jobs, 'fell-timber') && !blocked(vale, 'fell-timber'));
+  check('and no hill to quarry', blocked(jobs, 'gather-stone'));
+}
+{ // strike halves the labour roll of a town with unrest, and only that
+  const t = fresh(); const town = t.seats[0].town;
+  town.unrest = 0; TE.resolve(t, card('strike'), ctxFor(t));
+  check('no unrest, no strike', !town.modifiers.some((m) => m.mult));
+  town.unrest = 1; TE.resolve(t, card('strike'), ctxFor(t));
+  const roll = () => { E.labourRoll(town); return town.effort; };
+  const dice = town.dice;
+  const got = roll();
+  check('a strike halves the hours, the odd one lost', got === Math.floor(town.dice.reduce((n, d) => n + d.value, 0) / 2), `${got}`);
+  check('for one round', !town.modifiers.some((m) => m.mult));
+}
+{ // mine collapse stops the mine's jobs and is gone after its rounds
+  const t = fresh(); const town = t.seats[0].town;
+  TE.resolve(t, card('mine-collapse'), ctxFor(t));
+  check('no mine, no collapse', !(town.halted || []).length);
+  town.buildings.push({ uid: 99, id: 'mine' }); const w = town.workers;
+  TE.resolve(t, card('mine-collapse'), ctxFor(t));
+  const mining = E.jobs(town).filter((j) => (j.recipe.site || {}).building === 'mine');
+  check('a collapsed mine runs no job', mining.length && mining.every((j) => j.blockers.some((b) => /stopped/.test(b))));
+  check('and a worker is lost', town.workers === Math.max(1, w - 1));
+  E.closeRound(town); E.closeRound(town);
+  check('and it runs again after two rounds', !(town.halted || []).length);
+}
+{ // warehouse heist: half of what the warehouse holds, cheapest first, and a watchtower stops it once
+  const t = fresh(); const town = t.seats[0].town;
+  town.buildings.push({ uid: 98, id: 'warehouse' });
+  town.stock = { stone: 200, grain: 30 };
+  const kg0 = E.usedKg(town);
+  TE.resolve(t, card('warehouse-heist'), ctxFor(t));
+  check('a heist takes from a full warehouse', E.usedKg(town) < kg0, `${kg0} -> ${E.usedKg(town)} kg`);
+  town.buildings.push({ uid: 97, id: 'watchtower' });
+  const kg1 = E.usedKg(town);
+  TE.resolve(t, card('warehouse-heist'), ctxFor(t));
+  check('a watchtower cancels the next one', E.usedKg(town) === kg1 && town.watchtowerSpent);
+}
+{ // raiders: the leader's town defends on its soldiers; a lost defence costs a quarter
+  let lost = 0, held = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const t = T.newTable({ seed, seats: [{ peopleId: 'human', place: 'vale' }, { peopleId: 'human', place: 'harbour' }] });
+    const town = t.seats[0].town; town.stock = { grain: 20 }; town.coin = 40;
+    TE.resolve(t, card('raiders'), ctxFor(t, { leader: () => 0 }));
+    if (town.stock.grain === 15 && town.coin === 30) lost++; else if (town.stock.grain === 20) held++;
+  }
+  check('raiders against no soldiers sometimes win and take a quarter', lost > 0 && lost + held === 40, `${lost} lost, ${held} held`);
+}
+{ // camp fever slows the drawer's own trader, and nobody else's
+  const t = fresh();
+  trader(t, 0, 'porter', { grain: 1 });
+  TE.resolve(t, card('camp-fever'), ctxFor(t));
+  check('camp fever slows that trader', TE.paceTonight(t, 'porter', route, 0) === 0.5 && TE.paceTonight(t, 'porter', route, 1) === 1);
+}
+{ // the prose offers: mead run sells at double; aerial post needs an airship; green man is an inn
+  const t = fresh(); const town = t.seats[0].town;
+  const bad = (tw, r, text) => { tw.log.push({ round: r, kind: 'bad', text }); return false; };
+  town.stock = { mead: 2 }; town.coin = 100;
+  TE.offer(t, card('mead-run'), 0, ctxFor(t));
+  const id = t.choices[0].id;
+  const c0 = town.coin, each = 2 * E.priceOf(town, 'mead').base;
+  check('mead run sells mead at twice the board', TE.choose(t, 0, id, 1, bad) && !town.stock.mead && town.coin - c0 === 2 * each, `${town.coin - c0} for 2 at ${each}`);
+  TE.offer(t, card('aerial-post'), 0, ctxFor(t));
+  check('aerial post is refused without an airship', TE.choose(t, 0, t.choices[0].id, 1, bad) === false);
+  TE.choose(t, 0, t.choices[0].id, 2, bad);
+  TE.offer(t, card('green-man'), 0, ctxFor(t));
+  const c1 = town.coin;
+  check('green man buys an inn for 70 coin', TE.choose(t, 0, t.choices[0].id, 1, bad) && E.ownedBuilding(town, 'inn') && town.coin === c1 - 70);
+  town.stock = { 'mana-crystal': 1 };
+  TE.offer(t, card('wandering-wizard'), 0, ctxFor(t));
+  check('the wizard trades a crystal for two potions', TE.choose(t, 0, t.choices[0].id, 1, bad) && town.items.length === 2 && !town.stock['mana-crystal']);
 }
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

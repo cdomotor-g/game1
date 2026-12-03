@@ -1499,8 +1499,20 @@ console.log(`\n${counts}`);
       if (!r.ground.length) errors.push(`places: route ${r.id} has no ground to cross, so no journey would take any time`);
     }
     for (const p of pl.places) if (!pl.routes.some((r) => r.between.includes(p.id)) && pl.places.length > 1) errors.push(`places: ${p.id} is joined to nothing`);
+    /* A place's ground is terrain.json's terrains and waters and deposits.json's deposits, by id. */
+    const ter = readJson('terrain.json'), dep = readJson('deposits.json');
+    const terIds = new Set((ter?.terrains ?? []).map((x) => x.id));
+    const depIds = new Set((dep?.deposits ?? []).map((x) => x.id));
+    for (const p of pl.places) {
+      if (!p.ground) continue;
+      for (const x of p.ground.terrain ?? []) if (!terIds.has(x)) errors.push(`places: ${p.id} stands on terrain "${x}", which terrain.json does not have`);
+      for (const x of p.ground.waters ?? []) if (!terIds.has(x)) errors.push(`places: ${p.id} has water "${x}", which terrain.json does not have`);
+      for (const x of p.ground.deposits ?? []) if (!depIds.has(x)) errors.push(`places: ${p.id} has deposit "${x}", which deposits.json does not have`);
+      if (!(p.ground.terrain ?? []).length) errors.push(`places: ${p.id} gives a ground with no terrain, so its town could do nothing`);
+    }
   }
   if (ck && !(Number.isFinite(ck.dayMinutes) && ck.dayMinutes > 0)) errors.push('clock: dayMinutes must be a positive number');
+  if (ck && ck.safetyNet && !(Number.isInteger(ck.safetyNet.quietAfterDays) && ck.safetyNet.quietAfterDays >= 1)) errors.push('clock: safetyNet.quietAfterDays must be a whole number of days, at least 1');
 }
 
 console.log(`${errors.length} error(s), ${warnings.length} warning(s)`);

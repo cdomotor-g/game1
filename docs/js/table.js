@@ -31,6 +31,7 @@
   const R = D.rules;
   const E = global.Engine;
   const TE = global.TableEvents;
+  const C = global.Clock;
 
   /* The engine's own dice, reached through a town it deals for us. One stream
      for the whole table, so the seed replays everything at once. */
@@ -88,13 +89,17 @@
     list.forEach((s, i) => {
       const place = s.place || places[0].id;
       if (!t.markets[place]) throw new Error(`no such place: ${place}`);
-      const town = E.newGame({ peopleId: s.peopleId || 'human', seed, rng, market: t.markets[place] });
+      const pdef = places.find((x) => x.id === place);
+      const town = E.newGame({ peopleId: s.peopleId || 'human', seed, rng, market: t.markets[place], ground: pdef && pdef.ground });
       town.place = place;
       town.trader = null;
       town.vehicles = [];
       town.log.length = 0;
       town.onGap = (kind, text) => gap(t, i, kind, text);
-      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false });
+      /* orders: what the town does while its player is away (docs/js/clock.js);
+         away: the player has said they are gone; quiet: the safety net has
+         stopped the town; idle: days running with no move by its player. */
+      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false });
     });
 
     const where = [...new Set(t.seats.map((x) => x.place))];
@@ -119,21 +124,28 @@
   /** Phases 1 and 2: the event cards in turn order, then every town's labour roll. */
   function beginRound(t) {
     t.round += 1;
-    for (const s of t.seats) { E.openRound(s.town); s.done = false; }
+    for (const s of t.seats) { E.openRound(s.town); s.done = false; s.live = false; }
     t.phase = 'events';
 
     /* P-21: weather comes once a round. The first player's card resolves as
        printed; any later player's global card is laid on the discard pile
        unresolved and another is turned. The late-game second card is the first
        player's own, and it resolves whatever it is. */
-    const order = turnOrder(t);
+    /* A quiet town (the safety net, data/clock.json) turns no card and rolls no labour. */
+    const order = turnOrder(t).filter((i) => !t.seats[i].quiet);
     order.forEach((i, k) => turnCard(t, i, { keepGlobal: k === 0 }));
     const late = D.raw.events && D.raw.events.deck && D.raw.events.deck.lateGame;
-    if (late && t.round >= late.round) turnCard(t, t.first, { keepGlobal: true });
+    if (late && t.round >= late.round && order.length) turnCard(t, order[0], { keepGlobal: true });
 
-    for (const s of t.seats) E.labourRoll(s.town);
+    for (const s of t.seats) {
+      if (s.quiet) { s.done = true; s.town.dice = []; s.town.effort = 0; continue; }
+      E.labourRoll(s.town);
+    }
     t.phase = 'actions';
+    /* A seat whose player is away plays its standing orders and is done for the day. */
+    for (const [i, s] of t.seats.entries()) if (s.away && !s.quiet) { C.runOrders(t, i); s.done = true; s.town.log.push({ round: t.round, kind: '', text: `Away: standing orders played, ${E.remainingEffort(s.town)}h unspent.` }); }
     t.turn = t.first;
+    if (t.mode === 'turns' && t.seats[t.turn].done) { const next = turnOrder(t).find((k) => !t.seats[k].done); if (next !== undefined) t.turn = next; }
   }
 
   /** Seat indices from the first player, going left. */
@@ -180,15 +192,16 @@
       reach = [pick];
       gap(t, i, 'region', `${card.name} is local. Book I does not say what a region is; a place was taken for one and ${seated.length === 1 ? 'there was only one to roll' : `rolled: ${pick}`}.`);
     }
+    hit = hit.filter((k) => !t.seats[k].quiet);
     if (card.scope === 'offer') {
-      TE.offer(t, card, i, { note: (x) => note(t, x), gap: (seat, kind, text) => gap(t, seat, kind, text) });
+      TE.offer(t, card, i, { reach, note: (x) => note(t, x), gap: (seat, kind, text) => gap(t, seat, kind, text) });
       return;
     }
     const applied = (fx) => (fx.type === 'effort' && (fx.target === 'all-workers' || fx.target === 'workers-on-terrain')) ||
       (fx.type === 'crop' && (fx.op === 'advance' || fx.op === 'pause')) || (fx.type === 'price' && fx.op === 'shift' && fx.family) ||
       (fx.type === 'commodity-loss' && fx.op === 'coin-per-building');
     const handled = TE.resolve(t, card, {
-      drawerIndex: i, hit, reach, note: (x) => note(t, x), gap: (seat, kind, text) => gap(t, seat, kind, text),
+      drawerIndex: i, hit, reach, note: (x) => note(t, x), gap: (seat, kind, text) => gap(t, seat, kind, text), leader: () => leader(t),
     });
     const skipped = (card.effects || []).filter((fx) => !applied(fx) && !handled.includes(fx));
     if (skipped.length) {
@@ -210,10 +223,11 @@
   function leader(t) {
     let best = null;
     for (const i of turnOrder(t)) {
+      if (t.seats[i].quiet) continue;
       const sc = E.score(t.seats[i].town).total;
       if (best === null || sc > best.sc) best = { i, sc };
     }
-    return best.i;
+    return best ? best.i : t.first;
   }
 
   /* ------------------------------------------------------------ the day */
@@ -249,9 +263,23 @@
    *   pass                done for this round
    */
   function act(t, i, action) {
-    const why = (action.kind === 'accept' || action.kind === 'decline') ? acceptBlocker(t, i) : cannotAct(t, i);
+    /* Any move is the player at the table: it wakes a quiet town (which then rolls
+       this morning's labour), brings an away player back unless the move is to
+       leave again, and resets the days the safety net is counting. */
+    const seat = t.seats[i];
+    if (seat && t.phase === 'actions' && seat.quiet) {
+      seat.quiet = false; seat.done = false;
+      E.labourRoll(seat.town);
+      seat.town.log.push({ round: t.round, kind: 'good', text: 'Back: the town wakes and goes to work.' });
+    }
+    if (seat && t.phase === 'actions' && seat.away && action.kind !== 'away' && action.kind !== 'orders') {
+      seat.away = false;
+      if (seat.done && !seat.town.log.some((l) => l.round === t.round && /^Passed/.test(l.text))) seat.done = false;
+    }
+    const why = (action.kind === 'accept' || action.kind === 'decline' || action.kind === 'orders') ? acceptBlocker(t, i) : cannotAct(t, i);
     if (why) return { ok: false, lines: [why] };
-    const town = t.seats[i].town;
+    seat.live = true; seat.idle = 0;
+    const town = seat.town;
     const before = town.log.length;
     let ok = false;
     switch (action.kind) {
@@ -272,7 +300,9 @@
       case 'offer': ok = makeOffer(t, i, action); break;
       case 'accept': ok = settleOffer(t, i, Number(action.offer), true); break;
       case 'decline': ok = settleOffer(t, i, Number(action.offer), false); break;
-      case 'choose': ok = TE.choose(t, i, Number(action.id), action.pick, bad); break;
+      case 'choose': ok = TE.choose(t, i, Number(action.id), action.pick, bad, action.what); break;
+      case 'orders': ok = C.setOrders(t, i, action); break;
+      case 'away': ok = goAway(t, i); break;
       case 'pass': ok = pass(t, i); break;
       default: town.log.push({ round: t.round, kind: 'bad', text: `Unknown action "${action.kind}".` });
     }
@@ -356,6 +386,60 @@
     }
     if (t.seats.every((x) => x.done)) night(t);
     return true;
+  }
+
+  /**
+   * The player says they are going: the town plays its standing orders from
+   * tomorrow, and they are done for today. Any later move brings them back.
+   */
+  function goAway(t, i) {
+    const s = t.seats[i];
+    s.away = true;
+    s.town.log.push({ round: t.round, kind: '', text: s.orders ? 'Away from tomorrow: the town runs on its standing orders.' : 'Away from tomorrow, with no standing orders: the town will do nothing but eat.' });
+    if (!s.done) pass(t, i);
+    return true;
+  }
+
+  /**
+   * Days go by with nobody at the table - the catch-up a server makes when a
+   * game is opened after a gap, one day at a time, every town together. Each
+   * day every seat still to move plays its standing orders and passes, and night
+   * falls. Stops early if every town has gone quiet: then no day turns at all.
+   * Returns the number of days that turned.
+   */
+  function wait(t, days) {
+    let n = 0;
+    for (; n < days; n++) {
+      if (t.phase !== 'actions') break;
+      if (t.seats.every((s) => s.quiet)) { note(t, 'Every town is quiet: no day turns until somebody comes back.'); break; }
+      for (const [i, s] of t.seats.entries()) {
+        if (s.done) continue;
+        C.runOrders(t, i);
+        s.done = true;
+        s.town.log.push({ round: t.round, kind: '', text: `Nobody at the table: ${s.orders ? 'standing orders played' : 'no standing orders'}, ${E.remainingEffort(s.town)}h unspent.` });
+      }
+      night(t);
+    }
+    return n;
+  }
+
+  /**
+   * Soldiers hired for a spell (Mercenaries for Hire) eat like anyone else and
+   * leave when their rounds are up, or the night the town cannot feed them.
+   */
+  function soldiersNight(t, s) {
+    const town = s.town;
+    if (!(town.soldiers || []).length) return;
+    const food = R.population.foodPerWorkerPerRound, meal = 'grain';
+    for (const band of town.soldiers) {
+      const need = band.n * food;
+      if ((town.stock[meal] || 0) >= need) { town.stock[meal] -= need; if (!town.stock[meal]) delete town.stock[meal]; }
+      else { band.rounds = 0; town.log.push({ round: t.round, kind: 'bad', text: `${band.n} soldiers go unfed and leave.` }); continue; }
+      band.rounds -= 1;
+      if (band.rounds <= 0) town.log.push({ round: t.round, kind: '', text: `${band.n} hired soldiers have served their rounds and leave.` });
+    }
+    town.soldiers = town.soldiers.filter((b) => b.rounds > 0);
+    gap(t, s === t.seats[0] ? 0 : t.seats.indexOf(s), 'soldier-food', 'A soldier "eats 1 food per round"; the table fed hired soldiers grain, before the town ate.');
   }
 
   /** The hourglass has run out: every seat that has not passed, passes now. */
@@ -461,8 +545,10 @@
     const price = mode.buyCost && !owns ? mode.buyCost : 0;
     if (price && town.coin < price + coin) return bad(town, r, `A ${mode.name} costs ${price}${R.currency.symbol} to buy.`);
     const hours = 1 + (mode.effortToLoad || 0);
-    /* A toll an event card put on a place is paid at the gate, on the cargo, out of the town's own purse. */
-    const gate = TE.tollFor(t, route, load);
+    /* A toll an event card put on a place is paid at the gate, on the cargo,
+       out of the town's own purse - here the toll for LEAVING this place. The
+       one for entering the far place is paid there, out of the pack (R-76). */
+    const gate = TE.tollFor(t, s.place, load);
     if (gate && coin + price + gate > town.coin) return bad(town, r, `There is a toll of ${gate}${R.currency.symbol} on this cargo and you cannot pay it.`);
     if (!E.spendHours(town, hours)) return false;
     town.coin -= gate;
@@ -487,6 +573,8 @@
     if (stop) return bad(town, t.round, `Your trader cannot set off: ${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
     const plan = planLegs(tr.route, tr.mode, from, TE.roadsOf(t, tr.route));
     const legs = plan.length;
+    /* Leaving the far place by road pays any card's toll there, out of the pack (R-76). */
+    cardToll(t, i, tr, from, 'leaving');
     /* The food for the way home was packed with the way out, so the trader needs nothing more to start. */
     tr.legsLeft = legs; tr.plan = plan; tr.progress = 0; tr.to = s.place; tr.from = from; tr.at = null;
     town.log.push({ round: t.round, kind: '', text: `Trader sets off home: ${legs} day${legs === 1 ? '' : 's'}.` });
@@ -525,6 +613,20 @@
   const mode_capacity = (tr) => transportMode(tr.mode).capacity;
 
   /**
+   * A card's toll on a trader at a gate (New Tolls: "to enter or leave"), paid
+   * out of the pack. What the pack cannot pay is owed under P-27 and settled by
+   * the town at Feeding - owed to nobody, since a card's toll has no owner.
+   */
+  function cardToll(t, i, tr, place, way) {
+    const owed = TE.tollFor(t, place, tr.pack.stock);
+    if (!owed) return;
+    const town = t.seats[i].town, paid = Math.min(owed, tr.pack.coin);
+    tr.pack.coin -= paid;
+    town.log.push({ round: t.round, kind: 'bad', text: `Toll ${way} ${place}: ${paid}${R.currency.symbol}${paid < owed ? ` of ${owed}${R.currency.symbol} (the pack ran out of coin; the rest is owed)` : ''}.` });
+    if (paid < owed) (town.tollDebts = town.tollDebts || []).push({ owner: null, coin: owed - paid });
+  }
+
+  /**
    * Night, before the Production Tick: every trader on the road goes a day leg
    * and may arrive. Arriving at the far place leaves them standing there for
    * the morning; arriving home unloads into the stockpile - which is where
@@ -534,11 +636,11 @@
   function travelNight(t) {
     for (const [i, s] of t.seats.entries()) {
       const town = s.town, tr = town.trader;
-      if (!tr || tr.at !== null) continue;
+      if (s.quiet || !tr || tr.at !== null) continue;
       const route = D.raw.places.routes.find((x) => x.id === tr.route);
       const stop = TE.stoppedBy(t, tr.mode, route);
       if (stop) { town.log.push({ round: t.round, kind: 'bad', text: `Trader held on the road to ${tr.to} by ${stop.from}: no leg tonight.` }); continue; }
-      tr.progress = (tr.progress || 0) + TE.paceTonight(t, tr.mode, route);
+      tr.progress = (tr.progress || 0) + TE.paceTonight(t, tr.mode, route, i);
       if (tr.progress < 1) { town.log.push({ round: t.round, kind: 'bad', text: `Trader slowed on the road to ${tr.to}: half a leg tonight.` }); continue; }
       tr.progress = 0;
       const hexes = (tr.plan || [])[tr.plan.length - tr.legsLeft] || [];
@@ -550,6 +652,8 @@
       }
       tr.legsLeft -= 1;
       if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `Trader on the road to ${tr.to}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
+      /* The last leg enters the place: a card's toll there is paid on the way in (R-76). */
+      cardToll(t, i, tr, tr.to, 'entering');
       if (tr.to !== s.place) { tr.at = tr.to; town.log.push({ round: t.round, kind: 'good', text: `Trader reaches ${tr.to}.` }); continue; }
       for (const [k, n] of Object.entries(tr.pack.stock)) town.stock[k] = (town.stock[k] || 0) + n;
       for (const p of tr.packaging) town.stock[p.commodity] = (town.stock[p.commodity] || 0) + p.qty;
@@ -571,11 +675,12 @@
     for (const d of debts) {
       const paid = Math.min(d.coin, Math.max(0, town.coin));
       town.coin -= paid;
-      t.seats[d.owner].town.coin += paid;
+      const to = d.owner === null ? null : t.seats[d.owner];
+      if (to) to.town.coin += paid;
       const unrest = Math.floor((d.coin - paid) / per);
       town.unrest += unrest;
-      town.log.push({ round: t.round, kind: 'bad', text: `Road toll owed to ${t.seats[d.owner].name}: paid ${paid}${R.currency.symbol} of ${d.coin}${R.currency.symbol}${unrest ? `; ${unrest} unrest for the rest` : ''}.` });
-      if (paid) t.seats[d.owner].town.log.push({ round: t.round, kind: 'good', text: `${paid}${R.currency.symbol} road toll owed by ${s.name}'s town, paid.` });
+      town.log.push({ round: t.round, kind: 'bad', text: `Toll owed${to ? ` to ${to.name}` : ' at a gate'}: paid ${paid}${R.currency.symbol} of ${d.coin}${R.currency.symbol}${unrest ? `; ${unrest} unrest for the rest` : ''}.` });
+      if (paid && to) to.town.log.push({ round: t.round, kind: 'good', text: `${paid}${R.currency.symbol} road toll owed by ${s.name}'s town, paid.` });
     }
     town.tollDebts = [];
   }
@@ -593,9 +698,12 @@
   function night(t) {
     t.phase = 'night';
     travelNight(t);
-    for (const s of t.seats) E.productionTick(s.town);
-    for (const s of t.seats) settleTollDebts(t, s);
-    for (const s of t.seats) E.feedingPhase(s.town);
+    /* A quiet town ticks nothing, eats nothing, spoils nothing and pays nothing (the safety net). */
+    const awake = t.seats.filter((s) => !s.quiet);
+    for (const s of awake) E.productionTick(s.town);
+    for (const s of awake) settleTollDebts(t, s);
+    for (const s of awake) soldiersNight(t, s);
+    for (const s of awake) E.feedingPhase(s.town);
     for (const place of Object.keys(t.markets)) {
       const roller = { market: t.markets[place], rng: t.rng, stock: {}, log: [], round: t.round };
       E.rollMarket(roller);
@@ -606,6 +714,7 @@
       for (const sh of E.ageMarket(t.markets[place])) note(t, `A shove on the market at ${place} has run its rounds and comes back.`);
     }
     TE.ageHolds(t);
+    C.nightfall(t);
     for (const c of TE.lapseChoices(t)) note(t, `Choice #${c.id} (${c.card}) was not answered and lapsed.`);
     t.offers = [];
     t.first = (t.first + 1) % t.seats.length;
@@ -623,5 +732,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { newTable, act, pass, callTime, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { newTable, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

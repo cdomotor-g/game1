@@ -78,9 +78,12 @@
          about, so it counts them at home every round, which is the dearer case. */
       heroAtHome: true,
       unrest: 0,
-      terrain: STARTING_TERRAIN.slice(),
-      waters: STARTING_WATERS.slice(),
-      deposits: STARTING_DEPOSITS.slice(),
+      /* A place may say what ground its town stands on (data/places.json
+         `ground`); a town on its own, or at a place that says nothing, gets the
+         common start. */
+      terrain: (opts.ground && opts.ground.terrain || STARTING_TERRAIN).slice(),
+      waters: (opts.ground && opts.ground.waters || STARTING_WATERS).slice(),
+      deposits: (opts.ground && opts.ground.deposits || STARTING_DEPOSITS).slice(),
       // Deliberately under the starting storage cap — a town that begins in
       // overflow just bleeds goods before the player has made a single choice.
       // The grain is sized to bridge the gap to a first harvest: build a farm,
@@ -282,6 +285,13 @@
         blockers.push(`no ${D.name('deposit', site.deposit)} here`);
       }
       if (site.constructionSite && !state.sites.length) blockers.push('nothing under construction');
+      /* A building an event has stopped (Mine Collapse): every copy the town owns halted, no job. */
+      const stopped = site.building ? (state.halted || []).filter((h) => h.building === site.building).length : 0;
+      if (stopped && stopped >= state.buildings.filter((b) => b.id === site.building).length) {
+        blockers.push(`the ${D.name('building', site.building)} is stopped`);
+      }
+      /* The twin plays no night legs yet, and a night-leg job needs one (R-78). */
+      if (site.nightLeg) blockers.push('only on a night leg, and the twin plays none yet');
       if (site.figure) blockers.push(`needs a ${D.name('figure', site.figure)} on the board`);
       if (site.fieldSlot && !fieldSpace(state)) blockers.push('no free field slot');
       if (site.ripeCrop && !ripeCrop(state, site.ripeCrop)) blockers.push(`no ripe ${D.name('commodity', site.ripeCrop)}`);
@@ -1041,10 +1051,12 @@
     const people = D.byId.people.get(state.peopleId);
     let die = people.effortDie;
     let flat = 0;
+    let mult = 1;
     for (const m of state.modifiers) {
       if (m.roundsLeft <= 0) continue;
       if (m.dieStep) die = stepDie(die, m.dieStep);
       if (m.flat) flat += m.flat;
+      if (m.mult) mult *= m.mult;
     }
 
     const size = dieSize(die);
@@ -1058,6 +1070,8 @@
       state.dice.push({ value: Math.max(0, roll + flat), die, spent: false });
     }
     state.effort = state.dice.reduce((n, d) => n + d.value, 0);
+    /* A card that halves the town's effort (Strike) halves the total, the odd hour lost. */
+    if (mult !== 1) state.effort = Math.floor(state.effort * mult);
 
     for (const m of state.modifiers) m.roundsLeft -= 1;
     state.modifiers = state.modifiers.filter((m) => m.roundsLeft > 0);
@@ -1234,6 +1248,11 @@
 
   /** The end of the round, after the Market phase: is that the last one? */
   function closeRound(state) {
+    /* A halt an event put on a building runs its rounds. */
+    if (state.halted && state.halted.length) {
+      for (const h of state.halted) h.rounds -= 1;
+      state.halted = state.halted.filter((h) => h.rounds > 0);
+    }
     if (state.arriving) {
       state.workers += state.arriving;
       log(state, 'good', `${UI.plural(state.arriving, 'worker')} move in.`);

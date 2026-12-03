@@ -4,5 +4,10 @@
   "dayMinutes": 5,
   "dayMinutes$note": "The Actions phase's hourglass. Five minutes is the first guess to try (the proposal P-20 said three). Play settles it, and the table may change it at the start of any game.",
   "endEarly": true,
-  "endEarly$note": "When every player has passed, the sand is not waited out: the Actions phase ends at once. That is how the table already plays, since the last pass is what ends the day."
+  "endEarly$note": "When every player has passed, the sand is not waited out: the Actions phase ends at once. That is how the table already plays, since the last pass is what ends the day.",
+  "standingOrders$note": "What a town does on a day its player is not there (design note 17; Addendum I, P-33, a proposal). Three lists and nothing else: buy (a commodity, up to how many held, at most what price), jobs (recipes, run in order, round and round while the hours last) and sell (a commodity, down to how many kept, at least what price). Played in that order every morning the player is away, through the same engine a player's own moves go through, so the night's dice, spoil, unrest and cards hit the town exactly as they would hit anybody. Nothing here sets a number for them: the player writes every one.",
+  "safetyNet": {
+    "quietAfterDays": 7,
+    "$note": "A town whose player has made no move for this many days running goes QUIET: it turns no card, rolls no labour, ticks no crop, eats nothing, spoils nothing and pays nothing, so a holiday cannot wipe it out. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. About a week, in a game of a day a calendar day; the length is a setting, like dayMinutes. If every town is quiet, no day turns at all."
+  }
 }

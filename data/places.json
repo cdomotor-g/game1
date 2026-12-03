@@ -1,9 +1,10 @@
 {
-  "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24.",
+  "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start.",
   "version": "0.1.0",
   "places": [
     { "id": "vale", "name": "The Vale", "note": "Where every earlier playtest stood: farmland, timber and a river." },
-    { "id": "harbour", "name": "Saltmarsh Harbour", "note": "A second town on the coast, a few days over the hill." }
+    { "id": "harbour", "name": "Saltmarsh Harbour", "note": "A second town on the coast, a few days over the hill. Meadow and salt marsh: no wood to fell and no hill to quarry, so its timber and stone come over the road (R-73, P-29).",
+      "ground": { "terrain": ["grassland", "marsh"], "waters": ["shallow-water"], "deposits": ["clay-bed", "salt-dome"] } }
   ],
   "routes": [
     { "id": "vale-harbour", "between": ["vale", "harbour"], "ground": ["G", "G", "F", "G", "H", "G"], "note": "Six hexes: two of meadow, a wood, meadow, a rise, meadow into the harbour." }
