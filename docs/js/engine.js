@@ -83,6 +83,14 @@
          about, so it counts them at home every round, which is the dearer case. */
       heroAtHome: true,
       unrest: 0,
+      /* The score, kept as it is earned (data/score.json): the V columns of the
+         player board, split by the condition each point was scored under. A
+         point once scored is never taken off. */
+      points: { prosperity: 0, industry: 0, network: 0, renown: 0 },
+      /* Deeds the town's score has given its hero as fame (score.json fame):
+         one each time the tens column moves. The town engine has no hero record,
+         so it counts them here for whoever plays the hero. */
+      fameDeeds: 0,
       /* A place may say what ground its town stands on (data/places.json
          `ground`); a town on its own, or at a place that says nothing, gets the
          common start. */
@@ -169,6 +177,40 @@
 
   function give(state, id, qty) {
     state.stock[id] = (state.stock[id] || 0) + qty;
+  }
+
+  /* ---------------------------------------------------------------- score */
+
+  const SC = D.raw.score;
+  const pointRow = (id) => SC.points.find((p) => p.id === id);
+
+  /**
+   * Score n points under a condition, the moment they are earned, as a player
+   * walks them onto the V columns. Every time the tens column moves the hero has
+   * a deed of fame (score.json fame) - counted as deeds the score has given, so
+   * a table or a career can hand them on.
+   */
+  function addPoints(state, n, condition, why) {
+    if (!(n > 0)) return 0;
+    if (!state.points) state.points = { prosperity: 0, industry: 0, network: 0, renown: 0 };
+    const before = totalPoints(state);
+    state.points[condition] = (state.points[condition] || 0) + n;
+    const after = totalPoints(state);
+    const fame = Math.floor(after / SC.fame.every) - Math.floor(before / SC.fame.every);
+    if (fame > 0) state.fameDeeds = (state.fameDeeds || 0) + fame * SC.fame.deeds;
+    if (why) log(state, 'good', `+${n} point${n === 1 ? '' : 's'}: ${why}.${fame > 0 ? ` The tens column moves: ${fame * SC.fame.deeds} deed of fame.` : ''}`);
+    return n;
+  }
+
+  const totalPoints = (state) => Object.values(state.points || {}).reduce((a, b) => a + b, 0);
+
+  /** A good MADE in the town scores, by its kind: luxury, or else tier three (score.json). */
+  function make(state, id, qty) {
+    give(state, id, qty);
+    const c = D.byId.commodity.get(id);
+    if (!c || !(qty > 0)) return;
+    if (c.category === 'luxury') addPoints(state, qty * pointRow('luxury').scores, 'prosperity', `${qty} ${c.name} made`);
+    else if ((c.tags || []).includes('tier3')) addPoints(state, qty * pointRow('tier3').scores, 'industry', `${qty} ${c.name} made`);
   }
 
   /** Kilograms in the stockpile: every unit at its own massKg. Coin in a town takes no room. */
@@ -459,7 +501,7 @@
       const result = table.results[String(roll)] || {};
       const gained = (result.outputs || []).map((o) => {
         const qty = Math.max(1, Math.floor(o.qty * multiplier));
-        give(state, o.commodity, qty);
+        make(state, o.commodity, qty);
         return `${qty} ${D.name('commodity', o.commodity)}`;
       });
       const outcome = gained.length ? gained.join(', ') + '.' : result.text || 'nothing.';
@@ -484,7 +526,7 @@
       return true;
     }
 
-    for (const o of variant.outputs) give(state, o.commodity, deliver(o));
+    for (const o of variant.outputs) make(state, o.commodity, deliver(o));
 
     if (produced.length) log(state, 'good', `${recipe.name} (${hours}h) → ${produced.join(', ')}.`);
     else log(state, '', `${recipe.name} (${hours}h). ${recipe.effect || ''}`.trim());
@@ -1218,7 +1260,7 @@
     for (const p of state.pending) p.roundsLeft -= 1;
     const arrived = state.pending.filter((p) => p.kind === 'output' && p.roundsLeft <= 0);
     for (const p of arrived) {
-      for (const o of p.outputs) give(state, o.commodity, o.qty);
+      for (const o of p.outputs) make(state, o.commodity, o.qty);
       log(state, 'good', `Ready: ${p.outputs.map((o) => `${o.qty} ${D.name('commodity', o.commodity)}`).join(', ')}.`);
     }
     state.pending = state.pending.filter((p) => !(p.kind === 'output' && p.roundsLeft <= 0));
@@ -1233,6 +1275,9 @@
       state.buildings.push({ uid: nextUid(state), id: s.id });
       const def = D.byId.building.get(s.id);
       if (s.repair) { log(state, 'good', `${def.name} repaired.`); continue; }
+      /* score.json building: its V box, or its tier where it prints none - once,
+         the round it is finished; a repair scores nothing a second time. */
+      addPoints(state, def.victoryPoints || def.tier || 1, 'prosperity', `${def.name} finished`);
       if (def.housing) {
         /* P-22: a bed fills at the END of the round, after the Market phase, so a
            new mouth is not fed the night its hut is finished. */
@@ -1373,20 +1418,11 @@
     return state.unrest;
   }
 
+  /** The score as the V columns read it, by condition, and the total. It is
+      kept as it is earned (addPoints); nothing is counted at the end. */
   function score(state) {
-    const parts = { buildings: 0, population: 0, luxury: 0, industry: 0 };
-    for (const b of state.buildings) {
-      const def = D.byId.building.get(b.id);
-      parts.buildings += def.victoryPoints || (def.tier || 1);
-    }
-    parts.population = state.workers * 2 + state.specialists.length * 3;
-    for (const id in state.stock) {
-      const c = D.byId.commodity.get(id);
-      if (c && c.category === 'luxury') parts.luxury += state.stock[id] * 3;
-      if (c && (c.tags || []).includes('tier3')) parts.industry += state.stock[id] * 2;
-    }
-    parts.industry += Math.floor(state.coin / 50);
-    parts.total = parts.buildings + parts.population + parts.luxury + parts.industry - state.unrest * 2;
+    const parts = Object.assign({ prosperity: 0, industry: 0, network: 0, renown: 0 }, state.points || {});
+    parts.total = totalPoints(state);
     return parts;
   }
 
@@ -1498,7 +1534,7 @@
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
-    score, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
+    score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,
     deedsToReach, addDeeds, questDeeds, canAccept,
     drink, sober, test, thirstAfterRound, hungerAfterRound, eat,

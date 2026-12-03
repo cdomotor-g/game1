@@ -66,7 +66,8 @@ Take a player board. Every board is identical; who is sitting behind it is print
 7. **P** — put a bar on the pace track at the figure in the P box. It goes back there every round, and each hex entered takes its cost off.
 8. **M** — put a bar on the mana track at 0. Nobody starts holding mana; it is won from slain monsters and from some quests. The M box on your card, plus the M box of every talisman in a kit slot, is the most the track may ever climb to.
 9. **I** and **L** — put a bar on the wisdom track at the I box, and on the level track at 0. A hero who has played before sets these from their character record sheet instead — see below.
-10. Lay any card dealt with your character in a kit slot. If it has a **W** box, put a pip on the wear ladder beside that slot at the W figure — the travelling cloak's is {{items.items[id=travelling-cloak].wear}}, the war axe's {{items.items[id=war-axe].wear}}. A potion has no W box and takes no pip; a talisman never wears.
+10. **V** — put a bar at 0 on every V column. Your score starts at nothing.
+11. Take an items board and lay any card dealt with your character in a kit slot on it. If it has a **W** box, put a pip on the wear ladder beside that slot at the W figure — the travelling cloak's is {{items.items[id=travelling-cloak].wear}}, the war axe's {{items.items[id=war-axe].wear}}. A potion has no W box and takes no pip; a talisman never wears.
 
 Deal yourself **{{tasks.hand}} task card** and keep it face down beside your board. Nobody else needs to know what it asks.
 
@@ -95,7 +96,7 @@ Print one board more than there are players and leave it empty. That is the enco
 2. **Stand your town hall on the start hex,** face up — the finished picture, with the solid name band — and a hut with it. Both are already built; no materials and no build points are owed for them.
 3. **Put your workers in the town.**
 4. **Put the starting stock in the stockpile:** {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water and {{rules.population.startingStock.barrel}} barrel. The grain is there to feed two or three workers until a first harvest comes in, and it is meant to be spent. A dwarf town also starts with {{peoples.peoples[id=dwarf].startingStock.lumber}} lumber and {{peoples.peoples[id=dwarf].startingStock.ironware}} ironware, the makings of a first mine that a new town cannot make for itself. It all fits inside the {{kg:rules.storage.stockpileFreeKgPerTown}} every town has plus the town hall's {{kg:buildings.buildings[id=town-hall].storage}}.
-5. **Take an axe and a shovel from the tools deck.** A tool is a card with a W box like anything else. Lay each in a kit slot on your board and put a pip on the ladder beside it: {{tools.tools[id=axe].baseWear}} for the axe, {{tools.tools[id=shovel].baseWear}} for the shovel.
+5. **Take an axe and a shovel from the tools deck.** A tool is a card with a W box like anything else. Lay each in a kit slot on your items board and put a pip on the ladder beside it: {{tools.tools[id=axe].baseWear}} for the axe, {{tools.tools[id=shovel].baseWear}} for the shovel.
 6. **Stand your hero figure on the town hall's hex.** It is the only figure you start with. Prospectors, merchants and soldiers are bought during play — see [The map and travel](08-the-map-and-travel.md).
 
 ## The deposits
@@ -154,7 +155,7 @@ Turn order runs clockwise, and the first seat passes one player to the left at t
 | Board | one, chosen by the table, printed settlements belonging to nobody |
 | Shared sheets | market board, a fresh depletion sheet, a fresh ledger for every town to be traded in, seats empty |
 | Dice | two blue, two red, one green, one ochre, one purple; a d6 per worker; the d4–d12 set; a d6 and a d20 |
-| Each player | a people; a character and what came with it; the {{rules.currency.symbol}} box in coin; a board with H and S set, P and M at 0; a town hall and a hut on a G or F hex; workers; a blank YOUR TOWN card in the pocket of a mini-map; {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water, {{rules.population.startingStock.barrel}} barrel; an axe and a shovel; one hero figure |
+| Each player | a people; a character and what came with it; the {{rules.currency.symbol}} box in coin; a board with H and S set, P and M at 0 and every V column at 0; an items board; a town hall and a hut on a G or F hex; workers; a blank YOUR TOWN card in the pocket of a mini-map; {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water, {{rules.population.startingStock.barrel}} barrel; an axe and a shovel; one hero figure |
 | Spare | one empty player board for encounters |
 | Deposits | every token face down and hidden |
 | Decks | every deck shuffled, except the buildings deck (reference, face up) and the campaign deck (in the box) |

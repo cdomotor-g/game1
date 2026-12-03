@@ -8,7 +8,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:tile-manor,plate:tile-rail-depot|A manor's printed points against rail, the one score that grows without limit}}
 
-**Severity** breaks play · **Where** Law 1.6, 1.6.1.5: The game, *The object of the game* · **Status** Open, with a proposal
+**Severity** breaks play · **Where** Law 1.6, 1.6.1.5: The game, *The object of the game* · **Status** Corrected
 
 **As printed.** Three victory conditions — Prosperity, Industry, Network — are named and described, and no number is attached to any of them. The chapter's interim rule counts only the points printed on things: {{buildings.buildings[id=manor].victoryPoints}} on a manor, {{buildings.buildings[id=rail].victoryPointsPerTile}} a hex of rail, and so on.
 
@@ -16,7 +16,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 **Evidence.** The victory data holds only the three summaries. The digital twin, which has to finish a game, scores one: every completed building at its printed points or else its tier; two points a worker and three a specialist; three a unit of luxury goods held; two a unit of tier-three goods held; one for every fifty coin; and two off for every point of unrest. It has no Network score because it plays one town.
 
-**Fix.** Adopt the twin's schedule as the printed one, add a Network line, decide the tie, and make it data — see *Proposals*, P-01.
+**Fix.** P-01, adopted and turned round: the schedule is the rule, with a Network line, a Renown line and the tie, and every point is scored the moment it is earned onto the V columns that replaced the player board's kit card, so nothing is counted at the end. Rail still scores as it is laid, but a hex of rail is one point against a settlement joined, a building finished, a good made and a deed done, and no longer the only score that grows. See *Proposals*, P-01, and *The game*, *In free play*.
 
 ### R-02 · Two ways of moving, and the book uses both
 

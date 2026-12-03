@@ -9,17 +9,18 @@
   "scores": [
    [
     "You",
-    -5
+    4
    ],
    [
     "Berga Understone",
-    18
+    5
    ],
    [
     "Sylvae of the Duskmere",
-    16
+    6
    ]
-  ]
+  ],
+  "scoredBy": "data/score.json 0.1.0 - points kept as they are earned. Played and first recorded under the old end-of-game count, when it read You -5, Berga Understone 18, Sylvae of the Duskmere 16; the moves are unchanged and replay to the same end, and only how the end is scored moved."
  },
  "game": {
   "seed": 2026,

@@ -184,14 +184,21 @@ window.GAME_DATA = {
         "file": "playerboard.json",
         "collection": "tracks",
         "idField": "id",
-        "summary": "The player board: eight numbered tracks a figure walks a marker along, a wear and capacity ladder against each of its two kit cards, the card recesses and the turn reference. The shapes it is drawn into are components.json board."
+        "summary": "The player board: ten numbered tracks a figure walks a marker along, the V columns its score is kept on, the card recess and the turn reference. The wear and capacity ladders it declares are drawn on the items board. The shapes it is drawn into are components.json board."
       },
       {
         "key": "itemboard",
         "file": "itemboard.json",
         "collection": "slots",
         "idField": "id",
-        "summary": "The items board: a second sheet of four kit cards, each counted on the player board's own wear and capacity ladders. The shapes it is drawn into are components.json board."
+        "summary": "The items board: every kit card a figure has in play, each counted on the wear and capacity ladders playerboard.json declares. The shapes it is drawn into are components.json board."
+      },
+      {
+        "key": "score",
+        "file": "score.json",
+        "collection": "points",
+        "idField": "id",
+        "summary": "Victory points, scored the moment they are earned and walked onto the player board's V columns: what scores, how much, and how the score and a hero's level feed each other."
       },
       {
         "key": "recordsheet",
@@ -1331,20 +1338,25 @@ window.GAME_DATA = {
         {
           "id": "prosperity",
           "name": "Prosperity",
-          "summary": "Points for fed population, completed buildings and luxury goods held at game end."
+          "summary": "Points for buildings finished and luxury goods made."
         },
         {
           "id": "industry",
           "name": "Industry",
-          "summary": "Points for the depth of your longest completed production chain and for each tier-3 good produced."
+          "summary": "Points for tier-three goods made, and for cards made that print points of their own."
         },
         {
           "id": "network",
           "name": "Network",
-          "summary": "Points for towns connected by road, rail and sea routes you built."
+          "summary": "Points for rail laid and for settlements joined to your towns by road or rail you built."
+        },
+        {
+          "id": "renown",
+          "name": "Renown",
+          "summary": "Points for deeds done and monsters slain."
         }
       ],
-      "notes": "Scoring is deliberately plural so that a mining-and-rail strategy and a farming-and-trade strategy can both win."
+      "notes": "Scoring is deliberately plural so that a mining-and-rail strategy and a farming-and-trade strategy can both win. Every point is scored the moment it is earned, on the player board's V columns, and the four are added into one total; what scores and how much is data/score.json."
     }
   },
   "commodities": {
@@ -9977,7 +9989,7 @@ window.GAME_DATA = {
         "wear": 3,
         "effects": [
           "A merchant wearing these gets a further 10% on every market sale.",
-          "Worth 2 victory points at game end."
+          "Scores 2 victory points when made."
         ]
       },
       {
@@ -10423,7 +10435,7 @@ window.GAME_DATA = {
           "+3 to your battle total.",
           "Roll a third blue die and keep the best two.",
           "-1 pace. Two hands: no shield.",
-          "Worth 1 victory point at game end.",
+          "Scores 1 victory point when made.",
           "Wears 1 per round of battle."
         ],
         "battle": 3,
@@ -11468,7 +11480,7 @@ window.GAME_DATA = {
         "story": "A mana crystal sealed in blown glass and bound in gold wire. The pinnacle of the jeweller's and the alchemist's arts together, and the reason both of them lock their doors.",
         "effects": [
           "Stores up to 10 mana.",
-          "Worth 1 victory point at game end."
+          "Scores 1 victory point when made."
         ]
       }
     ]
@@ -12569,7 +12581,7 @@ window.GAME_DATA = {
         "who": "A character holding the mana - the same rule as casting. Binding takes the whole round.",
         "slots": "One enchantment per object. Binding a second breaks the first, and the mana in it is gone.",
         "broken": "A destroyed object takes its enchantment with it. Some event cards break enchantments outright; a broken enchantment refunds nothing.",
-        "value": "An enchanted object sells for its base value plus 20 coin per mana bound into it, and scores 1 victory point per 4 mana bound, rounded down."
+        "value": "An enchanted object sells for its base value plus 20 coin per mana bound into it, and scores 1 victory point per 4 mana bound, rounded down, the moment it is enchanted."
       },
       "cards": [
         {
@@ -18523,13 +18535,13 @@ window.GAME_DATA = {
     }
   },
   "playerboard": {
-    "$comment": "TEN COLUMNS AND ONE KIT CARD (0.5.0). Ten columns: the body (H S B C), what it needs (F T), where it is going (P M) and what a hero carries from game to game on the character record sheet (I L, data/recordsheet.json). Hunger came back beside Thirst in 0.6.0 and Renown went; the columns are read left to right in that order. Anything a figure carries past its one kit card goes on the items board (data/itemboard.json). What follows is the board's history, kept because it says why each piece is where it is.\n\nThe player board: the sheet of A4 a player keeps in front of them. It holds one card of whatever is in play, four cards of that thing's kit, four numbered tracks up the middle for the figure, and a narrow fifth against every kit slot for the thing lying in it.\n\nOne board, not one per people, not one per SPECIES, and not one per KIND OF THING either. Everything that differs between an orc and a halfling is printed on the card that lies in the recess - strength, health, what they can shoulder - so the board underneath has no business knowing which of them is sitting there. That is also why a monster met on the road is dealt onto a spare one of these and run like a player who is not a person (rules.json exploration.discovery.encounter), and why a VEHICLE in play gets one too: a wagon has a hull that takes damage, a load it can shoulder, a pace along the road and a hold that its cargo and its modifications sit in, and every one of those is a track or a slot this board already has. The furniture does not care what is sitting in it.\n\nThat is what retired the sixth track. There was a V for vehicle damage, printed on every board whether or not the player was running anything - a whole column, on everybody's sheet, about somebody else's wagon. A vehicle is a figure now: it is dealt its own board, its damage is its HEALTH, and the columns left over got wider.\n\nThen the fifth went the same way, for the opposite reason. DEFENCE was a rating a token barely ever moved, and when a battle became one opposed total (rules.json conflict.battle) there was nothing left for it to do that armour on a card was not already doing. Four columns up the middle now, at 15.6 mm apiece against the 13.6 that five of them managed - and what the paper bought is the thing the board never had room for: a WEAR ladder against every one of the four kit slots, so the axe, the sword and the lantern are each counted down beside their own card. The middle of the board is about the figure; the edge of it is about what the figure is carrying.\n\nWhy the board carries the tracks and the cards do not: a card in a recess is a card whose edges you cannot reach. Cards used to hang harm off the left edge and capacity off the right, which works beautifully for a card held in the hand and not at all for one lying in a slot with five others. So the board took the walking over and the cards took a summary strip across the top instead - the maximum, in a lettered box, and nothing that moves. One place to look, one place to knock the tokens off, and the cards stay flat.\n\nThis file is content: what the tracks are, what they count, what the slots take. How the board is DRAWN - sheet size, margins, how wide a recess is cut, how tall a rung is - is declared once in components.json under `board`, like every other component. Nothing in here is a number the build tool also knows.",
-    "version": "0.6.0",
+    "$comment": "TEN COLUMNS AND THE SCORE (0.7.0). The kit card that stood on the right, and the wear and capacity ladders against it, went to the items board, and the room they left is the player's SCORE: a row of V columns, each a digit from 0 to 9, read left to right as one number (data/score.json). Every point is walked on the moment it is scored, so the board always says who is winning. The wear and capacity tracks are still declared here - they are about the cards a figure carries, and the items board draws them from this file - but no player board rules them any more. Ten columns: the body (H S B C), what it needs (F T), where it is going (P M) and what a hero carries from game to game on the character record sheet (I L, data/recordsheet.json). Hunger came back beside Thirst in 0.6.0 and Renown went; the columns are read left to right in that order. Anything a figure carries past its one kit card goes on the items board (data/itemboard.json). What follows is the board's history, kept because it says why each piece is where it is.\n\nThe player board: the sheet of A4 a player keeps in front of them. It holds one card of whatever is in play, four cards of that thing's kit, four numbered tracks up the middle for the figure, and a narrow fifth against every kit slot for the thing lying in it.\n\nOne board, not one per people, not one per SPECIES, and not one per KIND OF THING either. Everything that differs between an orc and a halfling is printed on the card that lies in the recess - strength, health, what they can shoulder - so the board underneath has no business knowing which of them is sitting there. That is also why a monster met on the road is dealt onto a spare one of these and run like a player who is not a person (rules.json exploration.discovery.encounter), and why a VEHICLE in play gets one too: a wagon has a hull that takes damage, a load it can shoulder, a pace along the road and a hold that its cargo and its modifications sit in, and every one of those is a track or a slot this board already has. The furniture does not care what is sitting in it.\n\nThat is what retired the sixth track. There was a V for vehicle damage, printed on every board whether or not the player was running anything - a whole column, on everybody's sheet, about somebody else's wagon. A vehicle is a figure now: it is dealt its own board, its damage is its HEALTH, and the columns left over got wider.\n\nThen the fifth went the same way, for the opposite reason. DEFENCE was a rating a token barely ever moved, and when a battle became one opposed total (rules.json conflict.battle) there was nothing left for it to do that armour on a card was not already doing. Four columns up the middle now, at 15.6 mm apiece against the 13.6 that five of them managed - and what the paper bought is the thing the board never had room for: a WEAR ladder against every one of the four kit slots, so the axe, the sword and the lantern are each counted down beside their own card. The middle of the board is about the figure; the edge of it is about what the figure is carrying.\n\nWhy the board carries the tracks and the cards do not: a card in a recess is a card whose edges you cannot reach. Cards used to hang harm off the left edge and capacity off the right, which works beautifully for a card held in the hand and not at all for one lying in a slot with five others. So the board took the walking over and the cards took a summary strip across the top instead - the maximum, in a lettered box, and nothing that moves. One place to look, one place to knock the tokens off, and the cards stay flat.\n\nThis file is content: what the tracks are, what they count, what the slots take. How the board is DRAWN - sheet size, margins, how wide a recess is cut, how tall a rung is - is declared once in components.json under `board`, like every other component. Nothing in here is a number the build tool also knows.",
+    "version": "0.7.0",
     "board": {
       "id": "player-board",
       "name": "Player Board",
       "sheet": "A4 landscape",
-      "summary": "One per player, one per vehicle in play, and one spare for the table, and every one identical. The card in play top left, ten tracks up the middle, one kit card on the right with its wear and capacity ladders against it, and the round's phases under the card in play. Everything else a figure carries goes on the items board.",
+      "summary": "One per player, one per vehicle in play, and one spare for the table, and every one identical. The card in play top left, ten tracks up the middle, the score on the right in V columns read as one number, and the round's phases under the card in play. Everything a figure carries goes on the items board.",
       "spare": "Print more than there are players: one spare for the ENCOUNTER, and one for every vehicle anybody expects to have on the road at once. The encounter board is the one a monster or a stranger is dealt onto when a discovery roll turns one up - its tracks are set from the card's summary strip and it is played like any other seat at the table until the encounter is over (rules.json exploration.discovery.encounter). A vehicle board is the same board doing the same job for a hull instead of a body.",
       "note": "The board is a workbench (docs/art/06-components.md): sawn timber ground, the tracks routed into the surface. It carries no border - the sheet is working surface to its edges, and with four tracks rather than six each column is nearly two millimetres wider than it was even after the wear ladders have taken theirs.",
       "generic": "The board says nothing about who is playing it - or about whether who is playing it is a person, or alive. People, calling, health, strength, armour and what can be shouldered are all printed on the card in the recess, which is the thing that changes; the board is the furniture that card sits in. Being generic is what lets one design serve a player, a dealt monster, a stranger met on the road and the wagon they are all arguing about."
@@ -18541,8 +18553,8 @@ window.GAME_DATA = {
       "unit": "printed under the letter where the track counts something other than itself - hexes, on the one track that does",
       "step": "how much one rung is worth; `stepFrom` instead means 'read it from that dotted path in the data, do not restate it'",
       "kind": "harm | capacity | leg | rating - decides the ink the track washes in",
-      "place": "column (one ladder up the middle of the sheet, about the figure in the recess) or kit (a narrow ladder against a card slot, about the card lying in it). Absent means column.",
-      "count": "how many of this track are ruled. Absent means one; a kit track says four, because there are four slots.",
+      "place": "column (one ladder up the middle of the sheet, about the figure in the recess), kit (a narrow ladder against a card slot on the items board, about the card lying in it) or score (the V columns on the right of the player board, one digit each). Absent means column.",
+      "count": "how many of this track are ruled. Absent means one; a kit track says four, because the items board has four slots. A score track says nothing: how many digit columns fit is worked out by tools/build-board.mjs.",
       "covers": "the largest value the printed game can reach, so the ceiling can be checked against it. `paths` is where that number comes from, and tools/validate-data.mjs recomputes it: a character with 15 health fails the check rather than running off the top of the track",
       "reads": "who reads the number and which way round - a wear track is its owner's business and nobody else's",
       "$marksNote": "There is no `mark` any more. Every rung used to carry a little ink-plate glyph saying which KIND of number it was - a notch down for harm, a pip for a rating - and at 11 mm a column it fought the number for the same three millimetres and won often enough to matter. The columns are numbered and nothing else: no glyph, no plus, no minus. Which way a token walks is on the track's `walks` line and in the rulebook, where a sentence has room to say it."
@@ -18776,13 +18788,33 @@ window.GAME_DATA = {
         "rule": "rules.json level, rules.json career, characters.json start.level"
       },
       {
+        "id": "victory",
+        "name": "Victory points",
+        "letter": "V",
+        "label": "SCORE",
+        "unit": null,
+        "place": "score",
+        "kind": "rating",
+        "ink": "verdigris",
+        "step": 1,
+        "digits": {
+          "from": 0,
+          "to": 9
+        },
+        "walks": "Up, the moment a point is scored (data/score.json). The columns are digits read left to right as one number, ones on the right. Add to the ones column; past 9, take ten off it and put the column to its left up one. Every time the tens column moves, the hero has a deed of fame (score.json fame).",
+        "atZero": "Every column at 0 is a score of nothing - where everybody starts, where a vehicle stays, and where a monster's columns go when its card does.",
+        "reads": "Everybody. The leader an event card names is whoever's columns read highest.",
+        "note": "On a monster's board the same columns are its BOUNTY: set to its strength plus its health when it is dealt, up a point for every wound it deals, and scored by whoever slays it (score.json monster). The board did not need a second idea for that - the columns were there, and empty.",
+        "rule": "score.json, rules.json victory"
+      },
+      {
         "id": "wear",
         "name": "Wear",
         "letter": "W",
         "label": "WEAR",
         "unit": null,
         "place": "kit",
-        "count": 1,
+        "count": 4,
         "kind": "harm",
         "ink": "slate",
         "step": 1,
@@ -18807,7 +18839,7 @@ window.GAME_DATA = {
         "label": "CAPACITY",
         "unit": null,
         "place": "kit",
-        "count": 1,
+        "count": 4,
         "kind": "capacity",
         "ink": "ochre",
         "step": 1,
@@ -18864,41 +18896,33 @@ window.GAME_DATA = {
           "vehicles"
         ],
         "note": "Whatever this board is being: a hero dealt or picked at setup, a monster or a stranger a discovery roll turned up, or a vehicle somebody is running. Its card is where everything particular lives - people, calling, health, strength, what it can shoulder, what its hull will take - which is exactly why the board underneath is the same for all three. The recess says IN PLAY rather than CHARACTER because it stopped being only a character's the day a wagon needed a pace track."
-      },
-      {
-        "id": "kit",
-        "name": "Kit slot",
-        "label": "ITEM",
-        "count": 1,
-        "takes": [
-          "items",
-          "tools",
-          "modifications",
-          "quests",
-          "commodities"
-        ],
-        "wearTrack": true,
-        "note": "Whatever the thing in the recess has in play and needs to see. On a character's board that is a weapon, a lantern, a talisman, the quest they have accepted; on a vehicle's board it is the same four slots holding its cargo and the modifications bolted to it. Four, because five cards on the table is a hand and four is a kit - and because anybody who wants a fifth thing has to put something down, which is the same argument the strength limit is making. A vehicle card no longer sits here: it has a board of its own.\n\nEVERY SLOT HAS A WEAR LADDER AGAINST IT, and that is what the four slots stopped being merely a hand limit and started being an accounting: the thing in the slot has a W on its card, a pip stands on the ladder beside it, and it walks down as the thing is used. A fifth thing in play would be a fifth thing whose wear nobody is counting. Tools joined the list of what a slot takes on the same day, because a tool is now the same kind of object as a sword - something you own, carry and use up."
       }
     ],
-    "kitPanel": {
-      "$comment": "The space under the one kit card, which used to be a second card's recess. It carries the rules a hero meets every round on the road and the ones that make a career, so nobody has to turn to the rulebook to remember what a meal or a draught of wine does. Every figure in it is a {dotted.path} the board tool resolves, never a number typed here - change the rule and the board follows.",
-      "id": "on-the-road",
+    "sidePanel": {
+      "$comment": "The space under the V columns, on the right where the kit card used to be. It carries what scores, the rules a hero meets every round on the road, and the ones that make a career, so nobody has to turn to the rulebook mid-round. Every figure in it is a {dotted.path} the board tool resolves, never a number typed here - change the rule and the board follows. It was a gap filler under the old kit card and said more than it needed to; it says less now, because the score above it says the rest.",
+      "id": "score-and-road",
       "sections": [
+        {
+          "title": "SCORE AT ONCE",
+          "lines": [
+            "A building finished: its V box, or its tier.",
+            "A hex of rail: {buildings.buildings[id=rail].victoryPointsPerTile}. Your road or rail first joins a settlement: {score.points[id=joined].scores}.",
+            "Made in your town: luxury {score.points[id=luxury].scores}, other tier-three goods {score.points[id=tier3].scores}.",
+            "A deed: {score.points[id=deed].scores}. A monster slain: its V columns.",
+            "Every {score.fame.every} points (the tens column moves): one deed."
+          ]
+        },
         {
           "title": "ON THE ROAD",
           "lines": [
-            "Eat a meal every round, a rung off a ration card's K. Hunger +{rules.upkeep.hunger.risePerRound} a round, a meal -{rules.upkeep.hunger.eased.perMeal}; +{terrain.terrains[id=tundra].upkeep.hunger} more in cold country (tundra, mountain). Back to 0 in your own town.",
-            "Thirst +{rules.upkeep.thirst.risePerRound} a round, +{terrain.terrains[id=desert].upkeep.thirst} more in desert. Back to 0 in a town or by fresh water. A draught: -{rules.upkeep.thirst.eased.perDraught}.",
-            "At the top of Hunger or Thirst: {rules.upkeep.thirst.atLimit.health} H a round until you have eaten or drunk it back down.",
-            "Drink: C +{rules.drink.perDraught.charisma} and I {rules.drink.perDraught.wisdom} a draught, until you next sleep."
+            "Hunger +{rules.upkeep.hunger.risePerRound} a round, a meal -{rules.upkeep.hunger.eased.perMeal}; Thirst +{rules.upkeep.thirst.risePerRound}, a draught -{rules.upkeep.thirst.eased.perDraught}. At the top of either: {rules.upkeep.thirst.atLimit.health} H a round.",
+            "Drink: C +{rules.drink.perDraught.charisma} and I {rules.drink.perDraught.wisdom} a draught, until you sleep."
           ]
         },
         {
           "title": "A CAREER",
           "lines": [
-            "A quest done is worth its complexity in deeds; a task card, the deeds it prints. Count them on your record sheet.",
-            "Reaching a level costs as many deeds as the level. Every {rules.level.milestones.every}th level: choose one rise."
+            "A level costs as many deeds as the level. Every {rules.level.milestones.every}th: choose one rise."
           ]
         }
       ]
@@ -18917,13 +18941,13 @@ window.GAME_DATA = {
     }
   },
   "itemboard": {
-    "$comment": "The items board: a second A4 sheet for a player who carries more than the two kit cards their player board holds. It is not a new kind of furniture - it is the player board's own kit bay (a ladder pair, two staggered cards, a ladder pair) printed twice, so a card counts its damage and its capacity the same way wherever it is lying. It took five cards once, and a fifth card's half bay left two ladder pairs standing back to back with no room to stagger anything - a player could not tell which pair was whose. Four cards is two whole bays, each card stepped well clear of its mirror-image partner, with the key standing between the bays so no two pairs touch. What the ladders COUNT is the kit tracks in data/playerboard.json and is not restated here; how the sheet is DRAWN is components.json board. This file says only what the sheet is and how many cards it takes.",
-    "version": "0.1.0",
+    "$comment": "The items board: the A4 sheet every kit card a figure has in play lies on. It was a second sheet for a player who carried more than the one kit card their player board held; when the player board's right-hand side became the score (0.7.0) the last kit card came here, so every figure that carries anything has one. It is not a new kind of furniture - it is the player board's own kit bay (a ladder pair, two staggered cards, a ladder pair) printed twice, so a card counts its damage and its capacity the same way wherever it is lying. It took five cards once, and a fifth card's half bay left two ladder pairs standing back to back with no room to stagger anything - a player could not tell which pair was whose. Four cards is two whole bays, each card stepped well clear of its mirror-image partner, with the key standing between the bays so no two pairs touch. What the ladders COUNT is the kit tracks in data/playerboard.json and is not restated here; how the sheet is DRAWN is components.json board. This file says only what the sheet is and how many cards it takes.",
+    "version": "0.2.0",
     "board": {
       "id": "items-board",
       "name": "Items Board",
       "sheet": "A4 landscape",
-      "summary": "Four more kit cards, each with its own damage and capacity ladders, for a figure carrying more than its player board holds.",
+      "summary": "Four kit cards, each with its own wear and capacity ladders: everything a figure has in play beside the card in its player board.",
       "tracksFrom": "playerboard"
     },
     "slots": [
@@ -18939,7 +18963,7 @@ window.GAME_DATA = {
           "quests",
           "commodities"
         ],
-        "note": "The same four things a kit slot on the player board takes, counted on the same two ladders."
+        "note": "Whatever the figure has in play and needs to see: a weapon, a lantern, a talisman, a tool, the quest it has accepted; on a vehicle's board, its cargo and the modifications bolted to it. Four, because five cards on the table is a hand and four is a kit."
       }
     ],
     "key": {
@@ -18947,6 +18971,110 @@ window.GAME_DATA = {
       "lines": [
         "Each card is counted on the pair of ladders its arrow points from."
       ]
+    }
+  },
+  "score": {
+    "$comment": "THE SCORE, KEPT AS YOU GO. Free play is won on victory points, and every point is scored the moment it is earned - a building the round it is finished, a good the moment it is made, a deed the moment it is done - and walked straight onto the V columns of the player board. Nothing is counted at the end of the game: when the last Market phase is done the boards already say who has won. That is also what lets an event card name 'the leader' at any moment (R-22): it is whoever's columns read highest.\n\nThe columns are DIGITS, 0 to 9, read left to right as one number, exactly as a mini-map's population is (data/minimap.json): ones on the right, then tens, hundreds and so on. How many there are is not chosen here - tools/build-board.mjs fits as many as the room the old kit card left will take at the frame's own column width, and tools/validate-data.mjs recomputes that and fails under `digits.min`. Adding to a digit past 9 carries: take ten off it and put the column to its left up one, the way a child is taught to add on paper.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF. The score only ever climbs, so a column only ever moves up or turns over - nobody has to borrow from the tens to pay for a fire. What a fire costs a town is the town, and that is already a great deal.\n\nThe score and the hero's level feed each other, once each way, and neither way can run away with the other. Every deed a hero earns is a victory point as well (`points[id=deed]`): the quests and the tasks a hero does for their career are worth something to the town's game too. And every `fame.every` points is a deed (`fame`): a player whose town is the talk of the coast has a hero people have heard of. A deed that fame gives scores nothing, so the two cannot feed each other round in a circle - which is also why the loop is a tenth, not a half. tools/simulate.mjs plays careers with fame counted and still fails if a first game reaches the top of the L track.\n\nThe four conditions in rules.json victory are still the four headings a point is scored under; they are here so a table can see where its points came from, and the twin keeps them apart for the same reason. They are added into one total, and the highest total wins.",
+    "version": "0.1.0",
+    "track": "victory",
+    "kept": "A point once scored is never taken off.",
+    "points": [
+      {
+        "id": "building",
+        "name": "A building finished",
+        "condition": "prosperity",
+        "when": "A building of yours is finished",
+        "scores": null,
+        "printed": "buildings.json victoryPoints",
+        "otherwise": "tier",
+        "rule": "Its V box, or its tier where it prints none. A building raised again after a fire or a quake scores nothing a second time."
+      },
+      {
+        "id": "luxury",
+        "name": "Luxury goods made",
+        "condition": "prosperity",
+        "when": "A unit of luxury goods is made in your town",
+        "scores": 3,
+        "rule": "Made, not bought: a unit off the market scores nothing, so the same jewel cannot be sold and bought back for points."
+      },
+      {
+        "id": "tier3",
+        "name": "Tier-three goods made",
+        "condition": "industry",
+        "when": "A unit of tier-three goods is made in your town",
+        "scores": 2,
+        "rule": "A good that is both luxury and tier three - jewellery - scores once, as luxury."
+      },
+      {
+        "id": "item",
+        "name": "A scoring card made or found",
+        "condition": "industry",
+        "when": "A card that says it scores is made, or found as a reward",
+        "scores": null,
+        "printed": "the card",
+        "rule": "As the card says, once, when it first comes into play - never again for changing hands."
+      },
+      {
+        "id": "rail",
+        "name": "A hex of rail",
+        "condition": "network",
+        "when": "A hex of your rail is laid",
+        "scores": null,
+        "printed": "buildings.json victoryPointsPerTile"
+      },
+      {
+        "id": "joined",
+        "name": "A settlement joined",
+        "condition": "network",
+        "when": "A road or rail you built first joins one of your towns to another settlement",
+        "scores": 3,
+        "rule": "Once for each settlement, the first time an unbroken line of your own road or rail runs from your town to it."
+      },
+      {
+        "id": "deed",
+        "name": "A deed",
+        "condition": "renown",
+        "when": "Your hero earns a deed",
+        "scores": 1,
+        "rule": "Every deed a quest or a task card pays is a point as well. A deed that fame gives scores nothing."
+      },
+      {
+        "id": "monster",
+        "name": "A monster slain",
+        "condition": "renown",
+        "when": "Your hero, or your soldiers, slay a monster",
+        "scores": null,
+        "printed": "the monster's own V columns",
+        "rule": "Whatever its board's V columns read when it falls. A beast an event card puts on the board, with no card of its own, is worth twice its strength."
+      },
+      {
+        "id": "quest",
+        "name": "A quest reward",
+        "condition": "renown",
+        "when": "A quest whose reward says so is done",
+        "scores": null,
+        "printed": "the quest card",
+        "rule": "As the card says."
+      }
+    ],
+    "fame": {
+      "every": 10,
+      "deeds": 1,
+      "rule": "Every 10 points you score is a deed for your hero: each time your tens column goes up a rung, or turns over from 9 to 0, tick a deed on your record sheet.",
+      "note": "Tied to the tens column on purpose, so it is read off a token moving rather than worked out: the moment the tens token moves, tick a deed."
+    },
+    "monster": {
+      "start": "strength + health",
+      "perWound": 1,
+      "rule": "A monster dealt onto the encounter board sets its V columns to its strength plus its health, as its card prints them. Every wound it deals to anybody adds a point to its columns. Whoever slays it scores what the columns read; nobody scores a monster befriended, tamed or run from, and its columns go back to 0 with its card.",
+      "note": "So a monster that has been savaging the coast for three rounds is worth more than one met fresh - the board's own score columns, which a monster would otherwise leave empty, are its bounty."
+    },
+    "vehicle": "A vehicle scores nothing. Leave the V columns on its board at 0.",
+    "campaign": "A campaign has no victory points. Leave the V columns at 0, or keep them for the table's own amusement; nothing in the story reads them.",
+    "tie": "A tie goes to the fuller purse, and then to whoever was first player least recently.",
+    "digits": {
+      "min": 4,
+      "note": "The fewest columns a board may print and still be a score: four, up to 9,999. The board prints as many as fit - six, today - and fails below this."
     }
   },
   "recordsheet": {

@@ -65,7 +65,7 @@ A spell is spent and gone; an enchantment is mana laid into a thing and left the
 2. **Who.** A character holding the mana, as for casting. Binding takes the character's whole round.
 3. **One per object.** Binding a second enchantment on a thing breaks the first, and the mana in it is gone.
 4. **Broken.** A destroyed object takes its enchantment with it; some event cards break one outright. A broken enchantment refunds nothing.
-5. **Worth.** An enchanted object sells for its base value plus 20 coin for every mana bound into it, and scores 1 victory point for every 4 mana bound, rounded down.
+5. **Worth.** An enchanted object sells for its base value plus 20 coin for every mana bound into it, and scores 1 victory point for every 4 mana bound, rounded down, the moment it is enchanted.
 
 {{fig:plate:modification-warded-hold|margin|A warded hold: mana bound onto a vehicle is a modification and takes a slot}}
 

@@ -56,7 +56,7 @@ Coin is not the score. None of the ways of winning below counts it.
 | Your character | Each player deals or picks one | The campaign's cast, dealt as the campaign says |
 | The decks | Every deck shuffled | The campaign deck stacked in order; every other deck shuffled |
 | Who wins | Each player scores for themselves | The table wins or loses together |
-| How | The three victory conditions below | The campaign's own victory |
+| How | Victory points, scored as you go | The campaign's own victory |
 
 ### Free play
 
@@ -80,37 +80,37 @@ Choosing a campaign, setting it out, reading a card and replaying a chapter are 
 
 ### In free play
 
-{{fig:plate:tile-manor,plate:tile-trading-house,plate:tile-harbour,plate:tile-shrine|The four buildings that print victory points of their own, counted at game end.}}
+{{fig:board:player|wide|The V columns on the right of the player board: the score, one digit a column, ones on the right.}}
 
-When the last round ends, count victory points. They come from {{count:rules.victory.conditions}} conditions, and each scores separately, so a mining-and-rail game and a farming-and-trade game can both end in a win.
+Score as you go. Every victory point is scored the moment it is earned and walked straight onto the **V columns** on the right of your player board, so when round {{rules.victory.gameLengthRounds}}'s Market phase is done the boards already say who has won. Nothing is counted at the end. {{score.kept}}
 
-| Condition | What it counts |
-| --- | --- |
-| Prosperity | Your fed population, your completed buildings, and the luxury goods you hold at game end |
-| Industry | The depth of your longest completed production chain, and each tier-3 good you produced |
-| Network | The towns joined by road, rail and sea routes you built |
+The V columns are digits, each from 0 to 9, read left to right as one number: ones on the right, then tens, hundreds and on. To score, add to the ones column; if it would pass 9, take ten off it and put the column to its left up one, as you would carrying on paper.
 
-{{fig:plate:talisman-tal-06|margin|A crystal phylactery held at game end is worth one point.}}
+Points come under {{count:rules.victory.conditions}} headings, so a mining-and-rail game and a farming-and-trade game can both end in a win. They are added into one total, and the highest total wins.
 
-Where a thing carries a victory-point value of its own, that value is printed on it and is counted as printed.
+{{fig:plate:tile-manor,plate:tile-trading-house,plate:tile-harbour,plate:tile-shrine|The four buildings that print victory points of their own, scored the round each is finished.}}
 
-| Printed on | Points | Counted |
+| Heading | Score | When |
 | --- | --- | --- |
-| A finished Manor | {{buildings.buildings[id=manor].victoryPoints}} | At game end |
-| A finished Trading House | {{buildings.buildings[id=trading-house].victoryPoints}} | At game end |
-| A finished Harbour | {{buildings.buildings[id=harbour].victoryPoints}} | At game end |
-| A finished Shrine | {{buildings.buildings[id=shrine].victoryPoints}} | At game end |
-| Each hex of rail | {{buildings.buildings[id=rail].victoryPointsPerTile}} | As it is laid |
-| Fine Robes | 2 | Held at game end |
-| A Greatsword | 1 | Held at game end |
-| A Crystal Phylactery | 1 | Held at game end |
-| An enchanted object | 1 per 4 mana bound into it, rounded down | Held at game end |
-| A quest whose reward says so | As the card says | When the quest is completed |
+| Prosperity | A building's V box — a manor {{buildings.buildings[id=manor].victoryPoints}}, a trading house {{buildings.buildings[id=trading-house].victoryPoints}}, a harbour {{buildings.buildings[id=harbour].victoryPoints}}, a shrine {{buildings.buildings[id=shrine].victoryPoints}} — or its tier where it prints none | The round it is finished |
+| Prosperity | {{score.points[id=luxury].scores}} for each unit of luxury goods | The moment it is made in your town |
+| Industry | {{score.points[id=tier3].scores}} for each unit of any other tier-three good | The moment it is made in your town |
+| Industry | A card that says it scores — Fine Robes 2, a Greatsword 1, a Crystal Phylactery 1, an enchanted object 1 for every 4 mana bound into it, rounded down | When it is made or first found |
+| Network | {{buildings.buildings[id=rail].victoryPointsPerTile}} for each hex of your rail | As it is laid |
+| Network | {{score.points[id=joined].scores}} for each settlement | The first time an unbroken line of your own road or rail runs from one of your towns to it |
+| Renown | {{score.points[id=deed].scores}} for each deed your hero earns | The moment it is earned |
+| Renown | What a monster's V columns read | The moment your hero or your soldiers slay it |
+| Renown | As a quest's reward says | When the quest is done |
 
-> **Open.** How many points a fed worker, a unit of luxury goods, a production chain, a tier-3 good or a connected town is worth is not yet decided, and neither is whether the three conditions are added into one total or each names its own winner. Until it is, count the printed points in the table above, add them into one total, and the highest total wins.
+{{fig:plate:talisman-tal-06|margin|A crystal phylactery scores one point when it is made or first found, and never again for changing hands.}}
+
+- **Made, not bought.** A good or a card scores in the town that makes it, or for the hero who first finds it. Buying one scores nothing, and selling one takes nothing off.
+- **Once.** A building raised again after a fire scores nothing a second time; a settlement already joined is not joined again.
+- **Fame.** {{score.fame.rule}} A deed of fame scores no point of its own. How deeds become levels is in [A hero's career](16-a-heros-career.md).
+- **A tie** goes to the fuller purse, and then to whoever was first player least recently.
 
 ### In a campaign
 
 {{fig:plate:character-chr-09|margin|Odysseus; the table wins when he stands in Ithaca before the last round ends.}}
 
-There are no victory points and the three conditions are not scored. The campaign states its own victory, and the table reaches it together or not at all. In Homer's Odyssey the table wins when the last chapter is turned and finished — Odysseus stands in Ithaca, the suitors are dead, Penelope has known him by the bed, and Athena has made the peace — within {{campaigns.campaigns[id=homers-odyssey].length.rounds}} rounds. If the last round ends before the last chapter does, the story has not been brought home.
+There are no victory points and the conditions are not scored: leave the V columns at 0. The campaign states its own victory, and the table reaches it together or not at all. In Homer's Odyssey the table wins when the last chapter is turned and finished — Odysseus stands in Ithaca, the suitors are dead, Penelope has known him by the bed, and Athena has made the peace — within {{campaigns.campaigns[id=homers-odyssey].length.rounds}} rounds. If the last round ends before the last chapter does, the story has not been brought home.

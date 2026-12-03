@@ -95,7 +95,7 @@ Where a recipe accepts more than one input — spinning wool, flax or cotton; bu
 
 {{fig:plate:tool-saw,plate:tool-pick,plate:tool-hammer,plate:tool-scythe|Four tools: the pick gates coal, the scythe merely doubles a harvest.}}
 
-A tool is owned one at a time, not counted in a stockpile. In play it lies in a kit slot on the player board, and the W ladder beside that slot counts its wear (see [On the table](02-on-the-table.md)).
+A tool is owned one at a time, not counted in a stockpile. In play it lies in a kit slot on the items board, and the W ladder beside that slot counts its wear (see [On the table](02-on-the-table.md)).
 
 **A required tool gates the job.** No pick, no coal. A job needs one tool of the kind, whoever's hours go into it.
 

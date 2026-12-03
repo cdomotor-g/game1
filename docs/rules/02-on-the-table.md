@@ -62,14 +62,15 @@ Across the top of a card is a row of lettered boxes, the letter first and the fi
 | M | Mana | the M track |
 | I | Wisdom — what a task card tests | the I track; drink lowers it until you sleep |
 | L | Level — how far a hero has come | the L track; the record sheet keeps it between games |
-| W | Wear — how worn a thing is | the wear ladder beside its kit slot |
-| K | Capacity — what a container still holds: arrows, draughts, meals | the capacity ladder beside its kit slot |
+| W | Wear — how worn a thing is | the wear ladder beside its kit slot on the items board |
+| K | Capacity — what a container still holds: arrows, draughts, meals | the capacity ladder beside its kit slot on the items board |
 | A | Armour — a monster's hide, added to its battle total | nowhere; it does not change |
 | Y | Mana yield — the most a slain monster gives up | nowhere; a ceiling on the purple die |
 | CG | Cargo — the kilograms a vehicle's hold carries, set in tonnes (t, 1,000 kg) when it is a thousand or more | nowhere; the cargo itself sits in the kit slots |
 | {{rules.currency.symbol}} | Coin — a figure's starting purse, or what a thing is worth | nowhere; coin is counted in coin |
 | KG | Kilograms — what a thing weighs | nowhere; it comes off the B track when the thing is picked up |
-| BP, RD, LG, J, G, V | A building's build points, minimum rounds, lodging, jobs, goods stored (in kilograms, set in tonnes from a thousand), victory points | nowhere; a building walks nothing |
+| BP, RD, LG, J, G | A building's build points, minimum rounds, lodging, jobs, goods stored (in kilograms, set in tonnes from a thousand) | nowhere; a building walks nothing |
+| V | Victory points — what a building scores the round it is finished | the V columns of the player board that owns it, added once |
 
 | Deck | Strip |
 | --- | --- |
@@ -113,18 +114,19 @@ Talismans and spells share a back apart from the word; read the word. The campai
 
 ## The player board
 
-{{fig:board:player|wide|The player board: the card in play, ten tracks, one kit card with its ladders, the round and the road.}}
+{{fig:board:player|wide|The player board: the card in play, ten tracks, the V columns of the score, the round and the road.}}
 
 One A4 sheet per player, every one identical. Print one more than there are players — the spare is the **encounter board** — and one for every vehicle anyone expects to have on the road at once. On it:
 
 - **IN PLAY**, top left: a recess for the card this board is running — a character, a monster or a vehicle.
-- **A kit slot**, right of the tracks: whatever that card has in play — a weapon, a suit, a lantern, a tool, a talisman; on a vehicle's board, its cargo and modifications. Anything more in play goes on an **items board**, a second sheet of {{itemboard.slots[id=kit].count}} kit slots with the same ladders; print one per player.
-- **A wear ladder and a capacity ladder** against each kit slot, W and K, for the thing lying in it.
-- **Ten tracks** up the middle, H, S, B, C, T, P, M, I, L and R, about the card in the recess.
-- **ON THE ROAD** and **A CAREER**, under the kit card: what a meal, a draught and a deed are worth, printed from the rules.
-- **THE ROUND** along the foot — the six phases in order — and beside it **IN A FIGHT**, the battle sum. Turn order passes to the left.
+- **Ten tracks** up the middle, H, S, B, C, F, T, P, M, I and L, about the card in the recess.
+- **The V columns**, top right: the score, one digit a column from 0 to 9, read left to right as one number, ones on the right. How to score is in [The game](01-the-game.md).
+- **SCORE AT ONCE**, **ON THE ROAD** and **A CAREER**, under the V columns: what scores, what a meal and a draught do, and what a level costs, printed from the rules.
+- **THE ROUND** under the card in play — the six phases in order — and under it **IN A FIGHT**, the battle sum. Turn order passes to the left.
 
-Every track and ladder runs from {{components.board.track.from}} to {{components.board.track.to}}, numbered from the bottom, every fifth rung ruled heavier. That is the game's ceiling: nothing a token walks ever runs past it. A {{components.tokens.bar.diameterMm}} mm **bar** walks each column; a {{components.tokens.pip.diameterMm}} mm **pip** walks each wear ladder.
+Whatever the card in play has in play — a weapon, a suit, a lantern, a tool, a talisman; on a vehicle's board, its cargo and modifications — lies on an **items board** beside it: a second sheet of {{itemboard.slots[id=kit].count}} kit slots, with a **wear ladder and a capacity ladder**, W and K, against each slot for the thing lying in it. Print one per player and one per vehicle.
+
+Every track and ladder runs from {{components.board.track.from}} to {{components.board.track.to}}, numbered from the bottom, every fifth rung ruled heavier. That is the game's ceiling: nothing a token walks ever runs past it. The score is the one number that is not a track: it is digits, and a digit runs 0 to 9. A {{components.tokens.bar.diameterMm}} mm **bar** walks each column and each V column; a {{components.tokens.pip.diameterMm}} mm **pip** walks each wear ladder.
 
 | Track | Set from | Walks | At zero |
 | --- | --- | --- | --- |
@@ -138,8 +140,9 @@ Every track and ladder runs from {{components.board.track.from}} to {{components
 | M Mana | 0, the bottom rung | Up as a slain monster yields mana, down as spells are cast. The most it may hold is the M on the character plus the M of every talisman in a slot | Empty |
 | I Wisdom | the I box, plus any rise on your record sheet | It does not walk, except that each draught of drink takes a rung off until you next sleep | Drunk: you do nothing more that round |
 | L Level | 0, or the level on your record sheet | Up a rung when your deeds pay for the next level; never down | A first road |
-| W Wear, one per slot | the W box of the card in that slot, when the card goes in | Down a rung every time the thing is used; up as it is mended | Worn out: discard the card and clear the ladder |
-| K Capacity, one per slot | the K box of the card in that slot, when the card goes in | Down a rung every time something is taken out of it; up as it is filled again, never above the K box | Empty: it does nothing until it is filled |
+| V Score, one column a digit | 0 in every column | Up the moment a point is scored; a column past 9 takes ten off and puts the column to its left up one. Never down | Nothing scored yet |
+| W Wear, one per slot on the items board | the W box of the card in that slot, when the card goes in | Down a rung every time the thing is used; up as it is mended | Worn out: discard the card and clear the ladder |
+| K Capacity, one per slot on the items board | the K box of the card in that slot, when the card goes in | Down a rung every time something is taken out of it; up as it is filled again, never above the K box | Empty: it does nothing until it is filled |
 
 Which uses cost wear, and what mends health, strength and gear, are in [Effort and jobs](05-effort-and-jobs.md), [The map and travel](08-the-map-and-travel.md), [Monsters and battle](12-battle.md) and [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
@@ -153,16 +156,17 @@ When a discovery roll turns up a monster or a stranger, the spare board runs it:
 
 1. Deal the card face up into the IN PLAY recess.
 2. Set H, S, P and M from its strip, exactly as a player sets their own. A does not move; Y is not set anywhere.
-3. The player to the left of whoever drew it runs it, as a player who is not a person.
-4. When the encounter ends, put the card away as the outcome says and take the tokens off. Nothing is written down.
+3. Set its V columns to its bounty: its strength plus its health, as its strip prints them. Every wound it deals to anybody puts its V columns up a point, and whoever slays it scores what they read.
+4. The player to the left of whoever drew it runs it, as a player who is not a person.
+5. When the encounter ends, put the card away as the outcome says and take the tokens off, the V columns back to 0. Nothing is written down.
 
 How an encounter plays out is in [Discovery and encounters](11-discovery.md) and [Monsters and battle](12-battle.md).
 
 ### A vehicle's board
 
-{{fig:plate:vehicle-veh-03,plate:modification-compound-boiler|Old Smoke on a board of its own; the boiler lies in a kit slot.}}
+{{fig:plate:vehicle-veh-03,plate:modification-compound-boiler|Old Smoke on a board of its own; the boiler lies in a kit slot on its items board.}}
 
-A vehicle in play is dealt a board of its own and run the same way: its card in the recess, its hull on the H track, its cargo and modifications in the {{playerboard.slots[id=kit].count}} kit slots. CG on the card is how many kilograms the hold carries, and there is no token for it — the cargo is what is in the slots. At zero hull the vehicle is wrecked. See [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
+A vehicle in play is dealt a board of its own and run the same way: its card in the recess, its hull on the H track, its cargo and modifications on an items board beside it, in the {{itemboard.slots[id=kit].count}} kit slots. {{score.vehicle}} CG on the card is how many kilograms the hold carries, and there is no token for it — the cargo is what is in the slots. At zero hull the vehicle is wrecked. See [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
 ## Dice
 
@@ -247,7 +251,7 @@ A **field** is its own one-cell tile laid beside the farm, touching the farm or 
 
 - **Commodity tokens** — {{components.tokens.commodity.acrossFlatsMm}} mm flat-topped hexagons carrying the family's mark and hatch, and the kind-of-good mark small in the corner. Never a number. One stands in a ledger seat to name a column, and one in a depletion seat to name a grid.
 - **Coin** — round, in three sizes for {{components.tokens.coin.denominations[0].value}}, {{components.tokens.coin.denominations[1].value}} and {{components.tokens.coin.denominations[2].value}}, stamped with the figure and the mark {{rules.currency.symbol}}. Coin has weight, {{rules.carrying.coin.perKg}} to the kilogram, on the same scales as everything else a figure carries.
-- **Bars** — the discs that walk the four column tracks, four per player board.
+- **Bars** — the discs that walk the column tracks and the V columns, one for each on every player board.
 - **Pips** — one walks each wear ladder and comes off when the thing is finished with; one covers each depletion cell and never comes off. A pip means one use of one thing has been spent, an axe or a coal seam alike. There is no reserve: running out of pips is running out of seam.
 - **Workers, specialists and soldiers** — meeples, a specialist a different shape from a worker. Workers and specialists live in a town and roll effort there; a soldier fights, escorts and garrisons, and moves as a figure does.
 - **The round marker, turn-order markers and the first-player token.**

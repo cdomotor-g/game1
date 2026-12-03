@@ -1,6 +1,6 @@
 # Heroes, vehicles and gear
 
-Your hero is a card in a recess, {{playerboard.slots[id=kit].count}} things in kit slots, and eight tokens on tracks; a vehicle is exactly the same, on a board of its own. This chapter is what a character carries and how much, what happens at nothing, what wears when, and how a vehicle and its fittings are run.
+Your hero is a card in a recess, up to {{itemboard.slots[id=kit].count}} things in kit slots on an items board, and a token on every track; a vehicle is exactly the same, on a board of its own. This chapter is what a character carries and how much, what happens at nothing, what wears when, and how a vehicle and its fittings are run.
 
 {{fig:plate:character-chr-05,plate:vehicle-veh-03,plate:item-sword,plate:item-chain-mail,plate:modification-spinnaker|frieze}}
 
@@ -37,9 +37,9 @@ What mends each is in [The map and travel](08-the-map-and-travel.md).
 
 ## Kit
 
-{{fig:board:items|wide|The items board: more kit cards, each with its own wear and capacity ladders}}
+{{fig:board:items|wide|The items board: every kit card, each with its own wear and capacity ladders}}
 
-A hero has **{{playerboard.slots[id=kit].count}} kit slot** on the player board and **{{itemboard.slots[id=kit].count}} more** on an items board beside it, each with its own wear and capacity ladders. That is the limit on things in play, and one more means putting one down. A thing in a slot is a card: a weapon, a piece of armour, clothing, gear, a light, a pack of rations, a potion, a talisman, a tool. Anything else the hero owns is left in a town's stockpile or on a vehicle. Some cards share a slot by their own rule — a dagger sits in a slot with another weapon — and some refuse company: a two-handed weapon cannot be used with a shield.
+A hero has **{{itemboard.slots[id=kit].count}} kit slots**, on an items board beside the player board, each with its own wear and capacity ladders. That is the limit on things in play, and one more means putting one down. A thing in a slot is a card: a weapon, a piece of armour, clothing, gear, a light, a pack of rations, a potion, a talisman, a tool. Anything else the hero owns is left in a town's stockpile or on a vehicle. Some cards share a slot by their own rule — a dagger sits in a slot with another weapon — and some refuse company: a two-handed weapon cannot be used with a shield.
 
 {{fig:plate:item-bow,plate:item-helm,plate:item-travelling-cloak,plate:item-grappling-hook,plate:item-lantern,plate:talisman-tal-01|Six of the eight classes: weapon, armour, clothing, gear, light and talisman}}
 
@@ -79,7 +79,7 @@ A vehicle is built at the building its mode names — a cart or a sled at a carp
 {{fig:plate:event-storms|third|Storms at sea; damage walks the hull down, and at 0 the cargo spills on the hex}}
 
 1. **Deal it a player board of its own.** The card goes in the IN PLAY recess and the hull on the H track, set from the H box.
-2. **Its cargo and its modifications lie in the {{playerboard.slots[id=kit].count}} kit slots.** CG is how many kilograms the hold carries, coin and goods together; there is no token for it — the cargo is what is in the slots.
+2. **Its cargo and its modifications lie in the {{itemboard.slots[id=kit].count}} kit slots** of an items board beside it. CG is how many kilograms the hold carries, coin and goods together; there is no token for it — the cargo is what is in the slots.
 3. **It moves as its mode**, one leg a round, rolling for discovery where it stops, and it may carry figures where its card says.
 4. **Damage** from a fight, a hazard or an event walks the hull down. It is repaired at any settlement of town rank or better, 1 rung a round for 5 coin a rung; an engineer character mends one free.
 5. **At 0 hull it is wrecked.** It spills its cargo on the hex, and salvage belongs to whoever reaches it first. Its fittings are salvaged on a d6 of 5 or more, one roll each; an enchantment never survives.

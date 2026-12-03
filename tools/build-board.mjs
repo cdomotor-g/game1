@@ -67,6 +67,7 @@ const read = (f) => JSON.parse(readFileSync(join(DATA, f), 'utf8'));
 const palette = JSON.parse(readFileSync(join(ROOT, 'docs/art/palette.json'), 'utf8'));
 const components = read('components.json');
 const spec = read('playerboard.json');
+const scoreSpec = read('score.json');
 const itemSpec = read('itemboard.json');
 
 /* Datasets a track may point a dotted path at, rather than restating a number
@@ -79,6 +80,8 @@ const datasets = {
   items: read('items.json'),
   monsters: read('monsters.json'),
   terrain: read('terrain.json'),
+  buildings: read('buildings.json'),
+  score: scoreSpec,
 };
 
 /* Every colour below is declared in palette.json — validate-art.mjs checks. */
@@ -207,23 +210,27 @@ if (KIT_TRACKS.length && KIT_CELL_H < MARK + FLOOR) {
   );
 }
 
-const kitSlot = spec.slots.find((s) => s.id === 'kit');
-/* Whole bays first, then a HALF bay for an odd card out - one card and the
-   pair on its right, closing the sheet's right-hand edge. The player board has
-   one kit card now, so its kit is a half bay and the columns get the rest. */
-const PLAYER_FULL = Math.floor(kitSlot.count / SLOTS_PER_BAY);
-const PLAYER_HALF = kitSlot.count % SLOTS_PER_BAY;
-const PLAYER_BAYS = PLAYER_FULL + PLAYER_HALF;
-const KIT_W = PLAYER_FULL * BAY_W + PLAYER_HALF * (SLOT.w + LADDER_GAP + PAIR_W) + (PLAYER_BAYS - 1) * GUT;
-
-/* Everything the cards and their ladders do not want is the columns'. The
-   wood between the card pocket on the left and the kit pocket on the right is
-   shared out EVENLY: every column is a notch and a lane, and what is left is cut
-   into one more bar than there are columns, all the same width - so the bars
-   between two tracks are as thick as the room allows and the two outside bars
-   are not fattened at their expense. */
-const SPAN = { x: CONTENT.x + SLOT.w, w: CONTENT.w - SLOT.w - KIT_W };
-const COL_WALL = (SPAN.w - COLUMN_TRACKS.length * 2 * MARK) / (COLUMN_TRACKS.length + 1);
+/* THE SCORE TAKES THE RIGHT-HAND SIDE. The kit card that stood there went to the
+   items board, and the room it left is a row of V columns, one DIGIT each, 0 to 9,
+   read left to right as one number (data/score.json). How many there are is not
+   typed anywhere: every column on the sheet - the ten up the middle and the
+   digits - is cut at the same width, the frame's own aim (wallMm) between any two,
+   and the digits are as many as that leaves room for once the card pocket on the
+   left and one gutter between the two blocks have had theirs. A digit's rung is
+   the columns' own rung, so the score's 9 to 0 read straight across from the
+   columns' top ten rungs, and the panel under it takes what is left. */
+const SCORE_TRACK = TRACKS.find((t) => t.place === 'score');
+const SPAN = { x: CONTENT.x + SLOT.w, w: CONTENT.w - SLOT.w };
+const SCORE_GAP = SCORE_TRACK ? GUT : 0;
+const FITS = Math.floor((SPAN.w - SCORE_GAP - WALL) / (2 * MARK + WALL));
+const DIGITS = SCORE_TRACK ? FITS - COLUMN_TRACKS.length : 0;
+if (SCORE_TRACK && DIGITS < scoreSpec.digits.min) {
+  throw new Error(`${COLUMN_TRACKS.length} column tracks leave room for ${DIGITS} score digit(s), and a score wants at least ${scoreSpec.digits.min} (score.json digits.min) - the board has run out of width`);
+}
+const N_COLS = COLUMN_TRACKS.length + DIGITS;
+/* the wood left over is shared out evenly: one more bar than there are columns,
+   all the same width, so no bar is left thin to make another fat */
+const COL_WALL = (SPAN.w - SCORE_GAP - N_COLS * 2 * MARK) / (N_COLS + 1);
 const CELL_W = 2 * MARK + COL_WALL;
 const TRACK_BLOCK = {
   x: SPAN.x + COL_WALL / 2,
@@ -235,15 +242,32 @@ const HEAD = mm(B.track.headMm);
 const RUNGS = B.track.to - B.track.from + 1;
 const CELL_H = (TRACK_BLOCK.h - HEAD) / RUNGS;
 
-if (COL_WALL < FLOOR || CELL_H < MARK + FLOOR) {
+const SCORE_BLOCK = {
+  x: TRACK_BLOCK.x + TRACK_BLOCK.w + SCORE_GAP,
+  y: CONTENT.y,
+  w: DIGITS * CELL_W,
+  h: 0,
+};
+const SD = SCORE_TRACK?.digits ?? { from: 0, to: 9 };
+const SCORE_RUNGS = SD.to - SD.from + 1;
+const SCORE_CELL_H = CELL_H;
+SCORE_BLOCK.h = HEAD + SCORE_RUNGS * SCORE_CELL_H;
+
+if (COL_WALL < FLOOR || CELL_H < MARK + FLOOR || (SCORE_TRACK && SCORE_CELL_H < MARK + FLOOR)) {
   throw new Error(
-    `${COLUMN_TRACKS.length} column tracks and ${PLAYER_BAYS} kit bay(s) leave ${num(COL_WALL / U)}mm of ply between two tracks and ${num(CELL_H / U)}mm a rung, ` +
+    `${COLUMN_TRACKS.length} column tracks and ${DIGITS} score digits leave ${num(COL_WALL / U)}mm of ply between two tracks, ${num(CELL_H / U)}mm a rung and ${num(SCORE_CELL_H / U)}mm a score rung, ` +
     `and the frame's thinnest wall is ${FR.minWallMm}mm - the board has run out of middle.`
   );
 }
 
-const KIT_X = CONTENT.x + CONTENT.w - KIT_W;
 const PANEL = { x: CONTENT.x, y: CONTENT.y + SLOT.h + GUT, w: SLOT.w, h: CONTENT.h - SLOT.h - GUT };
+/* the panel under the score lines up with the digit heads above it */
+const SIDE_PANEL = {
+  x: SCORE_BLOCK.x + WALL / 2,
+  y: SCORE_BLOCK.y + SCORE_BLOCK.h + GUT,
+  w: SCORE_BLOCK.w - WALL,
+  h: CONTENT.y + CONTENT.h - (SCORE_BLOCK.y + SCORE_BLOCK.h + GUT),
+};
 
 /* ---------------------------------------------------------------- utilities */
 
@@ -410,6 +434,66 @@ function track(t, index) {
   );
 
   return { wash: [wash, ...limitWash].join('\n  '), ink: ink.join('\n    ') };
+}
+
+/** The place a score column holds, as it is printed in its head: 1, 10, 100,
+    then 1k, 10k, 100k, then 1M - short enough to set in a head a column wide. */
+function placeLabel(power) {
+  if (power < 3) return String(10 ** power);
+  if (power < 6) return `${10 ** (power - 3)}k`;
+  return `${10 ** (power - 6)}M`;
+}
+
+/**
+ * A SCORE COLUMN: one digit of the score, 0 to 9, cut and walked exactly as a
+ * column track is - a lane, a notch beside every rung, the numbers in the lane -
+ * but as tall as the card pocket opposite rather than the sheet, because it has
+ * ten rungs and not twenty-one. The head prints the place the column holds; the
+ * tens column says, under it, that moving it is a deed of fame.
+ */
+function scoreTrack(t, index) {
+  const power = DIGITS - 1 - index;
+  const x = SCORE_BLOCK.x + index * CELL_W;
+  const top = SCORE_BLOCK.y + HEAD;
+  const bottom = top + SCORE_RUNGS * SCORE_CELL_H;
+  const laneX = x + (CELL_W - 2 * MARK) / 2 + MARK;
+  const centres = Array.from({ length: SCORE_RUNGS }, (_, i) => bottom - (i + 0.5) * SCORE_CELL_H);
+  const outline = addHole(castellated(laneX, top, bottom, centres, ['left']), [laneX - MARK, top, laneX + MARK, bottom]);
+  F.markers += 1;
+
+  const wash = `<path d="${outline}" fill="${inkHex(t.ink)}" opacity="${power === 0 ? 0.36 : 0.26}"/>`;
+  const ink = [`<path d="${outline}" fill="none" stroke="${SOOT}" stroke-width="1.4" stroke-linejoin="round"/>`];
+  const numbers = centres.map((cy, i) => {
+    const value = SD.from + i;
+    const major = value !== 0 && value % B.track.ruleEvery === 0;
+    return `<text x="${num(laneX + MARK / 2)}" y="${num(cy + mm(1))}" font-size="${num(mm(3))}" text-anchor="middle" ` +
+      `font-family="${SANS}"${major ? ' font-weight="bold"' : ''}>${value}</text>`;
+  });
+  ink.push(`<g fill="${SOOT}">${numbers.join('')}</g>`);
+
+  const hx = x + WALL / 2;
+  const hw = CELL_W - WALL;
+  const hh = HEAD - WALL;
+  addHole(rectPath(hx, SCORE_BLOCK.y, hw, hh, mm(1)), [hx, SCORE_BLOCK.y, hx + hw, SCORE_BLOCK.y + hh]);
+  const label = placeLabel(power);
+  const bigW = hw - mm(3.1) - mm(1);
+  const bigSize = Math.min(mm(6.2), bigW / (label.length * 0.62));
+  const fame = scoreSpec.fame;
+  const sub = 10 ** power === fame.every ? `+${fame.deeds} DEED` : null;
+  const headMid = SCORE_BLOCK.y + hh / 2;
+  ink.push(
+    `<rect x="${num(hx)}" y="${num(SCORE_BLOCK.y)}" width="${num(hw)}" height="${num(hh)}" rx="${num(mm(1))}" fill="none" stroke="${T55}" stroke-width="0.9"/>` +
+    `<text x="${num(hx + mm(3.1) + bigW / 2)}" y="${num(SCORE_BLOCK.y + mm(8.2))}" font-size="${num(bigSize)}" text-anchor="middle" font-weight="bold">${esc(label)}</text>` +
+    `<text transform="translate(${num(hx + mm(2.4))} ${num(headMid)}) rotate(-90)" font-size="${num(mm(1.85))}" text-anchor="middle" ` +
+    `textLength="${num(Math.min(`${t.letter} ${t.label}`.length * mm(1.45), hh - mm(3)))}" lengthAdjust="spacingAndGlyphs" ` +
+    `font-family="${SANS}" fill="${T70}">${esc(`${t.letter} ${t.label}`)}</text>` +
+    (sub
+      ? `<text x="${num(hx + mm(3.1) + bigW / 2)}" y="${num(SCORE_BLOCK.y + hh - mm(1.4))}" font-size="${num(mm(1.9))}" text-anchor="middle" ` +
+        `textLength="${num(Math.min(sub.length * mm(1.9) * 0.6, bigW))}" lengthAdjust="spacingAndGlyphs" ` +
+        `font-family="${SANS}" font-weight="bold" fill="${SOOT}">${esc(sub)}</text>`
+      : '')
+  );
+  return { wash, ink: ink.join('\n    ') };
 }
 
 /**
@@ -593,12 +677,13 @@ function panel() {
   return out.join('\n    ');
 }
 
-/** The panel under the kit card: a reference for the road and a career, every
-    figure in it resolved from the data (playerboard.json kitPanel). It takes the
-    room under the one kit card and is cut as a shallow pocket in the frame like
-    the round panel, so nothing about it is positioned by hand. */
-function kitPanel(x, y, w, h) {
-  const kp = spec.kitPanel;
+/** The panel under the score: what scores, a reference for the road and a
+    career, every figure in it resolved from the data (playerboard.json
+    sidePanel). It takes the room under the V columns and is cut as a shallow
+    pocket in the frame like the round panel, so nothing about it is positioned
+    by hand. */
+function sidePanel(x, y, w, h) {
+  const kp = spec.sidePanel;
   if (!kp || h < mm(30)) return '';
   const fill = (line) => line.replace(/\{([^}]+)\}/g, (_, path) => String(dotted(path)));
   const pad = mm(4);
@@ -626,7 +711,7 @@ function kitPanel(x, y, w, h) {
     }
     cursor += mm(2);
   }
-  if (cursor > y + h) throw new Error(`the kit panel wants ${num((cursor - y) / U)}mm and has ${num(h / U)}mm - say less in playerboard.json kitPanel`);
+  if (cursor > y + h) throw new Error(`the kit panel wants ${num((cursor - y) / U)}mm and has ${num(h / U)}mm - say less in playerboard.json sidePanel`);
   return out.join('\n    ');
 }
 
@@ -663,18 +748,8 @@ function grime(seed) {
 function board() {
   F.reset();
   const cols = COLUMN_TRACKS.map((t, i) => track(t, i));
-  const kit = spec.slots.find((s) => s.id === 'kit');
   const figure = spec.slots.find((s) => s.id === 'figure');
-
-  const kitSlots = [];
-  const ladders = [];
-  let bx = KIT_X;
-  for (let i = 0; i < PLAYER_BAYS; i++) {
-    const bb = bay(bx, kit.label, STAGGER, i < PLAYER_FULL ? SLOTS_PER_BAY : 1);
-    ladders.push(...bb.ladders);
-    kitSlots.push(...bb.slots);
-    bx += bb.width + GUT;
-  }
+  const digits = SCORE_TRACK ? Array.from({ length: DIGITS }, (_, i) => scoreTrack(SCORE_TRACK, i)) : [];
 
   const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(W)} ${num(H)}" width="${num(W)}" height="${num(H)}" font-family="${SERIF}">
 <title>${esc(spec.board.name)}</title>
@@ -687,7 +762,7 @@ function board() {
 <g id="wash">
   <rect x="0" y="0" width="${num(W)}" height="${num(H)}" fill="${TALLOW}"/>
   ${cols.map((c) => c.wash).join('\n  ')}
-  ${ladders.map((l) => l.wash).join('\n  ')}
+  ${digits.map((d) => d.wash).join('\n  ')}
 </g>
 
 <!-- No slip on this sheet. The mana column's wash used to be struck a shade
@@ -712,13 +787,10 @@ function board() {
        card's edge bar is - the board is not allowed a second convention -->
   ${cols.map((c) => c.ink).join('\n  ')}
 
-  <!-- its kit: gear and quests for a figure, cargo and modifications for a hull -
-       and against each one the ladder that counts what is left in the thing
-       lying in it. The ladder is drawn BEFORE the recess so a bracket that
-       reaches over it stays on top. -->
-  ${ladders.map((l) => l.ink).join('\n  ')}
-  ${kitSlots.join('\n  ')}
-  ${PLAYER_FULL === 0 && PLAYER_HALF ? kitPanel(KIT_X, CONTENT.y + SLOT.h + GUT, SLOT.w, CONTENT.h - SLOT.h - GUT) : ''}
+  <!-- the score: one column a digit, ones on the right, walked up the moment a
+       point is scored - and under it what scores, and the road -->
+  ${digits.map((d) => d.ink).join('\n  ')}
+  ${SCORE_TRACK ? sidePanel(SIDE_PANEL.x, SIDE_PANEL.y, SIDE_PANEL.w, SIDE_PANEL.h) : ''}
 </g>
 
 <!-- ============================================================ GRIME -->
@@ -922,9 +994,11 @@ const index = `<!doctype html>
 set your printer to 100% and landscape and turn off "fit to page", and the ${B.sheet.bleedMm}&nbsp;mm of bleed the board is
 drawn with runs off the edge of the paper, which is the only place bleed is any use.</p>
 
-<h2>The ${COLUMN_TRACKS.length} columns, and the ladders against the kit</h2>
+<h2>The ${COLUMN_TRACKS.length} columns, the score, and the ladders against the kit</h2>
 <p class="note">${COLUMN_TRACKS.length} columns run up the middle of the sheet and are about the figure in the recess.
-Against every kit card stands a pair of ladders - ${KIT_TRACKS.map((t) => esc(t.label.toLowerCase())).join(' and ')} - running
+On the right, ${DIGITS} score columns, each one digit from ${SD.from} to ${SD.to}, read left to right as one number -
+up to ${(10 ** DIGITS - 1).toLocaleString('en-GB')}. Every point is walked on the moment it is scored; past 9 a column
+carries into the one on its left. On the items board, against every kit card stands a pair of ladders - ${KIT_TRACKS.map((t) => esc(t.label.toLowerCase())).join(' and ')} - running
 ${KT.from}&ndash;${KT.to} the full height of the sheet, about the card lying in that slot rather than about the player,
 walked by a ${components.tokens.pip.diameterMm}&nbsp;mm pip where a column takes a ${components.tokens.bar.diameterMm}&nbsp;mm bar.
 The top card in a bay is counted on the pair to its left, the bottom card on the pair to its right, and each is
@@ -934,10 +1008,10 @@ stepped towards its own pair so the two cannot be confused.</p>
 ${TRACKS.map((t) => {
   const step = t.step ?? dotted(t.stepFrom);
   const unit = t.unit ? ' ' + esc(t.unit) : '';
-  const where = t.place === 'kit' ? 'a ladder against every kit card' : 'a column up the middle';
+  const where = t.place === 'kit' ? 'a ladder against every kit card, on the items board' : t.place === 'score' ? `${DIGITS} columns on the right, one a digit` : 'a column up the middle';
   return `<tr><td class="letter">${esc(t.letter)}</td><td>${esc(t.label)}${t.unit ? ` <small>(${esc(t.unit)})</small>` : ''}</td>` +
     `<td>${where}</td>` +
-    `<td>${t.place === 'kit' ? `${KT.from * step}–${KT.to * step}` : `${B.track.from * step}–${B.track.to * step}`}${unit}</td><td>${esc(t.walks)}</td></tr>`;
+    `<td>${t.place === 'kit' ? `${KT.from * step}–${KT.to * step}` : t.place === 'score' ? `0–${(10 ** DIGITS - 1).toLocaleString('en-GB')}` : `${B.track.from * step}–${B.track.to * step}`}${unit}</td><td>${esc(t.walks)}</td></tr>`;
 }).join('\n')}
 </table>
 
@@ -1004,7 +1078,7 @@ if (checkOnly) {
     `wrote docs/boards/${BOARD_FILE} — ${B.sheet.widthMm}x${B.sheet.heightMm}mm, ` +
     `${COLUMN_TRACKS.length} columns of ${B.track.from}-${B.track.to} ` +
     `(${num(CELL_W / U)}x${num(CELL_H / U)}mm cells)` +
-    `, ${PLAYER_BAYS} kit bay(s) of ${KIT_TRACKS.length}-lane ${KT.from}-${KT.to} ladders (${num(MARK / U)}mm notches, ${num(KIT_CELL_H / U)}mm rungs); frames cut for both` +
+    `, ${DIGITS} score digits (${num(SCORE_CELL_H / U)}mm rungs), and on the items board kit bays of ${KIT_TRACKS.length}-lane ${KT.from}-${KT.to} ladders (${num(MARK / U)}mm notches, ${num(KIT_CELL_H / U)}mm rungs); frames cut for both` +
     `, ${spec.slots.reduce((n, s) => n + s.count, 0)} card slots` +
     (stale.length ? `; removed ${stale.length} board(s) no longer built` : '')
   );

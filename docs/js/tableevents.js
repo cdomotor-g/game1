@@ -738,7 +738,13 @@
       const spawn = (card.effects || []).find((x) => x.op === 'spawn') || {};
       if (soldiersOf(town)) {
         const res = E.battle(town, { strength: strengthOf(town), extraDie: E.ownedBuilding(town, 'palisade') }, { strength: spawn.strength || 0 });
-        if (res.wounded === 'them') { ctx.scratch.killed = true; say(t, k, 'good', `${card.name}: the soldiers kill the pack, ${res.yours} to ${res.theirs}.`); continue; }
+        if (res.wounded === 'them') {
+          ctx.scratch.killed = true;
+          say(t, k, 'good', `${card.name}: the soldiers kill the pack, ${res.yours} to ${res.theirs}.`);
+          /* score.json monster: a beast with no card of its own is worth twice its strength */
+          E.addPoints(town, 2 * (spawn.strength || 0), 'renown', `the ${card.name} pack slain`);
+          continue;
+        }
         say(t, k, 'bad', `${card.name}: the soldiers are beaten off, ${res.yours} to ${res.theirs}.`);
       }
       const q = take(town, fx.commodity, fx.qty * pastures);
@@ -921,7 +927,12 @@
       for (const [k, s] of t.seats.entries()) {
         if (s.place !== lair.place || s.quiet || !soldiersOf(s.town)) continue;
         const res = E.battle(s.town, { strength: strengthOf(s.town) }, { strength: lair.strength });
-        if (res.wounded === 'them') { t.lairs = t.lairs.filter((x) => x !== lair); say(t, k, 'good', `The soldiers go out to the ${lair.name} by the road and kill it, ${res.yours} to ${res.theirs}.`); break; }
+        if (res.wounded === 'them') {
+          t.lairs = t.lairs.filter((x) => x !== lair);
+          say(t, k, 'good', `The soldiers go out to the ${lair.name} by the road and kill it, ${res.yours} to ${res.theirs}.`);
+          E.addPoints(s.town, 2 * (lair.strength || 0), 'renown', `the ${lair.name} slain`);
+          break;
+        }
         say(t, k, 'bad', `The soldiers go out to the ${lair.name} by the road and are beaten back, ${res.yours} to ${res.theirs}.`);
       }
     }
@@ -1073,6 +1084,14 @@
     if (tool.wear >= tool.max) { town.tools = town.tools.filter((x) => x.uid !== tool.uid); town.log.push({ round: r, kind: 'bad', text: `The ${D.name('tool', rec.tool)} breaks on the road.` }); }
     roads[hex] = i;
     town.log.push({ round: r, kind: 'good', text: `Laid road on hex ${a.hex} of ${route.id} (${route.ground[hex]}): ${c.points} build points in ${c.hours}h, ${c.stone.map((x) => `${x.qty} ${x.commodity}`).join(', ')}.` });
+    /* score.json joined: the first time an unbroken line of this seat's own road
+       runs from its town to another settlement, once for each settlement. */
+    const far = route.between.find((x) => x !== s.place);
+    s.joined = s.joined || [];
+    if (far && roads.every((o) => o === i) && !s.joined.includes(far)) {
+      s.joined.push(far);
+      E.addPoints(town, D.raw.score.points.find((p) => p.id === 'joined').scores, 'network', `your road joins ${far}`);
+    }
     gap(i, 'road', 'Book I does not say where the worker stands to lay a road hex, how it is joined to the last, or whether the minimum rounds of a construction site apply to one hex. The table let either end of the route lay any hex, in one job, at once.');
     return true;
   }

@@ -1,12 +1,12 @@
 {
-  "$comment": "TEN COLUMNS AND ONE KIT CARD (0.5.0). Ten columns: the body (H S B C), what it needs (F T), where it is going (P M) and what a hero carries from game to game on the character record sheet (I L, data/recordsheet.json). Hunger came back beside Thirst in 0.6.0 and Renown went; the columns are read left to right in that order. Anything a figure carries past its one kit card goes on the items board (data/itemboard.json). What follows is the board's history, kept because it says why each piece is where it is.\n\nThe player board: the sheet of A4 a player keeps in front of them. It holds one card of whatever is in play, four cards of that thing's kit, four numbered tracks up the middle for the figure, and a narrow fifth against every kit slot for the thing lying in it.\n\nOne board, not one per people, not one per SPECIES, and not one per KIND OF THING either. Everything that differs between an orc and a halfling is printed on the card that lies in the recess - strength, health, what they can shoulder - so the board underneath has no business knowing which of them is sitting there. That is also why a monster met on the road is dealt onto a spare one of these and run like a player who is not a person (rules.json exploration.discovery.encounter), and why a VEHICLE in play gets one too: a wagon has a hull that takes damage, a load it can shoulder, a pace along the road and a hold that its cargo and its modifications sit in, and every one of those is a track or a slot this board already has. The furniture does not care what is sitting in it.\n\nThat is what retired the sixth track. There was a V for vehicle damage, printed on every board whether or not the player was running anything - a whole column, on everybody's sheet, about somebody else's wagon. A vehicle is a figure now: it is dealt its own board, its damage is its HEALTH, and the columns left over got wider.\n\nThen the fifth went the same way, for the opposite reason. DEFENCE was a rating a token barely ever moved, and when a battle became one opposed total (rules.json conflict.battle) there was nothing left for it to do that armour on a card was not already doing. Four columns up the middle now, at 15.6 mm apiece against the 13.6 that five of them managed - and what the paper bought is the thing the board never had room for: a WEAR ladder against every one of the four kit slots, so the axe, the sword and the lantern are each counted down beside their own card. The middle of the board is about the figure; the edge of it is about what the figure is carrying.\n\nWhy the board carries the tracks and the cards do not: a card in a recess is a card whose edges you cannot reach. Cards used to hang harm off the left edge and capacity off the right, which works beautifully for a card held in the hand and not at all for one lying in a slot with five others. So the board took the walking over and the cards took a summary strip across the top instead - the maximum, in a lettered box, and nothing that moves. One place to look, one place to knock the tokens off, and the cards stay flat.\n\nThis file is content: what the tracks are, what they count, what the slots take. How the board is DRAWN - sheet size, margins, how wide a recess is cut, how tall a rung is - is declared once in components.json under `board`, like every other component. Nothing in here is a number the build tool also knows.",
-  "version": "0.6.0",
+  "$comment": "TEN COLUMNS AND THE SCORE (0.7.0). The kit card that stood on the right, and the wear and capacity ladders against it, went to the items board, and the room they left is the player's SCORE: a row of V columns, each a digit from 0 to 9, read left to right as one number (data/score.json). Every point is walked on the moment it is scored, so the board always says who is winning. The wear and capacity tracks are still declared here - they are about the cards a figure carries, and the items board draws them from this file - but no player board rules them any more. Ten columns: the body (H S B C), what it needs (F T), where it is going (P M) and what a hero carries from game to game on the character record sheet (I L, data/recordsheet.json). Hunger came back beside Thirst in 0.6.0 and Renown went; the columns are read left to right in that order. Anything a figure carries past its one kit card goes on the items board (data/itemboard.json). What follows is the board's history, kept because it says why each piece is where it is.\n\nThe player board: the sheet of A4 a player keeps in front of them. It holds one card of whatever is in play, four cards of that thing's kit, four numbered tracks up the middle for the figure, and a narrow fifth against every kit slot for the thing lying in it.\n\nOne board, not one per people, not one per SPECIES, and not one per KIND OF THING either. Everything that differs between an orc and a halfling is printed on the card that lies in the recess - strength, health, what they can shoulder - so the board underneath has no business knowing which of them is sitting there. That is also why a monster met on the road is dealt onto a spare one of these and run like a player who is not a person (rules.json exploration.discovery.encounter), and why a VEHICLE in play gets one too: a wagon has a hull that takes damage, a load it can shoulder, a pace along the road and a hold that its cargo and its modifications sit in, and every one of those is a track or a slot this board already has. The furniture does not care what is sitting in it.\n\nThat is what retired the sixth track. There was a V for vehicle damage, printed on every board whether or not the player was running anything - a whole column, on everybody's sheet, about somebody else's wagon. A vehicle is a figure now: it is dealt its own board, its damage is its HEALTH, and the columns left over got wider.\n\nThen the fifth went the same way, for the opposite reason. DEFENCE was a rating a token barely ever moved, and when a battle became one opposed total (rules.json conflict.battle) there was nothing left for it to do that armour on a card was not already doing. Four columns up the middle now, at 15.6 mm apiece against the 13.6 that five of them managed - and what the paper bought is the thing the board never had room for: a WEAR ladder against every one of the four kit slots, so the axe, the sword and the lantern are each counted down beside their own card. The middle of the board is about the figure; the edge of it is about what the figure is carrying.\n\nWhy the board carries the tracks and the cards do not: a card in a recess is a card whose edges you cannot reach. Cards used to hang harm off the left edge and capacity off the right, which works beautifully for a card held in the hand and not at all for one lying in a slot with five others. So the board took the walking over and the cards took a summary strip across the top instead - the maximum, in a lettered box, and nothing that moves. One place to look, one place to knock the tokens off, and the cards stay flat.\n\nThis file is content: what the tracks are, what they count, what the slots take. How the board is DRAWN - sheet size, margins, how wide a recess is cut, how tall a rung is - is declared once in components.json under `board`, like every other component. Nothing in here is a number the build tool also knows.",
+  "version": "0.7.0",
 
   "board": {
     "id": "player-board",
     "name": "Player Board",
     "sheet": "A4 landscape",
-    "summary": "One per player, one per vehicle in play, and one spare for the table, and every one identical. The card in play top left, ten tracks up the middle, one kit card on the right with its wear and capacity ladders against it, and the round's phases under the card in play. Everything else a figure carries goes on the items board.",
+    "summary": "One per player, one per vehicle in play, and one spare for the table, and every one identical. The card in play top left, ten tracks up the middle, the score on the right in V columns read as one number, and the round's phases under the card in play. Everything a figure carries goes on the items board.",
     "spare": "Print more than there are players: one spare for the ENCOUNTER, and one for every vehicle anybody expects to have on the road at once. The encounter board is the one a monster or a stranger is dealt onto when a discovery roll turns one up - its tracks are set from the card's summary strip and it is played like any other seat at the table until the encounter is over (rules.json exploration.discovery.encounter). A vehicle board is the same board doing the same job for a hull instead of a body.",
     "note": "The board is a workbench (docs/art/06-components.md): sawn timber ground, the tracks routed into the surface. It carries no border - the sheet is working surface to its edges, and with four tracks rather than six each column is nearly two millimetres wider than it was even after the wear ladders have taken theirs.",
     "generic": "The board says nothing about who is playing it - or about whether who is playing it is a person, or alive. People, calling, health, strength, armour and what can be shouldered are all printed on the card in the recess, which is the thing that changes; the board is the furniture that card sits in. Being generic is what lets one design serve a player, a dealt monster, a stranger met on the road and the wagon they are all arguing about."
@@ -19,8 +19,8 @@
     "unit": "printed under the letter where the track counts something other than itself - hexes, on the one track that does",
     "step": "how much one rung is worth; `stepFrom` instead means 'read it from that dotted path in the data, do not restate it'",
     "kind": "harm | capacity | leg | rating - decides the ink the track washes in",
-    "place": "column (one ladder up the middle of the sheet, about the figure in the recess) or kit (a narrow ladder against a card slot, about the card lying in it). Absent means column.",
-    "count": "how many of this track are ruled. Absent means one; a kit track says four, because there are four slots.",
+    "place": "column (one ladder up the middle of the sheet, about the figure in the recess), kit (a narrow ladder against a card slot on the items board, about the card lying in it) or score (the V columns on the right of the player board, one digit each). Absent means column.",
+    "count": "how many of this track are ruled. Absent means one; a kit track says four, because the items board has four slots. A score track says nothing: how many digit columns fit is worked out by tools/build-board.mjs.",
     "covers": "the largest value the printed game can reach, so the ceiling can be checked against it. `paths` is where that number comes from, and tools/validate-data.mjs recomputes it: a character with 15 health fails the check rather than running off the top of the track",
     "reads": "who reads the number and which way round - a wear track is its owner's business and nobody else's",
     "$marksNote": "There is no `mark` any more. Every rung used to carry a little ink-plate glyph saying which KIND of number it was - a notch down for harm, a pip for a rating - and at 11 mm a column it fought the number for the same three millimetres and won often enough to matter. The columns are numbered and nothing else: no glyph, no plus, no minus. Which way a token walks is on the track's `walks` line and in the rulebook, where a sentence has room to say it."
@@ -119,8 +119,19 @@
       "rule": "rules.json level, rules.json career, characters.json start.level"
     },
     {
+      "id": "victory", "name": "Victory points", "letter": "V", "label": "SCORE", "unit": null,
+      "place": "score",
+      "kind": "rating", "ink": "verdigris", "step": 1,
+      "digits": { "from": 0, "to": 9 },
+      "walks": "Up, the moment a point is scored (data/score.json). The columns are digits read left to right as one number, ones on the right. Add to the ones column; past 9, take ten off it and put the column to its left up one. Every time the tens column moves, the hero has a deed of fame (score.json fame).",
+      "atZero": "Every column at 0 is a score of nothing - where everybody starts, where a vehicle stays, and where a monster's columns go when its card does.",
+      "reads": "Everybody. The leader an event card names is whoever's columns read highest.",
+      "note": "On a monster's board the same columns are its BOUNTY: set to its strength plus its health when it is dealt, up a point for every wound it deals, and scored by whoever slays it (score.json monster). The board did not need a second idea for that - the columns were there, and empty.",
+      "rule": "score.json, rules.json victory"
+    },
+    {
       "id": "wear", "name": "Wear", "letter": "W", "label": "WEAR", "unit": null,
-      "place": "kit", "count": 1,
+      "place": "kit", "count": 4,
       "kind": "harm", "ink": "slate", "step": 1,
       "covers": { "value": 14, "paths": ["items.items[].wear", "tools.tools[].baseWear"], "note": "A large loom, the longest-lived thing anybody owns. The deepest a figure carries on its back is the plate harness at 12." },
       "walks": "Down. Set it from the W box on the card the moment the thing is put in the slot beside it, knock it down a rung every time the thing is used, and put it back up as a blacksmith mends it - three rungs a round, four coin a rung.",
@@ -131,7 +142,7 @@
     },
     {
       "id": "capacity", "name": "Capacity", "letter": "K", "label": "CAPACITY", "unit": null,
-      "place": "kit", "count": 1,
+      "place": "kit", "count": 4,
       "kind": "capacity", "ink": "ochre", "step": 1,
       "covers": {"value": 10, "paths": ["items.items[].uses"], "note": "The ten-day rations and the twenty-arrow bag, the deepest containers in the game. A track runs to 20."},
       "walks": "Counts down what a container still holds - arrows in a quiver, draughts in a waterskin or a wineskin, meals in a pack of rations. Set it from the K box on the card when it goes in the slot; knock it down a rung per use; put it back up by filling it, at no more than the K box. It is not wear: a full waterskin can be nearly worn out, and a new one can be empty.",
@@ -175,28 +186,26 @@
       "id": "figure", "name": "The card in play", "label": "IN PLAY", "count": 1,
       "takes": ["characters", "monsters", "vehicles"],
       "note": "Whatever this board is being: a hero dealt or picked at setup, a monster or a stranger a discovery roll turned up, or a vehicle somebody is running. Its card is where everything particular lives - people, calling, health, strength, what it can shoulder, what its hull will take - which is exactly why the board underneath is the same for all three. The recess says IN PLAY rather than CHARACTER because it stopped being only a character's the day a wagon needed a pace track."
-    },
-    {
-      "id": "kit", "name": "Kit slot", "label": "ITEM", "count": 1,
-      "takes": ["items", "tools", "modifications", "quests", "commodities"],
-      "wearTrack": true,
-      "note": "Whatever the thing in the recess has in play and needs to see. On a character's board that is a weapon, a lantern, a talisman, the quest they have accepted; on a vehicle's board it is the same four slots holding its cargo and the modifications bolted to it. Four, because five cards on the table is a hand and four is a kit - and because anybody who wants a fifth thing has to put something down, which is the same argument the strength limit is making. A vehicle card no longer sits here: it has a board of its own.\n\nEVERY SLOT HAS A WEAR LADDER AGAINST IT, and that is what the four slots stopped being merely a hand limit and started being an accounting: the thing in the slot has a W on its card, a pip stands on the ladder beside it, and it walks down as the thing is used. A fifth thing in play would be a fifth thing whose wear nobody is counting. Tools joined the list of what a slot takes on the same day, because a tool is now the same kind of object as a sword - something you own, carry and use up."
     }
   ],
 
-  "kitPanel": {
-    "$comment": "The space under the one kit card, which used to be a second card's recess. It carries the rules a hero meets every round on the road and the ones that make a career, so nobody has to turn to the rulebook to remember what a meal or a draught of wine does. Every figure in it is a {dotted.path} the board tool resolves, never a number typed here - change the rule and the board follows.",
-    "id": "on-the-road",
+  "sidePanel": {
+    "$comment": "The space under the V columns, on the right where the kit card used to be. It carries what scores, the rules a hero meets every round on the road, and the ones that make a career, so nobody has to turn to the rulebook mid-round. Every figure in it is a {dotted.path} the board tool resolves, never a number typed here - change the rule and the board follows. It was a gap filler under the old kit card and said more than it needed to; it says less now, because the score above it says the rest.",
+    "id": "score-and-road",
     "sections": [
+      { "title": "SCORE AT ONCE", "lines": [
+        "A building finished: its V box, or its tier.",
+        "A hex of rail: {buildings.buildings[id=rail].victoryPointsPerTile}. Your road or rail first joins a settlement: {score.points[id=joined].scores}.",
+        "Made in your town: luxury {score.points[id=luxury].scores}, other tier-three goods {score.points[id=tier3].scores}.",
+        "A deed: {score.points[id=deed].scores}. A monster slain: its V columns.",
+        "Every {score.fame.every} points (the tens column moves): one deed."
+      ] },
       { "title": "ON THE ROAD", "lines": [
-        "Eat a meal every round, a rung off a ration card's K. Hunger +{rules.upkeep.hunger.risePerRound} a round, a meal -{rules.upkeep.hunger.eased.perMeal}; +{terrain.terrains[id=tundra].upkeep.hunger} more in cold country (tundra, mountain). Back to 0 in your own town.",
-        "Thirst +{rules.upkeep.thirst.risePerRound} a round, +{terrain.terrains[id=desert].upkeep.thirst} more in desert. Back to 0 in a town or by fresh water. A draught: -{rules.upkeep.thirst.eased.perDraught}.",
-        "At the top of Hunger or Thirst: {rules.upkeep.thirst.atLimit.health} H a round until you have eaten or drunk it back down.",
-        "Drink: C +{rules.drink.perDraught.charisma} and I {rules.drink.perDraught.wisdom} a draught, until you next sleep."
+        "Hunger +{rules.upkeep.hunger.risePerRound} a round, a meal -{rules.upkeep.hunger.eased.perMeal}; Thirst +{rules.upkeep.thirst.risePerRound}, a draught -{rules.upkeep.thirst.eased.perDraught}. At the top of either: {rules.upkeep.thirst.atLimit.health} H a round.",
+        "Drink: C +{rules.drink.perDraught.charisma} and I {rules.drink.perDraught.wisdom} a draught, until you sleep."
       ] },
       { "title": "A CAREER", "lines": [
-        "A quest done is worth its complexity in deeds; a task card, the deeds it prints. Count them on your record sheet.",
-        "Reaching a level costs as many deeds as the level. Every {rules.level.milestones.every}th level: choose one rise."
+        "A level costs as many deeds as the level. Every {rules.level.milestones.every}th: choose one rise."
       ] }
     ]
   },

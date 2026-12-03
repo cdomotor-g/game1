@@ -321,7 +321,7 @@ function look(w) {
       break;
     }
     case 'score':
-      for (const s of T.scores(t)) console.log(`  ${s.name}: ${s.total} (buildings ${s.buildings}, population ${s.population}, luxury ${s.luxury}, industry ${s.industry})`);
+      for (const s of T.scores(t)) console.log(`  ${s.name}: ${s.total} (prosperity ${s.prosperity}, industry ${s.industry}, network ${s.network}, renown ${s.renown})`);
       break;
     case 'notes':
       for (const n of game.notes) console.log(`  r${n.round} ${n.text}`);

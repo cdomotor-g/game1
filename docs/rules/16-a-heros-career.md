@@ -34,10 +34,12 @@ There are {{count:tasks.tasks}} task cards, all in Annex II.
 
 ## Deeds and levels
 
-{{fig:board:player|wide|The L track and, under the kit card, A CAREER: what a deed and a level are worth.}}
+{{fig:board:player|wide|The L track, the V columns whose tens column pays a deed of fame, and A CAREER under them.}}
 
 - **A mini quest done** is worth its complexity in deeds. **Each stage of a campaign quest** done is worth the campaign quest's complexity.
 - **A task card done** is worth the deeds it prints.
+- **Fame.** In free play, {{score.fame.rule}} A player whose town is the talk of the coast has a hero people have heard of.
+- **A deed is a point.** Every deed a quest or a task pays scores {{score.points[id=deed].scores}} on your V columns as well, the moment you take it. A deed of fame scores nothing, so the two never feed each other round in a circle.
 - **Count deeds on your record sheet,** never on the board: tick a box on the deeds ladder for each one.
 - **To reach a level costs as many deeds as the level.** Level 1 costs 1 deed, level 2 two more, level 3 three more. When the ticks reach the level you are rising to, move the L marker up a rung, clear the ladder and carry anything left over. From {{rules.level.from}} to {{rules.level.to}} is {{rules.level.toTop}} deeds.
 - **Every {{rules.level.milestones.every}}th level is a milestone.** Choose one rise and write it on your record sheet: health +1, strength +1, wisdom +1, charisma +1 or burden +2. Raise that track now, and that box in every game after. A rise that would take a number past {{components.board.track.to}} is chosen again.

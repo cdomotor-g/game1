@@ -420,10 +420,11 @@
   "victory": {
     "gameLengthRounds": 24,
     "conditions": [
-      { "id": "prosperity", "name": "Prosperity", "summary": "Points for fed population, completed buildings and luxury goods held at game end." },
-      { "id": "industry", "name": "Industry", "summary": "Points for the depth of your longest completed production chain and for each tier-3 good produced." },
-      { "id": "network", "name": "Network", "summary": "Points for towns connected by road, rail and sea routes you built." }
+      { "id": "prosperity", "name": "Prosperity", "summary": "Points for buildings finished and luxury goods made." },
+      { "id": "industry", "name": "Industry", "summary": "Points for tier-three goods made, and for cards made that print points of their own." },
+      { "id": "network", "name": "Network", "summary": "Points for rail laid and for settlements joined to your towns by road or rail you built." },
+      { "id": "renown", "name": "Renown", "summary": "Points for deeds done and monsters slain." }
     ],
-    "notes": "Scoring is deliberately plural so that a mining-and-rail strategy and a farming-and-trade strategy can both win."
+    "notes": "Scoring is deliberately plural so that a mining-and-rail strategy and a farming-and-trade strategy can both win. Every point is scored the moment it is earned, on the player board's V columns, and the four are added into one total; what scores and how much is data/score.json."
   }
 }

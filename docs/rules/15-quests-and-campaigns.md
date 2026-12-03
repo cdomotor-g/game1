@@ -30,7 +30,7 @@ Place names on the quest cards are the Mediterranean's; a campaign board brings 
 
 {{fig:plate:character-chr-21|margin|Athena; a campaign says where the party is and what happens there}}
 
-The game has two ways to be played, chosen at setup ([The game](01-the-game.md)). **Free play** is any board, every deck shuffled, and the three victory conditions. A **campaign** is one story chosen at setup: it names its board, deals its cast, and its cards are read in order rather than shuffled. The economy, the market, travel and battle run exactly as in free play; the campaign says where the party is and what happens there.
+The game has two ways to be played, chosen at setup ([The game](01-the-game.md)). **Free play** is any board, every deck shuffled, and victory points scored as you go. A **campaign** is one story chosen at setup: it names its board, deals its cast, and its cards are read in order rather than shuffled. The economy, the market, travel and battle run exactly as in free play; the campaign says where the party is and what happens there.
 
 ### Setting a campaign up
 

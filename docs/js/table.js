@@ -203,7 +203,6 @@
     if (card.scope === 'targeted' && card.category === 'crime') {
       hit = [leader(t)];
       reach = [t.seats[hit[0]].place];
-      gap(t, i, 'leader', 'A crime card hits "the leader", and Book I does not say how the leader is counted (R-22, P-12). The table used the highest score so far, ties to the drawer.');
     }
     if (card.scope === 'local') {
       /* One region, rolled: with several places that is a real roll, one die
@@ -241,13 +240,14 @@
     for (const place of reach) E.applyEvent({ market: t.markets[place] }, card, { town: false, market: true });
   }
 
-  /** The seat with the most points now; a tie goes to the earlier seat in turn order. */
+  /** The leader: the seat whose V columns read highest now (score.json, Book I
+      The game); a tie goes to the fuller purse, then the earlier seat in turn order. */
   function leader(t) {
     let best = null;
     for (const i of turnOrder(t)) {
       if (t.seats[i].quiet) continue;
-      const sc = E.score(t.seats[i].town).total;
-      if (best === null || sc > best.sc) best = { i, sc };
+      const sc = E.score(t.seats[i].town).total, coin = t.seats[i].town.coin;
+      if (best === null || sc > best.sc || (sc === best.sc && coin > best.coin)) best = { i, sc, coin };
     }
     return best ? best.i : t.first;
   }

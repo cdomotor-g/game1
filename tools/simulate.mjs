@@ -109,7 +109,7 @@ if (games > 1) {
   console.log(`\n  built:      ${state.buildings.map((b) => D.name('building', b.id)).sort().join(', ')}`);
   console.log(`  stockpile:  ${Object.entries(state.stock).map(([k, v]) => `${v} ${D.name('commodity', k)}`).join(', ') || 'empty'}`);
   console.log(`  tools:      ${state.tools.map((t) => `${D.name('tool', t.id)} ${t.max - t.wear}/${t.max}`).join(', ') || 'none'}`);
-  console.log(`  score:      ${score.total} (buildings ${score.buildings}, people ${score.population}, luxury ${score.luxury}, industry ${score.industry})`);
+  console.log(`  score:      ${score.total} (prosperity ${score.prosperity}, industry ${score.industry}, network ${score.network}, renown ${score.renown}); ${state.fameDeeds || 0} deed(s) of fame`);
 
   const deepest = Object.keys(state.stock).map((id) => D.tierOf(id));
   console.log(`  deepest chain reached: tier ${deepest.length ? Math.max(...deepest) : 0}`);
@@ -196,6 +196,17 @@ const claim = (ok, what) => checks.push({ ok, what });
   claim(bad === 0, `no battle in ${D.monsters.length * 80} dealt a negative or unassigned wound (${ties} ties)`);
 }
 
+/** How many V columns the player board prints - the sum tools/build-board.mjs
+    and tools/validate-data.mjs both do, done a third time from the same data. */
+function boardDigits() {
+  const C = D.raw.components, B = C.board, FR = B.frame;
+  const mark = C.tokens.pip.diameterMm + FR.clearanceMm, aim = FR.wallMm;
+  const slotW = C.stock.card.widthMm + 2 * B.slot.clearanceMm;
+  const span = B.sheet.widthMm - 2 * B.marginMm - slotW;
+  const cols = D.raw.playerboard.tracks.filter((t) => (t.place ?? 'column') === 'column').length;
+  return Math.floor((span - B.gutterMm - aim) / (2 * mark + aim)) - cols;
+}
+
 /* 5. A HUNDRED CAREERS. Levelling is meant to be slow - a few levels in a
    first game, one or two in a tenth, and 20 only after a long run of games
    (rules.json level). This plays careers out against the real decks: a hero
@@ -210,6 +221,15 @@ const claim = (ok, what) => checks.push({ ok, what });
   const QUESTS = D.quests || [];
   const ROUNDS = R.victory.gameLengthRounds;
   const CHANCE = { task: 0.25, questArrives: 0.2, questRoundsPer: 2, questFinished: 0.8 };
+  /* THE SCORE FEEDS THE LEVEL (score.json fame): every deed is a point, and every
+     fame.every points is a deed that scores nothing. The town's own points are
+     modelled generously - up to TOWN_MAX a round, a busy town every round of the
+     game - so the check below is against a table better than the bots, not worse. */
+  const SC = D.raw.score;
+  const DEED_POINTS = SC.points.find((p) => p.id === 'deed').scores;
+  const TOWN_MAX = 6;
+  let bestGamePoints = 0;
+  let bestGameFame = 0;
   const shuffle = (r, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const hero = D.characters[0];
   const careers = [];
@@ -226,8 +246,11 @@ const claim = (ok, what) => checks.push({ ok, what });
       let task = tasks.shift();
       const held = [];
       let deedsThisGame = 0;
+      let points = 0;
+      let fameThisGame = 0;
       for (let round = 1; round <= ROUNDS; round++) {
         let earned = 0;
+        let scored = Math.floor(r() * (TOWN_MAX + 1));
         if (task && r() < CHANCE.task) {
           const ok = task.test ? Engine.test(r, wisdom, task.test.at).passed : true;
           if (ok) { earned += task.deeds; tasks.push(task); task = tasks.shift(); }
@@ -245,6 +268,11 @@ const claim = (ok, what) => checks.push({ ok, what });
             if (r() < CHANCE.questFinished) earned += Engine.questDeeds(h.q);
           }
         }
+        scored += earned * DEED_POINTS;
+        const fame = (Math.floor((points + scored) / SC.fame.every) - Math.floor(points / SC.fame.every)) * SC.fame.deeds;
+        points += scored;
+        fameThisGame += fame;
+        earned += fame;
         if (earned) {
           deedsThisGame += earned;
           const res = Engine.addDeeds(rec, earned);
@@ -253,6 +281,8 @@ const claim = (ok, what) => checks.push({ ok, what });
         }
       }
       bestGameDeeds = Math.max(bestGameDeeds, deedsThisGame);
+      bestGamePoints = Math.max(bestGamePoints, points);
+      bestGameFame = Math.max(bestGameFame, fameThisGame);
       if (g === 1) bestFirstGame = Math.max(bestFirstGame, rec.level);
       if (rec.level >= R.level.to) gamesTo20 = g;
     }
@@ -262,6 +292,8 @@ const claim = (ok, what) => checks.push({ ok, what });
   const median = done.length ? done[Math.floor(done.length / 2)] : null;
   console.log(`\n  careers: a first game reaches level ${bestFirstGame} at best; the best single game earned ${bestGameDeeds} deeds of the ${R.level.toTop} to the top;`);
   console.log(`  level ${R.level.to} took ${done[0] ?? '-'} games at the quickest, ${median ?? '-'} at the median, ${done[done.length - 1] ?? '-'} at the slowest (${done.length}/100 careers got there in 60 games).`);
+  console.log(`  score: the best game scored ${bestGamePoints} points, ${bestGameFame} of its deeds were fame; the board's ${'V'} columns read to ${10 ** boardDigits() - 1}.`);
+  claim(bestGamePoints <= 10 ** boardDigits() - 1, `a whole game's score fits the V columns (best ${bestGamePoints})`);
   claim(bestFirstGame < R.level.to && bestGameDeeds < R.level.toTop, `no single game takes a fresh hero to level ${R.level.to} (best first game: level ${bestFirstGame})`);
   claim(done.length === careers.length, `every career reaches level ${R.level.to} - the top is a long road, not a wall`);
   claim(median !== null && median >= 5 && median <= 20, `level ${R.level.to} takes a career of games, 5 to 20 at the median (median ${median})`);

@@ -1,17 +1,17 @@
 {
-  "$comment": "The items board: a second A4 sheet for a player who carries more than the two kit cards their player board holds. It is not a new kind of furniture - it is the player board's own kit bay (a ladder pair, two staggered cards, a ladder pair) printed twice, so a card counts its damage and its capacity the same way wherever it is lying. It took five cards once, and a fifth card's half bay left two ladder pairs standing back to back with no room to stagger anything - a player could not tell which pair was whose. Four cards is two whole bays, each card stepped well clear of its mirror-image partner, with the key standing between the bays so no two pairs touch. What the ladders COUNT is the kit tracks in data/playerboard.json and is not restated here; how the sheet is DRAWN is components.json board. This file says only what the sheet is and how many cards it takes.",
-  "version": "0.1.0",
+  "$comment": "The items board: the A4 sheet every kit card a figure has in play lies on. It was a second sheet for a player who carried more than the one kit card their player board held; when the player board's right-hand side became the score (0.7.0) the last kit card came here, so every figure that carries anything has one. It is not a new kind of furniture - it is the player board's own kit bay (a ladder pair, two staggered cards, a ladder pair) printed twice, so a card counts its damage and its capacity the same way wherever it is lying. It took five cards once, and a fifth card's half bay left two ladder pairs standing back to back with no room to stagger anything - a player could not tell which pair was whose. Four cards is two whole bays, each card stepped well clear of its mirror-image partner, with the key standing between the bays so no two pairs touch. What the ladders COUNT is the kit tracks in data/playerboard.json and is not restated here; how the sheet is DRAWN is components.json board. This file says only what the sheet is and how many cards it takes.",
+  "version": "0.2.0",
   "board": {
     "id": "items-board",
     "name": "Items Board",
     "sheet": "A4 landscape",
-    "summary": "Four more kit cards, each with its own damage and capacity ladders, for a figure carrying more than its player board holds.",
+    "summary": "Four kit cards, each with its own wear and capacity ladders: everything a figure has in play beside the card in its player board.",
     "tracksFrom": "playerboard"
   },
   "slots": [
     { "id": "kit", "name": "Kit slots", "label": "ITEM", "count": 4,
       "takes": ["items", "tools", "modifications", "quests", "commodities"],
-      "note": "The same four things a kit slot on the player board takes, counted on the same two ladders." }
+      "note": "Whatever the figure has in play and needs to see: a weapon, a lantern, a talisman, a tool, the quest it has accepted; on a vehicle's board, its cargo and the modifications bolted to it. Four, because five cards on the table is a hand and four is a kit." }
   ],
   "key": {
     "title": "THE ITEMS BOARD",

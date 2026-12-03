@@ -1,0 +1,104 @@
+{
+  "$comment": "THE SCORE, KEPT AS YOU GO. Free play is won on victory points, and every point is scored the moment it is earned - a building the round it is finished, a good the moment it is made, a deed the moment it is done - and walked straight onto the V columns of the player board. Nothing is counted at the end of the game: when the last Market phase is done the boards already say who has won. That is also what lets an event card name 'the leader' at any moment (R-22): it is whoever's columns read highest.\n\nThe columns are DIGITS, 0 to 9, read left to right as one number, exactly as a mini-map's population is (data/minimap.json): ones on the right, then tens, hundreds and so on. How many there are is not chosen here - tools/build-board.mjs fits as many as the room the old kit card left will take at the frame's own column width, and tools/validate-data.mjs recomputes that and fails under `digits.min`. Adding to a digit past 9 carries: take ten off it and put the column to its left up one, the way a child is taught to add on paper.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF. The score only ever climbs, so a column only ever moves up or turns over - nobody has to borrow from the tens to pay for a fire. What a fire costs a town is the town, and that is already a great deal.\n\nThe score and the hero's level feed each other, once each way, and neither way can run away with the other. Every deed a hero earns is a victory point as well (`points[id=deed]`): the quests and the tasks a hero does for their career are worth something to the town's game too. And every `fame.every` points is a deed (`fame`): a player whose town is the talk of the coast has a hero people have heard of. A deed that fame gives scores nothing, so the two cannot feed each other round in a circle - which is also why the loop is a tenth, not a half. tools/simulate.mjs plays careers with fame counted and still fails if a first game reaches the top of the L track.\n\nThe four conditions in rules.json victory are still the four headings a point is scored under; they are here so a table can see where its points came from, and the twin keeps them apart for the same reason. They are added into one total, and the highest total wins.",
+  "version": "0.1.0",
+  "track": "victory",
+  "kept": "A point once scored is never taken off.",
+  "points": [
+    {
+      "id": "building",
+      "name": "A building finished",
+      "condition": "prosperity",
+      "when": "A building of yours is finished",
+      "scores": null,
+      "printed": "buildings.json victoryPoints",
+      "otherwise": "tier",
+      "rule": "Its V box, or its tier where it prints none. A building raised again after a fire or a quake scores nothing a second time."
+    },
+    {
+      "id": "luxury",
+      "name": "Luxury goods made",
+      "condition": "prosperity",
+      "when": "A unit of luxury goods is made in your town",
+      "scores": 3,
+      "rule": "Made, not bought: a unit off the market scores nothing, so the same jewel cannot be sold and bought back for points."
+    },
+    {
+      "id": "tier3",
+      "name": "Tier-three goods made",
+      "condition": "industry",
+      "when": "A unit of tier-three goods is made in your town",
+      "scores": 2,
+      "rule": "A good that is both luxury and tier three - jewellery - scores once, as luxury."
+    },
+    {
+      "id": "item",
+      "name": "A scoring card made or found",
+      "condition": "industry",
+      "when": "A card that says it scores is made, or found as a reward",
+      "scores": null,
+      "printed": "the card",
+      "rule": "As the card says, once, when it first comes into play - never again for changing hands."
+    },
+    {
+      "id": "rail",
+      "name": "A hex of rail",
+      "condition": "network",
+      "when": "A hex of your rail is laid",
+      "scores": null,
+      "printed": "buildings.json victoryPointsPerTile"
+    },
+    {
+      "id": "joined",
+      "name": "A settlement joined",
+      "condition": "network",
+      "when": "A road or rail you built first joins one of your towns to another settlement",
+      "scores": 3,
+      "rule": "Once for each settlement, the first time an unbroken line of your own road or rail runs from your town to it."
+    },
+    {
+      "id": "deed",
+      "name": "A deed",
+      "condition": "renown",
+      "when": "Your hero earns a deed",
+      "scores": 1,
+      "rule": "Every deed a quest or a task card pays is a point as well. A deed that fame gives scores nothing."
+    },
+    {
+      "id": "monster",
+      "name": "A monster slain",
+      "condition": "renown",
+      "when": "Your hero, or your soldiers, slay a monster",
+      "scores": null,
+      "printed": "the monster's own V columns",
+      "rule": "Whatever its board's V columns read when it falls. A beast an event card puts on the board, with no card of its own, is worth twice its strength."
+    },
+    {
+      "id": "quest",
+      "name": "A quest reward",
+      "condition": "renown",
+      "when": "A quest whose reward says so is done",
+      "scores": null,
+      "printed": "the quest card",
+      "rule": "As the card says."
+    }
+  ],
+  "fame": {
+    "every": 10,
+    "deeds": 1,
+    "rule": "Every 10 points you score is a deed for your hero: each time your tens column goes up a rung, or turns over from 9 to 0, tick a deed on your record sheet.",
+    "note": "Tied to the tens column on purpose, so it is read off a token moving rather than worked out: the moment the tens token moves, tick a deed."
+  },
+  "monster": {
+    "start": "strength + health",
+    "perWound": 1,
+    "rule": "A monster dealt onto the encounter board sets its V columns to its strength plus its health, as its card prints them. Every wound it deals to anybody adds a point to its columns. Whoever slays it scores what the columns read; nobody scores a monster befriended, tamed or run from, and its columns go back to 0 with its card.",
+    "note": "So a monster that has been savaging the coast for three rounds is worth more than one met fresh - the board's own score columns, which a monster would otherwise leave empty, are its bounty."
+  },
+  "vehicle": "A vehicle scores nothing. Leave the V columns on its board at 0.",
+  "campaign": "A campaign has no victory points. Leave the V columns at 0, or keep them for the table's own amusement; nothing in the story reads them.",
+  "tie": "A tie goes to the fuller purse, and then to whoever was first player least recently.",
+  "digits": {
+    "min": 4,
+    "note": "The fewest columns a board may print and still be a score: four, up to 9,999. The board prints as many as fit - six, today - and fails below this."
+  }
+}

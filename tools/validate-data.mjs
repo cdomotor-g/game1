@@ -494,6 +494,9 @@ if (boardSpec && boardShape) {
       errors.push(`playerboard: track "${t.id}" is a harm track stepping ${step} - a harm track never skip-counts (components.json bars.harm)`);
     }
 
+    /* A score column is a digit, not a ladder with a ceiling: it is checked with
+       the board's geometry below, against score.json. */
+    if (t.place === 'score') continue;
     const covers = t.covers;
     if (typeof covers?.value !== 'number') {
       errors.push(`playerboard: track "${t.id}" does not say what it has to cover`);
@@ -555,7 +558,10 @@ if (boardSpec && boardShape) {
   const slotW = card.widthMm + 2 * boardShape.slot.clearanceMm;
   const contentW = boardShape.sheet.widthMm - 2 * boardShape.marginMm;
   const contentH = boardShape.sheet.heightMm - 2 * boardShape.marginMm;
-  const kitCount = (boardSpec.slots ?? []).find((s) => s.id === 'kit')?.count ?? 0;
+  /* The kit cards and their ladders are drawn on the items board now; the
+     player board's right-hand side is the score. */
+  const kitCount = (datasets.itemboard?.slots ?? []).find((s) => s.id === 'kit')?.count ?? 0;
+  const scoreTracks = (boardSpec.tracks ?? []).filter((t) => t.place === 'score');
   const tracks = boardSpec.tracks ?? [];
   const columnTracks = tracks.filter((t) => (t.place ?? 'column') === 'column');
   const kitTracks = tracks.filter((t) => t.place === 'kit');
@@ -571,19 +577,29 @@ if (boardSpec && boardShape) {
   const aim = FR.wallMm ?? wall;
   if (aim < wall) errors.push(`components: board.frame.wallMm (${aim}) is under minWallMm (${wall}) - the wall the layout aims for cannot be thinner than the one it refuses`);
   if (kitTracks.length > 2) errors.push(`playerboard: ${kitTracks.length} kit tracks - a kit ladder shares one lane between at most two`);
-  const pairW = (kitTracks.length + 1) * mark;
-  const gap = Math.max(KT.gapMm, aim);
-  const bayW = 2 * pairW + 2 * gap + slotW + KT.staggerMm;
-  const fullBays = Math.floor(kitCount / 2);
-  const halfBays = kitCount % 2;
-  const bays = fullBays + halfBays;
-  const kitW = fullBays * bayW + halfBays * (slotW + gap + pairW) + (bays - 1) * boardShape.gutterMm;
-  /* the wood between the card pocket and the kit is shared out evenly: one more
-     bar than there are columns, all the same width */
-  const n = columnTracks.length || 1;
-  const columnWall = (contentW - slotW - kitW - n * 2 * mark) / (n + 1);
+  /* Every column on the sheet - the ten up the middle and the score digits on
+     the right - is cut at one width: the frame's aim between any two. The digits
+     are as many as that leaves room for once the card pocket and one gutter
+     have had theirs (tools/build-board.mjs does the same sum; recomputed here). */
+  if (scoreTracks.length > 1) errors.push(`playerboard: ${scoreTracks.length} score tracks - there is one score, kept in one row of digit columns`);
+  const scoreGap = scoreTracks.length ? boardShape.gutterMm : 0;
+  const spanW = contentW - slotW;
+  const fits = Math.floor((spanW - scoreGap - aim) / (2 * mark + aim));
+  const digits = scoreTracks.length ? fits - columnTracks.length : 0;
+  const scoreSpec = datasets.score;
+  if (scoreTracks.length) {
+    const t = scoreTracks[0];
+    if (!scoreSpec) errors.push('playerboard: the board has a score track and data/score.json is not in the manifest');
+    else {
+      if (scoreSpec.track !== t.id) errors.push(`score: score.json keeps its points on "${scoreSpec.track}", and the board's score track is "${t.id}"`);
+      if (digits < scoreSpec.digits.min) errors.push(`playerboard: ${columnTracks.length} column tracks leave room for ${digits} score digit(s), under score.json digits.min (${scoreSpec.digits.min}) - the board has run out of width`);
+    }
+    if (t.digits?.from !== 0 || t.digits?.to !== 9) errors.push('playerboard: a score column is a digit, 0 to 9 - one that is not cannot be read as a place in a number');
+  }
+  const n = (columnTracks.length + digits) || 1;
+  const columnWall = (spanW - scoreGap - n * 2 * mark) / (n + 1);
   if (columnWall < wall) {
-    errors.push(`playerboard: ${columnTracks.length} column tracks and ${bays} kit bay(s) leave ${columnWall.toFixed(2)}mm of ply between two columns, under the frame's ${wall}mm floor - the board has run out of middle`);
+    errors.push(`playerboard: ${columnTracks.length} column tracks and ${digits} score digits leave ${columnWall.toFixed(2)}mm of ply between two columns, under the frame's ${wall}mm floor - the board has run out of middle`);
   }
   const colRung = (contentH - boardShape.track.headMm) / (boardShape.track.to - boardShape.track.from + 1);
   const kitRung = (contentH - KT.headMm) / (KT.to - KT.from + 1);
@@ -594,7 +610,7 @@ if (boardSpec && boardShape) {
   }
   for (const t of kitTracks) {
     if ((t.count ?? 1) !== kitCount) {
-      errors.push(`playerboard: the ${t.label} track says there are ${t.count ?? 1} of it and there are ${kitCount} kit slots - one ladder per slot or a player has a card whose ${t.name.toLowerCase()} nobody is counting`);
+      errors.push(`playerboard: the ${t.label} track says there are ${t.count ?? 1} of it and the items board has ${kitCount} kit slots - one ladder per slot or a player has a card whose ${t.name.toLowerCase()} nobody is counting`);
     }
   }
   /* the ceiling a kit track reaches is its own ladder's, not the columns' */
@@ -602,6 +618,23 @@ if (boardSpec && boardShape) {
     const top = KT.to * (t.step ?? 1);
     if ((t.covers?.value ?? 0) > top) errors.push(`playerboard: the ${t.label} ladder runs to ${top} and has to cover ${t.covers.value}`);
   }
+}
+
+// The score: every way to score names one of the victory conditions, says when,
+// and either prints its figure or says where the figure is printed - never both,
+// never neither (the same bargain the pricing models make).
+{
+  const sc = datasets.score;
+  const conds = new Set((datasets.rules?.victory?.conditions ?? []).map((c) => c.id));
+  for (const p of sc?.points ?? []) {
+    if (!conds.has(p.condition)) errors.push(`score: "${p.id}" scores under "${p.condition}", which is not a condition in rules.json victory`);
+    if (!p.when?.trim()) errors.push(`score: "${p.id}" does not say when it scores - every point is scored the moment something happens`);
+    const typed = typeof p.scores === 'number';
+    if (typed === !!p.printed) errors.push(`score: "${p.id}" must either state its points (scores) or say where they are printed (printed), not ${typed ? 'both' : 'neither'}`);
+  }
+  for (const c of conds) if (sc && !(sc.points ?? []).some((p) => p.condition === c)) errors.push(`score: nothing scores under the "${c}" condition - a heading with no points under it is a promise`);
+  if (sc && !(sc.fame?.every > 0)) errors.push('score: fame.every has to be a number of points - how many make a deed');
+  if (sc && sc.fame?.every && Math.log10(sc.fame.every) % 1 !== 0) errors.push(`score: fame.every is ${sc.fame.every}, and a deed of fame is read off a column moving, so it has to be a place in the number - 10, 100`);
 }
 
 // Strength is on both sides of every fight, so both sides have to have one, and

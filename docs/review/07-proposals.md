@@ -4,11 +4,15 @@ Every finding marked *Proposed* or *Open* points here. Each proposal is written 
 
 {{fig:plate:tile-barracks,plate:tile-granary,plate:item-lantern,plate:event-migrants|frieze}}
 
-### P-01 · A scoring schedule (R-01, R-22) — amends Law 1.6.1.5
+### P-01 · A scoring schedule (R-01, R-22) — amends Law 1.6.1.5 · adopted
 
 {{fig:plate:tile-harbour|margin|The harbour, scored at its printed points under Network.}}
 
-**The rule.** At the end of round {{rules.victory.gameLengthRounds}}, after the last Feeding phase, count:
+**Adopted, and turned round.** The designer asked for a score a player keeps as they go, so the schedule became the rule with every line scored the moment it is earned rather than counted at the end, and walked onto the **V columns** that took the player board's kit card's place: one digit a column, read as one number. What was proposed and what was adopted differ in five places. Workers and specialists score nothing of their own any more — the housing that holds them scores as a building — because a count of mouths at the end has no moment to be scored at, and a bed refilled after a famine would otherwise score twice. Goods score when they are *made*, not held, so nothing can be bought back for points. Coin scores nothing, as the first chapter always said ("Coin is not the score"). Unrest takes nothing off, because a score that only climbs is a column that only moves one way. And a fourth heading, **Renown**, scores {{score.points[id=deed].scores}} for every deed a hero earns and a monster's bounty — its strength plus its health, up a point for every wound it deals, kept on the encounter board's own V columns — while every {{score.fame.every}} points gives the hero a deed of fame. The tie is as proposed. R-01 is marked Corrected, and the leader half of R-22 with it.
+
+**The data.** `data/score.json`, one row for each way to score, which the chapter prints as tokens and the digital twin scores from; a fourth condition in the victory rules; the V track in the player board's data.
+
+**The rule as first proposed.** At the end of round {{rules.victory.gameLengthRounds}}, after the last Feeding phase, count:
 
 | Condition | Points |
 | --- | --- |
@@ -21,7 +25,7 @@ Every finding marked *Proposed* or *Open* points here. Each proposal is written 
 
 The highest total wins. A tie goes to the fuller purse, then to whoever was first player least recently.
 
-**The data.** A `points` block under the victory rules with one line per row above, so the chapter prints it as tokens and the digital twin scores the same table; the twin already scores every line but Network.
+**The data, as first proposed.** A `points` block under the victory rules with one line per row above, so the chapter prints it as tokens and the digital twin scores the same table; the twin already scores every line but Network.
 
 ### P-02 · One way of moving (R-02) — amends Law 8.4, 3.2.5.1.4C
 
@@ -105,7 +109,7 @@ Seven edits to card and job text, none of them a decision:
 
 ### P-12 · First player, leader, region (R-21, R-22) — amends Law 3.6.2, 4.2.3, 10.2.8
 
-**The rule.** In round one the first player is whoever's character card prints the least coin, then the least health. The leader, whenever a card names one, is the player with the most points by P-01 counted now, ties to the fuller purse. A card's region is rolled among the board's land regions only, numbered alphabetically, on the discovery d20, rerolling above the count; a board with more than twenty adds the survey d6, twenty more on a 4 to 6. That last sentence is adopted and is in the chapter (Events, *What a card says*); the rest is still proposed.
+**The rule.** In round one the first player is whoever's character card prints the least coin, then the least health. The leader, whenever a card names one, is the player with the most points by P-01 counted now, ties to the fuller purse. A card's region is rolled among the board's land regions only, numbered alphabetically, on the discovery d20, rerolling above the count; a board with more than twenty adds the survey d6, twenty more on a 4 to 6. The region sentence and the leader sentence are adopted and are in the chapter (Events, *What a card says*) — the leader is read straight off the V columns now that P-01 keeps the score as it goes, ties to the fuller purse and then the first player; the first-player sentence is still proposed.
 
 **The data.** Two sentences in the constants; the map already names its regions.
 

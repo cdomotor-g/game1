@@ -36,7 +36,7 @@ A card carries its name, its category, its **scope**, a line of story, and then 
 - **An offer** is a chance rather than a blow. The player who drew it decides first; if they pass, it goes round the table in turn order until somebody takes it or everyone has passed.
 - **A choice** on a card names its branches. The player the card hits picks one and does what that branch says.
 
-> **Open.** Who counts as the leader is not settled. Until it is: the leader is the player with the most victory points by the count in [The game](01-the-game.md), the first player breaking a tie.
+**The leader** is the player whose V columns read highest the moment the card is turned; a tie goes to the fuller purse, then to the first player. Every score is on the table in front of its player, so nobody has to count — see [The game](01-the-game.md).
 
 {{fig:plate:event-iron-shortage|margin|An iron shortage stands face up beside the deck until its rounds have passed.}}
 

@@ -99,7 +99,7 @@
       "who": "A character holding the mana - the same rule as casting. Binding takes the whole round.",
       "slots": "One enchantment per object. Binding a second breaks the first, and the mana in it is gone.",
       "broken": "A destroyed object takes its enchantment with it. Some event cards break enchantments outright; a broken enchantment refunds nothing.",
-      "value": "An enchanted object sells for its base value plus 20 coin per mana bound into it, and scores 1 victory point per 4 mana bound, rounded down."
+      "value": "An enchanted object sells for its base value plus 20 coin per mana bound into it, and scores 1 victory point per 4 mana bound, rounded down, the moment it is enchanted."
     },
     "cards": [
       { "id": "bound-hearth", "cardCode": "ENC-01", "name": "Bound Hearth", "element": "fire", "cost": 4,

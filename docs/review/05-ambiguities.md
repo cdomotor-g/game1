@@ -26,11 +26,11 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:map:earth-mediterranean|wide|The Mediterranean names its regions, seas among them; the d20 is rolled against them.}}
 
-**Severity** unclear · **Where** Law 10.2, 10.2.8: Events, *What a card says* · **Status** Open, with a proposal
+**Severity** unclear · **Where** Law 10.2, 10.2.8: Events, *What a card says* · **Status** Corrected
 
 **As printed.** A crime card hits the leader; a local card hits a region, rolled for. Neither is defined. The interim rule counts victory points by the first chapter's count, which R-01 found does not exist yet, and numbers "the board's regions", which the drawn map prints. The Mediterranean, the board now played, names {{count:maps.[id=earth-mediterranean].regions}} counting its seas — more than a d20 has faces. (When this was first read the board was the Korvane Reach, which names thirteen.)
 
-**Fix.** The leader is the player with the most points under P-01, ties to the fuller purse. A region is rolled on the discovery d20 against the regions the map prints, rerolling above the count — P-12. The region half is now in the chapter: a card that names a region rolls among the land regions only, numbered alphabetically, on the d20 — with the survey d6 beside it on a board with more than twenty, the Mediterranean among them, adding twenty on a 4 to 6. The leader half is still P-12's.
+**Fix.** The leader is the player with the most points under P-01, ties to the fuller purse. A region is rolled on the discovery d20 against the regions the map prints, rerolling above the count — P-12. The region half is now in the chapter: a card that names a region rolls among the land regions only, numbered alphabetically, on the d20 — with the survey d6 beside it on a board with more than twenty, the Mediterranean among them, adding twenty on a 4 to 6. The leader half is in the chapter too, now that P-01 keeps the score on the V columns as it is earned: the leader is whoever's columns read highest, ties to the fuller purse, then the first player.
 
 ### R-23 · Mana held past the top of the M track
 
