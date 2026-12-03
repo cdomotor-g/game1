@@ -39,6 +39,8 @@ Computer-controlled players make their decisions the way the simulator's bots do
 
 At first, the drawn plates are stood up as paper cut-outs in a 3D world. This is cheap, it matches the house style, and it needs no modelling. Later come simple low-poly 3D models (built from a small number of flat faces), and the miniatures tools already turn a character's plate into a 3D figure. Every person and building is drawn through one slot that says how it looks, so changing cut-outs for models is a change in one place.
 
+The first walkable slice keeps both halves of that promise. The slot hands back the same plate the building tile is drawn from, cut with the same crop the tiles and cards use, so a building in the world and its tile on the table are one picture. And the world holds no rule of its own: every hour spent, every sale at the stall and every card answered is a move put to the same table the playtest tool plays, so the 3D view and the text game cannot disagree about what happened.
+
 ## Where it lives
 
 One player and the bots fit entirely in the website as it is published now, free of charge. Two players in different houses need somewhere to keep the shared game and pass moves between them, such as a small database or a small always-on server. Supabase and Cloudflare are both already connected to this project, and both have free tiers.

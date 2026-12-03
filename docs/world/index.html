@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk your town</title>
+<style>
+  /* Colours are docs/art/palette.json: paper.tallow, paper.foxing, ink.soot, inks.ochre, inks.oxide, inks.verdigris. */
+  :root { --paper: #EDE4D1; --fox: #D9CBAF; --ink: #1A1714; --ochre: #C4882B; --oxide: #A33B26; --green: #4C7A61; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--ink); font: 15px/1.35 Georgia, "Times New Roman", serif; overflow: hidden; }
+  #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .bar { position: fixed; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 8px 12px; background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom: 2px solid var(--ink); }
+  .bar b { font-weight: 700; }
+  .bar .sp { flex: 1; }
+  .stock { position: fixed; left: 12px; bottom: 12px; max-width: min(46ch, 60vw); padding: 8px 10px; background: color-mix(in srgb, var(--paper) 92%, transparent); border: 2px solid var(--ink); font-size: 13px; }
+  .glass { width: 120px; height: 10px; border: 1.5px solid var(--ink); background: var(--fox); position: relative; }
+  .glass i { position: absolute; inset: 0 auto 0 0; background: var(--ochre); }
+  button { font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); padding: 5px 10px; cursor: pointer; border-radius: 3px; }
+  button:hover { background: var(--fox); }
+  button[disabled] { opacity: .45; cursor: default; }
+  .go { background: var(--ochre); }
+  .cross { position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border: 2px solid var(--paper); border-radius: 50%; pointer-events: none; mix-blend-mode: difference; }
+  .prompt { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); padding: 4px 10px; background: var(--paper); border: 2px solid var(--ink); display: none; white-space: nowrap; }
+  .panel { position: fixed; right: 12px; top: 64px; bottom: 12px; width: min(420px, calc(100vw - 24px)); overflow: auto; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); display: none; }
+  .panel h2 { margin: 0 0 6px; font-size: 20px; }
+  .panel .row { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--fox); }
+  .panel .why { color: var(--oxide); font-size: 13px; }
+  .panel .close { position: absolute; right: 10px; top: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); max-width: min(60ch, 90vw); padding: 6px 12px; background: var(--paper); border: 2px solid var(--ink); display: none; }
+  .toast.bad { border-color: var(--oxide); }
+  .night { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; }
+  .night .sheet { max-width: min(62ch, 92vw); max-height: 80vh; overflow: auto; padding: 16px 18px; background: var(--paper); border: 2px solid var(--ink); }
+  .night ul { padding-left: 18px; margin: 8px 0 12px; }
+  .start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ink); }
+  .start .sheet { width: min(460px, 92vw); padding: 18px 20px; background: var(--paper); border: 2px solid var(--ink); }
+  .start label { display: block; margin: 8px 0; }
+  .start select, .start input { font: inherit; padding: 3px 6px; border: 1.5px solid var(--ink); background: var(--paper); }
+  .pad { position: fixed; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; }
+  .pad button { height: 46px; padding: 0; font-size: 18px; }
+  .pad .use { grid-column: 2; }
+  .key { font-size: 12px; opacity: .8; }
+  @media (max-width: 640px) { .stock { bottom: 168px; max-width: calc(100vw - 24px); } .panel { top: auto; height: 62vh; } }
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Your town, in three dimensions"></canvas>
+<div class="cross"></div>
+<div class="prompt" id="prompt"></div>
+
+<div class="bar" id="bar"></div>
+<div class="stock" id="stock"></div>
+<div class="panel" id="panel" role="dialog" aria-label="What is here"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="pad" id="pad" aria-label="Walk">
+  <span></span><button data-m="fwd" title="Walk forward">▲</button><span></span>
+  <button data-m="left" title="Step left">◀</button><button class="use" id="use" title="Use what is in front of you">Use</button><button data-m="right" title="Step right">▶</button>
+  <span></span><button data-m="back" title="Walk back">▼</button><span></span>
+</div>
+<div class="night" id="night"><div class="sheet" id="nightsheet"></div></div>
+
+<div class="start" id="start"><div class="sheet">
+  <h1 style="margin:0 0 4px;font-size:24px">Walk your town</h1>
+  <p style="margin:0 0 10px">One hex of ground, your buildings stood up as cut-outs, the market as a stall on the road. The day is yours to spend; the night is settled while the screen is dark. The rules are the same engine the rulebook's playtests run.</p>
+  <label>Your name <input id="s-name" value="You" size="12"></label>
+  <label>Your people <select id="s-people"></select></label>
+  <label>Your place <select id="s-place"></select></label>
+  <label>How long a day lasts <select id="s-day"></select></label>
+  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Your game is kept in this browser.</p>
+  <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
+</div></div>
+
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/framing.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/tableevents.js"></script>
+<script src="../js/clock.js"></script>
+<script src="../js/table.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="../js/world.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = GameData, E = Engine, T = Table, R = D.rules;
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'game1.world';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (n) => `${n}${R.currency.symbol}`;
+
+  /* ---- a game is its setup and its moves, replayed from the seed (the playtest tool keeps a game the same way) */
+  let game = null, t = null, view = null, dayStart = 0, dayOver = false;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+
+  function replay(g) {
+    const table = T.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: [{ peopleId: g.people, name: g.name, place: g.place }] });
+    for (const m of g.moves) {
+      if (m.pass) T.pass(table, 0);
+      else if (m.time) T.callTime(table);
+      else T.act(table, 0, m.a);
+    }
+    return table;
+  }
+
+  /* ---- the start sheet */
+  for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
+  for (const p of D.raw.places.places) $('s-place').append(new Option(p.name, p.id));
+  const day = D.raw.clock.dayMinutes;
+  for (const [label, v] of [[`${day} minutes (the table's hourglass)`, day], ['15 minutes', 15], ['No hourglass: the day ends when you say', 0]]) $('s-day').append(new Option(label, v));
+  const saved = loadSaved();
+  if (saved) { $('s-load').hidden = false; $('s-load').textContent = `Carry on (${saved.name}, round ${saved.round || '?'})`; }
+  $('s-new').onclick = () => begin({ seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), moves: [] });
+  $('s-load').onclick = () => begin(saved);
+  const params = new URLSearchParams(location.search);
+  if (params.has('seed')) begin({ seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place: params.get('place') || D.raw.places.places[0].id, dayMinutes: 0, moves: [] });
+
+  function begin(g) {
+    game = g;
+    t = replay(g);
+    $('start').style.display = 'none';
+    if (!params.has('seed')) { game.round = t.round; save(); }
+    view = World.mount($('world'), t, 0);
+    dawn();
+  }
+
+  /* ---- moves: every one is a Table move, and the engine says yes or no */
+  function act(a) {
+    const r = T.act(t, 0, a);
+    if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); }
+    toast(r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.'), !r.ok);
+    view.refresh(); hud(); if (open) show(open);
+    return r.ok;
+  }
+
+  let toastTimer = 0;
+  function toast(text, bad) {
+    const el = $('toast'); el.textContent = text; el.className = `toast${bad ? ' bad' : ''}`; el.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  /* ---- the bar and the stockpile */
+  function hud() {
+    const s = t.seats[0], tw = s.town, sc = E.score(tw);
+    const glass = game.dayMinutes ? Math.max(0, 1 - (Date.now() - dayStart) / (game.dayMinutes * 60000)) : null;
+    $('bar').innerHTML = `<span><b>Round ${t.round}</b> · ${t.phase === 'actions' ? 'day' : 'night'}</span>` +
+      `<span title="Hours of effort left today, of what the labour roll gave">hours <b>${E.remainingEffort(tw)}</b>/${tw.effort}</span>` +
+      `<span>coin <b>${money(tw.coin)}</b></span>` +
+      `<span title="Workers, and the beds the town has for them">workers <b>${tw.workers}</b>/${E.bedsOf(tw)}</span>` +
+      `<span title="Unrest: at the riot line workers roll a d4">unrest <b>${tw.unrest}</b></span>` +
+      `<span>score <b>${sc.total}</b></span>` +
+      (glass !== null ? `<span class="glass" title="The hourglass: when the sand runs out the day ends"><i style="width:${Math.round(glass * 100)}%"></i></span>` : '') +
+      `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button class="go" id="b-end">End the day</button>`;
+    $('b-end').onclick = () => endDay(false);
+    if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
+    const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `${esc(D.name('commodity', id))} ${n}`);
+    $('stock').innerHTML = `<b>Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
+      (tw.event ? `<br><b>Today's card:</b> ${esc(tw.event.name)} - ${esc(tw.event.text)}` : '');
+  }
+
+  /* ---- what is in front of you */
+  let open = null;
+  function show(what) {
+    open = what;
+    const tw = t.seats[0].town, p = $('panel');
+    const jobRow = (j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span>${j.runnable ? '' : `<br><span class="why">${esc(j.blockers[0])}</span>`}</span><button data-job="${esc(j.recipe.id)}" ${j.runnable ? '' : 'disabled'}>Do it</button></div>`;
+    let html = '<button class="close" id="p-close" title="Close">×</button>';
+    if (what.kind === 'building') {
+      const jobs = E.jobs(tw).filter((j) => j.recipe.site && (j.recipe.site.building === what.id || j.recipe.site.orBuilding === what.id));
+      html += `<h2>${esc(D.name('building', what.id))}</h2>` + (jobs.map(jobRow).join('') || '<p>No work is done here.</p>');
+      if (what.id === 'town-hall') {
+        const ground = E.jobs(tw).filter((j) => !(j.recipe.site && (j.recipe.site.building || j.recipe.site.orBuilding || j.recipe.site.ripeCrop || j.recipe.site.constructionSite)));
+        html += `<h3>Work on the ground</h3>${ground.map(jobRow).join('')}<h3>Found a building</h3>` +
+          D.raw.buildings.buildings.filter((b) => b.category !== 'infrastructure').map((b) => `<div class="row"><span>${esc(b.name)} <span class="key">${(b.cost || []).map((c) => `${c.qty} ${esc(D.name('commodity', c.commodity))}`).join(', ')}</span></span><button data-found="${esc(b.id)}">Found</button></div>`).join('');
+      }
+    } else if (what.kind === 'site') {
+      const s = tw.sites.find((x) => x.uid === what.uid);
+      if (!s) return hide();
+      html += `<h2>${esc(D.name('building', s.id))}${s.repair ? ' (repair)' : ''}</h2><p>${s.points} of ${s.need} build points.</p><p><button data-work="1">Put in 1 hour</button> <button data-work="all">Every hour left</button></p>`;
+    } else if (what.kind === 'crop') {
+      const jobs = E.jobs(tw).filter((j) => j.recipe.site && j.recipe.site.ripeCrop === what.id);
+      html += `<h2>${esc(D.name('commodity', what.id))}</h2>` + (jobs.map(jobRow).join('') || '<p>Growing.</p>');
+    } else if (what.kind === 'stall') {
+      const ids = D.commodities.map((c) => c.id).filter((id) => (tw.market.stock[id] || 0) > 0 || (tw.stock[id] || 0) > 0);
+      html += `<h2>The market</h2><p class="key">Prices are the board's, at this place; buying pays the spread on top. The board sells what its supply dice rolled, and buys anything.</p>` +
+        ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(tw, id).base)} · board ${tw.market.stock[id] || 0} · yours ${tw.stock[id] || 0}</span></span><span><button data-buy="${esc(id)}" ${(tw.market.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-sell="${esc(id)}" ${(tw.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('');
+    } else if (what.kind === 'choices') {
+      const mine = (t.choices || []).filter((c) => c.seat === 0);
+      if (!mine.length) return hide();
+      html += '<h2>A card asks you</h2>' + mine.map((c) => {
+        const card = D.raw.events.cards.find((x) => x.id === c.card);
+        const ch = (card.effects || []).find((fx) => fx.type === 'choice');
+        const br = ch && ch.branches ? ch.branches.map((b) => b.label) : card.id === 'dragons-tithe' ? ['Pay', 'Refuse'] : ['Take it', 'Pass'];
+        return `<div class="row"><span><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span></span><span>${br.map((b, n) => `<button data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</span></div>`;
+      }).join('');
+    }
+    p.innerHTML = html; p.style.display = 'block'; $('pad').style.display = 'none';
+    $('p-close').onclick = hide;
+    p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
+    p.querySelectorAll('[data-found]').forEach((b) => { b.onclick = () => act({ kind: 'found', id: b.dataset.found }); });
+    p.querySelectorAll('[data-work]').forEach((b) => { b.onclick = () => act({ kind: 'work', site: what.uid, hours: b.dataset.work === 'all' ? E.remainingEffort(tw) : 1 }); });
+    p.querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.buy, qty: 1 }); });
+    p.querySelectorAll('[data-sell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.sell, qty: 1 }); });
+    p.querySelectorAll('[data-choose]').forEach((b) => { b.onclick = () => { const [id, pick] = b.dataset.choose.split(':'); act({ kind: 'choose', id: Number(id), pick: Number(pick) }); }; });
+  }
+  function hide() { open = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
+  function use() { const here = view && view.inReach(); if (here) show(here); }
+
+  /* ---- the night: Table.pass settles the five phases nobody chooses in */
+  function endDay(timeUp) {
+    if (!t || t.phase !== 'actions' || dayOver) return;
+    dayOver = true; hide();
+    view.sky('dusk');
+    const tw = t.seats[0].town, from = tw.log.length, fromT = t.log.length;
+    setTimeout(() => {
+      view.sky('night');
+      if (timeUp) { T.callTime(t); game.moves.push({ time: true }); } else { T.pass(t, 0); game.moves.push({ pass: true }); }
+      game.round = t.round; save();
+      const lines = tw.log.slice(from).filter((l) => !/^Passed/.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
+      const table = t.log.slice(fromT).filter((l) => !/turns /.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
+      $('nightsheet').innerHTML = `<h2 style="margin:0">The night${timeUp ? ' (the sand ran out)' : ''}</h2><ul>${lines.concat(table).join('') || '<li>A quiet night.</li>'}</ul>` +
+        (t.phase === 'over' ? '<p><b>The game is over.</b></p><button id="n-new">Start another</button>' : '<button class="go" id="n-day">Morning</button>');
+      $('night').style.display = 'flex';
+      view.refresh(); hud();
+      if ($('n-day')) $('n-day').onclick = () => { $('night').style.display = 'none'; dawn(); };
+      if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
+    }, 900);
+  }
+  function dawn() { dayOver = false; dayStart = Date.now(); view.sky('day'); view.refresh(); hud(); if ((t.choices || []).some((c) => c.seat === 0)) show({ kind: 'choices' }); }
+
+  /* ---- keys, the pad, the prompt, the hourglass */
+  addEventListener('keydown', (e) => {
+    if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
+    if (k === 'escape') { hide(); return; }
+    view.you.keys.add(k);
+  });
+  addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); });
+  document.querySelectorAll('#pad [data-m]').forEach((b) => {
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); view && view.you.pad.add(b.dataset.m); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
+  });
+  $('use').onclick = use;
+  const names = { building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: () => 'the market stall' };
+  setInterval(() => {
+    if (!view) return;
+    const here = view.inReach();
+    $('prompt').style.display = here ? 'block' : 'none';
+    if (here) $('prompt').textContent = `E or Use: ${names[here.kind](here)}`;
+    if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
+      hud();
+      if (Date.now() - dayStart >= game.dayMinutes * 60000) endDay(true);
+    }
+  }, 250);
+})();
+</script>
+</body>
+</html>

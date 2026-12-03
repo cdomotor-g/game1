@@ -49,6 +49,7 @@
   const labelOf = (id) => (SECTIONS.find((s) => s[0] === id) || [, id])[1];
 
   const PAGES = [
+    ['world/index.html', 'Walk your town in 3D'],
     ['book/index.html', 'The Almanac — the rulebook'],
     ['book/law.html', 'The Law of the Land — numbered rules'],
     ['cards/index.html', 'The card fronts'],

@@ -17294,6 +17294,45 @@ window.GAME_DATA = {
           }
         }
       ]
+    },
+    "world": {
+      "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
+      "hexRadius": 42,
+      "neighbourRing": true,
+      "eyeHeight": 1.7,
+      "walkSpeed": 9,
+      "reach": 9,
+      "cutout": {
+        "height": 7,
+        "aspect": 1.3,
+        "stand": 0.25,
+        "$note": "A plate stood up as a paper cut-out: the crop is the plate's framing box grown to this aspect (docs/js/framing.js), so the building is what shows. The stand is the card base it slots into."
+      },
+      "crop": {
+        "height": 2.6,
+        "aspect": 1.3
+      },
+      "ring": {
+        "buildings": 0.52,
+        "sites": 0.78,
+        "crops": 0.3,
+        "$note": "Where things stand, as fractions of the hex radius: buildings round the middle, sites further out, crops close in. Placed in turn round the ring in the town's own order, so a new building finds its own place."
+      },
+      "road": {
+        "width": 3,
+        "colour": "#D9CBAF",
+        "$note": "paper.foxing in docs/art/palette.json: a track worn pale."
+      },
+      "stall": {
+        "edge": 0.86,
+        "$note": "The market stall stands on the road, this far out towards the hex's edge."
+      },
+      "sky": {
+        "day": "#EDE4D1",
+        "dusk": "#C4882B",
+        "night": "#1A1714",
+        "$note": "Three skies, all from docs/art/palette.json: the day is paper.tallow, so the cut-outs stand on the page they were drawn on; dusk is inks.ochre, lamplight; night is ink.soot. The day is the Actions phase; the night is the other five, settled while the screen is dark (design note 17)."
+      }
     }
   },
   "mint": {
