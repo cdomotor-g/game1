@@ -364,7 +364,7 @@ Both farms were finished in round 2 and the markets in round 6, as in games 4 an
 
 ### R-76 · A card's toll is paid only on the way out
 
-**Severity** wrong (the twin) · **Where** the New Tolls card; Law 8.5.3.1, *The toll* · **Status** Open
+**Severity** wrong (the twin) · **Where** the New Tolls card; Law 8.5.3.1, *The toll* · **Status** Corrected (the twin): a card's toll is paid leaving a place and again entering one, out of the pack, and what the pack cannot pay is owed under P-27
 
 **In play.** New Tolls put 5 coin a cargo token "to enter or leave" the Vale by road for three rounds. Bo's cart, which had set out before the card was turned, entered the Vale under it in round 14 with two loads of logs and paid nothing. The twin charges a card's toll only at the gate a trip leaves from, when it is loaded. The card says entering costs the same. It is the twin's to fix: charge it on the leg that enters the place, out of the pack, with what the pack cannot pay owed under P-27 if that is adopted.
 
@@ -378,6 +378,35 @@ Both farms were finished in round 2 and the markets in round 6, as in games 4 an
 
 ### R-78 · Moon blossom is picked in daylight in the twin, and spoils the first night
 
-**Severity** nit (the twin) · **Where** Law 13.5.1.2, Magic: *Mana crystals and herbs*; the Pick Moon Blossom job · **Status** Open
+**Severity** nit (the twin) · **Where** Law 13.5.1.2, Magic: *Mana crystals and herbs*; the Pick Moon Blossom job · **Status** Corrected (the twin): the job carries `nightLeg` and is refused until the twin plays night travel
 
 **In play.** Ada picked a moon blossom at home in the day in round 7. The job says it can be done only on a night leg. The blossom spoiled that night on an ochre 5. The twin does not know about night legs, so it lets the job run at any time. It should refuse the job outside a night leg until it plays night travel. Moon blossom is the lightest good in the game at {{kg:commodities.commodities[id=moon-blossom].massKg}}, and it is the one light good that does not threaten R-72: it is perishable.
+
+## Game 7: a harbour with no wood, and a player who went away
+
+The seventh game asked two things. The first was R-73's: does heavy trade, and a road to carry it, pay when one town cannot make what the other can? The harbour now stands on meadow and salt marsh, with no forest to fell and no hill to quarry, so its timber and stone have to come from somewhere. The second was the clock's: what happens to a town whose player is not there? Bo wrote standing orders in round 8 and left, went quiet after {{clock.safetyNet.quietAfterDays}} days, came back in round 18, and left again; in rounds 19 and 20 both players were away and the days turned with nobody at the table. Both seats were human, so the only difference between the towns was the ground. It ended 9 to 9. Seed 71 was tried first and dropped when Press Gang took one of Ada's two workers in round 1; seed 73 was played. The moves are in the playtest record.
+
+### R-79 · A worker taken by a card leaves a bed nobody fills
+
+**Severity** balance · **Where** Law 7.1.1, People: workers come only from housing; Law 10.2.5, a crime card hits the leader · **Status** Proposed · P-34
+
+**In play.** In round 5 Bo turned Press Gang, a crime card, so it hit the leader: Ada, one point ahead. She lost one of her two workers. Workers come only from new housing, so the empty bed stayed empty until she finished a hut in round 10. On one six-sided die Ada had one to five hours a round. Sowing is four hours and harvesting three, so she could not do both in a day; she starved in rounds 11, 13 and 16 and rioted twice. She never recovered. The card's own mitigation, a d6 each round for the pressed men to walk home, would have helped; the twin does not play it. Seed 71 opened with the same card in round 1. Two workers is the whole of a starting town, and a card that takes one is a card that takes half the game.
+
+### R-80 · An offer went to the drawer only, and an unanswered one cost nothing
+
+**Severity** exploit (the twin) · **Where** Law 10.2.6, *Offers* · **Status** Corrected (the twin): a passed offer goes round the table in turn order, and one left unanswered at nightfall is a pass, with whatever the pass costs
+
+**In play.** Migrants came to Ada in round 14 and she left it unanswered. Turning the families away costs 1 unrest; leaving the card alone cost nothing. The twin offered every offer card to the drawer only, so a passed offer never went round the table as Law 10.2.6 says, and a lapse was a free pass. One question stays with the chapter: when Migrants goes round the table, does every player who turns them away gain the unrest, or only the drawer? The twin charges each one who passes.
+
+### R-81 · The harbour never needed the Vale's timber
+
+**Severity** unclear · **Where** Law 9.1, Trade and the market; Law 9.7.1, *Cargo*; Law 8.5, Roads · **Status** Open · P-29
+
+**In play.** The harbour could fell no timber and quarry no stone, and it did not matter. Bo's standing orders bought four logs from the harbour's own board in round 8 at 5 coin, and the board sold logs every round after. A board rolls its own supply whatever the town beside it can make, so a place that cannot fell a tree buys logs at the same price as a place in a forest. Carrying them was never worth it anyway: a log is {{kg:commodities.commodities[id=logs].massKg}}, a porter carries {{kg:transport.modes[id=porter].capacity}}, so timber can only travel in a {{transport.modes[id=cart].buyCost}}-coin cart, three logs at a time after the food and the crates, for about 15 coin a trip of ten days. Ada laid two hexes of road in round 23 and no cart ever went. What would make the road pay is not a cheaper road. It is a market that knows what its place cannot make.
+
+### R-82 · Standing orders: what they do well, and the two ways they go wrong
+
+**Severity** unclear · **Where** design note 17, *Time passes while you are away*; Addendum I, P-33 · **Status** Proposed · P-33
+
+**In play.** Three things. First, orders do what they are told and nothing more: Bo's bought logs and sold herbs and bought no food, and his town went hungry three times while he was away. Second, orders run at dawn. Ada came back in round 22 to lay her road and found her orders had already spent the day's hours. Third, on orders, both towns came through two days with nobody at the table fed and calm, each with four fields sown, which is better than either player had done by hand. When Bo went quiet his town stopped changing as promised: his ripe grain stayed ripe, his second crop stayed one round off, and nobody ate, for two rounds. His first move woke the town, it rolled its labour that morning and he harvested the same grain.
+

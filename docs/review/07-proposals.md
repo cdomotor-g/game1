@@ -261,6 +261,8 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **Game 6.** Half tried. Three hexes of road (three stone and seven hours) took the cart from five days to three and earned their owner 6 coin in tolls over nine rounds, a third of what the stone cost. The cart carried the only heavy cargo of the game and lost money, but that was the price of logs (R-73), not the road. No dear heavy good exists between two places that can both make it. **Recommended: close P-29 with no rule.** The designer has kept it open for now. The question it asked becomes R-73's: a road pays when it joins a place that has something to another place that lacks it. The next game that wants to test a road should seat a town where its neighbour cannot fell timber or quarry stone.
 
+**Game 7.** Tried, and the answer is no. The harbour stood on meadow and salt marsh, with no forest and no hill, and it never needed the Vale: its own board sold logs at 5 coin all game (R-81). A board rolls its supply whatever its town can make, so a place with no wood buys timber at the price a forest pays. Ada laid two hexes of road and no cart went. A road will not pay while every board sells everything. **Recommended, again: close P-29 with no rule.** If heavy trade is wanted, the rule that would make it is a different one — a board seats only goods its place can make or a route has brought — and it would be a proposal of its own.
+
 ### P-30 · One list of what the inn's drink clears (R-66) — amends Law 7.3.2 · adopted
 
 **The rule.** Served at the inn, one barrel a round: ale clears {{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}} and ends any Strike on the town, wine clears {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, mead clears {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}. The inn's list is the one place this is said; the chapter's table and the mini-map's notes print from it.
@@ -282,3 +284,22 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **Why.** In game 6 a wild good was the best-paid work in the game from round one: about eight coin an hour, with no building, no seed and nothing ever running out. Both players dug herbs with every spare hour from round 14. One dig a round keeps them a welcome side income, about a herb's price a round, and stops them being the whole economy. Their weight is left alone, so the luxury trade still travels light, which was the point of kilograms.
 
 **The data.** `perRound: 1` on those four recipes in `recipes.json`, read by the twin's job list and printed as one sentence after Law 13.5.1.2 in the chapter on magic. The validator learns that `perRound` is a whole number of at least 1.
+
+### P-33 · Standing orders, catching up and the safety net (R-82) — a rule for a game played over days
+
+**The rule.** In a game whose day is longer than a sitting (a day a calendar day, played online), a player may leave **standing orders** for their town: things to buy, up to a number held, at no more than a price; jobs to run, in order, round and round while the hours last; things to sell, down to a number kept, at no less than a price. Every day the player makes no move, the town plays its orders and nothing else, through the same rules as any move, and whatever the night brings it takes. A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, grows nothing, eats nothing, spoils nothing and pays nothing until its player makes a move. If every town is quiet, no day turns. Days missed while nobody looked are played one at a time, every town together, before anybody moves.
+
+**One choice left open.** The twin plays orders at **dawn**, so a player who comes back later that day finds the hours spent (R-82, round 22). Playing them at **dusk**, only if the player has not moved that day, fixes that, at the price that a table playing face to face waits for the hourglass every day somebody is away. Recommended: dusk.
+
+**Why.** Design note 17 promised both: a town that runs while you are away, where things can go wrong, and a holiday that cannot wipe it out. Game 7 is the first test, and both held: two days with nobody at the table left both towns fed, and two quiet days left Bo's town exactly as it was. Nothing in Book I needs it while the table sits face to face, which is why it is a rule for the online game and not a chapter of its own yet.
+
+**The data.** `clock.json`: `safetyNet.quietAfterDays` (already there, read by the twin) and a sentence on standing orders. The twin is `docs/js/clock.js`. On adoption, a section in Book I's chapter on the round, after the Actions phase.
+
+### P-34 · An empty bed fills again, one a round (R-79) — amends Law 7.1.1
+
+**The rule.** At the end of a round in which the town ate in full, one empty bed fills: one worker moves in. A bed is empty when a card took its worker, or sickness, or a soldier left it. New housing still fills all its beds at once, as now.
+
+**Why.** In game 7 Press Gang took half of a starting town in round 5, and that town never recovered: workers come only from new housing, and a town on one die cannot spare the hours to build. A card is meant to hurt, not to end the game for one player in the first quarter. One worker a round, and only in a fed town, means a loss costs a few rounds of labour rather than the rest of the game, and a starving town still cannot grow its way out.
+
+**The data.** `rules.json population.refillPerRound: 1`, read by the twin in the Feeding phase and printed as one sentence after Law 7.1.1.
+

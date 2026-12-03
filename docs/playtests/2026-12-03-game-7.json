@@ -1,0 +1,931 @@
+{
+ "version": 1,
+ "commit": "b794213",
+ "setup": {
+  "seed": 73,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada",
+    "place": "vale"
+   },
+   {
+    "peopleId": "human",
+    "name": "Bo",
+    "place": "harbour"
+   }
+  ]
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "7"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "101",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "2",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "102",
+    "hours": "5"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "5"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "3",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "market"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "4",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "1"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": "103",
+    "hours": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "orders",
+    "jobs": [
+     "harvest-grain",
+     "sow-grain",
+     "forage"
+    ],
+    "buy": [
+     {
+      "id": "logs",
+      "upto": 4,
+      "max": 6
+     }
+    ],
+    "sell": [
+     {
+      "id": "arcane-herb",
+      "keep": 0,
+      "min": 12
+     }
+    ]
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "away"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "105",
+    "hours": "3"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": "105",
+    "hours": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "6",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "6"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "8",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "5"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "10",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "6"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "12",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "logs",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "2"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "gather-stone"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "13",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "arcane-herb",
+    "qty": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "sow-grain"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "buy",
+    "id": "grain",
+    "qty": "4"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "orders",
+    "jobs": [
+     "harvest-grain",
+     "sow-grain",
+     "forage"
+    ],
+    "buy": [
+     {
+      "id": "grain",
+      "upto": 9,
+      "max": 7
+     },
+     {
+      "id": "logs",
+      "upto": 4,
+      "max": 6
+     }
+    ],
+    "sell": [
+     {
+      "id": "arcane-herb",
+      "keep": 0,
+      "min": 12
+     }
+    ]
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "away"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "orders",
+    "jobs": [
+     "harvest-grain",
+     "sow-grain",
+     "forage"
+    ],
+    "buy": [
+     {
+      "id": "grain",
+      "upto": 6,
+      "max": 9
+     }
+    ],
+    "sell": [
+     {
+      "id": "arcane-herb",
+      "keep": 0,
+      "min": 12
+     }
+    ]
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "away"
+   }
+  },
+  {
+   "wait": 2
+  },
+  {
+   "wait": 1
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "lay",
+    "route": "vale-harbour",
+    "hex": "1"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "lay",
+    "route": "vale-harbour",
+    "hex": "2"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "lay",
+    "route": "vale-harbour",
+    "hex": "1"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "lay",
+    "route": "vale-harbour",
+    "hex": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-grain"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "grain",
+    "qty": "10"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 1,
+   "text": "Seed 71 was tried first and dropped: Press Gang took one of Ada's two workers in round 1. Seed 73 kept. The harbour stands on meadow and salt marsh (places.json ground): no forest, no hill (R-73, P-29)."
+  },
+  {
+   "round": 5,
+   "text": "R-79: Press Gang, a crime card, hit the leader - Ada, one point ahead - and took one of her two workers. Workers come only from new housing (Law 7.1.1), so the empty bed stayed empty until a hut was finished in round 10. On one d6 Ada had 1 to 5 hours a round, could not sow and harvest in the same day, and starved in rounds 11, 13 and 16."
+  },
+  {
+   "round": 8,
+   "text": "Bo wrote standing orders (buy logs up to 4 at 6, harvest, sow, forage, sell herbs at 12 or more) and went away. His orders bought logs from the harbour board at 5 coin and never bought food: the town went hungry in rounds 9, 11 and 14 (R-82)."
+  },
+  {
+   "round": 14,
+   "text": "R-80: Migrants turned up for Ada and was left unanswered; it lapsed with no cost, so turning the families away cost nothing. Law 10.2.6 says a passed offer goes round the table; the twin offered it to the drawer only."
+  },
+  {
+   "round": 15,
+   "text": "Bo went quiet after 7 days with no move (clock.json safetyNet). His ripe grain stayed ripe, his second crop stayed one round off, and he ate nothing, for rounds 16 and 17."
+  },
+  {
+   "round": 18,
+   "text": "Bo came back: the move woke the town, it rolled its labour that morning and harvested the grain it had left ripe. He rewrote his orders to buy grain first."
+  },
+  {
+   "round": 19,
+   "text": "Both players away: wait 2 turned rounds 19 and 20, every town together. Both towns came through fed and calm. Orders sow round and round while hours last, so each town had four fields growing - better than either player had managed by hand."
+  },
+  {
+   "round": 22,
+   "text": "R-82: Ada came back in the afternoon. Her orders had run at dawn and spent her hours, so she could not lay the road that day."
+  },
+  {
+   "round": 23,
+   "text": "R-81 / P-29: Ada laid two hexes of road with the two stone she had gathered. No cart ever went. The harbour never needed the Vale: its own board sold logs at 5 coin all game. A log (100 kg) is heavier than a porter carries (60 kg), so timber can only travel in a 35-coin cart, about three logs at a time, for about 15 coin a trip of ten days."
+  },
+  {
+   "round": 24,
+   "text": "Ended 9 to 9. Ada never recovered from round 5; Bo spent eleven of 24 rounds on orders or quiet and finished level."
+  }
+ ],
+ "digest": "ba6b907f031b"
+}

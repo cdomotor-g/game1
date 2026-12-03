@@ -341,7 +341,7 @@
     const br = branchesOf(card);
     if (!br) { ctx.gap(i, 'offer', `${card.name} is an offer with no choice on it; the table lists it and does not play it.`); return false; }
     const id = t.nextChoice++;
-    t.choices.push({ id, seat: i, card: card.id, round: t.round, reach: ctx.reach || [t.seats[i].place] });
+    t.choices.push({ id, seat: i, card: card.id, round: t.round, reach: ctx.reach || [t.seats[i].place], asked: [i] });
     ctx.note(`${t.seats[i].name} may choose on ${card.name} (#${id}): ${br.map((b, k) => `${k + 1} ${b.label}`).join(' or ')}.`);
     return true;
   }
@@ -354,7 +354,7 @@
    * ale a mead run sells (a number of each, default all). Returns true if the
    * choice was settled.
    */
-  function choose(t, i, id, pick, bad, what) {
+  function choose(t, i, id, pick, bad, what, lapsing) {
     state(t);
     const town = t.seats[i].town, r = t.round;
     const k = t.choices.findIndex((c) => c.id === id && c.seat === i);
@@ -409,7 +409,20 @@
     }
     town.coin -= cost;
     t.choices.splice(k, 1);
-    town.log.push({ round: r, kind: 'good', text: `${card.name}: ${b.label}${cost ? ` (paid ${cost}${R.currency.symbol})` : ''}${out.length ? ' - ' + out.join('; ') : ''}.` });
+    town.log.push({ round: r, kind: lapsing ? '' : 'good', text: `${card.name}: ${b.label}${lapsing ? ' (not answered by nightfall, so taken as a pass)' : ''}${cost ? ` (paid ${cost}${R.currency.symbol})` : ''}${out.length ? ' - ' + out.join('; ') : ''}.` });
+    /* Law 10.2.6: an offer passed goes round the table in turn order until somebody
+       takes it or everyone has passed. The last choice on a card is its pass. */
+    if (!lapsing && Number(pick) === br.length) {
+      const n = t.seats.length;
+      for (let step = 1; step < n; step++) {
+        const j = (i + step) % n;
+        if (pending.asked.includes(j) || t.seats[j].quiet) continue;
+        const nid = t.nextChoice++;
+        t.choices.push({ ...pending, id: nid, seat: j, asked: pending.asked.concat([j]) });
+        t.seats[j].town.log.push({ round: r, kind: '', text: `${t.seats[i].name} passed ${card.name}; it comes to you (#${nid}): ${br.map((x, q) => `${q + 1} ${x.label}`).join(' or ')}.` });
+        break;
+      }
+    }
     return true;
   }
 
@@ -442,10 +455,19 @@
     return `"${card.name}" is taken, and its terms are not yet played by the table`;
   }
 
-  /** End of round: a choice not answered lapses. */
+  /**
+   * End of round: a choice not answered by nightfall is taken as a pass - its
+   * last choice, with whatever that costs (Migrants turned away still costs the
+   * unrest) - and the offer goes no further round the table tonight.
+   */
   function lapseChoices(t) {
     state(t);
-    const gone = t.choices.splice(0);
+    const gone = t.choices.slice();
+    for (const c of gone) {
+      const card = D.raw.events.cards.find((x) => x.id === c.card);
+      choose(t, c.seat, c.id, branchesOf(card).length, () => false, undefined, true);
+    }
+    t.choices = [];
     return gone;
   }
 

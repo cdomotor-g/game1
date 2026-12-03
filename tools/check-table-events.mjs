@@ -110,6 +110,16 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   town.coin = 10;
   check('an offer you cannot pay for is refused', TE.choose(t, 0, 3, 1, bad) === false && t.choices.length === 1);
   check('an unanswered choice lapses', TE.lapseChoices(t).length === 1 && t.choices.length === 0);
+  TE.offer(t, card('migrants'), 0, ctxFor(t));
+  const u0 = town.unrest;
+  TE.lapseChoices(t);
+  check('a lapsed offer is a pass, cost and all (Migrants turned away)', town.unrest === u0 + 1);
+  TE.offer(t, card('smuggling-ring'), 0, ctxFor(t));
+  const first = t.choices[0].id;
+  TE.choose(t, 0, first, 2, bad);
+  check('an offer passed goes round the table (Law 10.2.6)', t.choices.length === 1 && t.choices[0].seat === 1);
+  TE.choose(t, 1, t.choices[0].id, 2, bad);
+  check('and stops when everyone has passed', t.choices.length === 0);
 }
 { // targeted cards on one town
   const t = fresh(); const town = t.seats[0].town;
@@ -204,6 +214,7 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   TE.offer(t, card('aerial-post'), 0, ctxFor(t));
   check('aerial post is refused without an airship', TE.choose(t, 0, t.choices[0].id, 1, bad) === false);
   TE.choose(t, 0, t.choices[0].id, 2, bad);
+  t.choices = [];
   TE.offer(t, card('green-man'), 0, ctxFor(t));
   const c1 = town.coin;
   check('green man buys an inn for 70 coin', TE.choose(t, 0, t.choices[0].id, 1, bad) && E.ownedBuilding(town, 'inn') && town.coin === c1 - 70);
