@@ -93,6 +93,60 @@ function windowOf(port) {
   return { x, y, w: winW, h: winH, cx: (c.x - x) / winW, cy: (c.y - y) / winH };
 }
 
+/* The places on a card are read against a busy relief picture shrunk to a card
+   window, where the viewer's soot dots and names sink into the ground. So the
+   card restyles the map's own places layer - never the layer itself, which the
+   map viewer shows as it is: every dot and name in the house red (palette
+   inks.oxide) on a heavier paper halo, a size up, and the card's own place a
+   size more and bold, so the eye lands on it first. */
+const PLACE = { ink: json('docs/art/palette.json').inks.oxide.hex, grow: 1.35, own: 1.25, halo: 2.2 };
+function placesFor(url, own) {
+  const src = readFileSync(fileURLToPath(url), 'utf8');
+  const groups = [...src.matchAll(/<g data-id="([^"]+)">([\s\S]*?)<\/g>/g)].map(([all, id, body]) => ({
+    all, id, body,
+    cx: Number(body.match(/cx="([\d.]+)"/)[1]), cy: Number(body.match(/cy="([\d.]+)"/)[1]),
+    tx: Number(body.match(/<text x="([\d.]+)"/)[1]), font: Number(body.match(/font-size="([\d.]+)"/)[1]),
+    side: body.match(/text-anchor="(start|end)"/)[1], name: body.match(/>([^<]*)<\/text>/)[1],
+  }));
+  /* A label runs from its dot out to one side. At card size a name can run over
+     a neighbour's dot, so it is turned to the other side when that side is clear.
+     The card's own place is settled first, and nothing may run into it. */
+  const me = groups.find((g) => g.id === own);
+  const other = (side) => (side === 'start' ? 'end' : 'start');
+  for (const g of groups) g.k = PLACE.grow * (g.id === own ? PLACE.own : 1);
+  const reach = (g) => g.name.length * g.font * g.k * 0.6 + Math.abs(g.tx - g.cx) * g.k;
+  const sideOf = (g) => (g.flip ? other(g.side) : g.side);
+  const blocks = (from, side, to) => {
+    if (Math.abs(to.cy - from.cy) > Math.max(from.font, to.font) * 2) return false;
+    const d = side === 'start' ? to.cx - from.cx : from.cx - to.cx;
+    return d > 0 && d < reach(from) + to.font * to.k;
+  };
+  const order = me ? [me, ...groups.filter((g) => g !== me)] : groups;
+  for (const g of order) {
+    const rest = groups.filter((o) => o !== g);
+    if (rest.some((o) => blocks(g, g.side, o)) && !rest.some((o) => blocks(g, other(g.side), o))) g.flip = true;
+    if (me && g !== me && blocks(g, sideOf(g), me)) g.flip = !g.flip;
+  }
+  const draw = (g) => {
+    const k = g.k;
+    const side = g.flip ? other(g.side) : g.side;
+    const off = (g.tx - g.cx) * k * (g.flip ? -1 : 1);
+    const b = g.body
+      .replace(/fill="#241F1B"/g, `fill="${PLACE.ink}"`)
+      .replace(/ r="([\d.]+)"/, (_, r) => ` r="${(r * k).toFixed(1)}"`)
+      .replace(/font-size="([\d.]+)"/, (_, f) => `font-size="${(f * k).toFixed(1)}"${g.id === own ? ' font-weight="bold"' : ''}`)
+      .replace(/(<text[^>]*?)stroke-width="([\d.]+)"/, (_, t, w) => `${t}stroke-width="${(w * k * PLACE.halo).toFixed(1)}"`)
+      .replace(/text-anchor="(start|end)"/, `text-anchor="${side}"`)
+      .replace(/<text x="[\d.]+" y="([\d.]+)"/, (_, y) => `<text x="${(g.cx + off).toFixed(1)}" y="${(g.cy + (Number(y) - g.cy) * k).toFixed(1)}"`);
+    return `<g data-id="${g.id}">${b}</g>`;
+  };
+  let svg = src;
+  for (const g of groups) svg = svg.replace(g.all, g === me ? '' : draw(g));
+  if (me) svg = svg.replace(/<\/g>\s*<\/svg>\s*$/, `${draw(me)}</g>\n</svg>\n`);
+  svg = svg.replace(/stroke-opacity="0.8"/, 'stroke-opacity="0.95"');
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
+
 const SUBJECT = [0.02, 0.02, 0.96, 0.96];
 const noteFor = (port) => `${port.name} on the ${boardOf(port.map).map.name} plate, a ${HEXES_ACROSS}-hex window of ${boardOf(port.map).map.plate.kind === 'drawn' ? 'the painted map' : 'the relief picture (ground, grid and places)'} cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back.`;
 
@@ -144,7 +198,8 @@ for (const p of subjects) {
   const w = windowOf(p);
   /* The map is drawn at its own size inside an overflow-hidden box and slid and
      scaled so the window fills the page: a vector, so it is sharp at any scale. */
-  const { stack, W: PLATE_W, H: PLATE_H } = boardOf(p.map);
+  const { stack: layers, map: board, W: PLATE_W, H: PLATE_H } = boardOf(p.map);
+  const stack = board.plate.kind === 'drawn' ? layers : layers.map((u) => (u.endsWith('/places.svg') ? placesFor(u, p.settlement) : u));
   const k = SIZE.w / w.w;
   shoot(chromium, {
     html: `<!doctype html><meta charset="utf-8"><style>html,body{margin:0}#w{width:${SIZE.w}px;height:${SIZE.h}px;overflow:hidden;position:relative}img{position:absolute;left:${-w.x * k}px;top:${-w.y * k}px;width:${PLATE_W * k}px;height:${PLATE_H * k}px}</style><div id="w">${stack.map((u) => `<img src="${u}">`).join('')}</div>`,
