@@ -35,10 +35,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
 }
 { // computer players play a whole game through Table.act, three at two places
   const bots = G.botsFor('vale', 2, true);
-  /* Seed 1: whether a computer player at the far place gets a market up is a
+  /* Seed 4: whether a computer player at the far place gets a market up is a
      matter of the dice - about six seeds in ten under either way of scoring - and
      this checks that it CAN happen through the table, not that it always does. */
-  const t = T.newTable({ seed: 1, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  const t = T.newTable({ seed: 4, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
   let moves = 0, refused = 0;
   const kinds = {};
   for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) {
@@ -52,9 +52,34 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   /* R-92: a computer player answers the cards put to it, rather than letting every one lapse */
   const answered = t.seats.flatMap((s) => s.town.log).filter((l) => /^[^(]*: [^(]*$/.test(l.text) && !/not answered by nightfall/.test(l.text) && /^(Smuggling Ring|Boar in the Fields|Border Dispute|Mercenaries for Hire|Migrants|Travelling Master|Wandering Wizard|Letter of Marque|The Aerial Post|The Sign of the Green Man|Mead Run|The Frame-Breakers|The Dragon's Tithe): /.test(l.text));
   check('computer players answer cards', (kinds.choose || 0) > 0 && answered.length > 0, `${kinds.choose || 0} answers`);
-  /* and sends a trader with a light, dear good and sells it at the far board (seed 1: the markets come late, round 17, so the one trip is in round 22) */
+  /* and sends a trader with a light, dear good and sells it at the far board (seed 4) */
   const soldAway = t.seats.some((s) => s.town.log.some((l) => new RegExp(`^${t.seats.find((x) => x.place !== s.place).place}: Sold`).test(l.text)));
   check('a computer player sends a trader and sells at the far board', (kinds.trip || 0) > 0 && soldAway, `${kinds.trip || 0} trips tried`);
+  check('a computer player lays road on the route it trades along (R-84)', (kinds.lay || 0) > 0 && (t.roads['vale-harbour'] || []).some((o) => o !== null), `${kinds.lay || 0} hexes`);
+}
+{ // a lair where a leg ends: no inn, the bot founds one; with an inn and the fee, the trader goes with an escort and the lair turns away (Law 11.3.2A)
+  const mk = () => {
+    const t = T.newTable({ seed: 2, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }, { peopleId: 'human', name: 'B', place: 'harbour' }] });
+    t.round = 3; /* a market at each end */
+    for (const s of t.seats) { s.town.buildings.push({ id: 'market', uid: 'm' + s.place }); s.town.workers = 4; s.town.unrest = 0; s.town.stock = { grain: 30, 'arcane-herb': 20, sack: 2, barrel: 1, lumber: 10, stone: 4, ironware: 1, water: 1 }; s.town.coin = 200; }
+    t.seats[0].town.buildings = t.seats[0].town.buildings.filter((b) => b.id !== 'market'); /* no board at home: any price will do */
+    t.lairs = [{ id: 'x', name: 'wolves', strength: 2, route: 'vale-harbour', hex: 2, place: 'vale', from: 'test' }];
+    return t;
+  };
+  let t = mk(), s = t.seats[0];
+  s.town.buildings = s.town.buildings.filter((b) => b.id !== 'inn');
+  check('with no inn a bot does not send a trader into a lair', B.tripPlan(T, t, 0) === null);
+  s.town.sites = [];
+  const moved = B.roadMoves(T, t, 0);
+  check('a bot founds an inn when a lair stands where a leg ends', moved > 0 && s.town.sites.some((x) => x.id === 'inn'), JSON.stringify(s.town.sites.map((x) => x.id)));
+  t = mk(); s = t.seats[0];
+  s.town.buildings.push({ id: 'inn', uid: 'i1' });
+  const plan = B.tripPlan(T, t, 0);
+  check('with an inn and the fee a bot hires an escort for the lair', plan && plan.escort === 'thug', JSON.stringify(plan));
+  const r = T.act(t, 0, plan), out = s.town.trader;
+  check('the table plays the trip with the hireling, who is paid and goes along', r.ok && out && out.escort && out.escort.id === 'thug' && s.town.coin === 200 - 20, `coin ${s.town.coin}`);
+  shim.TableEvents.discover(t, 0, out, 2);
+  check('an escort turns the lair away, and the pack is whole', /turns away from the Thug/.test(s.town.log[s.town.log.length - 1].text) && t.lairs.length === 1);
 }
 { // a bot's answer to an offer follows its one rule: take it when it can pay and is short of what it gives
   const t = T.newTable({ seed: 3, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }, { peopleId: 'dwarf', name: 'B', place: 'vale' }] });

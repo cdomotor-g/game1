@@ -8930,7 +8930,7 @@ window.GAME_DATA = {
                     "type": "unrest",
                     "op": "add",
                     "value": 1,
-                    "text": "Gain 1 unrest."
+                    "text": "Gain 1 unrest, unless the town has no empty bed for two to turn away from."
                   }
                 ]
               }

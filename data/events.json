@@ -180,7 +180,7 @@
       "effects": [
         { "type": "choice", "branches": [
           { "label": "Take them in", "effects": [{ "type": "population", "op": "add", "value": 2, "condition": "you must have housing and 4 food in that town", "text": "Two workers join a town of yours that has housing and 4 food to spare." }] },
-          { "label": "Turn them away", "effects": [{ "type": "unrest", "op": "add", "value": 1, "text": "Gain 1 unrest." }] }
+          { "label": "Turn them away", "effects": [{ "type": "unrest", "op": "add", "value": 1, "text": "Gain 1 unrest, unless the town has no empty bed for two to turn away from." }] }
         ] }
       ] },
     { "id": "strike", "cardCode": "EVT-22", "name": "Strike", "category": "social", "scope": "targeted", "copies": 2,

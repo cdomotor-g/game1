@@ -123,7 +123,7 @@ The ground multiplies the build points: a road through hills costs twice its poi
 
 Every hex of your road that another player's leg enters pays you {{rules.infrastructure.toll.roadPerHex}} coin; every hex of your rail, {{rules.infrastructure.toll.railPerHex}}. It is collected from the moving player the moment the leg ends, and no leg pays more than {{rules.infrastructure.toll.capPerLeg}} coin however long it is. Nobody pays for their own roads, for a hex where their own road shares the line with yours, or while carrying a quest you accepted. A player may decline to pay and go round; they may not decline to pay and go through.
 
-A trader who reaches a toll with less coin than is owed pays what the pack holds and goes through owing the rest. Their town pays the debt to the road's owner out of its own coin in the next Feeding phase, before anybody eats. For every full {{rules.infrastructure.toll.debt.unrestPerCoin}} coin it still cannot pay, the town takes 1 unrest, and the debt is cleared.
+A trader who reaches a toll with less coin than is owed pays what the pack holds and goes through owing the rest. A toll on the way in is paid this way as a rule, because a trader sets out with goods and no coin; nothing obliges a trader to pack coin for gates it knows of. Their town pays the debt to the road's owner out of its own coin in the next Feeding phase, before anybody eats. For every full {{rules.infrastructure.toll.debt.unrestPerCoin}} coin it still cannot pay, the town takes 1 unrest, and the debt is cleared.
 
 ### Haulage
 

@@ -1557,7 +1557,7 @@ the build if an effect ever loses its sentence.
 | EVT-18 | Border Dispute | conflict | global | 2 | **Concede:** Lose a tenth of the stock in one of your towns. **Contest:** Both players roll 2 combat dice. The loser gives the winner one tile's worth of infrastructure. |
 | EVT-19 | Mercenaries for Hire | conflict | offer | 2 | **Hire (50 coin):** Two soldiers join you for three rounds, then they leave. **Pass:** nothing happens. |
 | EVT-20 | Plague | social | local | 1 | Every town in the region loses a quarter of its workers, rounded down: a town of three loses nobody. Workers in the region roll one die step lower for two rounds. |
-| EVT-21 | Migrants | social | offer | 3 | **Take them in:** Two workers join a town of yours that has housing and 4 food to spare. **Turn them away:** Gain 1 unrest. |
+| EVT-21 | Migrants | social | offer | 3 | **Take them in:** Two workers join a town of yours that has housing and 4 food to spare. **Turn them away:** Gain 1 unrest, unless the town has no empty bed for two to turn away from. |
 | EVT-22 | Strike | social | targeted | 2 | Any town of yours with 1 or more unrest produces half its effort for one round. |
 | EVT-23 | Festival | social | global | 2 | Drink goes up two bands. Luxuries go up one band. Every town that can serve a drink loses 1 unrest. |
 | EVT-24 | Travelling Master | social | offer | 2 | **Apprentice (30 coin):** Train one specialist without a guildhall. **Pass:** nothing happens. |

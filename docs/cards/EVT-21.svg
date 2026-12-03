@@ -43,7 +43,8 @@
     <text x="50" y="517" font-size="18" >they pass, it goes round in turn order.</text>
     <text x="50" y="539" font-size="18" >Take them in: Two workers join a town of yours that</text>
     <text x="50" y="561" font-size="18" >has housing and 4 food to spare.</text>
-    <text x="50" y="583" font-size="18" >Turn them away: Gain 1 unrest.</text>
+    <text x="50" y="583" font-size="18" >Turn them away: Gain 1 unrest, unless the town has no</text>
+    <text x="50" y="605" font-size="18" >empty bed for two to turn away from.</text>
   </g>
   <path d="M 48,652.5 H 504" stroke="#1A1714" stroke-width="1.2"/>
   <g font-style="italic" fill="#3D3630">

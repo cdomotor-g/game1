@@ -659,7 +659,7 @@
         {"num":"8.5.2","k":"para","key":"208885b28a2537ef","sig":"63e6cdff62730d8a","since":0,"x":"The ground multiplies the build points: a road through hills costs twice"},
         {"num":"8.5.3","k":"subsection","key":"6e12919486c04131","sig":"bc19993a9088ca3e","since":0,"x":"The toll"},
         {"num":"8.5.3.1","k":"para","key":"14345bd04734adc5","sig":"e0eb438b14c402f1","since":0,"x":"Every hex of your road that another player's leg enters pays you 1 coin;"},
-        {"num":"8.5.3.2","k":"para","key":"c14310e7d98fde2c","sig":"d9a9b99ccc5209fe","since":6,"x":"A trader who reaches a toll with less coin than is owed pays what the pa","h":"i"},
+        {"num":"8.5.3.2","k":"para","key":"929b22338c63fee2","sig":"6b219d88641fb95d","since":6,"x":"A trader who reaches a toll with less coin than is owed pays what the pa","h":"a"},
         {"num":"8.5.4","k":"subsection","key":"93d1d883bd0a5763","sig":"1ec4e3e4dbd23de2","since":0,"x":"Haulage"},
         {"num":"8.5.4.1","k":"para","key":"c28c7de7bce77f37","sig":"033afdfaf464c2ad","since":0,"x":"Cargo that starts or ends its journey in a settlement your own road or r"},
         {"num":"8.6","k":"section","key":"a451815ea9304ae8","sig":"fa75878488964805","since":0,"x":"Food and sleep on the road"},
@@ -687,7 +687,7 @@
         {"code":"3","sig":"d7158be919d37373","since":4,"units":["8.4.2","8.4.3","8.4.4","8.4.4A","8.4.4B","8.4.5","8.4.6","8.4.6.1"]},
         {"code":"3a","sig":"a82cc9a6d3f2102b","since":4,"units":["8.4.6.2","8.4.6.3"]},
         {"code":"4","sig":"46fb9bd1135d381d","since":4,"units":["8.4.7","8.4.7.1","8.4.8","8.4.8.1","8.4.9","8.4.9.1"]},
-        {"code":"5","sig":"5e493ad07fe937db","since":6,"units":["8.5","8.5.1","8.5.1.1","8.5.1.2","8.5.1.3","8.5.2","8.5.3","8.5.3.1","8.5.3.2","8.5.4","8.5.4.1"]},
+        {"code":"5","sig":"50079d7f57d6f0a0","since":6,"units":["8.5","8.5.1","8.5.1.1","8.5.1.2","8.5.1.3","8.5.2","8.5.3","8.5.3.1","8.5.3.2","8.5.4","8.5.4.1"]},
         {"code":"6","sig":"896c50196047c0b0","since":3,"units":["8.6","8.6.1","8.6.1.1","8.6.1.1A","8.6.1.2","8.6.1.2A","8.6.1.3","8.6.1.4","8.6.1.5","8.6.1.6","8.6.1.7","8.6.1.8","8.6.2"]},
         {"code":"6a","sig":"d70f0edc4a91d0e9","since":3,"units":["8.7","8.7.1"]},
         {"code":"7","sig":"d2bfb0cde37cd84e","since":2,"units":["8.7.2","8.7.3"]}
@@ -785,7 +785,7 @@
         {"num":"10.2.4A","k":"item","key":"e3ba0d8ea5499bb4","sig":"59811e46305a54b6","since":6,"x":"A card that names a region — a wolf pack in it, a fever through it — hit","h":"i"},
         {"num":"10.2.5","k":"item","key":"b5213469ec6700ae","sig":"8091a6f27f76ace4","since":0,"x":"A targeted card hits the player who drew it — except a crime card, which"},
         {"num":"10.2.6","k":"item","key":"d32570b4bbaa55c0","sig":"f6826a88361387ff","since":0,"x":"An offer is a chance rather than a blow. The player who drew it decides "},
-        {"num":"10.2.7","k":"item","key":"5afae92ae4bf50e4","sig":"6705f588591b8dd1","since":6,"x":"A choice on a card names its branches. The player the card hits picks on","h":"a"},
+        {"num":"10.2.7","k":"item","key":"09cfefd26257b43a","sig":"e7044ba115c5c163","since":6,"x":"A choice on a card names its branches. The player the card hits picks on","h":"a"},
         {"num":"10.2.8","k":"para","key":"a22d36e32af150fc","sig":"e953cedb217fe0db","since":6,"x":"The leader is the player whose V columns read highest the moment the car","h":"a"},
         {"num":"10.2.9","k":"para","key":"19cc7bbaf155c914","sig":"9f4918a407aefa3f","since":5,"x":"A card that lasts — a frost for a round, a shortage for three, a widened","h":"a"},
         {"num":"10.2.10","k":"para","key":"b883db8ff1d1182e","sig":"696e747689f98c28","since":5,"x":"A card that takes cargo says which it takes: a fraction of the tokens ca","h":"i"},
@@ -820,7 +820,7 @@
       "leaves": [
         {"code":"1","sig":"544c5bc98402c19b","since":6,"units":["10:head","10.1","10.1.1","10.1.1.1","10.1.1.2","10.1.1.3","10.1.2","10.2","10.2.1","10.2.2","10.2.3","10.2.4"]},
         {"code":"1a","sig":"f3bef834104c9dea","since":6,"units":["10.2.4A","10.2.5","10.2.6"]},
-        {"code":"2","sig":"f4be7a0f53cfe873","since":6,"units":["10.2.7","10.2.8","10.2.9","10.2.10","10.3","10.3.1","10.3.1.1","10.3.1.2","10.3.1.3","10.3.1.4","10.3.1.5","10.3.1.6","10.3.1.7","10.3.1.8","10.3.1.9","10.3.1.10","10.3.1.11","10.3.1.12"]},
+        {"code":"2","sig":"53190f28a1ad0fef","since":6,"units":["10.2.7","10.2.8","10.2.9","10.2.10","10.3","10.3.1","10.3.1.1","10.3.1.2","10.3.1.3","10.3.1.4","10.3.1.5","10.3.1.6","10.3.1.7","10.3.1.8","10.3.1.9","10.3.1.10","10.3.1.11","10.3.1.12"]},
         {"code":"2a","sig":"c20c77075cd24ba8","since":6,"units":["10.3.2","10.3.3"]},
         {"code":"3","sig":"a4a9eb0a8449bcb6","since":0,"units":["10.4","10.4.1","10.4.2"]},
         {"code":"4","sig":"db73c41e828a5f88","since":0,"units":["10.5","10.5.1","10.5.1.1","10.5.1.2","10.5.1.3","10.5.2","10.6","10.6.1"]}

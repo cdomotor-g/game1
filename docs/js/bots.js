@@ -167,7 +167,7 @@
     if (c.forced) {
       if (card.id === 'frame-breakers') {
         if (town.coin >= 10 * town.unrest) return 1;
-        return town.coin >= 20 ? 2 : null; /* worse than paying nothing, and still the first branch it can pay for */
+        return null; /* the soldiers' branch is worse than paying nothing (R-94): leave it to lapse */
       }
       return 1; /* concede the border, pay the tithe: both always payable */
     }
@@ -225,6 +225,10 @@
       if (!t.markets[to] || !t.seats.some((x) => x.place === to && E.ownedBuilding(x.town, 'market'))) continue;
       const legs = T.legsFor(r.id, mode.id, s.place, T.roadsOf(t, r.id));
       if (!legs) continue;
+      /* A lair on the road (R-84): a leg that ends on one is met, so the trader goes with an escort or not at all. */
+      const lair = lairMet(T, t, r, mode.id, s.place);
+      const hire = lair ? escortFor(town, lair) : null;
+      if (lair && !hire) continue;
       const meals = Math.ceil((2 * legs) / perMeal);
       if ((town.stock[meal] || 0) < meals + foodNeeded(town)) continue;
       const wrap = (mode.packaging || []).reduce((n, p) => n + p.qty * D.byId.commodity.get(p.commodity).massKg, 0);
@@ -243,9 +247,66 @@
       const keep = g.c.category === 'food' ? foodNeeded(town) : 0;
       const qty = Math.min(Math.floor(room / g.c.massKg), (town.stock[g.c.id] || 0) - keep - (g.c.id === meal ? meals : 0));
       if (qty < 2) continue;
-      return { kind: 'trip', to, mode: mode.id, load: { [g.c.id]: qty } };
+      return { kind: 'trip', to, mode: mode.id, load: { [g.c.id]: qty }, ...(hire ? { escort: hire } : {}) };
     }
     return null;
+  }
+
+  /** The lair a day leg of this route ends on, going out or coming home, if any: the strongest. */
+  function lairMet(T, t, route, mode, from) {
+    const to = route.between.find((x) => x !== from);
+    const met = [];
+    for (const [place, at] of [[from, from], [to, to]]) {
+      const plan = T.planLegs(route.id, mode, at, T.roadsOf(t, route.id)) || [];
+      for (const leg of plan.slice(0, -1)) {
+        const hex = leg[leg.length - 1];
+        for (const l of t.lairs || []) if (l.route === route.id && l.hex === hex) met.push(l);
+      }
+    }
+    return met.sort((a, b) => b.strength - a.strength)[0] || null;
+  }
+
+  /** The hireling a bot takes for a lair: the thug if it will fight it, the militiaman if not, and none without an inn or the fee. */
+  function escortFor(town, lair) {
+    if (!E.ownedBuilding(town, 'inn')) return null;
+    const opts = D.rules.hirelings.options;
+    const pick = opts.find((h) => h.id === (lair.strength >= 4 ? 'militia' : 'thug'));
+    return pick && town.coin >= pick.coinPerJourney + reserve ? pick.id : null;
+  }
+
+  /**
+   * Road work on the route a bot trades along (R-84): once a trader has been
+   * sent that way, and while the town can spare the hours and stone, lay the
+   * hex nearest home that nobody has laid, one a day, and found an inn when a
+   * lair stands where a leg ends so the next trip can hire an escort. Every
+   * move is a Table move; a refusal stops it for the day.
+   */
+  function roadMoves(T, t, i, record) {
+    const s = t.seats[i], town = s.town;
+    /* the route a trader of this town would take: the first that leads to a place with a market of somebody's */
+    const route = D.raw.places.routes.find((r) => r.between.includes(s.place) && (() => { const to = r.between.find((x) => x !== s.place); return t.markets[to] && t.seats.some((x) => x.place === to && E.ownedBuilding(x.town, 'market')); })());
+    if (!route) return 0;
+    let n = 0;
+    const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
+    const mode = 'porter';
+    if (lairMet(T, t, route, mode, s.place) && !E.ownedBuilding(town, 'inn') && !town.sites.some((x) => x.id === 'inn') && town.sites.length < 2) {
+      go({ kind: 'found', id: 'inn' });
+      return n;
+    }
+    if (town.trader || foodHeld(town) < foodNeeded(town) * 2 || town.unrest > 0) return n;
+    const roads = T.roadsOf(t, route.id);
+    const order = route.between[0] === s.place ? roads.map((_, h) => h) : roads.map((_, h) => roads.length - 1 - h);
+    const h = order.find((x) => roads[x] === null);
+    if (h === undefined || !E.findTool(town, 'shovel')) return n;
+    const c = T.roadCost(route.ground[h]);
+    if (E.remainingEffort(town) < c.hours + 2) return n;
+    /* the stone comes off the town's own market when it is short, as a person would buy it, keeping the reserve */
+    for (const x of c.stone) {
+      const short = x.qty - (town.stock[x.commodity] || 0);
+      if (short > 0 && (!E.ownedBuilding(town, 'market') || town.coin < reserve + 2 * (D.byId.commodity.get(x.commodity).baseValue || 0) * short || !go({ kind: 'buy', id: x.commodity, qty: short }))) return n;
+    }
+    go({ kind: 'lay', route: route.id, hex: h + 1 });
+    return n;
   }
 
   /** A trader at the far place sells its whole pack there and sets off home. */
@@ -272,7 +333,7 @@
   function playDay(T, t, i, record) {
     const s = t.seats[i];
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerCards(T, t, i, record) + traderMoves(T, t, i, record);
+    if (t.phase === 'actions' && !s.done) n += answerCards(T, t, i, record) + traderMoves(T, t, i, record) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; });
       if (!made) break;
@@ -281,5 +342,5 @@
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, tripPlan, traderMoves, playDay };
+  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

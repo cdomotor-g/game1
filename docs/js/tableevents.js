@@ -405,7 +405,8 @@
         for (const c of sold) { town.stock[c] -= 1; if (!town.stock[c]) delete town.stock[c]; gain += Math.round(valueOf(c) * fx.value); }
         town.coin += gain;
         out.push(`sold ${sold.length} unit${sold.length === 1 ? '' : 's'} for ${gain}${R.currency.symbol}, dearest first`);
-      } else if (fx.type === 'unrest' && fx.op === 'add') { E.raiseUnrest(town, fx.value); out.push(`+${fx.value} unrest`); }
+      } else if (fx.type === 'unrest' && fx.op === 'add' && card.id === 'migrants' && E.bedsOf(town) - town.workers - (town.arriving || 0) < 2) out.push('no empty bed for them, so they pass on at no cost');
+      else if (fx.type === 'unrest' && fx.op === 'add') { E.raiseUnrest(town, fx.value); out.push(`+${fx.value} unrest`); }
       else if (fx.op === 'add-soldier') {
         town.soldiers = (town.soldiers || []).concat([{ n: fx.value, rounds: fx.rounds, from: card.id }]);
         out.push(`${fx.value} soldiers for ${fx.rounds} rounds`);
@@ -842,7 +843,8 @@
     const town = t.seats[i].town, r = t.round;
     const card = D.raw.events.cards.find((c) => c.id === pending.card);
     const br = card.id === 'dragons-tithe' ? titheBranches : branchesOf(card);
-    const order = lapsing ? br.map((_, n) => n + 1) : [Number(pick)];
+    /* Law 10.2.7: an unanswered choice takes the first branch the town can pay for that is no worse than doing nothing; the Frame-Breakers' soldiers are worse (R-94). */
+    const order = lapsing ? br.map((_, n) => n + 1).filter((n) => !(card.id === 'frame-breakers' && n === 2)) : [Number(pick)];
     let text = null;
     for (const p of order) {
       const b = br[p - 1];
@@ -980,6 +982,11 @@
         town.log.push({ round: t.round, kind: '', text: `On the road under the blood moon: a ${m.name}, and the trader's lantern shows it in time to withdraw.` });
         return;
       }
+    }
+    /* Law 11.3.2A: an escort turns the monster away before the fight begins; a thug refuses one of strength 4 or more, and then the trader fights alone. */
+    if (tr.escort && !(tr.escort.id === 'thug' && foe.strength >= 4)) {
+      town.log.push({ round: t.round, kind: 'good', text: `On the road: a ${foe.name}${foe.lair ? ' in its lair' : ''} turns away from the ${tr.escort.name} the trader hired${foe.lair ? '; the lair stays' : ''}.` });
+      return;
     }
     const res = E.battle(town, { strength: 0 }, { strength: foe.strength, armour: foe.armour || 0 });
     if (res.wounded !== 'you') {

@@ -423,7 +423,7 @@ The twin now plays every region and global card: the disasters, sickness, the mo
 
 ### R-84 · A trader on the road meets monsters now, and fights them alone
 
-**Severity** balance · **Where** Law 11.1, *The roll*; Law 11.4, *Running an encounter*; Law 12, *Fighting other players* · **Status** Corrected · the designer chose "the cost stands, an escort buys it off" on 2026-12-03: Book I, *Discovery and encounters*, *A trader alone*. The twin sends no escort yet
+**Severity** balance · **Where** Law 11.1, *The roll*; Law 11.4, *Running an encounter*; Law 12, *Fighting other players* · **Status** Corrected · the designer chose "the cost stands, an escort buys it off" on 2026-12-03: Book I, *Discovery and encounters*, *A trader alone*. The twin plays a hireling from the town's inn as the escort (`trip` with `escort`: thug, militiaman or hired blade, paid up front, eating nothing; a thug refuses a monster of strength 4 or more); a soldier of the town as escort is not played yet
 
 **In the twin.** Blood Moon and the Quiet Season move the monster band of every discovery table, so for them to do anything the twin had to roll for discovery. It rolls where a trader's leg ends on the road, on the hex's own table or the road table, with the band moved by any card standing and shrunk by 2 on the hexes next to a place. It plays only the monster band; merchants, travellers, traces, caves, omens, hazards and hoards are passed by, and so are bandits, which print no number the twin can read. A monster fights the trader for one exchange. A trader is a worker, so it brings strength 0 and its two dice; it almost always loses, and the monster scatters {{pct:rules.conflict.lootFraction}} of the pack, dearest first. On the Vale road a leg that ends in the wood meets a monster one time in four, more under a Blood Moon. That is a real cost on every trip, and nothing in Book I says whether a porter with a pack is meant to carry it. Two ways through: a trader may always withdraw from a monster, as a lantern lets a party do under a Blood Moon; or the cost stands, and an escort (a soldier, a hireling) is how a town buys it off.
 
@@ -483,19 +483,19 @@ The first game with no player in it, played through the 3D page's new watch mode
 
 ### R-93 · Migrants punish a full town, and taking them in with no bed is free
 
-**Severity** exploit · **Where** Law 10.2.6, *Offers*; Events: Migrants; Law 7.1.1 · **Status** Open
+**Severity** exploit · **Where** Law 10.2.6, *Offers*; Events: Migrants; Law 7.1.1 · **Status** Corrected · the designer chose the second way, 2026-12-03: a full town turns them away at no cost (the Migrants card says so; Book I, *Events*)
 
 **In play.** Migrants offer two workers to a town "that has housing and 4 food to spare", and turning them away costs 1 unrest. A town with no empty bed cannot use them, so for it the card is 1 unrest, and in game 9 it came round five times and cost the Vale's towns five unrest between them, two to Sylvae alone. The twin lets a town with no room choose *Take them in* anyway: nothing happens, and no unrest. The computer players follow their rule and turn them away; a player who has read the twin's log will always take them. One of three things should be written on the card: a town that cannot house them may not take them (so a full town always pays the unrest); a full town turns them away at no cost; or taking them in with no room puts them in the town's unrest as squatters, 1 unrest, the same as turning them away.
 
 ### R-94 · An unanswered Frame-Breakers makes a town pay for soldiers it does not want
 
-**Severity** wrong · **Where** Law 10.2.6, the unanswered choice (R-83, settled); Events: The Frame-Breakers · **Status** Open
+**Severity** wrong · **Where** Law 10.2.6, the unanswered choice (R-83, settled); Events: The Frame-Breakers · **Status** Corrected · the designer chose the first way, 2026-12-03: an unanswered choice takes the first branch the town can pay for that leaves it no worse off than doing nothing (Book I, *Events*)
 
 **In play.** Berga's town held 5 unrest and 45 coin in round 9. *Settle the rate* cost 10 a point, 50 coin, which it could not pay; the first branch it could pay for was *Send for soldiers*, 20 coin, and the card's own sentence for that branch is "the tool goes anyway, and the town gains 1 more unrest". So the town paid 20 coin, lost its axe and gained an unrest, where a town with no coin at all loses only the axe. The rule written in from R-83 takes the first branch the town can pay for; on this card that is a branch strictly worse than paying for nothing. The computer player takes it too, because the rule it follows is the rule. Two ways: an unanswered choice takes the first branch that costs no more than doing nothing, or the Frame-Breakers card's second branch is struck out when it is not chosen out loud.
 
 ### R-95 · An entering toll on a trader is always a debt
 
-**Severity** unclear · **Where** Law 8.5, *The toll*; Events: New Tolls; P-27 · **Status** Open
+**Severity** unclear · **Where** Law 8.5, *The toll*; Events: New Tolls; P-27 · **Status** Corrected · the designer chose the first way, 2026-12-03: a toll on the way in is paid at home at Feeding, and nothing makes a trader pack coin for it (Book I, *The map and travel*)
 
 **In play.** Two New Tolls cards stood on the Vale road from round 13. Sylvae's trader paid 40 coin at the gate going out, from the town's purse, and owed 40 more entering the harbour, from the pack. A trader setting out to sell carries goods and no coin, so the pack could pay none of it and the whole toll was owed, settled at home in the next Feeding under P-27. That works, but it means "paid out of the pack" (R-76) is never what happens on the way in: the town pays twice from its purse, once at once and once a day later. Tilly paid 35 coin on 7 herbs that sold for 149, about a quarter of the trip. A player can pack coin with the cargo for it, and the computer players do not; nothing in the chapter tells either to. If a toll on the way in is meant to be paid at home, the chapter should say so; if it is meant to come out of the pack, it should say a trader packs coin for the gates it knows about.
 

@@ -111,9 +111,17 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   check('an offer you cannot pay for is refused', TE.choose(t, 0, 3, 1, bad) === false && t.choices.length === 1);
   check('an unanswered choice lapses', TE.lapseChoices(t).length === 1 && t.choices.length === 0);
   TE.offer(t, card('migrants'), 0, ctxFor(t));
-  const u0 = town.unrest;
+  const u0 = town.unrest, w0 = town.workers;
+  town.workers = Math.max(0, E.bedsOf(town) - 2); /* two empty beds: they could have come in */
   TE.lapseChoices(t);
   check('a lapsed offer is a pass, cost and all (Migrants turned away)', town.unrest === u0 + 1);
+  /* R-93 (Q1.2): a town with no empty bed turns them away at no cost */
+  TE.offer(t, card('migrants'), 0, ctxFor(t));
+  town.workers = E.bedsOf(town);
+  const u1 = town.unrest;
+  TE.lapseChoices(t);
+  check('a full town turns Migrants away at no cost', town.unrest === u1);
+  town.workers = w0;
   TE.offer(t, card('smuggling-ring'), 0, ctxFor(t));
   const first = t.choices[0].id;
   TE.choose(t, 0, first, 2, bad);

@@ -274,7 +274,7 @@
    *   work {site, hours}  put hours into a site (site is its uid)
    *   buy / sell {id, qty} trade with the board at this town's market; with
    *                       `at` set, the trader's pack trades at that place's
-   *   trip {to, mode, load}  send a trader with cargo to another place
+   *   trip {to, mode, load, escort}  send a trader with cargo to another place; `escort` is a hireling's id from the inn (Law 11.3.2A)
    *   return              the trader sets off for home
    *   lay {route, hex}    lay one hex of road (Lay Roadbed) on a route, hex 1 being the end the route is written from
 
@@ -563,6 +563,14 @@
     for (const p of mode.packaging || []) need[p.commodity] = (need[p.commodity] || 0) + p.qty;
     const short = Object.entries(need).filter(([k, n]) => (town.stock[k] || 0) < n);
     if (short.length) return bad(town, r, `Short of ${short.map(([k, n]) => `${n} ${D.name('commodity', k)}`).join(', ')} (packaging goes with the cargo).`);
+    /* Law 11.3.2A: an escort is a hireling from the town's inn, for a flat fee, eating nothing; a soldier of the town is not played yet. */
+    let escort = null;
+    if (a.escort) {
+      escort = (R.hirelings.options || []).find((h) => h.id === a.escort);
+      if (!escort) return bad(town, r, `No such hireling: ${a.escort}. The inn hires ${R.hirelings.options.map((h) => h.id).join(', ')}.`);
+      if (!E.ownedBuilding(town, 'inn')) return bad(town, r, 'A hireling is hired at an inn, and this town has none.');
+      if (town.coin < escort.coinPerJourney + coin) return bad(town, r, `A ${escort.name} costs ${escort.coinPerJourney}${R.currency.symbol} for the journey.`);
+    }
     const owns = town.vehicles.includes(mode.id);
     const price = mode.buyCost && !owns ? mode.buyCost : 0;
     if (price && town.coin < price + coin) return bad(town, r, `A ${mode.name} costs ${price}${R.currency.symbol} to buy.`);
@@ -577,10 +585,11 @@
     if (gate) town.log.push({ round: r, kind: 'bad', text: `Toll at the gate: ${gate}${R.currency.symbol}.` });
 
     for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
-    town.coin -= coin + price;
+    town.coin -= coin + price + (escort ? escort.coinPerJourney : 0);
     if (price) { town.vehicles.push(mode.id); town.log.push({ round: r, kind: 'bad', text: `Bought a ${mode.name} for ${price}${R.currency.symbol}; it is the town's from now on.` }); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
-    town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
+    town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, escort: escort ? { id: escort.id, name: escort.name, strength: escort.strength } : null, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
+    if (escort) town.log.push({ round: r, kind: '', text: `A ${escort.name} hired at the inn goes with the trader for ${escort.coinPerJourney}${R.currency.symbol} and eats nothing.` });
     town.log.push({ round: r, kind: '', text: `The trader packed ${meals} ${D.name('commodity', T.meal)} for the road there and back (${kgText(meals * meal.massKg)}) and eats nothing at home while away.` });
     return true;
   }
