@@ -245,15 +245,21 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The data.** A `debt` clause on the toll rule. Not adopted: it wants a game that crosses a toll with an empty pack to say whether it is too soft.
 
+**Game 6.** It happened (R-75): a porter with an empty purse owed 3 coin on a rival's road and the debt was forgotten. Under this rule the home town would have paid 3 of its 15 coin the next night. That is not too soft, and without it an empty purse is a free pass. Ready to adopt as written. The data is `rules.json infrastructure.toll.debt`: `{ "paidAt": "feeding", "unrestPerCoin": 5 }` and a sentence; the chapter's toll paragraph gains one sentence printed from it; the twin keeps the debt on the town and settles it in the night.
+
 ### P-28 · A dwarf town starts with the makings of its first mine (R-48)
 
 **The rule.** A dwarf town starts with 2 lumber and 1 ironware beside the common stock, which are what a first mine asks for beyond what the town can make.
 
 **The data.** A `startingStock` addition on the dwarf people. Not adopted: one game saw it twice, but the twin plays a dwarf's traits as multipliers rather than die steps, so a game played with the printed steps should confirm it first.
 
+**Game 6.** Played with Sun-shy as printed (R-77). The dwarf town fed itself as well as the human one, so food is no longer the case for this. The case is the mine: in twenty-four rounds neither town came near one, because a mine is four lumber and an ironware and a new town can make neither without three more buildings. Ready to adopt as written. The data is `peoples.json` dwarf `startingStock: { "lumber": 2, "ironware": 1 }`, added to the common stock by the engine, and the Annex I row for the dwarves prints it.
+
 ### P-29 · A road is tried with a heavy cargo (R-58, R-59)
 
 **The rule.** None yet. The next playtest lays a road, switches on the haulage bonus of P-09, and carries a full cart of a dear good both ways, to settle whether a road earns its 32 hours.
+
+**Game 6.** Half tried. Three hexes of road (three stone and seven hours) took the cart from five days to three and earned their owner 6 coin in tolls over nine rounds, a third of what the stone cost. The cart carried the only heavy cargo of the game and lost money, but that was the price of logs (R-73), not the road. No dear heavy good exists between two places that can both make it. **Recommended: close P-29 with no rule.** The question it asked becomes R-73's: a road pays when it joins a place that has something to another place that lacks it. The next game that wants to test a road should seat a town where its neighbour cannot fell timber or quarry stone.
 
 ### P-30 · One list of what the inn's drink clears (R-66) — amends Law 7.3.2 · adopted
 
@@ -266,3 +272,11 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **The rule.** A trader starts for home on whatever the pack holds. For every day of the road home that the pack cannot feed, add 1 unrest to the trader's home town in the Feeding phase of the night they reach it.
 
 **The data.** A `shortMealUnrest` of 1 beside the trader's meal rate in `transport.json`; the chapter reads it as a token. **Not needed.** When weight went to kilograms the trader began packing the food for the whole trip, there and back, before setting out (`transport.json trader`), so a trader is never stranded for want of meals and this rule has nothing left to do.
+
+### P-32 · A wild patch gives one dig a round (R-72) — amends Law 13.5.1.2
+
+**The rule.** The four wild jobs, Harvest Arcane Herbs, Dig Ember Root, Scrape Frost Lichen and Pick Moon Blossom, may each be run once a round by a town. The patch is a patch, not a mine. A town that wants more of a wild good buys it, or sends somebody to another patch.
+
+**Why.** In game 6 a wild good was the best-paid work in the game from round one: about eight coin an hour, with no building, no seed and nothing ever running out. Both players dug herbs with every spare hour from round 14. One dig a round keeps them a welcome side income, about a herb's price a round, and stops them being the whole economy. Their weight is left alone, so the luxury trade still travels light, which was the point of kilograms.
+
+**The data.** `perRound: 1` on those four recipes in `recipes.json`, read by the twin's job list and printed as one sentence after Law 13.5.1.2 in the chapter on magic. The validator learns that `perRound` is a whole number of at least 1.

@@ -206,7 +206,9 @@
     switch (state.peopleId) {
       case 'dwarf':
         if (isMining) return 1.5;
-        if (recipe.category === 'agriculture') return 0.5;
+        /* Sun-shy is played as printed (-1 effort), in jobHours, not as a half
+           harvest: the twin used to halve every dwarf crop, which is harsher
+           than the book (R-68). */
         return 1;
       case 'elf':
         if (recipe.id === 'forage' || recipe.id === 'harvest-herbs') return 2;
@@ -301,7 +303,7 @@
       if (fuel.needed && !fuel.option) blockers.push('no fuel');
 
       const bonus = optionalTool(state, recipe);
-      const hours = jobHours(recipe, bonus);
+      const hours = jobHours(recipe, bonus) + sunShy(state, recipe);
       if (hours > remainingEffort(state)) blockers.push(`needs ${hours}h of effort`);
 
       // Jobs whose whole result is prose (brokering a trade, planning a route) cannot
@@ -329,6 +331,13 @@
     if (bonus && bonus.spec.effortDivisor) hours = hours / bonus.spec.effortDivisor;
     return Math.max(1, Math.round(hours));
   }
+  /* Sun-shy (dwarf trait): "-1 effort for any dwarf allocated to a farm, orchard
+     or vineyard." The twin pools a town's hours, so the dwarf put on the field
+     shows up as the job costing one hour more. One dwarf a job; the crop itself
+     is never cut. */
+  const SUN_SHY_SITES = new Set(['farm', 'orchard', 'vineyard']);
+  const sunShy = (state, recipe) =>
+    state.peopleId === 'dwarf' && SUN_SHY_SITES.has(recipe.site?.building) ? 1 : 0;
   const remainingEffort = (state) => state.effort - state.effortSpent;
 
   function fieldSpace(state) {

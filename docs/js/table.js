@@ -469,7 +469,7 @@
 
     for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
     town.coin -= coin + price;
-    if (price) { town.vehicles.push(mode.id); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
+    if (price) { town.vehicles.push(mode.id); town.log.push({ round: r, kind: 'bad', text: `Bought a ${mode.name} for ${price}${R.currency.symbol}; it is the town's from now on.` }); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
     town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
     town.log.push({ round: r, kind: '', text: `The trader packed ${meals} ${D.name('commodity', T.meal)} for the road there and back (${kgText(meals * meal.massKg)}) and eats nothing at home while away.` });

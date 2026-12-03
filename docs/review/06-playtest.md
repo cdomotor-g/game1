@@ -310,7 +310,7 @@ The opening was the same as game 4's, and the same hunger followed: both towns w
 
 ### R-73 · A porter cannot carry one load of logs
 
-**Severity** balance · **Where** Law 9.7 · **Status** Open
+**Severity** balance · **Where** Law 9.7 · **Status** Open · game 6 answered the question below: crates were not the barrier
 
 **In play.** A load of logs is {{kg:commodities.commodities[id=logs].massKg}} and a porter carries {{kg:transport.modes[id=porter].capacity}}, so a porter cannot take a single unit of logs, stone, clay, ore, coal or water. That is true to life, since a person does not carry a tonne of timber, and it means the heavy raw goods need a cart from the start. A cart needs two crates, which a new town has to buy or make before its first heavy trip.
 
@@ -326,8 +326,58 @@ The opening was the same as game 4's, and the same hunger followed: both towns w
 
 ### R-72 · Light goods got lighter when weight went to kilograms
 
-**Severity** balance · **Where** Law 6.1.4, The economy: *Weight*; Law 9.7 · **Status** Open
+**Severity** balance · **Where** Law 6.1.4, The economy: *Weight*; Law 9.7 · **Status** Open · game 6 saw it, and the cause is price, not weight; see P-32
 
 **What changed.** Under bulk, the lightest good cost 0.5 and the heaviest 2, so a herb was a quarter of a log to carry. In kilograms a herb is {{kg:commodities.commodities[id=arcane-herb].massKg}} and a load of logs {{kg:commodities.commodities[id=logs].massKg}}, fifty times as much, and a porter that once carried six herbs now has room for more than twenty once its food and sacks are packed. The luxury and arcane trades are much easier to carry than they were, and the heavy goods much harder. That is how the real world is, and it was chosen on purpose. Game 5 was too short and too hungry to try it: nobody had the coin to buy herbs.
 
 **Watch for.** A trader who carries nothing but herbs, gems or jewellery and makes money on every trip, while nobody moves stone or logs off their own town. If that happens, the cure is in the price or the rarity of the light goods, not in their weight.
+
+## Game 6: twenty-four rounds on the kilogram rules
+
+The sixth game was the first played to the end since game 1: all {{rules.victory.gameLengthRounds}} rounds, the same two peoples on the same two places, no road at the start. It was played on the kilogram rules, and with the digital twin playing the dwarf's *Sun-shy* trait as printed, one effort less on a farm, where it used to halve every dwarf harvest (R-68). It was played to watch two things: whether light goods win every trip (R-72), and whether a town can sell timber early without crates (R-73). It ended Ada 11, Bo 4. Bo's town rioted on the last night, holding 77 coin and no grain; that was the player's mistake and was kept as played. The moves are in the playtest record.
+
+### How the game went
+
+Both farms were finished in round 2 and the markets in round 6, as in games 4 and 5. A farm has four fields, and sowing a second and third field in rounds 7 and 8 kept both towns fed until the players stopped sowing; every hungry night after that was a field left empty, not a short harvest. There were four trips. In round 10 the human trader took two ember roots and an arcane herb to the harbour on a porter and sold them for 44 coin. The same round, the dwarf town bought two crates and two sacks and sent three loads of logs to the Vale by cart. In round 15 Ada laid the first three hexes of the road, which brought the cart's journey from five days to three. In round 17 Ada sent a second herb trip, and in round 18 Bo sent a porter of ember roots to the Vale. Ada's road took three coin from Bo's traders twice, and should have taken it a third time.
+
+### R-75 · A toll nobody can pay is forgotten
+
+**Severity** unclear · **Where** Law 8.5.3.1, The map and travel: *The toll* · **Status** Open · see R-63, P-27
+
+**In play.** In round 19 Bo's porter crossed Ada's road to the Vale with three ember roots and no coin. It owed 3 coin. The pack held nothing, so the table took nothing, let the porter through, and the debt was never seen again: the porter sold at the Vale and paid the toll in full on the way home, but only the toll for the way home. The chapter says a player may not decline to pay and go through; it does not say what happens to one who cannot pay. The twin's interim (take what the pack holds and wave the rest through) means an empty purse is a free pass.
+
+**Fix.** P-27, which this is the first game to test: the trader goes through owing the rest, and the home town pays it at the next Feeding phase, before food. Here that would have been 3 coin from Bo's 15, which is small and fair. Nothing in the game made the debt worth dodging on purpose, but a player who noticed could send every trader out empty to walk a rival's road for nothing.
+
+### R-73 (game 6) · Crates were not what stopped the timber
+
+**In play.** Crates were not the barrier. The harbour market seated crates on the first purchase and sold two for 14 coin; sacks were 7. What the first heavy trip actually cost was the cart, {{transport.modes[id=cart].buyCost}} coin, bought on first use. The dwarf town spent 56 of its 60 coin to send three loads of logs. Ten days of food for the road, three sacks of grain at {{kg:commodities.commodities[id=grain].massKg}} each, left room for exactly three loads in the cart's {{kg:transport.modes[id=cart].capacity}}. Bandits took one load on the road. The other two sold at the Vale for 7 coin, because logs stood at about 4 coin in both markets. The trip took eight rounds, and while it was away the dwarf town rolled one die instead of two, which three times left it unable to pay the four or five hours a dwarf's farm job costs. Logs never moved again; every later trip carried herbs.
+
+**What it says.** A cheaper first cart would not mend this, because even a free cart moves three loads of a 4-coin good over ten days. Heavy goods will move when one place cannot make them. In this pair of places both towns can fell timber, so timber has no reason to travel, and a price gap the market dice make is too small and too short-lived to carry a load of logs ten days for. The answer the R-73 note looked for, a cheaper first cart, is not the answer.
+
+**Also.** The twin bought the cart without a word to the table. It now writes "Bought a Cart for 35¤" in the town's log. Where a cart is bought is still the open gap the twin notes (the town hall, once).
+
+### R-72 (game 6) · Light goods won every trip, and they won at home too
+
+**In play.** Every profitable trip carried ember root or arcane herb, and the only trip that lost money carried logs. But the herbs paid just as well without leaving home: Ada sold three arcane herbs at the Vale's own market for 51 coin in round 21, and Bo sold three ember roots at the harbour for 41 in round 24. Weight is not why the herbs win. Their price is. An ember root is worth {{commodities.commodities[id=ember-root].baseValue}} coin and an arcane herb {{commodities.commodities[id=arcane-herb].baseValue}}, and each is two hours' digging with a tool every town starts with or can buy for 21 coin. It needs no building and no seed, and the patch never runs out. That is about eight coin an hour from round one. Felling timber is two logs at {{commodities.commodities[id=logs].baseValue}} each for the same two hours, and a field of grain is six sacks for seven hours of sowing and harvest, a farm and a sack of seed. From round 14 both players dug herbs with every spare hour.
+
+**What it says.** The light-goods trade dominates, but kilograms did not cause it, and making herbs heavier would not cure it. The cure the R-72 note pointed at, in price or rarity, is right, and rarity is the lighter touch: P-32 limits a town to one dig of each wild good a round.
+
+### R-76 · A card's toll is paid only on the way out
+
+**Severity** wrong (the twin) · **Where** the New Tolls card; Law 8.5.3.1, *The toll* · **Status** Open
+
+**In play.** New Tolls put 5 coin a cargo token "to enter or leave" the Vale by road for three rounds. Bo's cart, which had set out before the card was turned, entered the Vale under it in round 14 with two loads of logs and paid nothing. The twin charges a card's toll only at the gate a trip leaves from, when it is loaded. The card says entering costs the same. It is the twin's to fix: charge it on the leg that enters the place, out of the pack, with what the pack cannot pay owed under P-27 if that is adopted.
+
+### R-77 · Sun-shy as printed: the harvest is whole, and the extra hour bites when the town is short-handed
+
+**Severity** balance · **Where** Annex I, *Peoples, traits and professions*; Law 7.1 · **Status** Open · see R-48, R-68, P-28
+
+**In play.** With Sun-shy played as printed, the dwarf harvest was six sacks, the same as the human one, and the dwarf town was never short for want of yield. The cost moved to the hours: sowing is five hours and harvest four for a dwarf. With one worker away on a trip, the town rolled one die, and in rounds 11, 14 and 16 it could not pay for a ripe harvest or a sowing. That is a fair price for a people who belong underground, and it does not need mending.
+
+**What it says about P-28.** The dwarf town never came near a mine in twenty-four rounds, and neither town built anything but a farm and a market. A mine needs four lumber and an ironware. Lumber is three logs and three hours a plank by hand, and ironware needs a blacksmith. So the dwarf's best trait, the d8 underground, was never rolled. P-28 is about that, not about food, and this game is the evidence it asked for.
+
+### R-78 · Moon blossom is picked in daylight in the twin, and spoils the first night
+
+**Severity** nit (the twin) · **Where** Law 13.5.1.2, Magic: *Mana crystals and herbs*; the Pick Moon Blossom job · **Status** Open
+
+**In play.** Ada picked a moon blossom at home in the day in round 7. The job says it can be done only on a night leg. The blossom spoiled that night on an ochre 5. The twin does not know about night legs, so it lets the job run at any time. It should refuse the job outside a night leg until it plays night travel. Moon blossom is the lightest good in the game at {{kg:commodities.commodities[id=moon-blossom].massKg}}, and it is the one light good that does not threaten R-72: it is perishable.
