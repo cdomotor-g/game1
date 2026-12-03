@@ -181,7 +181,7 @@
       gap(t, i, 'region', `${card.name} is local. Book I does not say what a region is; a place was taken for one and ${seated.length === 1 ? 'there was only one to roll' : `rolled: ${pick}`}.`);
     }
     if (card.scope === 'offer') {
-      gap(t, i, 'offer', `${card.name} is an offer; the harness does not resolve offers, so it is listed for the players and not applied.`);
+      TE.offer(t, card, i, { note: (x) => note(t, x), gap: (seat, kind, text) => gap(t, seat, kind, text) });
       return;
     }
     const applied = (fx) => (fx.type === 'effort' && (fx.target === 'all-workers' || fx.target === 'workers-on-terrain')) ||
@@ -272,6 +272,7 @@
       case 'offer': ok = makeOffer(t, i, action); break;
       case 'accept': ok = settleOffer(t, i, Number(action.offer), true); break;
       case 'decline': ok = settleOffer(t, i, Number(action.offer), false); break;
+      case 'choose': ok = TE.choose(t, i, Number(action.id), action.pick, bad); break;
       case 'pass': ok = pass(t, i); break;
       default: town.log.push({ round: t.round, kind: 'bad', text: `Unknown action "${action.kind}".` });
     }
@@ -605,6 +606,7 @@
       for (const sh of E.ageMarket(t.markets[place])) note(t, `A shove on the market at ${place} has run its rounds and comes back.`);
     }
     TE.ageHolds(t);
+    for (const c of TE.lapseChoices(t)) note(t, `Choice #${c.id} (${c.card}) was not answered and lapsed.`);
     t.offers = [];
     t.first = (t.first + 1) % t.seats.length;
     if (t.seats.some((s) => s.town.over)) {

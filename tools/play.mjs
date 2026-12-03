@@ -27,6 +27,7 @@
  *   1 lay <route> <hex>       lay one hex of road (Lay Roadbed) on a route; hexes count from the end the route is written from
  *   1 buy-tool <tool> [size]  1 craft-tool <tool> [size]   1 train <profession>
  *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>
+ *   1 choose <id> <n>      answer an offer card's choice (n counts branches from 1)
  *   1 pass                    time    (the hourglass runs out: everyone passes)
  *   note <text>               a playtest note, kept in the file with its round
  *
@@ -179,6 +180,7 @@ function parseAction(w) {
       return { kind: 'offer', to: Number(a) - 1, give, get };
     }
     case 'accept': case 'decline': return { kind: verb, offer: a };
+    case 'choose': return { kind: 'choose', id: a, pick: b };
     case 'pass': return { kind: 'pass' };
     default: return null;
   }

@@ -91,5 +91,33 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   const out = TE.legToll(t, t.seats[1].town.trader, [0, 1, 2]);
   check('another seat pays the owner for a leg', town.coin - before === out[0].paid && out[0].paid > 0, JSON.stringify(out));
 }
+
+{ // an offer is a pending choice; answered once, and lapses if not
+  const t = fresh();
+  t.phase = 'actions'; t.seats.forEach((x) => { x.done = false; });
+  const bad = (town, r, text) => { town.log.push({ round: r, kind: 'bad', text }); return false; };
+  const town = t.seats[0].town; town.coin = 100; town.stock = { grain: 8 };
+  TE.offer(t, card('mercenaries-for-hire'), 0, ctxFor(t));
+  check('an offer card waits for a choice', t.choices.length === 1);
+  check('a wrong choice number is refused', TE.choose(t, 0, 1, 9, bad) === false && t.choices.length === 1);
+  check('hiring pays its coin and seats the soldiers', TE.choose(t, 0, 1, 1, bad) === true && town.coin === 50 && town.soldiers.length === 1 && t.choices.length === 0);
+  TE.offer(t, card('smuggling-ring'), 0, ctxFor(t));
+  const before = town.coin, u = town.unrest;
+  TE.choose(t, 0, 2, 1, bad);
+  check('the smuggling deal sells at 150% and adds one unrest', town.coin > before && town.unrest === u + 1 && !(town.stock.grain > 2), `coin ${before}->${town.coin}`);
+  TE.offer(t, card('master-craftsman'), 0, ctxFor(t));
+  town.coin = 10;
+  check('an offer you cannot pay for is refused', TE.choose(t, 0, 3, 1, bad) === false && t.choices.length === 1);
+  check('an unanswered choice lapses', TE.lapseChoices(t).length === 1 && t.choices.length === 0);
+}
+{ // targeted cards on one town
+  const t = fresh(); const town = t.seats[0].town;
+  town.stock = { 'arcane-herb': 3 }; const w = town.workers;
+  TE.resolve(t, card('curdled-brew'), ctxFor(t));
+  check('curdled brew empties the herbs', !town.stock['arcane-herb']);
+  TE.resolve(t, card('press-gang'), ctxFor(t));
+  check('press gang takes workers and adds unrest', town.workers === Math.max(1, w - 2) && town.unrest >= 1, `${w}->${town.workers}`);
+}
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);
