@@ -11171,6 +11171,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-01",
         "name": "Hard Frost",
         "category": "weather",
+        "scene": "frost",
         "scope": "global",
         "copies": 3,
         "text": "A cold snap grips the map. Crops stall and outdoor work is miserable.",
@@ -11205,6 +11206,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-02",
         "name": "Drought",
         "category": "weather",
+        "scene": "drought",
         "scope": "local",
         "copies": 2,
         "text": "The wells run low. Nothing green does well this year.",
@@ -11234,6 +11236,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-03",
         "name": "Long Summer",
         "category": "weather",
+        "scene": "summer",
         "scope": "global",
         "copies": 2,
         "text": "A gift of a season.",
@@ -11259,6 +11262,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-04",
         "name": "Storms at Sea",
         "category": "weather",
+        "scene": "storm",
         "scope": "global",
         "copies": 2,
         "text": "Nothing sails this round, and something already at sea does not arrive.",
@@ -11293,6 +11297,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-05",
         "name": "Flood",
         "category": "disaster",
+        "scene": "flood",
         "scope": "local",
         "copies": 2,
         "text": "The river takes back its floodplain.",
@@ -11324,6 +11329,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-06",
         "name": "Earthquake",
         "category": "disaster",
+        "scene": "quake",
         "scope": "local",
         "copies": 1,
         "text": "The hills shrug.",
@@ -11351,6 +11357,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-07",
         "name": "Wildfire",
         "category": "disaster",
+        "scene": "wildfire",
         "scope": "local",
         "copies": 2,
         "text": "Fire runs through the timber.",
@@ -11983,6 +11990,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-29",
         "name": "Ley Surge",
         "category": "arcane",
+        "scene": "ley",
         "scope": "global",
         "copies": 1,
         "text": "The ground hums for a week.",
@@ -12094,6 +12102,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-33",
         "name": "Marsh Ague",
         "category": "social",
+        "scene": "mist",
         "scope": "local",
         "copies": 2,
         "text": "The ague drifts out of the fens with the evening mist, and the village bell rings thin all week.",
@@ -12185,6 +12194,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-36",
         "name": "Blood Moon",
         "category": "arcane",
+        "scene": "bloodmoon",
         "scope": "global",
         "copies": 1,
         "text": "The moon rises rust-red and the wild things move under it.",
@@ -12359,6 +12369,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-43",
         "name": "Gale",
         "category": "weather",
+        "scene": "gale",
         "scope": "global",
         "copies": 2,
         "text": "It comes off the ice and does not stop until it reaches the sea.",
@@ -12403,6 +12414,7 @@ window.GAME_DATA = {
         "cardCode": "EVT-44",
         "name": "Early Thaw",
         "category": "weather",
+        "scene": "thaw",
         "scope": "global",
         "copies": 2,
         "text": "The frost lets go three weeks before anybody planned for.",
@@ -20821,7 +20833,7 @@ window.GAME_DATA = {
             "mid": "#A9C5DB",
             "zenith": "#6F9CC4",
             "light": 1,
-            "sunElevation": 1,
+            "sunElevation": 0.62,
             "sunAmount": 1,
             "moonElevation": -0.3,
             "moonAmount": 0,
@@ -20870,7 +20882,7 @@ window.GAME_DATA = {
         }
       },
       "weather": {
-        "$note": "A climate is read off the place's latitude (data/places.json earth, or a harbour's own): the first band whose maxLat is not less than its distance from the equator. `cover` is the range of cloud a spell can have, `rain` the chance that a spell is wet, `spell` how many seconds a spell lasts. A spell is a target the sky eases to, so cloud builds before rain and thins after it. Nothing here is a rule of the game.",
+        "$note": "A climate is read off the place's latitude (data/places.json earth, or a harbour's own): the first band whose maxLat is not less than its distance from the equator. `cover` is the range of cloud a spell can have, `rain` the chance that a spell is wet, `spell` how many seconds a spell lasts; `snow` the share of wet spells that fall as snow, `thunder` the share that thunder, `mist` and `dust` the chance a dry spell is misty or dusty, `frost` the chance a clear night frosts, `aurora` how often the far-north lights show. A spell is a target the sky eases to, so cloud builds before rain and thins after it. Nothing here is a rule of the game: the weather that IS a rule is an event card, and a card names the scene it shows by `scene` (data/events.json), drawn from `scenes` here.",
         "climates": [
           {
             "id": "tropic",
@@ -20883,7 +20895,13 @@ window.GAME_DATA = {
             "spell": [
               90,
               220
-            ]
+            ],
+            "snow": 0,
+            "thunder": 0.55,
+            "mist": 0.1,
+            "dust": 0,
+            "frost": 0,
+            "aurora": 0
           },
           {
             "id": "dry",
@@ -20896,7 +20914,13 @@ window.GAME_DATA = {
             "spell": [
               120,
               300
-            ]
+            ],
+            "snow": 0,
+            "thunder": 0.25,
+            "mist": 0.03,
+            "dust": 0.22,
+            "frost": 0.12,
+            "aurora": 0
           },
           {
             "id": "temperate",
@@ -20909,7 +20933,13 @@ window.GAME_DATA = {
             "spell": [
               100,
               260
-            ]
+            ],
+            "snow": 0.12,
+            "thunder": 0.2,
+            "mist": 0.18,
+            "dust": 0,
+            "frost": 0.3,
+            "aurora": 0.05
           },
           {
             "id": "cold",
@@ -20922,7 +20952,13 @@ window.GAME_DATA = {
             "spell": [
               120,
               300
-            ]
+            ],
+            "snow": 0.75,
+            "thunder": 0.05,
+            "mist": 0.15,
+            "dust": 0,
+            "frost": 0.8,
+            "aurora": 0.6
           }
         ],
         "rain": {
@@ -20950,13 +20986,41 @@ window.GAME_DATA = {
           "rain": {
             "cover": 0.95,
             "rain": 0.8
+          },
+          "snow": {
+            "cover": 0.9,
+            "snow": 0.7
+          },
+          "mist": {
+            "cover": 0.45,
+            "mist": 1
           }
         },
         "wind": {
           "directionDeg": 70,
           "overcastFogScale": 0.8,
           "rainFogScale": 0.55,
-          "rainLightScale": 0.7
+          "rainLightScale": 0.7,
+          "base": 0.2,
+          "gustSeconds": [
+            3,
+            10
+          ],
+          "gustStrength": 0.6
+        },
+        "ground": {
+          "wetUpSeconds": 40,
+          "drySeconds": 240,
+          "snowUpSeconds": 90,
+          "meltSeconds": 400,
+          "frostUpSeconds": 60,
+          "frostDownSeconds": 90,
+          "frost": "#DCE5EE",
+          "snow": "#F2F4F6",
+          "wetDarken": 0.32,
+          "parched": "#C9A764",
+          "parchedAmount": 0.5,
+          "$note": "What the weather does to the ground and the roofs, outside only: frost and snow whiten what faces the sky, rain darkens everything, a drought bleaches it toward straw."
         },
         "streaks": {
           "count": 3000,
@@ -20980,6 +21044,234 @@ window.GAME_DATA = {
           "heightM": 110,
           "opacity": 0.5,
           "patches": 5
+        },
+        "particles": {
+          "snow": {
+            "count": 2600,
+            "radiusM": 18,
+            "heightM": 16,
+            "fallMps": 1.3,
+            "drift": 0.7,
+            "swirl": 0.5,
+            "sizePx": 5,
+            "colour": "#F4F6F8",
+            "opacity": 0.9
+          },
+          "dust": {
+            "count": 2000,
+            "radiusM": 20,
+            "heightM": 8,
+            "fallMps": 0.25,
+            "drift": 7,
+            "swirl": 0.3,
+            "sizePx": 3,
+            "colour": "#C9A66B",
+            "opacity": 0.55
+          },
+          "ash": {
+            "count": 1400,
+            "radiusM": 18,
+            "heightM": 14,
+            "fallMps": 0.7,
+            "drift": 1.4,
+            "swirl": 0.6,
+            "sizePx": 3.5,
+            "colour": "#6B6560",
+            "opacity": 0.75,
+            "hot": "#FF8A3A",
+            "hotShare": 0.15
+          },
+          "$note": "Flakes, grains and ash that fall and blow round you: a box that wraps round the camera, so a flake keeps its place as you walk. sizePx is the size eight metres off."
+        },
+        "lightning": {
+          "minRain": 0.55,
+          "perMinute": 6,
+          "distanceKm": [
+            0.6,
+            9
+          ],
+          "flashSeconds": 0.4,
+          "boltShare": 0.55,
+          "stageMetresPerKm": 45,
+          "$note": "Thunder comes distanceKm / 0.343 seconds after the flash, the way it does; a near strike cracks, a far one only rolls."
+        },
+        "rainbow": {
+          "afterRain": 0.2,
+          "seconds": 90,
+          "angleDeg": 42,
+          "widthDeg": 2.2,
+          "strength": 0.4
+        },
+        "mist": {
+          "fogScale": 0.22,
+          "colour": "#D9DCD6",
+          "heightsM": [
+            0.4,
+            1,
+            1.9,
+            3.2
+          ],
+          "radiusM": 140,
+          "opacity": 0.8
+        },
+        "dust": {
+          "fogScale": 0.35,
+          "tint": "#C9A26A",
+          "tintAmount": 0.6
+        },
+        "aurora": {
+          "colours": [
+            "#5BE3A0",
+            "#8A6BE0"
+          ],
+          "strength": 0.6
+        },
+        "fire": {
+          "glow": "#FF7A2A",
+          "smoke": "#4A4440",
+          "plumes": 4,
+          "distanceM": 260,
+          "heightM": 170,
+          "widthM": 55,
+          "azimuthDeg": 200,
+          "spreadDeg": 40,
+          "tint": "#C27040",
+          "tintAmount": 0.25
+        },
+        "flood": {
+          "percentile": 0.4,
+          "maxAboveBaseM": 0.5,
+          "minAboveSeaM": 0.5,
+          "riseSeconds": 20,
+          "radiusM": 420,
+          "colour": "#5E5638",
+          "deep": "#3A3F33",
+          "opacity": 0.9,
+          "$note": "The water lies at the given share of the heights round your town - the low ground fills first - never more than maxAboveBaseM over your own plot and never less than six tenths of it, so your town stands shin-deep and the low fields go under."
+        },
+        "quake": {
+          "shakeM": 0.14,
+          "burstSeconds": [
+            1.5,
+            4
+          ],
+          "gapSeconds": [
+            5,
+            12
+          ]
+        },
+        "sound": {
+          "volume": 0.6,
+          "rain": 0.4,
+          "patterPerSecond": 45,
+          "wind": 0.3,
+          "fire": 0.35,
+          "flood": 0.3,
+          "quake": 0.6,
+          "thunder": 0.95,
+          "insideCutHz": 700,
+          "$note": "Every sound is made in the page from noise and filters (docs/js/weathersound.js); none is a file."
+        },
+        "scenes": {
+          "$note": "What an event card looks like in the 3D world, named by the card's own `scene` in data/events.json. A scene holds the sky at its numbers for the round the card is in force; anything it does not say is left to the climate. Looks only: what the card DOES is its effects.",
+          "frost": {
+            "cover": 0.1,
+            "rain": 0,
+            "snow": 0,
+            "frost": 1,
+            "mist": 0.35,
+            "wind": 0.15,
+            "tint": "#BFD3E6",
+            "tintAmount": 0.12
+          },
+          "thaw": {
+            "cover": 0.65,
+            "rain": 0.2,
+            "snow": 0,
+            "frost": 0,
+            "mist": 0.6,
+            "wet": 1
+          },
+          "drought": {
+            "mist": 0,
+            "cover": 0,
+            "rain": 0,
+            "snow": 0,
+            "parched": 1,
+            "dust": 0.35,
+            "wind": 0.3,
+            "tint": "#E8B868",
+            "tintAmount": 0.18
+          },
+          "summer": {
+            "mist": 0,
+            "cover": 0.15,
+            "rain": 0,
+            "snow": 0,
+            "parched": 0.25,
+            "tint": "#FFD490",
+            "tintAmount": 0.08
+          },
+          "storm": {
+            "cover": 1,
+            "rain": 1,
+            "snow": 0,
+            "thunder": 1,
+            "wind": 1,
+            "wet": 1
+          },
+          "gale": {
+            "mist": 0,
+            "cover": 0.6,
+            "rain": 0,
+            "snow": 0,
+            "wind": 1,
+            "dust": 0.2
+          },
+          "flood": {
+            "cover": 0.9,
+            "rain": 0.45,
+            "snow": 0,
+            "wet": 1,
+            "flood": 1,
+            "mist": 0.25
+          },
+          "wildfire": {
+            "mist": 0,
+            "cover": 0.25,
+            "rain": 0,
+            "snow": 0,
+            "fire": 1,
+            "ash": 1,
+            "parched": 0.4,
+            "wind": 0.4
+          },
+          "quake": {
+            "quake": 1,
+            "dust": 0.3
+          },
+          "mist": {
+            "cover": 0.5,
+            "rain": 0,
+            "mist": 1,
+            "wet": 0.5
+          },
+          "bloodmoon": {
+            "cover": 0.1,
+            "rain": 0,
+            "moonColour": "#C2412A",
+            "tint": "#7A2A20",
+            "tintAmount": 0.2
+          },
+          "ley": {
+            "cover": 0.1,
+            "rain": 0,
+            "aurora": 1,
+            "auroraColours": [
+              "#7AD7F0",
+              "#D070E0"
+            ]
+          }
         }
       }
     }

@@ -206,7 +206,14 @@
     m.userData.tint = global.Surfaces ? 0.94 + 0.12 * global.Surfaces.offsetOf(`${id}:${mat}`) : 1;
     surfaceMats.add(m);
     dress(m);
-    return m;
+    return weathered(m);
+  }
+  /* the weather on the ground and the roofs (docs/js/sky.js weatherize): one uniform the sky writes, shared by every material out of doors */
+  const wxGround = { value: null };
+  function weathered(m) {
+    if (!global.Sky || !global.THREE) return m;
+    if (!wxGround.value) wxGround.value = new THREE.Vector4();
+    return global.Sky.weatherize(THREE, m, wxGround, W().weather);
   }
   /** Texture coordinates at the surface's true size, slid by the building so no two are laid from the same brick. */
   function surfaceUvs(geo, list, mat, id) {
@@ -275,6 +282,9 @@
   /** The reader's weather: 'auto' follows the place's climate, or hold it clear, cloudy or rainy. */
   function weatherPick() { try { const v = global.localStorage && global.localStorage.getItem(WEATHER_KEY); return v && (v === 'auto' || W().weather.modes[v]) ? v : 'auto'; } catch (e) { return 'auto'; } }
   function keepWeatherPick(v) { try { global.localStorage.setItem(WEATHER_KEY, v); } catch (e) { /* private window */ } }
+  const WEATHER_SOUND_KEY = 'game1.world.weatherSound';
+  function weatherSoundPick() { try { return (global.localStorage && global.localStorage.getItem(WEATHER_SOUND_KEY)) !== 'off'; } catch (e) { return true; } }
+  function keepWeatherSoundPick(v) { try { global.localStorage.setItem(WEATHER_SOUND_KEY, v ? 'on' : 'off'); } catch (e) { /* private window */ } }
   function keepDetailPick(v) { try { global.localStorage.setItem(DETAIL_KEY, v); } catch (e) { /* private window: the pick lasts as long as the tab */ } }
 
   const models = new Map();
@@ -367,7 +377,7 @@
 
   /** A flat hexagon of ground, a point to the east. */
   function hex(radius, colour, at) {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 6), new THREE.MeshLambertMaterial({ color: colour }));
+    const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 6), weathered(new THREE.MeshLambertMaterial({ color: colour })));
     m.rotation.x = -Math.PI / 2;
     if (at) m.position.set(at.x, -0.02, at.z);
     return m;
@@ -515,7 +525,7 @@
       const rep = (half * 2) / 6, uv2 = new Float32Array(uv.count * 2);
       for (let i = 0; i < uv.count; i++) { uv2[i * 2] = uv.getX(i) * rep; uv2[i * 2 + 1] = uv.getY(i) * rep; }
       geo.setAttribute('uv2', new THREE.BufferAttribute(uv2, 2));
-      const mesh = new THREE.Mesh(geo, groundMaterial(tex) || new THREE.MeshLambertMaterial({ map: tex, aoMap: grainTexture(), aoMapIntensity: 0.9 }));
+      const mesh = new THREE.Mesh(geo, weathered(groundMaterial(tex) || new THREE.MeshLambertMaterial({ map: tex, aoMap: grainTexture(), aoMapIntensity: 0.9 })));
       groundMeshes.set(key, mesh);
       return mesh;
     }
@@ -994,11 +1004,33 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     canvas.addEventListener('pointerup', () => { drag = null; });
 
     /* ---- the sky: day is the Actions phase, night the rest */
-    const dome = global.Sky.create(THREE, scene, w);
+    if (!wxGround.value) wxGround.value = new THREE.Vector4();
+    const dome = global.Sky.create(THREE, scene, w, { ground: wxGround });
     dome.setMode(weatherPick());
-    let placeKey = null;
+    const sound = global.WeatherSound ? global.WeatherSound.create(w.weather, { on: weatherSoundPick() }) : null;
+    let placeKey = null, sceneKey = null, preview = null;
     function sky(phase) { dome.sky(phase); }
-    function setWeather(v) { dome.setMode(v); keepWeatherPick(v); }
+    /** The reader's weather, or `card:<scene>` to look at an event card's weather until they pick again. */
+    function setWeather(v) {
+      if (String(v).startsWith('card:')) { preview = v.slice(5); return; }
+      preview = null; dome.setMode(v); keepWeatherPick(v);
+    }
+    function setWeatherSound(v) { if (sound) sound.setOn(v); keepWeatherSoundPick(v); }
+    /** Today's scene: an event card in force this round that reached your town (data/events.json scene), or the reader's preview. */
+    function sceneNow() {
+      if (preview) return preview;
+      const tw = me() && me().town, sk = tw && tw.skies;
+      if (!sk || sk.round !== t.round) return null;
+      const ev = (D.raw.events.cards || []).filter((c) => sk.cards.includes(c.id) && c.scene);
+      return ev.length ? ev[ev.length - 1].scene : null;
+    }
+    /** Where a flood would lie here: the low ground round your town, from the real heights when there are any. */
+    function floodHere() {
+      const F = w.weather.flood;
+      if (!ground) { dome.setFlood(0.12, -0.6); return; }
+      const level = global.Sky.floodLevel(H, 0, 0, R * 1.5, ground.seaY, F);
+      dome.setFlood(level, level - 1);
+    }
     scene.fog = new THREE.Fog(w.sky.day, R * w.fog.near, R * w.fog.far);
     const hemiSky = new THREE.Color(), white = new THREE.Color(1, 1, 1);
 
@@ -1029,20 +1061,24 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       walk(dt);
       stepActors(dt);
-      const key = `${at}`;
-      if (key !== placeKey) { placeKey = key; const e = earthOf(at); dome.setPlace(at, e ? e.lat : 45); }
-      dome.update(dt, { camera, ground: H, inside: !!inside });
+      const key = `${at}|${!!ground}`;
+      if (key !== placeKey) { placeKey = key; const e = earthOf(at); dome.setPlace(at, e ? e.lat : 45); floodHere(); }
+      const sc = sceneNow();
+      if (sc !== sceneKey) { sceneKey = sc; dome.setScene(sc); }
+      dome.update(dt, { camera, ground: H, inside: !!inside, fog: scene.fog });
+      if (sound) sound.update(dt, dome, !!inside);
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);
       scene.fog.far = R * w.fog.far * dome.fogScale;
       scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15);
       /* the lights follow the sky: the sun or the moon where it is, dimmer under cloud */
-      hemi.intensity = LIGHT.hemi * dome.light * dome.lightScale;
+      hemi.intensity = LIGHT.hemi * dome.light * dome.lightScale + dome.flash * 0.9 * (inside ? 0 : 1);
       sun.intensity = LIGHT.sun * dome.light * dome.lightScale * (1 - 0.7 * dome.overcast);
       sun.position.copy(dome.sunDir).multiplyScalar(80);
       sun.color.copy(dome.sunColour).lerp(white, 0.35);
       hemi.color.copy(white).lerp(hemiSky.copy(dome.horizon), 0.4);
       look3();
+      if (dome.shake > 0.001 && !inside) { const q = dome.shake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
       stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       renderer.render(scene, camera);
       global.requestAnimationFrame(frame);
@@ -1052,7 +1088,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
-      weather: () => ({ pick: dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain }), setWeather };
+      weather: () => ({ pick: preview ? `card:${preview}` : dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain, scene: dome.scene(),
+        cards: (D.raw.events.cards || []).filter((c) => c.scene).map((c) => ({ scene: c.scene, name: c.name })), sound: sound ? sound.on() : false }),
+      setWeather, setWeatherSound, sky3: () => dome };
     global.World.current = handle;
     return handle;
   }

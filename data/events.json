@@ -37,47 +37,47 @@
     "discovery": "Widen or shrink a result band on the discovery tables - see data/discovery.json."
   },
   "cards": [
-    { "id": "hard-frost", "cardCode": "EVT-01", "name": "Hard Frost", "category": "weather", "scope": "global", "copies": 3,
+    { "id": "hard-frost", "cardCode": "EVT-01", "name": "Hard Frost", "category": "weather", "scene": "frost", "scope": "global", "copies": 3,
       "text": "A cold snap grips the map. Crops stall and outdoor work is miserable.",
       "effects": [
         { "type": "crop", "op": "pause", "target": "all-growing", "rounds": 1, "text": "Every growing crop stalls: nothing advances for one round." },
         { "type": "effort", "op": "flat", "value": -1, "target": "workers-on-terrain", "terrain": ["tundra", "mountain", "hills"], "text": "Every worker on tundra, mountain or hills produces 1 less effort." }
       ],
       "mitigations": ["Workers living in a brick house or manor are unaffected.", "A town with 2+ fuel in stock ignores the effort penalty."] },
-    { "id": "drought", "cardCode": "EVT-02", "name": "Drought", "category": "weather", "scope": "local", "copies": 2,
+    { "id": "drought", "cardCode": "EVT-02", "name": "Drought", "category": "weather", "scene": "drought", "scope": "local", "copies": 2,
       "text": "The wells run low. Nothing green does well this year.",
       "effects": [
         { "type": "crop", "op": "yield-multiplier", "value": 0.5, "target": "region", "text": "Every crop in the region yields half when it is harvested." },
         { "type": "commodity-loss", "commodity": "water", "qty": 2, "target": "region-towns", "text": "Every town in the region loses 2 water." }
       ],
       "mitigations": ["A town with a well loses no water.", "Towns on a marsh tile, or waterside on a river or a lake - anywhere with fresh water - are unaffected."] },
-    { "id": "long-summer", "cardCode": "EVT-03", "name": "Long Summer", "category": "weather", "scope": "global", "copies": 2,
+    { "id": "long-summer", "cardCode": "EVT-03", "name": "Long Summer", "category": "weather", "scene": "summer", "scope": "global", "copies": 2,
       "text": "A gift of a season.",
       "effects": [
         { "type": "crop", "op": "advance", "value": 1, "target": "all-growing", "text": "Every growing crop advances one step, free." },
         { "type": "effort", "op": "flat", "value": 1, "target": "all-workers", "text": "Every worker produces 1 more effort." }
       ] },
-    { "id": "storms", "cardCode": "EVT-04", "name": "Storms at Sea", "category": "weather", "scope": "global", "copies": 2,
+    { "id": "storms", "cardCode": "EVT-04", "name": "Storms at Sea", "category": "weather", "scene": "storm", "scope": "global", "copies": 2,
       "text": "Nothing sails this round, and something already at sea does not arrive.",
       "effects": [
         { "type": "movement", "op": "block", "modes": ["ship", "barge"], "rounds": 1, "text": "No ship or barge moves for one round." },
         { "type": "cargo", "op": "loss-fraction", "value": 0.5, "unit": "fraction", "modes": ["ship"], "text": "Every ship at sea loses half the cargo tokens aboard it." }
       ],
       "mitigations": ["Cargo in a harbour tile is safe."] },
-    { "id": "flood", "cardCode": "EVT-05", "name": "Flood", "category": "disaster", "scope": "local", "copies": 2,
+    { "id": "flood", "cardCode": "EVT-05", "name": "Flood", "category": "disaster", "scene": "flood", "scope": "local", "copies": 2,
       "text": "The river takes back its floodplain.",
       "effects": [
         { "type": "crop", "op": "destroy", "target": "region-farms", "text": "Every crop growing on a farm in the region is destroyed." },
         { "type": "building", "op": "halt", "rounds": 1, "target": "region-river", "text": "Every building on a river hex in the region stops for one round." },
         { "type": "commodity-gain", "commodity": "clay", "qty": 3, "target": "region-towns", "text": "Silt: a small consolation." }
       ] },
-    { "id": "earthquake", "cardCode": "EVT-06", "name": "Earthquake", "category": "disaster", "scope": "local", "copies": 1,
+    { "id": "earthquake", "cardCode": "EVT-06", "name": "Earthquake", "category": "disaster", "scene": "quake", "scope": "local", "copies": 1,
       "text": "The hills shrug.",
       "effects": [
         { "type": "building", "op": "damage", "value": 0.5, "target": "region-mines-and-masonry", "text": "Halve the build track - the building stops until it is repaired." },
         { "type": "movement", "op": "block", "terrain": ["mountain"], "rounds": 2, "text": "Nothing crosses a mountain hex for two rounds." }
       ] },
-    { "id": "wildfire", "cardCode": "EVT-07", "name": "Wildfire", "category": "disaster", "scope": "local", "copies": 2,
+    { "id": "wildfire", "cardCode": "EVT-07", "name": "Wildfire", "category": "disaster", "scene": "wildfire", "scope": "local", "copies": 2,
       "text": "Fire runs through the timber.",
       "effects": [
         { "type": "building", "op": "destroy", "target": "region-timber-buildings", "chance": "d6 4+", "spares": ["town-hall"], "leaves": "ruin", "crops": "burn", "text": "Roll a d6 for every timber building in the region except a town hall: on 4 or more it burns down and leaves a ruin. A crop in the ground burns with the farm it grows on. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one." },
@@ -216,7 +216,7 @@
     { "id": "tax-levy", "cardCode": "EVT-28", "name": "Tax Levy", "category": "market", "scope": "global", "copies": 2,
       "text": "The crown remembers you exist.",
       "effects": [{ "type": "commodity-loss", "op": "coin-per-building", "value": 3, "text": "Pay 3 coin per completed building. If you cannot pay, gain 1 unrest per unpaid building." }] },
-    { "id": "ley-surge", "cardCode": "EVT-29", "name": "Ley Surge", "category": "arcane", "scope": "global", "copies": 1,
+    { "id": "ley-surge", "cardCode": "EVT-29", "name": "Ley Surge", "category": "arcane", "scene": "ley", "scope": "global", "copies": 1,
       "text": "The ground hums for a week.",
       "effects": [
         { "type": "commodity-gain", "commodity": "mana-crystal", "qty": 1, "target": "towns-with-alchemist", "text": "Every town with an alchemist gains 1 mana crystal." },
@@ -244,7 +244,7 @@
         { "type": "movement", "op": "multiplier", "value": 0.5, "target": "same-party", "rounds": 1, "text": "That party moves half as far for one round." }
       ],
       "mitigations": ["A healer character in the party shrugs it off: no damage, full speed.", "Spend a Healing Draught or Physic Tonic to cancel the card."] },
-    { "id": "marsh-ague", "cardCode": "EVT-33", "name": "Marsh Ague", "category": "social", "scope": "local", "copies": 2,
+    { "id": "marsh-ague", "cardCode": "EVT-33", "name": "Marsh Ague", "category": "social", "scene": "mist", "scope": "local", "copies": 2,
       "text": "The ague drifts out of the fens with the evening mist, and the village bell rings thin all week.",
       "effects": [
         { "type": "effort", "op": "die-step", "value": -1, "target": "region-workers", "rounds": 2, "text": "Workers in the region roll one die step lower for two rounds." },
@@ -267,7 +267,7 @@
       ],
       "mitigations": ["A smelter or blacksmith burning coal this round is unaffected - coal runs hot enough to burn the impurities out. Peat and charcoal do not.", "A smith specialist may spend 2 hours re-tempering to clear one brittle mark."] },
 
-    { "id": "blood-moon", "cardCode": "EVT-36", "name": "Blood Moon", "category": "arcane", "scope": "global", "copies": 1,
+    { "id": "blood-moon", "cardCode": "EVT-36", "name": "Blood Moon", "category": "arcane", "scene": "bloodmoon", "scope": "global", "copies": 1,
       "text": "The moon rises rust-red and the wild things move under it.",
       "effects": [
         { "type": "discovery", "op": "band", "target": "monster", "value": 3, "rounds": 2, "text": "Monster bands on every discovery table widen by 3 for two rounds." }
@@ -312,7 +312,7 @@
         { "type": "choice", "op": "accept-or-pass", "requires": "airship", "asideRounds": 10, "text": "Take it if you own an airship: 40 coin now, and 15 coin at the end of every round in which that airship ends its leg at a different settlement from the one it started at. Miss two rounds running and the contract is cancelled." }
       ],
       "mitigations": ["Only a player with an airship may take it. If nobody has one it is discarded, and shuffled back in ten rounds later.", "Cancelling costs nothing but the contract."] },
-    { "id": "gale", "cardCode": "EVT-43", "name": "Gale", "category": "weather", "scope": "global", "copies": 2,
+    { "id": "gale", "cardCode": "EVT-43", "name": "Gale", "category": "weather", "scene": "gale", "scope": "global", "copies": 2,
       "text": "It comes off the ice and does not stop until it reaches the sea.",
       "effects": [
         { "type": "movement", "op": "block", "modes": ["airship"], "rounds": 1, "text": "Nothing flies. An airship in the air when this is drawn marks 2 damage and comes down on the nearest land hex." },
@@ -320,7 +320,7 @@
         { "type": "building", "op": "damage", "value": 1, "target": "all-timber-buildings", "chance": "d6 6", "text": "Roll a d6 for every timber building on the board: on a 6 it takes 1 damage." }
       ],
       "mitigations": ["An airship moored at a settlement takes no damage.", "A ship in harbour is unaffected.", "A sweep-rigged airship marks 1 damage instead of 2 - the crew can at least steer the descent."] },
-    { "id": "early-thaw", "cardCode": "EVT-44", "name": "Early Thaw", "category": "weather", "scope": "global", "copies": 2,
+    { "id": "early-thaw", "cardCode": "EVT-44", "name": "Early Thaw", "category": "weather", "scene": "thaw", "scope": "global", "copies": 2,
       "text": "The frost lets go three weeks before anybody planned for.",
       "effects": [
         { "type": "movement", "op": "block", "modes": ["sled"], "rounds": 2, "text": "The winter rule in travel.json lifts. Any sled standing on marsh or water is lost with its cargo." },

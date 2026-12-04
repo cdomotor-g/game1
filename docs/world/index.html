@@ -66,6 +66,7 @@
 <script src="../js/buildingform.js"></script>
 <script src="../js/surfaces.js"></script>
 <script src="../js/sky.js"></script>
+<script src="../js/weathersound.js"></script>
 <script src="ground/index.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/world.js"></script>
@@ -333,7 +334,8 @@
     m.innerHTML = `<h3>Settings</h3>` +
       `<label>How the screen looks <select id="b-look">${Looks.options()}</select></label>` +
       `<label><input type="checkbox" id="b-sound" ${Looks.soundOn() ? 'checked' : ''}> Sounds when you press things</label>` +
-      (view && view.weather ? `<label>Weather <select id="b-weather" data-tip="weather" title="The sky: auto follows the climate of the place you are looking round, with clouds and the odd shower, or hold it clear, cloudy or rainy">${view.weather().modes.map((v) => `<option value="${v}" ${v === view.weather().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.weather().climate})` : v}</option>`).join('')}</select></label>` : '') +
+      (view && view.weather ? `<label>Weather <select id="b-weather" data-tip="weather" title="The sky: auto follows the climate of the place you are looking round - clouds, showers, mist, snow in the cold, dust in the dry - or hold it as you like. An event card's weather shows by itself on the day it is drawn; pick one here to see it now">${view.weather().modes.map((v) => `<option value="${v}" ${v === view.weather().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.weather().climate})` : v}</option>`).join('')}<optgroup label="See a card's weather">${view.weather().cards.map((c) => `<option value="card:${c.scene}" ${`card:${c.scene}` === view.weather().pick ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></label>` +
+        `<label><input type="checkbox" id="b-wsound" ${view.weather().sound ? 'checked' : ''}> Weather sounds: rain, wind, thunder</label>` : '') +
       (view && view.detail ? `<label>Detail <select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select></label>` : '') +
       (ports().length ? `<label>Look round <select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select></label>` : '') +
       `<p><button id="m-done">Done</button></p>`;
@@ -341,6 +343,7 @@
     $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
     $('b-sound').onchange = () => Looks.setSound($('b-sound').checked);
     if ($('b-weather')) $('b-weather').onchange = () => { view.setWeather($('b-weather').value); };
+    if ($('b-wsound')) $('b-wsound').onchange = () => { view.setWeatherSound($('b-wsound').checked); };
     if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); };
     if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) { visit(v); menu(false); } };
     $('m-done').onclick = () => menu(false);

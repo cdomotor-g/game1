@@ -166,6 +166,34 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const m = K.weather('m', K.climateOf(48, wx), wx, 'auto'); m.setMode('clear'); for (let i = 0; i < 90; i++) m.step(1);
   const clear = { ...m.state }; m.setMode('rain'); for (let i = 0; i < 90; i++) m.step(1);
   check('a reader can hold the sky clear or rainy, and it gets there within a minute and a half', clear.rain === 0 && clear.cover < 0.3 && m.state.rain > 0.5, `clear ${clear.cover.toFixed(2)}, rain ${m.state.rain.toFixed(2)}`);
+  { // the cold snows, the dry blows dust, frost settles only on clear nights, and a storm card thunders
+    const run = (lat, seed, n, night) => { const w = K.weather(seed, K.climateOf(lat, wx), wx, 'auto'); const acc = { snow: 0, dust: 0, frost: 0, bolts: 0 }; for (let i = 0; i < n; i++) { const st = w.step(1, { night: night(i) }); acc.snow += st.snow > 0.05; acc.dust += st.dust > 0.2; acc.frost = Math.max(acc.frost, st.frost); acc.bolts += st.bolts.length; } return acc; };
+    const cold = run(72, 'c', 30000, (i) => (i % 1200 > 600 ? 1 : 0)), tropic = run(3, 'c', 30000, () => 0), dry = run(24, 'c', 30000, () => 0);
+    check('it snows in the cold and never in the tropics; dust blows in the dry belts and nowhere wet', cold.snow > 1000 && tropic.snow === 0 && dry.dust > 300 && tropic.dust === 0, `cold snow ${cold.snow}s, dry dust ${dry.dust}s`);
+    check('frost forms on cold nights and never in the tropics', cold.frost > 0.5 && tropic.frost === 0);
+    const s = K.weather('s', K.climateOf(24, wx), wx, 'clear'); s.setScene('storm'); let bolts = 0; for (let i = 0; i < 600; i++) bolts += s.step(1).bolts.length;
+    check('a storm card thunders even in a dry country and a clear-weather pick', bolts > 20 && s.state.rain > 0.8, `${bolts} strikes in ten minutes`);
+    s.setScene(null); for (let i = 0; i < 200; i++) s.step(1);
+    check('when the card goes, the reader\'s weather comes back', s.state.rain < 0.05);
+    const f = K.weather('f', K.climateOf(48, wx), wx, 'auto'); f.setScene('flood'); for (let i = 0; i < 120; i++) f.step(1);
+    check('a flood card brings the water up', f.state.flood > 0.95 && f.state.wet > 0.9);
+    const hAt = (x, z) => Math.sin(x * 0.05) * 3 + z * 0.02;
+    const lv = K.floodLevel(hAt, 0, 0, 60, -10, wx.flood);
+    check('floodwater fills the low ground first and stands no deeper than ankle-height on the town\'s own plot', lv <= wx.flood.maxAboveBaseM && lv > -10, `level ${lv.toFixed(2)} m`);
+  }
+  { // every card's scene is drawn, and the table records it on the towns it reaches
+    const scenes = wx.scenes, cards = D.raw.events.cards.filter((c) => c.scene);
+    check('every event card that names a scene names one the sky draws', cards.length >= 10 && cards.every((c) => scenes[c.scene]), `${cards.length} cards`);
+    const bots = G.botsFor('vale', 2, true), seen = new Set();
+    for (const seed of [1, 2, 3]) {
+      const tb = T.newTable({ seed, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+      for (let day = 0; day < LENGTH + 2 && tb.phase === 'actions'; day++) {
+        for (const st of tb.seats) if (st.town.skies && st.town.skies.round === tb.round) st.town.skies.cards.forEach((c) => seen.add(c));
+        for (let i = 0; i < tb.seats.length; i++) B.playDay(T, tb, i, () => {});
+      }
+    }
+    check('the table writes down which weather card reached which town', seen.size >= 3, [...seen].join(', '));
+  }
   check('every phase has a wash, a sun and a moon, and the climates cover every latitude', ['day', 'dusk', 'night'].every((p) => dome.phases[p] && dome.phases[p].horizon && dome.sunColour[p]) && wx.climates[wx.climates.length - 1].maxLat >= 90);
 }
 

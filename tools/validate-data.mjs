@@ -1373,6 +1373,20 @@ for (const c of datasets.events?.cards ?? []) {
   if (!c.text?.trim()) errors.push(`events: ${c.cardCode} has no "text" - that is the card's story, and it prints a blank panel without one`);
 }
 
+/* A card's `scene` is what the 3D world shows while it is in force; the scenes are
+   drawn from components.json world.weather.scenes, and a card naming one that is
+   not there would show nothing and say nothing. */
+{
+  const scenes = datasets.components?.world?.weather?.scenes ?? {};
+  const named = new Set();
+  for (const c of datasets.events?.cards ?? []) {
+    if (c.scene === undefined) continue;
+    named.add(c.scene);
+    if (c.scene.startsWith('$') || !scenes[c.scene]) errors.push(`events: ${c.cardCode} names scene "${c.scene}", which components.json world.weather.scenes does not draw`);
+  }
+  for (const k of Object.keys(scenes)) if (!k.startsWith('$') && !named.has(k)) warnings.push(`components: world.weather.scenes.${k} is a scene no event card names`);
+}
+
 /* The same rule for the two decks that carry their own prose in their own
    fields, so a deck cannot be turned on for the mint and then print a card with
    a hole in it: a spell's rule is its `effect` and its flavour is its `story`, a

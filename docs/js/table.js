@@ -259,6 +259,8 @@
     }
     for (const k of hit) {
       E.applyEvent(t.seats[k].town, card, { town: true, market: false });
+      /* what the 3D world shows today: the scene of every card that reached this town this round (look only) */
+      if (card.scene) { const tw = t.seats[k].town; if (!tw.skies || tw.skies.round !== t.round) tw.skies = { round: t.round, cards: [] }; tw.skies.cards.push(card.id); }
       if (k !== i) t.seats[k].town.log.push({ round: t.round, kind: 'head', text: `Event (turned by ${drawer.name}): ${card.name} — ${card.text}` });
       else t.seats[k].town.log.push({ round: t.round, kind: 'head', text: `Event: ${card.name} — ${card.text}` });
     }
