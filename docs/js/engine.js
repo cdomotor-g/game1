@@ -1031,12 +1031,19 @@
    * it, a player whose last axe breaks has no route back to logs, lumber, a
    * blacksmith, or another axe.
    */
+  /** What a tool of a size costs this town at its market, the spread on top: said once, for buyTool and for anything that shows it. */
+  function toolPrice(state, toolId, size) {
+    const def = D.byId.tool.get(toolId);
+    const sizeDef = R.tools.sizes.find((s) => s.id === (size || 'small'));
+    const spread = hasFreeMarket(state) ? 0 : R.market.buySpread;
+    return Math.round(def.baseValue * sizeDef.costMultiplier * (1 + spread));
+  }
+
   function buyTool(state, toolId, size) {
     if (!ownedBuilding(state, 'market')) return fail(state, 'Tools are bought at a Market.');
     const def = D.byId.tool.get(toolId);
     const sizeDef = R.tools.sizes.find((s) => s.id === (size || 'small'));
-    const spread = hasFreeMarket(state) ? 0 : R.market.buySpread;
-    const price = Math.round(def.baseValue * sizeDef.costMultiplier * (1 + spread));
+    const price = toolPrice(state, toolId, size);
     if (state.coin < price) return fail(state, `A ${def.name} costs ${price}${R.currency.symbol}.`);
     state.coin -= price;
     const tool = { uid: nextUid(state), id: toolId, size: sizeDef.id, wear: 0 };
@@ -1353,12 +1360,16 @@
     }
   }
 
-  function feed(state) {
-    const people = D.byId.people.get(state.peopleId);
-    let need = (state.workers - (state.trader ? 1 : 0)) * R.population.foodPerWorkerPerRound +
+  /** How much food the town eats at its next Feeding: said once, read by feed() and by anything that shows it. */
+  function foodNeed(state) {
+    return (state.workers - (state.trader ? 1 : 0)) * R.population.foodPerWorkerPerRound +
       state.specialists.length * R.population.specialistUpkeep +
       (state.heroAtHome && R.upkeep && R.upkeep.food ? R.upkeep.food.perRound : 0) +
       (state.peopleId === 'halfling' ? 2 : 0); // Second Breakfast: a flat town surcharge
+  }
+
+  function feed(state) {
+    let need = foodNeed(state);
     const eaten = [];
 
     // Eat what will spoil first, then whatever is cheapest per unit fed.
@@ -1531,8 +1542,8 @@
   global.Engine = {
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
-    jobs, runJob, foundSite, workSite, buildOptions, buildRateFor,
-    trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, trainSpecialist,
+    jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,
+    trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,

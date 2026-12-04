@@ -499,3 +499,83 @@ The first game with no player in it, played through the 3D page's new watch mode
 
 **In play.** Two New Tolls cards stood on the Vale road from round 13. Sylvae's trader paid 40 coin at the gate going out, from the town's purse, and owed 40 more entering the harbour, from the pack. A trader setting out to sell carries goods and no coin, so the pack could pay none of it and the whole toll was owed, settled at home in the next Feeding under P-27. That works, but it means "paid out of the pack" (R-76) is never what happens on the way in: the town pays twice from its purse, once at once and once a day later. Tilly paid 35 coin on 7 herbs that sold for 149, about a quarter of the trip. A player can pack coin with the cargo for it, and the computer players do not; nothing in the chapter tells either to. If a toll on the way in is meant to be paid at home, the chapter should say so; if it is meant to come out of the pack, it should say a trader packs coin for the gates it knows about.
 
+
+## Game 11: a person and two computer players at one table
+
+The first game played from the player's side with two computer players beside you, at the same place, kept in [docs/playtests](../playtests/2026-12-04-game-11.json): you at the Vale with Berga Understone and Sylvae of the Duskmere in the hexes beside you, all three sharing the Vale's market, nobody at Saltmarsh Harbour (`docs/world/?seed=61&beside=2`). All 24 rounds, every move made through the page's own buttons' moves. You won with 14,000 to Sylvae's 11,000 and Berga's 6,000, and the way it was won is itself a finding (R-102).
+
+The game was a fight with fire and hunger more than with the other players. Four Wildfires came to the Vale, in rounds 12, 16, 21 and 23, and every town there is timber, so between them they burnt 22 buildings: your town hall in round 12, and in round 21 your farm with its ripe grain still in the field, your market and three huts. The Dragon's Tithe in round 6 took the town's last four grain. A town of two workers forages for most of its hours and never gets ahead; a town of six in round 20 ate the forage of the whole day. The computer players did no better: Berga ended on two huts and unrest 8, Sylvae on four huts and a farm.
+
+The page was mended while the game was played, from round 11 on, and the game reloaded from its save each time; the moves are the same moves and it replays to the same end. **Game 12** ([docs/playtests](../playtests/2026-12-04-game-12.json), `?seed=7&beside=2`) was played after it by a script on the strategy game 11 found, through the same page, to check the mending holds: no card lapsed on the player, every card that asked printed what each answer does, and the one card a computer player passed on at the end of a day stopped the day until it was answered. It also had a Wildfire, in round 18, that burnt ten buildings across the three towns.
+
+### R-96 · A card that asks you does not say what its answers do
+
+**Severity** breaks play (the twin) · **Where** Law 10.2.1, *Reading a card*; Law 10.2.6, *Offers* · **Status** Corrected · the 3D page prints each answer's effect and the card's mitigations beside the buttons, from game 11 round 11
+
+**In play.** The panel for a card that asks showed its name, its line of story and two buttons. The Dragon's Tithe said "Vhalrik has counted, and finds the Reach behind on its payments" over *Pay* and *Refuse*. Paying took the town's four grain, all the food it had (R-98); nothing on the screen had said that paying meant the dearest stack. Letter of Marque, Smuggling Ring and The Aerial Post were the same: a line of story and *Take it*. Law 10.2.1 says a card carries what it does; the page now prints it, each branch under its own label, with what passing costs.
+
+### R-97 · A market another player built at your place is closed to you
+
+**Severity** unclear · **Where** Law 9.1.1, *Two kinds of trade*; Law 6.6.7.1 · **Status** Open
+
+**In play.** Sylvae finished a market at the Vale in round 7, the place your town shares. In round 9, out of grain, you went to the stall and were refused: "You need a Market to trade with the board." Law 9.1.1 says "at any market you may buy or sell"; Law 6.6.7.1 says "the market lets a town trade with the board", and the twin reads that one: a town trades with the board through its own market only. So three towns at one place need three markets to use one board, and the first to build one cannot sell its neighbours a grain through it. Two ways: any market at a place opens the board to every town there (and the market building is what opens a place's board); or a town trades with the board only through its own, and Law 9.1.1 says "at your market". The page now says which it is at the stall, and stops offering buttons it will refuse.
+
+### R-98 · The Dragon's Tithe takes the larder
+
+**Severity** balance · **Where** Events: The Dragon's Tithe; Law 4.7.1, *Feeding* · **Status** Open
+
+**In play.** A player with no gold, gems or jewellery "loses their highest-value commodity stack instead". In round 6 your town held 4 grain, 2 logs, a barrel, a sack and some water; the dearest stack was the grain, and paying the tithe handed over all of it: the town's food and its seed. Hunger followed in round 7. In game 12 the same card took 18 ember root from Sylvae and 9 arcane herbs from Berga. Refusing puts a dragon on the town. So for a young town the card is a famine or a dragon, and the safest answer, the one the card's own mitigation calls "the lesson", is the famine. Two ways: the tithe takes a stack that is not food when the town has one; or it takes the dearest single unit's worth, not the whole stack.
+
+### R-99 · Three towns at one place take every local card, three a round
+
+**Severity** balance · **Where** Law 10.1.1.1, *Drawing*; Law 10.2.4, *A local card* · **Status** Open
+
+**In play.** Each player turns a card (Law 10.1.1.1), and a local card hits one place, rolled among the places where somebody has a town (Law 10.2.4). With all three towns at the Vale and nobody at the harbour, there was only one place to roll: every local card hit every town. Each round the Vale took three players' worth of fire, plague, ague and boom, where a town alone at its place would take one. The four Wildfires of game 11 were turned by you, by Sylvae and twice by Berga; every one rolled for every timber building in all three towns. Two players or three who share a place share a market, which is the point of sharing one; they should not also triple each other's weather. Two ways: a local card hits the drawer's place only when that place holds more than one town (it is the drawer's problem, as Law 10.2 *Drawing* says a card is); or a place is rolled among *all* places on the board, held or not, so a crowded place is no likelier to be hit.
+
+### R-100 · The twin turns event cards with replacement, and ignores how many copies a card has
+
+**Severity** wrong (the twin) · **Where** Law 10.1.1.1 and 10.1.1.3, *Drawing*; Law 10.1.2 · **Status** Open · the fix changes what every kept game turns, so none of the games in docs/playtests would replay
+
+**In the twin.** Law 10.1.2 says the deck is {{events.deck.totalCards}} cards, some in it more than once, turned from the top and shuffled when it runs out. The twin picks one of the {{count:events.cards}} cards at random every time, so a card with one copy comes as often as a card with two, and the same card can come round again at once. In game 11 the town log shows 115 cards turned: Letter of Marque, a single card, came six times, The Aerial Post six times, Plague four times. In game 12 The Quiet Season came eight times. The Wildfire's two copies came four times in 22 rounds. The twin should deal from a shuffled deck of the copies and reshuffle the discards, as the Law says; the reason it has not been done in this run is that it changes every card every kept game turns, and the old games would then stop replaying (docs/playtests says how a game is tied to its commit).
+
+### R-101 · Wildfire burns the town hall, and leaves the crop on a farm that burnt
+
+**Severity** unclear · **Where** Events: Wildfire; Law 6.6.6.1 (the town hall's 600 kg); Law 7.1.1 (beds) · **Status** Open
+
+**In play.** Wildfire rolls for "every timber building in the region", and the twin counts the town hall as one. Your town hall burnt in round 12; with it went 600 kg of storage (Law 6.6.6.1), and on the page went the only place to found a building or work the ground, which sat on the town hall's own panel (R-103). Nothing in Book I says whether a town hall can burn, what a town is without one, or whether a second can be founded. In round 21 the farm burnt with a ripe crop of grain in its field. The twin keeps the crop, ripe, with nobody able to harvest it until a farm stands again; it was never harvested. Two things want a sentence on the card or in the chapter: whether the town hall is a timber building for Wildfire (a stone hall, or one the fire spares, would keep a town a town); and whether a crop on a farm that burns is lost with it.
+
+### R-102 · A hut is the cheapest 1,000 points, the last night costs nothing, and a rebuilt hut scores again
+
+**Severity** exploit · **Where** Law 1.6.1.4, 1.6.1.6, *In free play*; Law 4.7.1, *Feeding* · **Status** Open
+
+**In play.** A hut costs two logs, two hours of felling and four of building, and scores a building's 1,000 points like any other cheap building. In round 24 your town had 24 hours, felled eight logs and raised four huts: 4,000 points, more than Berga's whole game. It had no food for that night and six mouths went unfed; unrest went to 6 and a worker left, and none of it cost a point, because the game was over. Three things add up here. A score kept as it is earned has no last-night penalty, so the last round is free to starve. The cheapest building scores as much as a farm. And Law 1.6.1.6 says "a building raised again after a fire scores nothing a second time", but Wildfire removes a building outright, so the twin finds nothing to repair, and five of the huts that scored had replaced huts the fire took. Without them the game was 9,000 against Sylvae's 11,000 (who scored rebuilt huts too). Three ways, not exclusive: a town's last Feeding still costs a point a mouth it does not feed; a hut (housing) scores less than a building that works; a building that burns leaves a ruin that is repaired, as the twin already repairs, so rebuilding it scores nothing.
+
+### R-103 · The page hid the felling, the tools and the town sheet
+
+**Severity** breaks play (the twin) · **Where** Law 5.4.2, *A required tool gates the job*; Law 5.4.4.3, *Wear* · **Status** Corrected · on the 3D page from game 11 rounds 12 and 20
+
+**In play.** Three things the table lets a player do were not on the page. Fell Timber, the job that makes logs, was left off the town hall's *Work on the ground* list because a lumber camp can also do it, so a player without a lumber camp never saw it; game 8's player never felled a tree. Buying a tool was not offered anywhere, though the computer players buy axes at their market: in round 19 the axe reached the end of its wear (Law 5.4.4.3) and there was no button to buy another. And the ground's jobs and the list of buildings to found were reachable only from the town hall's panel, so when Wildfire burnt the town hall in round 12 the town could found nothing at all. The page now lists a job on the ground whenever the ground allows it, sells tools at your market stall with each one's wear, has a *Your town* button in the bar that opens the town sheet wherever you stand and with or without a town hall, and greys out a building you cannot yet found with what it is short of.
+
+### R-104 · A card passed on at the end of a day lapses before you can answer it
+
+**Severity** wrong (the twin) · **Where** Law 10.2.6, *Offers*; R-92 · **Status** Corrected · on the 3D page from game 11 round 11; game 12 lapsed none on the player and one on a computer player
+
+**In play.** A computer player answered the cards put to it at the start of its own day, which on the page waited until its figure had walked to where its first move is made, and the others finished their day only after you ended yours. So an offer a computer player passed on reached you after you had passed, and lapsed: The Aerial Post in round 2, the Travelling Master in round 7, The Mead Run in round 8, Migrants in round 9. Nobody could have answered them. Now a computer player answers its cards first thing, wherever it stands, and when you end the day the others are asked for theirs first; if one comes round to you, the day stays open and the card's panel opens. It mends the gap R-92 left as well: in game 11 Berga let fifteen cards lapse, in game 12 one.
+
+### R-105 · Nothing told you what the town would eat, which field was empty, or that a building stands tomorrow
+
+**Severity** nit (the twin) · **Where** Law 4.7.1 and 4.7.6, *Feeding*; game 8 · **Status** Corrected · on the 3D page from game 11 round 11
+
+**In play.** Game 8 found that nothing reminds a player a field is empty. The stockpile showed what was held, and nothing else did the sums: that the town eats a grain a worker and one for the hero each night, how many nights the food held, which crop was ripe, that a field lay empty, how worn the axe was. In round 4 the farm's last build hour was put in and the same hours were then spent trying to sow on it; a building finished today stands at nightfall. The stockpile box now says how much food the town holds against what it eats tonight (in red when it falls short), each field's crop and when it ripens or that it lies empty or cannot be harvested, and each tool's wear; the last hour on a site says it stands at nightfall. What a town eats is said once, in the engine (`foodNeed`), and the page reads it.
+
+### R-106 · Three cards print a file name or a shelved map
+
+**Severity** nit · **Where** Events: Wandering Wizard, The Sign of the Green Man, The Dragon's Tithe · **Status** Open
+
+**As printed.** The Wandering Wizard's answer reads "Take any 2 potions from items.json for free"; the Green Man's mitigation says "see buildings.json inn". Those are the repository's file names, not anything a player has on the table: a card should say "from the potions in the items deck" and "an inn (Annex II)". The Dragon's Tithe's line of story says Vhalrik "finds the Reach behind on its payments", and the Reach is the shelved map; the line wants a place on the board in play, or none.
+
+### R-107 · The twin offers cards nobody can take, and sells smuggled goods without asking
+
+**Severity** nit (the twin) · **Where** Events: The Aerial Post, Letter of Marque, Smuggling Ring; Law 10.2.6, *Offers* · **Status** Open
+
+**In play.** The Aerial Post says "only a player with an airship may take it. If nobody has one it is discarded, and shuffled back in ten rounds later". Nobody had an airship, and the twin still put it to every town, eleven times across the two games, and let *Take it* be pressed for nothing; Letter of Marque, for players with ships, the same. The Smuggling Ring's *Deal* lets a player "sell up to 6 units at 150% of base value"; the twin sells the six dearest units in the stockpile with no say in which or how many, which in round 17 would have been three arcane herbs, the barrel and two of the town's last grain. The twin should discard a card nobody can take, as the card says, and ask which goods and how many before a deal.
