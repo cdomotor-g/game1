@@ -772,6 +772,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
     let spots = new Map();
+    /* Every pasture standing, with its model, filled by build(): what each holds is drawn in it (standPens). */
+    let penned = [];
+    const penBuilding = () => (D.raw.husbandry && D.raw.husbandry.room.building) || 'pasture';
 
     function townAt(i, usable) {
       const k = hexOfSeat(i);
@@ -781,6 +784,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const place = (thing, at, data) => {
         const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, c);
         stage.add(cut.group); picks.push(...cut.pick);
+        return cut;
       };
       const owner = i === seat ? '' : `${t.seats[i].name}: `;
       /* the buildings, round the middle, each given the room its model takes */
@@ -790,7 +794,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
         if (b.id === 'town-hall') mine.hall = at;
-        place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
+        const cut = place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
+        if (b.id === penBuilding()) penned.push({ seat: i, uid: b.uid, group: cut.group });
       });
       /* the sites, further out, faint until finished */
       tw.sites.forEach((x, n) => {
@@ -863,7 +868,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     function build() {
       while (stage.children.length) stage.remove(stage.children[0]);
-      picks = []; spots = new Map();
+      picks = []; spots = new Map(); penned = [];
       standGround();
       const tw = town();
       if (ground) {
@@ -912,6 +917,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       placeTrader();
       placeHero();
       standWild();
+      standPens();
       for (const f of walkers.values()) {
         const h = spotOf(f.seat, null);
         f.group.visible = !!h;
@@ -958,11 +964,55 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return portCounts.get(at);
     }
     const w0 = () => W();
+    /**
+     * What each pasture standing holds, drawn in it (data/husbandry.json): a
+     * town's new stock first, in a halter, then its livestock, a coop of
+     * chickens as its perUnit birds, each pasture holding its own livestockSlots
+     * head - every head the Table counts in its room, and never more. The fence
+     * is the pasture model's own `fence` path, so the animals keep inside it.
+     */
+    function standPens() {
+      if (!wild || !wild.pens) return;
+      const HB = D.raw.husbandry, list = [];
+      if (!HB) { wild.pens([]); return; }
+      const def = D.byId.building.get(penBuilding()), parts = (def && def.model && def.model.parts) || [];
+      const fence = (parts.find((x) => x.part === 'fence') || {}).path;
+      if (!fence) { wild.pens([]); return; }
+      const keepOff = D.raw.components.animalModel.pen.keepOffM;
+      const xs = fence.map((q) => q[0]), zs = fence.map((q) => q[1]);
+      const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2], span = [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)];
+      const inPoly = (x, z) => { let c = false; for (let i = 0, j = fence.length - 1; i < fence.length; j = i++) { const [xi, zi] = fence[i], [xj, zj] = fence[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+      const nearEdge = (x, z) => fence.some((a, i) => { const b = fence[i + 1]; if (!b) return false; const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)); return Math.hypot(x - a[0] - u * dx, z - a[1] - u * dz) < keepOff; });
+      const inPart = (x, z) => parts.some((q) => q.part !== 'fence' && q.at && (q.size ? Math.abs(x - q.at[0]) < q.size[0] / 2 + keepOff && Math.abs(z - q.at[1]) < q.size[1] / 2 + keepOff : Math.hypot(x - q.at[0], z - q.at[1]) < (q.r || 0.5) + keepOff));
+      const inside = (x, z) => inPoly(x, z) && !nearEdge(x, z) && !inPart(x, z);
+      const stockForm = new Map((HB.stock || []).map((x) => [x.id, x]));
+      const slots = def.livestockSlots || 0;
+      const bySeat = new Map();
+      for (const p of penned) { if (!bySeat.has(p.seat)) bySeat.set(p.seat, []); bySeat.get(p.seat).push(p); }
+      for (const [seat, ps] of bySeat) {
+        const tw = t.seats[seat].town, heads = [];
+        for (const h of tw.taming || []) { const k = D.byId.wildlife.get(h.kind); if (k) heads.push([{ id: k.id, form: k.form, halter: true }]); }
+        for (const [id, n] of Object.entries(tw.stock)) {
+          const st = stockForm.get(id); if (!st || !(n > 0)) continue;
+          for (let u = 0; u < n; u++) heads.push(Array.from({ length: st.perUnit || 1 }, () => ({ id, form: st.form, halter: false })));
+        }
+        ps.forEach((p, k) => {
+          p.group.updateWorldMatrix(true, false);
+          const v = new THREE.Vector3();
+          const toWorld = (lx, lz) => { v.set(lx, 0, lz); p.group.localToWorld(v); return { x: v.x, z: v.z }; };
+          list.push({ key: `${seat}|${p.uid}`, toWorld, inside, mid, span, beasts: heads.slice(k * slots, (k + 1) * slots).flat() });
+        });
+      }
+      wild.pens(list);
+    }
     function standWild() {
       if (!wild) return;
       const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1))];
       const counts = wildCounts();
       wild.at(`${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
+      /* what is on your rope is the Table's (data/husbandry.json): led home behind you, and only at home. Put on the rope
+         first - the animal the loop caught and its herd - so the count's sync then takes nothing else off the ground. */
+      if (wild.ropes) wild.ropes(home() && me() ? (me().town.led || []).map((h) => h.kind) : [], you);
       wild.sync(counts);
     }
     const plateOfSeat = (i) => {
@@ -1237,6 +1287,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (wild) {
         const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
         wild.group.visible = !inside;
+        if (wild.penGroup) wild.penGroup.visible = !inside;
         wild.update(dt, { you, creeping: k.has('shift'), moving, H });
       }
       const key = `${at}|${!!ground}`;

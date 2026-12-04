@@ -168,7 +168,119 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   await page.evaluate(() => window.WorldPage.show({ kind: 'fieldbook' }));
   await page.waitForTimeout(300);
   await shot('05-field-book');
-  check('the field book lists the four kinds of the region and the code', await page.evaluate(() => document.querySelectorAll('#panel .row').length === 4 && /hunter's code/i.test(document.getElementById('panel').textContent)));
+  check('the field book lists the region\'s kinds, its feral herds, and both codes', await page.evaluate(() => {
+    const t = window.WorldPage.table(), n = Object.keys(t.wild[t.seats[0].place].kinds).length, txt = document.getElementById('panel').textContent;
+    return document.querySelectorAll('#panel .row').length === n && /hunter's code/i.test(txt) && /herder's code/i.test(txt);
+  }));
+}
+
+{ // 8. caught alive (data/husbandry.json, P-56): refused, roped, led home on the rope, penned with E, fed until tame
+  /* the journal's first note and the tutorial would stand in front of every photograph: put them away, as a player would */
+  const clear = () => page.evaluate(() => { window.WorldPage.hide(); for (const sel of ['[data-jr="close"]', '[data-tc="off"]']) { const b = document.querySelector(sel); if (b) b.click(); } });
+  await clear();
+  /* where the pasture stands, and a camera on its new stock from outside the fence */
+  const pasture = () => page.evaluate(() => {
+    const v = window.World.current, THREE = window.THREE;
+    const m = v.picks().find((o) => o.userData && o.userData.kind === 'building' && o.userData.id === 'pasture');
+    if (!m) return null;
+    const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
+    return { x: c.x, z: c.z, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 };
+  });
+  const lookInPen = (c) => page.evaluate((c) => {
+    const v = window.World.current, g = v.wild.penGroup.children[0];
+    if (!g) return false;
+    const bx = g.position.x, bz = g.position.z;
+    let dx = bx - c.x, dz = bz - c.z, d = Math.hypot(dx, dz);
+    if (d < 0.5) { dx = 1; dz = 0; d = 1; }
+    /* from above the rail: a lift is the page's own way to raise the eye */
+    v.you.x = bx + (dx / d) * 7; v.you.z = bz + (dz / d) * 7; v.you.lift = 3.5;
+    v.you.yaw = Math.atan2(bx - v.you.x, bz - v.you.z);
+    v.you.pitch = Math.atan2(g.position.y + 0.6 - (v.heightAt(v.you.x, v.you.z) + 1.7 + 3.5), 7);
+    return true;
+  }, c);
+  const face = `(a, dist) => { const v = window.World.current; const dx = v.you.x - a.x, dz = v.you.z - a.z, d = Math.hypot(dx, dz) || 1; v.you.x = a.x + (dx / d) * dist; v.you.z = a.z + (dz / d) * dist; v.you.yaw = Math.atan2(a.x - v.you.x, a.z - v.you.z); for (const b of v.wild.animals()) if (b === a || (b.state !== 'led' && Math.hypot(b.x - a.x, b.z - a.z) < 12)) { b.state = 'graze'; b.speed = 0; b.stillT = 5; b.to = null; } v.camera.position.set(v.you.x, v.heightAt(v.you.x, v.you.z) + 1.7, v.you.z); v.camera.lookAt(a.x, a.g.position.y + a.g.userData.animal.Hh * 0.6, a.z); v.camera.updateMatrixWorld(); return v.wild.aimCatch(v.camera, { tableWhy: window.WorldPage.catchWhy }); }`;
+  const pre = await page.evaluate((f) => {
+    const face = eval(f), P = window.WorldPage, v = window.World.current, list = v.wild.animals();
+    const horse = list.find((a) => a.kind.id === 'feral-horse' && !a.young), deer = list.find((a) => a.kind.id === 'roe-deer' && !a.young);
+    const out = { horse: !!horse };
+    if (deer) out.deer = face(deer, 8);
+    if (horse) { const c = face(horse, 8); out.bare = c && (c.lassoWhy || (c.lasso ? 'offered' : '')); }
+    /* the Vale has no pasture, lasso or grain on the first day, so they are handed over for the proof - not moves */
+    const tw = P.table().seats[P.me()].town;
+    tw.buildings.push({ uid: 9100, id: 'pasture' }); tw.tools.push({ uid: 9101, id: 'lasso', size: 'small', wear: 0, max: 99 });
+    tw.stock.grain = (tw.stock.grain || 0) + 30; tw.effort = Math.max(tw.effort, 40);
+    v.refresh();
+    return out;
+  }, face);
+  check('a deer is never offered the lasso: it cannot be tamed', pre.deer === null, String(pre.deer));
+  check('with no pasture the lasso is refused, and the page says why', /Pasture/.test(pre.bare || ''), pre.bare);
+  /* throw until one holds: the roll is the market's, so it fails too, and a missed animal runs */
+  let held = null, throws = 0;
+  for (; throws < 12 && !held; throws++) {
+    const ok = await page.evaluate((f) => {
+      const face = eval(f), v = window.World.current, all = v.wild.animals(), list = all.filter((a) => a.kind.id === 'feral-horse' && !a.young && !a.led && !all.some((y) => y.mother === a));
+      if (!list.length) return `no feral horse without young standing: ${all.map((a) => `${a.kind.id}${a.young ? '(young)' : ''}:${a.state}`).join(', ')}`;
+      const c = face(list[0], 7);
+      if (!c || !c.lasso) return c ? c.lassoWhy : 'nothing under the crosshair';
+      window.__catches = window.WorldPage.table().seats[window.WorldPage.me()].town.catches || 0;
+      window.WorldPage.lasso('one'); return true;
+    }, face);
+    if (ok !== true) { held = { why: ok }; break; }
+    await page.waitForFunction(() => (window.WorldPage.table().seats[window.WorldPage.me()].town.catches || 0) > window.__catches, null, { timeout: 15000 });
+    await page.waitForTimeout(300);
+    held = await page.evaluate(() => { const tw = window.WorldPage.table().seats[window.WorldPage.me()].town; return tw.led.length ? { n: tw.led.length, toast: document.getElementById('toast').textContent } : null; });
+  }
+  check('a thrown loop holds as the roll says, and the horse is on the rope', held && held.n === 1, held ? (held.why || `${throws} throw(s): ${held.toast}`) : `${throws} throws, none held`);
+  /* lead it home: walk out onto the open ground before the pasture, let it come up behind, and turn round to look at it */
+  const at = await pasture();
+  await page.evaluate((c) => { const v = window.World.current, dx = v.you.x - c.x, dz = v.you.z - c.z, d = Math.hypot(dx, dz) || 1; v.you.x = c.x + (dx / d) * (c.r + 14); v.you.z = c.z + (dz / d) * (c.r + 14); }, at);
+  await page.waitForFunction(() => { const v = window.World.current, a = v.wild.animals().find((x) => x.led); return a && Math.hypot(a.x - v.you.x, a.z - v.you.z) < 5; }, null, { timeout: 30000 }).catch(() => {});
+  await clear();
+  await page.evaluate(() => { const v = window.World.current, a = v.wild.animals().find((x) => x.led); if (a) { let d = Math.hypot(a.x - v.you.x, a.z - v.you.z) || 1; const back = Math.max(0, 6 - d); v.you.x -= ((a.x - v.you.x) / d) * back; v.you.z -= ((a.z - v.you.z) / d) * back; d = Math.hypot(a.x - v.you.x, a.z - v.you.z); v.you.yaw = Math.atan2(a.x - v.you.x, a.z - v.you.z); v.you.pitch = Math.atan2(a.g.position.y + 0.5 - (v.heightAt(v.you.x, v.you.z) + 1.7), d); } });
+  await page.waitForTimeout(500);
+  await shot('08-on-the-rope');
+  /* walk to the pasture and press E */
+  await page.evaluate((c) => {
+    const v = window.World.current, reach = window.GameData.raw.components.world.reach;
+    const dx = v.you.x - c.x, dz = v.you.z - c.z, d = Math.hypot(dx, dz) || 1;
+    v.you.x = c.x + (dx / d) * (c.r + reach * 0.4); v.you.z = c.z + (dz / d) * (c.r + reach * 0.4);
+    v.you.yaw = Math.atan2(c.x - v.you.x, c.z - v.you.z); v.you.pitch = -0.35;
+  }, at);
+  await page.waitForTimeout(2500);
+  await page.keyboard.press('e');
+  await page.waitForTimeout(800);
+  const pen = await page.evaluate(() => {
+    const P = window.WorldPage, tw = P.table().seats[P.me()].town, v = window.World.current;
+    return { led: tw.led.length, taming: tw.taming.map((h) => `${h.kind} ${h.nights}/${h.need}`), drawn: v.wild.penned(), toast: document.getElementById('toast').textContent };
+  });
+  check('E at the pasture pens it: new stock, drawn in the pasture in a halter', at && pen.led === 0 && pen.taming.length === 1 && pen.drawn === 1, `${pen.toast} ${pen.taming.join(', ')}; ${pen.drawn} drawn`);
+  await clear(); await lookInPen(at);
+  await page.waitForTimeout(800);
+  await shot('09-in-the-pen');
+  await page.evaluate(() => { window.World.current.you.lift = 0; });
+  await page.evaluate(() => window.WorldPage.show({ kind: 'building', id: 'pasture', uid: 9100 }));
+  await page.waitForTimeout(300);
+  await shot('10-the-pasture-sheet');
+  await page.evaluate(() => window.WorldPage.hide());
+  /* the nights: fed, and tame */
+  const need = await page.evaluate(() => { const tw = window.WorldPage.table().seats[window.WorldPage.me()].town; return tw.taming[0] ? tw.taming[0].need - tw.taming[0].nights : 0; });
+  for (let k = 0; k < need; k++) {
+    const r0 = await page.evaluate(() => { window.WorldPage.endDay(); return window.WorldPage.table().round; });
+    await page.waitForFunction((r) => window.WorldPage.table().round > r && document.getElementById('n-day'), r0, { timeout: 15000 });
+    await page.waitForTimeout(300);
+    if (k === 0) await shot('11-the-night');
+    await page.evaluate(() => document.getElementById('n-day').click());
+    await page.waitForTimeout(900);
+  }
+  const tame = await page.evaluate(() => {
+    const P = window.WorldPage, tw = P.table().seats[P.me()].town;
+    return { taming: tw.taming.length, horse: tw.stock.horse || 0, drawn: window.World.current.wild.penned(), log: tw.log.filter((l) => /Tame:/.test(l.text)).map((l) => l.text) };
+  });
+  check('fed through its nights, it is tame: a horse in the stockpile, drawn without its halter', tame.taming === 0 && tame.horse === 1 && tame.drawn === 1, `${tame.log.join(' ')} (${tame.drawn} drawn)`);
+  await clear(); await lookInPen(at);
+  await page.waitForTimeout(800);
+  await shot('12-tame');
+  await page.evaluate(() => { window.World.current.you.lift = 0; });
 }
 
 { // a port on the region board: counted off its own real ground, its region's own kinds

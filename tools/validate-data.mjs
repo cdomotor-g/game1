@@ -1627,6 +1627,8 @@ console.log(`\n${counts}`);
       for (const q of r.quarry) { used.add(q); if (kinds.get(q) && !kinds.get(q).quarry) errors.push(`wildlife: region ${r.id} names ${q} as quarry, but it is kept wild`); }
       used.add(r.keptWild);
       if (kinds.get(r.keptWild)?.quarry) errors.push(`wildlife: region ${r.id} keeps ${r.keptWild} wild, but it is quarry`);
+      if (kinds.get(r.keptWild)?.feral) errors.push(`wildlife: region ${r.id} keeps ${r.keptWild} wild, but it is a feral herd: name it under feral`);
+      for (const f of r.feral || []) { used.add(f); if (kinds.get(f) && !kinds.get(f).feral) errors.push(`wildlife: region ${r.id} names ${f} as a feral herd, but the kind is not feral`); }
     }
     for (const id of land) if (!wl.regions.some((r) => r.id === id)) errors.push(`wildlife: land region "${id}" of ${wl.regionsFrom} has no animals`);
     for (const s of wl.species) {
@@ -1637,6 +1639,34 @@ console.log(`\n${counts}`);
     }
     const plans = Object.keys(readJson('components.json')?.animalModel?.plans ?? {});
     for (const s of wl.species) if (s.form && plans.length && !plans.includes(s.form.plan)) errors.push(`wildlife: ${s.id} is drawn on plan "${s.form.plan}", which components.json animalModel does not have`);
+    for (const s of wl.species) if (s.feral && s.quarry) errors.push(`wildlife: ${s.id} is a feral herd and quarry; a feral herd is caught alive, never hunted`);
+
+    /* ---- husbandry: every kind caught alive lives somewhere, becomes livestock, and its jobs are real; every livestock good has a look in a pen */
+    const hb = readJson('husbandry.json');
+    if (hb) {
+      const goods = new Map((readJson('commodities.json')?.commodities ?? []).map((c) => [c.id, c]));
+      const recipes = new Map((readJson('recipes.json')?.recipes ?? []).map((r) => [r.id, r]));
+      for (const k of hb.kinds) {
+        const sp = kinds.get(k.id);
+        if (!sp) continue;
+        if (!used.has(k.id)) errors.push(`husbandry: ${k.id} can be caught alive, but it lives in no region`);
+        if (!sp.quarry && !sp.feral) errors.push(`husbandry: ${k.id} is kept wild, and a kind kept wild is never caught`);
+        if (goods.get(k.becomes) && goods.get(k.becomes).category !== 'livestock') errors.push(`husbandry: ${k.id} becomes ${k.becomes}, which is not livestock`);
+        if (!(k.wildness >= 0)) errors.push(`husbandry: ${k.id} needs a wildness of nought or more`);
+        if (!(k.tameNights >= 1)) errors.push(`husbandry: ${k.id} needs at least one night to tame`);
+      }
+      for (const s of wl.species) if (s.feral && !hb.kinds.some((k) => k.id === s.id)) errors.push(`wildlife: ${s.id} is a feral herd nobody may hunt, so it must be caught alive - name it in husbandry.json kinds`);
+      for (const [mode, key] of [['one', 'lasso'], ['herd', 'muster']]) {
+        const r = recipes.get(hb.catch[key]);
+        if (r && r.catch !== mode) errors.push(`husbandry: catch.${key} is ${r.id}, which does not say "catch": "${mode}"`);
+      }
+      const g = recipes.get(hb.tame.gentle.recipe);
+      if (g && g.taming !== 'gentle') errors.push(`husbandry: tame.gentle.recipe is ${g.id}, which does not say "taming": "gentle"`);
+      for (const r of recipes.values()) if ((r.catch && ![hb.catch.lasso, hb.catch.muster].includes(r.id)) || (r.taming && r.id !== hb.tame.gentle.recipe)) errors.push(`recipes: ${r.id} catches or tames, but husbandry.json does not name it`);
+      const drawn = new Set((hb.stock || []).map((x) => x.id));
+      for (const c of goods.values()) if (c.category === 'livestock' && !drawn.has(c.id)) errors.push(`husbandry: ${c.id} is livestock with no look in a pen (stock[])`);
+      for (const x of hb.stock || []) if (x.form && plans.length && !plans.includes(x.form.plan)) errors.push(`husbandry: ${x.id} is drawn on plan "${x.form.plan}", which components.json animalModel does not have`);
+    }
   }
 }
 

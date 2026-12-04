@@ -219,3 +219,13 @@ Places where two careful tables would rule two ways. None of these stops a game;
 **As printed.** A settlement is opened onto a mini-map with its card in the pocket, and the card says what it starts with. Every settlement on the Korvane Reach had one — a port card or a town card. Since that board was shelved and the Mediterranean became the board played, eight of its settlements have no card at all: the inland ones (Madrid, Ankara, Damascus, Belgrade and the two desert oases), and Milan and Fez, which the board marks as harbours. Nothing says what they start with or which sheet is which, and the chapter's "a port card for each real harbour" is two cards short.
 
 **Fix.** Town cards for the Mediterranean's six settlements with no harbour — Madrid, Ankara, Damascus, Belgrade, Siwa Oasis and Ghadames — and port cards for Milan and Fez, each written from the place's rank and what it really makes and lacks. Milan and Fez really stand inland; at the board's scale each one's hex touches the sea, so the board makes them harbours, and their cards give them a quiet quay and say where the real city is. The chapter now says every settlement on the board has a card, and its Open note is gone.
+
+### R-122 · A pasture fills only from a market, and nothing says what its head are a limit on
+
+{{fig:plate:tile-pasture|margin|The pasture: the one building that holds animals.}}
+
+**Severity** unclear · **Where** Law 6.6.5.1, *Extraction and production* (the pasture holds its head); Law 6.3.3.1A, the game (wild animals); Annex I, *The flows of work* (Graze Livestock) · **Status** Proposed · P-56
+
+**As printed.** The pasture holds {{buildings.buildings[id=pasture].livestockSlots}} head, and Graze Livestock breeds "up to the pasture's livestock slots". Nothing says whether a head bought at a market past that room is refused, whether the young that Graze Livestock is still raising take a slot, or whether a second pasture adds its own. And the only way into a pasture is a market: the wild animals Law 6.3.3.1A counts can be taken only dead, with a knife, though every sheep, pig, horse and cow in the game was a wild animal once. The digital twin bred past the pasture's room without noticing, because nothing it read said where the room stopped.
+
+**Fix.** P-56: a pasture's room counts everything in it, and a town can catch a wild or feral animal alive with a lasso, pen it, and feed it until it is tame.

@@ -706,6 +706,7 @@ the W track beside its own kit slot. One point per **job**, never per hour: a wo
 | Hammer | blacksmith | 1 pig-iron + 1 lumber | 2 | 24 | 12 |
 | Knife | blacksmith | 1 pig-iron | 2 | 18 | 8 |
 | Shears | blacksmith | 1 pig-iron | 2 | 20 | 8 |
+| Lasso | weaver | 2 rope | 1 | 14 | 8 |
 | Scythe | blacksmith | 1 pig-iron + 1 lumber | 3 | 30 | 9 (optional) |
 | Plough | carpenter | 2 lumber + 1 ironware | 4 | 55 | 12 (optional) |
 | Fishing Net | weaver | 2 rope | 3 | 26 | 8 |

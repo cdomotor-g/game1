@@ -26,7 +26,18 @@
  *     .aim(camera)      what the crosshair rests on: { a, d, offer, why }
  *     .loose(a, d)      a shot: 'clean' or 'wound'
  *     .downInReach(you, reach), .wounded(), .lose(), .watched(camera, dt)
+ *     .aimCatch(camera, extra)  a kind that can be tamed under the crosshair: { a, d, lasso, muster, lassoWhy, musterWhy }
+ *     .throwLoop(a, camera, done)  the lasso in the air; done(a) when it lands
+ *     .held(a, n), .away(a)        the Table's answer: a (and n-1 of its herd) on the rope, or gone
+ *     .ropes(kinds, you)           the animals on your rope, kept to the Table's list of them
+ *     .pens(list)                  the animals in every pasture drawn: new stock in a halter, livestock as itself
  *   Wildlife.form(THREE, kind, young, kit)  one animal's model
+ *
+ * Catching alive keeps data/husbandry.json `code` as the hunt keeps the
+ * hunter's: only a kind that can be tamed, never a young animal or a mother
+ * roped away from her young (muster the herd whole), only a still animal within
+ * the loop's reach. The Table rolls the catch; this file throws the loop and
+ * walks what was caught home behind you on the rope.
  */
 (function (global) {
   'use strict';
@@ -163,6 +174,8 @@
     let wound = null;         // the animal wounded and not yet found: { a, trail: [] }
     const seen = new Map();   // animal -> seconds looked at, for the field book
     const kind = (id) => WL().species.find((x) => x.id === id);
+    const HB = () => D().husbandry;
+    const tameKind = (id) => !!(HB() && HB().kinds.some((k) => k.id === id));
 
     /** Where a kind may stand: its terrain under the point, inside the ring, off every town's ground. */
     function fits(k, x, z) {
@@ -232,7 +245,7 @@
     function sync(counts) {
       for (const [id, n] of Object.entries(counts || {})) {
         const k = kind(id); if (!k) continue;
-        const mine = animals.filter((a) => a.kind.id === id);
+        const mine = animals.filter((a) => a.kind.id === id && !a.led);
         let over = mine.length - n;
         const order = [...mine].sort((a, b) => (b.state === 'down') - (a.state === 'down') || (b === (wound && wound.a)) - (a === (wound && wound.a)) || (Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z)));
         for (const a of order) { if (over <= 0) break; remove(a); over--; }
@@ -254,6 +267,7 @@
       turnTo(a, ang(dx, dz), dt, 5);
       const st = Math.min(d, speed * dt);
       const nx = a.x + Math.sin(a.yaw) * st, nz = a.z + Math.cos(a.yaw) * st;
+      if (a.state === 'led') { a.x = nx; a.z = nz; a.speed = speed; return false; }   /* on the rope it goes where you go, into the town and through the gate */
       if (fits(a.kind, nx, nz) || a.state === 'flee' || a.state === 'wounded' || a.state === 'charge') { a.x = nx; a.z = nz; }
       else { a.to = null; a.speed = 0; return true; }
       /* never off the edge of the stage, never into a town */
@@ -265,10 +279,10 @@
     }
     function alarm(a, you) {
       /* the whole herd goes when one goes, and a young one goes with its mother */
-      for (const b of animals) if (b !== a && b.alive && b.state !== 'down' && b.state !== 'wounded' && b.state !== 'lying' && (b.herd === a.herd || b.mother === a) && Math.hypot(b.x - a.x, b.z - a.z) < 30) flee(b, you);
+      for (const b of animals) if (b !== a && b.alive && !b.led && b.state !== 'down' && b.state !== 'wounded' && b.state !== 'lying' && (b.herd === a.herd || b.mother === a) && Math.hypot(b.x - a.x, b.z - a.z) < 30) flee(b, you);
     }
     function flee(a, you) {
-      if (a.state === 'flee' || a.state === 'down' || a.state === 'wounded' || a.state === 'lying' || a.state === 'charge') return;
+      if (a.state === 'flee' || a.state === 'down' || a.state === 'wounded' || a.state === 'lying' || a.state === 'charge' || a.state === 'led') return;
       a.state = 'flee'; a.t = 0;
       const dx = a.x - you.x, dz = a.z - you.z, d = Math.hypot(dx, dz) || 1, run = a.kind.flightM * 2.2;
       a.to = { x: a.x + (dx / d) * run + (rnd() - 0.5) * 10, z: a.z + (dz / d) * run + (rnd() - 0.5) * 10 };
@@ -331,6 +345,13 @@
           case 'down':
             a.speed = 0;
             break;
+          case 'led': {
+            /* in file behind you: the first on the rope follows you, each of the rest the one before it */
+            const line = animals.filter((x) => x.led), at = line.indexOf(a), lead = at > 0 ? line[at - 1] : you;
+            const gap = (HB() && HB().code.leadGapM) || 2.4, dl = Math.hypot(lead.x - a.x, lead.z - a.z);
+            if (dl > gap) go(a, lead.x, lead.z, Math.min(a.kind.runSpeed * 0.6, Math.max(1.2, (dl - gap) * 2.5)), dt); else a.speed = 0;
+            break;
+          }
           default: break;
         }
         a.stillT = a.speed > 0.05 ? 0 : (a.stillT || 0) + dt;
@@ -352,6 +373,16 @@
         A.neck.rotation.x += (want - A.neck.rotation.x) * Math.min(1, dt * 3);
         if (!(a.speed > 0.05)) a.phase += dt * 0.2;
       }
+      /* the lasso in the air, the rope home, and the pastures */
+      if (loop) {
+        loop.t += dt;
+        const f = Math.min(1, loop.t / loop.dur);
+        loop.m.position.lerpVectors(loop.from, loop.to, f); loop.m.position.y += Math.sin(f * Math.PI) * 1.2;
+        loop.m.rotation.z += dt * 9;
+        if (f >= 1) loop.done();
+      }
+      drawRope(you, H);
+      updatePens(dt, H);
       /* the arrow in the air */
       if (shot) {
         shot.t += dt;
@@ -373,6 +404,7 @@
       camera.getWorldDirection(ahead);
       let best = null;
       for (const a of animals) {
+        if (a.led) continue;
         to.set(a.x - camera.position.x, a.g.position.y + a.g.userData.animal.Hh * 0.6 - camera.position.y, a.z - camera.position.z);
         const d = to.length(); if (d > Math.max(resp.watchRangeM, resp.cleanRangeM)) continue;
         const angDeg = (ahead.angleTo(to) * 180) / Math.PI;
@@ -439,13 +471,163 @@
       seen.clear(); seen.set(r.a, t);
       return t >= WL().respect.watchSeconds && !r.a.logged ? ((r.a.logged = true), r.a.kind) : null;
     }
+    /* ---- caught alive: the lasso, the muster, the rope home, the pasture (data/husbandry.json) */
+    let loop = null;   // the lasso in the air
+    let focus = null;  // the animal last thrown at or mustered: what the Table catches is it and its herd
+    const rope = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: kit().pen ? kit().pen.rope : '#8C6A3E' }));
+    rope.frustumCulled = false;
+    scene.add(rope);
+    /**
+     * A kind that can be tamed under the crosshair, within a muster's reach.
+     * `extra.tableWhy(id, mode)` is the Table's say ('one' or 'herd'): the count,
+     * the lasso, the pasture, its room, a horse, the hours. Returns null when what
+     * is aimed at is not a kind that can be tamed - the hunt's aim speaks then.
+     */
+    function aimCatch(camera, extra) {
+      const C = HB() && HB().code, resp = WL().respect;
+      if (!C) return null;
+      camera.getWorldDirection(ahead);
+      let best = null;
+      for (const a of animals) {
+        if (a.led || a.state === 'down') continue;
+        to.set(a.x - camera.position.x, a.g.position.y + a.g.userData.animal.Hh * 0.6 - camera.position.y, a.z - camera.position.z);
+        const d = to.length(); if (d > C.musterRangeM) continue;
+        if ((ahead.angleTo(to) * 180) / Math.PI > Math.max(3, Math.atan2(a.g.userData.animal.L * 0.7, d) * 180 / Math.PI)) continue;
+        if (!best || d < best.d) best = { a, d };
+      }
+      if (!best || !tameKind(best.a.kind.id)) return null;
+      const { a, d } = best, nm = a.kind.name.toLowerCase(), say = (w) => (w ? `${w[0].toUpperCase()}${w.slice(1)}${/[.!]$/.test(w) ? '' : '.'}` : null);
+      if (loop) return { a, d, lasso: false, muster: false, lassoWhy: 'The loop is in the air.', musterWhy: 'The loop is in the air.' };
+      if (wound) return { a, d, lasso: false, muster: false, lassoWhy: 'Follow the one you wounded first.', musterWhy: 'Follow the one you wounded first.' };
+      const still = (a.stillT || 0) >= resp.stillSeconds && (a.state === 'graze' || a.state === 'alert' || a.state === 'walk');
+      const lassoWhy = a.young ? `A young ${nm}: never rope one away from its mother.`
+        : a.hasYoung && animals.some((y) => y.mother === a && !y.led) ? `A ${nm} with young at foot: muster the herd whole, or let her be.`
+        : d > C.lassoRangeM ? `The ${nm} is ${Math.round(d)} m off: creep within ${C.lassoRangeM} m to throw (hold Shift).`
+        : d < C.lassoCloseM ? `Too close: the ${nm} shies from you. Step back a pace.`
+        : !still ? `The ${nm} is moving: wait for it to stand.`
+        : say(extra && extra.tableWhy ? extra.tableWhy(a.kind.id, 'one') : null);
+      const musterWhy = a.state === 'flee' ? `The ${nm} herd is running: let it settle.` : say(extra && extra.tableWhy ? extra.tableWhy(a.kind.id, 'herd') : null);
+      return { a, d, lasso: !lassoWhy, muster: !musterWhy, lassoWhy, musterWhy };
+    }
+    /** The lasso thrown: a loop of rope flies from you to the animal; done(a) when it lands, and the Table says whether it holds. */
+    function throwLoop(a, camera, done) {
+      const C = HB().code;
+      const m = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.03, 4, 14), mat(THREE, kit().pen ? kit().pen.rope : '#8C6A3E'));
+      const from = camera.position.clone().add(new THREE.Vector3(0, -0.2, 0)), at = new THREE.Vector3(a.x, a.g.position.y + a.g.userData.animal.Hh * 0.95, a.z);
+      m.position.copy(from); m.rotation.x = Math.PI / 2; scene.add(m);
+      focus = a;
+      loop = { m, from, to: at, t: 0, dur: Math.max(0.2, C.throwSeconds), done: () => { scene.remove(m); loop = null; done(a); } };
+    }
+    /** The Table held it: `a` and (n - 1) more of its herd, nearest first, go on the rope behind you. */
+    function held(a, n) {
+      const near = animals.filter((b) => b !== a && !b.led && b.kind === a.kind && b.state !== 'down').sort((p, q) => (q.herd === a.herd) - (p.herd === a.herd) || Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z));
+      for (const b of [a, ...near].slice(0, Math.max(1, n || 1))) { b.led = true; b.state = 'led'; b.to = null; b.mother = null; }
+    }
+    /** The Table did not: the animal, and its herd, are away. */
+    function away(a, you) { flee(a, you); alarm(a, you); }
+    /** Keep the animals on your rope to the Table's list of their kinds: penned or let go leave it, and one the Table has that the view lost walks up beside you. */
+    function ropes(kinds, you) {
+      const want = {};
+      for (const id of kinds || []) want[id] = (want[id] || 0) + 1;
+      const have = {};
+      for (const a of animals.filter((x) => x.led)) {
+        have[a.kind.id] = (have[a.kind.id] || 0) + 1;
+        if (have[a.kind.id] > (want[a.kind.id] || 0)) { remove(a); have[a.kind.id] -= 1; }
+      }
+      for (const [id, n] of Object.entries(want)) {
+        const k = kind(id); if (!k) continue;
+        /* the animal the loop was thrown at, and its herd, nearest first; only when none is standing does one walk up beside you */
+        const f = focus && focus.kind === k && !focus.led && animals.includes(focus) ? focus : null;
+        const free = animals.filter((b) => b.kind === k && !b.led && b.state !== 'down' && b.state !== 'wounded' && b.state !== 'lying')
+          .sort((p, q) => (q === f) - (p === f) || (f ? (q.herd === f.herd) - (p.herd === f.herd) : 0) || Math.hypot(p.x - (f || you).x, p.z - (f || you).z) - Math.hypot(q.x - (f || you).x, q.z - (f || you).z));
+        for (let i = have[id] || 0; i < n; i++) {
+          const b = (f && free.shift()) || add(k, { x: you.x + 1.5 + i, z: you.z + 1.5 }, false, null, { id: 'rope', x: you.x, z: you.z }, rnd() < 0.5);
+          b.led = true; b.state = 'led'; b.to = null; b.mother = null;
+        }
+      }
+    }
+    function drawRope(you, H) {
+      const line = animals.filter((x) => x.led), pts = [];
+      let from = new THREE.Vector3(you.x, H(you.x, you.z) + 1.0, you.z);
+      for (const a of line) {
+        const A = a.g.userData.animal, to3 = new THREE.Vector3(a.x + Math.sin(a.yaw) * A.L * 0.55, a.g.position.y + A.Hh * 0.85, a.z + Math.cos(a.yaw) * A.L * 0.55);
+        pts.push(from.x, from.y, from.z, to3.x, to3.y, to3.z);
+        from = new THREE.Vector3(a.x - Math.sin(a.yaw) * A.L * 0.4, a.g.position.y + A.Hh * 0.7, a.z - Math.cos(a.yaw) * A.L * 0.4);
+      }
+      rope.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      rope.geometry.computeBoundingSphere();
+      rope.visible = pts.length > 0;
+    }
+
+    /*
+     * The pastures: every pasture drawn holds what its town keeps - new stock as
+     * the wild kind it was caught as, in a halter, and livestock as itself
+     * (husbandry.json stock) - each grazing inside the pasture's own fence and
+     * walking to another spot inside it now and then. `list` is
+     * [{ key, toWorld(lx, lz) -> {x, z}, inside(lx, lz), beasts: [{ id, form, halter }] }];
+     * an animal already standing in a pen keeps its place when the view is redrawn.
+     */
+    const penGroup = new THREE.Group(); penGroup.name = 'pens'; scene.add(penGroup);
+    let penned = new Map();
+    function penSpot(p) {
+      for (let tries = 0; tries < 60; tries++) {
+        const lx = (rnd() - 0.5) * p.span[0] + p.mid[0], lz = (rnd() - 0.5) * p.span[1] + p.mid[1];
+        if (p.inside(lx, lz)) return { lx, lz };
+      }
+      return { lx: p.mid[0], lz: p.mid[1] };
+    }
+    function pens(list) {
+      const keep = new Map();
+      for (const p of list || []) {
+        p.beasts.forEach((b, n) => {
+          const key = `${p.key}|${n}|${b.id}|${b.halter ? 'h' : ''}`;
+          let x = penned.get(key);
+          if (!x) {
+            const g = form(THREE, { form: b.form }, false, kit(), rnd() < 0.3);
+            if (b.halter) { const A = g.userData.animal, hd = A.head, s = A.Hh * 0.17; const h = box(THREE, s * 1.6, s * 0.35, s * 1.8, kit().pen.halter); h.position.set(0, -s * 0.1, A.L * 0.06); hd.add(h); }
+            penGroup.add(g);
+            const sp = penSpot(p);
+            x = { g, p, lx: sp.lx, lz: sp.lz, yaw: rnd() * Math.PI * 2, t: rnd() * 6, to: null, phase: rnd() * 10 };
+          }
+          x.p = p;
+          if (!p.inside(x.lx, x.lz)) { const sp = penSpot(p); x.lx = sp.lx; x.lz = sp.lz; }
+          keep.set(key, x);
+        });
+      }
+      for (const [key, x] of penned) if (!keep.has(key)) penGroup.remove(x.g);
+      penned = keep;
+    }
+    function updatePens(dt, H) {
+      const P = kit().pen;
+      for (const x of penned.values()) {
+        x.t -= dt;
+        const A = x.g.userData.animal;
+        let speed = 0;
+        if (x.to) {
+          const dx = x.to.lx - x.lx, dz = x.to.lz - x.lz, d = Math.hypot(dx, dz);
+          if (d < 0.15) { x.to = null; x.t = 10 * (P.graze[0] + rnd() * (P.graze[1] - P.graze[0])); }
+          else { const st = Math.min(d, P.walkM * dt); x.lx += (dx / d) * st; x.lz += (dz / d) * st; speed = P.walkM; x.yaw = Math.atan2(dx, dz); }
+        } else if (x.t <= 0) x.to = penSpot(x.p);
+        const w = x.p.toWorld(x.lx, x.lz), wy = x.p.toWorld(x.lx + Math.sin(x.yaw), x.lz + Math.cos(x.yaw));
+        x.g.position.set(w.x, H(w.x, w.z), w.z);
+        x.g.rotation.y = Math.atan2(wy.x - w.x, wy.z - w.z);
+        x.phase += speed > 0 ? (speed * dt) / Math.max(0.2, kit().gait.strideM * A.L) : dt * 0.2;
+        const sw = speed > 0 ? Math.sin(x.phase * Math.PI * 2) * (kit().gait.swingDeg * Math.PI / 180) * 0.4 : 0;
+        A.legs.forEach((l, i) => { l.rotation.x = (i === 0 || i === 3 ? 1 : -1) * sw; });
+        const want = speed > 0 ? -A.up : -A.up + (kit().gait.grazeDipDeg * Math.PI / 180) + A.up * 0.6;
+        A.neck.rotation.x += (want - A.neck.rotation.x) * Math.min(1, dt * 2);
+      }
+    }
+
     return {
+      aimCatch, throwLoop, held, away, ropes, pens, focus: (a) => { focus = a; }, penned: () => [...penned.values()].length, penGroup,
+      led: () => animals.filter((a) => a.led),
       at, sync, update, aim, loose, downInReach, watched, remove, group,
       animals: () => animals, place: () => place,
       wounded: () => (wound ? wound.a : null),
       /** The wounded animal is given up: it leaves the screen, and the page makes the lost hunt's move. */
       lose: () => { const a = wound && wound.a; if (a) remove(a); return a; },
-      counts: () => animals.reduce((m, a) => ((m[a.kind.id] = (m[a.kind.id] || 0) + 1), m), {}),
+      counts: () => animals.filter((a) => !a.led).reduce((m, a) => ((m[a.kind.id] = (m[a.kind.id] || 0) + 1), m), {}),
     };
   }
 

@@ -218,7 +218,7 @@
   function wildKinds(region) {
     if (!region) return [];
     const by = (id) => WL().species.find((x) => x.id === id);
-    return [...region.quarry.map(by), by(region.keptWild)].filter(Boolean);
+    return [...region.quarry.map(by), by(region.keptWild), ...(region.feral || []).map(by)].filter(Boolean);
   }
   /** A region's game on some ground: the rounded sum of its quarry, and each kind's share of it (largest remainder). */
   function wildGame(region, terrains) {
@@ -255,7 +255,7 @@
     if (target) {
       const c = w.kinds[target], kind = WL().species.find((x) => x.id === target);
       if (!c || !kind) return `no ${name(target)} lives here`;
-      if (!kind.quarry) return `the ${name(target)} is kept wild, and never hunted`;
+      if (!kind.quarry) return kind.feral ? `the ${name(target)} is a feral herd: caught alive and tamed, never hunted` : `the ${name(target)} is kept wild, and never hunted`;
       if (c.n < 1) return `no ${name(target)} is left here`;
     }
     if (w.n <= breedingStock(w.carry)) return `the game (wild animals) here is down to its breeding stock of ${breedingStock(w.carry)}: let it be`;
@@ -287,6 +287,8 @@
         if (!best) break;
         best.n += 1; w.n += 1;
       }
+      /* a feral herd is counted apart, like a kind kept wild, and grows back the same way (data/husbandry.json) */
+      for (const [id, c] of Object.entries(w.kinds)) if (!c.quarry && c.n < c.carry && (WL().species.find((x) => x.id === id) || {}).feral) c.n = Math.min(c.carry, c.n + WL().fairTake.regrowPerRound);
     }
   }
   /** The count at every place, and each town handed the hooks the engine's job list reads. */
@@ -305,7 +307,69 @@
       recipes: WL().fairTake.recipes,
       why: (target) => wildWhy(t, s.place, target),
       take: (target) => wildTake(t, s.place, target),
+      catchWhy: (target, mode) => catchWhy(t, s.place, target, mode),
+      catchPick: (target, mode) => catchPick(t, s.place, target, mode),
+      spare: (id) => catchSpare(t, s.place, id),
+      catch: (id, n) => catchTake(t, s.place, id, n),
+      loose: (id) => catchLoose(t, s.place, id),
     };
+  }
+
+  /* ------------------------------------------------------------ caught alive (data/husbandry.json, P-56) */
+
+  /*
+   * A catch takes from the same count a hunt does, under the same respect: a
+   * quarry kind (a mouflon, a wild boar) from the place's GAME above its
+   * breeding stock, and never the last of its kind; a feral herd from its own
+   * count, above its own breeding stock. An animal that slips the rope or breaks
+   * out of the pasture goes home, and the count has it back.
+   */
+  const HB = () => D.raw.husbandry;
+  const tameable = (id) => !!(HB() && HB().kinds.some((k) => k.id === id));
+  /** How many head of a kind may be caught at a place now. */
+  function catchSpare(t, place, id) {
+    const w = t.wild && t.wild[place], c = w && w.kinds[id];
+    if (!c) return 0;
+    return c.quarry ? Math.min(w.n - breedingStock(w.carry), c.n - 1) : c.n - breedingStock(c.carry);
+  }
+  function catchPick(t, place, target, mode) {
+    if (target) return catchSpare(t, place, target) > 0 ? WL().species.find((x) => x.id === target) : null;
+    const w = t.wild && t.wild[place];
+    let best = null;
+    for (const id of Object.keys((w && w.kinds) || {})) { const n = catchSpare(t, place, id); if (tameable(id) && n > 0 && (!best || n > best.n)) best = { id, n }; }
+    return best ? WL().species.find((x) => x.id === best.id) : null;
+  }
+  /** Why nothing - or not `target` - may be caught at `place` now, or null. */
+  function catchWhy(t, place, target, mode) {
+    const w = t.wild && t.wild[place];
+    if (!w) return 'nothing is counted here to catch';
+    const name = (id) => D.name('wildlife', id).toLowerCase();
+    if (target) {
+      if (!w.kinds[target]) return `no ${name(target)} lives here`;
+      if (!tameable(target)) return `the ${name(target)} cannot be tamed: let it be`;
+      if (catchSpare(t, place, target) < 1) return w.kinds[target].quarry ? `the game here is down to its breeding stock, or this is the last ${name(target)}: let it be` : `no more ${name(target)} may be taken here: the herd is down to its breeding stock`;
+      return null;
+    }
+    return catchPick(t, place, null, mode) ? null : 'nothing here that can be tamed stands above its breeding stock';
+  }
+  function catchTake(t, place, id, n) {
+    const w = t.wild[place], c = w.kinds[id];
+    c.n -= n;
+    if (c.quarry) w.n -= n;
+  }
+  function catchLoose(t, place, id) {
+    const w = t.wild && t.wild[place], c = w && w.kinds[id];
+    if (!c) return;
+    if (c.n < c.carry) { c.n += 1; if (c.quarry) w.n = Math.min(w.carry, w.n + 1); }
+  }
+  /** A catch by hand (the 3D world): the named animal roped, or a herd mustered, and led home on the rope. */
+  function catchByHand(t, i, a, mode) {
+    const s = t.seats[i], town = s.town, rid = HB() && HB().catch[mode === 'herd' ? 'muster' : 'lasso'];
+    const kind = WL().species.find((x) => x.id === a.animal);
+    if (!rid) return bad(town, t.round, 'Nothing here is caught alive.');
+    if (!kind) return bad(town, t.round, `No such animal "${a.animal}".`);
+    town.catchTarget = kind.id; town.catchLead = true; town.lastCatch = null;
+    try { return E.runJob(town, rid); } finally { town.catchTarget = null; town.catchLead = false; }
   }
   /** A hunt by hand (the 3D world): the named animal, taken whole, or lost after a wounding shot. */
   function hunt(t, i, a) {
@@ -527,6 +591,10 @@
    *                       aimed at it, or, `lost`, its hours spent and nothing home (P-40)
    *   hero {do, ...}      the seat's hero (docs/js/hero.js): go, walk, back, carry, leave, shop,
    *                       buy-item, drop, buy, sell, fill, drink, rest, rise
+   *   catch {animal}      rope one named animal by hand (Lasso an Animal), led home on the rope (P-56)
+   *   muster {animal}     muster the herd of that kind (Muster a Herd), led home on the rope
+   *   pen                 put what is on the rope into the pasture as new stock
+   *   let-go              let what is on the rope go back to the wild
    *   pass                done for this round
    */
   function act(t, i, action) {
@@ -556,6 +624,10 @@
       case 'job': ok = E.runJob(town, action.id, action.wood !== undefined ? { wood: action.wood, slot: action.slot } : undefined); break;
       case 'hunt': ok = hunt(t, i, action); break;
       case 'hero': ok = t.heroes ? global.Heroes.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set without heroes.'); break;
+      case 'catch': ok = catchByHand(t, i, action, 'one'); break;
+      case 'muster': ok = catchByHand(t, i, action, 'herd'); break;
+      case 'pen': ok = E.pen(town); break;
+      case 'let-go': ok = E.letGo(town); break;
       case 'found': ok = E.foundSite(town, action.id); break;
       case 'work': ok = E.workSite(town, Number(action.site), Number(action.hours) || 1); break;
       case 'buy': case 'sell':
@@ -1071,5 +1143,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { wild: { regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

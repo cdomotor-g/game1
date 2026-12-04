@@ -63,6 +63,14 @@
       "enables": ["shear-sheep"]
     },
     {
+      "id": "lasso", "name": "Lasso", "family": "husbandry",
+      "summary": "A running noose on a long rope: catches an animal alive, to be led home and tamed (data/husbandry.json).",
+      "madeAt": "weaver",
+      "craft": { "inputs": [{ "commodity": "rope", "qty": 2 }], "effortHours": 1 },
+      "baseValue": 14, "baseWear": 8, "sizes": ["small", "medium"],
+      "enables": ["lasso-animal", "muster-herd"]
+    },
+    {
       "id": "scythe", "name": "Scythe", "cardCode": "TOL-05", "family": "edged",
       "summary": "Harvests ripe crops.",
       "madeAt": "blacksmith",

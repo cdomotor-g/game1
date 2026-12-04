@@ -112,6 +112,9 @@
         { uid: 2, id: 'shovel', size: 'small', wear: 0 },
       ],
       pending: [],
+      /* new stock (data/husbandry.json): animals caught alive, penned and not yet tame; and the ones on the rope, caught by hand and not yet penned */
+      taming: [],
+      led: [],
       dice: [],
       effort: 0,
       effortSpent: 0,
@@ -502,6 +505,19 @@
       if (site.fieldSlot && !fieldSpace(state)) blockers.push('no free field slot');
       if (site.ripeCrop && !ripeCrop(state, site.ripeCrop)) blockers.push(`no ripe ${D.name('commodity', site.ripeCrop)}`);
       if (site.livestock && !has(state, site.livestock, 1)) blockers.push(`no ${D.name('commodity', site.livestock)}`);
+      /* catching alive and taming (data/husbandry.json): from the place's count, into the pasture's room */
+      if (recipe.catch) {
+        if (!state.wild || !state.wild.catchWhy) blockers.push('only where the wild is counted, at a table');
+        else {
+          const why = state.wild.catchWhy(state.catchTarget || null, recipe.catch);
+          if (why) blockers.push(why);
+        }
+        if (ownedBuilding(state, 'pasture') && pastureRoom(state) < 1) blockers.push('the pasture is full');
+      }
+      if (recipe.taming === 'gentle') {
+        if (!(state.taming || []).length) blockers.push('no new stock in the pasture to gentle');
+        else if (state.gentled === state.round) blockers.push('the new stock has been gentled today');
+      }
       /* the woods and the weeds (data/flora.json): a felling needs a grown tree, a clearing a wood on the town's own ground, a weeding weeds */
       if (recipe.wood === 'fell' && !woodFor(state)) blockers.push((state.woods || []).length ? 'only saplings are standing: wait for them to grow' : 'no wood is left standing');
       if (recipe.wood === 'clear' && !(state.woods || []).some((w) => !w.camp)) blockers.push('no wood on the town\'s own ground');
@@ -515,6 +531,9 @@
       }
 
       const { variant, affordable } = affordableVariant(state, recipe);
+      /* breeding stops at the pasture's room: Graze Livestock's own "up to the pasture's livestock slots" (husbandry.json room) */
+      const growth = livestockIn(variant.outputs) - livestockIn(variant.inputs);
+      if (growth > 0 && HB() && pastureRoom(state) < growth) blockers.push(`the pasture is full: room for ${Math.max(0, pastureRoom(state))} more`);
       if (!affordable) {
         const missing = variant.inputs
           .filter((i) => !has(state, i.commodity, i.qty))
@@ -533,7 +552,7 @@
       // be resolved automatically. Sowing looks like one — no immediate output — but
       // it is not: it puts a crop marker on a field, which the engine does track.
       const producesSomething = recipe.outputs?.length || recipe.buildPointsPerHour ||
-        recipe.rollTable || recipe.cropStage || recipe.maturationRounds || recipe.wood || recipe.weeds;
+        recipe.rollTable || recipe.cropStage || recipe.maturationRounds || recipe.wood || recipe.weeds || recipe.catch || recipe.taming;
       if (!producesSomething && recipe.effect) {
         blockers.push('no automatic effect — resolve this one at the table');
       }
@@ -633,6 +652,9 @@
       }
     }
 
+    if (recipe.catch) { catchAlive(state, recipe); return true; }
+    if (recipe.taming === 'gentle') { gentle(state, recipe, hours); return true; }
+
     // Consume the ripe crop marker this harvest is drawing on.
     if (recipe.site?.ripeCrop) {
       const idx = state.pending.findIndex((p) => p.kind === 'crop' && p.crop === recipe.site.ripeCrop && p.roundsLeft <= 0);
@@ -708,6 +730,121 @@
     let rounds = recipe.maturationRounds || 1;
     if (state.peopleId === 'halfling') rounds = Math.max(1, rounds - 1);
     return rounds;
+  }
+
+  /* ------------------------------------------------------- the pasture and its new stock */
+
+  /*
+   * Catching wild animals alive and taming them (data/husbandry.json, Addendum I
+   * P-56). A catch is the market's roll: two blue dice against two red and the
+   * animal's wildness, nought or better holds it. What is caught comes off the
+   * place's count through the hooks a table hands a town (state.wild, from
+   * docs/js/table.js) - a town on its own has no count and catches nothing. A
+   * worker's catch is penned at once; one made by hand in the 3D world is led on
+   * the rope (state.led) until the Table move `pen`. Penned, it is NEW STOCK
+   * (state.taming): fed its fodder every night after the town eats, or it breaks
+   * out and goes home; gentled, a night tamer at once; tame after its kind's
+   * nights, when it is its livestock good like any other head.
+   */
+  const HB = () => D.raw.husbandry;
+  const isLivestock = (id) => (D.byId.commodity.get(id) || {}).category === 'livestock';
+  const livestockIn = (list) => (list || []).filter((x) => isLivestock(x.commodity)).reduce((n, x) => n + x.qty, 0);
+  /** Head of livestock in the stockpile: a coop of chickens is one. */
+  const livestockHeld = (state) => Object.entries(state.stock).filter(([id, n]) => n > 0 && isLivestock(id)).reduce((n, [, q]) => n + q, 0);
+  /** The pasture's room left: its slots, less every head held, being tamed, on the rope or being raised (husbandry.json room). */
+  function pastureRoom(state) {
+    const b = HB() && HB().room ? HB().room.building : 'pasture';
+    const slots = state.buildings.filter((x) => x.id === b).reduce((n, x) => n + ((D.byId.building.get(x.id) || {}).livestockSlots || 0), 0);
+    const raising = state.pending.filter((p) => p.kind === 'output').reduce((n, p) => n + livestockIn(p.outputs), 0);
+    return slots - livestockHeld(state) - (state.taming || []).length - (state.led || []).length - raising;
+  }
+  const tameOf = (id) => (HB() ? HB().kinds.find((k) => k.id === id) : null);
+  const d6 = (state, n, faces) => Array.from({ length: n }, () => 1 + Math.floor(state.rng() * faces));
+
+  /** A catch: one roll, and the animal - or a herd - held, or away. Returns { ok, kind, n, net } and keeps it as state.lastCatch. */
+  function catchAlive(state, recipe) {
+    const H = HB().catch, kind = state.wild.catchPick(state.catchTarget || null, recipe.catch), t = tameOf(kind.id);
+    const blue = d6(state, H.dice.blue, H.dice.faces), red = d6(state, H.dice.red, H.dice.faces);
+    const sb = blue.reduce((a, b) => a + b, 0), sr = red.reduce((a, b) => a + b, 0), net = sb - sr - t.wildness;
+    const nm = kind.name.toLowerCase(), roll = `blue ${blue.join('+')} against red ${red.join('+')} and ${t.wildness} for its wildness`;
+    if (net < 0) {
+      state.lastCatch = { ok: false, kind: kind.id, n: 0, net };
+      state.catches = (state.catches || 0) + 1;
+      log(state, 'bad', `${recipe.name}: ${roll} - the ${nm} is away, and the hours are spent.`);
+      return state.lastCatch;
+    }
+    const n = recipe.catch === 'herd'
+      ? Math.max(1, Math.min(1 + net * H.headPerNet, kind.herd[1], state.wild.spare(kind.id), pastureRoom(state)))
+      : 1;
+    state.wild.catch(kind.id, n);
+    const heads = Array.from({ length: n }, () => ({ kind: kind.id, nights: 0, need: t.tameNights }));
+    const lead = !!state.catchLead;
+    (lead ? state.led : state.taming).push(...heads);
+    state.lastCatch = { ok: true, kind: kind.id, n, net };
+    state.catches = (state.catches || 0) + 1;
+    const what = n === 1 ? `a ${nm.replace(/^feral cattle$/, 'head of feral cattle')}` : `${n} head of ${nm}`;
+    log(state, 'good', `${recipe.name}: ${roll} - ${what} ${lead ? `on the rope: lead ${n === 1 ? 'it' : 'them'} home to the pasture before nightfall` : `caught and penned as new stock: ${t.tameNights} nights to tame, fed ${feedWords()} a night`}.`);
+    return state.lastCatch;
+  }
+  const feedWords = () => HB().tame.fodder.map((f) => `${f.qty} ${D.name('commodity', f.commodity)}`).join(' and ');
+
+  /** Gentle the New Stock: every head being tamed is gentle.adds nights tamer at once. Once a day. */
+  function gentle(state, recipe, hours) {
+    const adds = HB().tame.gentle.adds;
+    for (const h of state.taming) h.nights += adds;
+    state.gentled = state.round;
+    log(state, 'good', `${recipe.name} (${hours}h): ${state.taming.length} head of new stock handled, each ${adds} night tamer.`);
+  }
+
+  /** The animals on the rope go into the pasture as new stock (the Table move `pen`). */
+  function pen(state) {
+    if (!(state.led || []).length) return fail(state, 'Nothing is on the rope to pen.');
+    if (!ownedBuilding(state, HB().room.building)) return fail(state, `New stock is penned in a ${D.name('building', HB().room.building)}, and the town has none.`);
+    const n = state.led.length;
+    state.taming.push(...state.led);
+    state.led = [];
+    log(state, 'good', `Penned: ${n} head of new stock in the pasture. Feed ${n === 1 ? 'it' : 'them'} ${feedWords()} a night until tame.`);
+    return true;
+  }
+  /** Let the animals on the rope go: back to the wild, and the count has them again. */
+  function letGo(state, why) {
+    const led = state.led || [];
+    if (!led.length) return fail(state, 'Nothing is on the rope.');
+    for (const h of led) if (state.wild && state.wild.loose) state.wild.loose(h.kind);
+    state.led = [];
+    log(state, why ? 'bad' : '', why || `Let go: ${UI.plural(led.length, 'animal')} slip${led.length === 1 ? 's' : ''} the rope and go${led.length === 1 ? 'es' : ''} back to the wild.`);
+    return true;
+  }
+
+  /**
+   * The pasture at night, after the town has eaten: whatever is still on the rope
+   * slips it; every head of new stock eats its fodder and is a night tamer, or
+   * breaks out hungry; and a head tamed for its nights is livestock.
+   */
+  function stockNight(state) {
+    if (!HB()) return;
+    if ((state.led || []).length) letGo(state, `Nightfall: ${UI.plural(state.led.length, 'animal')} still on the rope slip${state.led.length === 1 ? 's' : ''} it and go${state.led.length === 1 ? 'es' : ''} back to the wild.`);
+    if (!(state.taming || []).length) return;
+    const fodder = HB().tame.fodder, kept = [];
+    let hungry = 0;
+    for (const h of state.taming) {
+      if (fodder.every((f) => has(state, f.commodity, f.qty))) {
+        for (const f of fodder) { take(state, f.commodity, f.qty); spend(state, f.commodity, f.qty); }
+        h.nights += 1;
+        kept.push(h);
+      } else {
+        hungry += 1;
+        if (state.wild && state.wild.loose) state.wild.loose(h.kind);
+      }
+    }
+    if (hungry) log(state, 'bad', `${hungry} head of new stock went hungry, broke out of the pasture and went back to the wild.`);
+    state.taming = [];
+    const tamed = {};
+    for (const h of kept) {
+      if (h.nights >= h.need) { const t = tameOf(h.kind); make(state, t.becomes, 1); tamed[t.becomes] = (tamed[t.becomes] || 0) + 1; }
+      else state.taming.push(h);
+    }
+    for (const [id, n] of Object.entries(tamed)) log(state, 'good', `Tame: ${n} head of ${D.name('commodity', id).toLowerCase()} in the pasture, the town's to breed, use or sell.`);
   }
 
   /** Which construction skill a building rewards, from what it is mostly made of. */
@@ -1523,6 +1660,7 @@
    */
   function feedingPhase(state) {
     feed(state);
+    stockNight(state);
 
     const over = usedKg(state) - capacity(state);
     if (over > 0) {
@@ -1768,6 +1906,7 @@
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,
+    pen, letGo, pastureRoom, livestockHeld,
     trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,

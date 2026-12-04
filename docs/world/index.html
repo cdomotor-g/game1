@@ -414,6 +414,9 @@
       /* the woods and the weeds (data/flora.json): what is left to fell, and what is choking the fields */
       ((tw.woods || []).length ? `<br><b data-tip="woods">Woods:</b> ${tw.woods.map((w) => `${E.grownIn(w)} grown${E.saplingsIn(w) ? `, ${E.saplingsIn(w)} saplings` : ''}${E.grownIn(w) < D.raw.flora.woods.seedTrees ? ' (too few to seed)' : ''}`).join('; ')}` : '<br><b data-tip="woods">Woods:</b> none left') +
       (tw.weeds ? `<br><b data-tip="weeds"${tw.weeds >= D.raw.flora.weeds.spreadFrom ? ' class="bad"' : ''}>Weeds:</b> ${tw.weeds}${tw.weeds >= D.raw.flora.weeds.spreadFrom ? ' - spreading; pull them' : ''}` : '') +
+      /* the pasture (data/husbandry.json): what is on the rope, and the new stock being tamed */
+      ((tw.led || []).length ? `<br><b class="bad">On the rope:</b> ${esc(herdWords(tw.led))} - lead ${tw.led.length === 1 ? 'it' : 'them'} to your pasture and press E there before nightfall, or ${tw.led.length === 1 ? 'it slips' : 'they slip'} the rope` : '') +
+      ((tw.taming || []).length ? `<br><b>New stock:</b> ${tw.taming.map((h) => `${esc(D.name('wildlife', h.kind).toLowerCase())} ${Math.min(h.nights, h.need)}/${h.need} nights`).join(', ')}; each eats ${esc(HBfeed())} tonight` : '') +
       `<br><b>Tools:</b> ${tw.tools.map((x) => `${esc(D.name('tool', x.id))} ${x.wear}/${x.max}`).join(', ') || 'none - buy one at your market'}` +
       (tw.event ? `<br><b>Today's card:</b> ${esc(tw.event.name)} - ${esc(tw.event.text)}` : '') +
       (tr ? `<br><b>Your trader:</b> ${trText}` : '') +
@@ -505,6 +508,14 @@
         html += (what.kind === 'town' && !hall ? `<h2>Your town</h2><p>Your town hall is down: a storm has damaged it, and it stands as a site until its hours are put back in. The ground can still be worked and buildings founded.</p>` : `<h2>${what.kind === 'town' ? 'Your town' : esc(D.name('building', id))}</h2>`) +
           JobSheet.town({ D, E, tw, tips: { ground: 'data-tip="ground"', found: 'data-tip="found"' } });
       } else html += `<h2>${esc(D.name('building', id))}</h2>` + JobSheet.building({ D, E, tw, id });
+      if (id === HBD().room.building && what.kind === 'building') {
+        /* the pasture (data/husbandry.json): its room, what is on the rope, the new stock and how near each is to tame */
+        const room = E.pastureRoom(tw), led = tw.led || [], tam = tw.taming || [];
+        html += `<h3>The pasture</h3><p class="key">Room for ${Math.max(0, room)} more head (${E.livestockHeld(tw)} livestock, ${tam.length} new stock${led.length ? `, ${led.length} on the rope` : ''}). New stock eats ${esc(HBfeed())} a night after the town has eaten, or breaks out and goes home; Gentle the New Stock makes each a night tamer at once.</p>` +
+          (led.length ? `<div class="row"><span><b>On the rope:</b> ${esc(herdWords(led))}</span><span><button class="go" data-pen="1">Pen them</button> <button data-letgo="1">Let them go</button></span></div>` : '') +
+          tam.map((h) => { const k = D.byId.wildlife.get(h.kind), tk = HBD().kinds.find((x) => x.id === h.kind); return `<div class="row"><span>${esc(k ? k.name : h.kind)} <span class="key">${Math.min(h.nights, h.need)} of ${h.need} nights tamed; becomes ${esc(D.name('commodity', tk.becomes).toLowerCase())}</span></span></div>`; }).join('') +
+          `<p class="key">Catch your own: R throws the lasso at a still animal of a kind that can be tamed, within ${HBD().code.lassoRangeM} m; U musters its herd when you keep a horse. Look the animals up in the field book (B).</p>`;
+      }
     } else if (what.kind === 'source') {
       /* where a good comes from: the jobs that make it and your market (2.3) - opened from "short of 3 Logs" */
       const mkt = E.ownedBuilding(tw, 'market') ? money(E.priceOf(tw, what.id).base) : null;
@@ -608,15 +619,19 @@
       html += `<h2>Field book</h2>`;
       if (reg) {
         const bs = here ? T.wild.breedingStock(here.carry) : 0;
-        html += `<p class="key">${esc(placeName(view.at()))} is in ${esc(reg.name)}. Three kinds here are game (wild animals that may be hunted) and one is kept wild. ${here ? 'The count is the table\'s, the same figure your ledger\'s game column keeps, and every hunt here takes from it.' : 'Nothing is counted for this place: only its own town could hunt it.'}</p>`;
+        html += `<p class="key">${esc(placeName(view.at()))} is in ${esc(reg.name)}. Three kinds here are game (wild animals that may be hunted) and one is kept wild${(reg.feral || []).length ? `; ${reg.feral.length === 1 ? 'a feral herd lives here too' : `${reg.feral.length} feral herds live here too`}, never hunted, only caught alive` : ''}. ${here ? 'The count is the table\'s, the same figure your ledger\'s game column keeps, and every hunt here takes from it.' : 'Nothing is counted for this place: only its own town could hunt it.'}</p>`;
         if (here) html += `<p><b>Game (wild animals) here: ${here.n} of the ${here.carry} the ground carries.</b> The breeding stock is ${bs}, half rounded up, and is never hunted${here.n > bs ? `, so ${here.n - bs} may be taken now` : ', so let it be until it grows back, one a dawn'}.</p>`;
         for (const k of T.wild.kinds(reg)) {
           const c = here && here.kinds[k.id], seen = book[k.id];
-          const count = c && !c.carry ? '<br><span class="key">None live here this game: the ground carries less than one.</span>' : c ? `<br><span class="key">Here: ${c.n} of ${c.carry}${k.quarry ? (c.n === 1 ? ', the last of its kind here: let it be' : '') : ', counted and never hunted'}.</span>` : '';
-          html += `<div class="row"><span><b>${esc(k.name)}</b> <i class="key">${esc(k.latin)}</i>${k.quarry ? '' : ' · <b>kept wild</b>'}<br><span class="key">${seen ? esc(k.note) : 'Not yet watched: stand still and look quietly at one for a few seconds.'}</span>${count}</span><span>${seen ? Looks.icon('ok') : ''}</span></div>`;
+          const count = c && !c.carry ? '<br><span class="key">None live here this game: the ground carries less than one.</span>' : c ? `<br><span class="key">Here: ${c.n} of ${c.carry}${k.quarry ? (c.n === 1 ? ', the last of its kind here: let it be' : '') : k.feral ? `, a herd of its own: ${Math.max(0, T.wild.catchSpare(t, view.at(), k.id))} may be caught above its breeding stock of ${T.wild.breedingStock(c.carry)}` : ', counted and never hunted'}.</span>` : '';
+          const tk = HBD() && HBD().kinds.find((x) => x.id === k.id);
+          const tame = tk ? `<br><span class="key">Can be caught alive and tamed: it becomes ${esc(D.name('commodity', tk.becomes).toLowerCase())} after ${tk.tameNights} nights in the pasture. Wildness ${tk.wildness}. ${seen ? esc(tk.note) : ''}</span>` : '';
+          html += `<div class="row"><span><b>${esc(k.name)}</b> <i class="key">${esc(k.latin)}</i>${k.quarry ? '' : k.feral ? ' · <b>feral herd</b>' : ' · <b>kept wild</b>'}<br><span class="key">${seen ? esc(k.note) : 'Not yet watched: stand still and look quietly at one for a few seconds.'}</span>${count}${tame}</span><span>${seen ? Looks.icon('ok') : ''}</span></div>`;
         }
       } else html += `<p>No wild animals are known here.</p>`;
       html += `<h3>The hunter's code</h3><ul>${WLD().respect.rules.map((r) => `<li>${esc(r.text)}</li>`).join('')}</ul>`;
+      if (HBD()) html += `<h3>The herder's code</h3><ul>${HBD().code.rules.map((r) => `<li>${esc(r.text)}</li>`).join('')}</ul>` +
+        `<p class="key">With a lasso and a pasture: R throws the loop at a still animal of a kind that can be tamed, ${HBD().code.lassoCloseM} to ${HBD().code.lassoRangeM} m off; U musters its whole herd if you keep a horse. Two blue dice against two red and the animal's wildness. Lead what you catch home and press E at your pasture; L lets it go. New stock eats ${esc(HBfeed())} a night until tame.</p>`;
       const all = Object.keys(book).map((id) => D.byId.wildlife.get(id)).filter(Boolean);
       html += `<p class="key">Watched so far, everywhere: ${all.length} of ${WLD().species.length} kinds${all.length ? `: ${all.map((k) => esc(k.name)).join(', ')}` : ''}.</p>`;
       html += `<p class="key">Hold Shift to creep, and an animal lets you nearer. F looses an arrow at a still animal in the middle of the view; E at one that is down gives thanks and carries it home. A hunt is ${esc(D.name('recipe', rid))}: a knife, ${hrs}h, and its own ground.</p>`;
@@ -654,6 +669,8 @@
     p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
+    p.querySelectorAll('[data-pen]').forEach((b) => { b.onclick = () => act({ kind: 'pen' }); });
+    p.querySelectorAll('[data-letgo]').forEach((b) => { b.onclick = () => act({ kind: 'let-go' }); });
     p.querySelectorAll('[data-fell]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: 'fell-timber', wood: what.wood, slot: what.slot }); });
     p.querySelectorAll('[data-found]').forEach((b) => { b.onclick = () => act({ kind: 'found', id: b.dataset.found }); });
     p.querySelectorAll('[data-work]').forEach((b) => { b.onclick = () => act({ kind: 'work', site: what.uid, hours: b.dataset.work === 'all' ? E.remainingEffort(tw) : 1 }); });
@@ -729,7 +746,13 @@
 
   let draft = null, load = { mode: 'porter', goods: {}, coin: 0 }, findText = '';
   function hide() { open = null; draft = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
-  function use() { if (view && dress()) return; const here = view && view.inReach(); if (here) show(here); }
+  function use() {
+    if (view && dress()) return;
+    const here = view && view.inReach();
+    /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
+    if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
+    if (here) show(here);
+  }
 
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
   let autoMorning = true, nightTimer = 0;
@@ -814,7 +837,7 @@
     }, pace().nightMs);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, huntWhy: (id) => huntWhy(id), loose: () => loose(), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, huntWhy: (id) => huntWhy(id), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -849,7 +872,53 @@
     tw.huntTarget = id; const j = E.jobs(tw).find((x) => x.recipe.id === rid); tw.huntTarget = null;
     return j && !j.runnable ? `${j.recipe.name} ${j.blockers[0]}` : null;
   }
+  /* ---- caught alive (docs/js/wildlife.js, the rules data/husbandry.json, P-56): the lasso, the muster, the rope home */
+  const HBD = () => D.raw.husbandry;
+  const HBfeed = () => HBD().tame.fodder.map((f) => `${f.qty} ${D.name('commodity', f.commodity).toLowerCase()}`).join(' and ');
+  /** "2 feral horse and a mouflon" - what is on a rope or in a pen, by kind. */
+  function herdWords(list) {
+    const n = {};
+    for (const h of list) n[h.kind] = (n[h.kind] || 0) + 1;
+    return Object.entries(n).map(([id, k]) => { const nm = D.name('wildlife', id).toLowerCase(); return k === 1 ? `a ${nm}` : `${k} head of ${nm}`; }).join(' and ');
+  }
+  /** Why the table would not let this animal be caught now (mode 'one' or 'herd') - the count, the lasso, the pasture and its room, a horse, the hours - or null. */
+  function catchWhy(id, mode) {
+    if (game.watch) return 'you are watching: this town is a computer player\'s';
+    if (!view.home()) return 'you are looking round: animals are caught at home, where the count is kept and the pasture stands';
+    const w = T.wild.catchWhy(t, t.seats[me].place, id, mode); if (w) return w;
+    const tw = t.seats[me].town, rid = HBD().catch[mode === 'herd' ? 'muster' : 'lasso'];
+    tw.catchTarget = id; const j = E.jobs(tw).find((x) => x.recipe.id === rid); tw.catchTarget = null;
+    return j && !j.runnable ? `${j.recipe.name}: ${j.blockers[0]}` : null;
+  }
+  const catchAim = () => (HBD() && view && view.wild && view.wild.aimCatch && !view.inside() ? view.wild.aimCatch(view.camera, { tableWhy: catchWhy }) : null);
+  /** R throws the lasso at the animal under the crosshair; U musters its herd. The loop flies, and where it lands the Table rolls the catch. */
+  function lasso(mode) {
+    const c = catchAim();
+    if (!c) { if (mode === 'one') toast('Nothing that can be tamed is under the crosshair. Look at a feral horse, feral cattle, a mouflon or a wild boar.', true); return; }
+    const ok = mode === 'herd' ? c.muster : c.lasso;
+    if (!ok) { toast((mode === 'herd' ? c.musterWhy : c.lassoWhy) || 'Not now.', true); return; }
+    Looks.sound('click');
+    const tw = t.seats[me].town, nm = c.a.kind.name.toLowerCase();
+    const go = (a) => {
+      const before = tw.catches || 0;
+      const done = act({ kind: mode === 'herd' ? 'muster' : 'catch', animal: a.kind.id });
+      if (!done || net) return;
+      const lc = (tw.catches || 0) > before ? tw.lastCatch : null;
+      if (lc && lc.ok) { toast(`${lc.n === 1 ? `The ${nm} is` : `${lc.n} head of ${nm} are`} on the rope. Lead ${lc.n === 1 ? 'it' : 'them'} home to your pasture and press E there before nightfall.`); }
+      else if (lc) { view.wild.away(a, view.you); toast(`The loop slips off: the ${nm} is away. Creep up on another.`, true); }
+    };
+    if (mode === 'herd') { view.wild.focus(c.a); go(c.a); } else view.wild.throwLoop(c.a, view.camera, go);
+  }
   function wildPrompt() {
+    const c = catchAim();
+    if (c) {
+      const nm = c.a.kind.name.toLowerCase();
+      if (c.lasso) return { key: 'R', text: `Throw the lasso at the ${nm} (${Math.round(c.d)} m)`, em: c.muster ? 'or U to muster the herd' : 'still, and in reach' };
+      if (c.muster) return { key: 'U', text: `Muster the ${nm} herd and drive it home`, em: c.lassoWhy || '' };
+      const led = (t.seats[me].town.led || []).length;
+      return { key: '', text: c.lassoWhy || c.musterWhy, em: led ? 'L lets the rope go' : '' };
+    }
+    if ((t.seats[me].town.led || []).length && view.home()) return { key: 'L', text: `Leading ${herdWords(t.seats[me].town.led)} home: walk to your pasture and press E there`, em: 'L lets them go' };
     const w = view.wild && !view.inside() && view.wild.aim(view.camera, { tableWhy: huntWhy });
     if (!w) return null;
     const nm = w.a.kind.name.toLowerCase();
@@ -906,6 +975,9 @@
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'y') { heroCard.toggle(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
+    if (k === 'r' && !dayOver) { lasso('one'); e.preventDefault(); return; }
+    if (k === 'u' && !dayOver) { lasso('herd'); e.preventDefault(); return; }
+    if (k === 'l' && !dayOver && (t.seats[me].town.led || []).length) { act({ kind: 'let-go' }); return; }
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
   });
@@ -919,7 +991,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } $('stock').classList.toggle('open'); };
   Looks.stick($('pad'), () => view && view.you.pad);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
+  const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();

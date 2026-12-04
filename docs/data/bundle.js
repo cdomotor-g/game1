@@ -254,7 +254,14 @@ window.GAME_DATA = {
         "file": "wildlife.json",
         "collection": "species",
         "idField": "id",
-        "summary": "The wild animals: three quarry and one kept-wild kind per region of the Mediterranean board, each counted at a place from its real density, and the fair take a hunt keeps - the breeding stock, regrowth, and kinds never hunted. Played by the twin (Table.wild) and drawn in the 3D world (docs/js/wildlife.js); a proposal for the printed game (P-40)."
+        "summary": "The wild animals: three quarry, one kept-wild kind and any feral herds per region of the Mediterranean board, each counted at a place from its real density, and the fair take a hunt keeps - the breeding stock, regrowth, and kinds never hunted. Played by the twin (Table.wild) and drawn in the 3D world (docs/js/wildlife.js); a proposal for the printed game (P-40)."
+      },
+      {
+        "key": "husbandry",
+        "file": "husbandry.json",
+        "collection": "kinds",
+        "idField": "id",
+        "summary": "Catching wild animals alive and taming them: which kinds can be caught and what each becomes, the lasso and the muster (two blue dice against two red and the animal's wildness), a pasture's room, and new stock fed or gentled night by night until it is livestock. Played by the twin and by hand in the 3D world; a proposal for the printed game (P-56)."
       },
       {
         "key": "flora",
@@ -450,6 +457,51 @@ window.GAME_DATA = {
           "from": "wildlife",
           "path": "fairTake.recipes[]",
           "to": "recipes"
+        },
+        {
+          "from": "wildlife",
+          "path": "regions[].feral[]",
+          "to": "wildlife"
+        },
+        {
+          "from": "husbandry",
+          "path": "kinds[].id",
+          "to": "wildlife"
+        },
+        {
+          "from": "husbandry",
+          "path": "kinds[].becomes",
+          "to": "commodities"
+        },
+        {
+          "from": "husbandry",
+          "path": "catch.lasso",
+          "to": "recipes"
+        },
+        {
+          "from": "husbandry",
+          "path": "catch.muster",
+          "to": "recipes"
+        },
+        {
+          "from": "husbandry",
+          "path": "tame.gentle.recipe",
+          "to": "recipes"
+        },
+        {
+          "from": "husbandry",
+          "path": "tame.fodder[].commodity",
+          "to": "commodities"
+        },
+        {
+          "from": "husbandry",
+          "path": "room.building",
+          "to": "buildings"
+        },
+        {
+          "from": "husbandry",
+          "path": "stock[].id",
+          "to": "commodities"
         },
         {
           "from": "recipes",
@@ -2889,6 +2941,32 @@ window.GAME_DATA = {
         ],
         "enables": [
           "shear-sheep"
+        ]
+      },
+      {
+        "id": "lasso",
+        "name": "Lasso",
+        "family": "husbandry",
+        "summary": "A running noose on a long rope: catches an animal alive, to be led home and tamed (data/husbandry.json).",
+        "madeAt": "weaver",
+        "craft": {
+          "inputs": [
+            {
+              "commodity": "rope",
+              "qty": 2
+            }
+          ],
+          "effortHours": 1
+        },
+        "baseValue": 14,
+        "baseWear": 8,
+        "sizes": [
+          "small",
+          "medium"
+        ],
+        "enables": [
+          "lasso-animal",
+          "muster-herd"
         ]
       },
       {
@@ -8553,6 +8631,48 @@ window.GAME_DATA = {
             "qty": 2
           }
         ]
+      },
+      {
+        "id": "lasso-animal",
+        "name": "Lasso an Animal",
+        "category": "husbandry",
+        "site": {
+          "building": "pasture"
+        },
+        "tool": "lasso",
+        "effortHours": 2,
+        "inputs": [],
+        "outputs": [],
+        "catch": "one",
+        "effect": "Rope one wild animal of a kind that can be tamed, from what stands above the breeding stock, and pen it as new stock (data/husbandry.json). Two blue dice against two red and the animal's wildness: nought or better and it is caught."
+      },
+      {
+        "id": "muster-herd",
+        "name": "Muster a Herd",
+        "category": "husbandry",
+        "site": {
+          "building": "pasture",
+          "livestock": "horse"
+        },
+        "tool": "lasso",
+        "effortHours": 4,
+        "inputs": [],
+        "outputs": [],
+        "catch": "herd",
+        "effect": "Ride round a herd of a kind that can be tamed and drive it into the pasture. The same roll as a lasso; it brings in one head, and one more for every point the blue dice beat the red, up to the herd's size, the breeding stock and the pasture's room."
+      },
+      {
+        "id": "gentle-stock",
+        "name": "Gentle the New Stock",
+        "category": "husbandry",
+        "site": {
+          "building": "pasture"
+        },
+        "effortHours": 1,
+        "inputs": [],
+        "outputs": [],
+        "taming": "gentle",
+        "effect": "An hour handling the animals still being tamed: every head of new stock is a night tamer at once. Once a day."
       },
       {
         "id": "butcher-livestock",
@@ -21170,7 +21290,72 @@ window.GAME_DATA = {
             0.15,
             0.08
           ]
+        },
+        "horse": {
+          "body": [
+            0.58,
+            0.4
+          ],
+          "legs": [
+            0.6,
+            0.08
+          ],
+          "neck": [
+            0.36,
+            0.2,
+            52
+          ],
+          "head": [
+            0.3,
+            0.16
+          ],
+          "ears": [
+            0.07,
+            0.05
+          ],
+          "tail": [
+            0.36,
+            0.07
+          ]
+        },
+        "cattle": {
+          "body": [
+            0.66,
+            0.5
+          ],
+          "legs": [
+            0.48,
+            0.11
+          ],
+          "neck": [
+            0.14,
+            0.32,
+            14
+          ],
+          "head": [
+            0.26,
+            0.24
+          ],
+          "ears": [
+            0.07,
+            0.07
+          ],
+          "tail": [
+            0.38,
+            0.04
+          ]
         }
+      },
+      "pen": {
+        "graze": [
+          0.45,
+          0.85
+        ],
+        "walkM": 0.6,
+        "keepOffM": 0.8,
+        "rope": "#8C6A3E",
+        "halter": "#5A3A22",
+        "$note": "How animals in a pasture are drawn (docs/js/wildlife.js pens): each one picks a spot inside the pasture's own fence (its model's `fence` path, data/buildings.json), keepOffM clear of the rails and of the pasture's shed, grazes for a span of seconds between the two `graze` numbers (as fractions of ten), and walks to the next at walkM a second. An animal still being tamed wears a halter in `halter`; one led on a rope is tied to you with a line in `rope`. Nothing here is a rule: what a pasture holds is data/husbandry.json."
       },
       "$plansNote": "Each part is [length, thickness] as fractions: lengths of the species' length, thicknesses of its shoulder height; legs are [height, thickness] of the shoulder height. A neck's third number is how far it rises, in degrees above level. `snout` draws a cone for a muzzle, `hunch` raises the haunches above the shoulders by that much of the body's depth.",
       "antlers": {
@@ -24648,7 +24833,7 @@ window.GAME_DATA = {
     }
   },
   "wildlife": {
-    "$comment": "The wild animals: which kinds live in which region, how many, and how a hunt may take them. A REGION is one of the land regions of the Mediterranean board (data/maps/earth-mediterranean.json commission.earth.regions) and a place belongs to the one the board would put it in, by its real latitude and longitude (data/places.json earth, or a harbour on a region board) - never typed onto the place. Each region names three QUARRY, the kinds a hunt may take, and one KEPT WILD, a kind that lives there, is counted and is seen, and is never hunted: a predator, a scavenger or a bird the land is better for. How many of a kind live at a place is a real density (head per square kilometre of the ground it lives on) worked through `count` below - never a number typed for a place. The counting and the fair take are played by the digital twin (docs/js/table.js, Table.wild) and are a rule of the printed game (Law 6.3.3.1.2A, adopted from Addendum I P-40), played the same way by the digital twin; how an animal looks and moves in the 3D world is docs/js/wildlife.js, drawn from components.json animalModel.",
+    "$comment": "The wild animals: which kinds live in which region, how many, and how a hunt may take them. A REGION is one of the land regions of the Mediterranean board (data/maps/earth-mediterranean.json commission.earth.regions) and a place belongs to the one the board would put it in, by its real latitude and longitude (data/places.json earth, or a harbour on a region board) - never typed onto the place. Each region names three QUARRY, the kinds a hunt may take, and one KEPT WILD, a kind that lives there, is counted and is seen, and is never hunted: a predator, a scavenger or a bird the land is better for. A region may also name FERAL herds (`feral`): horses or cattle gone wild, counted beside the game and never hunted, only caught alive and tamed (data/husbandry.json, Addendum I P-56). How many of a kind live at a place is a real density (head per square kilometre of the ground it lives on) worked through `count` below - never a number typed for a place. The counting and the fair take are played by the digital twin (docs/js/table.js, Table.wild) and are a rule of the printed game (Law 6.3.3.1.2A, adopted from Addendum I P-40), played the same way by the digital twin; how an animal looks and moves in the 3D world is docs/js/wildlife.js, drawn from components.json animalModel.",
     "version": "0.1.0",
     "regionsFrom": "earth-mediterranean",
     "$regionNote": "A place is in the region the board itself would put it in: the nearest region centre whose reach it is inside (an island's `reachKm` on the board, so the Libyan coast is not Crete's), else the nearest anywhere - the rule tools/draw-map.mjs grows the board's regions by.",
@@ -25705,6 +25890,69 @@ window.GAME_DATA = {
           "curved": true
         },
         "note": "Kept wild: winters on the salt lakes of Cyprus and Sardinia in pink thousands."
+      },
+      {
+        "id": "feral-horse",
+        "name": "Feral horse",
+        "latin": "Equus ferus caballus",
+        "quarry": false,
+        "feral": true,
+        "density": 10,
+        "terrain": [
+          "grassland",
+          "marsh",
+          "hills"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.25,
+        "temper": "wary",
+        "flightM": 45,
+        "runSpeed": 13,
+        "form": {
+          "plan": "horse",
+          "length": 2,
+          "height": 1.3,
+          "coat": "#6B4A32",
+          "belly": "#7E5C42",
+          "mane": "#2A1F18",
+          "legs": "#3A2A20",
+          "tail": 0.42
+        },
+        "note": "A herd gone back to the wild that nobody owns: the white horses of the Camargue, the Giara ponies of Sardinia, the little horses of Skyros and the Pindos, the Yilki horses of Anatolia, the herds of the Danube delta. Never hunted; caught alive, and brought back to the fold."
+      },
+      {
+        "id": "feral-cattle",
+        "name": "Feral cattle",
+        "latin": "Bos taurus",
+        "quarry": false,
+        "feral": true,
+        "density": 8,
+        "terrain": [
+          "grassland",
+          "marsh",
+          "forest"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.3,
+        "temper": "fierce",
+        "flightM": 32,
+        "runSpeed": 9,
+        "form": {
+          "plan": "cattle",
+          "length": 2.1,
+          "height": 1.3,
+          "coat": "#3A2E26",
+          "belly": "#4A3C30",
+          "face": "#2A221C",
+          "horns": "lyre"
+        },
+        "note": "Cattle that live out all year and belong to nobody: the black bulls of the Camargue, the grey Maremmana of the Tuscan marshes, the small cattle of the Prespa lakes and the hill cattle of Corsica. A cow with a calf at foot will come at you, so muster the herd whole or leave her be."
       }
     ],
     "regions": [
@@ -25715,7 +25963,11 @@ window.GAME_DATA = {
           "wild-boar",
           "rabbit"
         ],
-        "keptWild": "iberian-lynx"
+        "keptWild": "iberian-lynx",
+        "feral": [
+          "feral-horse",
+          "feral-cattle"
+        ]
       },
       {
         "id": "france",
@@ -25724,7 +25976,11 @@ window.GAME_DATA = {
           "wild-boar",
           "brown-hare"
         ],
-        "keptWild": "eurasian-lynx"
+        "keptWild": "eurasian-lynx",
+        "feral": [
+          "feral-horse",
+          "feral-cattle"
+        ]
       },
       {
         "id": "alps",
@@ -25742,7 +25998,10 @@ window.GAME_DATA = {
           "wild-boar",
           "brown-hare"
         ],
-        "keptWild": "red-fox"
+        "keptWild": "red-fox",
+        "feral": [
+          "feral-cattle"
+        ]
       },
       {
         "id": "balkans",
@@ -25760,7 +26019,11 @@ window.GAME_DATA = {
           "wild-boar",
           "brown-hare"
         ],
-        "keptWild": "golden-jackal"
+        "keptWild": "golden-jackal",
+        "feral": [
+          "feral-horse",
+          "feral-cattle"
+        ]
       },
       {
         "id": "anatolia",
@@ -25769,7 +26032,10 @@ window.GAME_DATA = {
           "wild-boar",
           "chukar"
         ],
-        "keptWild": "grey-wolf"
+        "keptWild": "grey-wolf",
+        "feral": [
+          "feral-horse"
+        ]
       },
       {
         "id": "levant",
@@ -25796,7 +26062,10 @@ window.GAME_DATA = {
           "brown-hare",
           "wild-boar"
         ],
-        "keptWild": "grey-wolf"
+        "keptWild": "grey-wolf",
+        "feral": [
+          "feral-horse"
+        ]
       },
       {
         "id": "egypt",
@@ -25850,7 +26119,10 @@ window.GAME_DATA = {
           "wild-boar",
           "red-deer"
         ],
-        "keptWild": "greater-flamingo"
+        "keptWild": "greater-flamingo",
+        "feral": [
+          "feral-horse"
+        ]
       },
       {
         "id": "corsica",
@@ -25859,7 +26131,10 @@ window.GAME_DATA = {
           "wild-boar",
           "red-deer"
         ],
-        "keptWild": "red-fox"
+        "keptWild": "red-fox",
+        "feral": [
+          "feral-cattle"
+        ]
       },
       {
         "id": "crete",
@@ -25953,6 +26228,175 @@ window.GAME_DATA = {
       "trailEveryM": 3,
       "$note": "cleanRangeM is as far as a shot is offered; closeRangeM is where a shot is always clean, and cleanAtRange the chance at the edge of the clean range, falling evenly between; a shot is offered only at an animal that has stood stillSeconds. watchSeconds of looking at an unalarmed animal within watchRangeM writes it in the field book. Creeping (holding Shift) multiplies the distance an animal notices you at by creepFactor. A wounded animal runs woundRunM metres, a drop of blood every trailEveryM, and lies down where the trail ends."
     }
+  },
+  "husbandry": {
+    "$comment": "Catching wild animals alive and taming them: the lasso, the muster, the pasture's room, the new stock fed and gentled night by night until it is livestock. WHICH animals live at a place, and how many, is data/wildlife.json and is not repeated here: a kind that can be caught is one named in `kinds` below, and it is caught from that place's count (Table.wild) under the same respect a hunt keeps - only above the breeding stock, never a young animal or a mother away from her young. A mouflon or a wild boar is quarry, so a catch takes it from the place's GAME (Law 6.3.3.1.2A) exactly as a hunt would; a feral horse or feral cattle is counted apart (wildlife.json species[].feral, regions[].feral) and is never hunted, only caught. What a kind BECOMES is a livestock commodity (data/commodities.json), and from the night it is tame it is that good - bred at Graze Livestock, sheared, milked, butchered and sold at any market like any other head. Played by the digital twin (docs/js/engine.js and docs/js/table.js) and by hand in the 3D world (docs/js/wildlife.js); a PROPOSAL for the printed game (Addendum I, P-56).",
+    "version": "0.1.0",
+    "kinds": [
+      {
+        "id": "mouflon",
+        "name": "Mouflon",
+        "becomes": "sheep",
+        "wildness": 2,
+        "tameNights": 3,
+        "note": "The mouflon of Corsica, Sardinia and Cyprus is the first sheep of the Neolithic gone wild again, eight thousand years ago. It comes back to the fold faster than it left."
+      },
+      {
+        "id": "wild-boar",
+        "name": "Wild boar",
+        "becomes": "pig",
+        "wildness": 3,
+        "tameNights": 4,
+        "note": "Every pig in the world was a wild boar once, tamed more than once and in more than one place. A boar is strong, quick and short-tempered on a rope, and the slowest of the four to settle."
+      },
+      {
+        "id": "feral-horse",
+        "name": "Feral horse",
+        "becomes": "horse",
+        "wildness": 1,
+        "tameNights": 3,
+        "note": "A feral horse is a domestic horse's grandchild: it has never been handled, but its blood remembers. The easiest of the four to rope, and the one that lets you muster the rest."
+      },
+      {
+        "id": "feral-cattle",
+        "name": "Feral cattle",
+        "becomes": "cattle",
+        "wildness": 2,
+        "tameNights": 2,
+        "note": "Cattle that have lived out for a few generations, with the long horns and the short temper that brings. Once penned and fed they settle quickly: their grandmothers were milked."
+      }
+    ],
+    "$kindsNote": "`becomes` is the livestock commodity a tamed head turns into. `wildness` is what the animal adds to the red dice when it is caught: higher is harder to hold. `tameNights` is how many nights it must be fed in the pasture (or gentled, below) before it is tame. A kind not listed here is never caught alive - a deer or a gazelle has never been domesticated, and a lynx or a wolf is kept wild.",
+    "catch": {
+      "dice": {
+        "blue": 2,
+        "red": 2,
+        "faces": 6
+      },
+      "lasso": "lasso-animal",
+      "muster": "muster-herd",
+      "headPerNet": 1,
+      "$note": "A CATCH is one roll and it is the market's and the battle's: two BLUE dice for you, two RED dice and the kind's `wildness` against you; take the red total from the blue, the same subtraction a market roll and a battle make (pricing.json, rules.json conflict.battle). Nought or better and the animal is held; worse and it is away, the hours spent, the rope worn. LASSO (`lasso`, a lasso, at a town with a pasture) ropes ONE animal. MUSTER (`muster`, a lasso and a horse to ride, at a town with a pasture) drives a whole herd: it brings in 1 + the net head, `headPerNet` a point - never more than the kind's largest herd (wildlife.json species[].herd), than stands above the breeding stock, or than the pasture has room for. A worker who catches brings the animal straight home and pens it. One caught by hand in the 3D world is led home on the rope and penned at the pasture (Table move `pen`); one still on the rope at nightfall slips it and goes back to the wild, and the count gets it back."
+    },
+    "tame": {
+      "fodder": [
+        {
+          "commodity": "grain",
+          "qty": 1
+        }
+      ],
+      "gentle": {
+        "recipe": "gentle-stock",
+        "adds": 1
+      },
+      "$note": "NEW STOCK is an animal penned and not yet tame. At every Feeding, after the town has eaten, each head of new stock eats its `fodder` out of the stockpile and is a night tamer; one the stockpile cannot feed breaks out of the pasture that night and goes back to the wild, and the count gets it back. GENTLE THE NEW STOCK (`gentle.recipe`), once a day at the pasture, is an hour spent handling them: every head of new stock is `gentle.adds` night tamer at once. When a head has been tamed for its kind's `tameNights` it is livestock - its `becomes` commodity, in the stockpile, in the pasture's room, and the town's to breed, use or sell."
+    },
+    "room": {
+      "building": "pasture",
+      "$note": "A pasture holds as many head as its own `livestockSlots` (data/buildings.json), and every pasture a town owns adds its slots. Everything in a pasture takes a slot: every head of livestock held (a coop of chickens is one), every head of new stock, every animal on the rope on its way there, and the young a Graze Livestock is still raising. Nothing is caught or bred past the room - Graze Livestock's own words, 'up to the pasture's livestock slots', which the twin now keeps - but a head bought at a market is never refused: a town that buys more than it can pen has a full pasture, and breeds nothing until it has room again."
+    },
+    "code": {
+      "$comment": "What the 3D world holds a herder to, by hand, as the hunter's code (wildlife.json respect) holds a hunter. None of it is a number a rule reads except where the rule above already says it.",
+      "rules": [
+        {
+          "id": "only-the-tameable",
+          "text": "Rope only a kind that can be tamed. A deer, a gazelle and every kind kept wild are let be."
+        },
+        {
+          "id": "no-young",
+          "text": "Never rope a young animal, nor a mother away from her young: muster the herd whole, or leave her be."
+        },
+        {
+          "id": "breeding-stock",
+          "text": "Take nothing from below the breeding stock, alive any more than dead."
+        },
+        {
+          "id": "pen-by-night",
+          "text": "An animal on the rope is penned before nightfall, or it is let go."
+        },
+        {
+          "id": "feed-every-night",
+          "text": "New stock is fed every night it is in the pasture. One that goes hungry is let go, and goes home."
+        },
+        {
+          "id": "room",
+          "text": "Catch no more than the pasture has room for."
+        }
+      ],
+      "lassoRangeM": 11,
+      "lassoCloseM": 2.5,
+      "musterRangeM": 24,
+      "leadGapM": 2.4,
+      "throwSeconds": 0.55,
+      "$note": "lassoRangeM is as far as a loop is thrown, and lassoCloseM nearer than which an animal shies and the throw is not offered; an animal must stand still (wildlife.json respect.stillSeconds) to be thrown at, as a shot must. A muster is offered at a herd within musterRangeM, which is also how far the herd is driven from. Animals led home walk leadGapM apart in a file behind you. throwSeconds is how long the loop is in the air."
+    },
+    "stock": [
+      {
+        "id": "sheep",
+        "perUnit": 1,
+        "form": {
+          "plan": "goat",
+          "length": 1.3,
+          "height": 0.75,
+          "coat": "#E4DACA",
+          "belly": "#D6CCBA",
+          "face": "#3A3028",
+          "legs": "#3A3028"
+        }
+      },
+      {
+        "id": "pig",
+        "perUnit": 1,
+        "form": {
+          "plan": "boar",
+          "length": 1.3,
+          "height": 0.72,
+          "coat": "#D9A894",
+          "belly": "#C99582",
+          "face": "#C99582"
+        }
+      },
+      {
+        "id": "cattle",
+        "perUnit": 1,
+        "form": {
+          "plan": "cattle",
+          "length": 2.1,
+          "height": 1.3,
+          "coat": "#8A5A3A",
+          "belly": "#A57452",
+          "face": "#EFE6D6",
+          "horns": "lyre"
+        }
+      },
+      {
+        "id": "horse",
+        "perUnit": 1,
+        "form": {
+          "plan": "horse",
+          "length": 2.1,
+          "height": 1.45,
+          "coat": "#7A5236",
+          "belly": "#7A5236",
+          "mane": "#2A1F18",
+          "legs": "#2A1F18",
+          "tail": 0.42
+        }
+      },
+      {
+        "id": "chickens",
+        "perUnit": 3,
+        "form": {
+          "plan": "bird",
+          "length": 0.36,
+          "height": 0.32,
+          "coat": "#B5582A",
+          "belly": "#8C3E1E",
+          "beak": "#D9A84A"
+        }
+      }
+    ],
+    "$stockNote": "How a head of LIVESTOCK looks standing in a pasture in the 3D world, through the same body plans the wild animals are drawn on (components.json animalModel). `perUnit` is how many animals one unit of the good is: a coop of chickens is three birds. New stock is drawn as the wild kind it was caught as, in a halter, until it is tame."
   },
   "flora": {
     "$comment": "What grows. The trees, shrubs and weeds of the real Earth, where each one grows, and the two rules that make them matter: a wood grows back from the trees left standing in it, and weeds come up on a town that is left alone. Where a plant grows is read, never typed onto a place: a place's REALM comes off its longitude and latitude (the great biogeographic regions - Old World, North America and so on), its ZONE off its latitude, and a high place counts colder. A species names the realms, zones and ground covers it grows in, and anything that shows a plant picks from the species that match. How a plant is DRAWN is data/components.json world.flora; what one IS is here. The 3D world plants them (docs/js/flora.js); the engine runs the woods and the weeds (docs/js/engine.js), and Book I prints both rules.",

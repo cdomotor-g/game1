@@ -201,7 +201,8 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const W = D.raw.wildlife, wildOf = T.wild;
   const t = T.newTable({ seed: 7, seats: [{ name: 'A', peopleId: 'human', place: 'vale' }] });
   const here = t.wild.vale, town = t.seats[0].town;
-  check('every place is counted in the region its real latitude and longitude falls in', here && here.region === 'greece' && Object.keys(here.kinds).length === 4, here && `${here.region}: ${Object.keys(here.kinds).join(', ')}`);
+  const greece = W.regions.find((r) => r.id === 'greece');
+  check('every place is counted in the region its real latitude and longitude falls in', here && here.region === 'greece' && Object.keys(here.kinds).length === 4 + (greece.feral || []).length, here && `${here.region}: ${Object.keys(here.kinds).join(', ')}`);
   const ground = [...E.startingGround.terrain, ...E.startingGround.waters], k = D.raw.ground.stage.realMetresPerStageMetre;
   const quarry = W.species.filter((x) => W.regions.find((r) => r.id === 'greece').quarry.includes(x.id));
   const sum = quarry.reduce((n, q) => n + (q.density * wildOf.rangeKm2() * wildOf.share(q, ground) * W.count.boost) / k, 0);
@@ -270,5 +271,82 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('the sheet opens on what can be done now and folds the rest under Not yet', /class="js-now"/.test(html) && /<details class="js-later"><summary>Not yet/.test(html));
   check('every job is sorted into one of the four aims', jobs.every((j) => J.AIMS.some((a) => a.id === J.aimOf(D, j))));
 }
+
+{ // caught alive and tamed (data/husbandry.json, P-56): the lasso, the muster, the rope, the pasture's room, new stock fed until tame
+  const HB = D.raw.husbandry, W = D.raw.wildlife;
+  /* a town at the Vale with a pasture, a lasso, grain and hours: the state a player reaches by building and buying, set straight */
+  const fresh = (seed) => {
+    const t = T.newTable({ seed, seats: [{ name: 'A', peopleId: 'human', place: 'vale' }] }), town = t.seats[0].town;
+    town.buildings.push({ uid: 900, id: HB.room.building });
+    town.tools.push({ uid: 901, id: 'lasso', size: 'small', wear: 0, max: 99 });
+    town.effort = 99; town.stock.grain = 40;
+    return { t, town, w: t.wild.vale };
+  };
+  const { t, town, w } = fresh(7);
+  const feral = Object.keys(w.kinds).filter((id) => W.species.find((x) => x.id === id).feral);
+  check('a feral herd is counted apart from the game, and never hunted', feral.length > 0 && feral.every((id) => !w.kinds[id].quarry) && /never hunted/.test(T.act(t, 0, { kind: 'hunt', animal: feral[0] }).lines.join(' ')), feral.join(', '));
+  check('a deer cannot be tamed, and a kind kept wild is never caught', /cannot be tamed/.test(T.act(t, 0, { kind: 'catch', animal: 'roe-deer' }).lines.join(' ')) && /cannot be tamed/.test(T.act(t, 0, { kind: 'catch', animal: 'golden-jackal' }).lines.join(' ')));
+  const lone = E.newGame({ peopleId: 'human' }); lone.effort = 9; lone.buildings.push({ uid: 900, id: 'pasture' }); lone.tools.push({ uid: 901, id: 'lasso', size: 'small', wear: 0, max: 99 });
+  check('a town on its own, with no count, catches nothing', /only where the wild is counted/.test(E.jobs(lone).find((j) => j.recipe.id === HB.catch.lasso).blockers.join(' ')));
+  const bare = T.newTable({ seed: 7, seats: [{ name: 'B', peopleId: 'human', place: 'vale' }] });
+  check('a lasso needs a pasture to bring the animal to', /needs a Pasture/.test(T.act(bare, 0, { kind: 'job', id: HB.catch.lasso }).lines.join(' ')));
+  /* workers catch from what stands above each herd's breeding stock, and pen it at once */
+  let tries = 0, tries0 = Object.fromEntries(Object.entries(w.kinds).map(([id, c]) => [id, c.n]));
+  for (; tries < 40; tries++) { const r = T.act(t, 0, { kind: 'job', id: HB.catch.lasso }); if (!r.ok) break; }
+  const floor = feral.every((id) => w.kinds[id].n === T.wild.breedingStock(w.kinds[id].carry)) && w.n >= T.wild.breedingStock(w.carry);
+  check('workers catch down to each herd\'s breeding stock and no further, and pen what they catch', floor && town.taming.length > 0 && town.led.length === 0, `${tries} tries, ${town.taming.length} penned: ${feral.map((id) => `${id} ${tries0[id]}->${w.kinds[id].n}`).join(', ')}`);
+  /* the catch is the market's roll: two blue against two red and the wildness */
+  let held = 0, thrown = 0;
+  for (let seed = 1; seed <= 300; seed++) { const f = fresh(seed); const r = T.act(f.t, 0, { kind: 'catch', animal: 'feral-horse' }); if (!r.ok || !f.town.lastCatch) continue; thrown++; if (f.town.lastCatch.ok) held++; }
+  const wildness = HB.kinds.find((k) => k.id === 'feral-horse').wildness, faces = HB.catch.dice.faces;
+  let win = 0, all = 0;
+  for (let a = 1; a <= faces; a++) for (let b = 1; b <= faces; b++) for (let c = 1; c <= faces; c++) for (let d = 1; d <= faces; d++) { all++; if (a + b - c - d - wildness >= 0) win++; }
+  check('a catch holds as often as two blue dice beat two red and the wildness', thrown > 250 && Math.abs(held / thrown - win / all) < 0.08, `${held} of ${thrown} held, ${(100 * win / all).toFixed(0)}% expected at wildness ${wildness}`);
+  /* by hand: on the rope, penned, let go, slipped at night */
+  let f = fresh(11), seed = 11;
+  while (!(T.act(f.t, 0, { kind: 'catch', animal: 'feral-horse' }), f.town.lastCatch && f.town.lastCatch.ok)) { seed++; f = fresh(seed); }
+  const n1 = f.w.kinds['feral-horse'].n;
+  check('one caught by hand is on the rope, and off the count', f.town.led.length === 1 && f.town.taming.length === 0 && n1 === f.w.kinds['feral-horse'].carry - 1);
+  const room = E.pastureRoom(f.town);
+  check('penned, it is new stock in the pasture, in the room it was caught into', T.act(f.t, 0, { kind: 'pen' }).ok && f.town.led.length === 0 && f.town.taming.length === 1 && E.pastureRoom(f.town) === room);
+  const g = fresh(seed); T.act(g.t, 0, { kind: 'catch', animal: 'feral-horse' });
+  const l = T.act(g.t, 0, { kind: 'let-go' });
+  check('let go, it goes back to the wild and the count has it again', l.ok && g.town.led.length === 0 && g.w.kinds['feral-horse'].n === g.w.kinds['feral-horse'].carry);
+  const h = fresh(seed); T.act(h.t, 0, { kind: 'catch', animal: 'feral-horse' }); T.act(h.t, 0, { kind: 'pass' });
+  check('one still on the rope at nightfall slips it and goes home', h.town.led.length === 0 && h.town.taming.length === 0 && h.town.log.some((x) => /still on the rope/.test(x.text)));
+  /* fed every night until tame; gentled once a day; hungry, it breaks out */
+  const need = HB.kinds.find((k) => k.id === 'feral-horse').tameNights, grain0 = f.town.stock.grain;
+  const gentle = T.act(f.t, 0, { kind: 'job', id: HB.tame.gentle.recipe }), twice = T.act(f.t, 0, { kind: 'job', id: HB.tame.gentle.recipe });
+  check('gentling makes new stock a night tamer, once a day', gentle.ok && !twice.ok && f.town.taming[0].nights === HB.tame.gentle.adds);
+  let nights = 0;
+  while (f.town.taming.length && nights < 10) { T.act(f.t, 0, { kind: 'pass' }); f.town.effort = 99; nights++; }
+  const ate = grain0 - f.town.stock.grain;
+  check('fed every night after the town eats, new stock is tame after its nights, and is livestock', (f.town.stock.horse || 0) === 1 && nights === need - HB.tame.gentle.adds, `${nights} nights for ${need} with one gentling, horse ${f.town.stock.horse || 0}, grain ${grain0} -> ${f.town.stock.grain}`);
+  const k = fresh(seed); T.act(k.t, 0, { kind: 'catch', animal: 'feral-horse' }); T.act(k.t, 0, { kind: 'pen' });
+  for (const c of D.commodities.filter((x) => x.category === 'food')) k.town.stock[c.id] = 99;
+  for (const f of HB.tame.fodder) k.town.stock[f.commodity] = 0;
+  T.act(k.t, 0, { kind: 'pass' });
+  check('new stock the stockpile cannot feed breaks out, and the count has it back', k.town.taming.length === 0 && k.town.log.some((x) => /went hungry, broke out/.test(x.text)) && k.w.kinds['feral-horse'].n === k.w.kinds['feral-horse'].carry, `${k.w.kinds['feral-horse'].n} of ${k.w.kinds['feral-horse'].carry}`);
+  /* a muster needs a horse, and brings in what the roll, the herd, the breeding stock and the room allow */
+  const m = fresh(3);
+  check('a muster needs a horse to ride round the herd', /no Horse/.test(T.act(m.t, 0, { kind: 'job', id: HB.catch.muster }).lines.join(' ')));
+  m.town.stock.horse = 1;
+  let mustered = null;
+  for (let i = 0; i < 12 && !mustered; i++) { const r = T.act(m.t, 0, { kind: 'muster', animal: 'feral-cattle' }); if (!r.ok) break; if (m.town.lastCatch.ok) mustered = m.town.lastCatch; }
+  const cattle = W.species.find((x) => x.id === 'feral-cattle');
+  check('a muster brings in 1 + the net head, within the herd, the breeding stock and the room', mustered && mustered.n === Math.max(1, Math.min(1 + mustered.net * HB.catch.headPerNet, cattle.herd[1], m.w.kinds['feral-cattle'].carry - T.wild.breedingStock(m.w.kinds['feral-cattle'].carry), E.pastureRoom(m.town) + mustered.n)) && m.town.led.length === mustered.n, mustered ? `net ${mustered.net}: ${mustered.n} head` : 'no muster held in 12 tries');
+  /* breeding stops at the pasture's room, Graze Livestock's own "up to the pasture's livestock slots" */
+  const b = fresh(5), slots = D.byId.building.get(HB.room.building).livestockSlots;
+  b.town.stock.sheep = slots;
+  check('a full pasture breeds nothing', /pasture is full/.test(E.jobs(b.town).find((j) => j.recipe.id === 'graze-livestock').blockers.join(' ')));
+  b.town.stock.sheep = slots - 1;
+  check('a pasture with room breeds up to it', E.jobs(b.town).find((j) => j.recipe.id === 'graze-livestock').runnable);
+  /* the same seed and the same moves give the same catch, move for move */
+  const play = () => { const x = fresh(21); const moves = [{ kind: 'catch', animal: 'feral-horse' }, { kind: 'job', id: HB.catch.lasso }, { kind: 'pen' }, { kind: 'pass' }, { kind: 'catch', animal: 'feral-cattle' }]; for (const a of moves) T.act(x.t, 0, a); return JSON.stringify([x.town.taming, x.town.led, x.w, x.town.stock.grain]); };
+  check('a catch replays: the same seed and moves catch the same animals', play() === play());
+  const plans = Object.keys(D.raw.components.animalModel.plans);
+  check('every head of livestock has a look in a pen, on a plan the kit has', D.commodities.filter((c) => c.category === 'livestock').every((c) => (HB.stock.find((x) => x.id === c.id) || {}).form && plans.includes(HB.stock.find((x) => x.id === c.id).form.plan)));
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

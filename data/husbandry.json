@@ -1,0 +1,56 @@
+{
+  "$comment": "Catching wild animals alive and taming them: the lasso, the muster, the pasture's room, the new stock fed and gentled night by night until it is livestock. WHICH animals live at a place, and how many, is data/wildlife.json and is not repeated here: a kind that can be caught is one named in `kinds` below, and it is caught from that place's count (Table.wild) under the same respect a hunt keeps - only above the breeding stock, never a young animal or a mother away from her young. A mouflon or a wild boar is quarry, so a catch takes it from the place's GAME (Law 6.3.3.1.2A) exactly as a hunt would; a feral horse or feral cattle is counted apart (wildlife.json species[].feral, regions[].feral) and is never hunted, only caught. What a kind BECOMES is a livestock commodity (data/commodities.json), and from the night it is tame it is that good - bred at Graze Livestock, sheared, milked, butchered and sold at any market like any other head. Played by the digital twin (docs/js/engine.js and docs/js/table.js) and by hand in the 3D world (docs/js/wildlife.js); a PROPOSAL for the printed game (Addendum I, P-56).",
+  "version": "0.1.0",
+  "kinds": [
+    { "id": "mouflon", "name": "Mouflon", "becomes": "sheep", "wildness": 2, "tameNights": 3,
+      "note": "The mouflon of Corsica, Sardinia and Cyprus is the first sheep of the Neolithic gone wild again, eight thousand years ago. It comes back to the fold faster than it left." },
+    { "id": "wild-boar", "name": "Wild boar", "becomes": "pig", "wildness": 3, "tameNights": 4,
+      "note": "Every pig in the world was a wild boar once, tamed more than once and in more than one place. A boar is strong, quick and short-tempered on a rope, and the slowest of the four to settle." },
+    { "id": "feral-horse", "name": "Feral horse", "becomes": "horse", "wildness": 1, "tameNights": 3,
+      "note": "A feral horse is a domestic horse's grandchild: it has never been handled, but its blood remembers. The easiest of the four to rope, and the one that lets you muster the rest." },
+    { "id": "feral-cattle", "name": "Feral cattle", "becomes": "cattle", "wildness": 2, "tameNights": 2,
+      "note": "Cattle that have lived out for a few generations, with the long horns and the short temper that brings. Once penned and fed they settle quickly: their grandmothers were milked." }
+  ],
+  "$kindsNote": "`becomes` is the livestock commodity a tamed head turns into. `wildness` is what the animal adds to the red dice when it is caught: higher is harder to hold. `tameNights` is how many nights it must be fed in the pasture (or gentled, below) before it is tame. A kind not listed here is never caught alive - a deer or a gazelle has never been domesticated, and a lynx or a wolf is kept wild.",
+  "catch": {
+    "dice": { "blue": 2, "red": 2, "faces": 6 },
+    "lasso": "lasso-animal",
+    "muster": "muster-herd",
+    "headPerNet": 1,
+    "$note": "A CATCH is one roll and it is the market's and the battle's: two BLUE dice for you, two RED dice and the kind's `wildness` against you; take the red total from the blue, the same subtraction a market roll and a battle make (pricing.json, rules.json conflict.battle). Nought or better and the animal is held; worse and it is away, the hours spent, the rope worn. LASSO (`lasso`, a lasso, at a town with a pasture) ropes ONE animal. MUSTER (`muster`, a lasso and a horse to ride, at a town with a pasture) drives a whole herd: it brings in 1 + the net head, `headPerNet` a point - never more than the kind's largest herd (wildlife.json species[].herd), than stands above the breeding stock, or than the pasture has room for. A worker who catches brings the animal straight home and pens it. One caught by hand in the 3D world is led home on the rope and penned at the pasture (Table move `pen`); one still on the rope at nightfall slips it and goes back to the wild, and the count gets it back."
+  },
+  "tame": {
+    "fodder": [{ "commodity": "grain", "qty": 1 }],
+    "gentle": { "recipe": "gentle-stock", "adds": 1 },
+    "$note": "NEW STOCK is an animal penned and not yet tame. At every Feeding, after the town has eaten, each head of new stock eats its `fodder` out of the stockpile and is a night tamer; one the stockpile cannot feed breaks out of the pasture that night and goes back to the wild, and the count gets it back. GENTLE THE NEW STOCK (`gentle.recipe`), once a day at the pasture, is an hour spent handling them: every head of new stock is `gentle.adds` night tamer at once. When a head has been tamed for its kind's `tameNights` it is livestock - its `becomes` commodity, in the stockpile, in the pasture's room, and the town's to breed, use or sell."
+  },
+  "room": {
+    "building": "pasture",
+    "$note": "A pasture holds as many head as its own `livestockSlots` (data/buildings.json), and every pasture a town owns adds its slots. Everything in a pasture takes a slot: every head of livestock held (a coop of chickens is one), every head of new stock, every animal on the rope on its way there, and the young a Graze Livestock is still raising. Nothing is caught or bred past the room - Graze Livestock's own words, 'up to the pasture's livestock slots', which the twin now keeps - but a head bought at a market is never refused: a town that buys more than it can pen has a full pasture, and breeds nothing until it has room again."
+  },
+  "code": {
+    "$comment": "What the 3D world holds a herder to, by hand, as the hunter's code (wildlife.json respect) holds a hunter. None of it is a number a rule reads except where the rule above already says it.",
+    "rules": [
+      { "id": "only-the-tameable", "text": "Rope only a kind that can be tamed. A deer, a gazelle and every kind kept wild are let be." },
+      { "id": "no-young", "text": "Never rope a young animal, nor a mother away from her young: muster the herd whole, or leave her be." },
+      { "id": "breeding-stock", "text": "Take nothing from below the breeding stock, alive any more than dead." },
+      { "id": "pen-by-night", "text": "An animal on the rope is penned before nightfall, or it is let go." },
+      { "id": "feed-every-night", "text": "New stock is fed every night it is in the pasture. One that goes hungry is let go, and goes home." },
+      { "id": "room", "text": "Catch no more than the pasture has room for." }
+    ],
+    "lassoRangeM": 11,
+    "lassoCloseM": 2.5,
+    "musterRangeM": 24,
+    "leadGapM": 2.4,
+    "throwSeconds": 0.55,
+    "$note": "lassoRangeM is as far as a loop is thrown, and lassoCloseM nearer than which an animal shies and the throw is not offered; an animal must stand still (wildlife.json respect.stillSeconds) to be thrown at, as a shot must. A muster is offered at a herd within musterRangeM, which is also how far the herd is driven from. Animals led home walk leadGapM apart in a file behind you. throwSeconds is how long the loop is in the air."
+  },
+  "stock": [
+    { "id": "sheep", "perUnit": 1, "form": { "plan": "goat", "length": 1.3, "height": 0.75, "coat": "#E4DACA", "belly": "#D6CCBA", "face": "#3A3028", "legs": "#3A3028" } },
+    { "id": "pig", "perUnit": 1, "form": { "plan": "boar", "length": 1.3, "height": 0.72, "coat": "#D9A894", "belly": "#C99582", "face": "#C99582" } },
+    { "id": "cattle", "perUnit": 1, "form": { "plan": "cattle", "length": 2.1, "height": 1.3, "coat": "#8A5A3A", "belly": "#A57452", "face": "#EFE6D6", "horns": "lyre" } },
+    { "id": "horse", "perUnit": 1, "form": { "plan": "horse", "length": 2.1, "height": 1.45, "coat": "#7A5236", "belly": "#7A5236", "mane": "#2A1F18", "legs": "#2A1F18", "tail": 0.42 } },
+    { "id": "chickens", "perUnit": 3, "form": { "plan": "bird", "length": 0.36, "height": 0.32, "coat": "#B5582A", "belly": "#8C3E1E", "beak": "#D9A84A" } }
+  ],
+  "$stockNote": "How a head of LIVESTOCK looks standing in a pasture in the 3D world, through the same body plans the wild animals are drawn on (components.json animalModel). `perUnit` is how many animals one unit of the good is: a coop of chickens is three birds. New stock is drawn as the wild kind it was caught as, in a halter, until it is tame."
+}

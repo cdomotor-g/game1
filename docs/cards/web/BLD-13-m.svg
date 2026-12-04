@@ -45,8 +45,9 @@
     <text x="50" y="526" font-size="18" >Stands on grassland, hills or tundra.</text>
     <text x="50" y="548" font-size="18" >Holds 6 animals.</text>
     <text x="50" y="570" font-size="18" >Work here: Graze Livestock, Collect Eggs,</text>
-    <text x="50" y="592" font-size="18" >Shear Sheep, Milk Cattle.</text>
-    <text x="50" y="614" font-size="18" >Its tile is a rhombus — four cells.</text>
+    <text x="50" y="592" font-size="18" >Shear Sheep, Milk Cattle, Lasso an Animal,</text>
+    <text x="50" y="614" font-size="18" >Muster a Herd, Gentle the New Stock.</text>
+    <text x="50" y="636" font-size="18" >Its tile is a rhombus — four cells.</text>
   </g>
   <path d="M 433.5,168.8 V 702" stroke="#1A1714" stroke-width="1.2"/>
   <g transform="translate(460.71 702) rotate(-90)" font-style="italic" fill="#3D3630">
