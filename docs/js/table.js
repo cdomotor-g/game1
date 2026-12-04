@@ -1114,9 +1114,12 @@
     if (t.heroes) global.Heroes.beforeFeeding(t);
     for (const s of awake) E.feedingPhase(s.town);
     if (t.heroes) global.Heroes.night(t, (seat, kind, text) => gap(t, seat, kind, text));
+    /* every line's dice are kept for the night just rolled, so the 3D world can show them landing (docs/js/townlife.js) */
+    t.marketRolls = {};
     for (const place of Object.keys(t.markets)) {
       const roller = { market: t.markets[place], rng: t.rng, stock: {}, log: [], round: t.round };
       E.rollMarket(roller);
+      t.marketRolls[place] = { round: t.round, lines: roller.rolls || [] };
       for (const l of roller.log) note(t, l.text);
     }
     /* Weeds come up on a town nobody tended today (data/flora.json weeds): away with no move made, or quiet. */

@@ -1,0 +1,891 @@
+/*
+ * game1 town life - the town seen working (Good to great 2.1, 2.5, 2.6;
+ * stream Living Town). Beside docs/js/world.js, which mounts it.
+ *
+ * NOTHING HERE IS A RULE, AND NOTHING HERE DECIDES ANYTHING. The table
+ * (docs/js/table.js) has settled every move before this file hears of it;
+ * this file shows what it settled:
+ *
+ *   - PEOPLE. Your workers, one figure for every worker at home, built the way
+ *     an animal is (docs/js/wildlife.js): low boxes and cones from a body plan
+ *     (components.json personModel) and the people's own body (peoples.json
+ *     form), in the people's own colour (palette.json peoples). When the table
+ *     spends hours on a job, the hours are taken off the workers' own dice in
+ *     turn - the die a worker rolled is the hours that worker has - and those
+ *     workers walk to where the job is done and are seen doing it, with the
+ *     hours they have left over their heads. A town short of tonight's food,
+ *     or with unrest, stands about slumped; at the riot line it shakes a fist.
+ *     Your trader and the other players are people too, wearing their
+ *     people's colour as a cloak.
+ *   - PILES. The town's stock in piles round the middle of its hex, one piece
+ *     for every unit held: they grow and shrink with the stockpile.
+ *   - A SITE going up in stages inside its scaffolding, and a SOWN CROP grown
+ *     to the share of its rounds gone.
+ *   - A POP and a SOUND where a move was made: the goods it gave, the coin a
+ *     sale made.
+ *   - THE DICE. The labour dice each morning and the market dice at night,
+ *     tumbling in a tray and landing on the faces the table rolled. The seed
+ *     decides; the tumble only shows it.
+ *
+ *   TownLife.person(THREE, opts)         one person as a model, facing +z
+ *   TownLife.animate(group, state, dt)   walk, work, slump, carry
+ *   TownLife.crew(THREE, parent, opts)   a town's workers: .sync(), .did(), .update()
+ *   TownLife.piles(THREE, town, at)      a town's stock as piles
+ *   TownLife.field(THREE, crop)          a sown crop as a bed of plants
+ *   TownLife.scaffold(THREE, box, frac)  the poles round a building going up
+ *   TownLife.pop(THREE, parent, text, at, good)
+ *   TownLife.tray(THREE)                 the dice tray: .morning(), .night(), .render()
+ *   TownLife.allocate(hours, used, h)    which workers' hours a job took (pure)
+ *   TownLife.motionOf(action)            how a move is seen done (pure)
+ */
+(function (global) {
+  'use strict';
+
+  const D = () => global.GameData;
+  const raw = () => D().raw;
+  const PM = () => raw().components.personModel;
+  const TL = () => raw().components.townLife;
+
+  /** A colour from a palette path ('inks.slate', 'ink.tints.70', 'paper.foxing') or a hex. */
+  function paint(path) {
+    if (!path) return '#888888';
+    if (path[0] === '#') return path;
+    let o = raw().palette;
+    for (const k of String(path).split('.')) o = o && o[k];
+    return (o && (o.hex || o.wash)) || '#888888';
+  }
+
+  /* ------------------------------------------------------------ pure: what a move took, and how it is seen */
+
+  /**
+   * Which workers' hours a job of `h` hours took: from the first worker with
+   * hours left, then the next. `hours` is each worker's die, `used` what each
+   * has spent already today (changed in place). Returns [{ k, h }].
+   */
+  function allocate(hours, used, h) {
+    const out = [];
+    let left = h;
+    for (let k = 0; k < hours.length && left > 1e-9; k++) {
+      const free = Math.max(0, hours[k] - used[k]);
+      if (free <= 0) continue;
+      const take = Math.min(free, left);
+      used[k] += take; left -= take;
+      out.push({ k, h: take });
+    }
+    /* hours the dice do not cover (a flat bonus, a card) still came from someone: the first worker */
+    if (left > 1e-9 && hours.length) { used[0] += left; if (out[0] && out[0].k === 0) out[0].h += left; else out.unshift({ k: 0, h: left }); }
+    return out;
+  }
+
+  /** How a move is seen done: its tool's motion, else its recipe category's, else the move's own (components.json personModel). */
+  function motionOf(action) {
+    const pm = PM();
+    if (!action) return 'build';
+    if (action.kind === 'job') {
+      const r = D().byId.recipe.get(action.id);
+      const tool = r && r.tool && D().byId.tool && D().byId.tool.get(r.tool);
+      if (tool && tool.motion) return tool.motion;
+      return (r && pm.categoryMotion[r.category]) || 'craft';
+    }
+    return pm.actionMotion[action.kind] || 'build';
+  }
+
+  /* ------------------------------------------------------------ drawing a person */
+
+  const mats = new Map();
+  function mat(THREE, hex) {
+    if (!mats.has(hex)) mats.set(hex, new THREE.MeshLambertMaterial({ color: hex, flatShading: true }));
+    return mats.get(hex);
+  }
+  const geos = new Map();
+  function boxGeo(THREE, w, h, d) {
+    const key = `b${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}`;
+    if (!geos.has(key)) geos.set(key, new THREE.BoxGeometry(Math.max(0.005, w), Math.max(0.005, h), Math.max(0.005, d)));
+    return geos.get(key);
+  }
+  const box = (THREE, w, h, d, hex) => new THREE.Mesh(boxGeo(THREE, w, h, d), mat(THREE, hex));
+  function cone(THREE, r, h, hex, sides) { return new THREE.Mesh(new THREE.ConeGeometry(Math.max(0.004, r), Math.max(0.01, h), sides || 6), mat(THREE, hex)); }
+  function rod(THREE, r, h, hex) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 6), mat(THREE, hex)); }
+
+  /** What is held in the right hand: drawn from a few parts, never downloaded. Hangs from the hand; its haft points forward. */
+  function heldThing(THREE, what, H) {
+    const g = new THREE.Group();
+    const wood = paint('ink.tints.55'), iron = paint('ink.tints.70'), s = H / 1.7;
+    if (what === 'axe' || what === 'hammer' || what === 'spade' || what === 'blade') {
+      const len = (what === 'blade' ? 0.28 : what === 'hammer' ? 0.42 : 0.8) * s;
+      const haft = rod(THREE, 0.018 * s, len, wood); haft.rotation.x = Math.PI / 2; haft.position.z = len / 2 - 0.05 * s; g.add(haft);
+      let head;
+      if (what === 'axe') { head = box(THREE, 0.03 * s, 0.16 * s, 0.11 * s, iron); head.position.set(0, -0.05 * s, len - 0.08 * s); }
+      else if (what === 'hammer') { head = box(THREE, 0.06 * s, 0.06 * s, 0.13 * s, iron); head.rotation.x = Math.PI / 2; head.position.set(0, 0, len - 0.03 * s); }
+      else if (what === 'spade') { head = box(THREE, 0.17 * s, 0.02 * s, 0.2 * s, iron); head.position.set(0, 0, len + 0.06 * s); }
+      else { head = box(THREE, 0.012 * s, 0.035 * s, 0.2 * s, paint('ink.tints.25')); head.position.set(0, 0, len + 0.08 * s); }
+      g.add(head);
+    }
+    return g;
+  }
+
+  /**
+   * One person as a model, facing +z, standing on y = 0.
+   * opts: { people: id, role: 'worker' | 'leader', seed }
+   * userData.person holds the parts that move.
+   */
+  function person(THREE, opts) {
+    const pm = PM(), P = pm.plan, o = opts || {};
+    const ppl = D().byId.people.get(o.people) || D().peoples[0];
+    const f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };
+    const H = f.height, b = pm.builds[f.build] || 1;
+    const C = pm.clothes, own = paint(`peoples.${ppl.id}`);
+    const leader = o.role === 'leader';
+    const tunic = leader ? paint('paper.foxing') : own, trousers = paint(C.trousers), boots = f.barefoot ? f.skin : paint(C.boots);
+    /* a little difference between workers, the same every time: a lighter or darker tunic */
+    const g = new THREE.Group();
+    const legH = P.legs * H, hipH = P.hips * H, torH = P.torso * H, neckH = P.neck * H, headH = P.head * H;
+    const limb = P.limb * H * Math.sqrt(b), shW = P.shoulders * H * b, hipW = P.hipWidth * H * b, dep = P.depth * H * b;
+    /* legs from the hips */
+    const legs = [];
+    for (const sx of [-1, 1]) {
+      const hip = new THREE.Group(); hip.position.set(sx * hipW * 0.28, legH, 0);
+      const leg = box(THREE, limb * 1.1, legH - P.foot[0] * H, limb * 1.15, trousers); leg.position.y = -(legH - P.foot[0] * H) / 2; hip.add(leg);
+      const foot = box(THREE, limb * 1.15, P.foot[0] * H, P.foot[1] * H, boots); foot.position.set(0, -legH + P.foot[0] * H / 2, P.foot[1] * H * 0.25); hip.add(foot);
+      g.add(hip); legs.push(hip);
+    }
+    const hips = box(THREE, hipW, hipH, dep * 0.9, trousers); hips.position.y = legH + hipH / 2; g.add(hips);
+    /* the torso pivots at the waist, so a worker can stoop */
+    const torso = new THREE.Group(); torso.position.y = legH + hipH; g.add(torso);
+    const chest = box(THREE, shW * 0.92, torH, dep, tunic); chest.position.y = torH / 2; torso.add(chest);
+    const skirt = box(THREE, hipW * 1.12, hipH * 1.6, dep * 1.05, tunic); skirt.position.y = -hipH * 0.4; torso.add(skirt);
+    if (leader) {
+      const cloak = box(THREE, shW * 1.02, torH + legH * 0.55, dep * 0.25, own); cloak.position.set(0, torH - (torH + legH * 0.55) / 2, -dep * 0.6); torso.add(cloak);
+      const collar = box(THREE, shW * 1.04, torH * 0.12, dep * 1.15, own); collar.position.y = torH * 0.96; torso.add(collar);
+    }
+    /* arms from the shoulders */
+    const arms = [];
+    for (const sx of [-1, 1]) {
+      const sh = new THREE.Group(); sh.position.set(sx * (shW / 2 + limb * 0.15), torH * 0.93, 0);
+      const armL = P.arm * H;
+      const arm = box(THREE, limb, armL - P.hand * H, limb * 1.05, tunic); arm.position.y = -(armL - P.hand * H) / 2; sh.add(arm);
+      const hand = box(THREE, limb * 0.95, P.hand * H, limb * 0.95, f.skin); hand.position.y = -armL + P.hand * H / 2; sh.add(hand);
+      const grip = new THREE.Group(); grip.position.y = -armL + P.hand * H * 0.4; sh.add(grip);
+      sh.userData.grip = grip;
+      torso.add(sh); arms.push(sh);
+    }
+    /* the head on its neck */
+    const head = new THREE.Group(); head.position.y = torH + neckH; torso.add(head);
+    const neck = box(THREE, limb * 1.1, neckH * 1.4, limb * 1.1, f.skin); neck.position.y = -neckH * 0.4; head.add(neck);
+    const hw = headH * 0.78 * Math.sqrt(b), hd = headH * 0.86;
+    const face = box(THREE, hw, headH, hd, f.skin); face.position.y = headH / 2; head.add(face);
+    const hair = box(THREE, hw * 1.06, headH * 0.32, hd * 1.06, f.hair); hair.position.set(0, headH * 0.9, -hd * 0.03); head.add(hair);
+    const back = box(THREE, hw * 1.06, headH * 0.7, hd * 0.3, f.hair); back.position.set(0, headH * 0.6, -hd * 0.42); head.add(back);
+    if (f.beard) { const bd = box(THREE, hw * 0.9, headH * 0.6, hd * 0.35, f.hair); bd.position.set(0, headH * 0.08, hd * 0.42); head.add(bd); }
+    if (f.ears === 'pointed') for (const sx of [-1, 1]) { const e = cone(THREE, headH * 0.08, headH * 0.42, f.skin, 4); e.position.set(sx * hw * 0.62, headH * 0.68, 0); e.rotation.z = -sx * 1.05; head.add(e); }
+    if (f.tusks) for (const sx of [-1, 1]) { const t = cone(THREE, headH * 0.035, headH * 0.18, paint('paper.tallow'), 4); t.position.set(sx * hw * 0.25, headH * 0.22, hd * 0.5); head.add(t); }
+    /* eyes: two dots of soot, so a figure has a front */
+    for (const sx of [-1, 1]) { const e = box(THREE, hw * 0.12, headH * 0.08, 0.01, paint('ink.soot')); e.position.set(sx * hw * 0.22, headH * 0.58, hd / 2 + 0.003); head.add(e); }
+    if (leader) {
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(hw * 0.95, hw * 0.95, headH * 0.06, 10), mat(THREE, paint(C.hat))); brim.position.y = headH * 1.02; head.add(brim);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(hw * 0.45, hw * 0.55, headH * 0.45, 8), mat(THREE, paint(C.hat))); crown.position.y = headH * 1.25; head.add(crown);
+    }
+    g.userData.person = { legs, arms, torso, head, H, legH, held: null, heldWhat: null, phase: (o.seed || 0) * 1.7, beat: (o.seed || 0) * 0.37 };
+    g.traverse((m) => { if (m.isMesh) m.userData.person = true; });
+    return g;
+  }
+
+  /** Put `what` in a person's right hand (null for nothing): a tool, or a load held in both arms. */
+  function hold(THREE, g, what, loadHex) {
+    const p = g.userData.person;
+    if (p.heldWhat === what && p.loadHex === loadHex) return;
+    if (p.held) { p.held.parent.remove(p.held); p.held = null; }
+    p.heldWhat = what; p.loadHex = loadHex;
+    if (!what) return;
+    if (what === 'load') {
+      const s = p.H / 1.7, l = box(THREE, 0.42 * s, 0.3 * s, 0.32 * s, loadHex || paint('categories.container'));
+      l.position.set(0, 0.3 * s, 0.3 * s);
+      p.torso.add(l); p.held = l;
+      return;
+    }
+    const t = heldThing(THREE, what, p.H);
+    p.arms[1].userData.grip.add(t); p.held = t;
+  }
+
+  const ease = (x) => x * x * (3 - 2 * x);
+  /**
+   * Move a person one frame. state: { walking, speed, motion, mood ('ok' | 'slump' | 'riot'), carry }.
+   * Walking swings the legs and arms; a motion swings the arms through its
+   * beat and bends the back; slumped, the arms fold and the head hangs.
+   */
+  function animate(g, st, dt) {
+    const p = g.userData.person, pm = PM(), G = pm.gait, rad = Math.PI / 180;
+    const [legL, legR] = p.legs, [armL, armR] = p.arms;
+    let swing = 0;
+    if (st.walking) {
+      p.phase += (dt * (st.speed || G.walkSpeed) / G.strideM) * Math.PI;
+      swing = Math.sin(p.phase) * G.swingDeg * rad;
+    } else p.phase = 0;
+    legL.rotation.x = swing; legR.rotation.x = -swing;
+    g.userData.bob = st.walking ? Math.abs(Math.sin(p.phase)) * G.bobM : 0;
+    let lean = 0, headDip = 0, aL = -swing * 0.8, aR = swing * 0.8, zL = 0, zR = 0;
+    const m = st.motion && pm.motions[st.motion];
+    if (st.carry || (m && st.motion === 'carry')) { aL = aR = -80 * rad; zL = zR = 0; lean = -4 * rad; }
+    else if (m && !st.walking) {
+      p.beat += dt / Math.max(0.2, m.beatS);
+      const c = p.beat % 1;
+      /* up slowly, down quickly: the work is in the stroke */
+      const s = c < 0.7 ? ease(c / 0.7) : 1 - ease((c - 0.7) / 0.3);
+      const a = -(m.strike + (m.lift - m.strike) * s) * rad;
+      lean = (m.stoop || 0) * rad * (0.6 + 0.4 * (1 - s));
+      aR = a;
+      const twoHands = m.held === 'axe' || m.held === 'spade' || st.motion === 'tend' || st.motion === 'craft';
+      aL = twoHands ? a : -20 * rad;
+      zL = twoHands ? -0.18 : 0; zR = twoHands ? 0.18 : 0;
+      headDip = 12 * rad;
+    } else if (!st.walking && st.mood === 'slump') {
+      aL = aR = -62 * rad; zL = -0.9; zR = 0.9; lean = pm.mood.slumpDeg * rad * 0.5; headDip = pm.mood.slumpDeg * rad * 1.4;
+    } else if (!st.walking && st.mood === 'riot') {
+      p.beat += dt * 3;
+      aR = -165 * rad + Math.sin(p.beat * 6) * pm.mood.riotShake * 0.4; aL = -20 * rad; lean = -6 * rad;
+    }
+    armL.rotation.x = aL; armR.rotation.x = aR; armL.rotation.z = zL; armR.rotation.z = zR;
+    p.torso.rotation.x = lean; p.head.rotation.x = headDip;
+  }
+
+  /** A word over a head or a pile: a sprite, so it always faces you. */
+  function tag(THREE, text, widthM, heightM, opts) {
+    const o = opts || {};
+    const c = (typeof document !== 'undefined') ? document.createElement('canvas') : null;
+    if (!c) return new THREE.Group();
+    c.width = 256; c.height = Math.round(256 * heightM / widthM);
+    const g = c.getContext('2d');
+    const bg = o.bg || paint('paper.tallow'), ink = o.ink || paint('ink.soot');
+    g.fillStyle = bg; g.globalAlpha = o.alpha == null ? 0.9 : o.alpha;
+    const r = c.height / 2; g.beginPath(); g.moveTo(r, 0); g.lineTo(c.width - r, 0); g.arc(c.width - r, r, r, -Math.PI / 2, Math.PI / 2); g.lineTo(r, c.height); g.arc(r, r, r, Math.PI / 2, Math.PI * 1.5); g.fill();
+    g.globalAlpha = 1; g.fillStyle = ink; g.font = `600 ${Math.round(c.height * 0.62)}px Georgia, "Times New Roman", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, c.width / 2, c.height / 2 + 1, c.width - r);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
+    s.scale.set(widthM, heightM, 1);
+    s.userData.text = text;
+    return s;
+  }
+
+  /* ------------------------------------------------------------ sounds: made in the page, quiet, and only when the reader keeps sounds on */
+
+  let actx = null;
+  function sound(kind) {
+    const L = global.Looks;
+    if (!L || (L.soundOn && !L.soundOn())) return;
+    try {
+      actx = actx || new (global.AudioContext || global.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime;
+      const ping = (f0, f1, at, dur, type, vol) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur);
+        g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + at); o.stop(t0 + at + dur + 0.02);
+      };
+      if (kind === 'coin') { ping(2600, 2500, 0, 0.18, 'triangle', 0.05); ping(3300, 3200, 0.07, 0.22, 'triangle', 0.04); }
+      else if (kind === 'job') { ping(180, 90, 0, 0.12, 'sine', 0.12); ping(900, 700, 0.01, 0.05, 'triangle', 0.03); }
+      else if (kind === 'dice') { for (let k = 0; k < 4; k++) ping(1200 + k * 230, 900, k * 0.07, 0.04, 'square', 0.015); }
+    } catch (e) { /* no sound on this machine */ }
+  }
+
+  /* ------------------------------------------------------------ the pop */
+
+  /** The mark a move leaves where it was made: words that rise and fade. */
+  function pop(THREE, parent, text, at, good) {
+    const P = TL().pop;
+    const s = tag(THREE, text, Math.max(1.6, text.length * 0.2), 0.42, { bg: good ? paint('paper.tallow') : paint('semantic.bad'), ink: good ? paint('ink.soot') : paint('paper.tallow') });
+    s.position.set(at.x, at.y + 2.2, at.z);
+    s.userData.pop = { t: 0, y0: at.y + 2.2, P };
+    parent.add(s);
+    return s;
+  }
+  function stepPops(parent, dt) {
+    for (const s of [...parent.children]) {
+      const u = s.userData.pop; if (!u) continue;
+      u.t += dt;
+      const k = u.t / u.P.seconds;
+      s.position.y = u.y0 + u.P.riseM * ease(Math.min(1, k));
+      const sc = k < 0.15 ? 0.6 + (k / 0.15) * 0.5 : 1.1 - Math.min(0.1, (k - 0.15));
+      s.scale.set(s.userData.w0 || (s.userData.w0 = s.scale.x), s.scale.y, 1);
+      s.scale.x = s.userData.w0 * sc; s.scale.y = (s.userData.h0 || (s.userData.h0 = s.scale.y)) * sc;
+      s.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
+      if (k >= 1) { parent.remove(s); s.material.map.dispose(); s.material.dispose(); }
+    }
+  }
+
+  /* ------------------------------------------------------------ piles */
+
+  /** The shape a good's stock is drawn as: its own (commodities.json pile), else its unit's (townLife.piles.units). */
+  const pileShape = (c) => c.pile || TL().piles.units[c.unit] || 'crates';
+  const darker = (THREE, hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+
+  /** One good's pile: one piece a unit, up to maxUnits, then higher. Returns { group, topM }. */
+  function pileOf(THREE, c, n) {
+    const P = TL().piles, g = new THREE.Group();
+    const wash = paint(`categories.${c.category}`), shape = pileShape(c);
+    const pieces = Math.min(n, P.maxUnits), extra = n > P.maxUnits ? Math.cbrt(n / P.maxUnits) : 1;
+    const u = P.perUnitM;
+    let top = 0;
+    const put = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); top = Math.max(top, y); };
+    const grid = (cols, w, d, h, make) => {
+      for (let i = 0; i < pieces; i++) {
+        const layer = Math.floor(i / (cols * cols)), j = i % (cols * cols), cx = j % cols, cz = Math.floor(j / cols);
+        put(make(i), (cx - (cols - 1) / 2) * w, h / 2 + layer * h, (cz - (cols - 1) / 2) * d);
+      }
+    };
+    if (shape === 'heap') {
+      const r = u * 1.1 * Math.cbrt(n), h = r * 0.75;
+      const m = cone(THREE, r, h, wash, 9); put(m, 0, h / 2, 0); top = h;
+    } else if (shape === 'logs') {
+      const bark = paint('ink.tints.70'), len = u * 3.2, r = u * 0.3;
+      let row = 0, i = 0;
+      while (i < pieces) {
+        const inRow = Math.max(1, 5 - row);
+        for (let k = 0; k < inRow && i < pieces; k++, i++) {
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 7), [mat(THREE, bark), mat(THREE, paint('categories.food')), mat(THREE, paint('categories.food'))]);
+          m.rotation.z = Math.PI / 2;
+          put(m, 0, r + row * r * 1.75, (k - (inRow - 1) / 2) * r * 2.05);
+        }
+        row++;
+      }
+    } else if (shape === 'blocks') grid(3, u * 1.1, u * 0.8, u * 0.7, () => box(THREE, u * 1.05, u * 0.68, u * 0.75, wash));
+    else if (shape === 'sacks') grid(3, u * 1.0, u * 0.9, u * 0.7, (i) => { const m = box(THREE, u * 0.9, u * 0.72, u * 0.75, i % 2 ? wash : darker(THREE, wash, 0.9)); m.rotation.y = (i % 3) * 0.2; return m; });
+    else if (shape === 'barrels') grid(3, u * 1.25, u * 1.25, u * 1.4, (i) => new THREE.Mesh(new THREE.CylinderGeometry(u * 0.55, u * 0.6, u * 1.35, 9), mat(THREE, i % 2 ? wash : darker(THREE, wash, 0.88))));
+    else if (shape === 'bundles') grid(2, u * 2.4, u * 0.9, u * 0.6, () => box(THREE, u * 2.3, u * 0.55, u * 0.6, wash));
+    else if (shape === 'bars') grid(3, u * 0.8, u * 0.4, u * 0.22, (i) => { const m = box(THREE, u * 0.75, u * 0.2, u * 0.32, wash); m.rotation.y = Math.floor(i / 9) % 2 ? Math.PI / 2 : 0; return m; });
+    else if (shape === 'coils') grid(2, u * 1.4, u * 1.4, u * 0.36, () => { const m = new THREE.Mesh(new THREE.TorusGeometry(u * 0.5, u * 0.17, 5, 10), mat(THREE, wash)); m.rotation.x = Math.PI / 2; return m; });
+    else if (shape === 'rolls') grid(3, u * 0.75, u * 2.0, u * 0.7, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(u * 0.33, u * 0.33, u * 1.8, 7), mat(THREE, wash)); m.rotation.x = Math.PI / 2; return m; });
+    else if (shape === 'baskets') grid(3, u * 1.2, u * 1.2, u * 0.8, () => new THREE.Mesh(new THREE.CylinderGeometry(u * 0.55, u * 0.42, u * 0.75, 9), mat(THREE, paint('categories.container'))));
+    else if (shape === 'wheels') grid(3, u * 1.2, u * 1.2, u * 0.34, () => new THREE.Mesh(new THREE.CylinderGeometry(u * 0.55, u * 0.55, u * 0.32, 10), mat(THREE, wash)));
+    else if (shape === 'jars') grid(4, u * 0.7, u * 0.7, u * 0.7, () => new THREE.Mesh(new THREE.CylinderGeometry(u * 0.22, u * 0.3, u * 0.65, 8), mat(THREE, wash)));
+    else if (shape === 'pen') {
+      const side = u * (3 + Math.sqrt(pieces) * 1.6), post = paint('ink.tints.55');
+      for (let k = 0; k < 4; k++) {
+        const rail = box(THREE, side, u * 0.12, u * 0.12, post); const a = (k * Math.PI) / 2;
+        rail.position.set(Math.sin(a) * side / 2, u * 1.1, Math.cos(a) * side / 2); rail.rotation.y = a; g.add(rail);
+        const p2 = box(THREE, u * 0.18, u * 1.4, u * 0.18, post); p2.position.set(Math.sin(a + Math.PI / 4) * side * 0.707, u * 0.7, Math.cos(a + Math.PI / 4) * side * 0.707); g.add(p2);
+      }
+      for (let i = 0; i < pieces; i++) {
+        const a = i * 2.4, r = side * 0.32 * Math.sqrt((i + 0.5) / pieces);
+        const body = box(THREE, u * 0.8, u * 0.75, u * 1.4, i % 3 ? paint('paper.tallow') : wash); body.rotation.y = a;
+        put(body, Math.cos(a) * r, u * 0.8, Math.sin(a) * r);
+      }
+      top = u * 1.4;
+    } else grid(3, u * 1.15, u * 1.15, u * 1.05, (i) => box(THREE, u * 1.05, u * 1.0, u * 1.05, i % 2 ? wash : darker(THREE, wash, 0.88)));
+    if (extra > 1) { g.scale.setScalar(extra); top *= extra; }
+    return { group: g, topM: top };
+  }
+
+  /**
+   * A town's stock as piles in a ring round `at.c` (the middle of its hex), leaving
+   * the road clear: one pile a good, in the commodities' own order, each with its
+   * name and count over it. Returns { group, spotOf(commodityId) }.
+   */
+  function piles(THREE, town, at) {
+    const P = TL().piles, g = new THREE.Group(), spots = new Map();
+    /* livestock are not piled: they stand in their pastures (data/husbandry.json, drawn by docs/js/wildlife.js) */
+    const held = D().commodities.filter((c) => (town.stock[c.id] || 0) > 0 && c.category !== 'livestock');
+    const from = (P.arcDeg[0] * Math.PI) / 180, span = ((P.arcDeg[1] - P.arcDeg[0]) * Math.PI) / 180;
+    const n = Math.max(held.length, 8);
+    const angleOf = (k) => at.roadAngle + from + (span * (k + 0.5)) / n;
+    held.forEach((c, k) => {
+      const a = angleOf(k), r = at.R * P.ring * (1 + 0.32 * (k % 2));
+      const x = at.c.x + Math.cos(a) * r, z = at.c.z + Math.sin(a) * r, y = at.H(x, z);
+      const p = pileOf(THREE, c, town.stock[c.id]);
+      p.group.position.set(x, y, z); p.group.rotation.y = -a;
+      g.add(p.group);
+      const label = tag(THREE, `${c.name} ${town.stock[c.id]}`, 1.2, 0.26, { alpha: 0.78 });
+      label.position.set(x, y + p.topM + 0.75, z);
+      g.add(label);
+      spots.set(c.id, { x, y, z });
+    });
+    /* where goods not yet held would go: the next free place round the ring */
+    const next = () => { const a = angleOf(held.length), r = at.R * P.ring; return { x: at.c.x + Math.cos(a) * r, z: at.c.z + Math.sin(a) * r, y: 0 }; };
+    return { group: g, spotOf: (id) => spots.get(id) || next(id) };
+  }
+
+  /* ------------------------------------------------------------ a field, and scaffolding */
+
+  /** A sown crop as a tilled bed, its plants grown to the share of its rounds gone, green until ripe. */
+  function field(THREE, crop) {
+    const F = TL().field, g = new THREE.Group();
+    const [w, d] = F.sizeM;
+    const total = Math.max(1, crop.rounds || crop.roundsLeft || 1);
+    const frac = crop.roundsLeft <= 0 ? 1 : Math.max(0, Math.min(1, 1 - crop.roundsLeft / total));
+    const bed = box(THREE, w, 0.12, d, F.soil); bed.position.y = 0.04; g.add(bed);
+    const ripe = crop.roundsLeft <= 0;
+    const colour = ripe ? F.ripe : F.green;
+    const h = F.sproutM + (F.grownM - F.sproutM) * frac;
+    const geo = new THREE.ConeGeometry(0.11 + 0.1 * frac, 1, 5);
+    for (let r = 0; r < F.rows; r++) {
+      const ridge = box(THREE, w * 0.94, 0.07, 0.18, darker(THREE, F.soil, 0.8)); ridge.position.set(0, 0.13, -d / 2 + (d * (r + 0.5)) / F.rows); g.add(ridge);
+      for (let k = 0; k < F.plantsPerRow; k++) {
+        const m = new THREE.Mesh(geo, mat(THREE, (k + r) % 4 ? colour : darker(THREE, colour, 0.85)));
+        const hh = h * (0.85 + 0.3 * (((k * 7 + r * 3) % 5) / 5));
+        m.scale.set(1, hh, 1);
+        m.position.set(-w / 2 + (w * (k + 0.5)) / F.plantsPerRow, 0.16 + hh / 2, -d / 2 + (d * (r + 0.5)) / F.rows);
+        g.add(m);
+      }
+    }
+    g.userData.frac = frac;
+    return g;
+  }
+
+  /** The poles and ledgers round a building going up: as tall as the finished building, boarded up to the height built. `bounds` is { x0, x1, z0, z1, top } in the building's frame. */
+  function scaffold(THREE, bounds, frac) {
+    const S = TL().site, g = new THREE.Group(), wood = paint('ink.tints.55'), r = S.scaffoldM / 2;
+    const { x0, x1, z0, z1, top } = bounds, m = 0.35;
+    const xs = [x0 - m, x1 + m], zs = [z0 - m, z1 + m];
+    for (const x of xs) for (const z of zs) { const p = rod(THREE, r, top + 0.6, wood); p.position.set(x, (top + 0.6) / 2, z); g.add(p); }
+    const levels = Math.max(1, Math.ceil(top / 1.6));
+    for (let k = 1; k <= levels; k++) {
+      const y = Math.min(top + 0.3, k * 1.6);
+      if (y > top * frac + 1.7 && k > 1) break;
+      for (const z of zs) { const l = box(THREE, xs[1] - xs[0], S.scaffoldM, S.scaffoldM, wood); l.position.set(0 + (x0 + x1) / 2, y, z); g.add(l); }
+      for (const x of xs) { const l = box(THREE, S.scaffoldM, S.scaffoldM, zs[1] - zs[0], wood); l.position.set(x, y, (z0 + z1) / 2); g.add(l); }
+    }
+    return g;
+  }
+
+  /* ------------------------------------------------------------ a town's workers */
+
+  /**
+   * Keeps the figures of every drawn town's workers. Lives outside the stage
+   * world.js rebuilds on every refresh, so a worker walking to a job keeps
+   * walking through it.
+   *
+   *   opts: { H(x, z), mine: seat index whose moves make a sound }
+   *   .sync(seat, town, place)  the town as the table has it now; place: { hall, spotOf(action), pileOf(id), stand(spot, k) }
+   *   .did(seat, action)        the move the next sync's hours were spent on
+   *   .update(dt)
+   *   .hide(seat), .clear()
+   */
+  function crew(THREE, parent, opts) {
+    const o = opts || {};
+    const group = new THREE.Group(); group.name = 'townlife-crew'; parent.add(group);
+    const pops = new THREE.Group(); pops.name = 'townlife-pops'; parent.add(pops);
+    const seats = new Map();   // seat -> { round, people, workers: [...], spent, stock, coin, pending }
+    const H = o.H || (() => 0);
+    const secPerHour = () => PM().onScreenSecondsPerHour;
+
+    function moodOf(town) {
+      const R = D().rules.population.starvation;
+      if (town.unrest >= R.unrestToRiot) return 'riot';
+      const need = global.Engine && global.Engine.foodNeed ? global.Engine.foodNeed(town) : 0;
+      const held = global.Bots && global.Bots.foodHeld ? global.Bots.foodHeld(town) : Infinity;
+      if (town.unrest > 0 || held < need) return 'slump';
+      return 'ok';
+    }
+    function hoursTag(w) {
+      const left = Math.max(0, w.hours - w.used);
+      const text = w.away ? 'on the road' : `${+left.toFixed(1)}h left`;
+      if (w.tag && w.tag.userData.text === text) return;
+      if (w.tag) { w.g.remove(w.tag); w.tag.material.map.dispose(); w.tag.material.dispose(); }
+      const T = PM().tag;
+      w.tag = tag(THREE, text, T.widthM, T.heightM, { alpha: left > 0 ? 0.88 : 0.55 });
+      w.tag.position.y = w.H + T.aboveHeadM;
+      w.g.add(w.tag);
+    }
+    function stockOf(town) { return { stock: Object.assign({}, town.stock), coin: town.coin }; }
+    /** What a move changed in a town, as a pop: the goods it gave (or took) and the coin. */
+    function changes(before, town) {
+      const out = [];
+      for (const c of D().commodities) { const d = (town.stock[c.id] || 0) - (before.stock[c.id] || 0); if (d) out.push({ d, text: `${d > 0 ? '+' : ''}${d} ${c.name}` }); }
+      const coin = town.coin - before.coin;
+      return { goods: out.filter((x) => x.d > 0).map((x) => x.text).slice(0, 2), spent: out.filter((x) => x.d < 0).map((x) => x.text).slice(0, 1), coin };
+    }
+
+    function sync(seat, town, place) {
+      let s = seats.get(seat);
+      const dice = (town.dice || []).map((d) => d.value);
+      const home = Math.max(0, town.workers - (town.trader ? 1 : 0));
+      const fresh = !s || s.round !== town.round || s.people !== town.peopleId || s.diceKey !== dice.join(',') || town.effortSpent < s.spent;
+      if (!s) { s = { workers: [], pending: null, place }; seats.set(seat, s); }
+      s.place = place;
+      if (fresh) {
+        s.round = town.round; s.people = town.peopleId; s.diceKey = dice.join(','); s.spent = 0; s.snap = stockOf(town);
+        /* the workers at home: as many as rolled dice, or as live in the town when it rolled none (a quiet town) */
+        const n = Math.max(dice.length, Math.min(home, 24));
+        while (s.workers.length > n) { const w = s.workers.pop(); group.remove(w.g); }
+        for (let k = 0; k < n; k++) {
+          if (!s.workers[k]) {
+            const g = person(THREE, { people: town.peopleId, role: 'worker', seed: seat * 31 + k });
+            group.add(g);
+            const at = place.stand(place.hall, k, n);
+            g.position.set(at.x, H(at.x, at.z), at.z);
+            s.workers[k] = { g, k, x: at.x, z: at.z, H: g.userData.person.H, task: null, to: null };
+          }
+          const w = s.workers[k];
+          if (w.g.userData.person && w.g.userData.people !== town.peopleId && w.g.userData.people) {
+            /* a town that changed people (a new game) gets new figures */
+            group.remove(w.g); w.g = person(THREE, { people: town.peopleId, role: 'worker', seed: seat * 31 + k }); group.add(w.g);
+          }
+          w.g.userData.people = town.peopleId;
+          w.hours = dice[k] || 0; w.used = 0; w.task = null;
+          const at = place.stand(place.hall, k, n);
+          w.to = { x: at.x, z: at.z }; w.idle = { x: at.x, z: at.z };
+          /* a new day: everybody back to the hall first */
+          w.queue = [{ kind: 'walk', to: w.idle }];
+          hold(THREE, w.g, null);
+          hoursTag(w);
+        }
+      }
+      s.mood = moodOf(town);
+      /* hours spent since the last look: which workers' dice they came off, and where they go to do it */
+      const spent = town.effortSpent || 0;
+      if (spent > s.spent + 1e-9) {
+        const h = spent - s.spent, action = s.pending, spot = place.spotOf(action), motion = motionOf(action);
+        const used = s.workers.map((w) => w.used), took = allocate(s.workers.map((w) => w.hours), used, h);
+        s.workers.forEach((w, k) => { w.used = used[k]; });
+        const ch = changes(s.snap, town);
+        const carry = ch.goods.length && action && action.kind === 'job' ? D().commodities.find((c) => ch.goods[0].endsWith(` ${c.name}`)) : null;
+        took.forEach(({ k, h: hh }, n) => {
+          const w = s.workers[k]; if (!w) return;
+          const at = place.stand(spot, n, took.length);
+          w.queue.push({ kind: 'walk', to: at }, { kind: 'work', motion, seconds: Math.max(1.2, hh * secPerHour()), face: spot });
+          if (carry && n === 0) { const ps = place.pileOf(carry.id); w.queue.push({ kind: 'carry', to: ps, hex: paint(`categories.${carry.category}`) }); }
+          w.queue.push({ kind: 'walk', to: w.idle });
+          hoursTag(w);
+        });
+        if (spot) {
+          const text = ch.goods.length ? ch.goods.join(', ') : ch.coin > 0 ? `+${ch.coin}${D().rules.currency.symbol}` : ch.spent.length ? ch.spent[0] : `${+h.toFixed(1)}h`;
+          pop(THREE, pops, text, { x: spot.x, y: H(spot.x, spot.z), z: spot.z }, true);
+          if (seat === o.mine) sound(ch.coin > 0 ? 'coin' : 'job');
+        }
+        s.pending = null;
+      } else if (s.pending && s.snap) {
+        /* a move that spent no hours - a sale, a purchase - still leaves its mark */
+        const ch = changes(s.snap, town), spot = place.spotOf(s.pending);
+        if (spot && (ch.coin || ch.goods.length || ch.spent.length)) {
+          const text = ch.coin > 0 ? `+${ch.coin}${D().rules.currency.symbol}` : ch.goods.length ? ch.goods.join(', ') : ch.coin < 0 ? `${ch.coin}${D().rules.currency.symbol}` : ch.spent[0];
+          pop(THREE, pops, text, { x: spot.x, y: H(spot.x, spot.z), z: spot.z }, true);
+          if (seat === o.mine) sound(ch.coin > 0 ? 'coin' : 'job');
+          s.pending = null;
+        }
+      }
+      s.spent = spent; s.snap = stockOf(town);
+      for (const w of s.workers) w.g.visible = true;
+    }
+
+    function did(seat, action) { const s = seats.get(seat); if (s) s.pending = action; }
+    function hide(seat) { const s = seats.get(seat); if (s) for (const w of s.workers) w.g.visible = false; }
+    function clear() { for (const s of seats.values()) for (const w of s.workers) group.remove(w.g); seats.clear(); }
+
+    function update(dt, look) {
+      const G = PM().gait;
+      for (const s of seats.values()) {
+        for (const w of s.workers) {
+          if (!w.g.visible) continue;
+          const p = w.g.position;
+          let st = { walking: false, motion: null, mood: s.mood };
+          /* the next thing to do, when the last is done */
+          if (!w.task && w.queue.length) { w.task = w.queue.shift(); w.task.t = 0; }
+          const t = w.task;
+          let target = t && (t.kind === 'walk' || t.kind === 'carry') ? t.to : null;
+          if (!t && s.mood === 'ok' && w.hours - w.used > 0) {
+            /* idle, with hours to spend: an aimless turn near the hall */
+            w.wait = (w.wait || 0) - dt;
+            if (w.wait <= 0) { const a = Math.random() * Math.PI * 2, r = Math.random() * PM().mood.idleWanderM; w.to = { x: w.idle.x + Math.cos(a) * r, z: w.idle.z + Math.sin(a) * r }; w.wait = 4 + Math.random() * 6; }
+            target = w.to;
+          }
+          if (target) {
+            const dx = target.x - p.x, dz = target.z - p.z, d = Math.hypot(dx, dz);
+            const speed = t && t.kind === 'carry' ? G.carrySpeed : t ? G.walkSpeed : G.walkSpeed * 0.5;
+            if (d > 0.08) {
+              const k = Math.min(1, (speed * dt) / d);
+              p.x += dx * k; p.z += dz * k;
+              w.g.rotation.y = Math.atan2(dx, dz);
+              st = { walking: true, speed, mood: s.mood, carry: t && t.kind === 'carry' };
+              if (t && t.kind === 'carry') hold(THREE, w.g, 'load', t.hex);
+            } else if (t) { w.task = null; if (t.kind === 'carry') hold(THREE, w.g, null); }
+          } else if (t && t.kind === 'work') {
+            t.t += dt;
+            const m = PM().motions[t.motion];
+            hold(THREE, w.g, m && m.held && m.held !== 'load' ? m.held : null);
+            if (t.face) w.g.rotation.y = Math.atan2(t.face.x - p.x, t.face.z - p.z);
+            st = { walking: false, motion: t.motion, mood: s.mood };
+            if (t.t >= t.seconds) { w.task = null; hold(THREE, w.g, null); }
+          } else if (!t && look) {
+            /* standing: turned towards you, unless slumped */
+            if (s.mood === 'ok') w.g.rotation.y = Math.atan2(look.x - p.x, look.z - p.z);
+          }
+          if (!t && w.queue.length === 0 && w.g.userData.person.heldWhat === 'load') hold(THREE, w.g, null);
+          animate(w.g, st, dt);
+          p.y = H(p.x, p.z) + (w.g.userData.bob || 0);
+        }
+      }
+      stepPops(pops, dt);
+    }
+
+    /** For a proof or a check: every worker's hours, what they are doing and where. */
+    function state(seat) {
+      const s = seats.get(seat);
+      if (!s) return null;
+      return { mood: s.mood, workers: s.workers.map((w) => ({ hours: w.hours, used: w.used, doing: w.task ? w.task.kind + (w.task.motion ? `:${w.task.motion}` : '') : w.queue.length ? 'queued' : 'idle', x: +w.g.position.x.toFixed(2), z: +w.g.position.z.toFixed(2), held: w.g.userData.person.heldWhat })) };
+    }
+
+    /** Every worker of a seat straight to where their day's walking ends: for a proof, or a screen coming back after a long while. */
+    function settle(seat) {
+      const s = seats.get(seat);
+      if (!s) return;
+      for (const w of s.workers) { w.task = null; w.queue = []; hold(THREE, w.g, null); w.g.position.x = w.idle.x; w.g.position.z = w.idle.z; w.to = { ...w.idle }; }
+    }
+
+    return { group, pops, sync, did, hide, clear, update, state, settle, pop: (text, at, good) => pop(THREE, pops, text, at, good) };
+  }
+
+  /* ------------------------------------------------------------ the dice tray */
+
+  /** A die's shape: its faces grouped off a polyhedron, each face numbered into one cell of an atlas. */
+  const dieGeos = new Map();
+  function dieGeometry(THREE, n) {
+    if (dieGeos.has(n)) return dieGeos.get(n);
+    let base;
+    if (n === 4) base = new THREE.TetrahedronGeometry(0.62);
+    else if (n === 6) base = new THREE.BoxGeometry(0.72, 0.72, 0.72);
+    else if (n === 8) base = new THREE.OctahedronGeometry(0.58);
+    else if (n === 12) base = new THREE.DodecahedronGeometry(0.56);
+    else if (n === 20) base = new THREE.IcosahedronGeometry(0.58);
+    else {
+      /* the d10: a pentagonal trapezohedron, ten kites */
+      const h = 0.065, Hh = (h * (1 + Math.cos(Math.PI / 5))) / (1 - Math.cos(Math.PI / 5)), r = 0.5, v = [];
+      const U = (i) => [r * Math.cos((i * 2 * Math.PI) / 5), h, r * Math.sin((i * 2 * Math.PI) / 5)];
+      const L = (i) => [r * Math.cos((i * 2 * Math.PI) / 5 + Math.PI / 5), -h, r * Math.sin((i * 2 * Math.PI) / 5 + Math.PI / 5)];
+      const T = [0, Hh, 0], B = [0, -Hh, 0];
+      const tri = (a, b, c) => v.push(...a, ...b, ...c);
+      for (let i = 0; i < 5; i++) {
+        tri(T, U(i + 1), L(i)); tri(T, L(i), U(i));
+        tri(B, L(i), U(i + 1)); tri(B, L(i + 1), L(i)); tri(B, U(i + 1), L(i + 1));
+      }
+      base = new THREE.BufferGeometry(); base.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+      n = 10;
+    }
+    const geo = base.index ? base.toNonIndexed() : base;
+    geo.computeVertexNormals();
+    const pos = geo.attributes.position, tris = pos.count / 3;
+    const faces = [];
+    const vec = (i) => new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+    for (let t = 0; t < tris; t++) {
+      const a = vec(t * 3), b = vec(t * 3 + 1), c = vec(t * 3 + 2);
+      const nrm = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
+      let f = faces.find((x) => x.n.dot(nrm) > 0.985);
+      if (!f) { f = { n: nrm, tris: [], pts: [] }; faces.push(f); }
+      f.tris.push(t); f.pts.push(a, b, c);
+    }
+    /* each face's own flat frame, numbered into its cell of an atlas cols x cols */
+    const cols = Math.ceil(Math.sqrt(faces.length)), uv = new Float32Array(pos.count * 2);
+    faces.forEach((f, i) => {
+      const ctr = f.pts.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / f.pts.length);
+      const up = Math.abs(f.n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, -1);
+      const u = new THREE.Vector3().crossVectors(up, f.n).normalize(), vv = new THREE.Vector3().crossVectors(f.n, u).normalize();
+      let ext = 0; for (const p of f.pts) { const d = p.clone().sub(ctr); ext = Math.max(ext, Math.abs(d.dot(u)), Math.abs(d.dot(vv))); }
+      const cx = i % cols, cy = Math.floor(i / cols);
+      for (const t of f.tris) for (let j = 0; j < 3; j++) {
+        const p = vec(t * 3 + j).sub(ctr);
+        uv[(t * 3 + j) * 2] = (cx + 0.5 + (p.dot(u) / ext) * 0.5) / cols;
+        uv[(t * 3 + j) * 2 + 1] = 1 - (cy + 0.5 - (p.dot(vv) / ext) * 0.5) / cols;
+      }
+      f.ctr = ctr; f.u = u; f.v = vv; f.number = i + 1;
+    });
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const out = { geo, faces, cols, n: faces.length };
+    dieGeos.set(n, out);
+    return out;
+  }
+  const atlases = new Map();
+  function dieAtlas(THREE, dg, bg, ink) {
+    const key = `${dg.n}|${bg}|${ink}`;
+    if (atlases.has(key)) return atlases.get(key);
+    const cell = 128, c = document.createElement('canvas'); c.width = c.height = cell * dg.cols;
+    const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+    dg.faces.forEach((f, i) => {
+      const x = (i % dg.cols) * cell, y = Math.floor(i / dg.cols) * cell, n = f.number;
+      g.fillStyle = ink;
+      if (dg.n === 6) {
+        const P = { 1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]], 5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]] }[n];
+        for (const [px, py] of P) { g.beginPath(); g.arc(x + (cell * px) / 4, y + (cell * py) / 4, cell * 0.09, 0, Math.PI * 2); g.fill(); }
+      } else {
+        g.font = `700 ${Math.round(cell * (dg.n > 8 ? 0.3 : 0.4))}px Georgia, "Times New Roman", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(n), x + cell / 2, y + cell / 2 + (dg.n === 4 ? cell * 0.05 : 0));
+        if (n === 6 || n === 9) g.fillRect(x + cell * 0.42, y + cell * 0.68, cell * 0.16, cell * 0.03);
+      }
+    });
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+    atlases.set(key, tex);
+    return tex;
+  }
+  /** Turn a die so that face `n` is up and its number reads towards the camera (from +z). */
+  function landing(THREE, dg, n, yaw) {
+    const f = dg.faces.find((x) => x.number === n) || dg.faces[0];
+    const q1 = new THREE.Quaternion().setFromUnitVectors(f.n, new THREE.Vector3(0, 1, 0));
+    const v = f.v.clone().applyQuaternion(q1); v.y = 0; v.normalize();
+    const q2 = new THREE.Quaternion().setFromUnitVectors(v, new THREE.Vector3(0, 0, -1));
+    const q3 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw || 0);
+    return q3.multiply(q2).multiply(q1);
+  }
+
+  const MODE_KEY = 'game1.world.dice';
+  function diceMode() { try { const v = global.localStorage && global.localStorage.getItem(MODE_KEY); return v === 'fast' || v === 'off' ? v : 'on'; } catch (e) { return 'on'; } }
+  function setDiceMode(v) { try { global.localStorage.setItem(MODE_KEY, v); } catch (e) { /* lasts as long as the tab */ } }
+  const lessMotion = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /**
+   * The dice tray: its own little scene, drawn over the world at the foot of
+   * the view. .morning(town) rolls the labour dice the table rolled;
+   * .night(roll, name, place) the blue, red and green of one market line, with
+   * the sum read off the swing ruler. .skip() settles them at once, and a
+   * second skip puts them away.
+   */
+  function tray(THREE) {
+    const K = TL().dice;
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x5a5048, 0.75));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-2, 6, 4); scene.add(sun);
+    const camera = new THREE.PerspectiveCamera(30, 2.4, 0.1, 50);
+    camera.position.set(0, 5.6, 4.9); camera.lookAt(0, 0, 0.1);
+    const [tw, td] = K.trayM;
+    const wood = paint('ink.tints.70'), felt = paint('inks.verdigris');
+    const trayG = new THREE.Group(); scene.add(trayG);
+    const base = box(THREE, tw, 0.08, td, felt); base.position.y = -0.04; trayG.add(base);
+    for (const [w, d, x, z] of [[tw + 0.16, 0.08, 0, td / 2 + 0.04], [tw + 0.16, 0.08, 0, -td / 2 - 0.04], [0.08, td, tw / 2 + 0.04, 0], [0.08, td, -tw / 2 - 0.04, 0]]) { const r = box(THREE, w, 0.18, d, wood); r.position.set(x, 0.05, z); trayG.add(r); }
+    let dice = [], caption = null, ruler = null, life = null;
+
+    function plate(text, wM, hM, opts) {
+      const o = opts || {}, c = document.createElement('canvas');
+      c.width = 1024; c.height = Math.round(1024 * hM / wM);
+      const g = c.getContext('2d');
+      g.fillStyle = paint('paper.tallow'); g.globalAlpha = 0.94; g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1;
+      g.strokeStyle = paint('ink.soot'); g.lineWidth = 4; g.strokeRect(2, 2, c.width - 4, c.height - 4);
+      if (o.draw) o.draw(g, c); else {
+        g.fillStyle = paint('ink.soot'); g.textAlign = 'center'; g.textBaseline = 'middle';
+        const lines = String(text).split('\n');
+        lines.forEach((l, i) => { g.font = `${i ? 600 : 700} ${Math.round(c.height * (lines.length > 1 ? (i ? 0.3 : 0.34) : 0.5))}px Georgia, "Times New Roman", serif`; g.fillText(l, c.width / 2, (c.height * (i + 0.5)) / lines.length + 2, c.width - 30); });
+      }
+      const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(wM, hM), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      m.rotation.x = -Math.PI / 2 + 0.75;
+      return m;
+    }
+    function clearAll() {
+      for (const d of dice) trayG.remove(d.mesh);
+      if (caption) { scene.remove(caption); caption.material.map.dispose(); }
+      if (ruler) { scene.remove(ruler); ruler.material.map.dispose(); }
+      dice = []; caption = null; ruler = null; life = null;
+    }
+    /** Throw `list` = [{ faces: 6, value, colour }] into the tray; they land in a row on the values given. */
+    function throwDice(list, captionText, rulerOf) {
+      clearAll();
+      const mode = diceMode();
+      if (mode === 'off' || !list.length) return false;
+      const still = lessMotion();
+      const n = list.length, gap = Math.min(0.62, (tw - 0.5) / Math.max(1, n)), size = K.sizeM / 0.72;
+      list.forEach((d, i) => {
+        const dg = dieGeometry(THREE, d.faces);
+        const ink = d.dark ? paint('paper.tallow') : paint('ink.soot');
+        const mesh = new THREE.Mesh(dg.geo, new THREE.MeshLambertMaterial({ map: dieAtlas(THREE, dg, d.colour, ink), flatShading: true }));
+        mesh.scale.setScalar(size * (d.faces === 6 ? 1 : 0.95));
+        const face = Math.max(1, Math.min(dg.n, d.value));
+        const end = new THREE.Vector3(-((n - 1) * gap) / 2 + i * gap, (d.faces === 6 ? 0.36 : d.faces === 4 ? 0.2 : 0.32) * size, 0.1 + ((i % 2) - 0.5) * 0.12);
+        const yaw = Math.sin(i * 12.9898 + d.value) * 0.25;
+        const q = landing(THREE, dg, face, yaw);
+        const start = new THREE.Vector3(-tw / 2 + 0.2 - i * 0.05, 1.1 + i * 0.1, td / 2 - 0.2);
+        const axis = new THREE.Vector3(Math.sin(i * 3.1), 1.2, Math.cos(i * 1.7)).normalize();
+        trayG.add(mesh);
+        dice.push({ mesh, end, q, start, axis, spin: 9 + (i % 3) * 3, delay: i * 0.06, dg, value: face });
+        mesh.position.copy(still ? end : start); mesh.quaternion.copy(still ? q : new THREE.Quaternion());
+      });
+      caption = plate(captionText, 3.6, 0.62);
+      caption.position.set(0, 0.42, -td / 2 - 0.5); scene.add(caption);
+      if (rulerOf) { ruler = plate('', 3.6, 0.62, { draw: rulerOf }); ruler.position.set(0, 0.1, td / 2 + 0.5); scene.add(ruler); }
+      const scale = mode === 'fast' ? K.fastScale : 1;
+      life = { t: still ? K.tumbleS * scale : 0, tumble: K.tumbleS * scale, hold: K.holdS * (mode === 'fast' ? 0.6 : 1) + (rulerOf ? 1.6 : 0), still, settledOnce: still };
+      if (!still) sound('dice');
+      return true;
+    }
+    function update(dt) {
+      if (!life) return;
+      life.t += Math.max(0, dt);
+      for (const d of dice) {
+        const s = Math.max(0, Math.min(1, (life.t - d.delay) / life.tumble));
+        if (life.still || s >= 1) { d.mesh.position.copy(d.end); d.mesh.quaternion.copy(d.q); continue; }
+        const e = 1 - Math.pow(1 - s, 2.2);
+        d.mesh.position.lerpVectors(d.start, d.end, e);
+        d.mesh.position.y = d.end.y + Math.abs(Math.cos(s * Math.PI * 2.5)) * 0.9 * Math.pow(1 - s, 1.6);
+        const spinQ = new THREE.Quaternion().setFromAxisAngle(d.axis, d.spin * (1 - Math.pow(1 - s, 2)));
+        d.mesh.quaternion.copy(spinQ).slerp(d.q, ease(Math.max(0, (s - 0.45) / 0.55)));
+      }
+      if (life.t > life.tumble + life.hold + 0.5) clearAll();
+    }
+    function skip() {
+      if (!life) return false;
+      if (life.t < life.tumble) { life.t = life.tumble; life.settledOnce = true; return true; }
+      clearAll(); return true;
+    }
+    function render(renderer, canvas) {
+      if (!life) return;
+      const r = canvas.getBoundingClientRect(), w = Math.min(r.width - 16, 760), h = Math.min(r.height * 0.4, w / 2.1);
+      const x = (r.width - w) / 2, y = r.height * 0.16;
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      const ac = renderer.autoClear;
+      renderer.autoClear = false;
+      renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, r.width, r.height);
+      renderer.autoClear = ac;
+    }
+
+    /** The morning: one die a worker at home, on the faces the table rolled. */
+    function morning(town, who) {
+      const ds = town.dice || [];
+      if (!ds.length) return false;
+      const size = (d) => Number(String(d.die || 'd6').slice(1)) || 6;
+      const list = ds.map((d) => ({ faces: size(d), value: Math.min(size(d), Math.max(1, d.value)), colour: paint(K.colours.labour) }));
+      const sum = ds.map((d) => d.value).join(' + ');
+      const text = `${who ? `${who}: ` : ''}Morning, round ${town.round}\n${ds.length} worker${ds.length === 1 ? '' : 's'} roll ${ds[0].die}: ${sum} = ${town.effort} hours`;
+      return throwDice(list, text);
+    }
+    /** The night: one market line's blue, red and green dice, and where the swing ruler reads their sum. */
+    function night(roll, name, place) {
+      if (!roll || !roll.faces) return false;
+      const P = raw().pricing, sets = P.dice.sets;
+      const col = (id) => paint(K.colours[(sets.find((x) => x.id === id) || {}).colour] || K.colours.labour);
+      const list = [
+        ...roll.faces.demand.map((v) => ({ faces: 6, value: v, colour: col('demand'), dark: true })),
+        ...roll.faces.supply.map((v) => ({ faces: 6, value: v, colour: col('supply'), dark: true })),
+        ...roll.faces.volatility.map((v) => ({ faces: 6, value: v, colour: col('volatility'), dark: true })),
+      ];
+      const sym = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+      const mod = roll.modifier ? `, its own nature ${sym(roll.modifier)}` : '';
+      const text = `The market${place ? ` at ${place}` : ''}: ${name}\nblue ${roll.faces.demand.join('+')} − red ${roll.faces.supply.join('+')}, green ${roll.green} (${roll.step.name} ${roll.step.label})${mod} = ${sym(roll.net)}`;
+      const bins = P.ruler.bins;
+      const hit = bins.find((b) => roll.net >= b.from && roll.net <= b.to);
+      const draw = (g, c) => {
+        const w = c.width / bins.length;
+        bins.forEach((b, i) => {
+          const on = b === hit;
+          g.fillStyle = on ? paint('inks.ochre') : paint('paper.tallow'); g.fillRect(i * w + 4, 4, w - 8, c.height - 8);
+          g.strokeStyle = paint('ink.soot'); g.lineWidth = on ? 6 : 2; g.strokeRect(i * w + 4, 4, w - 8, c.height - 8);
+          g.fillStyle = paint('ink.soot'); g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = `700 ${Math.round(c.height * 0.26)}px Georgia, serif`; g.fillText(b.name, i * w + w / 2, c.height * 0.27, w - 10);
+          g.font = `600 ${Math.round(c.height * 0.22)}px Georgia, serif`; g.fillText(b.label, i * w + w / 2, c.height * 0.57, w - 10);
+          g.fillText(`${sym(b.move)} band${Math.abs(b.move) === 1 ? '' : 's'}`, i * w + w / 2, c.height * 0.82, w - 10);
+        });
+      };
+      return throwDice(list, text, draw);
+    }
+    /** The number on the face of each die that points up now - what a player would read off the tray. */
+    function up() {
+      return dice.map((d) => {
+        let best = null, by = -2;
+        for (const f of d.dg.faces) { const y = f.n.clone().applyQuaternion(d.mesh.quaternion).y; if (y > by) { by = y; best = f; } }
+        return best.number;
+      });
+    }
+    return { scene, camera, morning, night, update, render, skip, up, wanted: () => dice.map((d) => d.value), active: () => !!life, landed: () => !!life && (life.still || life.t >= life.tumble), life: () => (life ? { t: life.t, tumble: life.tumble, still: life.still } : null), clear: clearAll };
+  }
+
+  global.TownLife = { person, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound };
+})(typeof window !== 'undefined' ? window : globalThis);

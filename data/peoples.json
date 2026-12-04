@@ -1,6 +1,7 @@
 {
   "$comment": "Who does the work. Peoples set a player's baseline (die size, terrain comfort, food quirks, how they hold mana). Professions are individual workers upgraded at a guildhall - they unlock recipes that plain workers cannot run. manaStorage.innate is how much mana a body of that people can hold with no talisman; everyone can hold more in a talisman (items.json, class talisman). strength.base is what a figure of that people swings with, and nothing else; burden.base is the kilograms it can take on, which is the Burden a figure with no card of its own starts with (rules.json carrying). There is no defence.base any more - defence went when the to-hit roll it shifted went, and what stands between a figure and a blow is the armour it is wearing (rules.json conflict.armour), which is a thing a people is not born with. A character card prints its own strength, that base adjusted for build and calling, in the summary strip across the top.",
   "version": "0.3.0",
+  "$formNote": "A people's `form` is how its body is DRAWN in the 3D world (docs/js/townlife.js, through components.json personModel): its height in metres, its build (a width named in personModel.builds), its skin and hair, and whether it is bearded, pointed-eared, tusked or barefoot. A look, never a rule.",
   "peoples": [
     {
       "id": "human", "burden": { "base": 9 }, "name": "Humans", "effortDie": "d6", "startingWorkers": 2,
@@ -11,6 +12,7 @@
       ],
       "foodPreference": [], "terrainComfort": ["grassland", "forest", "hills"],
       "strength": { "base": 3, "note": "The middle of every scale, this one included - a human wins no fight on build alone." },
+      "form": { "height": 1.7, "build": "middling", "skin": "#C9A27E", "hair": "#4A3526" },
       "manaStorage": { "innate": 0, "note": "A human body holds no mana. Every drop lives in a talisman." }
     },
     {
@@ -27,6 +29,7 @@
       "startingStock": { "lumber": 2, "ironware": 1 },
       "foodPreference": ["mead", "meat", "mushrooms"], "terrainComfort": ["mountain", "hills", "tundra"],
       "strength": { "base": 4, "note": "Low, braced and used to swinging something heavy in a confined space." },
+      "form": { "height": 1.35, "build": "stout", "skin": "#C49A78", "hair": "#7A4A2A", "beard": true },
       "manaStorage": { "innate": 0, "note": "Dwarves distrust mana in the flesh and keep it in worked metal, where it belongs." }
     },
     {
@@ -40,6 +43,7 @@
       ],
       "foodPreference": ["berries", "wine", "vegetables"], "terrainComfort": ["forest", "hills", "grassland"],
       "strength": { "base": 2, "note": "An elf fights with reach and timing. Strength is the one contest they decline." },
+      "form": { "height": 1.85, "build": "slight", "skin": "#D9C2A2", "hair": "#C9B27A", "ears": "pointed" },
       "manaStorage": { "innate": 3, "note": "An elf may hold up to 3 mana in the body; anything beyond that needs a talisman like everyone else." }
     },
     {
@@ -53,6 +57,7 @@
       ],
       "foodPreference": ["bread", "cheese", "ale", "apples"], "terrainComfort": ["grassland", "forest"],
       "strength": { "base": 2, "note": "Small, and entirely uninterested in being told about it." },
+      "form": { "height": 1.1, "build": "middling", "skin": "#D4A884", "hair": "#6E4A2E", "barefoot": true },
       "manaStorage": { "innate": 0, "note": "Halflings hold no mana and are privately relieved about it." }
     },
     {
@@ -66,6 +71,7 @@
       ],
       "foodPreference": ["meat", "salted-meat", "ale"], "terrainComfort": ["hills", "marsh", "tundra", "mountain"],
       "strength": { "base": 5, "note": "The strongest arm any figure in the game brings to a fight." },
+      "form": { "height": 1.9, "build": "broad", "skin": "#7A8456", "hair": "#2A2622", "tusks": true },
       "manaStorage": { "innate": 0, "note": "An orc who wants mana takes a talisman from someone who had one." }
     }
   ],

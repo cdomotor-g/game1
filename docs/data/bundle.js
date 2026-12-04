@@ -1549,12 +1549,14 @@ window.GAME_DATA = {
         "summary": "Finished goods made of several materials."
       }
     ],
+    "$pileNote": "A good's `pile` is the shape its stock is drawn as in the 3D world when its unit's shape (components.json townLife.piles.units) would say the wrong thing: logs are a load, and a load is a heap, but a stack of logs is what a felled tree makes. A look, never a rule.",
     "commodities": [
       {
         "id": "logs",
         "name": "Logs",
         "category": "raw",
         "unit": "load",
+        "pile": "logs",
         "massKg": 100,
         "baseValue": 4,
         "pricing": "staple",
@@ -2711,12 +2713,14 @@ window.GAME_DATA = {
   "tools": {
     "$comment": "Tools are equipment, not commodities: they are owned as individual pieces, they wear out, and they gate which recipes a worker may perform. They can still be bought, sold and stolen.\n\n`baseWear` is the most wear a tool will take, and it is ON THE BOARD'S SCALE now. It was `baseDurability` and it ran from 14 to 34, counted on the tool itself, because there was no track for it - and the reason there was no track was that a number running past twenty will not stand on a fourteen-rung ladder. There is a track now, four of them, one beside each kit slot on the player board (data/playerboard.json), so the number came down to meet the board rather than the board going up to meet the number - the same trade the kilogram made when a hero could not stand their own load on it.\n\nNothing got shorter, because the clock changed with the scale: wear was one point a LABOUR HOUR and is one point a JOB (rules.json wear). An axe was 24 wear at 3 hours a job, which is eight jobs; it is 10 wear at one a job, which is ten. Slightly longer-lived, and nobody adds hours up any more.\n\nA tool is not the only thing that wears any more either. Everything a figure carries does - see data/items.json - and this file is simply where the first things that did are kept.",
     "version": "0.1.0",
+    "$motionNote": "A tool's `motion` is how a worker using it is SEEN in the 3D world (components.json personModel.motions): chop, dig, strike, cut, tend, craft, trade or build. A look, never a rule.",
     "tools": [
       {
         "id": "axe",
         "name": "Axe",
         "cardCode": "TOL-01",
         "family": "edged",
+        "motion": "chop",
         "summary": "Fells trees standing on forest tiles.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2751,6 +2755,7 @@ window.GAME_DATA = {
         "name": "Saw",
         "cardCode": "TOL-02",
         "family": "edged",
+        "motion": "cut",
         "summary": "Turns logs into lumber at a sawmill.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2784,6 +2789,7 @@ window.GAME_DATA = {
         "name": "Pick",
         "cardCode": "TOL-03",
         "family": "digging",
+        "motion": "strike",
         "summary": "Breaks rock. Required for coal, ore and stone.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2822,6 +2828,7 @@ window.GAME_DATA = {
         "id": "shovel",
         "name": "Shovel",
         "family": "digging",
+        "motion": "dig",
         "summary": "Moves loose ground: clay, sand, peat, earthworks.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2859,6 +2866,7 @@ window.GAME_DATA = {
         "name": "Hammer",
         "cardCode": "TOL-04",
         "family": "smithing",
+        "motion": "strike",
         "summary": "The general construction tool, and the smith's own tool.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2894,6 +2902,7 @@ window.GAME_DATA = {
         "id": "knife",
         "name": "Knife",
         "family": "edged",
+        "motion": "cut",
         "summary": "Butchery, skinning and fine work.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2922,6 +2931,7 @@ window.GAME_DATA = {
         "id": "shears",
         "name": "Shears",
         "family": "edged",
+        "motion": "cut",
         "summary": "Takes fleece off a sheep without taking the sheep off the board.",
         "madeAt": "blacksmith",
         "craft": {
@@ -2947,6 +2957,7 @@ window.GAME_DATA = {
         "id": "lasso",
         "name": "Lasso",
         "family": "husbandry",
+        "motion": "tend",
         "summary": "A running noose on a long rope: catches an animal alive, to be led home and tamed (data/husbandry.json).",
         "madeAt": "weaver",
         "craft": {
@@ -2974,6 +2985,7 @@ window.GAME_DATA = {
         "name": "Scythe",
         "cardCode": "TOL-05",
         "family": "edged",
+        "motion": "cut",
         "summary": "Harvests ripe crops.",
         "madeAt": "blacksmith",
         "craft": {
@@ -3012,6 +3024,7 @@ window.GAME_DATA = {
         "id": "plough",
         "name": "Plough",
         "family": "farming",
+        "motion": "tend",
         "summary": "Breaks ground for sowing. A draught animal doubles its output.",
         "madeAt": "carpenter",
         "craft": {
@@ -3048,6 +3061,7 @@ window.GAME_DATA = {
         "id": "fishing-net",
         "name": "Fishing Net",
         "family": "fishing",
+        "motion": "tend",
         "summary": "Worked from a dock or a boat on a water tile.",
         "madeAt": "weaver",
         "craft": {
@@ -3075,6 +3089,7 @@ window.GAME_DATA = {
         "name": "Fishing Line",
         "cardCode": "TOL-06",
         "family": "fishing",
+        "motion": "tend",
         "summary": "Rod, line and tackle. Fished off any bank, with no dock and no boat.",
         "madeAt": "blacksmith",
         "craft": {
@@ -3109,6 +3124,7 @@ window.GAME_DATA = {
         "id": "spinning-wheel",
         "name": "Spinning Wheel",
         "family": "textile",
+        "motion": "craft",
         "summary": "Fibre into yarn.",
         "madeAt": "carpenter",
         "craft": {
@@ -3138,6 +3154,7 @@ window.GAME_DATA = {
         "id": "loom",
         "name": "Loom",
         "family": "textile",
+        "motion": "craft",
         "summary": "Yarn into cloth. Bulky enough that it lives inside a weaver's shed.",
         "madeAt": "carpenter",
         "craft": {
@@ -3173,6 +3190,7 @@ window.GAME_DATA = {
         "id": "trowel",
         "name": "Trowel",
         "family": "masonry",
+        "motion": "build",
         "summary": "Bricklaying and stonework.",
         "madeAt": "blacksmith",
         "craft": {
@@ -3199,6 +3217,7 @@ window.GAME_DATA = {
         "id": "surveyors-kit",
         "name": "Surveyor's Kit",
         "family": "survey",
+        "motion": "trade",
         "summary": "Carried by a prospector. Turns a hunch into a marked deposit.",
         "madeAt": "carpenter",
         "craft": {
@@ -3232,6 +3251,7 @@ window.GAME_DATA = {
         "id": "alembic",
         "name": "Alembic",
         "family": "arcane",
+        "motion": "craft",
         "summary": "Glass still for brewing potions at an alchemist's.",
         "madeAt": "glassworks",
         "craft": {
@@ -10892,6 +10912,7 @@ window.GAME_DATA = {
   "peoples": {
     "$comment": "Who does the work. Peoples set a player's baseline (die size, terrain comfort, food quirks, how they hold mana). Professions are individual workers upgraded at a guildhall - they unlock recipes that plain workers cannot run. manaStorage.innate is how much mana a body of that people can hold with no talisman; everyone can hold more in a talisman (items.json, class talisman). strength.base is what a figure of that people swings with, and nothing else; burden.base is the kilograms it can take on, which is the Burden a figure with no card of its own starts with (rules.json carrying). There is no defence.base any more - defence went when the to-hit roll it shifted went, and what stands between a figure and a blow is the armour it is wearing (rules.json conflict.armour), which is a thing a people is not born with. A character card prints its own strength, that base adjusted for build and calling, in the summary strip across the top.",
     "version": "0.3.0",
+    "$formNote": "A people's `form` is how its body is DRAWN in the 3D world (docs/js/townlife.js, through components.json personModel): its height in metres, its build (a width named in personModel.builds), its skin and hair, and whether it is bearded, pointed-eared, tusked or barefoot. A look, never a rule.",
     "peoples": [
       {
         "id": "human",
@@ -10921,6 +10942,12 @@ window.GAME_DATA = {
         "strength": {
           "base": 3,
           "note": "The middle of every scale, this one included - a human wins no fight on build alone."
+        },
+        "form": {
+          "height": 1.7,
+          "build": "middling",
+          "skin": "#C9A27E",
+          "hair": "#4A3526"
         },
         "manaStorage": {
           "innate": 0,
@@ -10980,6 +11007,13 @@ window.GAME_DATA = {
           "base": 4,
           "note": "Low, braced and used to swinging something heavy in a confined space."
         },
+        "form": {
+          "height": 1.35,
+          "build": "stout",
+          "skin": "#C49A78",
+          "hair": "#7A4A2A",
+          "beard": true
+        },
         "manaStorage": {
           "innate": 0,
           "note": "Dwarves distrust mana in the flesh and keep it in worked metal, where it belongs."
@@ -11025,6 +11059,13 @@ window.GAME_DATA = {
         "strength": {
           "base": 2,
           "note": "An elf fights with reach and timing. Strength is the one contest they decline."
+        },
+        "form": {
+          "height": 1.85,
+          "build": "slight",
+          "skin": "#D9C2A2",
+          "hair": "#C9B27A",
+          "ears": "pointed"
         },
         "manaStorage": {
           "innate": 3,
@@ -11072,6 +11113,13 @@ window.GAME_DATA = {
           "base": 2,
           "note": "Small, and entirely uninterested in being told about it."
         },
+        "form": {
+          "height": 1.1,
+          "build": "middling",
+          "skin": "#D4A884",
+          "hair": "#6E4A2E",
+          "barefoot": true
+        },
         "manaStorage": {
           "innate": 0,
           "note": "Halflings hold no mana and are privately relieved about it."
@@ -11118,6 +11166,13 @@ window.GAME_DATA = {
         "strength": {
           "base": 5,
           "note": "The strongest arm any figure in the game brings to a fight."
+        },
+        "form": {
+          "height": 1.9,
+          "build": "broad",
+          "skin": "#7A8456",
+          "hair": "#2A2622",
+          "tusks": true
         },
         "manaStorage": {
           "innate": 0,
@@ -21408,6 +21463,226 @@ window.GAME_DATA = {
       },
       "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
     },
+    "personModel": {
+      "$comment": "How a PERSON is drawn in the 3D world (docs/js/townlife.js): your workers, your trader and the other players, built the way an animal is (animalModel) - low boxes and cones, every size a fraction of the person's own height, so no person is named here and no size is typed for one. A people's body (its height, build, skin, hair, and whether it is bearded, pointed-eared or tusked) is data on the people (data/peoples.json form); their clothes are their people's own wash (docs/art/palette.json peoples), so a town's workers are its player's colour. Nothing here is a rule: a figure only shows what the table already decided.",
+      "plan": {
+        "legs": 0.46,
+        "hips": 0.07,
+        "torso": 0.3,
+        "neck": 0.03,
+        "head": 0.14,
+        "shoulders": 0.25,
+        "hipWidth": 0.17,
+        "depth": 0.13,
+        "arm": 0.4,
+        "limb": 0.065,
+        "hand": 0.05,
+        "foot": [
+          0.06,
+          0.12
+        ]
+      },
+      "$planNote": "Fractions of the person's height: legs, hips, torso, neck and head stacked up make the whole; shoulders and hipWidth are widths, depth the body's thickness front to back, arm the arm's length, limb an arm's or leg's thickness, foot [height, length].",
+      "builds": {
+        "slight": 0.86,
+        "middling": 1,
+        "stout": 1.22,
+        "broad": 1.3
+      },
+      "$buildsNote": "How wide a build is against the plan, front to back as well as across.",
+      "clothes": {
+        "trousers": "ink.tints.70",
+        "boots": "ink.tints.85",
+        "apron": "paper.foxing",
+        "hat": "ink.tints.55"
+      },
+      "$clothesNote": "Paths into docs/art/palette.json. The tunic is the people's own wash; a leader (a player, or their trader) wears it as a cloak over a tunic of paper.foxing and a hat, so you can tell the person from the town they lead.",
+      "gait": {
+        "swingDeg": 32,
+        "strideM": 0.75,
+        "bobM": 0.035,
+        "walkSpeed": 3.4,
+        "carrySpeed": 2.6,
+        "runSpeed": 4.5
+      },
+      "$gaitNote": "A walking person swings legs and arms swingDeg either way every strideM, and bobs bobM. A worker walks at walkSpeed stage metres a second, slower when carrying; a player's figure walks at world.figure.walkSpeed.",
+      "motions": {
+        "chop": {
+          "held": "axe",
+          "beatS": 1.1,
+          "lift": 150,
+          "strike": 20,
+          "stance": "wide"
+        },
+        "dig": {
+          "held": "spade",
+          "beatS": 1.4,
+          "lift": 40,
+          "strike": -10,
+          "stoop": 30
+        },
+        "strike": {
+          "held": "hammer",
+          "beatS": 0.8,
+          "lift": 120,
+          "strike": 30
+        },
+        "cut": {
+          "held": "blade",
+          "beatS": 0.7,
+          "lift": 60,
+          "strike": 40,
+          "stoop": 20
+        },
+        "tend": {
+          "held": null,
+          "beatS": 1.6,
+          "lift": 70,
+          "strike": 50,
+          "stoop": 45
+        },
+        "craft": {
+          "held": null,
+          "beatS": 0.9,
+          "lift": 70,
+          "strike": 55
+        },
+        "trade": {
+          "held": null,
+          "beatS": 2.2,
+          "lift": 60,
+          "strike": 40
+        },
+        "build": {
+          "held": "hammer",
+          "beatS": 0.7,
+          "lift": 110,
+          "strike": 35
+        },
+        "carry": {
+          "held": "load",
+          "beatS": 0,
+          "lift": 80,
+          "strike": 80
+        }
+      },
+      "$motionsNote": "How a job is done, seen: `held` is what is in the right hand (or a load in both arms), drawn by townlife.js; the arm rises to `lift` degrees and comes down to `strike` once every `beatS` seconds; `stoop` bends the back. A job's motion is its tool's (data/tools.json motion) when it has one, else its recipe category's here.",
+      "categoryMotion": {
+        "extraction": "dig",
+        "works": "build",
+        "processing": "craft",
+        "arcane": "tend",
+        "agriculture": "tend",
+        "husbandry": "tend",
+        "crafting": "craft",
+        "brewing": "craft",
+        "civic": "trade"
+      },
+      "actionMotion": {
+        "work": "build",
+        "buy": "trade",
+        "sell": "trade",
+        "buy-tool": "trade",
+        "craft-tool": "strike",
+        "found": "build",
+        "hunt": "carry"
+      },
+      "onScreenSecondsPerHour": 2.5,
+      "$onScreenNote": "How long a worker is seen at a job, for each hour the table spent on it - a picture of the hours, never the hours: the table has already settled the move when the worker sets out.",
+      "tag": {
+        "aboveHeadM": 0.45,
+        "widthM": 0.9,
+        "heightM": 0.3
+      },
+      "mood": {
+        "slumpDeg": 18,
+        "idleWanderM": 3.5,
+        "riotShake": 0.6
+      },
+      "$moodNote": "An idle worker (hours left, nothing to do) wanders slowly near the town hall; a worker in a town with unrest above none, or short of tonight's food, stands slumped slumpDeg with arms folded and does not wander; at the riot line (rules.json population.starvation.unrestToRiot) they shake a fist."
+    },
+    "townLife": {
+      "$comment": "How the town's own stock, its building sites, its crops, the dice and the small marks a move leaves are DRAWN in the 3D world (docs/js/townlife.js). Every count comes off the table (a town's stock, a site's points and need, a crop's rounds); nothing here is a rule or a count.",
+      "piles": {
+        "ring": 0.2,
+        "arcDeg": [
+          235,
+          340
+        ],
+        "perUnitM": 0.42,
+        "maxUnits": 30,
+        "units": {
+          "load": "heap",
+          "block": "blocks",
+          "sack": "sacks",
+          "barrel": "barrels",
+          "churn": "barrels",
+          "bundle": "bundles",
+          "pallet": "blocks",
+          "ingot": "bars",
+          "crate": "crates",
+          "batch": "crates",
+          "tray": "crates",
+          "case": "crates",
+          "chest": "crates",
+          "each": "crates",
+          "coop": "crates",
+          "coil": "coils",
+          "roll": "rolls",
+          "bolt": "rolls",
+          "basket": "baskets",
+          "posy": "baskets",
+          "wheel": "wheels",
+          "jar": "jars",
+          "pouch": "jars",
+          "shard": "jars",
+          "head": "pen"
+        },
+        "$note": "A town's stock stands in piles on an arc round the middle of its hex, `ring` hex radii out, from arcDeg[0] to arcDeg[1] measured round from the road - the side away from where you start, so the piles are a yard you look across, not one you stand in. One piece is drawn for every unit held, up to maxUnits; past that the pile grows by stacking higher, so a big store still reads as big. A good's shape is its unit's here, unless the good says its own (data/commodities.json pile); its wash is its category's (docs/art/palette.json categories). Livestock are never piled: they stand in their pastures (data/husbandry.json); `pen` is kept for a herd with no pasture to stand in."
+      },
+      "site": {
+        "scaffoldM": 0.12,
+        "stages": 4,
+        "$note": "A building going up: its model drawn up to the fraction of its build points done, in `stages` steps, inside a frame of poles as tall as the finished building."
+      },
+      "field": {
+        "rows": 5,
+        "plantsPerRow": 9,
+        "sizeM": [
+          5,
+          4
+        ],
+        "sproutM": 0.12,
+        "grownM": 0.9,
+        "soil": "#6B5440",
+        "green": "#5E7A3A",
+        "ripe": "#C9A84A",
+        "$note": "A sown crop as a tilled bed, its plants grown to the fraction of its rounds gone, green until ripe."
+      },
+      "pop": {
+        "riseM": 2.2,
+        "seconds": 1.6,
+        "$note": "The small mark a move leaves where it was made: the goods it gave or the coin it made, rising and fading."
+      },
+      "dice": {
+        "trayM": [
+          3.2,
+          1.4
+        ],
+        "sizeM": 0.32,
+        "tumbleS": 1.6,
+        "holdS": 2.6,
+        "fastScale": 0.4,
+        "colours": {
+          "labour": "paper.tallow",
+          "blue": "inks.slate",
+          "red": "inks.oxide",
+          "green": "inks.verdigris",
+          "ochre": "inks.ochre"
+        },
+        "$note": "The labour dice each morning, one a worker at home, and the market dice at night for one good you hold (or the line that moved furthest), tumbling in a tray at the foot of the view and landing on the faces the table rolled - the seed decides, the tumble only shows it. A click, a tap or the space bar settles them at once and a second puts them away; the reader may set them to fast or off, and under 'less motion' (prefers-reduced-motion) they do not tumble, they are shown landed. colours are palette paths; a market set's colour word (data/pricing.json dice) names which."
+      }
+    },
     "world": {
       "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
       "hexRadius": 42,
@@ -29435,6 +29710,12 @@ window.GAME_DATA = {
       },
       "detail": {
         "text": "How much detail the screen draws. Auto steps down by itself on a slow machine."
+      },
+      "dice": {
+        "text": "The dice in the tray: each morning one die for every worker at home, and each night the blue, red and green dice of one good at the market, with their sum read off the swing ruler. They land on what the table rolled; a click or the space bar hurries them. Fast or off changes only the view.",
+        "law": [
+          "1.1.3.3"
+        ]
       },
       "weather": {
         "text": "The sky over the place you are looking round. Auto follows its climate, and an event card's weather shows by itself on the day it is drawn. What you see changes nothing in the game: the card does."

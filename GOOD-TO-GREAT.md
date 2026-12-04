@@ -60,7 +60,7 @@ Every stream pulls before it pushes (`git pull --rebase origin main`), puts a ne
 | Stream | Ideas, in order | Start | Waits on |
 |---|---|---|---|
 | **Front Door** | [7.4](#74-tidy-the-words-on-screen), [2.7](#27-the-night-summary-as-a-morning-paper), [1.3](#13-say-why-the-score-moved), [7.1](#71-show-the-drawn-art-on-screen), [1.1](#11-a-front-door-a-title-screen-and-one-play-button), [9.4](#94-speed-controls-in-solo), [2.3](#23-rebuild-the-job-sheet), [1.2](#12-always-one-goal-on-screen), [1.4](#14-a-short-taster-game) | Now | Nothing. |
-| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Now, on top of the wild animals (commit 4cb6946) and the woods and weeds (commit d4720e6) | Your say on where music comes from (7.2 only). |
+| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Under way: 2.5, 2.6 and 2.1 are done (docs/js/townlife.js); 2.2 is next | Your say on where music comes from (7.2 only). |
 | **Together** | [5.1](#51-put-the-server-online), [5.2](#52-slow-games-with-nudges), [5.3](#53-a-lobby), [11.3](#113-error-reports), [9.2](#92-accounts-and-saves-kept-online), [11.2](#112-anonymous-counts), [5.5](#55-talk-safely) | Now (5.1 is roadmap step 7) | Your Cloudflare sign-in to put the server online (5.1); your say on how people sign in (9.2). |
 | **Come Back** | [4.2](#42-share-a-game-as-a-link), [4.3](#43-a-proper-ending-and-a-chronicle), [4.1](#41-a-daily-game-with-a-leaderboard), [11.4](#114-feed-online-games-into-the-review), [4.6](#46-seasons-and-special-weeks) | Now (the parts that live in the browser); the shared leaderboard after 5.1 | 5.1 for anything kept on the server. |
 | **Trader's Eye** | [6.1](#61-a-price-board-you-can-read), [6.2](#62-where-is-it-dearer-a-price-map), [6.3](#63-a-route-planner), [5.4](#54-trade-between-players), [5.6](#56-computer-players-with-character) | Now | Nothing for the views; 5.4 is engine work and is played in text first. |
@@ -167,12 +167,12 @@ You play by acting in the world and watching it answer, not by reading lists. Ep
 
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
-| [2.1](#21-workers-shown-as-people) | Workers shown as people | ★★★★★ | L | Living Town | open | [#50](https://github.com/cdomotor-g/game1/issues/50) |
+| [2.1](#21-workers-shown-as-people) | Workers shown as people | ★★★★★ | L | Living Town | **done** | [#50](https://github.com/cdomotor-g/game1/issues/50) |
 | [2.2](#22-do-a-job-where-it-happens) | Do a job where it happens | ★★★★★ | L | Living Town | open | [#51](https://github.com/cdomotor-g/game1/issues/51) |
 | [2.3](#23-rebuild-the-job-sheet) | Rebuild the job sheet | ★★★★☆ | M | Front Door | done | [#52](https://github.com/cdomotor-g/game1/issues/52) |
 | [2.4](#24-a-birds-eye-view) | A bird's-eye view | ★★★★☆ | M | Living Town | open | [#53](https://github.com/cdomotor-g/game1/issues/53) |
-| [2.5](#25-dice-you-can-see-rolling) | Dice you can see rolling | ★★★★☆ | S–M | Living Town | open | [#54](https://github.com/cdomotor-g/game1/issues/54) |
-| [2.6](#26-every-action-leaves-a-mark) | Every action leaves a mark | ★★★★☆ | M | Living Town | open | [#55](https://github.com/cdomotor-g/game1/issues/55) |
+| [2.5](#25-dice-you-can-see-rolling) | Dice you can see rolling | ★★★★☆ | S–M | Living Town | **done** | [#54](https://github.com/cdomotor-g/game1/issues/54) |
+| [2.6](#26-every-action-leaves-a-mark) | Every action leaves a mark | ★★★★☆ | M | Living Town | **done** | [#55](https://github.com/cdomotor-g/game1/issues/55) |
 | [2.7](#27-the-night-summary-as-a-morning-paper) | The night summary as a morning paper | ★★★★☆ | S | Front Door | done | [#56](https://github.com/cdomotor-g/game1/issues/56) |
 
 ### 2.1 Workers shown as people
@@ -191,6 +191,8 @@ Impact ★★★★★ · size L (several sessions, 3–8% of a week) · stream 
 - No rule moves: the figures only show what the table already decided through `Table.act`. `tools/check-world.mjs` passes.
 
 **Starts after:** Nothing; builds on the wild animals (commit 4cb6946) and the woods and weeds (commit d4720e6).
+
+**Done.** Every worker at home is a 3D person of their people, built like the animals (`personModel` in data/components.json, `form` on each people in data/peoples.json), in their people's colour; you asked for models rather than cut-outs. When the table spends hours, the hours come off each worker's own die in turn, and those workers walk to where the job is done (the tree, the weeds, the building, the field, the site, the stall) and do it with the tool's motion (`motion` in data/tools.json), with their hours left over their heads, then carry what it made to its pile. A town with unrest or short of tonight's food stands about slumped; at the riot line they shake a fist. Your trader and the other players are people too; a hero keeps their card. In [docs/js/townlife.js](docs/js/townlife.js), photographed by `tools/townlife-proof.mjs`, checked by `tools/check-world.mjs`.
 
 ### 2.2 Do a job where it happens
 
@@ -257,6 +259,8 @@ Impact ★★★★☆ · size S–M (one or two runs, about 1% of a week) · st
 
 **Starts after:** Nothing.
 
+**Done.** Each morning one die per worker at home tumbles in a tray at the foot of the view and lands on the face the table rolled; each night the blue, red and green dice of one good you hold (or the line that moved most) land the same way, with the sum read off the swing ruler, before the night sheet opens. A click, a tap or the space bar hurries them; Settings has Dice: roll, roll fast or off; under "less motion" they are shown landed, never tumbling. The engine now hands each die's face to the screen as it rolls (the same throws, so no game changes). `tools/townlife-proof.mjs` checks every face against the table.
+
 ### 2.6 Every action leaves a mark
 
 Impact ★★★★☆ · size M (a solid session, 1–3% of a week) · stream **Living Town** · Sonnet5 / High · [#55](https://github.com/cdomotor-g/game1/issues/55)
@@ -272,6 +276,8 @@ Impact ★★★★☆ · size M (a solid session, 1–3% of a week) · stream *
 - A sound and a small pop for each sale and each job done.
 
 **Starts after:** Nothing.
+
+**Done.** The town's stock stands in piles on an arc round the middle of the hex, one piece a unit (logs stacked, stone in blocks, grain in sacks, barrels, crates and the rest, by the good's unit, coloured by its category), growing and shrinking with the stockpile, each with its name and count. A building site rises in stages inside its scaffolding as its build points come in, and a sown crop is a bed of plants grown to the share of its rounds gone, gold when ripe. Every job and sale leaves a small rising mark where it was made (+2 Logs, +12¤) with a soft sound when sounds are on.
 
 ### 2.7 The night summary as a morning paper
 

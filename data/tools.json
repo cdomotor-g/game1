@@ -1,9 +1,10 @@
 {
   "$comment": "Tools are equipment, not commodities: they are owned as individual pieces, they wear out, and they gate which recipes a worker may perform. They can still be bought, sold and stolen.\n\n`baseWear` is the most wear a tool will take, and it is ON THE BOARD'S SCALE now. It was `baseDurability` and it ran from 14 to 34, counted on the tool itself, because there was no track for it - and the reason there was no track was that a number running past twenty will not stand on a fourteen-rung ladder. There is a track now, four of them, one beside each kit slot on the player board (data/playerboard.json), so the number came down to meet the board rather than the board going up to meet the number - the same trade the kilogram made when a hero could not stand their own load on it.\n\nNothing got shorter, because the clock changed with the scale: wear was one point a LABOUR HOUR and is one point a JOB (rules.json wear). An axe was 24 wear at 3 hours a job, which is eight jobs; it is 10 wear at one a job, which is ten. Slightly longer-lived, and nobody adds hours up any more.\n\nA tool is not the only thing that wears any more either. Everything a figure carries does - see data/items.json - and this file is simply where the first things that did are kept.",
   "version": "0.1.0",
+  "$motionNote": "A tool's `motion` is how a worker using it is SEEN in the 3D world (components.json personModel.motions): chop, dig, strike, cut, tend, craft, trade or build. A look, never a rule.",
   "tools": [
     {
-      "id": "axe", "name": "Axe", "cardCode": "TOL-01", "family": "edged",
+      "id": "axe", "name": "Axe", "cardCode": "TOL-01", "family": "edged", "motion": "chop",
       "summary": "Fells trees standing on forest tiles.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 3 },
@@ -12,7 +13,7 @@
       "enables": ["fell-timber", "clear-forest", "hew-timber"]
     },
     {
-      "id": "saw", "name": "Saw", "cardCode": "TOL-02", "family": "edged",
+      "id": "saw", "name": "Saw", "cardCode": "TOL-02", "family": "edged", "motion": "cut",
       "summary": "Turns logs into lumber at a sawmill.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 3 },
@@ -21,7 +22,7 @@
       "enables": ["saw-lumber", "build-timber-frame"]
     },
     {
-      "id": "pick", "name": "Pick", "cardCode": "TOL-03", "family": "digging",
+      "id": "pick", "name": "Pick", "cardCode": "TOL-03", "family": "digging", "motion": "strike",
       "summary": "Breaks rock. Required for coal, ore and stone.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 2 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 4 },
@@ -30,7 +31,7 @@
       "enables": ["mine-coal", "mine-iron-ore", "mine-copper-ore", "mine-gold-ore", "mine-gems", "mine-salt", "mine-mana-crystal", "quarry-stone"]
     },
     {
-      "id": "shovel", "name": "Shovel", "family": "digging",
+      "id": "shovel", "name": "Shovel", "family": "digging", "motion": "dig",
       "summary": "Moves loose ground: clay, sand, peat, earthworks.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 3 },
@@ -38,7 +39,7 @@
       "enables": ["dig-clay", "dig-sand", "cut-peat", "gather-stone", "lay-roadbed", "sink-mineshaft", "dig-ember-root"]
     },
     {
-      "id": "hammer", "name": "Hammer", "cardCode": "TOL-04", "family": "smithing",
+      "id": "hammer", "name": "Hammer", "cardCode": "TOL-04", "family": "smithing", "motion": "strike",
       "summary": "The general construction tool, and the smith's own tool.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 2 },
@@ -47,7 +48,7 @@
       "enables": ["forge-ironware", "forge-tool", "repair-tool", "build-generic", "lay-rail"]
     },
     {
-      "id": "knife", "name": "Knife", "family": "edged",
+      "id": "knife", "name": "Knife", "family": "edged", "motion": "cut",
       "summary": "Butchery, skinning and fine work.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }], "effortHours": 2 },
@@ -55,7 +56,7 @@
       "enables": ["butcher-livestock", "hunt-game", "harvest-herbs", "scrape-frost-lichen"]
     },
     {
-      "id": "shears", "name": "Shears", "family": "edged",
+      "id": "shears", "name": "Shears", "family": "edged", "motion": "cut",
       "summary": "Takes fleece off a sheep without taking the sheep off the board.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }], "effortHours": 2 },
@@ -63,7 +64,7 @@
       "enables": ["shear-sheep"]
     },
     {
-      "id": "lasso", "name": "Lasso", "family": "husbandry",
+      "id": "lasso", "name": "Lasso", "family": "husbandry", "motion": "tend",
       "summary": "A running noose on a long rope: catches an animal alive, to be led home and tamed (data/husbandry.json).",
       "madeAt": "weaver",
       "craft": { "inputs": [{ "commodity": "rope", "qty": 2 }], "effortHours": 1 },
@@ -71,7 +72,7 @@
       "enables": ["lasso-animal", "muster-herd"]
     },
     {
-      "id": "scythe", "name": "Scythe", "cardCode": "TOL-05", "family": "edged",
+      "id": "scythe", "name": "Scythe", "cardCode": "TOL-05", "family": "edged", "motion": "cut",
       "summary": "Harvests ripe crops.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 3 },
@@ -81,7 +82,7 @@
       "optionalNote": "Harvesting is possible bare-handed; a scythe doubles the yield."
     },
     {
-      "id": "plough", "name": "Plough", "family": "farming",
+      "id": "plough", "name": "Plough", "family": "farming", "motion": "tend",
       "summary": "Breaks ground for sowing. A draught animal doubles its output.",
       "madeAt": "carpenter",
       "craft": { "inputs": [{ "commodity": "lumber", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "effortHours": 4 },
@@ -90,7 +91,7 @@
       "optional": true, "optionalNote": "Sowing is possible bare-handed; a plough halves the hours."
     },
     {
-      "id": "fishing-net", "name": "Fishing Net", "family": "fishing",
+      "id": "fishing-net", "name": "Fishing Net", "family": "fishing", "motion": "tend",
       "summary": "Worked from a dock or a boat on a water tile.",
       "madeAt": "weaver",
       "craft": { "inputs": [{ "commodity": "rope", "qty": 2 }], "effortHours": 3 },
@@ -98,7 +99,7 @@
       "enables": ["net-fish"]
     },
     {
-      "id": "fishing-line", "name": "Fishing Line", "cardCode": "TOL-06", "family": "fishing",
+      "id": "fishing-line", "name": "Fishing Line", "cardCode": "TOL-06", "family": "fishing", "motion": "tend",
       "summary": "Rod, line and tackle. Fished off any bank, with no dock and no boat.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "lumber", "qty": 1 }, { "commodity": "rope", "qty": 1 }, { "commodity": "ironware", "qty": 1 }], "effortHours": 2 },
@@ -107,7 +108,7 @@
       "enables": ["angle-fish"]
     },
     {
-      "id": "spinning-wheel", "name": "Spinning Wheel", "family": "textile",
+      "id": "spinning-wheel", "name": "Spinning Wheel", "family": "textile", "motion": "craft",
       "summary": "Fibre into yarn.",
       "madeAt": "carpenter",
       "craft": { "inputs": [{ "commodity": "lumber", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "effortHours": 4 },
@@ -115,7 +116,7 @@
       "enables": ["spin-yarn"]
     },
     {
-      "id": "loom", "name": "Loom", "family": "textile",
+      "id": "loom", "name": "Loom", "family": "textile", "motion": "craft",
       "summary": "Yarn into cloth. Bulky enough that it lives inside a weaver's shed.",
       "madeAt": "carpenter",
       "craft": { "inputs": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "rope", "qty": 1 }, { "commodity": "ironware", "qty": 1 }], "effortHours": 6 },
@@ -123,7 +124,7 @@
       "enables": ["weave-cloth", "weave-fine-cloth"]
     },
     {
-      "id": "trowel", "name": "Trowel", "family": "masonry",
+      "id": "trowel", "name": "Trowel", "family": "masonry", "motion": "build",
       "summary": "Bricklaying and stonework.",
       "madeAt": "blacksmith",
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }], "effortHours": 2 },
@@ -131,7 +132,7 @@
       "enables": ["build-masonry", "fire-bricks"]
     },
     {
-      "id": "surveyors-kit", "name": "Surveyor's Kit", "family": "survey",
+      "id": "surveyors-kit", "name": "Surveyor's Kit", "family": "survey", "motion": "trade",
       "summary": "Carried by a prospector. Turns a hunch into a marked deposit.",
       "madeAt": "carpenter",
       "craft": { "inputs": [{ "commodity": "lumber", "qty": 1 }, { "commodity": "parchment", "qty": 1 }, { "commodity": "copper", "qty": 1 }], "effortHours": 4 },
@@ -139,7 +140,7 @@
       "enables": ["survey-deposit", "plan-route"]
     },
     {
-      "id": "alembic", "name": "Alembic", "family": "arcane",
+      "id": "alembic", "name": "Alembic", "family": "arcane", "motion": "craft",
       "summary": "Glass still for brewing potions at an alchemist's.",
       "madeAt": "glassworks",
       "craft": { "inputs": [{ "commodity": "glass", "qty": 2 }, { "commodity": "copper", "qty": 1 }], "effortHours": 5 },

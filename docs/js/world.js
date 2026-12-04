@@ -42,6 +42,16 @@
  * count - grown, a sapling coming up, or stumps - and walking up to a grove
  * fells that very tree. Its weeds stand on its plot, one patch for every weed.
  * Every plant leans and sways with the weather's wind.
+ *
+ * THE TOWN IS SEEN WORKING (docs/js/townlife.js). Your workers are people, one
+ * for every worker at home, built like the animals from a body plan; when the
+ * table spends hours they walk to where the job is done and do it, with their
+ * hours over their heads. The stock stands in piles that grow and shrink, a
+ * site rises in stages inside its scaffolding, a sown crop comes up, a move
+ * leaves a small mark where it was made, and the dice the table rolled tumble
+ * in a tray at the foot of the view, morning and night. The page tells the
+ * world which move it made (handle.did) so the right worker goes to the right
+ * place; the world never makes one.
  */
 (function (global) {
   'use strict';
@@ -64,6 +74,12 @@
    * The screen reads the small JPEG copy, never the PNG.
    */
   function look(thing) {
+    /* a person - your worker, your trader, a player - is a model of their people (docs/js/townlife.js), like the animals */
+    if ((thing.kind === 'figure' || thing.kind === 'worker') && global.TownLife && thing.people) {
+      return { as: 'person', people: thing.people, role: thing.role || (thing.kind === 'figure' ? 'leader' : 'worker'), label: thing.label, small: true };
+    }
+    /* a sown crop is a bed of plants grown to the share of its rounds gone */
+    if (thing.kind === 'crop' && global.TownLife && thing.crop) return { as: 'field', crop: thing.crop, label: thing.label };
     if (thing.kind === 'figure' || thing.kind === 'signpost') {
       const plate = thing.plateId ? art()[thing.plateId] || null : null;
       const shape = thing.kind === 'figure' ? W().figure : { height: 1.6, aspect: 3 };
@@ -71,7 +87,7 @@
     }
     const bid = thing.kind === 'stall' ? 'market' : thing.id;
     const b = (thing.kind === 'building' || thing.kind === 'site' || thing.kind === 'stall') && global.BuildingForm && D.byId.building.get(bid);
-    if (b && b.model) return { as: 'model', id: bid, label: thing.label, faint: thing.kind === 'site' };
+    if (b && b.model) return { as: 'model', id: bid, label: thing.label, faint: thing.kind === 'site', progress: thing.kind === 'site' && thing.need ? Math.max(0, Math.min(1, thing.points / thing.need)) : null };
     const plateId = thing.kind === 'crop' ? `tile-crop-${thing.id}` : `tile-${thing.kind === 'stall' ? 'market' : thing.id}`;
     const plate = art()[plateId] || null;
     const shape = thing.kind === 'crop' ? W().crop : W().cutout;
@@ -135,7 +151,39 @@
    * look() says `model` - its building model (docs/js/buildingform.js).
    */
   function stand(view, at, data, toward) {
-    return view.as === 'model' ? model(view, at, data, toward) : cutout(view, at, data, toward);
+    if (view.as === 'model') return model(view, at, data, toward);
+    if (view.as === 'person') return personAt(view, at, data, toward);
+    if (view.as === 'field') return fieldAt(view, at, data, toward);
+    return cutout(view, at, data, toward);
+  }
+  /** A person stood on the ground, facing `toward`, their name over them. */
+  function personAt(view, at, data, toward) {
+    const g = new THREE.Group(), body = global.TownLife.person(THREE, { people: view.people, role: view.role, seed: (data && data.seat) || 0 });
+    body.traverse((o) => { if (o.isMesh) o.userData = data; });
+    g.add(body);
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.5), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
+    tag.position.y = body.userData.person.H + 0.65; tag.userData = Object.assign({}, data, { faceCamera: true });
+    g.add(tag);
+    g.userData.body = body;
+    g.position.set(at.x, at.y || 0, at.z);
+    const f = toward || { x: 0, z: 0 };
+    g.lookAt(f.x, at.y || 0, f.z);
+    const pick = []; body.traverse((o) => { if (o.isMesh) pick.push(o); }); pick.push(tag);
+    return { group: g, pick };
+  }
+  /** A sown crop's bed, and its name on a card beside it. */
+  function fieldAt(view, at, data, toward) {
+    const g = new THREE.Group(), bed = global.TownLife.field(THREE, view.crop);
+    bed.traverse((o) => { if (o.isMesh) o.userData = data; });
+    g.add(bed);
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.6), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
+    tag.position.y = 1.9; tag.userData = Object.assign({}, data, { faceCamera: true });
+    g.add(tag);
+    g.position.set(at.x, at.y || 0, at.z);
+    const f = toward || { x: 0, z: 0 };
+    g.lookAt(f.x, at.y || 0, f.z);
+    const pick = []; bed.traverse((o) => { if (o.isMesh) pick.push(o); }); pick.push(tag);
+    return { group: g, pick };
   }
   /* ------------------------------------------------------------ models */
 
@@ -321,7 +369,7 @@
       g.add(mesh);
       if (mat !== 'ink') g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), ink));
     }
-    const out = { group: g, top, width: Math.max(hi[0] - lo[0], hi[1] - lo[1]) };
+    const out = { group: g, top, width: Math.max(hi[0] - lo[0], hi[1] - lo[1]), bounds: { x0: lo[0], x1: hi[0], z0: lo[1], z1: hi[1], top } };
     models.set(id, out);
     return out;
   }
@@ -360,18 +408,37 @@
   /** How wide a thing stands, in stage metres: a model's footprint, or a cut-out's card. */
   function widthOf(view) {
     if (view.as === 'model') return modelOf(view.id).width;
+    if (view.as === 'field') return D.raw.components.townLife.field.sizeM[0];
+    if (view.as === 'person') return 1;
     return view.height * view.aspect;
   }
   /** A building model stood on the ground, its door side towards `toward`, its name on a card above it. */
   function model(view, at, data, toward) {
     const m = modelOf(view.id), g = new THREE.Group(), body = m.group.clone(true), pick = [];
+    /* a site going up (townLife.site): the building drawn solid up to the share of its build points done, in stages, inside its scaffolding, and the rest of it a ghost */
+    const staged = view.faint && view.progress != null && global.TownLife;
+    const S = staged ? D.raw.components.townLife.site : null;
+    const frac = staged ? Math.floor(view.progress * S.stages + 1e-9) / S.stages : 0;
+    const cut = staged ? new THREE.Plane(new THREE.Vector3(0, -1, 0), (at.y || 0) + Math.max(0.08, m.top * frac)) : null;
+    let ghost = null;
+    if (staged && frac < 1) ghost = m.group.clone(true);
     body.traverse((o) => {
       if (o.isMesh) {
-        if (view.faint) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; }
+        if (staged) { o.material = o.material.clone(); o.material.clippingPlanes = [cut]; o.material.clipShadows = true; }
+        else if (view.faint) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; }
         o.userData = data; pick.push(o);
       }
-      if (o.isLineSegments && view.faint) { o.material = o.material.clone(); o.material.opacity = 0.2; }
+      if (o.isLineSegments && staged) { o.material = o.material.clone(); o.material.clippingPlanes = [cut]; }
+      else if (o.isLineSegments && view.faint) { o.material = o.material.clone(); o.material.opacity = 0.2; }
     });
+    if (ghost) {
+      ghost.traverse((o) => {
+        if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.16; o.material.depthWrite = false; o.userData = data; pick.push(o); }
+        if (o.isLineSegments) { o.material = o.material.clone(); o.material.opacity = 0.12; }
+      });
+      g.add(ghost);
+    }
+    if (staged) g.add(global.TownLife.scaffold(THREE, m.bounds, frac));
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(Math.max(m.width * 0.7, 4), 7), 0.75), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
     tag.position.y = m.top + 1.1; tag.userData = Object.assign({}, data, { faceCamera: true }); pick.push(tag);
     g.add(body, tag);
@@ -436,7 +503,7 @@
     const applyPixels = () => { renderer.setPixelRatio(Math.min(levelNow().pixelRatio, global.devicePixelRatio || 1)); };
     applyPixels();
     surfaceHeard.clear();
-    surfaceHeard.add((mat) => scene.traverse((o) => { if (o.isMesh && o.material && o.material.userData.surface === mat && !surfaceMats.has(o.material)) dress(o.material); }));
+    surfaceHeard.add((mat) => scene.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.surface === mat && !surfaceMats.has(o.material)) dress(o.material); }));
     const watch = { since: 0, frames: 0, ms: 0 };
     /** Frame times, measured over auto.windowS once auto.warmS has passed; too slow, and auto drops a level. */
     function watchFrames(ms, now) {
@@ -747,6 +814,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
             items.push({ sp, x, y: H(x, z) - 0.05, z, h: FLR.stageHeight(sp) * (0.85 + 0.3 * FLR.hash(x, z, 3)), turn: FLR.hash(x, z, 4) * 6.28, shade: (FLR.hash(x, z, 5) - 0.5) * 0.1, grow, stump: st < 0 });
           }
           const what = st === 0 ? 'a grown tree' : st > 0 ? `a sapling, ${st} round${st === 1 ? '' : 's'} to grow` : 'a felled tree';
+          const sp2 = spots.get(i); if (sp2) sp2.grove[`${w.uid}|${slot}`] = { x: cx, z: cz };
           proxy(cx, cz, gv.spread, { kind: 'tree', seat: i, wood: w.uid, slot, state: st, species: first && first.name, learn: first && first.learn, label: `${t.seats[i].name === me().name ? 'Your' : `${t.seats[i].name}'s`} wood: ${what}` });
         });
       };
@@ -765,6 +833,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           if (sp) items.push({ sp, x, y: H(x, z) - 0.02, z, h: FLR.stageHeight(sp) * (0.8 + 0.4 * FLR.hash(x, z, 14)), turn: ja, shade: 0 });
         }
         const one = FLR.pick(where, 'meadow', 'weed', FLR.hash(px, pz, 13));
+        const sp3 = spots.get(i); if (sp3) sp3.weeds.push({ x: px, z: pz });
         proxy(px, pz, wk.spread, { kind: 'weeds', seat: i, species: one && one.name, learn: one && one.learn, label: `${UI.plural(tw.weeds, 'weed')} on the town's ground` });
       }
       if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round)));
@@ -779,7 +848,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function townAt(i, usable) {
       const k = hexOfSeat(i);
       if (k === undefined) return;
-      const c = centreOf(k), tw = t.seats[i].town, mine = { building: {}, site: {}, hall: c };
+      const c = centreOf(k), tw = t.seats[i].town, mine = { building: {}, site: {}, hall: c, grove: {}, weeds: [], crop: [], c, pile: null };
       spots.set(i, mine);
       const place = (thing, at, data) => {
         const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, c);
@@ -801,13 +870,31 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       tw.sites.forEach((x, n) => {
         const at = ringAt(c, w.ring.sites, n, tw.sites.length, 0.5);
         mine.site[x.uid] = at;
-        place({ kind: 'site', id: x.id, label: `${owner}${D.name('building', x.id)} ${x.points}/${x.need}${x.repair ? ' (repair)' : ''}` }, at, { kind: 'site', id: x.id, uid: x.uid });
+        place({ kind: 'site', id: x.id, points: x.points, need: x.need, label: `${owner}${D.name('building', x.id)} ${x.points}/${x.need}${x.repair ? ' (repair)' : ''}` }, at, { kind: 'site', id: x.id, uid: x.uid });
       });
       /* the crops, close in */
       const crops = tw.pending.filter((p) => p.kind === 'crop');
-      crops.forEach((x, n) => place({ kind: 'crop', id: x.crop, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, ringAt(c, w.ring.crops, n, crops.length, 0.6), { kind: 'crop', id: x.crop }));
+      crops.forEach((x, n) => { const at = ringAt(c, w.ring.crops, n, crops.length, 0.6); mine.crop.push({ id: x.crop, ...at }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
       /* the town's own wood and weeds, as the rules count them */
       townPlants(i, c, usable);
+      /* its stock, in piles round the middle (docs/js/townlife.js) */
+      if (TLF) { const p = TLF.piles(THREE, tw, { c, R, roadAngle, H }); stage.add(p.group); mine.pile = p.spotOf; }
+      /* and its workers, as the table has them now */
+      if (crew) crew.sync(i, tw, placeOf(i));
+    }
+
+    /**
+     * Where seat i's workers go for a move, and how they stand there: a step
+     * short of the thing, towards the middle of its hex, spread side by side.
+     */
+    function placeOf(i) {
+      const sp = spots.get(i);
+      const stand = (spot, k, n) => {
+        const at = spot || sp.hall, c = sp.c, dx = c.x - at.x, dz = c.z - at.z, d = Math.hypot(dx, dz) || 1;
+        const back = at === sp.hall || at === stallAt ? 4.5 : 2.6, side = (k - ((n || 1) - 1) / 2) * 1.1;
+        return { x: at.x + (dx / d) * back + (-dz / d) * side, z: at.z + (dz / d) * back + (dx / d) * side };
+      };
+      return { hall: sp.hall, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
     }
 
     /**
@@ -822,9 +909,23 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (a.kind === 'buy' || a.kind === 'sell' || a.kind === 'buy-tool') return stallAt;
       if (a.kind === 'work') return sp.site[a.site] || sp.hall;
       if (a.kind === 'job') {
-        const r = D.byId.recipe.get(a.id), at = r && r.site && (sp.building[r.site.building] || sp.building[r.site.orBuilding]);
-        return at || sp.hall;
+        const r = D.byId.recipe.get(a.id);
+        /* a tree felled, weeds pulled, a crop sown or cut: where it stands */
+        if (a.wood !== undefined && sp.grove[`${a.wood}|${a.slot}`]) return sp.grove[`${a.wood}|${a.slot}`];
+        if (r && r.wood && Object.keys(sp.grove).length) return Object.values(sp.grove)[0];
+        if (r && r.weeds && sp.weeds.length) return sp.weeds[0];
+        if (r && (r.cropStage || (r.site && r.site.ripeCrop)) && sp.crop.length) { const cr = sp.crop.find((x) => x.id === (r.cropStage || r.site.ripeCrop)); return cr || sp.crop[0]; }
+        const at = r && r.site && (sp.building[r.site.building] || sp.building[r.site.orBuilding]);
+        if (at) return at;
+        /* a job on the land: out in the hex, the same place for the same job, clear of the road */
+        if (r && r.site && r.site.terrain) {
+          let h = 0; for (const ch of r.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+          const a2 = roadAngle + 0.7 + ((h % 1000) / 1000) * (Math.PI * 2 - 1.4);
+          return { x: sp.c.x + Math.cos(a2) * R * 0.72, z: sp.c.z + Math.sin(a2) * R * 0.72 };
+        }
+        return sp.hall;
       }
+      if (a.kind === 'found') { const x = (t.seats[i].town.sites || []).slice(-1)[0]; return (x && sp.site[x.uid]) || sp.hall; }
       return sp.hall;
     }
 
@@ -911,6 +1012,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       if (middle() !== undefined) townAt(middle(), home());
       for (const i of besideYou()) townAt(i, false);
+      /* the workers of a town out of sight are not drawn */
+      if (crew) for (let i = 0; i < t.seats.length; i++) if (!spots.has(i)) crew.hide(i);
       const ft = freeHere();
       if (ft) freeTownAt(ft);
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
@@ -941,6 +1044,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* ---- people: the trader on the road, and the computer players walking about */
     const actors = new THREE.Group();
     scene.add(actors);
+
+    /* ---- the town at work (docs/js/townlife.js): the workers, the marks a move leaves, and the dice tray */
+    const TLF = global.TownLife || null;
+    const crew = TLF ? TLF.crew(THREE, scene, { H: (x, z) => H(x, z), mine: seat }) : null;
+    const tray = TLF ? TLF.tray(THREE) : null;
+    renderer.localClippingEnabled = true;
 
     /* ---- the wild: the animals the table counts at this place (docs/js/wildlife.js, data/wildlife.json) */
     const wild = global.Wildlife ? global.Wildlife.create(THREE, scene, { onEvent: (e, a) => { if (handle.onWild) handle.onWild(e, a); } }) : null;
@@ -1022,8 +1131,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const ch = (D.raw.characters.characters || []).find((c) => c.name === s.name) || (D.raw.characters.characters || []).find((c) => c.people === s.peopleId);
       return ch && ch.cardCode ? `character-${ch.cardCode.toLowerCase()}` : null;
     };
-    function figure(i, label, plateId) {
-      const g = cutout(look({ kind: 'figure', plateId: plateId === undefined ? plateOfSeat(i) : plateId, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
+    /**
+     * A figure on the stage. A hero stands as their character's plate (docs/js/hero.js);
+     * everybody else is a person of their people (docs/js/townlife.js): a player in
+     * their people's colour as a cloak, a trader dressed as the worker they are.
+     */
+    function figure(i, label, plateId, role) {
+      const hero = !!(plateId && t.seats[i].hero && plateId === t.seats[i].hero.plate);
+      const g = stand(look({ kind: 'figure', plateId: plateId === undefined ? plateOfSeat(i) : plateId, people: hero ? null : t.seats[i].peopleId, role, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
       actors.add(g);
       return g;
     }
@@ -1038,7 +1153,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!home()) {
         /* looking round where your trader stands: they wait at the stall */
         const label = `Your trader, at ${placeName(at)}`;
-        if (!trader || trader.label !== label) { if (trader) actors.remove(trader.group); trader = { group: figure(seat, label, traderPlate()), label }; trader.group.position.set(stallAt.x - 3, 0, stallAt.z + 3); }
+        if (!trader || trader.label !== label) { if (trader) actors.remove(trader.group); trader = { group: figure(seat, label, traderPlate(), 'worker'), label }; trader.group.position.set(stallAt.x - 3, 0, stallAt.z + 3); }
         trader.to = new THREE.Vector3(stallAt.x - 3, 0, stallAt.z + 3);
         return;
       }
@@ -1050,7 +1165,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!trader || trader.label !== label) {
         const from = trader ? trader.group.position.clone() : new THREE.Vector3(signAt.x - w.road.width * 0.9, 0, signAt.z);
         if (trader) actors.remove(trader.group);
-        trader = { group: figure(seat, label, traderPlate()), label };
+        trader = { group: figure(seat, label, traderPlate(), 'worker'), label };
         trader.group.position.copy(from);
       }
       trader.to = new THREE.Vector3(-w.road.width * 0.25, 0, signAt.z - frac * R * w.trader.roadReach);
@@ -1113,9 +1228,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f === trader || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
         p.y = H(p.x, p.z);
-        /* a cut-out turns to face the way it walks, and when it stops, faces you */
+        /* a figure turns to face the way it walks, and when it stops, faces you */
         const look = d > 0.3 ? f.to : new THREE.Vector3(you.x, 0, you.z);
         f.group.lookAt(look.x, p.y, look.z);
+        if (TLF && f.group.userData.body) TLF.animate(f.group.userData.body, { walking: d > 0.3, speed: st / Math.max(dt, 1e-3) }, dt);
       }
     }
 
@@ -1308,15 +1424,44 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       sun.position.copy(dome.sunDir).multiplyScalar(80);
       sun.color.copy(dome.sunColour).lerp(white, 0.35);
       hemi.color.copy(white).lerp(hemiSky.copy(dome.horizon), 0.4);
+      if (crew) { crew.group.visible = crew.pops.visible = !inside; crew.update(dt, you); }
+      if (tray) tray.update(dt);
       look3();
       if (dome.shake > 0.001 && !inside) { const q = dome.shake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
       stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       renderer.render(scene, camera);
+      if (tray) tray.render(renderer, canvas);
       global.requestAnimationFrame(frame);
     }
     global.requestAnimationFrame(frame);
 
-    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null),
+    /* ---- the dice tray: a click, a tap or the space bar settles the dice, and a second puts them away */
+    canvas.addEventListener('pointerdown', (e) => { if (tray && tray.active()) { tray.skip(); } }, true);
+    global.addEventListener('keydown', (e) => { if (e.key === ' ' && tray && tray.active() && !/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) { tray.skip(); e.preventDefault(); } });
+    /** The morning's labour dice, as the table rolled them for your town. */
+    function diceMorning() { return !!(tray && tray.morning(town(), null)); }
+    /**
+     * Last night's market dice, for one line: the good you hold most of, else the
+     * line that moved furthest, at your own market (or the one your trader is at).
+     */
+    function diceNight() {
+      if (!tray || !t.marketRolls) return false;
+      const tw = town(), place = t.marketRolls[me().place] ? me().place : (tw.trader && t.marketRolls[tw.trader.at] ? tw.trader.at : Object.keys(t.marketRolls)[0]);
+      const rolls = place && t.marketRolls[place];
+      if (!rolls || !rolls.lines.length) return false;
+      const held = rolls.lines.filter((l) => (tw.stock[l.id] || 0) > 0).sort((a, b) => (tw.stock[b.id] || 0) - (tw.stock[a.id] || 0));
+      const pick = held[0] || rolls.lines.slice().sort((a, b) => Math.abs(b.moved) - Math.abs(a.moved))[0];
+      return tray.night(pick, D.name('commodity', pick.id), placeName(place));
+    }
+    /** The page made move `a` for seat i: the next hours spent go to where it is done, and it leaves its mark there. */
+    function did(i, a) {
+      if (!crew) return;
+      crew.did(i, a);
+      if (spots.has(i)) crew.sync(i, t.seats[i].town, placeOf(i));
+    }
+
+    const handle = { refresh: build, did, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
+      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null),
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
       plants: () => { let n = 0; stage.traverse((o) => { if (o.isInstancedMesh) n += o.count; }); return n; },

@@ -250,6 +250,7 @@
     "glass": { "text": "The hourglass: when the sand runs out the day ends for everybody.", "law": ["4.5.1", "4.5.3"] },
     "port": { "text": "Look round a harbour on the Mediterranean board: a free town on its own real ground. Only the view moves, never the game.", "law": ["9.5A.1"] },
     "detail": { "text": "How much detail the screen draws. Auto steps down by itself on a slow machine." },
+    "dice": { "text": "The dice in the tray: each morning one die for every worker at home, and each night the blue, red and green dice of one good at the market, with their sum read off the swing ruler. They land on what the table rolled; a click or the space bar hurries them. Fast or off changes only the view.", "law": ["1.1.3.3"] },
     "weather": {"text": "The sky over the place you are looking at: auto follows its climate, with clouds and the odd shower; or hold it clear, cloudy or rainy. It is only the view, never the game."},
     "fieldbook": {"text": "The field book: the four kinds of animal of this place's region, how much game (wild animals) the ground here carries and how much may be taken, every kind you have watched, and the hunter's code. B opens it."},
     "choices": { "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.", "law": ["10.2.1"] },

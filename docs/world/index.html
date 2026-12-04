@@ -93,6 +93,7 @@
 <script src="../js/journal.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/wildlife.js"></script>
+<script src="../js/townlife.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -211,7 +212,7 @@
   /** Play the moves the server sent that this page has not played yet, in order. */
   function netApply(v) {
     let n = 0;
-    v.moves.forEach((m, k) => { if (v.from + k === game.moves.length) { WorldGame.apply(t, m); game.moves.push(m); n++; } });
+    v.moves.forEach((m, k) => { if (v.from + k === game.moves.length) { WorldGame.apply(t, m); game.moves.push(m); n++; if (m.a && view.did) view.did(m.s || 0, m.a); } });
     if (!n) return;
     game.round = t.round;
     view.refresh(); hud(); if (open) show(open); prices.refresh();
@@ -275,7 +276,7 @@
 
   /* ---- the computer players: every move a Table move, kept with yours */
   const bots = () => (net ? [] : t.seats.map((s, i) => i).filter((i) => i !== me || game.watch));
-  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); return r.ok; }
+  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); if (r.ok && view.did) view.did(i, a); return r.ok; }
   const record = (i) => (a) => game.moves.push({ s: i, a });
   /* Each morning, before its work: the cards put to it answered and its trader seen to (docs/js/bots.js). */
   const choresDone = new Map();
@@ -327,7 +328,7 @@
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
     if (net) { netMove(a); return true; }
     const r = T.act(t, me, a);
-    if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); tut.note(`move:${a.kind}`); }
+    if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); tut.note(`move:${a.kind}`); if (view.did) view.did(me, a); }
     /* an offer to a computer player is answered at once, by its one fixed rule (docs/js/bots.js answerOffer) */
     if (r.ok && a.kind === 'offer' && bots().includes(Number(a.to))) { Bots.answerOffers(T, t, Number(a.to), record(Number(a.to))); save(); r.lines.push(t.seats[me].town.log.slice(-1)[0].text); }
     const site = r.ok && a.kind === 'work' && t.seats[me].town.sites.find((x) => x.uid === Number(a.site));
@@ -474,6 +475,7 @@
       (view && view.weather ? `<label>Weather <select id="b-weather" data-tip="weather" title="The sky: auto follows the climate of the place you are looking round - clouds, showers, mist, snow in the cold, dust in the dry - or hold it as you like. An event card's weather shows by itself on the day it is drawn; pick one here to see it now">${view.weather().modes.map((v) => `<option value="${v}" ${v === view.weather().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.weather().climate})` : v}</option>`).join('')}<optgroup label="See a card's weather">${view.weather().cards.map((c) => `<option value="card:${c.scene}" ${`card:${c.scene}` === view.weather().pick ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></label>` +
         `<label><input type="checkbox" id="b-wsound" ${view.weather().sound ? 'checked' : ''}> Weather sounds: rain, wind, thunder</label>` : '') +
       (view && view.detail ? `<label>Detail <select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select></label>` : '') +
+      (view && view.diceMode ? `<label>Dice <select id="b-dice" data-tip="dice" title="The labour dice each morning and the market dice each night, tumbling in a tray and landing on what the table rolled. Fast hurries them; off hides them. With less motion set on this machine they land without tumbling">${[['on', 'roll'], ['fast', 'roll fast'], ['off', 'off']].map(([v, l]) => `<option value="${v}" ${v === view.diceMode() ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : '') +
       (ports().length ? `<label>Look round <select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select></label>` : '') +
       (net ? '' : `<div class="pace"><label>The night falls <select id="b-night">${Object.entries(NIGHTS).map(([k, v]) => `<option value="${k}" ${k === pace().night ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>` +
         `<label><input type="checkbox" id="b-autoend" ${pace().autoEnd ? 'checked' : ''}> End the day by itself when every hour is spent and no card is waiting</label></div>`) +
@@ -484,6 +486,7 @@
     if ($('b-weather')) $('b-weather').onchange = () => { view.setWeather($('b-weather').value); };
     if ($('b-wsound')) $('b-wsound').onchange = () => { view.setWeatherSound($('b-wsound').checked); };
     if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); };
+    if ($('b-dice')) $('b-dice').onchange = () => { view.setDiceMode($('b-dice').value); };
     if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) { visit(v); menu(false); } };
     if ($('b-night')) $('b-night').onchange = () => setPace({ night: $('b-night').value });
     if ($('b-autoend')) $('b-autoend').onchange = () => setPace({ autoEnd: $('b-autoend').checked });
@@ -768,16 +771,21 @@
       (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${esc(Words.points(x.total))}`).join(', ')}</p><button id="n-new">Start another</button>` : `<button class="go" id="n-day">Morning</button>`) +
       (game.watch && t.phase !== 'over' ? ` <label class="key"><input type="checkbox" id="n-auto" ${autoMorning ? 'checked' : ''}> morning comes by itself</label>` : '') +
       `</div>`;
-    $('night').style.display = 'flex'; Looks.sound('open');
     view.refresh(); hud();
-    tut.note('night');
     const morning = () => { clearTimeout(nightTimer); $('night').style.display = 'none'; dawn(); };
     if ($('n-day')) $('n-day').onclick = morning;
     /* a card that asks you is a button: morning, and the card */
     $('nightsheet').querySelectorAll('[data-paper-card]').forEach((b) => { b.onclick = morning; });
     if ($('n-auto')) $('n-auto').onchange = (e) => { autoMorning = e.target.checked; clearTimeout(nightTimer); if (autoMorning) nightTimer = setTimeout(morning, pace().watchMs); };
     clearTimeout(nightTimer);
-    if (game.watch && autoMorning && $('n-day')) nightTimer = setTimeout(morning, pace().watchMs);
+    /* the night's market dice land first (docs/js/townlife.js), then the sheet: a click or the space bar hurries them */
+    const reveal = () => {
+      $('night').style.display = 'flex'; Looks.sound('open');
+      tut.note('night');
+      if (game.watch && autoMorning && $('n-day')) nightTimer = setTimeout(morning, pace().watchMs);
+    };
+    if (t.phase !== 'over' && view.diceNight && view.diceNight()) { const w = setInterval(() => { if (!view.diceActive()) { clearInterval(w); reveal(); } }, 120); }
+    else reveal();
     if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
   }
   function endDay(timeUp) {
@@ -846,6 +854,7 @@
     dayOver = false; dayStart = Date.now(); sky('day'); view.refresh(); hud();
     daySnap = Paper.snap(E, t, me); autoEnded = false;
     sayScores(nightNotes); nightNotes = [];
+    if (view.diceMorning) view.diceMorning();
     tut.note('morning');
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
     if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });

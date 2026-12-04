@@ -1317,6 +1317,52 @@
     "ring": { "shyOfTownRadii": 0.95, "maxStageRadii": 3.3, "$note": "Where animals live on the stage, in hex radii: never nearer a town's middle than shyOfTownRadii (the fields and walls), and never further out than maxStageRadii - a little past world.walkRadii, so every animal counted is one a walker can reach, which is the ground the count is taken over (data/wildlife.json count)." },
     "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
   },
+  "personModel": {
+    "$comment": "How a PERSON is drawn in the 3D world (docs/js/townlife.js): your workers, your trader and the other players, built the way an animal is (animalModel) - low boxes and cones, every size a fraction of the person's own height, so no person is named here and no size is typed for one. A people's body (its height, build, skin, hair, and whether it is bearded, pointed-eared or tusked) is data on the people (data/peoples.json form); their clothes are their people's own wash (docs/art/palette.json peoples), so a town's workers are its player's colour. Nothing here is a rule: a figure only shows what the table already decided.",
+    "plan": { "legs": 0.46, "hips": 0.07, "torso": 0.3, "neck": 0.03, "head": 0.14, "shoulders": 0.25, "hipWidth": 0.17, "depth": 0.13, "arm": 0.4, "limb": 0.065, "hand": 0.05, "foot": [0.06, 0.12] },
+    "$planNote": "Fractions of the person's height: legs, hips, torso, neck and head stacked up make the whole; shoulders and hipWidth are widths, depth the body's thickness front to back, arm the arm's length, limb an arm's or leg's thickness, foot [height, length].",
+    "builds": { "slight": 0.86, "middling": 1, "stout": 1.22, "broad": 1.3 },
+    "$buildsNote": "How wide a build is against the plan, front to back as well as across.",
+    "clothes": { "trousers": "ink.tints.70", "boots": "ink.tints.85", "apron": "paper.foxing", "hat": "ink.tints.55" },
+    "$clothesNote": "Paths into docs/art/palette.json. The tunic is the people's own wash; a leader (a player, or their trader) wears it as a cloak over a tunic of paper.foxing and a hat, so you can tell the person from the town they lead.",
+    "gait": { "swingDeg": 32, "strideM": 0.75, "bobM": 0.035, "walkSpeed": 3.4, "carrySpeed": 2.6, "runSpeed": 4.5 },
+    "$gaitNote": "A walking person swings legs and arms swingDeg either way every strideM, and bobs bobM. A worker walks at walkSpeed stage metres a second, slower when carrying; a player's figure walks at world.figure.walkSpeed.",
+    "motions": {
+      "chop":   { "held": "axe",    "beatS": 1.1, "lift": 150, "strike": 20, "stance": "wide" },
+      "dig":    { "held": "spade",  "beatS": 1.4, "lift": 40,  "strike": -10, "stoop": 30 },
+      "strike": { "held": "hammer", "beatS": 0.8, "lift": 120, "strike": 30 },
+      "cut":    { "held": "blade",  "beatS": 0.7, "lift": 60,  "strike": 40, "stoop": 20 },
+      "tend":   { "held": null,     "beatS": 1.6, "lift": 70,  "strike": 50, "stoop": 45 },
+      "craft":  { "held": null,     "beatS": 0.9, "lift": 70,  "strike": 55 },
+      "trade":  { "held": null,     "beatS": 2.2, "lift": 60,  "strike": 40 },
+      "build":  { "held": "hammer", "beatS": 0.7, "lift": 110, "strike": 35 },
+      "carry":  { "held": "load",   "beatS": 0,   "lift": 80,  "strike": 80 }
+    },
+    "$motionsNote": "How a job is done, seen: `held` is what is in the right hand (or a load in both arms), drawn by townlife.js; the arm rises to `lift` degrees and comes down to `strike` once every `beatS` seconds; `stoop` bends the back. A job's motion is its tool's (data/tools.json motion) when it has one, else its recipe category's here.",
+    "categoryMotion": { "extraction": "dig", "works": "build", "processing": "craft", "arcane": "tend", "agriculture": "tend", "husbandry": "tend", "crafting": "craft", "brewing": "craft", "civic": "trade" },
+    "actionMotion": { "work": "build", "buy": "trade", "sell": "trade", "buy-tool": "trade", "craft-tool": "strike", "found": "build", "hunt": "carry" },
+    "onScreenSecondsPerHour": 2.5,
+    "$onScreenNote": "How long a worker is seen at a job, for each hour the table spent on it - a picture of the hours, never the hours: the table has already settled the move when the worker sets out.",
+    "tag": { "aboveHeadM": 0.45, "widthM": 0.9, "heightM": 0.3 },
+    "mood": { "slumpDeg": 18, "idleWanderM": 3.5, "riotShake": 0.6 },
+    "$moodNote": "An idle worker (hours left, nothing to do) wanders slowly near the town hall; a worker in a town with unrest above none, or short of tonight's food, stands slumped slumpDeg with arms folded and does not wander; at the riot line (rules.json population.starvation.unrestToRiot) they shake a fist."
+  },
+  "townLife": {
+    "$comment": "How the town's own stock, its building sites, its crops, the dice and the small marks a move leaves are DRAWN in the 3D world (docs/js/townlife.js). Every count comes off the table (a town's stock, a site's points and need, a crop's rounds); nothing here is a rule or a count.",
+    "piles": {
+      "ring": 0.2, "arcDeg": [235, 340], "perUnitM": 0.42, "maxUnits": 30,
+      "units": { "load": "heap", "block": "blocks", "sack": "sacks", "barrel": "barrels", "churn": "barrels", "bundle": "bundles", "pallet": "blocks", "ingot": "bars", "crate": "crates", "batch": "crates", "tray": "crates", "case": "crates", "chest": "crates", "each": "crates", "coop": "crates", "coil": "coils", "roll": "rolls", "bolt": "rolls", "basket": "baskets", "posy": "baskets", "wheel": "wheels", "jar": "jars", "pouch": "jars", "shard": "jars", "head": "pen" },
+      "$note": "A town's stock stands in piles on an arc round the middle of its hex, `ring` hex radii out, from arcDeg[0] to arcDeg[1] measured round from the road - the side away from where you start, so the piles are a yard you look across, not one you stand in. One piece is drawn for every unit held, up to maxUnits; past that the pile grows by stacking higher, so a big store still reads as big. A good's shape is its unit's here, unless the good says its own (data/commodities.json pile); its wash is its category's (docs/art/palette.json categories). Livestock are never piled: they stand in their pastures (data/husbandry.json); `pen` is kept for a herd with no pasture to stand in."
+    },
+    "site": { "scaffoldM": 0.12, "stages": 4, "$note": "A building going up: its model drawn up to the fraction of its build points done, in `stages` steps, inside a frame of poles as tall as the finished building." },
+    "field": { "rows": 5, "plantsPerRow": 9, "sizeM": [5, 4], "sproutM": 0.12, "grownM": 0.9, "soil": "#6B5440", "green": "#5E7A3A", "ripe": "#C9A84A", "$note": "A sown crop as a tilled bed, its plants grown to the fraction of its rounds gone, green until ripe." },
+    "pop": { "riseM": 2.2, "seconds": 1.6, "$note": "The small mark a move leaves where it was made: the goods it gave or the coin it made, rising and fading." },
+    "dice": {
+      "trayM": [3.2, 1.4], "sizeM": 0.32, "tumbleS": 1.6, "holdS": 2.6, "fastScale": 0.4,
+      "colours": { "labour": "paper.tallow", "blue": "inks.slate", "red": "inks.oxide", "green": "inks.verdigris", "ochre": "inks.ochre" },
+      "$note": "The labour dice each morning, one a worker at home, and the market dice at night for one good you hold (or the line that moved furthest), tumbling in a tray at the foot of the view and landing on the faces the table rolled - the seed decides, the tumble only shows it. A click, a tap or the space bar settles them at once and a second puts them away; the reader may set them to fast or off, and under 'less motion' (prefers-reduced-motion) they do not tumble, they are shown landed. colours are palette paths; a market set's colour word (data/pricing.json dice) names which."
+    }
+  },
   "world": {
     "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
     "hexRadius": 42,

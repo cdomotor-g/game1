@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -346,6 +346,39 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('a catch replays: the same seed and moves catch the same animals', play() === play());
   const plans = Object.keys(D.raw.components.animalModel.plans);
   check('every head of livestock has a look in a pen, on a plan the kit has', D.commodities.filter((c) => c.category === 'livestock').every((c) => (HB.stock.find((x) => x.id === c.id) || {}).form && plans.includes(HB.stock.find((x) => x.id === c.id).form.plan)));
+}
+
+{ // the town seen working (docs/js/townlife.js, Good to great 2.1, 2.5, 2.6): it shows the table's dice and moves, and holds no rule
+  const t = T.newTable({ seed: 11, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }] });
+  const m = t.markets.vale;
+  if (m.seated) for (const id of ['grain', 'logs', 'stone']) if (!m.seated.includes(id)) m.seated.push(id);
+  T.act(t, 0, { kind: 'pass' });
+  const lines = (t.marketRolls && t.marketRolls.vale && t.marketRolls.vale.lines) || [];
+  check('the night keeps every market line\'s dice for the screen to show', lines.length >= 3, `${lines.length} lines`);
+  check('each line\'s faces are its dice: blue and red two each, green one, adding to what moved the price', lines.length > 0 && lines.every((l) => l.faces.demand.length === 2 && l.faces.supply.length === 2 && l.faces.volatility.length === 1 && l.faces.demand[0] + l.faces.demand[1] === l.demand && l.faces.supply[0] + l.faces.supply[1] === l.supply && l.faces.volatility[0] === l.green));
+  /* keeping the faces moves nothing: a table played again from the same seed ends the same */
+  const again = T.newTable({ seed: 11, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }] });
+  const m2 = again.markets.vale; if (m2.seated) for (const id of ['grain', 'logs', 'stone']) if (!m2.seated.includes(id)) m2.seated.push(id);
+  T.act(again, 0, { kind: 'pass' });
+  check('the same seed rolls the same market', JSON.stringify(again.marketRolls) === JSON.stringify(t.marketRolls));
+  const used = [0, 0, 0];
+  const took = TL.allocate([4, 2, 5], used, 5);
+  check('a job\'s hours come off the workers\' own dice in turn', JSON.stringify(took) === JSON.stringify([{ k: 0, h: 4 }, { k: 1, h: 1 }]) && JSON.stringify(used) === '[4,1,0]', JSON.stringify(took));
+  const pm = D.raw.components.personModel, tl = D.raw.components.townLife;
+  check('every tool is seen used with a motion the body plan has', D.raw.tools.tools.every((x) => pm.motions[x.motion]), D.raw.tools.tools.filter((x) => !pm.motions[x.motion]).map((x) => x.id).join(', '));
+  check('every recipe category and every move is seen done somehow', D.raw.recipes.recipes.every((r) => pm.motions[TL.motionOf({ kind: 'job', id: r.id })]) && Object.values(pm.actionMotion).every((x) => pm.motions[x]));
+  check('every people has a body the plan can draw', D.peoples.every((p) => p.form && p.form.height > 0 && pm.builds[p.form.build] && /^#/.test(p.form.skin) && /^#/.test(p.form.hair)), D.peoples.filter((p) => !p.form || !pm.builds[p.form.build]).map((p) => p.id).join(', '));
+  const shapes = ['heap', 'logs', 'blocks', 'sacks', 'barrels', 'bundles', 'bars', 'crates', 'coils', 'rolls', 'baskets', 'wheels', 'jars', 'pen'];
+  check('every good\'s stock has a pile shape townlife.js draws', D.commodities.every((c) => shapes.includes(TL.pileShape(c))), D.commodities.filter((c) => !shapes.includes(TL.pileShape(c))).map((c) => `${c.id} (${c.unit})`).join(', '));
+  check('every die colour the tray names is in the palette', Object.values(tl.dice.colours).every((p) => TL.paint(p) !== '#888888') && D.raw.pricing.dice.sets.filter((x) => ['demand', 'supply', 'volatility'].includes(x.id)).every((x) => tl.dice.colours[x.colour]));
+  /* a sown crop remembers how many rounds it was sown for, so its field can show how far it has grown */
+  const tw = E.newGame({ peopleId: 'human', seed: 3 });
+  tw.buildings.push({ id: 'farm', uid: 'f' });
+  E.labourRoll(tw); tw.effort = Math.max(tw.effort, 8);
+  const sow = E.jobs(tw).find((j) => j.runnable && j.recipe.cropStage);
+  if (sow) E.runJob(tw, sow.recipe.id);
+  const crop = tw.pending.find((p) => p.kind === 'crop');
+  check('a sown crop keeps the rounds it was sown for', !!crop && crop.rounds === crop.roundsLeft && crop.rounds > 0, crop ? `${crop.crop} ${crop.roundsLeft}/${crop.rounds}` : 'nothing sown');
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');

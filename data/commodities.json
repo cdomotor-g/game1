@@ -14,8 +14,9 @@
     { "id": "arcane", "name": "Arcane", "summary": "Inputs to potions and enchantment." },
     { "id": "manufactured", "name": "Manufactured", "summary": "Finished goods made of several materials." }
   ],
+  "$pileNote": "A good's `pile` is the shape its stock is drawn as in the 3D world when its unit's shape (components.json townLife.piles.units) would say the wrong thing: logs are a load, and a load is a heap, but a stack of logs is what a felled tree makes. A look, never a rule.",
   "commodities": [
-    { "id": "logs", "name": "Logs", "category": "raw", "unit": "load", "massKg": 100, "baseValue": 4, "pricing": "staple", "tags": ["bulky"], "notes": "Felled trees. Useless as a building material until sawn." },
+    { "id": "logs", "name": "Logs", "category": "raw", "unit": "load", "pile": "logs", "massKg": 100, "baseValue": 4, "pricing": "staple", "tags": ["bulky"], "notes": "Felled trees. Useless as a building material until sawn." },
     { "id": "stone", "name": "Stone", "category": "raw", "unit": "block", "massKg": 100, "baseValue": 5, "pricing": "staple", "tags": ["bulky"] },
     { "id": "clay", "name": "Clay", "category": "raw", "unit": "load", "massKg": 100, "baseValue": 3, "pricing": "deplete", "tags": ["bulky"] },
     { "id": "sand", "name": "Sand", "category": "raw", "unit": "load", "massKg": 100, "baseValue": 2, "pricing": "deplete", "tags": ["bulky"] },

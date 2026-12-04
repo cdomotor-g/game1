@@ -667,7 +667,8 @@
     }
 
     if (recipe.cropStage) {
-      state.pending.push({ kind: 'crop', crop: recipe.cropStage, roundsLeft: cropRounds(state, recipe), label: `${D.name('commodity', recipe.cropStage)} growing` });
+      const rounds = cropRounds(state, recipe);
+      state.pending.push({ kind: 'crop', crop: recipe.cropStage, roundsLeft: rounds, rounds, label: `${D.name('commodity', recipe.cropStage)} growing` });
       log(state, '', `Sowed ${D.name('commodity', recipe.cropStage)} — ${cropRounds(state, recipe)} rounds to ripen.`);
       return true;
     }
@@ -970,9 +971,10 @@
     return P.models.find((m) => m.id === c.pricing) || P.models[0];
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const rollDice = (state, set) => {
+  /* `faces`, when given, is handed each die's face as it is thrown - for a screen that shows the dice; the sum is the same either way. */
+  const rollDice = (state, set, faces) => {
     let total = 0;
-    for (let i = 0; i < set.count; i++) total += 1 + Math.floor(state.rng() * set.faces);
+    for (let i = 0; i < set.count; i++) { const f = 1 + Math.floor(state.rng() * set.faces); total += f; if (faces) faces.push(f); }
     return total;
   };
   const diceSet = (id) => P.dice.sets.find((d) => d.id === id);
@@ -1090,9 +1092,10 @@
 
   /** One line's market, rolled and read. Returns what happened, for the log. */
   function rollLine(state, commodityId) {
-    const demand = rollDice(state, diceSet('demand'));
-    const supply = rollDice(state, diceSet('supply'));
-    const green = rollDice(state, diceSet('volatility'));
+    const faces = { demand: [], supply: [], volatility: [] };
+    const demand = rollDice(state, diceSet('demand'), faces.demand);
+    const supply = rollDice(state, diceSet('supply'), faces.supply);
+    const green = rollDice(state, diceSet('volatility'), faces.volatility);
     const step = P.volatility.steps.find((s2) => s2.faces.includes(green)) || P.volatility.steps[0];
     const modifier = modifierOf(state, commodityId);
     const net = (demand - supply) + step.add + modifier;
@@ -1107,7 +1110,7 @@
     /* The board sells no more than it has: this round's supply roll is the cap,
        and buying draws it down (pricing.json stockCap). */
     state.market.stock[commodityId] = supply;
-    return { demand, supply, green, step, modifier, net, moved: now - was };
+    return { id: commodityId, demand, supply, green, step, modifier, net, moved: now - was, was, now, faces };
   }
 
   /**
@@ -1128,8 +1131,11 @@
   function rollMarket(state) {
     const moved = [];
     const lines = D.commodities.filter((c) => isSeated(state.market, c.id));
+    /* every line's roll is kept on the roller, so a screen can show the dice of one (docs/js/townlife.js) */
+    state.rolls = [];
     for (const c of lines) {
       const roll = rollLine(state, c.id);
+      state.rolls.push(roll);
       if (roll.moved) moved.push({ c, roll });
     }
     const mine = moved.filter((m) => (state.stock[m.c.id] ?? 0) > 0);
