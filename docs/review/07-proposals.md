@@ -431,6 +431,8 @@ Recommended: three pairs. It is quick, and it fools a town often enough that eve
 
 ### P-44 · The Bank: deposit, letter of credit and a loan that climbs (design note 18) — new section after Law 9.6 · proposed
 
+**Waiting on R-127.** As written, an unpaid loan takes points off the V columns, which Law 1.6.1.1 rules out, and the ladder's points are never printed. Adopt it once R-127 says what an unpaid debt costs instead.
+
 {{fig:plate:tile-trading-house|margin|The trading house deals in goods; the bank deals in coin and time.}}
 
 **The rule.** The **Bank** is a civic building, and its specialist is a **banker**. While it stands, a player at its place may:

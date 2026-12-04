@@ -118,3 +118,19 @@ The chapters were written from the data, and the data was found in a few places 
 **As printed.** Three places disagree. The chapter's table says wine served at the inn clears 2. The Serve Drinks job says "remove 1 unrest … wine removes 2". The inn's own list of what it serves gives wine {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}} and mead {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}}, and the chapter's table does not mention mead at all.
 
 **Fix.** P-30, adopted with wine at {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, so mead stays the inn's own trade. The inn's list is now the one place the figures live: the chapter's table prints from it and has a row for mead, the Serve Drinks job points at it rather than carrying its own, and the mini-map's notes print the same three figures.
+
+### R-127 · An unpaid loan cannot take points off
+
+**Severity** wrong · **Where** P-44, *The Bank*; Law 1.6.1.1, *In free play* · **Status** Open · P-44
+
+**As proposed.** P-44 says a debt chit "still on the ladder at the end of the game takes the points printed beside its figure off its owner's V columns". Law 1.6.1.1 says every point is scored the moment it is earned and nothing is counted at the end, and the score's own note says a point once scored is never taken off: a column only ever moves up or turns over. The proposal also never prints the points beside each figure, so the ladder cannot be printed as written.
+
+**Why it matters.** Without some cost to a debt left unpaid, a loan is free coin taken in the last rounds and never repaid. With the cost P-44 names, the score sheet has to subtract, which it is built never to do.
+
+**Fix.** A decision is needed before P-44 can be adopted. Three ways that keep Law 1.6.1.1 whole:
+
+- **Called in.** In round {{rules.victory.gameLengthRounds}}'s Market phase every debt is called in: its owner pays the figure in coin, then sells goods at the market's buy price until it is paid. Nothing is scored for those sales. A debt still unpaid after that bars its owner from winning a tie. No points move.
+- **Foreclosure at the top.** A chit that steps off the top of the ladder is called in at once the same way, and the bank then takes the owner's most recently finished building, which stops working for them. Points it scored stay scored.
+- **No loan late.** The bank lends only while at least half the game is left, read off the same half-way round as the late-game event cards, so every loan has time to be repaid. Pair this with *Called in*.
+
+The first and third together are the smallest change: one sentence each, no new piece, and no subtraction anywhere.
