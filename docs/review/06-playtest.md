@@ -728,3 +728,18 @@ Games 14 and 15 were the first played with a discovery roll where a hero's leg e
 **Severity** unclear · **Where** Law 8.4.7.1, *Caves*; Law 11.2.7, *The results* · **Status** Proposed · P-60
 
 **As printed.** A cave mouth may be entered "now or on any later visit", each entry one draw on the cave table, and "a cave that has been emptied is marked spent" and becomes a known camp. Nothing says what empties one. The cave table has a hoard on {{discovery.tables[id=cave].entries[result=hoard].roll}} and nothing on {{discovery.tables[id=cave].entries[result=nothing].roll}}, so read one way a cave is emptied by its hoard, the other way by a draw of nothing, and a third way never, which makes a cave beside a road a well of hoards a player with a lantern visits once a round for the whole game. The twin lets a hero in once a round and never marks a cave spent.
+
+## Unknown ground on screen
+
+Step 4 of the adventure's own plan put discovery on the 3D page. The road out of a town is drawn as its hexes, one after another; a hex your own hero has not walked is blank parchment with the grid showing and the road dotted across it, and on ground you have walked what a roll left stands where it was found: a lair as its monster's card, a cave mouth as a mound with a doorway, a trace as a surveyor's cairn. Each player sees only what their own hero walked. That was the designer's choice for the screen, and it is the one thing on it the rules do not say.
+
+{{fig:plate:monster-cinder-wolf,plate:item-torch|frieze}}
+
+### R-128 · On the table every lair is in plain sight; on the screen it is hidden until you walk there
+
+{{fig:plate:monster-cinder-wolf|margin|A lair: a card on the hex, there for the whole table to see.}}
+
+**Severity** unclear (the twin) · **Where** Law 11.1.3, *The roll*; Law 11.3.2, *Running an encounter* · **Status** Proposed · P-64
+
+**As printed.** A result that persists stays on its hex (Law 11.1.3): a lair, a trace tile, a cave tile. They are pieces on a board everybody is looking at, so every player knows where every lair is. A lair "attacks any party that ends a leg there" (Law 11.3.2), and a player who can see it can stop a hex short of it (Law 8.4.3). The online game hides the ground a seat's own hero has not walked, and with it whatever stands there, so a hero walking into a lair another hero left meets it with no warning a player at the table would have had. Nothing in Book I says ground is ever hidden; it is a choice the screen made, and it changes what a player knows before they choose where to stop.
+

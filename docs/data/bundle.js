@@ -22168,6 +22168,36 @@ window.GAME_DATA = {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table."
       },
+      "unknown": {
+        "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
+        "lift": 0.3,
+        "cuts": 10,
+        "gridOpacity": 0.55,
+        "knownGridOpacity": 0.3,
+        "roadDash": 2.2,
+        "roadOpacity": 0.6,
+        "heroAcross": 3,
+        "lair": {
+          "across": 9,
+          "height": 5.2,
+          "aspect": 0.8
+        },
+        "cave": {
+          "across": -12,
+          "along": 4,
+          "radius": 5.5,
+          "height": 3.6,
+          "mouth": 1.9,
+          "tagAt": 5.2
+        },
+        "trace": {
+          "across": 7,
+          "along": -9,
+          "stone": 0.55,
+          "stake": 2.2,
+          "tagAt": 3.2
+        }
+      },
       "neighbours": {
         "$note": "Computer players who share your place stand their towns in the hexes beside yours, going round from the one after the road, so they share your market stall and you can watch them work."
       },
@@ -31684,6 +31714,33 @@ window.GAME_DATA = {
       "debris": "debris",
       "debrisPerSecond": 4
     },
+    "$findsNote": "What a discovery roll left on the road is heard where it stands (docs/js/unknownground.js), and only on ground your own hero has walked. One entry for every kind a hero can leave (docs/js/hero.js: a lair, a trace, a cave mouth, and a cave once spent), its voice or null for silence. A lair is its monster growling, lower than a bear; a cave and a trace are silent until a voice is made for them (a cave's breath of wind wants one of its own, not a wolf's howl slowed down).",
+    "finds": [
+      {
+        "kind": "lair",
+        "voice": "growl",
+        "everyS": [
+          16,
+          45
+        ],
+        "pitch": 0.72
+      },
+      {
+        "kind": "cave",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "kind": "cave-spent",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "kind": "trace",
+        "voice": null,
+        "everyS": null
+      }
+    ],
     "samples": {
       "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
     },

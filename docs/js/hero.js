@@ -244,6 +244,7 @@
       if (cost > h.pace && !wholeLeg) break;
       h.pace = Math.max(0, h.pace - cost);
       entered.push(hex); r.next += 1; r.hex = hex;
+      trod(h, route.id, hex);
       if (wholeLeg || h.pace === 0) break;
     }
     h.walked = t.round;
@@ -261,6 +262,18 @@
     discover(t, i, gap);
     return true;
   }
+
+  /**
+   * Where this hero has set foot, by road and hex: what the screen draws as known
+   * ground for this seat and leaves as blank parchment for every other (ADVENTURE.md
+   * step 4). A record, not a rule: nothing the table decides reads it.
+   */
+  function trod(h, route, hex) {
+    const m = (h.trod = h.trod || {}), list = (m[route] = m[route] || []);
+    if (!list.includes(hex)) list.push(hex);
+  }
+  /** The hexes of `route` this seat's hero has walked, or none. */
+  const trodden = (t, i, route) => (((t.seats[i] || {}).hero || {}).trod || {})[route] || [];
 
   function arrive(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
@@ -841,5 +854,5 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, act, finds, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem };
+  global.Heroes = { deal, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem };
 })(typeof window !== 'undefined' ? window : globalThis);

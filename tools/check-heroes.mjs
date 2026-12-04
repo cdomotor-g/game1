@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G } = shim;
+const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G, UnknownGround: U } = shim;
 const R = D.rules;
 
 let failed = 0;
@@ -227,6 +227,33 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   const kinds = [];
   for (const r of ['bandits', 'hazard', 'flotsam', 'hoard', 'quest-omen']) H.outcome(t, 0, r, { route, hex: h.road.hex, gap: (i, kind) => kinds.push(kind) });
   check('bandits, a hazard, flotsam, a hoard and an omen are passed by and written down (R-123)', kinds.join() === 'hero-bandits,hero-hazard,hero-flotsam,hero-hoard,hero-omen' && h.purse === 10 && h.health === h.box.health);
+}
+
+{ // unknown ground (ADVENTURE.md step 4): each seat knows only the hexes its own hero has walked
+  const route = D.raw.places.routes.find((r) => r.between.includes('vale') && r.between.includes('harbour'));
+  const t = fresh(), n = route.ground.length;
+  const known = (i, from) => U.road(t, i, route.id, from).filter((x) => x.known).map((x) => x.hex);
+  check('at the start every hex of the road is blank for both seats', known(0, 'vale').length === 0 && known(1, 'harbour').length === 0);
+  hero(t, 0, { do: 'go', to: 'harbour', hexes: 2 });
+  const walked = t.seats[0].hero.road.order.slice(0, t.seats[0].hero.road.next);
+  check('a hero\'s walk is known ground for its own seat', JSON.stringify(known(0, 'vale').sort()) === JSON.stringify(walked.slice().sort()), `${known(0, 'vale')} / ${walked}`);
+  check('...and still blank for the other seat (each player sees only what their own hero walked)', known(1, 'harbour').length === 0);
+  check('...read the same from either end of the road', JSON.stringify(known(0, 'harbour').sort()) === JSON.stringify(known(0, 'vale').sort()));
+  check('...and the step out from a place counts from that place', U.road(t, 0, route.id, 'vale')[0].hex === (route.between[0] === 'vale' ? 0 : n - 1));
+  /* what a roll leaves stands only on ground the seat has walked */
+  t.finds = [{ kind: 'cave', route: route.id, hex: walked[0], round: t.round, seat: 0, by: 'test', spent: false }];
+  t.lairs = [{ id: 'x', name: 'Cinder Wolf', monster: 'cinder-wolf', route: route.id, hex: walked[walked.length - 1], place: null }, { id: 'y', name: 'Barrow Troll', monster: 'barrow-troll', route: route.id, hex: route.between[0] === 'vale' ? n - 1 : 0, place: null }];
+  const mine = U.road(t, 0, route.id, 'vale'), theirs = U.road(t, 1, route.id, 'harbour');
+  check('a cave mouth and a lair on a walked hex stand there for the walker', mine.some((x) => x.finds.some((f) => f.kind === 'cave')) && mine.filter((x) => x.lair).length === 1);
+  check('...a lair on a hex the walker has not reached is not shown to them', !mine.some((x) => x.lair && x.lair.id === 'y'));
+  check('...and the other seat sees none of it', theirs.every((x) => !x.lair && !x.finds.length));
+  const heard = U.heard(mine, (k) => ({ x: 0, z: -k }), D.raw.components.world.unknown);
+  check('what is heard on the road is what is shown on it', heard.filter((x) => x.kind === 'lair').length === 1 && heard.filter((x) => x.kind === 'cave').length === 1);
+  const c = U.tally(mine);
+  check('the tally counts known and blank hexes', c.known === walked.length && c.hidden === n - walked.length && c.lairs === 1 && c.caves === 1);
+  /* once the other hero walks there too, it is theirs to see */
+  t.seats[1].hero.trod = { [route.id]: [walked[0]] };
+  check('a find shows to another seat once its own hero has walked that hex', U.road(t, 1, route.id, 'harbour').some((x) => x.finds.some((f) => f.kind === 'cave')));
 }
 
 { // the 3D world's game: a kept game with heroes replays to the same heroes

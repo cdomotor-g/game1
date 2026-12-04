@@ -64,7 +64,7 @@ Every stream pulls before it pushes (`git pull --rebase origin main`), puts a ne
 | **Together** | [5.1](#51-put-the-server-online), [5.2](#52-slow-games-with-nudges), [5.3](#53-a-lobby), [11.3](#113-error-reports), [9.2](#92-accounts-and-saves-kept-online), [11.2](#112-anonymous-counts), [5.5](#55-talk-safely) | Now (5.1 is roadmap step 7) | Your Cloudflare sign-in to put the server online (5.1); your say on how people sign in (9.2). |
 | **Come Back** | [4.2](#42-share-a-game-as-a-link), [4.3](#43-a-proper-ending-and-a-chronicle), [4.1](#41-a-daily-game-with-a-leaderboard), [11.4](#114-feed-online-games-into-the-review), [4.6](#46-seasons-and-special-weeks) | Now (the parts that live in the browser); the shared leaderboard after 5.1 | 5.1 for anything kept on the server. |
 | **Trader's Eye** | [6.1](#61-a-price-board-you-can-read), [6.2](#62-where-is-it-dearer-a-price-map), [6.3](#63-a-route-planner), [5.4](#54-trade-between-players), [5.6](#56-computer-players-with-character) | Now | Nothing for the views; 5.4 is engine work and is played in text first. |
-| **Adventure** ([ADVENTURE.md](ADVENTURE.md)) | [3.1](#31-your-hero-walks-the-world) ✓, [3.3](#33-unknown-ground-fills-in-as-you-walk), [3.2](#32-sail-the-atlas), [3.4](#34-monsters-and-battle-as-a-short-scene), [3.5](#35-the-odyssey-as-a-story-mode), [4.4](#44-deeds-worth-chasing), [4.5](#45-something-that-carries-between-games) | Now: its own roadmap is [ADVENTURE.md](ADVENTURE.md); 3.1 is done, and 3.3 is played in text (step 3 of 12), with the screen next | Your say on each rule it proposes (P-46 to P-50 and P-57 to P-60 now). |
+| **Adventure** ([ADVENTURE.md](ADVENTURE.md)) | [3.1](#31-your-hero-walks-the-world) ✓, [3.3](#33-unknown-ground-fills-in-as-you-walk), [3.2](#32-sail-the-atlas), [3.4](#34-monsters-and-battle-as-a-short-scene), [3.5](#35-the-odyssey-as-a-story-mode), [4.4](#44-deeds-worth-chasing), [4.5](#45-something-that-carries-between-games) | Now: its own roadmap is [ADVENTURE.md](ADVENTURE.md); 3.1 is done, and 3.3 is played in text and drawn on the 3D page (steps 3 and 4 of 12); voyages on the Atlas next | Your say on each rule it proposes (P-46 to P-50, P-57 to P-60 and P-64 now). |
 | **Real Earth** | [8.2](#82-learn-as-you-go), [8.1](#81-play-where-you-live), [8.3](#83-real-seasons-by-latitude) | Now (8.2 first) | A person running `tools/earth/ground.py` for each new place (it needs the network). |
 | **Reach** | [9.1](#91-phones-and-tablets), [9.3](#93-accessibility), [9.5](#95-other-languages) | After Front Door's quick wins land (it checks what they made) | Front Door's first run. |
 | **Table Helper** | [10.1](#101-a-table-helper), [10.2](#102-print-your-town), [10.3](#103-a-scan-code-on-each-printed-card) | Now | Your say on where a scan code goes on a card (10.3). |
@@ -308,7 +308,7 @@ The part no other game has: heroes, voyages on real winds, discovery, monsters a
 |---|---|---|---|---|---|---|
 | [3.1](#31-your-hero-walks-the-world) | Your hero walks the world | ★★★★☆ | M–L | Adventure | done | [#57](https://github.com/cdomotor-g/game1/issues/57) |
 | [3.2](#32-sail-the-atlas) | Sail the Atlas | ★★★★★ | XL | Adventure | open | [#58](https://github.com/cdomotor-g/game1/issues/58) |
-| [3.3](#33-unknown-ground-fills-in-as-you-walk) | Unknown ground fills in as you walk | ★★★★☆ | L | Adventure | open | [#59](https://github.com/cdomotor-g/game1/issues/59) |
+| [3.3](#33-unknown-ground-fills-in-as-you-walk) | Unknown ground fills in as you walk | ★★★★☆ | L | Adventure | done | [#59](https://github.com/cdomotor-g/game1/issues/59) |
 | [3.4](#34-monsters-and-battle-as-a-short-scene) | Monsters, and battle as a short scene | ★★★☆☆ | L | Adventure | open | [#60](https://github.com/cdomotor-g/game1/issues/60) |
 | [3.5](#35-the-odyssey-as-a-story-mode) | The Odyssey as a story mode | ★★★★★ | XL | Adventure | open | [#61](https://github.com/cdomotor-g/game1/issues/61) |
 
@@ -362,6 +362,8 @@ Impact ★★★★☆ · size L (several sessions, 3–8% of a week) · stream 
 - What a roll leaves behind (a lair, ruins, a trader) stands in the world where it was found.
 
 **Starts after:** 3.1.
+
+**Done.** Each leg a hero ends on the road rolls the discovery table in the engine (ADVENTURE.md step 3). On the 3D page the road out of a town is laid as its hexes: blank parchment, grid showing and the road dotted across, wherever your own hero has not walked, and on the ground you have walked a lair stands as its monster's card, a cave mouth as a mound with a doorway and a trace as a cairn (step 4). Each player sees only their own hero's walk; the table never hides ground, so that difference is R-128 and P-64 for the designer.
 
 ### 3.4 Monsters, and battle as a short scene
 

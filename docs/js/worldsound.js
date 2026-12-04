@@ -747,7 +747,8 @@
      *   ground: { water, wood, grass, marsh, waterAt: {x, z} | null }  - shares within beds.reachM,
      *   market: {x, z} | null, towns: how many towns stand here,
      *   buildings: [{ id, x, z }], herds: [{ x, z, stock: { cattle: n, ... } }],
-     *   animals: wild.animals(), weather: the sky's state { rain, fire, ... }, shake
+     *   animals: wild.animals(), weather: the sky's state { rain, fire, ... }, shake,
+     *   finds: [{ kind: 'lair' | 'cave' | 'cave-spent' | 'trace', x, z }]  - what a roll left on ground your hero walked
      * }
      */
     function update(dt, sc) {
@@ -826,6 +827,13 @@
         const nk = v.night ? (night > 0.5 ? 1 / v.night : v.night) : 1;
         if (!a._sid) a._sid = Math.random().toString(36).slice(2);
         every(`wild:${a._sid}`, [v.everyS[0] * nk * (a.young ? 1.5 : 1), v.everyS[1] * nk * (a.young ? 1.5 : 1)], () => play(v.voice, { x: a.x, z: a.z, pitch: (v.pitch || 1) * (a.young ? 1.35 : 1) * rnd(0.92, 1.08), gain: a.young ? 0.6 : 0.9 }));
+      }
+
+      /* what a discovery roll left on the road (data/sound.json finds): heard where it stands, on ground your hero has walked */
+      for (const f of sc.finds || []) {
+        const v = (D.finds || []).find((x) => x.kind === f.kind);
+        if (!v || !v.voice || Math.hypot(f.x - view.x, f.z - view.z) > D.hearing.maxM) continue;
+        every(`find:${f.kind}@${f.x.toFixed(1)},${f.z.toFixed(1)}`, v.everyS, () => play(v.voice, { x: f.x, z: f.z, pitch: (v.pitch || 1) * rnd(0.94, 1.06), gain: v.gain === undefined ? 1 : v.gain }));
       }
 
       /* a town on fire, or the ground moving: the alarm, and the stones coming down */

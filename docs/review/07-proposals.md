@@ -540,6 +540,14 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 
 **The data.** Ships are already vehicles (`data/vehicles.json`) and the winds are already grown over the Atlas (`data/earth/winds.json`); this needs the Mediterranean board's own winds, grown the same way, and the online game to sail a ship. Not built.
 
+### P-64 · Unknown ground, and what shows through it (R-128) — new clause after Law 11.1.3 · proposed
+
+**The rule.** Law 11.1.3A: *Playing with unknown ground.* The table may agree to play with the ground hidden: every hex a player's own hero has not walked is face down to that player. A lair shows through it to everybody, as a monster card on a blank hex, because it attacks any party that ends a leg there; a trace and a cave stay face down until that player's hero walks the hex. Without the agreement, everything on the board is in plain sight, as now.
+
+**Why.** R-128: the online game hides ground the rules never hide, and a lair hidden with it springs on a player who at the table would have seen it and stopped short (Law 8.4.3). Hiding the ground keeps the pull of the next hill; showing the lairs through it keeps the warning the table gives. A trace or a cave is a reward, not a danger, so it can wait to be found.
+
+**The data.** `rules.json discovery.unknownGround`: `{ "optional": true, "showsThrough": ["lair"] }`; Law 11.1.3A prints it, and `docs/js/unknownground.js` reads `showsThrough` rather than hiding every find on a blank hex.
+
 ### P-52 · Towns at one place can always deal (R-117) — amends Law 9.1.2 · proposed
 
 **The rule.** Law 9.1.2 reads: Two players trade whenever they can reach each other: **towns that stand at the same place**, heroes or merchants standing in the same hex or settlement, or trading houses joined by a route, below.

@@ -1078,7 +1078,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (wild) stage.add(wild);
       /* the road, out past the stall, across the next hex and into the haze */
       const len = R * (1 + w.trader.roadReach + 1);
-      stage.add(drape(w.road.width, R * 0.1, -len, w.road.colour, w.road.surface));
+      /* the road is drawn as far as your hero has walked it; across blank parchment it is a dotted line (docs/js/unknownground.js) */
+      standUnknown();
+      const blank = roadKnown.find((x) => !x.known);
+      stage.add(drape(w.road.width, R * 0.1, blank ? Math.max(-len, -(blank.step + 0.5) * R * Math.sqrt(3)) : -len, w.road.colour, w.road.surface));
 
       /* the market as a stall, on the road */
       const stall = stand(look({ kind: 'stall', label: `Market - ${placeName(at)}` }), { ...stallAt, y: H(stallAt.x, stallAt.z) }, { kind: 'stall', at });
@@ -1288,6 +1291,42 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
     }
 
+    /*
+     * The road out of the place on view as your seat knows it (docs/js/unknownground.js,
+     * ADVENTURE.md step 4): a hex your hero has not walked is blank parchment, and what a
+     * roll left on one you have walked stands where it was found. Only with heroes.
+     */
+    let roadKnown = [], roadHeard = [];
+    const roadCentre = (step) => ({ x: 0, z: -(step + 1) * R * Math.sqrt(3) });
+    function standUnknown() {
+      roadKnown = []; roadHeard = [];
+      const UG = global.UnknownGround, rt = route();
+      if (!UG || !me().hero || !rt || !w.unknown) return;
+      roadKnown = UG.road(t, seat, rt.id, at);
+      const spec = w.unknown, pal = D.raw.palette || {};
+      const tag = (text, p, face) => {
+        const g = new THREE.Group();
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.62), new THREE.MeshBasicMaterial({ map: labelTexture(text, true), side: THREE.DoubleSide }));
+        g.add(m); g.position.set(p.x, p.y, p.z); g.lookAt(face.x, p.y, face.z);
+        return { group: g, pick: [] };
+      };
+      const monster = (lair, p, face) => {
+        const pid = lair.monster ? `monster-${lair.monster}` : null, plate = pid ? art()[pid] || null : null;
+        const c = cutout({ as: 'cutout', plate, src: plate ? `../book/art/${pid}-s.jpg` : null, height: spec.lair.height, aspect: spec.lair.aspect, label: `${lair.name} - lair`, faint: false, small: false }, p, { kind: 'lair', lair: lair.id }, face);
+        return { group: c.group, pick: [] };
+      };
+      const made = UG.stand({
+        THREE, list: roadKnown, centreOf: roadCentre, radius: R, heightAt: H, flat: !ground, spec,
+        colours: {
+          tallow: ((pal.paper || {}).tallow || {}).hex || w.sky.day, soot: ((pal.ink || {}).soot || {}).hex || w.sky.night,
+          cloth: ((pal.inks || {}).oxide || {}).hex || w.sky.dusk, terrain: (code) => terrainColour(code), rock: () => new THREE.Color(terrainColour('mountain')).multiplyScalar(1.05).getHex(),
+        },
+        monster, tag,
+      });
+      stage.add(made.group);
+      roadHeard = UG.heard(roadKnown, roadCentre, spec);
+    }
+
     /* Your hero (docs/js/hero.js): the character's plate, standing by your town hall at home,
        on the road at the share of the journey walked, or at the far place when you look round it. */
     let heroFig = null;
@@ -1296,10 +1335,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const want = (() => {
         if (!h) return null;
         if (h.road) {
-          if (!home()) return null;
-          const len = Math.max(1, h.road.order.length), out = h.road.from === me().place;
-          const frac = out ? h.road.next / len : 1 - h.road.next / len;
-          return { label: `${h.name}, to ${placeName(h.road.to)}: ${len - h.road.next} hex${len - h.road.next === 1 ? '' : 'es'}`, x: w.road.width * 0.25, z: signAt.z - frac * R * w.trader.roadReach };
+          /* on the hex they stand on, on the road out of the place on view (the column of hexes unknownground.js lays) */
+          const rt = D.raw.places.routes.find((x) => x.id === h.road.route);
+          if (!rt || !rt.between.includes(at)) return null;
+          const left = h.road.order.length - h.road.next, label = `${h.name}, to ${placeName(h.road.to)}: ${left} hex${left === 1 ? '' : 'es'}`;
+          if (h.road.hex === null || h.road.hex === undefined) return { label, x: w.road.width * 0.25, z: signAt.z - R * 0.2 };
+          const step = rt.between[0] === at ? h.road.hex : rt.ground.length - 1 - h.road.hex;
+          return { label, x: (w.unknown || {}).heroAcross || w.road.width, z: roadCentre(step).z };
         }
         /* at home: in the open ground where you first stand, a step from the town's buildings */
         if (h.at === me().place && home()) return { label: `${h.name}, your hero`, x: 2.2, z: R * 0.15 };
@@ -1558,6 +1600,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         herds: heard.herds.map((h) => ({ x: h.x, z: h.z, stock: (t.seats[h.seat] && t.seats[h.seat].town.stock) || {} })),
         animals: wild && !inside ? wild.animals() : [],
         weather: dome.state || {}, shake: dome.shake || 0,
+        finds: inside ? [] : roadHeard,
       };
     }
     let placeKey = null, sceneKey = null, preview = null;
@@ -1680,7 +1723,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
 
     const handle = { refresh: build, did, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
-      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null),
+      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
       aloft: () => aloft.on, setAloft, settleAloft: () => { aloft.k = aloft.on ? 1 : 0; }, pickAt, onPick: null, onAloft: null, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,

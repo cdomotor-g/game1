@@ -1756,6 +1756,9 @@ console.log(`\n${counts}`);
     for (const [k, v] of Object.entries(snd.deeds)) if (Array.isArray(v)) for (const id of v) if (!voices.has(id)) errors.push(`sound: deed ${k} names voice "${id}", which is not a voice`);
     for (const id of [snd.dawn, snd.alarm.bell, snd.alarm.debris]) if (!voices.has(id)) errors.push(`sound: "${id}" is not a voice`);
     for (const id of Object.keys(snd.samples).filter((k) => !k.startsWith('$'))) if (!voices.has(id)) errors.push(`sound: a recording is given for "${id}", which is not a voice`);
+    /* what a discovery roll leaves on the road (docs/js/hero.js): every kind decided, voiced or silent */
+    for (const kind of ['lair', 'trace', 'cave', 'cave-spent']) if (!(snd.finds || []).some((x) => x.kind === kind)) errors.push(`sound: a ${kind} left on the road has no entry in sound.json finds (a voice, or null for silence)`);
+    for (const x of snd.finds || []) { if (x.voice !== null && !voices.has(x.voice)) errors.push(`sound: finds ${x.kind} names voice "${x.voice}", which is not a voice`); ranged(`finds ${x.kind}`, x.everyS); }
   }
 }
 

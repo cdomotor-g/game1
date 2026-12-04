@@ -188,6 +188,14 @@
     "debrisPerSecond": 4
   },
 
+  "$findsNote": "What a discovery roll left on the road is heard where it stands (docs/js/unknownground.js), and only on ground your own hero has walked. One entry for every kind a hero can leave (docs/js/hero.js: a lair, a trace, a cave mouth, and a cave once spent), its voice or null for silence. A lair is its monster growling, lower than a bear; a cave and a trace are silent until a voice is made for them (a cave's breath of wind wants one of its own, not a wolf's howl slowed down).",
+  "finds": [
+    { "kind": "lair", "voice": "growl", "everyS": [16, 45], "pitch": 0.72 },
+    { "kind": "cave", "voice": null, "everyS": null },
+    { "kind": "cave-spent", "voice": null, "everyS": null },
+    { "kind": "trace", "voice": null, "everyS": null }
+  ],
+
   "samples": {
     "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
   },

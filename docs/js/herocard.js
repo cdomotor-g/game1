@@ -129,6 +129,17 @@
         html += places.map((p) => `<div class="row"><span>Set out for <b>${esc(p.name)}</b>${home ? ` carrying <input type="number" min="0" max="${tb.seats[i].town.coin}" value="0" data-hcoin="${esc(p.id)}">${esc(R.currency.symbol)}` : ''}</span><button class="go" data-hgo="${esc(p.id)}" ${today || h.drunk ? 'disabled' : ''}>Set out</button></div>`).join('') +
           `<p class="key">Setting out walks today's leg at once. A coin weighs ${1000 / R.carrying.coin.perKg} g (Law 14.2.1.2); what is carried comes home with the hero.</p>`;
       }
+      /* what this seat knows of the road (docs/js/unknownground.js): the rest is blank parchment on the view */
+      const UG = global.UnknownGround;
+      if (UG) {
+        for (const r of D.raw.places.routes.filter((x) => (road ? x.id === road.route : x.between.includes(here)))) {
+          const from = road ? road.from : here, list = UG.road(tb, i, r.id, from), c = UG.tally(list);
+          const seen = [c.lairs ? `${c.lairs} lair${c.lairs === 1 ? '' : 's'}` : '', c.caves ? `${c.caves} cave mouth${c.caves === 1 ? '' : 's'}` : '', c.traces ? `${c.traces} trace${c.traces === 1 ? '' : 's'}` : ''].filter(Boolean);
+          html += `<p class="key">The road ${esc(placeName(from))} to ${esc(placeName(r.between.find((x) => x !== from)))}: ${c.known} of ${list.length} hexes walked${c.hidden ? `, ${c.hidden} still blank parchment` : ''}${seen.length ? `; found there: ${seen.join(', ')}` : ''}.</p>`;
+          const cave = road && list.find((x) => x.here && x.finds.some((f) => f.kind === 'cave' && !f.spent));
+          if (cave && !h.fallen) html += `<p><button data-hdo="cave" title="In with a lit torch or lantern (Law 11.2.7)">Go into the cave</button></p>`;
+        }
+      }
       /* where the hero stands: the merchant, the inn, meals, care */
       if (here && !h.fallen) {
         html += `<h3>At ${esc(placeName(here))}</h3>`;
