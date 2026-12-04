@@ -890,6 +890,8 @@ four scenes as WAV files to `docs/world/proofs/sound/`, git-ignored;
 
 Every wild animal (`docs/js/wildlife.js`, `animalModel`) and every person (`docs/js/townlife.js`, `personModel`) is built from the one kit in `docs/js/bodyform.js`: rounded parts, a surface from `components.json bodySurfaces` drawn by `docs/js/surfaces.js` (fur, feathers, leather, skin, cloth - no pen line, because a body is shaded by the sun), and a shadow. A surface is drawn once in grey and a part's colour tints it, so adding a kind of animal costs no texture. Change a body plan's fractions, never type a size for one animal, and never add an image or a model file for a body.
 
+The one exception waiting in the wings is `assets/models/quaternius-animals/`: twelve CC0 animated animals (a stag among them), kept outside `docs/` as the candidate for a "hero" model shown in place of a built animal. Nothing loads them, and nothing should until the designer adopts a hero; its `README.md` says where they came from and what using one takes.
+
 ## A building is a solid, and it prints with no supports
 
 A building's look on screen and its 3D print are one model: parts on the building
