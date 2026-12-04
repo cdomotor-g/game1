@@ -116,6 +116,98 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   const cheap = cards.map(H.itemOf).filter((it) => H.priceOfItem(it) <= t.seats[0].town.coin && it.massKg <= H.burdenLeft(t.seats[0].hero))[0];
   if (cheap) check('a card bought goes in a kit slot at its price', hero(t, 0, { do: 'buy-item', id: cheap.id }) && t.seats[0].hero.kit.some((k) => k.id === cheap.id) && t.seats[0].town.coin === ch('corin-vale').startingGold - H.priceOfItem(cheap));
 }
+{ // Law 11: a roll where a hero's leg ends on the road, on the hero's own dice (ADVENTURE.md step 3)
+  const route = D.raw.places.routes[0];
+  const a = fresh(), b = fresh();
+  b.heroRolls = 1000;
+  hero(a, 0, { do: 'go', to: 'harbour' }); hero(b, 0, { do: 'go', to: 'harbour' });
+  check('a leg that ends on the road rolls the discovery die (Law 11.1.1)', a.heroRolls === 1 && a.seats[0].town.log.some((l) => /leg ends on hex \d+, .* \(rolled \d+/.test(l.text)));
+  check('...on the hero\'s own dice: the table\'s dice are where they would be without it', a.rng() === b.rng());
+  check('...read by the hex\'s terrain letter (Law 11.1.2)', H.tableFor(a, route, 3).code === route.ground[3]);
+  a.roads = a.roads || {};
+  const laid = shim.TableEvents.roadsOf(a, route.id); laid[3] = 0;
+  check('...or by the road table where a road is laid', H.tableFor(a, route, 3).id === 'road');
+  const c = fresh();
+  hero(c, 0, { do: 'go', to: 'harbour', hexes: 1 });
+  check('a walker may choose to stop short (Law 8.4.3)', c.seats[0].hero.road.next === 1);
+  const d = fresh();
+  hero(d, 0, { do: 'go', to: 'harbour', hexes: 1 });
+  let g = 0; while (d.seats[0].hero.road && g++ < 12) { day(d); hero(d, 0, { do: 'walk' }); }
+  check('a leg that ends in a settlement rolls nothing, and says so (R-124)', d.gaps.some((x) => x.kind === 'hero-discovery-settlement'));
+}
+{ // Law 11.2.2: a travelling merchant on the road, today, here
+  const t = fresh(), h = t.seats[0].hero;
+  hero(t, 0, { do: 'go', to: 'harbour', coin: 40 });
+  const route = D.raw.places.routes[0];
+  H.outcome(t, 0, 'merchant', { route, hex: h.road.hex, gap: () => {}, cave: false });
+  const cards = t.roadside[0].cards;
+  check('a travelling merchant deals the roadside stock', cards.length === R.market.merchantStock.roadside);
+  const cheap = cards.map(H.itemOf).find((it) => H.priceOfItem(it) <= h.purse && it.massKg <= H.burdenLeft(h));
+  if (cheap) check('...and a card is bought out of the purse, there and then', hero(t, 0, { do: 'buy-item', id: cheap.id }) && h.purse === 40 - H.priceOfItem(cheap));
+  day(t);
+  check('...and he is gone by the next round', !hero(t, 0, { do: 'shop' }));
+}
+{ // Law 11.2.5, 11.3.2, 12: a monster met, fought or run from, and its lair
+  const route = D.raw.places.routes[0];
+  const t = fresh(), h = t.seats[0].hero;
+  hero(t, 0, { do: 'answer', how: 'fight' });
+  hero(t, 0, { do: 'go', to: 'harbour' });
+  const hex = h.road.hex, before = (t.lairs || []).length;
+  h.health = 99; // the check is of the lair, not of the hero's luck
+  H.outcome(t, 0, 'monster', { route, hex, gap: () => {}, cave: false });
+  const lair = (t.lairs || []).find((l) => l.route === route.id && l.hex === hex && l.monster);
+  const slain = (t.seats[0].town.points || {}).renown > 0;
+  check('a monster met is drawn for this hex\'s ground (Law 11.2.5)', slain || (lair && D.raw.monsters.monsters.find((m) => m.id === lair.monster).terrains.includes(D.raw.terrain.terrains.find((x) => x.code === route.ground[hex]).id)));
+  check('...fought one exchange, and either slain or left on the hex as a lair (Law 11.3.1.5)', slain ? t.lairs.length === before : t.lairs.length === before + 1);
+  if (lair) {
+    const m = D.raw.monsters.monsters.find((x) => x.id === lair.monster);
+    const more = []; for (let k = 0; k < 40; k++) { const u = T.newTable({ seed: 21, heroes: true, seats: seats('corin-vale', 'berga-understone') }); u.lairs = [{ ...lair, route: 'elsewhere' }]; u.heroRolls = k * 7; hero(u, 0, { do: 'go', to: 'harbour' }); u.seats[0].hero.health = 99; hero(u, 0, { do: 'answer', how: 'fight' }); H.outcome(u, 0, 'monster', { route, hex: u.seats[0].hero.road.hex, gap: () => {} }); more.push(...u.lairs.filter((l) => l.route === route.id).map((l) => l.monster)); }
+    check('...and a card standing in a lair is not drawn again (Law 11.3.1.5)', !more.includes(m.id), m.id);
+    /* walk off and back onto the lair's hex: no roll, the lair attacks */
+    const rolls = t.heroRolls;
+    const k = t.seats[0].town.log.length;
+    h.road.next -= 1; h.walked = 0;
+    hero(t, 0, { do: 'walk', hexes: 1 });
+    check('a lair attacks a party that ends a leg on it, and no roll is made (Law 11.3.2)', t.seats[0].town.log.slice(k).some((l) => /on a lair/.test(l.text)) && t.heroRolls - rolls <= 4);
+  }
+  const u = fresh(), w = u.seats[0].hero;
+  hero(u, 0, { do: 'go', to: 'harbour' });
+  const at = w.road.next, hx = w.road.hex;
+  H.outcome(u, 0, 'monster', { route, hex: hx, gap: () => {} });
+  const ran = u.seats[0].town.log.some((l) => /gets away/.test(l.text));
+  const stood = u.seats[0].town.log.some((l) => /must stand/.test(l.text));
+  check('a hero who will run, runs only if faster than the monster (Law 12, Running away)', ran !== stood);
+  if (ran) check('...back the way they came, and the monster stays a lair', w.road.next === at - 1 && u.lairs.some((l) => l.hex === hx));
+  const v = fresh(), x = v.seats[0].hero;
+  hero(v, 0, { do: 'go', to: 'harbour' });
+  v.lairs = [{ id: 'beast', name: 'wolves', strength: 2, route: route.id, hex: x.road.hex, place: null, from: 'Wolf Pack' }];
+  x.walked = 0; x.road.next -= 1;
+  hero(v, 0, { do: 'walk', hexes: 1 });
+  check('an event\'s beast has no pace, so a hero outruns it (R-123)', v.seats[0].town.log.some((l) => /gets away/.test(l.text)) && v.gaps.some((g) => g.kind === 'hero-beast-pace'));
+}
+{ // Law 11.2.6, 11.2.7: a trace and a cave mouth stay on the hex; a cave is entered with a light
+  const route = D.raw.places.routes[0];
+  const t = fresh(), h = t.seats[0].hero;
+  hero(t, 0, { do: 'go', to: 'harbour' });
+  const hex = h.road.hex, at = { route, hex, gap: () => {} };
+  H.outcome(t, 0, 'commodity-trace', at); H.outcome(t, 0, 'commodity-trace', at);
+  H.outcome(t, 0, 'cave-mouth', at);
+  check('a trace and a cave mouth are marked on the hex, once each (Law 11.1.3)', H.finds(t).finds.filter((f) => f.hex === hex).map((f) => f.kind).join() === 'trace,cave');
+  check('a cave is not entered without a lit torch or lantern', !hero(t, 0, { do: 'cave' }));
+  h.kit.push({ id: 'torch', wear: 1, uses: 2 });
+  check('...a torch goes in and spends a use', hero(t, 0, { do: 'cave' }) && h.kit.find((k) => k.id === 'torch').uses === 1);
+  check('...once a round', !hero(t, 0, { do: 'cave' }));
+  check('a cave is drawn on the cave table', t.seats[0].town.log.some((l) => /goes into the cave by torchlight .* draws \d+/.test(l.text)));
+}
+{ // what a roll leaves unplayed is written down, never guessed
+  const route = D.raw.places.routes[0];
+  const t = fresh(), h = t.seats[0].hero;
+  hero(t, 0, { do: 'go', to: 'harbour', coin: 10 });
+  const kinds = [];
+  for (const r of ['bandits', 'hazard', 'flotsam', 'hoard', 'quest-omen']) H.outcome(t, 0, r, { route, hex: h.road.hex, gap: (i, kind) => kinds.push(kind) });
+  check('bandits, a hazard, flotsam, a hoard and an omen are passed by and written down (R-123)', kinds.join() === 'hero-bandits,hero-hazard,hero-flotsam,hero-hoard,hero-omen' && h.purse === 10 && h.health === h.box.health);
+}
+
 { // the 3D world's game: a kept game with heroes replays to the same heroes
   const g = { seed: 8, heroes: true, name: 'You', people: 'human', place: 'vale', character: 'corin-vale', bots: G.botsFor('vale', 1, true), moves: [] };
   const a = G.replay(g), b = G.replay(g);

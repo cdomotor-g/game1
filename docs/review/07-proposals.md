@@ -579,3 +579,38 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 **What it needs on the table.** New stock is a number a table has to keep for each head: how many nights it has been fed. One way is the livestock token laid face down in its pasture slot with a pip for each night, turned face up when it is tame; another is a row on the mini-map sheet's HOLDINGS panel. A feral herd also needs a count of its own beside the game column of the ledger. Until one is chosen this is a rule for the digital game, played by the twin (`docs/js/engine.js`, `docs/js/table.js`) and by hand in the 3D world: walk up to a still animal and throw the loop (R), muster a herd from horseback (U), lead it home on the rope and pen it (E), or let it go (L). The herder's code, as the hunter's code does for a hunt, says what a player is held to by hand.
 
 **The data.** `data/husbandry.json` (new): the kinds, the catch, the taming, the room, the herder's code and how each kind of livestock looks in the 3D world. `data/wildlife.json`: feral horse and feral cattle (`feral: true`) and each region's `feral` list. `data/tools.json`: the lasso, made at the weaver from {{tools.tools[id=lasso].craft.inputs[commodity=rope].qty}} rope. `data/recipes.json`: Lasso an Animal, Muster a Herd and Gentle the New Stock. On adoption, a paragraph after Law 6.3.3.1A and a sentence in Law 6.6.5.1, printed from those tokens.
+
+### P-57 · The road's results as data (R-123) — amends Law 11.2.4, 11.2.9 to 11.2.13 · proposed
+
+**The rule.** Unchanged in words, with one thing settled: what bandits and pirates take is a share of the goods carried at their base value *and* of the coin carried, because coin weighs and is carried like any other load. Every number in the five results is printed from the data, and a beast an event card lays fights and runs on the card that lays it.
+
+**Why.** R-123: five results printed their numbers only as words, so a table could not check them against anything and the twin could not play them; and an event's beast with no pace was outrun by everybody.
+
+**The data.** `discovery.json results`: `bandits` `{ "strength": 2, "perKg": 500, "toll": 0.25 }`; `hazard` `{ "damage": 1, "orWear": 4, "orDiscard": "coil-of-rope" }`; `pirates` `{ "strength": 3, "toll": 0.3, "run": { "paceNextRound": 0.5 } }`; `flotsam` `{ "units": 2, "rerollCategory": "livestock" }`; `hoard` `{ "coin": 20, "items": 1 }`; and `"tollOf": ["goods", "coin"]` on the two that take a toll. `events.json`: a `pace` on every `spawn` effect (the Wolf Pack's wolves at a cinder wolf's {{monsters.monsters[id=cinder-wolf].pace}}). Law 11.2.4 and 11.2.9 to 11.2.12 print the tokens, and 11.2.13 stays as it is.
+
+### P-58 · No roll in a settlement (R-124) — amends Law 11.1.1 · proposed
+
+**The rule.** When a leg ends on a hex of the map, roll for discovery there. A leg that ends in a settlement makes no roll: the place is walked, lit and watched, and what it holds is its market and its merchant.
+
+**Why.** R-124: no table is read by a settlement, so "every leg" asked a question the tables could not answer. The monster band already shrinks within a hex of a settlement (Law 11.1.5.1); the settlement itself is the end of that slope.
+
+**The data.** None. `discovery.json`'s `$comment` says "a leg that ends in a settlement rolls nothing". Law 11.1.1 gains the sentence.
+
+### P-59 · The open road deals only what a hero can meet (R-125) — amends Law 11.2.5 and 12.1.5.1 · proposed
+
+**The rule.** Two changes.
+
+1. **Not every monster walks the open road.** A monster card marked *named* is dealt only by the card, quest or chapter that names it, never by a discovery roll. Vhalrik the Cinder-Crowned and the Hoarwyrm are named.
+2. **Anybody may run, at a price.** A party that cannot outpace what it has met may still withdraw: the monster takes one free exchange first, as it does against a fleeing cargo vehicle (Law 12.1.5.2). A party that outpaces it goes free, as now.
+
+**Why.** R-125: a starting hero on foot could neither beat nor outrun most of the deck, so a monster roll was a death the player had no say in. The first change keeps the two greatest monsters for the stories written about them. The second turns "may not decline" into a choice with a cost, using a rule the chapter already has.
+
+**The data.** `monsters.json`: `"named": true` on `vhalrik-the-cinder-crowned` and `hoarwyrm`, and the discovery draw skips a named card. `rules.json conflict`: `"withdrawUnderPursuit": { "freeExchanges": 1 }`, which Law 12.1.5.1 and 12.1.5.2 print, and which the free exchange against a cargo vehicle then reads too.
+
+### P-60 · A cave holds one hoard (R-126) — amends Law 8.4.7.1 and 11.2.7 · proposed
+
+**The rule.** A cave is spent when its draw turns up the hoard or nothing, or when a monster drawn in it is slain. A monster drawn in a cave and left standing lairs at its mouth. A spent cave is a known camp, as now.
+
+**Why.** R-126: "once emptied" named no event, so a cave was a well a lantern could draw from once a round for the whole game. Spending a cave on its hoard, or on a draw that finds nothing, ends that, and leaves a trace or a hazard as a reason to go back.
+
+**The data.** `discovery.json tables[id=cave]`: `"spentOn": ["hoard", "nothing", "monster-slain"]`; `travel.json caves.inside` reads it. Law 8.4.7.1 and 11.2.7 print it.

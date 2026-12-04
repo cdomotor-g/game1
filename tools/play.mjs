@@ -37,8 +37,9 @@
  *   note <text>               a playtest note, kept in the file with its round
  *
  * The seat's hero (a game made with --heroes):
- *   1 hero go <place> [coin]  set out along the road, carrying coin from the town, and walk today's leg
- *   1 hero walk               walk today's leg       1 hero back      turn round and walk it the other way
+ *   1 hero go <place> [coin] [hexes]  set out along the road, carrying coin from the town, and walk today's leg
+ *   1 hero walk [hexes]       walk today's leg (stopping after [hexes], Law 8.4.3)   1 hero back [hexes]   turn round and walk it the other way
+ *   1 hero answer flee|fight  how the hero meets a monster it could outrun   1 hero cave   into a cave tile where the hero stands
  *   1 hero carry <coin> / 1 hero leave <coin>   at home: coin into the purse, or back to the town
  *   1 hero shop               what the merchant here deals today     1 hero buy-item <item>   1 hero drop <item>
  *   1 hero buy <good> <n> / 1 hero sell <good> <n>   the pack, at the market where the hero stands
@@ -216,7 +217,9 @@ function parseAction(w) {
     case 'pass': return { kind: 'pass' };
     case 'hero': {
       const [, d, x, y] = w;
-      if (d === 'go') return { kind: 'hero', do: 'go', to: x, coin: Number(y) || 0 };
+      if (d === 'go') return { kind: 'hero', do: 'go', to: x, coin: Number(y) || 0, ...(Number(w[4]) ? { hexes: Number(w[4]) } : {}) };
+      if ((d === 'walk' || d === 'back') && Number(x)) return { kind: 'hero', do: d, hexes: Number(x) };
+      if (d === 'answer') return { kind: 'hero', do: 'answer', how: x };
       if (d === 'carry' || d === 'leave') return { kind: 'hero', do: d, coin: Number(x) || 0 };
       if (d === 'buy-item' || d === 'drop') return { kind: 'hero', do: d, id: x };
       if (d === 'buy' || d === 'sell') return { kind: 'hero', do: d, id: x, qty: Number(y) || 1 };
@@ -241,6 +244,7 @@ function printTable(table) {
   table.seats.forEach((s, i) => printSeat(table, i));
   for (const h of table.holds) console.log(`  in force: ${h.from} ${h.kind === 'slow' ? `slows ${(h.modes || []).join('/')} to ${h.value}` : h.kind === 'band' ? `${h.value > 0 ? 'widens' : 'shrinks'} the monster band by ${Math.abs(h.value)}` : `blocks ${[...(h.modes || []), ...(h.terrain || [])].join('/')}`}${h.places ? ` at ${h.places.join('/')}` : ''}, ${h.rounds} more round${h.rounds === 1 ? '' : 's'}`);
   for (const l of table.lairs || []) console.log(`  lair: a ${l.name}, strength ${l.strength}, ${l.route ? `on hex ${l.hex + 1} of ${l.route}` : 'beyond the roads'} (${l.from})`);
+  for (const f of table.finds || []) console.log(`  ${f.kind === 'cave' ? 'cave mouth' : 'trace'}${f.spent ? ' (spent)' : ''}: on hex ${f.hex + 1} of ${f.route}, found by ${f.by} in round ${f.round}`);
   for (const x of table.threats || []) console.log(`  coming: ${x.monster} to ${table.seats[x.seat].name}'s town in round ${x.round}`);
   for (const x of table.tolls) console.log(`  in force: ${x.from} toll ${x.value}${R.currency.symbol} a token at ${x.place}, ${x.rounds} more round${x.rounds === 1 ? '' : 's'}`);
   for (const [rid, hexes] of Object.entries(table.roads)) if (hexes.some((h) => h !== null)) {

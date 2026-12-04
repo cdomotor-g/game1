@@ -688,3 +688,41 @@ The 3D page was played for its first day on 4 December 2026 by the designer, as 
 **In play.** A game is {{rules.victory.gameLengthRounds}} rounds, and the online game plays a round as a day of {{clock.dayMinutes}} minutes, or fifteen on its front door: six hours for a whole game at fifteen. A newcomer who sits down to try it never sees the last night, the scores settled or a winner, and so never learns what the game is for. Nothing in Book I offers a shorter game, and nothing can simply be cut short: the second event card comes from round {{events.deck.lateGame.round}}, and the last night's hunger (Law 1.6.1.6A) is read off the last round, so a table that stops early skips both.
 
 **Fix.** P-55: a short game of its own, the *taster*, chosen at setup, with everything tied to the length of the game read off the length chosen.
+
+## Discovery in text
+
+Games 14 and 15 were the first played with a discovery roll where a hero's leg ends (ADVENTURE.md, step 3). The text engine rolls the {{discovery.die}} on the table for the hex the leg ended on, moves the monster band the way the trader's roll already does, and leaves what persists on the hex: a lair where a monster was left standing, a trace, a cave mouth. Game 14 ran all {{rules.victory.gameLengthRounds}} rounds with Sylvae of the Duskmere and Havik Coalbrand walking the six hexes between the two towns. Twenty-one legs ended on the road: seventeen rolls, and four lairs met again with no roll. Six travellers brought news that was right every time; two traces and one omen turned up; three monsters were met fresh, and Havik slew a cinder wolf on the fourth meeting for 600 renown. Game 15 gave the road to Tilly Goodbarrel and Ruk of the Red Road and was stopped at round 11, after Tilly fell in round 6 to a stone boar she could not outrun. The twin also found that event cards which strike "your travelling party" (Camp Fever, Caravan Robbery) look only for a trader and never see a hero on the road. That is the twin's to mend, not the rules'. What follows is what Book I did not say.
+
+{{fig:plate:monster-stone-boar,plate:monster-cinder-wolf,plate:item-torch,plate:item-binoculars|frieze}}
+
+### R-123 · Bandits, a hazard, pirates, flotsam and a hoard print their numbers only in words
+
+{{fig:plate:event-caravan-robbery|margin|Bandits: a strength, a toll and a weight, none of them in the data.}}
+
+**Severity** unclear (the twin) · **Where** Law 11.2.4, 11.2.9 to 11.2.12, 11.2.13, *The results*; Annex I, *Discovery tables* · **Status** Proposed · P-57
+
+**As printed.** Every other number in Part 11 is a token read from the data: the die, the merchant's {{rules.market.merchantStock.roadside}} cards, the tables. Five results are not. Bandits are "strength 2, plus 1 for every full 500 kg" and take "a quarter of the value"; a hazard deals 1 damage or 4 wear; pirates are strength 3 and take three tenths; flotsam is 2 units; a hoard is 20 coin and a card. They are typed into the chapter and into a sentence in `discovery.json`, which is what the rulebook's own contract forbids, and the twin cannot read a sentence, so in games 14 and 15 a hero passed every one of them by and wrote it down. The same goes for a beast an event card lays (the Wolf Pack's wolves): it prints a strength and nothing else, so it has no pace, and anybody outruns it (Law 12.1.5.1). Game 14's Sylvae walked away from the wolves at the Vale's gate for exactly that reason. One more thing the words leave open: "the value of what you are carrying" does not say whether coin is cargo. Carried coin weighs (Law 14.2.1.2), so a hero with an empty pack and a full purse is either the richest target on the road or one bandits ignore.
+
+### R-124 · A leg that ends in a settlement has no table to read
+
+{{fig:plate:tile-market|margin|A leg that ends in town: no row of the discovery tables is a settlement.}}
+
+**Severity** unclear · **Where** Law 11.1.1, 11.1.2, *The roll*; Law 8.4.5, *Legs* · **Status** Proposed · P-58
+
+**As printed.** "When a leg ends, roll for discovery where you stopped", every leg. But the tables are read by a hex's terrain letter or by its road or rail, and a settlement is none of those: it is a place, not a hex of ground, and no table names it. Twelve of the thirty-three legs in game 14 ended in a town. Read literally, a hero walking into their own market square rolls for bandits and monsters there; read the other way, a settlement is safe. Law 11.1.5.1 already shrinks the monster band within one hex of a settlement, which suggests the designer meant the town itself to be safer still, but nothing says so. The twin rolls nothing in a settlement and writes the gap down.
+
+### R-125 · On foot, a starting hero can neither beat nor outrun most of the monster deck
+
+{{fig:plate:monster-vhalrik-the-cinder-crowned|margin|Vhalrik: in the open deck, so any hill can deal him to a hero on their first day out.}}
+
+**Severity** balance · **Where** Law 12.1.5.1, 12.1.5.2, *Running away*; Law 11.2.5, *The results*; Annex II, *Monsters* · **Status** Proposed · P-59
+
+**In play.** A party may run only if its running pace is greater than the monster's P, and "a party that cannot outpace what it has met may not decline the fight" (Law 12.1.5.1). On foot, the heroes run at 3 to 6 less the ground, and the open deck's monsters run at 1 to 8. In game 14 nobody outran anything but the event's wolves (R-123); in game 15 Tilly Goodbarrel, pace {{characters.characters[id=tilly-goodbarrel].start.pace}}, ran at 2 in the forest against a stone boar's {{monsters.monsters[id=stone-boar].pace}} and fell on the second exchange. The fight itself is long odds: a starting hero of strength 3 and health 10, with no weapon, fought to the end against each card of the open deck, falls more often than not against eleven of the fourteen, in four thousand tries each, and nineteen times in twenty or more against six of them. Among them, {{monsters.monsters[id=vhalrik-the-cinder-crowned].name}}, strength {{monsters.monsters[id=vhalrik-the-cinder-crowned].strength}}, armour {{monsters.monsters[id=vhalrik-the-cinder-crowned].armour}}, health {{monsters.monsters[id=vhalrik-the-cinder-crowned].health}}, is in the deck a discovery roll draws from (Law 11.2.5), so any hill or mountain can deal the dragon a campaign card is built around to a hero on their first leg, and the hero cannot leave. A monster roll on foot is, in most hexes, a death the player could not see coming and could do nothing about. That is the opposite of a choice, which is what Law 12.1.2 says meeting one is.
+
+### R-126 · A cave "once emptied" is never empty
+
+{{fig:plate:item-torch|margin|A torch: two uses, and a cave that may be entered for ever.}}
+
+**Severity** unclear · **Where** Law 8.4.7.1, *Caves*; Law 11.2.7, *The results* · **Status** Proposed · P-60
+
+**As printed.** A cave mouth may be entered "now or on any later visit", each entry one draw on the cave table, and "a cave that has been emptied is marked spent" and becomes a known camp. Nothing says what empties one. The cave table has a hoard on {{discovery.tables[id=cave].entries[result=hoard].roll}} and nothing on {{discovery.tables[id=cave].entries[result=nothing].roll}}, so read one way a cave is emptied by its hoard, the other way by a draw of nothing, and a third way never, which makes a cave beside a road a well of hoards a player with a lantern visits once a round for the whole game. The twin lets a hero in once a round and never marks a cave spent.

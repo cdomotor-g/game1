@@ -1,0 +1,1090 @@
+{
+ "version": 1,
+ "commit": "424df3e",
+ "setup": {
+  "seed": 14,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada",
+    "place": "vale",
+    "character": "sylvae-of-the-duskmere"
+   },
+   {
+    "peopleId": "dwarf",
+    "name": "Bo",
+    "place": "harbour",
+    "character": "havik-coalbrand"
+   }
+  ],
+  "heroes": true
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "1",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 20
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "answer",
+    "how": "fight"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 20
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "3",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "5",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 30,
+    "hexes": 2
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 30
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0,
+    "hexes": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk",
+    "hexes": 1
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "9",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0,
+    "hexes": 1
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": "11",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "13",
+    "pick": "2"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "shop"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 10
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 20
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "fill",
+    "meals": 2
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": "15",
+    "pick": "2"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 24,
+   "text": "All 24 rounds. Sylvae (pace 5) and Havik (pace 3) walked the six hexes four times each: 21 legs ended on the road: 17 discovery rolls (6 travellers, whose news was the next card turned each time; 2 traces; 1 omen; 5 nothing) and 4 lairs met with no roll, 3 monsters met fresh and 4 lairs met again, a cinder wolf slain by Havik for 600 renown; nobody could ever run from anything except an event's wolves, which have no pace (R-123, R-125). Sylvae starved: no food on the road and nowhere to buy it (R-114)."
+  }
+ ],
+ "digest": "d37784dc97e2"
+}

@@ -15,6 +15,8 @@
  *   Law 8.6    Food and sleep on the road: hunger, thirst, a meal, a camp
  *   Law 8.7.2  Settlements and inns: a bed, a cup, meals for the ration card
  *   Law 9.6    Shopping: a merchant's cards dealt face up, base value + a tenth
+ *   Law 11     Discovery: a roll where every leg ends on the road, and what it leaves on the hex
+ *   Law 12     A monster met: run if the hero can outpace it, else one exchange (ADVENTURE.md step 3)
  *   Law 14     Heroes, vehicles and gear: burden, kit, health at nothing
  *   Law 16     A hero's career: deeds, levels, milestone rises (16.4), drink (16.6)
  *
@@ -140,8 +142,8 @@
 
   /**
    * One hero move. `a.do` is one of:
-   *   go {to, coin}    set out for another place along its route, carrying `coin` from the town, and walk today's leg
-   *   walk             walk today's leg on the journey already begun
+   *   go {to, coin, hexes}   set out for another place along its route, carrying `coin` from the town, and walk today's leg
+   *   walk {hexes}     walk today's leg on the journey already begun; `hexes` stops short (Law 8.4.3)
    *   back             turn round on the road, and walk today's leg the other way
    *   carry {coin} / leave {coin}   at home: take coin from the town into the purse, or put it back
    *   shop             see what the merchant at this place deals today (Law 9.6)
@@ -152,6 +154,8 @@
    *   drink            a cup at an inn (Law 16.6)
    *   rest             a day under medical aid, where there is any (Law 8.6.1.4)
    *   rise {stat}      take a milestone rise that is owed (Law 16.4.5)
+   *   answer {how}     flee or fight: how the hero meets a monster it could outrun (Law 12)
+   *   cave             go into a cave tile where the hero stands, with a torch or a lantern (Law 11.2.7)
    */
   function act(t, i, a, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
@@ -159,8 +163,8 @@
     if (h.fallen && a.do !== 'rise') return bad(town, t, `${h.name} is down, and lies where they were carried until healed to half their health.`);
     switch (a.do) {
       case 'go': return go(t, i, a, gap);
-      case 'walk': return walk(t, i, gap);
-      case 'back': return turnBack(t, i, gap);
+      case 'walk': return walk(t, i, gap, a.hexes);
+      case 'back': return turnBack(t, i, gap, a.hexes);
       case 'carry': case 'leave': return purse(t, i, a);
       case 'shop': return shop(t, i, gap);
       case 'buy-item': return buyItem(t, i, a, gap);
@@ -170,7 +174,9 @@
       case 'drink': return drinkCup(t, i);
       case 'rest': return rest(t, i);
       case 'rise': return rise(t, i, a);
-      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise.`);
+      case 'answer': return answer(t, i, a);
+      case 'cave': return enterCave(t, i, gap);
+      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave.`);
     }
   }
 
@@ -193,10 +199,10 @@
     h.road = { route: route.id, from: h.at, to, order, next: 0, hex: null };
     h.at = null;
     say(town, t, `${h.name} sets out for ${placeOf(to).name}${coin ? `, carrying ${coin}${sym()}` : ''}.`, 'good');
-    return walk(t, i, gap);
+    return walk(t, i, gap, a.hexes);
   }
 
-  function turnBack(t, i, gap) {
+  function turnBack(t, i, gap, hexes) {
     const s = t.seats[i], h = s.hero, town = s.town;
     if (!h.road) return bad(town, t, `${h.name} is not on the road.`);
     if (h.walked === t.round) return bad(town, t, `${h.name} has walked today's leg already (Law 8.4.1).`);
@@ -204,8 +210,8 @@
     /* Back the way they came: the hexes already walked, nearest first, then the place they left. */
     h.road = { route: r.route, from: r.to, to: r.from, order: done.slice(0, -1).reverse(), next: 0, hex: r.hex };
     say(town, t, `${h.name} turns back for ${placeOf(h.road.to).name}.`);
-    if (!h.road.order.length) return arrive(t, i);
-    return walk(t, i, gap);
+    if (!h.road.order.length) return arrive(t, i, gap);
+    return walk(t, i, gap, hexes);
   }
 
   /**
@@ -213,8 +219,9 @@
    * entered takes its cost off; a hex that costs more than what is left waits,
    * unless it costs more than the whole pace, which may be the whole of a leg
    * begun with a full track. A laid road costs the road cost whatever is under it.
+   * `hexes`, when given, is where the walker chooses to stop (Law 8.4.3): at most that many.
    */
-  function walk(t, i, gap) {
+  function walk(t, i, gap, hexes) {
     const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
     if (!r) return bad(town, t, `${h.name} is not on the road; set out with "go".`);
     if (h.walked === t.round) return bad(town, t, `${h.name} has walked today's leg already (Law 8.4.1).`);
@@ -227,7 +234,8 @@
     h.pace = h.box.pace;
     const full = h.pace;
     const entered = [];
-    while (r.next < r.order.length) {
+    const most = Number(hexes) > 0 ? Math.floor(Number(hexes)) : Infinity;
+    while (r.next < r.order.length && entered.length < most) {
       const hex = r.order[r.next];
       const laid = roads[hex] !== null && roads[hex] !== undefined;
       const cost = laid ? foot.road : foot.hexCost[route.ground[hex]];
@@ -248,15 +256,16 @@
       if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
     }
     h.purse = tr.pack.coin;
-    if (r.next >= r.order.length) return arrive(t, i);
+    if (r.next >= r.order.length) return arrive(t, i, gap);
     say(town, t, `${h.name} walks ${entered.length} hex${entered.length === 1 ? '' : 'es'} towards ${placeOf(r.to).name}: ${r.order.length - r.next} to go.`);
-    gap(i, 'hero-discovery', 'A hero\'s leg ends on the road and no discovery roll is made: the twin rolls one for a trader and not yet for a hero (ADVENTURE.md step 3, Law 11.1.1).');
+    discover(t, i, gap);
     return true;
   }
 
-  function arrive(t, i) {
+  function arrive(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
     h.at = h.road.to; h.road = null;
+    if (gap) gap(i, 'hero-discovery-settlement', `${h.name}'s leg ends in ${placeOf(h.at).name}. Law 11.1.1 rolls where every leg ends, and no discovery table is read by a settlement, so the twin rolls nothing there (R-124).`);
     if (h.at === s.place) {
       /* Home: the purse goes back into the one pool, the pack into the stockpile (Law 3.2.4.1). */
       town.coin += h.purse;
@@ -308,21 +317,23 @@
     t.shops[place] = { round: t.round, cards };
     return cards;
   }
+  /** A travelling merchant met today where the hero stands (Law 11.2.2): he is gone by the next leg. */
+  const metHere = (t, i) => { const m = t.roadside && t.roadside[i], r = t.seats[i].hero.road; return !!(m && r && m.round === t.round && m.route === r.route && m.hex === r.hex); };
   const priceOfItem = (it) => Math.round(it.baseValue * (1 + R.market.merchantMarkup));
 
   function shop(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
-    if (h.road) return bad(town, t, 'There is no merchant on the open road unless the road turns one up (Law 11.1).');
-    const cards = stockAt(t, h.at, gap, i);
-    return say(town, t, `The merchant at ${placeOf(h.at).name} deals: ${cards.map((id) => { const it = itemOf(id); return `${it.name} (${id}) ${priceOfItem(it)}${sym()}`; }).join('; ')}.`);
+    if (h.road && !metHere(t, i)) return bad(town, t, 'There is no merchant on the open road unless the road turns one up (Law 11.2.2).');
+    const cards = h.road ? t.roadside[i].cards : stockAt(t, h.at, gap, i);
+    return say(town, t, `The merchant ${h.road ? 'on the road' : `at ${placeOf(h.at).name}`} deals: ${cards.map((id) => { const it = itemOf(id); return `${it.name} (${id}) ${priceOfItem(it)}${sym()}`; }).join('; ')}.`);
   }
 
   function buyItem(t, i, a, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
-    if (h.road) return bad(town, t, 'There is no merchant on the open road.');
-    const cards = stockAt(t, h.at, gap, i);
+    if (h.road && !metHere(t, i)) return bad(town, t, 'There is no merchant on the open road unless the road turns one up (Law 11.2.2).');
+    const cards = h.road ? t.roadside[i].cards : stockAt(t, h.at, gap, i);
     const k = cards.indexOf(a.id);
-    if (k < 0) return bad(town, t, `The merchant at ${placeOf(h.at).name} has no ${a.id} today; "shop" shows what he deals.`);
+    if (k < 0) return bad(town, t, `The merchant ${h.road ? 'on the road' : `at ${placeOf(h.at).name}`} has no ${a.id} today; "shop" shows what he deals.`);
     const it = itemOf(a.id), price = priceOfItem(it);
     if (h.kit.length >= kitSlots()) return bad(town, t, `${h.name} has ${kitSlots()} kit slots and every one is full; drop something first (Law 14.4.1).`);
     if (it.massKg > burdenLeft(h)) return bad(town, t, `${it.name} weighs ${kgText(it.massKg)} and ${h.name} can take on ${kgText(Math.max(0, burdenLeft(h)))} more.`);
@@ -426,6 +437,276 @@
     if (r.stat !== 'burden') h[r.stat] += r.by;
     h.rises.push(r.stat);
     return say(town, t, `${h.name} rises: ${r.stat} +${r.by}, now ${h.box[r.stat]}, this game and every game after.`, 'good');
+  }
+
+  /* ------------------------------------------------------------ discovery (Law 11) */
+
+  /*
+   * Where a hero's leg ends on the road the land answers (Law 11.1.1): one roll of
+   * the discovery die on the table for that hex, read by its terrain letter, or by
+   * the road table where a road is laid on it (11.1.2), with the monster band moved
+   * the way the trader's roll moves it (11.1.5: TableEvents.monsterBand, the one
+   * place that sum lives). What persists stays on the hex (11.1.3): a monster left
+   * standing is a lair in `t.lairs`, the same list the event cards and the trader's
+   * roll read, so a trader meets a lair a hero left and a hero meets one a card
+   * laid; a trace or a cave mouth is a find in `t.finds`.
+   *
+   * The roll is the hero's own, and only the hero's (the trader's is left as it
+   * is). Its dice are a stream of their own, numbered off the table's seed, the
+   * way the wild animals' are (table.js hash01): adding it moved no card, no
+   * labour roll and no market die in any game already kept.
+   *
+   * Played: nothing, a travelling merchant (11.2.2), a traveller's news (11.2.3),
+   * a monster (11.2.5, with one exchange of battle or a run, Law 12) and its lair
+   * (11.3.2), a trace (11.2.6), a cave mouth and going in (11.2.7), binoculars and
+   * a lantern under a Blood Moon (11.1.5.3). Bandits, a hazard, pirates, flotsam
+   * and a hoard print their numbers only in words (R-123), and an omen draws from
+   * a quest deck the table does not deal yet (step 9): the twin writes each of
+   * those down and passes it by.
+   */
+  function unit(t) {
+    t.heroRolls = (t.heroRolls || 0) + 1;
+    let a = 2166136261 >>> 0;
+    for (const ch of `${t.seed}|hero|${t.heroRolls}`) { a ^= ch.charCodeAt(0); a = Math.imul(a, 16777619) >>> 0; }
+    a = (a + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  }
+  const roll = (t, faces) => 1 + Math.floor(unit(t) * faces);
+  const pick = (t, list) => list[Math.floor(unit(t) * list.length)];
+  const dieFaces = () => Number(String(D.raw.discovery.die).replace(/\D/g, '')) || 20;
+  const resultOf = (id) => (D.raw.discovery.results || []).find((x) => x.id === id) || { id, name: id };
+  const discoveryTable = (id) => (D.raw.discovery.tables || []).find((x) => x.id === id) || null;
+
+  /** The table a leg's end reads (Law 11.1.2): the road's where one is laid, else the ground's. */
+  function tableFor(t, route, hex) {
+    const roads = global.TableEvents.roadsOf(t, route.id);
+    const laid = roads[hex] !== null && roads[hex] !== undefined;
+    return laid ? discoveryTable('road') : (D.raw.discovery.tables || []).find((x) => x.code === route.ground[hex]) || null;
+  }
+
+  /** What a face reads on `table` today, the monster band moved (Law 11.1.5); the same reading as the trader's roll. */
+  function readFace(t, route, hex, table, r) {
+    let result = (table.entries.find((e) => { const [a, b] = String(e.roll).split('-').map(Number); return r >= a && r <= (b || a); }) || {}).result || 'nothing';
+    const band = global.TableEvents.monsterBand(t, route, hex, table);
+    if (band) {
+      if (r >= band.bottom && r <= band.top && band.bottom <= band.top && r < dieFaces()) result = 'monster';
+      else if (result === 'monster') result = 'nothing';
+    }
+    return result;
+  }
+
+  /** A worn card loses a rung; at 0 it is finished and leaves the kit (rules.json wear.atZero). */
+  function wearDown(t, i, card, by = R.wear.perUse) {
+    const h = t.seats[i].hero;
+    if (card.wear === null || card.wear === undefined) return;
+    card.wear = Math.max(0, card.wear - by);
+    if (card.wear === 0) { h.kit.splice(h.kit.indexOf(card), 1); say(t.seats[i].town, t, `${itemOf(card.id).name} is worn out and discarded.`, 'bad'); }
+  }
+
+  const findAt = (t, kind, route, hex) => (t.finds || []).find((f) => f.kind === kind && f.route === route && f.hex === hex) || null;
+  const lairAt = (t, route, hex) => (t.lairs || []).find((x) => x.route === route && x.hex === hex) || null;
+  /** Every find a roll has left, and every lair, for the screen (ADVENTURE.md step 4). */
+  const finds = (t) => ({ finds: (t.finds || []).slice(), lairs: (t.lairs || []).filter((l) => l.route) });
+
+  /** A trace or a cave mouth marked on the hex, once (Law 11.1.3). */
+  function mark(t, i, kind, route, hex) {
+    if (findAt(t, kind, route, hex)) return false;
+    (t.finds = t.finds || []).push({ kind, route, hex, round: t.round, seat: i, by: t.seats[i].hero.name, spent: false });
+    return true;
+  }
+
+  /** The roll where a hero's leg ends on the road. */
+  function discover(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
+    const route = routeOf(r.route), hex = r.hex;
+    /* Law 11.3.2: a lair attacks any party that ends a leg there, and no roll is made. */
+    const lair = lairAt(t, route.id, hex);
+    if (lair) { say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, on a lair: ${lair.name}.`, 'bad'); return meet(t, i, foeOfLair(lair), gap); }
+    const table = tableFor(t, route, hex);
+    if (!table) return gap(i, 'hero-discovery-table', `No discovery table is read by ${route.ground[hex]} ground.`);
+    const n = roll(t, dieFaces());
+    let result = readFace(t, route, hex, table, n);
+    let said = `rolled ${n}`;
+    /* Law 11.1.5.3: binoculars re-roll one discovery roll a round, and the second stands. The twin looks again at trouble it would rather not meet. */
+    const glass = h.kit.find((k) => k.id === 'binoculars');
+    if (glass && h.glassed !== t.round && ['monster', 'bandits', 'hazard', 'pirates'].includes(result) && !(result === 'monster' && h.answer === 'fight')) {
+      const again = roll(t, dieFaces());
+      said += `, ${resultOf(result).name.toLowerCase()} - looked again through the binoculars, ${again}`;
+      result = readFace(t, route, hex, table, again);
+      h.glassed = t.round;
+      wearDown(t, i, glass);
+    }
+    say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, ${table.name} (${said}): ${resultOf(result).name}.`);
+    return outcome(t, i, result, { route, hex, gap, cave: false });
+  }
+
+  /** Do what a result says (Law 11.2), on the road or in a cave. */
+  function outcome(t, i, result, at) {
+    const s = t.seats[i], h = s.hero, town = s.town, { route, hex, gap } = at;
+    switch (result) {
+      case 'nothing': return true;
+      case 'merchant': return roadside(t, i, route, hex, gap);
+      case 'traveller': return traveller(t, i);
+      case 'monster': {
+        const ground = terrainByCode(route.ground[hex]);
+        const held = new Set((t.lairs || []).map((l) => l.monster).filter(Boolean));
+        /* Law 11.2.5: drawn until its ground includes this hex's terrain, the rest shuffled back - one card off those that match. A card standing in a lair is not in the deck (11.3.1.5). */
+        const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !held.has(m.id) && (m.terrains || []).includes(ground && ground.id));
+        if (!deck.length) return say(town, t, `No monster in the deck walks ${ground ? ground.name : 'this ground'}; the country is quiet.`);
+        const m = pick(t, deck);
+        return meet(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, gap);
+      }
+      case 'commodity-trace':
+        if (mark(t, i, 'trace', route.id, hex)) say(town, t, `A trace tile goes on hex ${hex + 1}: a survey here is at +2 until the deposit is found or ruled out (Law 11.2.6).`, 'good');
+        gap(i, 'hero-trace', 'A trace is marked on a hex of the road; a prospector surveys where it stands (Law 5), and the twin sends no prospector onto the map yet, so the trace waits.');
+        return true;
+      case 'cave-mouth':
+        if (mark(t, i, 'cave', route.id, hex)) say(town, t, `A cave tile goes on hex ${hex + 1}: with a lit torch or lantern, "hero cave" goes in, now or on any later visit (Law 11.2.7).`, 'good');
+        return true;
+      case 'quest-omen':
+        gap(i, 'hero-omen', 'An omen draws the top of the quest deck (Law 11.2.8), and the table deals no quest deck yet (ADVENTURE.md step 9): the card goes to the bottom unseen.');
+        return true;
+      default:
+        gap(i, `hero-${result}`, `${resultOf(result).name}: Law ${({ bandits: '11.2.4', hazard: '11.2.9', pirates: '11.2.10', flotsam: '11.2.11', hoard: '11.2.12' })[result] || '11.2'} prints its numbers only in words, which the twin cannot read, so ${h.name} passes it by (R-123).`);
+        return true;
+    }
+  }
+
+  /** Law 11.2.2: a travelling merchant deals the roadside stock, at base value and a tenth, and has heard one family's prices. */
+  function roadside(t, i, route, hex, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
+    const def = (D.raw.components.decks || []).find((x) => x.id === 'items') || {}, f = def.sourceFilter || {};
+    const deck = (D.raw.items.items || []).filter((x) => (!f.class || x.class === f.class) && !(f.classNot || []).includes(x.class)).map((x) => x.id);
+    const cards = [];
+    for (let k = 0; k < R.market.merchantStock.roadside && deck.length; k++) cards.push(deck.splice(Math.floor(unit(t) * deck.length), 1)[0]);
+    (t.roadside = t.roadside || {})[i] = { round: t.round, route: route.id, hex, cards };
+    say(town, t, `A travelling merchant deals: ${cards.map((id) => { const it = itemOf(id); return `${it.name} (${id}) ${priceOfItem(it)}${sym()}`; }).join('; ')}. "hero buy-item" buys today, here.`, 'good');
+    /* He has heard prices: one family's, at the nearest settlement. */
+    const near = (r.order.length - r.next) <= r.next ? r.to : r.from, m = t.markets && t.markets[near];
+    if (!m) return true;
+    const seated = (m.seated || D.commodities.map((c) => c.id)).map((id) => D.byId.commodity.get(id)).filter(Boolean);
+    const family = pick(t, [...new Set(seated.map((c) => c.category))]);
+    if (family) say(town, t, `He has heard ${placeOf(near).name}'s ${family} prices: ${seated.filter((c) => c.category === family).map((c) => `${c.name} ${E.priceOf({ market: m }, c.id).base}${sym()}`).join(', ')}.`);
+    return true;
+  }
+
+  /** Law 11.2.3: news on the road - the top of the event deck, looked at and put back. */
+  function traveller(t, i) {
+    const town = t.seats[i].town, deck = t.events && t.events.deck;
+    const top = deck && deck.length ? D.byId.card.get(deck[deck.length - 1]) : null;
+    return say(town, t, top ? `A traveller has news: the next card off the event deck is ${top.name}.` : 'A traveller passes with nothing worth hearing.');
+  }
+
+  /** The foe a lair holds: its card at its full S and H again (Law 11.3.1.5), or an event's beast, which has only a strength. */
+  function foeOfLair(lair) {
+    const m = lair.monster ? D.raw.monsters.monsters.find((x) => x.id === lair.monster) : null;
+    return { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : lair.armour || 0, pace: m ? m.pace : lair.pace, health: m ? m.health : null, wounds: 0, lair };
+  }
+
+  /**
+   * A monster met where a leg ends (Law 11.3, 12). The hero's standing answer
+   * ("hero answer flee|fight") says whether to run when it can: a party runs only
+   * if its running pace beats the monster's P (Law 12, Running away). One who
+   * cannot, or will not, fights one exchange today. What is left standing when
+   * the hero goes is a lair (11.3.1.5, 11.3.2). The rest of a battle - the next
+   * exchange, befriending, enslaving, taming - is ADVENTURE.md step 7.
+   */
+  function meet(t, i, foe, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, r = h.road, route = routeOf(r.route), hex = r.hex;
+    const who = `${foe.card ? 'A' : 'The'} ${foe.name}`;
+    const stats = `S${foe.strength} A${foe.armour}${foe.pace !== undefined ? ` P${foe.pace}` : ''}${foe.health !== null ? ` H${foe.health}` : ''}`;
+    /* Law 11.1.5.3: a lit lantern under a Blood Moon may always withdraw before the encounter begins. */
+    if (t.holds && t.holds.some((x) => x.kind === 'band' && x.value > 0) && h.kit.some((k) => k.id === 'lantern')) {
+      say(town, t, `${who} (${stats}), and under the blood moon ${h.name}'s lantern shows it in time to withdraw.`);
+      return true;
+    }
+    const roads = global.TableEvents.roadsOf(t, route.id), foot = onFoot();
+    const laid = roads[hex] !== null && roads[hex] !== undefined;
+    const running = E.runningPace(h.box.pace, laid ? foot.road : foot.hexCost[route.ground[hex]]);
+    const can = E.canFlee(running, foe);
+    if (h.answer !== 'fight' && can) {
+      say(town, t, `${who} (${stats})! ${h.name} runs at ${running} against its ${foe.pace ?? 0} and gets away, back the way they came; it stays on hex ${hex + 1}, a lair.`, 'bad');
+      if (foe.pace === undefined) gap(i, 'hero-beast-pace', `${foe.name} came off an event card, which prints a strength and no pace, so anybody outruns it (R-123).`);
+      leaveLair(t, i, foe, route, hex);
+      flee(t, i);
+      return true;
+    }
+    say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
+    exchange(t, i, foe, route, hex, gap);
+    return true;
+  }
+
+  /** Law 12, Running away: withdraw the way you came and end your movement - back one hex, or into the place the leg left. */
+  function flee(t, i) {
+    const h = t.seats[i].hero, r = h.road;
+    if (r.next > 1) { r.next -= 1; r.hex = r.order[r.next - 1]; return; }
+    h.road = { route: r.route, from: r.to, to: r.from, order: [], next: 0, hex: null };
+    arrive(t, i);
+  }
+
+  function leaveLair(t, i, foe, route, hex) {
+    if (foe.lair) return;
+    (t.lairs = t.lairs || []).push({ id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: route.id, hex, place: null, from: t.seats[i].hero.name });
+  }
+
+  /** One round of battle (Law 12, The battle roll): blue against red, the lower loses the difference; weapon and armour take their wear. */
+  function exchange(t, i, foe, route, hex, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const res = E.battle({ rng: () => unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id) }, { strength: foe.strength, armour: foe.armour });
+    for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((itemOf(card.id) || {}).class)) wearDown(t, i, card);
+    if (res.wounded === 'you') { h.health -= res.damage; foe.wounds += 1; }
+    if (res.wounded === 'them' && foe.health !== null) foe.health -= res.damage;
+    const slain = res.wounded === 'them' && (foe.health === null || foe.health <= 0);
+    say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: ${res.wounded === 'you' ? `${h.name} takes ${res.damage}, health ${h.health}` : res.wounded === 'them' ? `the ${foe.name} takes ${res.damage}${slain ? ' and falls' : `, ${foe.health} left`}` : 'nobody is hurt'}.`, res.wounded === 'you' ? 'bad' : 'good');
+    if (slain) {
+      if (foe.lair) t.lairs = t.lairs.filter((x) => x !== foe.lair);
+      /* score.json monster: the V columns, its S plus its H and every wound it dealt; a beast with no card is worth its strength twice over. */
+      const sc = D.raw.score.monster;
+      const pts = foe.card ? (foe.card.strength + foe.card.health) * sc.per + foe.wounds * sc.perWound : sc.eventBeastPerStrength * (foe.strength || 0);
+      E.addPoints(town, pts, 'renown', `the ${foe.name} slain by ${h.name}`);
+      let mana = '';
+      if (foe.card) {
+        const got = E.manaFrom({ rng: () => unit(t) }, foe.card), room = Math.max(0, h.box.mana - h.mana), kept = Math.min(got, room);
+        h.mana += kept;
+        mana = got ? `; ${got} ${foe.card.element} mana${kept < got ? `, ${kept} of it held (M${h.box.mana})` : ''}` : '';
+      }
+      return say(town, t, `${h.name} slays the ${foe.name}: ${pts} renown${mana}.`, 'good');
+    }
+    leaveLair(t, i, foe, route, hex);
+    gap(i, 'hero-battle', `${h.name} and the ${foe.name} have had one exchange. A battle goes on "one exchange in each round of the game while both sides stay" (Law 12), and befriending, enslaving and taming are offered there; the twin plays one exchange and leaves the monster in its lair until battle is played in text (ADVENTURE.md step 7).`);
+    return true;
+  }
+
+  /** "hero answer flee|fight": how the hero meets a monster it could outrun. */
+  function answer(t, i, a) {
+    const s = t.seats[i], h = s.hero;
+    if (!['flee', 'fight'].includes(a.how)) return bad(s.town, t, 'Answer flee or fight.');
+    h.answer = a.how;
+    return say(s.town, t, `${h.name} will ${a.how === 'fight' ? 'stand and fight what the road turns up' : 'run from a monster when they can outpace it'}.`);
+  }
+
+  /**
+   * "hero cave": into a cave tile on the hex where the hero stands (Law 11.2.7),
+   * with a lit torch, which spends a use, or a lantern, which spends none. One
+   * draw on the cave table, its monster band moved like any other (11.1.5).
+   */
+  function enterCave(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
+    if (!r || r.hex === null) return bad(town, t, `${h.name} is not on the road.`);
+    const route = routeOf(r.route), c = findAt(t, 'cave', route.id, r.hex);
+    if (!c) return bad(town, t, `There is no cave on hex ${r.hex + 1}.`);
+    if (c.spent) return bad(town, t, 'This cave is spent: a known camp now, and nothing in it.');
+    if (h.caved === t.round) return bad(town, t, `${h.name} has been in once today.`);
+    const lantern = h.kit.find((k) => k.id === 'lantern'), torch = h.kit.find((k) => k.id === 'torch' && k.uses > 0);
+    if (!lantern && !torch) return bad(town, t, 'A cave is entered with a lit torch or lantern (Law 11.2.7).');
+    h.caved = t.round;
+    if (!lantern) { torch.uses -= 1; if (!torch.uses) h.kit.splice(h.kit.indexOf(torch), 1); }
+    const table = discoveryTable('cave'), n = roll(t, dieFaces()), result = readFace(t, route, r.hex, table, n);
+    say(town, t, `${h.name} goes into the cave by ${lantern ? 'lantern' : 'torchlight'}${lantern ? '' : torch.uses ? ` (${torch.uses} left)` : ' (the last of it)'} and draws ${n}: ${resultOf(result).name}.`);
+    gap(i, 'hero-cave-spent', 'A cave "once emptied is marked spent" (Law 11.2.7) and nothing says what empties one, so the twin never marks one spent (R-126).');
+    return outcome(t, i, result, { route, hex: r.hex, gap, cave: true });
   }
 
   /* ------------------------------------------------------------ dawn and night */
@@ -549,5 +830,5 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, act, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem };
+  global.Heroes = { deal, act, finds, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem };
 })(typeof window !== 'undefined' ? window : globalThis);
