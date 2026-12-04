@@ -33,6 +33,7 @@
  *     .ropes(kinds, you)           the animals on your rope, kept to the Table's list of them
  *     .pens(list)                  the animals in every pasture drawn: new stock in a halter, livestock as itself
  *   Wildlife.form(THREE, kind, young, kit)  one animal's model
+ *   Wildlife.hero(THREE, kind, young, kit, look, base)  its sculpted model (glTF), or null until the file has come
  *
  * Catching alive keeps data/husbandry.json `code` as the hunt keeps the
  * hunter's: only a kind that can be tamed, never a young animal or a mother
@@ -196,6 +197,102 @@
     return g;
   }
 
+
+  /* ------------------------------------------------------------ hero models */
+
+  /**
+   * A "hero" is a sculpted, animated model (a glTF file under docs/world/models/animals/)
+   * shown for one kind of animal in place of the built one, and only when the page
+   * asks (?sculpt=cartoon|fur). Which kind has one is `hero` on the species in
+   * data/wildlife.json; how to size, name the clips of and dress the file is
+   * components.json animalModel.heroes. Without the loader, the file, or the
+   * switch, nothing here runs and the built animal stands as it always did.
+   */
+  const heroes = new Map();   // model id -> { root, clips, size } once loaded
+  function loadHero(THREE, id, base, H) {
+    const m = H.models[id];
+    if (!m || !THREE.GLTFLoader || heroes.has(id)) return heroes.get(id) || null;
+    const slot = { ready: false, wait: [] };
+    heroes.set(id, slot);
+    new THREE.GLTFLoader().load(base + m.file, (gltf) => {
+      const box = new THREE.Box3().setFromObject(gltf.scene), sz = box.getSize(new THREE.Vector3());
+      slot.root = gltf.scene; slot.clips = gltf.animations; slot.size = sz; slot.ready = true;
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; } });
+      for (const f of slot.wait) f();
+      slot.wait = [];
+    }, undefined, () => { slot.failed = true; });
+    return slot;
+  }
+
+  /** Dress a clone of the sculpted body: its own colours (cartoon), or each colour laid on a drawn surface (fur). */
+  function dressHero(THREE, root, m, look, scale, H) {
+    const BF = global.BodyForm;
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.userData.wild = true;
+      if (look !== 'fur' || !BF) return;
+      const spec = global.GameData.raw.components.bodySurfaces;
+      const geo = o.geometry;
+      /* a sculpted body brings no texture coordinates: lay the drawing on by the axis each face looks along, at true size */
+      if (!geo.attributes.uv && geo.attributes.normal) {
+        const P = geo.attributes.position, N = geo.attributes.normal, uv = new Float32Array(P.count * 2);
+        const sp = spec[m.surface] || spec.fur, ru = 1 / (sp.tileM * sp.repeat[0]), rv = 1 / (sp.tileM * sp.repeat[1]);
+        for (let i = 0; i < P.count; i++) {
+          const ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i)), az = Math.abs(N.getZ(i)), x = P.getX(i) * scale, y = P.getY(i) * scale, z = P.getZ(i) * scale;
+          let u, v;
+          if (ax >= ay && ax >= az) { u = z; v = y; } else if (az >= ay) { u = x; v = y; } else { u = x; v = z; }
+          uv[i * 2] = u * ru; uv[i * 2 + 1] = v * rv;
+        }
+        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      }
+      const fix = (orig) => {
+        const surf = (m.plain || []).includes(orig.name) ? null : ((m.surfaces || {})[orig.name] || m.surface);
+        if (!surf) return orig;
+        const base = BF.mat(THREE, '#ffffff', surf), nm = orig.clone();
+        nm.color.copy(orig.color).multiply(base.color); nm.map = base.map; nm.bumpMap = base.bumpMap; nm.bumpScale = base.bumpScale; nm.roughness = base.roughness; nm.needsUpdate = true;
+        return nm;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+    });
+  }
+
+  /** One hero animal for kind `k`, standing on y = 0 facing +z; null while its file has not come. */
+  function heroForm(THREE, k, young, kit, look, base) {
+    const H = kit.heroes, id = k.hero, m = H && H.models[id];
+    if (!m || !look || young) return null;
+    const slot = loadHero(THREE, id, base, H);
+    if (!slot || !slot.ready) return null;
+    const f = k.form, P = kit.plans[f.plan], scale = (f.length * H.lengthFactor) / slot.size.z;
+    const root = THREE.SkeletonUtils.clone(slot.root);
+    root.scale.setScalar(scale);
+    dressHero(THREE, root, m, look, scale, H);
+    const g = new THREE.Group(); g.add(root);
+    const mixer = new THREE.AnimationMixer(root), act = {};
+    for (const [name, clip] of Object.entries(m.clips)) { const c = THREE.AnimationClip.findByName(slot.clips, clip); if (c) act[name] = mixer.clipAction(c); }
+    if (act.down) { act.down.setLoop(THREE.LoopOnce); act.down.clampWhenFinished = true; }
+    const dummy = () => new THREE.Object3D();
+    g.userData.animal = { legs: [], neck: dummy(), head: dummy(), tail: dummy(), up: 0, L: f.length, Hh: f.height, legH: P.legs[0] * f.height, hero: { mixer, act, cur: null, id } };
+    return g;
+  }
+
+  /** Choose the clip for what the animal is doing, fade to it, and step the mixer. */
+  function poseHero(A, a, grazing, dt, kit) {
+    const h = A.hero, H = kit.heroes, gait = kit.gait;
+    const want = a.state === 'down' ? 'down' : a.speed > 0.05 ? (a.speed > H.runAboveMps ? 'run' : 'walk') : grazing ? 'graze' : 'idle';
+    const next = h.act[want] || h.act.idle;
+    if (next && h.cur !== next) {
+      next.reset().setEffectiveWeight(1).fadeIn(H.fadeS).play();
+      if (h.cur) h.cur.fadeOut(H.fadeS);
+      h.cur = next;
+    }
+    if (a.speed > 0.05 && h.cur) {
+      /* one cycle per stride the plain gait takes, so the feet keep to the ground */
+      const run = want === 'run', cycles = a.speed / (gait.strideM * A.L * (run ? H.strideRun : 1));
+      h.cur.timeScale = Math.max(0.3, cycles * h.cur.getClip().duration);
+    } else if (h.cur) h.cur.timeScale = 1;
+    h.mixer.update(dt);
+  }
+
   /* ------------------------------------------------------------ the keeper */
 
   function create(THREE, scene, opts) {
@@ -236,13 +333,27 @@
     }
 
     function add(k, at, young, mother, herd, male) {
-      const g = form(THREE, k, young, kit(), male);
+      const g = (k.hero && male && o.hero && heroForm(THREE, k, young, kit(), o.hero, o.heroBase || 'models/animals/')) || form(THREE, k, young, kit(), male);
       g.traverse((m) => { if (m.isMesh) m.userData.wild = true; });
       group.add(g);
-      const a = { kind: k, g, x: at.x, z: at.z, yaw: rnd() * Math.PI * 2, state: 'graze', t: 1 + rnd() * 5, to: null, young, mother, herd, phase: rnd() * 10, speed: 0, alive: true, look: 0 };
+      const a = { kind: k, g, x: at.x, z: at.z, yaw: rnd() * Math.PI * 2, state: 'graze', t: 1 + rnd() * 5, to: null, young, mother, herd, male: !!male, phase: rnd() * 10, speed: 0, alive: true, look: 0 };
       g.position.set(a.x, 0, a.z);
       animals.push(a);
       return a;
+    }
+    /** A hero file has come in late: the stags already standing become it. */
+    function heroArrived() {
+      for (const a of animals) {
+        if (!a.kind.hero || a.young || !a.male || a.g.userData.animal.hero) continue;
+        const g = heroForm(THREE, a.kind, false, kit(), o.hero, o.heroBase || 'models/animals/');
+        if (!g) continue;
+        g.traverse((m) => { if (m.isMesh) m.userData.wild = true; });
+        g.position.copy(a.g.position); g.rotation.copy(a.g.rotation);
+        group.remove(a.g); group.add(g); a.g = g;
+      }
+    }
+    if (o.hero) {
+      for (const k of (WL() && WL().species) || []) if (k.hero) { const slot = loadHero(THREE, k.hero, o.heroBase || 'models/animals/', kit().heroes); if (slot) { if (slot.ready) setTimeout(heroArrived, 0); else slot.wait.push(heroArrived); } }
     }
     /** Stand `n` head of kind k: herds of its own size, each round a spot on its ground, young beside a mother. */
     function standKind(k, n) {
@@ -399,6 +510,15 @@
         a.g.position.set(a.x, swim ? y + 0.9 : y, a.z);
         a.g.rotation.y = a.yaw;
         const A = a.g.userData.animal, gait = kit().gait;
+        if (A.hero) {
+          /* a sculpted body plays its own clips; the ones too far to see the difference stand as they were */
+          const grazing = a.state === 'graze' && a.speed < 0.05 && Math.sin(a.phase + a.t) > -0.3;
+          if (a.state === 'lying') a.g.position.y = y - A.legH * 0.7;
+          if (!(a.speed > 0.05)) a.phase += dt * 0.2;
+          const far = ctx && ctx.you ? Math.hypot(a.x - ctx.you.x, a.z - ctx.you.z) > kit().heroes.animateWithinM : false;
+          if (!far || a.state === 'down') poseHero(A, a, grazing, dt, kit());
+          continue;
+        }
         if (a.state === 'down') { a.g.rotation.z = Math.PI / 2 * 0.95; a.g.position.y = y + A.Hh * 0.35; continue; }
         a.g.rotation.z = a.state === 'lying' ? 0 : 0;
         if (a.state === 'lying') { a.g.position.y = y - A.legH * 0.7; }
@@ -669,5 +789,5 @@
     };
   }
 
-  global.Wildlife = { create, form, dieFrom };
+  global.Wildlife = { create, form, dieFrom, hero: heroForm, loadHero, poseHero };
 })(typeof window !== 'undefined' ? window : globalThis);

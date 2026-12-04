@@ -18,7 +18,7 @@
       "form": { "plan": "deer", "length": 1.1, "height": 0.72, "coat": "#8A5A34", "belly": "#C9A57A", "rump": "#EFE6D6", "antlers": "spike" },
       "note": "Small and quick, the deer of wood edges and young plantations. Barks like a dog when it scents you." },
     { "id": "red-deer", "name": "Red deer", "latin": "Cervus elaphus", "quarry": true, "density": 3, "terrain": ["forest", "hills", "mountain"], "herd": [2, 6], "young": 0.3, "temper": "shy", "flightM": 55, "runSpeed": 12,
-      "form": { "plan": "deer", "length": 2.0, "height": 1.2, "coat": "#7A4A2A", "belly": "#A8855E", "rump": "#D8C2A0", "antlers": "branched" },
+      "form": { "plan": "deer", "length": 2.0, "height": 1.2, "coat": "#7A4A2A", "belly": "#A8855E", "rump": "#D8C2A0", "antlers": "branched" }, "hero": "stag",
       "note": "The great deer of the hills. Hinds keep together with the year's calves; the stags keep apart until the rut." },
     { "id": "barbary-stag", "name": "Barbary stag", "latin": "Cervus elaphus barbarus", "quarry": false, "density": 0.5, "terrain": ["forest", "hills"], "herd": [2, 5], "young": 0.3, "temper": "shy", "flightM": 60, "runSpeed": 12,
       "form": { "plan": "deer", "length": 1.8, "height": 1.05, "coat": "#5E3B22", "belly": "#8E6E4E", "rump": "#B89A78", "antlers": "branched" },

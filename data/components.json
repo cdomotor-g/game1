@@ -1308,6 +1308,16 @@
       "$note": "How animals in a pasture are drawn (docs/js/wildlife.js pens): each one picks a spot inside the pasture's own fence (its model's `fence` path, data/buildings.json), keepOffM clear of the rails and of the pasture's shed, grazes for a span of seconds between the two `graze` numbers (as fractions of ten), and walks to the next at walkM a second. An animal still being tamed wears a halter in `halter`; one led on a rope is tied to you with a line in `rope`. Nothing here is a rule: what a pasture holds is data/husbandry.json."
     },
     "$plansNote": "Each part is [length, thickness] as fractions: lengths of the species' length, thicknesses of its shoulder height; legs are [height, thickness] of the shoulder height. A neck's third number is how far it rises, in degrees above level. `snout` draws a cone for a muzzle, `hunch` raises the haunches above the shoulders by that much of the body's depth.",
+    "heroes": {
+      "$comment": "A hero is a sculpted, animated body (a glTF file under docs/world/models/animals/, the CC0 Quaternius set kept in assets/models/quaternius-animals/) shown for one kind of animal in place of the built one, when the page asks (?sculpt=cartoon keeps the file's own colours, ?sculpt=fur lays the body's drawn fur on them). Which kind has one is `hero` on the species in data/wildlife.json; this says how to size it, which clip is which, and how to dress it. Nothing here is a rule, and a page without the loader or the file draws the built animal.",
+      "lengthFactor": 1.1,
+      "$lengthNote": "The sculpted model's nose-to-tail length is the species' form.length times this, so the same number sizes every hero against the built animals beside it.",
+      "runAboveMps": 3, "strideRun": 2.2, "fadeS": 0.25, "animateWithinM": 70,
+      "$animNote": "A clip plays one cycle per stride the plain gait takes (gait.strideM of the animal's length; strideRun times as long at a run) so its feet keep to the ground; beyond animateWithinM metres from you it holds its pose, because the difference cannot be seen and a mixer costs every frame.",
+      "models": {
+        "stag": { "file": "Stag.gltf", "surface": "fur", "plain": ["Material.011"], "clips": { "idle": "Idle", "walk": "Walk", "run": "Gallop", "graze": "Eating", "down": "Death" } }
+      }
+    },
     "antlers": { "spike": [0.18, 1], "branched": [0.5, 3], "palmate": [0.38, 2] },
     "horns":   { "curl": [0.32, 0.9], "sweep": [0.7, 0.5], "hook": [0.18, 0.4], "lyre": [0.32, 0.3] },
     "$hornsNote": "[length of the antler beam or horn as a fraction of the species' length, and its tines for antlers or its curl in turns for horns].",
