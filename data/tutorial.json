@@ -232,6 +232,8 @@
     "glass": { "text": "The hourglass: when the sand runs out the day ends for everybody.", "law": ["4.5.1", "4.5.3"] },
     "port": { "text": "Look round a harbour on the Mediterranean board: a free town on its own real ground. Only the view moves, never the game.", "law": ["9.5A.1"] },
     "detail": { "text": "How much detail the screen draws. Auto steps down by itself on a slow machine." },
+    "weather": {"text": "The sky over the place you are looking at: auto follows its climate, with clouds and the odd shower; or hold it clear, cloudy or rainy. It is only the view, never the game."},
+    "fieldbook": {"text": "The field book: the four kinds of animal of this place's region, how many the ground here carries and how many may be taken, every kind you have watched, and the hunter's code. B opens it."},
     "choices": { "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.", "law": ["10.2.1"] },
     "away": { "text": "Write standing orders and leave your town to run on them for some days.", "law": ["4.5.5"] },
     "end": { "text": "Finish your day. The night is settled at once for everybody, and the next round begins in the morning.", "law": ["4.5.1"] },
@@ -333,6 +335,17 @@
       ],
       "law": ["4.5.5"],
       "almanac": "rules-04-the-round--3-actions"
+    },
+    {
+      "id": "wild",
+      "title": "Animals, watching and the hunt",
+      "body": [
+        "Every place has the wild animals of its region: three kinds that may be hunted and one kept wild, which is never hunted. How many live here comes from the real number for that kind of country, a little more so you meet them.",
+        "Stand still and look quietly at an animal for a few seconds and it goes in your field book (B). Walk at it and it lifts its head; come too close and the whole herd runs. Hold Shift to creep.",
+        "To hunt you need a knife, the hours of a Hunt Game, and ground with game on it. F looses an arrow at a still animal in the middle of the view, within a clean range. A young animal, a mother with young at foot and a kind kept wild are never offered a shot.",
+        "A clean shot drops it: walk to it and press E to give thanks and carry it home - its meat and its hide. A wounding shot sends it running with a trail of blood: follow it, find it and finish it before anything else. Lose it, by leaving or by nightfall, and its hours are spent and it is taken off the count with nothing to show.",
+        "Half of each kind's number is its breeding stock and is never taken; the count grows back by one a dawn. Hunt a kind down to its breeding stock and it is let be until it has grown back."
+      ]
     }
   ],
 
@@ -347,6 +360,8 @@
     { "term": "Trader", "means": "A worker sent down the road with a pack, to trade at another place's market.", "law": ["9.7.1"] },
     { "term": "Free town", "means": "A place nobody claimed at the start. Its buildings belong to nobody; its market is open to any trader.", "law": ["9.5A.1"] },
     { "term": "Standing orders", "means": "What your town does at dusk on a day you make no move.", "law": ["4.5.5"] },
-    { "term": "Round", "means": "One day and one night: six phases, the same every time.", "law": ["4.1.1"] }
+    { "term": "Round", "means": "One day and one night: six phases, the same every time.", "law": ["4.1.1"] },
+    { "term": "Breeding stock", "means": "Half a kind of animal's number at a place, rounded up. A hunt never takes from it." },
+    { "term": "Kept wild", "means": "A kind of animal that lives here, is counted and watched, and is never hunted." }
   ]
 }

@@ -250,6 +250,13 @@ window.GAME_DATA = {
         "summary": "The 3D world's ground: where its real heights and satellite imagery come from, how the imagery is read into covers, how what people built is cleared away, and how the covers are painted."
       },
       {
+        "key": "wildlife",
+        "file": "wildlife.json",
+        "collection": "species",
+        "idField": "id",
+        "summary": "The wild animals: three quarry and one kept-wild kind per region of the Mediterranean board, each counted at a place from its real density, and the fair take a hunt keeps - the breeding stock, regrowth, and kinds never hunted. Played by the twin (Table.wild) and drawn in the 3D world (docs/js/wildlife.js); a proposal for the printed game (P-40)."
+      },
+      {
         "key": "tutorial",
         "file": "tutorial.json",
         "collection": "steps",
@@ -409,6 +416,26 @@ window.GAME_DATA = {
           "from": "recipes",
           "path": "recipes[].site.terrain[]",
           "to": "terrain"
+        },
+        {
+          "from": "wildlife",
+          "path": "species[].terrain[]",
+          "to": "terrain"
+        },
+        {
+          "from": "wildlife",
+          "path": "regions[].quarry[]",
+          "to": "wildlife"
+        },
+        {
+          "from": "wildlife",
+          "path": "regions[].keptWild",
+          "to": "wildlife"
+        },
+        {
+          "from": "wildlife",
+          "path": "fairTake.recipes[]",
+          "to": "recipes"
         },
         {
           "from": "recipes",
@@ -20754,6 +20781,363 @@ window.GAME_DATA = {
         }
       }
     },
+    "animalModel": {
+      "$comment": "How a wild animal is DRAWN in the 3D world (docs/js/wildlife.js): a body plan per kind of animal, every number a fraction of the species' own length or shoulder height (data/wildlife.json form), so no animal is named here and no size is typed for one. The parts are low boxes, cones and spheres in the species' coat, belly and marks; a plan says where they go. Nothing here is a rule.",
+      "plans": {
+        "deer": {
+          "body": [
+            0.62,
+            0.36
+          ],
+          "legs": [
+            0.56,
+            0.07
+          ],
+          "neck": [
+            0.34,
+            0.16,
+            55
+          ],
+          "head": [
+            0.26,
+            0.15
+          ],
+          "ears": [
+            0.13,
+            0.06
+          ],
+          "tail": [
+            0.08,
+            0.05
+          ]
+        },
+        "goat": {
+          "body": [
+            0.6,
+            0.4
+          ],
+          "legs": [
+            0.5,
+            0.08
+          ],
+          "neck": [
+            0.26,
+            0.18,
+            45
+          ],
+          "head": [
+            0.24,
+            0.15
+          ],
+          "ears": [
+            0.1,
+            0.05
+          ],
+          "tail": [
+            0.08,
+            0.05
+          ]
+        },
+        "boar": {
+          "body": [
+            0.72,
+            0.55
+          ],
+          "legs": [
+            0.34,
+            0.1
+          ],
+          "neck": [
+            0.12,
+            0.38,
+            10
+          ],
+          "head": [
+            0.36,
+            0.3
+          ],
+          "ears": [
+            0.09,
+            0.07
+          ],
+          "tail": [
+            0.14,
+            0.03
+          ],
+          "snout": true
+        },
+        "hare": {
+          "body": [
+            0.62,
+            0.48
+          ],
+          "legs": [
+            0.3,
+            0.12
+          ],
+          "neck": [
+            0.08,
+            0.3,
+            50
+          ],
+          "head": [
+            0.28,
+            0.26
+          ],
+          "ears": [
+            0.3,
+            0.07
+          ],
+          "tail": [
+            0.06,
+            0.12
+          ],
+          "hunch": 0.35
+        },
+        "bird": {
+          "body": [
+            0.6,
+            0.5
+          ],
+          "legs": [
+            0.22,
+            0.04
+          ],
+          "neck": [
+            0.14,
+            0.18,
+            70
+          ],
+          "head": [
+            0.2,
+            0.2
+          ],
+          "beak": [
+            0.1,
+            0.05
+          ],
+          "tail": [
+            0.2,
+            0.08
+          ]
+        },
+        "wader": {
+          "body": [
+            0.45,
+            0.24
+          ],
+          "legs": [
+            0.5,
+            0.025
+          ],
+          "neck": [
+            0.32,
+            0.06,
+            70
+          ],
+          "head": [
+            0.1,
+            0.07
+          ],
+          "beak": [
+            0.22,
+            0.03
+          ],
+          "tail": [
+            0.12,
+            0.08
+          ]
+        },
+        "canid": {
+          "body": [
+            0.6,
+            0.4
+          ],
+          "legs": [
+            0.5,
+            0.08
+          ],
+          "neck": [
+            0.18,
+            0.22,
+            35
+          ],
+          "head": [
+            0.3,
+            0.2
+          ],
+          "ears": [
+            0.12,
+            0.07
+          ],
+          "tail": [
+            0.42,
+            0.09
+          ],
+          "snout": true
+        },
+        "bear": {
+          "body": [
+            0.7,
+            0.6
+          ],
+          "legs": [
+            0.4,
+            0.16
+          ],
+          "neck": [
+            0.12,
+            0.38,
+            15
+          ],
+          "head": [
+            0.3,
+            0.3
+          ],
+          "ears": [
+            0.06,
+            0.06
+          ],
+          "tail": [
+            0.04,
+            0.05
+          ],
+          "snout": true
+        },
+        "cat": {
+          "body": [
+            0.62,
+            0.38
+          ],
+          "legs": [
+            0.5,
+            0.09
+          ],
+          "neck": [
+            0.12,
+            0.26,
+            30
+          ],
+          "head": [
+            0.22,
+            0.24
+          ],
+          "ears": [
+            0.09,
+            0.08
+          ],
+          "tail": [
+            0.12,
+            0.08
+          ]
+        },
+        "primate": {
+          "body": [
+            0.5,
+            0.5
+          ],
+          "legs": [
+            0.42,
+            0.11
+          ],
+          "neck": [
+            0.06,
+            0.3,
+            60
+          ],
+          "head": [
+            0.3,
+            0.3
+          ],
+          "ears": [
+            0.05,
+            0.06
+          ],
+          "tail": [
+            0.05,
+            0.05
+          ],
+          "hunch": 0.3
+        },
+        "low": {
+          "body": [
+            0.7,
+            0.6
+          ],
+          "legs": [
+            0.28,
+            0.13
+          ],
+          "neck": [
+            0.08,
+            0.4,
+            20
+          ],
+          "head": [
+            0.26,
+            0.3
+          ],
+          "ears": [
+            0.05,
+            0.08
+          ],
+          "tail": [
+            0.15,
+            0.08
+          ]
+        }
+      },
+      "$plansNote": "Each part is [length, thickness] as fractions: lengths of the species' length, thicknesses of its shoulder height; legs are [height, thickness] of the shoulder height. A neck's third number is how far it rises, in degrees above level. `snout` draws a cone for a muzzle, `hunch` raises the haunches above the shoulders by that much of the body's depth.",
+      "antlers": {
+        "spike": [
+          0.18,
+          1
+        ],
+        "branched": [
+          0.5,
+          3
+        ],
+        "palmate": [
+          0.38,
+          2
+        ]
+      },
+      "horns": {
+        "curl": [
+          0.32,
+          0.9
+        ],
+        "sweep": [
+          0.7,
+          0.5
+        ],
+        "hook": [
+          0.18,
+          0.4
+        ],
+        "lyre": [
+          0.32,
+          0.3
+        ]
+      },
+      "$hornsNote": "[length of the antler beam or horn as a fraction of the species' length, and its tines for antlers or its curl in turns for horns].",
+      "youngScale": 0.55,
+      "gait": {
+        "swingDeg": 28,
+        "strideM": 0.9,
+        "bobM": 0.03,
+        "grazeDipDeg": 38
+      },
+      "night": {
+        "dim": 0.55
+      },
+      "ring": {
+        "shyOfTownRadii": 0.95,
+        "maxStageRadii": 3.3,
+        "$note": "Where animals live on the stage, in hex radii: never nearer a town's middle than shyOfTownRadii (the fields and walls), and never further out than maxStageRadii - a little past world.walkRadii, so every animal counted is one a walker can reach, which is the ground the count is taken over (data/wildlife.json count)."
+      },
+      "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
+    },
     "world": {
       "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
       "hexRadius": 42,
@@ -20761,6 +21145,8 @@ window.GAME_DATA = {
       "eyeHeight": 1.7,
       "walkSpeed": 9,
       "reach": 9,
+      "walkRadii": 2.7,
+      "$walkRadiiNote": "How far from the middle of your hex you may walk, in hex radii: as far as the hexes beside yours. It is also the ground a town ranges over for its game (data/wildlife.json count).",
       "cutout": {
         "height": 7,
         "aspect": 1.3,
@@ -23869,6 +24255,1275 @@ window.GAME_DATA = {
       "$note": "Where the ground is steep the pen hatches it, as on every plate: 45-degree lines spacing stage metres apart, width of that spacing thick, from nothing at fromDeg of slope to full at fullDeg, and twice as strong on a face turned away from `light` (the plates' light, from above and to the upper left, a direction not a sun) as on one turned to it. The lines fade as they grow too fine to draw, so far slopes go grey, not to moire."
     }
   },
+  "wildlife": {
+    "$comment": "The wild animals: which kinds live in which region, how many, and how a hunt may take them. A REGION is one of the land regions of the Mediterranean board (data/maps/earth-mediterranean.json commission.earth.regions) and a place belongs to the one the board would put it in, by its real latitude and longitude (data/places.json earth, or a harbour on a region board) - never typed onto the place. Each region names three QUARRY, the kinds a hunt may take, and one KEPT WILD, a kind that lives there, is counted and is seen, and is never hunted: a predator, a scavenger or a bird the land is better for. How many of a kind live at a place is a real density (head per square kilometre of the ground it lives on) worked through `count` below - never a number typed for a place. The counting and the fair take are played by the digital twin (docs/js/table.js, Table.wild) and are a PROPOSAL for the printed game (Addendum I, P-40); how an animal looks and moves in the 3D world is docs/js/wildlife.js, drawn from components.json animalModel.",
+    "version": "0.1.0",
+    "regionsFrom": "earth-mediterranean",
+    "$regionNote": "A place is in the region the board itself would put it in: the nearest region centre whose reach it is inside (an island's `reachKm` on the board, so the Libyan coast is not Crete's), else the nearest anywhere - the rule tools/draw-map.mjs grows the board's regions by.",
+    "count": {
+      "boost": 1.5,
+      "$note": "How many head of a kind live at a place: its real `density` (head per km² of the ground it lives on) times the real ground the town ranges over, times the SHARE of that ground the kind lives on, divided by the stage's own shrink, times `boost`. The ground ranged over is the disc a walker may cross in the 3D world - components.json world.walkRadii hex radii of world.hexRadius stage metres - read as real ground through data/ground.json stage.realMetresPerStageMetre, about 5.8 km². One animal in the world stands for every realMetresPerStageMetre on the real ground, the same shrink the land took, so the woods hold what the real woods hold, seen through the same glass as the hills. `boost` is a touch more than the real number, because a real deer hears you long before you see it and this one has to be met. The share is the fraction of the place's terrain (places.json ground, or the engine's common start) the kind's `terrain` names; in the 3D world without a place, the fraction of the real ground's covers it lives on. A fraction of a head is a whole head or none, by a die the table's seed throws for that place and kind, so a wolf lives at the Vale in some games and not in others."
+    },
+    "fairTake": {
+      "breedingShare": 0.5,
+      "regrowPerRound": 1,
+      "recipes": [
+        "hunt-game"
+      ],
+      "$note": "The respect the hunt keeps, as rules. BREEDING STOCK: half of a kind's carrying, rounded up, is never hunted - a hunt takes a head only from what stands above it, so a lone animal is never taken. REGROWTH: at every dawn each kind below its carrying gains regrowPerRound head, never past it. KEPT WILD: a kind with `quarry: false` is never taken at all. A LOST HUNT - one that wounds an animal and does not follow it - spends the job's hours, takes the head off the count and brings nothing home. `recipes` are the jobs that take from the count: a hunt run by a worker takes from the most plentiful quarry above its breeding stock; one run by hand in the 3D world names its animal. The meat and the hide both come home on every head taken: the recipe already says so, and nothing about a hunt is ever only the meat."
+    },
+    "species": [
+      {
+        "id": "roe-deer",
+        "name": "Roe deer",
+        "latin": "Capreolus capreolus",
+        "quarry": true,
+        "density": 6,
+        "terrain": [
+          "forest",
+          "hills",
+          "grassland"
+        ],
+        "herd": [
+          1,
+          3
+        ],
+        "young": 0.35,
+        "temper": "shy",
+        "flightM": 38,
+        "runSpeed": 11,
+        "form": {
+          "plan": "deer",
+          "length": 1.1,
+          "height": 0.72,
+          "coat": "#8A5A34",
+          "belly": "#C9A57A",
+          "rump": "#EFE6D6",
+          "antlers": "spike"
+        },
+        "note": "Small and quick, the deer of wood edges and young plantations. Barks like a dog when it scents you."
+      },
+      {
+        "id": "red-deer",
+        "name": "Red deer",
+        "latin": "Cervus elaphus",
+        "quarry": true,
+        "density": 3,
+        "terrain": [
+          "forest",
+          "hills",
+          "mountain"
+        ],
+        "herd": [
+          2,
+          6
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 55,
+        "runSpeed": 12,
+        "form": {
+          "plan": "deer",
+          "length": 2,
+          "height": 1.2,
+          "coat": "#7A4A2A",
+          "belly": "#A8855E",
+          "rump": "#D8C2A0",
+          "antlers": "branched"
+        },
+        "note": "The great deer of the hills. Hinds keep together with the year's calves; the stags keep apart until the rut."
+      },
+      {
+        "id": "fallow-deer",
+        "name": "Fallow deer",
+        "latin": "Dama dama",
+        "quarry": true,
+        "density": 4,
+        "terrain": [
+          "forest",
+          "grassland",
+          "hills"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 45,
+        "runSpeed": 11,
+        "form": {
+          "plan": "deer",
+          "length": 1.5,
+          "height": 0.9,
+          "coat": "#A8743F",
+          "belly": "#E5D3B3",
+          "rump": "#F2EADB",
+          "antlers": "palmate",
+          "spots": "#EFE2C6"
+        },
+        "note": "Spotted in summer, the deer of Anatolia and the Levant long before anyone carried it west."
+      },
+      {
+        "id": "wild-boar",
+        "name": "Wild boar",
+        "latin": "Sus scrofa",
+        "quarry": true,
+        "density": 3,
+        "terrain": [
+          "forest",
+          "marsh",
+          "hills"
+        ],
+        "herd": [
+          2,
+          6
+        ],
+        "young": 0.4,
+        "temper": "fierce",
+        "flightM": 28,
+        "runSpeed": 9,
+        "form": {
+          "plan": "boar",
+          "length": 1.4,
+          "height": 0.85,
+          "coat": "#4A3B30",
+          "belly": "#5E4E41",
+          "stripes": "#8A7556"
+        },
+        "note": "Lives in sounders of sows and their striped young. Leave a sow with young alone, and never follow a wounded boar into cover without being ready for it."
+      },
+      {
+        "id": "brown-hare",
+        "name": "Brown hare",
+        "latin": "Lepus europaeus",
+        "quarry": true,
+        "density": 12,
+        "terrain": [
+          "grassland",
+          "hills"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.2,
+        "temper": "shy",
+        "flightM": 22,
+        "runSpeed": 14,
+        "form": {
+          "plan": "hare",
+          "length": 0.6,
+          "height": 0.32,
+          "coat": "#9B7A55",
+          "belly": "#E3D6C0",
+          "ears": 0.16
+        },
+        "note": "Lies up in a form in the open grass and trusts its stillness until the last moment, then runs in long jinking curves."
+      },
+      {
+        "id": "rabbit",
+        "name": "Rabbit",
+        "latin": "Oryctolagus cuniculus",
+        "quarry": true,
+        "density": 25,
+        "terrain": [
+          "grassland",
+          "hills",
+          "desert"
+        ],
+        "herd": [
+          2,
+          5
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 14,
+        "runSpeed": 9,
+        "form": {
+          "plan": "hare",
+          "length": 0.42,
+          "height": 0.22,
+          "coat": "#8C7A66",
+          "belly": "#D9CFC0",
+          "ears": 0.09
+        },
+        "note": "Iberia's own animal: the Phoenicians called it the land of rabbits. Lives in warrens and is never far from a hole."
+      },
+      {
+        "id": "cape-hare",
+        "name": "Cape hare",
+        "latin": "Lepus capensis",
+        "quarry": true,
+        "density": 3,
+        "terrain": [
+          "desert",
+          "grassland"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.2,
+        "temper": "shy",
+        "flightM": 22,
+        "runSpeed": 14,
+        "form": {
+          "plan": "hare",
+          "length": 0.5,
+          "height": 0.28,
+          "coat": "#B89A6E",
+          "belly": "#EDE2CC",
+          "ears": 0.17
+        },
+        "note": "The pale long-eared hare of the desert's edge. Its ears are its cooling."
+      },
+      {
+        "id": "red-legged-partridge",
+        "name": "Red-legged partridge",
+        "latin": "Alectoris rufa",
+        "quarry": true,
+        "density": 15,
+        "terrain": [
+          "grassland",
+          "hills"
+        ],
+        "herd": [
+          4,
+          10
+        ],
+        "young": 0.25,
+        "temper": "shy",
+        "flightM": 18,
+        "runSpeed": 7,
+        "flies": true,
+        "form": {
+          "plan": "bird",
+          "length": 0.35,
+          "height": 0.3,
+          "coat": "#A88E78",
+          "belly": "#C9B8A0",
+          "beak": "#B03A2A",
+          "legs": "#B03A2A"
+        },
+        "note": "A covey runs before it flies, and flies only when it must."
+      },
+      {
+        "id": "chukar",
+        "name": "Chukar",
+        "latin": "Alectoris chukar",
+        "quarry": true,
+        "density": 12,
+        "terrain": [
+          "hills",
+          "mountain",
+          "grassland",
+          "desert"
+        ],
+        "herd": [
+          4,
+          10
+        ],
+        "young": 0.25,
+        "temper": "shy",
+        "flightM": 18,
+        "runSpeed": 7,
+        "flies": true,
+        "form": {
+          "plan": "bird",
+          "length": 0.35,
+          "height": 0.3,
+          "coat": "#B4A08A",
+          "belly": "#D2C4B0",
+          "beak": "#B03A2A",
+          "legs": "#B03A2A"
+        },
+        "note": "The rock partridge of the Aegean hills, named for its call. Coveys run uphill and fly down."
+      },
+      {
+        "id": "barbary-partridge",
+        "name": "Barbary partridge",
+        "latin": "Alectoris barbara",
+        "quarry": true,
+        "density": 10,
+        "terrain": [
+          "hills",
+          "grassland",
+          "desert"
+        ],
+        "herd": [
+          4,
+          9
+        ],
+        "young": 0.25,
+        "temper": "shy",
+        "flightM": 18,
+        "runSpeed": 7,
+        "flies": true,
+        "form": {
+          "plan": "bird",
+          "length": 0.34,
+          "height": 0.3,
+          "coat": "#9E8A72",
+          "belly": "#C7B394",
+          "beak": "#B03A2A",
+          "legs": "#B03A2A"
+        },
+        "note": "North Africa's partridge, with a chestnut collar."
+      },
+      {
+        "id": "mallard",
+        "name": "Mallard",
+        "latin": "Anas platyrhynchos",
+        "quarry": true,
+        "density": 20,
+        "terrain": [
+          "marsh",
+          "shallow-water"
+        ],
+        "herd": [
+          3,
+          10
+        ],
+        "young": 0.2,
+        "temper": "shy",
+        "flightM": 24,
+        "runSpeed": 6,
+        "flies": true,
+        "swims": true,
+        "form": {
+          "plan": "bird",
+          "length": 0.55,
+          "height": 0.35,
+          "coat": "#6E6A52",
+          "belly": "#9C9280",
+          "head": "#2F5A3A",
+          "beak": "#D9B23A",
+          "legs": "#D98A2A"
+        },
+        "note": "The duck of every reedbed from the Nile to the Danube."
+      },
+      {
+        "id": "mouflon",
+        "name": "Mouflon",
+        "latin": "Ovis gmelini musimon",
+        "quarry": true,
+        "density": 4,
+        "terrain": [
+          "mountain",
+          "hills",
+          "forest"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 50,
+        "runSpeed": 11,
+        "form": {
+          "plan": "goat",
+          "length": 1.2,
+          "height": 0.75,
+          "coat": "#7B4E2E",
+          "belly": "#E5DACA",
+          "saddle": "#E5DACA",
+          "horns": "curl"
+        },
+        "note": "The wild sheep of Corsica, Sardinia and Cyprus, where the island's mouflon is on its coins."
+      },
+      {
+        "id": "alpine-ibex",
+        "name": "Alpine ibex",
+        "latin": "Capra ibex",
+        "quarry": true,
+        "density": 3,
+        "terrain": [
+          "mountain"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 35,
+        "runSpeed": 9,
+        "form": {
+          "plan": "goat",
+          "length": 1.5,
+          "height": 0.9,
+          "coat": "#6E6152",
+          "belly": "#9C9080",
+          "horns": "sweep"
+        },
+        "note": "Climbs where nothing follows it. Hunted almost to nothing once, and brought back from a single royal reserve."
+      },
+      {
+        "id": "chamois",
+        "name": "Chamois",
+        "latin": "Rupicapra rupicapra",
+        "quarry": true,
+        "density": 4,
+        "terrain": [
+          "mountain",
+          "forest"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 45,
+        "runSpeed": 11,
+        "form": {
+          "plan": "goat",
+          "length": 1.2,
+          "height": 0.75,
+          "coat": "#5A4636",
+          "belly": "#8C7A66",
+          "face": "#E8DFD0",
+          "horns": "hook"
+        },
+        "note": "Whistles an alarm and is gone across scree no walker can cross."
+      },
+      {
+        "id": "wild-goat",
+        "name": "Wild goat",
+        "latin": "Capra aegagrus",
+        "quarry": true,
+        "density": 3,
+        "terrain": [
+          "mountain",
+          "hills"
+        ],
+        "herd": [
+          3,
+          8
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 45,
+        "runSpeed": 10,
+        "form": {
+          "plan": "goat",
+          "length": 1.3,
+          "height": 0.8,
+          "coat": "#9A7A55",
+          "belly": "#E0D3BE",
+          "horns": "sweep"
+        },
+        "note": "The bezoar of the Taurus and the kri-kri of the White Mountains of Crete, from which every farm goat in the world descends."
+      },
+      {
+        "id": "barbary-sheep",
+        "name": "Barbary sheep",
+        "latin": "Ammotragus lervia",
+        "quarry": true,
+        "density": 1,
+        "terrain": [
+          "mountain",
+          "desert",
+          "hills"
+        ],
+        "herd": [
+          2,
+          6
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 50,
+        "runSpeed": 10,
+        "form": {
+          "plan": "goat",
+          "length": 1.5,
+          "height": 0.9,
+          "coat": "#B07A45",
+          "belly": "#D8B88E",
+          "horns": "curl",
+          "mane": "#C99A66"
+        },
+        "note": "The aoudad of the desert mountains, which drinks from dew and the plants it eats."
+      },
+      {
+        "id": "dorcas-gazelle",
+        "name": "Dorcas gazelle",
+        "latin": "Gazella dorcas",
+        "quarry": true,
+        "density": 1,
+        "terrain": [
+          "desert",
+          "grassland"
+        ],
+        "herd": [
+          2,
+          6
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 65,
+        "runSpeed": 15,
+        "form": {
+          "plan": "goat",
+          "length": 1,
+          "height": 0.62,
+          "coat": "#C9A36B",
+          "belly": "#F2EADB",
+          "stripe": "#7A5A34",
+          "horns": "lyre",
+          "slender": true
+        },
+        "note": "The gazelle of Egypt's tombs. It never needs to drink."
+      },
+      {
+        "id": "mountain-gazelle",
+        "name": "Mountain gazelle",
+        "latin": "Gazella gazella",
+        "quarry": true,
+        "density": 2,
+        "terrain": [
+          "hills",
+          "grassland"
+        ],
+        "herd": [
+          2,
+          6
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 60,
+        "runSpeed": 15,
+        "form": {
+          "plan": "goat",
+          "length": 1.05,
+          "height": 0.7,
+          "coat": "#A97E4F",
+          "belly": "#F2EADB",
+          "stripe": "#5E4426",
+          "horns": "lyre",
+          "slender": true
+        },
+        "note": "The gazelle of the Levant's hills, the 'tzvi' of the old songs."
+      },
+      {
+        "id": "saiga",
+        "name": "Saiga",
+        "latin": "Saiga tatarica",
+        "quarry": true,
+        "density": 6,
+        "terrain": [
+          "grassland",
+          "desert"
+        ],
+        "herd": [
+          5,
+          12
+        ],
+        "young": 0.35,
+        "temper": "shy",
+        "flightM": 70,
+        "runSpeed": 14,
+        "form": {
+          "plan": "goat",
+          "length": 1.2,
+          "height": 0.72,
+          "coat": "#C8B08A",
+          "belly": "#EDE2CC",
+          "horns": "lyre",
+          "nose": true
+        },
+        "note": "The antelope of the Pontic steppe, with a nose built to warm the winter air and strain the summer dust. Brought nearly to nothing twice, and twice come back when it was let be."
+      },
+      {
+        "id": "red-fox",
+        "name": "Red fox",
+        "latin": "Vulpes vulpes",
+        "quarry": false,
+        "density": 1,
+        "terrain": [
+          "forest",
+          "grassland",
+          "hills",
+          "marsh"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.2,
+        "temper": "wary",
+        "flightM": 30,
+        "runSpeed": 11,
+        "form": {
+          "plan": "canid",
+          "length": 0.7,
+          "height": 0.38,
+          "coat": "#B5582A",
+          "belly": "#EFE2C6",
+          "legs": "#3A2A20",
+          "tail": 0.42
+        },
+        "note": "Kept wild: it keeps the rabbits and the voles in their place."
+      },
+      {
+        "id": "golden-jackal",
+        "name": "Golden jackal",
+        "latin": "Canis aureus",
+        "quarry": false,
+        "density": 0.8,
+        "terrain": [
+          "grassland",
+          "marsh",
+          "hills",
+          "desert"
+        ],
+        "herd": [
+          1,
+          2
+        ],
+        "young": 0.2,
+        "temper": "wary",
+        "flightM": 35,
+        "runSpeed": 11,
+        "form": {
+          "plan": "canid",
+          "length": 0.85,
+          "height": 0.45,
+          "coat": "#A88A5C",
+          "belly": "#D8C6A6",
+          "tail": 0.3
+        },
+        "note": "Kept wild: the reedbeds' scavenger, heard at dusk more often than seen."
+      },
+      {
+        "id": "grey-wolf",
+        "name": "Grey wolf",
+        "latin": "Canis lupus",
+        "quarry": false,
+        "density": 0.03,
+        "terrain": [
+          "forest",
+          "mountain",
+          "hills",
+          "grassland"
+        ],
+        "herd": [
+          2,
+          5
+        ],
+        "young": 0.2,
+        "temper": "wary",
+        "flightM": 60,
+        "runSpeed": 12,
+        "form": {
+          "plan": "canid",
+          "length": 1.3,
+          "height": 0.8,
+          "coat": "#7E7A72",
+          "belly": "#C4BEB2",
+          "tail": 0.45
+        },
+        "note": "Kept wild, and rare as the real one: most games at a place never see it. It keeps the deer moving and the hills healthy, and it is not quarry."
+      },
+      {
+        "id": "brown-bear",
+        "name": "Brown bear",
+        "latin": "Ursus arctos",
+        "quarry": false,
+        "density": 0.05,
+        "terrain": [
+          "forest",
+          "mountain"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.4,
+        "temper": "fierce",
+        "flightM": 45,
+        "runSpeed": 9,
+        "form": {
+          "plan": "bear",
+          "length": 2,
+          "height": 1.05,
+          "coat": "#5B3F2A",
+          "belly": "#4A3322"
+        },
+        "note": "Kept wild. Back away from a mother with cubs, slowly, talking."
+      },
+      {
+        "id": "eurasian-lynx",
+        "name": "Lynx",
+        "latin": "Lynx lynx",
+        "quarry": false,
+        "density": 0.02,
+        "terrain": [
+          "forest",
+          "mountain"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.3,
+        "temper": "wary",
+        "flightM": 40,
+        "runSpeed": 11,
+        "form": {
+          "plan": "cat",
+          "length": 1,
+          "height": 0.65,
+          "coat": "#A98A66",
+          "belly": "#E3D6C0",
+          "spots": "#5E4426",
+          "tail": 0.12,
+          "tufts": true
+        },
+        "note": "Kept wild: seen once in a lifetime."
+      },
+      {
+        "id": "iberian-lynx",
+        "name": "Iberian lynx",
+        "latin": "Lynx pardinus",
+        "quarry": false,
+        "density": 0.08,
+        "terrain": [
+          "forest",
+          "hills",
+          "grassland"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.3,
+        "temper": "wary",
+        "flightM": 35,
+        "runSpeed": 11,
+        "form": {
+          "plan": "cat",
+          "length": 0.85,
+          "height": 0.55,
+          "coat": "#B08A5A",
+          "belly": "#E8DCC6",
+          "spots": "#3A2A20",
+          "tail": 0.12,
+          "tufts": true
+        },
+        "note": "Kept wild: lives almost wholly on rabbits, and was nearly lost with them."
+      },
+      {
+        "id": "fennec-fox",
+        "name": "Fennec fox",
+        "latin": "Vulpes zerda",
+        "quarry": false,
+        "density": 0.5,
+        "terrain": [
+          "desert"
+        ],
+        "herd": [
+          1,
+          2
+        ],
+        "young": 0.3,
+        "temper": "wary",
+        "flightM": 20,
+        "runSpeed": 10,
+        "form": {
+          "plan": "canid",
+          "length": 0.38,
+          "height": 0.2,
+          "coat": "#E0C79A",
+          "belly": "#F2EADB",
+          "tail": 0.25,
+          "bigEars": true
+        },
+        "note": "Kept wild: the desert's smallest fox, all ears."
+      },
+      {
+        "id": "striped-hyena",
+        "name": "Striped hyena",
+        "latin": "Hyaena hyaena",
+        "quarry": false,
+        "density": 0.05,
+        "terrain": [
+          "desert",
+          "hills",
+          "grassland"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.2,
+        "temper": "wary",
+        "flightM": 40,
+        "runSpeed": 9,
+        "form": {
+          "plan": "canid",
+          "length": 1.1,
+          "height": 0.75,
+          "coat": "#A89A80",
+          "belly": "#C8BCA6",
+          "stripes": "#3A332A",
+          "tail": 0.3,
+          "mane": "#4A4036"
+        },
+        "note": "Kept wild: the hills' last tidier, which leaves nothing behind."
+      },
+      {
+        "id": "barbary-macaque",
+        "name": "Barbary macaque",
+        "latin": "Macaca sylvanus",
+        "quarry": false,
+        "density": 10,
+        "terrain": [
+          "forest",
+          "mountain"
+        ],
+        "herd": [
+          4,
+          10
+        ],
+        "young": 0.35,
+        "temper": "wary",
+        "flightM": 18,
+        "runSpeed": 6,
+        "form": {
+          "plan": "primate",
+          "length": 0.6,
+          "height": 0.5,
+          "coat": "#8E7B66",
+          "face": "#D9A896"
+        },
+        "note": "Kept wild: the cedar forests' troops, where the fathers carry the infants."
+      },
+      {
+        "id": "alpine-marmot",
+        "name": "Alpine marmot",
+        "latin": "Marmota marmota",
+        "quarry": false,
+        "density": 15,
+        "terrain": [
+          "mountain",
+          "grassland"
+        ],
+        "herd": [
+          2,
+          5
+        ],
+        "young": 0.3,
+        "temper": "wary",
+        "flightM": 22,
+        "runSpeed": 6,
+        "form": {
+          "plan": "low",
+          "length": 0.55,
+          "height": 0.22,
+          "coat": "#8A7356",
+          "belly": "#B8A488",
+          "tail": 0.15,
+          "sits": true
+        },
+        "note": "Kept wild: whistles from its burrow mouth when you are still a long way off."
+      },
+      {
+        "id": "eurasian-badger",
+        "name": "Badger",
+        "latin": "Meles meles",
+        "quarry": false,
+        "density": 2,
+        "terrain": [
+          "forest",
+          "hills",
+          "grassland"
+        ],
+        "herd": [
+          1,
+          2
+        ],
+        "young": 0.3,
+        "temper": "wary",
+        "flightM": 15,
+        "runSpeed": 6,
+        "form": {
+          "plan": "low",
+          "length": 0.8,
+          "height": 0.28,
+          "coat": "#77736C",
+          "belly": "#2A2622",
+          "face": "#F2EFE8",
+          "stripes": "#1A1714",
+          "tail": 0.12
+        },
+        "note": "Kept wild: digs the same sett its great-grandparents dug."
+      },
+      {
+        "id": "common-genet",
+        "name": "Genet",
+        "latin": "Genetta genetta",
+        "quarry": false,
+        "density": 1,
+        "terrain": [
+          "forest",
+          "hills"
+        ],
+        "herd": [
+          1,
+          1
+        ],
+        "young": 0.3,
+        "temper": "wary",
+        "flightM": 20,
+        "runSpeed": 9,
+        "form": {
+          "plan": "cat",
+          "length": 0.5,
+          "height": 0.2,
+          "coat": "#B8AC96",
+          "belly": "#D8CEBC",
+          "spots": "#2A2622",
+          "tail": 0.45,
+          "rings": true
+        },
+        "note": "Kept wild: a spotted night hunter, all tail."
+      },
+      {
+        "id": "white-stork",
+        "name": "White stork",
+        "latin": "Ciconia ciconia",
+        "quarry": false,
+        "density": 1,
+        "terrain": [
+          "marsh",
+          "grassland"
+        ],
+        "herd": [
+          1,
+          3
+        ],
+        "young": 0.1,
+        "temper": "wary",
+        "flightM": 30,
+        "runSpeed": 3,
+        "flies": true,
+        "form": {
+          "plan": "wader",
+          "length": 1,
+          "height": 1.05,
+          "coat": "#F0EEE8",
+          "wings": "#1A1714",
+          "beak": "#C8402A",
+          "legs": "#C8402A"
+        },
+        "note": "Kept wild: welcome on any roof, and said to bring luck to the house it nests on."
+      },
+      {
+        "id": "sacred-ibis",
+        "name": "Sacred ibis",
+        "latin": "Threskiornis aethiopicus",
+        "quarry": false,
+        "density": 3,
+        "terrain": [
+          "marsh",
+          "grassland"
+        ],
+        "herd": [
+          2,
+          6
+        ],
+        "young": 0.1,
+        "temper": "wary",
+        "flightM": 25,
+        "runSpeed": 3,
+        "flies": true,
+        "form": {
+          "plan": "wader",
+          "length": 0.7,
+          "height": 0.75,
+          "coat": "#EDEDE8",
+          "head": "#1A1714",
+          "wings": "#1A1714",
+          "beak": "#1A1714",
+          "legs": "#1A1714",
+          "curved": true
+        },
+        "note": "Kept wild: the bird of Thoth, which nobody in Egypt would harm."
+      },
+      {
+        "id": "greater-flamingo",
+        "name": "Flamingo",
+        "latin": "Phoenicopterus roseus",
+        "quarry": false,
+        "density": 8,
+        "terrain": [
+          "marsh",
+          "shallow-water"
+        ],
+        "herd": [
+          4,
+          12
+        ],
+        "young": 0.05,
+        "temper": "wary",
+        "flightM": 40,
+        "runSpeed": 3,
+        "flies": true,
+        "swims": true,
+        "form": {
+          "plan": "wader",
+          "length": 0.9,
+          "height": 1.3,
+          "coat": "#E9A8A0",
+          "wings": "#C8402A",
+          "beak": "#2A2622",
+          "legs": "#D98A8A",
+          "curved": true
+        },
+        "note": "Kept wild: winters on the salt lakes of Cyprus and Sardinia in pink thousands."
+      }
+    ],
+    "regions": [
+      {
+        "id": "iberia",
+        "quarry": [
+          "red-deer",
+          "wild-boar",
+          "rabbit"
+        ],
+        "keptWild": "iberian-lynx"
+      },
+      {
+        "id": "france",
+        "quarry": [
+          "roe-deer",
+          "wild-boar",
+          "brown-hare"
+        ],
+        "keptWild": "eurasian-lynx"
+      },
+      {
+        "id": "alps",
+        "quarry": [
+          "alpine-ibex",
+          "chamois",
+          "red-deer"
+        ],
+        "keptWild": "alpine-marmot"
+      },
+      {
+        "id": "italy",
+        "quarry": [
+          "roe-deer",
+          "wild-boar",
+          "brown-hare"
+        ],
+        "keptWild": "red-fox"
+      },
+      {
+        "id": "balkans",
+        "quarry": [
+          "red-deer",
+          "roe-deer",
+          "wild-boar"
+        ],
+        "keptWild": "brown-bear"
+      },
+      {
+        "id": "greece",
+        "quarry": [
+          "roe-deer",
+          "wild-boar",
+          "brown-hare"
+        ],
+        "keptWild": "golden-jackal"
+      },
+      {
+        "id": "anatolia",
+        "quarry": [
+          "fallow-deer",
+          "wild-boar",
+          "chukar"
+        ],
+        "keptWild": "grey-wolf"
+      },
+      {
+        "id": "levant",
+        "quarry": [
+          "mountain-gazelle",
+          "fallow-deer",
+          "chukar"
+        ],
+        "keptWild": "striped-hyena"
+      },
+      {
+        "id": "upper-mesopotamia",
+        "quarry": [
+          "fallow-deer",
+          "wild-boar",
+          "chukar"
+        ],
+        "keptWild": "golden-jackal"
+      },
+      {
+        "id": "pontic-steppe",
+        "quarry": [
+          "saiga",
+          "brown-hare",
+          "wild-boar"
+        ],
+        "keptWild": "grey-wolf"
+      },
+      {
+        "id": "egypt",
+        "quarry": [
+          "dorcas-gazelle",
+          "cape-hare",
+          "mallard"
+        ],
+        "keptWild": "sacred-ibis"
+      },
+      {
+        "id": "libya",
+        "quarry": [
+          "dorcas-gazelle",
+          "barbary-sheep",
+          "cape-hare"
+        ],
+        "keptWild": "fennec-fox"
+      },
+      {
+        "id": "maghreb",
+        "quarry": [
+          "barbary-sheep",
+          "wild-boar",
+          "rabbit"
+        ],
+        "keptWild": "barbary-macaque"
+      },
+      {
+        "id": "sahara",
+        "quarry": [
+          "dorcas-gazelle",
+          "barbary-sheep",
+          "cape-hare"
+        ],
+        "keptWild": "fennec-fox"
+      },
+      {
+        "id": "sicily",
+        "quarry": [
+          "wild-boar",
+          "rabbit",
+          "brown-hare"
+        ],
+        "keptWild": "red-fox"
+      },
+      {
+        "id": "sardinia",
+        "quarry": [
+          "mouflon",
+          "wild-boar",
+          "red-deer"
+        ],
+        "keptWild": "greater-flamingo"
+      },
+      {
+        "id": "corsica",
+        "quarry": [
+          "mouflon",
+          "wild-boar",
+          "red-deer"
+        ],
+        "keptWild": "red-fox"
+      },
+      {
+        "id": "crete",
+        "quarry": [
+          "wild-goat",
+          "brown-hare",
+          "chukar"
+        ],
+        "keptWild": "eurasian-badger"
+      },
+      {
+        "id": "cyprus",
+        "quarry": [
+          "mouflon",
+          "chukar",
+          "brown-hare"
+        ],
+        "keptWild": "greater-flamingo"
+      },
+      {
+        "id": "balearics",
+        "quarry": [
+          "rabbit",
+          "red-legged-partridge",
+          "wild-goat"
+        ],
+        "keptWild": "common-genet"
+      },
+      {
+        "id": "cyrenaica",
+        "quarry": [
+          "barbary-sheep",
+          "cape-hare",
+          "barbary-partridge"
+        ],
+        "keptWild": "golden-jackal"
+      }
+    ],
+    "respect": {
+      "$comment": "What the 3D world holds a hunter to, by hand. None of it is a number a rule reads; all of it is how the twin's hunt is played on screen (docs/js/wildlife.js), and each line is something a real hunter's code says.",
+      "rules": [
+        {
+          "id": "kept-wild",
+          "text": "A kind kept wild is watched, never hunted. The bow stays down."
+        },
+        {
+          "id": "young",
+          "text": "A young animal is never taken, and nor is a mother with young at foot."
+        },
+        {
+          "id": "breeding-stock",
+          "text": "When a kind is down to its breeding stock, it is let be until it has grown back."
+        },
+        {
+          "id": "clean-shot",
+          "text": "Shoot only a still animal, broadside, within a clean range; a running one is let go."
+        },
+        {
+          "id": "follow-up",
+          "text": "An animal you wound is followed, found and finished before anything else is done. One you lose is counted as taken."
+        },
+        {
+          "id": "thanks",
+          "text": "Every animal taken is thanked where it fell, and all of it is carried home: the meat and the hide."
+        },
+        {
+          "id": "watching",
+          "text": "An animal watched quietly is a thing learned. Every kind you watch goes in your field book."
+        }
+      ],
+      "cleanRangeM": 32,
+      "closeRangeM": 10,
+      "cleanAtRange": 0.55,
+      "stillSeconds": 0.6,
+      "watchSeconds": 3,
+      "watchRangeM": 45,
+      "creepFactor": 0.45,
+      "woundRunM": [
+        30,
+        60
+      ],
+      "trailEveryM": 3,
+      "$note": "cleanRangeM is as far as a shot is offered; closeRangeM is where a shot is always clean, and cleanAtRange the chance at the edge of the clean range, falling evenly between; a shot is offered only at an animal that has stood stillSeconds. watchSeconds of looking at an unalarmed animal within watchRangeM writes it in the field book. Creeping (holding Shift) multiplies the distance an animal notices you at by creepFactor. A wounded animal runs woundRunM metres, a drop of blood every trailEveryM, and lies down where the trail ends."
+    }
+  },
   "tutorial": {
     "$comment": "The 3D world's tutorial (docs/world/): the guided first day, the call-outs that speak up when something needs you, the tips on the bar and the panels, and the handbook. Words for a player, never a rule: every rule a line here talks about is the Law of the Land's, cited by clause number in `law` (docs/book/law.html#s<clause>) and, where it helps, by the Almanac heading in `almanac` (docs/book/index.html#<id>). No constant is typed: a number the data holds is a {{path}} token, resolved by docs/js/tutorial.js against the bundle and checked by tools/check-tutorial.mjs, which also checks every clause, heading, step event and call-out condition named here. A step finishes on the first of its `until` events the page reports (docs/js/tutorial.js EVENTS); a call-out speaks once a game when its `when` holds (docs/js/tutorial.js WHEN), and waits while the step on screen is `quiet`.",
     "links": {
@@ -24301,6 +25956,12 @@ window.GAME_DATA = {
       "detail": {
         "text": "How much detail the screen draws. Auto steps down by itself on a slow machine."
       },
+      "weather": {
+        "text": "The sky over the place you are looking at: auto follows its climate, with clouds and the odd shower; or hold it clear, cloudy or rainy. It is only the view, never the game."
+      },
+      "fieldbook": {
+        "text": "The field book: the four kinds of animal of this place's region, how many the ground here carries and how many may be taken, every kind you have watched, and the hunter's code. B opens it."
+      },
       "choices": {
         "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.",
         "law": [
@@ -24506,6 +26167,17 @@ window.GAME_DATA = {
           "4.5.5"
         ],
         "almanac": "rules-04-the-round--3-actions"
+      },
+      {
+        "id": "wild",
+        "title": "Animals, watching and the hunt",
+        "body": [
+          "Every place has the wild animals of its region: three kinds that may be hunted and one kept wild, which is never hunted. How many live here comes from the real number for that kind of country, a little more so you meet them.",
+          "Stand still and look quietly at an animal for a few seconds and it goes in your field book (B). Walk at it and it lifts its head; come too close and the whole herd runs. Hold Shift to creep.",
+          "To hunt you need a knife, the hours of a Hunt Game, and ground with game on it. F looses an arrow at a still animal in the middle of the view, within a clean range. A young animal, a mother with young at foot and a kind kept wild are never offered a shot.",
+          "A clean shot drops it: walk to it and press E to give thanks and carry it home - its meat and its hide. A wounding shot sends it running with a trail of blood: follow it, find it and finish it before anything else. Lose it, by leaving or by nightfall, and its hours are spent and it is taken off the count with nothing to show.",
+          "Half of each kind's number is its breeding stock and is never taken; the count grows back by one a dawn. Hunt a kind down to its breeding stock and it is let be until it has grown back."
+        ]
       }
     ],
     "words": [
@@ -24585,6 +26257,14 @@ window.GAME_DATA = {
         "law": [
           "4.1.1"
         ]
+      },
+      {
+        "term": "Breeding stock",
+        "means": "Half a kind of animal's number at a place, rounded up. A hunt never takes from it."
+      },
+      {
+        "term": "Kept wild",
+        "means": "A kind of animal that lives here, is counted and watched, and is never hunted."
       }
     ]
   },

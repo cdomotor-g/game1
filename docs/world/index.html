@@ -69,6 +69,7 @@
 <script src="../js/weathersound.js"></script>
 <script src="ground/index.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="../js/wildlife.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script>
@@ -191,6 +192,7 @@
     $('start').style.display = 'none';
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
     view = World.mount($('world'), t, me);
+    view.onWild = wildEvent;
     view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
     dawn();
     tut.start();
@@ -288,6 +290,7 @@
       `<div class="hud-acts">` + (game.watch ? '' :
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
+        `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
       `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
       `<button class="act small" id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">${I('help')}<span>Help</span>${kb('H')}</button>` +
@@ -301,6 +304,7 @@
     if ($('b-home')) $('b-home').onclick = () => visit(null);
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
+    if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-help').onclick = () => tut.openHelp();
     }
@@ -432,6 +436,22 @@
         `<h3>Sell at your market</h3>` + o.sell.map((b, k) => `<div class="row"><span>${sel('sell', k, b.id)} down to ${num('sell', k, 'keep', b.keep)} at ${num('sell', k, 'min', b.min)}${R.currency.symbol} or more</span><button data-odel="sell:${k}">×</button></div>`).join('') + `<p><button data-oadd="sell">Add a sell order</button></p>` +
         `<p><button class="go" data-owrite="1">Write these orders</button> <button data-owrite="clear">Clear them</button></p>` +
         `<h3>Leave</h3><p>Go away for <select id="o-days">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> days <button class="go" data-oaway="1">Go away</button></p>`;
+    } else if (what.kind === 'fieldbook') {
+      const book = fieldBook(), e = view.earth(), reg = e && T.wild.regionOf(e), here = t.wild && t.wild[view.at()];
+      const rid = WLD().fairTake.recipes[0], hrs = (D.byId.recipe.get(rid) || {}).effortHours;
+      html += `<h2>Field book</h2>`;
+      if (reg) {
+        html += `<p class="key">${esc(placeName(view.at()))} is in ${esc(reg.name)}. Three kinds here are quarry and one is kept wild. ${here ? 'The count is the table\'s, and every hunt here takes from it.' : 'Nothing is counted for this place: only its own town could hunt it.'}</p>`;
+        for (const k of T.wild.kinds(reg)) {
+          const c = here && here.kinds[k.id], seen = book[k.id], bs = c ? T.wild.breedingStock(c.carry) : 0;
+          const count = c && !c.carry ? '<br><span class="key">None live here this game: the ground carries less than one.</span>' : c ? `<br><span class="key">Here: ${c.n} of the ${c.carry} the ground carries; the breeding stock is ${bs}${k.quarry ? (c.n > bs ? `, so ${c.n - bs} may be taken` : ', so let them be until they grow back') : ''}.</span>` : '';
+          html += `<div class="row"><span><b>${esc(k.name)}</b> <i class="key">${esc(k.latin)}</i>${k.quarry ? '' : ' · <b>kept wild</b>'}<br><span class="key">${seen ? esc(k.note) : 'Not yet watched: stand still and look quietly at one for a few seconds.'}</span>${count}</span><span>${seen ? Looks.icon('ok') : ''}</span></div>`;
+        }
+      } else html += `<p>No wild animals are known here.</p>`;
+      html += `<h3>The hunter's code</h3><ul>${WLD().respect.rules.map((r) => `<li>${esc(r.text)}</li>`).join('')}</ul>`;
+      const all = Object.keys(book).map((id) => D.byId.wildlife.get(id)).filter(Boolean);
+      html += `<p class="key">Watched so far, everywhere: ${all.length} of ${WLD().species.length} kinds${all.length ? `: ${all.map((k) => esc(k.name)).join(', ')}` : ''}.</p>`;
+      html += `<p class="key">Hold Shift to creep, and an animal lets you nearer. F looses an arrow at a still animal in the middle of the view; E at one that is down gives thanks and carries it home. A hunt is ${esc(D.name('recipe', rid))}: a knife, ${hrs}h, and its own ground.</p>`;
     } else if (what.kind === 'road') {
       const tr = tw.trader, rt = D.raw.places.routes.find((r) => r.between.includes(t.seats[me].place));
       const far = what.to;
@@ -515,6 +535,7 @@
     return st ? T.freeTown(st.rank || 'town', !!st.harbour) : null;
   }
   function visit(place) {
+    loseWounded('You left the trail. The wounded animal is lost, and the count takes it all the same.');
     if (!place || place === t.seats[me].place) { view.visit(null); toast('Home.'); }
     else { view.visit(place, t.markets[place] ? null : portFree(place)); toast(`Looking round ${placeName(place)}. Only the view has moved.`); }
     hud();
@@ -522,7 +543,7 @@
 
   let draft = null, load = { mode: 'porter', goods: {}, coin: 0 };
   function hide() { open = null; draft = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
-  function use() { const here = view && view.inReach(); if (here) show(here); }
+  function use() { if (view && dress()) return; const here = view && view.inReach(); if (here) show(here); }
 
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
   let autoMorning = true, nightTimer = 0;
@@ -556,6 +577,7 @@
       if (n) { game.round = t.round; save(); }
       if (n && (t.choices || []).some((c) => c.seat === me)) { hud(); show({ kind: 'choices' }); toast('A card came round to you before nightfall: answer it, then end the day.', true); return; }
     }
+    loseWounded('Night falls on the trail. The wounded animal is lost, and the count takes it all the same.');
     dayOver = true; hide();
     sky('dusk');
     const from = t.seats[me].town.log.length, fromT = t.log.length;
@@ -601,7 +623,7 @@
     }, 900);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut };
+  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, huntWhy: (id) => huntWhy(id), loose: () => loose(), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -613,6 +635,70 @@
     if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });
   }
 
+  /* ---- the wild: watching, and the hunt by hand (docs/js/wildlife.js; the count and the fair take are data/wildlife.json, P-40) */
+  const WLD = () => D.raw.wildlife;
+  const BOOK = 'game1.world.fieldbook';
+  function fieldBook() { try { return JSON.parse(localStorage.getItem(BOOK) || '{}'); } catch (e) { return {}; } }
+  function noteInBook(kind) {
+    const b = fieldBook(); if (b[kind.id]) return false;
+    b[kind.id] = { at: placeName(view.at()), round: t.round };
+    try { localStorage.setItem(BOOK, JSON.stringify(b)); } catch (e) { /* the book lasts as long as the tab */ }
+    return true;
+  }
+  /** Why the table would not take this animal now - the count, the knife, the ground, the hours - or null. Asked BEFORE a shot, so no arrow is loosed at an animal that could not be taken. */
+  function huntWhy(id) {
+    if (game.watch) return 'you are watching: this town is a computer player\'s';
+    if (!view.home()) return 'you are looking round: a hunt is made at home, where its count is kept';
+    const w = T.wild.why(t, t.seats[me].place, id); if (w) return w;
+    const tw = t.seats[me].town, rid = WLD().fairTake.recipes[0];
+    tw.huntTarget = id; const j = E.jobs(tw).find((x) => x.recipe.id === rid); tw.huntTarget = null;
+    return j && !j.runnable ? `${j.recipe.name} ${j.blockers[0]}` : null;
+  }
+  function wildPrompt() {
+    const w = view.wild && !view.inside() && view.wild.aim(view.camera, { tableWhy: huntWhy });
+    if (!w) return null;
+    const nm = w.a.kind.name.toLowerCase();
+    if (w.down) return { key: 'E', text: `Give thanks, and carry the ${nm} home`, em: 'or Use' };
+    if (w.offer) return { key: 'F', text: `Loose at the ${nm} (${Math.round(w.d)} m)`, em: w.a.state === 'lying' ? 'finish it' : 'still, and in range' };
+    return { key: '', text: w.why.toLowerCase().includes(nm) ? w.why : `${w.a.kind.name}${w.a.young ? ' (young)' : ''}: ${w.why}`, em: '' };
+  }
+  function loose() {
+    const w = view && view.wild && !view.inside() && view.wild.aim(view.camera, { tableWhy: huntWhy });
+    if (!w || w.down) return;
+    if (!w.offer) { toast(w.why, true); return; }
+    Looks.sound('click');
+    view.wild.loose(w.a, w.d, view.camera, (out, a) => {
+      const nm = a.kind.name.toLowerCase();
+      if (out === 'clean') toast(`A clean shot. The ${nm} is down: go to it, and give thanks.`);
+      else toast(`The ${nm} is hit, and away. Follow the blood, find it and finish it before anything else.`, true);
+    });
+  }
+  /** At a taken animal within reach: give thanks, and make the Table move that takes it off the count and brings its meat and hide home. */
+  function dress() {
+    const a = view.wild && view.wild.downInReach(view.you, D.raw.components.world.reach);
+    if (!a) return false;
+    if (act({ kind: 'hunt', animal: a.kind.id }) && !net) toast(`You give thanks for the ${a.kind.name.toLowerCase()} where it fell, and carry it home: its meat and its hide.`);
+    return true;
+  }
+  /** The wounded animal is given up: it leaves the screen, and its hunt is counted, lost. */
+  function loseWounded(why) {
+    const a = view && view.wild && view.wild.wounded();
+    if (!a) return;
+    view.wild.lose();
+    if (view.home() && !game.watch) act({ kind: 'hunt', animal: a.kind.id, lost: true });
+    toast(why, true);
+  }
+  function wildEvent(e, a) {
+    const nm = a.kind.name.toLowerCase();
+    if (e === 'bluff') toast(`A ${nm} with young runs at you, and stops short. Back away, slowly.`, true);
+    if (e === 'charge') toast(`The wounded ${nm} is up and coming at you. Shoot now, close, or get clear!`, true);
+    if (e === 'struck') {
+      const dx = view.you.x - a.x, dz = view.you.z - a.z, d = Math.hypot(dx, dz) || 1;
+      view.you.x += (dx / d) * 5; view.you.z += (dz / d) * 5;
+      loseWounded(`The ${nm} charges. You throw yourself clear, and it is gone into the cover: lost, and counted all the same.`);
+    }
+  }
+
   /* ---- keys, the pad, the prompt, the hourglass */
   addEventListener('keydown', (e) => {
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -620,6 +706,8 @@
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
     if (k === 'escape') { if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else hide(); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
+    if (k === 'b') { show({ kind: 'fieldbook' }); return; }
+    if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
   });
@@ -637,11 +725,15 @@
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
-    const said = here ? names[here.kind](here) : '';
+    const wp = here ? null : wildPrompt();
+    const said = here ? names[here.kind](here) : wp ? `${wp.key}|${wp.text}` : '';
     if (said !== $('prompt').dataset.said) {
-      $('prompt').dataset.said = said; $('prompt').style.display = here ? 'flex' : 'none';
+      $('prompt').dataset.said = said; $('prompt').style.display = here || wp ? 'flex' : 'none';
       if (here) $('prompt').innerHTML = `<kbd>E</kbd><span>${esc(said)}</span><em>or Use</em>`;
+      else if (wp) $('prompt').innerHTML = `${wp.key ? `<kbd>${wp.key}</kbd>` : ''}<span>${esc(wp.text)}</span>${wp.em ? `<em>${esc(wp.em)}</em>` : ''}`;
     }
+    const seenNow = view.wild && !view.inside() && view.wild.watched(view.camera, 0.25);
+    if (seenNow && noteInBook(seenNow)) { toast(`Field book: you watched a ${seenNow.name.toLowerCase()}. ${seenNow.note}`); Looks.sound('open'); }
     botsTick();
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();

@@ -197,5 +197,35 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('every phase has a wash, a sun and a moon, and the climates cover every latitude', ['day', 'dusk', 'night'].every((p) => dome.phases[p] && dome.phases[p].horizon && dome.sunColour[p]) && wx.climates[wx.climates.length - 1].maxLat >= 90);
 }
 
+{ // the wild (data/wildlife.json, P-40): counted from real densities, a fair take, and kept wild
+  const W = D.raw.wildlife, wildOf = T.wild;
+  const t = T.newTable({ seed: 7, seats: [{ name: 'A', peopleId: 'human', place: 'vale' }] });
+  const here = t.wild.vale, town = t.seats[0].town;
+  check('every place is counted in the region its real latitude and longitude falls in', here && here.region === 'greece' && Object.keys(here.kinds).length === 4, here && `${here.region}: ${Object.keys(here.kinds).join(', ')}`);
+  const roe = W.species.find((x) => x.id === 'roe-deer');
+  const share = wildOf.share(roe, [...E.startingGround.terrain, ...E.startingGround.waters]);
+  const k = D.raw.ground.stage.realMetresPerStageMetre, expect = (roe.density * wildOf.rangeKm2() * share * W.count.boost) / k;
+  check('a kind\'s carrying is its real density over the ground ranged, by the stage\'s shrink, a touch more', Math.abs(here.kinds['roe-deer'].carry - expect) < 1, `roe deer ${here.kinds['roe-deer'].carry} for ${expect.toFixed(2)}: ${roe.density}/km² over ${wildOf.rangeKm2().toFixed(1)} km², ${Math.round(share * 100)}% its ground, ÷${k}, ×${W.count.boost}`);
+  check('a place is in the region the board puts it in: Algiers keeps the mainland\'s animals, Ajaccio is Corsica\'s', wildOf.regionOf({ lat: 36.75, lon: 3.06 }).id === 'maghreb' && wildOf.regionOf({ lat: 41.92, lon: 8.74 }).id === 'corsica');
+  check('a kind kept wild is never hunted', /kept wild/.test(T.act(t, 0, { kind: 'hunt', animal: 'golden-jackal' }).lines.join(' ')));
+  town.tools.push({ uid: 999, id: 'knife', size: 'small', wear: 0, max: 99 });
+  town.effort = 99;
+  const takes = [];
+  for (let i = 0; i < 12; i++) { const r = T.act(t, 0, { kind: 'job', id: 'hunt-game' }); if (!r.ok) { takes.push(r.lines.slice(-1)[0]); break; } takes.push('took'); }
+  const left = Object.entries(here.kinds).filter(([id]) => W.species.find((x) => x.id === id).quarry).every(([, c]) => c.n === wildOf.breedingStock(c.carry));
+  check('workers hunt down to the breeding stock and no further', left && /breeding stock/.test(takes[takes.length - 1]), `${takes.filter((x) => x === 'took').length} taken, then "${takes[takes.length - 1]}"`);
+  const before = Object.values(here.kinds).map((c) => c.n);
+  T.act(t, 0, { kind: 'pass' });
+  const after = Object.values(here.kinds).map((c, i) => c.n - before[i]);
+  check('at dawn each kind below its carrying grows back by one', after.every((d, i) => d === (before[i] < Object.values(here.kinds)[i].carry ? W.fairTake.regrowPerRound : 0)), after.join(','));
+  town.effort = 99;
+  const n0 = here.kinds['brown-hare'].n, meat = town.stock.meat || 0;
+  const lost = T.act(t, 0, { kind: 'hunt', animal: 'brown-hare', lost: true });
+  check('a hunt that wounds and loses its animal spends the hours, takes the head and brings nothing home', lost.ok && here.kinds['brown-hare'].n === n0 - 1 && (town.stock.meat || 0) === meat, lost.lines.slice(-1)[0]);
+  check('a town on its own, with no table, hunts as it always has', !E.newGame({ peopleId: 'human' }).wild);
+  const sp = W.species.map((s) => s.id), plans = Object.keys(D.raw.components.animalModel.plans);
+  check('every kind is drawn from a body plan the kit has', W.species.every((s) => plans.includes(s.form.plan)), `${sp.length} kinds on ${plans.length} plans`);
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

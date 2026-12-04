@@ -804,6 +804,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (ft) freeTownAt(ft);
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
       placeTrader();
+      standWild();
       for (const f of walkers.values()) {
         const h = spotOf(f.seat, null);
         f.group.visible = !!h;
@@ -826,6 +827,36 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* ---- people: the trader on the road, and the computer players walking about */
     const actors = new THREE.Group();
     scene.add(actors);
+
+    /* ---- the wild: the animals the table counts at this place (docs/js/wildlife.js, data/wildlife.json) */
+    const wild = global.Wildlife ? global.Wildlife.create(THREE, scene, { onEvent: (e, a) => { if (handle.onWild) handle.onWild(e, a); } }) : null;
+    const portCounts = new Map();
+    /** The count at the place on view: the table's, or a port's own, counted once off its real ground and never kept. */
+    function wildCounts() {
+      const T = global.Table, w = t.wild && t.wild[at];
+      if (w) return Object.fromEntries(Object.entries(w.kinds).map(([id, c]) => [id, c.n]));
+      if (!T || !T.wild || !ground) return {};
+      if (!portCounts.has(at)) {
+        /* the share of the ground each terrain covers, read off the real covers inside the walkable ring */
+        const terr = [], step = R * 0.35;
+        for (let x = -R * w0().walkRadii; x <= R * w0().walkRadii; x += step) for (let z = -R * w0().walkRadii; z <= R * w0().walkRadii; z += step) {
+          if (Math.hypot(x, z) > R * w0().walkRadii) continue;
+          const c = ground.covers[ground.coverAt(x, z)];
+          if (c && c.terrain) terr.push(c.terrain);
+        }
+        const n = T.wild.count(earthOf(at), terr, t.seed, at);
+        portCounts.set(at, Object.fromEntries(Object.entries(n.kinds).map(([id, c]) => [id, c.n])));
+      }
+      return portCounts.get(at);
+    }
+    const w0 = () => W();
+    function standWild() {
+      if (!wild) return;
+      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1))];
+      const counts = wildCounts();
+      wild.at(`${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
+      wild.sync(counts);
+    }
     const plateOfSeat = (i) => {
       const s = t.seats[i];
       const ch = (D.raw.characters.characters || []).find((c) => c.name === s.name) || (D.raw.characters.characters || []).find((c) => c.people === s.peopleId);
@@ -984,13 +1015,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const side = (k.has('d') || p.has('right') ? 1 : 0) - (k.has('a') || p.has('left') ? 1 : 0);
       const turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0);
       you.yaw -= turn * dt * 1.8;
-      const s = w.walkSpeed * dt * (inside ? 0.5 : 1), px = you.x, pz = you.z;
+      const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
+      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * creep, px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
       if (fwd || side) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
-      const r = Math.hypot(you.x, you.z), max = R * 2.7;
+      const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (r > max) { you.x *= max / r; you.z *= max / r; }
     }
     let drag = null;
@@ -1061,6 +1093,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       walk(dt);
       stepActors(dt);
+      if (wild) {
+        const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
+        wild.group.visible = !inside;
+        wild.update(dt, { you, creeping: k.has('shift'), moving, H });
+      }
       const key = `${at}|${!!ground}`;
       if (key !== placeKey) { placeKey = key; const e = earthOf(at); dome.setPlace(at, e ? e.lat : 45); floodHere(); }
       const sc = sceneNow();
@@ -1090,7 +1127,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
       weather: () => ({ pick: preview ? `card:${preview}` : dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain, scene: dome.scene(),
         cards: (D.raw.events.cards || []).filter((c) => c.scene).map((c) => ({ scene: c.scene, name: c.name })), sound: sound ? sound.on() : false }),
-      setWeather, setWeatherSound, sky3: () => dome };
+      setWeather, setWeatherSound, sky3: () => dome,
+      wild, onWild: null, earth: () => earthOf(at) };
     global.World.current = handle;
     return handle;
   }

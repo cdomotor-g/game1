@@ -1612,5 +1612,33 @@ console.log(`\n${counts}`);
   if (ck && ck.safetyNet && !(Number.isInteger(ck.safetyNet.quietAfterDays) && ck.safetyNet.quietAfterDays >= 1)) errors.push('clock: safetyNet.quietAfterDays must be a whole number of days, at least 1');
 }
 
+/* ---- wildlife: every land region of its board has three quarry and one kind kept wild, and every kind lives somewhere */
+{
+  const wl = readJson('wildlife.json');
+  if (wl) {
+    let map = null;
+    try { map = JSON.parse(readFileSync(join(DATA, 'maps', `${wl.regionsFrom}.json`), 'utf8')); } catch (e) { errors.push(`wildlife: regionsFrom "${wl.regionsFrom}" is not a board in data/maps/`); }
+    const land = new Set(((map?.commission?.earth?.regions) ?? []).map((r) => r.id));
+    const kinds = new Map(wl.species.map((s) => [s.id, s]));
+    const used = new Set();
+    for (const r of wl.regions) {
+      if (map && !land.has(r.id)) errors.push(`wildlife: region "${r.id}" is not a land region of ${wl.regionsFrom}`);
+      if (r.quarry.length !== 3) errors.push(`wildlife: region ${r.id} names ${r.quarry.length} quarry; every region names three`);
+      for (const q of r.quarry) { used.add(q); if (kinds.get(q) && !kinds.get(q).quarry) errors.push(`wildlife: region ${r.id} names ${q} as quarry, but it is kept wild`); }
+      used.add(r.keptWild);
+      if (kinds.get(r.keptWild)?.quarry) errors.push(`wildlife: region ${r.id} keeps ${r.keptWild} wild, but it is quarry`);
+    }
+    for (const id of land) if (!wl.regions.some((r) => r.id === id)) errors.push(`wildlife: land region "${id}" of ${wl.regionsFrom} has no animals`);
+    for (const s of wl.species) {
+      if (!used.has(s.id)) warnings.push(`wildlife: ${s.id} lives in no region`);
+      if (!(s.density > 0)) errors.push(`wildlife: ${s.id} needs a density above nothing`);
+      if (!(Array.isArray(s.herd) && s.herd[0] >= 1 && s.herd[1] >= s.herd[0])) errors.push(`wildlife: ${s.id} herd must be [least, most], at least one`);
+      if (!s.form || !s.form.plan) errors.push(`wildlife: ${s.id} has no form to draw it from`);
+    }
+    const plans = Object.keys(readJson('components.json')?.animalModel?.plans ?? {});
+    for (const s of wl.species) if (s.form && plans.length && !plans.includes(s.form.plan)) errors.push(`wildlife: ${s.id} is drawn on plan "${s.form.plan}", which components.json animalModel does not have`);
+  }
+}
+
 console.log(`${errors.length} error(s), ${warnings.length} warning(s)`);
 process.exit(errors.length ? 1 : 0);

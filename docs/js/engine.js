@@ -338,6 +338,14 @@
       if (site.waterside && !waterside(state, site.waterside)) {
         blockers.push(`needs ${site.waterside} water beside the town`);
       }
+      /* A hunt takes from the place's game (data/wildlife.json fairTake, P-40): a
+         town at a table is handed `state.wild` by docs/js/table.js, which says
+         when there is nothing above the breeding stock to take. A town on its
+         own has no count, and hunts as it always has. */
+      if (state.wild && state.wild.recipes.includes(recipe.id)) {
+        const why = state.wild.why(state.huntTarget || null);
+        if (why) blockers.push(why);
+      }
 
       if (site.deposit && !state.deposits.includes(site.deposit)) {
         blockers.push(`no ${D.name('deposit', site.deposit)} here`);
@@ -439,6 +447,11 @@
     for (const i of variant.inputs) { take(state, i.commodity, i.qty); spend(state, i.commodity, i.qty); }
     if (fuel) for (const i of fuel.inputs) { take(state, i.commodity, i.qty); spend(state, i.commodity, i.qty); }
     state.effortSpent += hours;
+    /* One head of game comes off the place's count, above its breeding stock (P-40). */
+    if (state.wild && state.wild.recipes.includes(recipe.id)) {
+      const kind = state.wild.take(state.huntTarget || null);
+      if (kind) log(state, '', `${D.name('recipe', recipe.id)}: a ${kind.name.toLowerCase()} is taken above the breeding stock, and thanked; its meat and its hide come home.`);
+    }
 
     /* Stored Seed (dwarf trait, R-68): a dwarf town's first sowing is free of seed and hours,
        so the half yield of its first field is not also paid for by an empty larder. */
@@ -1580,6 +1593,7 @@
   const eat = (hunger) => Math.max(0, hunger - R.upkeep.hunger.eased.perMeal);
 
   global.Engine = {
+    startingGround: { terrain: STARTING_TERRAIN, waters: STARTING_WATERS },
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,

@@ -107,6 +107,7 @@
     place: index((D.maps || []).flatMap((m) => m.settlements || [])),
     pricing: index(pricing.models),
     spell: index(spells),
+    wildlife: index((D.wildlife && D.wildlife.species) || []),
   };
 
   /* ------------------------------------------------------------------- art */

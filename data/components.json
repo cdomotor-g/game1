@@ -1262,6 +1262,31 @@
       "lamp": { "colour": "#F2C27A", "intensity": 0.8, "distanceM": 12, "$note": "A warm light hung in the room, so the inside reads at night too." }
     }
   },
+  "animalModel": {
+    "$comment": "How a wild animal is DRAWN in the 3D world (docs/js/wildlife.js): a body plan per kind of animal, every number a fraction of the species' own length or shoulder height (data/wildlife.json form), so no animal is named here and no size is typed for one. The parts are low boxes, cones and spheres in the species' coat, belly and marks; a plan says where they go. Nothing here is a rule.",
+    "plans": {
+      "deer":    { "body": [0.62, 0.36], "legs": [0.56, 0.07], "neck": [0.34, 0.16, 55], "head": [0.26, 0.15], "ears": [0.13, 0.06], "tail": [0.08, 0.05] },
+      "goat":    { "body": [0.6, 0.4],   "legs": [0.5, 0.08],  "neck": [0.26, 0.18, 45], "head": [0.24, 0.15], "ears": [0.1, 0.05],  "tail": [0.08, 0.05] },
+      "boar":    { "body": [0.72, 0.55], "legs": [0.34, 0.1],  "neck": [0.12, 0.38, 10], "head": [0.36, 0.3],  "ears": [0.09, 0.07], "tail": [0.14, 0.03], "snout": true },
+      "hare":    { "body": [0.62, 0.48], "legs": [0.3, 0.12],  "neck": [0.08, 0.3, 50],  "head": [0.28, 0.26], "ears": [0.3, 0.07],  "tail": [0.06, 0.12], "hunch": 0.35 },
+      "bird":    { "body": [0.6, 0.5],   "legs": [0.22, 0.04], "neck": [0.14, 0.18, 70], "head": [0.2, 0.2],   "beak": [0.1, 0.05],  "tail": [0.2, 0.08] },
+      "wader":   { "body": [0.45, 0.24], "legs": [0.5, 0.025],"neck": [0.32, 0.06, 70], "head": [0.1, 0.07],  "beak": [0.22, 0.03], "tail": [0.12, 0.08] },
+      "canid":   { "body": [0.6, 0.4],   "legs": [0.5, 0.08],  "neck": [0.18, 0.22, 35], "head": [0.3, 0.2],   "ears": [0.12, 0.07], "tail": [0.42, 0.09], "snout": true },
+      "bear":    { "body": [0.7, 0.6],   "legs": [0.4, 0.16],  "neck": [0.12, 0.38, 15], "head": [0.3, 0.3],   "ears": [0.06, 0.06], "tail": [0.04, 0.05], "snout": true },
+      "cat":     { "body": [0.62, 0.38], "legs": [0.5, 0.09],  "neck": [0.12, 0.26, 30], "head": [0.22, 0.24], "ears": [0.09, 0.08], "tail": [0.12, 0.08] },
+      "primate": { "body": [0.5, 0.5],   "legs": [0.42, 0.11], "neck": [0.06, 0.3, 60],  "head": [0.3, 0.3],   "ears": [0.05, 0.06], "tail": [0.05, 0.05], "hunch": 0.3 },
+      "low":     { "body": [0.7, 0.6],   "legs": [0.28, 0.13], "neck": [0.08, 0.4, 20],  "head": [0.26, 0.3],  "ears": [0.05, 0.08], "tail": [0.15, 0.08] }
+    },
+    "$plansNote": "Each part is [length, thickness] as fractions: lengths of the species' length, thicknesses of its shoulder height; legs are [height, thickness] of the shoulder height. A neck's third number is how far it rises, in degrees above level. `snout` draws a cone for a muzzle, `hunch` raises the haunches above the shoulders by that much of the body's depth.",
+    "antlers": { "spike": [0.18, 1], "branched": [0.5, 3], "palmate": [0.38, 2] },
+    "horns":   { "curl": [0.32, 0.9], "sweep": [0.7, 0.5], "hook": [0.18, 0.4], "lyre": [0.32, 0.3] },
+    "$hornsNote": "[length of the antler beam or horn as a fraction of the species' length, and its tines for antlers or its curl in turns for horns].",
+    "youngScale": 0.55,
+    "gait": { "swingDeg": 28, "strideM": 0.9, "bobM": 0.03, "grazeDipDeg": 38 },
+    "night": { "dim": 0.55 },
+    "ring": { "shyOfTownRadii": 0.95, "maxStageRadii": 3.3, "$note": "Where animals live on the stage, in hex radii: never nearer a town's middle than shyOfTownRadii (the fields and walls), and never further out than maxStageRadii - a little past world.walkRadii, so every animal counted is one a walker can reach, which is the ground the count is taken over (data/wildlife.json count)." },
+    "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
+  },
   "world": {
     "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
     "hexRadius": 42,
@@ -1269,6 +1294,8 @@
     "eyeHeight": 1.7,
     "walkSpeed": 9,
     "reach": 9,
+    "walkRadii": 2.7,
+    "$walkRadiiNote": "How far from the middle of your hex you may walk, in hex radii: as far as the hexes beside yours. It is also the ground a town ranges over for its game (data/wildlife.json count).",
     "cutout": { "height": 7, "aspect": 1.3, "stand": 0.25, "$note": "A plate stood up as a paper cut-out: the crop is the plate's framing box grown to this aspect (docs/js/framing.js), so the building is what shows. The stand is the card base it slots into." },
     "crop": { "height": 2.6, "aspect": 1.3 },
     "ring": { "buildings": 0.52, "sites": 0.78, "crops": 0.3, "$note": "Where things stand, as fractions of the hex radius: buildings round the middle, sites further out, crops close in. Placed in turn round the ring in the town's own order, so a new building finds its own place." },
