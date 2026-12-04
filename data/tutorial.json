@@ -214,6 +214,24 @@
       "target": { "dom": "#awaybar" }
     },
     {
+      "id": "weeds-thick",
+      "when": "weedsThick",
+      "title": "Weeds have taken hold",
+      "text": "Your town has {{flora.weeds.spreadFrom}} weeds or more, and from now on they spread every night whoever is here. Each one takes {{flora.weeds.harvestLossPerWeed}} off everything a harvest gives. Walk up to a patch and pull them, or write Pull Weeds into your standing orders.",
+      "law": ["6.4.5.1.2", "6.4.5.1.4", "6.4.5.1.5"],
+      "almanac": "rules-06-the-economy--weeds",
+      "target": { "world": { "kind": "weeds" } }
+    },
+    {
+      "id": "wood-thin",
+      "when": "woodThin",
+      "title": "A wood will not grow back",
+      "text": "One of your woods is down to fewer than {{flora.woods.seedTrees}} grown trees, so it seeds no saplings and will never grow back. Leave its last trees standing and fell from another wood while this one rests.",
+      "law": ["6.4.4.1.2", "6.4.4.1.4"],
+      "almanac": "rules-06-the-economy--woods",
+      "target": { "world": { "kind": "tree" } }
+    },
+    {
       "id": "last-round",
       "when": "lastRound",
       "title": "The last round",
@@ -236,6 +254,9 @@
     "fieldbook": {"text": "The field book: the four kinds of animal of this place's region, how many the ground here carries and how many may be taken, every kind you have watched, and the hunter's code. B opens it."},
     "choices": { "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.", "law": ["10.2.1"] },
     "away": { "text": "Write standing orders and leave your town to run on them for some days.", "law": ["4.5.5"] },
+    "woods": { "text": "Your woods: grown trees you can fell, and saplings growing back. Every {{flora.woods.seedTrees}} grown trees left standing seed a sapling each night; fell a wood's last tree and it is gone for good.", "law": ["6.4.4.1", "6.4.4.1.2"] },
+    "weeds": { "text": "Weeds on your town's ground, up to {{flora.weeds.max}}. One comes up every day nobody tends the town, and from {{flora.weeds.spreadFrom}} they spread by themselves. Each costs {{flora.weeds.harvestLossPerWeed}} off every harvest.", "law": ["6.4.5.1", "6.4.5.1.4"] },
+    "weather": { "text": "The sky over the place you are looking round. Auto follows its climate, and an event card's weather shows by itself on the day it is drawn. What you see changes nothing in the game: the card does." },
     "end": { "text": "Finish your day. The night is settled at once for everybody, and the next round begins in the morning.", "law": ["4.5.1"] },
     "town": { "text": "Your town's sheet, wherever you stand: the work on the ground and the buildings you can found. It is the town hall's sheet, and it is still here if the hall burns down.", "law": ["5.6.2", "6.4.1"] },
     "help": { "text": "The handbook: how to play here, the words, the rules by number, and the tutorial's switches." },
@@ -346,6 +367,17 @@
         "A clean shot drops it: walk to it and press E to give thanks and carry it home - its meat and its hide. A wounding shot sends it running with a trail of blood: follow it, find it and finish it before anything else. Lose it, by leaving or by nightfall, and its hours are spent and it is taken off the count with nothing to show.",
         "Half of each kind's number is its breeding stock and is never taken; the count grows back by one a dawn. Hunt a kind down to its breeding stock and it is let be until it has grown back."
       ]
+    },
+    {
+      "id": "woods",
+      "title": "Woods and weeds",
+      "body": [
+        "Every tree in your wood is one you can fell for logs. Every night, every {{flora.woods.seedTrees}} grown trees left standing put up a sapling where one was felled, and a sapling grows into a tree in a few nights: fewer in the tropics, more in the far north.",
+        "So fell a little from each wood rather than all of one. A wood felled to fewer than {{flora.woods.seedTrees}} trees stands still, and a wood felled to its last tree is grassland for good. Clearing a forest takes every tree at once and never comes back.",
+        "Weeds come up on a town nobody tended that day, even one running on its standing orders, and from {{flora.weeds.spreadFrom}} they spread by themselves. They cost you at harvest. Pull Weeds clears {{flora.weeds.pullPerJob}} an hour, twice that with a scythe, and a pasture's animals graze some off."
+      ],
+      "law": ["4.6.1.5", "4.9.1.0A", "6.4.4.1", "6.4.4.1.2", "6.4.4.1.4", "6.4.5.1"],
+      "almanac": "rules-06-the-economy--woods"
     }
   ],
 
@@ -355,6 +387,9 @@
     { "term": "Site", "means": "A building founded and not yet finished. Hours put into it are build points.", "law": ["5.6.2"] },
     { "term": "Build points", "means": "What a site needs before it is finished: one for every hour put in.", "law": ["5.6.3"] },
     { "term": "Stockpile", "means": "Everything your town holds, counted by weight in kilograms.", "law": ["5.7.2"] },
+    { "term": "Wood", "means": "A forest hex's trees: grown trees to fell and saplings growing back. It grows back while enough trees stand in it.", "law": ["6.4.4.1"] },
+    { "term": "Sapling", "means": "A young tree in a wood. It cannot be felled, and grows into a tree after a few nights.", "law": ["6.4.4.1.3"] },
+    { "term": "Weeds", "means": "What grows on a town nobody tends. They spread once there are a few, and cost you at harvest.", "law": ["6.4.5.1"] },
     { "term": "Unrest", "means": "How unhappy the town is. Hunger raises it; feeding and feasts clear it.", "law": ["7.3.1"] },
     { "term": "Market board", "means": "The market of a place: its prices and what it has to sell. You need a Market building to trade with it.", "law": ["9.1.1"] },
     { "term": "Trader", "means": "A worker sent down the road with a pack, to trade at another place's market.", "law": ["9.7.1"] },

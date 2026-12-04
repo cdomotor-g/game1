@@ -27,6 +27,11 @@ for (const ds of manifest.datasets) {
   bundle[ds.key] = JSON.parse(readFileSync(join(DATA, ds.file), 'utf8'));
 }
 
+/* The palette is the art's, not the data's, but a screen that tints anything -
+   the 3D world's ground and its plants (data/flora.json leaf, bloom) - tints it
+   in the game's own five inks, so the page reads them here rather than a copy. */
+bundle.palette = JSON.parse(readFileSync(join(DATA, '..', 'docs', 'art', 'palette.json'), 'utf8'));
+
 /* Maps are a directory rather than a manifest entry, so that adding the next board
    is one new file and no edit anywhere else. Sorted by id so the bundle is stable. */
 if (manifest.maps) {

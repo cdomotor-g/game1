@@ -54,13 +54,18 @@
    * the next idea instead) - the simulator has always played it that way.
    */
   function* wants(s) {
-    const jobs = E.jobs(s).filter((j) => j.runnable);
+    /* A computer player fells like a forester (data/flora.json woods): never into a wood's seed trees, never a clearing. */
+    const jobs = E.jobs(s).filter((j) => j.runnable && !E.forester(s, j.recipe));
     /* Aim for a round of slack, not break-even: spoilage and a bad forage roll eat any thinner margin. */
     const hungry = foodHeld(s) < foodNeeded(s) * 2;
 
     /* 1. sow before eating the seed: one grain in the ground returns six. */
     const sow = jobs.find((j) => j.recipe.id === 'sow-grain');
     if (sow && (s.stock.grain || 0) >= 1) { yield { a: { kind: 'job', id: sow.recipe.id }, always: true }; return; }
+
+    /* 1b. weeds before they seed themselves (data/flora.json weeds spreadFrom) */
+    const pull = jobs.find((j) => j.recipe.weeds === 'pull');
+    if (pull && s.weeds >= Math.max(1, (D.raw.flora.weeds.spreadFrom || 3) - 1)) { yield { a: { kind: 'job', id: pull.recipe.id }, always: true }; return; }
 
     /* 2. nobody starves if it can be helped */
     if (hungry) {

@@ -126,7 +126,7 @@ Bare ground is a site in its own right. Each terrain carries one or more feature
 
 | Feature | Where | What it allows |
 | --- | --- | --- |
-| Dense trees | F | {{terrain.terrains[id=forest].treeTokens}} tree tokens. Felling removes one; when the last goes, the hex becomes grassland |
+| Dense trees | F | A wood of {{terrain.terrains[id=forest].treeTokens}} tree tokens. Felling removes a grown tree; the trees left standing seed saplings, and when the last goes, the hex becomes grassland. See *Woods* below |
 | Scattered trees | G | Two tree tokens |
 | Exposed stone | H, M | A quarry may be built here |
 | Fresh water | B, and any hex beside a river or lake | Draw water without a well |
@@ -140,7 +140,39 @@ Bare ground is a site in its own right. Each terrain carries one or more feature
 
 {{fig:terrain:forest,terrain:grassland,terrain:hills,terrain:marsh,terrain:desert|The letters the feature table names: F, G, H, B and D.}}
 
-Clearing a forest with an axe is a job of its own: it yields logs and flips the hex to grassland for good. There is no way to plant a forest back.
+### Woods
+
+A forest hex is a **wood**: {{terrain.terrains[id=forest].treeTokens}} tree tokens, each a grown tree on one face and a **sapling** on the other. A wood grows back by itself, as long as enough of it is left standing.
+
+- **Felling** takes one grown tree off a wood and pays its logs. A sapling is never felled.
+- **Seeding.** In the Production Tick, every wood puts one sapling, face up, on an empty place in it for every {{flora.woods.seedTrees}} grown trees still standing there. A wood never holds more than its {{terrain.terrains[id=forest].treeTokens}} tokens, grown and saplings together, and a wood with fewer than {{flora.woods.seedTrees}} grown trees seeds nothing.
+- **Growing.** A sapling turns over into a grown tree once it has stood as many Production Ticks as its climate takes, in the table below.
+- **The last tree.** Take the last token off a wood and its hex is {{flora.woods.becomes}} for good. Nothing seeds bare ground, and there is no way to plant a forest back.
+- **Clearing** a forest with an axe is a job of its own: it takes every token off one wood at once, saplings too, pays its logs, and makes the hex {{flora.woods.becomes}} for good.
+
+So a wood felled no faster than it seeds lasts the whole game, a wood felled down to one tree stands still, and a wood felled to its last tree is gone. Fell a little from several woods rather than all of one.
+
+A wood's climate is read off the latitude printed round the board at its hex, north or south alike. A mountain hex, and any place more than {{flora.montane.fromM}} m up, counts one climate colder, and one more for every {{flora.montane.stepM}} m above that.
+
+| Climate | Latitude up to | Production Ticks a sapling takes |
+| --- | --- | --- |
+| {{flora.zones[id=tropical].name}} | {{flora.zones[id=tropical].maxLat}}° | {{flora.zones[id=tropical].saplingRounds}} |
+| {{flora.zones[id=warm].name}} | {{flora.zones[id=warm].maxLat}}° | {{flora.zones[id=warm].saplingRounds}} |
+| {{flora.zones[id=temperate].name}} | {{flora.zones[id=temperate].maxLat}}° | {{flora.zones[id=temperate].saplingRounds}} |
+| {{flora.zones[id=boreal].name}} | {{flora.zones[id=boreal].maxLat}}° | {{flora.zones[id=boreal].saplingRounds}} |
+| {{flora.zones[id=polar].name}} | {{flora.zones[id=polar].maxLat}}° | No tree grows |
+
+On a board with no latitude round it, every wood is {{flora.zones[id=temperate].name}}.
+
+### Weeds
+
+Ground nobody tends grows **weeds**. A town keeps its weeds as tokens beside its town hall, from none to {{flora.weeds.max}}.
+
+- **When nobody tends it.** At the end of the round, a town whose player made no move of their own that day gains {{flora.weeds.perUntendedDay}} weed. A town that played its standing orders still gains it; somebody has to be there.
+- **When they spread.** A town that already has {{flora.weeds.spreadFrom}} or more weeds gains one more at the end of every round, whoever was at the table.
+- **Grazing.** Then every pasture the town owns takes {{flora.weeds.grazedPerPasture}} off.
+- **What they cost.** Every harvest the town reaps pays {{flora.weeds.harvestLossPerWeed}} fewer of each thing it gives for every weed, but never fewer than one.
+- **Pulling them.** *Pull Weeds* is a job of {{recipes.recipes[id=pull-weeds].effortHours}} hour that runs anywhere in the town, needs no tool, and takes {{flora.weeds.pullPerJob}} weeds off; a worker with a scythe takes twice as many. It may be written into standing orders.
 
 ## Deposits and surveys
 

@@ -89,7 +89,8 @@
       let ran = 0;
       for (const id of o.jobs) {
         const job = E.jobs(town).find((j) => j.recipe.id === id);
-        if (job && job.runnable && E.runJob(town, id)) { ran++; moves++; }
+        /* an order fells like a forester: beyond the seed trees, and never a clearing (data/flora.json woods) */
+        if (job && job.runnable && !E.forester(town, job.recipe) && E.runJob(town, id)) { ran++; moves++; }
       }
       if (!ran) break;
     }

@@ -135,6 +135,11 @@
     if (opts.rng) state.rng = opts.rng;
     if (!state.market) state.market = newMarket('home', state.rng);
     for (const t of state.tools) t.max = toolMax(t);
+    /* The town's woods and weeds (data/flora.json): one wood for every forest
+       hex in its ground, full grown, in the zone its place's latitude gives. */
+    state.zone = opts.zone || zoneAt(opts.earth ? opts.earth.lat : null);
+    state.woods = state.terrain.filter((x) => x === woodsRule().fromTerrain).map(() => newWood(state, false)).filter(Boolean);
+    state.weeds = 0;
 
     log(state, 'head', `${people.name} settle a new valley. Seed ${seed}.`);
     log(state, '', 'Press "Start round" to roll for labour.');
@@ -142,6 +147,138 @@
   }
 
   const nextUid = (s) => ++s.uid;
+
+  /* ---------------------------------------------------------------- woods and weeds */
+
+  /*
+   * THE WOODS (data/flora.json woods; Book I, What the ground offers). A wood
+   * is a forest hex's tree tokens. Each slot is a number: 0 a grown tree, n > 0
+   * a sapling with n rounds still to grow, -1 a felled tree's empty room. Every
+   * night a wood puts up one sapling for every `seedTrees` grown trees, into its
+   * empty room, and its saplings grow a round. Felling takes a grown tree, never
+   * a sapling. When the last token goes the wood is gone and its hex is
+   * grassland, for good: nothing seeds bare ground. No dice are read, so the
+   * woods never move a game's stream of dice.
+   *
+   * SIMPLIFIED: the twin has no board, so it cannot see the forest hexes round a
+   * lumber camp. It gives a town whose camp is finished `campWoods` more woods,
+   * each a full wood of its own, and felling at the camp draws on them.
+   */
+  const flora = () => D.raw.flora || {};
+  const woodsRule = () => flora().woods || { seedTrees: 2, fromTerrain: 'forest', becomes: 'grassland', campWoods: 0 };
+  const weedsRule = () => flora().weeds || null;
+  const GROWN = 0, FELLED = -1;
+
+  /** A place's zone: the first whose maxLat is not less than its distance from the equator; with no latitude, temperate. */
+  function zoneAt(lat) {
+    const zones = flora().zones || [];
+    if (lat === null || lat === undefined || !zones.length) return (zones.find((z) => z.id === 'temperate') || zones[0] || { id: 'temperate' }).id;
+    return (zones.find((z) => Math.abs(lat) <= z.maxLat) || zones[zones.length - 1]).id;
+  }
+  const zoneOf = (id) => (flora().zones || []).find((z) => z.id === id) || null;
+  /** Rounds a sapling takes to grow, in this town's zone; null where no tree grows. */
+  function saplingRounds(state) { const z = zoneOf(state.zone); return z ? z.saplingRounds : 3; }
+  function treeTokens() {
+    const t = D.byId.terrain && D.byId.terrain.get(woodsRule().fromTerrain);
+    return (t && t.treeTokens) || 6;
+  }
+  function newWood(state, camp) {
+    if (saplingRounds(state) === null) return null;
+    return { uid: nextUid(state), camp: !!camp, slots: new Array(treeTokens()).fill(GROWN) };
+  }
+  const grownIn = (w) => w.slots.filter((x) => x === GROWN).length;
+  const saplingsIn = (w) => w.slots.filter((x) => x > 0).length;
+  const tokensIn = (w) => w.slots.filter((x) => x !== FELLED).length;
+  /** Grown trees a forester would fell: those beyond each wood's seed trees. */
+  const spareTrees = (state) => (state.woods || []).reduce((n, w) => n + Math.max(0, grownIn(w) - woodsRule().seedTrees), 0);
+
+  /**
+   * Why a standing order or a computer player would not run this job, or null.
+   * They fell like a forester: only beyond the seed trees, and they never clear
+   * a wood. A player at the table may do either.
+   */
+  function forester(state, recipe) {
+    if (recipe.wood === 'fell' && !spareTrees(state)) return `every wood is down to its ${woodsRule().seedTrees} seed trees`;
+    if (recipe.wood === 'clear') return 'a forester never clears a wood';
+    return null;
+  }
+
+  /** The wood a felling takes from: the one asked for if it has a grown tree, else the one with the most. */
+  function woodFor(state, uid) {
+    const ws = (state.woods || []).filter((w) => grownIn(w) > 0);
+    return ws.find((w) => w.uid === uid) || ws.sort((a, b) => grownIn(b) - grownIn(a) || a.uid - b.uid)[0] || null;
+  }
+
+  /** A wood with no token left is gone; a wood on the town's own ground leaves grassland behind it. */
+  function loseWood(state, w) {
+    state.woods = state.woods.filter((x) => x !== w);
+    const rule = woodsRule();
+    if (!w.camp) {
+      const k = state.terrain.indexOf(rule.fromTerrain);
+      if (k >= 0) state.terrain[k] = rule.becomes;
+    }
+    log(state, 'bad', `The last tree is gone: ${w.camp ? 'a wood by the lumber camp' : "the town's wood"} is ${D.name('terrain', rule.becomes).toLowerCase()} now, and it will never grow back.`);
+  }
+
+  /** Fell one grown tree (opts.wood, opts.slot pick which; otherwise the fullest wood's first). */
+  function fell(state, opts) {
+    const w = woodFor(state, opts && opts.wood);
+    if (!w) return null;
+    let k = opts && opts.slot !== undefined && w.slots[opts.slot] === GROWN && (!opts.wood || opts.wood === w.uid) ? opts.slot : w.slots.indexOf(GROWN);
+    w.slots[k] = FELLED;
+    if (!tokensIn(w)) loseWood(state, w);
+    return { wood: w, slot: k, grown: grownIn(w), saplings: saplingsIn(w) };
+  }
+
+  /** Clear one wood on the town's own ground: every token off, saplings and all. */
+  function clearWood(state, opts) {
+    const ws = (state.woods || []).filter((w) => !w.camp);
+    const w = ws.find((x) => opts && x.uid === opts.wood) || ws.sort((a, b) => tokensIn(a) - tokensIn(b) || a.uid - b.uid)[0];
+    if (!w) return null;
+    const n = tokensIn(w);
+    w.slots.fill(FELLED);
+    loseWood(state, w);
+    return n;
+  }
+
+  /** The Production phase's part for the woods: saplings grow a round, then the grown trees seed the empty room. */
+  function woodsNight(state) {
+    const rounds = saplingRounds(state);
+    if (!state.woods || !state.woods.length || rounds === null) return;
+    let sprouted = 0, grew = 0;
+    for (const w of state.woods) {
+      for (let k = 0; k < w.slots.length; k++) if (w.slots[k] > 0) { w.slots[k] -= 1; if (w.slots[k] === GROWN) grew++; }
+      let seeds = Math.floor(grownIn(w) / woodsRule().seedTrees);
+      for (let k = 0; k < w.slots.length && seeds > 0; k++) if (w.slots[k] === FELLED) { w.slots[k] = rounds; seeds--; sprouted++; }
+    }
+    if (sprouted || grew) {
+      const g = state.woods.reduce((n, w) => n + grownIn(w), 0), sp = state.woods.reduce((n, w) => n + saplingsIn(w), 0);
+      log(state, 'good', `The woods: ${[sprouted ? `${UI.plural(sprouted, 'new sapling')}` : '', grew ? `${UI.plural(grew, 'sapling')} grown into ${grew === 1 ? 'a tree' : 'trees'}` : ''].filter(Boolean).join(', ')} (${UI.plural(g, 'tree')} and ${UI.plural(sp, 'sapling')} standing).`);
+    }
+  }
+
+  /**
+   * THE WEEDS (data/flora.json weeds; Book I, What the ground offers). At the
+   * end of the round one comes up if the town was left untended today (the
+   * table sets `untended`: its player away and made no move, or quiet); one more
+   * once there are `spreadFrom` of them, whoever is at the table; every pasture
+   * grazes some away.
+   */
+  function weedsNight(state) {
+    const W = weedsRule();
+    if (!W) return;
+    const was = state.weeds || 0;
+    let n = was;
+    if (state.untended) n += W.perUntendedDay;
+    if (was >= W.spreadFrom) n += 1;
+    n -= countBuilding(state, 'pasture') * W.grazedPerPasture;
+    n = Math.max(0, Math.min(W.max, n));
+    state.untended = false;
+    if (n === was) return;
+    state.weeds = n;
+    if (n > was) log(state, 'bad', `Weeds: ${n > was + 1 ? `${n - was} more come up` : 'one more comes up'} on the town's ground (${n}${n >= W.max ? ', as many as there can be' : ''})${was >= W.spreadFrom ? ' - they are seeding themselves now' : ''}.`);
+    else log(state, 'good', `The pasture's animals graze the weeds down to ${n}.`);
+  }
 
   /**
    * How much wear a tool has in it, and it no longer depends on its size.
@@ -365,6 +502,10 @@
       if (site.fieldSlot && !fieldSpace(state)) blockers.push('no free field slot');
       if (site.ripeCrop && !ripeCrop(state, site.ripeCrop)) blockers.push(`no ripe ${D.name('commodity', site.ripeCrop)}`);
       if (site.livestock && !has(state, site.livestock, 1)) blockers.push(`no ${D.name('commodity', site.livestock)}`);
+      /* the woods and the weeds (data/flora.json): a felling needs a grown tree, a clearing a wood on the town's own ground, a weeding weeds */
+      if (recipe.wood === 'fell' && !woodFor(state)) blockers.push((state.woods || []).length ? 'only saplings are standing: wait for them to grow' : 'no wood is left standing');
+      if (recipe.wood === 'clear' && !(state.woods || []).some((w) => !w.camp)) blockers.push('no wood on the town\'s own ground');
+      if (recipe.weeds === 'pull' && !(state.weeds > 0)) blockers.push('no weeds to pull');
 
       if (recipe.tool && !findTool(state, recipe.tool)) {
         blockers.push(state.tools.some((t) => t.id === recipe.tool) ? `${D.name('tool', recipe.tool)} is worn out` : `needs a ${D.name('tool', recipe.tool)}`);
@@ -392,7 +533,7 @@
       // be resolved automatically. Sowing looks like one — no immediate output — but
       // it is not: it puts a crop marker on a field, which the engine does track.
       const producesSomething = recipe.outputs?.length || recipe.buildPointsPerHour ||
-        recipe.rollTable || recipe.cropStage || recipe.maturationRounds;
+        recipe.rollTable || recipe.cropStage || recipe.maturationRounds || recipe.wood || recipe.weeds;
       if (!producesSomething && recipe.effect) {
         blockers.push('no automatic effect — resolve this one at the table');
       }
@@ -432,7 +573,8 @@
 
   /* --------------------------------------------------------------- actions */
 
-  function runJob(state, recipeId) {
+  /** `opts` = { wood, slot } names the tree a felling takes (the 3D world's click); without it the fullest wood's first grown tree. */
+  function runJob(state, recipeId, opts) {
     const job = jobs(state).find((j) => j.recipe.id === recipeId);
     if (!job) return fail(state, 'No such job.');
     if (!job.runnable) return fail(state, `${job.recipe.name}: ${job.blockers[0]}.`);
@@ -522,9 +664,25 @@
       return true;
     }
 
+    if (recipe.weeds === 'pull') {
+      const cleared = Math.min(state.weeds, Math.max(1, Math.floor(weedsRule().pullPerJob * multiplier)));
+      state.weeds -= cleared;
+      log(state, 'good', `${recipe.name} (${hours}h): ${UI.plural(cleared, 'weed')} pulled${state.weeds ? `, ${state.weeds} left` : ', the ground is clean'}.`);
+      return true;
+    }
+    let felled = '';
+    if (recipe.wood === 'fell') {
+      const f = fell(state, opts);
+      felled = f && (state.woods || []).includes(f.wood) ? ` - ${UI.plural(f.grown, 'tree')} and ${UI.plural(f.saplings, 'sapling')} left in that wood${f.grown < woodsRule().seedTrees ? `; under ${woodsRule().seedTrees} grown trees it puts up no saplings` : ''}` : '';
+    }
+    if (recipe.wood === 'clear') clearWood(state, opts);
+
+    /* Weeds take their share of every harvest (flora.json weeds), never all of it. */
+    const weedy = recipe.site && recipe.site.ripeCrop && state.weeds && weedsRule() ? state.weeds * weedsRule().harvestLossPerWeed : 0;
     const produced = [];
     const deliver = (o) => {
-      const qty = Math.max(1, Math.floor(o.qty * multiplier));
+      let qty = Math.max(1, Math.floor(o.qty * multiplier));
+      if (weedy) { const lost = Math.min(qty - 1, weedy); if (lost > 0) { qty -= lost; log(state, 'bad', `Weeds in the field: ${lost} ${D.name('commodity', o.commodity)} lost to them.`); } }
       produced.push(`${qty} ${D.name('commodity', o.commodity)}`);
       return qty;
     };
@@ -541,7 +699,7 @@
 
     for (const o of variant.outputs) make(state, o.commodity, deliver(o));
 
-    if (produced.length) log(state, 'good', `${recipe.name} (${hours}h) → ${produced.join(', ')}.`);
+    if (produced.length) log(state, 'good', `${recipe.name} (${hours}h) → ${produced.join(', ')}${felled}.`);
     else log(state, '', `${recipe.name} (${hours}h). ${recipe.effect || ''}`.trim());
     return true;
   }
@@ -1315,6 +1473,8 @@
       if (p.kind === 'crop' && p.roundsLeft === 0) log(state, 'good', `${D.name('commodity', p.crop)} is ripe.`);
     }
 
+    woodsNight(state);
+
     // construction
     for (const site of state.sites) site.rounds += 1;
     const done = state.sites.filter((s) => s.points >= s.need && s.rounds >= s.minRounds);
@@ -1330,6 +1490,12 @@
       /* score.json building: its V box, or its tier where it prints none - once,
          the round it is finished; a repair scores nothing a second time. */
       addPoints(state, def.victoryPoints || (def.tier || 1) * pointRow('building').perTier, 'prosperity', `${def.name} finished`);
+      /* A lumber camp reaches the forest round it (flora.json woods campWoods): once, however many camps. */
+      if (s.id === 'lumber-camp' && state.woods && !state.woods.some((w) => w.camp)) {
+        const more = Array.from({ length: woodsRule().campWoods || 0 }, () => newWood(state, true)).filter(Boolean);
+        state.woods.push(...more);
+        if (more.length) log(state, 'good', `The lumber camp reaches ${UI.plural(more.length, 'more wood')} beside the town.`);
+      }
       if (def.housing) {
         /* P-22: a bed fills at the END of the round, after the Market phase, so a
            new mouth is not fed the night its hut is finished. */
@@ -1377,6 +1543,7 @@
 
   /** The end of the round, after the Market phase: is that the last one? */
   function closeRound(state) {
+    weedsNight(state);
     /* A halt an event put on a building runs its rounds. */
     if (state.halted && state.halted.length) {
       for (const h of state.halted) h.rounds -= 1;
@@ -1601,6 +1768,7 @@
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,
+    zoneAt, spareTrees, forester, woodsOf: (state) => state.woods || [], grownIn, saplingsIn, tokensIn,
     deedsToReach, addDeeds, questDeeds, canAccept,
     drink, sober, test, thirstAfterRound, hungerAfterRound, eat,
   };

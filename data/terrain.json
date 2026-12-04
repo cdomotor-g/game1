@@ -10,7 +10,7 @@
       "features": ["trees-sparse"], "deposits": ["clay-bed", "coal-seam", "iron-deposit", "salt-dome", "oil-field", "gold-deposit"], "startTile": true,
       "mark": { "id": "tussock", "path": "M6 19c0-3.6 1-6.2 3-8.2M12 19c0-5.2 0.7-8.8 2-11.6M18 19c0-3.6-1-6.2-3-8.2" } },
     { "id": "forest", "name": "Forest", "code": "F", "family": "land", "colour": "#3f6b3a",
-      "summary": "Carries tree tokens. Fell them for logs; when the last one goes, the tile becomes grassland.",
+      "summary": "Carries tree tokens. Fell them for logs and the trees left standing seed the gaps; when the last one goes, the tile becomes grassland.",
       "moveCost": 2, "roadCostMultiplier": 2, "railCostMultiplier": 2, "buildable": true,
       "features": ["trees-dense", "game", "herbs"], "deposits": ["clay-bed", "iron-deposit", "mana-vein"], "treeTokens": 6, "startTile": true,
       "mark": { "id": "conifer", "path": "M12 21v-4.4M12 3.6 5.6 16.6h12.8z" } },
@@ -61,7 +61,7 @@
       "mark": { "id": "swell", "path": "M2 6.6q5-3.4 10 0t10 0M2 12.6q5-3.4 10 0t10 0M2 18.6q5-3.4 10 0t10 0" } }
   ],
   "features": [
-    { "id": "trees-dense", "name": "Dense Trees", "summary": "6 tree tokens. Each felling removes one." },
+    { "id": "trees-dense", "name": "Dense Trees", "summary": "A wood: a forest hex's tree tokens, each a grown tree or, turned over, a sapling. Felling takes a grown tree; the trees left standing seed saplings every round (data/flora.json woods), and when the last token goes the hex is grassland for good." },
     { "id": "trees-sparse", "name": "Scattered Trees", "summary": "2 tree tokens." },
     { "id": "stone", "name": "Exposed Stone", "summary": "A quarry may be built here." },
     { "id": "fresh-water", "name": "Fresh Water", "summary": "Draw water without a well." },

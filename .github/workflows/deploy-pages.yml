@@ -101,6 +101,12 @@ jobs:
       - name: Check the clock
         run: node tools/check-clock.mjs
 
+      # What grows (data/flora.json): woods grow back from the trees left
+      # standing and never from bare ground, weeds come up on a town left alone,
+      # and every corner of the Earth a town can stand on has plants of its own.
+      - name: Check the woods and the weeds
+        run: node tools/check-flora.mjs
+
       # The 3D world's games: a game kept by docs/world/ replays to its recorded
       # end, and computer players (docs/js/bots.js) play a whole game through the table.
       - name: Check the 3D world's games and computer players

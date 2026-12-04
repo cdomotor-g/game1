@@ -76,7 +76,10 @@
            have quietly not shown a job. */
         (s.terrain && s.terrain.length) || (s.orTerrain && s.orTerrain.length) ||
         s.waterside || s.orWaterside ? (FIELD_OF[r.category] || 'field-gathering') :
-        s.constructionSite ? 'field-works' : null);
+        s.constructionSite ? 'field-works' :
+        /* No site at all is the plainest case of needing no building: the job
+           runs anywhere in the town. Pulling weeds was the first. */
+        !r.site ? (FIELD_OF[r.category] || 'field-gathering') : null);
     }
 
     /* Where a commodity comes from: the home of the first recipe that puts it

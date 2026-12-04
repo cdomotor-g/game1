@@ -69,7 +69,7 @@
       "craft": { "inputs": [{ "commodity": "pig-iron", "qty": 1 }, { "commodity": "lumber", "qty": 1 }], "effortHours": 3 },
       "baseValue": 30, "baseWear": 9, "sizes": ["small", "medium", "large"], "optional": true,
       "story": "Set the nibs to the man, never the man to the snaith. A harvest is won in the fitting and lost in the sharpening.",
-      "enables": ["harvest-grain", "harvest-flax", "harvest-hops", "harvest-vegetables", "harvest-cotton"],
+      "enables": ["harvest-grain", "harvest-flax", "harvest-hops", "harvest-vegetables", "harvest-cotton", "pull-weeds"],
       "optionalNote": "Harvesting is possible bare-handed; a scythe doubles the yield."
     },
     {

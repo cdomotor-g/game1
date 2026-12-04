@@ -90,7 +90,7 @@ const textsOf = (x) => [x.name, x.title, x.text, x.means, ...(x.body || [])].fil
   const targets = [...TUT.steps, ...TUT.callouts].filter((x) => x.target && x.target.dom);
   const badDom = targets.filter((x) => !onPage(x.target.dom)).map((x) => `${x.id}: ${x.target.dom}`);
   check('every box a step or call-out points at is on the page', badDom.length === 0, badDom.join('; '));
-  const kinds = ['building', 'site', 'crop', 'stall', 'road'];
+  const kinds = ['building', 'site', 'crop', 'stall', 'road', 'tree', 'weeds'];
   const badWorld = [...TUT.steps, ...TUT.callouts].filter((x) => x.target && x.target.world && !kinds.includes(x.target.world.kind)).map((x) => x.id);
   check('every thing in the world a step points at is a kind the world stands up', badWorld.length === 0, badWorld.join(', '));
   const asked = new Set([...page.matchAll(/data-tip="([\w-]+)"/g)].map((m) => m[1]));

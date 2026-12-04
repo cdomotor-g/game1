@@ -34,6 +34,14 @@
  * (BuildingForm.interior, kit buildingModel.interior). Walk back out through
  * the door to leave. The inside is a view like any other - the rules do not
  * know you went in, and the building is used from inside as from outside.
+ *
+ * THINGS GROW. The land round a place grows the real plants of that part of
+ * the Earth (data/flora.json, drawn by docs/js/flora.js): its trees on the
+ * forest the satellite saw, its scrub, its reeds and its weeds. A town's own
+ * wood stands just past its plot, one grove for every tree token the rules
+ * count - grown, a sapling coming up, or stumps - and walking up to a grove
+ * fells that very tree. Its weeds stand on its plot, one patch for every weed.
+ * Every plant leans and sways with the weather's wind.
  */
 (function (global) {
   'use strict';
@@ -459,6 +467,9 @@
     const stage = new THREE.Group();
     scene.add(stage);
     let picks = [];
+    /* every plant on the stage sways on these (docs/js/flora.js) */
+    const FLR = global.Flora || null, floraU = FLR ? FLR.swayUniforms(THREE) : null;
+    const windDir = (() => { const a = ((W().weather || {}).wind || { directionDeg: 0 }).directionDeg * Math.PI / 180; return new THREE.Vector2(Math.sin(a), Math.cos(a)); })();
 
     const R = w.hexRadius;
     const me = () => t.seats[seat];
@@ -669,6 +680,96 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         : { color: colour, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     }
 
+    /* ---- what grows (data/flora.json, docs/js/flora.js) */
+    const FK = () => D.raw.components.world.flora;
+    /** Where the place on view is on the Earth, for picking its plants: its latitude and longitude, or the middle of nowhere in particular. */
+    const whereHere = () => earthOf(at) || { lat: null, lon: null };
+    /** The ground cover at a point: the satellite's, or on the flat hexes the cover of that hex's terrain (ground.json boardCover). */
+    function coverHere(x, z) {
+      if (ground) return (ground.covers[ground.coverAt(x, z)] || {}).id;
+      const host = middle() !== undefined ? t.seats[middle()].town : town();
+      const around = [...host.terrain, ...host.waters], bc = groundSpec().boardCover || {};
+      let k = null, best = Math.hypot(x, z);
+      for (let n = 0; n < 6; n++) { const c = centreOf(n), d = Math.hypot(x - c.x, z - c.z); if (d < best) { best = d; k = n; } }
+      if (best > R) return null;
+      const tid = k === null ? host.terrain[0] : around[k % around.length];
+      const tr = (D.raw.terrain.terrains || []).find((x2) => x2.id === tid);
+      return tr ? bc[tr.code] : null;
+    }
+    /** A real height in metres at a stage point, for the montane zones; 0 on the flat hexes. */
+    const realHeightHere = (x, z) => (ground ? (H(x, z) * groundSpec().stage.realMetresPerStageMetre) / groundSpec().stage.verticalExaggeration + ground.base : 0);
+    const plotCentres = () => [centreOf(null), ...besideYou().map((_, k) => centreOf(k + 1))];
+    const floraMeshes = new Map();
+    /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
+    function wildPlants() {
+      if (!FLR) return null;
+      const key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}`;
+      if (floraMeshes.has(key)) return floraMeshes.get(key);
+      const k = FK(), plots = plotCentres();
+      const list = FLR.scatter({
+        where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
+        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
+          Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
+      }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
+      const g = FLR.plant(THREE, list, floraU);
+      g.userData.count = list.length;
+      floraMeshes.set(key, g);
+      return g;
+    }
+    /**
+     * A town's own wood and weeds, read off the rules: one grove for every tree
+     * token (grown, a sapling coming up, or stumps), and one patch for every
+     * weed. Your own can be walked up to: a grove is felled, a patch pulled.
+     */
+    function townPlants(i, c, usable) {
+      if (!FLR) return;
+      const tw = t.seats[i].town, k = FK(), gv = k.grove, where = whereHere(), items = [];
+      const out = Math.hypot(c.x, c.z) < 1 ? roadAngle + Math.PI : Math.atan2(c.z, c.x);
+      const rounds = (((D.raw.flora.zones || []).find((z) => z.id === tw.zone)) || {}).saplingRounds || 3;
+      const proxy = (x, z, r, data) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 3.2, 8), new THREE.MeshBasicMaterial({ visible: false }));
+        m.position.set(x, H(x, z) + 1.6, z); m.userData = usable ? data : { kind: 'theirs', seat: i, label: data.label };
+        stage.add(m); picks.push(m);
+      };
+      const woods = tw.woods || [], own = woods.filter((w) => !w.camp), camp = woods.filter((w) => w.camp);
+      const lay = (w, radius, centre, span) => {
+        const n = w.slots.length;
+        w.slots.forEach((st, slot) => {
+          const a = centre + span * ((slot + 0.5) / n - 0.5), cx = c.x + Math.cos(a) * radius * R, cz = c.z + Math.sin(a) * radius * R;
+          let first = null;
+          for (let j = 0; j < gv.trees; j++) {
+            const ja = (j / gv.trees) * Math.PI * 2 + slot, jr = j ? gv.spread : gv.spread * 0.25;
+            const x = cx + Math.cos(ja) * jr * 0.6, z = cz + Math.sin(ja) * jr * 0.6;
+            const sp = FLR.pick(where, 'forest', 'tree', FLR.hash(cx, cz, j + 11));
+            if (!sp) continue;
+            if (!first) first = sp;
+            const grow = st === 0 ? 1 : st > 0 ? k.sapling.from + (k.sapling.to - k.sapling.from) * (1 - st / rounds) : 0;
+            items.push({ sp, x, y: H(x, z) - 0.05, z, h: FLR.stageHeight(sp) * (0.85 + 0.3 * FLR.hash(x, z, 3)), turn: FLR.hash(x, z, 4) * 6.28, shade: (FLR.hash(x, z, 5) - 0.5) * 0.1, grow, stump: st < 0 });
+          }
+          const what = st === 0 ? 'a grown tree' : st > 0 ? `a sapling, ${st} round${st === 1 ? '' : 's'} to grow` : 'a felled tree';
+          proxy(cx, cz, gv.spread, { kind: 'tree', seat: i, wood: w.uid, slot, state: st, species: first && first.name, learn: first && first.learn, label: `${t.seats[i].name === me().name ? 'Your' : `${t.seats[i].name}'s`} wood: ${what}` });
+        });
+      };
+      const span = (gv.arcDeg * Math.PI) / 180;
+      own.forEach((w, n) => lay(w, gv.radius + n * 0.22, out, span));
+      camp.forEach((w, n) => lay(w, gv.campRadius, out + (n % 2 ? -1 : 1) * span * (0.75 + 0.5 * Math.floor(n / 2)), span * 0.8));
+      /* the weeds: a patch for each, between the buildings and the sites */
+      const wk = k.weeds;
+      for (let n = 0; n < (tw.weeds || 0); n++) {
+        const a = roadAngle + 0.6 + n * 2.39996, r = R * (wk.ring[0] + (wk.ring[1] - wk.ring[0]) * FLR.hash(n, i, 9));
+        const px = c.x + Math.cos(a) * r, pz = c.z + Math.sin(a) * r;
+        for (let j = 0; j < wk.tufts; j++) {
+          const ja = j * 2.4 + n, jr = wk.spread * Math.sqrt((j + 0.5) / wk.tufts);
+          const x = px + Math.cos(ja) * jr, z = pz + Math.sin(ja) * jr;
+          const sp = FLR.pick(where, 'meadow', 'weed', FLR.hash(x, z, 13));
+          if (sp) items.push({ sp, x, y: H(x, z) - 0.02, z, h: FLR.stageHeight(sp) * (0.8 + 0.4 * FLR.hash(x, z, 14)), turn: ja, shade: 0 });
+        }
+        const one = FLR.pick(where, 'meadow', 'weed', FLR.hash(px, pz, 13));
+        proxy(px, pz, wk.spread, { kind: 'weeds', seat: i, species: one && one.name, learn: one && one.learn, label: `${UI.plural(tw.weeds, 'weed')} on the town's ground` });
+      }
+      if (items.length) stage.add(FLR.plant(THREE, items, floraU));
+    }
+
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
     let spots = new Map();
 
@@ -700,6 +801,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* the crops, close in */
       const crops = tw.pending.filter((p) => p.kind === 'crop');
       crops.forEach((x, n) => place({ kind: 'crop', id: x.crop, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, ringAt(c, w.ring.crops, n, crops.length, 0.6), { kind: 'crop', id: x.crop }));
+      /* the town's own wood and weeds, as the rules count them */
+      townPlants(i, c, usable);
     }
 
     /**
@@ -784,6 +887,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           }
         }
       }
+      /* what the land grows round the place */
+      const wild = wildPlants();
+      if (wild) stage.add(wild);
       /* the road, out past the stall, across the next hex and into the haze */
       const len = R * (1 + w.trader.roadReach + 1);
       stage.add(drape(w.road.width, R * 0.1, -len, w.road.colour, w.road.surface));
@@ -1104,6 +1210,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (sc !== sceneKey) { sceneKey = sc; dome.setScene(sc); }
       dome.update(dt, { camera, ground: H, inside: !!inside, fog: scene.fog });
       if (sound) sound.update(dt, dome, !!inside);
+      /* the plants lean with the wind and sway, harder under cloud and hardest in rain */
+      if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);
       scene.fog.far = R * w.fog.far * dome.fogScale;
@@ -1125,6 +1233,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
+      plants: () => { let n = 0; stage.traverse((o) => { if (o.isInstancedMesh) n += o.count; }); return n; },
       weather: () => ({ pick: preview ? `card:${preview}` : dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain, scene: dome.scene(),
         cards: (D.raw.events.cards || []).filter((c) => c.scene).map((c) => ({ scene: c.scene, name: c.name })), sound: sound ? sound.on() : false }),
       setWeather, setWeatherSound, sky3: () => dome,

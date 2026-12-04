@@ -1320,6 +1320,47 @@
       "grey": "#8C969C", "greyAmount": 0.8, "stormDarken": 0.3,
       "clouds": { "scale": 1.6, "heightScale": 0.1, "softness": 0.2, "windSpeed": 0.012, "cirrus": 0.35, "$note": "scale is how big a cloud is (smaller is bigger clouds); heightScale flattens the layer toward the horizon; windSpeed is in layer units a second and grows with rain." }
     },
+    "flora": {
+      "$note": "How a plant is DRAWN in the 3D world (docs/js/flora.js); what one is, and where it grows, is data/flora.json. A plant is a low-poly solid of unit height in one of a closed list of forms, scaled to its species' heightM times heightScale (the stage stands buildings at life size on land shrunk twelve times, so a tree is shrunk part of the way, between the two) and kept between minHeight and maxHeight. Its trunk is the bark wash - the hills terrain's colour toned by barkTone, then the species' own bark tone - and its leaves are the forest wash pulled toward the species' ink, so no plant owns a colour. Nothing here names a species.",
+      "heightScale": 0.3,
+      "minHeight": 0.3,
+      "maxHeight": 13,
+      "barkWash": "hills",
+      "barkTone": -0.5,
+      "jitter": { "height": 0.22, "colour": 0.07 },
+      "reach": 210,
+      "spacing": { "forest": 4.6, "scrub": 6.5, "marsh": 11, "meadow": 24, "dry-grass": 28, "sand": 40, "rock": 26, "snow": 55 },
+      "mix": {
+        "forest": { "tree": 0.86, "shrub": 0.14 },
+        "scrub": { "tree": 0.22, "shrub": 0.78 },
+        "marsh": { "tree": 0.45, "shrub": 0.3, "weed": 0.25 },
+        "meadow": { "tree": 0.3, "shrub": 0.3, "weed": 0.4 },
+        "dry-grass": { "tree": 0.25, "shrub": 0.4, "weed": 0.35 },
+        "sand": { "tree": 0.35, "shrub": 0.45, "weed": 0.2 },
+        "rock": { "tree": 0.3, "shrub": 0.6, "weed": 0.1 },
+        "snow": { "shrub": 0.7, "weed": 0.3 }
+      },
+      "count": { "low": 600, "normal": 2400, "high": 6000 },
+      "keepClear": { "plot": 1.12, "road": 5 },
+      "grove": { "trees": 3, "spread": 2.8, "radius": 1.02, "campRadius": 1.32, "arcDeg": 120, "$note": "A town's own wood stands just outside its plot, on the side away from the middle of the place: one GROVE for each tree token, `trees` trees `spread` metres apart, the slots spaced over arcDeg degrees at `radius` hex radii out (a lumber camp's woods at campRadius, either side). A grown token is its grove grown; a sapling, its grove young, growing a step each round; a felled token, its grove's stumps. Walk up to a grove and it can be felled - the token the rules fell." },
+      "sapling": { "from": 0.16, "to": 0.62 },
+      "stump": { "height": 0.5, "radius": 0.32 },
+      "weeds": { "tufts": 7, "spread": 1.6, "ring": [0.62, 0.95], "$note": "A town's weeds stand on its plot, one patch of `tufts` weeds `spread` metres across for every weed the rules count, at fractions `ring` of the hex radius between the buildings and the sites." },
+      "sway": { "speed": 1.4, "amount": 0.045, "overcast": 0.8, "rain": 2.2, "$note": "Plants lean with the wind (weather.wind.directionDeg) and sway with it, the top most and the root not at all; harder under cloud and hardest in rain. A plant's swing is `amount` of its height." },
+      "forms": {
+        "cone":     { "trunk": [0.32, 0.04], "crown": { "shape": "tiers", "from": 0.14, "to": 1, "width": 0.36, "tiers": 3 } },
+        "pine":     { "trunk": [0.74, 0.04], "crown": { "shape": "cloud", "from": 0.6, "to": 1, "width": 0.3 } },
+        "round":    { "trunk": [0.48, 0.055], "crown": { "shape": "ball", "from": 0.32, "to": 1, "width": 0.4 } },
+        "umbrella": { "trunk": [0.82, 0.05], "crown": { "shape": "disc", "from": 0.74, "to": 1, "width": 0.52 } },
+        "column":   { "trunk": [0.12, 0.04], "crown": { "shape": "spindle", "from": 0.06, "to": 1, "width": 0.13 } },
+        "palm":     { "trunk": [0.92, 0.032], "crown": { "shape": "fronds", "from": 0.86, "to": 1, "width": 0.42, "fronds": 8 } },
+        "weeping":  { "trunk": [0.55, 0.04], "crown": { "shape": "skirt", "from": 0.22, "to": 1, "width": 0.34 } },
+        "bottle":   { "trunk": [0.72, 0.16], "crown": { "shape": "ball", "from": 0.62, "to": 1, "width": 0.42 } },
+        "fern":     { "trunk": [0.7, 0.05], "crown": { "shape": "fronds", "from": 0.66, "to": 1, "width": 0.5, "fronds": 11 } },
+        "shrub":    { "trunk": [0.12, 0.05], "crown": { "shape": "dome", "from": 0, "to": 1, "width": 0.65 } },
+        "tuft":     { "trunk": [0, 0], "crown": { "shape": "blades", "from": 0, "to": 1, "width": 0.4, "blades": 6 } }
+      }
+    },
     "weather": {
       "$note": "A climate is read off the place's latitude (data/places.json earth, or a harbour's own): the first band whose maxLat is not less than its distance from the equator. `cover` is the range of cloud a spell can have, `rain` the chance that a spell is wet, `spell` how many seconds a spell lasts; `snow` the share of wet spells that fall as snow, `thunder` the share that thunder, `mist` and `dust` the chance a dry spell is misty or dusty, `frost` the chance a clear night frosts, `aurora` how often the far-north lights show. A spell is a target the sky eases to, so cloud builds before rain and thins after it. Nothing here is a rule of the game: the weather that IS a rule is an event card, and a card names the scene it shows by `scene` (data/events.json), drawn from `scenes` here.",
       "climates": [

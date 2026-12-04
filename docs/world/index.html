@@ -67,6 +67,7 @@
 <script src="../js/surfaces.js"></script>
 <script src="../js/sky.js"></script>
 <script src="../js/weathersound.js"></script>
+<script src="../js/flora.js"></script>
 <script src="ground/index.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/wildlife.js"></script>
@@ -323,6 +324,9 @@
     $('stock').innerHTML = `<b data-tip="stock">Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
       `<br><b${held < need ? ' class="bad"' : ''}>Food</b> ${held}, the town eats ${need} tonight${need ? ` (${nights === 0 ? 'not enough' : `enough for ${nights} night${nights === 1 ? '' : 's'}`})` : ''}` +
       (crops.length ? `<br><b>Fields:</b> ${crops.join('; ')}` : '') +
+      /* the woods and the weeds (data/flora.json): what is left to fell, and what is choking the fields */
+      ((tw.woods || []).length ? `<br><b data-tip="woods">Woods:</b> ${tw.woods.map((w) => `${E.grownIn(w)} grown${E.saplingsIn(w) ? `, ${E.saplingsIn(w)} saplings` : ''}${E.grownIn(w) < D.raw.flora.woods.seedTrees ? ' (too few to seed)' : ''}`).join('; ')}` : '<br><b data-tip="woods">Woods:</b> none left') +
+      (tw.weeds ? `<br><b data-tip="weeds"${tw.weeds >= D.raw.flora.weeds.spreadFrom ? ' class="bad"' : ''}>Weeds:</b> ${tw.weeds}${tw.weeds >= D.raw.flora.weeds.spreadFrom ? ' - spreading; pull them' : ''}` : '') +
       `<br><b>Tools:</b> ${tw.tools.map((x) => `${esc(D.name('tool', x.id))} ${x.wear}/${x.max}`).join(', ') || 'none - buy one at your market'}` +
       (tw.event ? `<br><b>Today's card:</b> ${esc(tw.event.name)} - ${esc(tw.event.text)}` : '') +
       (tr ? `<br><b>Your trader:</b> ${trText}` : '') +
@@ -418,6 +422,27 @@
         const pick = sale ? `<br><span class="key">Which goods, up to ${sale.qty} units (choose none and the dearest that are not food go):</span>` + Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `<br><label>${esc(D.name('commodity', id))} <input type="number" min="0" max="${n}" value="0" style="width:3.5em" data-sale="${c.id}" data-id="${esc(id)}"> of ${n}</label>`).join('') : '';
         return `<div class="row"><span><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span>${what.map((x) => `<br>${esc(x)}`).join('')}${soft.map((x) => `<br><span class="key">${esc(x)}</span>`).join('')}${pick}</span><span>${br.map((b, n) => `<button data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</span></div>`;
       }).join('');
+    } else if (what.kind === 'tree') {
+      /* a grove of your wood: one tree token as the rules count it (data/flora.json woods, Law: What the ground offers) */
+      const F = D.raw.flora, seeds = F.woods.seedTrees, w = (tw.woods || []).find((x) => x.uid === what.wood), st = w ? w.slots[what.slot] : null;
+      if (!w) { html += `<h2>Grassland</h2><p>The wood that stood here was felled to its last tree. Nothing seeds bare ground: it will never grow back.</p>`; }
+      else {
+        const g = E.grownIn(w), sp = E.saplingsIn(w), gone = w.slots.length - E.tokensIn(w), fell = E.jobs(tw).find((j) => j.recipe.id === 'fell-timber');
+        const zone = (F.zones.find((z) => z.id === tw.zone) || {});
+        html += `<h2>${esc(what.species || 'A tree')}${st === 0 ? '' : st > 0 ? ' (a sapling)' : ' (a stump)'}</h2>` + (what.learn ? `<p class="key">${esc(what.learn)}</p>` : '') +
+          `<p data-tip="woods"><b>This wood:</b> ${UI.plural(g, 'grown tree')}, ${UI.plural(sp, 'sapling')}, ${gone} felled. Every night it puts up one sapling for every ${seeds} grown trees, into the room felled; a sapling grows into a tree in ${zone.saplingRounds || '?'} rounds here (${esc(zone.name || tw.zone || '')} zone).</p>`;
+        if (st === 0) {
+          const last = E.tokensIn(w) === 1, thin = !last && g <= seeds;
+          html += (last ? `<p class="bad"><b>This is the last tree.</b> Fell it and the wood is gone: the ground turns to grassland and nothing will ever seed it again.</p>` : thin ? `<p class="bad">Fell this and fewer than ${seeds} grown trees are left: the wood stops putting up saplings until its young ones grow.</p>` : `<p>The wood can spare it: ${g - 1} grown trees will still seed the gap.</p>`) +
+            `<div class="row"><span>${esc(fell.recipe.name)} <span class="key">${fell.hours}h, ${fell.variant.outputs.map((o) => `${o.qty} ${esc(D.name('commodity', o.commodity))}`).join(', ')}</span>${fell.runnable ? '' : `<br><span class="why">${esc(fell.blockers[0])}</span>`}</span><button data-fell="1" ${fell.runnable ? '' : 'disabled'}>Fell this tree</button></div>`;
+        } else if (st > 0) html += `<p>A sapling, ${UI.plural(st, 'round')} from grown. A sapling is never felled.</p>`;
+        else html += `<p>A stump. A sapling comes up here on a night the wood has grown trees to spare the seed.</p>`;
+      }
+    } else if (what.kind === 'weeds') {
+      const W = D.raw.flora.weeds, pull = E.jobs(tw).find((j) => j.recipe.id === 'pull-weeds');
+      html += `<h2>${esc(what.species || 'Weeds')}</h2>` + (what.learn ? `<p class="key">${esc(what.learn)}</p>` : '') +
+        `<p data-tip="weeds"><b>${UI.plural(tw.weeds || 0, 'weed')}</b> on your ground, at most ${W.max}. Every harvest gives ${W.harvestLossPerWeed} less for each weed. One comes up on any day the town is left alone; once there are ${W.spreadFrom} they seed themselves, one more a night whoever is here. A pasture grazes ${W.grazedPerPasture} a night, and Pull Weeds can go in your standing orders.</p>` +
+        jobRow(pull);
     } else if (what.kind === 'theirs') {
       const o = t.seats[what.seat], ot = o.town;
       html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's fixed strategy (feed everyone, then build, then produce), through the same table you do.</p>` +
@@ -486,6 +511,7 @@
     p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
+    p.querySelectorAll('[data-fell]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: 'fell-timber', wood: what.wood, slot: what.slot }); });
     p.querySelectorAll('[data-found]').forEach((b) => { b.onclick = () => act({ kind: 'found', id: b.dataset.found }); });
     p.querySelectorAll('[data-work]').forEach((b) => { b.onclick = () => act({ kind: 'work', site: what.uid, hours: b.dataset.work === 'all' ? E.remainingEffort(tw) : 1 }); });
     p.querySelectorAll('[data-buy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.buy, qty: 1 }); });
@@ -721,7 +747,7 @@
   $('stock').onclick = () => $('stock').classList.toggle('open');
   Looks.stick($('pad'), () => view && view.you.pad);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
+  const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();

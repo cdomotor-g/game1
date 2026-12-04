@@ -99,6 +99,8 @@
     traderThere: (c) => !!(c.tw.trader && c.tw.trader.at && c.tw.trader.at !== c.s.place),
     sandLow: (c) => c.glass !== null && c.glass !== undefined && c.glass > 0 && c.glass < 0.2 && !c.dayOver,
     away: (c) => !!c.s.away,
+    weedsThick: (c) => (c.tw.weeds || 0) >= c.D.raw.flora.weeds.spreadFrom,
+    woodThin: (c) => (c.tw.woods || []).some((w) => c.E.tokensIn(w) > 0 && c.E.grownIn(w) < c.D.raw.flora.woods.seedTrees && c.E.saplingsIn(w) === 0),
     lastRound: (c) => c.t.phase === 'actions' && c.t.round === c.D.rules.victory.gameLengthRounds,
   };
 
@@ -304,7 +306,7 @@
       }
       return best;
     }
-    const NAMES = { building: (w) => (w.id ? D.name('building', w.id) : 'a building'), site: () => 'your site', stall: () => 'the market stall', road: () => 'the signpost', crop: () => 'your crop' };
+    const NAMES = { building: (w) => (w.id ? D.name('building', w.id) : 'a building'), site: () => 'your site', stall: () => 'the market stall', road: () => 'the signpost', crop: () => 'your crop', weeds: () => 'your weeds', tree: () => 'your wood' };
     function placeMark(node, want) {
       const v = page.view();
       const hit = want && v && !v.inside() && worldThing(want);

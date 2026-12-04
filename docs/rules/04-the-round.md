@@ -90,7 +90,7 @@ In a game played over days you need not come to the table every day. Leave **sta
 
 You write every number in them. On a day you make no move, your town keeps its hours until **dusk**, and then plays its orders — buy, work, sell, in that order — through the same rules as any move. Come back before dusk and the hours are yours to spend. At a table, dusk is when every player present has finished or the sand runs out; in a game whose day is a calendar day, it is the end of the day. Whatever the night brings, a town on orders takes: cards, spoil, hunger and unrest hit it exactly as they hit a town played by hand. Writing or changing your orders is not a move for dusk; it is one for the safety net.
 
-**The safety net.** A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, ticks nothing, eats nothing, spoils nothing and pays nothing. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. If every town is quiet, no day turns. Days missed while nobody was looking are played one at a time, every town together, before anybody moves.
+**The safety net.** A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, ticks nothing, eats nothing, spoils nothing and pays nothing. Only its weeds still grow. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. If every town is quiet, no day turns. Days missed while nobody was looking are played one at a time, every town together, before anybody moves.
 
 ## 4. Production Tick
 
@@ -102,6 +102,7 @@ Nothing is chosen in this phase. Every progress track on the table advances one 
 - **Crops.** Every growing crop advances one step on its growth track. A crop at the end of its track is ripe; harvesting it is a job, next round. [Commodities, recipes and buildings](06-the-economy.md)
 - **Maturing goods.** Wine in the barrel, livestock breeding in the pasture — anything a recipe says takes rounds — comes one round closer, and what has waited its full time is ready. [Commodities, recipes and buildings](06-the-economy.md)
 - **Transport.** Cargo in transit advances along its route on its mode's pace. [The map and travel](08-the-map-and-travel.md)
+- **Woods.** Every sapling that has stood its time turns over into a grown tree, and then every wood seeds saplings from the grown trees standing in it. [Commodities, recipes and buildings](06-the-economy.md)
 
 ## 5. Feeding
 
@@ -143,6 +144,7 @@ The swing ruler, the four kinds of good, the spread, and every commodity's row o
 
 When the Market phase is done, before the next round's cards come out:
 
+- Weeds come up on every town whose player made no move of their own today, and spread on any town already thick with them; pastures graze some off. [Commodities, recipes and buildings](06-the-economy.md)
 - Unspent hours are gone.
 - Mana gained this round with nowhere to hold it blows away. [Mana, talismans, spells and potions](13-magic.md)
 - The new first player opens the next round's Events phase.

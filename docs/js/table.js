@@ -108,7 +108,7 @@
       const place = s.place || places[0].id;
       if (!t.markets[place]) throw new Error(`no such place: ${place}`);
       const pdef = places.find((x) => x.id === place);
-      const town = E.newGame({ peopleId: s.peopleId || 'human', seed, rng, market: t.markets[place], ground: pdef && pdef.ground });
+      const town = E.newGame({ peopleId: s.peopleId || 'human', seed, rng, market: t.markets[place], ground: pdef && pdef.ground, earth: pdef && pdef.earth });
       town.place = place;
       town.trader = null;
       town.vehicles = [];
@@ -449,7 +449,7 @@
    * log gained, which is the whole of what happened.
    *
    * action.kind is one of:
-   *   job {id}            run a recipe
+   *   job {id, wood, slot}  run a recipe; a felling may name the wood and the tree (data/flora.json woods)
    *   found {id}          found a building site, paying its materials
    *   work {site, hours}  put hours into a site (site is its uid)
    *   buy / sell {id, qty} trade with the board at this town's market; with
@@ -490,7 +490,7 @@
     const before = town.log.length;
     let ok = false;
     switch (action.kind) {
-      case 'job': ok = E.runJob(town, action.id); break;
+      case 'job': ok = E.runJob(town, action.id, action.wood !== undefined ? { wood: action.wood, slot: action.slot } : undefined); break;
       case 'hunt': ok = hunt(t, i, action); break;
       case 'found': ok = E.foundSite(town, action.id); break;
       case 'work': ok = E.workSite(town, Number(action.site), Number(action.hours) || 1); break;
@@ -925,7 +925,8 @@
       E.rollMarket(roller);
       for (const l of roller.log) note(t, l.text);
     }
-    for (const s of t.seats) E.closeRound(s.town);
+    /* Weeds come up on a town nobody tended today (data/flora.json weeds): away with no move made, or quiet. */
+    for (const s of t.seats) { s.town.untended = !!(s.quiet || (s.away && !s.live)); E.closeRound(s.town); }
     for (const place of Object.keys(t.markets)) {
       for (const sh of E.ageMarket(t.markets[place])) note(t, `A shove on the market at ${place} has run its rounds and comes back.`);
     }

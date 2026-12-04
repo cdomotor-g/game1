@@ -257,6 +257,13 @@ window.GAME_DATA = {
         "summary": "The wild animals: three quarry and one kept-wild kind per region of the Mediterranean board, each counted at a place from its real density, and the fair take a hunt keeps - the breeding stock, regrowth, and kinds never hunted. Played by the twin (Table.wild) and drawn in the 3D world (docs/js/wildlife.js); a proposal for the printed game (P-40)."
       },
       {
+        "key": "flora",
+        "file": "flora.json",
+        "collection": "species",
+        "idField": "id",
+        "summary": "What grows: the trees, shrubs and weeds of the real Earth by realm, zone and ground cover, and the two rules that make them matter - a wood grows back from the trees left standing in it, and weeds come up on a town that is left alone."
+      },
+      {
         "key": "tutorial",
         "file": "tutorial.json",
         "collection": "steps",
@@ -782,6 +789,26 @@ window.GAME_DATA = {
           "from": "recordsheet",
           "path": "boxes[].track",
           "to": "playerboard"
+        },
+        {
+          "from": "flora",
+          "path": "species[].covers[]",
+          "to": "ground"
+        },
+        {
+          "from": "flora",
+          "path": "species[].zones[]",
+          "to": "flora.zones"
+        },
+        {
+          "from": "flora",
+          "path": "species[].realms[]",
+          "to": "flora.realms"
+        },
+        {
+          "from": "flora",
+          "path": "species[].kind",
+          "to": "flora.kinds"
         }
       ]
     }
@@ -2889,7 +2916,8 @@ window.GAME_DATA = {
           "harvest-flax",
           "harvest-hops",
           "harvest-vegetables",
-          "harvest-cotton"
+          "harvest-cotton",
+          "pull-weeds"
         ],
         "optionalNote": "Harvesting is possible bare-handed; a scythe doubles the yield."
       },
@@ -7658,7 +7686,8 @@ window.GAME_DATA = {
             "qty": 2
           }
         ],
-        "notes": "Remove one tree token from the tile. A forest tile with no tree tokens left becomes grassland."
+        "wood": "fell",
+        "notes": "Takes one grown tree from a wood (data/flora.json woods): never a sapling. Fell the last token in a wood and the hex is grassland for good. A wood left with grown trees standing in it seeds saplings every round and grows back."
       },
       {
         "id": "clear-forest",
@@ -7678,7 +7707,22 @@ window.GAME_DATA = {
             "qty": 3
           }
         ],
-        "effect": "Flip the forest tile to grassland. Permanent - and there is no way to plant a forest back."
+        "wood": "clear",
+        "effect": "Takes every tree token off one wood, saplings and all, and flips its hex to grassland. Permanent - and there is no way to plant a forest back."
+      },
+      {
+        "id": "pull-weeds",
+        "name": "Pull Weeds",
+        "category": "works",
+        "toolBonus": {
+          "tool": "scythe",
+          "outputMultiplier": 2
+        },
+        "effortHours": 1,
+        "inputs": [],
+        "outputs": [],
+        "weeds": "pull",
+        "effect": "Clears weeds off the town's ground (data/flora.json weeds pullPerJob), twice as many with a scythe. Runs anywhere in the town, and may be written into standing orders."
       },
       {
         "id": "quarry-stone",
@@ -9776,7 +9820,7 @@ window.GAME_DATA = {
         "code": "F",
         "family": "land",
         "colour": "#3f6b3a",
-        "summary": "Carries tree tokens. Fell them for logs; when the last one goes, the tile becomes grassland.",
+        "summary": "Carries tree tokens. Fell them for logs and the trees left standing seed the gaps; when the last one goes, the tile becomes grassland.",
         "moveCost": 2,
         "roadCostMultiplier": 2,
         "railCostMultiplier": 2,
@@ -10046,7 +10090,7 @@ window.GAME_DATA = {
       {
         "id": "trees-dense",
         "name": "Dense Trees",
-        "summary": "6 tree tokens. Each felling removes one."
+        "summary": "A wood: a forest hex's tree tokens, each a grown tree or, turned over, a sapling. Felling takes a grown tree; the trees left standing seed saplings every round (data/flora.json woods), and when the last token goes the hex is grassland for good."
       },
       {
         "id": "trees-sparse",
@@ -21267,6 +21311,247 @@ window.GAME_DATA = {
           "$note": "scale is how big a cloud is (smaller is bigger clouds); heightScale flattens the layer toward the horizon; windSpeed is in layer units a second and grows with rain."
         }
       },
+      "flora": {
+        "$note": "How a plant is DRAWN in the 3D world (docs/js/flora.js); what one is, and where it grows, is data/flora.json. A plant is a low-poly solid of unit height in one of a closed list of forms, scaled to its species' heightM times heightScale (the stage stands buildings at life size on land shrunk twelve times, so a tree is shrunk part of the way, between the two) and kept between minHeight and maxHeight. Its trunk is the bark wash - the hills terrain's colour toned by barkTone, then the species' own bark tone - and its leaves are the forest wash pulled toward the species' ink, so no plant owns a colour. Nothing here names a species.",
+        "heightScale": 0.3,
+        "minHeight": 0.3,
+        "maxHeight": 13,
+        "barkWash": "hills",
+        "barkTone": -0.5,
+        "jitter": {
+          "height": 0.22,
+          "colour": 0.07
+        },
+        "reach": 210,
+        "spacing": {
+          "forest": 4.6,
+          "scrub": 6.5,
+          "marsh": 11,
+          "meadow": 24,
+          "dry-grass": 28,
+          "sand": 40,
+          "rock": 26,
+          "snow": 55
+        },
+        "mix": {
+          "forest": {
+            "tree": 0.86,
+            "shrub": 0.14
+          },
+          "scrub": {
+            "tree": 0.22,
+            "shrub": 0.78
+          },
+          "marsh": {
+            "tree": 0.45,
+            "shrub": 0.3,
+            "weed": 0.25
+          },
+          "meadow": {
+            "tree": 0.3,
+            "shrub": 0.3,
+            "weed": 0.4
+          },
+          "dry-grass": {
+            "tree": 0.25,
+            "shrub": 0.4,
+            "weed": 0.35
+          },
+          "sand": {
+            "tree": 0.35,
+            "shrub": 0.45,
+            "weed": 0.2
+          },
+          "rock": {
+            "tree": 0.3,
+            "shrub": 0.6,
+            "weed": 0.1
+          },
+          "snow": {
+            "shrub": 0.7,
+            "weed": 0.3
+          }
+        },
+        "count": {
+          "low": 600,
+          "normal": 2400,
+          "high": 6000
+        },
+        "keepClear": {
+          "plot": 1.12,
+          "road": 5
+        },
+        "grove": {
+          "trees": 3,
+          "spread": 2.8,
+          "radius": 1.02,
+          "campRadius": 1.32,
+          "arcDeg": 120,
+          "$note": "A town's own wood stands just outside its plot, on the side away from the middle of the place: one GROVE for each tree token, `trees` trees `spread` metres apart, the slots spaced over arcDeg degrees at `radius` hex radii out (a lumber camp's woods at campRadius, either side). A grown token is its grove grown; a sapling, its grove young, growing a step each round; a felled token, its grove's stumps. Walk up to a grove and it can be felled - the token the rules fell."
+        },
+        "sapling": {
+          "from": 0.16,
+          "to": 0.62
+        },
+        "stump": {
+          "height": 0.5,
+          "radius": 0.32
+        },
+        "weeds": {
+          "tufts": 7,
+          "spread": 1.6,
+          "ring": [
+            0.62,
+            0.95
+          ],
+          "$note": "A town's weeds stand on its plot, one patch of `tufts` weeds `spread` metres across for every weed the rules count, at fractions `ring` of the hex radius between the buildings and the sites."
+        },
+        "sway": {
+          "speed": 1.4,
+          "amount": 0.045,
+          "overcast": 0.8,
+          "rain": 2.2,
+          "$note": "Plants lean with the wind (weather.wind.directionDeg) and sway with it, the top most and the root not at all; harder under cloud and hardest in rain. A plant's swing is `amount` of its height."
+        },
+        "forms": {
+          "cone": {
+            "trunk": [
+              0.32,
+              0.04
+            ],
+            "crown": {
+              "shape": "tiers",
+              "from": 0.14,
+              "to": 1,
+              "width": 0.36,
+              "tiers": 3
+            }
+          },
+          "pine": {
+            "trunk": [
+              0.74,
+              0.04
+            ],
+            "crown": {
+              "shape": "cloud",
+              "from": 0.6,
+              "to": 1,
+              "width": 0.3
+            }
+          },
+          "round": {
+            "trunk": [
+              0.48,
+              0.055
+            ],
+            "crown": {
+              "shape": "ball",
+              "from": 0.32,
+              "to": 1,
+              "width": 0.4
+            }
+          },
+          "umbrella": {
+            "trunk": [
+              0.82,
+              0.05
+            ],
+            "crown": {
+              "shape": "disc",
+              "from": 0.74,
+              "to": 1,
+              "width": 0.52
+            }
+          },
+          "column": {
+            "trunk": [
+              0.12,
+              0.04
+            ],
+            "crown": {
+              "shape": "spindle",
+              "from": 0.06,
+              "to": 1,
+              "width": 0.13
+            }
+          },
+          "palm": {
+            "trunk": [
+              0.92,
+              0.032
+            ],
+            "crown": {
+              "shape": "fronds",
+              "from": 0.86,
+              "to": 1,
+              "width": 0.42,
+              "fronds": 8
+            }
+          },
+          "weeping": {
+            "trunk": [
+              0.55,
+              0.04
+            ],
+            "crown": {
+              "shape": "skirt",
+              "from": 0.22,
+              "to": 1,
+              "width": 0.34
+            }
+          },
+          "bottle": {
+            "trunk": [
+              0.72,
+              0.16
+            ],
+            "crown": {
+              "shape": "ball",
+              "from": 0.62,
+              "to": 1,
+              "width": 0.42
+            }
+          },
+          "fern": {
+            "trunk": [
+              0.7,
+              0.05
+            ],
+            "crown": {
+              "shape": "fronds",
+              "from": 0.66,
+              "to": 1,
+              "width": 0.5,
+              "fronds": 11
+            }
+          },
+          "shrub": {
+            "trunk": [
+              0.12,
+              0.05
+            ],
+            "crown": {
+              "shape": "dome",
+              "from": 0,
+              "to": 1,
+              "width": 0.65
+            }
+          },
+          "tuft": {
+            "trunk": [
+              0,
+              0
+            ],
+            "crown": {
+              "shape": "blades",
+              "from": 0,
+              "to": 1,
+              "width": 0.4,
+              "blades": 6
+            }
+          }
+        }
+      },
       "weather": {
         "$note": "A climate is read off the place's latitude (data/places.json earth, or a harbour's own): the first band whose maxLat is not less than its distance from the equator. `cover` is the range of cloud a spell can have, `rain` the chance that a spell is wet, `spell` how many seconds a spell lasts; `snow` the share of wet spells that fall as snow, `thunder` the share that thunder, `mist` and `dust` the chance a dry spell is misty or dusty, `frost` the chance a clear night frosts, `aurora` how often the far-north lights show. A spell is a target the sky eases to, so cloud builds before rain and thins after it. Nothing here is a rule of the game: the weather that IS a rule is an event card, and a card names the scene it shows by `scene` (data/events.json), drawn from `scenes` here.",
         "climates": [
@@ -25524,6 +25809,2579 @@ window.GAME_DATA = {
       "$note": "cleanRangeM is as far as a shot is offered; closeRangeM is where a shot is always clean, and cleanAtRange the chance at the edge of the clean range, falling evenly between; a shot is offered only at an animal that has stood stillSeconds. watchSeconds of looking at an unalarmed animal within watchRangeM writes it in the field book. Creeping (holding Shift) multiplies the distance an animal notices you at by creepFactor. A wounded animal runs woundRunM metres, a drop of blood every trailEveryM, and lies down where the trail ends."
     }
   },
+  "flora": {
+    "$comment": "What grows. The trees, shrubs and weeds of the real Earth, where each one grows, and the two rules that make them matter: a wood grows back from the trees left standing in it, and weeds come up on a town that is left alone. Where a plant grows is read, never typed onto a place: a place's REALM comes off its longitude and latitude (the great biogeographic regions - Old World, North America and so on), its ZONE off its latitude, and a high place counts colder. A species names the realms, zones and ground covers it grows in, and anything that shows a plant picks from the species that match. How a plant is DRAWN is data/components.json world.flora; what one IS is here. The 3D world plants them (docs/js/flora.js); the engine runs the woods and the weeds (docs/js/engine.js), and Book I prints both rules.",
+    "version": "0.1.0",
+    "zones": [
+      {
+        "id": "tropical",
+        "name": "Tropical",
+        "maxLat": 23.5,
+        "saplingRounds": 2,
+        "summary": "Hot and wet all year, or hot and dry. Trees grow back fastest here."
+      },
+      {
+        "id": "warm",
+        "name": "Warm",
+        "maxLat": 44,
+        "saplingRounds": 3,
+        "summary": "Long dry summers and mild wet winters - the Mediterranean and its like. Evergreen oaks, pines and cypress, and a tangle of scented scrub."
+      },
+      {
+        "id": "temperate",
+        "name": "Temperate",
+        "maxLat": 56,
+        "saplingRounds": 3,
+        "summary": "Four seasons. Oak, beech and ash that drop their leaves in autumn, and hedges of hazel and hawthorn."
+      },
+      {
+        "id": "boreal",
+        "name": "Northern",
+        "maxLat": 67,
+        "saplingRounds": 4,
+        "summary": "The great northern forest of spruce, pine and birch. Short summers, so a felled tree is a long time coming back."
+      },
+      {
+        "id": "polar",
+        "name": "Polar",
+        "maxLat": 90,
+        "saplingRounds": null,
+        "summary": "Too cold for trees. Dwarf willow and heather lie flat against the ground."
+      }
+    ],
+    "$zonesNote": "A place's zone is the first whose maxLat is not less than its distance from the equator. saplingRounds is how many rounds a sapling takes to grow into a tree there (the woods rule below); null means no tree grows, so a polar hex has no wood to fell. A HIGH place counts colder: on the table a mountain hex is one zone colder, and in the 3D world ground above montane.fromM real metres is one zone colder, and one more for every montane.stepM above that - which is why the tops of hills in Greece wear fir and black pine and not holm oak.",
+    "montane": {
+      "fromM": 900,
+      "stepM": 900,
+      "tableTerrain": [
+        "mountain"
+      ]
+    },
+    "realms": [
+      {
+        "id": "australasia",
+        "name": "Australasia",
+        "boxes": [
+          [
+            -50,
+            -9,
+            110,
+            180
+          ],
+          [
+            -11,
+            0,
+            130,
+            160
+          ]
+        ],
+        "summary": "Australia, New Guinea and New Zealand: gum trees, wattles and tree ferns, cut off from everywhere else for fifty million years."
+      },
+      {
+        "id": "nearctic",
+        "name": "North America",
+        "boxes": [
+          [
+            15,
+            90,
+            -170,
+            -50
+          ]
+        ],
+        "summary": "Maples, hickories and the great conifers of the west."
+      },
+      {
+        "id": "neotropic",
+        "name": "South America",
+        "boxes": [
+          [
+            -60,
+            15,
+            -120,
+            -30
+          ]
+        ],
+        "summary": "The Amazon and the Andes: mahogany, kapok and the Brazil nut."
+      },
+      {
+        "id": "afrotropic",
+        "name": "Africa",
+        "boxes": [
+          [
+            -40,
+            17,
+            -20,
+            55
+          ]
+        ],
+        "summary": "Africa south of the Sahara: baobab, umbrella thorn and African mahogany."
+      },
+      {
+        "id": "indomalaya",
+        "name": "South Asia",
+        "boxes": [
+          [
+            -11,
+            30,
+            60,
+            150
+          ]
+        ],
+        "summary": "India and South-East Asia: teak, banyan, sal and bamboo."
+      },
+      {
+        "id": "palearctic",
+        "name": "Old World",
+        "boxes": [
+          [
+            -90,
+            90,
+            -180,
+            180
+          ]
+        ],
+        "summary": "Europe, North Africa and northern Asia: oak, beech, pine and spruce, olive and cypress."
+      }
+    ],
+    "$realmsNote": "Read top to bottom: the first realm with a box [latMin, latMax, lonMin, lonMax] round the place is its realm, so the Old World's box is the whole Earth and catches whatever the others do not. A box is coarse on purpose - this is a game's sorting of the world's plants, not a botanist's - and a place on a boundary gets one realm or the other, never a muddle of both.",
+    "kinds": [
+      {
+        "id": "tree",
+        "name": "Tree",
+        "summary": "Grows in a wood and is felled for logs."
+      },
+      {
+        "id": "shrub",
+        "name": "Shrub",
+        "summary": "Scrub, hedge and undergrowth. Nobody fells a shrub; it is what grows where trees will not, or under them."
+      },
+      {
+        "id": "weed",
+        "name": "Weed",
+        "summary": "Comes up on ground a town has stopped tending (the weeds rule below)."
+      }
+    ],
+    "species": [
+      {
+        "id": "holm-oak",
+        "name": "Holm oak",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "form": "round",
+        "heightM": 18,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.12
+        },
+        "evergreen": true,
+        "learn": "An oak that keeps its leaves all year. Its acorns fed the pigs of the Mediterranean for three thousand years."
+      },
+      {
+        "id": "cork-oak",
+        "name": "Cork oak",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "dry-grass"
+        ],
+        "form": "round",
+        "heightM": 15,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.12,
+          "tone": -0.05
+        },
+        "bark": {
+          "tone": 0.25
+        },
+        "evergreen": true,
+        "learn": "Its thick bark is stripped every nine years without killing the tree - the bark grows back. A crop you take from a living tree."
+      },
+      {
+        "id": "aleppo-pine",
+        "name": "Aleppo pine",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "form": "pine",
+        "heightM": 20,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.15,
+          "tone": 0.02
+        },
+        "evergreen": true,
+        "learn": "The first tree back after a fire: its cones open in the heat and sow the ash."
+      },
+      {
+        "id": "stone-pine",
+        "name": "Stone pine",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "sand",
+          "dry-grass"
+        ],
+        "form": "umbrella",
+        "heightM": 20,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": -0.06
+        },
+        "evergreen": true,
+        "learn": "The umbrella pine of Rome. Pine nuts come out of its cones."
+      },
+      {
+        "id": "italian-cypress",
+        "name": "Italian cypress",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "meadow"
+        ],
+        "form": "column",
+        "heightM": 22,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": -0.22
+        },
+        "evergreen": true,
+        "learn": "Planted by people for so long that nobody is sure where it first grew wild."
+      },
+      {
+        "id": "wild-olive",
+        "name": "Wild olive",
+        "kind": "tree",
+        "realms": [
+          "palearctic",
+          "afrotropic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "rock"
+        ],
+        "form": "round",
+        "heightM": 8,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.35,
+          "tone": 0.18
+        },
+        "evergreen": true,
+        "learn": "Silver-grey leaves that turn their backs to the sun to save water. An olive tree can live two thousand years."
+      },
+      {
+        "id": "carob",
+        "name": "Carob",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass"
+        ],
+        "form": "round",
+        "heightM": 10,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "Its seeds are so even in weight that jewellers used them as weights - the carat is named after them."
+      },
+      {
+        "id": "greek-fir",
+        "name": "Greek fir",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "form": "cone",
+        "heightM": 25,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": -0.18
+        },
+        "evergreen": true,
+        "range": [
+          [
+            34,
+            44,
+            18,
+            30
+          ]
+        ],
+        "learn": "The fir of the Greek mountains, from about a thousand metres up."
+      },
+      {
+        "id": "oriental-plane",
+        "name": "Oriental plane",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "marsh",
+          "meadow"
+        ],
+        "form": "round",
+        "heightM": 25,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.1,
+          "tone": 0.08
+        },
+        "bark": {
+          "tone": 0.3
+        },
+        "learn": "Grows where its roots find water - every village square in Greece has one by the spring."
+      },
+      {
+        "id": "white-poplar",
+        "name": "White poplar",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "marsh"
+        ],
+        "form": "column",
+        "heightM": 25,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.15,
+          "tone": 0.2
+        },
+        "bark": {
+          "tone": 0.4
+        },
+        "learn": "Its leaves are white underneath, so a breeze turns a whole tree silver."
+      },
+      {
+        "id": "date-palm",
+        "name": "Date palm",
+        "kind": "tree",
+        "realms": [
+          "palearctic",
+          "afrotropic",
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "sand",
+          "dry-grass",
+          "marsh"
+        ],
+        "form": "palm",
+        "heightM": 20,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": 0.05
+        },
+        "evergreen": true,
+        "range": [
+          [
+            15,
+            36,
+            -18,
+            75
+          ]
+        ],
+        "learn": "The tree of the oasis: it wants its feet in water and its head in fire."
+      },
+      {
+        "id": "umbrella-thorn",
+        "name": "Umbrella thorn",
+        "kind": "tree",
+        "realms": [
+          "afrotropic",
+          "palearctic"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "dry-grass",
+          "sand",
+          "scrub"
+        ],
+        "form": "umbrella",
+        "heightM": 12,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.3,
+          "tone": 0.06
+        },
+        "range": [
+          [
+            -35,
+            33,
+            -18,
+            60
+          ]
+        ],
+        "learn": "The flat-topped acacia of the savanna. Giraffes eat round its thorns."
+      },
+      {
+        "id": "english-oak",
+        "name": "English oak",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "scrub"
+        ],
+        "form": "round",
+        "heightM": 25,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": -0.04
+        },
+        "learn": "One old oak is home to more kinds of insect than any other tree in Europe. Its timber built every warship until iron."
+      },
+      {
+        "id": "beech",
+        "name": "Beech",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 30,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.1,
+          "tone": 0.04
+        },
+        "bark": {
+          "tone": 0.35
+        },
+        "learn": "So little light gets through a beech wood that hardly anything grows on its floor."
+      },
+      {
+        "id": "ash",
+        "name": "Ash",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "marsh"
+        ],
+        "form": "round",
+        "heightM": 28,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.06,
+          "tone": 0.1
+        },
+        "bark": {
+          "tone": 0.3
+        },
+        "learn": "Springy, tough wood: tool handles, oars and spear shafts."
+      },
+      {
+        "id": "sweet-chestnut",
+        "name": "Sweet chestnut",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 25,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.12,
+          "tone": 0
+        },
+        "learn": "Cut it to the stump and it grows a ring of new poles. Coppicing like this has fed fires for thousands of years without killing a tree."
+      },
+      {
+        "id": "silver-birch",
+        "name": "Silver birch",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "meadow",
+          "marsh"
+        ],
+        "form": "weeping",
+        "heightM": 22,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.22,
+          "tone": 0.15
+        },
+        "bark": {
+          "tone": 0.75
+        },
+        "learn": "The first tree to come back to cleared ground. It grows fast, lives short, and makes room for oak and pine."
+      },
+      {
+        "id": "scots-pine",
+        "name": "Scots pine",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "sand",
+          "rock"
+        ],
+        "form": "pine",
+        "heightM": 28,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.08
+        },
+        "bark": {
+          "tone": 0.15,
+          "toward": "oxide",
+          "by": 0.25
+        },
+        "evergreen": true,
+        "learn": "Orange bark high on the trunk. The commonest pine on Earth, from Spain to Siberia."
+      },
+      {
+        "id": "alder",
+        "name": "Alder",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal",
+          "warm"
+        ],
+        "covers": [
+          "marsh"
+        ],
+        "form": "round",
+        "heightM": 18,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.12
+        },
+        "learn": "Its wood does not rot under water - Venice stands on alder piles."
+      },
+      {
+        "id": "white-willow",
+        "name": "White willow",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "warm"
+        ],
+        "covers": [
+          "marsh"
+        ],
+        "form": "weeping",
+        "heightM": 20,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": 0.18
+        },
+        "learn": "Grows from a cutting pushed into wet ground. Its bark gave the world aspirin."
+      },
+      {
+        "id": "norway-spruce",
+        "name": "Norway spruce",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "boreal",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "rock"
+        ],
+        "form": "cone",
+        "heightM": 35,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.2
+        },
+        "evergreen": true,
+        "learn": "The Christmas tree. In the far north a spruce takes a hundred years to grow as tall as a house."
+      },
+      {
+        "id": "siberian-larch",
+        "name": "Siberian larch",
+        "kind": "tree",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "rock"
+        ],
+        "form": "cone",
+        "heightM": 30,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.25,
+          "tone": 0.12
+        },
+        "learn": "A conifer that drops its needles every autumn, which is how it survives the coldest winters on Earth."
+      },
+      {
+        "id": "sugar-maple",
+        "name": "Sugar maple",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "meadow"
+        ],
+        "form": "round",
+        "heightM": 30,
+        "leaf": {
+          "toward": "oxide",
+          "by": 0.08,
+          "tone": 0
+        },
+        "learn": "Tapped in spring for its sweet sap, boiled down forty to one into syrup."
+      },
+      {
+        "id": "white-oak",
+        "name": "White oak",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "temperate",
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "scrub"
+        ],
+        "form": "round",
+        "heightM": 28,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": -0.02
+        },
+        "learn": "Whisky barrels are made of it: its wood holds liquid without leaking."
+      },
+      {
+        "id": "eastern-white-pine",
+        "name": "Eastern white pine",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "sand",
+          "rock"
+        ],
+        "form": "pine",
+        "heightM": 40,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.05
+        },
+        "evergreen": true,
+        "learn": "The tallest tree in the east. The king of England once claimed every big one for his navy's masts."
+      },
+      {
+        "id": "douglas-fir",
+        "name": "Douglas fir",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "rock"
+        ],
+        "form": "cone",
+        "heightM": 60,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.15
+        },
+        "evergreen": true,
+        "range": [
+          [
+            30,
+            56,
+            -135,
+            -105
+          ]
+        ],
+        "learn": "One of the tallest trees on Earth, from the rainy north-west."
+      },
+      {
+        "id": "live-oak",
+        "name": "Southern live oak",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "marsh",
+          "sand"
+        ],
+        "form": "umbrella",
+        "heightM": 18,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.15,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "Wide, low and hung with grey moss. Its curved limbs were cut whole for ships' ribs."
+      },
+      {
+        "id": "bald-cypress",
+        "name": "Bald cypress",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "marsh"
+        ],
+        "form": "cone",
+        "heightM": 35,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.15,
+          "tone": 0
+        },
+        "learn": "Stands in swamp water on a swollen base, with knees of root poking up round it to breathe."
+      },
+      {
+        "id": "black-spruce",
+        "name": "Black spruce",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "marsh",
+          "rock"
+        ],
+        "form": "column",
+        "heightM": 15,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.35,
+          "tone": -0.25
+        },
+        "evergreen": true,
+        "learn": "Thin as a pencil in the bogs of the north, because the ground under it is frozen half the year."
+      },
+      {
+        "id": "paper-birch",
+        "name": "Paper birch",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "boreal",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "meadow"
+        ],
+        "form": "weeping",
+        "heightM": 22,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.2,
+          "tone": 0.15
+        },
+        "bark": {
+          "tone": 0.8
+        },
+        "learn": "Its bark peels off in sheets that canoes were built from."
+      },
+      {
+        "id": "big-leaf-mahogany",
+        "name": "Mahogany",
+        "kind": "tree",
+        "realms": [
+          "neotropic",
+          "nearctic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 40,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.08
+        },
+        "evergreen": true,
+        "learn": "Felled so hard for furniture that in many forests none are left to seed the next."
+      },
+      {
+        "id": "kapok",
+        "name": "Kapok",
+        "kind": "tree",
+        "realms": [
+          "neotropic",
+          "afrotropic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "marsh"
+        ],
+        "form": "umbrella",
+        "heightM": 55,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": 0.02
+        },
+        "bark": {
+          "tone": 0.35
+        },
+        "learn": "Towers over the rainforest roof. Its seed pods are stuffed with fluff once used for life jackets."
+      },
+      {
+        "id": "brazil-nut",
+        "name": "Brazil nut",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 45,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.25,
+          "tone": -0.12
+        },
+        "evergreen": true,
+        "learn": "Only bears nuts in wild forest, because only wild forest has the bees and the rodents it needs. A crop that needs the forest left standing."
+      },
+      {
+        "id": "baobab",
+        "name": "Baobab",
+        "kind": "tree",
+        "realms": [
+          "afrotropic",
+          "australasia"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "dry-grass",
+          "scrub",
+          "sand"
+        ],
+        "form": "bottle",
+        "heightM": 22,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.2,
+          "tone": 0.06
+        },
+        "bark": {
+          "tone": 0.4
+        },
+        "learn": "A trunk swollen with stored water, as wide as a room. Some are older than the pyramids."
+      },
+      {
+        "id": "african-mahogany",
+        "name": "African mahogany",
+        "kind": "tree",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 40,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "The timber of West Africa's rainforest, and as overcut as its American cousin."
+      },
+      {
+        "id": "oil-palm",
+        "name": "Oil palm",
+        "kind": "tree",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "marsh"
+        ],
+        "form": "palm",
+        "heightM": 18,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.05
+        },
+        "evergreen": true,
+        "learn": "Its fruit gives more oil per field than any other crop - which is why so much rainforest has been cleared to plant it."
+      },
+      {
+        "id": "teak",
+        "name": "Teak",
+        "kind": "tree",
+        "realms": [
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "form": "round",
+        "heightM": 35,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.12,
+          "tone": 0.02
+        },
+        "learn": "Oily wood that shrugs off water and insects: ships' decks and garden benches."
+      },
+      {
+        "id": "sal",
+        "name": "Sal",
+        "kind": "tree",
+        "realms": [
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 35,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": -0.04
+        },
+        "learn": "The great timber tree of the Indian plains. The Buddha was born under one."
+      },
+      {
+        "id": "banyan",
+        "name": "Banyan",
+        "kind": "tree",
+        "realms": [
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest",
+          "meadow"
+        ],
+        "form": "umbrella",
+        "heightM": 25,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "Drops roots from its branches that thicken into new trunks, until one tree is a grove."
+      },
+      {
+        "id": "coconut-palm",
+        "name": "Coconut palm",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "australasia",
+          "afrotropic",
+          "neotropic",
+          "nearctic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "sand",
+          "meadow",
+          "marsh"
+        ],
+        "form": "palm",
+        "heightM": 25,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.12,
+          "tone": 0.04
+        },
+        "evergreen": true,
+        "learn": "A coconut floats for months at sea, which is how this palm reached nearly every tropical beach on Earth."
+      },
+      {
+        "id": "bamboo",
+        "name": "Bamboo",
+        "kind": "tree",
+        "realms": [
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "marsh",
+          "meadow"
+        ],
+        "form": "column",
+        "heightM": 15,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.2,
+          "tone": 0.12
+        },
+        "evergreen": true,
+        "learn": "A grass, not a tree - and the fastest-growing plant there is. Cut a cane and the clump sends up another."
+      },
+      {
+        "id": "river-red-gum",
+        "name": "River red gum",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical",
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "marsh",
+          "meadow",
+          "dry-grass",
+          "forest"
+        ],
+        "form": "round",
+        "heightM": 30,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": 0.08
+        },
+        "bark": {
+          "tone": 0.6
+        },
+        "evergreen": true,
+        "learn": "A eucalyptus along every inland river in Australia. It drops whole branches without warning, so nobody camps under one."
+      },
+      {
+        "id": "mountain-ash",
+        "name": "Mountain ash",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "column",
+        "heightM": 70,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.05
+        },
+        "bark": {
+          "tone": 0.55
+        },
+        "evergreen": true,
+        "learn": "The tallest flowering plant on Earth. It needs a fire to seed, and a fire too often kills it before it can."
+      },
+      {
+        "id": "golden-wattle",
+        "name": "Golden wattle",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "scrub",
+          "forest",
+          "dry-grass"
+        ],
+        "form": "round",
+        "heightM": 8,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": 0
+        },
+        "bloom": "ochre",
+        "evergreen": true,
+        "learn": "Australia's flower. It grows quickly on burnt ground and puts nitrogen back into the soil for the trees that follow."
+      },
+      {
+        "id": "she-oak",
+        "name": "She-oak",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical",
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "sand",
+          "scrub",
+          "dry-grass"
+        ],
+        "form": "weeping",
+        "heightM": 15,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.08
+        },
+        "evergreen": true,
+        "learn": "Not an oak at all. The wind through its needle-thin twigs makes a sound like the sea."
+      },
+      {
+        "id": "kauri",
+        "name": "Kauri",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "umbrella",
+        "heightM": 45,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "range": [
+          [
+            -39,
+            -34,
+            172,
+            177
+          ]
+        ],
+        "learn": "New Zealand's giant. Nineteen of every twenty kauri forests were felled in a hundred years; it takes a thousand to grow one back."
+      },
+      {
+        "id": "southern-beech",
+        "name": "Southern beech",
+        "kind": "tree",
+        "realms": [
+          "australasia",
+          "neotropic"
+        ],
+        "zones": [
+          "temperate",
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "form": "round",
+        "heightM": 30,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.25,
+          "tone": -0.12
+        },
+        "evergreen": true,
+        "range": [
+          [
+            -56,
+            -33,
+            -76,
+            -60
+          ],
+          [
+            -47,
+            -33,
+            145,
+            179
+          ]
+        ],
+        "learn": "The beech of the far south, in Chile, Tasmania and New Zealand - a sign those lands were once one continent."
+      },
+      {
+        "id": "snow-gum",
+        "name": "Snow gum",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock",
+          "snow"
+        ],
+        "form": "round",
+        "heightM": 10,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": 0.1
+        },
+        "bark": {
+          "tone": 0.7
+        },
+        "evergreen": true,
+        "learn": "The gum tree of the Australian Alps, twisted and white-trunked, the highest-growing eucalyptus there is."
+      },
+      {
+        "id": "monkey-puzzle",
+        "name": "Monkey puzzle",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "rock",
+          "scrub"
+        ],
+        "form": "umbrella",
+        "heightM": 35,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": -0.15
+        },
+        "evergreen": true,
+        "learn": "A living fossil of the Chilean Andes, its branches armoured in spiky scales. Its seeds fed the Pehuenche people all winter."
+      },
+      {
+        "id": "parana-pine",
+        "name": "Paraná pine",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "meadow",
+          "scrub"
+        ],
+        "form": "umbrella",
+        "heightM": 35,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.12
+        },
+        "evergreen": true,
+        "learn": "The candelabra tree of southern Brazil. Logged so hard that nine tenths of its forest is gone."
+      },
+      {
+        "id": "polylepis",
+        "name": "Queñua",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "boreal",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "form": "round",
+        "heightM": 8,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": 0
+        },
+        "bark": {
+          "tone": 0.15,
+          "toward": "oxide",
+          "by": 0.35
+        },
+        "evergreen": true,
+        "learn": "Grows higher up a mountain than any other tree on Earth, five thousand metres up in the Andes, wrapped in papery red bark against the cold."
+      },
+      {
+        "id": "yellowwood",
+        "name": "Yellowwood",
+        "kind": "tree",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "form": "column",
+        "heightM": 35,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.25,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "South Africa's national tree. Its yellow timber built the floors of the Cape, and the old giants are protected now."
+      },
+      {
+        "id": "african-juniper",
+        "name": "African pencil cedar",
+        "kind": "tree",
+        "realms": [
+          "afrotropic",
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "rock",
+          "scrub"
+        ],
+        "form": "cone",
+        "heightM": 35,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.12
+        },
+        "evergreen": true,
+        "learn": "The great juniper of the Ethiopian and Kenyan highlands, its scented wood once cut for every pencil in Europe."
+      },
+      {
+        "id": "deodar",
+        "name": "Deodar cedar",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "rock",
+          "scrub"
+        ],
+        "form": "cone",
+        "heightM": 45,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.35,
+          "tone": -0.05
+        },
+        "evergreen": true,
+        "learn": "The tree of the gods of the Himalaya. Its wood resists rot so well that temples of it stand a thousand years."
+      },
+      {
+        "id": "tamarisk",
+        "name": "Tamarisk",
+        "kind": "tree",
+        "realms": [
+          "palearctic",
+          "afrotropic",
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "sand",
+          "marsh",
+          "dry-grass"
+        ],
+        "form": "weeping",
+        "heightM": 8,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.35,
+          "tone": 0.1
+        },
+        "bloom": "paper",
+        "learn": "Drinks salty water and sweats the salt out through its leaves. It holds the sand down along every desert river."
+      },
+      {
+        "id": "tree-fern",
+        "name": "Tree fern",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "marsh"
+        ],
+        "form": "fern",
+        "heightM": 8,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": 0
+        },
+        "evergreen": true,
+        "learn": "A fern as tall as a house, one of the oldest kinds of plant still growing."
+      },
+      {
+        "id": "lentisk",
+        "name": "Mastic bush",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "rock",
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 3,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.12
+        },
+        "learn": "Its resin is the oldest chewing gum, and the island of Chios still taps it."
+      },
+      {
+        "id": "myrtle",
+        "name": "Myrtle",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 2.5,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": -0.1
+        },
+        "bloom": "paper",
+        "learn": "Sacred to Aphrodite. Brides in Greece still wear it."
+      },
+      {
+        "id": "rosemary",
+        "name": "Rosemary",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "rock",
+          "dry-grass"
+        ],
+        "form": "shrub",
+        "heightM": 1,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.35,
+          "tone": 0.05
+        },
+        "bloom": "bruise",
+        "learn": "Its name means dew of the sea: it grows wild on the cliffs."
+      },
+      {
+        "id": "spanish-broom",
+        "name": "Spanish broom",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "rock"
+        ],
+        "form": "shrub",
+        "heightM": 2,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": 0.05
+        },
+        "bloom": "ochre",
+        "learn": "Bare green stems covered in yellow flowers in spring. Its fibres were spun into cloth."
+      },
+      {
+        "id": "oleander",
+        "name": "Oleander",
+        "kind": "shrub",
+        "realms": [
+          "palearctic",
+          "indomalaya"
+        ],
+        "zones": [
+          "warm",
+          "tropical"
+        ],
+        "covers": [
+          "marsh",
+          "meadow"
+        ],
+        "form": "shrub",
+        "heightM": 3,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.05
+        },
+        "bloom": "oxide",
+        "learn": "Lines every dry riverbed in Greece with pink. Every part of it is poisonous."
+      },
+      {
+        "id": "hazel",
+        "name": "Hazel",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "meadow"
+        ],
+        "form": "shrub",
+        "heightM": 5,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.1,
+          "tone": 0.06
+        },
+        "learn": "Cut to the ground every seven years for poles and wattle fences, and it comes straight back."
+      },
+      {
+        "id": "hawthorn",
+        "name": "Hawthorn",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "meadow"
+        ],
+        "form": "shrub",
+        "heightM": 5,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": -0.04
+        },
+        "bloom": "paper",
+        "learn": "The hedge plant: thorny enough to keep cattle in. Hedges of it were planted for a thousand years."
+      },
+      {
+        "id": "holly",
+        "name": "Holly",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 6,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.2
+        },
+        "evergreen": true,
+        "learn": "Green all winter in a bare wood. Its spines are only on the lower leaves, where deer can reach."
+      },
+      {
+        "id": "gorse",
+        "name": "Gorse",
+        "kind": "shrub",
+        "realms": [
+          "palearctic",
+          "australasia"
+        ],
+        "zones": [
+          "temperate",
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "rock",
+          "sand"
+        ],
+        "form": "shrub",
+        "heightM": 1.5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.15,
+          "tone": -0.08
+        },
+        "bloom": "ochre",
+        "learn": "When gorse is out of flower, kissing is out of fashion - and it flowers almost all year."
+      },
+      {
+        "id": "juniper",
+        "name": "Juniper",
+        "kind": "shrub",
+        "realms": [
+          "palearctic",
+          "nearctic"
+        ],
+        "zones": [
+          "boreal",
+          "temperate",
+          "polar"
+        ],
+        "covers": [
+          "scrub",
+          "rock",
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 2,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": -0.15
+        },
+        "evergreen": true,
+        "learn": "Its berries flavour gin. The only conifer that grows all round the northern world."
+      },
+      {
+        "id": "bilberry",
+        "name": "Bilberry",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "boreal",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "form": "shrub",
+        "heightM": 0.5,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": 0.02
+        },
+        "learn": "Carpets the floor of the northern pine wood with blue berries every August."
+      },
+      {
+        "id": "dwarf-willow",
+        "name": "Dwarf willow",
+        "kind": "shrub",
+        "realms": [
+          "palearctic",
+          "nearctic"
+        ],
+        "zones": [
+          "polar",
+          "boreal"
+        ],
+        "covers": [
+          "snow",
+          "rock",
+          "marsh",
+          "scrub"
+        ],
+        "form": "shrub",
+        "heightM": 0.2,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.2,
+          "tone": 0.05
+        },
+        "learn": "Perhaps the smallest tree in the world: a willow a few centimetres tall, pressed flat out of the wind."
+      },
+      {
+        "id": "heather",
+        "name": "Heather",
+        "kind": "shrub",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "scrub",
+          "rock",
+          "marsh"
+        ],
+        "form": "shrub",
+        "heightM": 0.6,
+        "leaf": {
+          "toward": "bruise",
+          "by": 0.2,
+          "tone": -0.05
+        },
+        "bloom": "bruise",
+        "learn": "The moors are purple with it in late summer, and it was cut for brooms and thatch."
+      },
+      {
+        "id": "saw-palmetto",
+        "name": "Saw palmetto",
+        "kind": "shrub",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "sand",
+          "forest"
+        ],
+        "form": "fern",
+        "heightM": 2,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": 0
+        },
+        "evergreen": true,
+        "learn": "A palm that never grows a trunk above ground. Some clumps are ten thousand years old."
+      },
+      {
+        "id": "sumac",
+        "name": "Staghorn sumac",
+        "kind": "shrub",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "scrub",
+          "meadow"
+        ],
+        "form": "shrub",
+        "heightM": 5,
+        "leaf": {
+          "toward": "oxide",
+          "by": 0.15,
+          "tone": 0
+        },
+        "learn": "Velvet branches like a stag's antlers, and red berries steeped for a sour drink."
+      },
+      {
+        "id": "creosote-bush",
+        "name": "Creosote bush",
+        "kind": "shrub",
+        "realms": [
+          "nearctic",
+          "neotropic"
+        ],
+        "zones": [
+          "warm",
+          "tropical"
+        ],
+        "covers": [
+          "sand",
+          "dry-grass",
+          "rock"
+        ],
+        "form": "shrub",
+        "heightM": 2,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.25,
+          "tone": 0.05
+        },
+        "learn": "Smells of rain in the desert. One ring of clones in California is twelve thousand years old."
+      },
+      {
+        "id": "lantana",
+        "name": "Lantana",
+        "kind": "shrub",
+        "realms": [
+          "neotropic",
+          "nearctic",
+          "indomalaya",
+          "afrotropic",
+          "australasia"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "scrub",
+          "meadow",
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 2,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": 0
+        },
+        "bloom": "oxide",
+        "learn": "Brought to gardens round the world for its flowers, and escaped to choke the edge of every tropical forest."
+      },
+      {
+        "id": "saltbush",
+        "name": "Saltbush",
+        "kind": "shrub",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate",
+          "tropical"
+        ],
+        "covers": [
+          "sand",
+          "dry-grass",
+          "scrub"
+        ],
+        "form": "shrub",
+        "heightM": 1.5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.4,
+          "tone": 0.15
+        },
+        "learn": "Grey and salty: sheep graze it where nothing else grows."
+      },
+      {
+        "id": "banksia",
+        "name": "Banksia",
+        "kind": "shrub",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "scrub",
+          "sand",
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 4,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.05
+        },
+        "bloom": "ochre",
+        "learn": "Its cones stay shut until a fire opens them."
+      },
+      {
+        "id": "elephant-grass",
+        "name": "Elephant grass",
+        "kind": "shrub",
+        "realms": [
+          "afrotropic",
+          "indomalaya",
+          "neotropic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "meadow",
+          "marsh",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 3,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.15,
+          "tone": 0.1
+        },
+        "learn": "A grass taller than a person, the cover of the African savanna."
+      },
+      {
+        "id": "stinging-nettle",
+        "name": "Stinging nettle",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic",
+          "australasia"
+        ],
+        "zones": [
+          "temperate",
+          "boreal",
+          "warm"
+        ],
+        "covers": [
+          "meadow",
+          "forest",
+          "marsh",
+          "scrub"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": -0.08
+        },
+        "learn": "Grows wherever people have left rubbish and dung - a nettle patch marks an old village. Young tops make soup."
+      },
+      {
+        "id": "dock",
+        "name": "Broad-leaved dock",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic",
+          "australasia"
+        ],
+        "zones": [
+          "temperate",
+          "warm",
+          "boreal"
+        ],
+        "covers": [
+          "meadow",
+          "marsh",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 0.9,
+        "leaf": {
+          "toward": "oxide",
+          "by": 0.08,
+          "tone": -0.04
+        },
+        "learn": "Rub a dock leaf on a nettle sting. Its root goes down a metre, so pulling it is a job."
+      },
+      {
+        "id": "dandelion",
+        "name": "Dandelion",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic",
+          "australasia",
+          "neotropic"
+        ],
+        "zones": [
+          "temperate",
+          "warm",
+          "boreal"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 0.3,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.1,
+          "tone": 0.05
+        },
+        "bloom": "ochre",
+        "learn": "Each clock of seeds carries a hundred parachutes a mile on the wind."
+      },
+      {
+        "id": "creeping-thistle",
+        "name": "Creeping thistle",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic",
+          "australasia"
+        ],
+        "zones": [
+          "temperate",
+          "warm",
+          "boreal"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass",
+          "scrub"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.04
+        },
+        "bloom": "bruise",
+        "learn": "Spreads underground: chop a root into ten pieces and you have ten thistles."
+      },
+      {
+        "id": "milk-thistle",
+        "name": "Milk thistle",
+        "kind": "weed",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass",
+          "scrub",
+          "sand"
+        ],
+        "form": "tuft",
+        "heightM": 1.5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": 0.08
+        },
+        "bloom": "bruise",
+        "learn": "White-veined leaves and a purple head. Takes over any Mediterranean field left fallow a spring."
+      },
+      {
+        "id": "corn-poppy",
+        "name": "Corn poppy",
+        "kind": "weed",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 0.6,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0.05
+        },
+        "bloom": "oxide",
+        "learn": "Its seeds lie in the ground for years and flower the spring the soil is turned."
+      },
+      {
+        "id": "wild-oat",
+        "name": "Wild oat",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic",
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.3,
+          "tone": 0.12
+        },
+        "learn": "The weed of the wheat field: it ripens first and drops its seed before the harvest."
+      },
+      {
+        "id": "fireweed",
+        "name": "Fireweed",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic"
+        ],
+        "zones": [
+          "boreal",
+          "temperate",
+          "polar"
+        ],
+        "covers": [
+          "meadow",
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "form": "tuft",
+        "heightM": 1.5,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": 0
+        },
+        "bloom": "bruise",
+        "learn": "The first flower on burnt or cleared ground. London's bombsites were purple with it."
+      },
+      {
+        "id": "ragweed",
+        "name": "Ragweed",
+        "kind": "weed",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "temperate",
+          "warm"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass",
+          "sand"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0.04
+        },
+        "learn": "One plant shakes out a billion grains of pollen: hay fever."
+      },
+      {
+        "id": "pattersons-curse",
+        "name": "Paterson's curse",
+        "kind": "weed",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 0.6,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0
+        },
+        "bloom": "bruise",
+        "learn": "A garden flower from Europe that turned whole Australian paddocks purple and poisons the horses that eat it."
+      },
+      {
+        "id": "siam-weed",
+        "name": "Siam weed",
+        "kind": "weed",
+        "realms": [
+          "indomalaya",
+          "afrotropic",
+          "australasia",
+          "neotropic",
+          "nearctic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "meadow",
+          "scrub",
+          "forest",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 2,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": 0.04
+        },
+        "bloom": "bruise",
+        "learn": "Grows a metre a month across any tropical clearing left alone."
+      },
+      {
+        "id": "camelthorn",
+        "name": "Camelthorn",
+        "kind": "weed",
+        "realms": [
+          "palearctic"
+        ],
+        "zones": [
+          "warm",
+          "tropical"
+        ],
+        "covers": [
+          "sand",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 0.8,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": 0.06
+        },
+        "learn": "Roots fifteen metres deep to find water under the desert, so it comes back however often it is cut."
+      },
+      {
+        "id": "blackjack",
+        "name": "Blackjack",
+        "kind": "weed",
+        "realms": [
+          "afrotropic",
+          "indomalaya",
+          "neotropic",
+          "nearctic",
+          "australasia",
+          "palearctic"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass",
+          "scrub",
+          "sand"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": 0.02
+        },
+        "bloom": "paper",
+        "learn": "Its seeds are tiny forks that hook into socks and fur, and so it has walked to every warm country on Earth."
+      },
+      {
+        "id": "chickweed",
+        "name": "Chickweed",
+        "kind": "weed",
+        "realms": [
+          "palearctic",
+          "nearctic",
+          "australasia",
+          "neotropic",
+          "afrotropic",
+          "indomalaya"
+        ],
+        "zones": [
+          "polar",
+          "boreal",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "snow",
+          "rock",
+          "marsh"
+        ],
+        "form": "tuft",
+        "heightM": 0.15,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0.1
+        },
+        "bloom": "paper",
+        "learn": "Grows on every continent, Antarctica included, and seeds five times a year."
+      }
+    ],
+    "$speciesNote": "A species grows wherever its realms, its zones and one of its covers (data/ground.json covers) all hold; `range`, where given, is a list of [latMin, latMax, lonMin, lonMax] boxes it is also confined to, for a plant of one corner of its realm (the date palm keeps to the oasis belt, the Douglas fir to the rainy north-west). `form` is how it is drawn (components.json world.flora.forms) and `heightM` its real height when grown, which the 3D world scales like everything else on its stage. `leaf` is its colour as a change from the forest wash (data/terrain.json forest colour): pulled `toward` one of the five inks (docs/art/palette.json) `by` so much and lightened or darkened by `tone`, so a plant never owns a colour; `bark` is toned from the bark wash the same way; `bloom` names the ink or paper its flowers are. `evergreen` says it keeps its leaves. `learn` is a sentence for the reader - true, and short - shown when a plant is looked at.",
+    "woods": {
+      "seedTrees": 2,
+      "fromTerrain": "forest",
+      "becomes": "grassland",
+      "campWoods": 2,
+      "$note": "THE WOODS RULE (Book I, What the ground offers: Woods). A wood is a forest hex's tree tokens: data/terrain.json treeTokens of them, each a grown tree or, turned over, a SAPLING. At the end of every round (the Production phase), a wood puts up one sapling for every seedTrees grown trees standing in it, as far as it has room - grown trees and saplings together never above its tree tokens - and every sapling that has stood its zone's saplingRounds grows into a tree. A sapling is never felled. Fell the last token in a wood and the hex is `becomes` for good: nothing seeds bare ground, and there is no way to plant a forest back. So a wood cut down to one tree stands still, a wood left half grown comes back fastest, and a wood clear-felled never comes back at all - which is the whole lesson, and it falls out of one sentence rather than a table. A lumber camp reaches the forest round it: the twin, which has no board, gives a town with one campWoods more woods to fell from, each a full wood of its own. A standing order and a computer player fell only a wood's grown trees beyond its seedTrees, the way a forester leaves the seed trees standing; a player may fell the last, and lose the wood."
+    },
+    "weeds": {
+      "perUntendedDay": 1,
+      "spreadFrom": 3,
+      "max": 6,
+      "harvestLossPerWeed": 1,
+      "pullPerJob": 2,
+      "grazedPerPasture": 1,
+      "$note": "THE WEEDS RULE (Book I, What the ground offers: Weeds). A town's weeds are a count on its own ground, from 0 to max. At the end of every round: one comes up (perUntendedDay) if the town's player made no move of their own that day - away, whether or not standing orders were played, or quiet under the safety net, which is the one thing a quiet town still does; then, once a town has spreadFrom or more, one more comes up every night whoever is at the table, because weeds left standing seed themselves; then every pasture the town owns grazes grazedPerPasture away. Every harvest the town reaps gives harvestLossPerWeed fewer per weed, never fewer than one. Pull Weeds (data/recipes.json pull-weeds) clears pullPerJob of them, twice that with a scythe, and it may be written into standing orders, so a town can be left with somebody minding the fields."
+    }
+  },
   "tutorial": {
     "$comment": "The 3D world's tutorial (docs/world/): the guided first day, the call-outs that speak up when something needs you, the tips on the bar and the panels, and the handbook. Words for a player, never a rule: every rule a line here talks about is the Law of the Land's, cited by clause number in `law` (docs/book/law.html#s<clause>) and, where it helps, by the Almanac heading in `almanac` (docs/book/index.html#<id>). No constant is typed: a number the data holds is a {{path}} token, resolved by docs/js/tutorial.js against the bundle and checked by tools/check-tutorial.mjs, which also checks every clause, heading, step event and call-out condition named here. A step finishes on the first of its `until` events the page reports (docs/js/tutorial.js EVENTS); a call-out speaks once a game when its `when` holds (docs/js/tutorial.js WHEN), and waits while the step on screen is `quiet`.",
     "links": {
@@ -25889,6 +28747,39 @@ window.GAME_DATA = {
         }
       },
       {
+        "id": "weeds-thick",
+        "when": "weedsThick",
+        "title": "Weeds have taken hold",
+        "text": "Your town has {{flora.weeds.spreadFrom}} weeds or more, and from now on they spread every night whoever is here. Each one takes {{flora.weeds.harvestLossPerWeed}} off everything a harvest gives. Walk up to a patch and pull them, or write Pull Weeds into your standing orders.",
+        "law": [
+          "6.4.5.1.2",
+          "6.4.5.1.4",
+          "6.4.5.1.5"
+        ],
+        "almanac": "rules-06-the-economy--weeds",
+        "target": {
+          "world": {
+            "kind": "weeds"
+          }
+        }
+      },
+      {
+        "id": "wood-thin",
+        "when": "woodThin",
+        "title": "A wood will not grow back",
+        "text": "One of your woods is down to fewer than {{flora.woods.seedTrees}} grown trees, so it seeds no saplings and will never grow back. Leave its last trees standing and fell from another wood while this one rests.",
+        "law": [
+          "6.4.4.1.2",
+          "6.4.4.1.4"
+        ],
+        "almanac": "rules-06-the-economy--woods",
+        "target": {
+          "world": {
+            "kind": "tree"
+          }
+        }
+      },
+      {
         "id": "last-round",
         "when": "lastRound",
         "title": "The last round",
@@ -25957,7 +28848,7 @@ window.GAME_DATA = {
         "text": "How much detail the screen draws. Auto steps down by itself on a slow machine."
       },
       "weather": {
-        "text": "The sky over the place you are looking at: auto follows its climate, with clouds and the odd shower; or hold it clear, cloudy or rainy. It is only the view, never the game."
+        "text": "The sky over the place you are looking round. Auto follows its climate, and an event card's weather shows by itself on the day it is drawn. What you see changes nothing in the game: the card does."
       },
       "fieldbook": {
         "text": "The field book: the four kinds of animal of this place's region, how many the ground here carries and how many may be taken, every kind you have watched, and the hunter's code. B opens it."
@@ -25972,6 +28863,20 @@ window.GAME_DATA = {
         "text": "Write standing orders and leave your town to run on them for some days.",
         "law": [
           "4.5.5"
+        ]
+      },
+      "woods": {
+        "text": "Your woods: grown trees you can fell, and saplings growing back. Every {{flora.woods.seedTrees}} grown trees left standing seed a sapling each night; fell a wood's last tree and it is gone for good.",
+        "law": [
+          "6.4.4.1",
+          "6.4.4.1.2"
+        ]
+      },
+      "weeds": {
+        "text": "Weeds on your town's ground, up to {{flora.weeds.max}}. One comes up every day nobody tends the town, and from {{flora.weeds.spreadFrom}} they spread by themselves. Each costs {{flora.weeds.harvestLossPerWeed}} off every harvest.",
+        "law": [
+          "6.4.5.1",
+          "6.4.5.1.4"
         ]
       },
       "end": {
@@ -26178,6 +29083,24 @@ window.GAME_DATA = {
           "A clean shot drops it: walk to it and press E to give thanks and carry it home - its meat and its hide. A wounding shot sends it running with a trail of blood: follow it, find it and finish it before anything else. Lose it, by leaving or by nightfall, and its hours are spent and it is taken off the count with nothing to show.",
           "Half of each kind's number is its breeding stock and is never taken; the count grows back by one a dawn. Hunt a kind down to its breeding stock and it is let be until it has grown back."
         ]
+      },
+      {
+        "id": "woods",
+        "title": "Woods and weeds",
+        "body": [
+          "Every tree in your wood is one you can fell for logs. Every night, every {{flora.woods.seedTrees}} grown trees left standing put up a sapling where one was felled, and a sapling grows into a tree in a few nights: fewer in the tropics, more in the far north.",
+          "So fell a little from each wood rather than all of one. A wood felled to fewer than {{flora.woods.seedTrees}} trees stands still, and a wood felled to its last tree is grassland for good. Clearing a forest takes every tree at once and never comes back.",
+          "Weeds come up on a town nobody tended that day, even one running on its standing orders, and from {{flora.weeds.spreadFrom}} they spread by themselves. They cost you at harvest. Pull Weeds clears {{flora.weeds.pullPerJob}} an hour, twice that with a scythe, and a pasture's animals graze some off."
+        ],
+        "law": [
+          "4.6.1.5",
+          "4.9.1.0A",
+          "6.4.4.1",
+          "6.4.4.1.2",
+          "6.4.4.1.4",
+          "6.4.5.1"
+        ],
+        "almanac": "rules-06-the-economy--woods"
       }
     ],
     "words": [
@@ -26214,6 +29137,27 @@ window.GAME_DATA = {
         "means": "Everything your town holds, counted by weight in kilograms.",
         "law": [
           "5.7.2"
+        ]
+      },
+      {
+        "term": "Wood",
+        "means": "A forest hex's trees: grown trees to fell and saplings growing back. It grows back while enough trees stand in it.",
+        "law": [
+          "6.4.4.1"
+        ]
+      },
+      {
+        "term": "Sapling",
+        "means": "A young tree in a wood. It cannot be felled, and grows into a tree after a few nights.",
+        "law": [
+          "6.4.4.1.3"
+        ]
+      },
+      {
+        "term": "Weeds",
+        "means": "What grows on a town nobody tends. They spread once there are a few, and cost you at harvest.",
+        "law": [
+          "6.4.5.1"
         ]
       },
       {
@@ -27127,6 +30071,497 @@ window.GAME_DATA = {
         "wash": "bruise"
       }
     ]
+  },
+  "palette": {
+    "$comment": "The visual palette as data. Same principle as data/*.json: anything a program or an agent should act on lives in a typed field, and prose lives in 'note'. This file is the source of truth for every colour in the game — printed components, the web build, and generated art. If a colour is not in here, it is not in the game. Rendered guidance lives in docs/art/.",
+    "version": "0.1.0",
+    "name": "game1 palette",
+    "system": {
+      "model": "two-plate",
+      "note": "Every image is separated into two plates. The INK plate carries all information and must be complete on its own. The WASH plate sits underneath and carries no information at all. Black-and-white mode is the ink plate printed alone; colour mode is the identical ink plate with the wash printed beneath it. The ink plate never changes between modes.",
+      "plates": [
+        {
+          "id": "ink",
+          "layer": "ink",
+          "z": 2,
+          "required": true,
+          "colours": [
+            "ink.soot"
+          ],
+          "note": "Line, hatch, texture, type, and every icon. One colour only. Must be legible at 100% on bare paper, and must survive a monochrome photocopy."
+        },
+        {
+          "id": "wash",
+          "layer": "wash",
+          "z": 1,
+          "required": false,
+          "note": "Flat spot colour beneath the ink. Adds category, mood and faction. Removing it must never remove meaning."
+        },
+        {
+          "id": "slip",
+          "layer": "slip",
+          "z": 3,
+          "required": false,
+          "note": "The arcane exception. A deliberately mis-registered duplicate of part of the wash, offset past the ink line. Permitted only on arcane subjects. See rules.arcaneSlip."
+        }
+      ]
+    },
+    "paper": {
+      "tallow": {
+        "hex": "#EDE4D1",
+        "cmyk": [
+          0,
+          4,
+          12,
+          7
+        ],
+        "grey": 229,
+        "note": "The ground. Unbleached, warm. Never pure white — white reads clinical and kills the rustic register."
+      },
+      "foxing": {
+        "hex": "#D9CBAF",
+        "cmyk": [
+          0,
+          6,
+          19,
+          15
+        ],
+        "grey": 204,
+        "note": "Aged paper. Edge staining, water rings, the darker half of a fold."
+      },
+      "white": {
+        "hex": "#FFFFFF",
+        "cmyk": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "grey": 255,
+        "note": "Permitted only as a knock-out for reversed type on a dark field, and for the digital build's high-contrast mode."
+      }
+    },
+    "ink": {
+      "soot": {
+        "hex": "#1A1714",
+        "cmyk": [
+          0,
+          12,
+          23,
+          90
+        ],
+        "grey": 23,
+        "contrastOnPaper": 14.12,
+        "note": "The one ink colour. A warm near-black, not #000 — pure black on warm paper reads as a sticker printed elsewhere and dropped on. Use #000 only for true 1-bit line art destined for a laser printer."
+      },
+      "tints": {
+        "12": {
+          "hex": "#D8CEBE",
+          "grey": 210
+        },
+        "25": {
+          "hex": "#C0B7A9",
+          "grey": 186
+        },
+        "40": {
+          "hex": "#A0968A",
+          "grey": 154
+        },
+        "55": {
+          "hex": "#7F7568",
+          "grey": 121
+        },
+        "70": {
+          "hex": "#5F564C",
+          "grey": 88
+        },
+        "85": {
+          "hex": "#3D3630",
+          "grey": 55
+        },
+        "$comment": "Tints of soot on tallow paper. These are the only greys. They belong to the INK plate, not the wash — they survive black-and-white mode."
+      }
+    },
+    "inks": {
+      "$comment": "Five chromatic inks. This is the entire colour vocabulary of the game — every wash colour anywhere is one of these five, tinted. Neutrals come from ink.tints, not from a sixth ink. Five plates plus key prints cheaply and reproduces predictably in four-colour process.",
+      "ochre": {
+        "hex": "#C4882B",
+        "cmyk": [
+          0,
+          31,
+          78,
+          23
+        ],
+        "grey": 148,
+        "note": "Grain, hearth, lamplight, coin, halflings. The warm end of everything."
+      },
+      "oxide": {
+        "hex": "#A33B26",
+        "cmyk": [
+          0,
+          64,
+          77,
+          36
+        ],
+        "grey": 93,
+        "note": "Rust, fired brick, forge heat, blood, orcs. Industry and danger share a colour on purpose."
+      },
+      "verdigris": {
+        "hex": "#4C7A61",
+        "cmyk": [
+          38,
+          0,
+          20,
+          52
+        ],
+        "grey": 112,
+        "note": "Growth, pasture, forest, weathered copper, elves. Dusty and slightly poisoned — never a fresh spring green."
+      },
+      "slate": {
+        "hex": "#3C5A6E",
+        "cmyk": [
+          45,
+          18,
+          0,
+          57
+        ],
+        "grey": 86,
+        "note": "Stone, water, cold, night, dwarves. The only cold colour, so it does a lot of structural work."
+      },
+      "bruise": {
+        "hex": "#6B4C7D",
+        "cmyk": [
+          14,
+          39,
+          0,
+          51
+        ],
+        "grey": 88,
+        "note": "The arcane. Rationed — see rules.arcaneRation. Every other colour is something you could dig up, grow or forge. This one is not."
+      }
+    },
+    "categories": {
+      "$comment": "The eleven commodity categories in data/commodities.json. Each gets a wash colour AND a hatch. The hatch is on the ink plate and is the real identifier; the wash is a convenience for players reading a table at a glance. Related categories deliberately share an ink — material and manufactured are both oxide, because one is made from the other.",
+      "raw": {
+        "wash": "#8C857A",
+        "ink": "soot",
+        "tint": 45,
+        "hatch": "plain",
+        "grey": 134,
+        "note": "Dug, cut and hauled. Deliberately the dullest thing on the table."
+      },
+      "fuel": {
+        "wash": "#463E36",
+        "ink": "soot",
+        "tint": 80,
+        "hatch": "cross",
+        "grey": 63,
+        "underInk": "#91897C",
+        "note": "Nearly black, but never as black as the line — fuel must not swallow its own linework."
+      },
+      "material": {
+        "wash": "#8A3222",
+        "ink": "oxide",
+        "tint": 100,
+        "hatch": "vertical",
+        "grey": 79,
+        "underInk": "#B78271",
+        "note": "Refined, forged, fired."
+      },
+      "manufactured": {
+        "wash": "#C4785E",
+        "ink": "oxide",
+        "tint": 55,
+        "hatch": "vertical-wide",
+        "grey": 139,
+        "note": "Made from material. Same ink one step lighter, so the chain is visible in the palette itself."
+      },
+      "textile": {
+        "wash": "#8AAE98",
+        "ink": "verdigris",
+        "tint": 50,
+        "hatch": "diagonal-wide",
+        "grey": 166
+      },
+      "food": {
+        "wash": "#C4882B",
+        "ink": "ochre",
+        "tint": 100,
+        "hatch": "stipple",
+        "grey": 148
+      },
+      "drink": {
+        "wash": "#8A561C",
+        "ink": "ochre",
+        "tint": 100,
+        "shade": 30,
+        "hatch": "stipple-dense",
+        "grey": 98,
+        "underInk": "#B7966D"
+      },
+      "livestock": {
+        "wash": "#35594A",
+        "ink": "verdigris",
+        "tint": 100,
+        "shade": 25,
+        "hatch": "diagonal",
+        "grey": 82,
+        "underInk": "#889887"
+      },
+      "container": {
+        "wash": "#C6B79A",
+        "ink": "soot",
+        "tint": 22,
+        "hatch": "basket",
+        "grey": 184,
+        "note": "Barrels, crates and sacks are packaging. They should recede."
+      },
+      "luxury": {
+        "wash": "#7C9AAD",
+        "ink": "slate",
+        "tint": 55,
+        "hatch": "horizontal",
+        "grey": 150
+      },
+      "arcane": {
+        "wash": "#6B4C7D",
+        "ink": "bruise",
+        "tint": 100,
+        "hatch": "diagonal-sinister",
+        "grey": 88,
+        "underInk": "#A690A3",
+        "slip": true,
+        "note": "The only category permitted the slip plate."
+      }
+    },
+    "hatches": {
+      "$comment": "Ink-plate fill patterns that encode category without colour. Adapted from the Petra Sancta system printers have used since the 1630s to render heraldic tinctures in monochrome — a genuinely rustic solution to exactly our problem, and centuries out of copyright. Spacing is given at 100% print scale.",
+      "plain": {
+        "pattern": "none",
+        "note": "Bare paper inside the icon frame."
+      },
+      "vertical": {
+        "pattern": "lines",
+        "angle": 90,
+        "spacing": "0.6mm",
+        "weight": "0.15mm"
+      },
+      "vertical-wide": {
+        "pattern": "lines",
+        "angle": 90,
+        "spacing": "1.2mm",
+        "weight": "0.15mm"
+      },
+      "horizontal": {
+        "pattern": "lines",
+        "angle": 0,
+        "spacing": "0.6mm",
+        "weight": "0.15mm"
+      },
+      "diagonal": {
+        "pattern": "lines",
+        "angle": 45,
+        "spacing": "0.6mm",
+        "weight": "0.15mm"
+      },
+      "diagonal-wide": {
+        "pattern": "lines",
+        "angle": 45,
+        "spacing": "1.2mm",
+        "weight": "0.15mm"
+      },
+      "diagonal-sinister": {
+        "pattern": "lines",
+        "angle": -45,
+        "spacing": "0.6mm",
+        "weight": "0.15mm"
+      },
+      "cross": {
+        "pattern": "grid",
+        "angle": 0,
+        "spacing": "0.6mm",
+        "weight": "0.15mm"
+      },
+      "stipple": {
+        "pattern": "dots",
+        "spacing": "0.8mm",
+        "radius": "0.13mm"
+      },
+      "stipple-dense": {
+        "pattern": "dots",
+        "spacing": "0.5mm",
+        "radius": "0.13mm"
+      },
+      "basket": {
+        "pattern": "weave",
+        "spacing": "1.0mm",
+        "weight": "0.15mm"
+      }
+    },
+    "peoples": {
+      "$comment": "Player colours, matched to data/peoples.json. Each is one of the five inks at full strength, so a player's markers are literally a single plate. All five clear 2.4:1 on paper and all five carry a distinct hatch for the colour-blind and for the black-and-white print run.",
+      "human": {
+        "wash": "#8A561C",
+        "ink": "ochre",
+        "shade": 30,
+        "hatch": "stipple-dense",
+        "contrastOnPaper": 4.85
+      },
+      "dwarf": {
+        "wash": "#3C5A6E",
+        "ink": "slate",
+        "hatch": "horizontal",
+        "contrastOnPaper": 5.77
+      },
+      "elf": {
+        "wash": "#4C7A61",
+        "ink": "verdigris",
+        "hatch": "diagonal",
+        "contrastOnPaper": 3.9
+      },
+      "halfling": {
+        "wash": "#C4882B",
+        "ink": "ochre",
+        "hatch": "stipple",
+        "contrastOnPaper": 2.41
+      },
+      "orc": {
+        "wash": "#8A3222",
+        "ink": "oxide",
+        "hatch": "vertical",
+        "contrastOnPaper": 6.49
+      }
+    },
+    "terrain": {
+      "$comment": "Matched to data/terrain.json. Terrain is the largest printed area in the game, so every wash here is a tint — a full-strength ink across a 60mm hex is both ugly and expensive.",
+      "grassland": {
+        "wash": "#B9C9A8",
+        "ink": "verdigris",
+        "tint": 40
+      },
+      "forest": {
+        "wash": "#7E9E84",
+        "ink": "verdigris",
+        "tint": 65
+      },
+      "hills": {
+        "wash": "#C3AE8A",
+        "ink": "ochre",
+        "tint": 40
+      },
+      "mountain": {
+        "wash": "#9AA3A8",
+        "ink": "slate",
+        "tint": 45
+      },
+      "marsh": {
+        "wash": "#8E9478",
+        "ink": "verdigris",
+        "tint": 55,
+        "shade": 25
+      },
+      "tundra": {
+        "wash": "#D2D3CE",
+        "ink": "slate",
+        "tint": 18
+      },
+      "desert": {
+        "wash": "#DCC79C",
+        "ink": "ochre",
+        "tint": 35
+      },
+      "river": {
+        "wash": "#93B7CC",
+        "ink": "slate",
+        "tint": 48
+      },
+      "lake": {
+        "wash": "#86ACC4",
+        "ink": "slate",
+        "tint": 58
+      },
+      "shallow-water": {
+        "wash": "#7BA0B5",
+        "ink": "slate",
+        "tint": 70
+      },
+      "deep-water": {
+        "wash": "#4E7189",
+        "ink": "slate",
+        "tint": 90
+      }
+    },
+    "semantic": {
+      "$comment": "Meaning colours for the digital build and for card iconography. Each is paired with a mandatory ink-plate mark, because roughly one player in twelve cannot use the colour.",
+      "good": {
+        "wash": "#4C7A61",
+        "ink": "verdigris",
+        "mark": "notch-up",
+        "note": "Gain, surplus, success."
+      },
+      "warn": {
+        "wash": "#C4882B",
+        "ink": "ochre",
+        "mark": "notch-flat",
+        "note": "Cost, wear, a clock running."
+      },
+      "bad": {
+        "wash": "#A33B26",
+        "ink": "oxide",
+        "mark": "notch-down",
+        "note": "Loss, unrest, damage."
+      },
+      "arcane": {
+        "wash": "#6B4C7D",
+        "ink": "bruise",
+        "mark": "slip",
+        "note": "Mana, potions, anything the economy cannot explain."
+      }
+    },
+    "rules": {
+      "inkCarriesEverything": {
+        "rule": "Every piece of information a player needs must exist on the ink plate. Colour may repeat information; it may never introduce it.",
+        "test": "Delete the wash layer. If a rule becomes unreadable, the ink plate is unfinished — fix the ink, do not restore the colour."
+      },
+      "greyscaleCollapse": {
+        "rule": "Never distinguish two things by wash colour alone.",
+        "evidence": "Converted to greyscale, the eleven category washes collapse into five clusters. material/livestock/arcane all land within 9 of 255 levels of each other; food/luxury land within 2. This is why every category also carries a hatch.",
+        "measuredAt": "Rec.709 luminance, sRGB"
+      },
+      "underInk": {
+        "rule": "A wash darker than grey 110 prints at 55% tint wherever linework sits on top of it. Use the 'underInk' value given on the category.",
+        "evidence": "At full strength, soot line on fuel is 1.70:1 — effectively invisible. At 55% it is 5.16:1.",
+        "alternative": "Knock the line out to paper instead, but only for display type, never for icons."
+      },
+      "arcaneRation": {
+        "rule": "Bruise appears on arcane subjects only: mana crystals, mana veins, arcane herbs, potions, the two arcane buildings, and arcane event cards.",
+        "why": "There are two mana veins on the entire board. If the colour is everywhere, the scarcity is a number on a card instead of a thing you can see across the table.",
+        "budget": "No more than 3% of the inked area of any single component."
+      },
+      "arcaneSlip": {
+        "rule": "On arcane subjects only, duplicate the wash shape, offset it 0.6-1.2mm and let it bleed past the ink line. Never on anything else.",
+        "why": "In this world's fiction the presses could never get magic to sit still on the page. It gives the arcane a visual behaviour rather than just a hue — and it still degrades correctly, because in black-and-white mode there is no slip at all, and nothing is lost.",
+        "limit": "One direction per component. Keep it consistent within a card."
+      },
+      "noGradients": {
+        "rule": "No gradients, no soft airbrushed shading, no drop shadows, no glows.",
+        "why": "Volume comes from hatching on the ink plate. Gradients cost money in print, band badly on uncoated stock, and are the fastest way to make this look like generic digital fantasy art.",
+        "exception": "Paper texture and press grime, which are ink-plate texture rather than colour transitions."
+      },
+      "printSafety": {
+        "minLineWeight": "0.15mm at final print size",
+        "minTypeSize": "6pt for rules text, 5.5pt for legal and attribution",
+        "minTint": "12% — anything lighter drops out on uncoated stock",
+        "maxTotalInk": "260% TAC for uncoated, 300% for coated",
+        "bleed": "3mm",
+        "safeMargin": "4mm from trim on cards, 6mm on tiles",
+        "registrationTolerance": "0.3mm — never rely on two plates lining up more precisely than this, which is exactly why the ink plate is self-sufficient"
+      },
+      "photocopyTest": {
+        "rule": "Every component must survive being photocopied in black and white on a bad machine.",
+        "why": "The print-and-play edition is a real deliverable, and the people most likely to build one are printing on a home laser printer."
+      }
+    }
   },
   "maps": [
     {
