@@ -325,7 +325,10 @@
         const br = ch && ch.branches ? ch.branches.map((b) => b.label) : card.id === 'dragons-tithe' ? ['Pay', 'Refuse'] : ['Take it', 'Pass'];
         /* what each answer does is the card's own effect text, and what passing costs its mitigations: a player cannot weigh a branch the panel does not print */
         const what = (card.effects || []).flatMap((fx) => fx.branches ? fx.branches.map((b) => `${b.label}: ${(b.effects || []).map((x) => x.text).filter(Boolean).join(' ') || 'nothing happens.'}`) : [fx.text]).filter(Boolean), soft = card.mitigations || [];
-        return `<div class="row"><span><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span>${what.map((x) => `<br>${esc(x)}`).join('')}${soft.map((x) => `<br><span class="key">${esc(x)}</span>`).join('')}</span><span>${br.map((b, n) => `<button data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</span></div>`;
+        /* R-107: a branch that sells "units of your choice" asks which, and how many, before the deal */
+        const sale = ch && ch.branches && ch.branches.flatMap((b) => b.effects || []).find((x) => x.op === 'sell-at-premium');
+        const pick = sale ? `<br><span class="key">Which goods, up to ${sale.qty} units (choose none and the dearest that are not food go):</span>` + Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `<br><label>${esc(D.name('commodity', id))} <input type="number" min="0" max="${n}" value="0" style="width:3.5em" data-sale="${c.id}" data-id="${esc(id)}"> of ${n}</label>`).join('') : '';
+        return `<div class="row"><span><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span>${what.map((x) => `<br>${esc(x)}`).join('')}${soft.map((x) => `<br><span class="key">${esc(x)}</span>`).join('')}${pick}</span><span>${br.map((b, n) => `<button data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</span></div>`;
       }).join('');
     } else if (what.kind === 'theirs') {
       const o = t.seats[what.seat], ot = o.town;
@@ -381,7 +384,11 @@
     p.querySelectorAll('[data-sell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.sell, qty: 1 }); });
     p.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = () => { const [id, size] = b.dataset.tool.split(':'); act({ kind: 'buy-tool', id, size }); }; });
     if ($('m-askbuy')) $('m-askbuy').onclick = () => act({ kind: 'buy', id: $('m-ask').value, qty: 1 });
-    p.querySelectorAll('[data-choose]').forEach((b) => { b.onclick = () => { const [id, pick] = b.dataset.choose.split(':'); act({ kind: 'choose', id: Number(id), pick: Number(pick) }); }; });
+    p.querySelectorAll('[data-choose]').forEach((b) => { b.onclick = () => {
+      const [id, pick] = b.dataset.choose.split(':');
+      const sale = [...p.querySelectorAll(`[data-sale="${id}"]`)].filter((x) => Number(x.value) > 0).map((x) => `${x.dataset.id}:${Number(x.value)}`).join(',');
+      act(sale && Number(pick) === 1 ? { kind: 'choose', id: Number(id), pick: Number(pick), what: sale } : { kind: 'choose', id: Number(id), pick: Number(pick) });
+    }; });
     /* the orders sheet: a draft on the page until it is written, then one Table move */
     const readDraft = () => {
       p.querySelectorAll('[data-o]').forEach((el) => { const [list, k, f] = el.dataset.o.split(':'); draft[list][k][f] = f === 'id' ? el.value : Math.max(0, Math.floor(Number(el.value) || 0)); });

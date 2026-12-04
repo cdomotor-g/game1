@@ -101,3 +101,20 @@ stock (P-28). Game 6 was played before both and does not replay on the engine
 after them; check out `9bdbaaa` to look at it. Replayed move for move on the new
 engine, nothing about the game changes except that Bo's town pays Ada the 3
 coin it walked past in round 19.
+
+## After games 11 and 12: the event deck is dealt from its copies
+
+From this change the twin deals the event cards the way Law 10.1.1 and 10.1.2
+say a table does: one deck of every card's copies, shuffled, turned from the
+top, and the discard pile shuffled back when it runs out (R-100). Before it,
+every card was picked at random from the 52 with every turn, so a single card
+could come round again at once. Every kept game turns different cards under the
+new deal, so **games 1 to 12 replay only on their own commits**: games 1 to 7
+and 10 on the commit printed in their files (`tools/play.mjs` already says so),
+and the four games kept by the 3D page (8, 9, 11 and 12) on `7477603`, which
+their files name as `replaysOn`. `tools/check-world.mjs` skips a file that
+names one and says where to look at it. The same change brings in what the
+designer settled on games 11 and 12 (P-35 to P-39): a local card hits one town
+at a crowded place, a fire leaves a ruin, the town hall never burns, the tithe
+spares the larder, a town trades only through its own market, and the last
+night's hunger costs points.

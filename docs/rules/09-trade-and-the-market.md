@@ -8,7 +8,7 @@ A price is written on a ledger, moved once a round by dice, and read off a print
 
 {{fig:plate:tile-market|margin|A market is yours once built; every printed settlement keeps one.}}
 
-**With the board.** At any market you may buy or sell a commodity at the price the ledger shows, paying the house cut: buying costs {{pct:rules.market.buySpread}} over the price and selling pays {{pct:rules.market.sellSpread}} under it. The board sells at most as many units of a commodity as this round's red dice rolled for it, first come first served through the Actions phase. When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. The board buys any quantity. Every place has one market, one board and one ledger, whoever built the market, and a visitor trades at it with the spread. Every printed settlement keeps one.
+**With the board.** At your own market you may buy or sell a commodity at the price the ledger shows, paying the house cut: buying costs {{pct:rules.market.buySpread}} over the price and selling pays {{pct:rules.market.sellSpread}} under it. The board sells at most as many units of a commodity as this round's red dice rolled for it, first come first served through the Actions phase. When two or more players want more of a good than the board has left, they take it one unit at a time in turn order until each has had enough or it is gone. The board buys any quantity. Every place has one board and one ledger. A town trades with its own place's board only through a market of its own: a market a neighbour built at the place your towns share is theirs, and a town without one has no board to trade with. A trader, a hero or a merchant away from home trades at whatever market stands where they are, with the spread. Every printed settlement keeps one.
 
 **With another player.** Any goods, any coin, any price the two of you agree, with no spread and no limit. Two players trade whenever they can reach each other — heroes or merchants standing in the same hex or settlement, or trading houses joined by a route, below. Nobody enforces a bargain but the table.
 
@@ -87,7 +87,7 @@ Adds the move it made last round: the figure in the move box on the row above, f
 
 {{fig:plate:tile-trading-house|margin|A trading house drops the spread for good and reaches along any built route.}}
 
-- **A market** lets whoever stands in its place buy from and sell to the board at the ledger price, with the spread.
+- **A market** lets its own town, and any traveller from another place who stands there, buy from and sell to the board at the ledger price, with the spread. A town that shares the place does not trade through it.
 - **A merchant figure** trades without the spread wherever it stands, and may deal with any player whose merchant or trading house is in or beside the same settlement.
 - **A trading house** removes the spread for its owner in that town for good, and reaches any other player's trading house or merchant along a built route, at any distance. Broker a Trade is the job that does it, one hour at the trading house.
 - **A merchant specialist**, trained at a trading house, may also broker a deal between two other players and take a tenth of the coin. A merchant wearing fine robes gets a tenth more on every sale.

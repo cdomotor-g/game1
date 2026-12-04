@@ -1543,13 +1543,13 @@ the build if an effect ever loses its sentence.
 | EVT-04 | Storms at Sea | weather | global | 2 | No ship or barge moves for one round. Every ship at sea loses half the cargo tokens aboard it. |
 | EVT-05 | Flood | disaster | local | 2 | Every crop growing on a farm in the region is destroyed. Every building on a river hex in the region stops for one round. Silt: a small consolation. |
 | EVT-06 | Earthquake | disaster | local | 1 | Halve the build track - the building stops until it is repaired. Nothing crosses a mountain hex for two rounds. |
-| EVT-07 | Wildfire | disaster | local | 2 | Roll a d6 for every timber building in the region: on 4 or more it burns down. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one. Every town in the region loses 4 logs. |
+| EVT-07 | Wildfire | disaster | local | 2 | Roll a d6 for every timber building in the region except a town hall: on 4 or more it burns down and leaves a ruin. A crop in the ground burns with the farm it grows on. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one. Every town in the region loses 4 logs. |
 | EVT-08 | Mine Collapse | disaster | targeted | 2 | One of your mines stops for two rounds while the gallery is dug out. One worker is lost. |
 | EVT-09 | Warehouse Heist | crime | targeted | 3 | Lose half the contents of one warehouse, owner's choice of which items. |
 | EVT-10 | Caravan Robbery | crime | targeted | 2 | The highest-value cargo token in transit by road is taken. |
 | EVT-11 | Train Heist | crime | targeted | 1 | Three quarters of the cargo tokens on that train are taken, highest value first. That line carries nothing for one round. |
 | EVT-12 | Piracy | crime | global | 1 | Every player loses half the cargo tokens they have afloat, highest value first. |
-| EVT-13 | Smuggling Ring | crime | offer | 2 | **Deal:** Sell up to 6 units at 150% of base value. Gain 1 unrest. **Decline:** nothing happens. |
+| EVT-13 | Smuggling Ring | crime | offer | 2 | **Deal:** Sell up to 6 units of your choice at 150% of base value. Gain 1 unrest. **Decline:** nothing happens. |
 | EVT-14 | Wolf Pack | wildlife | local | 2 | Every pasture in the region loses 2 sheep. A wolf pack, strength 2, is placed in the region and stays until it is killed. |
 | EVT-15 | Boar in the Fields | wildlife | local | 2 | One crop on one farm in the region is destroyed. **Hunt it:** Gain 3 meat. Spend 3 effort. **Let it be:** nothing happens. |
 | EVT-16 | Dragon Sighting | wildlife | global | 1 | Nothing crosses a mountain hex for two rounds. A dragon, strength 8, settles on a random mountain hex and stays there. Panic buying of portable wealth. |
@@ -1567,7 +1567,7 @@ the build if an effect ever loses its sentence.
 | EVT-28 | Tax Levy | market | global | 2 | Pay 3 coin per completed building. If you cannot pay, gain 1 unrest per unpaid building. |
 | EVT-29 | Ley Surge | arcane | global | 1 | Every town with an alchemist gains 1 mana crystal. Every worker rolls one die step higher for one round. |
 | EVT-30 | Curdled Brew | arcane | targeted | 1 | One of your towns loses every arcane herb in it. One alembic of yours is broken and comes off the board. |
-| EVT-31 | Wandering Wizard | arcane | offer | 2 | **Trade a mana crystal:** Take any 2 potions from items.json for free. **Pass:** nothing happens. |
+| EVT-31 | Wandering Wizard | arcane | offer | 2 | **Trade a mana crystal:** Take any 2 potions from the items deck, free. **Pass:** nothing happens. |
 | EVT-32 | Camp Fever | social | targeted | 2 | Every figure and character in one of your travelling parties takes 2 damage. That party moves half as far for one round. |
 | EVT-33 | Marsh Ague | social | local | 2 | Workers in the region roll one die step lower for two rounds. Every town on or beside a marsh loses one worker. |
 | EVT-34 | The Grey Pox | social | global | 1 | Every town with 4 or more workers loses one. Every worker rolls one die step lower for one round. |
@@ -1577,7 +1577,7 @@ the build if an effect ever loses its sentence.
 | EVT-38 | Black Sails on the Horizon | crime | global | 2 | Every player with cargo at sea loses one cargo token - highest value first. Anything that has to come by sea gets dearer. |
 | EVT-39 | Letter of Marque | crime | offer | 1 | Take it: for the next 3 rounds your ships may take one cargo token per round from any other player's ship in an adjacent water hex, and keep it. Every other player gains 1 unrest in every coastal town of yours they can reach, and your ships pay double harbour fees for the rest of the game. |
 | EVT-40 | Press Gang | crime | targeted | 2 | Two workers are gone. They may come back - see the mitigation. That town gains 1 unrest. |
-| EVT-41 | The Dragon's Tithe | conflict | global | 1 | Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack instead. Any player who refuses places Vhalrik on their richest town. He attacks it at the start of the next round. |
+| EVT-41 | The Dragon's Tithe | conflict | global | 1 | Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack that is not food or drink instead; only a town holding nothing else loses its larder. Any player who refuses places Vhalrik on their richest town. He attacks it at the start of the next round. |
 | EVT-42 | The Aerial Post | industry | offer | 1 | Take it if you own an airship: 40 coin now, and 15 coin at the end of every round in which that airship ends its leg at a different settlement from the one it started at. Miss two rounds running and the contract is cancelled. |
 | EVT-43 | Gale | weather | global | 2 | Nothing flies. An airship in the air when this is drawn marks 2 damage and comes down on the nearest land hex. Ships and barges move half as far for one round. Roll a d6 for every timber building on the board: on a 6 it takes 1 damage. |
 | EVT-44 | Early Thaw | weather | global | 2 | The winter rule in travel.json lifts. Any sled standing on marsh or water is lost with its cargo. Every growing crop advances one step, free. The fens are impassable to everything. |
@@ -1628,7 +1628,7 @@ disaster has at least one of these that a player could have bought in advance.
 | EVT-45 | Clipped Coin | A player holding gold, gems or jewellery instead of coin loses nothing to this - metal does not care what the mint says. A trading house sets its own scales: its owner ignores the band shift for one sale. |
 | EVT-46 | Guild Embargo | A player with a merchant or a trading house may pay the guild off: 60 coin, and the card is discarded. Selling to another player instead of to the board sidesteps the embargo entirely - which is the whole point of having friends. |
 | EVT-47 | New Tolls | The player who built the road in that region collects the toll instead of paying it. Rail, water and air pay nothing - which is how everyone learns what a road is worth. |
-| EVT-48 | The Sign of the Green Man | Passing costs nothing. A player who already owns three inns may not take it - see buildings.json inn, and the reason there is a cap. |
+| EVT-48 | The Sign of the Green Man | Passing costs nothing. A player who already owns three inns may not take it - see the inn in Annex II, and the reason there is a cap. |
 | EVT-49 | The Mead Run | Passing costs nothing. A player with an apiary and a brewery can usually take this twice a game, which is exactly the industry this card exists to make worth building. |
 | EVT-50 | Ley Drought | Mana already stored in a talisman is untouched - which is what talismans are for. An elf holds their innate mana as normal. A shrine in a town cancels the extra spell cost for characters standing in it. |
 | EVT-51 | Boom Town | A town with a granary holding 4+ food ignores the price jump and gains the workers anyway - which is the whole argument for granaries. The player who owns the nearest farm may sell into that region at the boom price. Demand is only a disaster if you have nothing to sell. |

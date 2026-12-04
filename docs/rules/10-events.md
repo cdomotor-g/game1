@@ -30,10 +30,10 @@ A card carries its name, its category, its **scope**, a line of story, and then 
 | Offer | {{events.scopes[id=offer].summary}} |
 
 - **A global card** is everyone's, whoever turned it.
-- **A local card** hits one place: roll a die among the places where somebody has a town and take the one it picks. A global card hits every place once.
+- **A local card** hits one place: roll a die among the places where somebody has a town and take the one it picks. Where that place holds more than one town, the card hits only one of them: the drawer's, if the drawer's town is there, or else one rolled among them. Towns that share a place share its market, not each other's weather. A global card hits every place once.
 - **A card that names a region** — a wolf pack in it, a fever through it — hits one of the board's land regions; a sea is never one. Number the land regions the board names in alphabetical order and roll the discovery d20, rolling again on a number above the count. A board with more than twenty land regions, the Mediterranean among them, rolls the survey d6 beside it: on a 4, 5 or 6, add twenty to the d20.
 - **A targeted card** hits the player who drew it — except a crime card, which hits the leader whoever drew it.
-- **An offer** is a chance rather than a blow. The player who drew it decides first; if they pass, it goes round the table in turn order until somebody takes it or everyone has passed.
+- **An offer** is a chance rather than a blow. The player who drew it decides first; if they pass, it goes round the table in turn order until somebody takes it or everyone has passed. An offer for a player with a ship or an airship is discarded as soon as it is turned when nobody has one; a card that says when it comes back is set beside the deck until that round, and then goes on the discard pile.
 - **A choice** on a card names its branches. The player the card hits picks one and does what that branch says. A choice is not an offer and never goes round the table. One left unanswered at nightfall takes the first branch the card prints that the town can pay for and that leaves it no worse off than doing nothing; a town with no such branch takes what the card does to a town that does nothing.
 
 **The leader** is the player whose V columns read highest the moment the card is turned; a tie goes to the fuller purse, then to the first player. Every score is on the table in front of its player, so nobody has to count — see [The game](01-the-game.md).
@@ -64,6 +64,8 @@ Cards do one or more of these, and each card's sentences say which:
 - widen or shrink the monster bands of the discovery tables.
 
 A price move from a card is taken in the Events phase and written in the ledger's move box like any other ([Trade and the market](09-trade-and-the-market.md)). A fight from a card is run on the encounter board like any other ([Monsters and battle](12-battle.md)). A widened or shrunk monster band is applied to every discovery roll while the card stands ([Discovery and encounters](11-discovery.md)).
+
+**A fire leaves a ruin.** A building a card burns down stands as a ruin: a site with all its build points still to do. Work hours into it like any site; it asks for no materials, and when it stands again it scores nothing a second time ([The game](01-the-game.md)). A house rebuilt from its ruin has its beds back empty, and they fill as empty beds do ([People, food and unrest](07-people.md)). A town hall never burns. A crop in the ground burns with its farm; a town with another farm still standing keeps its crops.
 
 A monster a card leaves standing — a wolf pack in a region, a dragon on a mountain — is a **lair** ([Discovery and encounters](11-discovery.md)). A pack lairs on the first hex of a road out of the place the card hit; where more than one road leaves it, roll among them. A dragon lairs on a mountain hex that a road crosses, rolled among them; where no road crosses a mountain, it settles beyond the roads, and nobody meets it unless they go looking. A lair stays until it is killed. Soldiers in the place beside it go out to it every morning, one exchange a morning, and one exchange won kills it.
 

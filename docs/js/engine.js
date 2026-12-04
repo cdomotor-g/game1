@@ -1160,10 +1160,37 @@
     return true;
   }
 
-  /** The top card of the event deck, off the shared dice. */
-  function drawCard(state) {
-    const deck = D.cards;
-    return deck[Math.floor(state.rng() * deck.length)];
+  /**
+   * The top card of the event deck (Law 10.1.1, 10.1.2): a deck of every card's
+   * copies, shuffled off the shared dice, turned from the top; when it runs out
+   * the discard pile is shuffled and play carries on. `holder` keeps the deck -
+   * a town in the sandbox, the table when several seats share one deck. A card
+   * turned goes to the discard pile; a card set aside (`setAside`, The Aerial
+   * Post) waits there until its round and then joins the discards.
+   */
+  function shuffle(rng, list) {
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+  }
+  function drawCard(holder) {
+    const ev = holder.events || (holder.events = { deck: null, discard: [], aside: [] });
+    if (!ev.deck) ev.deck = shuffle(holder.rng, D.cards.flatMap((c) => Array.from({ length: c.copies || 1 }, () => c.id)));
+    if (holder.round !== undefined && ev.aside.length) {
+      for (const a of ev.aside.filter((x) => x.round <= holder.round)) ev.discard.push(a.id);
+      ev.aside = ev.aside.filter((x) => x.round > holder.round);
+    }
+    if (!ev.deck.length) { ev.deck = shuffle(holder.rng, ev.discard); ev.discard = []; }
+    if (!ev.deck.length) return D.cards[0];
+    const id = ev.deck.pop();
+    ev.discard.push(id);
+    return D.byId.card.get(id);
+  }
+  /** Take a card just turned off the discard pile and set it aside until `round` (The Aerial Post, Law 10.2.6). */
+  function setAside(holder, id, round) {
+    const ev = holder.events; if (!ev) return;
+    const k = ev.discard.lastIndexOf(id);
+    if (k >= 0) ev.discard.splice(k, 1);
+    ev.aside.push({ id, round });
   }
 
   function drawEvent(state) {
@@ -1281,7 +1308,12 @@
     for (const s of done) {
       state.buildings.push({ uid: nextUid(state), id: s.id });
       const def = D.byId.building.get(s.id);
-      if (s.repair) { log(state, 'good', `${def.name} repaired.`); continue; }
+      if (s.repair) {
+        /* A ruin's beds stand again empty, and fill one a round in a fed town (Law 7.1.1A). */
+        if (s.ruin && def.housing) state.beds = bedsOf(state) + def.housing;
+        log(state, 'good', `${def.name} ${s.ruin ? 'rebuilt from its ruin' : 'repaired'} - no points a second time.`);
+        continue;
+      }
       /* score.json building: its V box, or its tier where it prints none - once,
          the round it is finished; a repair scores nothing a second time. */
       addPoints(state, def.victoryPoints || (def.tier || 1) * pointRow('building').perTier, 'prosperity', `${def.name} finished`);
@@ -1393,6 +1425,14 @@
     if (need > 0) {
       raiseUnrest(state, need * R.population.starvation.unrestPerUnfedWorker);
       log(state, 'bad', `${need} mouth(s) went unfed. Unrest is now ${state.unrest}.`);
+      /* score.json lastNight (R-102): the game's last Feeding costs points for every
+         mouth it leaves unfed - the one time points come off the V columns. */
+      if (SC.lastNight && state.round >= R.victory.gameLengthRounds) {
+        const off = need * SC.lastNight.perMouth;
+        if (!state.points) state.points = { prosperity: 0, industry: 0, network: 0, renown: 0 };
+        state.points.lastNight = (state.points.lastNight || 0) - off;
+        log(state, 'bad', `-${off} points: ${need} mouth(s) unfed on the last night.`);
+      }
       const leaves = R.population.starvation.workerLeavesAt;
       if (unrestBefore < leaves && state.unrest >= leaves && state.workers > 1) {
         state.workers -= 1;
@@ -1432,7 +1472,7 @@
   /** The score as the V columns read it, by condition, and the total. It is
       kept as it is earned (addPoints); nothing is counted at the end. */
   function score(state) {
-    const parts = Object.assign({ prosperity: 0, industry: 0, network: 0, renown: 0 }, state.points || {});
+    const parts = Object.assign({ prosperity: 0, industry: 0, network: 0, renown: 0, lastNight: 0 }, state.points || {});
     parts.total = totalPoints(state);
     return parts;
   }
@@ -1541,7 +1581,7 @@
 
   global.Engine = {
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
-    openRound, labourRoll, drawCard, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
+    openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,
     trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,

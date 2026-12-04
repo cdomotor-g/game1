@@ -359,6 +359,16 @@
     state(t);
     const br = branchesOf(card);
     if (!br) { ctx.gap(i, 'offer', `${card.name} is an offer with no choice on it; the table lists it and does not play it.`); return false; }
+    /* R-107: a card only a town with a ship or an airship may take is discarded when no
+       town has one (the card's own `requires`), and one that says so is set aside for
+       its rounds before it goes back into the discards. */
+    const need = needsOf(card);
+    if (need && !t.seats.some((s) => !s.quiet && canTake(s.town, need))) {
+      if (need.asideRounds) E.setAside(t, card.id, t.round + need.asideRounds);
+      ctx.note(`${card.name}: nobody has ${an(need.requires)}, so nobody can take it; it is discarded${need.asideRounds ? ` and comes back into the deck in round ${t.round + need.asideRounds}` : ''}.`);
+      for (const s of t.seats) if (!s.quiet) s.town.log.push({ round: t.round, kind: '', text: `${card.name} was turned, and nobody has ${an(need.requires)} to take it: discarded.` });
+      return true;
+    }
     const id = t.nextChoice++;
     t.choices.push({ id, seat: i, card: card.id, round: t.round, reach: ctx.reach || [t.seats[i].place], asked: [i] });
     ctx.note(`${t.seats[i].name} may choose on ${card.name} (#${id}): ${br.map((b, k) => `${k + 1} ${b.label}`).join(' or ')}.`);
@@ -366,6 +376,12 @@
   }
 
   const potions = () => (D.raw.items.items || []).filter((x) => x.class === 'potion');
+  /** What an offer asks a town to own before it may be taken: the choice's `requires` (a vehicle mode). */
+  const needsOf = (card) => { const ch = (card.effects || []).find((fx) => fx.type === 'choice'); return ch && ch.requires ? ch : null; };
+  const canTake = (town, need) => (town.vehicles || []).includes(need.requires);
+  const an = (mode) => (/^[aeiou]/.test(mode) ? `an ${mode}` : `a ${mode}`);
+  /* What a town eats (engine feed): a stack of these is its larder, not its wealth. */
+  const eaten = (id) => { const c = D.byId.commodity.get(id); return !!c && (c.category === 'food' || c.category === 'drink'); };
 
   /**
    * Answer a pending choice. `what` is the branch's own detail where it has one:
@@ -389,17 +405,26 @@
     if (cost && town.coin < cost) return bad(town, r, `${terms ? card.name : b.label} needs ${cost}${R.currency.symbol}.`);
     /* What a branch needs before anything is paid. */
     if (card.id === 'wandering-wizard' && Number(pick) === 1 && !(town.stock['mana-crystal'] > 0)) return bad(town, r, 'The wizard wants a mana crystal, and the town holds none.');
-    if (terms && card.id === 'aerial-post' && !town.vehicles.includes('airship')) return bad(town, r, 'Aerial Post is for a town that owns an airship, and this one does not.');
-    if (terms && card.id === 'letter-of-marque' && !town.vehicles.includes('ship')) return bad(town, r, 'A letter of marque is for a town with a ship, and this one has none.');
+    const need = needsOf(card);
+    if (terms && need && !canTake(town, need)) return bad(town, r, `${card.name} is for a town with ${an(need.requires)}, and this one has none.`);
     const hours = b.effects.filter((fx) => fx.type === 'effort' && fx.op === 'spend').reduce((n, fx) => n + fx.value, 0);
     if (hours && E.remainingEffort(town) < hours) return bad(town, r, `${b.label} needs ${hours}h, and the town has ${E.remainingEffort(town)}h left.`);
 
     const out = [];
     for (const fx of b.effects) {
       if (fx.op === 'sell-at-premium') {
+        /* R-107: the player says which goods and how many (`what`: "id:n,id:n"), up to
+           the card's number; told nothing, the dearest units that are not food go. */
         const units = [];
-        for (const [c, n] of Object.entries(town.stock)) for (let q = 0; q < n; q++) units.push(c);
-        units.sort((a, c) => valueOf(c) - valueOf(a));
+        if (what) {
+          for (const part of String(what).split(',')) {
+            const [c, n] = part.split(':');
+            for (let q = 0; q < Math.min(Number(n) || 0, town.stock[c] || 0); q++) units.push(c);
+          }
+        } else {
+          for (const [c, n] of Object.entries(town.stock)) if (!eaten(c)) for (let q = 0; q < n; q++) units.push(c);
+          units.sort((a, c) => valueOf(c) - valueOf(a));
+        }
         const sold = units.slice(0, fx.qty);
         let gain = 0;
         for (const c of sold) { town.stock[c] -= 1; if (!town.stock[c]) delete town.stock[c]; gain += Math.round(valueOf(c) * fx.value); }
@@ -632,7 +657,14 @@
     return true;
   }
 
-  /** Wildfire: a d6 for every timber building in the region; on the card's number it burns down. A well or water beside the town raises it by one. */
+  /**
+   * Wildfire: a d6 for every timber building in the region; on the card's number it
+   * burns down. A well or water beside the town raises it by one. What the card
+   * `spares` never burns (the town hall, R-101). A building that burns leaves a RUIN
+   * (R-102): a site with all its build points still to do, repaired like a damaged
+   * building, for no materials and no points; a crop in the ground burns with the
+   * last building that grows it (R-101).
+   */
   function burn(t, card, fx, ctx) {
     ctx.scratch.mitigated = true;
     const ch = chanceOf(fx.chance);
@@ -640,16 +672,23 @@
       const town = t.seats[k].town, lost = [];
       const at = ch.at + (mentions(card, 'well') && (E.ownedBuilding(town, 'well') || town.waters.length) ? 1 : 0);
       for (const b of town.buildings.slice()) {
+        if ((fx.spares || []).includes(b.id)) continue;
         if (fabricOf(b.id) !== 'timber' || d(t, ch.die) < at) continue;
         town.buildings = town.buildings.filter((x) => x.uid !== b.uid);
         const def = D.byId.building.get(b.id);
         if (def.housing) town.beds = E.bedsOf(town) - def.housing;
+        if (fx.leaves === 'ruin') town.sites.push({ uid: b.uid, id: b.id, points: 0, need: def.buildPoints || 1, rounds: 0, minRounds: 0, repair: true, ruin: true });
         lost.push(def.name);
+        if (fx.crops === 'burn' && !E.ownedBuilding(town, b.id)) {
+          const grown = new Set(D.recipes.filter((r) => r.cropStage && r.site && r.site.building === b.id).map((r) => r.cropStage));
+          const n = town.pending.filter((p) => p.kind === 'crop' && grown.has(p.crop)).length;
+          if (n) { town.pending = town.pending.filter((p) => !(p.kind === 'crop' && grown.has(p.crop))); lost.push(`${n} crop${n === 1 ? '' : 's'} in its field${n === 1 ? '' : 's'}`); }
+        }
       }
       /* A town can never hold more workers than its beds (Law 7.1.1): the homeless leave, one always stays. */
       const over = Math.min(town.workers - 1, town.workers - E.bedsOf(town));
       if (over > 0) { town.workers -= over; lost.push(`${over} worker${over === 1 ? '' : 's'} with nowhere to sleep`); }
-      say(t, k, lost.length ? 'bad' : 'good', `${card.name}: ${lost.length ? `burnt - ${lost.join(', ')}` : `nothing caught (${at}+ to burn)`}.`);
+      say(t, k, lost.length ? 'bad' : 'good', `${card.name}: ${lost.length ? `burnt - ${lost.join(', ')}${fx.leaves === 'ruin' ? '; what burnt stands as a ruin, to repair for no points' : ''}` : `nothing caught (${at}+ to burn)`}.`);
     }
     return true;
   }
@@ -827,12 +866,14 @@
   /* The tithe offers two choices; the card prints them as one sentence. */
   const titheBranches = [{ label: 'Pay', effects: [] }, { label: 'Refuse', effects: [] }];
 
-  /** What the tithe takes: the cheapest of 1 gold, 1 gems or 2 jewellery held; with none, the dearest stack. */
+  /** What the tithe takes: the cheapest of 1 gold, 1 gems or 2 jewellery held; with none, the dearest stack
+      the town does not eat, and the larder only when there is nothing else (R-98). */
   function payTithe(town) {
     const ways = [['gold', 1], ['gems', 1], ['jewellery', 2]].filter(([id, n]) => (town.stock[id] || 0) >= n)
       .sort((a, b) => valueOf(a[0]) * a[1] - valueOf(b[0]) * b[1]);
     if (ways.length) { take(town, ways[0][0], ways[0][1]); return `${ways[0][1]} ${D.name('commodity', ways[0][0])}`; }
-    const stacks = Object.entries(town.stock).sort((a, b) => valueOf(b[0]) * b[1] - valueOf(a[0]) * a[1]);
+    const all = Object.entries(town.stock).sort((a, b) => valueOf(b[0]) * b[1] - valueOf(a[0]) * a[1]);
+    const stacks = all.some(([id]) => !eaten(id)) ? all.filter(([id]) => !eaten(id)) : all;
     if (!stacks.length) return 'nothing, having nothing';
     const [id, q] = stacks[0]; delete town.stock[id];
     return `the town's dearest stack, ${q} ${D.name('commodity', id)}`;

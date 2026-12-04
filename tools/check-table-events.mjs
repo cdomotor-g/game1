@@ -104,8 +104,13 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   check('hiring pays its coin and seats the soldiers', TE.choose(t, 0, 1, 1, bad) === true && town.coin === 50 && town.soldiers.length === 1 && t.choices.length === 0);
   TE.offer(t, card('smuggling-ring'), 0, ctxFor(t));
   const before = town.coin, u = town.unrest;
-  TE.choose(t, 0, 2, 1, bad);
-  check('the smuggling deal sells at 150% and adds one unrest', town.coin > before && town.unrest === u + 1 && !(town.stock.grain > 2), `coin ${before}->${town.coin}`);
+  TE.choose(t, 0, 2, 1, bad, 'grain:6');
+  check('the smuggling deal sells what you name at 150% and adds one unrest (R-107)', town.coin > before && town.unrest === u + 1 && town.stock.grain === 2, `coin ${before}->${town.coin}`);
+  town.stock = { grain: 8, 'arcane-herb': 3 };
+  TE.offer(t, card('smuggling-ring'), 0, ctxFor(t));
+  TE.choose(t, 0, t.choices[t.choices.length - 1].id, 1, bad);
+  check('told nothing, the smugglers take goods the town does not eat', town.stock.grain === 8 && !town.stock['arcane-herb']);
+  town.stock = { grain: 8 };
   TE.offer(t, card('master-craftsman'), 0, ctxFor(t));
   town.coin = 10;
   check('an offer you cannot pay for is refused', TE.choose(t, 0, 3, 1, bad) === false && t.choices.length === 1);
@@ -226,7 +231,10 @@ const trader = (t, i, mode, stock, coin = 0) => { t.seats[i].town.trader = { mod
   const c0 = town.coin, each = 2 * E.priceOf(town, 'mead').base;
   check('mead run sells mead at twice the board', TE.choose(t, 0, id, 1, bad) && !town.stock.mead && town.coin - c0 === 2 * each, `${town.coin - c0} for 2 at ${each}`);
   TE.offer(t, card('aerial-post'), 0, ctxFor(t));
-  check('aerial post is refused without an airship', TE.choose(t, 0, t.choices[0].id, 1, bad) === false);
+  check('aerial post is discarded unasked when nobody has an airship (R-107)', t.choices.length === 0 && town.log.some((l) => /nobody has an airship/.test(l.text)));
+  t.seats[1].town.vehicles = ['airship'];
+  TE.offer(t, card('aerial-post'), 0, ctxFor(t));
+  check('with an airship at the table it is asked, and refused to a town without one', t.choices.length === 1 && TE.choose(t, 0, t.choices[0].id, 1, bad) === false);
   TE.choose(t, 0, t.choices[0].id, 2, bad);
   t.choices = [];
   TE.offer(t, card('green-man'), 0, ctxFor(t));
@@ -302,6 +310,46 @@ const crops = (town) => town.pending.filter((p) => p.kind === 'crop');
   const left = town.buildings.filter((b) => b.id === 'farm').length;
   check('wildfire burns some timber buildings and not others', left > 0 && left < 12, `${left} of 12 farms stand`);
   check('and takes 4 logs', town.stock.logs === 2);
+  check('every farm that burnt stands as a ruin to repair (R-102)', town.sites.filter((x) => x.ruin && x.id === 'farm').length === 12 - left);
+}
+{ // the town hall never burns, a crop burns with its farm, a ruin rebuilt scores nothing (R-101, R-102)
+  const t = fresh(); const town = t.seats[0].town;
+  town.waters = []; town.terrain = town.terrain.filter((x) => x !== 'marsh');
+  town.buildings = [{ uid: 1, id: 'town-hall' }, { uid: 2, id: 'farm' }];
+  town.pending.push({ kind: 'crop', crop: 'grain', roundsLeft: 0, label: 'grain growing' });
+  let burnt = false;
+  for (let n = 0; n < 40 && !burnt; n++) { TE.resolve(t, card('wildfire'), ctxFor(t)); burnt = !E.ownedBuilding(town, 'farm'); }
+  check('the town hall is spared', E.ownedBuilding(town, 'town-hall'));
+  check('the crop burns with the farm', burnt && !town.pending.some((p) => p.kind === 'crop'));
+  const ruin = town.sites.find((x) => x.ruin);
+  const pts = E.score(town).total;
+  ruin.points = ruin.need;
+  E.productionTick(town);
+  check('a ruin worked full stands again and scores nothing', E.ownedBuilding(town, 'farm') && E.score(town).total === pts);
+}
+{ // the tithe takes a stack the town does not eat (R-98)
+  const t = fresh(); const town = t.seats[0].town;
+  const bad = () => false;
+  town.stock = { grain: 9, logs: 2 };
+  TE.resolve(t, card('dragons-tithe'), ctxFor(t));
+  TE.choose(t, 0, t.choices.find((c) => c.card === 'dragons-tithe').id, 1, bad);
+  check('the tithe takes the logs and leaves the grain', town.stock.grain === 9 && !town.stock.logs);
+}
+{ // one deck of copies, turned from the top and reshuffled (Law 10.1.1, 10.1.2, R-100)
+  const t = fresh();
+  const seen = {};
+  const total = D.raw.events.deck.totalCards;
+  t.events = null;
+  for (let n = 0; n < total; n++) { const c = E.drawCard(t); seen[c.id] = (seen[c.id] || 0) + 1; }
+  check('a pass through the deck turns every card as many times as it has copies', D.raw.events.cards.every((c) => seen[c.id] === (c.copies || 1)));
+  check('and the deck runs out into the discards, which are shuffled back', t.events.deck.length === 0 && E.drawCard(t) && t.events.deck.length === total - 1);
+}
+{ // three towns at one place: a local card hits only the drawer's town (Law 10.2.4, R-99)
+  const t = T.newTable({ seed: 9, seats: [0, 1, 2].map((k) => ({ peopleId: 'human', name: `S${k}`, place: 'vale' })) });
+  t.events.deck.push('flood', 'flood', 'flood');
+  for (let k = 0; k < 3; k++) T.pass(t, k);
+  const hits = t.seats.map((s) => s.town.log.filter((l) => l.round === t.round && /^Event.*Flood/.test(l.text)).length);
+  check('each town at a shared place takes its own flood, once', hits.every((n) => n === 1), hits.join(','));
 }
 { // wolf pack: sheep from pastures, a lair by the road; soldiers kill it
   const t = fresh(); const town = t.seats[0].town;

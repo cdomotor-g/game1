@@ -28,6 +28,9 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     const rec = JSON.parse(readFileSync(join(dir, f), 'utf8'));
     if (rec.tool !== 'docs/world') continue;
+    /* A game played before a rule it would now meet changed (the event deck, R-100) is kept,
+       and replays only on the commit it names (docs/playtests/README.md). */
+    if (rec.replaysOn) { console.log(`kept ${f} - replays only on commit ${rec.replaysOn}`); continue; }
     const t = G.replay(rec.game);
     const got = T.scores(t).map((s) => [s.name, s.total]);
     check(`${f} replays to the recorded end`, JSON.stringify(got) === JSON.stringify(rec.result.scores) && t.round === rec.result.round && t.phase === rec.result.phase, JSON.stringify(got));
@@ -35,10 +38,11 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
 }
 { // computer players play a whole game through Table.act, three at two places
   const bots = G.botsFor('vale', 2, true);
-  /* Seed 4: whether a computer player at the far place gets a market up is a
-     matter of the dice - about six seeds in ten under either way of scoring - and
-     this checks that it CAN happen through the table, not that it always does. */
-  const t = T.newTable({ seed: 4, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  /* Seed 1: whether a computer player at the far place gets a market up, sells
+     there and lays road is a matter of the dice - about half the seeds since the
+     deck is dealt from its copies (R-100) - and this checks that it CAN happen
+     through the table, not that it always does. */
+  const t = T.newTable({ seed: 1, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
   let moves = 0, refused = 0;
   const kinds = {};
   for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) {
@@ -52,7 +56,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   /* R-92: a computer player answers the cards put to it, rather than letting every one lapse */
   const answered = t.seats.flatMap((s) => s.town.log).filter((l) => /^[^(]*: [^(]*$/.test(l.text) && !/not answered by nightfall/.test(l.text) && /^(Smuggling Ring|Boar in the Fields|Border Dispute|Mercenaries for Hire|Migrants|Travelling Master|Wandering Wizard|Letter of Marque|The Aerial Post|The Sign of the Green Man|Mead Run|The Frame-Breakers|The Dragon's Tithe): /.test(l.text));
   check('computer players answer cards', (kinds.choose || 0) > 0 && answered.length > 0, `${kinds.choose || 0} answers`);
-  /* and sends a trader with a light, dear good and sells it at the far board (seed 4) */
+  /* and sends a trader with a light, dear good and sells it at the far board (seed 1) */
   const soldAway = t.seats.some((s) => s.town.log.some((l) => new RegExp(`^${t.seats.find((x) => x.place !== s.place).place}: Sold`).test(l.text)));
   check('a computer player sends a trader and sells at the far board', (kinds.trip || 0) > 0 && soldAway, `${kinds.trip || 0} trips tried`);
   check('a computer player lays road on the route it trades along (R-84)', (kinds.lay || 0) > 0 && (t.roads['vale-harbour'] || []).some((o) => o !== null), `${kinds.lay || 0} hexes`);

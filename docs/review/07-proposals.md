@@ -315,3 +315,44 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **Adopted** by the designer on 2026-12-03, as written, with hunger added to what empties a bed. The data is `rules.json population.refillPerRound: 1`. The engine counts a town's beds (its starting workers, and every bed a finished house adds), and at the end of a round in which the town ate in full fills one that a card, sickness or hunger emptied. Migrants count the same beds. Book I prints it as a paragraph after Law 7.1.1, *An empty bed fills again*. R-79 is marked Corrected.
 
+### P-35 · A local card hits one town at a crowded place (R-99) — amends Law 10.2.4 and 4.3.2 · adopted
+
+**The rule.** A local card hits one place, rolled among the places where somebody has a town. Where that place holds more than one town, the card hits only one of them: the drawer's, if the drawer's town is there, or else one rolled among them.
+
+**Why.** In game 11 three towns at the Vale took every local card three times a round, and four Wildfires burnt 22 buildings between them. Towns that share a place share its market; they should not also triple each other's weather.
+
+**Adopted** by the designer on 2026-12-04, as written. Book I prints it in *Events*, *Reading a card*, and *The round* points to it. The twin plays it in `turnCard` in docs/js/table.js; tools/check-table-events.mjs checks that three floods turned by three towns at one place hit each town once.
+
+### P-36 · A fire leaves a ruin, and the last night costs (R-102) — amends Law 1.6.1.6, 4.7.2 and 10.3.2A (new) · adopted
+
+**The rule.** A building a card burns down stands as a ruin: a site with all its build points still to do, worked like any site, needing no materials, and scoring nothing when it stands again. A house rebuilt from its ruin has its beds back empty. In the last round's Feeding phase, every mouth a town cannot feed takes {{pts:score.lastNight.perMouth}} off its V columns: the one time points come off.
+
+**Why.** Game 11 was won by eight huts in the last four rounds, five of them on ground a fire had cleared, and by a last night that starved six mouths at no cost. A mouth is a cheap building's worth, so a last day spent raising huts instead of feeding the town costs as much as it scores.
+
+**The data.** `score.json lastNight: { perMouth }` and `kept` saying the one exception; Wildfire's destroy effect in `events.json` carries `leaves: "ruin"`. The twin keeps a ruin as a repair site (`ruin: true`) and takes the points in `feed` in docs/js/engine.js.
+
+**Adopted** by the designer on 2026-12-04, as written. Book I prints it in *The game* (*Once* and *The last night*), *The round* (Feeding, step 2) and *Events* (*A fire leaves a ruin*).
+
+### P-37 · A town trades through its own market (R-97) — amends Law 9.1.1 and 9.5.1 · adopted
+
+**The rule.** At your own market you may buy from and sell to the board. A town trades with its own place's board only through a market of its own: a market a neighbour built at the place your towns share is theirs. A trader, a hero or a merchant away from home trades at whatever market stands where they are, with the spread.
+
+**Why.** It is what the twin already played, and what Law 6.6.7.1 says the market is for; Book I said "at any market" and "whoever built the market", which read the other way. A market is worth building, and a neighbour's market is a reason to trade with the neighbour.
+
+**Adopted** by the designer on 2026-12-04, as written. Nothing in the data changes.
+
+### P-38 · The Dragon's Tithe spares the larder (R-98) — amends the card · adopted
+
+**The rule.** A player with no gold, gems or jewellery hands over their dearest stack that is not food or drink; only a town holding nothing else loses a stack of food.
+
+**Why.** For a young town the tithe was a famine or a dragon, and the card's own lesson, to pay, was the famine.
+
+**Adopted** by the designer on 2026-12-04, as written. The card's text in `events.json` says it, and the twin pays it in `payTithe` in docs/js/tableevents.js. The line of story no longer names the shelved Reach (R-106).
+
+### P-39 · Wildfire spares the town hall and burns a farm's crop (R-101) — amends the card and Law 10.3.2A · adopted
+
+**The rule.** Wildfire rolls for every timber building in the region except a town hall. A crop in the ground burns with its farm; a town with another farm still standing keeps its crops.
+
+**Why.** A town without its town hall had nowhere to found a building on the page and 600 kg less room, and nothing in Book I said what a town was without one. A crop left ripe on a farm that had burnt could never be harvested.
+
+**Adopted** by the designer on 2026-12-04, as written. The card's effect in `events.json` carries `spares: ["town-hall"]` and `crops: "burn"`; Book I says both under *A fire leaves a ruin* in *Events*.

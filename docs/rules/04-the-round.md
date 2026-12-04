@@ -33,7 +33,7 @@ At the end of every round, once the Market phase is done, **turn order passes to
 
 1. Starting with the first player, each player in turn order turns over the top card of the event deck, reads it out and resolves it before the next player draws. Each player reveals {{events.deck.drawPerPlayerPerRound}} card.
 2. **Weather comes once a round.** The first player's card resolves as printed. If any other player turns a *global* card, lay it on the discard pile unresolved and turn another. A table meets {{events.deck.globalPerRound}} global card a round however many sit at it.
-3. The card's **scope** says who it hits, whoever drew it. A *global* card hits every player. A *local* card hits one region of the board: roll for the region. A *targeted* card hits the player who drew it — except a crime card, which hits the leader. An *offer* is decided by the drawer first; if they pass, it goes round the table in turn order.
+3. The card's **scope** says who it hits, whoever drew it. A *global* card hits every player. A *local* card hits one region of the board: roll for the region; where several towns share the place it hits, only one of them takes it ([Events](10-events.md)). A *targeted* card hits the player who drew it — except a crime card, which hits the leader. An *offer* is decided by the drawer first; if they pass, it goes round the table in turn order.
 4. From round {{events.deck.lateGame.round}}, the first player reveals and resolves a second card as well, whatever its scope.
 5. When the deck runs out, shuffle the discard pile and carry on.
 
@@ -106,7 +106,7 @@ Nothing is chosen in this phase. Every progress track on the table advances one 
 ## 5. Feeding
 
 1. Every town pays {{rules.population.foodPerWorkerPerRound}} food per worker — specialists, soldiers and your hero, if they are at home, included — from food held in that town, and nowhere else — see [People, food and unrest](07-people.md). You choose which food commodities to pay with. Before any food is paid, the town pays any road toll its trader went through owing — see [The map and travel](08-the-map-and-travel.md).
-2. Every worker who cannot be fed gives the town {{rules.population.starvation.unrestPerUnfedWorker}} unrest. At {{rules.population.starvation.unrestToRiot}} unrest the town riots.
+2. Every worker who cannot be fed gives the town {{rules.population.starvation.unrestPerUnfedWorker}} unrest. At {{rules.population.starvation.unrestToRiot}} unrest the town riots. In the last round, every mouth a town cannot feed also takes {{pts:score.lastNight.perMouth}} off its V columns ([The game](01-the-game.md)).
 3. A town fed from {{rules.population.foodVarietyBonus.threshold}} or more different food commodities in the same Feeding phase earns the variety bonus: one extra hour for every worker there next round.
 4. Figures on the road eat too. Every figure that is not in a town of its own has its Hunger rise {{rules.upkeep.hunger.risePerRound}} and eats one meal off a ration card — its K ladder down a rung — which takes {{rules.upkeep.hunger.eased.perMeal}} off again; a figure that cannot eat is left higher. Its Thirst rises unless it is in a settlement or by fresh water; at the top of Hunger or Thirst a figure loses {{abs:rules.upkeep.thirst.atLimit.health}} health. Sleep is the other half of a traveller's upkeep: a party that made camp has its strength back, and a party that did not has lost some. [The map and travel](08-the-map-and-travel.md)
 

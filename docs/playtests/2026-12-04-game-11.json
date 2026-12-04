@@ -2,6 +2,7 @@
  "tool": "docs/world",
  "played": "2026-12-04",
  "commit": "the commit after f4d95ad (step 6: a person and two computer players at one table)",
+ "replaysOn": "7477603",
  "note": "Game 11: a person at the Vale with two computer players beside them (docs/world/?seed=61&beside=2), all 24 rounds, played from the player's side through the page's own moves (window.WorldPage). The page was mended during play, from round 11 on, and the game reloaded from its save each time; the moves are the same moves. Findings R-96 to R-107 in docs/review/06-playtest.md.",
  "result": {
   "round": 24,

@@ -2,6 +2,7 @@
  "tool": "docs/world",
  "played": "2026-12-04",
  "commit": "the commit after f4d95ad (step 6: a person and two computer players at one table)",
+ "replaysOn": "7477603",
  "note": "Game 12: the second game of the run, played to check the page mended in game 11 holds: seat 0 played by a script through window.WorldPage on the strategy game 11 found (a farm, a market, then huts; food first; an axe bought when the last breaks), two computer players beside it (docs/world/?seed=7&beside=2). Every card put to the player was answered before nightfall and every card panel printed what each answer does. Findings in docs/review/06-playtest.md, game 11 and 12.",
  "result": {
   "round": 24,

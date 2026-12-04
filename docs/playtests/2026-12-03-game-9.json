@@ -2,6 +2,7 @@
  "tool": "docs/world",
  "played": "2026-12-03",
  "commit": "the commit after a903d56 (step 6: bots answer cards and send traders)",
+ "replaysOn": "7477603",
  "note": "Game 9: the first game with nobody at the table. Four computer players on the 3D page in watch mode (docs/world/?seed=9&watch=1&beside=2&far=1): three at the Vale, one at Saltmarsh Harbour, all 24 rounds, every card answered by the bots fixed rule and traders sent with light, dear goods. Findings R-93 to R-95 in docs/review/06-playtest.md.",
  "result": {
   "round": 24,

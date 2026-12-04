@@ -11360,7 +11360,12 @@ window.GAME_DATA = {
             "op": "destroy",
             "target": "region-timber-buildings",
             "chance": "d6 4+",
-            "text": "Roll a d6 for every timber building in the region: on 4 or more it burns down. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one."
+            "spares": [
+              "town-hall"
+            ],
+            "leaves": "ruin",
+            "crops": "burn",
+            "text": "Roll a d6 for every timber building in the region except a town hall: on 4 or more it burns down and leaves a ruin. A crop in the ground burns with the farm it grows on. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one."
           },
           {
             "type": "commodity-loss",
@@ -11523,7 +11528,7 @@ window.GAME_DATA = {
                     "op": "sell-at-premium",
                     "value": 1.5,
                     "qty": 6,
-                    "text": "Sell up to 6 units at 150% of base value."
+                    "text": "Sell up to 6 units of your choice at 150% of base value."
                   },
                   {
                     "type": "unrest",
@@ -12042,7 +12047,7 @@ window.GAME_DATA = {
                     "type": "commodity-gain",
                     "op": "grant-potion",
                     "value": 2,
-                    "text": "Take any 2 potions from items.json for free."
+                    "text": "Take any 2 potions from the items deck, free."
                   }
                 ]
               },
@@ -12262,6 +12267,7 @@ window.GAME_DATA = {
           {
             "type": "choice",
             "op": "accept-or-pass",
+            "requires": "ship",
             "text": "Take it: for the next 3 rounds your ships may take one cargo token per round from any other player's ship in an adjacent water hex, and keep it. Every other player gains 1 unrest in every coastal town of yours they can reach, and your ships pay double harbour fees for the rest of the game."
           }
         ],
@@ -12307,12 +12313,12 @@ window.GAME_DATA = {
         "category": "conflict",
         "scope": "global",
         "copies": 1,
-        "text": "Vhalrik has counted, and finds the Reach behind on its payments.",
+        "text": "Vhalrik has counted, and finds you behind on your payments.",
         "effects": [
           {
             "type": "commodity-loss",
             "op": "choice",
-            "text": "Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack instead."
+            "text": "Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack that is not food or drink instead; only a town holding nothing else loses its larder."
           },
           {
             "type": "combat",
@@ -12338,6 +12344,8 @@ window.GAME_DATA = {
           {
             "type": "choice",
             "op": "accept-or-pass",
+            "requires": "airship",
+            "asideRounds": 10,
             "text": "Take it if you own an airship: 40 coin now, and 15 coin at the end of every round in which that airship ends its leg at a different settlement from the one it started at. Miss two rounds running and the contract is cancelled."
           }
         ],
@@ -12523,7 +12531,7 @@ window.GAME_DATA = {
         ],
         "mitigations": [
           "Passing costs nothing.",
-          "A player who already owns three inns may not take it - see buildings.json inn, and the reason there is a cap."
+          "A player who already owns three inns may not take it - see the inn in Annex II, and the reason there is a cap."
         ]
       },
       {
@@ -22191,7 +22199,12 @@ window.GAME_DATA = {
     "$comment": "THE SCORE, KEPT AS YOU GO. Free play is won on victory points, and every point is scored the moment it is earned - a building the round it is finished, a good the moment it is made, a deed the moment it is done - and walked straight onto the V columns of the player board. Nothing is counted at the end of the game: when the last Market phase is done the boards already say who has won. That is also what lets an event card name 'the leader' at any moment (R-22): it is whoever's columns read highest.\n\nThe columns are DIGITS, 0 to 9, read left to right as one number, exactly as a mini-map's population is (data/minimap.json): ones on the right, then tens, hundreds and so on. How many there are is not chosen here - tools/build-board.mjs fits as many as the room the old kit card left will take at the frame's own column width, and tools/validate-data.mjs recomputes that and fails under `digits.min`. Adding to a digit past 9 carries: take ten off it and put the column to its left up one, the way a child is taught to add on paper.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF. The score only ever climbs, so a column only ever moves up or turns over - nobody has to borrow from the tens to pay for a fire. What a fire costs a town is the town, and that is already a great deal.\n\nThe score and the hero's level feed each other, once each way, and neither way can run away with the other. Every deed a hero earns is a victory point as well (`points[id=deed]`): the quests and the tasks a hero does for their career are worth something to the town's game too. And every `fame.every` points is a deed (`fame`): a player whose town is the talk of the coast has a hero people have heard of. A deed that fame gives scores nothing, so the two cannot feed each other round in a circle - and a deed is 100 points where fame wants 10,000, so the loop is a hundredth. tools/simulate.mjs plays careers with fame counted and still fails if a first game reaches the top of the L track, or if fame shortens the median career by more than a quarter.\n\nTHE SCALE IS BIG ON PURPOSE. The board prints six columns, and a score that only ever used the right-hand two left four of them as decoration. So a point is small: a cheap building is 1,000, a manor 5,000, a unit of jewellery 300. A lean game - every point a tier-one building, the town hungry from the middle rounds on, which is what docs/playtests/2026-12-03-game-10.json was - ends in the high thousands; a steady one in the tens of thousands; and the hundred-thousands column is there for the rare game that does everything at once. `model` is how tools/simulate.mjs plays that, and it fails if the middle of the field leaves the five-figure range or if a hundred thousand is either never reached or common.\n\nThe four conditions in rules.json victory are still the four headings a point is scored under; they are here so a table can see where its points came from, and the twin keeps them apart for the same reason. They are added into one total, and the highest total wins.",
     "version": "0.2.0",
     "track": "victory",
-    "kept": "A point once scored is never taken off.",
+    "kept": "A point once scored is never taken off, except by hunger on the last night.",
+    "lastNight": {
+      "perMouth": 1000,
+      "rule": "In the last round's Feeding phase, every mouth a town cannot feed takes 1,000 points off its V columns: the last night is a night like any other, and a town that starves on it pays for it. It is the one time points come off.",
+      "$why": "R-102: kept as it is earned, the score had no last-night penalty, so the last round was free to starve and a rush of huts in round 24 won game 11. A mouth is a cheap building's worth, so a last day spent raising huts instead of feeding the town costs as much as it scores."
+    },
     "points": [
       {
         "id": "building",

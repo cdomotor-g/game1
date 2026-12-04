@@ -209,10 +209,11 @@
    */
   function turnCard(t, i, opts = {}) {
     const drawer = t.seats[i];
-    let card = E.drawCard(drawer.town);
+    /* One deck for the table, of every card's copies, turned from the top (Law 10.1.1, 10.1.2, R-100). */
+    let card = E.drawCard(t);
     for (let guard = 0; !opts.keepGlobal && card.scope === 'global' && guard < 30; guard++) {
       note(t, `${drawer.name} turns ${card.name} (global): the round's weather is already set, so it is laid on the discard pile unresolved and another is turned.`);
-      card = E.drawCard(drawer.town);
+      card = E.drawCard(t);
     }
     drawer.town.event = card;
     note(t, `${drawer.name} turns ${card.name} (${card.scope}): ${card.text}`);
@@ -232,6 +233,10 @@
       const pick = seated.length === 1 ? seated[0] : seated[Math.floor(t.rng() * seated.length)];
       hit = t.seats.map((x, k) => (x.place === pick ? k : -1)).filter((k) => k >= 0);
       reach = [pick];
+      /* Law 10.2.4 (R-99): a place that holds several towns takes a local card in one
+         of them - the drawer's, if it is there, or else one rolled among them - so
+         sharing a place shares a market and not each other's weather. */
+      if (hit.length > 1) hit = hit.includes(i) ? [i] : [hit[Math.floor(t.rng() * hit.length)]];
       gap(t, i, 'region', `${card.name} is local. Book I does not say what a region is; a place was taken for one and ${seated.length === 1 ? 'there was only one to roll' : `rolled: ${pick}`}.`);
     }
     hit = hit.filter((k) => !t.seats[k].quiet);

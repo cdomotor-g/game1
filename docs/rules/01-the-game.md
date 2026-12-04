@@ -105,7 +105,8 @@ Points come under {{count:rules.victory.conditions}} headings, so a mining-and-r
 {{fig:plate:talisman-tal-06|margin|A crystal phylactery scores when it is made or first found, and never again for changing hands.}}
 
 - **Made, not bought.** A good or a card scores in the town that makes it, or for the hero who first finds it. Buying one scores nothing, and selling one takes nothing off.
-- **Once.** A building raised again after a fire scores nothing a second time; a settlement already joined is not joined again.
+- **Once.** A building raised again after a fire scores nothing a second time: a fire leaves a ruin, and rebuilding a ruin is a repair ([Events](10-events.md)). A settlement already joined is not joined again.
+- **The last night.** In round {{rules.victory.gameLengthRounds}}'s Feeding phase, every mouth a town cannot feed takes {{pts:score.lastNight.perMouth}} off its V columns. It is the one time points come off: walk the columns down, borrowing from the column to the left as you would on paper.
 - **Fame.** {{score.fame.rule}} A deed of fame scores no point of its own. How deeds become levels is in [A hero's career](16-a-heros-career.md).
 - **A tie** goes to the fuller purse, and then to whoever was first player least recently.
 

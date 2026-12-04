@@ -80,7 +80,7 @@
     { "id": "wildfire", "cardCode": "EVT-07", "name": "Wildfire", "category": "disaster", "scope": "local", "copies": 2,
       "text": "Fire runs through the timber.",
       "effects": [
-        { "type": "building", "op": "destroy", "target": "region-timber-buildings", "chance": "d6 4+", "text": "Roll a d6 for every timber building in the region: on 4 or more it burns down. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one." },
+        { "type": "building", "op": "destroy", "target": "region-timber-buildings", "chance": "d6 4+", "spares": ["town-hall"], "leaves": "ruin", "crops": "burn", "text": "Roll a d6 for every timber building in the region except a town hall: on 4 or more it burns down and leaves a ruin. A crop in the ground burns with the farm it grows on. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one." },
         { "type": "commodity-loss", "commodity": "logs", "qty": 4, "target": "region-towns", "text": "Every town in the region loses 4 logs." }
       ],
       "mitigations": ["A town with a well or on a water-access tile rolls at 5+ instead."] },
@@ -118,7 +118,7 @@
       "text": "Someone offers to move goods without the market's cut - and without any guarantees.",
       "effects": [
         { "type": "choice", "branches": [
-          { "label": "Deal", "effects": [{ "type": "commodity-gain", "op": "sell-at-premium", "value": 1.5, "qty": 6, "text": "Sell up to 6 units at 150% of base value." }, { "type": "unrest", "op": "add", "value": 1, "text": "Gain 1 unrest." }] },
+          { "label": "Deal", "effects": [{ "type": "commodity-gain", "op": "sell-at-premium", "value": 1.5, "qty": 6, "text": "Sell up to 6 units of your choice at 150% of base value." }, { "type": "unrest", "op": "add", "value": 1, "text": "Gain 1 unrest." }] },
           { "label": "Decline", "effects": [] }
         ] }
       ] },
@@ -232,7 +232,7 @@
       "text": "He will trade knowledge for something shiny.",
       "effects": [
         { "type": "choice", "branches": [
-          { "label": "Trade a mana crystal", "effects": [{ "type": "commodity-gain", "op": "grant-potion", "value": 2, "text": "Take any 2 potions from items.json for free." }] },
+          { "label": "Trade a mana crystal", "effects": [{ "type": "commodity-gain", "op": "grant-potion", "value": 2, "text": "Take any 2 potions from the items deck, free." }] },
           { "label": "Pass", "effects": [] }
         ] }
       ] },
@@ -289,7 +289,7 @@
     { "id": "letter-of-marque", "cardCode": "EVT-39", "name": "Letter of Marque", "category": "crime", "scope": "offer", "copies": 1,
       "text": "A seat of government will licence one privateer, and look away.",
       "effects": [
-        { "type": "choice", "op": "accept-or-pass", "text": "Take it: for the next 3 rounds your ships may take one cargo token per round from any other player's ship in an adjacent water hex, and keep it. Every other player gains 1 unrest in every coastal town of yours they can reach, and your ships pay double harbour fees for the rest of the game." }
+        { "type": "choice", "op": "accept-or-pass", "requires": "ship", "text": "Take it: for the next 3 rounds your ships may take one cargo token per round from any other player's ship in an adjacent water hex, and keep it. Every other player gains 1 unrest in every coastal town of yours they can reach, and your ships pay double harbour fees for the rest of the game." }
       ],
       "mitigations": ["Passing costs nothing. The card goes round in turn order and is discarded if nobody takes it.", "A victim may buy the letter back from the holder at any agreed price; the licence is a piece of paper, and paper is tradeable."] },
     { "id": "press-gang", "cardCode": "EVT-40", "name": "Press Gang", "category": "crime", "scope": "targeted", "copies": 2,
@@ -300,16 +300,16 @@
       ],
       "mitigations": ["A town with a palisade or a garrison of 1+ soldiers loses nobody.", "A town with an inn loses one worker instead of two: the innkeeper hides the regulars in the cellar.", "Roll d6 at the end of each following round; on a 6 the pressed workers walk home."] },
     { "id": "dragons-tithe", "cardCode": "EVT-41", "name": "The Dragon's Tithe", "category": "conflict", "scope": "global", "copies": 1,
-      "text": "Vhalrik has counted, and finds the Reach behind on its payments.",
+      "text": "Vhalrik has counted, and finds you behind on your payments.",
       "effects": [
-        { "type": "commodity-loss", "op": "choice", "text": "Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack instead." },
+        { "type": "commodity-loss", "op": "choice", "text": "Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack that is not food or drink instead; only a town holding nothing else loses its larder." },
         { "type": "combat", "op": "spawn", "monster": "vhalrik-the-cinder-crowned", "text": "Any player who refuses places Vhalrik on their richest town. He attacks it at the start of the next round." }
       ],
       "mitigations": ["A player who has befriended Vhalrik pays nothing and may not be attacked by him. Charisma adds to the befriending roll (rules.json charisma).", "Paying is always allowed and always ends it. That is the lesson."] },
     { "id": "aerial-post", "cardCode": "EVT-42", "name": "The Aerial Post", "category": "industry", "scope": "offer", "copies": 1,
       "text": "A postal contract, offered to whoever can actually fly it.",
       "effects": [
-        { "type": "choice", "op": "accept-or-pass", "text": "Take it if you own an airship: 40 coin now, and 15 coin at the end of every round in which that airship ends its leg at a different settlement from the one it started at. Miss two rounds running and the contract is cancelled." }
+        { "type": "choice", "op": "accept-or-pass", "requires": "airship", "asideRounds": 10, "text": "Take it if you own an airship: 40 coin now, and 15 coin at the end of every round in which that airship ends its leg at a different settlement from the one it started at. Miss two rounds running and the contract is cancelled." }
       ],
       "mitigations": ["Only a player with an airship may take it. If nobody has one it is discarded, and shuffled back in ten rounds later.", "Cancelling costs nothing but the contract."] },
     { "id": "gale", "cardCode": "EVT-43", "name": "Gale", "category": "weather", "scope": "global", "copies": 2,
@@ -352,7 +352,7 @@
       "effects": [
         { "type": "choice", "op": "accept-or-pass", "text": "Buy it for 70 coin: place an inn, free of build cost and build time, on any road or route tile you have travelled, inside or outside a town. It is yours, it earns like any inn, and other players may use it at your price." }
       ],
-      "mitigations": ["Passing costs nothing.", "A player who already owns three inns may not take it - see buildings.json inn, and the reason there is a cap."] },
+      "mitigations": ["Passing costs nothing.", "A player who already owns three inns may not take it - see the inn in Annex II, and the reason there is a cap."] },
     { "id": "mead-run", "cardCode": "EVT-49", "name": "The Mead Run", "category": "market", "scope": "offer", "copies": 2,
       "text": "Every inn in the Reach is dry at once, and they are all offering above the odds.",
       "effects": [

@@ -139,15 +139,15 @@ Wash: cold slate blue over everything, one thin note of rust red on the plough
 irons, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The plough, the frozen furrow and the burst butt inside the middle 99% of the
+The plough, the frozen furrow and the burst butt inside the middle 84% of the
 page height; the full width survives the crop. The hedge and the far fields may
 run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -168,15 +168,15 @@ Wash: warm ochre and bleached straw throughout, one cold slate note on the
 chain, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The well head, the dry shaft and the cracked ground inside the middle 99% of
+The well head, the dry shaft and the cracked ground inside the middle 84% of
 the page height; the full width survives the crop. The pasture and the sluice
 may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -198,15 +198,15 @@ Wash: warm ochre on the stubble and stooks, dusty grey-green on the second
 crop, rust red on the wagon, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The near stooks, the loaded wagon and the overfull barn inside the middle 99%
+The near stooks, the loaded wagon and the overfull barn inside the middle 84%
 of the page height; the full width survives the crop. The orchard and the far
 fields may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -228,15 +228,15 @@ Wash: cold slate blue on sea and sky, rust red on the hulls, warm ochre on the
 quay stone, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The empty bollard, the moored boats and the sea wall inside the middle 99% of
+The empty bollard, the moored boats and the sea wall inside the middle 84% of
 the page height; the full width survives the crop. The breaking water and the
 outer harbour may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -263,10 +263,10 @@ The gate, the stranded cart and the silt marks on the barn inside the middle
 and the hedge line may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -288,15 +288,15 @@ Wash: dusty grey-green on the turf, cold slate on the stone, rust red on the
 roof tiles, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The fallen wall, the step in the road and the new spring inside the middle 99%
+The fallen wall, the step in the road and the new spring inside the middle 84%
 of the page height; the full width survives the crop. The hillside and the
 cottage may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -319,14 +319,14 @@ the far bank, rust red in the stump holes, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The burnt stack, the fire line at the stream and the near trunks inside the
-middle 99% of the page height; the full width survives the crop. The standing
+middle 84% of the page height; the full width survives the crop. The standing
 trunks and the far bank may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -352,10 +352,10 @@ The burst timbering, the buckled rails and the row of lamps inside the middle
 the hillside may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -381,10 +381,10 @@ The cut hasp, the open door and the pallet marks in the dust inside the middle
 tracks may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -405,15 +405,15 @@ Wash: warm ochre on the road and straw, rust red on the wagon, dusty grey-green
 on the scrub, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The broken crates, the cut harness and the leaning wagon inside the middle 99%
+The broken crates, the cut harness and the leaning wagon inside the middle 84%
 of the page height; the full width survives the crop. The straw tail and the
 scrub may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -440,10 +440,10 @@ The open van door, the empty interior and the leaning ladder inside the middle
 cutting and the track may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -469,10 +469,10 @@ The grounded hull, the floating bales and the distant sail inside the middle
 may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -498,10 +498,10 @@ The stacked kegs, the keel marks and the shuttered lantern inside the middle
 and the sea may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -528,10 +528,10 @@ The broken hurdle, the caught fleece and the line of prints inside the middle
 the crook may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -554,14 +554,14 @@ on the hedge, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The troughs through the crop, the broken hurdle and the cloven slots inside the
-middle 99% of the page height; the full width survives the crop. The standing
+middle 84% of the page height; the full width survives the crop. The standing
 barley and the hedge may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -584,15 +584,15 @@ Wash: warm ochre on the road, cold slate blue in the shadow band and the rock,
 flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The abandoned cart, the barred inn and the shadow band inside the middle 99% of
+The abandoned cart, the barred inn and the shadow band inside the middle 84% of
 the page height; the full width survives the crop. The mountains and the road
 may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -614,14 +614,14 @@ ironwork, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The flattened gate, the half-built barricade and the standing spear inside the
-middle 99% of the page height; the full width survives the crop. The steading
+middle 84% of the page height; the full width survives the crop. The steading
 and the pens may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -643,14 +643,14 @@ stone and the iron, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 Both boundary marks, the trampled path and the two sets of ruts inside the
-middle 99% of the page height; the full width survives the crop. The meadow and
+middle 84% of the page height; the full width survives the crop. The meadow and
 the old hedge may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -672,15 +672,15 @@ Wash: warm ochre on the canvas, rust red on the leather and blankets, cold
 slate on the spear heads, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The stacked spears, the laid-out kit and the billet lines inside the middle 99%
+The stacked spears, the laid-out kit and the billet lines inside the middle 84%
 of the page height; the full width survives the crop. The horse line and the
 town wall may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -702,15 +702,15 @@ Wash: warm ochre on the straw and stone, rust red on the painted cross, cold
 slate in the shadow, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The strawed road, the shut gate and the abandoned barrow inside the middle 99%
+The strawed road, the shut gate and the abandoned barrow inside the middle 84%
 of the page height; the full width survives the crop. The square and the roofs
 may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -737,10 +737,10 @@ The near carts, the loaded bundles and the run of the column inside the middle
 country may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -763,14 +763,14 @@ the cold furnace brick, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The line of laid-down tools, the gateway and the cold furnace mouth inside the
-middle 99% of the page height; the full width survives the crop. The yard, the
+middle 84% of the page height; the full width survives the crop. The yard, the
 barrows and the roofs may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -792,15 +792,15 @@ Wash: warm ochre on the lanterns and timber, rust red on the bunting and awning
 stripes, dusty grey-green on the far trees, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The near trestles, the spit and the strung lanterns inside the middle 99% of
+The near trestles, the spit and the strung lanterns inside the middle 84% of
 the page height; the full width survives the crop. The crowd, the bunting and
 the roofs may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -827,10 +827,10 @@ The let-down bench, the full tool rack and the empty stool inside the middle
 and the market may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -853,14 +853,14 @@ red at the forge mouth, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The empty stock rack, the picked-over scrap heap and the lit forge inside the
-middle 99% of the page height; the full width survives the crop. The yard and
+middle 84% of the page height; the full width survives the crop. The yard and
 the roof may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -886,10 +886,10 @@ The near stacks, the packed shed door and the unloading barge inside the middle
 and the tarpaulins may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -912,14 +912,14 @@ and baskets, rust red on the local boats, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The swept and roped space, the empty baskets and the strange hull inside the
-middle 99% of the page height; the full width survives the crop. The quay, the
+middle 84% of the page height; the full width survives the crop. The quay, the
 rigging and the far boats may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -941,15 +941,15 @@ Wash: warm ochre on the road and table, cold slate on the ironwork and locks,
 rust red on the waiting carts, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The table, the strongbox and the roped-off gate inside the middle 99% of the
+The table, the strongbox and the roped-off gate inside the middle 84% of the
 page height; the full width survives the crop. The queue of carts and the
 verges may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -977,10 +977,10 @@ The standing harrow, the upright chain and the drawn nails inside the middle
 may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1004,14 +1004,14 @@ the bench timber, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The cracked alembic, the set tongue of spillage and the scorched slate inside
-the middle 99% of the page height; the full width survives the crop. The bench,
+the middle 84% of the page height; the full width survives the crop. The bench,
 the glassware and the shutter may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1039,10 +1039,10 @@ The laid-out cloth, the row of objects and the empty stool inside the middle
 and the road may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1065,14 +1065,14 @@ cold slate on the water, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The upset pot, the open bedrolls and the water skin at the stream inside the
-middle 99% of the page height; the full width survives the crop. The stream,
+middle 84% of the page height; the full width survives the crop. The stream,
 the bank and the cattle ground may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1099,10 +1099,10 @@ The bell rope, the shuttered fronts and the abandoned barrows inside the middle
 the roofs may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1125,14 +1125,14 @@ rust red note on the cart, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The abandoned cart, the stacked trestles and the running conduit inside the
-middle 99% of the page height; the full width survives the crop. The square,
+middle 84% of the page height; the full width survives the crop. The square,
 the shuttered fronts and the roofs may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1155,14 +1155,14 @@ sand, rust red on the furnace brick, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The snapped castings, the fracture faces and the split flux stone inside the
-middle 99% of the page height; the full width survives the crop. The moulds,
+middle 84% of the page height; the full width survives the crop. The moulds,
 the bar stack and the furnace may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1185,15 +1185,15 @@ Wash: cold slate blue over the whole night, one rust red note low in the sky,
 warm ochre on the byre timber, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The barred byre, the staked gate and the crossing tracks inside the middle 99%
+The barred byre, the staked gate and the crossing tracks inside the middle 84%
 of the page height; the full width survives the crop. The moon, the hillside
 and the walls may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1216,14 +1216,14 @@ grey-green on the trees, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The empty racks, the slack stretching frame and the single line of tracks
-inside the middle 99% of the page height; the full width survives the crop. The
+inside the middle 84% of the page height; the full width survives the crop. The
 snow, the camp and the treeline may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1245,14 +1245,14 @@ ochre on the boom spars, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The chained boom, the anchored merchantmen and the three distant hulls inside
-the middle 99% of the page height; the full width survives the crop. The
+the middle 84% of the page height; the full width survives the crop. The
 shores, the capstans and the open sea may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1275,14 +1275,14 @@ on the fresh-cut timber, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The newly cut gun ports, the gun in its sling and the table with the seal press
-inside the middle 99% of the page height; the full width survives the crop. The
+inside the middle 84% of the page height; the full width survives the crop. The
 quay, the rigging and the barrels may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1305,14 +1305,14 @@ rust red on the spilled wine, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The broken door, the furniture in the street and the dropped shoe inside the
-middle 99% of the page height; the full width survives the crop. The lane, the
+middle 84% of the page height; the full width survives the crop. The lane, the
 harbour and the boat may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1335,14 +1335,14 @@ red on the bales, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The short-stacked platform, the empty two thirds and the clawed print inside
-the middle 99% of the page height; the full width survives the crop. The high
+the middle 84% of the page height; the full width survives the crop. The high
 ground and the road may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1364,15 +1364,15 @@ Wash: warm ochre on the timber tower, cold slate blue on the ironwork and sky,
 rust red on the mail chests, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The mooring cone, the mast head and the waiting mail cart inside the middle 99%
+The mooring cone, the mast head and the waiting mail cart inside the middle 84%
 of the page height; the full width survives the crop. The guy wires, the hill
 and the sky may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1395,14 +1395,14 @@ on the sky, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The opened roof, the streaming thatch and the overturned wagon inside the
-middle 99% of the page height; the full width survives the crop. The shelter
+middle 84% of the page height; the full width survives the crop. The shelter
 belt, the ditch and the sky may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1425,14 +1425,14 @@ on the sledge, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The ice jam at the pier, the runner marks ending at the water and the stranded
-sledge inside the middle 99% of the page height; the full width survives the
+sledge inside the middle 84% of the page height; the full width survives the
 crop. The river, the bridge and the banks may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1454,15 +1454,15 @@ Wash: warm ochre on the coin, cold slate blue on the shears and scales, rust
 red on the table cloth, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The clipped coin, the scales and the shears in the box inside the middle 99% of
+The clipped coin, the scales and the shears in the box inside the middle 84% of
 the page height; the full width survives the crop. The table, the box and the
 market may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1489,10 +1489,10 @@ The battened door, the branded mark and the refused delivery inside the middle
 window and the street may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1518,10 +1518,10 @@ The new posts, the rope across the road and the ledger shelf inside the middle
 milestone and the halted carts may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1545,14 +1545,14 @@ rust red on the barrels, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The empty sign bracket, the sagging thatch and the grassed-over yard inside the
-middle 99% of the page height; the full width survives the crop. The inn, the
+middle 84% of the page height; the full width survives the crop. The inn, the
 road and the barrels may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1575,14 +1575,14 @@ on the dray, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The upended barrels, the open cellar hatch and the empty dray bed inside the
-middle 99% of the page height; the full width survives the crop. The inn yard
+middle 84% of the page height; the full width survives the crop. The inn yard
 and the waiting carts may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1606,14 +1606,14 @@ ground, warm ochre on the tripod, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The hanging lodestone, the compass bowl and the flat scatter of filings inside
-the middle 99% of the page height; the full width survives the crop. The marked
+the middle 84% of the page height; the full width survives the crop. The marked
 stone, the path and the open ground may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1637,14 +1637,14 @@ grey-green on what is left of the fields, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
 The new-built lines, the cut road and the old village in the middle of them
-inside the middle 99% of the page height; the full width survives the crop. The
+inside the middle 84% of the page height; the full width survives the crop. The
 hillside, the timber stacks and the carts may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```
 
@@ -1671,14 +1671,14 @@ Wash: cold slate blue on the ironwork of both frames, warm ochre on the timber
 and the floor, one thin rust red on the nailed paper, flat.
 
 FRAMING. Landscape 3:2, whole page drawn edge to edge.
-The broken frame and the whole frame standing behind it inside the middle 99%
+The broken frame and the whole frame standing behind it inside the middle 84%
 of the page height; the full width survives the crop. The door, the nailed
 paper and the dropped hammers may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 99% of its height - everything that matters
-must sit between 1% and 99% down the page. Outside that band nothing can be
+of the page but only the middle 84% of its height - everything that matters
+must sit between 8% and 92% down the page. Outside that band nothing can be
 relied on, whatever else this brief says. (Worked out from this deck's card
-window, 456 x 300, on the 2112 x 1408 page this deck is drawn at. It is not
+window, 456 x 256, on the 2112 x 1408 page this deck is drawn at. It is not
 a rule of thumb.)
 ```

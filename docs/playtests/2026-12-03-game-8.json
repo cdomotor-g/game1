@@ -2,6 +2,7 @@
  "tool": "docs/world",
  "played": "2026-12-03",
  "commit": "the commit after 84046d9 (step 6 begins)",
+ "replaysOn": "7477603",
  "note": "Game 8: the first game played through the 3D page (docs/world/), you against two computer players. Findings R-87 to R-92 in docs/review/06-playtest.md.",
  "result": {
   "round": 24,
