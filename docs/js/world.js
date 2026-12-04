@@ -864,6 +864,48 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round, where.lat)));
     }
 
+    /**
+     * The things a town's jobs on the land are done to (GOOD-TO-GREAT 2.2): one
+     * mark for each that its ground allows (GroundWork.marksOf), at the same place
+     * every day, the landing where the water is. Your own open their jobs.
+     */
+    const GW = global.GroundWork || null;
+    function groundMarks(i, c, tw, usable, mine) {
+      const G = D.raw.components.townLife.ground;
+      for (const m of GW.marksOf(D, E, tw)) {
+        /* the landing goes where the water is, however far; a town with water beside it and none in view stands none */
+        let at = m.mark === 'water' ? waterNear(c, 0.4, w.walkRadii - 0.2) : null;
+        if (m.mark === 'water' && !at) continue;
+        /* the rest at their own angle, stepped round until clear of the buildings, the sites, the fields, the road and each other */
+        const clear = (p) => mine.taken.every((q) => Math.hypot(p.x - q.x, p.z - q.z) > (q.r || 4) + G.spreadM) && Math.hypot(p.x - stallAt.x, p.z - stallAt.z) > 8 && !(Math.abs(p.x) < w.road.width + G.spreadM && p.z < c.z);
+        for (let k = 0; !at && k < 48; k++) {
+          const a = GW.angleOf(m.mark, roadAngle) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.13, r = R * (G.ring + (k > 24 ? 0.12 : 0));
+          const p = { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r };
+          if (clear(p)) at = p;
+        }
+        if (!at) { const a = GW.angleOf(m.mark, roadAngle); at = { x: c.x + Math.cos(a) * R * G.ring, z: c.z + Math.sin(a) * R * G.ring }; }
+        mine.ground[m.mark] = at; mine.taken.push({ ...at, r: G.spreadM });
+        const g = GW.draw(THREE, G.marks[m.mark], G.spreadM, (i + 1) * 977 + m.mark.charCodeAt(0));
+        g.position.set(at.x, H(at.x, at.z) - 0.02, at.z);
+        g.lookAt(c.x, g.position.y, c.z);
+        stage.add(g);
+        const label = `${i === seat ? '' : `${t.seats[i].name}: `}${m.name}`, pk = new THREE.Mesh(new THREE.CylinderGeometry(G.pickM, G.pickM, 2.4, 8), new THREE.MeshBasicMaterial({ visible: false }));
+        pk.position.set(at.x, H(at.x, at.z) + 1.2, at.z); pk.userData = usable ? { kind: 'ground', mark: m.mark, seat: i, label } : { kind: 'theirs', seat: i, label };
+        stage.add(pk); picks.push(pk);
+      }
+    }
+    /** The water nearest a point, between lo and hi hex radii out, a step back towards the land; null if there is none in reach. */
+    function waterNear(c, lo, hi) {
+      for (let r = lo; r <= hi + 1e-6; r += 0.05) {
+        for (let k = 0; k < 36; k++) {
+          const a = roadAngle + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 18);
+          const x = c.x + Math.cos(a) * r * R, z = c.z + Math.sin(a) * r * R;
+          if (coverHere(x, z) === 'water') return { x: x - Math.cos(a) * 1.5, z: z - Math.sin(a) * 1.5, a, water: true };
+        }
+      }
+      return null;
+    }
+
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
     let spots = new Map();
     /* Every pasture standing, with its model, filled by build(): what each holds is drawn in it (standPens). */
@@ -873,7 +915,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function townAt(i, usable) {
       const k = hexOfSeat(i);
       if (k === undefined) return;
-      const c = centreOf(k), tw = t.seats[i].town, mine = { building: {}, site: {}, hall: c, grove: {}, weeds: [], crop: [], c, pile: null };
+      const c = centreOf(k), tw = t.seats[i].town, mine = { building: {}, site: {}, hall: c, grove: {}, weeds: [], crop: [], ground: {}, taken: [], c, pile: null };
       spots.set(i, mine);
       heard.towns++;
       const place = (thing, at, data) => {
@@ -889,6 +931,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
         if (b.id === 'town-hall') mine.hall = at;
+        mine.taken.push({ ...at, r: widthOf(look({ kind: 'building', id: b.id, label: '' })) / 2 + 2 });
         heard.buildings.push({ id: b.id, x: at.x, z: at.z });
         const cut = place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
         if (b.id === penBuilding()) penned.push({ seat: i, uid: b.uid, group: cut.group });
@@ -896,14 +939,16 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* the sites, further out, faint until finished */
       tw.sites.forEach((x, n) => {
         const at = ringAt(c, w.ring.sites, n, tw.sites.length, 0.5);
-        mine.site[x.uid] = at;
+        mine.site[x.uid] = at; mine.taken.push({ ...at, r: 6 });
         place({ kind: 'site', id: x.id, points: x.points, need: x.need, label: `${owner}${D.name('building', x.id)} ${x.points}/${x.need}${x.repair ? ' (repair)' : ''}` }, at, { kind: 'site', id: x.id, uid: x.uid });
       });
       /* the crops, close in */
       const crops = tw.pending.filter((p) => p.kind === 'crop');
-      crops.forEach((x, n) => { const at = ringAt(c, w.ring.crops, n, crops.length, 0.6); mine.crop.push({ id: x.crop, ...at }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
+      crops.forEach((x, n) => { const at = ringAt(c, w.ring.crops, n, crops.length, 0.6); mine.crop.push({ id: x.crop, ...at }); mine.taken.push({ ...at, r: 4 }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
       /* the town's own wood and weeds, as the rules count them */
       townPlants(i, c, usable);
+      /* the things its jobs on the land are done to (docs/js/groundwork.js, 2.2) */
+      if (GW) groundMarks(i, c, tw, usable, mine);
       /* its stock, in piles round the middle (docs/js/townlife.js) */
       if (TLF) { const p = TLF.piles(THREE, tw, { c, R, roadAngle, H }); stage.add(p.group); mine.pile = p.spotOf; }
       /* and its workers, as the table has them now */
@@ -944,6 +989,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (a.wood !== undefined && sp.grove[`${a.wood}|${a.slot}`]) return sp.grove[`${a.wood}|${a.slot}`];
         if (r && r.wood && Object.keys(sp.grove).length) return Object.values(sp.grove)[0];
         if (r && r.weeds && sp.weeds.length) return sp.weeds[0];
+        /* a job on the land with its own mark: at the mark (docs/js/groundwork.js) */
+        if (r && r.mark && sp.ground[r.mark]) return sp.ground[r.mark];
         if (r && (r.cropStage || (r.site && r.site.ripeCrop)) && sp.crop.length) { const cr = sp.crop.find((x) => x.id === (r.cropStage || r.site.ripeCrop)); return cr || sp.crop[0]; }
         const at = r && r.site && (sp.building[r.site.building] || sp.building[r.site.orBuilding]);
         if (at) return at;
@@ -1050,7 +1097,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const ft = freeHere();
       if (ft) { heard.towns++; freeTownAt(ft); }
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
-      placeTrader();
+      placeTraffic();
       placeHero();
       standWild();
       standPens();
@@ -1068,7 +1115,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       visitingFree = free || null;
       for (const f of walkers.values()) f.placed = false;
       you.x = 0; you.z = R * 0.25; you.yaw = Math.PI;
-      if (trader) { actors.remove(trader.group); trader = null; }
+      for (const f of traders.values()) actors.remove(f.group); traders.clear();
       if (heroFig) { actors.remove(heroFig.group); heroFig = null; }
       loadGround(at, () => build());
       build();
@@ -1181,32 +1228,64 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return g;
     }
 
-    /* Your trader: drawn on the road at the fraction of the journey the table says is behind them. */
-    let trader = null;
+    /*
+     * Every trader in view, yours and every other player's (docs/js/traffic.js,
+     * 6.4): on the road at the share of the journey the table says is behind
+     * them, at the stall when they stand at the place you look round, a hireling
+     * escort a step behind, and a ship or barge on the water. Ships a town owns
+     * and is not sailing lie moored by it.
+     */
+    const traders = new Map();
+    const TRF = global.Traffic || null;
     /* With heroes the trader is one of the town's workers, so it wears its people's plate rather than the hero's face. */
-    const traderPlate = () => (me().hero ? (art()[`people-${me().peopleId}`] ? `people-${me().peopleId}` : null) : undefined);
-    function placeTrader() {
-      const tr = town().trader;
-      if (!tr || (!home() && tr.at !== at)) { if (trader) { actors.remove(trader.group); trader = null; } return; }
-      if (!home()) {
-        /* looking round where your trader stands: they wait at the stall */
-        const label = `Your trader, at ${placeName(at)}`;
-        if (!trader || trader.label !== label) { if (trader) actors.remove(trader.group); trader = { group: figure(seat, label, traderPlate(), 'worker'), label }; trader.group.position.set(stallAt.x - 3, 0, stallAt.z + 3); }
-        trader.to = new THREE.Vector3(stallAt.x - 3, 0, stallAt.z + 3);
-        return;
+    const traderPlate = (i) => (t.seats[i].hero ? (art()[`people-${t.seats[i].peopleId}`] ? `people-${t.seats[i].peopleId}` : null) : undefined);
+    const whose = (i) => (i === seat ? 'Your' : `${t.seats[i].name}'s`);
+    /** A boat or an airship on the stage with its name over it: { group } facing +z. */
+    function craft(i, spec, label) {
+      const g = new THREE.Group();
+      g.add(TRF.vehicle(THREE, spec));
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), new THREE.MeshBasicMaterial({ map: labelTexture(label, true), side: THREE.DoubleSide }));
+      tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : (spec.lengthM || 8) * 0.85;
+      tag.userData = { kind: 'figure', seat: i, faceCamera: true };
+      g.add(tag);
+      actors.add(g);
+      return g;
+    }
+    function placeTraffic() {
+      if (!TRF) return;
+      const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
+      const water = () => (spots.has(seat) ? waterNear(spots.get(seat).c, 0.4, 2.4) : waterNear(centreOf(null), 0.4, 2.4));
+      for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null)) {
+        const i = x.seat, mode = x.mode.name.toLowerCase();
+        const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
+          : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
+          : x.coming ? `${whose(i)} ${mode}, coming in: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}` : `${whose(i)} ${mode}, to ${placeName(x.to)}: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`;
+        let pos, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship';
+        if (x.where === 'stall') pos = { x: stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
+        else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
+        else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
+        want.set(`${i}`, { i, label, pos, spec: x.spec, boat: boat || air, back: x.coming });
+        if (x.escort && !boat && !air) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
-      const plan = tr.plan || [], total = Math.max(1, plan.length), done = tr.at !== null ? total : total - tr.legsLeft;
-      const out = tr.at !== null || tr.to !== me().place;
-      /* 0 is the signpost, 1 is where the haze takes them. */
-      const frac = out ? done / total : 1 - done / total;
-      const label = tr.at !== null ? `Your trader, at ${placeName(tr.at)}` : out ? `Your trader, to ${placeName(tr.to)}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'}` : `Your trader, home in ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'}`;
-      if (!trader || trader.label !== label) {
-        const from = trader ? trader.group.position.clone() : new THREE.Vector3(signAt.x - w.road.width * 0.9, 0, signAt.z);
-        if (trader) actors.remove(trader.group);
-        trader = { group: figure(seat, label, traderPlate(), 'worker'), label };
-        trader.group.position.copy(from);
+      /* the ships and barges lying idle, by the towns that own them */
+      for (const x of TRF.moored(D, t, at)) {
+        const sp = spots.get(x.seat); if (!sp) continue;
+        const wt = waterNear(sp.c, 0.4, K.moorRing); if (!wt) continue;
+        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, boat: true, still: true });
       }
-      trader.to = new THREE.Vector3(-w.road.width * 0.25, 0, signAt.z - frac * R * w.trader.roadReach);
+      for (const [k, f] of traders) if (!want.has(k) || want.get(k).label !== f.label) { actors.remove(f.group); traders.delete(k); }
+      for (const [k, x] of want) {
+        let f = traders.get(k);
+        if (!f) {
+          const g = x.boat ? craft(x.i, x.spec, x.label) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
+          if (!x.boat && x.spec && x.spec.shape !== 'pack' && g.userData.body) g.add(TRF.vehicle(THREE, x.spec));
+          if (!x.boat && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
+          g.position.set(x.pos.x, 0, x.pos.z);
+          f = { group: g, label: x.label, fast: true, boat: x.boat };
+          traders.set(k, f);
+        }
+        f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
+      }
     }
 
     /* Your hero (docs/js/hero.js): the character's plate, standing by your town hall at home,
@@ -1259,13 +1338,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     function stepActors(dt) {
       const movers = [...walkers.values()];
-      if (trader) movers.push(trader);
+      movers.push(...traders.values());
       if (heroFig) movers.push(heroFig);
       for (const f of movers) {
         if (!f.to) continue;
-        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f === trader || f.hero ? 3 : 1);
+        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
-        p.y = H(p.x, p.z);
+        p.y = f.boat ? Math.max(H(p.x, p.z), ground ? ground.seaY : -0.6) : H(p.x, p.z);
+        if (f.boat) { if (d > 0.3) f.group.lookAt(f.to.x, p.y, f.to.z); continue; }
         /* a figure turns to face the way it walks, and when it stops, faces you */
         const look = d > 0.3 ? f.to : new THREE.Vector3(you.x, 0, you.z);
         f.group.lookAt(look.x, p.y, look.z);
@@ -1352,7 +1432,37 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function look3() {
       camera.position.set(you.x, (inside ? inside.floorY : H(you.x, you.z)) + w.eyeHeight + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
-      camera.lookAt(camera.position.clone().add(dir));
+      const aim = camera.position.clone().add(dir);
+      /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
+      const k = aloft.k * aloft.k * (3 - 2 * aloft.k);
+      if (k > 0) {
+        const A = AK(), h = R * A.heightR, back = h / Math.tan((-A.pitchDeg * Math.PI) / 180), gy = H(you.x, you.z);
+        const up = new THREE.Vector3(you.x - Math.sin(you.yaw) * back, gy + h, you.z - Math.cos(you.yaw) * back);
+        camera.position.lerp(up, k);
+        aim.lerp(new THREE.Vector3(you.x, gy, you.z), k);
+      }
+      camera.lookAt(aim);
+    }
+    /* ---- the bird's-eye view (GOOD-TO-GREAT 2.4, components.json townLife.aloft): lifted, or on foot, kept in the browser */
+    const AK = () => D.raw.components.townLife.aloft;
+    const ALOFT = 'game1.world.aloft';
+    const aloft = { on: false, k: 0, hover: null, pointer: null };
+    try { aloft.on = global.localStorage.getItem(ALOFT) === '1'; aloft.k = aloft.on ? 1 : 0; } catch (e) { /* on foot */ }
+    function setAloft(on) {
+      on = !!on;
+      if (on && inside) leave();
+      aloft.on = on; aloft.hover = null;
+      try { global.localStorage.setItem(ALOFT, on ? '1' : '0'); } catch (e) { /* lasts as long as the tab */ }
+      if (handle.onAloft) handle.onAloft(on);
+      return on;
+    }
+    /** What a point on the screen (pixels in the canvas) lands on, at any distance: a thing's data, or null. */
+    function pickAt(px, py) {
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1), camera);
+      ray.far = R * 8;
+      const hit = ray.intersectObjects(picks, false)[0];
+      return hit ? hit.object.userData : null;
     }
     function walk(dt) {
       const k = you.keys, p = you.pad;
@@ -1360,25 +1470,50 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const side = (k.has('d') || p.has('right') ? 1 : 0) - (k.has('a') || p.has('left') ? 1 : 0);
       const turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0);
       you.yaw -= turn * dt * 1.8;
+      aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * creep, px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * creep * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
-      if (fwd || side) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
+      if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (r > max) { you.x *= max / r; you.z *= max / r; }
     }
     let drag = null;
-    canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+    /* two fingers on the glass: spread them to come down, pinch them to go up (2.4) */
+    const touches = new Map();
+    let pinch = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); drag = null; return; }
+      drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; canvas.setPointerCapture(e.pointerId);
+    });
     canvas.addEventListener('pointermove', (e) => {
+      aloft.pointer = { x: e.clientX, y: e.clientY };
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && touches.size === 2) {
+        const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < pinch * 0.75) { setAloft(true); pinch = null; } else if (d > pinch * 1.33) { setAloft(false); pinch = null; }
+        return;
+      }
       if (!drag) return;
       you.yaw -= (e.clientX - drag.x) * 0.005;
-      you.pitch = Math.max(-1.2, Math.min(1.2, you.pitch - (e.clientY - drag.y) * 0.004));
-      drag = { x: e.clientX, y: e.clientY };
+      if (!aloft.on) you.pitch = Math.max(-1.2, Math.min(1.2, you.pitch - (e.clientY - drag.y) * 0.004));
+      drag = { ...drag, x: e.clientX, y: e.clientY };
     });
-    canvas.addEventListener('pointerup', () => { drag = null; });
+    const lift = (e) => {
+      touches.delete(e.pointerId); if (touches.size < 2) pinch = null;
+      /* a click or a tap from above opens what it lands on */
+      if (drag && aloft.on && aloft.k > 0.9 && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) {
+        const hit = pickAt(e.clientX, e.clientY);
+        if (hit && handle.onPick) handle.onPick(hit);
+      }
+      drag = null;
+    };
+    canvas.addEventListener('pointerup', lift);
+    canvas.addEventListener('pointercancel', lift);
 
     /* ---- the sky: day is the Actions phase, night the rest */
     if (!wxGround.value) wxGround.value = new THREE.Vector4();
@@ -1454,6 +1589,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const ray = new THREE.Raycaster();
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
     function inReach() {
+      /* from above, what the pointer rests on (2.4) */
+      if (aloft.on) return aloft.k > 0.9 && aloft.pointer ? pickAt(aloft.pointer.x, aloft.pointer.y) : null;
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
       ray.far = w.reach + w.cutout.height;
       const hit = ray.intersectObjects(inside ? inside.picks : picks, false)[0];
@@ -1495,8 +1632,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);
-      scene.fog.far = R * w.fog.far * dome.fogScale;
-      scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15);
+      const up = 1 + (AK().fogScale - 1) * aloft.k;
+      scene.fog.far = R * w.fog.far * dome.fogScale * up;
+      scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15) * up;
       /* the lights follow the sky: the sun or the moon where it is, dimmer under cloud */
       hemi.intensity = LIGHT.hemi * dome.light * dome.lightScale + dome.flash * 0.9 * (inside ? 0 : 1);
       sun.intensity = LIGHT.sun * dome.light * dome.lightScale * (1 - 0.7 * dome.overcast);
@@ -1542,8 +1680,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
 
     const handle = { refresh: build, did, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
-      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null),
-      inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
+      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null),
+      inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
+      /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
+      aloft: () => aloft.on, setAloft, settleAloft: () => { aloft.k = aloft.on ? 1 : 0; }, pickAt, onPick: null, onAloft: null, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
       plants: () => { let n = 0; stage.traverse((o) => { if (o.isInstancedMesh) n += o.count; }); return n; },
       weather: () => ({ pick: preview ? `card:${preview}` : dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain, scene: dome.scene(),

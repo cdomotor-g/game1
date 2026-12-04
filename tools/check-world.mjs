@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -423,6 +423,53 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('a line is read off the day and the seat: the same game says the same things', BC.pick(D, berga, 'found', 4, 1) === BC.pick(D, berga, 'found', 4, 1) && TM.temperaments.find((x) => x.id === berga.temperament).lines.found.includes(BC.pick(D, berga, 'found', 4, 1)));
   check('a moment with no lines says nothing', BC.pick(D, berga, 'job', 4, 1) === null);
   check('every character that can sit at a town names a temperament', D.raw.characters.characters.filter((c) => D.peoples.some((p) => p.id === c.people)).every((c) => TM.temperaments.some((tm) => tm.id === c.temperament)));
+}
+
+{ // a job done where it happens (docs/js/groundwork.js, Good to great 2.2): the same move as the list, and only what the ground holds
+  const GK = D.raw.components.townLife.ground, marks = [...Object.keys(GK.marks), 'grove'];
+  const shapes = ['rocks', 'logs', 'bank', 'landing', 'bushes', 'tufts', 'mound'];
+  check('every mark a recipe names is one the scene draws (or the wood)', D.raw.recipes.recipes.every((r) => !r.mark || marks.includes(r.mark)), D.raw.recipes.recipes.filter((r) => r.mark && !marks.includes(r.mark)).map((r) => r.id).join(', '));
+  check('every mark is drawn in a shape groundwork.js knows', Object.values(GK.marks).every((m) => shapes.includes(m.shape) && m.name));
+  /* every job on the land - no building, done on a kind of ground or at water - starts from a thing, apart from the three that already do (hunting is the wild's, weeding the weeds') */
+  const land = D.raw.recipes.recipes.filter((r) => { const st = r.site || {}; return !st.building && (st.terrain || st.waterside) && !r.weeds && !(D.raw.wildlife && D.raw.wildlife.hunt && D.raw.wildlife.hunt.recipe === r.id) && r.id !== 'hunt-game'; });
+  check('every job on the land has the thing it is done to', land.every((r) => r.mark), land.filter((r) => !r.mark).map((r) => r.id).join(', '));
+  /* a town on hills and in a wood: its marks are only those its ground allows */
+  const seats = [{ peopleId: 'human', name: 'A', place: 'vale' }];
+  const a = T.newTable({ seed: 5, seats }), b = T.newTable({ seed: 5, seats });
+  for (const x of [a, b]) { const tw = x.seats[0].town; for (const tr of ['hills', 'marsh']) if (!tw.terrain.includes(tr)) tw.terrain.push(tr); tw.effort = 24; }
+  const at = GW.marksOf(D, E, a.seats[0].town);
+  check('the town\'s ground stands its marks: stone on hills, peat on the marsh', at.some((m) => m.mark === 'stones') && at.some((m) => m.mark === 'peat'), at.map((m) => m.mark).join(', '));
+  const bare = E.newGame({ peopleId: 'human', seed: 3 }); bare.terrain = ['grassland']; bare.waters = [];
+  check('a mark stands only where the ground has its thing: no stone and no peat on open grass', !GW.marksOf(D, E, bare).some((m) => m.mark === 'stones' || m.mark === 'peat'), GW.marksOf(D, E, bare).map((m) => m.mark).join(', '));
+  /* the day played both ways: from the town's list on one table, from the marks on the other */
+  const fromList = J.town({ D, E, tw: a.seats[0].town }), want = ['gather-stone', 'cut-peat', 'gather-deadwood'];
+  const listIds = want.filter((id) => fromList.includes(`data-job="${id}"`));
+  for (const id of listIds) T.act(a, 0, { kind: 'job', id });
+  const markIds = [];
+  for (const id of want) {
+    const r = D.byId.recipe.get(id), html = GW.sheet({ D, E, tw: b.seats[0].town, mark: r.mark });
+    const m = new RegExp(`data-job="${id}"(?![^>]*disabled)`).exec(html);
+    if (m) { markIds.push(id); T.act(b, 0, { kind: 'job', id }); }
+  }
+  check('each job opens at its mark with its hours and its take shown', want.every((id) => { const j = E.jobs(b.seats[0].town).find((x) => x.recipe.id === id); return GW.say(D, E, b.seats[0].town, D.byId.recipe.get(id).mark).includes(`${j.hours}h`); }));
+  check('a day of jobs from the marks makes the same town as from the list', listIds.length === want.length && JSON.stringify(listIds) === JSON.stringify(markIds) && JSON.stringify(a.seats[0].town) === JSON.stringify(b.seats[0].town), `${listIds.join(',')} | ${markIds.join(',')}`);
+  check('a building\'s own jobs open at the building', D.raw.buildings.buildings.filter((x) => D.raw.recipes.recipes.some((r) => (r.site || {}).building === x.id)).every((x) => { const tw = E.newGame({ peopleId: 'human', seed: 3 }); tw.buildings.push({ id: x.id, uid: 'z' }); return D.raw.recipes.recipes.filter((r) => (r.site || {}).building === x.id).every((r) => J.building({ D, E, tw, id: x.id }).includes(`data-job="${r.id}"`)); }));
+}
+
+{ // trade seen moving (docs/js/traffic.js, Good to great 6.4): every trader on the road, and only the ships a town owns
+  const K = D.raw.components.townLife.traffic;
+  check('every way of carrying has a look the scene draws', D.raw.transport.modes.every((m) => K.looks[m.look]), D.raw.transport.modes.filter((m) => !K.looks[m.look]).map((m) => m.id).join(', '));
+  const t = T.newTable({ seed: 2, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }, { peopleId: 'human', name: 'B', place: 'vale' }] });
+  const rt = D.raw.places.routes.find((r) => r.between.includes('vale'));
+  for (const i of [0, 1]) { const tw = t.seats[i].town; tw.effort = 24; tw.stock.grain = (tw.stock.grain || 0) + 6; tw.coin += 50; }
+  const sent = [0, 1].map((i) => T.act(t, i, { kind: 'trip', to: 'harbour', mode: 'porter', load: { grain: 1 } }).ok);
+  const home = TF.onRoad(D, t, 'vale', rt.id), far = TF.onRoad(D, t, 'harbour', rt.id);
+  check('both players\' traders are seen on the road from home, the other player\'s too', sent.every(Boolean) && home.length === 2 && home.every((x) => x.where === 'road' && x.d >= 0 && x.d <= 1 && !x.coming), JSON.stringify(home.map((x) => [x.seat, x.where, x.d])));
+  check('and from the far end, coming in, at the other end of the same road', far.length === 2 && far.every((x, k) => x.coming && Math.abs(x.d + home[k].d - 1) < 1e-9));
+  t.seats[0].town.vehicles = ['ship', 'cart'];
+  const moor = TF.moored(D, t, 'vale');
+  check('a ship a town owns and is not sailing lies moored; a cart is not a boat', moor.length === 1 && moor[0].seat === 0 && moor[0].mode.id === 'ship');
+  check('no ship is moored that nobody owns', TF.moored(D, T.newTable({ seed: 2, seats: [{ peopleId: 'human', name: 'A', place: 'harbour' }] }), 'harbour').length === 0);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');

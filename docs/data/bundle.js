@@ -7931,6 +7931,7 @@ window.GAME_DATA = {
         "id": "fell-timber",
         "name": "Fell Timber",
         "category": "extraction",
+        "mark": "grove",
         "site": {
           "terrain": [
             "forest"
@@ -7953,6 +7954,7 @@ window.GAME_DATA = {
         "id": "clear-forest",
         "name": "Clear Forest",
         "category": "works",
+        "mark": "grove",
         "site": {
           "terrain": [
             "forest"
@@ -8005,6 +8007,7 @@ window.GAME_DATA = {
         "id": "gather-deadwood",
         "name": "Gather Deadwood",
         "category": "extraction",
+        "mark": "deadwood",
         "site": {
           "terrain": [
             "forest",
@@ -8027,6 +8030,7 @@ window.GAME_DATA = {
         "id": "gather-stone",
         "name": "Gather Field Stone",
         "category": "extraction",
+        "mark": "stones",
         "site": {
           "terrain": [
             "hills",
@@ -8049,6 +8053,7 @@ window.GAME_DATA = {
         "id": "hew-timber",
         "name": "Hew Timber",
         "category": "processing",
+        "mark": "grove",
         "site": {
           "terrain": [
             "forest"
@@ -8109,6 +8114,7 @@ window.GAME_DATA = {
         "id": "cut-peat",
         "name": "Cut Peat",
         "category": "extraction",
+        "mark": "peat",
         "site": {
           "terrain": [
             "marsh",
@@ -8329,6 +8335,7 @@ window.GAME_DATA = {
         "id": "angle-fish",
         "name": "Angle for Fish",
         "category": "extraction",
+        "mark": "water",
         "site": {
           "waterside": "any"
         },
@@ -9637,6 +9644,7 @@ window.GAME_DATA = {
         "id": "forage",
         "name": "Forage",
         "category": "arcane",
+        "mark": "bushes",
         "site": {
           "terrain": [
             "forest",
@@ -9656,6 +9664,7 @@ window.GAME_DATA = {
         "id": "harvest-herbs",
         "name": "Harvest Arcane Herbs",
         "category": "arcane",
+        "mark": "herbs",
         "site": {
           "terrain": [
             "forest",
@@ -9678,6 +9687,7 @@ window.GAME_DATA = {
         "id": "pick-moon-blossom",
         "name": "Pick Moon Blossom",
         "category": "arcane",
+        "mark": "herbs",
         "site": {
           "terrain": [
             "grassland",
@@ -9699,6 +9709,7 @@ window.GAME_DATA = {
         "id": "dig-ember-root",
         "name": "Dig Ember Root",
         "category": "arcane",
+        "mark": "dig",
         "site": {
           "terrain": [
             "desert",
@@ -9720,6 +9731,7 @@ window.GAME_DATA = {
         "id": "scrape-frost-lichen",
         "name": "Scrape Frost Lichen",
         "category": "arcane",
+        "mark": "stones",
         "site": {
           "terrain": [
             "tundra",
@@ -10711,6 +10723,7 @@ window.GAME_DATA = {
       {
         "id": "porter",
         "name": "Porter",
+        "look": "pack",
         "tier": 1,
         "summary": "A worker with a sack. Free, slow, and barely worth it - but it is what you have in round one.",
         "capacity": 60,
@@ -10732,6 +10745,7 @@ window.GAME_DATA = {
       {
         "id": "cart",
         "name": "Cart",
+        "look": "cart",
         "tier": 1,
         "summary": "The workhorse. Triples its reach on a road.",
         "capacity": 400,
@@ -10775,6 +10789,7 @@ window.GAME_DATA = {
       {
         "id": "caravan",
         "name": "Caravan",
+        "look": "caravan",
         "tier": 2,
         "summary": "Several carts moving together. Slower to assemble, much harder to rob.",
         "capacity": 2400,
@@ -10805,6 +10820,7 @@ window.GAME_DATA = {
       {
         "id": "barge",
         "name": "Barge",
+        "look": "barge",
         "tier": 2,
         "summary": "River and lake freight. Cheap per unit, and it goes where the water goes.",
         "capacity": 30000,
@@ -10843,6 +10859,7 @@ window.GAME_DATA = {
       {
         "id": "ship",
         "name": "Ship",
+        "look": "ship",
         "tier": 3,
         "summary": "Sea freight between harbours. The cheapest heavy haulage in the game once the harbours exist.",
         "capacity": 60000,
@@ -10889,6 +10906,7 @@ window.GAME_DATA = {
       {
         "id": "train",
         "name": "Train",
+        "look": "train",
         "tier": 3,
         "summary": "Rail freight between depots. Fast, huge, and it only runs where you laid the track.",
         "capacity": 80000,
@@ -10933,6 +10951,7 @@ window.GAME_DATA = {
       {
         "id": "sled",
         "name": "Sled",
+        "look": "sled",
         "tier": 2,
         "summary": "A team in harness and a load on runners. The only thing that crosses tundra faster than it crosses grass.",
         "capacity": 300,
@@ -10971,6 +10990,7 @@ window.GAME_DATA = {
       {
         "id": "airship",
         "name": "Airship",
+        "look": "airship",
         "tier": 4,
         "summary": "A gasbag, a gondola and a great deal of nerve. It goes over everything - and it is at the mercy of the wind.",
         "capacity": 3000,
@@ -21926,6 +21946,161 @@ window.GAME_DATA = {
           "ochre": "inks.ochre"
         },
         "$note": "The labour dice each morning, one a worker at home, and the market dice at night for one good you hold (or the line that moved furthest), tumbling in a tray at the foot of the view and landing on the faces the table rolled - the seed decides, the tumble only shows it. A click, a tap or the space bar settles them at once and a second puts them away; the reader may set them to fast or off, and under 'less motion' (prefers-reduced-motion) they do not tumble, they are shown landed. colours are palette paths; a market set's colour word (data/pricing.json dice) names which."
+      },
+      "ground": {
+        "ring": 0.72,
+        "spreadM": 2.4,
+        "pickM": 2.6,
+        "marks": {
+          "stones": {
+            "name": "Loose stone",
+            "say": "Rock lying on the surface, and the lichen on its shaded side.",
+            "shape": "rocks",
+            "parts": 7,
+            "sizeM": [
+              0.35,
+              0.9
+            ],
+            "colour": "#8E8A80"
+          },
+          "deadwood": {
+            "name": "Deadwood",
+            "say": "Fallen limbs, gathered by hand with no tool at all.",
+            "shape": "logs",
+            "parts": 6,
+            "sizeM": [
+              0.9,
+              2.2
+            ],
+            "colour": "#6E5236"
+          },
+          "peat": {
+            "name": "A peat bank",
+            "say": "The bank you cut turves from, and turves stacked to dry.",
+            "shape": "bank",
+            "parts": 6,
+            "sizeM": [
+              0.3,
+              0.45
+            ],
+            "colour": "#3E3026"
+          },
+          "water": {
+            "name": "The landing",
+            "say": "A few planks out over the water, where a line is cast.",
+            "shape": "landing",
+            "parts": 3,
+            "sizeM": [
+              1.6,
+              2.6
+            ],
+            "colour": "#8A7052"
+          },
+          "bushes": {
+            "name": "Bramble and berry",
+            "say": "What the land gives to anyone who walks it with a basket.",
+            "shape": "bushes",
+            "parts": 4,
+            "sizeM": [
+              0.7,
+              1.2
+            ],
+            "colour": "#4F6B36",
+            "fruit": "#8E2B2B"
+          },
+          "herbs": {
+            "name": "Herbs",
+            "say": "The herbs of this ground, and the blossom that opens only at night.",
+            "shape": "tufts",
+            "parts": 12,
+            "sizeM": [
+              0.45,
+              0.85
+            ],
+            "colour": "#6E8C46",
+            "fruit": "#D8D2E8"
+          },
+          "dig": {
+            "name": "Dug ground",
+            "say": "Where roots are dug.",
+            "shape": "mound",
+            "parts": 4,
+            "sizeM": [
+              0.9,
+              1.5
+            ],
+            "colour": "#7A5A3C"
+          }
+        },
+        "$note": "The thing a job on the land is done to, stood where the job is done (GOOD-TO-GREAT 2.2): which mark a job has is the recipe's own `mark` (data/recipes.json); `grove` is not drawn here because the wood already is (data/flora.json), and its jobs open from a tree. A mark stands only when the town's ground allows its job - the land really has it - `ring` hex radii out at the same place every day, and the fishing mark where the water is. shape is one of rocks, logs, bank, landing, bushes, tufts, mound; parts and sizeM are how many pieces and how big."
+      },
+      "traffic": {
+        "looks": {
+          "pack": {
+            "shape": "pack"
+          },
+          "cart": {
+            "shape": "cart",
+            "lengthM": 2.6,
+            "wheels": 2,
+            "colour": "#8A6A44",
+            "load": "#C9B48A"
+          },
+          "caravan": {
+            "shape": "cart",
+            "lengthM": 2.6,
+            "wheels": 2,
+            "count": 3,
+            "colour": "#7E6040",
+            "load": "#C9B48A"
+          },
+          "sled": {
+            "shape": "sled",
+            "lengthM": 2.4,
+            "colour": "#8A6A44",
+            "load": "#C9B48A"
+          },
+          "barge": {
+            "shape": "hull",
+            "lengthM": 7,
+            "colour": "#6E5236",
+            "sail": null
+          },
+          "ship": {
+            "shape": "hull",
+            "lengthM": 11,
+            "colour": "#5E4630",
+            "sail": "#E6DCC4"
+          },
+          "train": {
+            "shape": "cart",
+            "lengthM": 4,
+            "wheels": 4,
+            "count": 4,
+            "colour": "#3A3A3A",
+            "load": "#8E8A80"
+          },
+          "airship": {
+            "shape": "airship",
+            "lengthM": 12,
+            "colour": "#D8CDB0",
+            "load": "#6E5236",
+            "altitudeM": 22
+          }
+        },
+        "escortGapM": 1.6,
+        "otherSideM": 0.75,
+        "moorRing": 1.15,
+        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns."
+      },
+      "aloft": {
+        "heightR": 1.35,
+        "pitchDeg": -62,
+        "seconds": 1.1,
+        "panSpeed": 3,
+        "fogScale": 2.2,
+        "key": "v",
+        "$note": "The bird's-eye view (GOOD-TO-GREAT 2.4): the camera lifts straight up over where you stand to heightR hex radii, looking down at pitchDeg, in a flight of `seconds`; walking keys move it about at panSpeed times walking pace. A click or a tap opens what it lands on, at any distance. The reader's choice is kept in the browser."
       }
     },
     "world": {

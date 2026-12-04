@@ -98,6 +98,8 @@
 <script src="../js/bodyform.js"></script>
 <script src="../js/wildlife.js"></script>
 <script src="../js/townlife.js"></script>
+<script src="../js/groundwork.js"></script>
+<script src="../js/traffic.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -282,6 +284,9 @@
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
     view = World.mount($('world'), t, me);
     view.onWild = wildEvent;
+    /* the bird's-eye view (2.4): a click from above opens what it lands on, as E does on foot; the bar's button follows */
+    view.onPick = (x) => { if (x && names[x.kind]) show(x); };
+    view.onAloft = () => hud();
     view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
     dawn();
     tut.start();
@@ -415,6 +420,7 @@
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
+        `<button class="act" id="b-above" title="${view && view.aloft() ? 'Come down and walk (V)' : 'Bird\'s-eye view: lift up over your town and click what you want to open (V)'}" aria-pressed="${view && view.aloft() ? 'true' : 'false'}">${I('above')}<span>${view && view.aloft() ? 'On foot' : 'From above'}</span>${kb('V')}</button>` +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
       `<button class="act small" id="b-journal" title="The journal: what the maps have taught you about the real places you and your trader have reached (J)">${I('journal')}<span>Journal</span>${kb('J')}</button>` +
       `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
@@ -430,6 +436,7 @@
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
+    if ($('b-above')) $('b-above').onclick = () => view && view.setAloft(!view.aloft());
     if ($('b-markets')) $('b-markets').onclick = () => prices.open(marketsTab());
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-journal').onclick = () => journal.open();
@@ -641,7 +648,13 @@
             `<div class="row"><span>${esc(fell.recipe.name)} <span class="key">${fell.hours}h, ${fell.variant.outputs.map((o) => `${o.qty} ${esc(D.name('commodity', o.commodity))}`).join(', ')}</span>${fell.runnable ? '' : `<br><span class="why">${esc(fell.blockers[0])}</span>`}</span><button data-fell="1" ${fell.runnable ? '' : 'disabled'}>Fell this tree</button></div>`;
         } else if (st > 0) html += `<p>A sapling, ${UI.plural(st, 'round')} from grown. A sapling is never felled.</p>`;
         else html += `<p>A stump. A sapling comes up here on a night the wood has grown trees to spare the seed.</p>`;
+        /* the wood's other jobs, done here too (docs/js/groundwork.js, 2.2) */
+        const more = GroundWork.groveJobs(D, E, tw);
+        if (more.length) html += `<h3>Also done in the wood</h3>` + more.map((j) => JobSheet.jobRow(D, j, null)).join('');
       }
+    } else if (what.kind === 'ground') {
+      /* a job on the land, where it is done (docs/js/groundwork.js, 2.2): the same rows, and the same move, as the town's list */
+      html += GroundWork.sheet({ D, E, tw, mark: what.mark });
     } else if (what.kind === 'weeds') {
       const W = D.raw.flora.weeds, pull = E.jobs(tw).find((j) => j.recipe.id === 'pull-weeds');
       html += `<h2>${esc(what.species || 'Weeds')}</h2>` + (what.learn ? `<p class="key">${esc(what.learn)}</p>` : '') +
@@ -1033,6 +1046,7 @@
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
+    if (k === D.raw.components.townLife.aloft.key && view) { view.setAloft(!view.aloft()); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'y') { heroCard.toggle(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
@@ -1052,7 +1066,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } $('stock').classList.toggle('open'); };
   Looks.stick($('pad'), () => view && view.you.pad);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
+  const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();

@@ -60,7 +60,7 @@ Every stream pulls before it pushes (`git pull --rebase origin main`), puts a ne
 | Stream | Ideas, in order | Start | Waits on |
 |---|---|---|---|
 | **Front Door** | [7.4](#74-tidy-the-words-on-screen), [2.7](#27-the-night-summary-as-a-morning-paper), [1.3](#13-say-why-the-score-moved), [7.1](#71-show-the-drawn-art-on-screen), [1.1](#11-a-front-door-a-title-screen-and-one-play-button), [9.4](#94-speed-controls-in-solo), [2.3](#23-rebuild-the-job-sheet), [1.2](#12-always-one-goal-on-screen), [1.4](#14-a-short-taster-game) | Now | Nothing. |
-| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Under way: 2.5, 2.6 and 2.1 are done (docs/js/townlife.js); 2.2 is next | Your say on where music comes from (7.2 only). |
+| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Under way: 2.5, 2.6, 2.1, 2.2, 2.4 and 6.4 are done (docs/js/townlife.js, groundwork.js, traffic.js); 7.3 is next | Your say on where music comes from (7.2 only). |
 | **Together** | [5.1](#51-put-the-server-online), [5.2](#52-slow-games-with-nudges), [5.3](#53-a-lobby), [11.3](#113-error-reports), [9.2](#92-accounts-and-saves-kept-online), [11.2](#112-anonymous-counts), [5.5](#55-talk-safely) | Now (5.1 is roadmap step 7) | Your Cloudflare sign-in to put the server online (5.1); your say on how people sign in (9.2). |
 | **Come Back** | [4.2](#42-share-a-game-as-a-link), [4.3](#43-a-proper-ending-and-a-chronicle), [4.1](#41-a-daily-game-with-a-leaderboard), [11.4](#114-feed-online-games-into-the-review), [4.6](#46-seasons-and-special-weeks) | Now (the parts that live in the browser); the shared leaderboard after 5.1 | 5.1 for anything kept on the server. |
 | **Trader's Eye** | [6.1](#61-a-price-board-you-can-read), [6.2](#62-where-is-it-dearer-a-price-map), [6.3](#63-a-route-planner), [5.4](#54-trade-between-players), [5.6](#56-computer-players-with-character) | Now | Nothing for the views; 5.4 is engine work and is played in text first. |
@@ -168,9 +168,9 @@ You play by acting in the world and watching it answer, not by reading lists. Ep
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
 | [2.1](#21-workers-shown-as-people) | Workers shown as people | ★★★★★ | L | Living Town | **done** | [#50](https://github.com/cdomotor-g/game1/issues/50) |
-| [2.2](#22-do-a-job-where-it-happens) | Do a job where it happens | ★★★★★ | L | Living Town | open | [#51](https://github.com/cdomotor-g/game1/issues/51) |
+| [2.2](#22-do-a-job-where-it-happens) | Do a job where it happens | ★★★★★ | L | Living Town | **done** | [#51](https://github.com/cdomotor-g/game1/issues/51) |
 | [2.3](#23-rebuild-the-job-sheet) | Rebuild the job sheet | ★★★★☆ | M | Front Door | done | [#52](https://github.com/cdomotor-g/game1/issues/52) |
-| [2.4](#24-a-birds-eye-view) | A bird's-eye view | ★★★★☆ | M | Living Town | open | [#53](https://github.com/cdomotor-g/game1/issues/53) |
+| [2.4](#24-a-birds-eye-view) | A bird's-eye view | ★★★★☆ | M | Living Town | **done** | [#53](https://github.com/cdomotor-g/game1/issues/53) |
 | [2.5](#25-dice-you-can-see-rolling) | Dice you can see rolling | ★★★★☆ | S–M | Living Town | **done** | [#54](https://github.com/cdomotor-g/game1/issues/54) |
 | [2.6](#26-every-action-leaves-a-mark) | Every action leaves a mark | ★★★★☆ | M | Living Town | **done** | [#55](https://github.com/cdomotor-g/game1/issues/55) |
 | [2.7](#27-the-night-summary-as-a-morning-paper) | The night summary as a morning paper | ★★★★☆ | S | Front Door | done | [#56](https://github.com/cdomotor-g/game1/issues/56) |
@@ -210,6 +210,8 @@ Impact ★★★★★ · size L (several sessions, 3–8% of a week) · stream 
 
 **Starts after:** 2.1 makes it look right, but it can start alone.
 
+**Done.** Every job on the land has the thing it is done to standing in your hex: loose stone, deadwood, a peat bank, a landing at the water, bramble and berry, a patch of herbs, dug ground. Which one is the recipe's own `mark` (data/recipes.json) and how it is drawn is `townLife.ground` in data/components.json. A mark stands only where your ground really allows its job, so a town on open grass has no stone and no peat, and the landing stands only where water is in sight. Walk up to one and the prompt names the job with its hours and what it gives; E opens it, and Do it is the same move the town's list makes. The workers walk there and do it. A tree now also offers the wood's other jobs (clearing, hewing). A building's own jobs already opened at the building. `tools/check-world.mjs` plays a day both ways (from the list, from the marks) and gets the same town. In [docs/js/groundwork.js](docs/js/groundwork.js).
+
 ### 2.3 Rebuild the job sheet
 
 Impact ★★★★☆ · size M (a solid session, 1–3% of a week) · stream **Front Door** · Sonnet5 / High · [#52](https://github.com/cdomotor-g/game1/issues/52)
@@ -242,6 +244,8 @@ Impact ★★★★☆ · size M (a solid session, 1–3% of a week) · stream *
 - Works with touch (a pinch or a button).
 
 **Starts after:** Nothing.
+
+**Done.** **From above** on the bar, the V key, or a pinch on a phone lifts the view straight up over where you stand in about a second, looking down the way you face; a spread of two fingers, V again or **On foot** brings you down. Up there the walking keys move you about faster, a click or a tap opens whatever it lands on (a building, a site, a crop, a mark, another player's town) and E opens what the pointer rests on. The haze is pushed back so your hex and the road show. The choice is kept in the browser. The heights are `townLife.aloft` in data/components.json; in [docs/js/world.js](docs/js/world.js).
 
 ### 2.5 Dice you can see rolling
 
@@ -624,7 +628,7 @@ Buying cheap in one place and selling dear in another is the lesson, learned by 
 | [6.1](#61-a-price-board-you-can-read) | A price board you can read | ★★★★☆ | M | Trader's Eye | done | [#74](https://github.com/cdomotor-g/game1/issues/74) |
 | [6.2](#62-where-is-it-dearer-a-price-map) | Where is it dearer: a price map | ★★★★★ | M | Trader's Eye | done | [#75](https://github.com/cdomotor-g/game1/issues/75) |
 | [6.3](#63-a-route-planner) | A route planner | ★★★★☆ | M | Trader's Eye | done | [#76](https://github.com/cdomotor-g/game1/issues/76) |
-| [6.4](#64-see-trade-moving) | See trade moving | ★★★☆☆ | M | Living Town | open | [#77](https://github.com/cdomotor-g/game1/issues/77) |
+| [6.4](#64-see-trade-moving) | See trade moving | ★★★☆☆ | M | Living Town | **done** | [#77](https://github.com/cdomotor-g/game1/issues/77) |
 
 ### 6.1 A price board you can read
 
@@ -688,6 +692,8 @@ Impact ★★★☆☆ · size M (a solid session, 1–3% of a week) · stream *
 - At a harbour, ships come and go.
 
 **Starts after:** Nothing.
+
+**Done.** Every trader on the road in view is drawn, yours and every other player's, at the share of the journey the table says is behind them, going out on one side of the road and coming in on the other, and seen from either end: a porter with a pack, a cart or a caravan walked along, a sled, an airship over the road, and a hired escort a step behind. A trader standing at the place you are looking round waits at its stall. On the water a barge or a ship is drawn sailing out, and one a town owns and is not using lies moored by the town. By your answer to "only what the town really holds", no ship comes or goes that nobody owns: a harbour with no ships owned shows none. Each way of carrying names its look in data/transport.json (`look`) and is drawn from `townLife.traffic` in data/components.json. In [docs/js/traffic.js](docs/js/traffic.js), checked by `tools/check-world.mjs`.
 
 ## 7. Look and sound
 

@@ -723,7 +723,20 @@
       for (const w of s.workers) { w.task = null; w.queue = []; hold(THREE, w.g, null); w.g.position.x = w.idle.x; w.g.position.z = w.idle.z; w.to = { ...w.idle }; }
     }
 
-    return { group, pops, sync, did, hide, clear, update, state, settle, pop: (text, at, good) => pop(THREE, pops, text, at, good) };
+    /** For a proof: every walk a seat's workers are on ends where it is going, and the work after it starts there. */
+    function hurry(seat) {
+      const s = seats.get(seat);
+      if (!s) return;
+      for (const w of s.workers) {
+        for (let n = 0; n < 4; n++) {
+          if (!w.task && w.queue.length) { w.task = w.queue.shift(); w.task.t = 0; }
+          if (!w.task || (w.task.kind !== 'walk' && w.task.kind !== 'carry')) break;
+          w.g.position.x = w.task.to.x; w.g.position.z = w.task.to.z; w.task = null;
+        }
+      }
+    }
+
+    return { group, pops, sync, did, hide, clear, update, state, settle, hurry, pop: (text, at, good) => pop(THREE, pops, text, at, good) };
   }
 
   /* ------------------------------------------------------------ the dice tray */

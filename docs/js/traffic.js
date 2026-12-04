@@ -1,0 +1,126 @@
+/*
+ * game1 traffic - trade seen moving (GOOD-TO-GREAT 6.4). Every trader out on
+ * the road in view, yours and every other player's, drawn as the way it
+ * carries: a porter with a pack, a cart or a caravan walked along, a sled, a
+ * barge or a ship on the water, an airship over the road, and the hireling
+ * escort a step behind. A ship or barge a town owns and is not using lies
+ * moored by the town.
+ *
+ * Nothing is drawn that the table does not hold (Q2.1): where a trader is
+ * comes off `town.trader` (its route, its legs left, where it stands), and a
+ * moored ship off `town.vehicles`. How each way of carrying LOOKS is the
+ * mode's own `look` (data/transport.json) drawn by components.json
+ * townLife.traffic. The logic half (onRoad, moored) needs no THREE, so
+ * tools/check-world.mjs reads it; vehicle() draws.
+ */
+(function (global) {
+  'use strict';
+
+  const TK = (D) => D.raw.components.townLife.traffic;
+  const modeOf = (D, id) => (D.raw.transport.modes || []).find((m) => m.id === id) || { id, name: id, look: 'pack' };
+  const lookOf = (D, id) => {
+    const m = modeOf(D, id), L = TK(D).looks;
+    return { mode: m, look: L[m.look] ? m.look : 'pack', spec: L[m.look] || L.pack };
+  };
+  const onWater = (spec) => spec.shape === 'hull';
+
+  /**
+   * Every trader the view of place `at` can see, on route `routeId`:
+   * [{ seat, mode, look, spec, escort, where: 'road' | 'stall' | 'far', d, coming, to, legsLeft }].
+   * d is how far down the road from this place's signpost, 0 at the sign and 1
+   * where the haze takes it; `coming` says it is heading towards this place.
+   */
+  function onRoad(D, t, at, routeId) {
+    const out = [];
+    t.seats.forEach((s, seat) => {
+      const tr = s.town && s.town.trader;
+      if (!tr) return;
+      const home = s.place, L = lookOf(D, tr.mode), base = { seat, mode: L.mode, look: L.look, spec: L.spec, escort: tr.escort || null, to: tr.to, legsLeft: tr.legsLeft };
+      if (tr.at !== null && tr.at !== undefined) {
+        if (tr.at === at && at !== home) out.push({ ...base, where: 'stall', d: 0, coming: false, at: tr.at });
+        else if (at === home) out.push({ ...base, where: 'far', d: 1, coming: false, at: tr.at });
+        return;
+      }
+      if (tr.route !== routeId) return;
+      const total = Math.max(1, (tr.plan || []).length), done = total - tr.legsLeft, away = tr.to !== home;
+      const fromHome = away ? done / total : 1 - done / total;
+      if (at === home) out.push({ ...base, where: 'road', d: fromHome, coming: !away });
+      else if (at === tr.to || at === tr.from) out.push({ ...base, where: 'road', d: 1 - fromHome, coming: away });
+    });
+    return out;
+  }
+
+  /** The ships and barges the towns standing at `at` own and are not sailing: [{ seat, mode, look, spec }]. */
+  function moored(D, t, at) {
+    const out = [];
+    t.seats.forEach((s, seat) => {
+      if (s.place !== at || !s.town) return;
+      const busy = s.town.trader && s.town.trader.mode;
+      const seen = new Set();
+      for (const v of s.town.vehicles || []) {
+        const L = lookOf(D, v);
+        if (!onWater(L.spec) || v === busy || seen.has(v)) continue;
+        seen.add(v);
+        out.push({ seat, mode: L.mode, look: L.look, spec: L.spec });
+      }
+    });
+    return out;
+  }
+
+  /* ---- drawing */
+  const mats = new Map();
+  function mat(THREE, hex) { if (!mats.has(hex)) mats.set(hex, new THREE.MeshLambertMaterial({ color: hex, flatShading: true })); return mats.get(hex); }
+  const box = (THREE, w, h, d, hex) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(THREE, hex));
+  function wheel(THREE, r, hex) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.08, 10), mat(THREE, hex)); m.rotation.z = Math.PI / 2; return m; }
+
+  /** One handcart or wagon, its length along z, its front at z = 0, standing on y = 0. */
+  function cart(THREE, spec) {
+    const g = new THREE.Group(), L = spec.lengthM || 2.4, W = L * 0.45, dark = '#' + new THREE.Color(spec.colour).multiplyScalar(0.6).getHexString();
+    const bed = box(THREE, W, 0.12, L, spec.colour); bed.position.set(0, 0.55, -L / 2); g.add(bed);
+    for (const sx of [-1, 1]) { const side = box(THREE, 0.06, 0.3, L, spec.colour); side.position.set(sx * W / 2, 0.75, -L / 2); g.add(side); }
+    const load = box(THREE, W * 0.8, 0.4, L * 0.7, spec.load || '#C9B48A'); load.position.set(0, 0.82, -L / 2); g.add(load);
+    const n = spec.wheels || 2, r = 0.38;
+    for (let k = 0; k < n; k++) {
+      const z = n === 2 ? -L / 2 : -L * (0.18 + 0.64 * Math.floor(k / 2));
+      const wh = wheel(THREE, r, dark); wh.position.set((k % 2 ? 1 : -1) * (W / 2 + 0.06), r, z); g.add(wh);
+    }
+    for (const sx of [-1, 1]) { const shaft = box(THREE, 0.05, 0.05, 1.1, dark); shaft.position.set(sx * W * 0.3, 0.6, 0.45); g.add(shaft); }
+    return g;
+  }
+
+  /**
+   * What a way of carrying looks like, facing +z, for the person who walks it
+   * to stand in front of (pack: nothing more - the person carries it on their
+   * back). spec is components.json townLife.traffic.looks[look].
+   */
+  function vehicle(THREE, spec) {
+    const g = new THREE.Group();
+    if (spec.shape === 'cart') {
+      const n = spec.count || 1, L = spec.lengthM || 2.4;
+      for (let k = 0; k < n; k++) { const c = cart(THREE, spec); c.position.z = -0.9 - k * (L + 0.9); g.add(c); }
+    } else if (spec.shape === 'sled') {
+      const L = spec.lengthM || 2.4, dark = '#' + new THREE.Color(spec.colour).multiplyScalar(0.6).getHexString();
+      for (const sx of [-1, 1]) { const run = box(THREE, 0.06, 0.06, L + 0.3, dark); run.position.set(sx * 0.45, 0.05, -0.9 - L / 2); g.add(run); }
+      const deck = box(THREE, 1, 0.1, L, spec.colour); deck.position.set(0, 0.25, -0.9 - L / 2); g.add(deck);
+      const load = box(THREE, 0.8, 0.45, L * 0.7, spec.load || '#C9B48A'); load.position.set(0, 0.52, -0.9 - L / 2); g.add(load);
+    } else if (spec.shape === 'hull') {
+      const L = spec.lengthM || 8, W = L * 0.3;
+      const hull = new THREE.Mesh(new THREE.CylinderGeometry(W / 2, W / 2.6, L, 8, 1, false, 0, Math.PI), mat(THREE, spec.colour));
+      hull.rotation.set(Math.PI / 2, 0, Math.PI / 2); hull.scale.set(1, 1, 0.55); hull.position.y = 0.35; g.add(hull);
+      const deck = box(THREE, W * 0.9, 0.08, L * 0.92, '#' + new THREE.Color(spec.colour).multiplyScalar(1.25).getHexString()); deck.position.y = 0.38; g.add(deck);
+      if (spec.sail) {
+        const mast = box(THREE, 0.12, L * 0.75, 0.12, spec.colour); mast.position.set(0, 0.38 + L * 0.375, 0); g.add(mast);
+        const sail = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.4, L * 0.5), new THREE.MeshLambertMaterial({ color: spec.sail, side: THREE.DoubleSide }));
+        sail.rotation.y = Math.PI / 2; sail.position.set(0, 0.38 + L * 0.45, 0.1); g.add(sail);
+      } else { const load = box(THREE, W * 0.7, 0.5, L * 0.6, '#C9B48A'); load.position.y = 0.66; g.add(load); }
+    } else if (spec.shape === 'airship') {
+      const L = spec.lengthM || 12;
+      const bag = new THREE.Mesh(new THREE.SphereGeometry(L / 2, 12, 8), mat(THREE, spec.colour)); bag.scale.set(0.32, 0.32, 1); bag.position.y = spec.altitudeM || 20; g.add(bag);
+      const gon = box(THREE, L * 0.12, L * 0.07, L * 0.3, spec.load || '#6E5236'); gon.position.y = (spec.altitudeM || 20) - L * 0.24; g.add(gon);
+      for (const sz of [-1, 1]) { const rope = box(THREE, 0.03, L * 0.1, 0.03, '#3A3A3A'); rope.position.set(0, (spec.altitudeM || 20) - L * 0.17, sz * L * 0.1); g.add(rope); }
+    }
+    return g;
+  }
+
+  global.Traffic = { onRoad, moored, vehicle, lookOf, onWater };
+})(typeof window !== 'undefined' ? window : globalThis);

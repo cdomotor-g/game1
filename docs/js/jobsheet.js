@@ -139,5 +139,5 @@
       `<p><button data-back="town">Back to your town</button></p>`;
   }
 
-  global.JobSheet = { AIMS, aimOf, yieldOf, shortOf, town, building, source };
+  global.JobSheet = { AIMS, aimOf, yieldOf, shortOf, town, building, source, jobRow };
 })(typeof window !== 'undefined' ? window : globalThis);

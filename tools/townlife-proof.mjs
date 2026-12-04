@@ -152,6 +152,101 @@ const camera = (x, z, yaw, pitch, lift) => page.evaluate(([x, z, yaw, pitch, lif
   if (crop) { await aim(crop.x + 4, crop.z + 6, crop.x, crop.z, -0.35, 2); await page.waitForTimeout(300); await shot('4c-a-sown-field'); }
 }
 
+{ // 7. a job done where it happens (docs/js/groundwork.js, 2.2): the marks the town's ground allows, a panel opened at one, and the job made there
+  const marks = await page.evaluate(() => { const out = []; World.current.picks().forEach((m) => { if (m.userData && m.userData.kind === 'ground' && m.userData.seat === 0) { const v = new window.THREE.Vector3(); m.getWorldPosition(v); out.push({ mark: m.userData.mark, x: v.x, z: v.z }); } }); return out; });
+  const allowed = await page.evaluate(() => window.GroundWork.marksOf(GameData, window.Engine, WorldPage.table().seats[0].town).map((m) => m.mark));
+  /* the landing stands only where water is in sight, so it alone may be missing */
+  check('your hex stands a mark for every kind of work its ground allows, and no other', marks.every((m) => allowed.includes(m.mark)) && allowed.every((a) => a === 'water' || marks.some((m) => m.mark === a)), `${marks.map((m) => m.mark).join(', ')} / ${allowed.join(', ')}`);
+  for (const m of marks) for (const n of marks) if (m !== n && Math.hypot(m.x - n.x, m.z - n.z) < 4) check(`marks stand apart: ${m.mark} and ${n.mark}`, false);
+  for (const m of marks) {
+    await aim(m.x + 5, m.z + 5, m.x, m.z, -0.3, 1.2); await page.waitForTimeout(250); await shot(`7-mark-${m.mark}`);
+  }
+  const one = marks.find((m) => m.mark !== 'herbs') || marks[0];
+  if (one) {
+    await aim(one.x + 3, one.z + 3, one.x, one.z, -0.35, 0);
+    await page.waitForTimeout(250);
+    const here = await page.evaluate(() => World.current.inReach());
+    await page.waitForTimeout(600);
+    const said = await page.evaluate(() => document.getElementById('prompt').textContent);
+    check('walked up to a mark, it is what is in reach, and E names its job with hours and take', here && here.kind === 'ground' && /\dh/.test(said), `${JSON.stringify(here)} "${said}"`);
+    await page.evaluate((mk) => WorldPage.show({ kind: 'ground', mark: mk, seat: 0 }), one.mark);
+    await page.waitForTimeout(200);
+    await shot('7b-the-panel-at-a-mark');
+    /* the day's hours were spent above: some given back for the photograph only, and the panel drawn again */
+    await page.evaluate((mk) => { const tw = WorldPage.table().seats[0].town; tw.dice = tw.dice.map((d) => ({ ...d, value: 6 })); tw.effort = 6 * tw.dice.length; tw.effortSpent = 0; World.current.refresh(); WorldPage.show({ kind: 'ground', mark: mk, seat: 0 }); }, one.mark);
+    await page.waitForTimeout(300);
+    const did = await page.evaluate(() => { const tw = WorldPage.table().seats[0].town, b = document.querySelector('#panel [data-job]:not([disabled])'); if (!b) return null; const id = b.dataset.job, before = tw.effortSpent; b.click(); return { id, spent: tw.effortSpent - before }; });
+    check('pressing Do it at the mark makes the job', did && did.spent > 0, JSON.stringify(did));
+    if (did) {
+      /* a software-drawn browser walks a few centimetres a frame: the walk is watched for a moment, then hurried to its end */
+      await page.waitForTimeout(1500);
+      const walking = await page.evaluate(() => World.current.crew(0).workers.find((x) => x.used > 0 && x.doing === 'walk'));
+      check('the workers the job took set off for the mark', !!walking, JSON.stringify(walking));
+      await page.evaluate(() => World.current.hurryCrew(0));
+      let at = null;
+      for (let k = 0; k < 40 && !at; k++) { await page.waitForTimeout(250); at = await page.evaluate((id) => { const mo = window.TownLife.motionOf({ kind: 'job', id }); return World.current.crew(0).workers.find((x) => x.doing === `work:${mo}`) || null; }, did.id); }
+      const d = at ? Math.hypot(at.x - one.x, at.z - one.z) : null;
+      check('the workers walk to the mark and do it there', at && d < 6, at ? `${at.doing}, ${d.toFixed(1)} m from the mark` : 'nobody got there');
+      if (at) { await aim(at.x + 4, at.z + 5, at.x, at.z, -0.2, 1); await page.waitForTimeout(300); await shot('7c-working-at-the-mark'); }
+    }
+    await page.evaluate(() => WorldPage.hide());
+  }
+}
+
+{ // 8. the bird's-eye view (2.4): up over your hex, a click opening what it lands on, and back down
+  await camera(0, 8, Math.PI, -0.05, 0);
+  await page.evaluate(() => { World.current.setAloft(true); World.current.settleAloft(); });
+  await page.waitForTimeout(700);
+  await shot('8a-from-above');
+  const kept = await page.evaluate(() => localStorage.getItem('game1.world.aloft'));
+  check('the lift is kept in the browser', kept === '1', kept);
+  /* click on your town hall from above */
+  const pt = await page.evaluate(() => {
+    const W = World.current, c = W.renderer.domElement.getBoundingClientRect();
+    let best = null;
+    W.picks().forEach((m) => { if (best || !m.userData || m.userData.kind !== 'building') return; const v = new window.THREE.Vector3(); m.getWorldPosition(v); v.project(W.camera); if (Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.8 && v.z < 1) best = { x: c.left + (v.x + 1) / 2 * c.width, y: c.top + (1 - v.y) / 2 * c.height, id: m.userData.id }; });
+    return best;
+  });
+  if (pt) {
+    const hit = await page.evaluate(([x, y]) => World.current.pickAt(x, y), [pt.x, pt.y]);
+    await page.mouse.click(pt.x, pt.y);
+    await page.waitForTimeout(300);
+    const open = await page.evaluate(() => document.getElementById('panel').style.display !== 'none' && document.querySelector('#panel h2') && document.querySelector('#panel h2').textContent);
+    check('a click from above opens what it lands on', !!open && hit && hit.kind === 'building', `${pt.id}: ${open}`);
+    await shot('8b-clicked-from-above');
+    await page.evaluate(() => WorldPage.hide());
+  } else check('a click from above opens what it lands on', false, 'no building on screen');
+  await page.keyboard.press('v');
+  await page.waitForTimeout(1500);
+  check('V comes back down', await page.evaluate(() => !World.current.aloft()));
+}
+
+{ // 9. trade seen moving (docs/js/traffic.js, 6.4): yours with a cart and an escort, a neighbour's porter, on the road
+  const sent = await page.evaluate(() => {
+    const t = WorldPage.table(), out = [];
+    /* for the photograph only: goods, coin, crates and hours to send with, and the computer player let back into the day */
+    t.seats.forEach((s, i) => { s.done = false; s.town.stock.grain = (s.town.stock.grain || 0) + 4; s.town.stock.crate = (s.town.stock.crate || 0) + 2; s.town.coin += 80; s.town.effort = Math.max(s.town.effort, s.town.effortSpent + 8); });
+    t.seats[0].town.vehicles.push('cart');
+    for (let i = 0; i < Math.min(2, t.seats.length); i++) { const r = window.Table.act(t, i, { kind: 'trip', to: 'harbour', mode: i === 0 ? 'cart' : 'porter', load: { grain: 1 } }); out.push(r.ok || r.lines.join(' ')); }
+    /* for the photograph only: each partway along the road, and yours with a hireling */
+    t.seats.forEach((s, i) => { const tr = s.town.trader; if (tr) { tr.legsLeft = Math.max(1, Math.ceil((tr.plan || [1, 1]).length * (i ? 0.3 : 0.6))); if (i === 0) tr.escort = { id: 'guard', name: 'A hired guard', strength: 1 }; } });
+    World.current.refresh();
+    return out;
+  });
+  await page.waitForTimeout(3500);
+  const seen = await page.evaluate(() => window.Traffic.onRoad(GameData, WorldPage.table(), 'vale', GameData.raw.places.routes[0].id).map((x) => `${x.seat}:${x.look}@${x.d.toFixed(2)}`));
+  check('every trader sent is seen on the road, the other player\'s too', sent.every((x) => x === true) && seen.length === sent.length, `${sent.join(',')} / ${seen.join(', ')}`);
+  const sign = await page.evaluate(() => { let p = null; World.current.picks().forEach((m) => { if (m.userData && m.userData.kind === 'road') { const v = new window.THREE.Vector3(); m.getWorldPosition(v); p = { x: v.x, z: v.z }; } }); return p; });
+  const reach = await page.evaluate(() => GameData.raw.components.world.hexRadius * GameData.raw.components.world.trader.roadReach);
+  if (sign) {
+    await aim(9, sign.z - reach * 0.3, 0, sign.z - reach * 0.47, -0.12, 2.5); await page.waitForTimeout(500); await shot('9a-trade-on-the-road');
+    await camera(0, sign.z - reach * 0.45, Math.PI, -0.05, 0);
+    await page.evaluate(() => { World.current.setAloft(true); World.current.settleAloft(); });
+    await page.waitForTimeout(600); await shot('9b-trade-from-above');
+    await page.evaluate(() => { World.current.setAloft(false); World.current.settleAloft(); });
+  }
+}
+
 { // 5. a slumped town: unrest set for the photograph only, then put back
   const back = await page.evaluate(() => { const tw = WorldPage.table().seats[0].town, u = tw.unrest; tw.unrest = 2; World.current.refresh(); return u; });
   await page.waitForTimeout(2500);
