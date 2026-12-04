@@ -91,10 +91,10 @@ A stranger is playing within a minute and knows what to do next. Epic: [#35](htt
 
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
-| [1.1](#11-a-front-door-a-title-screen-and-one-play-button) | A front door: a title screen and one Play button | ★★★★☆ | S | Front Door | open | [#46](https://github.com/cdomotor-g/game1/issues/46) |
-| [1.2](#12-always-one-goal-on-screen) | Always one goal on screen | ★★★★★ | M | Front Door | open | [#47](https://github.com/cdomotor-g/game1/issues/47) |
-| [1.3](#13-say-why-the-score-moved) | Say why the score moved | ★★★★☆ | S | Front Door | open | [#48](https://github.com/cdomotor-g/game1/issues/48) |
-| [1.4](#14-a-short-taster-game) | A short taster game 📜 | ★★★☆☆ | S | Front Door | open | [#49](https://github.com/cdomotor-g/game1/issues/49) |
+| [1.1](#11-a-front-door-a-title-screen-and-one-play-button) | A front door: a title screen and one Play button | ★★★★☆ | S | Front Door | done | [#46](https://github.com/cdomotor-g/game1/issues/46) |
+| [1.2](#12-always-one-goal-on-screen) | Always one goal on screen | ★★★★★ | M | Front Door | done | [#47](https://github.com/cdomotor-g/game1/issues/47) |
+| [1.3](#13-say-why-the-score-moved) | Say why the score moved | ★★★★☆ | S | Front Door | done | [#48](https://github.com/cdomotor-g/game1/issues/48) |
+| [1.4](#14-a-short-taster-game) | A short taster game 📜 | ★★★☆☆ | S | Front Door | proposed: P-55, waiting for your say | [#49](https://github.com/cdomotor-g/game1/issues/49) |
 
 ### 1.1 A front door: a title screen and one Play button
 
@@ -169,11 +169,11 @@ You play by acting in the world and watching it answer, not by reading lists. Ep
 |---|---|---|---|---|---|---|
 | [2.1](#21-workers-shown-as-people) | Workers shown as people | ★★★★★ | L | Living Town | open | [#50](https://github.com/cdomotor-g/game1/issues/50) |
 | [2.2](#22-do-a-job-where-it-happens) | Do a job where it happens | ★★★★★ | L | Living Town | open | [#51](https://github.com/cdomotor-g/game1/issues/51) |
-| [2.3](#23-rebuild-the-job-sheet) | Rebuild the job sheet | ★★★★☆ | M | Front Door | open | [#52](https://github.com/cdomotor-g/game1/issues/52) |
+| [2.3](#23-rebuild-the-job-sheet) | Rebuild the job sheet | ★★★★☆ | M | Front Door | done | [#52](https://github.com/cdomotor-g/game1/issues/52) |
 | [2.4](#24-a-birds-eye-view) | A bird's-eye view | ★★★★☆ | M | Living Town | open | [#53](https://github.com/cdomotor-g/game1/issues/53) |
 | [2.5](#25-dice-you-can-see-rolling) | Dice you can see rolling | ★★★★☆ | S–M | Living Town | open | [#54](https://github.com/cdomotor-g/game1/issues/54) |
 | [2.6](#26-every-action-leaves-a-mark) | Every action leaves a mark | ★★★★☆ | M | Living Town | open | [#55](https://github.com/cdomotor-g/game1/issues/55) |
-| [2.7](#27-the-night-summary-as-a-morning-paper) | The night summary as a morning paper | ★★★★☆ | S | Front Door | open | [#56](https://github.com/cdomotor-g/game1/issues/56) |
+| [2.7](#27-the-night-summary-as-a-morning-paper) | The night summary as a morning paper | ★★★★☆ | S | Front Door | done | [#56](https://github.com/cdomotor-g/game1/issues/56) |
 
 ### 2.1 Workers shown as people
 
@@ -687,10 +687,10 @@ The drawn art and some music on screen, and a scene that moves. Woods, weeds and
 
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
-| [7.1](#71-show-the-drawn-art-on-screen) | Show the drawn art on screen | ★★★★☆ | S | Front Door | open | [#78](https://github.com/cdomotor-g/game1/issues/78) |
+| [7.1](#71-show-the-drawn-art-on-screen) | Show the drawn art on screen | ★★★★☆ | S | Front Door | done | [#78](https://github.com/cdomotor-g/game1/issues/78) |
 | [7.2](#72-music-and-town-sounds) | Music and town sounds 🙋 | ★★★★☆ | M | Living Town | open | [#79](https://github.com/cdomotor-g/game1/issues/79) |
 | [7.3](#73-life-in-the-scene) | Life in the scene | ★★★☆☆ | M | Living Town | open | [#80](https://github.com/cdomotor-g/game1/issues/80) |
-| [7.4](#74-tidy-the-words-on-screen) | Tidy the words on screen | ★★★☆☆ | S | Front Door | open | [#81](https://github.com/cdomotor-g/game1/issues/81) |
+| [7.4](#74-tidy-the-words-on-screen) | Tidy the words on screen | ★★★☆☆ | S | Front Door | done | [#81](https://github.com/cdomotor-g/game1/issues/81) |
 
 ### 7.1 Show the drawn art on screen
 
@@ -828,7 +828,7 @@ Works on phones and tablets, for everyone, on any device, with games kept online
 | [9.1](#91-phones-and-tablets) | Phones and tablets | ★★★★☆ | M | Reach | open | [#85](https://github.com/cdomotor-g/game1/issues/85) |
 | [9.2](#92-accounts-and-saves-kept-online) | Accounts and saves kept online 🙋 | ★★★★☆ | M | Together | open | [#86](https://github.com/cdomotor-g/game1/issues/86) |
 | [9.3](#93-accessibility) | Accessibility | ★★★☆☆ | M | Reach | open | [#87](https://github.com/cdomotor-g/game1/issues/87) |
-| [9.4](#94-speed-controls-in-solo) | Speed controls in solo | ★★★☆☆ | S | Front Door | open | [#88](https://github.com/cdomotor-g/game1/issues/88) |
+| [9.4](#94-speed-controls-in-solo) | Speed controls in solo | ★★★☆☆ | S | Front Door | done | [#88](https://github.com/cdomotor-g/game1/issues/88) |
 | [9.5](#95-other-languages) | Other languages | ★★☆☆☆ | L | Reach | open | [#89](https://github.com/cdomotor-g/game1/issues/89) |
 
 ### 9.1 Phones and tablets

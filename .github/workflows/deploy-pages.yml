@@ -135,6 +135,11 @@ jobs:
       - name: Check the 3D world's tutorial
         run: node tools/check-tutorial.mjs
 
+      # The 3D world's goals (GOOD-TO-GREAT 1.2): one goal always on screen, every
+      # clause cited standing, every number a token, and advice that never moves the game.
+      - name: Check the 3D world's goals
+        run: node tools/check-goals.mjs
+
       # Step 7: two people and a computer player play one game on tools/server.mjs,
       # and each one's copy, replayed from the moves, stands where the server stands.
       - name: Check the game server

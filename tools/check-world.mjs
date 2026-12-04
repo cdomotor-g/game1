@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js', 'docs/js/sky.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S, Sky: K } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -229,5 +229,46 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('every kind is drawn from a body plan the kit has', W.species.every((s) => plans.includes(s.form.plan)), `${sp.length} kinds on ${plans.length} plans`);
 }
 
+{ // the morning paper (GOOD-TO-GREAT 2.7, 7.4): every place, card and good by its name, never an id, a "#n" or a numbered menu
+  const bots = G.botsFor('vale', 1, true);
+  const leaks = [];
+  let papers = 0, arrows = 0;
+  for (const seed of [1, 5, 11]) {
+    const t = T.newTable({ seed, seats: [{ peopleId: 'human', name: 'You', place: 'vale' }].concat(bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place }))) });
+    for (let day = 0; day < LENGTH && t.phase === 'actions'; day++) {
+      for (let i = 0; i < t.seats.length; i++) B.playDay(T, t, i, () => {});
+      /* the night is the last pass, so measure the next one from the morning */
+      const snap = P.snap(E, t, 0), from = t.seats[0].town.log.length, fromT = t.log.length;
+      for (let i = 0; i < t.seats.length; i++) B.playDay(T, t, i, () => {});
+      const text = P.build({ D, E, t, me: 0, snap, from, fromT, title: 'The night' }).html.replace(/<[^>]+>/g, '\n');
+      papers++; arrows += (text.match(/[▲▼]/g) || []).length;
+      for (const line of text.split('\n')) for (const l of W.leaks(line)) leaks.push(`seed ${seed} round ${t.round}: ${l} in "${line.trim().slice(0, 90)}"`);
+    }
+  }
+  check('no place id, "#n" or numbered menu is printed on the night\'s paper', leaks.length === 0, leaks.slice(0, 3).join('; '));
+  check('the paper shows prices that moved with an arrow', arrows > 0, `${papers} papers, ${arrows} arrows`);
+  check('a line the table writes for its books is tidied away', W.tidy('Market at vale: 0 of 0 lines moved.') === '' && W.tidy('Sylvae may choose on Migrants (#1): 1 Take them in or 2 Turn them away.') === 'Sylvae may choose on Migrants: Take them in, or Turn them away.');
+}
+{ // why a score moved (GOOD-TO-GREAT 1.3): every score change of every seat is given a reason off its own log
+  const bots = G.botsFor('vale', 2, true);
+  const t = T.newTable({ seed: 3, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  const tr = SN.tracker(E); tr.seen(t);
+  let notes = 0, bare = 0;
+  for (let day = 0; day < 8 && t.phase === 'actions'; day++) for (let i = 0; i < t.seats.length; i++) { B.playDay(T, t, i, () => {}); for (const n of tr.seen(t)) { notes++; if (!n.why.length) bare++; } }
+  check('every score that moves says why', notes > 0 && bare === 0, `${notes} notes, ${bare} without a reason`);
+  const b = SN.breakdown(E, t.seats[0].town);
+  check('the score dial\'s headings add up to the score', b.parts.reduce((n, x) => n + x.points, 0) === b.total, `${b.total}`);
+}
+{ // the job sheet (GOOD-TO-GREAT 2.3): every job is on it once, its figures the engine's, and every short-of a link
+  const t = T.newTable({ seed: 5, seats: [{ peopleId: 'human', name: 'You', place: 'vale' }] });
+  const tw = t.seats[0].town, html = J.town({ D, E, tw });
+  const jobs = E.jobs(tw).filter((j) => !(j.recipe.site && j.recipe.site.constructionSite));
+  const missing = jobs.filter((j) => (html.match(new RegExp(`data-job="${j.recipe.id}"`, 'g')) || []).length !== 1).map((j) => j.recipe.id);
+  check('every job the town knows is on the sheet exactly once', missing.length === 0, missing.join(', '));
+  const shorts = jobs.filter((j) => !j.runnable && /^short of /.test(j.blockers[0])).length;
+  check('every "short of" is a link to where the good comes from', (html.match(/data-source="/g) || []).length >= shorts && shorts > 0, `${shorts} short`);
+  check('the sheet opens on what can be done now and folds the rest under Not yet', /class="js-now"/.test(html) && /<details class="js-later"><summary>Not yet/.test(html));
+  check('every job is sorted into one of the four aims', jobs.every((j) => J.AIMS.some((a) => a.id === J.aimOf(D, j))));
+}
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

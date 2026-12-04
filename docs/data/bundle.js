@@ -271,6 +271,13 @@ window.GAME_DATA = {
         "summary": "The 3D world's tutorial: the guided first day, the call-outs that speak up when something needs you, the tips on the bar and the handbook. Words for a player, never a rule: every rule it mentions is cited by Law clause, and every number in it is a token read off the data."
       },
       {
+        "key": "goals",
+        "file": "goals.json",
+        "collection": "chain",
+        "idField": "id",
+        "summary": "The 3D world's goals: one goal on screen at all times, a chain taken in order and then goals read off the town's state. Advice, never a rule: every rule a goal names is cited by Law clause, every number is a token read off the data, and tools/check-goals.mjs checks it."
+      },
+      {
         "key": "clock",
         "file": "clock.json",
         "collection": null,
@@ -29351,6 +29358,172 @@ window.GAME_DATA = {
       {
         "term": "Kept wild",
         "means": "A kind of animal that lives here, is counted and watched, and is never hunted."
+      }
+    ]
+  },
+  "goals": {
+    "$comment": "The 3D world's goals (docs/world/, GOOD-TO-GREAT 1.2): one goal on screen at all times, naming the next useful thing to do. Advice, never a rule: a goal scores nothing and gives nothing the table does not already give, and docs/js/goals.js never moves the game. First a chain, taken in order, each goal ticking itself off when the table says it happened (`done`: read off the town and off the player's own moves, the way the tutorial reads them). Once the chain is done, and before it whenever a goal marked `urgent` holds, the goal comes from the town's state: the first of `then` whose `when` holds. Every rule a goal talks about is cited by Law clause in `law`; no number the data holds is typed: {{path}} is a token read off the bundle, and {{live.x}} is a figure read off the table at the moment (docs/js/goals.js LIVE). tools/check-goals.mjs checks every clause, token, condition and the source.",
+    "chain": [
+      {
+        "id": "hut",
+        "name": "Raise a hut",
+        "text": "A hut is the cheapest building there is: a bed for one more worker, and points the moment it stands. Found one from Your town, then put hours into its site.",
+        "law": [
+          "6.6.4.1",
+          "1.6.1.1"
+        ],
+        "done": {
+          "owns": "hut"
+        }
+      },
+      {
+        "id": "farm",
+        "name": "Found a farm before the grain runs out",
+        "text": "Every worker eats {{rules.population.foodPerWorkerPerRound}} food a night, and the grain you start with will not last the game. A farm has fields to sow.",
+        "law": [
+          "4.7.1",
+          "6.3.6.1"
+        ],
+        "done": {
+          "owns": "farm"
+        }
+      },
+      {
+        "id": "sow",
+        "name": "Sow a field",
+        "text": "Sowing grain takes {{recipes.recipes[id=sow-grain].effortHours}} hours and one grain as seed, and the crop ripens a few rounds later. It is under Food on your town's sheet.",
+        "law": [
+          "6.3.6.1"
+        ],
+        "done": {
+          "moved": "job",
+          "id": "sow-"
+        }
+      },
+      {
+        "id": "market",
+        "name": "Found a market",
+        "text": "With a market of your own you buy and sell with the board at the price its ledger shows.",
+        "law": [
+          "6.6.7.1",
+          "9.1.1"
+        ],
+        "done": {
+          "owns": "market"
+        }
+      },
+      {
+        "id": "sell",
+        "name": "Sell something at the stall",
+        "text": "Walk to the market stall on the road and sell a good you have more of than you need.",
+        "law": [
+          "9.1.1"
+        ],
+        "done": {
+          "moved": "sell"
+        }
+      },
+      {
+        "id": "trader",
+        "name": "Send a trader down the road",
+        "text": "A trader carries goods to the market at the other end of the road and trades them at that place's prices. The signpost on the road sends one.",
+        "law": [
+          "9.7.1"
+        ],
+        "done": {
+          "moved": "trip"
+        }
+      }
+    ],
+    "then": [
+      {
+        "id": "hungry",
+        "urgent": true,
+        "name": "Get food in",
+        "text": "The town eats {{live.need}} tonight and holds {{live.held}}. Every worker who goes unfed adds {{rules.population.starvation.unrestPerUnfedWorker}} unrest. Forage, hunt, harvest, or buy food at your market.",
+        "law": [
+          "4.7.1",
+          "4.7.2"
+        ],
+        "when": "hungry"
+      },
+      {
+        "id": "last-day",
+        "urgent": true,
+        "name": "The last day: feed everyone tonight",
+        "text": "On the last night every mouth a town cannot feed takes points off its score. Make sure the larder holds {{live.need}} food before you end the day.",
+        "law": [
+          "1.6.1.6A",
+          "4.10.1"
+        ],
+        "when": "lastRound"
+      },
+      {
+        "id": "calm",
+        "name": "Calm the town",
+        "text": "Unrest stands at {{live.unrest}}; at {{rules.population.starvation.unrestToRiot}} the town riots and its workers roll a smaller die. Feeding everyone in full clears {{rules.population.starvation.clearedByFullFeeding}} a night.",
+        "law": [
+          "4.7.2",
+          "7.3.1.1"
+        ],
+        "when": "unrest"
+      },
+      {
+        "id": "harvest",
+        "name": "Harvest the {{live.crop}}",
+        "text": "A crop is ripe in your fields. Harvest it from your town's sheet, under Food.",
+        "law": [
+          "6.3.6.1"
+        ],
+        "when": "ripe"
+      },
+      {
+        "id": "weeds",
+        "name": "Pull the weeds",
+        "text": "{{live.weeds}} weeds are on your ground, and every harvest pays less for each. From {{flora.weeds.spreadFrom}} they seed themselves.",
+        "law": [
+          "6.4.5.1.4",
+          "6.4.5.1.5"
+        ],
+        "when": "weeds"
+      },
+      {
+        "id": "sow-again",
+        "name": "Sow the empty field",
+        "text": "A field on your farm lies empty. Sow it, and it feeds the town a few rounds from now.",
+        "law": [
+          "6.3.6.1"
+        ],
+        "when": "fieldEmpty"
+      },
+      {
+        "id": "beds",
+        "name": "Raise a house: every bed is taken",
+        "text": "Your {{live.workers}} workers fill every bed. A new house brings another worker in at the end of a round the town ate well.",
+        "law": [
+          "6.6.4.1",
+          "7.1.1A"
+        ],
+        "when": "bedsFull"
+      },
+      {
+        "id": "hours",
+        "name": "Spend your hours",
+        "text": "You have {{live.left}} hours left today. Your town's sheet opens on what they can buy now.",
+        "law": [
+          "4.5.1"
+        ],
+        "when": "hoursLeft"
+      },
+      {
+        "id": "build-on",
+        "name": "Raise another building",
+        "text": "Every building scores the moment it stands. Find what you can found now under Build on your town's sheet.",
+        "law": [
+          "1.6.1.1",
+          "1.6.1.4"
+        ],
+        "when": "always"
       }
     ]
   },

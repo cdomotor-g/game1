@@ -7,6 +7,8 @@
 <!-- How the controls look: docs/world/looks.css, three looks chosen by docs/js/worldlooks.js. Colours are docs/art/palette.json's, except Cosy Pop's, which is the one look meant to break from the book. -->
 <link rel="stylesheet" href="looks.css">
 <link rel="stylesheet" href="prices.css">
+<!-- The Front Door stream's screens: the front door, the morning paper, the score notes, the job sheet (GOOD-TO-GREAT.md group 1, 2, 7, 9). -->
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <script src="../js/worldlooks.js"></script>
@@ -29,9 +31,17 @@
 <div class="menu" id="menu" role="dialog" aria-label="Settings"></div>
 <div class="night" id="night"><div class="sheet" id="nightsheet"></div></div>
 
-<div class="start" id="start"><div class="sheet">
+<div class="start fd" id="start"><div class="sheet">
+  <!-- The front door (GOOD-TO-GREAT 1.1): a drawn plate, the name and one Play button. Every choice the start sheet ever had is behind More choices. The plate is a character's, its small JPEG copy (docs/book/art/), never the PNG. -->
+  <figure class="fd-plate"><img id="fd-img" src="../book/art/character-chr-06-s.jpg" alt=""><figcaption id="fd-cap"></figcaption></figure>
+  <div class="fd-main">
+  <span class="fd-kicker">A game of towns, trade and the real Earth</span>
   <h1 style="margin:0 0 4px;font-size:24px">Walk your town</h1>
-  <p style="margin:0 0 10px">One hex of ground, your buildings stood up as cut-outs, the market as a stall on the road. The day is yours to spend; the night is settled while the screen is dark. The rules are the same engine the rulebook's playtests run.</p>
+  <p class="fd-tag">Raise a town on one hex of the real world, feed it, trade down the road, and score the most by the last night.</p>
+  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button></p>
+  <p class="fd-what key" id="fd-what"></p>
+  <div class="fd-music" id="fd-music" aria-hidden="true"><!-- a quiet slot for music (GOOD-TO-GREAT 7.2) --></div>
+  <details id="s-more"><summary>More choices</summary>
   <label>Your name <input id="s-name" value="You" size="12"></label>
   <label>Your people <select id="s-people"></select></label>
   <label>Your place <select id="s-place"></select></label>
@@ -43,16 +53,19 @@
   <label title="How the controls on the screen are drawn. Change it any time from the settings button on the bar">How the screen looks <select id="s-look"></select></label>
   <label title="A guided first day, tips on the bar, call-outs when something needs you, and a handbook. The Help button on the bar switches it off and on at any time"><input type="checkbox" id="s-tut"> Show me how to play (the tutorial)</label>
   <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Walk through a building's door to go inside it, and back out through the door to leave. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. The Help button on the bar (or H) opens the handbook, and Settings changes how the screen looks. Your game is kept in this browser.</p>
-  <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
+  </details>
   <details id="s-two"><summary title="Two people in different houses play one town each at the same place; a game server keeps the moves and says yes or no to each one">Play with another person</summary>
-    <p class="key">A game server (tools/server.mjs) keeps the game. Your settings above give your name, people and place; the other person is the next seat, and any computer players above play on the server.</p>
+    <p class="key">A game server (tools/server.mjs) keeps the game. Your choices under More choices give your name, people and place; the other person is the next seat, and any computer players there play on the server.</p>
     <label>The game server <input id="s-srv" size="26" placeholder="http://localhost:8787"></label>
     <label>The other person's name <input id="s-name2" value="Friend" size="12"></label>
     <label>Their people <select id="s-people2"></select></label>
     <p><button id="s-share">Make the game</button></p>
     <div id="s-links" class="key"></div>
   </details>
+  </div>
 </div></div>
+<div class="loading" id="loading" aria-live="polite"><img id="ld-img" alt=""><p>Standing up your town…</p></div>
+<div class="scorenotes" id="scorenotes" aria-live="polite"></div>
 
 <script src="../data/bundle.js"></script>
 <script src="../js/ui.js"></script>
@@ -83,6 +96,11 @@
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
+<script src="../js/words.js"></script>
+<script src="../js/scorenotes.js"></script>
+<script src="../js/paper.js"></script>
+<script src="../js/jobsheet.js"></script>
+<script src="../js/goals.js"></script>
 <script>
 (function () {
   'use strict';
@@ -112,6 +130,10 @@
   /* ---- the journal (docs/js/journal.js, notes read off the Earth boards by docs/js/learn.js): it reads the page and never moves the game */
   const shown = (id) => getComputedStyle($(id)).display !== 'none';
   const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
+  /* ---- one goal on screen at all times (docs/js/goals.js, words in data/goals.json, 1.2): advice, never a move. It stands aside while the tutorial's coach is up. */
+  Goals.mount(D, { table: () => t, game: () => game, me: () => me,
+    hidden: () => !t || !game || game.watch || dayOver || $('start').style.display !== 'none' || (tut.isOn() && tut.step() !== null) || (innerWidth <= 700 && $('panel').style.display === 'block'),
+    done: (g) => toast(`Goal done: ${g.name}.`) });
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
@@ -130,9 +152,21 @@
   $('s-hero').append(new Option('Dealt from the deck', ''));
   for (const c of D.raw.characters.characters) $('s-hero').append(new Option(`${c.name}, ${c.calling}`, c.id));
   const day = D.raw.clock.dayMinutes;
-  for (const [label, v] of [[`${day} minutes (the table's hourglass)`, day], ['15 minutes', 15], ['No hourglass: the day ends when you say', 0]]) $('s-day').append(new Option(label, v));
+  /* Play's day is the 15-minute one (the designer's pick for the front door, Q1.1); the table's own hourglass is still a choice */
+  const PLAY_DAY = 15;
+  for (const [label, v] of [[`${day} minutes (the table's hourglass)`, day], [`${PLAY_DAY} minutes`, PLAY_DAY], ['No hourglass: the day ends when you say', 0]]) $('s-day').append(new Option(label, v));
+  $('s-day').value = String(PLAY_DAY);
   const saved = loadSaved();
-  if (saved) { $('s-load').hidden = false; $('s-load').textContent = `Carry on (${saved.name}, round ${saved.round || '?'})`; }
+  if (saved) { $('s-load').hidden = false; $('s-load').textContent = `Carry on (${saved.name}, day ${saved.round || '?'})`; $('s-load').classList.add('go'); }
+  /* the front door's plate: a character's drawn plate (Q2.1), named under it; and what Play will start, in a line */
+  /* CHR-06's plate: several of the others carry a round mark in a corner, which CLAUDE.md bans (No ring stains) and which is the art's to fix, not the page's */
+  { const ch = D.raw.characters.characters.find((x) => x.cardCode === 'CHR-06') || D.raw.characters.characters[0], src = Paper.plate(D, `character-${ch.cardCode.toLowerCase()}`);
+    if (src) { $('fd-img').src = src; $('ld-img').src = src; } $('fd-cap').textContent = ch.name; }
+  const whatPlay = () => {
+    const opt = $('s-place').selectedOptions[0], n = Number($('s-beside').value), far = $('s-far').checked, dm = Number($('s-day').value);
+    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.`;
+  };
+  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut']) $(id).addEventListener('change', whatPlay);
   /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
   const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0 }); };
   for (const p of D.peoples) $('s-people2').append(new Option(p.name, p.id));
@@ -150,6 +184,7 @@
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
   $('s-tut').checked = tut.firstTime() || tut.isOn();
+  whatPlay();
   $('s-look').innerHTML = Looks.options();
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
@@ -212,14 +247,19 @@
     net.token = token; me = seat;
     const v = await netJson(netUrl('?from=0'));
     const g = { ...v.setup, moves: v.moves, name: v.setup.seats[seat].name, server: true };
-    begin(g);
+    beginNow(g);
     dayStart = Date.now() - v.dayAge;
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
     netLoop();
   }
   if (params.get('game')) joinServer(params).catch((e) => { $('start').style.display = 'flex'; toast(e.message, true); });
 
+  /* The loading veil (7.1): the plate is up while the world is stood up, which can take a moment on a slow machine. */
   function begin(g) {
+    $('start').style.display = 'none'; $('loading').style.display = 'flex';
+    setTimeout(() => { try { beginNow(g); } finally { requestAnimationFrame(() => requestAnimationFrame(() => { $('loading').style.display = 'none'; })); } }, 30);
+  }
+  function beginNow(g) {
     game = g;
     t = replay(g);
     if (net) t.seats.forEach((x, i) => { x.person = g.seats[i].who === 'person'; });
@@ -301,7 +341,7 @@
   const marketsTab = () => ((t.offers || []).some((o) => o.to === me) ? 'deals' : 'board');
   let toastTimer = 0, lastBar = '';
   function toast(text, bad) {
-    const el = $('toast'); el.innerHTML = `<span class="t-ic">${Looks.icon(bad ? 'bad' : 'ok')}</span><span>${esc(text)}</span>`; el.className = `toast${bad ? ' bad' : ''}`;
+    const el = $('toast'); el.innerHTML = `<span class="t-ic">${Looks.icon(bad ? 'bad' : 'ok')}</span><span>${esc(Words.tidy(text) || text)}</span>`; el.className = `toast${bad ? ' bad' : ''}`;
     el.style.display = 'none'; void el.offsetWidth; el.style.display = 'flex'; Looks.sound(bad ? 'bad' : 'good');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
   }
@@ -322,7 +362,7 @@
       stat('data-tip="coin"', 'coin', money(tw.coin)) +
       stat('data-tip="workers"', 'workers', `${tw.workers}<small>/${E.bedsOf(tw)}</small>`, 'Workers, and the beds the town has for them') +
       stat('data-tip="unrest"', 'unrest', tw.unrest, `Unrest: at ${riot} (the riot line) workers roll a d4`, tw.unrest / ceil, tw.unrest >= riot) +
-      stat('data-tip="score"', 'score', sc.total) +
+      stat('data-tip="score"', 'score', Words.points(sc.total), 'Your score: click to see where every point came from') +
       (glass !== null ? `<span class="glass" data-tip="glass" title="The hourglass: when the sand runs out the day ends">${I('hours')}<i></i></span>` : '') +
       `</div>` +
       (view && !view.home() ? `<div class="hud-visit"><span>Looking round <b>${esc(placeName(view.at()))}</b></span> <button id="b-home">Come home</button></div>` : '') +
@@ -349,11 +389,14 @@
     if ($('b-markets')) $('b-markets').onclick = () => prices.open(marketsTab());
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-journal').onclick = () => journal.open();
+    { const d = $('bar').querySelector('.s-score'); if (d) d.onclick = () => show({ kind: 'score' }); }
     $('b-help').onclick = () => tut.openHelp();
     }
     $('awaybar').style.display = s.away ? 'block' : 'none';
     heroCard.render();
-    const others = t.seats.filter((x, k) => k !== me).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
+    /* the others' scores, each with the last reason it moved (1.3) */
+    const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
+    scoreTick();
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
     const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `${esc(D.name('commodity', id))} ${n}`);
     /* what tonight's Feeding will ask, and what is in the ground: the two things a town starves for forgetting */
@@ -378,6 +421,45 @@
       (others.length ? `<br><b>The others:</b> ${others.join('; ')}` : '');
   }
 
+  /* ---- the score notes (1.3): every seat's score that moves says why at once, read off its town's log (docs/js/scorenotes.js) */
+  const scores = ScoreNotes.tracker(E);
+  let nightNotes = [];
+  function scoreTick() {
+    const notes = scores.seen(t);
+    /* most points land in the night (a building stands at nightfall): those are kept for the morning, the rest said the moment they happen */
+    if (dayOver) { nightNotes = nightNotes.concat(notes); return; }
+    sayScores(notes);
+  }
+  function sayScores(notes) {
+    if (!notes.length) return;
+    const box = $('scorenotes');
+    for (const n of notes) {
+      const el = document.createElement('div');
+      el.className = `scorenote${n.seat === me ? ' mine' : ''}`;
+      el.innerHTML = `<b>${esc(Words.signed(n.delta))}</b> ${esc(ScoreNotes.line(n, n.seat === me).replace(/^[^:]+: /, ''))}`;
+      box.prepend(el);
+      setTimeout(() => el.classList.add('gone'), 5200); setTimeout(() => el.remove(), 6000);
+    }
+    while (box.children.length > 4) box.lastChild.remove();
+  }
+
+  /* ---- the pace of a solo day (9.4): how fast the night falls, and whether the day ends by itself when the hours are spent.
+     A game on a server keeps the server's clock, so none of this applies there. */
+  const PACE = 'game1.world.pace';
+  const NIGHTS = { slow: { label: 'Slowly: watch the dusk fall', nightMs: 2600, watchMs: 7000 }, normal: { label: 'At the usual pace', nightMs: 900, watchMs: 4000 }, skip: { label: 'Straight to the morning paper', nightMs: 0, watchMs: 1500 } };
+  function paceKept() { try { return Object.assign({ night: 'normal', autoEnd: false }, JSON.parse(localStorage.getItem(PACE) || '{}')); } catch (e) { return { night: 'normal', autoEnd: false }; } }
+  function pace() { const k = paceKept(); if (net) return { ...NIGHTS.normal, autoEnd: false }; return { ...(NIGHTS[k.night] || NIGHTS.normal), autoEnd: !!k.autoEnd, night: k.night }; }
+  function setPace(change) { try { localStorage.setItem(PACE, JSON.stringify(Object.assign(paceKept(), change))); } catch (e) { /* the setting lasts as long as the tab */ } }
+  let autoEnded = false, spentAt = 0;
+  /** Ends the day by itself, a moment after the last hour is spent, when the setting is on and no card waits for you. */
+  function autoEnd() {
+    if (!pace().autoEnd || net || game.watch || dayOver || autoEnded || t.phase !== 'actions') { spentAt = 0; return; }
+    const spent = E.remainingEffort(t.seats[me].town) <= 0 && !(t.choices || []).some((c) => c.seat === me);
+    if (!spent) { spentAt = 0; return; }
+    if (!spentAt) { spentAt = Date.now(); toast('Every hour is spent: the day ends by itself in a moment. (Settings turns this off.)'); return; }
+    if (Date.now() - spentAt > 2500) { autoEnded = true; spentAt = 0; endDay(false); }
+  }
+
   /* ---- settings: the look, the sound, the detail, and looking round a port. Its own box, so the bar redrawing every quarter second leaves it alone. */
   let menuOpen = false;
   function menu(on) {
@@ -390,6 +472,8 @@
         `<label><input type="checkbox" id="b-wsound" ${view.weather().sound ? 'checked' : ''}> Weather sounds: rain, wind, thunder</label>` : '') +
       (view && view.detail ? `<label>Detail <select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select></label>` : '') +
       (ports().length ? `<label>Look round <select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select></label>` : '') +
+      (net ? '' : `<div class="pace"><label>The night falls <select id="b-night">${Object.entries(NIGHTS).map(([k, v]) => `<option value="${k}" ${k === pace().night ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>` +
+        `<label><input type="checkbox" id="b-autoend" ${pace().autoEnd ? 'checked' : ''}> End the day by itself when every hour is spent and no card is waiting</label></div>`) +
       `<p><button id="m-journal" title="What the maps have taught you about the real places you and your trader have reached">Journal (J)</button> <button id="m-done">Done</button></p>`;
     m.style.display = 'block';
     $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
@@ -398,6 +482,8 @@
     if ($('b-wsound')) $('b-wsound').onchange = () => { view.setWeatherSound($('b-wsound').checked); };
     if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); };
     if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) { visit(v); menu(false); } };
+    if ($('b-night')) $('b-night').onchange = () => setPace({ night: $('b-night').value });
+    if ($('b-autoend')) $('b-autoend').onchange = () => setPace({ autoEnd: $('b-autoend').checked });
     $('m-done').onclick = () => menu(false);
     $('m-journal').onclick = () => { menu(false); journal.open(); };
   }
@@ -412,18 +498,25 @@
     const jobRow = (j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span>${j.runnable ? '' : `<br><span class="why">${esc(j.blockers[0])}</span>`}</span><button data-job="${esc(j.recipe.id)}" ${j.runnable ? '' : 'disabled'}>Do it</button></div>`;
     let html = `<button class="close" id="p-close" title="Close (Esc)" aria-label="Close">${Looks.icon('close')}</button>`;
     if (what.kind === 'building' || what.kind === 'town') {
-      /* 'town' is the town's own sheet, from the bar: what the town hall holds, still there when a storm has brought the hall down (Gale; Wildfire spares it, P-39) */
+      /* 'town' is the town's own sheet, from the bar: what the town hall holds, still there when a storm has brought the hall down (Gale; Wildfire spares it, P-39).
+         Both are the job sheet (docs/js/jobsheet.js, 2.3): what you can do now first, by aim, the rest folded under Not yet. */
       const hall = E.ownedBuilding(tw, 'town-hall'), id = what.kind === 'town' ? 'town-hall' : what.id;
-      const jobs = E.jobs(tw).filter((j) => j.recipe.site && (j.recipe.site.building === id || j.recipe.site.orBuilding === id));
-      html += what.kind === 'town' && !hall ? `<h2>Your town</h2><p>Your town hall is down: a storm has damaged it, and it stands as a site until its hours are put back in. The ground can still be worked and buildings founded.</p>` : `<h2>${esc(D.name('building', id))}</h2>` + (jobs.map(jobRow).join('') || '<p>No work is done here.</p>');
       if (id === 'town-hall') {
-        /* a job a building OR the ground allows (Fell Timber: a forest, or a lumber camp) is on the ground's list too */
-        const ground = E.jobs(tw).filter((j) => { const st = j.recipe.site; return !(st && (st.building || st.ripeCrop || st.constructionSite || (st.orBuilding && !st.terrain))); });
-        /* what can be founded now first, each with what stops the rest - the engine's own list, not a second copy of it */
-        const opts = E.buildOptions(tw).filter((o) => o.def.category !== 'infrastructure').sort((a, b) => b.runnable - a.runnable);
-        html += `<h3 data-tip="ground">Work on the ground</h3>${ground.map(jobRow).join('')}<h3 data-tip="found">Found a building</h3>` +
-          opts.map((o) => `<div class="row"><span>${esc(o.def.name)} <span class="key">${(o.def.cost || []).map((c) => `${c.qty} ${esc(D.name('commodity', c.commodity))}`).join(', ')}</span>${o.runnable ? '' : `<br><span class="why">${esc(o.blockers[0])}</span>`}</span><button data-found="${esc(o.def.id)}" ${o.runnable ? '' : 'disabled'}>Found</button></div>`).join('');
-      }
+        html += (what.kind === 'town' && !hall ? `<h2>Your town</h2><p>Your town hall is down: a storm has damaged it, and it stands as a site until its hours are put back in. The ground can still be worked and buildings founded.</p>` : `<h2>${what.kind === 'town' ? 'Your town' : esc(D.name('building', id))}</h2>`) +
+          JobSheet.town({ D, E, tw, tips: { ground: 'data-tip="ground"', found: 'data-tip="found"' } });
+      } else html += `<h2>${esc(D.name('building', id))}</h2>` + JobSheet.building({ D, E, tw, id });
+    } else if (what.kind === 'source') {
+      /* where a good comes from: the jobs that make it and your market (2.3) - opened from "short of 3 Logs" */
+      const mkt = E.ownedBuilding(tw, 'market') ? money(E.priceOf(tw, what.id).base) : null;
+      html += `<h2>Where ${esc(D.name('commodity', what.id))} comes from</h2>` + JobSheet.source({ D, E, tw, id: what.id, market: mkt });
+    } else if (what.kind === 'score') {
+      /* the score dial, opened (1.3): your points by heading (Law 1.6.1.3), and the last things that scored */
+      const b = ScoreNotes.breakdown(E, tw), recent = ScoreNotes.reasons(tw, 0).slice(-8).reverse();
+      html += `<h2>Your score: ${esc(Words.points(b.total))}</h2><p class="key">Every point is scored the moment it is earned, under one of four headings (Law 1.6.1.1, 1.6.1.3). A point once scored is never taken off, except by hunger on the last night.</p>` +
+        `<table class="sc-table">${b.parts.filter((x) => x.points || x.id !== 'lastNight').map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(Words.points(x.points))}</td></tr>`).join('')}<tr class="sc-total"><td>Total</td><td>${esc(Words.points(b.total))}</td></tr></table>` +
+        `<h3>Last scored</h3>` + (recent.length ? `<ul>${recent.map((r) => `<li><b>${esc(Words.signed(r.n))}</b> ${esc(r.why)}</li>`).join('')}</ul>` : '<p>Nothing yet. A building scores the moment it stands.</p>') +
+        `<h3>What scores</h3><ul>${D.raw.score.points.map((x) => `<li><b>${esc(x.name)}</b> <span class="key">${esc(x.rule || '')}</span></li>`).join('')}</ul>` +
+        `<h3>The others</h3><ul>${t.seats.filter((x, k) => k !== me).map((x) => { const w = ScoreNotes.last(x.town); return `<li>${esc(x.name)}: ${esc(Words.points(E.score(x.town).total))}${w ? ` <span class="key">(last: ${esc(w.why)})</span>` : ''}</li>`; }).join('')}</ul>`;
     } else if (what.kind === 'site') {
       const s = tw.sites.find((x) => x.uid === what.uid);
       if (!s) return hide();
@@ -466,7 +559,9 @@
         /* R-107: a branch that sells "units of your choice" asks which, and how many, before the deal */
         const sale = ch && ch.branches && ch.branches.flatMap((b) => b.effects || []).find((x) => x.op === 'sell-at-premium');
         const pick = sale ? `<br><span class="key">Which goods, up to ${sale.qty} units (choose none and the dearest that are not food go):</span>` + Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `<br><label>${esc(D.name('commodity', id))} <input type="number" min="0" max="${n}" value="0" style="width:3.5em" data-sale="${c.id}" data-id="${esc(id)}"> of ${n}</label>`).join('') : '';
-        return `<div class="row"><span><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span>${what.map((x) => `<br>${esc(x)}`).join('')}${soft.map((x) => `<br><span class="key">${esc(x)}</span>`).join('')}${pick}</span><span>${br.map((b, n) => `<button data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</span></div>`;
+        /* the built card itself beside its answers (7.1): docs/cards/web/<CODE>.svg, which reads the small JPEG copy of its plate */
+        const pic = card.cardCode ? `<object data="../cards/web/${esc(card.cardCode)}.svg" type="image/svg+xml" aria-label="${esc(card.name)}"></object>` : '<span></span>';
+        return `<div class="cardask">${pic}<div><b>${esc(card.name)}</b><br><span class="key">${esc(card.text)}</span>${what.map((x) => `<br>${esc(x)}`).join('')}${soft.map((x) => `<br><span class="key">${esc(x)}</span>`).join('')}${pick}<div class="ca-ans">${br.map((b, n) => `<button class="go" data-choose="${c.id}:${n + 1}">${esc(b)}</button>`).join(' ')}</div></div></div>`;
       }).join('');
     } else if (what.kind === 'tree') {
       /* a grove of your wood: one tree token as the rules count it (data/flora.json woods, Law: What the ground offers) */
@@ -492,9 +587,9 @@
     } else if (what.kind === 'theirs') {
       const o = t.seats[what.seat], ot = o.town;
       html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's fixed strategy (feed everyone, then build, then produce), through the same table you do.</p>` +
-        `<p>Score ${E.score(ot).total} · coin ${money(ot.coin)} · workers ${ot.workers}/${E.bedsOf(ot)} · unrest ${ot.unrest} · hours ${E.remainingEffort(ot)}/${ot.effort}</p>` +
+        `<p>Score ${Words.points(E.score(ot).total)}${(() => { const w = ScoreNotes.last(ot); return w ? ` (last: ${esc(w.why)})` : ''; })()} · coin ${money(ot.coin)} · workers ${ot.workers}/${E.bedsOf(ot)} · unrest ${ot.unrest} · hours ${E.remainingEffort(ot)}/${ot.effort}</p>` +
         `<p><b>Built:</b> ${ot.buildings.map((b) => esc(D.name('building', b.id))).join(', ')}</p>` +
-        `<p><b>Last moves:</b></p><ul>${ot.log.slice(-6).map((l) => `<li>${esc(l.text)}</li>`).join('')}</ul>`;
+        `<p><b>Last moves:</b></p><ul>${ot.log.map((l) => Words.tidy(l.text)).filter(Boolean).slice(-6).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     } else if (what.kind === 'orders') {
       const s0 = t.seats[me], o = draft || (draft = s0.orders ? JSON.parse(JSON.stringify(s0.orders)) : { jobs: [], buy: [], sell: [] });
       const goods = D.commodities.map((c) => c.id);
@@ -591,6 +686,20 @@
     p.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => act({ kind: 'return' }); });
     p.querySelectorAll('[data-pv]').forEach((b) => { b.onclick = () => { const [tab, place] = b.dataset.pv.split(':'); prices.open(tab, tab === 'plan' ? { buyAt: t.seats[me].place, sellAt: place } : { place }); }; });
     p.querySelectorAll('[data-visit]').forEach((b) => { b.onclick = () => { visit(b.dataset.visit || null); hide(); }; });
+    /* the job sheet's links: where a good comes from, the market stall, back to the town; and its find box, which only hides rows */
+    p.querySelectorAll('[data-source]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); show({ kind: 'source', id: b.dataset.source }); }; });
+    p.querySelectorAll('[data-stall]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); show({ kind: 'stall' }); }; });
+    p.querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => show({ kind: b.dataset.back }); });
+    if ($('j-find')) {
+      const f = $('j-find'), later = p.querySelector('.js-later');
+      f.value = findText; if (findText) filterJobs();
+      f.oninput = () => { findText = f.value; filterJobs(); };
+      function filterJobs() {
+        const q = findText.trim().toLowerCase();
+        p.querySelectorAll('.js-row').forEach((r) => r.classList.toggle('js-hide', !!q && !r.dataset.find.includes(q)));
+        if (later && q) later.open = true;
+      }
+    }
   }
   /** The Trader's Eye at a stall: the board's prices with their moves, and where each good is dearer (docs/js/priceviews.js). */
   const priceLinks = (place) => `<p class="pv-links"><button data-pv="board:${esc(place)}" title="Every good's price here, this round's move and a small chart of the rounds you saw">Price board</button> <button data-pv="map:${esc(place)}" title="One good's price at every market you know, on the region board">Where is it dearer?</button></p>`;
@@ -618,31 +727,34 @@
     hud();
   }
 
-  let draft = null, load = { mode: 'porter', goods: {}, coin: 0 };
+  let draft = null, load = { mode: 'porter', goods: {}, coin: 0 }, findText = '';
   function hide() { open = null; draft = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
   function use() { if (view && dress()) return; const here = view && view.inReach(); if (here) show(here); }
 
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
   let autoMorning = true, nightTimer = 0;
+  /* what the morning paper measures the night against (docs/js/paper.js): taken at dusk when this page ends the day, else at dawn */
+  let daySnap = null, duskSnap = null;
   function nightSheet(title, from, fromT) {
-    const tw = t.seats[me].town;
-    const lines = tw.log.slice(from).filter((l) => !/^Passed/.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
-    const table = t.log.slice(fromT).filter((l) => !/turns /.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
-    /* watching, every town's night is the news, not only seat 0's */
-    const asked = new Set(D.raw.events.cards.filter((c) => (c.effects || []).some((fx) => fx.type === 'choice') || c.id === 'dragons-tithe').map((c) => `${c.name}: `));
-    const news = (text) => /Loaded a|Trader home|: Sold|Trader reaches/.test(text) || [...asked].some((n) => text.startsWith(n));
-    const others = game.watch ? t.seats.slice(1).flatMap((x) => x.town.log.filter((l) => l.round >= watchFrom.round && news(l.text)).map((l) => `<li><b>${esc(x.name)}:</b> ${esc(l.text)}</li>`)) : [];
-    $('nightsheet').innerHTML = `<h2 style="margin:0">${title}</h2><ul>${lines.concat(others, table).join('') || '<li>A quiet night.</li>'}</ul>` +
-      (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${x.total}`).join(', ')}</p><button id="n-new">Start another</button>` : '<button class="go" id="n-day">Morning</button>') +
-      (game.watch && t.phase !== 'over' ? ` <label class="key"><input type="checkbox" id="n-auto" ${autoMorning ? 'checked' : ''}> morning comes by itself</label>` : '');
+    /* The morning paper (2.7): Your town, The market, The cards, The others - every name a name, a card that asks you a button */
+    const paper = Paper.build({ D, E, t, me, snap: duskSnap || daySnap, from, fromT, title, watch: game.watch, money });
+    duskSnap = null;
+    $('nightsheet').classList.add('paper');
+    $('nightsheet').innerHTML = paper.html +
+      `<div class="pp-foot">` +
+      (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${esc(Words.points(x.total))}`).join(', ')}</p><button id="n-new">Start another</button>` : `<button class="go" id="n-day">Morning</button>`) +
+      (game.watch && t.phase !== 'over' ? ` <label class="key"><input type="checkbox" id="n-auto" ${autoMorning ? 'checked' : ''}> morning comes by itself</label>` : '') +
+      `</div>`;
     $('night').style.display = 'flex'; Looks.sound('open');
     view.refresh(); hud();
     tut.note('night');
     const morning = () => { clearTimeout(nightTimer); $('night').style.display = 'none'; dawn(); };
     if ($('n-day')) $('n-day').onclick = morning;
-    if ($('n-auto')) $('n-auto').onchange = (e) => { autoMorning = e.target.checked; clearTimeout(nightTimer); if (autoMorning) nightTimer = setTimeout(morning, 4000); };
+    /* a card that asks you is a button: morning, and the card */
+    $('nightsheet').querySelectorAll('[data-paper-card]').forEach((b) => { b.onclick = morning; });
+    if ($('n-auto')) $('n-auto').onchange = (e) => { autoMorning = e.target.checked; clearTimeout(nightTimer); if (autoMorning) nightTimer = setTimeout(morning, pace().watchMs); };
     clearTimeout(nightTimer);
-    if (game.watch && autoMorning && $('n-day')) nightTimer = setTimeout(morning, 4000);
+    if (game.watch && autoMorning && $('n-day')) nightTimer = setTimeout(morning, pace().watchMs);
     if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
   }
   function endDay(timeUp) {
@@ -657,6 +769,7 @@
     loseWounded('Night falls on the trail. The wounded animal is lost, and the count takes it all the same.');
     dayOver = true; hide();
     sky('dusk');
+    duskSnap = Paper.snap(E, t, me);
     const from = t.seats[me].town.log.length, fromT = t.log.length;
     if (net) { /* the server turns the night once every seat has passed; the poll shows the sheet */
       watchFrom = { round: t.round, from, fromT };
@@ -669,7 +782,7 @@
       else { const a = { kind: 'pass' }; T.act(t, me, a); game.moves.push({ a }); finishBots(); }
       game.round = t.round; save();
       nightSheet(`The night${timeUp ? ' (the sand ran out)' : ''}`, from, fromT);
-    }, 900);
+    }, pace().nightMs);
   }
   /**
    * Going away: one Table move ('away', which passes today), then every day you
@@ -680,6 +793,7 @@
     if (!t || t.phase !== 'actions' || dayOver) return;
     dayOver = true; hide();
     sky('dusk');
+    duskSnap = Paper.snap(E, t, me);
     const from = t.seats[me].town.log.length, fromT = t.log.length;
     if (net) { /* on a server one move is made: away, which passes today; the server plays the days */
       watchFrom = { round: t.round, from, fromT };
@@ -697,7 +811,7 @@
       }
       game.round = t.round; save();
       nightSheet(`You were away ${days} day${days === 1 ? '' : 's'}`, from, fromT);
-    }, 900);
+    }, pace().nightMs);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
   window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, huntWhy: (id) => huntWhy(id), loose: () => loose(), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
@@ -707,6 +821,8 @@
 
   function dawn() {
     dayOver = false; dayStart = Date.now(); sky('day'); view.refresh(); hud();
+    daySnap = Paper.snap(E, t, me); autoEnded = false;
+    sayScores(nightNotes); nightNotes = [];
     tut.note('morning');
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
     if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });
@@ -820,6 +936,7 @@
     /* your trader reaching a place is news for the journal the first time (only read: the table moved it) */
     const trader = t.seats[me].town.trader;
     if (trader && trader.at) journal.reach(trader.at, 'trader');
+    autoEnd();
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();
       if (!net && Date.now() - dayStart >= game.dayMinutes * 60000) endDay(true);

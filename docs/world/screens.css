@@ -1,0 +1,86 @@
+/*
+ * The Front Door stream's screens on the 3D page (GOOD-TO-GREAT 1.1, 1.3, 2.3, 2.7,
+ * 7.1): the front door and its loading veil, the morning paper, the score notes,
+ * the job sheet and the card in the card panel. Kept apart from looks.css so the
+ * three looks dress these boxes without this file knowing which is on; it draws
+ * in the looks' own --paper, --ink, --ochre, --oxide and --green.
+ */
+
+/* ---- the front door (1.1): a drawn plate, the name, one Play button */
+.start.fd .sheet { width: min(860px, 94vw); padding: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); overflow: hidden; }
+.fd-plate { margin: 0; background: var(--fox); min-height: 100%; position: relative; overflow: hidden; }
+.fd-plate img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; min-height: 420px; }
+.fd-plate figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font-size: 11px; background: linear-gradient(transparent, rgba(26,23,20,.65)); color: #f4ecd9; }
+.fd-main { padding: 22px 24px 18px; overflow: auto; max-height: 94vh; }
+.fd-kicker { font: 500 11px/1 'Oswald', sans-serif; letter-spacing: .22em; text-transform: uppercase; opacity: .7; }
+.start.fd h1 { margin: 6px 0 6px !important; font-size: 38px !important; line-height: 1.02; }
+.fd-tag { margin: 0 0 16px; font-size: 15px; }
+.fd-play { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 4px; }
+.fd-play .go#s-new { font-size: 22px; padding: 12px 34px; border-radius: 6px; letter-spacing: .04em; }
+.fd-what { font-size: 13px; opacity: .85; margin: 6px 0 12px; }
+.start.fd details { margin: 10px 0 0; border-top: 1px solid rgba(0,0,0,.18); padding-top: 8px; }
+.start.fd details > summary { cursor: pointer; font-weight: 700; }
+.fd-music { display: none; }
+@media (max-width: 700px) {
+  .start.fd .sheet { grid-template-columns: 1fr; max-height: 96vh; overflow: auto; }
+  .fd-plate img { min-height: 0; height: 190px; }
+  .fd-main { max-height: none; overflow: visible; }
+  .start.fd h1 { font-size: 30px !important; }
+}
+
+/* ---- the loading veil (7.1): a plate while the world is stood up */
+.loading { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--soot); color: #efe6d2; }
+.loading img { width: min(360px, 70vw); max-height: 60vh; object-fit: cover; border: 6px solid #efe6d2; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.loading p { margin: 0; font: 500 14px 'Oswald', sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+
+/* ---- the morning paper (2.7) */
+.night .sheet.paper { max-width: min(720px, 94vw); }
+.pp-mast { text-align: center; border-bottom: 3px double currentColor; padding-bottom: 6px; margin-bottom: 8px; }
+.pp-kicker, .pp-date { display: block; font: 500 11px/1.3 'Oswald', sans-serif; letter-spacing: .2em; text-transform: uppercase; opacity: .75; }
+.pp-mast h2 { margin: 2px 0 !important; font-family: 'IM Fell English', Georgia, serif !important; font-size: 34px !important; text-transform: none !important; letter-spacing: 0 !important; }
+.look-brass .pp-mast h2::before { content: none !important; }
+.pp-plate { float: right; width: 34%; margin: 4px 0 8px 14px; }
+.pp-plate img { width: 100%; display: block; border: 1px solid currentColor; filter: sepia(.15); }
+.pp-sec h3 { margin: 10px 0 4px; font: 600 13px/1.2 'Oswald', sans-serif; letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.pp-sec ul { margin: 4px 0 6px; padding-left: 18px; }
+.pp-sec li { margin: 2px 0; }
+.pp-score { margin: 4px 0; font-size: 16px; }
+.pp-prices { list-style: none; padding-left: 0 !important; columns: 2; }
+.pp-prices s { opacity: .55; }
+.pp-arrow { display: inline-block; width: 1.1em; text-align: center; }
+.pp-up .pp-arrow { color: var(--green); }
+.pp-down .pp-arrow { color: var(--oxide); }
+.pp-foot { clear: both; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+@media (max-width: 700px) { .pp-plate { float: none; width: 100%; margin: 4px 0; } .pp-plate img { max-height: 160px; object-fit: cover; } .pp-prices { columns: 1; } }
+
+/* ---- the score notes (1.3): who scored, how much and why, the moment it moves */
+.scorenotes { position: fixed; right: 12px; top: 70px; z-index: 22; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: none; max-width: min(360px, 70vw); }
+.scorenote { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-left: 6px solid var(--ochre); padding: 4px 10px; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.3); animation: rise .3s ease-out; transition: opacity .6s; }
+.scorenote b { font-family: 'Oswald', sans-serif; }
+.scorenote.mine { border-left-color: var(--green); font-size: 14px; }
+.scorenote.gone { opacity: 0; }
+.stat.s-score { cursor: pointer; }
+.sc-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.sc-table td { padding: 4px 6px; border-bottom: 1px solid rgba(0,0,0,.15); }
+.sc-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.sc-table tr.sc-total td { font-weight: 700; border-top: 2px solid currentColor; }
+@media (max-width: 700px) { .scorenotes { top: auto; bottom: 200px; } }
+
+/* ---- the job sheet (2.3) */
+.js-find { display: flex; gap: 8px; align-items: center; margin: 4px 0 6px; }
+.js-find input { flex: 1; min-width: 0; padding: 4px 8px; }
+.js-yield { font-size: .84em; opacity: .85; }
+.js-aim { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(0,0,0,.2); }
+.js-later { margin-top: 12px; }
+.js-later > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.panel .why a { color: inherit; font-weight: 700; }
+.js-row.js-hide { display: none !important; }
+
+/* ---- the card in the card panel (7.1) */
+.cardask { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.15); }
+.cardask object { width: 150px; aspect-ratio: 63 / 88; display: block; pointer-events: none; }
+.cardask .ca-ans { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+@media (max-width: 520px) { .cardask { grid-template-columns: 96px minmax(0, 1fr); } .cardask object { width: 96px; } }
+
+/* ---- settings: the pace of a solo day (9.4) */
+.menu .pace { border-top: 1px solid rgba(0,0,0,.18); margin-top: 8px; padding-top: 4px; }

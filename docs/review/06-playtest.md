@@ -677,3 +677,14 @@ A computer player answers an offer at once, by one fixed rule: it takes a deal w
 **Severity** exploit · **Where** Law 9.1.2, *Two kinds of trade* · **Status** Proposed · P-54
 
 **In play.** "Any price the two of you agree" includes nothing. Ada offered Bo ten coin for nothing and Bo took it. At a table that is a kindness or a bribe, and the table sees it. In a game of three, a player who cannot win can hand everything to the one they would rather saw win; on a server, one person holding two seats can feed one town from the other.
+## The online game's first day
+
+The 3D page was played for its first day on 4 December 2026 by the designer, as a new player would, and the plan that came of it is `GOOD-TO-GREAT.md`. Most of what it found is the page's and is mended on the page. One thing is the rules'.
+
+### R-121 · A first game cannot be finished in one sitting
+
+**Severity** breaks play (the online game) · **Where** Law 1.3.1, *The game*, *Length*; Law 4.10.1, *The round*, *The end of the game*; Law 4.3.3, *The round*, *Events* · **Status** Proposed
+
+**In play.** A game is {{rules.victory.gameLengthRounds}} rounds, and the online game plays a round as a day of {{clock.dayMinutes}} minutes, or fifteen on its front door: six hours for a whole game at fifteen. A newcomer who sits down to try it never sees the last night, the scores settled or a winner, and so never learns what the game is for. Nothing in Book I offers a shorter game, and nothing can simply be cut short: the second event card comes from round {{events.deck.lateGame.round}}, and the last night's hunger (Law 1.6.1.6A) is read off the last round, so a table that stops early skips both.
+
+**Fix.** P-55: a short game of its own, the *taster*, chosen at setup, with everything tied to the length of the game read off the length chosen.
