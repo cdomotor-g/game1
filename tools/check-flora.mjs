@@ -188,6 +188,22 @@ const fellN = (s, n) => { for (let k = 0; k < n; k++) E.runJob(s, 'fell-timber')
   const high = FL.zoneAt(38.585, 2000);
   check('high ground counts colder', high !== 'warm', high);
 }
+{ // real seasons by latitude (GOOD-TO-GREAT 8.3): looks only, read off the round and the place
+  const S = D.raw.components.world.flora.seasons, ids = S.list.map((x) => x.id), ROUNDS = D.rules.victory.gameLengthRounds;
+  const at = (round, lat) => (FL.seasonOf(round, lat) || {}).id;
+  check('round 1 is spring in the north, autumn in the south', at(1, 38.6) === 'spring' && at(1, -33.9) === 'autumn', `${at(1, 38.6)} / ${at(1, -33.9)}`);
+  check('the south is always the north\'s season two on', Array.from({ length: ROUNDS }, (_, r) => r + 1).every((r) => ids.indexOf(at(r, -40)) === (ids.indexOf(at(r, 40)) + 2) % ids.length));
+  check('a place with no latitude reads as the north', at(1) === at(1, 40) && at(ROUNDS, null) === at(ROUNDS, 40));
+  check('the tropics turn every one of the four into one of their own', ids.every((id) => S.tropics.list.some((x) => x.id === S.tropics.from[id])), JSON.stringify(S.tropics.from));
+  check('the tropics have their own seasons, the temperate do not', S.tropics.list.some((x) => x.id === at(1, 10)) && ids.includes(at(1, 30)), `${at(1, 10)} / ${at(1, 30)}`);
+  check('north and south of the equator the rains come half a year apart', at(ROUNDS / 2, 10) !== at(ROUNDS / 2, -10), `${at(ROUNDS / 2, 10)} / ${at(ROUNDS / 2, -10)}`);
+  const kinds = new Set(D.raw.ground.covers.map((c) => c.grows).filter(Boolean)), all = [...S.list, ...S.tropics.list];
+  check('every season says how it tints every kind of ground that grows', all.every((x) => x.ground && [...kinds].every((k) => x.ground[k])), [...kinds].join(', '));
+  const inks = Object.keys(D.raw.palette.inks || {});
+  check('every season ink is in the palette', all.every((x) => ['deciduous', 'evergreen', 'weed'].concat([...kinds].map((k) => 'g:' + k)).every((part) => { const r = part.startsWith('g:') ? x.ground[part.slice(2)] : x[part]; return !r || !r.toward || inks.includes(r.toward); })));
+  const autumn = FL.groundTints(FL.seasonOf(1, -33.9), D.raw.ground.covers), meadow = D.raw.ground.covers.findIndex((c) => c.id === 'meadow'), water = D.raw.ground.covers.findIndex((c) => c.id === 'water');
+  check('the season tints the meadow and leaves the water alone', !!autumn[meadow] && autumn[water] === null);
+}
 
 console.log(failed ? `\n${failed} flora check(s) failed` : '\nall flora checks pass');
 process.exit(failed ? 1 : 0);

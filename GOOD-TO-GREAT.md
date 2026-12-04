@@ -770,7 +770,7 @@ The real planet teaches as you reach its places, and can start in yours. Epic: [
 |---|---|---|---|---|---|---|
 | [8.1](#81-play-where-you-live) | Play where you live 🙋 | ★★★★☆ | L | Real Earth | open | [#82](https://github.com/cdomotor-g/game1/issues/82) |
 | [8.2](#82-learn-as-you-go) | Learn as you go | ★★★★☆ | S–M | Real Earth | done | [#83](https://github.com/cdomotor-g/game1/issues/83) |
-| [8.3](#83-real-seasons-by-latitude) | Real seasons by latitude | ★★☆☆☆ | M | Real Earth | open | [#84](https://github.com/cdomotor-g/game1/issues/84) |
+| [8.3](#83-real-seasons-by-latitude) | Real seasons by latitude | ★★☆☆☆ | M | Real Earth | done | [#84](https://github.com/cdomotor-g/game1/issues/84) |
 
 ### 8.1 Play where you live
 
@@ -824,6 +824,8 @@ Impact ★★☆☆☆ · size M (a solid session, 1–3% of a week) · stream *
 **Starts after:** Nothing.
 
 **Note** (2026-12-04): this needs no rules decision. The game has no calendar, and the 3D plants already take a season off the round as looks only (`components.json world.flora.seasons`, `Flora.seasonOf`), the same in both hemispheres. Real seasons means giving `seasonOf` the place's latitude: half a year on south of the equator, and the tropics' own seasons. Every place with ground today is in the north, so it shows only once 8.1 brings a southern one.
+
+**Done** (2026-12-04): `Flora.seasonOf(round, lat)` reads the season for the place's latitude. South of the equator the year is half a year on, so round 1 is autumn there. Within the tropics there are two seasons, the rains and the dry season, coming half a year apart north and south of the equator. The numbers are in `components.json world.flora.seasons` (`latitude`, `tropics`). The painted ground takes the season too: each ground cover in `data/ground.json` says whether it `grows` grass or wood, and each season tints those. These are looks only and change no rule. The sky is still painted by the weather cards, not by the season. `tools/check-flora.mjs` checks the turn; `tools/flora-proof.mjs` photographs the Vale read at three latitudes. The 16 places that had only their region's note (8.2) now each have one of their own.
 
 ## 9. Reach and comfort
 

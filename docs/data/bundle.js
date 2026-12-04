@@ -22027,7 +22027,7 @@ window.GAME_DATA = {
           "$note": "A town's weeds stand on its plot, one patch of `tufts` weeds `spread` metres across for every weed the rules count, at fractions `ring` of the hex radius between the buildings and the sites."
         },
         "seasons": {
-          "$note": "LOOKS ONLY, no rule. The game has no calendar, so a season is read off the round: the game's rounds (rules.json victory.gameLengthRounds) are cut into as many equal runs as `list` has seasons, in order, and round 1 is the first. Spring, summer, autumn and winter are every table's own, whatever the hemisphere. `deciduous` is what happens to a tree or shrub that is not evergreen (data/flora.json): `toward` an ink by `by`, then toned, or `bare` (no crown at all, only the trunk). `evergreen` and `weed` are the same for a tree that keeps its leaves and for a weed. `tone` lightens (+) or darkens (-). `bloom` says whether a species' flowers show. A sapling and a stump are drawn as they are.",
+          "$note": "LOOKS ONLY, no rule. The game has no calendar, so a season is read off the round: the game's rounds (rules.json victory.gameLengthRounds) are cut into as many equal runs as `list` has seasons, in order, and round 1 is the first - spring, in the north. The season is then read for the place's own latitude (`latitude`): south of the equator the year is `southTurn` of a year on, so round 1 is autumn there and summer falls in the north's winter; within `tropics.withinDeg` of the equator there is no spring or autumn, and `tropics.from` says which of the tropics' own seasons each of the four becomes once the hemisphere is turned. A place with no latitude takes the north's. `ground` tints the painted ground the same way, for each cover that `grows` (data/ground.json covers[].grows): `grass` for meadow, dry grass and marsh, `wood` for scrub and forest. `deciduous` is what happens to a tree or shrub that is not evergreen (data/flora.json): `toward` an ink by `by`, then toned, or `bare` (no crown at all, only the trunk). `evergreen` and `weed` are the same for a tree that keeps its leaves and for a weed. `tone` lightens (+) or darkens (-). `bloom` says whether a species' flowers show. A sapling and a stump are drawn as they are.",
           "list": [
             {
               "id": "spring",
@@ -22041,7 +22041,15 @@ window.GAME_DATA = {
               "weed": {
                 "tone": 0.08
               },
-              "bloom": true
+              "bloom": true,
+              "ground": {
+                "grass": {
+                  "tone": 0.06
+                },
+                "wood": {
+                  "tone": 0.04
+                }
+              }
             },
             {
               "id": "summer",
@@ -22049,7 +22057,14 @@ window.GAME_DATA = {
               "deciduous": {},
               "evergreen": {},
               "weed": {},
-              "bloom": true
+              "bloom": true,
+              "ground": {
+                "grass": {
+                  "toward": "ochre",
+                  "by": 0.12
+                },
+                "wood": {}
+              }
             },
             {
               "id": "autumn",
@@ -22064,7 +22079,17 @@ window.GAME_DATA = {
                 "toward": "ochre",
                 "by": 0.4
               },
-              "bloom": false
+              "bloom": false,
+              "ground": {
+                "grass": {
+                  "toward": "ochre",
+                  "by": 0.24
+                },
+                "wood": {
+                  "toward": "ochre",
+                  "by": 0.28
+                }
+              }
             },
             {
               "id": "winter",
@@ -22080,9 +22105,89 @@ window.GAME_DATA = {
                 "by": 0.3,
                 "tone": 0.1
               },
-              "bloom": false
+              "bloom": false,
+              "ground": {
+                "grass": {
+                  "toward": "slate",
+                  "by": 0.2,
+                  "tone": 0.04
+                },
+                "wood": {
+                  "toward": "slate",
+                  "by": 0.14,
+                  "tone": -0.06
+                }
+              }
             }
-          ]
+          ],
+          "latitude": {
+            "southTurn": 0.5,
+            "$note": "How far on the year is south of the equator, as a part of a year: a half, so the south's seasons are the north's two on."
+          },
+          "tropics": {
+            "withinDeg": 23.44,
+            "$note": "Within the tropics (the Tropic of Cancer to the Tropic of Capricorn) the year is wet and dry, not four seasons. `from` turns the four, read for the place's own hemisphere, into these: the rains come with the local summer and run on into autumn, the dry with winter and run on into spring.",
+            "from": {
+              "spring": "dry",
+              "summer": "wet",
+              "autumn": "wet",
+              "winter": "dry"
+            },
+            "list": [
+              {
+                "id": "wet",
+                "name": "The rains",
+                "deciduous": {
+                  "tone": 0.06
+                },
+                "evergreen": {
+                  "tone": 0.03
+                },
+                "weed": {
+                  "tone": 0.06
+                },
+                "bloom": true,
+                "ground": {
+                  "grass": {
+                    "toward": "verdigris",
+                    "by": 0.08,
+                    "tone": 0.04
+                  },
+                  "wood": {
+                    "tone": 0.03
+                  }
+                }
+              },
+              {
+                "id": "dry",
+                "name": "The dry season",
+                "deciduous": {
+                  "toward": "ochre",
+                  "by": 0.38
+                },
+                "evergreen": {
+                  "tone": -0.03
+                },
+                "weed": {
+                  "toward": "ochre",
+                  "by": 0.45,
+                  "tone": 0.04
+                },
+                "bloom": false,
+                "ground": {
+                  "grass": {
+                    "toward": "ochre",
+                    "by": 0.34,
+                    "tone": 0.04
+                  },
+                  "wood": {
+                    "toward": "ochre",
+                    "by": 0.16
+                  }
+                }
+              }
+            ]
+          }
         },
         "sway": {
           "speed": 1.4,
@@ -24917,6 +25022,7 @@ window.GAME_DATA = {
         "tone": 0.05,
         "grain": 0.35,
         "mark": "reeds",
+        "grows": "grass",
         "surface": {
           "pattern": "reeds",
           "tileM": 4,
@@ -24943,6 +25049,7 @@ window.GAME_DATA = {
         "tone": 0,
         "grain": 0.3,
         "mark": "tufts",
+        "grows": "grass",
         "surface": {
           "pattern": "grass",
           "tileM": 4,
@@ -24959,6 +25066,7 @@ window.GAME_DATA = {
         "toward": "desert",
         "grain": 0.3,
         "mark": "tufts",
+        "grows": "grass",
         "surface": {
           "pattern": "grass",
           "tileM": 4,
@@ -24976,6 +25084,7 @@ window.GAME_DATA = {
         "toward": "forest",
         "grain": 0.45,
         "mark": "bushes",
+        "grows": "wood",
         "surface": {
           "pattern": "grass",
           "tileM": 4,
@@ -24992,6 +25101,7 @@ window.GAME_DATA = {
         "tone": 0,
         "grain": 0.55,
         "mark": "canopy",
+        "grows": "wood",
         "surface": {
           "pattern": "litter",
           "tileM": 4,
@@ -25032,7 +25142,7 @@ window.GAME_DATA = {
         "$note": "Towns, roads, quarries, glasshouses: anything people made. Never painted - every built cell is grown over by the nearest natural cover (clearing below)."
       }
     ],
-    "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js. `surface` is what lies UNDERFOOT, at its true size in stage metres, the way a building material's surface is (components.json buildingModel.surfaces): a pattern from the closed list docs/js/surfaces.js draws, tileM metres a repeat, `course` the size of one blade, leaf, ripple or stone, and for grass `cover` (how much of the ground is grass), `dry` (how much of the grass has gone to straw) and `blade` (a blade's width at the root, in courses). It is drawn in the cover's own wash and averages back to it, so up close it is grass and from the hill opposite it is the painting.",
+    "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grows` says what the season tints it as (components.json world.flora.seasons: `grass` or `wood`; a cover with none keeps its wash all year). `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js. `surface` is what lies UNDERFOOT, at its true size in stage metres, the way a building material's surface is (components.json buildingModel.surfaces): a pattern from the closed list docs/js/surfaces.js draws, tileM metres a repeat, `course` the size of one blade, leaf, ripple or stone, and for grass `cover` (how much of the ground is grass), `dry` (how much of the grass has gone to straw) and `blade` (a blade's width at the root, in courses). It is drawn in the cover's own wash and averages back to it, so up close it is grass and from the hill opposite it is the painting.",
     "classify": {
       "$comment": "Read top to bottom; the first rule that holds names the cover. Brightness is (r+g+b)/3, green is g minus the larger of r and b, warm is r minus b, cool is b minus r, blue is b minus the larger of r and g, grey is the spread between the largest and smallest channel, slope is in degrees off the real heights, height in real metres, texture the standard deviation of brightness over a 3 x 3 cell neighbourhood.",
       "rules": [
@@ -38840,6 +38950,20 @@ window.GAME_DATA = {
               "text": "The Nile crosses a thousand kilometres of desert without a tributary. Everything green in Egypt is within reach of it."
             },
             {
+              "id": "river-builds-coast",
+              "title": "A river builds a coast",
+              "lat": 38.45,
+              "lon": 21.4,
+              "text": "The Acheloos, the second-longest river in Greece, carries mud down from the Pindus mountains. Its mud built the plain and the shallow lagoons at Messolonghi, where salt has been panned for centuries."
+            },
+            {
+              "id": "sunken-basin",
+              "title": "A lake in a sunken basin",
+              "lat": 38.585,
+              "lon": 21.37,
+              "text": "Lake Trichonida, the largest natural lake in Greece, fills a basin where the ground has sunk between two faults. The flat, wet land round it is some of the best farmland in the west of Greece."
+            },
+            {
               "id": "plates",
               "title": "Where two plates meet",
               "lat": 38,
@@ -38910,7 +39034,8 @@ window.GAME_DATA = {
               "name": "Athens",
               "rank": "city",
               "lat": 37.98,
-              "lon": 23.73
+              "lon": 23.73,
+              "note": "Its harbour is Piraeus, a few kilometres off; long walls once joined the two, so a siege could not cut the city from the sea."
             },
             {
               "id": "istanbul",
@@ -38933,21 +39058,24 @@ window.GAME_DATA = {
               "name": "Alexandria",
               "rank": "city",
               "lat": 31.2,
-              "lon": 29.92
+              "lon": 29.92,
+              "note": "Founded by Alexander the Great. Its lighthouse, the Pharos, was one of the wonders of the ancient world."
             },
             {
               "id": "barcelona",
               "name": "Barcelona",
               "rank": "city",
               "lat": 41.39,
-              "lon": 2.17
+              "lon": 2.17,
+              "note": "A harbour that has traded across the western sea since the Romans called the town Barcino."
             },
             {
               "id": "marseille",
               "name": "Marseille",
               "rank": "city",
               "lat": 43.3,
-              "lon": 5.37
+              "lon": 5.37,
+              "note": "Founded by Greek sailors about 600 BC: the oldest city in France."
             },
             {
               "id": "tunis",
@@ -38962,7 +39090,8 @@ window.GAME_DATA = {
               "name": "Algiers",
               "rank": "city",
               "lat": 36.75,
-              "lon": 3.06
+              "lon": 3.06,
+              "note": "Its name means 'the islands', after the rocky islets that once sheltered its harbour."
             },
             {
               "id": "madrid",
@@ -39000,14 +39129,16 @@ window.GAME_DATA = {
               "name": "Tripoli",
               "rank": "city",
               "lat": 32.89,
-              "lon": 13.19
+              "lon": 13.19,
+              "note": "One of three Phoenician towns that gave the coast its Greek name, Tripolitania: 'the three cities'."
             },
             {
               "id": "beirut",
               "name": "Beirut",
               "rank": "city",
               "lat": 33.89,
-              "lon": 35.5
+              "lon": 35.5,
+              "note": "A harbour under the mountains of Lebanon, whose cedar was shipped all round the ancient sea."
             },
             {
               "id": "ankara",
@@ -39030,21 +39161,24 @@ window.GAME_DATA = {
               "name": "Seville",
               "rank": "city",
               "lat": 37.39,
-              "lon": -5.99
+              "lon": -5.99,
+              "note": "Up the river Guadalquivir from the ocean. For two hundred years every ship to and from the Americas had to sail from here."
             },
             {
               "id": "milan",
               "name": "Milan",
               "rank": "town",
               "lat": 45.46,
-              "lon": 9.19
+              "lon": 9.19,
+              "note": "On the flat plain of the Po, where the roads over the Alpine passes come down."
             },
             {
               "id": "thessaloniki",
               "name": "Thessaloniki",
               "rank": "town",
               "lat": 40.64,
-              "lon": 22.94
+              "lon": 22.94,
+              "note": "On the Via Egnatia, the Roman road that ran from the Adriatic Sea to Constantinople."
             },
             {
               "id": "belgrade",
@@ -39059,28 +39193,32 @@ window.GAME_DATA = {
               "name": "Benghazi",
               "rank": "town",
               "lat": 32.12,
-              "lon": 20.07
+              "lon": 20.07,
+              "note": "Founded by Greeks. The green upland east of it, the Jebel Akhdar, is one of the few places on this coast with rain enough to farm."
             },
             {
               "id": "fez",
               "name": "Fez",
               "rank": "town",
               "lat": 34.03,
-              "lon": -5
+              "lon": -5,
+              "note": "Inland, between the Atlas and the Rif mountains. Its old walled town is one of the largest places in the world with no cars."
             },
             {
               "id": "palermo",
               "name": "Palermo",
               "rank": "town",
               "lat": 38.12,
-              "lon": 13.36
+              "lon": 13.36,
+              "note": "Founded by the Phoenicians. Arabs, Normans and Greeks all ruled here and left their buildings side by side."
             },
             {
               "id": "nicosia",
               "name": "Nicosia",
               "rank": "town",
               "lat": 35.17,
-              "lon": 33.36
+              "lon": 33.36,
+              "note": "On the plain between Cyprus's two mountain ranges. A line through the middle has split the city since 1974."
             },
             {
               "id": "siwa",
@@ -39314,6 +39452,28 @@ window.GAME_DATA = {
           "hex": "c24r19",
           "terrain": "river",
           "text": "The Nile crosses a thousand kilometres of desert without a tributary. Everything green in Egypt is within reach of it."
+        },
+        {
+          "id": "river-builds-coast",
+          "title": "A river builds a coast",
+          "at": [
+            19,
+            10
+          ],
+          "hex": "c19r10",
+          "terrain": "hills",
+          "text": "The Acheloos, the second-longest river in Greece, carries mud down from the Pindus mountains. Its mud built the plain and the shallow lagoons at Messolonghi, where salt has been panned for centuries."
+        },
+        {
+          "id": "sunken-basin",
+          "title": "A lake in a sunken basin",
+          "at": [
+            18,
+            9
+          ],
+          "hex": "c18r09",
+          "terrain": "hills",
+          "text": "Lake Trichonida, the largest natural lake in Greece, fills a basin where the ground has sunk between two faults. The flat, wet land round it is some of the best farmland in the west of Greece."
         },
         {
           "id": "plates",
@@ -39715,7 +39875,8 @@ window.GAME_DATA = {
           "col": 20,
           "row": 10,
           "rank": "city",
-          "harbour": true
+          "harbour": true,
+          "note": "Its harbour is Piraeus, a few kilometres off; long walls once joined the two, so a siege could not cut the city from the sea."
         },
         {
           "id": "istanbul",
@@ -39742,7 +39903,7 @@ window.GAME_DATA = {
           "row": 16,
           "rank": "city",
           "harbour": true,
-          "note": "Stands 1 hex from where it really is: the hex it falls in is marsh."
+          "note": "Founded by Alexander the Great. Its lighthouse, the Pharos, was one of the wonders of the ancient world. Stands 1 hex from where it really is: the hex it falls in is marsh."
         },
         {
           "id": "barcelona",
@@ -39750,7 +39911,8 @@ window.GAME_DATA = {
           "col": 7,
           "row": 7,
           "rank": "city",
-          "harbour": true
+          "harbour": true,
+          "note": "A harbour that has traded across the western sea since the Romans called the town Barcino."
         },
         {
           "id": "marseille",
@@ -39758,7 +39920,8 @@ window.GAME_DATA = {
           "col": 9,
           "row": 5,
           "rank": "city",
-          "harbour": true
+          "harbour": true,
+          "note": "Founded by Greek sailors about 600 BC: the oldest city in France."
         },
         {
           "id": "tunis",
@@ -39775,7 +39938,8 @@ window.GAME_DATA = {
           "col": 8,
           "row": 11,
           "rank": "city",
-          "harbour": true
+          "harbour": true,
+          "note": "Its name means 'the islands', after the rocky islets that once sheltered its harbour."
         },
         {
           "id": "madrid",
@@ -39818,7 +39982,7 @@ window.GAME_DATA = {
           "row": 15,
           "rank": "city",
           "harbour": true,
-          "note": "Stands 1 hex from where it really is: the hex it falls in is shallow water."
+          "note": "One of three Phoenician towns that gave the coast its Greek name, Tripolitania: 'the three cities'. Stands 1 hex from where it really is: the hex it falls in is shallow water."
         },
         {
           "id": "beirut",
@@ -39827,7 +39991,7 @@ window.GAME_DATA = {
           "row": 14,
           "rank": "city",
           "harbour": true,
-          "note": "Stands 1 hex from where it really is: the hex it falls in is mountain."
+          "note": "A harbour under the mountains of Lebanon, whose cedar was shipped all round the ancient sea. Stands 1 hex from where it really is: the hex it falls in is mountain."
         },
         {
           "id": "ankara",
@@ -39851,7 +40015,8 @@ window.GAME_DATA = {
           "col": 3,
           "row": 10,
           "rank": "city",
-          "harbour": true
+          "harbour": true,
+          "note": "Up the river Guadalquivir from the ocean. For two hundred years every ship to and from the Americas had to sail from here."
         },
         {
           "id": "milan",
@@ -39860,7 +40025,7 @@ window.GAME_DATA = {
           "row": 5,
           "rank": "town",
           "harbour": true,
-          "note": "Stands 1 hex from where it really is: the hex it falls in is river."
+          "note": "On the flat plain of the Po, where the roads over the Alpine passes come down. Stands 1 hex from where it really is: the hex it falls in is river."
         },
         {
           "id": "thessaloniki",
@@ -39868,7 +40033,8 @@ window.GAME_DATA = {
           "col": 20,
           "row": 8,
           "rank": "town",
-          "harbour": true
+          "harbour": true,
+          "note": "On the Via Egnatia, the Roman road that ran from the Adriatic Sea to Constantinople."
         },
         {
           "id": "belgrade",
@@ -39884,7 +40050,8 @@ window.GAME_DATA = {
           "col": 18,
           "row": 15,
           "rank": "town",
-          "harbour": true
+          "harbour": true,
+          "note": "Founded by Greeks. The green upland east of it, the Jebel Akhdar, is one of the few places on this coast with rain enough to farm."
         },
         {
           "id": "fez",
@@ -39892,7 +40059,8 @@ window.GAME_DATA = {
           "col": 3,
           "row": 13,
           "rank": "town",
-          "harbour": true
+          "harbour": true,
+          "note": "Inland, between the Atlas and the Rif mountains. Its old walled town is one of the largest places in the world with no cars."
         },
         {
           "id": "palermo",
@@ -39900,7 +40068,8 @@ window.GAME_DATA = {
           "col": 14,
           "row": 10,
           "rank": "town",
-          "harbour": true
+          "harbour": true,
+          "note": "Founded by the Phoenicians. Arabs, Normans and Greeks all ruled here and left their buildings side by side."
         },
         {
           "id": "nicosia",
@@ -39908,7 +40077,8 @@ window.GAME_DATA = {
           "col": 26,
           "row": 12,
           "rank": "town",
-          "harbour": true
+          "harbour": true,
+          "note": "On the plain between Cyprus's two mountain ranges. A line through the middle has split the city since 1974."
         },
         {
           "id": "siwa",

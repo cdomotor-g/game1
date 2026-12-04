@@ -246,8 +246,23 @@
 
   const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
-  /** Each cover's wash: its terrain's colour, toned and pulled toward a second terrain's. */
-  function washes(spec, terrains) {
+  /**
+   * Each cover's wash: its terrain's colour, toned and pulled toward a second terrain's; then, when
+   * `tints` is given (Flora.groundTints, one per cover or null), pulled toward the season's ink and toned.
+   */
+  function washes(spec, terrains, tints) {
+    const base = plainWashes(spec, terrains);
+    if (!tints) return base;
+    return base.map((rgb, k) => {
+      const t = tints[k];
+      if (!t || spec.covers[k].developed) return rgb;
+      let out = rgb;
+      if (t.toward) { const b = hexRgb(t.toward); out = out.map((v, i) => v + (b[i] - v) * t.by); }
+      out = out.map((v) => (t.tone >= 0 ? v + (255 - v) * t.tone : v * (1 + t.tone)));
+      return out.map((v) => Math.max(0, Math.min(255, v)));
+    });
+  }
+  function plainWashes(spec, terrains) {
     const col = (id) => hexRgb(((terrains || []).find((t) => t.id === id) || {}).colour || '#8fae5d');
     return spec.covers.map((c) => {
       if (c.developed) return [128, 128, 128];
@@ -263,10 +278,11 @@
    * Paint the stage's ground as a size x size RGBA texture covering the square
    * of side 2 * half stage metres, north of the texture up the stage's -z.
    * `terrains` is data/terrain.json terrains; `ink` and `paper` are the
-   * palette's soot and tallow.
+   * palette's soot and tallow; `tints` the season's (Flora.groundTints), or
+   * left out for the ground as it is all year.
    */
-  function paint(sg, size, terrains, ink, paper) {
-    const spec = sg.spec, p = spec.paint, wash = washes(spec, terrains), soot = hexRgb(ink || '#1A1714'), tallow = hexRgb(paper || '#EDE4D1');
+  function paint(sg, size, terrains, ink, paper, tints) {
+    const spec = sg.spec, p = spec.paint, wash = washes(spec, terrains, tints), soot = hexRgb(ink || '#1A1714'), tallow = hexRgb(paper || '#EDE4D1');
     const covers = sg.covers, out = new Uint8ClampedArray(size * size * 4);
     const cellStage = (2 * sg.half) / sg.ground.cn, warp = p.edgeWarp * cellStage;
     const marks = covers.map((c) => c.mark || 'none'), grain = covers.map((c) => c.grain || 0);

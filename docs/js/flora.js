@@ -101,13 +101,38 @@
     colourCache.set(sp.id, out);
     return out;
   }
-  /** The season of a round (looks only): the game's rounds cut into equal runs, one per season in components.json world.flora.seasons. */
-  function seasonOf(round) {
-    const list = (KIT().seasons || {}).list || [];
+  /**
+   * The season of a round at a latitude (looks only): the game's rounds cut into equal runs, one per
+   * season in components.json world.flora.seasons, round 1 the north's spring; south of the equator
+   * the year is `latitude.southTurn` on, and within the tropics the four become the tropics' own.
+   * `lat` null or left out reads as the north.
+   */
+  function seasonOf(round, lat) {
+    const S = KIT().seasons || {}, list = S.list || [];
     if (!list.length) return null;
     const total = ((D.raw.rules || {}).victory || {}).gameLengthRounds || 24;
     const r = Math.max(1, Math.min(total, Math.round(round) || 1));
-    return list[Math.min(list.length - 1, Math.floor(((r - 1) / total) * list.length))];
+    let k = Math.min(list.length - 1, Math.floor(((r - 1) / total) * list.length));
+    const south = typeof lat === 'number' && lat < 0;
+    if (south) k = (k + Math.round(list.length * ((S.latitude || {}).southTurn || 0))) % list.length;
+    const tr = S.tropics;
+    if (tr && typeof lat === 'number' && Math.abs(lat) < tr.withinDeg) {
+      const own = (tr.list || []).find((x) => x.id === (tr.from || {})[list[k].id]);
+      if (own) return own;
+    }
+    return list[k];
+  }
+  /**
+   * How the season tints the painted ground: for each of data/ground.json covers, its season rule
+   * ({ toward: '#rrggbb', by, tone }) by what the cover `grows`, or null where it keeps its wash.
+   */
+  function groundTints(season, covers) {
+    return (covers || []).map((cv) => {
+      const r = season && season.ground && cv.grows ? season.ground[cv.grows] : null;
+      if (!r || (!r.toward && !r.tone)) return null;
+      const hex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+      return { toward: r.toward ? hex(ink(r.toward)) : null, by: r.by || 0, tone: r.tone || 0 };
+    });
   }
   /** A plant's leaf colour in a season, and whether its crown stands at all (false when the tree is bare). */
   function inSeason(sp, col, season) {
@@ -323,5 +348,5 @@ gl_Position = projectionMatrix * mvPosition;`);
     return group;
   }
 
-  global.Flora = { realmAt, zoneAt, candidates, pick, hash, colours, seasonOf, inSeason, stageHeight, scatter, plant, swayUniforms };
+  global.Flora = { realmAt, zoneAt, candidates, pick, hash, colours, seasonOf, groundTints, inSeason, stageHeight, scatter, plant, swayUniforms };
 })(typeof window !== 'undefined' ? window : globalThis);

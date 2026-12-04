@@ -49,6 +49,9 @@ await page.goto(`${base}?seed=7&beside=1`);
 await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current && window.World.current.hasGround(), null, { timeout: 60000 });
 await page.waitForTimeout(2500);
 await page.evaluate(() => { const b = document.querySelector('.tut-coach [data-tc=skip], .tut-coach [data-tc=off]'); if (b) b.click(); });
+/* a real place's note (the journal, GOOD-TO-GREAT 8.2) greets a new game: read, and carried on from */
+const carryOn = async () => { for (let i = 0; i < 4; i++) { const b = await page.$('.jr-dim [data-jr=close]'); if (!b || !(await b.isVisible())) break; await b.click(); await page.waitForTimeout(250); } };
+await carryOn();
 const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
 const plants = () => page.evaluate(() => window.World.current.plants());
 
@@ -76,6 +79,27 @@ for (const [n, round] of [['spring', 1], ['summer', 7], ['autumn', 13], ['winter
   await page.evaluate((r) => { window.WorldPage.table().round = r; window.World.current.refresh(); }, round);
   await standBy('tree', 16, -0.12, 'mid'); await page.waitForTimeout(700); await shot(`02${n[0]}-season-${n}`);
 }
+/* real seasons by latitude (GOOD-TO-GREAT 8.3): the same round at the Vale, then the Vale read as if it
+   stood in the south and in the tropics - every place with ground today is in the north */
+const SEASON_SHOTS = [['north', null], ['south', -38.585], ['tropics', 12]];
+const seasonAs = (lat) => page.evaluate((lat) => {
+  const F = window.Flora; F._seasonOf = F._seasonOf || F.seasonOf;
+  F.seasonOf = lat === null ? F._seasonOf : (r) => F._seasonOf(r, lat);
+}, lat);
+await page.addStyleTag({ content: 'body.season-proof > :not(canvas):not(#view):not(.world-view) { visibility: hidden !important; }' });
+await page.evaluate(() => document.body.classList.add('season-proof'));
+for (const round of [1, 13]) {
+  for (const [n, lat] of SEASON_SHOTS) {
+    await seasonAs(lat);
+    await page.evaluate((r) => { window.WorldPage.table().round = r; window.World.current.refresh(); }, round);
+    const id = await page.evaluate(([r, lat]) => (window.Flora.seasonOf(r, lat === null ? 38.585 : lat) || {}).id, [round, lat]);
+    await carryOn();
+    await page.evaluate(() => { const v = window.World.current; v.you.x = 0; v.you.z = 30; v.you.yaw = 0; v.you.pitch = -0.08; });
+    await page.waitForTimeout(900); await shot(`03-round${String(round).padStart(2, '0')}-${n}-${id}`);
+  }
+}
+await seasonAs(null);
+await page.evaluate(() => document.body.classList.remove('season-proof'));
 await page.evaluate(() => { window.WorldPage.table().round = 1; window.World.current.refresh(); });
 await standBy('tree', 16, -0.12, 'mid');
 check('four seasons photographed', total > 0);

@@ -583,7 +583,8 @@
     }
     const groundMeshes = new Map();
     function groundMesh() {
-      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}`;
+      const season = FLR ? FLR.seasonOf(t.round, whereHere().lat) : null;
+      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}`;
       if (groundMeshes.has(key)) return groundMeshes.get(key);
       const half = ground.half, segs = 192;
       const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
@@ -593,7 +594,7 @@
       geo.computeVertexNormals();
       const p = groundSpec().paint, size = Math.min(p.maxSize, Math.round(half * 2 * p.texelsPerStageMetre));
       const pal = D.raw.palette || {};
-      const rgba = G().paint(ground, size, D.raw.terrain.terrains, ((pal.ink || {}).soot || {}).hex, ((pal.paper || {}).tallow || {}).hex);
+      const rgba = G().paint(ground, size, D.raw.terrain.terrains, ((pal.ink || {}).soot || {}).hex, ((pal.paper || {}).tallow || {}).hex, FLR ? FLR.groundTints(season, groundSpec().covers) : null);
       const tex = new THREE.DataTexture(rgba, size, size, THREE.RGBAFormat);
       tex.encoding = THREE.sRGBEncoding; tex.flipY = false; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
       tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -772,7 +773,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
     function wildPlants() {
       if (!FLR) return null;
-      const season = FLR.seasonOf(t.round), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}`;
+      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}`;
       if (floraMeshes.has(key)) return floraMeshes.get(key);
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
@@ -838,7 +839,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const sp3 = spots.get(i); if (sp3) sp3.weeds.push({ x: px, z: pz });
         proxy(px, pz, wk.spread, { kind: 'weeds', seat: i, species: one && one.name, learn: one && one.learn, label: `${UI.plural(tw.weeds, 'weed')} on the town's ground` });
       }
-      if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round)));
+      if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round, where.lat)));
     }
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */

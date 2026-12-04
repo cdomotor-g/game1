@@ -337,6 +337,20 @@
           "text": "The Nile crosses a thousand kilometres of desert without a tributary. Everything green in Egypt is within reach of it."
         },
         {
+          "id": "river-builds-coast",
+          "title": "A river builds a coast",
+          "lat": 38.45,
+          "lon": 21.4,
+          "text": "The Acheloos, the second-longest river in Greece, carries mud down from the Pindus mountains. Its mud built the plain and the shallow lagoons at Messolonghi, where salt has been panned for centuries."
+        },
+        {
+          "id": "sunken-basin",
+          "title": "A lake in a sunken basin",
+          "lat": 38.585,
+          "lon": 21.37,
+          "text": "Lake Trichonida, the largest natural lake in Greece, fills a basin where the ground has sunk between two faults. The flat, wet land round it is some of the best farmland in the west of Greece."
+        },
+        {
           "id": "plates",
           "title": "Where two plates meet",
           "lat": 38,
@@ -407,7 +421,8 @@
           "name": "Athens",
           "rank": "city",
           "lat": 37.98,
-          "lon": 23.73
+          "lon": 23.73,
+          "note": "Its harbour is Piraeus, a few kilometres off; long walls once joined the two, so a siege could not cut the city from the sea."
         },
         {
           "id": "istanbul",
@@ -430,21 +445,24 @@
           "name": "Alexandria",
           "rank": "city",
           "lat": 31.2,
-          "lon": 29.92
+          "lon": 29.92,
+          "note": "Founded by Alexander the Great. Its lighthouse, the Pharos, was one of the wonders of the ancient world."
         },
         {
           "id": "barcelona",
           "name": "Barcelona",
           "rank": "city",
           "lat": 41.39,
-          "lon": 2.17
+          "lon": 2.17,
+          "note": "A harbour that has traded across the western sea since the Romans called the town Barcino."
         },
         {
           "id": "marseille",
           "name": "Marseille",
           "rank": "city",
           "lat": 43.3,
-          "lon": 5.37
+          "lon": 5.37,
+          "note": "Founded by Greek sailors about 600 BC: the oldest city in France."
         },
         {
           "id": "tunis",
@@ -459,7 +477,8 @@
           "name": "Algiers",
           "rank": "city",
           "lat": 36.75,
-          "lon": 3.06
+          "lon": 3.06,
+          "note": "Its name means 'the islands', after the rocky islets that once sheltered its harbour."
         },
         {
           "id": "madrid",
@@ -497,14 +516,16 @@
           "name": "Tripoli",
           "rank": "city",
           "lat": 32.89,
-          "lon": 13.19
+          "lon": 13.19,
+          "note": "One of three Phoenician towns that gave the coast its Greek name, Tripolitania: 'the three cities'."
         },
         {
           "id": "beirut",
           "name": "Beirut",
           "rank": "city",
           "lat": 33.89,
-          "lon": 35.5
+          "lon": 35.5,
+          "note": "A harbour under the mountains of Lebanon, whose cedar was shipped all round the ancient sea."
         },
         {
           "id": "ankara",
@@ -527,21 +548,24 @@
           "name": "Seville",
           "rank": "city",
           "lat": 37.39,
-          "lon": -5.99
+          "lon": -5.99,
+          "note": "Up the river Guadalquivir from the ocean. For two hundred years every ship to and from the Americas had to sail from here."
         },
         {
           "id": "milan",
           "name": "Milan",
           "rank": "town",
           "lat": 45.46,
-          "lon": 9.19
+          "lon": 9.19,
+          "note": "On the flat plain of the Po, where the roads over the Alpine passes come down."
         },
         {
           "id": "thessaloniki",
           "name": "Thessaloniki",
           "rank": "town",
           "lat": 40.64,
-          "lon": 22.94
+          "lon": 22.94,
+          "note": "On the Via Egnatia, the Roman road that ran from the Adriatic Sea to Constantinople."
         },
         {
           "id": "belgrade",
@@ -556,28 +580,32 @@
           "name": "Benghazi",
           "rank": "town",
           "lat": 32.12,
-          "lon": 20.07
+          "lon": 20.07,
+          "note": "Founded by Greeks. The green upland east of it, the Jebel Akhdar, is one of the few places on this coast with rain enough to farm."
         },
         {
           "id": "fez",
           "name": "Fez",
           "rank": "town",
           "lat": 34.03,
-          "lon": -5
+          "lon": -5,
+          "note": "Inland, between the Atlas and the Rif mountains. Its old walled town is one of the largest places in the world with no cars."
         },
         {
           "id": "palermo",
           "name": "Palermo",
           "rank": "town",
           "lat": 38.12,
-          "lon": 13.36
+          "lon": 13.36,
+          "note": "Founded by the Phoenicians. Arabs, Normans and Greeks all ruled here and left their buildings side by side."
         },
         {
           "id": "nicosia",
           "name": "Nicosia",
           "rank": "town",
           "lat": 35.17,
-          "lon": 33.36
+          "lon": 33.36,
+          "note": "On the plain between Cyprus's two mountain ranges. A line through the middle has split the city since 1974."
         },
         {
           "id": "siwa",
@@ -811,6 +839,28 @@
       "hex": "c24r19",
       "terrain": "river",
       "text": "The Nile crosses a thousand kilometres of desert without a tributary. Everything green in Egypt is within reach of it."
+    },
+    {
+      "id": "river-builds-coast",
+      "title": "A river builds a coast",
+      "at": [
+        19,
+        10
+      ],
+      "hex": "c19r10",
+      "terrain": "hills",
+      "text": "The Acheloos, the second-longest river in Greece, carries mud down from the Pindus mountains. Its mud built the plain and the shallow lagoons at Messolonghi, where salt has been panned for centuries."
+    },
+    {
+      "id": "sunken-basin",
+      "title": "A lake in a sunken basin",
+      "at": [
+        18,
+        9
+      ],
+      "hex": "c18r09",
+      "terrain": "hills",
+      "text": "Lake Trichonida, the largest natural lake in Greece, fills a basin where the ground has sunk between two faults. The flat, wet land round it is some of the best farmland in the west of Greece."
     },
     {
       "id": "plates",
@@ -1212,7 +1262,8 @@
       "col": 20,
       "row": 10,
       "rank": "city",
-      "harbour": true
+      "harbour": true,
+      "note": "Its harbour is Piraeus, a few kilometres off; long walls once joined the two, so a siege could not cut the city from the sea."
     },
     {
       "id": "istanbul",
@@ -1239,7 +1290,7 @@
       "row": 16,
       "rank": "city",
       "harbour": true,
-      "note": "Stands 1 hex from where it really is: the hex it falls in is marsh."
+      "note": "Founded by Alexander the Great. Its lighthouse, the Pharos, was one of the wonders of the ancient world. Stands 1 hex from where it really is: the hex it falls in is marsh."
     },
     {
       "id": "barcelona",
@@ -1247,7 +1298,8 @@
       "col": 7,
       "row": 7,
       "rank": "city",
-      "harbour": true
+      "harbour": true,
+      "note": "A harbour that has traded across the western sea since the Romans called the town Barcino."
     },
     {
       "id": "marseille",
@@ -1255,7 +1307,8 @@
       "col": 9,
       "row": 5,
       "rank": "city",
-      "harbour": true
+      "harbour": true,
+      "note": "Founded by Greek sailors about 600 BC: the oldest city in France."
     },
     {
       "id": "tunis",
@@ -1272,7 +1325,8 @@
       "col": 8,
       "row": 11,
       "rank": "city",
-      "harbour": true
+      "harbour": true,
+      "note": "Its name means 'the islands', after the rocky islets that once sheltered its harbour."
     },
     {
       "id": "madrid",
@@ -1315,7 +1369,7 @@
       "row": 15,
       "rank": "city",
       "harbour": true,
-      "note": "Stands 1 hex from where it really is: the hex it falls in is shallow water."
+      "note": "One of three Phoenician towns that gave the coast its Greek name, Tripolitania: 'the three cities'. Stands 1 hex from where it really is: the hex it falls in is shallow water."
     },
     {
       "id": "beirut",
@@ -1324,7 +1378,7 @@
       "row": 14,
       "rank": "city",
       "harbour": true,
-      "note": "Stands 1 hex from where it really is: the hex it falls in is mountain."
+      "note": "A harbour under the mountains of Lebanon, whose cedar was shipped all round the ancient sea. Stands 1 hex from where it really is: the hex it falls in is mountain."
     },
     {
       "id": "ankara",
@@ -1348,7 +1402,8 @@
       "col": 3,
       "row": 10,
       "rank": "city",
-      "harbour": true
+      "harbour": true,
+      "note": "Up the river Guadalquivir from the ocean. For two hundred years every ship to and from the Americas had to sail from here."
     },
     {
       "id": "milan",
@@ -1357,7 +1412,7 @@
       "row": 5,
       "rank": "town",
       "harbour": true,
-      "note": "Stands 1 hex from where it really is: the hex it falls in is river."
+      "note": "On the flat plain of the Po, where the roads over the Alpine passes come down. Stands 1 hex from where it really is: the hex it falls in is river."
     },
     {
       "id": "thessaloniki",
@@ -1365,7 +1420,8 @@
       "col": 20,
       "row": 8,
       "rank": "town",
-      "harbour": true
+      "harbour": true,
+      "note": "On the Via Egnatia, the Roman road that ran from the Adriatic Sea to Constantinople."
     },
     {
       "id": "belgrade",
@@ -1381,7 +1437,8 @@
       "col": 18,
       "row": 15,
       "rank": "town",
-      "harbour": true
+      "harbour": true,
+      "note": "Founded by Greeks. The green upland east of it, the Jebel Akhdar, is one of the few places on this coast with rain enough to farm."
     },
     {
       "id": "fez",
@@ -1389,7 +1446,8 @@
       "col": 3,
       "row": 13,
       "rank": "town",
-      "harbour": true
+      "harbour": true,
+      "note": "Inland, between the Atlas and the Rif mountains. Its old walled town is one of the largest places in the world with no cars."
     },
     {
       "id": "palermo",
@@ -1397,7 +1455,8 @@
       "col": 14,
       "row": 10,
       "rank": "town",
-      "harbour": true
+      "harbour": true,
+      "note": "Founded by the Phoenicians. Arabs, Normans and Greeks all ruled here and left their buildings side by side."
     },
     {
       "id": "nicosia",
@@ -1405,7 +1464,8 @@
       "col": 26,
       "row": 12,
       "rank": "town",
-      "harbour": true
+      "harbour": true,
+      "note": "On the plain between Cyprus's two mountain ranges. A line through the middle has split the city since 1974."
     },
     {
       "id": "siwa",

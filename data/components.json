@@ -1423,13 +1423,23 @@
       "stump": { "height": 0.5, "radius": 0.32 },
       "weeds": { "tufts": 7, "spread": 1.6, "ring": [0.62, 0.95], "$note": "A town's weeds stand on its plot, one patch of `tufts` weeds `spread` metres across for every weed the rules count, at fractions `ring` of the hex radius between the buildings and the sites." },
       "seasons": {
-        "$note": "LOOKS ONLY, no rule. The game has no calendar, so a season is read off the round: the game's rounds (rules.json victory.gameLengthRounds) are cut into as many equal runs as `list` has seasons, in order, and round 1 is the first. Spring, summer, autumn and winter are every table's own, whatever the hemisphere. `deciduous` is what happens to a tree or shrub that is not evergreen (data/flora.json): `toward` an ink by `by`, then toned, or `bare` (no crown at all, only the trunk). `evergreen` and `weed` are the same for a tree that keeps its leaves and for a weed. `tone` lightens (+) or darkens (-). `bloom` says whether a species' flowers show. A sapling and a stump are drawn as they are.",
+        "$note": "LOOKS ONLY, no rule. The game has no calendar, so a season is read off the round: the game's rounds (rules.json victory.gameLengthRounds) are cut into as many equal runs as `list` has seasons, in order, and round 1 is the first - spring, in the north. The season is then read for the place's own latitude (`latitude`): south of the equator the year is `southTurn` of a year on, so round 1 is autumn there and summer falls in the north's winter; within `tropics.withinDeg` of the equator there is no spring or autumn, and `tropics.from` says which of the tropics' own seasons each of the four becomes once the hemisphere is turned. A place with no latitude takes the north's. `ground` tints the painted ground the same way, for each cover that `grows` (data/ground.json covers[].grows): `grass` for meadow, dry grass and marsh, `wood` for scrub and forest. `deciduous` is what happens to a tree or shrub that is not evergreen (data/flora.json): `toward` an ink by `by`, then toned, or `bare` (no crown at all, only the trunk). `evergreen` and `weed` are the same for a tree that keeps its leaves and for a weed. `tone` lightens (+) or darkens (-). `bloom` says whether a species' flowers show. A sapling and a stump are drawn as they are.",
         "list": [
-          { "id": "spring", "name": "Spring", "deciduous": { "tone": 0.12 }, "evergreen": { "tone": 0.04 }, "weed": { "tone": 0.08 }, "bloom": true },
-          { "id": "summer", "name": "Summer", "deciduous": {}, "evergreen": {}, "weed": {}, "bloom": true },
-          { "id": "autumn", "name": "Autumn", "deciduous": { "toward": "ochre", "by": 0.62, "tone": 0.03 }, "evergreen": {}, "weed": { "toward": "ochre", "by": 0.4 }, "bloom": false },
-          { "id": "winter", "name": "Winter", "deciduous": { "bare": true }, "evergreen": { "tone": -0.06 }, "weed": { "toward": "slate", "by": 0.3, "tone": 0.1 }, "bloom": false }
-        ]
+          { "id": "spring", "name": "Spring", "deciduous": { "tone": 0.12 }, "evergreen": { "tone": 0.04 }, "weed": { "tone": 0.08 }, "bloom": true, "ground": { "grass": { "tone": 0.06 }, "wood": { "tone": 0.04 } } },
+          { "id": "summer", "name": "Summer", "deciduous": {}, "evergreen": {}, "weed": {}, "bloom": true, "ground": { "grass": { "toward": "ochre", "by": 0.12 }, "wood": {} } },
+          { "id": "autumn", "name": "Autumn", "deciduous": { "toward": "ochre", "by": 0.62, "tone": 0.03 }, "evergreen": {}, "weed": { "toward": "ochre", "by": 0.4 }, "bloom": false, "ground": { "grass": { "toward": "ochre", "by": 0.24 }, "wood": { "toward": "ochre", "by": 0.28 } } },
+          { "id": "winter", "name": "Winter", "deciduous": { "bare": true }, "evergreen": { "tone": -0.06 }, "weed": { "toward": "slate", "by": 0.3, "tone": 0.1 }, "bloom": false, "ground": { "grass": { "toward": "slate", "by": 0.2, "tone": 0.04 }, "wood": { "toward": "slate", "by": 0.14, "tone": -0.06 } } }
+        ],
+        "latitude": { "southTurn": 0.5, "$note": "How far on the year is south of the equator, as a part of a year: a half, so the south's seasons are the north's two on." },
+        "tropics": {
+          "withinDeg": 23.44,
+          "$note": "Within the tropics (the Tropic of Cancer to the Tropic of Capricorn) the year is wet and dry, not four seasons. `from` turns the four, read for the place's own hemisphere, into these: the rains come with the local summer and run on into autumn, the dry with winter and run on into spring.",
+          "from": { "spring": "dry", "summer": "wet", "autumn": "wet", "winter": "dry" },
+          "list": [
+            { "id": "wet", "name": "The rains", "deciduous": { "tone": 0.06 }, "evergreen": { "tone": 0.03 }, "weed": { "tone": 0.06 }, "bloom": true, "ground": { "grass": { "toward": "verdigris", "by": 0.08, "tone": 0.04 }, "wood": { "tone": 0.03 } } },
+            { "id": "dry", "name": "The dry season", "deciduous": { "toward": "ochre", "by": 0.38 }, "evergreen": { "tone": -0.03 }, "weed": { "toward": "ochre", "by": 0.45, "tone": 0.04 }, "bloom": false, "ground": { "grass": { "toward": "ochre", "by": 0.34, "tone": 0.04 }, "wood": { "toward": "ochre", "by": 0.16 } } }
+          ]
+        }
       },
       "sway": { "speed": 1.4, "amount": 0.045, "overcast": 0.8, "rain": 2.2, "$note": "Plants lean with the wind (weather.wind.directionDeg) and sway with it, the top most and the root not at all; harder under cloud and hardest in rain. A plant's swing is `amount` of its height." },
       "forms": {
