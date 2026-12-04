@@ -331,6 +331,8 @@
     for (const [key, tx] of surfaceTex) if (Number(key.split('|')[1]) !== d.levels[level].px) { tx.map.dispose(); tx.bump.dispose(); surfaceTex.delete(key); }
     surfaceQueue.length = 0;
     for (const m of surfaceMats) dress(m, now);
+    /* the animals' and people's fur, cloth and skin follow the same level (docs/js/bodyform.js) */
+    if (global.BodyForm) global.BodyForm.setLevel(level, d.levels[level]);
   }
   /** The reader's pick, kept in their browser: 'auto', or a level by name. */
   function detailPick() { try { const v = global.localStorage && global.localStorage.getItem(DETAIL_KEY); return v && (v === 'auto' || detailSpec().levels[v]) ? v : 'auto'; } catch (e) { return 'auto'; } }
@@ -365,6 +367,7 @@
       geo.computeVertexNormals();
       surfaceUvs(geo, list, mat, id);
       const mesh = new THREE.Mesh(geo, surfaceMaterial(mat, id));
+      mesh.castShadow = mesh.receiveShadow = true;
       mesh.userData.mat = mat;
       g.add(mesh);
       if (mat !== 'ink') g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), ink));
@@ -514,23 +517,41 @@
       if (now - watch.since < (dspec.auto.warmS + dspec.auto.windowS) * 1000) return;
       const avg = watch.ms / watch.frames, names = Object.keys(dspec.levels), i = names.indexOf(detailLevel);
       watch.since = now; watch.frames = 0; watch.ms = 0;
-      if (avg > dspec.auto.slowFrameMs && i > 0) { setDetailLevel(names[i - 1]); applyPixels(); size(); build(); }
+      if (avg > dspec.auto.slowFrameMs && i > 0) { setDetailLevel(names[i - 1]); applyPixels(); applyShadows(); size(); build(); }
     }
     /** Pick a level ('auto', 'low', 'normal', 'high'): kept in the browser, applied at once. */
     function setDetail(v) {
       if (v !== 'auto' && !dspec.levels[v]) return;
       pick = v; keepDetailPick(v); watch.since = 0;
       setDetailLevel(v === 'auto' ? dspec.auto.startAt : v);
-      applyPixels(); size(); build();
+      applyPixels(); applyShadows(); size(); build();
     }
     renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();
     const FOV = 62, camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 1200);
     const LIGHT = { hemi: 0.55, sun: 0.5 };
     const hemi = new THREE.HemisphereLight(0xffffff, 0x444033, LIGHT.hemi);
     const sun = new THREE.DirectionalLight(0xffffff, LIGHT.sun);
     sun.position.set(30, 60, 20);
-    scene.add(hemi, sun);
+    scene.add(hemi, sun, sun.target);
+    /**
+     * The sun's shadow: a square world.shadows.radiusM either side of you, as
+     * fine as the detail level's shadowPx (none on low). Animals, people and
+     * buildings cast it; the ground and the buildings take it.
+     */
+    function applyShadows() {
+      const px = levelNow().shadowPx || 0, S = w.shadows || { radiusM: 30, bias: -0.0006, normalBias: 0.02 };
+      sun.castShadow = px > 0;
+      if (!sun.castShadow) return;
+      sun.shadow.mapSize.set(px, px);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      Object.assign(sun.shadow.camera, { left: -S.radiusM, right: S.radiusM, top: S.radiusM, bottom: -S.radiusM, near: 1, far: 220 });
+      sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.bias = S.bias; sun.shadow.normalBias = S.normalBias;
+    }
+    applyShadows();
     const stage = new THREE.Group();
     scene.add(stage);
     let picks = [];
@@ -607,6 +628,7 @@
       for (let i = 0; i < uv.count; i++) { uv2[i * 2] = uv.getX(i) * rep; uv2[i * 2 + 1] = uv.getY(i) * rep; }
       geo.setAttribute('uv2', new THREE.BufferAttribute(uv2, 2));
       const mesh = new THREE.Mesh(geo, weathered(groundMaterial(tex) || new THREE.MeshLambertMaterial({ map: tex, aoMap: grainTexture(), aoMapIntensity: 0.9 })));
+      mesh.receiveShadow = true;
       groundMeshes.set(key, mesh);
       return mesh;
     }
@@ -1427,7 +1449,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       dome.setFlood(level, level - 1);
     }
     scene.fog = new THREE.Fog(w.sky.day, R * w.fog.near, R * w.fog.far);
-    const hemiSky = new THREE.Color(), white = new THREE.Color(1, 1, 1);
+    const hemiSky = new THREE.Color(), white = new THREE.Color(1, 1, 1), sunAt = new THREE.Vector3();
 
     const ray = new THREE.Raycaster();
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
@@ -1479,6 +1501,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       hemi.intensity = LIGHT.hemi * dome.light * dome.lightScale + dome.flash * 0.9 * (inside ? 0 : 1);
       sun.intensity = LIGHT.sun * dome.light * dome.lightScale * (1 - 0.7 * dome.overcast);
       sun.position.copy(dome.sunDir).multiplyScalar(80);
+      /* the shadow's square follows you */
+      if (sun.castShadow) { const gy = H ? H(you.x, you.z) || 0 : 0; sun.position.add(sunAt.set(you.x, gy, you.z)); sun.target.position.copy(sunAt); sun.target.updateMatrixWorld(); }
       sun.color.copy(dome.sunColour).lerp(white, 0.35);
       hemi.color.copy(white).lerp(hemiSky.copy(dome.horizon), 0.4);
       if (crew) { crew.group.visible = crew.pops.visible = !inside; crew.update(dt, you); }

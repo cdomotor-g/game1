@@ -7,7 +7,7 @@
  * this file shows what it settled:
  *
  *   - PEOPLE. Your workers, one figure for every worker at home, built the way
- *     an animal is (docs/js/wildlife.js): low boxes and cones from a body plan
+ *     an animal is (docs/js/bodyform.js): rounded, lit parts from a body plan
  *     (components.json personModel) and the people's own body (peoples.json
  *     form), in the people's own colour (palette.json peoples). When the table
  *     spends hours on a job, the hours are taken off the workers' own dice in
@@ -128,8 +128,99 @@
    * One person as a model, facing +z, standing on y = 0.
    * opts: { people: id, role: 'worker' | 'leader', seed }
    * userData.person holds the parts that move.
+   *
+   * Rounded and lit (docs/js/bodyform.js), the way the animals are: legs that
+   * bend at the knee, arms at the elbow, a face with a nose, eyes, brows and a
+   * mouth, hair on top, clothes in cloth and boots in leather. A leader wears
+   * their people's colour as a cloak hung from the shoulders and a felt hat.
+   * Without the kit it falls back to boxes, which is how it was first drawn.
    */
   function person(THREE, opts) {
+    const BF = global.BodyForm;
+    if (!BF) return personBoxes(THREE, opts);
+    const pm = PM(), P = pm.plan, o = opts || {};
+    const ppl = D().byId.people.get(o.people) || D().peoples[0];
+    const f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };
+    const H = f.height, b = pm.builds[f.build] || 1;
+    const C = pm.clothes, own = paint(`peoples.${ppl.id}`);
+    const leader = o.role === 'leader';
+    const tunic = leader ? paint('paper.foxing') : own, trousers = paint(C.trousers), boots = f.barefoot ? f.skin : paint(C.boots);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const part = (w, h, d, hex, surf) => BF.blob(THREE, w, h, d, hex, surf);
+    const limbOf = (a, bb, r1, r2, hex, surf) => BF.limb(THREE, a, bb, r1, r2, hex, surf);
+    const g = new THREE.Group();
+    const legH = P.legs * H, hipH = P.hips * H, torH = P.torso * H, neckH = P.neck * H, headH = P.head * H;
+    const limb = P.limb * H * Math.sqrt(b), shW = P.shoulders * H * b, hipW = P.hipWidth * H * b, dep = P.depth * H * b;
+    const footH = P.foot[0] * H, footL = P.foot[1] * H, r = limb * 0.5;
+    const bootSurf = f.barefoot ? 'skin' : 'leather';
+    /* legs from the hips, bending at the knee; the boot rises a third of the way up the shin */
+    const legs = [];
+    for (const sx of [-1, 1]) {
+      const hip = new THREE.Group(); hip.position.set(sx * hipW * 0.24, legH, 0);
+      const knee = V(0, -legH * 0.5, r * 0.15), ankle = V(0, -legH + footH, 0), shin = V(0, -legH * 0.72, r * 0.05);
+      hip.add(limbOf(V(0, 0, 0), knee, r * 1.7, r * 1.2, trousers, 'cloth'));
+      hip.add(limbOf(knee, shin, r * 1.2, r * 1.15, trousers, 'cloth'));
+      hip.add(limbOf(shin, ankle, r * (f.barefoot ? 0.95 : 1.2), r * (f.barefoot ? 0.75 : 1.05), boots, bootSurf));
+      const ft = part(r * 2.1, footH * 1.4, footL * 1.05, boots, bootSurf); ft.position.set(0, -legH + footH * 0.6, footL * 0.25); hip.add(ft);
+      g.add(hip); legs.push(hip);
+    }
+    const hips = part(hipW * 1.1, hipH * 2.6, dep * 1.02, trousers, 'cloth'); hips.position.y = legH + hipH * 0.2; g.add(hips);
+    /* the torso pivots at the waist, so a worker can stoop */
+    const torso = new THREE.Group(); torso.position.y = legH + hipH; g.add(torso);
+    const chest = part(shW * 0.9, torH * 1.25, dep * 1.02, tunic, 'cloth'); chest.position.y = torH * 0.5; torso.add(chest);
+    const waist = part(hipW * 1.04, torH * 0.6, dep * 0.95, tunic, 'cloth'); waist.position.y = torH * 0.12; torso.add(waist);
+    const skirt = part(hipW * 1.16, hipH * 2.2, dep * 1.08, tunic, 'cloth'); skirt.position.y = -hipH * 0.45; torso.add(skirt);
+    const belt = part(hipW * 1.14, hipH * 0.32, dep * 1.1, paint('ink.tints.85'), 'leather'); belt.position.y = hipH * 0.15; torso.add(belt);
+    if (leader) {
+      const top = torH * 0.98, low = -(legH * 0.55);
+      const cl = BF.cape(THREE, [[shW * 0.42, top], [shW * 0.56, top - torH * 0.15], [shW * 0.62, top - torH * 0.5], [shW * 0.7, (top + low) / 2], [shW * 0.78, low]], own, 'cloth', H * 0.02);
+      cl.scale.z = (dep * 1.25) / (shW * 1.2); cl.position.z = -dep * 0.06; torso.add(cl);
+      const hood = part(shW * 0.7, torH * 0.22, dep * 0.8, own, 'cloth'); hood.position.set(0, top - torH * 0.04, -dep * 0.4); torso.add(hood);
+      const collar = part(shW * 0.62, torH * 0.14, dep * 1.15, own, 'cloth'); collar.position.y = top - torH * 0.02; torso.add(collar);
+    }
+    /* arms from the shoulders, bending at the elbow */
+    const arms = [];
+    for (const sx of [-1, 1]) {
+      const sh = new THREE.Group(); sh.position.set(sx * (shW / 2 - r * 0.9), torH * 0.9, 0);
+      const armL = P.arm * H, handH = P.hand * H, elbow = V(0, -armL * 0.46, -r * 0.1), wrist = V(0, -armL + handH, r * 0.15);
+      const cap = part(r * 2.6, r * 2.0, r * 2.3, tunic, 'cloth'); cap.position.set(-sx * r * 0.3, r * 0.15, 0); sh.add(cap);
+      sh.add(limbOf(V(0, 0, 0), elbow, r * 1.05, r * 0.85, tunic, 'cloth'));
+      sh.add(limbOf(elbow, wrist, r * 0.85, r * 0.66, tunic, 'cloth'));
+      const hand = part(limb * 0.8, handH * 1.25, limb * 0.9, f.skin, 'skin'); hand.position.set(0, -armL + handH / 2, r * 0.18); sh.add(hand);
+      const grip = new THREE.Group(); grip.position.y = -armL + handH * 0.4; sh.add(grip);
+      sh.userData.grip = grip;
+      torso.add(sh); arms.push(sh);
+    }
+    /* the head on its neck */
+    const head = new THREE.Group(); head.position.y = torH + neckH; torso.add(head);
+    head.add(limbOf(V(0, -neckH * 1.4, 0), V(0, headH * 0.25, -r * 0.1), r * 0.85, r * 0.75, f.skin, 'skin'));
+    const hw = headH * 0.78 * Math.sqrt(b), hd = headH * 0.92;
+    const skull = part(hw, headH, hd, f.skin, 'skin'); skull.position.y = headH * 0.55; head.add(skull);
+    const jaw = part(hw * 0.82, headH * 0.5, hd * 0.86, f.skin, 'skin'); jaw.position.set(0, headH * 0.3, hd * 0.05); head.add(jaw);
+    const nose = part(hw * 0.15, headH * 0.2, hd * 0.22, f.skin, 'skin'); nose.position.set(0, headH * 0.47, hd * 0.47); head.add(nose);
+    const mouth = part(hw * 0.3, headH * 0.04, hd * 0.06, '#7A3A2C', null); mouth.position.set(0, headH * 0.29, hd * 0.44); head.add(mouth);
+    for (const sx of [-1, 1]) {
+      const e = part(hw * 0.13, headH * 0.09, hd * 0.07, paint('ink.soot'), 'eye'); e.position.set(sx * hw * 0.21, headH * 0.57, hd * 0.445); head.add(e);
+      const br = part(hw * 0.26, headH * 0.045, hd * 0.07, f.hair, null); br.position.set(sx * hw * 0.22, headH * 0.665, hd * 0.44); br.rotation.z = -sx * 0.12; head.add(br);
+      if (f.ears !== 'pointed') { const ea = part(hw * 0.14, headH * 0.24, hd * 0.16, f.skin, 'skin'); ea.position.set(sx * hw * 0.5, headH * 0.52, -hd * 0.02); head.add(ea); }
+    }
+    const cap = part(hw * 1.1, headH * 0.62, hd * 1.1, f.hair, 'fur'); cap.position.set(0, headH * 0.82, -hd * 0.04); head.add(cap);
+    const back = part(hw * 1.06, headH * 0.75, hd * 0.55, f.hair, 'fur'); back.position.set(0, headH * 0.55, -hd * 0.3); head.add(back);
+    if (f.beard) { const bd = part(hw * 0.9, headH * 0.62, hd * 0.55, f.hair, 'fur'); bd.position.set(0, headH * 0.16, hd * 0.28); head.add(bd); }
+    if (f.ears === 'pointed') for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(headH * 0.08, headH * 0.42, 10), BF.mat(THREE, f.skin, 'skin')); e.castShadow = true; e.position.set(sx * hw * 0.58, headH * 0.62, 0); e.rotation.z = -sx * 1.05; head.add(e); }
+    if (f.tusks) for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.ConeGeometry(headH * 0.035, headH * 0.18, 8), BF.mat(THREE, paint('paper.tallow'), 'horn')); t.position.set(sx * hw * 0.22, headH * 0.32, hd * 0.45); head.add(t); }
+    if (leader) {
+      const felt = BF.mat(THREE, paint(C.hat), 'cloth');
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(hw * 0.95, hw * 0.95, headH * 0.05, 24), felt); brim.castShadow = true; brim.position.y = headH * 1.05; head.add(brim);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(hw * 0.45, hw * 0.56, headH * 0.42, 20), felt); crown.castShadow = true; crown.position.y = headH * 1.27; head.add(crown);
+    }
+    g.userData.person = { legs, arms, torso, head, H, legH, held: null, heldWhat: null, phase: (o.seed || 0) * 1.7, beat: (o.seed || 0) * 0.37 };
+    g.traverse((m) => { if (m.isMesh) m.userData.person = true; });
+    return g;
+  }
+
+  /** The first drawing of a person: boxes and cones, for a page without docs/js/bodyform.js. */
+  function personBoxes(THREE, opts) {
     const pm = PM(), P = pm.plan, o = opts || {};
     const ppl = D().byId.people.get(o.people) || D().peoples[0];
     const f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };

@@ -9,8 +9,9 @@
  * real ground (Table.wild.count) and nothing taken there is kept.
  *
  * How an animal looks is its own form (data/wildlife.json species[].form) drawn
- * through a body plan (data/components.json animalModel): low boxes and cones,
- * every size a fraction of the animal's length or shoulder height.
+ * through a body plan (data/components.json animalModel): rounded parts in fur
+ * or feathers, lit and shadowed (docs/js/bodyform.js), every size a fraction of
+ * the animal's length or shoulder height.
  *
  * The hunt keeps the respect data/wildlife.json `respect` writes down: a kind
  * kept wild, a young animal and a mother with young at foot are never offered
@@ -63,35 +64,62 @@
    * One animal as a model, facing +z, standing on y = 0. Returns a Group whose
    * userData holds the parts that move: legs (hip pivots), neck, and the
    * dimensions the gait reads. `male` grows antlers on a deer; horns grow on both.
+   *
+   * Every part is rounded and lit (docs/js/bodyform.js): a body of three
+   * swellings - chest, barrel, haunch - on legs that bend at the knee and the
+   * hock, in fur or feathers. Every size is still a fraction of the animal's
+   * own length or shoulder height from its body plan, so nothing here names an
+   * animal. Without the kit (a page that did not load it) it falls back to
+   * boxes, which is how it was first drawn.
    */
   function form(THREE, kind, young, kit, male) {
     const f = kind.form, P = kit.plans[f.plan], s = young ? kit.youngScale : 1;
     const L = f.length * s, Hh = f.height * s;
     const coat = young && f.stripes && f.plan === 'boar' ? f.stripes : f.coat;
+    const two = f.plan === 'bird' || f.plan === 'wader';
+    const BF = global.BodyForm, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const hide = two ? 'feathers' : 'fur', HORN = '#A8977A', DARK = '#2A1E16';
+    /* a rounded part filling a w x h x d box; a limb between two points */
+    const part = (w, h, d, hex, surf) => (BF ? BF.blob(THREE, w * 1.12, h * 1.12, d * 1.12, hex, surf === undefined ? hide : surf) : box(THREE, w, h, d, hex));
+    const limb = (a, b, r1, r2, hex, surf) => {
+      if (BF) return BF.limb(THREE, a, b, r1, r2, hex, surf === undefined ? hide : surf);
+      const m = rod(THREE, Math.max(r1, r2), a.distanceTo(b), hex), d = new THREE.Vector3().subVectors(b, a);
+      m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return m;
+    };
     const g = new THREE.Group();
     const legH = P.legs[0] * Hh, legW = P.legs[1] * Hh;
-    const bodyL = P.body[0] * L, bodyD = P.body[1] * Hh, bodyW = bodyD * (f.slender ? 0.62 : f.plan === 'bird' || f.plan === 'wader' ? 0.9 : 0.78);
+    const bodyL = P.body[0] * L, bodyD = P.body[1] * Hh, bodyW = bodyD * (f.slender ? 0.62 : two ? 0.9 : 0.78);
     const bodyY = legH + bodyD / 2;
     const torso = new THREE.Group();
     torso.position.y = bodyY;
     if (P.hunch) torso.rotation.x = P.hunch * 0.55;
     g.add(torso);
-    torso.add(box(THREE, bodyW, bodyD, bodyL, coat));
-    if (f.belly) { const b = box(THREE, bodyW * 0.92, bodyD * 0.32, bodyL * 0.86, f.belly); b.position.y = -bodyD * 0.36; torso.add(b); }
-    if (f.saddle) { const b = box(THREE, bodyW * 1.02, bodyD * 0.3, bodyL * 0.3, f.saddle); b.position.set(0, 0, -bodyL * 0.05); torso.add(b); }
-    if (f.rump) { const b = box(THREE, bodyW * 0.8, bodyD * 0.5, 0.02, f.rump); b.position.set(0, bodyD * 0.05, -bodyL / 2 - 0.006); torso.add(b); }
-    if (f.wings) { for (const sx of [-1, 1]) { const b = box(THREE, 0.02, bodyD * 0.7, bodyL * 0.75, f.wings); b.position.set(sx * bodyW / 2, bodyD * 0.08, -bodyL * 0.12); torso.add(b); } }
-    if (f.mane) { const b = box(THREE, bodyW * 0.4, bodyD * 0.25, bodyL * 0.45, f.mane); b.position.set(0, bodyD * 0.55, bodyL * 0.2); torso.add(b); }
-    /* legs: four from the hips, or two for a bird */
+    /* the body: a barrel, and on a four-footed animal a deeper chest before it and a haunch behind */
+    torso.add(part(bodyW, bodyD, bodyL, coat));
+    if (!two && BF) {
+      const ch = part(bodyW * 0.98, bodyD * 1.04, bodyL * 0.5, coat); ch.position.set(0, bodyD * 0.02, bodyL * 0.27); torso.add(ch);
+      const hn = part(bodyW * 0.96, bodyD * 0.98, bodyL * 0.45, coat); hn.position.set(0, bodyD * 0.04, -bodyL * 0.28); torso.add(hn);
+    }
+    if (f.belly) { const b = part(bodyW * 0.82, bodyD * 0.36, bodyL * 0.78, f.belly); b.position.y = -bodyD * 0.27; torso.add(b); }
+    if (f.saddle) { const b = part(bodyW * 1.0, bodyD * 0.5, bodyL * 0.32, f.saddle); b.position.set(0, bodyD * 0.2, -bodyL * 0.05); torso.add(b); }
+    if (f.rump) { const b = part(bodyW * 0.7, bodyD * 0.62, bodyL * 0.12, f.rump); b.position.set(0, bodyD * 0.05, -bodyL * 0.47); torso.add(b); }
+    if (f.wings) { for (const sx of [-1, 1]) { const b = part(bodyW * 0.22, bodyD * 0.72, bodyL * 0.8, f.wings); b.position.set(sx * bodyW * 0.44, bodyD * 0.08, -bodyL * 0.12); torso.add(b); } }
+    if (f.mane) { const b = part(bodyW * 0.45, bodyD * 0.35, bodyL * 0.48, f.mane); b.position.set(0, bodyD * 0.46, bodyL * 0.2); torso.add(b); }
+    /* legs: four from the hips, or two for a bird; each bends once, forward at the knee in front, back at the hock behind */
     const legs = [];
-    const two = f.plan === 'bird' || f.plan === 'wader';
     const spots = two ? [[-1, 0], [1, 0]] : [[-1, 1], [1, 1], [-1, -1], [1, -1]];
+    const legHex = f.legs || coat, hoofed = f.plan === 'deer' || f.plan === 'goat' || f.plan === 'boar';
     for (const [sx, sz] of spots) {
+      const drop = legH + (two ? bodyD * 0.1 : bodyD * 0.15);
       const hip = new THREE.Group();
-      hip.position.set(sx * bodyW * (two ? 0.22 : 0.34), legH + (two ? bodyD * 0.1 : bodyD * 0.15), sz * bodyL * 0.36);
-      const leg = box(THREE, legW, legH + (two ? bodyD * 0.1 : bodyD * 0.15), legW, f.legs || coat);
-      leg.position.y = -(legH + (two ? bodyD * 0.1 : bodyD * 0.15)) / 2;
-      hip.add(leg);
+      hip.position.set(sx * bodyW * (two ? 0.22 : 0.34), drop, sz * bodyL * 0.36);
+      const hind = sz < 0, joint = two ? V(0, -drop * 0.5, -legW * 1.5) : hind ? V(0, -drop * 0.52, -drop * 0.13) : V(0, -drop * 0.5, drop * 0.03);
+      const foot = V(0, -drop + legW * 0.4, two ? 0 : hind ? -drop * 0.03 : 0);
+      if (!two) { const th = part(Math.min(bodyW * 0.42, legW * (hind ? 2.4 : 2.0)), bodyD * (hind ? 0.8 : 0.7), Math.min(bodyL * 0.3, legW * (hind ? 3.2 : 2.6)), coat); th.position.set(0, bodyD * 0.05, 0); hip.add(th); }
+      hip.add(limb(V(0, -drop * 0.1, 0), joint, legW * (two ? 0.5 : 0.95), legW * (two ? 0.4 : 0.55), legHex, two ? null : undefined));
+      hip.add(limb(joint, foot, legW * (two ? 0.4 : 0.5), legW * (two ? 0.35 : 0.42), legHex, two ? null : undefined));
+      const ft = part(legW * (two ? 1.2 : 1.05), legW * 0.8, legW * (two ? 2.4 : 1.35), hoofed ? DARK : legHex, hoofed || two ? null : undefined);
+      ft.position.copy(foot).add(V(0, -legW * 0.05, legW * 0.25)); hip.add(ft);
       g.add(hip); legs.push(hip);
     }
     /* the neck rises from the front of the body; the head sits on its end */
@@ -100,60 +128,70 @@
     neck.position.set(0, bodyY + bodyD * 0.25, bodyL * 0.42);
     neck.rotation.x = -up;
     g.add(neck);
-    const nk = box(THREE, nT * 0.85, nT, nL + nT * 0.5, f.mane && f.plan !== 'goat' ? f.mane : coat);
-    nk.position.z = nL / 2; neck.add(nk);
+    const neckHex = f.mane && f.plan !== 'goat' ? f.mane : coat;
+    neck.add(limb(V(0, 0, -nT * 0.25), V(0, 0, nL), nT * 0.55, nT * 0.4, neckHex));
     const head = new THREE.Group();
     head.position.z = nL;
     head.rotation.x = up * 0.85;
     neck.add(head);
-    const hL = P.head[0] * L, hD = P.head[1] * Hh;
-    const hd = box(THREE, hD * 0.8, hD, hL, f.head || f.face || coat);
-    hd.position.z = hL * 0.35; head.add(hd);
-    if (P.snout) { const sn = cone(THREE, hD * 0.3, hL * 0.55, f.face || coat); sn.rotation.x = Math.PI / 2; sn.position.set(0, -hD * 0.15, hL * 0.35 + hL / 2 + hL * 0.2); head.add(sn); }
-    if (f.nose) { const sn = box(THREE, hD * 0.5, hD * 0.45, hL * 0.3, coat); sn.position.set(0, -hD * 0.15, hL * 0.95); head.add(sn); }
+    const hL = P.head[0] * L, hD = P.head[1] * Hh, face = f.head || f.face || coat;
+    const hd = part(hD * 0.8, hD, hL * 0.75, face); hd.position.z = hL * 0.2; head.add(hd);
+    const mz = part(hD * 0.55, hD * 0.62, hL * 0.6, face); mz.position.set(0, -hD * 0.12, hL * 0.62); head.add(mz);
+    if (P.snout) { head.add(limb(V(0, -hD * 0.1, hL * 0.55), V(0, -hD * 0.16, hL * 0.98), hD * 0.3, hD * 0.16, f.face || coat)); }
+    if (f.nose) { const sn = part(hD * 0.5, hD * 0.45, hL * 0.3, coat); sn.position.set(0, -hD * 0.15, hL * 0.95); head.add(sn); }
+    if (!P.beak && !f.beak) { const no = part(hD * 0.3, hD * 0.22, hD * 0.15, DARK, null); no.position.set(0, -hD * 0.16, P.snout ? hL * 1.08 : hL * 0.92); head.add(no); }
+    for (const sx of [-1, 1]) { const e = part(hD * 0.13, hD * 0.13, hD * 0.13, '#120C08', BF ? 'eye' : undefined); e.position.set(sx * hD * 0.36, hD * 0.12, hL * 0.32); head.add(e); }
     if (P.beak || f.beak) {
-      const bL = (P.beak ? P.beak[0] : 0.1) * L, bT = (P.beak ? P.beak[1] : 0.04) * Hh;
-      const bk = cone(THREE, bT, bL, f.beak || '#8C7A66'); bk.rotation.x = Math.PI / 2 + (f.curved ? 0.5 : 0); bk.position.set(0, f.curved ? -bL * 0.2 : 0, hL * 0.35 + hL / 2 + bL / 2); head.add(bk);
+      const bL = (P.beak ? P.beak[0] : 0.1) * L, bT = (P.beak ? P.beak[1] : 0.04) * Hh, bend = f.curved ? 0.5 : 0;
+      const at = V(0, 0, hL * 0.55), tip = V(0, -Math.sin(bend) * bL, hL * 0.55 + Math.cos(bend) * bL);
+      head.add(limb(at, tip, bT, bT * 0.2, f.beak || '#8C7A66', 'horn'));
     }
     if (P.ears) {
       const eW = P.ears[1] * Hh * (f.bigEars ? 1.8 : 1);
       const len = f.ears ? f.ears * s : P.ears[0] * L * (f.bigEars ? 2.4 : 1);
-      for (const sx of [-1, 1]) { const e = box(THREE, eW, len, eW * 0.4, coat); e.position.set(sx * hD * 0.3, hD * 0.45 + len / 2, hL * 0.1); e.rotation.z = -sx * (f.plan === 'hare' ? 0.12 : 0.45); head.add(e); if (f.tufts) { const tf = box(THREE, eW * 0.3, len * 0.5, eW * 0.3, '#1A1714'); tf.position.set(sx * hD * 0.3 + sx * len * 0.2, hD * 0.45 + len * 1.1, hL * 0.1); head.add(tf); } }
+      for (const sx of [-1, 1]) {
+        const e = part(eW, len, eW * 0.45, coat); e.position.set(sx * hD * 0.3, hD * 0.45 + len / 2, hL * 0.05); e.rotation.z = -sx * (f.plan === 'hare' ? 0.12 : 0.45); head.add(e);
+        if (f.tufts) { const tf = part(eW * 0.3, len * 0.5, eW * 0.3, '#1A1714'); tf.position.set(sx * hD * 0.3 + sx * len * 0.2, hD * 0.45 + len * 1.1, hL * 0.05); head.add(tf); }
+      }
     }
     /* antlers on a deer that is a stag and not a calf; horns on every adult that has them */
     if (f.antlers && male && !young) {
       const [beam, tines] = kit.antlers[f.antlers], bl = beam * L, r = Math.max(0.01, L * 0.012);
       for (const sx of [-1, 1]) {
-        const a = new THREE.Group(); a.position.set(sx * hD * 0.22, hD * 0.5, hL * 0.05); a.rotation.z = -sx * 0.45; a.rotation.x = -0.35; head.add(a);
-        const b = rod(THREE, r, bl, '#A8977A'); b.position.y = bl / 2; a.add(b);
-        for (let k = 1; k <= tines; k++) { const tl = bl * (f.antlers === 'palmate' ? 0.35 : 0.3); const tn = rod(THREE, r * 0.8, tl, '#A8977A'); tn.position.set(0, (bl * k) / (tines + 1), tl * 0.35); tn.rotation.x = 0.9; a.add(tn); }
-        if (f.antlers === 'palmate') { const pl = box(THREE, 0.02, bl * 0.4, bl * 0.35, '#A8977A'); pl.position.set(0, bl * 0.85, bl * 0.08); a.add(pl); }
+        const a = new THREE.Group(); a.position.set(sx * hD * 0.22, hD * 0.5, hL * 0.0); a.rotation.z = -sx * 0.45; a.rotation.x = -0.35; head.add(a);
+        const bend = sx * bl * 0.12;
+        a.add(BF ? BF.tube(THREE, [V(0, 0, 0), V(bend * 0.6, bl * 0.4, -bl * 0.05), V(bend, bl * 0.75, 0), V(bend * 0.7, bl, bl * 0.08)], r * 1.3, r * 0.6, HORN, 'horn') : limb(V(0, 0, 0), V(0, bl, 0), r, r * 0.7, HORN));
+        for (let k = 1; k <= tines; k++) {
+          const tl = bl * (f.antlers === 'palmate' ? 0.35 : 0.3), y0 = (bl * k) / (tines + 1), x0 = bend * (y0 / bl);
+          a.add(limb(V(x0, y0, 0), V(x0, y0 + Math.cos(0.9) * tl, Math.sin(0.9) * tl), r * 0.85, r * 0.4, HORN, 'horn'));
+        }
+        if (f.antlers === 'palmate') { const pl = part(0.02, bl * 0.4, bl * 0.35, HORN, 'horn'); pl.position.set(bend * 0.8, bl * 0.85, bl * 0.08); a.add(pl); }
       }
     }
     if (f.horns && !young) {
       const [hl, turn] = kit.horns[f.horns], len = hl * L, r = Math.max(0.012, L * 0.02);
       for (const sx of [-1, 1]) {
         if (f.horns === 'curl') {
-          const tor = new THREE.Mesh(new THREE.TorusGeometry(len / (2 * Math.PI * turn) * 1.6, r, 4, 10, Math.PI * 2 * turn), mat(THREE, '#B8A68A'));
-          tor.position.set(sx * hD * 0.5, hD * 0.25, 0); tor.rotation.y = Math.PI / 2; head.add(tor);
+          const tor = new THREE.Mesh(new THREE.TorusGeometry(len / (2 * Math.PI * turn) * 1.6, r, BF ? 10 : 4, BF ? 28 : 10, Math.PI * 2 * turn), BF ? BF.mat(THREE, '#B8A68A', 'horn') : mat(THREE, '#B8A68A'));
+          tor.castShadow = true; tor.position.set(sx * hD * 0.5, hD * 0.25, 0); tor.rotation.y = Math.PI / 2; head.add(tor);
         } else {
-          const h = new THREE.Group(); h.position.set(sx * hD * 0.2, hD * 0.5, hL * 0.05); head.add(h);
-          const segs = 4;
-          let at = new THREE.Vector3(), dir = new THREE.Euler(f.horns === 'lyre' ? -0.2 : -0.9, 0, -sx * (f.horns === 'lyre' ? 0.25 : 0.12));
+          const h = new THREE.Group(); h.position.set(sx * hD * 0.2, hD * 0.5, hL * 0.0); head.add(h);
+          const segs = 4, pts = [V(0, 0, 0)];
+          let at = V(0, 0, 0), dir = new THREE.Euler(f.horns === 'lyre' ? -0.2 : -0.9, 0, -sx * (f.horns === 'lyre' ? 0.25 : 0.12));
           for (let k = 0; k < segs; k++) {
-            const sl = len / segs, sg = rod(THREE, r * (1 - k / (segs + 1)), sl, '#6E6152');
-            const o = new THREE.Group(); o.position.copy(at); o.rotation.copy(dir); sg.position.y = sl / 2; o.add(sg); h.add(o);
-            const step = new THREE.Vector3(0, sl, 0).applyEuler(dir); at = at.clone().add(step);
+            at = at.clone().add(V(0, len / segs, 0).applyEuler(dir)); pts.push(at);
             dir = new THREE.Euler(dir.x - turn * (f.horns === 'hook' ? 1.6 : 0.5), 0, dir.z + (f.horns === 'lyre' ? sx * 0.18 : 0));
           }
+          if (BF) h.add(BF.tube(THREE, pts, r, r * 0.25, '#6E6152', 'horn'));
+          else for (let k = 0; k < segs; k++) h.add(limb(pts[k], pts[k + 1], r * (1 - k / (segs + 1)), r * (1 - (k + 1) / (segs + 1)), '#6E6152'));
         }
       }
     }
     /* the tail, hung at the back */
     const tl = (f.tail || P.tail[0]) * L, tt = P.tail[1] * Hh;
     const tail = new THREE.Group(); tail.position.set(0, bodyY + bodyD * 0.2, -bodyL / 2); tail.rotation.x = two ? 0.15 : -(f.plan === 'canid' || f.plan === 'cat' ? 0.55 : f.plan === 'hare' || f.plan === 'deer' || f.plan === 'goat' ? -0.3 : 0.9);   /* hung down; a scut or a deer's flag held up */ g.add(tail);
-    const tb = box(THREE, tt, tt, tl, coat); tb.position.z = -tl / 2; tail.add(tb);
-    if (f.rings || f.plan === 'canid') { const tip = box(THREE, tt * 1.05, tt * 1.05, tl * 0.2, f.rings ? '#2A2622' : f.belly || coat); tip.position.z = -tl * 0.95; tail.add(tip); }
+    const tb = part(tt, tt, tl, coat); tb.position.z = -tl / 2; tail.add(tb);
+    if (f.rings || f.plan === 'canid') { const tip = part(tt * 1.05, tt * 1.05, tl * 0.25, f.rings ? '#2A2622' : f.belly || coat); tip.position.z = -tl * 0.92; tail.add(tip); }
     g.userData.animal = { legs, neck, head, tail, up, L, Hh, legH };
     return g;
   }

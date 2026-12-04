@@ -353,6 +353,52 @@
         }
       };
     },
+    /*
+     * ---- BODIES. The patterns below dress the animals and people of the 3D
+     * world (data/components.json bodySurfaces, through docs/js/bodyform.js):
+     * no pen line at all, because a body is shaded by the light, not drawn.
+     */
+    /* Fur: hairs lying along v, finer across than along, gathered in locks. */
+    fur(spec, px) {
+      const n = fit(spec.tileM, spec.hair), m = Math.max(1, Math.round(n / 6));
+      return {
+        alt: null,
+        at(u, v) {
+          const s = 0.6 * vnoise(u, v, n, m, 211) + 0.4 * vnoise(u, v, n * 2, m * 2, 223), lock = fbm(u, v, 4, 227, 3);
+          return [0.76 + 0.34 * s + 0.2 * (lock - 0.5), 0, 0.75 * s + 0.25 * lock, 0];
+        }
+      };
+    },
+    /* Feathers: rows of rounded tips, each lying over the one below. */
+    feathers(spec, px) {
+      const T = spec.tileM, rows = fit(T, spec.course, true), cols = fit(T, spec.length);
+      return {
+        alt: null,
+        at(u, v) {
+          const y = v * rows, r = Math.floor(y), fy = y - r, x = u * cols + (r % 2) * 0.5, fx = x - Math.floor(x), c = mod(Math.floor(x), cols);
+          const edge = Math.pow(2 * fx - 1, 2), vane = vnoise(u, v, cols * 8, rows, 233);
+          return [0.72 + 0.28 * fy - 0.16 * edge + 0.12 * (ih(c, r, 231) - 0.5) + 0.1 * (vane - 0.5), 0, fy * (1 - 0.5 * edge), 0];
+        }
+      };
+    },
+    /* Leather: a pebbled grain, worn paler on the high spots. */
+    leather(spec, px) {
+      const n = fit(spec.tileM, spec.grain);
+      return {
+        alt: null,
+        at(u, v) {
+          const [d1] = worley(u, v, n, 241), w = clamp(d1 * 1.6, 0, 1), c = fbm(u, v, 3, 243, 3);
+          return [0.8 + 0.22 * c + 0.1 * w, 0, 0.4 + 0.6 * w, 0];
+        }
+      };
+    },
+    /* Skin: an even tone, a little warmer and cooler in patches, finely pored. */
+    skin(spec, px) {
+      return {
+        alt: null,
+        at(u, v) { const p = vnoise(u, v, 96, 96, 253); return [0.93 + 0.12 * (fbm(u, v, 3, 251, 3) - 0.5) + 0.03 * p, 0, 0.5 + 0.2 * p, 0]; }
+      };
+    },
     /* Woven cloth: over one, under one. */
     weave(spec, px) {
       const n = Math.max(8, Math.round(px / 6));

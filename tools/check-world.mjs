@@ -130,6 +130,20 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   }
   check('far off, every surface averages to within 24/255 of its own wash', far.length === 0, far.join(', '));
 }
+{ // the animals' and people's bodies (docs/js/bodyform.js): each surface draws, carries no pen, and far off is its own grey, which a part's colour tints
+  const bs = D.raw.components.bodySurfaces, entries = Object.entries(bs).filter(([k, v]) => k[0] !== '$' && v && v.pattern);
+  check('every body surface names a pattern surfaces.js draws and says how often it repeats', entries.every(([, v]) => S.PATTERNS.includes(v.pattern) && Array.isArray(v.repeat) && v.repeat.length === 2));
+  check('every detail level says how round a body is', Object.keys(D.raw.components.buildingModel.detail.levels).every((l) => Array.isArray(bs.segments[l]) && bs.segments[l].length === 2));
+  check('every detail level says how fine the sun\'s shadow is', Object.values(D.raw.components.buildingModel.detail.levels).every((l) => Number.isInteger(l.shadowPx)));
+  const far = [], GREY = '#B4B4B4';
+  for (const [k, v] of entries) {
+    const out = S.draw(v, GREY, 64, { hatch: false }), sum = [0, 0, 0];
+    for (let i = 0; i < out.colour.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += out.colour[i + c];
+    const off = Math.max(...sum.map((x) => Math.abs(x / (out.colour.length / 4) - 0xB4)));
+    if (off > 24) far.push(`${k} ${Math.round(off)}`);
+  }
+  check('far off, every body surface averages to within 24/255 of the grey it is drawn in', far.length === 0, far.join(', '));
+}
 { // the ground's surfaces, and the road's track: each draws, and far off is still the wash it is laid over
   const g = D.raw.ground, terrains = D.raw.terrain.terrains, road = D.raw.components.world.road;
   for (const f of ['docs/js/ground.js']) new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, f), 'utf8')} }`).call(shim, shim, undefined);

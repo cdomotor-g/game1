@@ -21038,25 +21038,28 @@ window.GAME_DATA = {
         }
       },
       "detail": {
-        "$comment": "How much the screen draws, so a slow machine is never punished for the textures. `px` is how many texels a texture is across (its memory is px x px x 4 bytes, twice with relief); `relief` lays a bump from the same drawing so mortar and joints catch the sun; `pixelRatio` caps how many screen pixels a CSS pixel gets, the biggest cost of all on a phone; `anisotropy` keeps a wall seen edge-on sharp. Distance fading is the textures' own mipmaps: far off, a brick wall averages to its own wash, so the detail costs nothing where it cannot be seen. `auto` starts at `startAt` and steps down one level whenever the frames, averaged over `windowS` seconds once `warmS` have passed, take longer than `slowFrameMs`; it never steps up on its own. The reader can pick a level, and the pick is kept in their browser.",
+        "$comment": "How much the screen draws, so a slow machine is never punished for the textures. `px` is how many texels a texture is across (its memory is px x px x 4 bytes, twice with relief); `relief` lays a bump from the same drawing so mortar and joints catch the sun; `pixelRatio` caps how many screen pixels a CSS pixel gets, the biggest cost of all on a phone; `anisotropy` keeps a wall seen edge-on sharp. Distance fading is the textures' own mipmaps: far off, a brick wall averages to its own wash, so the detail costs nothing where it cannot be seen. `auto` starts at `startAt` and steps down one level whenever the frames, averaged over `windowS` seconds once `warmS` have passed, take longer than `slowFrameMs`; it never steps up on its own. The reader can pick a level, and the pick is kept in their browser. `shadowPx` is how fine the sun's shadow is round you (0: none), for the animals, the people and the buildings (world.shadows).",
         "levels": {
           "low": {
             "px": 128,
             "relief": false,
             "pixelRatio": 1,
-            "anisotropy": 1
+            "anisotropy": 1,
+            "shadowPx": 0
           },
           "normal": {
             "px": 256,
             "relief": true,
             "pixelRatio": 1.5,
-            "anisotropy": 4
+            "anisotropy": 4,
+            "shadowPx": 1024
           },
           "high": {
             "px": 512,
             "relief": true,
             "pixelRatio": 2,
-            "anisotropy": 8
+            "anisotropy": 8,
+            "shadowPx": 2048
           }
         },
         "reliefScale": 0.035,
@@ -21183,7 +21186,7 @@ window.GAME_DATA = {
       }
     },
     "animalModel": {
-      "$comment": "How a wild animal is DRAWN in the 3D world (docs/js/wildlife.js): a body plan per kind of animal, every number a fraction of the species' own length or shoulder height (data/wildlife.json form), so no animal is named here and no size is typed for one. The parts are low boxes, cones and spheres in the species' coat, belly and marks; a plan says where they go. Nothing here is a rule.",
+      "$comment": "How a wild animal is DRAWN in the 3D world (docs/js/wildlife.js): a body plan per kind of animal, every number a fraction of the species' own length or shoulder height (data/wildlife.json form), so no animal is named here and no size is typed for one. The parts are rounded and lit - a chest, a barrel and a haunch, legs that bend at the knee and the hock, a head with eyes and a nose - in fur or feathers in the species' coat, belly and marks (bodySurfaces, docs/js/bodyform.js); a plan says where they go. Nothing here is a rule.",
       "plans": {
         "deer": {
           "body": [
@@ -21605,7 +21608,7 @@ window.GAME_DATA = {
       "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
     },
     "personModel": {
-      "$comment": "How a PERSON is drawn in the 3D world (docs/js/townlife.js): your workers, your trader and the other players, built the way an animal is (animalModel) - low boxes and cones, every size a fraction of the person's own height, so no person is named here and no size is typed for one. A people's body (its height, build, skin, hair, and whether it is bearded, pointed-eared or tusked) is data on the people (data/peoples.json form); their clothes are their people's own wash (docs/art/palette.json peoples), so a town's workers are its player's colour. Nothing here is a rule: a figure only shows what the table already decided.",
+      "$comment": "How a PERSON is drawn in the 3D world (docs/js/townlife.js): your workers, your trader and the other players, built the way an animal is (animalModel) - rounded, lit parts in cloth, leather and skin (bodySurfaces, docs/js/bodyform.js), every size a fraction of the person's own height, so no person is named here and no size is typed for one. A people's body (its height, build, skin, hair, and whether it is bearded, pointed-eared or tusked) is data on the people (data/peoples.json form); their clothes are their people's own wash (docs/art/palette.json peoples), so a town's workers are its player's colour. Nothing here is a rule: a figure only shows what the table already decided.",
       "plan": {
         "legs": 0.46,
         "hips": 0.07,
@@ -21742,6 +21745,76 @@ window.GAME_DATA = {
       },
       "$moodNote": "An idle worker (hours left, nothing to do) wanders slowly near the town hall; a worker in a town with unrest above none, or short of tonight's food, stands slumped slumpDeg with arms folded and does not wander; at the riot line (rules.json population.starvation.unrestToRiot) they shake a fist."
     },
+    "bodySurfaces": {
+      "$comment": "The texture on an animal's or a person's body in the 3D world, ON SCREEN ONLY, drawn in the page by docs/js/surfaces.js (nothing is downloaded) and laid on by docs/js/bodyform.js, the one kit the animals (docs/js/wildlife.js) and the people (docs/js/townlife.js) are both made from. A body is shaded by the sun and casts a shadow, so its surfaces carry no pen line: fur is hairs lying in locks, feathers rows of rounded tips, leather a pebbled grain, skin an even tone, cloth a weave. Each is a pattern from the closed list in surfaces.js; tileM is one repeat in metres, and hair, course, length and grain the size of one hair, feather or pebble in it; repeat is how many times it goes round a part and along it. Far off every one averages to its own colour, which tools/check-world.mjs checks. No animal and no person is named here.",
+      "fur": {
+        "pattern": "fur",
+        "tileM": 0.4,
+        "hair": 0.01,
+        "repeat": [
+          6,
+          3
+        ]
+      },
+      "feathers": {
+        "pattern": "feathers",
+        "tileM": 0.24,
+        "course": 0.03,
+        "length": 0.03,
+        "repeat": [
+          5,
+          3
+        ]
+      },
+      "leather": {
+        "pattern": "leather",
+        "tileM": 0.2,
+        "grain": 0.012,
+        "repeat": [
+          3,
+          2
+        ]
+      },
+      "skin": {
+        "pattern": "skin",
+        "tileM": 0.2,
+        "repeat": [
+          2,
+          1
+        ]
+      },
+      "cloth": {
+        "pattern": "weave",
+        "tileM": 0.12,
+        "repeat": [
+          8,
+          4
+        ]
+      },
+      "horn": {
+        "pattern": "skin",
+        "tileM": 0.2,
+        "repeat": [
+          2,
+          4
+        ]
+      },
+      "segments": {
+        "low": [
+          10,
+          7
+        ],
+        "normal": [
+          16,
+          11
+        ],
+        "high": [
+          24,
+          16
+        ]
+      },
+      "$segmentsNote": "How round a body is: the slices round and the rings along a rounded part at each detail level (buildingModel.detail). The part's size is the same at every level; only how smooth it is changes."
+    },
     "townLife": {
       "$comment": "How the town's own stock, its building sites, its crops, the dice and the small marks a move leaves are DRAWN in the 3D world (docs/js/townlife.js). Every count comes off the table (a town's stock, a site's points and need, a crop's rounds); nothing here is a rule or a count.",
       "piles": {
@@ -21831,6 +21904,12 @@ window.GAME_DATA = {
       "eyeHeight": 1.7,
       "walkSpeed": 9,
       "reach": 9,
+      "shadows": {
+        "radiusM": 30,
+        "bias": -0.0006,
+        "normalBias": 0.02,
+        "$note": "The sun casts shadows in a square radiusM either side of you, which follows you as you walk; how fine they are is the detail level's shadowPx (buildingModel.detail). Animals, people and buildings cast them; the ground and the buildings take them."
+      },
       "walkRadii": 2.7,
       "$walkRadiiNote": "How far from the middle of your hex you may walk, in hex radii: as far as the hexes beside yours. It is also the ground a town ranges over for its game (data/wildlife.json count).",
       "cutout": {
