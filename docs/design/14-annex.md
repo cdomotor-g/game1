@@ -1682,3 +1682,92 @@ They had asked first. The framework-knitters petitioned Parliament for their old
 The answer was the Frame Breaking Act of 1812, which made breaking a stocking frame a hanging offence. Byron spoke against it in his maiden speech in the Lords on 27 February 1812 and asked whether there was not blood enough upon the penal code; the bill passed. Some twelve thousand troops went into the disturbed districts, more than Wellington had taken to the Peninsula four years earlier. At York in January 1813 seventeen men were hanged and others transported, and it stopped.
 
 The name is a folk one: Ned Ludd, an apprentice supposed to have smashed two frames at Anstey around 1779, who probably never existed. The letters came signed General Ludd and dated from Sherwood Forest, which is a joke with a point on it. The modern sense of the word - somebody against new technology on principle - is very nearly the reverse of what the men who wore the name said they wanted, and that reversal is why this card is aimed by unrest and not by how mechanised anybody is.
+
+## The Commonplace Book
+
+What the things in this game teach, each written three ways: *See it*, a sentence a
+child can follow; *Name it*, as a school would call it; and *Go deeper*, with the
+people who found it out and where it can be checked. Nothing here is a rule, and
+nothing in the game asks a question about it. A story that is famous but not true is
+marked as a legend, and says which part.
+
+### Living things
+
+**Bees for the orchard** - the Apiary (building).
+
+*See it.* A bee visiting flowers for nectar carries pollen from one flower to the next, and a flower that gets pollen can grow into a fruit.
+
+*Name it.* Pollination: animals moving pollen between flowers, which most fruit and seed crops depend on.
+
+*Go deeper.* Of 115 leading food crops studied worldwide, 87 give more fruit or seed when animals pollinate them, though the great grains (wheat, rice and maize) are pollinated by the wind and do not need them. Beekeepers set hives in orchards long before anyone could say why it helped; Christian Konrad Sprengel's book of 1793 showed how flowers are built to be visited by insects.
+
+*Found out by* Christian Konrad Sprengel, Berlin, 1793; Alexandra-Maria Klein and others, 2007. *Source:* Klein, A.-M. and others (2007), 'Importance of pollinators in changing landscapes for world crops', Proceedings of the Royal Society B 274: 303-313, doi:10.1098/rspb.2006.3721.
+
+**Bad air: the right cure for the wrong reason** - the Marsh Ague (event card).
+
+*See it.* People living near marshes kept falling ill with fever. They blamed the bad-smelling air, drained the marshes, and the fever went away.
+
+*Name it.* A theory can give the right answer for the wrong reason: draining a marsh worked because it took away the water mosquitoes breed in, not the bad air.
+
+*Go deeper.* Malaria is Italian for 'bad air' (mala aria), and in English it was long called the ague or marsh fever. Alphonse Laveran saw the parasite in a patient's blood in 1880, and Ronald Ross showed in 1897 and 1898 that mosquitoes carry it, for which he was given the Nobel Prize in 1902. The old cure kept working; only the reason for it changed.
+
+*Found out by* Alphonse Laveran, Algeria, 1880; Ronald Ross, India, 1897-1898. *Source:* The Nobel Prize in Physiology or Medicine 1902, Ronald Ross, https://www.nobelprize.org/prizes/medicine/1902/ross/facts/; Reiter, P. (2000), 'From Shakespeare to Defoe: malaria in England in the Little Ice Age', Emerging Infectious Diseases 6(1): 1-11.
+
+### Numbers and chance
+
+**Shapes that save wall** - the Palisade (building).
+
+*See it.* Walls cost work. A round town gets the most room inside for each length of wall, and a six-sided one comes close while still fitting snugly against its neighbours.
+
+*Name it.* Area and perimeter: the same length of wall can hold different amounts of ground, depending on the shape.
+
+*Go deeper.* Pappus of Alexandria wrote, about AD 300, that bees build in hexagons to hold the most honey for the least wax. In 1999 Thomas Hales proved it: no way of dividing a flat surface into pieces of equal area uses less wall than hexagons do. The founding story of Carthage says Queen Dido was offered as much land as an oxhide would cover, and cut the hide into one thin strip to ring a whole hill. *Legend:* Dido's oxhide is a legend, told in Virgil's Aeneid. The honeycomb proof is real.
+
+*Found out by* Pappus of Alexandria, about AD 300; Thomas Hales, 1999. *Source:* Hales, T. C. (2001), 'The Honeycomb Conjecture', Discrete and Computational Geometry 25: 1-22, arXiv:math/9906042; Virgil, Aeneid, book 1.
+
+### People and power
+
+**The frame-breakers** - the The Frame-Breakers (event card).
+
+*See it.* When new machines could do weavers' work faster, some weavers lost their pay, and a few of them broke the machines at night.
+
+*Name it.* Technological change: a new machine can make some people richer and put others out of work, and both can be true at once.
+
+*Go deeper.* The Luddites were English cloth workers who smashed knitting frames and cloth-finishing machines between 1811 and 1816, signing their threatening letters in the name of 'General Ludd'. In 1812 Parliament made breaking a frame punishable by death. They were protesting about pay and working conditions as much as about machines. *Legend:* The frame-breaking is history. Ned Ludd, the weaver they named themselves after, is a legend and probably never lived.
+
+*Found out by* Cloth workers of Nottinghamshire, Yorkshire and Lancashire, 1811-1816. *Source:* Encyclopaedia Britannica, 'Luddite', https://www.britannica.com/event/Luddite.
+
+### Words, stories and art
+
+**Words with a past: al-** - the Alchemist (building).
+
+*See it.* Alchemist, alembic (the alchemist's still) and alcohol all begin with al-, which is Arabic for 'the'.
+
+*Name it.* Etymology: words carry their history. These three came into English from Arabic, through the Latin of the scholars who translated Arabic books.
+
+*Go deeper.* Alembic is the Arabic al-inbiq, which came from the Greek ambix, a cup. Alcohol is al-kuhl, the fine black powder used as eyeliner; it came to mean any essence made fine by distilling, and then the spirit distilled from wine. Alchemy is al-kimiya, and when it became a science it dropped the al- and became chemistry.
+
+*Found out by* Arabic-writing alchemists, and the Latin translators of the 1100s who carried their books into Europe. *Source:* Harper, D., Online Etymology Dictionary, entries 'alcohol', 'alembic' and 'alchemy', https://www.etymonline.com/.
+
+**The ant and the grasshopper** - the Granary (building).
+
+*See it.* All summer the ant stored grain while the grasshopper sang. When winter came, the ant had food and the grasshopper had none.
+
+*Name it.* A fable: a short story, often about animals, that ends in a lesson. This one's moral is to prepare in good times for bad.
+
+*Go deeper.* The fable is one of Aesop's, number 373 in Ben Edwin Perry's list of them. Jean de La Fontaine retold it in French in 1668 as the cicada and the ant, and readers have argued ever since over whether the ant is wise or only mean. *Legend:* Aesop himself is half legend: Herodotus names him as an enslaved storyteller on Samos, but nobody knows how many of the fables are his.
+
+*Found out by* Aesop's fables, Greece, from the 500s BC; Jean de La Fontaine, France, 1668. *Source:* Perry, B. E. (1952), Aesopica, no. 373; Herodotus, Histories 2.134.
+
+### By thing
+
+| Thing | Lesson | Subject | Curriculum outcomes |
+| --- | --- | --- | --- |
+| Alchemist (building) | Words with a past: al- | Words, stories and art | AC9E5LY09, AC9E6LY09, AC9E7LY08 |
+| Apiary (building) | Bees for the orchard | Living things | AC9S3U01, AC9S4U01 |
+| Granary (building) | The ant and the grasshopper | Words, stories and art | AC9E3LE01, AC9E4LE01 |
+| Marsh Ague (event card) | Bad air: the right cure for the wrong reason | Living things | AC9S5H01, AC9S7H01, AC9S8H01 |
+| Palisade (building) | Shapes that save wall | Numbers and chance | AC9M4M02, AC9M5M02, AC9M6SP03 |
+| The Frame-Breakers (event card) | The frame-breakers | People and power | AC9HS2K02, AC9HH9K13, AC9HH9K16 |
+
+The curriculum codes are Australian Curriculum v9.0 (F-10), ACARA curriculum workbook, https://www.australiancurriculum.edu.au/ (CC BY 4.0, © ACARA 2010 to present).

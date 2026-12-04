@@ -313,6 +313,13 @@ window.GAME_DATA = {
         "summary": "Which set a thing arrived with. An `expansion` tag on a character, monster, building, vehicle, modification, tool, item, spell, quest or event files it under that expansion's own annex of the printed book; untagged is the base game; `campaign` (campaigns.json) does the same job for a campaign's cast. Empty until the first expansion exists."
       },
       {
+        "key": "lessons",
+        "file": "lessons.json",
+        "collection": "lessons",
+        "idField": "id",
+        "summary": "The Commonplace Book (P-41): one record per lesson, each attached to one thing in the game, written three ways (See it, Name it, Go deeper) with its source, an honest legend flag, and the school curriculum outcomes it touches, by framework. Nothing in it is a rule; Annex I prints it."
+      },
+      {
         "key": "graph",
         "file": "graph.json",
         "collection": "nodes",
@@ -935,6 +942,51 @@ window.GAME_DATA = {
           "from": "flora",
           "path": "species[].kind",
           "to": "flora.kinds"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].subject",
+          "to": "lessons.subjects"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].outcomes[].framework",
+          "to": "lessons.frameworks"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.building",
+          "to": "buildings"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.event",
+          "to": "events"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.tool",
+          "to": "tools"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.commodity",
+          "to": "commodities"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.recipe",
+          "to": "recipes"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.monster",
+          "to": "monsters"
+        },
+        {
+          "from": "lessons",
+          "path": "lessons[].at.chapter",
+          "to": "campaigns.cards"
         }
       ]
     }
@@ -32251,6 +32303,232 @@ window.GAME_DATA = {
     "$comment": "The EXPANSION system: which things in the box arrived with which set.\n\nThe game is one box until it is not. A CAMPAIGN (data/campaigns.json) brings characters, monsters and a board with it and tags each of them with the campaign's id; an EXPANSION does the same for anything a later set adds to the base game - a new deck of monsters, a run of vehicles, a people. The tag is one field, `expansion`, on the record itself, resolved against the list here the way `campaign` resolves against campaigns.json, and it changes nothing about how the thing plays: an expansion's monster is dealt from the same deck as any other. What the tag decides is where the thing is FILED. The printed book (tools/build-book.mjs) catalogues the base game in one annex, each campaign in its own, and each expansion in its own, so a table that owns the box and not the expansion can print the book it owns - and the tag is how the book knows. The explorer reads the same field.\n\nThere are no expansions yet. The list is here so that the first one is a tag and an entry, not a rewrite: add it below, tag its records, and the annex appears. `plate` names a catalogue plate for its title page (a plate id under docs/art/renders/), `plateFormat` says which way that page is drawn, and `summary` is the paragraph that opens its annex.",
     "version": "0.1.0",
     "expansions": []
+  },
+  "lessons": {
+    "$comment": "The Commonplace Book (P-41, design note 18): one record per lesson, each attached to ONE thing in the game through `at` (exactly one key: building, event, tool, commodity, recipe or monster, resolved by manifest.json references.checks). The three readings are `see` (a sentence a child can follow), `term` (Name it: what a school would call it) and `deeper` (Go deeper: the history and the people). Every `deeper` has a `source`; a famous story that is not true is told as one, with `legend` true and `legendNote` saying which part is legend. Nothing here is a rule and nothing here is printed on a card face. `outcomes` ties a lesson to school curriculum outcomes, one framework at a time (`frameworks` below), so a learning record can say what a lesson covered: every code was checked against the framework's own published list when it was written. `idea` is the catalogue number in design note 18 (issues #98-#158).",
+    "version": 1,
+    "frameworks": [
+      {
+        "id": "ac9",
+        "name": "Australian Curriculum v9.0 (F-10)",
+        "usedIn": "Australia, including Queensland (QCAA teaches it for Prep to Year 10)",
+        "codeFormat": "^AC9[A-Z0-9]+$",
+        "source": "ACARA curriculum workbook, https://www.australiancurriculum.edu.au/ (CC BY 4.0, © ACARA 2010 to present)"
+      }
+    ],
+    "subjects": [
+      {
+        "id": "air-water-fire",
+        "name": "Air, water and fire",
+        "school": "Physics and chemistry"
+      },
+      {
+        "id": "living-things",
+        "name": "Living things",
+        "school": "Biology, medicine and ecology"
+      },
+      {
+        "id": "earth-sky",
+        "name": "Earth and sky",
+        "school": "Geography, astronomy and climate"
+      },
+      {
+        "id": "numbers-chance",
+        "name": "Numbers and chance",
+        "school": "Maths and probability"
+      },
+      {
+        "id": "how-we-know",
+        "name": "How we know",
+        "school": "Statistics, evidence and doubt"
+      },
+      {
+        "id": "money-markets",
+        "name": "Money and markets",
+        "school": "Economics and finance"
+      },
+      {
+        "id": "people-power",
+        "name": "People and power",
+        "school": "History, law, civics and philosophy"
+      },
+      {
+        "id": "words-stories-art",
+        "name": "Words, stories and art",
+        "school": "Language, literature, art, music and theatre"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "bees-for-the-orchard",
+        "name": "Bees for the orchard",
+        "idea": "L-15",
+        "at": {
+          "building": "apiary"
+        },
+        "subject": "living-things",
+        "see": "A bee visiting flowers for nectar carries pollen from one flower to the next, and a flower that gets pollen can grow into a fruit.",
+        "term": "Pollination: animals moving pollen between flowers, which most fruit and seed crops depend on.",
+        "deeper": "Of 115 leading food crops studied worldwide, 87 give more fruit or seed when animals pollinate them, though the great grains (wheat, rice and maize) are pollinated by the wind and do not need them. Beekeepers set hives in orchards long before anyone could say why it helped; Christian Konrad Sprengel's book of 1793 showed how flowers are built to be visited by insects.",
+        "credit": "Christian Konrad Sprengel, Berlin, 1793; Alexandra-Maria Klein and others, 2007",
+        "source": "Klein, A.-M. and others (2007), 'Importance of pollinators in changing landscapes for world crops', Proceedings of the Royal Society B 274: 303-313, doi:10.1098/rspb.2006.3721",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S3U01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S4U01"
+          }
+        ]
+      },
+      {
+        "id": "bad-air",
+        "name": "Bad air: the right cure for the wrong reason",
+        "idea": "L-12",
+        "at": {
+          "event": "marsh-ague"
+        },
+        "subject": "living-things",
+        "see": "People living near marshes kept falling ill with fever. They blamed the bad-smelling air, drained the marshes, and the fever went away.",
+        "term": "A theory can give the right answer for the wrong reason: draining a marsh worked because it took away the water mosquitoes breed in, not the bad air.",
+        "deeper": "Malaria is Italian for 'bad air' (mala aria), and in English it was long called the ague or marsh fever. Alphonse Laveran saw the parasite in a patient's blood in 1880, and Ronald Ross showed in 1897 and 1898 that mosquitoes carry it, for which he was given the Nobel Prize in 1902. The old cure kept working; only the reason for it changed.",
+        "credit": "Alphonse Laveran, Algeria, 1880; Ronald Ross, India, 1897-1898",
+        "source": "The Nobel Prize in Physiology or Medicine 1902, Ronald Ross, https://www.nobelprize.org/prizes/medicine/1902/ross/facts/; Reiter, P. (2000), 'From Shakespeare to Defoe: malaria in England in the Little Ice Age', Emerging Infectious Diseases 6(1): 1-11",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S5H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S7H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S8H01"
+          }
+        ]
+      },
+      {
+        "id": "the-frame-breakers",
+        "name": "The frame-breakers",
+        "idea": "L-52",
+        "at": {
+          "event": "frame-breakers"
+        },
+        "subject": "people-power",
+        "see": "When new machines could do weavers' work faster, some weavers lost their pay, and a few of them broke the machines at night.",
+        "term": "Technological change: a new machine can make some people richer and put others out of work, and both can be true at once.",
+        "deeper": "The Luddites were English cloth workers who smashed knitting frames and cloth-finishing machines between 1811 and 1816, signing their threatening letters in the name of 'General Ludd'. In 1812 Parliament made breaking a frame punishable by death. They were protesting about pay and working conditions as much as about machines.",
+        "credit": "Cloth workers of Nottinghamshire, Yorkshire and Lancashire, 1811-1816",
+        "source": "Encyclopaedia Britannica, 'Luddite', https://www.britannica.com/event/Luddite",
+        "legend": true,
+        "legendNote": "The frame-breaking is history. Ned Ludd, the weaver they named themselves after, is a legend and probably never lived.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS2K02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH9K13"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH9K16"
+          }
+        ]
+      },
+      {
+        "id": "shapes-that-save-wall",
+        "name": "Shapes that save wall",
+        "idea": "L-27",
+        "at": {
+          "building": "palisade"
+        },
+        "subject": "numbers-chance",
+        "see": "Walls cost work. A round town gets the most room inside for each length of wall, and a six-sided one comes close while still fitting snugly against its neighbours.",
+        "term": "Area and perimeter: the same length of wall can hold different amounts of ground, depending on the shape.",
+        "deeper": "Pappus of Alexandria wrote, about AD 300, that bees build in hexagons to hold the most honey for the least wax. In 1999 Thomas Hales proved it: no way of dividing a flat surface into pieces of equal area uses less wall than hexagons do. The founding story of Carthage says Queen Dido was offered as much land as an oxhide would cover, and cut the hide into one thin strip to ring a whole hill.",
+        "credit": "Pappus of Alexandria, about AD 300; Thomas Hales, 1999",
+        "source": "Hales, T. C. (2001), 'The Honeycomb Conjecture', Discrete and Computational Geometry 25: 1-22, arXiv:math/9906042; Virgil, Aeneid, book 1",
+        "legend": true,
+        "legendNote": "Dido's oxhide is a legend, told in Virgil's Aeneid. The honeycomb proof is real.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9M4M02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9M5M02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9M6SP03"
+          }
+        ]
+      },
+      {
+        "id": "words-with-a-past-al",
+        "name": "Words with a past: al-",
+        "idea": "L-55",
+        "at": {
+          "building": "alchemist"
+        },
+        "subject": "words-stories-art",
+        "see": "Alchemist, alembic (the alchemist's still) and alcohol all begin with al-, which is Arabic for 'the'.",
+        "term": "Etymology: words carry their history. These three came into English from Arabic, through the Latin of the scholars who translated Arabic books.",
+        "deeper": "Alembic is the Arabic al-inbiq, which came from the Greek ambix, a cup. Alcohol is al-kuhl, the fine black powder used as eyeliner; it came to mean any essence made fine by distilling, and then the spirit distilled from wine. Alchemy is al-kimiya, and when it became a science it dropped the al- and became chemistry.",
+        "credit": "Arabic-writing alchemists, and the Latin translators of the 1100s who carried their books into Europe",
+        "source": "Harper, D., Online Etymology Dictionary, entries 'alcohol', 'alembic' and 'alchemy', https://www.etymonline.com/",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9E5LY09"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E6LY09"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E7LY08"
+          }
+        ]
+      },
+      {
+        "id": "the-ant-and-the-grasshopper",
+        "name": "The ant and the grasshopper",
+        "idea": "L-56",
+        "at": {
+          "building": "granary"
+        },
+        "subject": "words-stories-art",
+        "see": "All summer the ant stored grain while the grasshopper sang. When winter came, the ant had food and the grasshopper had none.",
+        "term": "A fable: a short story, often about animals, that ends in a lesson. This one's moral is to prepare in good times for bad.",
+        "deeper": "The fable is one of Aesop's, number 373 in Ben Edwin Perry's list of them. Jean de La Fontaine retold it in French in 1668 as the cicada and the ant, and readers have argued ever since over whether the ant is wise or only mean.",
+        "credit": "Aesop's fables, Greece, from the 500s BC; Jean de La Fontaine, France, 1668",
+        "source": "Perry, B. E. (1952), Aesopica, no. 373; Herodotus, Histories 2.134",
+        "legend": true,
+        "legendNote": "Aesop himself is half legend: Herodotus names him as an enslaved storyteller on Samos, but nobody knows how many of the fables are his.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9E3LE01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E4LE01"
+          }
+        ]
+      }
+    ]
   },
   "graph": {
     "$comment": "The dependency graph: which collections are THINGS in the web of the game, as opposed to vocabularies that classify their own file. This file declares the NODES only. The arrows are never declared anywhere - docs/js/graph.js computes them from manifest.json references.checks, the same declarations tools/validate-data.mjs enforces, so the graph cannot drift from what the validator guarantees and redraws itself the moment the data moves. A node's id is the collection spec exactly as the checks name it: a dataset key, or dataset.subcollection for a collection that lives inside another file. 'name' is the legend label, singular, because it captions one dot. 'wash' is one of the five chromatic inks in docs/art/palette.json - the graph has no colours of its own - and kinds sharing an ink are a family on purpose: the land is verdigris, goods and folk are ochre, work and danger are oxide, structure and movement are slate, the arcane and the adventure are bruise. Within a family, docs/js/graph.js steps the ink toward soot or paper by declaration order, so the order of this list is meaningful. Drawn by the explorer's Graph tab live from the bundle, and by tools/build-graph.mjs into docs/art/graph/dependencies.svg for the printed rulebook.",

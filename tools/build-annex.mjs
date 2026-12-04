@@ -1242,6 +1242,67 @@ if (sourced.length) {
   }
 }
 
+/* The Commonplace Book (P-41): every lesson, by subject and then by thing. Read
+   from data/lessons.json and nowhere else; the thing's name is read off its own
+   record, so a renamed card renames its lesson's line here. */
+const lessons = read('lessons.json');
+if (lessons.lessons?.length) {
+  const thingOf = (at) => {
+    const [kind, id] = Object.entries(at)[0];
+    const pools = {
+      building: buildings.buildings, event: events.cards, tool: tools.tools,
+      commodity: commodities.commodities, recipe: read('recipes.json').recipes, monster: monsters.monsters,
+      chapter: campaigns.cards ?? [],
+    };
+    const rec = (pools[kind] ?? []).find((x) => x.id === id);
+    const label = { building: 'building', event: 'event card', tool: 'tool', commodity: 'good', recipe: 'job', monster: 'monster', chapter: 'chapter card' }[kind];
+    return { name: rec?.name ?? id, label };
+  };
+  say('## The Commonplace Book');
+  say();
+  say('What the things in this game teach, each written three ways: *See it*, a sentence a');
+  say('child can follow; *Name it*, as a school would call it; and *Go deeper*, with the');
+  say('people who found it out and where it can be checked. Nothing here is a rule, and');
+  say('nothing in the game asks a question about it. A story that is famous but not true is');
+  say('marked as a legend, and says which part.');
+  say();
+  for (const s of lessons.subjects) {
+    const here = lessons.lessons.filter((l) => l.subject === s.id);
+    if (!here.length) continue;
+    say(`### ${s.name}`);
+    say();
+    for (const l of here) {
+      const t = thingOf(l.at);
+      say(`**${l.name}** - the ${t.name} (${t.label}).`);
+      say();
+      say(`*See it.* ${l.see}`);
+      say();
+      say(`*Name it.* ${l.term}`);
+      say();
+      say(`*Go deeper.* ${l.deeper}${l.legend ? ` *Legend:* ${l.legendNote}` : ''}`);
+      say();
+      say(`*Found out by* ${l.credit}. *Source:* ${l.source}.`);
+      say();
+    }
+  }
+  say('### By thing');
+  say();
+  const fw = Object.fromEntries((lessons.frameworks ?? []).map((f) => [f.id, f.name]));
+  table(
+    ['Thing', 'Lesson', 'Subject', 'Curriculum outcomes'],
+    lessons.lessons
+      .map((l) => ({ l, t: thingOf(l.at) }))
+      .sort((a, b) => a.t.name.localeCompare(b.t.name))
+      .map(({ l, t }) => [
+        `${t.name} (${t.label})`, l.name,
+        lessons.subjects.find((s) => s.id === l.subject)?.name ?? l.subject,
+        (l.outcomes ?? []).map((o) => o.code).join(', '),
+      ])
+  );
+  say(`The curriculum codes are ${Object.values(fw).join('; ')}, ${lessons.frameworks.map((f) => f.source).join('; ')}.`);
+  say();
+}
+
 const out = lines.join('\n');
 if (checkOnly) {
   let current = '';

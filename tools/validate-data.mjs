@@ -1097,6 +1097,38 @@ for (const b of buildings) {
   }
 }
 
+// The Commonplace Book (P-41). A lesson is attached to exactly one thing (the
+// references.checks lines resolve which), is written three ways, has a source
+// for its Go deeper, says honestly whether it tells a legend, and ties itself
+// to curriculum outcomes only in a framework's own code shape. Whether a code
+// is REAL is checked against the framework's published list when it is written
+// and again by any learning record that receives it; here we refuse a typo.
+const lessonData = datasets.lessons;
+if (lessonData) {
+  const AT_KINDS = ['building', 'event', 'tool', 'commodity', 'recipe', 'monster', 'chapter'];
+  const shapes = new Map((lessonData.frameworks ?? []).map((f) => [f.id, new RegExp(f.codeFormat)]));
+  for (const l of lessonData.lessons ?? []) {
+    const where = `lessons: "${l.id}"`;
+    const at = Object.keys(l.at ?? {});
+    if (at.length !== 1) errors.push(`${where} must be attached to exactly one thing (at: one of ${AT_KINDS.join(', ')}), has ${at.length}`);
+    for (const k of at) if (!AT_KINDS.includes(k)) errors.push(`${where}: at.${k} is not a kind a lesson can attach to`);
+    for (const f of ['see', 'term', 'deeper', 'source', 'credit']) {
+      if (!String(l[f] ?? '').trim()) errors.push(`${where} has no ${f}`);
+    }
+    if (typeof l.legend !== 'boolean') errors.push(`${where}: legend must be true or false`);
+    if (l.legend && !String(l.legendNote ?? '').trim()) errors.push(`${where} tells a legend and has no legendNote saying which part`);
+    if (!l.legend && l.legendNote) errors.push(`${where} has a legendNote but legend is false`);
+    const seen = new Set();
+    for (const o of l.outcomes ?? []) {
+      const shape = shapes.get(o.framework);
+      if (shape && !shape.test(o.code ?? '')) errors.push(`${where}: "${o.code}" is not a ${o.framework} code`);
+      const key = `${o.framework}:${o.code}`;
+      if (seen.has(key)) errors.push(`${where} lists ${key} twice`);
+      seen.add(key);
+    }
+  }
+}
+
 /* --- 4. the building tiles ------------------------------------------------- */
 
 /**

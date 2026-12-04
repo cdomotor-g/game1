@@ -47,6 +47,7 @@
     { "key": "clock", "file": "clock.json", "collection": null, "idField": null, "summary": "How long a day lasts, as a setting and not a rule: the hourglass length and whether the day ends early when everybody has passed." },
     { "key": "campaigns", "file": "campaigns.json", "collection": "campaigns", "idField": "id", "summary": "The two ways to sit down at the table - free play and campaign - the campaigns themselves, and the CAMPAIGN deck: a storyline read in order rather than shuffled. The first is Homer's Odyssey. A campaign brings characters, monsters and a map with it, each a full citizen of its own deck and usable in free play; only the order is the campaign's." },
     { "key": "expansions", "file": "expansions.json", "collection": "expansions", "idField": "id", "summary": "Which set a thing arrived with. An `expansion` tag on a character, monster, building, vehicle, modification, tool, item, spell, quest or event files it under that expansion's own annex of the printed book; untagged is the base game; `campaign` (campaigns.json) does the same job for a campaign's cast. Empty until the first expansion exists." },
+    { "key": "lessons", "file": "lessons.json", "collection": "lessons", "idField": "id", "summary": "The Commonplace Book (P-41): one record per lesson, each attached to one thing in the game, written three ways (See it, Name it, Go deeper) with its source, an honest legend flag, and the school curriculum outcomes it touches, by framework. Nothing in it is a rule; Annex I prints it." },
     { "key": "graph", "file": "graph.json", "collection": "nodes", "idField": "id", "summary": "The dependency graph: which collections are things in the web of the game, and which ink each family washes in. Nodes only - the arrows are computed from references.checks below, never declared, so the graph cannot disagree with what the validator enforces. Drawn live by the explorer's Graph tab and into docs/art/graph/dependencies.svg by tools/build-graph.mjs for the printed rulebook." }
   ],
   "maps": {
@@ -179,7 +180,16 @@
       { "from": "sound", "path": "voices[].channel", "to": "sound.channels" },
       { "from": "flora", "path": "species[].zones[]", "to": "flora.zones" },
       { "from": "flora", "path": "species[].realms[]", "to": "flora.realms" },
-      { "from": "flora", "path": "species[].kind", "to": "flora.kinds" }
+      { "from": "flora", "path": "species[].kind", "to": "flora.kinds" },
+      { "from": "lessons", "path": "lessons[].subject", "to": "lessons.subjects" },
+      { "from": "lessons", "path": "lessons[].outcomes[].framework", "to": "lessons.frameworks" },
+      { "from": "lessons", "path": "lessons[].at.building", "to": "buildings" },
+      { "from": "lessons", "path": "lessons[].at.event", "to": "events" },
+      { "from": "lessons", "path": "lessons[].at.tool", "to": "tools" },
+      { "from": "lessons", "path": "lessons[].at.commodity", "to": "commodities" },
+      { "from": "lessons", "path": "lessons[].at.recipe", "to": "recipes" },
+      { "from": "lessons", "path": "lessons[].at.monster", "to": "monsters" },
+      { "from": "lessons", "path": "lessons[].at.chapter", "to": "campaigns.cards" }
     ]
   }
 }

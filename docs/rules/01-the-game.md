@@ -20,6 +20,8 @@ Three ideas run through every chapter that follows.
 - **Nothing on a card moves.** A card prints its maximums once, in the lettered strip across its top; everything that goes up and down is a token on a track of your player board, and the letters are the same in both places: H health, S strength, P pace, M mana, W wear. See [On the table](02-on-the-table.md).
 - **Blue is what you want and red is what stands in your way.** A market price and a battle are the same sum, two blue dice against two red, and a player who has rolled one has already learned the other. See [Trade and the market](09-trade-and-the-market.md) and [Monsters and battle](12-battle.md).
 
+Much of what is in this game is real: the winds, the trees and the animals of each country, the plagues, the way a price moves. **The Commonplace Book**, among the reference tables at the back of the Almanac, says what such things teach, three ways: *See it*, in a sentence a child can follow; *Name it*, as a school would call it; and *Go deeper*, with the people who found it out. Nothing in it is a rule, and nothing in the game asks you a question about it.
+
 ## Players
 
 {{fig:plate:character-chr-04,plate:character-chr-05,plate:character-chr-06,plate:character-chr-08|Four heroes from the character deck; each names a player on the map.}}
