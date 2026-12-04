@@ -815,6 +815,8 @@ Impact ★★☆☆☆ · size M (a solid session, 1–3% of a week) · stream *
 
 **Starts after:** Nothing.
 
+**Note** (2026-12-04): this needs no rules decision. The game has no calendar, and the 3D plants already take a season off the round as looks only (`components.json world.flora.seasons`, `Flora.seasonOf`), the same in both hemispheres. Real seasons means giving `seasonOf` the place's latitude: half a year on south of the equator, and the tropics' own seasons. Every place with ground today is in the north, so it shows only once 8.1 brings a southern one.
+
 ## 9. Reach and comfort
 
 Works on phones and tablets, for everyone, on any device, with games kept online. Epic: [#43](https://github.com/cdomotor-g/game1/issues/43).
