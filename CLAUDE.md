@@ -857,6 +857,16 @@ printer makes. A model's size is its tile's: never type a footprint. Change the
 parts, never add supports. `--proof` photographs them all. `docs/models/README.md`
 has the rules.
 
+**On screen a material has a surface, and it is drawn, never downloaded.**
+`docs/js/surfaces.js` draws brick, stone, boards, thatch, tiles and the rest
+in the page from `components.json buildingModel.surfaces` (a pattern from a
+closed list, and the size of one brick or board), wraps it round every face at
+its true size, and holds each texture's average to the material's wash, so
+nothing changes colour with distance. How much the screen draws is
+`buildingModel.detail`; auto steps down on a slow machine and never up. Do not
+add an image file for a surface: add a pattern to `surfaces.js` and say which
+material uses it.
+
 **The inside is the same parts made hollow, and it is on screen only.** Walking
 through a door in the 3D world goes into the building's first hall or tower with a
 door (`BuildingForm.interior`), furnished from what the building holds - the
