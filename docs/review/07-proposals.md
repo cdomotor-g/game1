@@ -616,3 +616,25 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 **Why.** R-126: "once emptied" named no event, so a cave was a well a lantern could draw from once a round for the whole game. Spending a cave on its hoard, or on a draw that finds nothing, ends that, and leaves a trace or a hazard as a reason to go back.
 
 **The data.** `discovery.json tables[id=cave]`: `"spentOn": ["hoard", "nothing", "monster-slain"]`; `travel.json caves.inside` reads it. Law 8.4.7.1 and 11.2.7 print it.
+
+### P-61 · Foreign exchange: a coin for every region and period (design note 19) — new section after *The four kinds of good* in Part 9 · proposed
+
+{{fig:plate:tile-trading-house|margin|The money-changer sits in the market, beside the merchant.}}
+
+**The rule.** When towns in two or more **currency areas** are in play, every market prices in its own area's coin, and a player buys there only in that coin. Your town's coin box holds your area's coin. Nothing else changes for a game played in one area.
+
+- **Changing money.** Every market has a **money-changer**, who deals in lots of {{currencies.lot}} coin and in **silver**, which any changer takes and no market does. The changer buys a lot of a coin for its **rate** less {{currencies.changer.spread}} silver, and sells one for its rate plus {{currencies.changer.spread}}. To change one coin into another, sell it for silver and buy the other with the silver. Two players may change money between themselves at any rate they agree.
+- **The rate.** A currency's rate is the silver a lot of it fetches, on a printed row of nine figures with par, 10, in the middle. In every Market phase each currency in play rolls as a commodity does, two BLUE for demand, two RED for supply and the GREEN die, adds its **pulls**, and steps along its row as the swing ruler says. It never steps off either end.
+- **The pulls**, each read off the table: **the tray**, the changers' stack of that coin, adds +2 when it is empty, +1 below its starting {{currencies.tray.startLots}} lots, −1 above, −2 at double; **debasement**, the leftmost figure still showing on the coin's strip; **debt**, −1 for two debt chits on the bank ladders of its towns and −2 for four (P-44); **trouble**, −1 while any of its towns stands at the riot line.
+- **The mint.** A currency's mint is a job at a Bank (P-44) in its area, held by the town whose Bank was built first. Once a round, in its Production phase, that town may **debase**: take a lot of its coin for nothing and put a pip on the coin's debasement strip, on the leftmost figure. The pip never comes off.
+- **Region and period.** Which coin a region pays in is set by the board and its period: the Mediterranean board about 200 BC, the Atlas about 1600, and the Wine-dark Sea, where there is no coin at all. A region with no coin of its own takes the one its period names, or any coin at par.
+
+**Why.** Design note 19. Exchange is the one part of money the game does not teach, and it is a lesson the market already knows how to play: a rate moves on the same dice and the same ruler as a price, so a player who has rolled one market has learnt it. Every pull is something the players did, so the rate is theirs: buying a region's goods empties its tray and firms its coin, borrowing weakens it, a riot frightens it, and debasing it is free money now paid for by every holder for ever. Changing through silver in lots of ten keeps it to two look-ups and a subtraction, which is how merchants compared coins for centuries; nothing multiplies. Gresham's law, that bad money drives out good, arrives without a rule.
+
+Three ways to bring it in, for the designer to choose:
+
+- **P-61.1 Whenever two areas are in play** (the rule above). Realistic, and a cost only to the games that have a reason to pay it.
+- **P-61.2 An optional module**, chosen at setup like a campaign. Lighter for a first game, and a table can leave it out on purpose.
+- **P-61.3 The online game first.** The twin rolls the rates and keeps the trays, and the table learns it by watching; the printed version follows once it has been played.
+
+**The data.** `data/currencies.json` (new, with a manifest entry and validator checks): the lot, the silver, the rate row, the spread, the tray, the debasement strip, the four pulls with what each is read off, the three periods with their boards, and every coin with its regions, a line about it and its source. On adoption: an exchange ledger in `ledger.json` and `components.json ledger` (one row per currency), a tray and a strip per currency and a silver token in `components.json tokens`, the strip on the market rules sheet (`marketboard.json`); `docs/js/engine.js` rolls a rate as it rolls a price; a section *Foreign exchange* in Part 9; and a lesson in `data/lessons.json` for the money-changer, the debasement strip and Gresham's law.

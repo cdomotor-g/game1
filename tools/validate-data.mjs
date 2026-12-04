@@ -1129,6 +1129,80 @@ if (lessonData) {
   }
 }
 
+// Foreign exchange (P-61, proposed). A rate is a printed row stepped like a
+// price, so the row must climb, hold par at its start, and leave room for the
+// ruler's biggest move either way. Every pull is read off something already on
+// the table and adds a whole number: its bins must cover every count with no
+// hole and add nothing at the tray's starting stack. The debasement strip is
+// read like a depletion grid, so it may only fall. A currency area is regions
+// on its period's own board, and no region pays in two coins in one period.
+const fx = datasets.currencies;
+if (fx) {
+  const where = 'currencies';
+  const row = fx.rate?.row ?? [];
+  for (let i = 1; i < row.length; i++) if (!(row[i] > row[i - 1])) errors.push(`${where}: rate.row must climb, and ${row[i - 1]} is followed by ${row[i]}`);
+  if (row[fx.rate?.start] !== fx.rate?.par) errors.push(`${where}: rate.row[${fx.rate?.start}] is ${row[fx.rate?.start]}, not par (${fx.rate?.par})`);
+  const maxMove = Math.max(...(datasets.pricing?.ruler?.bins ?? []).map((b) => Math.abs(b.move)));
+  if (fx.rate?.start < maxMove || row.length - 1 - fx.rate?.start < maxMove) {
+    errors.push(`${where}: rate.row leaves less than the ruler's biggest move (${maxMove}) either side of its start`);
+  }
+  if (fx.rate?.par !== fx.lot) errors.push(`${where}: par (${fx.rate?.par}) must equal the lot (${fx.lot}), so one silver is one coin at par`);
+  if (!(fx.changer?.spread >= 1) || fx.changer.spread >= row[0]) errors.push(`${where}: changer.spread must be at least 1 and less than the lowest rate`);
+  const strip = fx.debasement?.strip ?? [];
+  if (strip[0] !== 0) errors.push(`${where}: debasement.strip must start at 0, so an untouched coin adds nothing`);
+  for (let i = 1; i < strip.length; i++) if (strip[i] > strip[i - 1]) errors.push(`${where}: debasement.strip may only fall, and ${strip[i - 1]} is followed by ${strip[i]}`);
+  const READS = ['tray', 'debasement', 'debt', 'unrest'];
+  for (const pull of fx.pulls ?? []) {
+    const w = `${where}: pull "${pull.id}"`;
+    if (!READS.includes(pull.reads)) errors.push(`${w} reads "${pull.reads}", which is not on the table (${READS.join(', ')})`);
+    if (!String(pull.on ?? '').trim() || !String(pull.line ?? '').trim()) errors.push(`${w} must say what it is read off (on) and why (line)`);
+    if (pull.reads === 'debasement') {
+      if (pull.bins) errors.push(`${w} is read off the strip and must not also carry bins`);
+      continue;
+    }
+    const bins = pull.bins ?? [];
+    if (!bins.length) { errors.push(`${w} has no bins`); continue; }
+    if (bins[0].from !== 0) errors.push(`${w}: bins must start at a count of 0`);
+    for (let i = 0; i < bins.length; i++) {
+      const b = bins[i];
+      if (!Number.isInteger(b.add)) errors.push(`${w}: a bin must add a whole number`);
+      if (b.to < b.from) errors.push(`${w}: bin ${b.from}-${b.to} runs backwards`);
+      if (i && b.from !== bins[i - 1].to + 1) errors.push(`${w}: a hole or an overlap between ${bins[i - 1].to} and ${b.from}`);
+    }
+    if (pull.reads === 'tray') {
+      const start = fx.tray?.startLots;
+      const at = bins.find((b) => b.from <= start && start <= b.to);
+      if (!at || at.add !== 0) errors.push(`${w}: a tray at its starting ${start} lots must add 0`);
+    }
+  }
+  const eras = new Map((fx.eras ?? []).map((e) => [e.id, e]));
+  const boardRegions = new Map();
+  for (const e of eras.values()) {
+    try {
+      const m = JSON.parse(readFileSync(join(DATA, manifest.maps?.dir ?? 'maps', `${e.board}.json`), 'utf8'));
+      boardRegions.set(e.id, new Set((m.regions ?? []).map((r) => r.id)));
+    } catch { errors.push(`${where}: era "${e.id}" is on board "${e.board}", which is not in data/maps/`); }
+  }
+  const paidIn = new Map();
+  const claim = (era, region, who) => {
+    const regions = boardRegions.get(era);
+    if (regions && !regions.has(region)) errors.push(`${where}: ${who} names region "${region}", which is not on ${eras.get(era)?.board}`);
+    const key = `${era}:${region}`;
+    if (paidIn.has(key)) errors.push(`${where}: region "${region}" pays in both ${paidIn.get(key)} and ${who} in ${era}`);
+    paidIn.set(key, who);
+  };
+  for (const c of fx.currencies ?? []) {
+    for (const f of ['name', 'metal', 'note', 'source']) if (!String(c[f] ?? '').trim()) errors.push(`${where}: "${c.id}" has no ${f}`);
+    if (!(c.regions ?? []).length) errors.push(`${where}: "${c.id}" is paid in no region`);
+    for (const r of c.regions ?? []) claim(c.era, r, `"${c.id}"`);
+  }
+  for (const n of fx.noCoin ?? []) {
+    if (n.uses && (fx.currencies ?? []).find((c) => c.id === n.uses)?.era !== n.era) errors.push(`${where}: a noCoin entry in ${n.era} uses "${n.uses}", which is not a coin of that period`);
+    if (!String(n.note ?? '').trim()) errors.push(`${where}: every noCoin entry needs a note`);
+    for (const r of n.regions ?? []) claim(n.era, r, `noCoin (${n.uses ?? 'barter'})`);
+  }
+}
+
 /* --- 4. the building tiles ------------------------------------------------- */
 
 /**

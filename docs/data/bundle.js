@@ -320,6 +320,13 @@ window.GAME_DATA = {
         "summary": "The Commonplace Book (P-41): one record per lesson, each attached to one thing in the game, written three ways (See it, Name it, Go deeper) with its source, an honest legend flag, and the school curriculum outcomes it touches, by framework. Nothing in it is a rule; Annex I prints it."
       },
       {
+        "key": "currencies",
+        "file": "currencies.json",
+        "collection": "currencies",
+        "idField": "id",
+        "summary": "Foreign exchange (P-61, PROPOSED - no chapter prints it yet): a coin per currency area, each area a set of regions on one board in one period; a rate row stepped by the market's own sum; and the four pulls on a rate, each read off something already on the table. Nothing multiplies: coin is changed in lots of ten through silver."
+      },
+      {
         "key": "graph",
         "file": "graph.json",
         "collection": "nodes",
@@ -942,6 +949,21 @@ window.GAME_DATA = {
           "from": "flora",
           "path": "species[].kind",
           "to": "flora.kinds"
+        },
+        {
+          "from": "currencies",
+          "path": "currencies[].era",
+          "to": "currencies.eras"
+        },
+        {
+          "from": "currencies",
+          "path": "noCoin[].era",
+          "to": "currencies.eras"
+        },
+        {
+          "from": "currencies",
+          "path": "noCoin[].uses",
+          "to": "currencies"
         },
         {
           "from": "lessons",
@@ -32652,6 +32674,345 @@ window.GAME_DATA = {
             "code": "AC9E4LE01"
           }
         ]
+      }
+    ]
+  },
+  "currencies": {
+    "$comment": "Foreign exchange (P-61, design note 19). PROPOSED, not a rule: no chapter prints any of this until the designer adopts P-61. A currency area is a set of regions on one board, in one period, that pay in one coin. Its markets price in that coin; a stranger changes money to buy there. Every rate is a printed row stepped along by the market's own sum, and everything that moves it is read off something already on the table. Nothing multiplies: a rate is a lot of ten coin priced in silver, and two currencies are changed through silver, two look-ups and a subtraction.",
+    "version": "0.1.0",
+    "status": "proposed",
+    "proposal": "P-61",
+    "lot": 10,
+    "$lotNote": "Coin is changed in lots of ten, never one at a time, so that a rate can be a whole number of silver and the table never divides. A real money-changer worked the same way: a rate was quoted per hundred or per mark, never per coin.",
+    "silver": {
+      "id": "silver",
+      "name": "Silver",
+      "massKgEach": 0.025,
+      "rule": "Silver by weight is the money every changer takes and no market does. It is what one currency is changed into on the way to another. One piece of silver is one coin of any currency at par.",
+      "$note": "The yardstick. Medieval Europe kept its books in marks of silver, Ming China in taels of it, and the Ottoman treasury weighed what it was paid; silver was what two coins were compared in, because silver was what was in them. Making it a token, not a currency, is what keeps the exchange to addition."
+    },
+    "rate": {
+      "row": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "start": 4,
+      "par": 10,
+      "rule": "A currency's rate is the silver a lot of its coin fetches. It starts at par, the middle of the row, and steps along the row in every Market phase as a price does: Demand − Supply + Volatility + its pulls, read on the swing ruler. It never steps off either end.",
+      "$note": "Nine places, so the ruler's biggest move of three can be made from par in either direction and the rate can still be pushed further. Ten silver at par is what makes the row readable without a key: a coin at 12 is worth a fifth more than it was, a coin at 7 has lost three in ten."
+    },
+    "changer": {
+      "spread": 1,
+      "rule": "Every market has a money-changer. The changer buys a lot of coin for its rate less the spread, and sells a lot for its rate plus the spread, in silver. Your own currency is changed into silver the same way. Two players may change money between themselves at any rate they agree.",
+      "$note": "The spread is how a changer lives, and it is the bid and the ask of every currency desk since: a traveller who changes money and changes it straight back has paid twice the spread for nothing. One silver a lot is a tenth at par, close to what Venetian and Florentine changers took."
+    },
+    "tray": {
+      "startLots": 6,
+      "rule": "Beside the exchange ledger stands one tray per currency in play, holding the lots of that coin the changers have between them. A lot a changer sells comes out of the tray; a lot a changer buys goes into it. A tray never runs dry for a player who wants to buy: if it is empty, the lot comes from the bank of coin and the tray stays empty.",
+      "$note": "The changers' float, and the only thing on the table that knows whether the world wants a coin. It is a pile of coin that had to be somewhere anyway, so reading it costs no memory."
+    },
+    "debasement": {
+      "strip": [
+        0,
+        -1,
+        -1,
+        -2,
+        -2,
+        -3
+      ],
+      "take": 10,
+      "rule": "The town that holds a currency's mint may debase it once a round, in its Production phase: it takes one lot of that coin from the bank of coin for nothing and puts a pip on the currency's debasement strip, on the leftmost figure still showing. The pip never comes off. The strip's leftmost figure still showing is added to the currency's sum every Market phase.",
+      "$note": "Free money now; a weaker coin for everyone who holds it, the minter included, for the rest of the game. That is what debasement was. The strip is read the way a depletion grid is, and like a depletion grid it is the one permanent mark: the Ottoman akçe of 1585 and Henry VIII's shillings of 1544 never came back."
+    },
+    "pulls": [
+      {
+        "id": "tray",
+        "name": "The tray",
+        "reads": "tray",
+        "on": "lots in the currency's tray",
+        "bins": [
+          {
+            "from": 0,
+            "to": 0,
+            "add": 2
+          },
+          {
+            "from": 1,
+            "to": 5,
+            "add": 1
+          },
+          {
+            "from": 6,
+            "to": 6,
+            "add": 0
+          },
+          {
+            "from": 7,
+            "to": 11,
+            "add": -1
+          },
+          {
+            "from": 12,
+            "to": 999,
+            "add": -2
+          }
+        ],
+        "line": "Wanted coin firms; coin nobody wants sinks.",
+        "$note": "Players buy a coin because they want what its markets sell, so the tray is the trade balance read off a pile. A region whose goods are cheap in silver draws buyers, empties its tray and firms its coin, which makes its goods dearer in silver again: the loop that real exchange rates run on, closed by the players' own errands."
+      },
+      {
+        "id": "debasement",
+        "name": "Debasement",
+        "reads": "debasement",
+        "on": "the leftmost figure still showing on the currency's debasement strip",
+        "line": "A clipped coin buys less.",
+        "$note": "Read off the strip, never remembered. See debasement above."
+      },
+      {
+        "id": "debt",
+        "name": "Debt",
+        "reads": "debt",
+        "on": "debt chits on the bank ladders of the currency's towns (P-44)",
+        "requires": "P-44",
+        "bins": [
+          {
+            "from": 0,
+            "to": 1,
+            "add": 0
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "add": -1
+          },
+          {
+            "from": 4,
+            "to": 999,
+            "add": -2
+          }
+        ],
+        "line": "A country that borrows too much pays for it in its coin.",
+        "$note": "Counted off the ladders P-44 puts on the market sheet. Until the Bank is adopted there are no chits and this adds nothing."
+      },
+      {
+        "id": "trouble",
+        "name": "Trouble",
+        "reads": "unrest",
+        "on": "towns of the currency at or past the riot line on their unrest track",
+        "bins": [
+          {
+            "from": 0,
+            "to": 0,
+            "add": 0
+          },
+          {
+            "from": 1,
+            "to": 999,
+            "add": -1
+          }
+        ],
+        "line": "Nobody holds the coin of a town in riot.",
+        "$note": "Read off the unrest track every town already keeps (rules.json upkeep). One pull, never more: a riot frightens a money-changer once."
+      }
+    ],
+    "eras": [
+      {
+        "id": "heroic",
+        "name": "The age of heroes",
+        "when": "about 1200 BC",
+        "board": "wine-dark-sea",
+        "rule": "There is no coin. Everything is bartered, and a price is reckoned in oxen.",
+        "note": "Homer's people have no money: in the Iliad (6.234-236) Glaucus trades his gold armour, worth a hundred oxen, for Diomedes' bronze, worth nine. The first coins were struck in Lydia some five hundred years later (Herodotus 1.94).",
+        "source": "Homer, Iliad 6.234-236; Herodotus, Histories 1.94"
+      },
+      {
+        "id": "hellenistic",
+        "name": "Rome, Carthage and the kings after Alexander",
+        "when": "about 200 BC",
+        "board": "earth-mediterranean"
+      },
+      {
+        "id": "silver-age",
+        "name": "The first world trade",
+        "when": "about 1600",
+        "board": "earth-atlas"
+      }
+    ],
+    "currencies": [
+      {
+        "id": "attic-drachma",
+        "name": "Athenian drachma",
+        "era": "hellenistic",
+        "metal": "silver",
+        "regions": [
+          "greece",
+          "crete",
+          "balkans"
+        ],
+        "note": "The owl of Athens, struck from the silver of Laurion, and the standard the Greek world weighed its other coins against.",
+        "source": "J. H. Kroll, The Greek Coins (The Athenian Agora XXVI, 1993)"
+      },
+      {
+        "id": "seleucid-tetradrachm",
+        "name": "Seleucid tetradrachm",
+        "era": "hellenistic",
+        "metal": "silver",
+        "regions": [
+          "anatolia",
+          "levant",
+          "upper-mesopotamia"
+        ],
+        "note": "The coin of the kings who held Alexander's Asian conquests, struck on the Athenian weight, so a drachma's worth of it held the same silver; the region is simplified, for Pergamon and Bithynia struck their own.",
+        "source": "A. Houghton and C. Lorber, Seleucid Coins, Part 1 (2002)"
+      },
+      {
+        "id": "ptolemaic-drachma",
+        "name": "Ptolemaic drachma",
+        "era": "hellenistic",
+        "metal": "silver",
+        "regions": [
+          "egypt",
+          "cyrenaica",
+          "cyprus"
+        ],
+        "note": "Egypt's kings struck their silver lighter than Athens's and kept a closed currency: a foreign merchant had to change his coin for theirs to trade in Egypt at all, at a rate the crown set in its own favour.",
+        "source": "S. von Reden, Money in Ptolemaic Egypt (2007)"
+      },
+      {
+        "id": "roman-denarius",
+        "name": "Roman denarius",
+        "era": "hellenistic",
+        "metal": "silver",
+        "regions": [
+          "italy",
+          "sicily",
+          "sardinia",
+          "corsica"
+        ],
+        "note": "New in about 211 BC, struck to pay for the war with Hannibal; it would be Rome's silver coin for four hundred years and lose most of its silver on the way.",
+        "source": "M. H. Crawford, Roman Republican Coinage (1974)"
+      },
+      {
+        "id": "punic-shekel",
+        "name": "Carthaginian shekel",
+        "era": "hellenistic",
+        "metal": "silver",
+        "regions": [
+          "tunisia",
+          "balearics"
+        ],
+        "note": "Carthage's coin, often with a horse and a palm tree, and struck in gold and electrum as well as silver to pay the mercenaries its wars were fought with.",
+        "source": "G. K. Jenkins and R. B. Lewis, Carthaginian Gold and Electrum Coins (1963)"
+      },
+      {
+        "id": "spanish-dollar",
+        "name": "Spanish dollar (real de a ocho)",
+        "era": "silver-age",
+        "metal": "silver",
+        "regions": [
+          "europe",
+          "central-america",
+          "andes"
+        ],
+        "note": "Struck from the silver of Potosí and Mexico, and the first coin the whole world took: it crossed the Pacific on the Manila galleons from 1571 and was legal tender in the United States until 1857. Europe at the Atlas's scale is one region of many kingdoms and many coins; this one stands for them because it was the coin their merchants priced against.",
+        "source": "D. O. Flynn and A. Giráldez, 'Born with a silver spoon: the origin of world trade in 1571', Journal of World History 6 (1995)"
+      },
+      {
+        "id": "ottoman-akce",
+        "name": "Ottoman akçe",
+        "era": "silver-age",
+        "metal": "silver",
+        "regions": [
+          "arabia",
+          "north-africa"
+        ],
+        "note": "A small silver coin, and the one the Ottoman treasury debased by nearly half in 1585-86, when American silver had made silver cheap; prices across the empire rose for decades after.",
+        "source": "Ş. Pamuk, A Monetary History of the Ottoman Empire (2000)"
+      },
+      {
+        "id": "mughal-rupee",
+        "name": "Mughal rupee",
+        "era": "silver-age",
+        "metal": "silver",
+        "regions": [
+          "india"
+        ],
+        "note": "Sher Shah Suri's heavy silver rupiya of the 1540s, kept by Akbar and his heirs, and the ancestor of the rupee still spent in India, Pakistan and Nepal.",
+        "source": "J. F. Richards (ed.), The Imperial Monetary System of Mughal India (1987)"
+      },
+      {
+        "id": "chinese-tael",
+        "name": "Silver by the tael",
+        "era": "silver-age",
+        "metal": "silver",
+        "regions": [
+          "east-asia"
+        ],
+        "note": "Ming China paid its taxes in silver from the 1570s and struck no silver coin at all: silver changed hands by weight, in taels, cut and assayed. China drew in a great share of the world's silver, and a Spanish dollar that reached Canton was weighed, not counted.",
+        "source": "R. von Glahn, Fountain of Fortune: Money and Monetary Policy in China, 1000-1700 (1996)"
+      },
+      {
+        "id": "cowrie",
+        "name": "Cowrie shells",
+        "era": "silver-age",
+        "metal": "shell",
+        "regions": [
+          "africa"
+        ],
+        "note": "West Africa's small change for centuries: shells from the Maldives, shipped round the Cape by the Portuguese and later the Dutch and English. Money need not be metal; it needs to be hard to make and easy to count.",
+        "source": "J. Hogendorn and M. Johnson, The Shell Money of the Slave Trade (1986)"
+      }
+    ],
+    "noCoin": [
+      {
+        "era": "hellenistic",
+        "regions": [
+          "iberia",
+          "maghreb"
+        ],
+        "uses": "roman-denarius",
+        "note": "Rome took Carthage's Spain in 206 BC and paid its armies there in denarii; Numidia took its neighbours' coin. A market here takes the denarius."
+      },
+      {
+        "era": "hellenistic",
+        "regions": [
+          "france",
+          "alps",
+          "pontic-steppe",
+          "libya",
+          "sahara"
+        ],
+        "uses": null,
+        "note": "No coin of its own at this board's scale: Greek Massalia struck drachmas and the Gauls copied Macedonian gold, but most of the land bartered. A market here takes any currency at par, or goods."
+      },
+      {
+        "era": "silver-age",
+        "regions": [
+          "southeast-asia"
+        ],
+        "uses": "spanish-dollar",
+        "note": "The Spice Islands took the Spanish dollar that came through Manila: a country spending another's coin, which is what is now called dollarisation."
+      },
+      {
+        "era": "silver-age",
+        "regions": [
+          "north-america",
+          "arctic-america",
+          "siberia",
+          "central-asia",
+          "southern-africa",
+          "amazonia",
+          "australia"
+        ],
+        "uses": null,
+        "note": "No coin at this board's scale. North-east America's colonists spent wampum, shell beads they had from the peoples there; Siberia paid its tribute in furs. A market here takes any currency at par, or goods."
       }
     ]
   },
