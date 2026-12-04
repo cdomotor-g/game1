@@ -112,6 +112,11 @@ jobs:
       - name: Check the 3D world's tutorial
         run: node tools/check-tutorial.mjs
 
+      # Step 7: two people and a computer player play one game on tools/server.mjs,
+      # and each one's copy, replayed from the moves, stands where the server stands.
+      - name: Check the game server
+        run: node tools/check-server.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current

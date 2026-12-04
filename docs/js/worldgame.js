@@ -6,6 +6,9 @@
  * { s, a }. Shared by the page (docs/world/) and tools/check-world.mjs, so a
  * game saved in a browser replays the same in a check. No DOM, no rule.
  *
+ * The server (tools/server.mjs) keeps a game for several people the same way,
+ * with every seat in `seats` and every move as { s, a }.
+ *
  * A move is one of:
  *   { a }        the player's Table.act move
  *   { s, a }     seat s's move (a computer player)
@@ -18,7 +21,11 @@
 
   const D = global.GameData;
 
+  /* A game kept by the server (tools/server.mjs, ROADMAP step 7) names every seat in
+     `seats`, people and computer players alike; one kept by the page names its
+     player and its `bots`. Either way the moves are the same moves. */
   function seatsOf(g) {
+    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place }));
     return [{ peopleId: g.people, name: g.name, place: g.place }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place })));
   }
 
