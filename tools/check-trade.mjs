@@ -207,6 +207,30 @@ try {
   check('the offers are only Table moves, so no rule of its own was needed', typeof replayed === 'object');
 }
 
+
+{ // computer players learn who takes what from how neighbours answered their own offers (Good to great 5.6 follow-on)
+  const names = ['You', 'Sylvae of the Duskmere', 'Ana', 'Bo'];
+  const t = table(names.map((name) => ({ peopleId: 'human', name, place: vale })));
+  const ware = { give: { grain: 2 }, get: { coin: 6 } }, near = [0, 2, 3], w = B.mindOf(t, 1).w;
+  const seen = (to, taken, n = 1) => { for (let k = 0; k < n; k++) t.deals.push({ id: 90 + t.deals.length, from: 1, to, give: ware.give, get: ware.get, round: 1, taken }); };
+  const first = () => B.whomFor(t, 1, near, ware, w);
+  check('a steady player learns, by its own weight', w.learns === true && w.learnPatience === 3);
+  const blind = first();
+  check('with nothing seen it asks in turn, all three', blind.length === 3);
+  seen(blind[2], true);
+  check('a neighbour that took the offer before is asked first', first()[0] === blind[2], first().join(','));
+  seen(blind[0], false, 3);
+  check('one that turned it down three times running is left alone', !first().includes(blind[0]), first().join(','));
+  seen(blind[0], true);
+  check('a deal after the refusals brings them back', first().includes(blind[0]));
+  check('a refusal of another kind of offer counts for nothing', B.whomFor(t, 1, near, { give: { logs: 1 }, get: { coin: 3 } }, w).length === 3);
+  check('what it learns is read off the table\'s deals alone, never a neighbour\'s stock', Object.keys(B.learned(t, 1)).every((k) => /^\d+:/.test(k)) && !/stock/.test(B.whomFor.toString() + B.learned.toString()));
+  const off = Object.assign({}, w, { learns: false });
+  check('a player that does not learn asks in turn whatever it has seen', B.whomFor(t, 1, near, ware, off).length === 3);
+  const d = t.deals.length; const a = T.act(t, 0, { kind: 'offer', to: 1, give: { coin: 1 }, get: {} }); T.act(t, 1, { kind: 'decline', offer: t.offers[t.offers.length - 1].id });
+  check('the table keeps each answered offer: who, what, and whether it was taken', t.deals.length === d + 1 && t.deals[d].taken === false && t.deals[d].from === 0);
+}
+
 /* ---- the playtest: one computer player with a trade bias */
 const gi = process.argv.indexOf('--games');
 const games = gi > 0 ? Number(process.argv[gi + 1]) || 10 : 0;
@@ -292,6 +316,27 @@ if (games) { // the playtest: four characters at one place, with their own offer
   check('a hoarder turns down a deal a steady player takes', takes('steady', 100, 110) && !takes('hoarder', 100, 110), `hoarder wants ${margin('hoarder')} of what it gives`);
   check('a merchant takes a deal a little under even that a steady player turns down', takes('merchant', 100, 97) && !takes('steady', 100, 97), `merchant takes ${margin('merchant')}`);
   check('nobody takes a deal under its margin', Object.keys(names).every((tm) => !takes(tm, 100, Math.floor(100 * margin(tm)) - 1)));
+}
+
+if (games) { // the playtest: the same four characters, asking in turn and asking where deals were taken
+  const names = ['Sylvae of the Duskmere', 'Tilly Goodbarrel', 'Ruk of the Red Road', 'Berga Understone'], TMs = D.raw.temperaments.temperaments, was = TMs.map((x) => x.weights.learns);
+  const run = (seed, on) => {
+    TMs.forEach((x, n) => { x.weights.learns = on ? was[n] : false; });
+    const t = T.newTable({ seed, seats: names.map((name) => ({ peopleId: 'human', name, place: vale })) });
+    for (let day = 0; day < 40 && t.phase === 'actions'; day++) {
+      const round = t.round;
+      for (let i = 0; i < t.seats.length && t.round === round; i++) B.playDay(T, t, i, () => {}, { computer: () => true });
+    }
+    /* the table's own record of answered offers (a town's log is trimmed, so it is not counted from there) */
+    return { answered: t.deals.length, taken: t.deals.filter((d) => d.taken).length, scores: T.scores(t).map((x) => x.total) };
+  };
+  const o = { off: [0, 0], on: [0, 0], so: [0, 0, 0, 0], sn: [0, 0, 0, 0] };
+  for (let k = 0; k < games; k++) { const a = run(300 + k, false), b = run(300 + k, true); o.off[0] += a.answered; o.off[1] += a.taken; o.on[0] += b.answered; o.on[1] += b.taken; for (let i = 0; i < 4; i++) { o.so[i] += a.scores[i]; o.sn[i] += b.scores[i]; } }
+  TMs.forEach((x, n) => { x.weights.learns = was[n]; });
+  const pc = (x) => Math.round((100 * x[1]) / Math.max(1, x[0])) + '%', av = (x) => Math.round(x / games);
+  console.log(`\nplaytest, ${games} games, the four characters asking in turn and asking where deals were taken before:`);
+  console.log(`  offers answered ${o.off[0]} in turn, ${o.on[0]} learning; taken ${o.off[1]} (${pc(o.off)}) in turn, ${o.on[1]} (${pc(o.on)}) learning`);
+  ['steady', 'hoarder', 'merchant', 'builder'].forEach((tm, i) => console.log(`  ${tm.padEnd(9)} ${String(av(o.so[i])).padStart(6)} in turn, ${String(av(o.sn[i])).padStart(6)} learning`));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall trade checks pass');

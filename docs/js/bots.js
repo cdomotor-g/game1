@@ -358,6 +358,40 @@
     return out;
   }
 
+  /** The goods an offer is about, with the way it points: what it sold, or what it asked for. Coin is the price, never the subject. */
+  const wareKey = (give, get) => JSON.stringify([Object.keys(give).filter((k) => k !== 'coin').sort(), Object.keys(get).filter((k) => k !== 'coin').sort()]);
+
+  /**
+   * What seat i has learned of each neighbour from how they answered ITS OWN
+   * offers (the table's `deals`, which a person sees in their own Deals tab
+   * too): for each neighbour and kind of offer, how many it took, and how many
+   * it turned down since it last took one. It never looks at a neighbour's
+   * stock; a neighbour's answers are all it has.
+   */
+  function learned(t, i) {
+    const seen = {};
+    /* only what is recent: what a neighbour holds changes, so an old refusal says little */
+    for (const d of (t.deals || []).filter((x) => x.from === i && t.round - x.round <= mindOf(t, i).w.learnMemory)) {
+      const r = seen[d.to + ':' + wareKey(d.give, d.get)] = seen[d.to + ':' + wareKey(d.give, d.get)] || { taken: 0, refused: 0 };
+      if (d.taken) { r.taken++; r.refused = 0; } else r.refused++;
+    }
+    return seen;
+  }
+
+  /**
+   * The neighbours to put a ware to, best first. Without learning, in turn from
+   * a place that changes with the day. With it (the `learns` weight), those that
+   * have taken this kind of offer before come first, the untried next, and a
+   * neighbour that has turned it down `learnPatience` times running (in the last
+   * `learnMemory` rounds) is left alone, so a day's offers go where one has been taken before.
+   */
+  function whomFor(t, i, near, ware, w) {
+    const turn = near.map((_, k) => near[(t.round + i + k) % near.length]);
+    if (!w.learns) return turn;
+    const seen = learned(t, i), key = wareKey(ware.give, ware.get), at = (j) => seen[j + ':' + key] || { taken: 0, refused: 0 };
+    return turn.filter((j) => at(j).refused < w.learnPatience).sort((a, b) => at(b).taken - at(a).taken);
+  }
+
   /**
    * A computer player's offers for the day, made through `act`. Each ware goes
    * to up to offerReach neighbours at its own place, taking them in turn from a
@@ -374,8 +408,9 @@
     let n = 0;
     for (const ware of offerWares(t, i)) {
       const key = JSON.stringify(Object.keys(ware.give).concat(Object.keys(ware.get)).sort());
-      for (let k = 0; k < Math.min(w.offerReach, near.length); k++) {
-        const j = near[(t.round + i + k) % near.length];
+      const order = whomFor(t, i, near, ware, w);
+      for (let k = 0; k < Math.min(w.offerReach, order.length); k++) {
+        const j = order[k];
         if (t.offers.some((o) => o.from === i && o.to === j && JSON.stringify(Object.keys(o.give).concat(Object.keys(o.get)).sort()) === key)) continue;
         const a = { kind: 'offer', to: j, give: ware.give, get: ware.get };
         const r = T.act(t, i, a);
@@ -531,5 +566,5 @@
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
+  global.Bots = { BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, learned, whomFor, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

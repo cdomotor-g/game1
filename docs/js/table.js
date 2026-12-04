@@ -94,6 +94,7 @@
       seats: [],
       offers: [],
       nextOffer: 1,
+      deals: [],   // how each answered offer ended, for a seat to learn from: {id, from, to, give, get, round, taken}
       holds: [],   // movement blocks and slowings an event card put on the roads
       tolls: [],   // tolls an event card put on a place
       roads: {},   // a route's laid road, one slot a hex, the seat that owns it
@@ -725,6 +726,7 @@
     const from = t.seats[o.from].town;
     if (!yes) {
       t.offers.splice(k, 1);
+      (t.deals = t.deals || []).push({ id, from: o.from, to: j, give: o.give, get: o.get, round: t.round, taken: false });
       town.log.push({ round: t.round, kind: '', text: `Declined offer #${id}.` });
       from.log.push({ round: t.round, kind: '', text: `${t.seats[j].name} declines offer #${id}.` });
       return true;
@@ -735,6 +737,7 @@
     move(from, town, o.give);
     move(town, from, o.get);
     t.offers.splice(k, 1);
+    (t.deals = t.deals || []).push({ id, from: o.from, to: j, give: o.give, get: o.get, round: t.round, taken: true });
     town.log.push({ round: t.round, kind: 'good', text: `Deal #${id}: took ${describe(o.give)}, gave ${describe(o.get)}.` });
     from.log.push({ round: t.round, kind: 'good', text: `Deal #${id} struck with ${t.seats[j].name}: gave ${describe(o.give)}, took ${describe(o.get)}.` });
     return true;

@@ -32163,7 +32163,13 @@ window.GAME_DATA = {
       "offerMarkup": 1,
       "$offerMarkupNote": "The price it asks for what it offers, as a share of the ledger price at its own place: 1 is the ledger price exactly (Law 9.1.2 has no spread); more is greedier. Rounded up to whole coin.",
       "offerReach": 1,
-      "$offerReachNote": "How many neighbours it makes each offer to in a day. It makes no more than one offer of each good a day to each, and it never looks at what a neighbour holds."
+      "$offerReachNote": "How many neighbours it makes each offer to in a day. It makes no more than one offer of each good a day to each, and it never looks at what a neighbour holds.",
+      "learns": false,
+      "$learnsNote": "Whether it learns who wants what from how neighbours answered its own earlier offers: a neighbour that has taken that kind of offer is asked first, one never asked comes next, and one that has turned it down learnPatience times running is left alone. It still never looks at what a neighbour holds.",
+      "learnMemory": 4,
+      "$learnMemoryNote": "How many rounds back it remembers an answer: what a neighbour holds changes, so an old refusal or an old deal says little.",
+      "learnPatience": 3,
+      "$learnPatienceNote": "How many refusals of one kind of offer, with no deal between, before it stops offering that kind to that neighbour."
     },
     "temperaments": [
       {
@@ -32172,7 +32178,9 @@ window.GAME_DATA = {
         "summary": "Plays the strategy as it stands: food first, then building, then whatever pays best.",
         "weights": {
           "offersFood": true,
-          "offerFoodAbove": 4
+          "offerFoodAbove": 4,
+          "learns": true,
+          "learnPatience": 3
         },
         "lines": {
           "found": [
@@ -32214,7 +32222,9 @@ window.GAME_DATA = {
           "dealMargin": 1.25,
           "offersFood": true,
           "offerFoodAbove": 6,
-          "offerMarkup": 1.15
+          "offerMarkup": 1.15,
+          "learns": true,
+          "learnPatience": 2
         },
         "lines": {
           "found": [
@@ -32293,7 +32303,9 @@ window.GAME_DATA = {
         "weights": {
           "buysShort": true,
           "reserve": 30,
-          "offersBuy": true
+          "offersBuy": true,
+          "learns": true,
+          "learnPatience": 2
         },
         "lines": {
           "found": [
