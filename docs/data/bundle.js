@@ -23567,8 +23567,8 @@ window.GAME_DATA = {
       {
         "id": "no-hall",
         "when": "noHall",
-        "title": "Your town hall is gone",
-        "text": "Your town hall has burnt down. Your town, on the bar, still opens the work on the ground and the list of buildings to found; found a new town hall there to get its storage back.",
+        "title": "Your town hall is down",
+        "text": "Your town hall is down: a storm has damaged it, and it stands as a site until its hours are put back in. Your town, on the bar, still opens the work on the ground, the site and the list of buildings to found.",
         "law": [
           "5.6.2",
           "5.7.3"
@@ -23844,12 +23844,15 @@ window.GAME_DATA = {
         "title": "How to win",
         "body": [
           "A game is {{rules.victory.gameLengthRounds}} rounds. Points are scored the moment they are earned: a finished building, fine goods made in your town, road and rail that join settlements, a hero's deeds. Coin is never counted.",
-          "The highest score after the last round's market wins."
+          "The highest score after the last round's market wins. One thing takes points off: on the last night, every mouth your town cannot feed costs {{score.lastNight.perMouth}} points.",
+          "A fire leaves a ruin: rebuilding it puts the building back but scores nothing a second time."
         ],
         "law": [
           "1.3.1",
           "1.4.3",
-          "1.6.1"
+          "1.6.1",
+          "1.6.1.6",
+          "1.6.1.6A"
         ],
         "almanac": "rules-01-the-game--the-object-of-the-game"
       },

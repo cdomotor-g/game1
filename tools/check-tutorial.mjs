@@ -13,7 +13,7 @@
  *  - the guided day can be played: at a plain start the job, the founding and
  *    the work on the site it asks for are moves the table accepts;
  *  - every call-out condition runs over a whole game without failing, and the
- *    town's sheet is still reachable when the hall burns.
+ *    town's sheet is still reachable when the hall is down.
  *
  *   node tools/check-tutorial.mjs
  */
@@ -128,10 +128,11 @@ const textsOf = (x) => [x.name, x.title, x.text, x.means, ...(x.body || [])].fil
   }
   check('every call-out condition runs over a whole game without failing', !threw, threw);
   check('call-outs speak in a played game', fired.size >= 4, [...fired].join(', '));
-  /* seed 105 at The Vale: round 1's Wildfire takes the town hall (found playing the 3D page) */
+  /* Wildfire spares the town hall (P-39), but a Gale can bring it down to a site to repair: take it down by hand */
   const burnt = G.replay({ seed: 105, name: 'You', people: 'human', place: 'vale', dayMinutes: 0, bots: G.botsFor('vale', 1, true), moves: [] });
+  { const tw = burnt.seats[0].town, hall = tw.buildings.find((b) => b.id === 'town-hall'); tw.buildings = tw.buildings.filter((b) => b !== hall); tw.sites.push({ uid: hall.uid, id: 'town-hall', points: 1, need: 2, rounds: 0, minRounds: 0, repair: true }); }
   const ctx = { D, E, t: burnt, s: burnt.seats[0], tw: burnt.seats[0].town, game: { seed: 105 }, dayOver: false, glass: null, mem: {} };
-  check('a burnt town hall is told, and the page still opens the town\'s sheet from the bar', TU.WHEN.noHall(ctx) && readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8').includes("show({ kind: 'town' })"));
+  check('a town hall brought down is told, and the page still opens the town\'s sheet from the bar', TU.WHEN.noHall(ctx) && readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8').includes("show({ kind: 'town' })"));
   const again = T.act(burnt, 0, { kind: 'job', id: 'forage' });
   check('with the hall gone the work on the ground can still be done', again.ok);
 }

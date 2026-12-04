@@ -274,10 +274,10 @@
     const jobRow = (j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span>${j.runnable ? '' : `<br><span class="why">${esc(j.blockers[0])}</span>`}</span><button data-job="${esc(j.recipe.id)}" ${j.runnable ? '' : 'disabled'}>Do it</button></div>`;
     let html = '<button class="close" id="p-close" title="Close">×</button>';
     if (what.kind === 'building' || what.kind === 'town') {
-      /* 'town' is the town's own sheet, from the bar: what the town hall holds, still there when the hall has burnt (Wildfire) */
+      /* 'town' is the town's own sheet, from the bar: what the town hall holds, still there when a storm has brought the hall down (Gale; Wildfire spares it, P-39) */
       const hall = E.ownedBuilding(tw, 'town-hall'), id = what.kind === 'town' ? 'town-hall' : what.id;
       const jobs = E.jobs(tw).filter((j) => j.recipe.site && (j.recipe.site.building === id || j.recipe.site.orBuilding === id));
-      html += what.kind === 'town' && !hall ? `<h2>Your town</h2><p>Your town hall has burnt down. The ground can still be worked and buildings founded; found a new town hall to get its storage back.</p>` : `<h2>${esc(D.name('building', id))}</h2>` + (jobs.map(jobRow).join('') || '<p>No work is done here.</p>');
+      html += what.kind === 'town' && !hall ? `<h2>Your town</h2><p>Your town hall is down: a storm has damaged it, and it stands as a site until its hours are put back in. The ground can still be worked and buildings founded.</p>` : `<h2>${esc(D.name('building', id))}</h2>` + (jobs.map(jobRow).join('') || '<p>No work is done here.</p>');
       if (id === 'town-hall') {
         /* a job a building OR the ground allows (Fell Timber: a forest, or a lumber camp) is on the ground's list too */
         const ground = E.jobs(tw).filter((j) => { const st = j.recipe.site; return !(st && (st.building || st.ripeCrop || st.constructionSite || (st.orBuilding && !st.terrain))); });
