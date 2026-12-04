@@ -103,6 +103,7 @@ Nothing is chosen in this phase. Every progress track on the table advances one 
 - **Maturing goods.** Wine in the barrel, livestock breeding in the pasture — anything a recipe says takes rounds — comes one round closer, and what has waited its full time is ready. [Commodities, recipes and buildings](06-the-economy.md)
 - **Transport.** Cargo in transit advances along its route on its mode's pace. [The map and travel](08-the-map-and-travel.md)
 - **Woods.** Every sapling that has stood its time turns over into a grown tree, and then every wood seeds saplings from the grown trees standing in it. [Commodities, recipes and buildings](06-the-economy.md)
+- **Game (wild animals).** Every town's game below its starting figure grows back by {{wildlife.fairTake.regrowPerRound}}. [Commodities, recipes and buildings](06-the-economy.md)
 
 ## 5. Feeding
 
@@ -130,7 +131,7 @@ Nobody trades in this phase. It fixes the price everybody will trade at **next**
 2. For each column on each ledger in play, roll {{pricing.dice.sets[id=demand].count}} blue dice for **demand**, {{pricing.dice.sets[id=supply].count}} red for **supply** and {{pricing.dice.sets[id=volatility].count}} green for **volatility**. Read the green die on the volatility strip printed on the market board: it adds {{pricing.volatility.steps[id=slack].label}}, {{pricing.volatility.steps[id=even].label}} or {{pricing.volatility.steps[id=rough].label}}.
 3. Add the commodity's own **modifier**. A finite good adds the lowest number still showing on its depletion grid. A sought good adds the move written in the box on the row above. A staple or a perishable adds nothing.
 4. The net is Demand − Supply + Volatility + Modifier, and the whole sum is addition: nothing multiplies, nothing is halved, nothing rounds. Find the net on the swing ruler on the market board; it says how many places to step. Step the price that many places along the commodity's printed row of six prices. A price at either end of its row that is told to go further stays where it is.
-5. Fill the new price into the ledger's row for this round, strike the old one through, and write the move in the row's move box: a signed figure, or a dash if the price held.
+5. Fill the new price into the ledger's row for this round, strike the old one through, and write the move in the row's move box: a signed figure, or a dash if the price held. Fill in the game column too: the figure above, less this round's ticks, and one more if the Production Tick grew the game (wild animals) back.
 6. Remember the red total for each column: it is also how many of that commodity the board will sell before the next Market phase.
 7. Turn order passes to the left.
 

@@ -120,7 +120,9 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
     const animals = v.wild.animals();
     const young = animals.find((a) => a.young);
     if (young) out.young = aimAt(young, 12).why;
-    const takeable = (a) => a.kind.quarry && !a.young && !a.hasYoung && !window.Table.wild.why(t, place, a.kind.id);
+    const takeable = (a) => a.kind.quarry && !a.young && !a.hasYoung && !window.Table.wild.why(t, place, a.kind.id) && t.wild[place].kinds[a.kind.id].n > 1;
+    const lastOne = animals.find((a) => a.kind.quarry && !a.young && t.wild[place].kinds[a.kind.id].n === 1);
+    if (lastOne) { t.seats[0].town.tools.push({ uid: 9000, id: 'knife', size: 'small', wear: 0, max: 10 }); out.last1 = aimAt(lastOne, 8).why; t.seats[0].town.tools = t.seats[0].town.tools.filter((x) => x.uid !== 9000); }
     const roe = animals.find((a) => takeable(a) && alone(a)) || animals.find(takeable);
     /* no knife yet: the table says so before any arrow is loosed */
     const near0 = aimAt(roe, 8); out.noKnife = near0 && near0.why;
@@ -142,6 +144,7 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
       out.after = t.wild[place].kinds[roe.kind.id].n;
       out.drawn = v.wild.animals().filter((a) => a.kind.id === roe.kind.id).length;
       out.next = window.Table.wild.why(t, place, roe.kind.id);
+      out.total = t.wild[place].n; out.stock = window.Table.wild.breedingStock(t.wild[place].carry);
       out.last = t.seats[0].town.log.slice(-3).map((l) => l.text);
     }
     return out;
@@ -155,7 +158,8 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   check('the animal lies within reach to be thanked', !!r.down);
   check('thanking it is the Table move, and its meat comes home', r.dressed && r.meat === 1, `meat +${r.meat}; ${(r.last || []).join(' / ')}`);
   check('the count is one less, and so is what stands on the ground', r.after === r.before - 1 && r.drawn === r.after, `${r.before} -> ${r.after}, ${r.drawn} drawn`);
-  check('down to the breeding stock, the next is refused', !!r.next || r.after > 2, r.next || 'still above it');
+  check('the last of a kind here is never offered a shot', !r.last1 || /last/.test(r.last1), r.last1 || 'no kind down to one here this game');
+  check('down to the breeding stock, the next is refused', r.total > r.stock ? !r.next : /breeding stock/.test(r.next || ''), r.next || `game (wild animals) ${r.total} above its breeding stock of ${r.stock}`);
   await page.waitForTimeout(400);
   await shot('04-after-the-hunt');
 }
@@ -180,6 +184,21 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   await page.waitForTimeout(600);
   await shot('06-fez');
   check('a port is counted off its own ground, with its own region\'s animals', p.n > 0 && p.kinds.every((k) => ['barbary-sheep', 'wild-boar', 'rabbit', 'barbary-macaque'].includes(k)), `${p.n} at Fez: ${p.kinds.join(', ')}`);
+}
+
+{ // Tunis: its own region now, with Tunisia's animals (it was counted as Italian before the board was put right)
+  await page.evaluate(() => window.World.current.visit('tunis', null));
+  await page.waitForFunction(() => window.World.current.hasGround() && window.World.current.at() === 'tunis', null, { timeout: 20000 });
+  await page.waitForTimeout(800);
+  const p = await page.evaluate(() => {
+    const v = window.World.current, list = v.wild.animals();
+    const a = list.filter((x) => !x.young).sort((q, r) => Math.hypot(q.x, q.z) - Math.hypot(r.x, r.z))[0];
+    if (a) { const d = Math.hypot(a.x, a.z) || 1; v.you.x = a.x - (a.x / d) * 9; v.you.z = a.z - (a.z / d) * 9; v.you.yaw = Math.atan2(a.x - v.you.x, a.z - v.you.z); v.you.pitch = -0.1; }
+    return { n: list.length, region: window.Table.wild.regionOf(v.earth()).id, kinds: [...new Set(list.map((x) => x.kind.id))] };
+  });
+  await page.waitForTimeout(600);
+  await shot('07-tunis');
+  check('Tunis is Tunisia\'s, with Tunisia\'s animals', p.region === 'tunisia' && p.kinds.every((k) => ['wild-boar', 'cape-hare', 'barbary-partridge', 'barbary-stag'].includes(k)), `${p.n} at Tunis (${p.region}): ${p.kinds.join(', ')}`);
 }
 
 check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));

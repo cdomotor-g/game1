@@ -7,7 +7,7 @@
     "name": "Price Ledger",
     "sheet": "A4 portrait",
     "summary": "Commodities across the top, one column each. Rounds down the left, one row each. Every cell is three hollow seven-segment figures and a small box beside them.",
-    "$portraitNote": "PORTRAIT, and the numbers chose it rather than taste. A ledger wants rows: landscape gives 273 mm of width - eleven columns nobody needs - and only about 150 mm of history. Portrait gives 239 mm of history and lands on six columns, which is a town's real traded list. A price ledger is a tall thing.",
+    "$portraitNote": "PORTRAIT, and the numbers chose it rather than taste. A ledger wants rows: landscape gives 273 mm of width - eleven columns nobody needs - and only about 150 mm of history. Portrait gives 239 mm of history and lands on six columns, which is a town's real traded list - five of them markets since the last became the town's game (wild animals), Law 2.6.3. A price ledger is a tall thing.",
     "note": "The same sawn workbench ground as the boards (docs/art/06-components.md), ruled rather than routed. It is the one sheet in the game that is written on, so it is the one sheet that is printed fresh for every game.",
     "generic": "No commodity is named on it. A column is not the grain column until somebody stands the grain token in the seat at its head, and it stops being the grain column when they take it off - the same doctrine the market board's lines ran under, inherited by the sheet that took the job over.",
     "howMany": "One per town whose market the table is actually trading in. Six columns is a town's real traded list; a town dealing in more than six prints a second sheet, which is what a second sheet is for."
@@ -43,6 +43,14 @@
     "leadingZeros": "Leave them blank. A price of 8 is a blank, a blank and an 8, not 008 - nobody has ever written 008 on a ledger."
   },
 
+  "gameColumn": {
+    "$comment": "The last column of every ledger is not a market: it is the town's GAME (the wild animals that may be hunted), counted as one number (Law 6.3.3.1.2A, data/wildlife.json). It is printed rather than seated, because no token names it and nothing else may stand in it. It is ruled exactly like a market column - one row a round, hollow figures, a box beside them - so a table that can keep a price can keep this without learning anything new, and it costs the sheet one market: five seated columns and the game. A town trading more than five goods takes a second sheet.",
+    "title": "GAME",
+    "sub": "(wild animals)",
+    "start": "START",
+    "stock": "BREEDING STOCK",
+    "reads": "Straight down, like a price. At setup write the town's starting game from Annex I in START and its breeding stock in BREEDING STOCK. Tick the box once for every head taken this round; at the Market phase fill in the count - the figure above, less the ticks, and one more if the Production Tick grew it back - and strike the figure above. The one un-struck figure is the game now, and a hunt takes a head only while it stands above BREEDING STOCK."
+  },
   "head": {
     "$comment": "The top of every column: the token's seat, and nothing else. There is no band strip, no starting price and no name.",
     "title": "PRICE LEDGER",

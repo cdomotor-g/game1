@@ -206,15 +206,23 @@ The **depletion sheet** is a page of identical grids, one per finite commodity i
 
 ## The price ledger
 
-{{fig:board:ledger|half|The ledger: six seated columns, a row a round, hollow figures and a move box.}}
+{{fig:board:ledger|half|The ledger: five seated columns and the game column, a row a round, hollow figures and a move box.}}
 
-The ledger is the only place a price lives: one A4 portrait sheet per town whose market you are trading in, printed fresh each game. Six columns run across it, each headed by a hexagonal seat — a column is not the grain column until the grain token stands in it — and a row runs down it for every round, 1 to {{rules.victory.gameLengthRounds}}. Each cell is three hollow seven-segment figures and a small move box.
+The ledger is the only place a price lives: one A4 portrait sheet per town whose market you are trading in, printed fresh each game. Five columns run across it, each headed by a hexagonal seat — a column is not the grain column until the grain token stands in it — and a sixth, printed GAME (wild animals), that is never a market; a row runs down it for every round, 1 to {{rules.victory.gameLengthRounds}}. Each cell is three hollow seven-segment figures and a small move box.
 
 1. Fill the figure's segments in pencil. Leave leading zeros blank: a price of 8 is a blank, a blank and an 8.
 2. When the price changes, rule a line through the figure in the row above and fill the new one in this round's row.
 3. Write the move in the box: how many places the price stepped, {{pricing.sought.from}} to +{{pricing.sought.to}}, or a dash if it held. A dash says the roll happened; an empty box says somebody forgot the column.
 
-The one un-struck figure in a column is the price now. The four kind-of-good marks are printed along the foot as a key. A town trading more than six commodities takes a second sheet.
+The one un-struck figure in a column is the price now. The four kind-of-good marks are printed along the foot as a key. A town trading more than five commodities takes a second sheet.
+
+The **game column** is the town's game (the wild animals it may hunt), kept the same way ([Commodities, recipes and buildings](06-the-economy.md)):
+
+1. At setup, write the town's starting game from Annex I, *Game*, in the START box at its head, and half of it, rounded up, in BREEDING STOCK.
+2. Tick the move box once for every head of game (wild animals) taken this round.
+3. In the Market phase, fill in the count: the figure above, less this round's ticks, and one more if the Production Tick grew it back. Strike the figure above through.
+
+The one un-struck figure in the game column is the game now. A hunt is made only while that figure, less this round's ticks, stands above BREEDING STOCK.
 
 ## Mini-maps
 

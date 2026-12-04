@@ -138,6 +138,38 @@ travel and discovery tables below.
 | **S** | Shallow Water | boat | — | — | fish | — |
 | **O** | Deep Water | boat | — | — | fish | — |
 
+## Game — the wild animals a town may hunt
+
+A town keeps one count of its game (the wild animals that may be hunted) in the game column of its
+price ledger. It starts at the figure below for the region of the Mediterranean board the town stands
+in; the breeding stock beside it is never hunted. The kinds are what the game is made of, and what
+the 3D world shows; the kind kept wild lives there too, and is never hunted and never on the ledger.
+
+| Region | Game at the start | Breeding stock | The game is | Kept wild |
+| --- | --- | --- | --- | --- |
+| **Iberia** | 11 | 6 | Red deer, Wild boar, Rabbit | Iberian lynx |
+| **France** | 9 | 5 | Roe deer, Wild boar, Brown hare | Lynx |
+| **The Alps** | 2 | 1 | Alpine ibex, Chamois, Red deer | Alpine marmot |
+| **Italy** | 9 | 5 | Roe deer, Wild boar, Brown hare | Red fox |
+| **The Balkans** | 5 | 3 | Red deer, Roe deer, Wild boar | Brown bear |
+| **Greece** | 9 | 5 | Roe deer, Wild boar, Brown hare | Golden jackal |
+| **Anatolia** | 8 | 4 | Fallow deer, Wild boar, Chukar | Grey wolf |
+| **The Levant** | 7 | 4 | Mountain gazelle, Fallow deer, Chukar | Striped hyena |
+| **Mesopotamia** | 8 | 4 | Fallow deer, Wild boar, Chukar | Golden jackal |
+| **The Pontic Steppe** | 7 | 4 | Saiga, Brown hare, Wild boar | Grey wolf |
+| **Egypt** | 4 | 2 | Dorcas gazelle, Cape hare, Mallard | Sacred ibis |
+| **Libya** | 1 | 1 | Dorcas gazelle, Barbary sheep, Cape hare | Fennec fox |
+| **The Maghreb** | 10 | 5 | Barbary sheep, Wild boar, Rabbit | Barbary macaque |
+| **The Sahara** | 1 | 1 | Dorcas gazelle, Barbary sheep, Cape hare | Fennec fox |
+| **Sicily** | 15 | 8 | Wild boar, Rabbit, Brown hare | Red fox |
+| **Sardinia** | 4 | 2 | Mouflon, Wild boar, Red deer | Flamingo |
+| **Corsica** | 4 | 2 | Mouflon, Wild boar, Red deer | Red fox |
+| **Crete** | 9 | 5 | Wild goat, Brown hare, Chukar | Badger |
+| **Cyprus** | 10 | 5 | Mouflon, Chukar, Brown hare | Flamingo |
+| **The Balearics** | 15 | 8 | Rabbit, Red-legged partridge, Wild goat | Genet |
+| **Cyrenaica** | 4 | 2 | Barbary sheep, Cape hare, Barbary partridge | Golden jackal |
+| **Tunisia** | 5 | 3 | Wild boar, Cape hare, Barbary partridge | Barbary stag |
+
 ## Pace — what a hex costs
 
 At the start of each round set the P track to the P on the card in the recess - a character's for a hero, a vehicle's for a vehicle. A party on foot moves together on the LOWEST P among its figures. A figure aboard a vehicle does not spend its own pace: the vehicle's board does the walking. Every hex entered takes its cost off the P track: the cost for your way of travelling on that hex's ground, in the table below. You may not enter a hex that costs more pace than you have left, nor one whose cost is a dash - except that a hex costing more than your whole pace may be entered as the whole of a leg, begun with a full track, so a slow walker can still climb a mountain in a day. When the track reaches 0, or you choose to stop, the leg is over - roll for discovery where you stopped.

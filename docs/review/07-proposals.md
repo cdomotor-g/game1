@@ -357,7 +357,7 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **Adopted** by the designer on 2026-12-04, as written. The card's effect in `events.json` carries `spares: ["town-hall"]` and `crops: "burn"`; Book I says both under *A fire leaves a ruin* in *Events*.
 
-### P-40 · Game is counted, and a hunt takes only the surplus (R-109) — amends Law 6.3.3.1.2 · proposed
+### P-40 · Game (wild animals) is counted, and a hunt takes only the surplus (R-109) — amends Law 6.3.3.1.2, inserts Law 6.3.3.1A, 2.6.3 and 4.6.1.6 · adopted
 
 **The rule.** Every place keeps a count of its game: the three kinds of quarry and the one kind kept wild that its region holds. A kind starts at its **carrying**, the number the ground there holds. Half of a kind's carrying, rounded up, is its **breeding stock**, and a hunt never takes from it: Hunt Game takes one head from a kind standing above its breeding stock, and when none is, the game is let be. A kind **kept wild** is counted and is never hunted. At every dawn each kind below its carrying gains {{wildlife.fairTake.regrowPerRound}} head. A hunt that wounds an animal and loses it spends its hours, takes the head off the count and brings nothing home. Every head taken brings home its meat and its hide.
 
@@ -366,3 +366,11 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 **What it needs on the table.** A count per place is a number a table has to keep, and no printed piece keeps it yet. Two ways: a column of small cubes on the place's mini-map sheet, one per head, taken off as it is hunted and put back at dawn; or a row on the ledger beside the round. Until one is chosen this is a rule for the digital game, played by the twin (`docs/js/table.js`, Table.wild) and on the 3D page, where you can watch, stalk and hunt the animals by hand under the hunter's code the data writes down: never a kind kept wild, never a young one or a mother with young at foot, only a still animal at a clean range, and a wounded one followed and finished before anything else.
 
 **The data.** `data/wildlife.json`: the species with their densities, ground and herds; three quarry and one kept wild per region; `count.boost`; and `fairTake` (`breedingShare`, `regrowPerRound`, and the recipes that take from the count). On adoption, a paragraph after Law 6.3.3.1.2 and a row for game in the features table, printed from those tokens.
+
+**Adopted** by the designer on 2026-12-04, with the count kept in a column of the ledger rather than in cubes on the mini-map, and changed in one way on the way in: the table counts a town's game (wild animals) as ONE number, its three quarry kinds together, not one count a kind, because one ledger column holds one figure. The breeding stock is half the town's starting game, rounded up. Every use of the word in the printed rules says *game (wild animals)*, so nobody reads it as the game being played. What moved:
+
+- `data/wildlife.json` counts a place's game as the rounded sum of its quarry; Annex I, *Game*, prints that figure for a town on the common start in each region, worked out by the twin's own sum (`Table.wild.starting`), so the page and the screen cannot disagree.
+- The price ledger's last column is printed GAME (wild animals), with START and BREEDING STOCK boxes at its head (`data/ledger.json gameColumn`); it costs the sheet a market, five seated columns and the game.
+- Growing back moved from dawn to the Production Tick, beside the woods: the same moment between one round's actions and the next.
+- The Mediterranean board was put right on the way: France's centre moved to France's true middle, so Barcelona is Iberian, and Tunisia was given a region of its own, with a short reach so Tripoli stays Libyan; Tunis had been counted as Italian.
+- The 3D world keeps two things of its own, as part of the hunter's code rather than the count: a young animal or a mother with young is never offered a shot, and nor is the last of a kind at a place.

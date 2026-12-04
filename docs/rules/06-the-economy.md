@@ -76,11 +76,19 @@ The recipes fall into nine categories: extraction, agriculture, husbandry, proce
 A recipe names one of six kinds of site:
 
 - **A building**, finished, in a town you own. Most recipes.
-- **Bare ground** of a named terrain: felling in a forest, cutting peat on a marsh or tundra, hunting on any hex with game.
+- **Bare ground** of a named terrain: felling in a forest, cutting peat on a marsh or tundra, hunting on any hex with game (wild animals).
 - **A deposit**, revealed, under the mine or derrick built on it.
 - **Waterside**: a land hex beside water. Angling for fish needs nothing built at all.
 - **A construction site**, for building work.
 - **A figure** on the map: a prospector surveys and plans routes wherever it stands.
+
+**Game (wild animals) is counted.** Every town keeps one count of its game (the wild animals it may hunt), in the game column of its price ledger. It starts at the figure for the town's region in Annex I, *Game*: each of the {{count:wildlife.regions}} regions of the Mediterranean board has three kinds that make up its game, and a fourth kind kept wild, which is never hunted and never counted. Half the starting figure, rounded up, is the town's **breeding stock**, and it is never hunted:
+
+- A hunt takes one head of game (wild animals), and only while the count stands above the breeding stock. When it does not, the game is let be.
+- Every head taken brings home its meat and its hide.
+- In every Production Tick the count grows back by {{wildlife.fairTake.regrowPerRound}}, never past its starting figure.
+
+> **Open.** Only the regions of the Mediterranean board have a figure for their game (wild animals) yet. A town on any other board hunts uncounted until its board's regions are given one.
 
 A few recipes take either of two sites: felling timber runs on a forest hex or at a lumber camp, and drawing water runs at a well, on a marsh, or beside fresh water.
 
@@ -131,7 +139,7 @@ Bare ground is a site in its own right. Each terrain carries one or more feature
 | Exposed stone | H, M | A quarry may be built here |
 | Fresh water | B, and any hex beside a river or lake | Draw water without a well |
 | Fishing ground | R, L, S, O | A dock on the land beside it nets fish; a line from the bank catches half as much with nothing built |
-| Game | F, H, M, T | Hunting |
+| Game (wild animals) | F, H, M, T | Hunting, while the town's game stands above its breeding stock |
 | Herbs | F, M, B | Arcane herbs may be harvested |
 | Reeds | B, R, L | Count as flax for rope-making, at 1 per 2 hours |
 | Sand | D | A sand pit may be built here |

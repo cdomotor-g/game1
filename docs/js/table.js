@@ -145,14 +145,23 @@
   /* ------------------------------------------------------------ the wild */
 
   /*
-   * Game, counted (data/wildlife.json, Addendum I P-40). Every place keeps a
-   * count of each kind of animal its region holds: three quarry and one kept
-   * wild. A count starts at the kind's CARRYING - its real density over the
-   * ground a town ranges over, by the share of that ground it lives on - and a
-   * hunt takes one head only from what stands above the breeding stock. At
-   * every dawn each kind grows back towards its carrying. Nothing here draws
-   * on the table's dice: a fraction of a head is settled by a hash of the seed,
-   * the place and the kind, so adding the wild changed no card and no roll.
+   * Game (the wild animals), counted: Law 6.3.3.1.2A, data/wildlife.json. Every
+   * place keeps ONE count of its game, the three kinds of quarry its region
+   * holds taken together, because that is the one number a table keeps on its
+   * ledger. It starts at the place's CARRYING: each quarry kind's real density
+   * over the ground a town ranges over, by the share of that ground it lives
+   * on, added up and rounded - so the printed Game table (Annex I) and this
+   * count are the same sum. Half the carrying, rounded up, is the BREEDING
+   * STOCK, and a hunt takes one head only from what stands above it. At every
+   * dawn the count grows back by regrowPerRound, never past the carrying.
+   *
+   * Under the one count, each kind keeps its own share (largest remainder of
+   * the total), so the 3D world knows WHICH animals stand on the ground; a head
+   * taken comes off its own kind, and a head grown back goes to the kind
+   * furthest below its share. The kind kept wild is counted apart, for the 3D
+   * world only: it is never hunted and never on the ledger, and its fraction of
+   * a head is settled by a hash of the seed, the place and the kind - nothing
+   * here draws on the table's dice, so adding the wild changed no card and no roll.
    */
   const WL = () => D.raw.wildlife;
   function hash01(...parts) {
@@ -192,67 +201,90 @@
     if (!terrains || !terrains.length) return 0;
     return terrains.filter((x) => kind.terrain.includes(x)).length / terrains.length;
   }
-  /** A kind's carrying at a place: density x range / the stage's shrink x share x boost, a fraction settled by the seed. */
+  /** A kind's carrying, unrounded: density x range x share x boost / the stage's shrink. */
+  function wildHeads(kind, share) {
+    return (kind.density * wildRangeKm2() * share * WL().count.boost) / D.raw.ground.stage.realMetresPerStageMetre;
+  }
+  /** A kind kept wild: its heads, a fraction settled by the seed (the 3D world's own; never on the ledger). */
   function wildCarrying(kind, share, seed, place) {
-    const k = D.raw.ground.stage.realMetresPerStageMetre;
-    const x = (kind.density * wildRangeKm2() * share * WL().count.boost) / k;
+    const x = wildHeads(kind, share);
     return Math.floor(x) + (hash01(seed, place, kind.id) < x - Math.floor(x) ? 1 : 0);
   }
   const breedingStock = (carry) => Math.ceil(carry * WL().fairTake.breedingShare);
-  /** The kinds of a region, quarry first: [{ kind, quarry }]. */
+  /** The kinds of a region, quarry first. */
   function wildKinds(region) {
     if (!region) return [];
     const by = (id) => WL().species.find((x) => x.id === id);
     return [...region.quarry.map(by), by(region.keptWild)].filter(Boolean);
   }
+  /** A region's game on some ground: the rounded sum of its quarry, and each kind's share of it (largest remainder). */
+  function wildGame(region, terrains) {
+    const quarry = wildKinds(region).filter((k) => k.quarry);
+    const xs = quarry.map((k) => ({ id: k.id, x: wildHeads(k, wildShare(k, terrains)) }));
+    const carry = Math.round(xs.reduce((n, q) => n + q.x, 0));
+    for (const q of xs) q.carry = Math.floor(q.x);
+    let left = carry - xs.reduce((n, q) => n + q.carry, 0);
+    for (const q of [...xs].sort((p, r) => (r.x - Math.floor(r.x)) - (p.x - Math.floor(p.x)))) { if (left <= 0) break; if (left > 0) { q.carry += 1; left -= 1; } }
+    while (left < 0) { const q = xs.filter((y) => y.carry > 0).sort((p, r) => (p.x - p.carry) - (r.x - r.carry))[0]; if (!q) break; q.carry -= 1; left += 1; }
+    return { carry, kinds: xs };
+  }
   /**
-   * The count at one point of the real world: { region, kinds: { id: { carry, n } } }.
+   * The count at one point of the real world: { region, carry, n, kinds: { id: { carry, n, quarry } } }.
    * `terrains` is what the ground there is made of (a place's terrain and waters).
    */
   function wildCount(earth, terrains, seed, place) {
     const region = wildRegionOf(earth);
-    const kinds = {};
-    for (const kind of wildKinds(region)) {
-      const carry = wildCarrying(kind, wildShare(kind, terrains), seed, place);
-      kinds[kind.id] = { carry, n: carry };
+    const game = wildGame(region, terrains), kinds = {};
+    for (const q of game.kinds) kinds[q.id] = { carry: q.carry, n: q.carry, quarry: true };
+    for (const k of wildKinds(region).filter((x) => !x.quarry)) {
+      const c = wildCarrying(k, wildShare(k, terrains), seed, place);
+      kinds[k.id] = { carry: c, n: c, quarry: false };
     }
-    return { region: region ? region.id : null, kinds };
+    return { region: region ? region.id : null, carry: game.carry, n: game.carry, kinds };
   }
+  /** The game a town on the starting ground holds in a region - the figure Annex I prints. */
+  const wildStarting = (region) => wildGame(region, [...E.startingGround.terrain, ...E.startingGround.waters]).carry;
   /** Why a hunt at `place` cannot take `target` (or anything, if none is named), or null. */
   function wildWhy(t, place, target) {
     const w = t.wild && t.wild[place];
     if (!w) return null;
-    const name = (id) => D.name('wildlife', id);
+    const name = (id) => D.name('wildlife', id).toLowerCase();
     if (target) {
       const c = w.kinds[target], kind = WL().species.find((x) => x.id === target);
-      if (!c || !kind) return `no ${name(target).toLowerCase()} lives here`;
-      if (!kind.quarry) return `the ${name(target).toLowerCase()} is kept wild, and never hunted`;
-      if (c.n <= breedingStock(c.carry)) return `the ${name(target).toLowerCase()} here ${c.n === 1 ? 'is' : 'are'} down to the breeding stock: let ${c.n === 1 ? 'it' : 'them'} be`;
-      return null;
+      if (!c || !kind) return `no ${name(target)} lives here`;
+      if (!kind.quarry) return `the ${name(target)} is kept wild, and never hunted`;
+      if (c.n < 1) return `no ${name(target)} is left here`;
     }
-    return wildPick(t, place) ? null : 'the game here is down to its breeding stock: let it be';
+    if (w.n <= breedingStock(w.carry)) return `the game (wild animals) here is down to its breeding stock of ${breedingStock(w.carry)}: let it be`;
+    return null;
   }
-  /** The quarry a worker's hunt takes: the most above its breeding stock, the first named on a tie. */
+  /** The quarry a worker's hunt takes: the kind with most head, the first named on a tie. */
   function wildPick(t, place) {
     const w = t.wild && t.wild[place];
-    if (!w) return null;
+    if (!w || wildWhy(t, place, null)) return null;
     let best = null;
-    for (const [id, c] of Object.entries(w.kinds)) {
-      const kind = WL().species.find((x) => x.id === id), spare = c.n - breedingStock(c.carry);
-      if (kind && kind.quarry && spare > 0 && (!best || spare > best.spare)) best = { id, spare };
-    }
+    for (const [id, c] of Object.entries(w.kinds)) if (c.quarry && c.n > 0 && (!best || c.n > best.n)) best = { id, n: c.n };
     return best ? best.id : null;
   }
   /** Take one head at `place`: the named kind, or the pick. Returns the kind taken, or null. */
   function wildTake(t, place, target) {
     if (wildWhy(t, place, target)) return null;
     const id = target || wildPick(t, place);
+    if (!id) return null;
     t.wild[place].kinds[id].n -= 1;
+    t.wild[place].n -= 1;
     return WL().species.find((x) => x.id === id);
   }
-  /** Dawn: every kind below its carrying gains regrowPerRound head, never past it. */
+  /** Dawn: the game grows back by regrowPerRound, never past its carrying, to the kind furthest below its share. */
   function wildDawn(t) {
-    for (const w of Object.values(t.wild || {})) for (const c of Object.values(w.kinds)) c.n = Math.min(c.carry, c.n + WL().fairTake.regrowPerRound);
+    for (const w of Object.values(t.wild || {})) {
+      for (let i = 0; i < WL().fairTake.regrowPerRound && w.n < w.carry; i++) {
+        let best = null;
+        for (const c of Object.values(w.kinds)) if (c.quarry && c.n < c.carry && (!best || c.carry - c.n > best.carry - best.n)) best = c;
+        if (!best) break;
+        best.n += 1; w.n += 1;
+      }
+    }
   }
   /** The count at every place, and each town handed the hooks the engine's job list reads. */
   function newWild(t) {
@@ -949,5 +981,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { wild: { regionOf: wildRegionOf, kinds: wildKinds, count: wildCount, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { wild: { regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

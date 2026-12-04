@@ -1039,7 +1039,7 @@
     }
   },
   "ledger": {
-    "$comment": "The price ledger: one A4 PORTRAIT sheet, the only place a price lives, and the one component in the game that is written on.\n\nPortrait, and the numbers chose it. Landscape gives 273 mm of width - eleven columns nobody needs - and about 150 mm of history; portrait gives 239 mm of history and lands on six columns, which is a town's real traded list. A ledger wants rows.\n\nEVERY NUMBER HERE IS DERIVED, and the two that bind are worth naming. A COLUMN is at least as wide as the commodity token that heads it, measured across the corners, plus the move box beside the figures - the same argument that made a market line one token tall. A ROW is the working height over rules.json victory.gameLengthRounds, which is the honest number of rows because a price can change at most once a round. That second one has teeth: lengthen the game and the rows get shorter, the digits get shorter with them, and at 25 rounds the digit falls under `digit.minHeightMm` and the build fails rather than printing figures nobody can colour in.",
+    "$comment": "The price ledger: one A4 PORTRAIT sheet, the only place a price lives, and the one component in the game that is written on.\n\nPortrait, and the numbers chose it. Landscape gives 273 mm of width - eleven columns nobody needs - and about 150 mm of history; portrait gives 239 mm of history and lands on six columns, which is a town's real traded list - five of them markets since the last became the town's game (wild animals), Law 2.6.3. A ledger wants rows.\n\nEVERY NUMBER HERE IS DERIVED, and the two that bind are worth naming. A COLUMN is at least as wide as the commodity token that heads it, measured across the corners, plus the move box beside the figures - the same argument that made a market line one token tall. A ROW is the working height over rules.json victory.gameLengthRounds, which is the honest number of rows because a price can change at most once a round. That second one has teeth: lengthen the game and the rows get shorter, the digits get shorter with them, and at 25 rounds the digit falls under `digit.minHeightMm` and the build fails rather than printing figures nobody can colour in.",
     "sheet": {
       "widthMm": 210,
       "heightMm": 297,
@@ -1057,6 +1057,7 @@
       "seatStrokeWidth": 0.8,
       "$note": "The token's hexagonal seat and nothing else. There is no band strip: six cells of a 7 mm bar is 56 mm against a 31 mm column, and it was not worth having anyway - the price on the sheet IS the band, read against the commodity's own row of six in the annex."
     },
+    "gameColumn": { "titleMm": 4.2, "subMm": 2.3, "labelMm": 1.45, "boxHeightMm": 6, "boxGapMm": 1.2, "boxStrokeWidth": 0.7, "dividerStrokeWidth": 1.6, "$note": "The game column's head: GAME, (wild animals) under it, and two ruled boxes to write the starting game and the breeding stock in. Its width is any column's width - the game is one of the derived columns, the last - so nothing here is a width. The rule before it is heavier, because it is the one column on the sheet that is not a market." },
     "column": {
       "padMm": 1.2,
       "gapMm": 1.2,

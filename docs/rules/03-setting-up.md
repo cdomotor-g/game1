@@ -1,6 +1,6 @@
 # Setting up
 
-Free play is set up in three passes. The table lays out a board and the shared sheets; each player chooses a people, takes a character, founds a town and sets a hero on a player board; then every deck is shuffled. Nothing is written on a ledger until the first Market phase. A campaign begins with the same setup and then follows its own chapter, [Quests and campaigns](15-quests-and-campaigns.md).
+Free play is set up in three passes. The table lays out a board and the shared sheets; each player chooses a people, takes a character, founds a town and sets a hero on a player board; then every deck is shuffled. Nothing but each town's starting game (wild animals) is written on a ledger until the first Market phase. A campaign begins with the same setup and then follows its own chapter, [Quests and campaigns](15-quests-and-campaigns.md).
 
 {{fig:plate:character-chr-04,plate:tile-hut,plate:item-bag,plate:tile-well|frieze}}
 
@@ -13,7 +13,7 @@ Free play is set up in three passes. The table lays out a board and the shared s
 1. **Choose a board and lay it out.** Any board will do in free play. The first is *The Mediterranean*: the real sea from Iberia to Anatolia and from the Alps to the Sahara, carrying {{count:maps.[id=earth-mediterranean].settlements}} printed settlements — Rome the seat, cities round the coast, a few towns, and villages at the desert oases, most of them harbours. Printed settlements belong to nobody. They are where you rest, hire, shop and sell; what each rank offers is in [The map and travel](08-the-map-and-travel.md) and [Trade and the market](09-trade-and-the-market.md).
 2. **Read the ground off the board.** On a drawn map every hex's terrain is printed in its colour and marks, named in the board's key; where a board prints a letter in the corner of a hex, the letter is the ruling. Nothing on a drawn map is face down except the deposit tokens, below. A table playing on loose hex tiles instead deals every tile beyond the starting clusters face down; a prospector flips them, as chapter 08 describes.
 3. **Lay the market board where everyone can read it,** with a fresh depletion sheet beside it. Nothing ever stands on the market board. The depletion sheet takes pips that are never lifted off, so it is printed new for every game.
-4. **Lay a price ledger for each town you expect to trade in.** A ledger names no commodity: a column belongs to a good only once its token stands in the seat at the head of that column. Leave every seat empty for now. Ledgers are written on, so use fresh sheets and keep a spare.
+4. **Lay a price ledger for each town.** A ledger names no commodity: a column belongs to a good only once its token stands in the seat at the head of that column. Leave every seat empty for now. Its last column is the town's game (wild animals): write the town's starting game from Annex I, *Game*, and its breeding stock in the two boxes at its head. Ledgers are written on, so use fresh sheets and keep a spare.
 5. **Put the dice in the middle.** The market dice are two blue, two red, one green, one ochre and one purple. The effort dice are a d6 for every worker at the table and a d8 for every orc worker, with a shared d4, d8, d10 and d12 for anything that steps a die up or down. Keep a d6 for surveys and a d20 for discovery.
 6. **Sort the tokens:** commodity tokens by kind, coin by size, bars and pips, route tokens by player colour, and the building tiles by building.
 
@@ -135,7 +135,7 @@ Each kind hides only under certain ground; which terrains hold which deposit is 
 
 {{fig:plate:tile-market|margin|A market; every good opens at its base value with nothing written.}}
 
-1. **Every good begins at its base value.** A commodity's six prices are printed as one row of six figures in Annex I, *The market and every price*, at ×{{rules.market.priceBands}} of its base value; the base value is the third figure of the row. Nothing is filled in on any ledger at setup. Until the first Market phase every good trades at its base value, and the first roll steps from that figure into row 1.
+1. **Every good begins at its base value.** A commodity's six prices are printed as one row of six figures in Annex I, *The market and every price*, at ×{{rules.market.priceBands}} of its base value; the base value is the third figure of the row. No price is filled in on any ledger at setup. Until the first Market phase every good trades at its base value, and the first roll steps from that figure into row 1.
 2. **Sought goods start on nothing.** There is no move box above row 1, so the first round is played on the dice alone. The mark in a token's corner says which kind of good it is — ![staple](../art/icons/pricing-staple.svg) staple, ![perishable](../art/icons/pricing-perish.svg) perishable, ![finite](../art/icons/pricing-deplete.svg) finite, ![sought](../art/icons/pricing-hype.svg) sought — and each kind's rule is in [Trade and the market](09-trade-and-the-market.md).
 3. **The board has stock in round 1.** The first time a commodity's token is stood in a ledger seat before the first Market phase, roll two red dice: that is how many units of it the board will sell until the market has been rolled.
 4. **A fresh depletion grid reads 0.** Stand a finite good's token in the seat of an empty grid the first time a unit of it is burnt.
@@ -153,7 +153,7 @@ Turn order runs clockwise, and the first seat passes one player to the left at t
 | | Ready when |
 | --- | --- |
 | Board | one, chosen by the table, printed settlements belonging to nobody |
-| Shared sheets | market board, a fresh depletion sheet, a fresh ledger for every town to be traded in, seats empty |
+| Shared sheets | market board, a fresh depletion sheet, a fresh ledger for every town, seats empty and its game (wild animals) written in |
 | Dice | two blue, two red, one green, one ochre, one purple; a d6 per worker; the d4–d12 set; a d6 and a d20 |
 | Each player | a people; a character and what came with it; the {{rules.currency.symbol}} box in coin; a board with H and S set, P and M at 0 and every V column at 0; an items board; a town hall and a hut on a G or F hex; workers; a blank YOUR TOWN card in the pocket of a mini-map; {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water, {{rules.population.startingStock.barrel}} barrel, {{rules.population.startingStock.sack}} sacks; an axe and a shovel; one hero figure |
 | Spare | one empty player board for encounters |

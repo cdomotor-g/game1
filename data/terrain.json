@@ -66,7 +66,7 @@
     { "id": "stone", "name": "Exposed Stone", "summary": "A quarry may be built here." },
     { "id": "fresh-water", "name": "Fresh Water", "summary": "Draw water without a well." },
     { "id": "fish", "name": "Fishing Ground", "summary": "A dock built on an adjacent land tile may net fish here. A figure standing on any land tile beside it may angle for fish with a rod and line instead, at half the rate and with nothing built at all - see tools.json fishing-line." },
-    { "id": "game", "name": "Game", "summary": "Hunting is allowed on this tile." },
+    { "id": "game", "name": "Game (wild animals)", "summary": "Game (wild animals) live here, and hunting is allowed on this tile while the town's count stands above its breeding stock." },
     { "id": "herbs", "name": "Herbs", "summary": "Arcane herbs may be harvested here." },
     { "id": "reeds", "name": "Reeds", "summary": "Counts as flax for rope-making, at 1 per 2 hours." },
     { "id": "sand", "name": "Sand", "summary": "A sand pit may be built here." },

@@ -10114,8 +10114,8 @@ window.GAME_DATA = {
       },
       {
         "id": "game",
-        "name": "Game",
-        "summary": "Hunting is allowed on this tile."
+        "name": "Game (wild animals)",
+        "summary": "Game (wild animals) live here, and hunting is allowed on this tile while the town's count stands above its breeding stock."
       },
       {
         "id": "herbs",
@@ -20343,7 +20343,7 @@ window.GAME_DATA = {
       }
     },
     "ledger": {
-      "$comment": "The price ledger: one A4 PORTRAIT sheet, the only place a price lives, and the one component in the game that is written on.\n\nPortrait, and the numbers chose it. Landscape gives 273 mm of width - eleven columns nobody needs - and about 150 mm of history; portrait gives 239 mm of history and lands on six columns, which is a town's real traded list. A ledger wants rows.\n\nEVERY NUMBER HERE IS DERIVED, and the two that bind are worth naming. A COLUMN is at least as wide as the commodity token that heads it, measured across the corners, plus the move box beside the figures - the same argument that made a market line one token tall. A ROW is the working height over rules.json victory.gameLengthRounds, which is the honest number of rows because a price can change at most once a round. That second one has teeth: lengthen the game and the rows get shorter, the digits get shorter with them, and at 25 rounds the digit falls under `digit.minHeightMm` and the build fails rather than printing figures nobody can colour in.",
+      "$comment": "The price ledger: one A4 PORTRAIT sheet, the only place a price lives, and the one component in the game that is written on.\n\nPortrait, and the numbers chose it. Landscape gives 273 mm of width - eleven columns nobody needs - and about 150 mm of history; portrait gives 239 mm of history and lands on six columns, which is a town's real traded list - five of them markets since the last became the town's game (wild animals), Law 2.6.3. A ledger wants rows.\n\nEVERY NUMBER HERE IS DERIVED, and the two that bind are worth naming. A COLUMN is at least as wide as the commodity token that heads it, measured across the corners, plus the move box beside the figures - the same argument that made a market line one token tall. A ROW is the working height over rules.json victory.gameLengthRounds, which is the honest number of rows because a price can change at most once a round. That second one has teeth: lengthen the game and the rows get shorter, the digits get shorter with them, and at 25 rounds the digit falls under `digit.minHeightMm` and the build fails rather than printing figures nobody can colour in.",
       "sheet": {
         "widthMm": 210,
         "heightMm": 297,
@@ -20360,6 +20360,16 @@ window.GAME_DATA = {
         "seatClearanceMm": 1.5,
         "seatStrokeWidth": 0.8,
         "$note": "The token's hexagonal seat and nothing else. There is no band strip: six cells of a 7 mm bar is 56 mm against a 31 mm column, and it was not worth having anyway - the price on the sheet IS the band, read against the commodity's own row of six in the annex."
+      },
+      "gameColumn": {
+        "titleMm": 4.2,
+        "subMm": 2.3,
+        "labelMm": 1.45,
+        "boxHeightMm": 6,
+        "boxGapMm": 1.2,
+        "boxStrokeWidth": 0.7,
+        "dividerStrokeWidth": 1.6,
+        "$note": "The game column's head: GAME, (wild animals) under it, and two ruled boxes to write the starting game and the breeding stock in. Its width is any column's width - the game is one of the derived columns, the last - so nothing here is a width. The rule before it is heavier, because it is the one column on the sheet that is not a market."
       },
       "column": {
         "padMm": 1.2,
@@ -23795,7 +23805,7 @@ window.GAME_DATA = {
       "name": "Price Ledger",
       "sheet": "A4 portrait",
       "summary": "Commodities across the top, one column each. Rounds down the left, one row each. Every cell is three hollow seven-segment figures and a small box beside them.",
-      "$portraitNote": "PORTRAIT, and the numbers chose it rather than taste. A ledger wants rows: landscape gives 273 mm of width - eleven columns nobody needs - and only about 150 mm of history. Portrait gives 239 mm of history and lands on six columns, which is a town's real traded list. A price ledger is a tall thing.",
+      "$portraitNote": "PORTRAIT, and the numbers chose it rather than taste. A ledger wants rows: landscape gives 273 mm of width - eleven columns nobody needs - and only about 150 mm of history. Portrait gives 239 mm of history and lands on six columns, which is a town's real traded list - five of them markets since the last became the town's game (wild animals), Law 2.6.3. A price ledger is a tall thing.",
       "note": "The same sawn workbench ground as the boards (docs/art/06-components.md), ruled rather than routed. It is the one sheet in the game that is written on, so it is the one sheet that is printed fresh for every game.",
       "generic": "No commodity is named on it. A column is not the grain column until somebody stands the grain token in the seat at its head, and it stops being the grain column when they take it off - the same doctrine the market board's lines ran under, inherited by the sheet that took the job over.",
       "howMany": "One per town whose market the table is actually trading in. Six columns is a town's real traded list; a town dealing in more than six prints a second sheet, which is what a second sheet is for."
@@ -23829,6 +23839,14 @@ window.GAME_DATA = {
       "$rangeNote": "Base values run 1 to 110 and the top band is double, so 220 is the dearest price the printed game can produce. Three digits is right, with room, and the check that says so is in tools/validate-data.mjs rather than in this sentence.",
       "filled": "With a pencil. One segment at a time, and a wrong digit is corrected by filling one more segment rather than by rubbing anything out.",
       "leadingZeros": "Leave them blank. A price of 8 is a blank, a blank and an 8, not 008 - nobody has ever written 008 on a ledger."
+    },
+    "gameColumn": {
+      "$comment": "The last column of every ledger is not a market: it is the town's GAME (the wild animals that may be hunted), counted as one number (Law 6.3.3.1.2A, data/wildlife.json). It is printed rather than seated, because no token names it and nothing else may stand in it. It is ruled exactly like a market column - one row a round, hollow figures, a box beside them - so a table that can keep a price can keep this without learning anything new, and it costs the sheet one market: five seated columns and the game. A town trading more than five goods takes a second sheet.",
+      "title": "GAME",
+      "sub": "(wild animals)",
+      "start": "START",
+      "stock": "BREEDING STOCK",
+      "reads": "Straight down, like a price. At setup write the town's starting game from Annex I in START and its breeding stock in BREEDING STOCK. Tick the box once for every head taken this round; at the Market phase fill in the count - the figure above, less the ticks, and one more if the Production Tick grew it back - and strike the figure above. The one un-struck figure is the game now, and a hunt takes a head only while it stands above BREEDING STOCK."
     },
     "head": {
       "$comment": "The top of every column: the token's seat, and nothing else. There is no band strip, no starting price and no name.",
@@ -24621,13 +24639,13 @@ window.GAME_DATA = {
     }
   },
   "wildlife": {
-    "$comment": "The wild animals: which kinds live in which region, how many, and how a hunt may take them. A REGION is one of the land regions of the Mediterranean board (data/maps/earth-mediterranean.json commission.earth.regions) and a place belongs to the one the board would put it in, by its real latitude and longitude (data/places.json earth, or a harbour on a region board) - never typed onto the place. Each region names three QUARRY, the kinds a hunt may take, and one KEPT WILD, a kind that lives there, is counted and is seen, and is never hunted: a predator, a scavenger or a bird the land is better for. How many of a kind live at a place is a real density (head per square kilometre of the ground it lives on) worked through `count` below - never a number typed for a place. The counting and the fair take are played by the digital twin (docs/js/table.js, Table.wild) and are a PROPOSAL for the printed game (Addendum I, P-40); how an animal looks and moves in the 3D world is docs/js/wildlife.js, drawn from components.json animalModel.",
+    "$comment": "The wild animals: which kinds live in which region, how many, and how a hunt may take them. A REGION is one of the land regions of the Mediterranean board (data/maps/earth-mediterranean.json commission.earth.regions) and a place belongs to the one the board would put it in, by its real latitude and longitude (data/places.json earth, or a harbour on a region board) - never typed onto the place. Each region names three QUARRY, the kinds a hunt may take, and one KEPT WILD, a kind that lives there, is counted and is seen, and is never hunted: a predator, a scavenger or a bird the land is better for. How many of a kind live at a place is a real density (head per square kilometre of the ground it lives on) worked through `count` below - never a number typed for a place. The counting and the fair take are played by the digital twin (docs/js/table.js, Table.wild) and are a rule of the printed game (Law 6.3.3.1.2A, adopted from Addendum I P-40), played the same way by the digital twin; how an animal looks and moves in the 3D world is docs/js/wildlife.js, drawn from components.json animalModel.",
     "version": "0.1.0",
     "regionsFrom": "earth-mediterranean",
     "$regionNote": "A place is in the region the board itself would put it in: the nearest region centre whose reach it is inside (an island's `reachKm` on the board, so the Libyan coast is not Crete's), else the nearest anywhere - the rule tools/draw-map.mjs grows the board's regions by.",
     "count": {
       "boost": 1.5,
-      "$note": "How many head of a kind live at a place: its real `density` (head per km² of the ground it lives on) times the real ground the town ranges over, times the SHARE of that ground the kind lives on, divided by the stage's own shrink, times `boost`. The ground ranged over is the disc a walker may cross in the 3D world - components.json world.walkRadii hex radii of world.hexRadius stage metres - read as real ground through data/ground.json stage.realMetresPerStageMetre, about 5.8 km². One animal in the world stands for every realMetresPerStageMetre on the real ground, the same shrink the land took, so the woods hold what the real woods hold, seen through the same glass as the hills. `boost` is a touch more than the real number, because a real deer hears you long before you see it and this one has to be met. The share is the fraction of the place's terrain (places.json ground, or the engine's common start) the kind's `terrain` names; in the 3D world without a place, the fraction of the real ground's covers it lives on. A fraction of a head is a whole head or none, by a die the table's seed throws for that place and kind, so a wolf lives at the Vale in some games and not in others."
+      "$note": "How many head of a kind live at a place: its real `density` (head per km² of the ground it lives on) times the real ground the town ranges over, times the SHARE of that ground the kind lives on, divided by the stage's own shrink, times `boost`. The ground ranged over is the disc a walker may cross in the 3D world - components.json world.walkRadii hex radii of world.hexRadius stage metres - read as real ground through data/ground.json stage.realMetresPerStageMetre, about 5.8 km². One animal in the world stands for every realMetresPerStageMetre on the real ground, the same shrink the land took, so the woods hold what the real woods hold, seen through the same glass as the hills. `boost` is a touch more than the real number, because a real deer hears you long before you see it and this one has to be met. The share is the fraction of the place's terrain (places.json ground, or the engine's common start) the kind's `terrain` names; in the 3D world without a place, the fraction of the real ground's covers it lives on. The game (wild animals) of a place is its three quarry kinds' heads ADDED and then rounded, once, to the nearest whole head - the figure Annex I prints for a town on the common start, so a table reads it off a page and never does this sum; under that one figure each kind keeps its share by the largest remainder. A kind kept wild is not game and is not on the ledger: its fraction of a head is a whole head or none, by a die the table's seed throws for that place and kind, so a wolf lives at the Vale in some games and not in others."
     },
     "fairTake": {
       "breedingShare": 0.5,
@@ -24635,7 +24653,7 @@ window.GAME_DATA = {
       "recipes": [
         "hunt-game"
       ],
-      "$note": "The respect the hunt keeps, as rules. BREEDING STOCK: half of a kind's carrying, rounded up, is never hunted - a hunt takes a head only from what stands above it, so a lone animal is never taken. REGROWTH: at every dawn each kind below its carrying gains regrowPerRound head, never past it. KEPT WILD: a kind with `quarry: false` is never taken at all. A LOST HUNT - one that wounds an animal and does not follow it - spends the job's hours, takes the head off the count and brings nothing home. `recipes` are the jobs that take from the count: a hunt run by a worker takes from the most plentiful quarry above its breeding stock; one run by hand in the 3D world names its animal. The meat and the hide both come home on every head taken: the recipe already says so, and nothing about a hunt is ever only the meat."
+      "$note": "The respect the hunt keeps, as rules (Law 6.3.3.1.2A). A place counts its GAME (the wild animals that may be hunted) as ONE number, its three quarry kinds taken together, because that is the figure a table keeps in its ledger's game column. BREEDING STOCK: half of a place's carrying, rounded up, is never hunted - a hunt takes a head only from what stands above it. REGROWTH: at every dawn the game gains regrowPerRound head, never past its carrying; the 3D world gives the head to the kind furthest below its share. KEPT WILD: a kind with `quarry: false` is never taken at all. A LOST HUNT - one that wounds an animal and does not follow it - spends the job's hours, takes the head off the count and brings nothing home. `recipes` are the jobs that take from the count: a hunt run by a worker takes from the most plentiful quarry kind; one run by hand in the 3D world names its animal, and never takes the last of a kind at a place. The meat and the hide both come home on every head taken: the recipe already says so, and nothing about a hunt is ever only the meat."
     },
     "species": [
       {
@@ -24697,6 +24715,35 @@ window.GAME_DATA = {
           "antlers": "branched"
         },
         "note": "The great deer of the hills. Hinds keep together with the year's calves; the stags keep apart until the rut."
+      },
+      {
+        "id": "barbary-stag",
+        "name": "Barbary stag",
+        "latin": "Cervus elaphus barbarus",
+        "quarry": false,
+        "density": 0.5,
+        "terrain": [
+          "forest",
+          "hills"
+        ],
+        "herd": [
+          2,
+          5
+        ],
+        "young": 0.3,
+        "temper": "shy",
+        "flightM": 60,
+        "runSpeed": 12,
+        "form": {
+          "plan": "deer",
+          "length": 1.8,
+          "height": 1.05,
+          "coat": "#5E3B22",
+          "belly": "#8E6E4E",
+          "rump": "#B89A78",
+          "antlers": "branched"
+        },
+        "note": "Africa's only deer, smaller and darker than the red deer of Europe, left in the cork-oak hills along the Tunisian border. It came close to going altogether and is still counted head by head."
       },
       {
         "id": "fallow-deer",
@@ -25840,6 +25887,15 @@ window.GAME_DATA = {
           "barbary-partridge"
         ],
         "keptWild": "golden-jackal"
+      },
+      {
+        "id": "tunisia",
+        "quarry": [
+          "wild-boar",
+          "cape-hare",
+          "barbary-partridge"
+        ],
+        "keptWild": "barbary-stag"
       }
     ],
     "respect": {
@@ -25855,7 +25911,7 @@ window.GAME_DATA = {
         },
         {
           "id": "breeding-stock",
-          "text": "When a kind is down to its breeding stock, it is let be until it has grown back."
+          "text": "When the game (wild animals) is down to its breeding stock, it is let be until it has grown back; the last of any kind is never taken."
         },
         {
           "id": "clean-shot",
@@ -28931,7 +28987,7 @@ window.GAME_DATA = {
         "text": "The sky over the place you are looking round. Auto follows its climate, and an event card's weather shows by itself on the day it is drawn. What you see changes nothing in the game: the card does."
       },
       "fieldbook": {
-        "text": "The field book: the four kinds of animal of this place's region, how many the ground here carries and how many may be taken, every kind you have watched, and the hunter's code. B opens it."
+        "text": "The field book: the four kinds of animal of this place's region, how much game (wild animals) the ground here carries and how much may be taken, every kind you have watched, and the hunter's code. B opens it."
       },
       "choices": {
         "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.",
@@ -29159,9 +29215,9 @@ window.GAME_DATA = {
         "body": [
           "Every place has the wild animals of its region: three kinds that may be hunted and one kept wild, which is never hunted. How many live here comes from the real number for that kind of country, a little more so you meet them.",
           "Stand still and look quietly at an animal for a few seconds and it goes in your field book (B). Walk at it and it lifts its head; come too close and the whole herd runs. Hold Shift to creep.",
-          "To hunt you need a knife, the hours of a Hunt Game, and ground with game on it. F looses an arrow at a still animal in the middle of the view, within a clean range. A young animal, a mother with young at foot and a kind kept wild are never offered a shot.",
+          "To hunt you need a knife, the hours of a Hunt Game, and ground with game (wild animals) on it. F looses an arrow at a still animal in the middle of the view, within a clean range. A young animal, a mother with young at foot and a kind kept wild are never offered a shot.",
           "A clean shot drops it: walk to it and press E to give thanks and carry it home - its meat and its hide. A wounding shot sends it running with a trail of blood: follow it, find it and finish it before anything else. Lose it, by leaving or by nightfall, and its hours are spent and it is taken off the count with nothing to show.",
-          "Half of each kind's number is its breeding stock and is never taken; the count grows back by one a dawn. Hunt a kind down to its breeding stock and it is let be until it has grown back."
+          "Your town counts its game (the wild animals that may be hunted) as one number, the same one its ledger's game column keeps. Half of the number it started on is the breeding stock and is never taken; the count grows back by one a dawn. Hunt the game (wild animals) down to its breeding stock and it is let be until it has grown back. The last of any one kind is never taken either."
         ]
       },
       {
@@ -29284,7 +29340,11 @@ window.GAME_DATA = {
       },
       {
         "term": "Breeding stock",
-        "means": "Half a kind of animal's number at a place, rounded up. A hunt never takes from it."
+        "means": "Half of a town's starting game (wild animals that may be hunted), rounded up. A hunt never takes from it."
+      },
+      {
+        "term": "Game",
+        "means": "The wild animals that may be hunted. A town counts its game as one number, in the game column of its ledger."
       },
       {
         "term": "Kept wild",
@@ -36150,8 +36210,8 @@ window.GAME_DATA = {
             {
               "id": "france",
               "name": "France",
-              "lat": 46,
-              "lon": 2.5,
+              "lat": 46.6,
+              "lon": 2.4,
               "learn": "The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times."
             },
             {
@@ -36292,6 +36352,15 @@ window.GAME_DATA = {
               "lat": 32,
               "lon": 22,
               "learn": "A green bulge of coast on the Libyan shore where winter rain is enough to farm, backed by hundreds of kilometres of desert."
+            },
+            {
+              "id": "tunisia",
+              "name": "Tunisia",
+              "lat": 34.5,
+              "lon": 9.6,
+              "reachKm": 300,
+              "$reachNote": "A short reach, the way an island has one, because Tunisia is a narrow country between two big pins: without it the Maghreb's middle and Libya's both lie nearer its far edges. With it Tunis is Tunisian, and Tripoli, 520 km down the coast, stays in Libya.",
+              "learn": "Carthage stood here, on the narrow strait where Africa reaches closest to Sicily; whoever held this coast could close the sea in two."
             }
           ],
           "seas": [
@@ -36916,7 +36985,7 @@ window.GAME_DATA = {
             5,
             9
           ],
-          "summary": "30 hexes, mostly hills. A high plateau, the Meseta, ringed by mountains and walled off from France by the Pyrenees. The north is cool and wet; the south is hot and dry.",
+          "summary": "31 hexes, mostly hills. A high plateau, the Meseta, ringed by mountains and walled off from France by the Pyrenees. The north is cool and wet; the south is hot and dry.",
           "learn": "A high plateau, the Meseta, ringed by mountains and walled off from France by the Pyrenees. The north is cool and wet; the south is hot and dry."
         },
         {
@@ -36927,7 +36996,7 @@ window.GAME_DATA = {
             7,
             3
           ],
-          "summary": "31 hexes, mostly forest. The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times.",
+          "summary": "30 hexes, mostly forest. The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times.",
           "learn": "The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times."
         },
         {
@@ -36949,7 +37018,7 @@ window.GAME_DATA = {
             15,
             5
           ],
-          "summary": "12 hexes, mostly hills. A peninsula with the Apennines as its spine. The wide, fertile Po plain in the north is built from silt the Alpine rivers carried down.",
+          "summary": "11 hexes, mostly hills. A peninsula with the Apennines as its spine. The wide, fertile Po plain in the north is built from silt the Alpine rivers carried down.",
           "learn": "A peninsula with the Apennines as its spine. The wide, fertile Po plain in the north is built from silt the Alpine rivers carried down."
         },
         {
@@ -37037,18 +37106,18 @@ window.GAME_DATA = {
             16,
             17
           ],
-          "summary": "41 hexes, mostly hills. A green strip on the coast, where winter rain falls, and then desert for a thousand kilometres inland.",
+          "summary": "40 hexes, mostly hills. A green strip on the coast, where winter rain falls, and then desert for a thousand kilometres inland.",
           "learn": "A green strip on the coast, where winter rain falls, and then desert for a thousand kilometres inland."
         },
         {
           "id": "maghreb",
           "name": "The Maghreb",
-          "terrain": "desert",
+          "terrain": "hills",
           "labelAt": [
             7,
             13
           ],
-          "summary": "81 hexes, mostly desert. The Atlas mountains catch the sea rain on their northern slopes. Behind them the air is dry, and the Sahara begins.",
+          "summary": "73 hexes, mostly hills. The Atlas mountains catch the sea rain on their northern slopes. Behind them the air is dry, and the Sahara begins.",
           "learn": "The Atlas mountains catch the sea rain on their northern slopes. Behind them the air is dry, and the Sahara begins."
         },
         {
@@ -37138,6 +37207,17 @@ window.GAME_DATA = {
           ],
           "summary": "16 hexes, mostly desert. A green bulge of coast on the Libyan shore where winter rain is enough to farm, backed by hundreds of kilometres of desert.",
           "learn": "A green bulge of coast on the Libyan shore where winter rain is enough to farm, backed by hundreds of kilometres of desert."
+        },
+        {
+          "id": "tunisia",
+          "name": "Tunisia",
+          "terrain": "desert",
+          "labelAt": [
+            12,
+            13
+          ],
+          "summary": "10 hexes, mostly desert. Carthage stood here, on the narrow strait where Africa reaches closest to Sicily; whoever held this coast could close the sea in two.",
+          "learn": "Carthage stood here, on the narrow strait where Africa reaches closest to Sicily; whoever held this coast could close the sea in two."
         },
         {
           "id": "western-med",

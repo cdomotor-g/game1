@@ -466,10 +466,12 @@
       const rid = WLD().fairTake.recipes[0], hrs = (D.byId.recipe.get(rid) || {}).effortHours;
       html += `<h2>Field book</h2>`;
       if (reg) {
-        html += `<p class="key">${esc(placeName(view.at()))} is in ${esc(reg.name)}. Three kinds here are quarry and one is kept wild. ${here ? 'The count is the table\'s, and every hunt here takes from it.' : 'Nothing is counted for this place: only its own town could hunt it.'}</p>`;
+        const bs = here ? T.wild.breedingStock(here.carry) : 0;
+        html += `<p class="key">${esc(placeName(view.at()))} is in ${esc(reg.name)}. Three kinds here are game (wild animals that may be hunted) and one is kept wild. ${here ? 'The count is the table\'s, the same figure your ledger\'s game column keeps, and every hunt here takes from it.' : 'Nothing is counted for this place: only its own town could hunt it.'}</p>`;
+        if (here) html += `<p><b>Game (wild animals) here: ${here.n} of the ${here.carry} the ground carries.</b> The breeding stock is ${bs}, half rounded up, and is never hunted${here.n > bs ? `, so ${here.n - bs} may be taken now` : ', so let it be until it grows back, one a dawn'}.</p>`;
         for (const k of T.wild.kinds(reg)) {
-          const c = here && here.kinds[k.id], seen = book[k.id], bs = c ? T.wild.breedingStock(c.carry) : 0;
-          const count = c && !c.carry ? '<br><span class="key">None live here this game: the ground carries less than one.</span>' : c ? `<br><span class="key">Here: ${c.n} of the ${c.carry} the ground carries; the breeding stock is ${bs}${k.quarry ? (c.n > bs ? `, so ${c.n - bs} may be taken` : ', so let them be until they grow back') : ''}.</span>` : '';
+          const c = here && here.kinds[k.id], seen = book[k.id];
+          const count = c && !c.carry ? '<br><span class="key">None live here this game: the ground carries less than one.</span>' : c ? `<br><span class="key">Here: ${c.n} of ${c.carry}${k.quarry ? (c.n === 1 ? ', the last of its kind here: let it be' : '') : ', counted and never hunted'}.</span>` : '';
           html += `<div class="row"><span><b>${esc(k.name)}</b> <i class="key">${esc(k.latin)}</i>${k.quarry ? '' : ' · <b>kept wild</b>'}<br><span class="key">${seen ? esc(k.note) : 'Not yet watched: stand still and look quietly at one for a few seconds.'}</span>${count}</span><span>${seen ? Looks.icon('ok') : ''}</span></div>`;
         }
       } else html += `<p>No wild animals are known here.</p>`;
@@ -676,6 +678,8 @@
     if (game.watch) return 'you are watching: this town is a computer player\'s';
     if (!view.home()) return 'you are looking round: a hunt is made at home, where its count is kept';
     const w = T.wild.why(t, t.seats[me].place, id); if (w) return w;
+    const c = t.wild[t.seats[me].place] && t.wild[t.seats[me].place].kinds[id];
+    if (c && c.quarry && c.n === 1) return `the last ${D.name('wildlife', id).toLowerCase()} here: let it be`;
     const tw = t.seats[me].town, rid = WLD().fairTake.recipes[0];
     tw.huntTarget = id; const j = E.jobs(tw).find((x) => x.recipe.id === rid); tw.huntTarget = null;
     return j && !j.runnable ? `${j.recipe.name} ${j.blockers[0]}` : null;

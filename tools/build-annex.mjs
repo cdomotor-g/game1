@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as buildFlows, readGameData } from './lib/flows.mjs';
+import { loadTwin } from './lib/twin.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -207,6 +208,31 @@ table(
     list(t.features), list(t.deposits),
   ])
 );
+
+/* -------------------------------------------------------------------- game */
+/* Game (the wild animals): the figure a town starts its ledger's game column on,
+   by the region of the Mediterranean board it stands in. It is worked out by the
+   twin's own sum (docs/js/table.js Table.wild.starting) - the same count the 3D
+   world stands its animals on - so the page and the screen cannot disagree. */
+{
+  const { T: twinTable } = loadTwin();
+  const wl = JSON.parse(readFileSync(join(ROOT, 'data/wildlife.json'), 'utf8'));
+  const nm = (id) => wl.species.find((x) => x.id === id).name;
+  say('## Game — the wild animals a town may hunt');
+  say();
+  say('A town keeps one count of its game (the wild animals that may be hunted) in the game column of its');
+  say('price ledger. It starts at the figure below for the region of the Mediterranean board the town stands');
+  say('in; the breeding stock beside it is never hunted. The kinds are what the game is made of, and what');
+  say('the 3D world shows; the kind kept wild lives there too, and is never hunted and never on the ledger.');
+  say();
+  table(
+    ['Region', 'Game at the start', 'Breeding stock', 'The game is', 'Kept wild'],
+    twinTable.wild.regions().map((r) => {
+      const n = twinTable.wild.starting(r);
+      return [`**${r.name}**`, n, twinTable.wild.breedingStock(n), r.quarry.map(nm).join(', '), nm(r.keptWild)];
+    })
+  );
+}
 
 /* ------------------------------------------------------------------- travel */
 say('## Pace — what a hex costs');

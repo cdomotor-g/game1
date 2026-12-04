@@ -136,8 +136,8 @@
         {
           "id": "france",
           "name": "France",
-          "lat": 46,
-          "lon": 2.5,
+          "lat": 46.6,
+          "lon": 2.4,
           "learn": "The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times."
         },
         {
@@ -278,6 +278,15 @@
           "lat": 32,
           "lon": 22,
           "learn": "A green bulge of coast on the Libyan shore where winter rain is enough to farm, backed by hundreds of kilometres of desert."
+        },
+        {
+          "id": "tunisia",
+          "name": "Tunisia",
+          "lat": 34.5,
+          "lon": 9.6,
+          "reachKm": 300,
+          "$reachNote": "A short reach, the way an island has one, because Tunisia is a narrow country between two big pins: without it the Maghreb's middle and Libya's both lie nearer its far edges. With it Tunis is Tunisian, and Tripoli, 520 km down the coast, stays in Libya.",
+          "learn": "Carthage stood here, on the narrow strait where Africa reaches closest to Sicily; whoever held this coast could close the sea in two."
         }
       ],
       "seas": [
@@ -902,7 +911,7 @@
         5,
         9
       ],
-      "summary": "30 hexes, mostly hills. A high plateau, the Meseta, ringed by mountains and walled off from France by the Pyrenees. The north is cool and wet; the south is hot and dry.",
+      "summary": "31 hexes, mostly hills. A high plateau, the Meseta, ringed by mountains and walled off from France by the Pyrenees. The north is cool and wet; the south is hot and dry.",
       "learn": "A high plateau, the Meseta, ringed by mountains and walled off from France by the Pyrenees. The north is cool and wet; the south is hot and dry."
     },
     {
@@ -913,7 +922,7 @@
         7,
         3
       ],
-      "summary": "31 hexes, mostly forest. The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times.",
+      "summary": "30 hexes, mostly forest. The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times.",
       "learn": "The Rhône runs from the Alps to the Mediterranean through a valley that has been a trade road since Roman times."
     },
     {
@@ -935,7 +944,7 @@
         15,
         5
       ],
-      "summary": "12 hexes, mostly hills. A peninsula with the Apennines as its spine. The wide, fertile Po plain in the north is built from silt the Alpine rivers carried down.",
+      "summary": "11 hexes, mostly hills. A peninsula with the Apennines as its spine. The wide, fertile Po plain in the north is built from silt the Alpine rivers carried down.",
       "learn": "A peninsula with the Apennines as its spine. The wide, fertile Po plain in the north is built from silt the Alpine rivers carried down."
     },
     {
@@ -1023,18 +1032,18 @@
         16,
         17
       ],
-      "summary": "41 hexes, mostly hills. A green strip on the coast, where winter rain falls, and then desert for a thousand kilometres inland.",
+      "summary": "40 hexes, mostly hills. A green strip on the coast, where winter rain falls, and then desert for a thousand kilometres inland.",
       "learn": "A green strip on the coast, where winter rain falls, and then desert for a thousand kilometres inland."
     },
     {
       "id": "maghreb",
       "name": "The Maghreb",
-      "terrain": "desert",
+      "terrain": "hills",
       "labelAt": [
         7,
         13
       ],
-      "summary": "81 hexes, mostly desert. The Atlas mountains catch the sea rain on their northern slopes. Behind them the air is dry, and the Sahara begins.",
+      "summary": "73 hexes, mostly hills. The Atlas mountains catch the sea rain on their northern slopes. Behind them the air is dry, and the Sahara begins.",
       "learn": "The Atlas mountains catch the sea rain on their northern slopes. Behind them the air is dry, and the Sahara begins."
     },
     {
@@ -1124,6 +1133,17 @@
       ],
       "summary": "16 hexes, mostly desert. A green bulge of coast on the Libyan shore where winter rain is enough to farm, backed by hundreds of kilometres of desert.",
       "learn": "A green bulge of coast on the Libyan shore where winter rain is enough to farm, backed by hundreds of kilometres of desert."
+    },
+    {
+      "id": "tunisia",
+      "name": "Tunisia",
+      "terrain": "desert",
+      "labelAt": [
+        12,
+        13
+      ],
+      "summary": "10 hexes, mostly desert. Carthage stood here, on the narrow strait where Africa reaches closest to Sicily; whoever held this coast could close the sea in two.",
+      "learn": "Carthage stood here, on the narrow strait where Africa reaches closest to Sicily; whoever held this coast could close the sea in two."
     },
     {
       "id": "western-med",
