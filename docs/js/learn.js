@@ -13,6 +13,7 @@
  * lesson are read off every board. Which hex a point is in is the board's own grid
  * (Atlas.create(map).hexOf, docs/js/atlas.js); a lesson is met in its own hex and nowhere else.
  *
+ * It also says where a town can be founded (starts, below), off the same list of places.
  * It knows nothing about any one map and holds no rule of the game: it only reads.
  * Loaded by docs/world/index.html (after docs/js/atlas.js) and by tools/learn-list.mjs.
  */
@@ -99,5 +100,31 @@
     });
   }
 
-  global.Learn = { notesAt: notesAt, places: places, wanting: wanting, boards: boards, hexOn: hexOn, regionOn: regionOn, kmBetween: kmBetween };
+  /**
+   * Where a town can be founded (GOOD-TO-GREAT 8.1), and why not where it cannot. Every real place the
+   * 3D world has ground for is listed; one is a start only when the table can play it: it is a place
+   * in data/places.json (so it has a market, Table.newTable), its ground has been fetched and built
+   * (docs/world/ground/index.js), and a road leads from it to another place, so a trader can go. A
+   * port that is not a table place is listed as waiting for the rules (Addendum I, R-116 and P-51):
+   * nothing here makes one up.
+   * Each: { id, name, kind, start: bool, why: '' | the reason it is not a start yet }.
+   */
+  function starts(D, groundIndex) {
+    var grounded = {};
+    (groundIndex || []).forEach(function (g) { grounded[g.site] = 1; });
+    var roads = D.raw.places.routes || [];
+    var table = {};
+    var out = (D.raw.places.places || []).map(function (p) {
+      table[p.id] = 1;
+      var road = roads.some(function (r) { return r.between.indexOf(p.id) >= 0; });
+      var why = !p.earth ? 'it has no real latitude and longitude' : !grounded[p.id] ? 'its ground has not been fetched yet (tools/earth/ground.py)' : !road ? 'no road leads from it yet' : '';
+      return { id: p.id, name: p.name, kind: 'place', start: !why, why: why };
+    });
+    (groundIndex || []).forEach(function (g) {
+      if (!table[g.site]) out.push({ id: g.site, name: g.name, kind: g.kind || 'port', start: false, why: 'the rules do not give it a market and a road yet (P-51)' });
+    });
+    return out;
+  }
+
+  global.Learn = { starts: starts, notesAt: notesAt, places: places, wanting: wanting, boards: boards, hexOn: hexOn, regionOn: regionOn, kmBetween: kmBetween };
 })(typeof window !== 'undefined' ? window : this);

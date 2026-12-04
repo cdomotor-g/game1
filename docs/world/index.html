@@ -114,7 +114,18 @@
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
-  for (const p of D.raw.places.places) $('s-place').append(new Option(p.name, p.id));
+  /* every real place the world has ground for (docs/js/learn.js, Learn.starts): the table's places to start at, then the rest, waiting, with why (8.1) */
+  {
+    const groups = new Map();
+    for (const p of Learn.starts(D, window.GroundIndex || [])) {
+      const o = new Option(p.name, p.id);
+      if (p.start) { $('s-place').append(o); continue; }
+      o.disabled = true; o.title = p.why;
+      if (!groups.has(p.why)) { const g = document.createElement('optgroup'); g.label = `Not yet: ${p.why}`; groups.set(p.why, g); }
+      groups.get(p.why).append(o);
+    }
+    for (const g of groups.values()) $('s-place').append(g);
+  }
   $('s-hero').append(new Option('Dealt from the deck', ''));
   for (const c of D.raw.characters.characters) $('s-hero').append(new Option(`${c.name}, ${c.calling}`, c.id));
   const day = D.raw.clock.dayMinutes;

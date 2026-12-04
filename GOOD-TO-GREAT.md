@@ -780,6 +780,8 @@ Impact ★★★★☆ · size L (several sessions, 3–8% of a week) · stream 
 
 **Starts after:** A person running `tools/earth/ground.py` (it needs the network).
 
+**Progress** (2026-12-04): the start sheet lists every real place with ground and says why each one is not a start yet, read off the same list as `node tools/start-places.mjs`. A real place cannot become a start by data alone, because nothing says how its road is made: finding R-116 and proposal P-51 (a near neighbour, and a road read off the real ground) wait for a decision.
+
 ### 8.2 Learn as you go
 
 Impact ★★★★☆ · size S–M (one or two runs, about 1% of a week) · stream **Real Earth** · Sonnet5 / Med · [#83](https://github.com/cdomotor-g/game1/issues/83)

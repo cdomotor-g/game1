@@ -641,3 +641,10 @@ Game 13 was the first played with a hero for every seat: the text engine dealt e
 **Severity** nit · **Where** Law 9.6.1, *Shopping*; Law 8.7.1 · **Status** Proposed · P-50
 
 **As printed.** Items are bought from merchants "met on the road or visited in any settlement", and the table of how many cards a merchant deals is by the settlement's rank. A printed settlement has a rank; a player's own town does not, and a place a player claims has no printed settlement at all (`data/places.json` gives a place a rank only for when nobody claims it). The twin dealt by the place's rank and wrote the gap down every time a hero looked.
+## The real Earth: where a town can start
+
+### R-116 · A town can be founded at only two real places, and a third cannot be added with data alone
+
+**Severity** unclear (the twin) · **Where** Law 3.2.6.1, *Found your town*; Law 9.7.4.3, *Loading and routes*; Law 9.5A.1.1A, *Port cards* · **Status** Proposed · on the 3D page, 2026-12-04
+
+**In play.** The printed rules found a town on any G or F hex (Law 3.2.6.1) and run a route between two settlements over the board's own hexes (Law 9.7.4.3). The table the online game runs on knows {{count:places.places}} places, The Vale and Saltmarsh Harbour, each with a market and one road between them whose ground is written out hex by hex. The 3D world also has the real ground of every harbour on the Mediterranean board, and you can look round each one, but no town can be founded at any of them: the table refuses a place it keeps no market for, and nothing says how long a road from a new real place runs or what ground it crosses. The one road there is was typed by hand, which a real place must never be. So *Play where you live* (Good to great 8.1) cannot be done by adding data: the rules have to say how a real place gets its road first. The start sheet now lists every real place with ground, and says beside each one why it is not a place to start yet. — P-51.
