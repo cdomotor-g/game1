@@ -556,7 +556,7 @@
         const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !held.has(m.id) && (m.terrains || []).includes(ground && ground.id));
         if (!deck.length) return say(town, t, `No monster in the deck walks ${ground ? ground.name : 'this ground'}; the country is quiet.`);
         const m = pick(t, deck);
-        return meet(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, gap);
+        return meet(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, gap, at.cave);
       }
       case 'commodity-trace':
         if (mark(t, i, 'trace', route.id, hex)) say(town, t, `A trace tile goes on hex ${hex + 1}: a survey here is at +2 until the deposit is found or ruled out (Law 11.2.6).`, 'good');
@@ -613,7 +613,7 @@
    * the hero goes is a lair (11.3.1.5, 11.3.2). The rest of a battle - the next
    * exchange, befriending, enslaving, taming - is ADVENTURE.md step 7.
    */
-  function meet(t, i, foe, gap) {
+  function meet(t, i, foe, gap, inCave = false) {
     const s = t.seats[i], h = s.hero, town = s.town, r = h.road, route = routeOf(r.route), hex = r.hex;
     const who = `${foe.card ? 'A' : 'The'} ${foe.name}`;
     const stats = `S${foe.strength} A${foe.armour}${foe.pace !== undefined ? ` P${foe.pace}` : ''}${foe.health !== null ? ` H${foe.health}` : ''}`;
@@ -627,10 +627,11 @@
     const running = E.runningPace(h.box.pace, laid ? foot.road : foot.hexCost[route.ground[hex]]);
     const can = E.canFlee(running, foe);
     if (h.answer !== 'fight' && can) {
-      say(town, t, `${who} (${stats})! ${h.name} runs at ${running} against its ${foe.pace ?? 0} and gets away, back the way they came; it stays on hex ${hex + 1}, a lair.`, 'bad');
+      say(town, t, `${who} (${stats})! ${h.name} runs at ${running} against its ${foe.pace ?? 0} and gets away, ${inCave ? 'out of the cave' : 'back the way they came'}; it stays on hex ${hex + 1}, a lair.`, 'bad');
       if (foe.pace === undefined) gap(i, 'hero-beast-pace', `${foe.name} came off an event card, which prints a strength and no pace, so anybody outruns it (R-123).`);
       leaveLair(t, i, foe, route, hex);
-      flee(t, i);
+      /* Out of a cave is out onto its own hex: the hero ran from the cave, not along the road. */
+      if (!inCave) flee(t, i);
       return true;
     }
     say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
@@ -638,16 +639,26 @@
     return true;
   }
 
-  /** Law 12, Running away: withdraw the way you came and end your movement - back one hex, or into the place the leg left. */
+  /**
+   * Law 12.1.5.2, Running away: withdraw the way you came and end your movement -
+   * one hex back, or into the place behind. Worked out from the route itself, not
+   * from the journey's own list of hexes, because a road turned back mid-way lists
+   * only the hexes it has left to walk: `from` is always the place behind the
+   * walker and `to` the place ahead.
+   */
   function flee(t, i) {
-    const h = t.seats[i].hero, r = h.road;
-    if (r.next > 1) { r.next -= 1; r.hex = r.order[r.next - 1]; return; }
-    h.road = { route: r.route, from: r.to, to: r.from, order: [], next: 0, hex: null };
-    arrive(t, i);
+    const h = t.seats[i].hero, r = h.road, route = routeOf(r.route);
+    const full = route.ground.map((_, k) => k);
+    if (route.between[0] === r.to) full.reverse();
+    const at = full.indexOf(r.hex);
+    if (at <= 0) { h.road = { route: r.route, from: r.to, to: r.from, order: [], next: 0, hex: null }; arrive(t, i); return; }
+    r.order = full; r.next = at; r.hex = full[at - 1];
   }
 
   function leaveLair(t, i, foe, route, hex) {
     if (foe.lair) return;
+    /* One lair to a hex: a second monster left standing where one already lairs (met in a cave under it) goes back into the deck. */
+    if (lairAt(t, route.id, hex)) return say(t.seats[i].town, t, `A ${foe.name} already has its lair here; this one goes back into the dark.`);
     (t.lairs = t.lairs || []).push({ id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: route.id, hex, place: null, from: t.seats[i].hero.name });
   }
 

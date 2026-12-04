@@ -164,11 +164,11 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
     const more = []; for (let k = 0; k < 40; k++) { const u = T.newTable({ seed: 21, heroes: true, seats: seats('corin-vale', 'berga-understone') }); u.lairs = [{ ...lair, route: 'elsewhere' }]; u.heroRolls = k * 7; hero(u, 0, { do: 'go', to: 'harbour' }); u.seats[0].hero.health = 99; hero(u, 0, { do: 'answer', how: 'fight' }); H.outcome(u, 0, 'monster', { route, hex: u.seats[0].hero.road.hex, gap: () => {} }); more.push(...u.lairs.filter((l) => l.route === route.id).map((l) => l.monster)); }
     check('...and a card standing in a lair is not drawn again (Law 11.3.1.5)', !more.includes(m.id), m.id);
     /* walk off and back onto the lair's hex: no roll, the lair attacks */
-    const rolls = t.heroRolls;
     const k = t.seats[0].town.log.length;
     h.road.next -= 1; h.walked = 0;
     hero(t, 0, { do: 'walk', hexes: 1 });
-    check('a lair attacks a party that ends a leg on it, and no roll is made (Law 11.3.2)', t.seats[0].town.log.slice(k).some((l) => /on a lair/.test(l.text)) && t.heroRolls - rolls <= 4);
+    const after = t.seats[0].town.log.slice(k);
+    check('a lair attacks a party that ends a leg on it, and no roll is made (Law 11.3.2)', after.some((l) => /on a lair/.test(l.text)) && !after.some((l) => /\(rolled \d+/.test(l.text)) && t.lairs.filter((l) => l.route === route.id && l.hex === hex).length === 1);
   }
   const u = fresh(), w = u.seats[0].hero;
   hero(u, 0, { do: 'go', to: 'harbour' });
@@ -177,7 +177,19 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   const ran = u.seats[0].town.log.some((l) => /gets away/.test(l.text));
   const stood = u.seats[0].town.log.some((l) => /must stand/.test(l.text));
   check('a hero who will run, runs only if faster than the monster (Law 12, Running away)', ran !== stood);
-  if (ran) check('...back the way they came, and the monster stays a lair', w.road.next === at - 1 && u.lairs.some((l) => l.hex === hx));
+  if (ran) check('...back the way they came, and the monster stays a lair', w.road && w.road.next === at - 1 && u.lairs.some((l) => l.hex === hx));
+  /* running from the first hex of a road turned back: one hex back towards where the walker turned, never across the road */
+  const fast = { id: 'slow', name: 'slowcoach', strength: 1, armour: 0, pace: 0, route: route.id, place: null, from: 'check' };
+  const q = fresh(), qh = q.seats[0].hero;
+  hero(q, 0, { do: 'go', to: 'harbour', hexes: 3 }); day(q);
+  const turnedAt = qh.road.hex;
+  q.lairs = [{ ...fast, hex: turnedAt - 1 }];
+  hero(q, 0, { do: 'back', hexes: 1 });
+  check('running from the first hex of a turned-back road goes one hex back, not across the road (Law 12.1.5.2)', qh.road && qh.road.hex === turnedAt && q.seats[0].town.log.some((l) => /gets away, back the way they came/.test(l.text)), `at ${qh.road ? qh.road.hex : qh.at}`);
+  const o = fresh(), oh = o.seats[0].hero;
+  o.lairs = [{ ...fast, hex: 0 }];
+  hero(o, 0, { do: 'go', to: 'harbour', hexes: 1 });
+  check('...and from the first hex out of a town, back into that town', !oh.road && oh.at === 'vale');
   const v = fresh(), x = v.seats[0].hero;
   hero(v, 0, { do: 'go', to: 'harbour' });
   v.lairs = [{ id: 'beast', name: 'wolves', strength: 2, route: route.id, hex: x.road.hex, place: null, from: 'Wolf Pack' }];
@@ -198,6 +210,15 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   check('...a torch goes in and spends a use', hero(t, 0, { do: 'cave' }) && h.kit.find((k) => k.id === 'torch').uses === 1);
   check('...once a round', !hero(t, 0, { do: 'cave' }));
   check('a cave is drawn on the cave table', t.seats[0].town.log.some((l) => /goes into the cave by torchlight .* draws \d+/.test(l.text)));
+  /* a monster met in the cave and run from: out of the cave, onto the same hex; one lair to a hex */
+  const c2 = fresh(), ch2 = c2.seats[0].hero;
+  hero(c2, 0, { do: 'go', to: 'harbour' });
+  const where = { next: ch2.road.next, hex: ch2.road.hex };
+  c2.lairs = [];
+  H.outcome(c2, 0, 'monster', { route, hex: where.hex, gap: () => {}, cave: true });
+  check('a monster met in a cave and run from leaves the hero on the cave\'s hex (Law 11.2.7)', ch2.road && ch2.road.hex === where.hex && ch2.road.next === where.next);
+  H.outcome(c2, 0, 'monster', { route, hex: where.hex, gap: () => {}, cave: true });
+  check('...and a hex holds one lair', c2.lairs.filter((l) => l.route === route.id && l.hex === where.hex).length <= 1);
 }
 { // what a roll leaves unplayed is written down, never guessed
   const route = D.raw.places.routes[0];
