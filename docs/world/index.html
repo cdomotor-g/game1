@@ -72,6 +72,9 @@
 <script src="../js/weathersound.js"></script>
 <script src="../js/flora.js"></script>
 <script src="ground/index.js"></script>
+<script src="../js/atlas.js"></script>
+<script src="../js/learn.js"></script>
+<script src="../js/journal.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/wildlife.js"></script>
 <script src="../js/world.js"></script>
@@ -100,6 +103,9 @@
   /* ---- the Trader's Eye sheets (docs/js/priceviews.js): the price board, where it is dearer, a trade planned. They read the table and play through act(). */
   const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide() });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
+  /* ---- the journal (docs/js/journal.js, notes read off the Earth boards by docs/js/learn.js): it reads the page and never moves the game */
+  const shown = (id) => getComputedStyle($(id)).display !== 'none';
+  const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
@@ -202,6 +208,7 @@
     view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
     dawn();
     tut.start();
+    journal.reach(t.seats[me].place, 'you');
   }
 
   /* ---- the computer players: every move a Table move, kept with yours */
@@ -299,6 +306,7 @@
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}</button>` +
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
+      `<button class="act small" id="b-journal" title="The journal: what the maps have taught you about the real places you and your trader have reached (J)">${I('journal')}<span>Journal</span>${kb('J')}</button>` +
       `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
       `<button class="act small" id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">${I('help')}<span>Help</span>${kb('H')}</button>` +
       (game.watch ? '' : `<button class="act go end" id="b-end" data-tip="end" title="End the day: the night is settled while the screen is dark">${I('end')}<span>End the day</span></button>`) +
@@ -314,6 +322,7 @@
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     if ($('b-markets')) $('b-markets').onclick = () => prices.open('board');
     $('b-set').onclick = () => menu(!menuOpen);
+    $('b-journal').onclick = () => journal.open();
     $('b-help').onclick = () => tut.openHelp();
     }
     $('awaybar').style.display = s.away ? 'block' : 'none';
@@ -354,7 +363,7 @@
         `<label><input type="checkbox" id="b-wsound" ${view.weather().sound ? 'checked' : ''}> Weather sounds: rain, wind, thunder</label>` : '') +
       (view && view.detail ? `<label>Detail <select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select></label>` : '') +
       (ports().length ? `<label>Look round <select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select></label>` : '') +
-      `<p><button id="m-done">Done</button></p>`;
+      `<p><button id="m-journal" title="What the maps have taught you about the real places you and your trader have reached">Journal (J)</button> <button id="m-done">Done</button></p>`;
     m.style.display = 'block';
     $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
     $('b-sound').onchange = () => Looks.setSound($('b-sound').checked);
@@ -363,6 +372,7 @@
     if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); };
     if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) { visit(v); menu(false); } };
     $('m-done').onclick = () => menu(false);
+    $('m-journal').onclick = () => { menu(false); journal.open(); };
   }
 
   /* ---- what is in front of you */
@@ -576,7 +586,7 @@
   function visit(place) {
     loseWounded('You left the trail. The wounded animal is lost, and the count takes it all the same.');
     if (!place || place === t.seats[me].place) { view.visit(null); toast('Home.'); }
-    else { view.visit(place, t.markets[place] ? null : portFree(place)); toast(`Looking round ${placeName(place)}. Only the view has moved.`); }
+    else { view.visit(place, t.markets[place] ? null : portFree(place)); toast(`Looking round ${placeName(place)}. Only the view has moved.`); journal.reach(place, 'you'); }
     hud();
   }
 
@@ -745,10 +755,11 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else hide(); return; }
+    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open('board'); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
+    if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
@@ -777,6 +788,9 @@
     const seenNow = view.wild && !view.inside() && view.wild.watched(view.camera, 0.25);
     if (seenNow && noteInBook(seenNow)) { toast(`Field book: you watched a ${seenNow.name.toLowerCase()}. ${seenNow.note}`); Looks.sound('open'); }
     botsTick();
+    /* your trader reaching a place is news for the journal the first time (only read: the table moved it) */
+    const trader = t.seats[me].town.trader;
+    if (trader && trader.at) journal.reach(trader.at, 'trader');
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();
       if (!net && Date.now() - dayStart >= game.dayMinutes * 60000) endDay(true);

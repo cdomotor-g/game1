@@ -112,6 +112,11 @@ jobs:
       - name: Check the 3D world's games and computer players
         run: node tools/check-world.mjs
 
+      # Learn as you go (Good to great 8.2): every real place the 3D world can stand
+      # at is on an Earth board and has a note the journal can show.
+      - name: Check the journal's notes
+        run: node tools/learn-list.mjs --check
+
       # The Trader's Eye (Good to great 6.1-6.3): the price board reads the table's
       # own ledger, a seat sees only the markets it has reached, and a planned
       # trade costs what the trade then costs.

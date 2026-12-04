@@ -759,7 +759,7 @@ The real planet teaches as you reach its places, and can start in yours. Epic: [
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
 | [8.1](#81-play-where-you-live) | Play where you live 🙋 | ★★★★☆ | L | Real Earth | open | [#82](https://github.com/cdomotor-g/game1/issues/82) |
-| [8.2](#82-learn-as-you-go) | Learn as you go | ★★★★☆ | S–M | Real Earth | open | [#83](https://github.com/cdomotor-g/game1/issues/83) |
+| [8.2](#82-learn-as-you-go) | Learn as you go | ★★★★☆ | S–M | Real Earth | done | [#83](https://github.com/cdomotor-g/game1/issues/83) |
 | [8.3](#83-real-seasons-by-latitude) | Real seasons by latitude | ★★☆☆☆ | M | Real Earth | open | [#84](https://github.com/cdomotor-g/game1/issues/84) |
 
 ### 8.1 Play where you live
@@ -793,6 +793,8 @@ Impact ★★★★☆ · size S–M (one or two runs, about 1% of a week) · st
 - Places with no note are listed, so notes can be written.
 
 **Starts after:** Nothing.
+
+**Done** (2026-12-04): `docs/js/learn.js` reads a place's notes off the Earth boards (its own note, a lesson in its hex, and its region's from the most local board); `docs/js/journal.js` shows the new ones once, when you begin, look round a port, or your trader arrives, and keeps them in a journal (J, or Settings on a phone); `node tools/learn-list.mjs --wanting` lists the places with only their region's note, and the journal lists them too.
 
 ### 8.3 Real seasons by latitude
 
