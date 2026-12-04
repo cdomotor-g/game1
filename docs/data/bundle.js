@@ -23635,7 +23635,7 @@ window.GAME_DATA = {
       {
         "id": "done",
         "name": "That is a whole round",
-        "text": "The ? button on the bar opens the handbook at any time: how to play here, what every word means, and the rules by number. Switch the tutorial off there when you no longer need it. While it is on, the bar explains itself under the pointer and a call-out speaks up when something needs you.",
+        "text": "The Help button on the bar opens the handbook at any time: how to play here, what every word means, and the rules by number. Switch the tutorial off there when you no longer need it. While it is on, the bar explains itself under the pointer and a call-out speaks up when something needs you.",
         "target": {
           "dom": "#b-help"
         },
@@ -23930,7 +23930,7 @@ window.GAME_DATA = {
           "The ring in the middle of the screen is your hand. When it rests on something within reach a line under it names it: press E, Enter or Use to open it.",
           "Your town hall, or Your town on the bar, opens the work on the ground and the list of buildings to found. A building opens its jobs, a faint site takes your hours, a crop is harvested when it is ripe, the stall is the market, and the signpost on the road sends a trader.",
           "Walk through a finished building's door to go inside it, and back out through the door to leave.",
-          "Escape closes a sheet. The ? button, or H, opens this handbook."
+          "Escape closes a sheet. The Help button, or H, opens this handbook. Settings, beside it, changes how the screen looks."
         ]
       },
       {

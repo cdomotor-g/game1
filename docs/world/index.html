@@ -4,51 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Walk your town</title>
-<style>
-  /* Colours are docs/art/palette.json: paper.tallow, paper.foxing, ink.soot, inks.ochre, inks.oxide, inks.verdigris. */
-  :root { --paper: #EDE4D1; --fox: #D9CBAF; --ink: #1A1714; --ochre: #C4882B; --oxide: #A33B26; --green: #4C7A61; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--ink); font: 15px/1.35 Georgia, "Times New Roman", serif; overflow: hidden; }
-  #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  .bar { position: fixed; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 8px 12px; background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom: 2px solid var(--ink); }
-  .bar b { font-weight: 700; }
-  .bar .sp { flex: 1; }
-  .stock { position: fixed; left: 12px; bottom: 12px; max-width: min(46ch, 60vw); padding: 8px 10px; background: color-mix(in srgb, var(--paper) 92%, transparent); border: 2px solid var(--ink); font-size: 13px; }
-  .glass { width: 120px; height: 10px; border: 1.5px solid var(--ink); background: var(--fox); position: relative; }
-  .glass i { position: absolute; inset: 0 auto 0 0; background: var(--ochre); }
-  button { font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); padding: 5px 10px; cursor: pointer; border-radius: 3px; }
-  button:hover { background: var(--fox); }
-  button[disabled] { opacity: .45; cursor: default; }
-  .go { background: var(--ochre); }
-  .cross { position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border: 2px solid var(--paper); border-radius: 50%; pointer-events: none; mix-blend-mode: difference; }
-  .prompt { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); padding: 4px 10px; background: var(--paper); border: 2px solid var(--ink); display: none; white-space: nowrap; }
-  .panel { position: fixed; right: 12px; top: 64px; bottom: 12px; width: min(420px, calc(100vw - 24px)); overflow: auto; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); display: none; }
-  .panel h2 { margin: 0 0 6px; font-size: 20px; }
-  .panel .row { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--fox); }
-  .panel .why { color: var(--oxide); font-size: 13px; }
-  .panel .close { position: absolute; right: 10px; top: 8px; }
-  .toast { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); max-width: min(60ch, 90vw); padding: 6px 12px; background: var(--paper); border: 2px solid var(--ink); display: none; }
-  .toast.bad { border-color: var(--oxide); }
-  #stock .bad { color: var(--oxide); }
-  .night { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; }
-  .night .sheet { max-width: min(62ch, 92vw); max-height: 80vh; overflow: auto; padding: 16px 18px; background: var(--paper); border: 2px solid var(--ink); }
-  .night ul { padding-left: 18px; margin: 8px 0 12px; }
-  .start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ink); }
-  .start .sheet { width: min(460px, 92vw); padding: 18px 20px; background: var(--paper); border: 2px solid var(--ink); }
-  .start label { display: block; margin: 8px 0; }
-  .start select, .start input { font: inherit; padding: 3px 6px; border: 1.5px solid var(--ink); background: var(--paper); }
-  .pad { position: fixed; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; }
-  .pad button { height: 46px; padding: 0; font-size: 18px; }
-  .pad .use { grid-column: 2; }
-  .key { font-size: 12px; opacity: .8; }
-  .panel input[type=number] { width: 4.5em; font: inherit; }
-  .panel select { font: inherit; max-width: 12em; }
-  .panel h3 { margin: 12px 0 4px; font-size: 16px; }
-  .away { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); padding: 4px 12px; background: var(--ochre); border: 2px solid var(--ink); display: none; }
-  @media (max-width: 640px) { .stock { bottom: 168px; max-width: calc(100vw - 24px); } .panel { top: auto; height: 62vh; } }
-</style>
+<!-- How the controls look: docs/world/looks.css, three looks chosen by docs/js/worldlooks.js. Colours are docs/art/palette.json's, except Cosy Pop's, which is the one look meant to break from the book. -->
+<link rel="stylesheet" href="looks.css">
 </head>
 <body>
+<script src="../js/worldlooks.js"></script>
+<script>Looks.apply();</script>
 <canvas id="world" aria-label="Your town, in three dimensions"></canvas>
 <div class="cross"></div>
 <div class="prompt" id="prompt"></div>
@@ -59,10 +20,12 @@
 <div class="toast" id="toast" role="status"></div>
 <div class="away" id="awaybar">You are away: your next move brings you back.</div>
 <div class="pad" id="pad" aria-label="Walk" data-tip="pad">
+  <i class="knob" aria-hidden="true"></i>
   <span></span><button data-m="fwd" title="Walk forward">▲</button><span></span>
   <button data-m="left" title="Step left">◀</button><button class="use" id="use" title="Use what is in front of you" data-tip="use">Use</button><button data-m="right" title="Step right">▶</button>
   <span></span><button data-m="back" title="Walk back">▼</button><span></span>
 </div>
+<div class="menu" id="menu" role="dialog" aria-label="Settings"></div>
 <div class="night" id="night"><div class="sheet" id="nightsheet"></div></div>
 
 <div class="start" id="start"><div class="sheet">
@@ -75,8 +38,9 @@
   <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
   <label title="Your town is played by a computer player too, and the days run on by themselves; walk about and watch"><input type="checkbox" id="s-watch"> Only computer players: watch them play</label>
-  <label title="A guided first day, tips on the bar, call-outs when something needs you, and a handbook. The ? button on the bar switches it off and on at any time"><input type="checkbox" id="s-tut"> Show me how to play (the tutorial)</label>
-  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Walk through a building's door to go inside it, and back out through the door to leave. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. The ? button opens the handbook. Your game is kept in this browser.</p>
+  <label title="How the controls on the screen are drawn. Change it any time from the settings button on the bar">How the screen looks <select id="s-look"></select></label>
+  <label title="A guided first day, tips on the bar, call-outs when something needs you, and a handbook. The Help button on the bar switches it off and on at any time"><input type="checkbox" id="s-tut"> Show me how to play (the tutorial)</label>
+  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Walk through a building's door to go inside it, and back out through the door to leave. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. The Help button on the bar (or H) opens the handbook, and Settings changes how the screen looks. Your game is kept in this browser.</p>
   <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
   <details id="s-two"><summary title="Two people in different houses play one town each at the same place; a game server keeps the moves and says yes or no to each one">Play with another person</summary>
     <p class="key">A game server (tools/server.mjs) keeps the game. Your settings above give your name, people and place; the other person is the next seat, and any computer players above play on the server.</p>
@@ -152,6 +116,8 @@
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
   $('s-tut').checked = tut.firstTime() || tut.isOn();
+  $('s-look').innerHTML = Looks.options();
+  $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
     const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), moves: [] };
@@ -182,7 +148,7 @@
     view.refresh(); hud(); if (open) show(open);
     if (t.phase === 'actions' && (t.choices || []).some((c) => c.seat === me) && !dayOver) { show({ kind: 'choices' }); }
     if (t.round !== watchFrom.round || t.phase !== 'actions') {
-      if (!dayOver || $('night').style.display !== 'flex') { dayOver = true; hide(); view.sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
+      if (!dayOver || $('night').style.display !== 'flex') { dayOver = true; hide(); sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
     }
   }
   const netPull = async (wait) => { const v = await netJson(netUrl(`?from=${game.moves.length}${wait ? `&wait=${wait}` : ''}`)); netApply(v); return v; };
@@ -273,7 +239,7 @@
     }
     if (moved) { game.round = t.round; save(); view.refresh(); hud(); if (open && open.kind === 'stall') show(open); }
     /* Watching: the last computer player's pass turned the night by itself. */
-    if (game.watch && (t.round !== watchFrom.round || t.phase !== 'actions')) { dayOver = true; view.sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
+    if (game.watch && (t.round !== watchFrom.round || t.phase !== 'actions')) { dayOver = true; sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
   }
   let watchFrom = { round: 0, from: 0, fromT: 0 };
 
@@ -290,9 +256,10 @@
     return r.ok;
   }
 
-  let toastTimer = 0;
+  let toastTimer = 0, lastBar = '';
   function toast(text, bad) {
-    const el = $('toast'); el.textContent = text; el.className = `toast${bad ? ' bad' : ''}`; el.style.display = 'block';
+    const el = $('toast'); el.innerHTML = `<span class="t-ic">${Looks.icon(bad ? 'bad' : 'ok')}</span><span>${esc(text)}</span>`; el.className = `toast${bad ? ' bad' : ''}`;
+    el.style.display = 'none'; void el.offsetWidth; el.style.display = 'flex'; Looks.sound(bad ? 'bad' : 'good');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
   }
 
@@ -300,25 +267,41 @@
   function hud() {
     const s = t.seats[me], tw = s.town, sc = E.score(tw);
     const glass = glassLeft();
-    $('bar').innerHTML = (game.watch ? `<span title="Every town is a computer player's; walk about and watch"><b>Watching</b> ${esc(s.name)}'s town</span>` : '') + `<span data-tip="round"><b>Round ${t.round}</b> · ${t.phase === 'actions' ? 'day' : 'night'}</span>` +
-      `<span data-tip="hours" title="Hours of effort left today, of what the labour roll gave">hours <b>${E.remainingEffort(tw)}</b>/${tw.effort}</span>` +
-      `<span data-tip="coin">coin <b>${money(tw.coin)}</b></span>` +
-      `<span data-tip="workers" title="Workers, and the beds the town has for them">workers <b>${tw.workers}</b>/${E.bedsOf(tw)}</span>` +
-      `<span data-tip="unrest" title="Unrest: at the riot line workers roll a d4">unrest <b>${tw.unrest}</b></span>` +
-      `<span data-tip="score">score <b>${sc.total}</b></span>` +
-      (glass !== null ? `<span class="glass" data-tip="glass" title="The hourglass: when the sand runs out the day ends"><i style="width:${Math.round(glass * 100)}%"></i></span>` : '') +
-      (view && !view.home() ? `<span><b>Looking round ${esc(placeName(view.at()))}</b> <button id="b-home">Come home</button></span>` : '') +
-      (ports().length ? `<select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">Look round a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select>` : '') +
-      (view && view.detail ? `<select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>Detail: ${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select>` : '') +
-      `<span class="sp"></span>` + (game.watch ? '' : `<button id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand">Your town</button> <button id="b-choices" data-tip="choices" ${t.choices && t.choices.some((c) => c.seat === me) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end" data-tip="end">End the day</button>`) +
-      ` <button id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">?</button>`;
+    /* The bar is three groups the looks place as they like: the numbers, the place you are looking round, and the buttons. */
+    const I = Looks.icon, kb = (k) => `<kbd>${k}</kbd>`;
+    const riot = R.population.starvation.unrestToRiot, ceil = R.population.starvation.unrestCeiling;
+    /* each stat names its tip literally, data-tip="…", so tools/check-tutorial.mjs can read the tips off the page */
+    const stat = (tip, label, value, title, f, hot) => { const k = /"([\w-]+)"/.exec(tip)[1]; return `<span class="stat s-${k}${hot ? ' hot' : ''}" ${tip}${title ? ` title="${title}"` : ''}${f !== undefined ? ` style="--f:${Math.max(0, Math.min(1, f)).toFixed(3)}"` : ''}>${I(k)}<b>${value}</b><em>${label}</em></span>`; };
+    const left = E.remainingEffort(tw);
+    const bar = `<div class="hud-stats">` + (game.watch ? `<span class="stat s-watch" title="Every town is a computer player's; walk about and watch"><b>Watching</b><em>${esc(s.name)}'s town</em></span>` : '') +
+      stat('data-tip="round"', t.phase === 'actions' ? 'day' : 'night', `${t.round}<small>/${R.victory.gameLengthRounds}</small>`, `Round ${t.round} of ${R.victory.gameLengthRounds}`) +
+      stat('data-tip="hours"', 'hours', `${left}<small>/${tw.effort}</small>`, 'Hours of effort left today, of what the labour roll gave', tw.effort ? left / tw.effort : 0) +
+      stat('data-tip="coin"', 'coin', money(tw.coin)) +
+      stat('data-tip="workers"', 'workers', `${tw.workers}<small>/${E.bedsOf(tw)}</small>`, 'Workers, and the beds the town has for them') +
+      stat('data-tip="unrest"', 'unrest', tw.unrest, `Unrest: at ${riot} (the riot line) workers roll a d4`, tw.unrest / ceil, tw.unrest >= riot) +
+      stat('data-tip="score"', 'score', sc.total) +
+      (glass !== null ? `<span class="glass" data-tip="glass" title="The hourglass: when the sand runs out the day ends">${I('hours')}<i></i></span>` : '') +
+      `</div>` +
+      (view && !view.home() ? `<div class="hud-visit"><span>Looking round <b>${esc(placeName(view.at()))}</b></span> <button id="b-home">Come home</button></div>` : '') +
+      `<div class="hud-acts">` + (game.watch ? '' :
+        `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
+        `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
+        `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
+      `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
+      `<button class="act small" id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">${I('help')}<span>Help</span>${kb('H')}</button>` +
+      (game.watch ? '' : `<button class="act go end" id="b-end" data-tip="end" title="End the day: the night is settled while the screen is dark">${I('end')}<span>End the day</span></button>`) +
+      `</div>`;
+    /* the bar is rewritten only when something on it changed, so a button is never swapped out from under a click; the sand runs on its own */
+    const sand = () => { const g = $('bar').querySelector('.glass'); if (g && glass !== null) { g.style.setProperty('--f', glass.toFixed(3)); g.querySelector('i').style.width = `${Math.round(glass * 100)}%`; } };
+    if (bar === lastBar) sand(); else {
+    lastBar = bar; $('bar').innerHTML = bar; sand();
     if ($('b-end')) $('b-end').onclick = () => endDay(false);
     if ($('b-home')) $('b-home').onclick = () => visit(null);
-    if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); $('b-detail').blur(); };
-    if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) visit(v); };
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
+    $('b-set').onclick = () => menu(!menuOpen);
     $('b-help').onclick = () => tut.openHelp();
+    }
     $('awaybar').style.display = s.away ? 'block' : 'none';
     const others = t.seats.filter((x, k) => k !== me).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
@@ -341,6 +324,25 @@
       (others.length ? `<br><b>The others:</b> ${others.join('; ')}` : '');
   }
 
+  /* ---- settings: the look, the sound, the detail, and looking round a port. Its own box, so the bar redrawing every quarter second leaves it alone. */
+  let menuOpen = false;
+  function menu(on) {
+    menuOpen = on; const m = $('menu');
+    if (!on) { m.style.display = 'none'; return; }
+    m.innerHTML = `<h3>Settings</h3>` +
+      `<label>How the screen looks <select id="b-look">${Looks.options()}</select></label>` +
+      `<label><input type="checkbox" id="b-sound" ${Looks.soundOn() ? 'checked' : ''}> Sounds when you press things</label>` +
+      (view && view.detail ? `<label>Detail <select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select></label>` : '') +
+      (ports().length ? `<label>Look round <select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select></label>` : '') +
+      `<p><button id="m-done">Done</button></p>`;
+    m.style.display = 'block';
+    $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
+    $('b-sound').onchange = () => Looks.setSound($('b-sound').checked);
+    if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); };
+    if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) { visit(v); menu(false); } };
+    $('m-done').onclick = () => menu(false);
+  }
+
   /* ---- what is in front of you */
   let open = null;
   function show(what) {
@@ -348,7 +350,7 @@
     tut.note(`open:${what.kind}`); if (what.id) tut.note(`open:${what.kind}:${what.id}`);
     const tw = t.seats[me].town, p = $('panel');
     const jobRow = (j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span>${j.runnable ? '' : `<br><span class="why">${esc(j.blockers[0])}</span>`}</span><button data-job="${esc(j.recipe.id)}" ${j.runnable ? '' : 'disabled'}>Do it</button></div>`;
-    let html = '<button class="close" id="p-close" title="Close">×</button>';
+    let html = `<button class="close" id="p-close" title="Close (Esc)" aria-label="Close">${Looks.icon('close')}</button>`;
     if (what.kind === 'building' || what.kind === 'town') {
       /* 'town' is the town's own sheet, from the bar: what the town hall holds, still there when a storm has brought the hall down (Gale; Wildfire spares it, P-39) */
       const hall = E.ownedBuilding(tw, 'town-hall'), id = what.kind === 'town' ? 'town-hall' : what.id;
@@ -451,7 +453,11 @@
       }
       }
     }
-    p.innerHTML = html; p.style.display = 'block'; $('pad').style.display = 'none';
+    if (p.style.display !== 'block') Looks.sound('open');
+    /* the sheet scrolls inside a box of its own, not the panel itself: a scrolling box laid straight over the 3D canvas can leave a black hole beneath it in some browsers */
+    const was = p.querySelector('.pbody'), scrolled = was && p.dataset.kind === what.kind ? was.scrollTop : 0;
+    p.dataset.kind = what.kind; p.innerHTML = html.replace(/^(<button class="close"[\s\S]*?<\/button>)/, '$1<div class="pbody">') + '</div>'; p.style.display = 'block'; $('pad').style.display = 'none';
+    p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
     p.querySelectorAll('[data-found]').forEach((b) => { b.onclick = () => act({ kind: 'found', id: b.dataset.found }); });
@@ -525,7 +531,7 @@
     $('nightsheet').innerHTML = `<h2 style="margin:0">${title}</h2><ul>${lines.concat(others, table).join('') || '<li>A quiet night.</li>'}</ul>` +
       (t.phase === 'over' ? `<p><b>The game is over.</b> ${T.scores(t).map((x) => `${esc(x.name)} ${x.total}`).join(', ')}</p><button id="n-new">Start another</button>` : '<button class="go" id="n-day">Morning</button>') +
       (game.watch && t.phase !== 'over' ? ` <label class="key"><input type="checkbox" id="n-auto" ${autoMorning ? 'checked' : ''}> morning comes by itself</label>` : '');
-    $('night').style.display = 'flex';
+    $('night').style.display = 'flex'; Looks.sound('open');
     view.refresh(); hud();
     tut.note('night');
     const morning = () => { clearTimeout(nightTimer); $('night').style.display = 'none'; dawn(); };
@@ -545,15 +551,15 @@
       if (n && (t.choices || []).some((c) => c.seat === me)) { hud(); show({ kind: 'choices' }); toast('A card came round to you before nightfall: answer it, then end the day.', true); return; }
     }
     dayOver = true; hide();
-    view.sky('dusk');
+    sky('dusk');
     const from = t.seats[me].town.log.length, fromT = t.log.length;
     if (net) { /* the server turns the night once every seat has passed; the poll shows the sheet */
       watchFrom = { round: t.round, from, fromT };
-      netMove({ kind: 'pass' }).then((ok) => { if (!ok) { dayOver = false; view.sky('day'); } else toast('You passed. The night falls when everybody has.'); });
+      netMove({ kind: 'pass' }).then((ok) => { if (!ok) { dayOver = false; sky('day'); } else toast('You passed. The night falls when everybody has.'); });
       return;
     }
     setTimeout(() => {
-      view.sky('night');
+      sky('night');
       if (timeUp) { T.callTime(t); game.moves.push({ time: true }); }
       else { const a = { kind: 'pass' }; T.act(t, me, a); game.moves.push({ a }); finishBots(); }
       game.round = t.round; save();
@@ -568,15 +574,15 @@
   function goAway(days) {
     if (!t || t.phase !== 'actions' || dayOver) return;
     dayOver = true; hide();
-    view.sky('dusk');
+    sky('dusk');
     const from = t.seats[me].town.log.length, fromT = t.log.length;
     if (net) { /* on a server one move is made: away, which passes today; the server plays the days */
       watchFrom = { round: t.round, from, fromT };
-      netMove({ kind: 'away' }).then((ok) => { if (!ok) { dayOver = false; view.sky('day'); } });
+      netMove({ kind: 'away' }).then((ok) => { if (!ok) { dayOver = false; sky('day'); } });
       return;
     }
     setTimeout(() => {
-      view.sky('night');
+      sky('night');
       const a = { kind: 'away' };
       T.act(t, me, a); game.moves.push({ a }); finishBots();
       for (let d = 1; d < days && t.phase === 'actions'; d++) {
@@ -591,8 +597,11 @@
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
   window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut };
 
+  /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
+  function sky(p) { view.sky(p); document.body.dataset.sky = p; }
+
   function dawn() {
-    dayOver = false; dayStart = Date.now(); view.sky('day'); view.refresh(); hud();
+    dayOver = false; dayStart = Date.now(); sky('day'); view.refresh(); hud();
     tut.note('morning');
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
     if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });
@@ -603,8 +612,9 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (tut.helpOpen()) tut.closeHelp(); else hide(); return; }
+    if (k === 'escape') { if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else hide(); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
+    if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
   });
   addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); });
@@ -613,12 +623,19 @@
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
   });
   $('use').onclick = use;
+  /* on a phone the stockpile folds to its first lines: a tap opens it */
+  $('stock').onclick = () => $('stock').classList.toggle('open');
+  Looks.stick($('pad'), () => view && view.you.pad);
+  document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
   const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
-    $('prompt').style.display = here ? 'block' : 'none';
-    if (here) $('prompt').textContent = `E or Use: ${names[here.kind](here)}`;
+    const said = here ? names[here.kind](here) : '';
+    if (said !== $('prompt').dataset.said) {
+      $('prompt').dataset.said = said; $('prompt').style.display = here ? 'flex' : 'none';
+      if (here) $('prompt').innerHTML = `<kbd>E</kbd><span>${esc(said)}</span><em>or Use</em>`;
+    }
     botsTick();
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();

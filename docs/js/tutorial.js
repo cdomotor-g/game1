@@ -202,7 +202,7 @@
       const st = steps[prefs.step];
       coach.innerHTML = `<div class="tut-mini"><span><b>Tutorial</b> · ${esc(st.name)} <span class="tut-of" style="float:none">${prefs.step + 1} of ${steps.length}</span></span><button data-tc="show" title="Show the step in full">Show</button></div><div class="tut-full"><span class="tut-of">${prefs.step + 1} of ${steps.length}</span><h3>${esc(st.name)}</h3><p>${esc(f(st.text))}</p>${cite(st)}` +
         `<div class="tut-row">${prefs.step ? '<button data-tc="back" title="The step before">Back</button>' : ''}<span class="sp"></span>` +
-        `<button data-tc="off" title="Switch the tutorial off; the ? button switches it on again">Stop the tutorial</button>` +
+        `<button data-tc="off" title="Switch the tutorial off; the Help button switches it on again">Stop the tutorial</button>` +
         `<button class="go" data-tc="next">${(st.until || []).includes('next') ? (prefs.step === steps.length - 1 ? 'Finish' : 'Next') : 'Skip'}</button></div></div>`;
       coach.style.display = 'block';
     }
@@ -274,11 +274,13 @@
     function placeCoach(sel) {
       if (coach.style.display === 'none') return;
       const W = global.innerWidth, H = global.innerHeight;
-      const bar = doc.getElementById('bar'), top = (bar ? bar.getBoundingClientRect().bottom : 52) + 12;
+      /* a look may stand the bar along the foot of the screen (docs/world/looks.css): then the coach starts at the top, and the foot is above the bar */
+      const bar = doc.getElementById('bar'), br = bar ? bar.getBoundingClientRect() : null, low = br && br.height && br.top > H / 2;
+      const top = (br && !low ? br.bottom : low ? 0 : 52) + 12;
       const avoid = [domRect(sel), domRect(".night .sheet")].filter(Boolean);
       if (!coach.classList.contains('mini')) fullH = coach.offsetHeight;
       const w = Math.min(360, W - 24), h = fullH || 240;
-      const foot = H - h - (W <= 640 ? 168 : 12);
+      const foot = (low ? br.top : H) - h - (W <= 640 ? 168 : 12);
       const clear = (y) => avoid.every((r) => r.right < 12 || r.left > 12 + w || r.bottom < y || r.top > y + h);
       let y = [top, foot].find(clear), mini = false;
       if (y === undefined) { y = top; mini = shownAnyway !== prefs.step; }
