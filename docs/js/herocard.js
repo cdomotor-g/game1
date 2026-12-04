@@ -18,7 +18,10 @@
   'use strict';
 
   const STYLE = `
-  #herocard.stock { left: auto; bottom: auto; right: 12px; top: 12px; width: 312px; padding: 10px 12px; cursor: pointer; display: none; }
+  #herocard.stock { right: auto; bottom: auto; left: 12px; top: 178px; width: 312px; padding: 10px 12px; cursor: pointer; display: none; transform: none; }
+  .look-table #herocard.stock { left: 14px; top: 14px; }
+  .look-pop #herocard.stock { left: 16px; top: 150px; }
+  #herocard.stock::before, #herocard.stock::after { content: none; display: none; }
   #herocard .hc-top { display: flex; gap: 10px; align-items: center; }
   #herocard .hc-face, #herosheet .hc-face { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
   #herocard .hc-name { font-weight: 700; font-size: 15px; line-height: 1.15; }
@@ -38,7 +41,7 @@
   #herosheet .hc-chip span { opacity: .75; }
   #herosheet ul { margin: 4px 0; padding-left: 18px; }
   @media (max-width: 760px) {
-    #herocard.stock { width: auto; top: auto; bottom: 214px; right: 12px; }
+    #herocard.stock, .look-table #herocard.stock, .look-pop #herocard.stock { width: auto; max-width: calc(100vw - 24px); top: 162px; left: 12px; bottom: auto; right: auto; }
     #herocard .hc-strip, #herocard .hc-note { display: none; }
     #herocard .hc-face { width: 44px; height: 44px; }
   }`;
