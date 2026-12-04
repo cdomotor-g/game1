@@ -25,7 +25,7 @@ Played at The Vale with one computer player beside the town and one at the far e
 
 - **The foundations are very strong.** One set of rules runs the game, the simulator and the server, so a cheating player gets nothing past it. Every game is stored as its seed (the number that fixes all its dice) plus its moves, so any game replays for free. There is a tutorial, three looks for the controls, real ground and sky, weather, wild animals, rooms you can walk into, and buildings you can 3D-print.
 - **The start is a form.** Seven questions come before anything else, with no title, art or music.
-- **The town is empty.** A flat green hex with three wooden boxes and a cart track. Your two workers are numbers on the bar, not people.
+- **The town was empty.** A flat green hex with three wooden boxes and a cart track. Your two workers are numbers on the bar, not people. (Wild animals, woods and weeds landed the same day, just after this was played.)
 - **Playing means reading a list.** The Town Hall sheet has about 70 jobs and buildings, most greyed out with "short of 3 Logs".
 - **The night is a log.** It printed "Market at vale: 0 of 0 lines moved" and "Wandering Wizard (#1): 1 Trade… or 2 Pass".
 - **The score is not explained.** Both computer players scored 1,000 on day 1, I scored 0, and nothing said why.
@@ -60,7 +60,7 @@ Every stream pulls before it pushes (`git pull --rebase origin main`), puts a ne
 | Stream | Ideas, in order | Start | Waits on |
 |---|---|---|---|
 | **Front Door** | [7.4](#74-tidy-the-words-on-screen), [2.7](#27-the-night-summary-as-a-morning-paper), [1.3](#13-say-why-the-score-moved), [7.1](#71-show-the-drawn-art-on-screen), [1.1](#11-a-front-door-a-title-screen-and-one-play-button), [9.4](#94-speed-controls-in-solo), [2.3](#23-rebuild-the-job-sheet), [1.2](#12-always-one-goal-on-screen), [1.4](#14-a-short-taster-game) | Now | Nothing. |
-| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Now, on top of the animals (commit 4cb6946); keep in step with the trees-and-plants work | Your say on where music comes from (7.2 only). |
+| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Now, on top of the wild animals (commit 4cb6946) and the woods and weeds (commit d4720e6) | Your say on where music comes from (7.2 only). |
 | **Together** | [5.1](#51-put-the-server-online), [5.2](#52-slow-games-with-nudges), [5.3](#53-a-lobby), [11.3](#113-error-reports), [9.2](#92-accounts-and-saves-kept-online), [11.2](#112-anonymous-counts), [5.5](#55-talk-safely) | Now (5.1 is roadmap step 7) | Your Cloudflare sign-in to put the server online (5.1); your say on how people sign in (9.2). |
 | **Come Back** | [4.2](#42-share-a-game-as-a-link), [4.3](#43-a-proper-ending-and-a-chronicle), [4.1](#41-a-daily-game-with-a-leaderboard), [11.4](#114-feed-online-games-into-the-review), [4.6](#46-seasons-and-special-weeks) | Now (the parts that live in the browser); the shared leaderboard after 5.1 | 5.1 for anything kept on the server. |
 | **Trader's Eye** | [6.1](#61-a-price-board-you-can-read), [6.2](#62-where-is-it-dearer-a-price-map), [6.3](#63-a-route-planner), [5.4](#54-trade-between-players), [5.6](#56-computer-players-with-character) | Now | Nothing for the views; 5.4 is engine work and is played in text first. |
@@ -83,7 +83,7 @@ What each stream is for, and where it works:
 - **Table Helper.** The website helps the printed game at the table, and the online game gives back something you can print. Works in a new helper page; `tools/build-cards.mjs` for 10.3.
 - **You.** The things only you can do: watch new players, sign in, and decide. Works in things only you can do: watching new players, sign-ins, money and decisions.
 
-**Running several at once.** Front Door, Together, Trader's Eye and Table Helper share the fewest files, so they make a good first wave. Living Town and Adventure can join them; Living Town shares `docs/js/world.js` with the trees-and-plants work, and Adventure shares `docs/js/table.js` with Trader's Eye (5.4). Reach starts once Front Door's quick wins have landed.
+**Running several at once.** Front Door, Together, Trader's Eye and Table Helper share the fewest files, so they make a good first wave. Living Town and Adventure can join them; Living Town builds on the woods and weeds (`docs/js/flora.js`) that have just landed, and Adventure shares `docs/js/table.js` with Trader's Eye (5.4). Reach starts once Front Door's quick wins have landed.
 
 ## 1. The first ten minutes
 
@@ -190,19 +190,19 @@ Impact ★★★★★ · size L (several sessions, 3–8% of a week) · stream 
 - Idle, hungry and unhappy workers look it (standing about when unrest is high).
 - No rule moves: the figures only show what the table already decided through `Table.act`. `tools/check-world.mjs` passes.
 
-**Starts after:** Nothing; builds on the animals (commit 4cb6946) and the trees work.
+**Starts after:** Nothing; builds on the wild animals (commit 4cb6946) and the woods and weeds (commit d4720e6).
 
 ### 2.2 Do a job where it happens
 
 Impact ★★★★★ · size L (several sessions, 3–8% of a week) · stream **Living Town** · Opus5 / High · [#51](https://github.com/cdomotor-g/game1/issues/51)
 
-**The idea.** Walk to the trees and press E to fell them (2h). The Town Hall list stays as a shortcut.
+**The idea.** Walk to the thing a job is done to and start it there. Felling a tree in your wood and pulling weeds already work this way (commit d4720e6); the rest of the jobs follow. The Town Hall list stays as a shortcut.
 
 **Why.** In Stardew Valley and Valheim the world is the menu.
 
 **Done when:**
 
-- Each job on the ground (fell, gather stone, forage, dig clay, hunt) starts from the thing it is done to, with the hours and what it gives shown before you press.
+- Each job on the ground (gather stone, forage, dig clay, cut peat and the rest) starts from the thing it is done to, as felling, weeding and hunting already do, with the hours and what it gives shown before you press.
 - A building's own jobs start at the building.
 - The move is the same `Table.act` move the list makes; `tools/check-world.mjs` plays a day both ways and gets the same town.
 
@@ -679,7 +679,7 @@ Impact ★★★☆☆ · size M (a solid session, 1–3% of a week) · stream *
 
 ## 7. Look and sound
 
-The drawn art and some music on screen, and a scene that moves. Trees, plants and animals are already on the way; these sit beside them. Epic: [#41](https://github.com/cdomotor-g/game1/issues/41).
+The drawn art and some music on screen, and a scene that moves. Woods, weeds and wild animals have just landed; these sit beside them. Epic: [#41](https://github.com/cdomotor-g/game1/issues/41).
 
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
