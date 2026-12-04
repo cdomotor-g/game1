@@ -42,3 +42,11 @@ The pieces, their sizes and the clear floor kept in front of a door are `data/co
 At a building whose yard is `yard` or `works` (the trade needs open ground), a bench or a pen the room cannot take stands out in the yard. At a `walls` building everything must go in, and a bed, a bunk or a crate never goes outside. `build-models` fails a room that cannot hold what its building holds, and `validate-data` fails a holding that no piece of furniture stands for.
 
 **The printed model stays solid.** The interior is on screen only: `build-models` checks it and lists each room in `buildings/index.js`, and never writes it into an STL. `proof.html` shows every room from above with its roof off.
+
+## Surfaces on screen
+
+On screen every material carries a texture: brick courses, dressed stone, boards with their grain, plaster, thatch, roof tiles, slates, earth, leaves, sheet iron, water and cloth. Nothing is downloaded for it. `docs/js/surfaces.js` draws each one in the page as the world loads, in the plates' own manner (a soot pen line on every joint, a thin blooming wash, hatching where it turns dark), and lays a relief from the same drawing so joints catch the sun. Each is wrapped round every face at its true size, so a brick is a brick's size on every building.
+
+What each material's surface is, and how big one brick, board or slate is, is `data/components.json buildingModel.surfaces`. How much the screen draws is `buildingModel.detail`: three levels (low, normal, high) and an **auto** that starts at normal and steps down on a slow machine. The reader picks one from the world's top bar, and the pick is kept in their browser. Far off, a surface is drawn from its own average, which `surfaces.js` holds to the material's wash, so a town keeps its colours as you walk away from it; `tools/check-world.mjs` checks that.
+
+The printed model has no texture: a player paints it, or does not.

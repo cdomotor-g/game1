@@ -90,6 +90,7 @@
 <script src="../js/worldgame.js"></script>
 <script src="../js/ground.js"></script>
 <script src="../js/buildingform.js"></script>
+<script src="../js/surfaces.js"></script>
 <script src="ground/index.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/world.js"></script>
@@ -213,9 +214,11 @@
       (glass !== null ? `<span class="glass" title="The hourglass: when the sand runs out the day ends"><i style="width:${Math.round(glass * 100)}%"></i></span>` : '') +
       (view && !view.home() ? `<span><b>Looking round ${esc(placeName(view.at()))}</b> <button id="b-home">Come home</button></span>` : '') +
       (ports().length ? `<select id="b-port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">Look round a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select>` : '') +
+      (view && view.detail ? `<select id="b-detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>Detail: ${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select>` : '') +
       (game.watch ? '' : `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end">End the day</button>`);
     if ($('b-end')) $('b-end').onclick = () => endDay(false);
     if ($('b-home')) $('b-home').onclick = () => visit(null);
+    if ($('b-detail')) $('b-detail').onchange = () => { view.setDetail($('b-detail').value); $('b-detail').blur(); };
     if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) visit(v); };
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     $('awaybar').style.display = s.away ? 'block' : 'none';

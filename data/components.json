@@ -1188,6 +1188,32 @@
       "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, ink is soot. The printed model has no colour; a player paints it, or does not."
     },
     "ink": { "edgeAngle": 28, "opacity": 0.55, "$note": "The pen line on screen: every edge where two faces meet at more than edgeAngle degrees is drawn in soot, the plates' own line." },
+    "surfaces": {
+      "$comment": "The texture on a material, ON SCREEN ONLY (the print has no colour). Nothing is downloaded: docs/js/surfaces.js draws each one in the page as it loads, in the plates' own manner - a soot pen line for every joint, a thin wash that blooms and pools, and hatching where a surface turns dark - and the world wraps it round every face at its true size, tileM metres a repeat. A pattern is one of a closed list (surfaces.js PATTERNS); course and length are the size of ONE brick, board, slate or course of thatch in metres, and are rounded so a whole number fits the repeat and it tiles with no seam. A material with no entry here is a flat wash, as every material was before.",
+      "plaster": { "pattern": "plaster", "tileM": 3 },
+      "timber": { "pattern": "planks", "tileM": 2, "course": 0.24, "length": 1.6 },
+      "stone": { "pattern": "ashlar", "tileM": 2.4, "course": 0.4, "length": 0.65 },
+      "brick": { "pattern": "brick", "tileM": 1.2, "course": 0.075, "length": 0.23 },
+      "thatch": { "pattern": "thatch", "tileM": 2, "course": 0.33 },
+      "straw": { "pattern": "thatch", "tileM": 1.5, "course": 0.5 },
+      "tile": { "pattern": "rooftile", "tileM": 1.6, "course": 0.2, "length": 0.27 },
+      "slate": { "pattern": "slate", "tileM": 1.6, "course": 0.23, "length": 0.32 },
+      "earth": { "pattern": "clods", "tileM": 3 },
+      "leaf": { "pattern": "leaves", "tileM": 2 },
+      "iron": { "pattern": "sheet", "tileM": 2, "course": 0.5, "length": 1 },
+      "water": { "pattern": "ripples", "tileM": 3 },
+      "wool": { "pattern": "weave", "tileM": 0.5 }
+    },
+    "detail": {
+      "$comment": "How much the screen draws, so a slow machine is never punished for the textures. `px` is how many texels a texture is across (its memory is px x px x 4 bytes, twice with relief); `relief` lays a bump from the same drawing so mortar and joints catch the sun; `pixelRatio` caps how many screen pixels a CSS pixel gets, the biggest cost of all on a phone; `anisotropy` keeps a wall seen edge-on sharp. Distance fading is the textures' own mipmaps: far off, a brick wall averages to its own wash, so the detail costs nothing where it cannot be seen. `auto` starts at `startAt` and steps down one level whenever the frames, averaged over `windowS` seconds once `warmS` have passed, take longer than `slowFrameMs`; it never steps up on its own. The reader can pick a level, and the pick is kept in their browser.",
+      "levels": {
+        "low": { "px": 128, "relief": false, "pixelRatio": 1, "anisotropy": 1 },
+        "normal": { "px": 256, "relief": true, "pixelRatio": 1.5, "anisotropy": 4 },
+        "high": { "px": 512, "relief": true, "pixelRatio": 2, "anisotropy": 8 }
+      },
+      "reliefScale": 0.035,
+      "auto": { "startAt": "normal", "slowFrameMs": 34, "windowS": 3, "warmS": 2 }
+    },
     "interior": {
       "$comment": "The inside of a building, ON SCREEN ONLY: the printed model stays solid (tools/build-models.mjs never writes an interior). The room is the building's first hall or tower with a door, made hollow - its own size, wall material, roof, door and windows (docs/js/buildingform.js interior) - so nothing about a room is drawn by hand and no building names one. What stands in it is read off what the building HOLDS, the same holdings the tile's ground model counts (data/buildingtiles.json ground.terms): `furnish` says which piece a holding is and how much of it one piece is. build-models fails a room that cannot hold what its building holds, and validate-data fails a holding the ground model counts that no piece furnishes.",
       "wallM": 0.3,

@@ -132,6 +132,106 @@
   /* ------------------------------------------------------------ models */
 
   const kitOf = () => D.raw.components.buildingModel;
+
+  /* ------------------------------------------------------------ surfaces */
+
+  /*
+   * The texture on a material (docs/js/surfaces.js): brick, stone, boards,
+   * plaster, thatch, tiles, slates. Drawn in the page - nothing is downloaded -
+   * one material at a time between frames, so the world comes up at once in its
+   * flat washes and the surfaces arrive over the next second. How much is drawn
+   * is the DETAIL level (buildingModel.detail): texels across, relief, screen
+   * pixels. Far off a surface is its own mipmap, which averages to its wash, so
+   * the detail fades with distance and costs nothing where it cannot be seen.
+   */
+  const detailSpec = () => kitOf().detail;
+  const DETAIL_KEY = 'game1.world.detail';
+  let detailLevel = null;
+  const levelNow = () => { const d = detailSpec(); return d.levels[detailLevel] || d.levels[d.auto.startAt]; };
+  const surfaceTex = new Map();     // `${mat}|${px}` -> { map, bump }
+  const surfaceMats = new Set();    // every shared building material, re-dressed when a texture arrives or the level moves
+  const surfaceQueue = [];
+  let surfaceTimer = null, surfaceSync = false;
+  const surfaceHeard = new Set();   // a mounted world, told when a surface arrives, so its faint copies are re-dressed too
+  function surfaceDraw(mat, px) {
+    const spec = (kitOf().surfaces || {})[mat];
+    const out = global.Surfaces.draw(spec, kitOf().materials[mat], px, { soot: W().sky.night });
+    const mk = (data, srgb) => {
+      const t = new THREE.DataTexture(data, out.px, out.px, THREE.RGBAFormat);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+      if (srgb) t.encoding = THREE.sRGBEncoding;
+      t.needsUpdate = true;
+      return t;
+    };
+    surfaceTex.set(`${mat}|${px}`, { map: mk(out.colour, true), bump: mk(out.height, false) });
+  }
+  /** The textures for a material at the current level, drawing them now if `now`, else queueing them; null until they exist. */
+  function surfaceOf(mat, now) {
+    const spec = (kitOf().surfaces || {})[mat];
+    if (!spec || !global.Surfaces || !detailSpec()) return null;
+    const px = levelNow().px, key = `${mat}|${px}`;
+    if (surfaceTex.has(key)) return surfaceTex.get(key);
+    if (now || surfaceSync || typeof document === 'undefined') { surfaceDraw(mat, px); return surfaceTex.get(key); }
+    if (!surfaceQueue.includes(key)) surfaceQueue.push(key);
+    if (!surfaceTimer) surfaceTimer = setTimeout(surfaceNext, 0);
+    return null;
+  }
+  function surfaceNext() {
+    surfaceTimer = null;
+    const key = surfaceQueue.shift();
+    if (!key) return;
+    const [mat, px] = key.split('|');
+    if (Number(px) === levelNow().px && !surfaceTex.has(key)) { surfaceDraw(mat, Number(px)); for (const m of surfaceMats) if (m.userData.surface === mat) dress(m); for (const f of surfaceHeard) f(mat); }
+    if (surfaceQueue.length) surfaceTimer = setTimeout(surfaceNext, 16);
+  }
+  /** Lay a material's surface on it at the current level, or its flat wash until the surface is drawn. */
+  function dress(m, now) {
+    const mat = m.userData.surface, tx = surfaceOf(mat, now), L = levelNow(), tint = m.userData.tint || 1;
+    if (tx) {
+      tx.map.anisotropy = tx.bump.anisotropy = L.anisotropy;
+      m.map = tx.map; m.color.setRGB(tint, tint, tint);
+      m.bumpMap = L.relief ? tx.bump : null; m.bumpScale = detailSpec().reliefScale;
+    } else {
+      m.map = null; m.bumpMap = null; m.color.set(kitOf().materials[mat] || '#888888');
+    }
+    m.needsUpdate = true;
+  }
+  /**
+   * A building's material: its surface, a touch lighter or darker for this
+   * building (the same every time), so a town of brick is not one brick.
+   */
+  function surfaceMaterial(mat, id, side) {
+    const m = new THREE.MeshPhongMaterial({ color: kitOf().materials[mat] || '#888888', specular: 0x0b0a08, shininess: 6, side: side || THREE.FrontSide });
+    m.userData.surface = mat;
+    m.userData.tint = global.Surfaces ? 0.94 + 0.12 * global.Surfaces.offsetOf(`${id}:${mat}`) : 1;
+    surfaceMats.add(m);
+    dress(m);
+    return m;
+  }
+  /** Texture coordinates at the surface's true size, slid by the building so no two are laid from the same brick. */
+  function surfaceUvs(geo, list, mat, id) {
+    const spec = (kitOf().surfaces || {})[mat];
+    if (!spec || !global.Surfaces) return;
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(global.Surfaces.uvs(list, spec.tileM, global.Surfaces.offsetOf(id)), 2));
+  }
+  /**
+   * Move to a detail level: drop the textures of the old one (their memory goes
+   * back to the card) and re-dress every material, drawing the new ones between
+   * frames. `now` draws them at once - the proof sheet, which photographs at once.
+   */
+  function setDetailLevel(level, now) {
+    const d = detailSpec();
+    if (!d || !d.levels[level] || level === detailLevel) return;
+    detailLevel = level;
+    if (now) surfaceSync = true;
+    for (const [key, tx] of surfaceTex) if (Number(key.split('|')[1]) !== d.levels[level].px) { tx.map.dispose(); tx.bump.dispose(); surfaceTex.delete(key); }
+    surfaceQueue.length = 0;
+    for (const m of surfaceMats) dress(m, now);
+  }
+  /** The reader's pick, kept in their browser: 'auto', or a level by name. */
+  function detailPick() { try { const v = global.localStorage && global.localStorage.getItem(DETAIL_KEY); return v && (v === 'auto' || detailSpec().levels[v]) ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function keepDetailPick(v) { try { global.localStorage.setItem(DETAIL_KEY, v); } catch (e) { /* private window: the pick lasts as long as the tab */ } }
+
   const models = new Map();
   /**
    * A building's model as a three.js group: one mesh a material, flat-shaded
@@ -152,7 +252,8 @@
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
       geo.computeVertexNormals();
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: kit.materials[mat] || '#888888' }));
+      surfaceUvs(geo, list, mat, id);
+      const mesh = new THREE.Mesh(geo, surfaceMaterial(mat, id));
       mesh.userData.mat = mat;
       g.add(mesh);
       if (mat !== 'ink') g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), ink));
@@ -180,7 +281,8 @@
       geo.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
       geo.computeVertexNormals();
       const lit = mat === 'light';
-      const mesh = new THREE.Mesh(geo, lit ? new THREE.MeshBasicMaterial({ color: kit.materials[mat] }) : new THREE.MeshLambertMaterial({ color: kit.materials[mat] || '#888888', side: THREE.DoubleSide }));
+      if (!lit) surfaceUvs(geo, list, mat, id);
+      const mesh = new THREE.Mesh(geo, lit ? new THREE.MeshBasicMaterial({ color: kit.materials[mat] }) : surfaceMaterial(mat, id, THREE.DoubleSide));
       g.add(mesh);
       g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), ink));
     }
@@ -264,7 +366,33 @@
   function mount(canvas, t, seat) {
     const w = W();
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(2, global.devicePixelRatio || 1));
+    /* ---- detail: the reader's pick, or auto - which starts in the middle and steps down on a slow machine */
+    let pick = detailPick();
+    const dspec = detailSpec();
+    setDetailLevel(pick === 'auto' ? dspec.auto.startAt : pick);
+    const applyPixels = () => { renderer.setPixelRatio(Math.min(levelNow().pixelRatio, global.devicePixelRatio || 1)); };
+    applyPixels();
+    surfaceHeard.clear();
+    surfaceHeard.add((mat) => scene.traverse((o) => { if (o.isMesh && o.material && o.material.userData.surface === mat && !surfaceMats.has(o.material)) dress(o.material); }));
+    const watch = { since: 0, frames: 0, ms: 0 };
+    /** Frame times, measured over auto.windowS once auto.warmS has passed; too slow, and auto drops a level. */
+    function watchFrames(ms, now) {
+      if (pick !== 'auto' || ms > 250) return;   // a tab put away, or a pick made: nothing to learn
+      if (!watch.since) { watch.since = now; return; }
+      if (now - watch.since < dspec.auto.warmS * 1000) return;
+      watch.frames++; watch.ms += ms;
+      if (now - watch.since < (dspec.auto.warmS + dspec.auto.windowS) * 1000) return;
+      const avg = watch.ms / watch.frames, names = Object.keys(dspec.levels), i = names.indexOf(detailLevel);
+      watch.since = now; watch.frames = 0; watch.ms = 0;
+      if (avg > dspec.auto.slowFrameMs && i > 0) { setDetailLevel(names[i - 1]); applyPixels(); size(); build(); }
+    }
+    /** Pick a level ('auto', 'low', 'normal', 'high'): kept in the browser, applied at once. */
+    function setDetail(v) {
+      if (v !== 'auto' && !dspec.levels[v]) return;
+      pick = v; keepDetailPick(v); watch.since = 0;
+      setDetailLevel(v === 'auto' ? dspec.auto.startAt : v);
+      applyPixels(); size(); build();
+    }
     renderer.outputEncoding = THREE.sRGBEncoding;
     const scene = new THREE.Scene();
     const FOV = 62, camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 1200);
@@ -757,6 +885,7 @@
 
     let last = performance.now();
     function frame(now) {
+      watchFrames(now - last, now);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       walk(dt);
       stepActors(dt);
@@ -773,10 +902,11 @@
     global.requestAnimationFrame(frame);
 
     const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground,
-      inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null };
+      inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
+      detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail };
     global.World.current = handle;
     return handle;
   }
 
-  global.World = { mount, look, modelOf, roomOf };
+  global.World = { mount, look, modelOf, roomOf, setDetailLevel };
 })(typeof window !== 'undefined' ? window : globalThis);

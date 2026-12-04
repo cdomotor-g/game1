@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -110,5 +110,21 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('the first move back clears away', t.seats[0].away === false);
 }
 
+{ // every building surface draws, at every detail level's size, and far off is still its own wash
+  const kit = D.raw.components.buildingModel, surf = Object.entries(kit.surfaces).filter(([k]) => k[0] !== '$');
+  const used = new Set(D.raw.buildings.buildings.flatMap((b) => (b.model?.parts || []).flatMap((p) => [p.mat, p.roofMat]).filter(Boolean)));
+  check('every surface names a material with a wash and a pattern surfaces.js draws', surf.every(([m, s]) => kit.materials[m] && S.PATTERNS.includes(s.pattern)), surf.filter(([m, s]) => !kit.materials[m] || !S.PATTERNS.includes(s.pattern)).map(([m]) => m).join(', '));
+  check('every material a building is made of has a surface', [...used].every((m) => m === 'ink' || kit.surfaces[m]), [...used].filter((m) => m !== 'ink' && !kit.surfaces[m]).join(', '));
+  /* The mipmap a far wall is drawn with is the texture's average: it must stay the material's own wash, or a town changes colour as you walk away from it. */
+  const far = [];
+  for (const [m, s] of surf) {
+    const out = S.draw(s, kit.materials[m], 64), sum = [0, 0, 0];
+    for (let i = 0; i < out.colour.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += out.colour[i + k];
+    const want = [1, 3, 5].map((i) => parseInt(kit.materials[m].slice(i, i + 2), 16)), got = sum.map((x) => x / (out.colour.length / 4));
+    const off = Math.max(...got.map((g, k) => Math.abs(g - want[k])));
+    if (off > 24) far.push(`${m} ${Math.round(off)}`);
+  }
+  check('far off, every surface averages to within 24/255 of its own wash', far.length === 0, far.join(', '));
+}
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);
