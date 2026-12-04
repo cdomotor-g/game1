@@ -1,0 +1,876 @@
+/**
+ * The 3D world's sound, apart from the weather: footsteps, coins, doors and the
+ * bow; every animal the table counts and every head of livestock in a town on
+ * view; the place itself - sea, gulls, rigging, the market's crowd, birds by
+ * day, crickets and owls at night, bells; and the work going on in every
+ * building. Which thing says what is data/sound.json; how each voice is made
+ * is VOICES below, from oscillators, noise and filters - not one is a recording.
+ *
+ * Every sound out in the world is placed: it is quieter the further off it is,
+ * loses its top with distance the way air takes it, and comes from the side it
+ * is on. Inside a building the outside is muffled and your own sounds ring in
+ * the room, for as long as Sabine's sum says a room that size rings.
+ *
+ *   const s = WorldSound.create();          // the page's (docs/js/soundkit.js)
+ *   WorldSound.create({ kit, now })         // or any kit, e.g. an offline one a proof renders, with its own clock
+ *   s.update(dt, scene)                     // every frame - see `update` below
+ *   s.play('moo', { x, z })                 // one voice, at a point (or on you, with no point)
+ *   s.coins(sum)                            // a purse poured: as many clinks as the sum is worth
+ *   s.deed('work', { x, z })                // a move you made, in its own voice (sound.json deeds)
+ *   s.phase('day'|'dusk'|'night')           // what the Actions clock says
+ *
+ *   WorldSound.VOICES                       // id -> (X, o) => seconds; the sound board plays these
+ *   WorldSound.render(ctx, id, o)           // one voice into any context (a proof renders offline)
+ */
+(function (global) {
+  'use strict';
+
+  const SPEC = () => (global.GameData && global.GameData.raw && global.GameData.raw.sound) || (global.GAME_DATA && global.GAME_DATA.sound);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ------------------------------------------------------------ the bench every voice is made on */
+
+  /**
+   * A maker: a context, the node a voice plays into, and when it starts. Each
+   * helper makes a node and wires nothing, except `n` and `o` which also start
+   * and stop their source.
+   */
+  function maker(K, out, t) {
+    const c = K.ctx;
+    const X = {
+      c, K, out, t,
+      at: (t2) => maker(K, out, t2),
+      into: (node) => maker(K, node, t),
+      g(v) { const g = c.createGain(); g.gain.value = v === undefined ? 1 : v; return g; },
+      f(type, freq, Q) { const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (Q !== undefined) f.Q.value = Q; return f; },
+      /** An oscillator running from `at` for `dur`. */
+      o(type, freq, at, dur) { const o = c.createOscillator(); o.type = type; o.frequency.value = freq; o.start(at); o.stop(at + dur + 0.05); return o; },
+      /** Noise from `at` for `dur`, from a random place in the buffer. */
+      n(at, dur, white) {
+        const b = white ? K.white : K.noise, s = c.createBufferSource(); s.buffer = b; s.loop = true;
+        s.start(at, Math.random() * (b.duration - 0.1)); s.stop(at + dur + 0.05); return s;
+      },
+      /** A gain shaped attack-hold-decay, exponential both ways, from silence back to silence. */
+      env(p, at, a, peak, d, hold) {
+        const pk = Math.max(1e-4, peak);
+        p.setValueAtTime(1e-4, at); p.exponentialRampToValueAtTime(pk, at + Math.max(0.001, a));
+        if (hold) p.setValueAtTime(pk, at + a + hold);
+        p.exponentialRampToValueAtTime(1e-4, at + a + (hold || 0) + Math.max(0.005, d));
+      },
+      /** A parameter walked along a list of values over `dur`. */
+      curve(p, at, dur, vals) { p.setValueCurveAtTime(Float32Array.from(vals), at, Math.max(0.01, dur)); },
+      /** Wire a chain, last into out (or into `to`). Returns the first. */
+      chain(...nodes) { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[0]; },
+      /** A wobble on a parameter: an LFO of rate Hz and depth, from `at` for `dur`. */
+      wobble(p, at, dur, rate, depth, type) { const l = X.o(type || 'sine', rate, at, dur), g = X.g(depth); l.connect(g); g.connect(p); return l; },
+    };
+    return X;
+  }
+
+  /** A short burst of filtered noise: a grain of grit, a drop, a click. */
+  function grain(X, at, freq, Q, dur, gain, type, white) {
+    const s = X.n(at, dur + 0.02, white), f = X.f(type || 'bandpass', freq, Q), g = X.g(0);
+    X.env(g.gain, at, 0.002, gain, dur);
+    X.chain(s, f, g, X.out);
+  }
+  /** A dropping sine: a thump, a plop, a knock. */
+  function thump(X, at, f0, f1, dur, gain, type) {
+    const o = X.o(type || 'sine', f0, at, dur), g = X.g(0);
+    o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), at + dur);
+    X.env(g.gain, at, 0.003, gain, dur);
+    X.chain(o, g, X.out);
+  }
+  /** Struck metal or bronze: untuned partials, each dying at its own rate. */
+  function strike(X, at, f, ratios, gains, decays, gain) {
+    ratios.forEach((r, i) => {
+      const o = X.o('sine', f * r * rnd(0.995, 1.005), at, decays[i] + 0.1), g = X.g(0);
+      X.env(g.gain, at, 0.002, gain * gains[i], decays[i]);
+      X.chain(o, g, X.out);
+    });
+    grain(X, at, f * 2, 1, 0.01, gain * 0.4, 'highpass', true);
+  }
+  /** A voice through a mouth: a buzzing source through a set of formants. */
+  function mouth(X, src, formants, dest) {
+    /* a throat takes the fizz off the top: nothing an animal says carries much past 4 kHz */
+    const throat = X.f('lowpass', 4200, 0.7); throat.connect(dest);
+    for (const [fq, Q, gv] of formants) { const f = X.f('bandpass', fq, Q), g = X.g(gv); src.connect(f); f.connect(g); g.connect(throat); }
+  }
+  /** Wood rubbing on wood: stick-slip pulses through a resonance - a hinge, a hull, a trunk going. */
+  function creak(X, at, dur, rates, res, gain) {
+    const o = X.o('sawtooth', rates[0], at, dur), g = X.g(0);
+    X.curve(o.frequency, at, dur, rates);
+    X.env(g.gain, at, 0.05, gain, Math.max(0.05, dur * 0.3), dur * 0.6);
+    const f1 = X.f('bandpass', res, 14), f2 = X.f('bandpass', res * 2.1, 10), g2 = X.g(0.5);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g2); g2.connect(g); g.connect(X.out);
+  }
+
+  /* ------------------------------------------------------------ the voices: id -> (X, o) => seconds */
+
+  const VOICES = {
+    /* ---- you */
+    coin(X, o) {
+      const f = rnd(2600, 4200) * (o.pitch || 1), v = o.vel || 1;
+      strike(X, X.t, f, [1, 1.48, 2.03, 2.71, 3.6], [1, 0.6, 0.5, 0.35, 0.2], [0.25, 0.18, 0.12, 0.09, 0.06].map((d) => d * rnd(0.7, 1.3)), 0.22 * v);
+      return 0.35;
+    },
+    coins(X, o) {
+      const n = Math.max(1, Math.round(o.n || 5));
+      grain(X, X.t, 380, 0.7, 0.12, 0.35, 'lowpass');
+      let at = X.t + 0.05;
+      for (let i = 0; i < n; i++) {
+        VOICES.coin(X.at(at), { vel: rnd(0.55, 1) * (1 - 0.35 * (i / n)), pitch: rnd(0.85, 1.15) });
+        if (Math.random() < 0.3) VOICES.coin(X.at(at + rnd(0.01, 0.025)), { vel: 0.4 });
+        at += rnd(0.03, 0.1) * (1 - 0.4 * (i / n));
+      }
+      return at - X.t + 0.4;
+    },
+    door(X) {
+      const d = rnd(0.7, 1.0), r0 = rnd(14, 22);
+      creak(X, X.t, d, [r0, r0 * 2.2, r0 * 3, r0 * 2.4, r0 * 1.3], rnd(600, 850), 0.25);
+      grain(X, X.t + d + 0.05, 2600, 4, 0.03, 0.3);
+      thump(X, X.t + d + 0.06, 120, 70, 0.14, 0.4);
+      return d + 0.3;
+    },
+    bowshot(X) {
+      const t = X.t, o = X.o('triangle', 210, t, 0.3), g = X.g(0);
+      o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.25);
+      X.env(g.gain, t, 0.002, 0.5, 0.25); X.chain(o, g, X.out);
+      const s = X.n(t, 0.3, true), f = X.f('bandpass', 4000, 1.5), g2 = X.g(0);
+      f.frequency.setValueAtTime(4000, t); f.frequency.exponentialRampToValueAtTime(800, t + 0.28);
+      X.env(g2.gain, t + 0.01, 0.02, 0.2, 0.25); X.chain(s, f, g2, X.out);
+      return 0.4;
+    },
+    thud(X) { thump(X, X.t, 95, 45, 0.3, 0.7); grain(X, X.t, 260, 0.8, 0.2, 0.45, 'lowpass'); return 0.4; },
+    hooves(X) {
+      let at = X.t; const n = 12;
+      for (let i = 0; i < n; i++) {
+        const fade = 1 - i / (n + 2);
+        grain(X, at, rnd(1500, 2200), 3, 0.04, 0.45 * fade); thump(X, at, 320, 180, 0.05, 0.35 * fade);
+        at += i % 2 ? 0.2 : 0.3;
+      }
+      creak(X, X.t + 0.2, at - X.t - 0.2, [9, 12, 8, 11, 7], 420, 0.08);
+      return at - X.t + 0.2;
+    },
+    rustle(X) { for (let i = 0; i < 9; i++) grain(X, X.t + rnd(0, 0.6), rnd(1800, 4200), 0.8, rnd(0.04, 0.12), rnd(0.15, 0.35), 'bandpass', true); return 0.8; },
+    treefall(X) {
+      creak(X, X.t, 1.3, [30, 22, 14, 9, 6], 380, 0.3);
+      const c = X.t + 1.35, s = X.n(c, 1.4), f = X.f('lowpass', 2200, 0.5), g = X.g(0);
+      f.frequency.setValueAtTime(2200, c); f.frequency.exponentialRampToValueAtTime(300, c + 1.3);
+      X.env(g.gain, c, 0.01, 0.55, 1.2); X.chain(s, f, g, X.out);
+      thump(X, c + 0.05, 70, 35, 0.6, 0.6);
+      for (let i = 0; i < 14; i++) grain(X, c + rnd(0, 0.9), rnd(2000, 5000), 2, 0.03, rnd(0.1, 0.3), 'bandpass', true);
+      return 2.9;
+    },
+
+    /* ---- footsteps */
+    'step-grass'(X, o) { const v = o.vel || 1; grain(X, X.t, rnd(2200, 3000), 0.7, 0.12, 0.22 * v, 'bandpass', true); grain(X, X.t + 0.03, 500, 0.8, 0.08, 0.18 * v, 'lowpass'); return 0.2; },
+    'step-dry'(X, o) { const v = o.vel || 1; for (let i = 0; i < 8; i++) grain(X, X.t + rnd(0, 0.1), rnd(3000, 6500), 2, 0.012, rnd(0.08, 0.22) * v, 'bandpass', true); grain(X, X.t, 450, 0.8, 0.07, 0.15 * v, 'lowpass'); return 0.2; },
+    'step-leaves'(X, o) {
+      const v = o.vel || 1; grain(X, X.t, rnd(1700, 2400), 0.6, 0.16, 0.22 * v, 'bandpass', true);
+      if (Math.random() < 0.15) grain(X, X.t + 0.04, rnd(3000, 4200), 8, 0.02, 0.45 * v);
+      grain(X, X.t, 420, 0.8, 0.07, 0.14 * v, 'lowpass'); return 0.25;
+    },
+    'step-sand'(X, o) { const v = o.vel || 1; grain(X, X.t, 1100, 0.6, 0.15, 0.24 * v); for (let i = 0; i < 5; i++) grain(X, X.t + rnd(0, 0.1), rnd(700, 1500), 3, 0.02, 0.12 * v); return 0.22; },
+    'step-gravel'(X, o) { const v = o.vel || 1; for (let i = 0; i < 11; i++) grain(X, X.t + rnd(0, 0.09), rnd(1800, 5200), 3, 0.015, rnd(0.08, 0.25) * v, 'bandpass', true); grain(X, X.t, 380, 0.8, 0.06, 0.2 * v, 'lowpass'); return 0.2; },
+    'step-snow'(X, o) { const v = o.vel || 1; for (let i = 0; i < 16; i++) grain(X, X.t + rnd(0, 0.15), rnd(700, 1700), 3, 0.018, rnd(0.15, 0.35) * v); grain(X, X.t, 300, 0.8, 0.08, 0.15 * v, 'lowpass'); return 0.25; },
+    'step-mud'(X, o) {
+      const v = o.vel || 1, s = X.n(X.t, 0.25), f = X.f('bandpass', 300, 3), g = X.g(0);
+      f.frequency.setValueAtTime(300, X.t); f.frequency.exponentialRampToValueAtTime(900, X.t + 0.18);
+      X.env(g.gain, X.t, 0.02, 0.35 * v, 0.18); X.chain(s, f, g, X.out);
+      thump(X, X.t + 0.12, 200, 420, 0.06, 0.15 * v); return 0.3;
+    },
+    'step-splash'(X, o) {
+      const v = o.vel || 1, s = X.n(X.t, 0.35, true), f = X.f('bandpass', 1400, 1), g = X.g(0);
+      f.frequency.setValueAtTime(1400, X.t); f.frequency.exponentialRampToValueAtTime(450, X.t + 0.3);
+      X.env(g.gain, X.t, 0.005, 0.35 * v, 0.28); X.chain(s, f, g, X.out);
+      for (let i = 0; i < 4; i++) thump(X, X.t + rnd(0.08, 0.3), rnd(700, 1400), rnd(1600, 2600), 0.03, 0.08 * v);
+      return 0.4;
+    },
+    'step-boards'(X, o) {
+      const v = o.vel || 1; thump(X, X.t, 150, 90, 0.1, 0.4 * v); grain(X, X.t, 420, 2, 0.08, 0.2 * v);
+      if (Math.random() < 0.08) creak(X, X.t + 0.05, 0.35, [40, 70, 55, 30, 20], 700, 0.08 * v);
+      return 0.4;
+    },
+
+    /* ---- animals */
+    moo(X, o) {
+      const p = o.pitch || 1, d = rnd(1.3, 2.0), t = X.t, f0 = rnd(92, 118) * p;
+      const src = X.o('sawtooth', f0, t, d), mouthF = X.f('lowpass', 300, 2), g = X.g(0);
+      X.curve(src.frequency, t, d, [f0 * 0.95, f0 * 1.15, f0 * 1.2, f0 * 1.1, f0 * 0.82]);
+      X.wobble(src.frequency, t, d, 5, 2);
+      X.curve(mouthF.frequency, t, d, [280, 850, 1100, 800, 320]);
+      src.connect(mouthF);
+      mouth(X, mouthF, [[300, 5, 1], [750, 6, 0.7], [1200, 7, 0.3]], g);
+      X.env(g.gain, t, 0.15, 0.9, 0.35, d - 0.5); g.connect(X.out);
+      grain(X, t, 600, 0.6, d * 0.8, 0.03, 'lowpass');
+      return d + 0.2;
+    },
+    bleat(X, o) {
+      const p = o.pitch || 1, d = rnd(0.6, 0.95), t = X.t, f0 = rnd(300, 380) * p;
+      const src = X.o('sawtooth', f0, t, d), g = X.g(0), am = X.g(0.7);
+      X.curve(src.frequency, t, d, [f0 * 1.05, f0, f0 * 0.97, f0 * 0.9]);
+      X.wobble(src.frequency, t, d, rnd(7, 9), f0 * 0.05);
+      X.wobble(am.gain, t, d, rnd(7, 9), 0.3);
+      mouth(X, src, [[800, 4, 1], [1800, 6, 0.6], [2600, 6, 0.3]], am);
+      am.connect(g); X.env(g.gain, t, 0.04, 0.6, 0.2, d - 0.25); g.connect(X.out);
+      return d + 0.1;
+    },
+    cluck(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(3, 7));
+      for (let i = 0; i < n; i++) {
+        const s = X.o('square', 380 * p, at, 0.07), f = X.f('bandpass', 1100, 3), g = X.g(0);
+        s.frequency.setValueAtTime(400 * p, at); s.frequency.exponentialRampToValueAtTime(290 * p, at + 0.06);
+        X.env(g.gain, at, 0.004, 0.25, 0.06); X.chain(s, f, g, X.out);
+        at += rnd(0.12, 0.25);
+      }
+      if (Math.random() < 0.3) {
+        const s = X.o('sawtooth', 480 * p, at, 0.3), g = X.g(0);
+        X.curve(s.frequency, at, 0.28, [480 * p, 720 * p, 650 * p]);
+        mouth(X, s, [[1200, 5, 1], [2400, 6, 0.4]], g); X.env(g.gain, at, 0.01, 0.4, 0.15, 0.1); g.connect(X.out);
+        at += 0.3;
+      }
+      return at - X.t + 0.1;
+    },
+    crow(X, o) {
+      const p = o.pitch || 1; let at = X.t;
+      for (const [f0, f1, d] of [[480, 560, 0.16], [700, 720, 0.14], [640, 660, 0.14], [820, 480, 0.75]]) {
+        const s = X.o('sawtooth', f0 * p, at, d), g = X.g(0);
+        s.frequency.setValueAtTime(f0 * p, at); s.frequency.linearRampToValueAtTime(f1 * p, at + d);
+        if (d > 0.5) X.wobble(s.frequency, at, d, 9, 14);
+        mouth(X, s, [[1000, 4, 1], [2200, 6, 0.5]], g);
+        X.env(g.gain, at, 0.02, 0.5, d > 0.5 ? 0.3 : 0.04, d - (d > 0.5 ? 0.32 : 0.06)); g.connect(X.out);
+        at += d + 0.04;
+      }
+      return at - X.t;
+    },
+    neigh(X, o) {
+      const p = o.pitch || 1, t = X.t, d = rnd(1.2, 1.6);
+      const s = X.o('sawtooth', 900 * p, t, d), g = X.g(0);
+      s.frequency.setValueAtTime(950 * p, t); s.frequency.exponentialRampToValueAtTime(420 * p, t + d);
+      const l = X.wobble(s.frequency, t, d, 14, 60); l.frequency.setValueAtTime(16, t); l.frequency.linearRampToValueAtTime(6, t + d);
+      mouth(X, s, [[900, 4, 1], [2400, 6, 0.5]], g);
+      X.env(g.gain, t, 0.05, 0.4, 0.3, d - 0.35); g.connect(X.out);
+      grain(X, t + d + 0.1, 600, 1, 0.25, 0.35, 'bandpass');
+      return d + 0.4;
+    },
+    grunt(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(2, 6));
+      for (let i = 0; i < n; i++) {
+        const d = rnd(0.12, 0.22), s = X.o('sawtooth', rnd(75, 95) * p, at, d), f = X.f('lowpass', 520, 3), am = X.g(0.6), g = X.g(0);
+        X.wobble(am.gain, at, d, 32, 0.4, 'square');
+        X.env(g.gain, at, 0.01, 0.6, d * 0.6, d * 0.3); X.chain(s, f, am, g, X.out);
+        grain(X, at, 300, 0.8, d, 0.12, 'lowpass');
+        at += d + rnd(0.05, 0.2);
+      }
+      return at - X.t + 0.1;
+    },
+    bark(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = o.n || Math.floor(rnd(1, 4));
+      for (let i = 0; i < n; i++) {
+        const s = X.o('sawtooth', 480 * p, at, 0.11), g = X.g(0);
+        s.frequency.setValueAtTime(500 * p, at); s.frequency.exponentialRampToValueAtTime(320 * p, at + 0.1);
+        mouth(X, s, [[700 * p, 3, 1], [1500 * p, 4, 0.6]], g);
+        X.env(g.gain, at, 0.005, 0.55, 0.09); g.connect(X.out);
+        grain(X, at, 1200 * p, 1, 0.09, 0.22, 'bandpass', true);
+        at += rnd(0.35, 0.6);
+      }
+      return at - X.t;
+    },
+    roar(X, o) {
+      const p = o.pitch || 1, t = X.t, d = rnd(1.5, 2.3) * (p < 1 ? 0.7 : 1), f0 = 120 * p;
+      const s = X.o('sawtooth', f0, t, d), am = X.g(0.6), g = X.g(0);
+      X.curve(s.frequency, t, d, [f0, f0 * 1.35, f0 * 1.2, f0 * 0.75]);
+      X.wobble(am.gain, t, d, 28, 0.4);
+      mouth(X, s, [[350, 4, 1], [900, 5, 0.5]], am);
+      am.connect(g); X.env(g.gain, t, 0.2, 0.8, 0.4, d - 0.6); g.connect(X.out);
+      grain(X, t, 500, 1, d, 0.08, 'bandpass');
+      return d + 0.2;
+    },
+    howl(X, o) {
+      const p = o.pitch || 1, t = X.t, d = rnd(2.5, 3.5), f0 = 380 * p;
+      const s = X.o('triangle', f0, t, d), s2 = X.o('sine', f0 * 2, t, d), h = X.g(0.15), f = X.f('lowpass', 1600), g = X.g(0);
+      X.curve(s.frequency, t, d, [f0, f0 * 1.6, f0 * 1.62, f0 * 1.4, f0 * 1.0]);
+      X.curve(s2.frequency, t, d, [f0 * 2, f0 * 3.2, f0 * 3.24, f0 * 2.8, f0 * 2]);
+      X.wobble(s.frequency, t, d, 5, 6);
+      s2.connect(h); h.connect(f); s.connect(f);
+      X.env(g.gain, t, 0.35, 0.45, 0.6, d - 0.9); X.chain(f, g, X.out);
+      return d + 0.2;
+    },
+    yip(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(5, 9));
+      for (let i = 0; i < n; i++) {
+        const f0 = rnd(900, 1300) * p, s = X.o('triangle', f0, at, 0.15), g = X.g(0);
+        X.curve(s.frequency, at, 0.13, [f0 * 0.8, f0 * 1.2, f0 * 0.9]);
+        X.env(g.gain, at, 0.01, 0.3, 0.1); X.chain(s, g, X.out);
+        at += rnd(0.13, 0.2);
+      }
+      return at - X.t + 0.1;
+    },
+    growl(X, o) {
+      const p = o.pitch || 1, t = X.t, d = rnd(1.2, 1.8);
+      const s = X.o('sawtooth', 58 * p, t, d), f = X.f('lowpass', 420, 2), am = X.g(0.5), g = X.g(0);
+      X.wobble(am.gain, t, d, 23, 0.45, 'square');
+      X.env(g.gain, t, 0.2, 0.8, 0.4, d - 0.6); X.chain(s, f, am, g, X.out);
+      grain(X, t, 250, 2, d, 0.2, 'bandpass');
+      return d + 0.2;
+    },
+    yowl(X, o) {
+      const p = o.pitch || 1, t = X.t, d = rnd(0.9, 1.3), f0 = 450 * p;
+      const s = X.o('sawtooth', f0, t, d), lp = X.f('lowpass', 500, 4), g = X.g(0);
+      X.curve(s.frequency, t, d, [f0, f0 * 1.7, f0 * 1.5, f0 * 0.9]);
+      X.curve(lp.frequency, t, d, [500, 1900, 1500, 600]);
+      X.wobble(s.frequency, t, d, 6, 15);
+      X.env(g.gain, t, 0.08, 0.35, 0.25, d - 0.35); X.chain(s, lp, g, X.out);
+      return d + 0.1;
+    },
+    chitter(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(6, 13));
+      for (let i = 0; i < n; i++) {
+        const f0 = rnd(1800, 2800) * p, s = X.o('sine', f0, at, 0.05), g = X.g(0);
+        s.frequency.setValueAtTime(f0, at); s.frequency.exponentialRampToValueAtTime(f0 * rnd(0.7, 1.3), at + 0.04);
+        X.env(g.gain, at, 0.003, 0.2, 0.04); X.chain(s, g, X.out);
+        at += rnd(0.05, 0.09);
+      }
+      return at - X.t + 0.05;
+    },
+    whistle(X, o) {
+      const p = o.pitch || 1; let at = X.t;
+      for (let i = 0, n = Math.random() < 0.5 ? 1 : 2; i < n; i++) {
+        const s = X.o('sine', 2800 * p, at, 0.2), g = X.g(0);
+        s.frequency.setValueAtTime(2900 * p, at); s.frequency.exponentialRampToValueAtTime(2500 * p, at + 0.18);
+        X.env(g.gain, at, 0.01, 0.3, 0.16); X.chain(s, g, X.out);
+        at += 0.35;
+      }
+      return at - X.t;
+    },
+    partridge(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(4, 7));
+      for (let i = 0; i < n; i++) {
+        const last = i === n - 1, d = last ? 0.16 : 0.05, s = X.o('square', 900 * p, at, d), f = X.f('bandpass', 1300, 4), g = X.g(0);
+        s.frequency.setValueAtTime(950 * p, at); s.frequency.exponentialRampToValueAtTime((last ? 650 : 760) * p, at + d);
+        X.env(g.gain, at, 0.004, 0.3, d); X.chain(s, f, g, X.out);
+        at += last ? 0.2 : rnd(0.14, 0.18);
+      }
+      return at - X.t;
+    },
+    quack(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(3, 6));
+      for (let i = 0; i < n; i++) {
+        const k = 1 - i * 0.06, s = X.o('sawtooth', 260 * p * k, at, 0.15), am = X.g(0.6), g = X.g(0);
+        s.frequency.setValueAtTime(270 * p * k, at); s.frequency.exponentialRampToValueAtTime(215 * p * k, at + 0.14);
+        X.wobble(am.gain, at, 0.15, 45, 0.4, 'square');
+        mouth(X, s, [[1100, 8, 1], [2400, 6, 0.5]], am); am.connect(g);
+        X.env(g.gain, at, 0.01, 0.5, 0.1, 0.03); g.connect(X.out);
+        at += 0.22;
+      }
+      return at - X.t;
+    },
+    honk(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(2, 4));
+      for (let i = 0; i < n; i++) {
+        const s = X.o('sawtooth', 470 * p, at, 0.22), g = X.g(0);
+        s.frequency.setValueAtTime(440 * p, at); s.frequency.linearRampToValueAtTime(500 * p, at + 0.08); s.frequency.linearRampToValueAtTime(430 * p, at + 0.2);
+        mouth(X, s, [[1300, 6, 1], [2600, 5, 0.4]], g);
+        X.env(g.gain, at, 0.02, 0.4, 0.08, 0.1); g.connect(X.out);
+        at += rnd(0.3, 0.45);
+      }
+      return at - X.t;
+    },
+    clatter(X) {
+      const d = rnd(1.2, 2), t = X.t; let at = t;
+      while (at < t + d) { grain(X, at, rnd(2000, 2400), 6, 0.018, 1.4); const k = (at - t) / d; at += 0.05 + 0.04 * Math.abs(k - 0.5) * 2; }
+      return d + 0.1;
+    },
+    flush(X) {
+      for (let b = 0, n = Math.floor(rnd(2, 5)); b < n; b++) {
+        const at = X.t + rnd(0, 0.25), d = rnd(0.7, 1.1), s = X.n(at, d), f = X.f('bandpass', rnd(900, 1500), 0.8), am = X.g(0.5), g = X.g(0);
+        X.wobble(am.gain, at, d, rnd(17, 23), 0.5, 'square');
+        X.env(g.gain, at, 0.01, 0.45, d * 0.8, d * 0.1); X.chain(s, f, am, g, X.out);
+      }
+      return 1.4;
+    },
+    scurry(X) {
+      let at = X.t; const n = Math.floor(rnd(6, 11));
+      for (let i = 0; i < n; i++) { const k = 1 - i / n; thump(X, at, 120, 70, 0.07, 0.45 * k); grain(X, at, 600, 0.8, 0.05, 0.2 * k, 'lowpass'); at += rnd(0.09, 0.15); }
+      VOICES.rustle(X);
+      return at - X.t + 0.3;
+    },
+
+    /* ---- the place */
+    waves(X) {
+      const t = X.t, d = rnd(5, 7), s = X.n(t, d), f = X.f('lowpass', 500, 0.7), g = X.g(0);
+      X.curve(f.frequency, t, d, [400, 700, 1100, 800, 450]);
+      X.env(g.gain, t, d * 0.4, 0.5, d * 0.55); X.chain(s, f, g, X.out);
+      const c = t + d * 0.38, s2 = X.n(c, 2.5, true), h = X.f('highpass', 2500), g2 = X.g(0);
+      X.env(g2.gain, c, 0.15, 0.12, 2); X.chain(s2, h, g2, X.out);
+      return d;
+    },
+    lapping(X) {
+      const d = 2.5;
+      for (let i = 0, n = Math.floor(rnd(6, 12)); i < n; i++) {
+        const at = X.t + rnd(0, d - 0.2);
+        grain(X, at, rnd(300, 900), 3, rnd(0.08, 0.2), rnd(0.25, 0.5));
+        if (Math.random() < 0.5) thump(X, at + 0.02, rnd(280, 400), rnd(500, 700), 0.05, 0.08);
+      }
+      return d;
+    },
+    gull(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(2, 5));
+      for (let i = 0; i < n; i++) {
+        const d = rnd(0.25, 0.4), s = X.o('sawtooth', 1500 * p, at, d), g = X.g(0);
+        s.frequency.setValueAtTime(1450 * p, at); s.frequency.linearRampToValueAtTime(1650 * p, at + 0.05); s.frequency.exponentialRampToValueAtTime(900 * p, at + d);
+        X.wobble(s.frequency, at, d, 25, 20);
+        mouth(X, s, [[1800, 3, 1], [2900, 5, 0.4]], g);
+        X.env(g.gain, at, 0.02, 0.22, d * 0.5, d * 0.4); g.connect(X.out);
+        at += d + rnd(0.1, 0.25);
+      }
+      return at - X.t;
+    },
+    rigging(X) {
+      let at = X.t;
+      for (let i = 0, n = Math.floor(rnd(2, 4)); i < n; i++) {
+        const d = rnd(0.6, 1.2), r = rnd(22, 40);
+        creak(X, at, d, [r, r * 1.6, r * 1.9, r * 1.2, r * 0.8], rnd(450, 900), 0.12);
+        at += d + rnd(0.2, 0.8);
+      }
+      const th = X.o('sine', 68, X.t, at - X.t), g = X.g(0);
+      X.env(g.gain, X.t, 0.4, 0.06, 0.6, Math.max(0, at - X.t - 1)); X.chain(th, g, X.out);
+      return at - X.t;
+    },
+    crowd(X) {
+      const t = X.t, d = 3.2, bus = X.g(0), lp = X.f('lowpass', 2600, 0.5);
+      X.env(bus.gain, t, 0.6, 0.6, 0.7, d - 1.3); X.chain(bus, lp, X.out);
+      const vowels = [[700, 1200], [400, 2000], [300, 900], [600, 1700], [500, 1000], [350, 2300]];
+      for (let v = 0; v < 7; v++) {
+        const f0 = rnd(100, 230), s = X.o('sawtooth', f0, t, d), syl = X.g(0), f1 = X.f('bandpass', 600, 5), f2 = X.f('bandpass', 1500, 6), g2 = X.g(0.5);
+        X.curve(s.frequency, t, d, Array.from({ length: 8 }, () => f0 * rnd(0.85, 1.2)));
+        let at = t + rnd(0, 0.4);
+        while (at < t + d) {
+          const [a, b] = pick(vowels), len = rnd(0.08, 0.2);
+          f1.frequency.setValueAtTime(a, at); f2.frequency.setValueAtTime(b, at);
+          syl.gain.setValueAtTime(0, at); syl.gain.linearRampToValueAtTime(rnd(0.12, 0.26), at + len * 0.3); syl.gain.linearRampToValueAtTime(0, at + len);
+          at += len + (Math.random() < 0.15 ? rnd(0.2, 0.5) : rnd(0, 0.04));
+        }
+        s.connect(f1); s.connect(f2); f2.connect(g2); f1.connect(syl); g2.connect(syl); syl.connect(bus);
+      }
+      grain(X.into(bus), t, 600, 0.7, d, 0.05, 'bandpass');
+      return d;
+    },
+    birdsong(X, o) {
+      const p = o.pitch || 1, base = rnd(2400, 4600) * p; let at = X.t; const n = Math.floor(rnd(6, 15)), style = Math.floor(rnd(0, 3));
+      for (let i = 0; i < n; i++) {
+        const kind = style === 2 ? pick(['up', 'trill']) : pick(['up', 'down', 'trill', 'steady']), d = kind === 'trill' ? rnd(0.15, 0.3) : rnd(0.05, 0.14);
+        const f0 = base * rnd(0.8, 1.3), s = X.o('sine', f0, at, d), g = X.g(0);
+        if (kind === 'up') { s.frequency.setValueAtTime(f0 * 0.75, at); s.frequency.exponentialRampToValueAtTime(f0 * 1.3, at + d); }
+        if (kind === 'down') { s.frequency.setValueAtTime(f0 * 1.3, at); s.frequency.exponentialRampToValueAtTime(f0 * 0.7, at + d); }
+        if (kind === 'trill') X.wobble(s.frequency, at, d, rnd(25, 40), f0 * 0.12, 'square');
+        X.env(g.gain, at, 0.006, 0.12, d * 0.8, d * 0.15); X.chain(s, g, X.out);
+        at += d + rnd(0.02, 0.09);
+      }
+      return at - X.t;
+    },
+    crickets(X, o) {
+      const p = o.pitch || 1, f = rnd(4200, 4900) * p, d = 2.4; let at = X.t + rnd(0, 0.3);
+      while (at < X.t + d) {
+        for (let k = 0; k < 3; k++) { const s = X.o('sine', f, at, 0.025), g = X.g(0); X.env(g.gain, at, 0.003, 0.09, 0.018); X.chain(s, g, X.out); at += 0.036; }
+        at += rnd(0.4, 0.55);
+      }
+      return d;
+    },
+    cicadas(X) {
+      const t = X.t, d = 3.2, s = X.n(t, d, true), f = X.f('bandpass', rnd(5000, 6200), 4), am = X.g(0.5), g = X.g(0);
+      X.wobble(am.gain, t, d, rnd(160, 200), 0.5);
+      X.env(g.gain, t, 1.0, 0.3, 1.0, d - 2.1); X.chain(s, f, am, g, X.out);
+      return d;
+    },
+    frogs(X, o) {
+      const p = o.pitch || 1; let at = X.t;
+      for (let i = 0, n = Math.floor(rnd(3, 7)); i < n; i++) {
+        const s = X.o('sawtooth', 140 * p * rnd(0.9, 1.1), at, 0.16), f = X.f('bandpass', 600, 3), am = X.g(0.5), g = X.g(0);
+        X.wobble(am.gain, at, 0.16, 40, 0.5, 'square');
+        X.env(g.gain, at, 0.01, 0.4, 0.1, 0.04); X.chain(s, f, am, g, X.out);
+        at += rnd(0.25, 0.4);
+      }
+      return at - X.t;
+    },
+    owl(X, o) {
+      const p = o.pitch || 1; let at = X.t;
+      for (const [d, gap] of [[0.38, 0.45], [0.16, 0.12], [0.42, 0]]) {
+        const s = X.o('sine', 390 * p, at, d), g = X.g(0);
+        s.frequency.setValueAtTime(400 * p, at); s.frequency.linearRampToValueAtTime(370 * p, at + d);
+        X.env(g.gain, at, 0.05, 0.28, d * 0.6, d * 0.3); X.chain(s, g, X.out);
+        at += d + gap;
+      }
+      return at - X.t + 0.2;
+    },
+    bell(X, o) {
+      const f = 220 * (o.pitch || 1), n = o.n || 3; let at = X.t;
+      for (let i = 0; i < n; i++) {
+        strike(X, at, f, [0.5, 1, 1.19, 1.5, 2, 2.5, 2.66, 3, 4.17, 5.43], [0.6, 1, 0.6, 0.5, 0.45, 0.25, 0.2, 0.15, 0.1, 0.06], [6, 4, 3.2, 2.6, 2, 1.5, 1.3, 1.1, 0.8, 0.6], 0.16);
+        at += 2.2;
+      }
+      return at - X.t + 4;
+    },
+    handbell(X, o) {
+      let at = X.t; const n = o.n || 10;
+      for (let i = 0; i < n; i++) { strike(X, at, (i % 2 ? 1060 : 1120) * (o.pitch || 1), [1, 2.2, 3.4, 5.1], [1, 0.5, 0.3, 0.15], [0.5, 0.35, 0.25, 0.15], 0.16); at += 0.18; }
+      return at - X.t + 0.5;
+    },
+    debris(X) {
+      const d = 1.6;
+      for (let i = 0; i < 18; i++) { const at = X.t + rnd(0, d); grain(X, at, rnd(1500, 4000), 5, 0.02, rnd(0.1, 0.35), 'bandpass', true); if (Math.random() < 0.3) thump(X, at, 140, 80, 0.08, 0.3); }
+      return d + 0.2;
+    },
+    anvil(X, o) {
+      let at = X.t; const f = rnd(1300, 1500) * (o.pitch || 1);
+      for (const gap of [0.45, 0.3, 0.3, 0]) {
+        strike(X, at, f, [1, 1.6, 2.3, 3.1, 4.2], [1, 0.5, 0.4, 0.25, 0.15], [0.9, 0.6, 0.4, 0.3, 0.2], 0.18);
+        thump(X, at, 180, 90, 0.06, 0.25);
+        at += gap;
+      }
+      return at - X.t + 0.9;
+    },
+    bellows(X) {
+      let at = X.t;
+      for (let i = 0; i < 2; i++) {
+        const s = X.n(at, 1.2), f = X.f('lowpass', 600, 0.7), g = X.g(0);
+        f.frequency.setValueAtTime(500, at); f.frequency.linearRampToValueAtTime(950, at + 0.5);
+        X.env(g.gain, at, 0.45, 0.35, 0.6); X.chain(s, f, g, X.out);
+        at += 1.3;
+      }
+      return at - X.t;
+    },
+    hammer(X) {
+      let at = X.t;
+      for (let i = 0, n = Math.floor(rnd(3, 6)); i < n; i++) { thump(X, at, 230, 140, 0.08, 0.5); grain(X, at, 900, 2, 0.06, 0.3); at += rnd(0.35, 0.5); }
+      return at - X.t;
+    },
+    saw(X) {
+      let at = X.t;
+      for (let i = 0, n = Math.floor(rnd(4, 7)); i < n; i++) {
+        const d = 0.34, push = i % 2 === 0, s = X.n(at, d, true), f = X.f('bandpass', push ? 2200 : 3000, 1.2), am = X.g(0.5), g = X.g(0);
+        f.frequency.setValueAtTime(push ? 1900 : 2700, at); f.frequency.linearRampToValueAtTime(push ? 2600 : 3300, at + d);
+        X.wobble(am.gain, at, d, 120, 0.5, 'square');
+        X.env(g.gain, at, 0.06, push ? 0.3 : 0.18, 0.12, d - 0.18); X.chain(s, f, am, g, X.out);
+        at += d + 0.02;
+      }
+      return at - X.t;
+    },
+    axe(X) {
+      let at = X.t;
+      for (let i = 0, n = Math.floor(rnd(2, 4)); i < n; i++) { grain(X, at, 1400, 1, 0.06, 0.6, 'bandpass', true); thump(X, at, 130, 70, 0.14, 0.7); at += rnd(0.8, 1.0); }
+      return at - X.t;
+    },
+    pick(X) {
+      let at = X.t;
+      for (let i = 0, n = Math.floor(rnd(2, 4)); i < n; i++) {
+        strike(X, at, rnd(2300, 2700), [1, 1.7, 2.6], [1, 0.4, 0.2], [0.14, 0.09, 0.06], 0.22);
+        for (let k = 0; k < 6; k++) grain(X, at + rnd(0.05, 0.4), rnd(1500, 4000), 4, 0.02, rnd(0.05, 0.15));
+        at += rnd(0.9, 1.2);
+      }
+      return at - X.t;
+    },
+    shovel(X) {
+      let at = X.t;
+      for (let i = 0; i < 2; i++) {
+        const d = 0.3, s = X.n(at, d, true), f = X.f('bandpass', 1500, 0.8), g = X.g(0);
+        f.frequency.setValueAtTime(1300, at); f.frequency.linearRampToValueAtTime(2200, at + d);
+        X.env(g.gain, at, 0.03, 0.25, 0.15, d - 0.18); X.chain(s, f, g, X.out);
+        grain(X, at + d + 0.3, 500, 0.8, 0.25, 0.3, 'lowpass');
+        at += 1.1;
+      }
+      return at - X.t;
+    },
+    loom(X) {
+      let at = X.t;
+      for (let i = 0; i < 4; i++) { grain(X, at, 1600, 10, 0.03, 0.45); grain(X, at + 0.09, 1900, 10, 0.03, 0.3); thump(X, at + 0.25, 160, 100, 0.08, 0.35); at += 0.55; }
+      return at - X.t;
+    },
+    millwheel(X) {
+      const t = X.t, d = 4, s = X.n(t, d), f = X.f('bandpass', 800, 0.5), am = X.g(0.6), g = X.g(0);
+      X.wobble(am.gain, t, d, 0.8, 0.35);
+      X.env(g.gain, t, 0.6, 0.18, 0.6, d - 1.2); X.chain(s, f, am, g, X.out);
+      for (let at = t + 0.3; at < t + d - 0.5; at += 1.3) creak(X, at, 0.5, [20, 30, 34, 26, 18], 520, 0.1);
+      return d;
+    },
+    bucket(X) {
+      for (let i = 0; i < 22; i++) grain(X, X.t + i * 0.055 + rnd(0, 0.02), rnd(3500, 4500), 8, 0.012, rnd(0.12, 0.22), 'bandpass', true);
+      VOICES['step-splash'](X.at(X.t + 1.5), { vel: 1.4 });
+      return 2.0;
+    },
+    bees(X) {
+      const t = X.t, d = 3, bus = X.g(0), f = X.f('lowpass', 1200, 0.7);
+      X.env(bus.gain, t, 0.8, 0.12, 0.8, d - 1.6); X.chain(bus, f, X.out);
+      for (let i = 0; i < 5; i++) { const s = X.o('sawtooth', rnd(225, 262), t, d), am = X.g(0.5); X.wobble(am.gain, t, d, rnd(3, 9), 0.4); X.wobble(s.frequency, t, d, rnd(0.5, 2), 6); X.chain(s, am, bus); }
+      return d;
+    },
+    barrel(X) {
+      const t = X.t, s = X.n(t, 0.9), f = X.f('lowpass', 300, 1), am = X.g(0.5), g = X.g(0);
+      X.wobble(am.gain, t, 0.9, 4, 0.4);
+      X.env(g.gain, t, 0.08, 0.4, 0.3, 0.45); X.chain(s, f, am, g, X.out);
+      thump(X, t + 0.95, 115, 70, 0.18, 0.6); grain(X, t + 0.95, 400, 2, 0.1, 0.25);
+      return 1.3;
+    },
+  };
+
+  /* ------------------------------------------------------------ playing a voice */
+
+  /** One voice into any context: used by the page and by a proof rendering offline. */
+  function render(K, id, o, dest, when) {
+    const v = VOICES[id];
+    if (!v) return 0;
+    return v(maker(K, dest, when === undefined ? K.ctx.currentTime + 0.02 : when), o || {});
+  }
+
+  /** A room's ring time by Sabine's sum, off its own size. */
+  function ringOf(room, R) {
+    const [w, d] = room.inner || [room.w || 4, room.d || 4], h = room.h || 3;
+    const V = w * d * h, S = 2 * (w * d + w * h + d * h);
+    return clamp((0.161 * V) / (S * R.absorption), R.minS, R.maxS);
+  }
+  /** A room's impulse: decaying noise in each ear, early reflections ahead of the tail. */
+  function impulse(ctx, seconds) {
+    const len = Math.floor(ctx.sampleRate * seconds), b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2) * Math.exp((-6.9 * i) / len);
+    }
+    return b;
+  }
+
+  function create(opt) {
+    opt = opt || {};
+    const S = () => SPEC();
+    const kit = () => (opt.kit ? opt.kit : global.SoundKit && global.SoundKit.get());
+    const voiceOf = new Map();
+    const channelOf = (id) => { if (!voiceOf.size) for (const v of S().voices) voiceOf.set(v.id, v); return (voiceOf.get(id) || {}).channel || 'places'; };
+
+    let view = { x: 0, z: 0, yaw: 0, inside: null };
+    let roomFx = null;   // { conv, key, ctx }: the room you are in, ringing
+    let muffles = null;  // per channel, the lowpass every outdoor sound passes through: open outside, shut to a murmur inside
+    let indoors = false;
+
+    /** The way into a channel for a sound from outside: through that channel's muffle. */
+    function muffle(K, ch) {
+      if (!muffles || muffles.ctx !== K.ctx) muffles = { ctx: K.ctx, map: new Map() };
+      if (!muffles.map.has(ch)) {
+        const H = S().hearing, f = K.ctx.createBiquadFilter(), g = K.ctx.createGain();
+        f.type = 'lowpass'; f.frequency.value = indoors ? H.insideCutHz : 20000; g.gain.value = indoors ? H.insideOutdoorGain : 1;
+        f.connect(g); g.connect(K.bus(ch));
+        muffles.map.set(ch, { f, g });
+      }
+      return muffles.map.get(ch).f;
+    }
+    function setInside(on) {
+      indoors = on;
+      const K = kit(); if (!K || !muffles) return;
+      const H = S().hearing, t = K.ctx.currentTime;
+      for (const { f, g } of muffles.map.values()) {
+        f.frequency.setTargetAtTime(on ? H.insideCutHz : 20000, t, 0.15);
+        g.gain.setTargetAtTime(on ? H.insideOutdoorGain : 1, t, 0.15);
+      }
+    }
+    function room(K) {
+      const r = view.inside;
+      if (!r) return null;
+      const key = `${r.inner}|${r.h}`;
+      if (roomFx && roomFx.key === key && roomFx.ctx === K.ctx) return roomFx;
+      const R = S().room, secs = ringOf(r, R), conv = K.ctx.createConvolver(), wet = K.ctx.createGain();
+      conv.buffer = impulse(K.ctx, secs); wet.gain.value = R.wet;
+      conv.connect(wet); wet.connect(K.bus('you'));
+      roomFx = { key, ctx: K.ctx, conv, secs };
+      return roomFx;
+    }
+
+    /**
+     * Play a voice. With x and z it is out in the world: placed, faded and
+     * filtered by its distance, and muffled if you are indoors. Without, it is
+     * yours - and indoors it rings in the room.
+     */
+    function play(id, o) {
+      o = o || {};
+      const K = kit(); if (!K || !VOICES[id]) return 0;
+      const ctx = K.ctx, H = S().hearing, ch = o.channel || channelOf(id);
+      const placed = Number.isFinite(o.x) && Number.isFinite(o.z);
+      const g = ctx.createGain(); g.gain.value = o.gain === undefined ? 1 : o.gain;
+      if (placed) {
+        const dx = o.x - view.x, dz = o.z - view.z, d = Math.hypot(dx, dz);
+        if (d > H.maxM) return 0;
+        g.gain.value *= Math.min(1, H.refM / Math.max(H.refM, d)) * (d > H.maxM * 0.8 ? (H.maxM - d) / (H.maxM * 0.2) : 1);
+        const air = ctx.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = Math.max(1200, 18000 * Math.pow(0.5, d / H.airHalfM));
+        const right = { x: -Math.cos(view.yaw), z: Math.sin(view.yaw) }, pan = d > 0.5 ? clamp((dx * right.x + dz * right.z) / d, -1, 1) * 0.85 : 0;
+        const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        g.connect(air);
+        if (p) { p.pan.value = pan; air.connect(p); p.connect(o.indoor ? K.bus(ch) : muffle(K, ch)); } else air.connect(o.indoor ? K.bus(ch) : muffle(K, ch));
+      } else {
+        g.connect(K.bus(ch));
+        const r = view.inside && room(K);
+        if (r) g.connect(r.conv);
+      }
+      return render(K, id, o, g, o.when !== undefined ? o.when : opt.now ? opt.now() : undefined);
+    }
+
+    /* ---------------------------------------------------- what is going on round you */
+
+    const timers = new Map();      // key -> seconds until it next sounds
+    let clock = 0, phaseNow = 'day', walked = 0, alarmAcc = 0, lastShake = 0;
+    const towardsNext = (key, range, now) => { timers.set(key, now + rnd(range[0], range[1])); };
+    /** Sound `key` every `range` seconds: the first time after a random part of a gap, so a crowd of them never starts together. */
+    function every(key, range, fire) {
+      if (!range) return;
+      const at = timers.get(key);
+      if (at === undefined) { timers.set(key, clock + rnd(0, range[1])); return; }
+      if (clock >= at) { towardsNext(key, range, clock); fire(); }
+    }
+    const lean = (site, k) => { const p = (S().places || []).find((x) => x.site === site); return p && p[k] !== undefined ? p[k] : 1; };
+
+    /**
+     * scene: {
+     *   you: { x, z, yaw }, moving, creeping, underfoot (a ground cover id, or 'road'),
+     *   inside: null or the room { inner: [w, d], h },
+     *   night (0 day .. 1 night), season (id or null), lat, site, port,
+     *   ground: { water, wood, grass, marsh, waterAt: {x, z} | null }  - shares within beds.reachM,
+     *   market: {x, z} | null, towns: how many towns stand here,
+     *   buildings: [{ id, x, z }], herds: [{ x, z, stock: { cattle: n, ... } }],
+     *   animals: wild.animals(), weather: the sky's state { rain, fire, ... }, shake
+     * }
+     */
+    function update(dt, sc) {
+      const K = kit(); if (!K || !sc) return;
+      clock += dt;
+      const was = !!view.inside;
+      view = { x: sc.you.x, z: sc.you.z, yaw: sc.you.yaw, inside: sc.inside || null };
+      if (was !== !!view.inside) { setInside(!!view.inside); play('door', { gain: 0.8 }); }
+      const D = S(), B = D.beds, night = clamp(sc.night || 0, 0, 1), day = 1 - night, wx = sc.weather || {}, rain = wx.rain || 0;
+
+      /* footsteps */
+      if (sc.moving) {
+        walked += dt * (sc.speed || 0);
+        if (walked >= D.steps.strideM) {
+          walked = 0;
+          const v = sc.inside ? D.steps.inside : sc.underfoot === 'road' ? D.steps.road : ((D.steps.covers.find((c) => c.cover === sc.underfoot) || {}).voice || 'step-grass');
+          play(rain > 0.4 && !sc.inside && v !== 'step-splash' ? 'step-mud' : v, { vel: (sc.creeping ? D.steps.creepGain : 1) * rnd(0.8, 1.1) });
+        }
+      } else walked = D.steps.strideM * 0.6;
+
+      const G = sc.ground || {}, around = (r) => { const a = Math.random() * Math.PI * 2, d = rnd(r[0], r[1]); return { x: view.x + Math.cos(a) * d, z: view.z + Math.sin(a) * d }; };
+      const nearWater = (spread) => (G.waterAt ? { x: G.waterAt.x + rnd(-spread, spread), z: G.waterAt.z + rnd(-spread, spread) } : around([20, 50]));
+
+      /* the sea, and a harbour's gulls and hulls */
+      const sea = clamp((G.water || 0) * 2.2, 0, 1);
+      if (sea > 0.05) every('waves', [3.5, 5.5], () => play('waves', { ...nearWater(10), gain: B.sea * sea * 2 }));
+      const lap = (sc.port ? 1 : sea * 0.5) * lean(sc.site, 'lapping');
+      if (lap > 0.1) every('lapping', [1.8, 2.6], () => play('lapping', { ...nearWater(15), gain: B.lapping * lap * 2 }));
+      if (sc.port || sea > 0.3) {
+        const gk = lean(sc.site, 'gulls') * (day * 0.9 + 0.1);
+        every('gull', [B.gulls[0] / gk, B.gulls[1] / gk], () => play('gull', { ...nearWater(35), gain: 0.9, pitch: rnd(0.9, 1.1) }));
+      }
+      if (sc.port) every('rigging', B.rigging, () => play('rigging', { ...nearWater(20), gain: 0.9 }));
+
+      /* the land's own: birds by day where there is cover for them, insects, frogs, an owl */
+      const cover = clamp((G.wood || 0) * 1.5 + (G.grass || 0) * 0.6, 0, 1), dry = 1 - clamp(rain * 2, 0, 1);
+      const bk = cover * day * dry * lean(sc.site, 'birdsong');
+      if (bk > 0.05) every('birds', [B.birdsong[0] / bk, B.birdsong[1] / bk], () => play('birdsong', { ...around([12, 55]), gain: 0.8 }));
+      const warm = Math.abs(sc.lat === null || sc.lat === undefined ? 40 : sc.lat) < B.warmLat && sc.season !== 'winter';
+      if (warm && night > 0.5 && dry > 0.5) for (let k = 0; k < 3; k++) every(`cricket${k}`, [2.2, 2.6], () => play('crickets', { ...around([6, 30]), gain: B.crickets * 4, pitch: rnd(0.92, 1.08) }));
+      if (warm && day > 0.7 && sc.season === 'summer' && Math.abs(sc.lat || 40) < 43 && dry > 0.5 && (G.wood || 0) + (G.grass || 0) > 0.2) every('cicada', [2.8, 3.1], () => play('cicadas', { ...around([10, 35]), gain: B.cicadas * 4 }));
+      if ((G.marsh || 0) + (G.water || 0) * 0.3 > 0.05 && night > 0.3 && sc.season !== 'winter') every('frogs', B.frogs, () => play('frogs', { ...nearWater(25), gain: 0.8 }));
+      if ((G.wood || 0) > 0.08 && night > 0.6) every('owl', B.owl, () => play('owl', { ...around([25, 70]), gain: 0.9 }));
+
+      /* the market's crowd by day, and the work going on in every building */
+      if (sc.market && day > 0.5) {
+        const ck = B.crowd * lean(sc.site, 'crowd') * (0.7 + 0.3 * Math.min(3, sc.towns || 1)) * (1 - clamp(rain, 0, 0.7));
+        every('crowd', [2.4, 2.8], () => play('crowd', { x: sc.market.x + rnd(-4, 4), z: sc.market.z + rnd(-4, 4), gain: ck * 4 }));
+      }
+      for (const b of sc.buildings || []) {
+        const w = D.work.find((x) => x.building === b.id);
+        if (!w) continue;
+        const on = w.night ? night > 0.5 : day > 0.5;
+        if (!on) continue;
+        if (Math.hypot(b.x - view.x, b.z - view.z) > D.hearing.maxM) continue;
+        every(`work:${b.id}@${b.x.toFixed(1)},${b.z.toFixed(1)}`, w.everyS, () => play(pick(w.voices), { x: b.x, z: b.z, gain: 0.8 }));
+      }
+
+      /* livestock: a few voices of each kind a town keeps, at its pasture */
+      for (const h of sc.herds || []) {
+        for (const L of D.livestock) {
+          const n = Math.min(D.herdVoices, (h.stock || {})[L.commodity] || 0);
+          for (let k = 0; k < n; k++) {
+            const gap = [L.everyS[0] * (1 + night * (D.nightSlower - 1)), L.everyS[1] * (1 + night * (D.nightSlower - 1))];
+            every(`herd:${h.x.toFixed(1)},${h.z.toFixed(1)}:${L.commodity}:${k}`, gap, () => play(L.voice, { x: h.x + rnd(-7, 7), z: h.z + rnd(-7, 7), pitch: (L.pitch || 1) * rnd(0.88, 1.12), gain: 0.9 }));
+          }
+        }
+      }
+
+      /* the wild: each animal in its own voice, on its own time, until it is down */
+      for (const a of sc.animals || []) {
+        if (!a.alive || a.state === 'down') continue;
+        const v = voiceOfAnimal(a.kind);
+        if (!v || !v.voice) continue;
+        if (Math.hypot(a.x - view.x, a.z - view.z) > D.hearing.maxM) continue;
+        const nk = v.night ? (night > 0.5 ? 1 / v.night : v.night) : 1;
+        if (!a._sid) a._sid = Math.random().toString(36).slice(2);
+        every(`wild:${a._sid}`, [v.everyS[0] * nk * (a.young ? 1.5 : 1), v.everyS[1] * nk * (a.young ? 1.5 : 1)], () => play(v.voice, { x: a.x, z: a.z, pitch: (v.pitch || 1) * (a.young ? 1.35 : 1) * rnd(0.92, 1.08), gain: a.young ? 0.6 : 0.9 }));
+      }
+
+      /* a town on fire, or the ground moving: the alarm, and the stones coming down */
+      const A = D.alarm, shake = sc.shake || 0;
+      if ((wx.fire || 0) > A.fireAt || shake > 0.02) every('alarm', [6, 10], () => play(A.bell, { ...(sc.market || around([20, 40])), n: 10, gain: 0.9 }));
+      if (shake > 0.02) {
+        alarmAcc += dt * A.debrisPerSecond * clamp(shake * 8, 0.2, 1);
+        while (alarmAcc > 1) { alarmAcc -= 1; play(A.debris, { ...around([5, 35]), gain: 0.7 }); }
+        if (lastShake <= 0.02) for (const a of (sc.herds || []).slice(0, 2)) play(pick(['moo', 'neigh', 'bark']), { x: a.x, z: a.z, pitch: 1.1 });
+      }
+      lastShake = shake;
+      /* forget timers for things no longer here, now and then */
+      if (timers.size > 400) timers.clear();
+    }
+
+    const animalVoice = new Map();
+    function voiceOfAnimal(kind) {
+      if (animalVoice.has(kind.id)) return animalVoice.get(kind.id);
+      const D = S(), own = D.wild.find((x) => x.species === kind.id), plan = D.wildPlans.find((x) => x.plan === kind.form.plan);
+      const v = own || plan || null;
+      animalVoice.set(kind.id, v);
+      return v;
+    }
+
+    /** An animal that has seen you, going: its alarm, then its own voice. */
+    function alarm(a) {
+      const D = S(), plan = a.kind.form.plan, v = D.alarms[plan] || D.alarms.other;
+      play(v, { x: a.x, z: a.z, gain: 1 });
+      const own = voiceOfAnimal(a.kind);
+      if (own && own.voice && Math.random() < 0.5) play(own.voice, { x: a.x, z: a.z, pitch: (own.pitch || 1) * 1.1, when: (opt.now ? opt.now() : kit() ? kit().ctx.currentTime : 0) + 0.3 });
+    }
+
+    /** A purse poured: one clink for the first coin and perDoubling more every time the sum doubles. */
+    function coins(sum, at) {
+      const C = S().coins, n = clamp(Math.round(1 + Math.log2(Math.max(1, Math.abs(sum))) * C.perDoubling), 1, C.most);
+      return play('coins', { n, ...(at || {}) });
+    }
+
+    /** A move you made, in its own voice where it was made: data/sound.json deeds, or the building's own work. */
+    function deed(kind, at, building) {
+      const D = S();
+      let list = D.deeds[kind];
+      if (kind === 'job' && building) { const w = D.work.find((x) => x.building === building); list = w ? w.voices : ['hammer']; }
+      if (!list) return;
+      let when = opt.now ? opt.now() : kit() ? kit().ctx.currentTime + 0.02 : 0;
+      for (const v of list) { const len = play(v, { ...(at || {}), when, channel: 'you', indoor: true }); when += Math.max(0.3, Math.min(len, 2.5)); }
+    }
+
+    /** What the Actions clock says: a bell at dusk where a town has one, and at dawn a cock where it keeps hens. */
+    function phase(p, sc) {
+      const before = phaseNow; phaseNow = p;
+      if (before === p || !sc) return;
+      if (p === 'day') for (const h of sc.herds || []) if ((h.stock || {}).chickens) { play(S().dawn, { x: h.x, z: h.z, gain: 1 }); break; }
+      if (p === 'dusk' || p === 'night') { const sh = (sc.buildings || []).find((b) => b.id === 'shrine'); if (sh) play('bell', { x: sh.x, z: sh.z, n: 3 }); }
+    }
+
+    return { play, update, coins, deed, alarm, phase, voices: () => Object.keys(VOICES) };
+  }
+
+  global.WorldSound = { create, VOICES, render, ringOf, impulse, maker };
+})(typeof window !== 'undefined' ? window : globalThis);

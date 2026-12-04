@@ -867,6 +867,25 @@ A place nobody claims at the start is a **free town** (Law 9.5A.1.1A): buildings
 by its rank from `data/ports.json start.buildingsByRank`, belonging to nobody, with
 a market. `Table.freeTown` and `Table.marketAt` hold that once.
 
+## The world's sound is made, never recorded
+
+Every sound in the 3D world is made in the page from oscillators, noise and
+filters: the weather in `docs/js/weathersound.js`, everything else in
+`docs/js/worldsound.js`, all through one mixer, `docs/js/soundkit.js` (one
+AudioContext, a channel per kind, the reader's slider per channel). **Which
+thing says what is `data/sound.json`**: a wild animal's voice by its body plan
+unless it has its own, a kind of livestock's, a ground cover's footstep, a
+building's work, a move's deed. A new animal, good, cover or building that
+should be heard is an entry there, never a branch in the code; `validate-data`
+fails an animal, a kind of livestock or a ground cover with no voice, and a
+voice named in the data that the page does not make (or the other way round).
+Where a sound is placed, how far it carries and how long a room rings are
+worked out (distance, side, Sabine's sum off the room's own size), never typed
+per sound. `samples` exists for recordings and is empty on purpose. Listen
+before shipping: `node tools/sound-proof.mjs [voice...]` writes every voice and
+four scenes as WAV files to `docs/world/proofs/sound/`, git-ignored;
+`docs/world/sounds.html` plays each voice on its own.
+
 ## A building is a solid, and it prints with no supports
 
 A building's look on screen and its 3D print are one model: parts on the building

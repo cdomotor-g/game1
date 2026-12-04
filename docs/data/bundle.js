@@ -285,6 +285,13 @@ window.GAME_DATA = {
         "summary": "The 3D world's goals: one goal on screen at all times, a chain taken in order and then goals read off the town's state. Advice, never a rule: every rule a goal names is cited by Law clause, every number is a token read off the data, and tools/check-goals.mjs checks it."
       },
       {
+        "key": "sound",
+        "file": "sound.json",
+        "collection": "voices",
+        "idField": "id",
+        "summary": "The 3D world's sound, apart from the weather: every voice it is made in (from oscillators, noise and filters in docs/js/worldsound.js - none is a recording), which animal, building, ground cover and move makes which, the mixer's channels, and how a sound is heard - by distance, by side, and inside a room that rings for as long as its size says. Nothing here is a rule."
+      },
+      {
         "key": "clock",
         "file": "clock.json",
         "collection": null,
@@ -853,6 +860,66 @@ window.GAME_DATA = {
           "from": "flora",
           "path": "species[].covers[]",
           "to": "ground"
+        },
+        {
+          "from": "sound",
+          "path": "steps.covers[].cover",
+          "to": "ground"
+        },
+        {
+          "from": "sound",
+          "path": "steps.covers[].voice",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "steps.road",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "steps.inside",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "wildPlans[].voice",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "wild[].species",
+          "to": "wildlife"
+        },
+        {
+          "from": "sound",
+          "path": "wild[].voice",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "livestock[].commodity",
+          "to": "commodities"
+        },
+        {
+          "from": "sound",
+          "path": "livestock[].voice",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "work[].building",
+          "to": "buildings"
+        },
+        {
+          "from": "sound",
+          "path": "work[].voices[]",
+          "to": "sound"
+        },
+        {
+          "from": "sound",
+          "path": "voices[].channel",
+          "to": "sound.channels"
         },
         {
           "from": "flora",
@@ -30249,6 +30316,1190 @@ window.GAME_DATA = {
           "1.6.1.4"
         ],
         "when": "always"
+      }
+    ]
+  },
+  "sound": {
+    "$comment": "The 3D world's sound: what makes a noise, which voice it makes it in, and how loud each kind of sound is by default. Every voice is made in the page from oscillators, noise and filters by docs/js/worldsound.js - none is a recording - and the shared mixer is docs/js/soundkit.js. Nothing here is a rule: the table never hears any of it. The weather's own numbers stay in components.json world.weather.sound, beside the weather they belong to.",
+    "version": 1,
+    "channels": [
+      {
+        "id": "weather",
+        "name": "Weather",
+        "volume": 1,
+        "summary": "Rain, wind, thunder, fire, floodwater and an earthquake's rumble (docs/js/weathersound.js)."
+      },
+      {
+        "id": "animals",
+        "name": "Animals",
+        "volume": 0.8,
+        "summary": "The wild animals the table counts here, and the livestock in every town on view."
+      },
+      {
+        "id": "places",
+        "name": "Places",
+        "volume": 0.7,
+        "summary": "The place itself: sea, gulls and rigging at a harbour, the market's crowd, birds by day, crickets at night, bells, and the work going on in every building."
+      },
+      {
+        "id": "you",
+        "name": "You",
+        "volume": 0.8,
+        "summary": "What you do: footsteps on whatever is underfoot, coins changing hands, doors, the bow, and the work you set going."
+      },
+      {
+        "id": "buttons",
+        "name": "Buttons",
+        "volume": 1,
+        "summary": "The clicks the page's own buttons make (docs/js/worldlooks.js)."
+      }
+    ],
+    "master": 1,
+    "hearing": {
+      "$note": "How a sound out in the world reaches you. Loudness falls as refM / distance past refM, and nothing is played past maxM. Far sounds lose their top the way air takes it: the cut-off falls from 18 kHz by half every airHalfM metres. A sound to your right is heard in your right ear.",
+      "refM": 6,
+      "maxM": 140,
+      "airHalfM": 70,
+      "insideCutHz": 700,
+      "insideOutdoorGain": 0.45
+    },
+    "room": {
+      "$note": "Inside a building the walls ring. How long is worked out from the room's own size by Sabine's sum - RT60 = 0.161 V / (S a) - with V and S read off the room the building already has, so a barn rings longer than a hut and nobody types a reverb time.",
+      "absorption": 0.22,
+      "minS": 0.25,
+      "maxS": 2.6,
+      "wet": 0.32
+    },
+    "steps": {
+      "$note": "A footstep every strideM metres walked; creeping (Shift) puts them down at creepGain. Each ground cover sounds like the ground it is; the road is a cart track, and inside a building you walk on its floor.",
+      "strideM": 0.78,
+      "creepGain": 0.3,
+      "covers": [
+        {
+          "cover": "water",
+          "voice": "step-splash"
+        },
+        {
+          "cover": "marsh",
+          "voice": "step-mud"
+        },
+        {
+          "cover": "sand",
+          "voice": "step-sand"
+        },
+        {
+          "cover": "meadow",
+          "voice": "step-grass"
+        },
+        {
+          "cover": "dry-grass",
+          "voice": "step-dry"
+        },
+        {
+          "cover": "scrub",
+          "voice": "step-dry"
+        },
+        {
+          "cover": "forest",
+          "voice": "step-leaves"
+        },
+        {
+          "cover": "rock",
+          "voice": "step-gravel"
+        },
+        {
+          "cover": "snow",
+          "voice": "step-snow"
+        },
+        {
+          "cover": "built",
+          "voice": "step-gravel"
+        }
+      ],
+      "road": "step-gravel",
+      "inside": "step-boards"
+    },
+    "coins": {
+      "$note": "A trade pours as many coins as the sum is worth: one clink for the first coin, perDoubling more every time the sum doubles, never more than most.",
+      "perDoubling": 1.6,
+      "most": 14
+    },
+    "wildPlans": [
+      {
+        "plan": "deer",
+        "voice": "bark",
+        "everyS": [
+          25,
+          70
+        ]
+      },
+      {
+        "plan": "boar",
+        "voice": "grunt",
+        "everyS": [
+          12,
+          30
+        ]
+      },
+      {
+        "plan": "hare",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "plan": "bird",
+        "voice": "partridge",
+        "everyS": [
+          10,
+          30
+        ]
+      },
+      {
+        "plan": "goat",
+        "voice": "bleat",
+        "everyS": [
+          15,
+          45
+        ]
+      },
+      {
+        "plan": "canid",
+        "voice": "bark",
+        "everyS": [
+          30,
+          90
+        ]
+      },
+      {
+        "plan": "bear",
+        "voice": "growl",
+        "everyS": [
+          30,
+          80
+        ]
+      },
+      {
+        "plan": "cat",
+        "voice": "yowl",
+        "everyS": [
+          40,
+          120
+        ]
+      },
+      {
+        "plan": "primate",
+        "voice": "chitter",
+        "everyS": [
+          8,
+          25
+        ]
+      },
+      {
+        "plan": "low",
+        "voice": "whistle",
+        "everyS": [
+          20,
+          60
+        ]
+      },
+      {
+        "plan": "wader",
+        "voice": "clatter",
+        "everyS": [
+          20,
+          60
+        ]
+      },
+      {
+        "plan": "horse",
+        "voice": "neigh",
+        "everyS": [
+          30,
+          80
+        ]
+      },
+      {
+        "plan": "cattle",
+        "voice": "moo",
+        "everyS": [
+          20,
+          60
+        ]
+      }
+    ],
+    "$wildPlansNote": "Every kind of wild animal is heard in its body plan's voice unless it has one of its own below. A hare is silent, and so it is here.",
+    "wild": [
+      {
+        "species": "red-deer",
+        "voice": "roar",
+        "everyS": [
+          30,
+          90
+        ],
+        "note": "A red stag roars; the roe deer's bark is the plan's."
+      },
+      {
+        "species": "barbary-stag",
+        "voice": "roar",
+        "everyS": [
+          30,
+          90
+        ],
+        "note": "The Barbary stag is a red deer, and roars like one."
+      },
+      {
+        "species": "eurasian-badger",
+        "voice": "grunt",
+        "everyS": [
+          40,
+          100
+        ],
+        "pitch": 1.5,
+        "night": 3,
+        "note": "A badger snuffles and grunts; it does not whistle like the marmot its plan shares."
+      },
+      {
+        "species": "fallow-deer",
+        "voice": "roar",
+        "everyS": [
+          40,
+          100
+        ],
+        "pitch": 0.8,
+        "note": "A fallow buck groans, lower and shorter."
+      },
+      {
+        "species": "mallard",
+        "voice": "quack",
+        "everyS": [
+          8,
+          25
+        ]
+      },
+      {
+        "species": "grey-wolf",
+        "voice": "howl",
+        "everyS": [
+          45,
+          120
+        ],
+        "night": 3
+      },
+      {
+        "species": "golden-jackal",
+        "voice": "yip",
+        "everyS": [
+          40,
+          110
+        ],
+        "night": 3
+      },
+      {
+        "species": "striped-hyena",
+        "voice": "yip",
+        "everyS": [
+          50,
+          140
+        ],
+        "pitch": 0.7,
+        "night": 2
+      },
+      {
+        "species": "red-fox",
+        "voice": "bark",
+        "everyS": [
+          40,
+          120
+        ],
+        "pitch": 1.4,
+        "night": 2
+      },
+      {
+        "species": "fennec-fox",
+        "voice": "bark",
+        "everyS": [
+          40,
+          120
+        ],
+        "pitch": 1.8,
+        "night": 2
+      },
+      {
+        "species": "greater-flamingo",
+        "voice": "honk",
+        "everyS": [
+          10,
+          30
+        ]
+      },
+      {
+        "species": "sacred-ibis",
+        "voice": "honk",
+        "everyS": [
+          25,
+          70
+        ],
+        "pitch": 0.8
+      },
+      {
+        "species": "alpine-ibex",
+        "voice": "whistle",
+        "everyS": [
+          40,
+          100
+        ],
+        "pitch": 0.6
+      },
+      {
+        "species": "chamois",
+        "voice": "whistle",
+        "everyS": [
+          40,
+          100
+        ],
+        "pitch": 0.7
+      }
+    ],
+    "alarms": {
+      "$note": "What an animal that has seen you does as it goes: birds clatter up, everything else crashes off through the cover, and some call as they go.",
+      "bird": "flush",
+      "wader": "flush",
+      "other": "scurry"
+    },
+    "livestock": [
+      {
+        "commodity": "cattle",
+        "voice": "moo",
+        "everyS": [
+          14,
+          40
+        ]
+      },
+      {
+        "commodity": "sheep",
+        "voice": "bleat",
+        "everyS": [
+          8,
+          25
+        ],
+        "pitch": 1.15
+      },
+      {
+        "commodity": "pig",
+        "voice": "grunt",
+        "everyS": [
+          6,
+          18
+        ]
+      },
+      {
+        "commodity": "chickens",
+        "voice": "cluck",
+        "everyS": [
+          4,
+          12
+        ]
+      },
+      {
+        "commodity": "horse",
+        "voice": "neigh",
+        "everyS": [
+          25,
+          70
+        ]
+      }
+    ],
+    "$livestockNote": "A town's livestock is heard at its pasture (or its farm, or its hall if it has neither), up to `herdVoices` animals of a kind, each calling on its own time. At night they are quieter: every gap is `nightSlower` times as long. At dawn a town with chickens has a cock that crows.",
+    "herdVoices": 3,
+    "nightSlower": 2.5,
+    "dawn": "crow",
+    "work": [
+      {
+        "building": "blacksmith",
+        "voices": [
+          "anvil",
+          "bellows"
+        ],
+        "everyS": [
+          3,
+          8
+        ]
+      },
+      {
+        "building": "smelter",
+        "voices": [
+          "bellows",
+          "anvil"
+        ],
+        "everyS": [
+          4,
+          10
+        ]
+      },
+      {
+        "building": "steelworks",
+        "voices": [
+          "anvil",
+          "bellows"
+        ],
+        "everyS": [
+          3,
+          7
+        ]
+      },
+      {
+        "building": "carpenter",
+        "voices": [
+          "saw",
+          "hammer"
+        ],
+        "everyS": [
+          4,
+          10
+        ]
+      },
+      {
+        "building": "sawmill",
+        "voices": [
+          "saw",
+          "millwheel"
+        ],
+        "everyS": [
+          5,
+          12
+        ]
+      },
+      {
+        "building": "lumber-camp",
+        "voices": [
+          "axe",
+          "saw"
+        ],
+        "everyS": [
+          4,
+          10
+        ]
+      },
+      {
+        "building": "quarry",
+        "voices": [
+          "pick"
+        ],
+        "everyS": [
+          3,
+          8
+        ]
+      },
+      {
+        "building": "mine",
+        "voices": [
+          "pick"
+        ],
+        "everyS": [
+          4,
+          10
+        ]
+      },
+      {
+        "building": "clay-pit",
+        "voices": [
+          "shovel"
+        ],
+        "everyS": [
+          5,
+          12
+        ]
+      },
+      {
+        "building": "sand-pit",
+        "voices": [
+          "shovel"
+        ],
+        "everyS": [
+          5,
+          12
+        ]
+      },
+      {
+        "building": "weaver",
+        "voices": [
+          "loom"
+        ],
+        "everyS": [
+          5,
+          10
+        ]
+      },
+      {
+        "building": "tailor",
+        "voices": [
+          "loom"
+        ],
+        "everyS": [
+          10,
+          20
+        ]
+      },
+      {
+        "building": "mill",
+        "voices": [
+          "millwheel"
+        ],
+        "everyS": [
+          6,
+          12
+        ]
+      },
+      {
+        "building": "well",
+        "voices": [
+          "bucket"
+        ],
+        "everyS": [
+          25,
+          60
+        ]
+      },
+      {
+        "building": "apiary",
+        "voices": [
+          "bees"
+        ],
+        "everyS": [
+          6,
+          12
+        ]
+      },
+      {
+        "building": "brewery",
+        "voices": [
+          "barrel"
+        ],
+        "everyS": [
+          10,
+          25
+        ]
+      },
+      {
+        "building": "winery",
+        "voices": [
+          "barrel"
+        ],
+        "everyS": [
+          10,
+          25
+        ]
+      },
+      {
+        "building": "warehouse",
+        "voices": [
+          "barrel"
+        ],
+        "everyS": [
+          15,
+          35
+        ]
+      },
+      {
+        "building": "granary",
+        "voices": [
+          "shovel"
+        ],
+        "everyS": [
+          20,
+          50
+        ]
+      },
+      {
+        "building": "dock",
+        "voices": [
+          "rigging"
+        ],
+        "everyS": [
+          6,
+          14
+        ]
+      },
+      {
+        "building": "harbour",
+        "voices": [
+          "rigging",
+          "gull"
+        ],
+        "everyS": [
+          6,
+          14
+        ]
+      },
+      {
+        "building": "inn",
+        "voices": [
+          "crowd"
+        ],
+        "everyS": [
+          10,
+          20
+        ],
+        "night": true
+      },
+      {
+        "building": "market",
+        "voices": [
+          "crowd"
+        ],
+        "everyS": [
+          8,
+          16
+        ]
+      },
+      {
+        "building": "trading-house",
+        "voices": [
+          "crowd",
+          "coin"
+        ],
+        "everyS": [
+          10,
+          20
+        ]
+      },
+      {
+        "building": "shrine",
+        "voices": [
+          "bell"
+        ],
+        "everyS": [
+          120,
+          240
+        ]
+      },
+      {
+        "building": "brickworks",
+        "voices": [
+          "shovel",
+          "bellows"
+        ],
+        "everyS": [
+          6,
+          14
+        ]
+      },
+      {
+        "building": "glassworks",
+        "voices": [
+          "bellows"
+        ],
+        "everyS": [
+          6,
+          14
+        ]
+      },
+      {
+        "building": "charcoal-kiln",
+        "voices": [
+          "shovel"
+        ],
+        "everyS": [
+          10,
+          25
+        ]
+      },
+      {
+        "building": "tannery",
+        "voices": [
+          "shovel"
+        ],
+        "everyS": [
+          10,
+          25
+        ]
+      },
+      {
+        "building": "barracks",
+        "voices": [
+          "hammer"
+        ],
+        "everyS": [
+          15,
+          35
+        ]
+      }
+    ],
+    "$workNote": "A building in use is heard at its door by day: one of its voices every so often. A building with `night` is heard after dark instead (the inn fills up when work stops). A building not listed works quietly.",
+    "beds": {
+      "$note": "The place itself, read off what is round you: how much of the ground within reachM is water (the sea), wood, grass or marsh; whether the place is a port; the hour; and the season. Each gain is that bed at full share.",
+      "reachM": 70,
+      "sea": 0.55,
+      "lapping": 0.25,
+      "gulls": [
+        8,
+        22
+      ],
+      "rigging": [
+        10,
+        25
+      ],
+      "birdsong": [
+        3,
+        9
+      ],
+      "crickets": 0.22,
+      "cicadas": 0.12,
+      "frogs": [
+        4,
+        10
+      ],
+      "owl": [
+        30,
+        80
+      ],
+      "crowd": 0.18,
+      "crowdReachM": 45,
+      "warmLat": 46
+    },
+    "places": [
+      {
+        "site": "venice",
+        "lapping": 2.2,
+        "note": "Canals: water against stone everywhere you stand."
+      },
+      {
+        "site": "cairo",
+        "crowd": 1.6,
+        "birdsong": 0.5,
+        "note": "The busiest market on the board."
+      },
+      {
+        "site": "istanbul",
+        "crowd": 1.4,
+        "gulls": 1.5
+      },
+      {
+        "site": "naples",
+        "crowd": 1.3
+      },
+      {
+        "site": "vale",
+        "crowd": 0.5,
+        "birdsong": 1.4,
+        "note": "A quiet inland valley."
+      }
+    ],
+    "$placesNote": "A named site may lean a bed up or down from what its ground says; everything not named is worked out from the ground alone.",
+    "deeds": {
+      "$note": "Which voice a move you make is heard in, where it is made. A job is heard in its building's own work voice.",
+      "work": [
+        "hammer",
+        "saw",
+        "hammer"
+      ],
+      "found": [
+        "hammer",
+        "hammer"
+      ],
+      "trip": [
+        "hooves"
+      ],
+      "hunt": [
+        "thud"
+      ],
+      "fell": [
+        "axe",
+        "axe",
+        "treefall"
+      ],
+      "weed": [
+        "rustle"
+      ],
+      "loose": [
+        "bowshot"
+      ],
+      "door": [
+        "door"
+      ]
+    },
+    "alarm": {
+      "$note": "A town with a fire in it, or an earthquake under it, rings its hand-bell, and in a quake the stones come down. Read off the weather's own state.",
+      "fireAt": 0.35,
+      "bell": "handbell",
+      "debris": "debris",
+      "debrisPerSecond": 4
+    },
+    "samples": {
+      "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
+    },
+    "voices": [
+      {
+        "id": "coin",
+        "name": "Coin",
+        "channel": "you",
+        "summary": "One coin dropping into a purse: a few bright, untuned metal partials."
+      },
+      {
+        "id": "coins",
+        "name": "Coins poured",
+        "channel": "you",
+        "summary": "A purse emptied: a soft thump, then clinks, as many as the sum is worth."
+      },
+      {
+        "id": "door",
+        "name": "Door",
+        "channel": "you",
+        "summary": "A wooden door's hinge creaking, then the latch."
+      },
+      {
+        "id": "bowshot",
+        "name": "Bow",
+        "channel": "you",
+        "summary": "The string's twang and the arrow's hiss."
+      },
+      {
+        "id": "thud",
+        "name": "Thud",
+        "channel": "you",
+        "summary": "Something heavy set down."
+      },
+      {
+        "id": "hooves",
+        "name": "Hooves",
+        "channel": "you",
+        "summary": "A pack animal walking off down the road, wheels creaking."
+      },
+      {
+        "id": "rustle",
+        "name": "Rustle",
+        "channel": "you",
+        "summary": "Weeds pulled up by the roots."
+      },
+      {
+        "id": "treefall",
+        "name": "Tree falling",
+        "channel": "you",
+        "summary": "A trunk cracking, then the crash."
+      },
+      {
+        "id": "step-grass",
+        "name": "Step on grass",
+        "channel": "you",
+        "summary": "A soft swish."
+      },
+      {
+        "id": "step-dry",
+        "name": "Step on dry grass",
+        "channel": "you",
+        "summary": "A crisp crackle."
+      },
+      {
+        "id": "step-leaves",
+        "name": "Step in a wood",
+        "channel": "you",
+        "summary": "Leaves, and now and then a twig."
+      },
+      {
+        "id": "step-sand",
+        "name": "Step on sand",
+        "channel": "you",
+        "summary": "A dull crunch."
+      },
+      {
+        "id": "step-gravel",
+        "name": "Step on stones",
+        "channel": "you",
+        "summary": "Grit and pebbles."
+      },
+      {
+        "id": "step-snow",
+        "name": "Step in snow",
+        "channel": "you",
+        "summary": "A squeaky crunch."
+      },
+      {
+        "id": "step-mud",
+        "name": "Step in mud",
+        "channel": "you",
+        "summary": "A wet suck."
+      },
+      {
+        "id": "step-splash",
+        "name": "Step in water",
+        "channel": "you",
+        "summary": "A splash."
+      },
+      {
+        "id": "step-boards",
+        "name": "Step on boards",
+        "channel": "you",
+        "summary": "A hollow knock on a wooden floor."
+      },
+      {
+        "id": "moo",
+        "name": "Cow",
+        "channel": "animals",
+        "summary": "A long low moo, the mouth opening and closing on it."
+      },
+      {
+        "id": "bleat",
+        "name": "Sheep or goat",
+        "channel": "animals",
+        "summary": "A wavering baa."
+      },
+      {
+        "id": "cluck",
+        "name": "Hens",
+        "channel": "animals",
+        "summary": "Hens clucking, now and then a louder bawk."
+      },
+      {
+        "id": "crow",
+        "name": "Cockerel",
+        "channel": "animals",
+        "summary": "Cock-a-doodle-doo, at dawn."
+      },
+      {
+        "id": "neigh",
+        "name": "Horse",
+        "channel": "animals",
+        "summary": "A whinny falling away, and a snort."
+      },
+      {
+        "id": "grunt",
+        "name": "Pig or boar",
+        "channel": "animals",
+        "summary": "A run of low grunts."
+      },
+      {
+        "id": "bark",
+        "name": "Bark",
+        "channel": "animals",
+        "summary": "A short hoarse bark: a roe deer, a fox, a dog."
+      },
+      {
+        "id": "roar",
+        "name": "Stag",
+        "channel": "animals",
+        "summary": "A red stag's roar in the rut."
+      },
+      {
+        "id": "howl",
+        "name": "Wolf",
+        "channel": "animals",
+        "summary": "A long rising and falling howl."
+      },
+      {
+        "id": "yip",
+        "name": "Jackal",
+        "channel": "animals",
+        "summary": "A wailing run of yips."
+      },
+      {
+        "id": "growl",
+        "name": "Bear",
+        "channel": "animals",
+        "summary": "A deep rough growl."
+      },
+      {
+        "id": "yowl",
+        "name": "Wild cat",
+        "channel": "animals",
+        "summary": "A cat's yowl."
+      },
+      {
+        "id": "chitter",
+        "name": "Macaque",
+        "channel": "animals",
+        "summary": "Quick high chatter."
+      },
+      {
+        "id": "whistle",
+        "name": "Alarm whistle",
+        "channel": "animals",
+        "summary": "A sharp high whistle: a marmot, a chamois."
+      },
+      {
+        "id": "partridge",
+        "name": "Partridge",
+        "channel": "animals",
+        "summary": "A rhythmic chuk-chuk-chukar."
+      },
+      {
+        "id": "quack",
+        "name": "Duck",
+        "channel": "animals",
+        "summary": "Quacks falling away."
+      },
+      {
+        "id": "honk",
+        "name": "Flamingo",
+        "channel": "animals",
+        "summary": "A goose-like honk."
+      },
+      {
+        "id": "clatter",
+        "name": "Stork",
+        "channel": "animals",
+        "summary": "A stork clattering its bill."
+      },
+      {
+        "id": "flush",
+        "name": "Birds flushed",
+        "channel": "animals",
+        "summary": "Wings whirring up all at once."
+      },
+      {
+        "id": "scurry",
+        "name": "Animal bolting",
+        "channel": "animals",
+        "summary": "Hooves and a crash through the cover."
+      },
+      {
+        "id": "waves",
+        "name": "Sea",
+        "channel": "places",
+        "summary": "Waves swelling and breaking."
+      },
+      {
+        "id": "lapping",
+        "name": "Water lapping",
+        "channel": "places",
+        "summary": "Small water against stone and hulls."
+      },
+      {
+        "id": "gull",
+        "name": "Gull",
+        "channel": "places",
+        "summary": "A gull's falling kyow."
+      },
+      {
+        "id": "rigging",
+        "name": "Rigging",
+        "channel": "places",
+        "summary": "Hulls and ropes creaking at their moorings."
+      },
+      {
+        "id": "crowd",
+        "name": "Crowd",
+        "channel": "places",
+        "summary": "A market's murmur: voices you cannot quite make out."
+      },
+      {
+        "id": "birdsong",
+        "name": "Birdsong",
+        "channel": "places",
+        "summary": "A songbird's phrase of trills and chirps."
+      },
+      {
+        "id": "crickets",
+        "name": "Crickets",
+        "channel": "places",
+        "summary": "Crickets chirping after dark."
+      },
+      {
+        "id": "cicadas",
+        "name": "Cicadas",
+        "channel": "places",
+        "summary": "The dry buzz of a hot summer day."
+      },
+      {
+        "id": "frogs",
+        "name": "Frogs",
+        "channel": "places",
+        "summary": "Frogs croaking in the marsh at dusk."
+      },
+      {
+        "id": "owl",
+        "name": "Owl",
+        "channel": "places",
+        "summary": "Hoo, hoo-hoo, at night."
+      },
+      {
+        "id": "bell",
+        "name": "Bell",
+        "channel": "places",
+        "summary": "A large bronze bell, ringing on."
+      },
+      {
+        "id": "handbell",
+        "name": "Alarm bell",
+        "channel": "places",
+        "summary": "A hand-bell rung hard: fire, or the ground moving."
+      },
+      {
+        "id": "debris",
+        "name": "Falling stones",
+        "channel": "places",
+        "summary": "Stones and tiles coming down in a quake."
+      },
+      {
+        "id": "anvil",
+        "name": "Anvil",
+        "channel": "places",
+        "summary": "A hammer ringing on an anvil."
+      },
+      {
+        "id": "bellows",
+        "name": "Bellows",
+        "channel": "places",
+        "summary": "A forge's bellows breathing."
+      },
+      {
+        "id": "hammer",
+        "name": "Hammer",
+        "channel": "places",
+        "summary": "A mallet knocking on wood."
+      },
+      {
+        "id": "saw",
+        "name": "Saw",
+        "channel": "places",
+        "summary": "A hand saw's strokes."
+      },
+      {
+        "id": "axe",
+        "name": "Axe",
+        "channel": "places",
+        "summary": "An axe biting into a trunk."
+      },
+      {
+        "id": "pick",
+        "name": "Pick",
+        "channel": "places",
+        "summary": "Iron on stone, and stones falling."
+      },
+      {
+        "id": "shovel",
+        "name": "Shovel",
+        "channel": "places",
+        "summary": "A spade scraping into earth."
+      },
+      {
+        "id": "loom",
+        "name": "Loom",
+        "channel": "places",
+        "summary": "A loom's beater and shuttle clacking."
+      },
+      {
+        "id": "millwheel",
+        "name": "Mill wheel",
+        "channel": "places",
+        "summary": "A wheel turning, creaking, water falling off it."
+      },
+      {
+        "id": "bucket",
+        "name": "Well",
+        "channel": "places",
+        "summary": "A chain running and a bucket splashing."
+      },
+      {
+        "id": "bees",
+        "name": "Bees",
+        "channel": "places",
+        "summary": "A hive humming."
+      },
+      {
+        "id": "barrel",
+        "name": "Barrel",
+        "channel": "places",
+        "summary": "A cask rolled and set down."
       }
     ]
   },

@@ -11,6 +11,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 import { readTiles, tileSubjects, cellsOf, connected, bandOf, groundOf, bandFor, worldHexMm, plateIdOf, platesOf } from './lib/tiles.mjs';
 
@@ -1407,11 +1408,6 @@ for (const q of datasets.quests?.quests ?? []) {
   });
 }
 
-/* --- report ---------------------------------------------------------------- */
-if (!quiet) {
-  for (const w of warnings) console.log(`  warn  ${w}`);
-}
-for (const e of errors) console.error(`  ERROR ${e}`);
 
 const counts = manifest.datasets
   .filter((d) => d.collection && datasets[d.key])
@@ -1612,6 +1608,49 @@ console.log(`\n${counts}`);
   if (ck && ck.safetyNet && !(Number.isInteger(ck.safetyNet.quietAfterDays) && ck.safetyNet.quietAfterDays >= 1)) errors.push('clock: safetyNet.quietAfterDays must be a whole number of days, at least 1');
 }
 
+/* ---- sound: everything that can make a noise has decided which (data/sound.json), and every voice it names is one the page can make */
+{
+  const snd = readJson('sound.json');
+  if (snd) {
+    const voices = new Set(snd.voices.map((v) => v.id));
+    /* the voices docs/js/worldsound.js makes, read off the file itself, so the data and the page cannot drift */
+    const made = new Set();
+    try {
+      const sandbox = {};
+      sandbox.globalThis = sandbox;
+      runInNewContext(readFileSync(join(ROOT, 'docs/js/worldsound.js'), 'utf8'), sandbox);
+      for (const id of Object.keys(sandbox.WorldSound.VOICES)) made.add(id);
+    } catch (e) { errors.push(`sound: docs/js/worldsound.js would not load to list its voices (${e.message})`); }
+    if (made.size) {
+      for (const v of voices) if (!made.has(v)) errors.push(`sound: voice "${v}" is in sound.json but docs/js/worldsound.js does not make it`);
+      for (const v of made) if (!voices.has(v)) errors.push(`sound: docs/js/worldsound.js makes "${v}", which sound.json never names - give it a name, a channel and a summary`);
+    }
+    const ranged = (where, r) => { if (r === null) return; if (!(Array.isArray(r) && r.length === 2 && r[0] > 0 && r[1] >= r[0])) errors.push(`sound: ${where} everyS must be [shortest, longest] seconds, both above 0`); };
+    for (const x of snd.wildPlans) ranged(`wildPlans ${x.plan}`, x.everyS);
+    for (const x of [...snd.wild, ...snd.livestock, ...snd.work]) ranged(x.species || x.commodity || x.building, x.everyS);
+    /* every wild animal is heard in its own voice or its plan's - a hare's plan says silent, and that is a decision too */
+    const wl = readJson('wildlife.json');
+    for (const sp of wl?.species ?? []) {
+      if (!snd.wild.some((x) => x.species === sp.id) && !snd.wildPlans.some((x) => x.plan === sp.form.plan)) errors.push(`sound: wild animal "${sp.id}" (plan ${sp.form.plan}) has no voice of its own and its plan none either`);
+    }
+    for (const x of snd.wildPlans) if (x.voice !== null && !voices.has(x.voice)) errors.push(`sound: wildPlans ${x.plan} names voice "${x.voice}", which is not a voice`);
+    for (const k of Object.values(snd.alarms).filter((x) => typeof x === 'string' && !x.startsWith('$') && x.length < 20)) if (!voices.has(k)) errors.push(`sound: an alarm names voice "${k}", which is not a voice`);
+    /* every kind of livestock a town can keep is heard at its pasture */
+    const com = readJson('commodities.json');
+    for (const c of (com?.commodities ?? []).filter((x) => x.category === 'livestock')) if (!snd.livestock.some((x) => x.commodity === c.id)) errors.push(`sound: livestock "${c.id}" has no voice in sound.json livestock`);
+    /* every ground cover has a footstep */
+    const gr = readJson('ground.json');
+    for (const c of gr?.covers ?? []) if (!snd.steps.covers.some((x) => x.cover === c.id)) errors.push(`sound: ground cover "${c.id}" has no footstep in sound.json steps.covers`);
+    /* a named site leans on a place or a port that exists */
+    const pl = readJson('places.json'), po = readJson('ports.json');
+    const sites = new Set([...(pl?.places ?? []).map((x) => x.id), ...(po?.ports ?? []).map((x) => x.id)]);
+    for (const x of snd.places) if (!sites.has(x.site)) errors.push(`sound: places names site "${x.site}", which is neither a place nor a port`);
+    for (const [k, v] of Object.entries(snd.deeds)) if (Array.isArray(v)) for (const id of v) if (!voices.has(id)) errors.push(`sound: deed ${k} names voice "${id}", which is not a voice`);
+    for (const id of [snd.dawn, snd.alarm.bell, snd.alarm.debris]) if (!voices.has(id)) errors.push(`sound: "${id}" is not a voice`);
+    for (const id of Object.keys(snd.samples).filter((k) => !k.startsWith('$'))) if (!voices.has(id)) errors.push(`sound: a recording is given for "${id}", which is not a voice`);
+  }
+}
+
 /* ---- wildlife: every land region of its board has three quarry and one kind kept wild, and every kind lives somewhere */
 {
   const wl = readJson('wildlife.json');
@@ -1669,6 +1708,12 @@ console.log(`\n${counts}`);
     }
   }
 }
+
+/* --- report: last, so a check written below the counts is printed too, not just counted --- */
+if (!quiet) {
+  for (const w of warnings) console.log(`  warn  ${w}`);
+}
+for (const e of errors) console.error(`  ERROR ${e}`);
 
 console.log(`${errors.length} error(s), ${warnings.length} warning(s)`);
 process.exit(errors.length ? 1 : 0);

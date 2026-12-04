@@ -66,6 +66,10 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .menu label { display: block; margin: 8px 0; }
 .menu select { display: block; width: 100%; margin-top: 3px; }
 .menu p { margin: 10px 0 0; text-align: right; }
+.menu details.mix summary { cursor: pointer; margin: 8px 0 2px; }
+.menu .mix label { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: 8px; margin: 4px 0; }
+.menu .mix input[type=range] { width: 100%; accent-color: currentColor; }
+.menu .mix a { color: inherit; font-size: .9em; }
 .night { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 40; animation: fade .5s ease-out; }
 .night .sheet { max-width: min(62ch, 92vw); max-height: 80vh; overflow: auto; animation: rise .45s ease-out; }
 .night ul { padding-left: 18px; margin: 8px 0 14px; }

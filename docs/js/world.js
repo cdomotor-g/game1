@@ -534,6 +534,8 @@
     const stage = new THREE.Group();
     scene.add(stage);
     let picks = [];
+    /* what makes a noise on the stage, gathered as build() stands it up (docs/js/worldsound.js) */
+    let heard = { buildings: [], herds: [], towns: 0 }, groundHeard = null, heardScene = null;
     /* every plant on the stage sways on these (docs/js/flora.js) */
     const FLR = global.Flora || null, floraU = FLR ? FLR.swayUniforms(THREE) : null;
     const windDir = (() => { const a = ((W().weather || {}).wind || { directionDeg: 0 }).directionDeg * Math.PI / 180; return new THREE.Vector2(Math.sin(a), Math.cos(a)); })();
@@ -850,6 +852,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (k === undefined) return;
       const c = centreOf(k), tw = t.seats[i].town, mine = { building: {}, site: {}, hall: c, grove: {}, weeds: [], crop: [], c, pile: null };
       spots.set(i, mine);
+      heard.towns++;
       const place = (thing, at, data) => {
         const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, c);
         stage.add(cut.group); picks.push(...cut.pick);
@@ -863,6 +866,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
         if (b.id === 'town-hall') mine.hall = at;
+        heard.buildings.push({ id: b.id, x: at.x, z: at.z });
         const cut = place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
         if (b.id === penBuilding()) penned.push({ seat: i, uid: b.uid, group: cut.group });
       });
@@ -881,6 +885,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (TLF) { const p = TLF.piles(THREE, tw, { c, R, roadAngle, H }); stage.add(p.group); mine.pile = p.spotOf; }
       /* and its workers, as the table has them now */
       if (crew) crew.sync(i, tw, placeOf(i));
+      /* its livestock is heard at its pasture, or its farm, or its hall (data/sound.json) */
+      const pen = mine.building.pasture || mine.building.farm || mine.hall;
+      heard.herds.push({ seat: i, x: pen.x, z: pen.z });
     }
 
     /**
@@ -963,6 +970,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       bs.forEach((b, n) => {
         const p = where[n];
         const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, c);
+        heard.buildings.push({ id: b.id, x: p.x, z: p.z });
         stage.add(cut.group); picks.push(...cut.pick);
       });
     }
@@ -970,6 +978,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function build() {
       while (stage.children.length) stage.remove(stage.children[0]);
       picks = []; spots = new Map(); penned = [];
+      heard = { buildings: [], herds: [], towns: 0 };
+      groundHeard = null;
       standGround();
       const tw = town();
       if (ground) {
@@ -1015,7 +1025,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* the workers of a town out of sight are not drawn */
       if (crew) for (let i = 0; i < t.seats.length; i++) if (!spots.has(i)) crew.hide(i);
       const ft = freeHere();
-      if (ft) freeTownAt(ft);
+      if (ft) { heard.towns++; freeTownAt(ft); }
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
       placeTrader();
       placeHero();
@@ -1052,7 +1062,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     renderer.localClippingEnabled = true;
 
     /* ---- the wild: the animals the table counts at this place (docs/js/wildlife.js, data/wildlife.json) */
-    const wild = global.Wildlife ? global.Wildlife.create(THREE, scene, { onEvent: (e, a) => { if (handle.onWild) handle.onWild(e, a); } }) : null;
+    const wild = global.Wildlife ? global.Wildlife.create(THREE, scene, { onEvent: (e, a) => {
+      /* heard: an animal that has seen you goes with its alarm; one that turns on you roars */
+      if (ws && e === 'fled') ws.alarm(a);
+      if (ws && (e === 'charge' || e === 'bluff')) ws.play(a.kind.form.plan === 'boar' ? 'grunt' : a.kind.form.plan === 'deer' ? 'roar' : 'growl', { x: a.x, z: a.z, gain: 1.2 });
+      if (handle.onWild) handle.onWild(e, a);
+    } }) : null;
     const portCounts = new Map();
     /** The count at the place on view: the table's, or a port's own, counted once off its real ground and never kept. */
     function wildCounts() {
@@ -1347,8 +1362,48 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const dome = global.Sky.create(THREE, scene, w, { ground: wxGround });
     dome.setMode(weatherPick());
     const sound = global.WeatherSound ? global.WeatherSound.create(w.weather, { on: weatherSoundPick() }) : null;
+    /* everything else that makes a noise (docs/js/worldsound.js, data/sound.json): what build() stood up, and the ground round you */
+    const ws = global.WorldSound && D.raw.sound ? global.WorldSound.create() : null;
+    /** How much of the ground round a point is water, wood, grass and marsh, and where the water is: read off the covers, again only when you have walked a way. */
+    function groundRound(x, z) {
+      const B = D.raw.sound.beds, n = { water: 0, wood: 0, grass: 0, marsh: 0 }, wet = { x: 0, z: 0, k: 0 };
+      let all = 0;
+      for (let r = B.reachM / 4; r <= B.reachM; r += B.reachM / 4) {
+        for (let a = 0; a < 16; a++) {
+          const px = x + Math.cos((a / 16) * Math.PI * 2) * r, pz = z + Math.sin((a / 16) * Math.PI * 2) * r, c = coverHere(px, pz);
+          all++;
+          if (c === 'water') { n.water++; wet.x += px; wet.z += pz; wet.k++; }
+          else if (c === 'forest' || c === 'scrub') n.wood++;
+          else if (c === 'meadow' || c === 'dry-grass') n.grass++;
+          else if (c === 'marsh') { n.marsh++; wet.x += px; wet.z += pz; wet.k += 0.5; }
+        }
+      }
+      for (const k of Object.keys(n)) n[k] /= Math.max(1, all);
+      n.waterAt = wet.k ? { x: wet.x / wet.k, z: wet.z / wet.k } : null;
+      return { ...n, x, z };
+    }
+    /** What the sound needs to know this frame: where you are and what is underfoot, the hour and the season, and what stands round you. */
+    function soundScene() {
+      if (!groundHeard || Math.hypot(you.x - groundHeard.x, you.z - groundHeard.z) > 12) groundHeard = groundRound(you.x, you.z);
+      const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
+      const creep = k.has('shift'), onRoad = Math.abs(you.x) < w.road.width / 2 + 0.3 && you.z < R * 0.1;
+      const ix = (global.GroundIndex || []).find((x) => x.site === at), e = earthOf(at), season = FLR && FLR.seasonOf ? FLR.seasonOf(t.round) : null;
+      return {
+        you: { x: you.x, z: you.z, yaw: you.yaw }, moving, creeping: creep,
+        speed: w.walkSpeed * (inside ? 0.5 : 1) * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
+        underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),
+        inside: inside ? inside.I.room : null,
+        night: Math.max(0, Math.min(1, 1 - dome.light)), season: season ? season.id : null, lat: e ? e.lat : null,
+        site: at, port: at === 'harbour' || !!(ix && ix.kind === 'port'),
+        ground: groundHeard, market: stallAt, towns: Math.max(1, heard.towns),
+        buildings: heard.buildings,
+        herds: heard.herds.map((h) => ({ x: h.x, z: h.z, stock: (t.seats[h.seat] && t.seats[h.seat].town.stock) || {} })),
+        animals: wild && !inside ? wild.animals() : [],
+        weather: dome.state || {}, shake: dome.shake || 0,
+      };
+    }
     let placeKey = null, sceneKey = null, preview = null;
-    function sky(phase) { dome.sky(phase); }
+    function sky(phase) { dome.sky(phase); if (ws) ws.phase(phase, heardScene); }
     /** The reader's weather, or `card:<scene>` to look at an event card's weather until they pick again. */
     function setWeather(v) {
       if (String(v).startsWith('card:')) { preview = v.slice(5); return; }
@@ -1412,6 +1467,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (sc !== sceneKey) { sceneKey = sc; dome.setScene(sc); }
       dome.update(dt, { camera, ground: H, inside: !!inside, fog: scene.fog });
       if (sound) sound.update(dt, dome, !!inside);
+      if (ws) ws.update(dt, (heardScene = soundScene(dt)));
       /* the plants lean with the wind and sway, harder under cloud and hardest in rain */
       if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
@@ -1468,6 +1524,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       weather: () => ({ pick: preview ? `card:${preview}` : dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain, scene: dome.scene(),
         cards: (D.raw.events.cards || []).filter((c) => c.scene).map((c) => ({ scene: c.scene, name: c.name })), sound: sound ? sound.on() : false }),
       setWeather, setWeatherSound, sky3: () => dome,
+      /** The world's sound (docs/js/worldsound.js): the page plays a move's coins and deeds through it. Null without data/sound.json. */
+      sound3: () => ws,
+      /** What the sound heard last frame: where you stand, what is underfoot, what stands round you (tools/sound-proof.mjs renders it). */
+      heard: () => heardScene,
       wild, onWild: null, earth: () => earthOf(at) };
     global.World.current = handle;
     return handle;

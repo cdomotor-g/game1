@@ -33,20 +33,25 @@
 
     function start() {
       if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-      const AC = global.AudioContext || global.webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-      /* a few seconds of soft (pink-ish) noise, the stuff every sound here is cut from */
-      const len = ctx.sampleRate * 4;
-      noise = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = noise.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < len; i++) {
-        const w = Math.random() * 2 - 1;
-        b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526;
-        d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+      /* the page's one sound system (docs/js/soundkit.js), when it has one: its weather channel and its noise */
+      const kit = global.SoundKit && global.SoundKit.start();
+      if (kit) { ctx = kit.ctx; noise = kit.noise; }
+      else {
+        const AC = global.AudioContext || global.webkitAudioContext;
+        if (!AC) return;
+        ctx = new AC();
+        /* a few seconds of soft (pink-ish) noise, the stuff every sound here is cut from */
+        const len = ctx.sampleRate * 4;
+        noise = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = noise.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526;
+          d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+        }
       }
-      master = ctx.createGain(); master.gain.value = on ? S.volume : 0; master.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = on ? S.volume : 0; master.connect(kit ? kit.bus('weather') : ctx.destination);
       muffle = ctx.createBiquadFilter(); muffle.type = 'lowpass'; muffle.frequency.value = 18000; muffle.connect(master);
       rainHiss = loop('highpass', 1400);
       rainBody = loop('lowpass', 900);

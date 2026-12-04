@@ -55,12 +55,14 @@
   function tone(f0, f1, dur, type, vol) {
     if (!prefs.sound) return;
     try {
-      ctx = ctx || new (global.AudioContext || global.webkitAudioContext)();
+      /* through the page's mixer (docs/js/soundkit.js) when it has one, so its Buttons slider governs these */
+      const kit = global.SoundKit && global.SoundKit.start();
+      ctx = kit ? kit.ctx : ctx || new (global.AudioContext || global.webkitAudioContext)();
       if (ctx.state === 'suspended') ctx.resume();
       const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+      o.connect(g); g.connect(kit ? kit.bus('buttons') : ctx.destination); o.start(t); o.stop(t + dur + 0.02);
     } catch (e) { /* no sound on this machine */ }
   }
   const VOICE = {
