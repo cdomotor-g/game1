@@ -1,5 +1,5 @@
 /*
- * game1 bots - a computer player's fixed strategy (ROADMAP step 6, design note
+ * game1 bots - a computer player's one strategy (ROADMAP step 6, design note
  * 17, "Players you can meet"). It is the strategy tools/simulate.mjs has always
  * played - feed everyone, then build, then produce - kept once, here, so the
  * simulator and the 3D world's computer players cannot drift apart.
@@ -13,6 +13,12 @@
  *
  * Free to run and unable to cheat: no dice are read ahead, nothing is hidden
  * from it and nothing extra is shown to it.
+ *
+ * Character (Good to great 5.6): every number the strategy weighs is read off
+ * a MIND - data/temperaments.json's strategy, moved by the temperament its
+ * character names and the difficulty its seat was given. A temperament changes
+ * how a computer player chooses, never what it may do; there is still one
+ * strategy, and a computer player with no character plays it as it always has.
  */
 (function (global) {
   'use strict';
@@ -42,6 +48,47 @@
   const foodNeeded = (s) =>
     s.workers * D.rules.population.foodPerWorkerPerRound + s.specialists.length + (s.peopleId === 'halfling' ? 2 : 0);
 
+  /* ------------------------------------------------------------ character (Good to great 5.6) */
+
+  const TM = () => D.raw.temperaments || { strategy: {}, temperaments: [], difficulties: [], defaults: {} };
+
+  /**
+   * A mind: the strategy's own numbers, moved by a temperament and then by a
+   * difficulty (data/temperaments.json). Unknown or missing ids fall back to the
+   * defaults, so a game kept before there were temperaments plays as it did.
+   */
+  function mind(temperament, difficulty) {
+    const M = TM(), d = M.defaults || {};
+    const tm = (M.temperaments || []).find((x) => x.id === temperament) || (M.temperaments || []).find((x) => x.id === d.temperament) || { id: 'steady', weights: {} };
+    const df = (M.difficulties || []).find((x) => x.id === difficulty) || (M.difficulties || []).find((x) => x.id === d.difficulty) || { id: 'sharp', weights: { hours: 1, trades: true } };
+    const w = { hours: 1, trades: true };
+    for (const [k, v] of Object.entries(M.strategy || {})) if (!k.startsWith('$')) w[k] = v;
+    Object.assign(w, tm.weights || {}, df.weights || {});
+    return { temperament: tm.id, difficulty: df.id, w };
+  }
+
+  /** The character card a seat plays: its hero's, else the one it is named after (WorldGame.botsFor names them so). */
+  function characterOf(seat) {
+    const cs = D.raw.characters.characters || [];
+    const id = seat && seat.hero && seat.hero.id;
+    return (id && cs.find((c) => c.id === id)) || cs.find((c) => seat && c.name === seat.name) || null;
+  }
+
+  /** Seat i's mind: its character's temperament and its seat's difficulty. */
+  function mindOf(t, i) {
+    const seat = t.seats[i], c = characterOf(seat);
+    return mind(seat.temperament || (c && c.temperament), seat.difficulty);
+  }
+
+  const BASE = () => mind();
+
+  /**
+   * The hours a mind leaves unworked today: a gentle computer player rests the
+   * rest of the day - but never while its town is short of food, because a
+   * town that starves is a broken player, not a gentle one.
+   */
+  const rest = (s, m) => (foodHeld(s) < foodNeeded(s) * m.w.foodRounds ? 0 : Math.floor((s.effort || 0) * (1 - Math.max(0, Math.min(1, m.w.hours)))));
+
   const nextWanted = (s) => BUILD_ORDER.find((id) => {
     const built = s.buildings.filter((b) => b.id === id).length;
     const planned = s.sites.filter((x) => x.id === id).length;
@@ -53,11 +100,12 @@
    * marks a move the strategy stands by even if it is refused (it does not try
    * the next idea instead) - the simulator has always played it that way.
    */
-  function* wants(s) {
+  function* wants(s, m) {
+    const w = (m || BASE()).w;
     /* A computer player fells like a forester (data/flora.json woods): never into a wood's seed trees, never a clearing. */
     const jobs = E.jobs(s).filter((j) => j.runnable && !E.forester(s, j.recipe));
     /* Aim for a round of slack, not break-even: spoilage and a bad forage roll eat any thinner margin. */
-    const hungry = foodHeld(s) < foodNeeded(s) * 2;
+    const hungry = foodHeld(s) < foodNeeded(s) * w.foodRounds;
 
     /* 1. sow before eating the seed: one grain in the ground returns six. */
     const sow = jobs.find((j) => j.recipe.id === 'sow-grain');
@@ -74,24 +122,33 @@
     }
 
     /* 3. sell the surplus: without an income the whole mid-game cannot be bought. */
-    if (E.ownedBuilding(s, 'market') && foodHeld(s) > foodNeeded(s) * 3) {
+    if (E.ownedBuilding(s, 'market') && foodHeld(s) > foodNeeded(s) * w.sellAbove) {
       const spare = Object.keys(s.stock).find((id) => {
         const c = D.byId.commodity.get(id);
-        return c && c.category === 'food' && s.stock[id] > foodNeeded(s) * 2;
+        return c && c.category === 'food' && s.stock[id] > foodNeeded(s) * w.foodRounds;
       });
-      if (spare) yield { a: { kind: 'sell', id: spare, qty: 2 } };
+      if (spare) yield { a: { kind: 'sell', id: spare, qty: w.sellQty } };
+    }
+    /* 3b. a merchant sells spare goods as well as food: whatever it holds more of than it keeps, that the next building does not need */
+    if (w.sellsGoods && E.ownedBuilding(s, 'market')) {
+      const goal = nextWanted(s), cost = goal ? (D.byId.building.get(goal).cost || []).map((c) => c.commodity) : [];
+      const spare = Object.keys(s.stock).find((id) => {
+        const c = D.byId.commodity.get(id);
+        return c && c.category !== 'food' && c.category !== 'drink' && c.category !== 'container' && !cost.includes(id) && s.stock[id] > w.goodsKeep;
+      });
+      if (spare) yield { a: { kind: 'sell', id: spare, qty: Math.min(w.sellQty, s.stock[spare] - w.goodsKeep) } };
     }
 
     /* 4. replace the tools that actually gate the early game */
     const wantsTool = ['axe', 'shovel'].find((id) => !E.findTool(s, id));
-    if (wantsTool && E.ownedBuilding(s, 'market') && s.coin >= 40) yield { a: { kind: 'buy-tool', id: wantsTool, size: 'small' } };
+    if (wantsTool && E.ownedBuilding(s, 'market') && s.coin >= w.reserve) yield { a: { kind: 'buy-tool', id: wantsTool, size: 'small' } };
 
     /* 5. finish what has been started */
     const site = s.sites.find((x) => x.points < x.need);
-    if (site) yield { a: { kind: 'work', site: site.uid, hours: Math.min(3, E.remainingEffort(s)) } };
+    if (site) yield { a: { kind: 'work', site: site.uid, hours: Math.max(1, Math.min(3, E.remainingEffort(s) - rest(s, m || BASE()))) } };
 
     /* 6. start the next thing on the wish list */
-    if (s.sites.length < 2) {
+    if (s.sites.length < w.sitesAtOnce) {
       const wanted = nextWanted(s);
       if (wanted) yield { a: { kind: 'found', id: wanted } };
     }
@@ -102,6 +159,12 @@
     if (goal) {
       const short = (D.byId.building.get(goal).cost || []).find((c) => (s.stock[c.commodity] || 0) < c.qty);
       if (short) {
+        /* a builder buys what it is short of at its own market, keeping its reserve, as a person would */
+        if (w.buysShort && E.ownedBuilding(s, 'market') && s.market) {
+          const want = short.qty - (s.stock[short.commodity] || 0);
+          let price = Infinity; try { price = Math.ceil(E.priceOf(s, short.commodity).base * (1 + D.rules.market.buySpread)); } catch (e) { /* a good the board cannot price */ }
+          if (want > 0 && s.coin >= w.reserve + want * price) yield { a: { kind: 'buy', id: short.commodity, qty: want } };
+        }
         const maker = jobs.find((j) => j.variant.outputs.some((o) => o.commodity === short.commodity));
         if (maker) { yield { a: { kind: 'job', id: maker.recipe.id }, always: true }; return; }
       }
@@ -120,9 +183,10 @@
   }
 
   /** The move the town would try first, without making it - where a walking bot heads. */
-  function intent(s) {
-    if (E.remainingEffort(s) <= 0) return null;
-    const first = wants(s).next();
+  function intent(s, m) {
+    m = m || BASE();
+    if (E.remainingEffort(s) <= rest(s, m)) return null;
+    const first = wants(s, m).next();
     return first.done ? null : first.value.a;
   }
 
@@ -131,9 +195,10 @@
    * (which returns whether the move was made). Returns true if the bot did
    * something (or stood by a refused move), false when it has nothing left to do.
    */
-  function step(s, tryMove) {
-    if (E.remainingEffort(s) <= 0) return false;
-    for (const w of wants(s)) {
+  function step(s, tryMove, m) {
+    m = m || BASE();
+    if (E.remainingEffort(s) <= rest(s, m)) return false;
+    for (const w of wants(s, m)) {
       const ok = tryMove(w.a);
       if (ok || w.always) return true;
     }
@@ -155,7 +220,6 @@
   /* ------------------------------------------------------------ cards (R-92) */
 
   const coinIn = (text) => { const m = /(\d+) coin/.exec(text || ''); return m ? Number(m[1]) : 0; };
-  const reserve = 40; /* the coin a bot keeps for a tool, as wants() does */
 
   /**
    * How a bot answers a card put to it, as a branch number, or null to leave it
@@ -166,7 +230,7 @@
    * loud rather than letting it lapse, and the answer is the same.
    */
   function answer(t, i, c) {
-    const s = t.seats[i], town = s.town;
+    const s = t.seats[i], town = s.town, w = mindOf(t, i).w, reserve = w.reserve;
     const card = D.raw.events.cards.find((x) => x.id === c.card);
     if (!card) return null;
     if (c.forced) {
@@ -177,7 +241,7 @@
       return 1; /* concede the border, pay the tithe: both always payable */
     }
     const pass = (card.effects.find((fx) => fx.type === 'choice').branches || [0, 0]).length;
-    const hungry = foodHeld(town) < foodNeeded(town) * 2;
+    const hungry = foodHeld(town) < foodNeeded(town) * w.foodRounds;
     const spareBeds = E.bedsOf(town) - town.workers - (town.arriving || 0);
     const take = (() => {
       switch (card.id) {
@@ -222,19 +286,20 @@
   /**
    * How a computer player answers an offer put to it: one fixed rule. It takes
    * the deal when, at its own board's prices, what it gets is worth at least
-   * what it gives, it can pay, and paying leaves it two rounds of food, its
-   * tool money, and whatever its next building is still short of. Otherwise it
-   * declines. It never haggles and never makes an offer of its own.
+   * its temperament's share (dealMargin) of what it gives, it can pay, and
+   * paying leaves it its nights of food, its tool money, and whatever its next
+   * building is still short of. Otherwise it declines. It never haggles and
+   * never makes an offer of its own.
    */
   function answerOffer(t, i, o) {
-    const town = t.seats[i].town;
+    const town = t.seats[i].town, w = mindOf(t, i).w, reserve = w.reserve;
     const pay = o.get || {}, gets = o.give || {};
     if (Object.entries(pay).some(([k, n]) => (k === 'coin' ? town.coin : (town.stock[k] || 0)) < (Number(n) || 0))) return false;
-    if (dealValue(t, i, gets) < dealValue(t, i, pay)) return false;
+    if (dealValue(t, i, gets) < dealValue(t, i, pay) * w.dealMargin) return false;
     const after = { ...town, stock: { ...town.stock }, coin: town.coin - (Number(pay.coin) || 0) + (Number(gets.coin) || 0) };
     for (const [k, n] of Object.entries(pay)) if (k !== 'coin') after.stock[k] = (after.stock[k] || 0) - Number(n);
     for (const [k, n] of Object.entries(gets)) if (k !== 'coin') after.stock[k] = (after.stock[k] || 0) + Number(n);
-    if (foodHeld(after) < Math.min(foodHeld(town), foodNeeded(town) * 2)) return false;
+    if (foodHeld(after) < Math.min(foodHeld(town), foodNeeded(town) * w.foodRounds)) return false;
     if ((Number(pay.coin) || 0) > 0 && after.coin < Math.min(town.coin, reserve)) return false;
     const goal = nextWanted(town);
     const short = goal ? (D.byId.building.get(goal).cost || []).filter((c) => (town.stock[c.commodity] || 0) <= c.qty).map((c) => c.commodity) : [];
@@ -265,7 +330,8 @@
    * table: both boards, its own stockpile.
    */
   function tripPlan(T, t, i) {
-    const s = t.seats[i], town = s.town;
+    const s = t.seats[i], town = s.town, w = mindOf(t, i).w;
+    if (!w.trades) return null;
     if (town.trader || town.workers < 3 || town.unrest > 0) return null;
     const mode = D.raw.transport.modes.find((m) => m.id === 'porter');
     if (!mode || (mode.packaging || []).some((p) => (town.stock[p.commodity] || 0) < p.qty)) return null;
@@ -277,7 +343,7 @@
       if (!legs) continue;
       /* A lair on the road (R-84): a leg that ends on one is met, so the trader goes with an escort or not at all. */
       const lair = lairMet(T, t, r, mode.id, s.place);
-      const hire = lair ? escortFor(town, lair) : null;
+      const hire = lair ? escortFor(town, lair, w.reserve) : null;
       if (lair && !hire) continue;
       const meals = Math.ceil((2 * legs) / perMeal);
       if ((town.stock[meal] || 0) < meals + foodNeeded(town)) continue;
@@ -290,7 +356,7 @@
           const far = E.priceOf({ market: t.markets[to] }, c.id).base;
           return { c, home, far };
         })
-        .filter((g) => g.far * 2 >= g.home * 3 && g.far / g.c.massKg >= 2)
+        .filter((g) => g.far >= g.home * w.tripMarkup && g.far / g.c.massKg >= 2)
         .sort((a, b) => b.far / b.c.massKg - a.far / a.c.massKg);
       const g = goods[0];
       if (!g) continue;
@@ -317,7 +383,8 @@
   }
 
   /** The hireling a bot takes for a lair: the thug if it will fight it, the militiaman if not, and none without an inn or the fee. */
-  function escortFor(town, lair) {
+  function escortFor(town, lair, reserve) {
+    reserve = reserve === undefined ? BASE().w.reserve : reserve;
     if (!E.ownedBuilding(town, 'inn')) return null;
     const opts = D.rules.hirelings.options;
     const pick = opts.find((h) => h.id === (lair.strength >= 4 ? 'militia' : 'thug'));
@@ -332,18 +399,19 @@
    * move is a Table move; a refusal stops it for the day.
    */
   function roadMoves(T, t, i, record) {
-    const s = t.seats[i], town = s.town;
+    const s = t.seats[i], town = s.town, w = mindOf(t, i).w, reserve = w.reserve;
+    if (!w.trades) return 0;
     /* the route a trader of this town would take: the first that leads to a place with a market of somebody's */
     const route = D.raw.places.routes.find((r) => r.between.includes(s.place) && (() => { const to = r.between.find((x) => x !== s.place); return t.markets[to] && global.Table.marketAt(t, to); })());
     if (!route) return 0;
     let n = 0;
     const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
     const mode = 'porter';
-    if (lairMet(T, t, route, mode, s.place) && !E.ownedBuilding(town, 'inn') && !town.sites.some((x) => x.id === 'inn') && town.sites.length < 2) {
+    if (lairMet(T, t, route, mode, s.place) && !E.ownedBuilding(town, 'inn') && !town.sites.some((x) => x.id === 'inn') && town.sites.length < w.sitesAtOnce) {
       go({ kind: 'found', id: 'inn' });
       return n;
     }
-    if (town.trader || foodHeld(town) < foodNeeded(town) * 2 || town.unrest > 0) return n;
+    if (town.trader || foodHeld(town) < foodNeeded(town) * w.foodRounds || town.unrest > 0) return n;
     const roads = T.roadsOf(t, route.id);
     const order = route.between[0] === s.place ? roads.map((_, h) => h) : roads.map((_, h) => roads.length - 1 - h);
     const h = order.find((x) => roads[x] === null);
@@ -381,16 +449,16 @@
    * a game kept as its moves can play it again. Returns the number of moves made.
    */
   function playDay(T, t, i, record) {
-    const s = t.seats[i];
+    const s = t.seats[i], m = mindOf(t, i);
     let n = 0;
     if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
-      const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; });
+      const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; }, m);
       if (!made) break;
     }
     if (t.phase === 'actions' && !s.done) { n += answerCards(T, t, i, record); T.act(t, i, { kind: 'pass' }); if (record) record({ kind: 'pass' }); }
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
+  global.Bots = { BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

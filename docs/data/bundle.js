@@ -292,6 +292,13 @@ window.GAME_DATA = {
         "summary": "The 3D world's sound, apart from the weather: every voice it is made in (from oscillators, noise and filters in docs/js/worldsound.js - none is a recording), which animal, building, ground cover and move makes which, the mixer's channels, and how a sound is heard - by distance, by side, and inside a room that rings for as long as its size says. Nothing here is a rule."
       },
       {
+        "key": "temperaments",
+        "file": "temperaments.json",
+        "collection": "temperaments",
+        "idField": "id",
+        "summary": "Computer players with character: the one strategy's own numbers, the temperaments that weight them (a character names one), the difficulties, and the lines a computer player says now and then. Weights on how a player chooses, never a rule of what it may do."
+      },
+      {
         "key": "clock",
         "file": "clock.json",
         "collection": null,
@@ -685,6 +692,11 @@ window.GAME_DATA = {
           "from": "characters",
           "path": "characters[].campaign",
           "to": "campaigns"
+        },
+        {
+          "from": "characters",
+          "path": "characters[].temperament",
+          "to": "temperaments"
         },
         {
           "from": "characters",
@@ -16932,6 +16944,7 @@ window.GAME_DATA = {
         "name": "Corin Vale",
         "people": "human",
         "calling": "Wayfarer",
+        "temperament": "merchant",
         "strength": 3,
         "health": 10,
         "startingGold": 45,
@@ -16960,6 +16973,7 @@ window.GAME_DATA = {
         "name": "Berga Understone",
         "people": "dwarf",
         "calling": "Prospector",
+        "temperament": "builder",
         "strength": 4,
         "health": 12,
         "startingGold": 55,
@@ -16988,6 +17002,7 @@ window.GAME_DATA = {
         "name": "Sylvae of the Duskmere",
         "people": "elf",
         "calling": "Herbalist",
+        "temperament": "steady",
         "strength": 2,
         "health": 8,
         "startingGold": 70,
@@ -17015,6 +17030,7 @@ window.GAME_DATA = {
         "name": "Tilly Goodbarrel",
         "people": "halfling",
         "calling": "Provisioner",
+        "temperament": "hoarder",
         "strength": 2,
         "health": 8,
         "startingGold": 80,
@@ -17041,6 +17057,7 @@ window.GAME_DATA = {
         "name": "Ruk of the Red Road",
         "people": "orc",
         "calling": "Caravan Guard",
+        "temperament": "merchant",
         "strength": 6,
         "health": 13,
         "startingGold": 50,
@@ -17069,6 +17086,7 @@ window.GAME_DATA = {
         "name": "Doctor Elspeth Marrow",
         "people": "human",
         "calling": "Physician",
+        "temperament": "steady",
         "strength": 2,
         "health": 9,
         "startingGold": 65,
@@ -17097,6 +17115,7 @@ window.GAME_DATA = {
         "name": "Havik Coalbrand",
         "people": "dwarf",
         "calling": "Engineer",
+        "temperament": "builder",
         "strength": 4,
         "health": 10,
         "startingGold": 60,
@@ -17123,6 +17142,7 @@ window.GAME_DATA = {
         "name": "Old Mother Keswick",
         "people": "human",
         "calling": "Hedge-Witch",
+        "temperament": "hoarder",
         "strength": 2,
         "health": 7,
         "startingGold": 35,
@@ -17152,6 +17172,7 @@ window.GAME_DATA = {
         "name": "Odysseus",
         "people": "human",
         "calling": "King of Ithaca",
+        "temperament": "merchant",
         "campaign": "homers-odyssey",
         "strength": 4,
         "health": 12,
@@ -17181,6 +17202,7 @@ window.GAME_DATA = {
         "name": "Eurylochus",
         "people": "human",
         "calling": "Second in command",
+        "temperament": "steady",
         "campaign": "homers-odyssey",
         "strength": 4,
         "health": 11,
@@ -17211,6 +17233,7 @@ window.GAME_DATA = {
         "name": "Polites",
         "people": "human",
         "calling": "Dearest of the companions",
+        "temperament": "steady",
         "campaign": "homers-odyssey",
         "strength": 3,
         "health": 10,
@@ -17239,6 +17262,7 @@ window.GAME_DATA = {
         "name": "Perimedes",
         "people": "human",
         "calling": "Companion",
+        "temperament": "builder",
         "campaign": "homers-odyssey",
         "strength": 3,
         "health": 10,
@@ -17269,6 +17293,7 @@ window.GAME_DATA = {
         "name": "Elpenor",
         "people": "human",
         "calling": "Youngest of the crew",
+        "temperament": "steady",
         "campaign": "homers-odyssey",
         "strength": 2,
         "health": 8,
@@ -17297,6 +17322,7 @@ window.GAME_DATA = {
         "name": "Antiphus",
         "people": "human",
         "calling": "Companion",
+        "temperament": "builder",
         "campaign": "homers-odyssey",
         "strength": 4,
         "health": 10,
@@ -17327,6 +17353,7 @@ window.GAME_DATA = {
         "name": "Telemachus",
         "people": "human",
         "calling": "Prince of Ithaca",
+        "temperament": "steady",
         "campaign": "homers-odyssey",
         "strength": 3,
         "health": 10,
@@ -17356,6 +17383,7 @@ window.GAME_DATA = {
         "name": "Penelope",
         "people": "human",
         "calling": "Queen of Ithaca",
+        "temperament": "hoarder",
         "campaign": "homers-odyssey",
         "strength": 2,
         "health": 9,
@@ -17385,6 +17413,7 @@ window.GAME_DATA = {
         "name": "Eumaeus",
         "people": "human",
         "calling": "Swineherd",
+        "temperament": "builder",
         "campaign": "homers-odyssey",
         "strength": 3,
         "health": 11,
@@ -17414,6 +17443,7 @@ window.GAME_DATA = {
         "name": "Nausicaa",
         "people": "human",
         "calling": "Princess of the Phaeacians",
+        "temperament": "merchant",
         "campaign": "homers-odyssey",
         "strength": 2,
         "health": 9,
@@ -17531,6 +17561,7 @@ window.GAME_DATA = {
         "name": "Antinous",
         "people": "human",
         "calling": "Chief of the suitors",
+        "temperament": "hoarder",
         "campaign": "homers-odyssey",
         "strength": 4,
         "health": 11,
@@ -31780,6 +31811,227 @@ window.GAME_DATA = {
         "summary": "A cask rolled and set down."
       }
     ]
+  },
+  "temperaments": {
+    "$comment": "Computer players with character (Good to great 5.6). A computer player is a PLAYER, not a rule: there is one strategy, docs/js/bots.js, and it reads these numbers. A temperament is a set of weights on that one strategy and nothing else - it never lets a computer player do a thing a person could not, and it never reads a die ahead. A character names its temperament (characters.json characters[].temperament), the way a commodity names its pricing model. A difficulty is how much of each day a computer player spends, and whether it sends a trader at all: a gentle one plays the same game less hard, never a different one. The lines are what a computer player says now and then; words for the screen, never a rule, and never a number. tools/simulate.mjs plays every temperament at every difficulty and fails if one of them is broken.",
+    "version": "0.1.0",
+    "strategy": {
+      "$comment": "The one strategy's own numbers, before any temperament moves them. These are the numbers bots.js played before there were temperaments, so a computer player with no character plays exactly as it always has.",
+      "foodRounds": 2,
+      "$foodRoundsNote": "How many nights of food a computer player wants in hand before anything else: below it, it goes for food first. A deal that would take it below this is declined.",
+      "sellAbove": 3,
+      "$sellAboveNote": "How many nights of food it holds before it sells any at its own market.",
+      "sellQty": 2,
+      "$sellQtyNote": "How many of a food it sells at once.",
+      "reserve": 40,
+      "$reserveNote": "The coin it keeps back for a tool: it does not spend below this on a deal, a card, a road's stone or an escort.",
+      "sitesAtOnce": 2,
+      "$sitesAtOnceNote": "How many buildings it will have started and not finished at one time.",
+      "tripMarkup": 1.5,
+      "$tripMarkupNote": "How much dearer a good must be at the far market than at home before it sends a trader with it: 1.5 is half as much again.",
+      "dealMargin": 1,
+      "$dealMarginNote": "What it gets in a deal must be worth at least this share of what it gives, at its own board's prices (Law 9.1.2: a deal between players has no spread). 1 is even; more is choosier.",
+      "sellsGoods": false,
+      "$sellsGoodsNote": "Whether it sells spare goods as well as food at its own market: any good it holds more than goodsKeep of that its next building does not need.",
+      "goodsKeep": 6,
+      "$goodsKeepNote": "How many of a good it keeps back before it sells any, when it sells goods at all.",
+      "buysShort": false,
+      "$buysShortNote": "Whether it buys what its next building is short of at its own market, keeping its reserve, rather than only making it."
+    },
+    "temperaments": [
+      {
+        "id": "steady",
+        "name": "Steady",
+        "summary": "Plays the strategy as it stands: food first, then building, then whatever pays best.",
+        "weights": {},
+        "lines": {
+          "found": [
+            "A start. We will see it up by the end of the week.",
+            "One more roof for the town.",
+            "Pegs in the ground. Now the work."
+          ],
+          "sell": [
+            "A little to market, no more than we can spare.",
+            "Enough in the store; the rest can go."
+          ],
+          "trip": [
+            "Off down the road with a pack. Back soon.",
+            "Let us see what they pay over there."
+          ],
+          "accept": [
+            "Fair enough. Done.",
+            "That suits us both."
+          ],
+          "decline": [
+            "Not today, thank you.",
+            "We need that more than you do, I think."
+          ]
+        }
+      },
+      {
+        "id": "hoarder",
+        "name": "Hoarder",
+        "summary": "Keeps a deep store of food and coin, sells late, and wants the better end of a deal.",
+        "weights": {
+          "foodRounds": 2.5,
+          "sellAbove": 5,
+          "reserve": 60,
+          "tripMarkup": 2,
+          "dealMargin": 1.25
+        },
+        "lines": {
+          "found": [
+            "Another storeroom would not go amiss.",
+            "Build it stout. It has to last a winter."
+          ],
+          "sell": [
+            "Only the surplus. Only the surplus.",
+            "Well, if it is going to spoil anyway."
+          ],
+          "trip": [
+            "They had better pay double, out there.",
+            "One pack, and the rest stays under lock."
+          ],
+          "accept": [
+            "Hm. You drive a soft bargain. Done.",
+            "I will take that, and gladly."
+          ],
+          "decline": [
+            "And leave my store bare? I think not.",
+            "You will have to do better than that."
+          ]
+        }
+      },
+      {
+        "id": "merchant",
+        "name": "Merchant",
+        "summary": "Keeps goods moving: sells spare goods as well as food, sends a trader for a smaller gain, and likes a deal.",
+        "weights": {
+          "sellQty": 3,
+          "sellsGoods": true,
+          "reserve": 30,
+          "tripMarkup": 1.25,
+          "dealMargin": 0.95
+        },
+        "lines": {
+          "found": [
+            "A town that builds is a town that buys.",
+            "Every new roof is a new customer."
+          ],
+          "sell": [
+            "Goods on the shelf earn nothing.",
+            "Sold, and the coin is already working."
+          ],
+          "trip": [
+            "Cheap here, dear there. That is the whole trade.",
+            "The road is where the money is."
+          ],
+          "accept": [
+            "A pleasure doing business.",
+            "Shake on it. Come back tomorrow."
+          ],
+          "decline": [
+            "No profit in that for either of us.",
+            "Make it a fair price and we will talk."
+          ]
+        }
+      },
+      {
+        "id": "builder",
+        "name": "Builder",
+        "summary": "Raises buildings: buys what the next one is short of at its own market rather than waiting to make it.",
+        "weights": {
+          "buysShort": true,
+          "reserve": 30
+        },
+        "lines": {
+          "found": [
+            "Measure twice, cut once.",
+            "Another one going up. Fetch the timber.",
+            "The town grows a street at a time."
+          ],
+          "sell": [
+            "Sell the bread, buy the nails.",
+            "Coin for the next roof."
+          ],
+          "trip": [
+            "If it buys a beam, it is worth the walk.",
+            "Out to market, back for the build."
+          ],
+          "accept": [
+            "Good. That goes straight into the walls.",
+            "Done. Now I can finish the roof."
+          ],
+          "decline": [
+            "That is half a wall you are asking for.",
+            "I need every plank I have."
+          ]
+        }
+      }
+    ],
+    "difficulties": [
+      {
+        "id": "gentle",
+        "name": "Gentle",
+        "summary": "Works about half of each day and never sends a trader. For a first game.",
+        "weights": {
+          "hours": 0.5,
+          "trades": false
+        }
+      },
+      {
+        "id": "fair",
+        "name": "Fair",
+        "summary": "Works most of each day, rests a little, and trades down the road.",
+        "weights": {
+          "hours": 0.75,
+          "trades": true
+        }
+      },
+      {
+        "id": "sharp",
+        "name": "Sharp",
+        "summary": "Works every hour the day gives it, the way the computer players always have.",
+        "weights": {
+          "hours": 1,
+          "trades": true
+        }
+      }
+    ],
+    "defaults": {
+      "temperament": "steady",
+      "$temperamentNote": "For a computer player whose character names none, or who has no character.",
+      "difficulty": "sharp",
+      "$difficultyNote": "For a game kept before there were difficulties, the simulator and the checks: it is how the computer players always played.",
+      "startSheet": "fair",
+      "$startSheetNote": "What the start sheet offers first."
+    },
+    "talk": {
+      "$comment": "When a computer player speaks. At most one line a day for each of them, and only on one of these moments; which line is read off the day and the seat, so the same game says the same things. Nothing it says moves the game.",
+      "moments": [
+        {
+          "id": "found",
+          "when": "it starts a building"
+        },
+        {
+          "id": "sell",
+          "when": "it sells at a market"
+        },
+        {
+          "id": "trip",
+          "when": "it sends a trader down the road"
+        },
+        {
+          "id": "accept",
+          "when": "it takes your offer"
+        },
+        {
+          "id": "decline",
+          "when": "it turns your offer down"
+        }
+      ],
+      "perDay": 1
+    }
   },
   "clock": {
     "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. A rule since P-25 (Addendum I): the length is announced when the game begins.",

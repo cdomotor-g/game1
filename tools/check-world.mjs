@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -38,11 +38,12 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
 }
 { // computer players play a whole game through Table.act, three at two places
   const bots = G.botsFor('vale', 2, true);
-  /* Seed 1: whether a computer player at the far place gets a market up, sells
-     there and lays road is a matter of the dice - about half the seeds since the
-     deck is dealt from its copies (R-100) - and this checks that it CAN happen
-     through the table, not that it always does. */
-  const t = T.newTable({ seed: 1, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  /* Seed 4: whether a computer player at the far place gets a market up, sells
+     there and lays road is a matter of the dice - about a third of the seeds
+     since the deck is dealt from its copies (R-100), and since each computer
+     player plays its character's temperament (5.6) - and this checks that it CAN
+     happen through the table, not that it always does. */
+  const t = T.newTable({ seed: 4, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
   let moves = 0, refused = 0;
   const kinds = {};
   for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) {
@@ -56,7 +57,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   /* R-92: a computer player answers the cards put to it, rather than letting every one lapse */
   const answered = t.seats.flatMap((s) => s.town.log).filter((l) => /^[^(]*: [^(]*$/.test(l.text) && !/not answered by nightfall/.test(l.text) && /^(Smuggling Ring|Boar in the Fields|Border Dispute|Mercenaries for Hire|Migrants|Travelling Master|Wandering Wizard|Letter of Marque|The Aerial Post|The Sign of the Green Man|Mead Run|The Frame-Breakers|The Dragon's Tithe): /.test(l.text));
   check('computer players answer cards', (kinds.choose || 0) > 0 && answered.length > 0, `${kinds.choose || 0} answers`);
-  /* and sends a trader with a light, dear good and sells it at the far board (seed 1) */
+  /* and sends a trader with a light, dear good and sells it at the far board (seed 4) */
   const soldAway = t.seats.some((s) => s.town.log.some((l) => new RegExp(`^${t.seats.find((x) => x.place !== s.place).place}: Sold`).test(l.text)));
   check('a computer player sends a trader and sells at the far board', (kinds.trip || 0) > 0 && soldAway, `${kinds.trip || 0} trips tried`);
   check('a computer player lays road on the route it trades along (R-84)', (kinds.lay || 0) > 0 && (t.roads['vale-harbour'] || []).some((o) => o !== null), `${kinds.lay || 0} hexes`);
@@ -393,6 +394,35 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   if (sow) E.runJob(tw, sow.recipe.id);
   const crop = tw.pending.find((p) => p.kind === 'crop');
   check('a sown crop keeps the rounds it was sown for', !!crop && crop.rounds === crop.roundsLeft && crop.rounds > 0, crop ? `${crop.crop} ${crop.roundsLeft}/${crop.rounds}` : 'nothing sown');
+}
+
+{ // computer players with character (Good to great 5.6): one strategy, weighted; a difficulty kept on the seat; lines as data
+  const TM = D.raw.temperaments;
+  const plain = B.mind();
+  check('a computer player with no character plays the strategy\'s own numbers', Object.entries(TM.strategy).filter(([k]) => !k.startsWith('$')).every(([k, v]) => plain.w[k] === v) && plain.w.hours === 1 && plain.w.trades === true, JSON.stringify(plain));
+  check('every temperament weighs only numbers the strategy has', TM.temperaments.every((tm) => Object.keys(tm.weights).every((k) => k in TM.strategy)), TM.temperaments.map((tm) => Object.keys(tm.weights).filter((k) => !(k in TM.strategy)).join(',')).join(' '));
+  check('every difficulty weighs only how much of a day it works and whether it trades', TM.difficulties.every((d) => Object.keys(d.weights).every((k) => k === 'hours' || k === 'trades')));
+  const bots = G.botsFor('vale', 2, true, 'gentle');
+  check('botsFor keeps the difficulty on every computer player', bots.every((b) => b.difficulty === 'gentle'));
+  const t = G.replay({ seed: 3, name: 'You', people: 'human', place: 'vale', dayMinutes: 0, bots, moves: [] });
+  check('a seat keeps its difficulty, and its mind reads its character\'s temperament', t.seats.slice(1).every((s, k) => { const m = B.mindOf(t, k + 1), c = B.characterOf(s); return s.difficulty === 'gentle' && m.difficulty === 'gentle' && m.temperament === c.temperament; }), t.seats.slice(1).map((s, k) => `${s.name}: ${B.mindOf(t, k + 1).temperament}`).join(', '));
+  check('your own seat has no difficulty', t.seats[0].difficulty === undefined);
+  const old = G.replay({ seed: 3, name: 'You', people: 'human', place: 'vale', dayMinutes: 0, bots: G.botsFor('vale', 1, false), moves: [] });
+  check('a game kept before difficulties plays its computer players sharp', B.mindOf(old, 1).difficulty === TM.defaults.difficulty && TM.defaults.difficulty === 'sharp');
+  /* a gentle computer player rests part of its day; a sharp one works it all */
+  const day = (diff) => { const tb = T.newTable({ seed: 9, seats: [{ peopleId: 'human', name: 'Berga Understone', place: 'vale', difficulty: diff }] }); const tw = tb.seats[0].town; tw.stock.grain = 40; tw.effort = 10; const m = B.mindOf(tb, 0); for (let g = 0; g < 60 && B.step(tw, (a) => T.act(tb, 0, a).ok, m); g++); return E.remainingEffort(tw); };
+  check('a gentle computer player leaves hours unworked on a fed day; a sharp one leaves none it could use', day('gentle') > day('sharp'), `gentle leaves ${day('gentle')}, sharp ${day('sharp')}`);
+  const hungry = T.newTable({ seed: 9, seats: [{ peopleId: 'human', name: 'Berga Understone', place: 'vale', difficulty: 'gentle' }] });
+  for (const k of Object.keys(hungry.seats[0].town.stock)) if ((D.byId.commodity.get(k) || {}).category === 'food') hungry.seats[0].town.stock[k] = 0;
+  check('a gentle computer player still works its whole day when its town is short of food', B.intent(hungry.seats[0].town, B.mindOf(hungry, 0)) !== null);
+  /* the lines: one set per temperament, a line for every moment, no numbers, the same line for the same day and seat */
+  const moments = TM.talk.moments.map((m) => m.id);
+  check('every temperament has a line for every moment', TM.temperaments.every((tm) => moments.every((m) => (tm.lines[m] || []).length > 0)), TM.temperaments.map((tm) => `${tm.id}: ${moments.filter((m) => !(tm.lines[m] || []).length).join(',')}`).join(' '));
+  check('no line carries a number (a number belongs to the data, never to a line)', TM.temperaments.every((tm) => Object.values(tm.lines).flat().every((l) => !/\d/.test(l))));
+  const berga = D.raw.characters.characters.find((c) => c.id === 'berga-understone');
+  check('a line is read off the day and the seat: the same game says the same things', BC.pick(D, berga, 'found', 4, 1) === BC.pick(D, berga, 'found', 4, 1) && TM.temperaments.find((x) => x.id === berga.temperament).lines.found.includes(BC.pick(D, berga, 'found', 4, 1)));
+  check('a moment with no lines says nothing', BC.pick(D, berga, 'job', 4, 1) === null);
+  check('every character that can sit at a town names a temperament', D.raw.characters.characters.filter((c) => D.peoples.some((p) => p.id === c.people)).every((c) => TM.temperaments.some((tm) => tm.id === c.temperament)));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');

@@ -117,7 +117,7 @@
       /* orders: what the town does while its player is away (docs/js/clock.js);
          away: the player has said they are gone; quiet: the safety net has
          stopped the town; idle: days running with no move by its player. */
-      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false });
+      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false, ...(s.difficulty ? { difficulty: String(s.difficulty) } : {}) });
     });
 
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */

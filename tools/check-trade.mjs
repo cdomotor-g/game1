@@ -197,5 +197,19 @@ if (games) {
   console.log(`  offers made ${sum.offered}, taken ${sum.struck} (${Math.round((100 * sum.struck) / Math.max(1, sum.offered))}%), coin taken in ${sum.coinIn} - ${Math.round(sum.coinIn / games)} a game`);
 }
 
+{ // character reaches deals (Good to great 5.6, Q2.1): still one rule, each temperament weighs an offer a little differently
+  const names = { steady: 'Sylvae of the Duskmere', hoarder: 'Tilly Goodbarrel', merchant: 'Ruk of the Red Road', builder: 'Berga Understone' };
+  const t = table([{ peopleId: 'human', name: 'You', place: vale }].concat(Object.values(names).map((name) => ({ peopleId: 'human', name, place: vale }))));
+  for (const s of t.seats) { s.town.coin = 300; }
+  const seatOf = (tm) => t.seats.findIndex((s) => s.name === names[tm]);
+  const takes = (tm, pays, gets) => B.answerOffer(t, seatOf(tm), { from: 0, to: seatOf(tm), give: { coin: gets }, get: { coin: pays } });
+  const margin = (tm) => B.mindOf(t, seatOf(tm)).w.dealMargin;
+  check('each computer player weighs an offer by its own character\'s temperament', Object.keys(names).every((tm) => B.mindOf(t, seatOf(tm)).temperament === tm), Object.keys(names).map((tm) => `${names[tm]} ${B.mindOf(t, seatOf(tm)).temperament}`).join(', '));
+  check('every temperament takes a deal that gives it more than it asks', Object.keys(names).every((tm) => takes(tm, 100, Math.ceil(100 * margin(tm)) + 1)));
+  check('a hoarder turns down a deal a steady player takes', takes('steady', 100, 110) && !takes('hoarder', 100, 110), `hoarder wants ${margin('hoarder')} of what it gives`);
+  check('a merchant takes a deal a little under even that a steady player turns down', takes('merchant', 100, 97) && !takes('steady', 100, 97), `merchant takes ${margin('merchant')}`);
+  check('nobody takes a deal under its margin', Object.keys(names).every((tm) => !takes(tm, 100, Math.floor(100 * margin(tm)) - 1)));
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall trade checks pass');
 process.exit(failed ? 1 : 0);

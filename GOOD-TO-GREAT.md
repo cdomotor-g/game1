@@ -510,7 +510,7 @@ Two people in different houses play a game that fits around their lives. Epic: [
 | [5.3](#53-a-lobby) | A lobby | ★★★★☆ | M | Together | open | [#70](https://github.com/cdomotor-g/game1/issues/70) |
 | [5.4](#54-trade-between-players) | Trade between players | ★★★★☆ | M | Trader's Eye | done | [#71](https://github.com/cdomotor-g/game1/issues/71) |
 | [5.5](#55-talk-safely) | Talk safely | ★★★☆☆ | S–M | Together | open | [#72](https://github.com/cdomotor-g/game1/issues/72) |
-| [5.6](#56-computer-players-with-character) | Computer players with character | ★★★☆☆ | M | Trader's Eye | open | [#73](https://github.com/cdomotor-g/game1/issues/73) |
+| [5.6](#56-computer-players-with-character) | Computer players with character | ★★★☆☆ | M | Trader's Eye | done | [#73](https://github.com/cdomotor-g/game1/issues/73) |
 
 ### 5.1 Put the server online
 
@@ -612,6 +612,8 @@ Impact ★★★☆☆ · size M (a solid session, 1–3% of a week) · stream *
 - Difficulty is chosen on the start sheet, and each computer player says a line now and then (kept as data).
 
 **Starts after:** Nothing.
+
+**Done.** Every number the one strategy in `docs/js/bots.js` weighs is read off a *mind*: the strategy's own numbers in `data/temperaments.json`, moved by the **temperament** its character card names (`characters[].temperament`) and by the **difficulty** its seat was given. Four temperaments: *steady* (the strategy as it was), *hoarder* (a deeper store of food and coin, sells late, wants the better end of a deal), *merchant* (sells spare goods as well as food, sends a trader for a smaller gain, takes a deal a little under even) and *builder* (buys what its next building is short of at its own market). Three difficulties: *gentle* (works about half of each day, once its food is safe, and never trades down the road), *fair* (three quarters, the start sheet's default) and *sharp* (every hour, how computer players always played, and what a game kept before this plays). A temperament changes how a computer player chooses, never what it may do; deals weigh it too (`dealMargin`). The faces are the characters' own drawn plates, so nothing new was drawn. On the 3D page (`docs/js/botcharacter.js`) the start sheet chooses how hard they play and shows who they are, face and temperament; now and then one of them says a line (at most one a day each, the same line for the same day and seat), with its face, and it always answers your offer in its own words. `tools/simulate.mjs` plays every temperament at every difficulty and fails if one is broken; checked by `tools/check-world.mjs` and `tools/check-trade.mjs` in CI, photographed by `tools/characters-proof.mjs`.
 
 ## 6. Trade at the centre
 

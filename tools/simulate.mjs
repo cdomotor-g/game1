@@ -11,6 +11,10 @@
  *   node tools/simulate.mjs                  # one game, human, 24 rounds
  *   node tools/simulate.mjs --people dwarf --rounds 16 --seed 7
  *   node tools/simulate.mjs --games 20       # aggregate over many seeds
+ *   node tools/simulate.mjs --temperament hoarder --difficulty gentle
+ *
+ * Every run also plays each temperament at each difficulty (data/temperaments.json,
+ * Good to great 5.6) over the same seeds and checks that none of them is broken.
  */
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,20 +47,20 @@ const R = D.rules;
 
 const { foodHeld } = Bots;
 
-function playRound(s) {
+function playRound(s, mind) {
   Engine.startRound(s);
   let guard = 0;
   while (Engine.remainingEffort(s) > 0 && guard++ < 60) {
-    if (!Bots.step(s, (a) => Bots.applyToEngine(s, a))) break;
+    if (!Bots.step(s, (a) => Bots.applyToEngine(s, a), mind)) break;
   }
   Engine.endRound(s);
 }
 
-function runGame(peopleId, rounds, seed) {
+function runGame(peopleId, rounds, seed, mind) {
   const s = Engine.newGame({ peopleId, seed });
   const history = [];
   for (let i = 0; i < rounds; i++) {
-    playRound(s);
+    playRound(s, mind);
     history.push({
       round: s.round,
       workers: s.workers,
@@ -76,15 +80,16 @@ function runGame(peopleId, rounds, seed) {
 const rounds = parseInt(arg('rounds', String(R.victory.gameLengthRounds)), 10);
 const peopleId = arg('people', 'human');
 const games = parseInt(arg('games', '1'), 10);
+const MIND = Bots.mind(arg('temperament'), arg('difficulty'));
 
 if (games > 1) {
   const results = [];
-  for (let i = 0; i < games; i++) results.push(runGame(peopleId, rounds, 1000 + i));
+  for (let i = 0; i < games; i++) results.push(runGame(peopleId, rounds, 1000 + i, MIND));
 
   const avg = (fn) => (results.reduce((n, r) => n + fn(r), 0) / results.length).toFixed(1);
   const starved = results.filter((r) => r.history.some((h) => h.unrest > 0)).length;
 
-  console.log(`${games} games · ${peopleId} · ${rounds} rounds\n`);
+  console.log(`${games} games · ${peopleId} · ${rounds} rounds · ${MIND.temperament}, ${MIND.difficulty}\n`);
   console.log(`  final score       ${avg((r) => Engine.score(r.state).total)}`);
   console.log(`  workers           ${avg((r) => r.state.workers)}`);
   console.log(`  buildings         ${avg((r) => r.state.buildings.length)}`);
@@ -93,9 +98,9 @@ if (games > 1) {
   console.log(`  games with unrest ${starved}/${games}`);
 } else {
   const seed = parseInt(arg('seed', '42'), 10);
-  const { state, history } = runGame(peopleId, rounds, seed);
+  const { state, history } = runGame(peopleId, rounds, seed, MIND);
 
-  console.log(`${D.byId.people.get(peopleId).name} · seed ${seed} · ${rounds} rounds\n`);
+  console.log(`${D.byId.people.get(peopleId).name} · seed ${seed} · ${rounds} rounds · ${MIND.temperament}, ${MIND.difficulty}\n`);
   console.log('  rnd  workers  effort  food  unrest  bldgs  coin  score');
   for (const h of history) {
     console.log(
@@ -115,6 +120,47 @@ if (games > 1) {
   console.log(`  deepest chain reached: tier ${deepest.length ? Math.max(...deepest) : 0}`);
 }
 
+/* ------------------------------------------------------- computer players with character
+
+   Every temperament at every difficulty (data/temperaments.json, Good to great
+   5.6), each played over the same seeds by every people, so the only thing that
+   differs between two rows is the weights. A temperament is a way of playing,
+   not a handicap: each must hold its own against the plain strategy. A
+   difficulty is: gentle must score less than fair, and fair less than sharp. */
+
+const characterReport = (() => {
+  const TM = D.raw.temperaments;
+  const N = 5;
+  const peoples = D.peoples.map((p) => p.id);
+  const rows = [];
+  for (const tm of TM.temperaments) {
+    for (const df of TM.difficulties) {
+      const m = Bots.mind(tm.id, df.id);
+      const res = [];
+      for (const pid of peoples) for (let k = 0; k < N; k++) res.push(runGame(pid, rounds, 2000 + k, m));
+      const mean = (fn) => res.reduce((n, r) => n + fn(r), 0) / res.length;
+      rows.push({
+        temperament: tm.id, difficulty: df.id,
+        score: mean((r) => Engine.score(r.state).total),
+        buildings: mean((r) => r.state.buildings.length),
+        workers: mean((r) => r.state.workers),
+        coin: mean((r) => r.state.coin),
+        hungry: res.filter((r) => r.history.some((h) => h.unrest > 0)).length / res.length,
+        games: res.length,
+      });
+    }
+  }
+  return rows;
+})();
+{
+  const n = characterReport[0].games;
+  console.log(`\n  computer players with character: every temperament at every difficulty, ${n} games each (every people, the same seeds)`);
+  console.log('  temperament  difficulty   score  bldgs  workers  coin  went hungry');
+  for (const r of characterReport) {
+    console.log(`  ${r.temperament.padEnd(11)}  ${r.difficulty.padEnd(10)}  ${String(Math.round(r.score)).padStart(6)}  ${r.buildings.toFixed(1).padStart(5)}  ${r.workers.toFixed(1).padStart(7)}  ${String(Math.round(r.coin)).padStart(4)}  ${(r.hungry * 100).toFixed(0).padStart(10)}%`);
+  }
+}
+
 /* ---------------------------------------------------------------- the checks
 
    A simulation that only prints a table proves that the engine RAN. These are
@@ -131,6 +177,28 @@ if (games > 1) {
 
 const checks = [];
 const claim = (ok, what) => checks.push({ ok, what });
+
+/* 0. COMPUTER PLAYERS WITH CHARACTER (Good to great 5.6): none of them is broken.
+   A temperament may trade score for coin or for a safe store, but not by much;
+   a difficulty must be easier the gentler it is; and no way of playing goes
+   hungry in most of its games. */
+{
+  const row = (tm, df) => characterReport.find((r) => r.temperament === tm && r.difficulty === df);
+  const TM = D.raw.temperaments;
+  const order = TM.difficulties.map((d) => d.id);
+  for (const df of order) {
+    const base = row('steady', df).score;
+    const weak = TM.temperaments.filter((tm) => row(tm.id, df).score < base * 0.85).map((tm) => `${tm.id} ${Math.round(row(tm.id, df).score)}`);
+    claim(!weak.length, `at ${df}, every temperament scores at least 85% of steady's ${Math.round(base)}${weak.length ? ` - not ${weak.join(', ')}` : ''}`);
+  }
+  /* the gentlest scores less than the next; past that, more hours may buy nothing more, but never less */
+  const unordered = TM.temperaments.filter((tm) => order.some((df, k) => k > 0 && (k === 1 ? row(tm.id, order[0]).score >= row(tm.id, df).score : row(tm.id, order[k - 1]).score > row(tm.id, df).score)));
+  claim(!unordered.length, `every temperament scores less the gentler it plays (${order[0]} < ${order.slice(1).join(' ≤ ')})${unordered.length ? ` - not ${unordered.map((x) => x.id).join(', ')}` : ''}`);
+  const starving = characterReport.filter((r) => r.hungry > 2 / 3).map((r) => `${r.temperament}/${r.difficulty} ${(r.hungry * 100).toFixed(0)}%`);
+  claim(!starving.length, `no temperament at any difficulty goes hungry in more than two games of three${starving.length ? ` - ${starving.join(', ')}` : ''}`);
+  const small = characterReport.filter((r) => r.buildings < 5).map((r) => `${r.temperament}/${r.difficulty} ${r.buildings.toFixed(1)}`);
+  claim(!small.length, `every temperament at every difficulty ends with five buildings or more on average${small.length ? ` - ${small.join(', ')}` : ''}`);
+}
 
 /* 1. THE RULER, swept over every reachable net rather than sampled. */
 {

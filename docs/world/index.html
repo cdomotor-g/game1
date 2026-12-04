@@ -47,7 +47,7 @@
   <label>Your place <select id="s-place"></select></label>
   <label title="Your hero is the character card in your board's recess: your figure, with its own tracks (Law 3.2.3). Dealt from the deck, or picked">Your hero <select id="s-hero"></select></label>
   <label>How long a day lasts <select id="s-day"></select></label>
-  <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
+  <label title="Computer players play the simulator's strategy, each in its own character's way, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
   <label title="Your town is played by a computer player too, and the days run on by themselves; walk about and watch"><input type="checkbox" id="s-watch"> Only computer players: watch them play</label>
   <label title="How the controls on the screen are drawn. Change it any time from the settings button on the bar">How the screen looks <select id="s-look"></select></label>
@@ -78,6 +78,7 @@
 <script src="../js/hero.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
+<script src="../js/botcharacter.js"></script>
 <script src="../js/prices.js"></script>
 <script src="../js/dealviews.js"></script>
 <script src="../js/priceviews.js"></script>
@@ -130,6 +131,8 @@
   const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide(), computer: (j) => bots().includes(j) || (net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   /* ---- your hero (docs/js/herocard.js): the character card on screen, its moves sent through act() like any other */
   const heroCard = HeroCard.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => hide() });
+  /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
+  const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
   /* ---- the journal (docs/js/journal.js, notes read off the Earth boards by docs/js/learn.js): it reads the page and never moves the game */
   const shown = (id) => getComputedStyle($(id)).display !== 'none';
@@ -166,20 +169,26 @@
   /* CHR-06's plate: several of the others carry a round mark in a corner, which CLAUDE.md bans (No ring stains) and which is the art's to fix, not the page's */
   { const ch = D.raw.characters.characters.find((x) => x.cardCode === 'CHR-06') || D.raw.characters.characters[0], src = Paper.plate(D, `character-${ch.cardCode.toLowerCase()}`);
     if (src) { $('fd-img').src = src; $('ld-img').src = src; } $('fd-cap').textContent = ch.name; }
+  /* how hard the computer players play, and who they are (docs/js/botcharacter.js, 5.6) */
+  $('s-far').closest('label').after(BotCharacter.difficultyField(D, document));
+  const rosterEl = document.createElement('div'); $('s-diff').closest('label').after(rosterEl);
+  const theBots = () => botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked, $('s-diff').value);
   const whatPlay = () => {
     const opt = $('s-place').selectedOptions[0], n = Number($('s-beside').value), far = $('s-far').checked, dm = Number($('s-day').value);
-    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.`;
+    const diff = (D.raw.temperaments.difficulties.find((x) => x.id === $('s-diff').value) || {}).name;
+    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.`;
+    BotCharacter.roster(D, rosterEl, theBots().map((b) => ({ ...b, far: b.place !== $('s-place').value })));
   };
-  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut']) $(id).addEventListener('change', whatPlay);
+  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff']) $(id).addEventListener('change', whatPlay);
   /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
-  const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0 }); };
+  const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0, difficulty: 'difficulty' in g ? g.difficulty : $('s-diff').value }); };
   for (const p of D.peoples) $('s-people2').append(new Option(p.name, p.id));
   if (/^https?:$/.test(location.protocol) && location.port && location.port !== '80') $('s-srv').value = location.origin;
   $('s-share').onclick = async () => {
     const base = ($('s-srv').value || '').replace(/\/$/, ''), place = $('s-place').value, out = $('s-links');
     if (!base) { out.textContent = 'Say where the game server is.'; return; }
     const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
-      .concat(botsFor(place, Number($('s-beside').value), $('s-far').checked).map((b) => ({ ...b, who: 'computer' })));
+      .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
     try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
@@ -193,7 +202,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -201,7 +210,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1'), ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), moves: [] };
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
 
@@ -215,7 +224,7 @@
   /** Play the moves the server sent that this page has not played yet, in order. */
   function netApply(v) {
     let n = 0;
-    v.moves.forEach((m, k) => { if (v.from + k === game.moves.length) { WorldGame.apply(t, m); game.moves.push(m); n++; if (m.a && view.did) view.did(m.s || 0, m.a); } });
+    v.moves.forEach((m, k) => { if (v.from + k === game.moves.length) { WorldGame.apply(t, m); game.moves.push(m); n++; if (m.a && view.did) view.did(m.s || 0, m.a); if (m.a && m.s !== undefined && m.s !== me) talk.said(m.s, m.a.kind, m.a.kind === 'accept' || m.a.kind === 'decline'); } });
     if (!n) return;
     game.round = t.round;
     view.refresh(); hud(); if (open) show(open); prices.refresh();
@@ -281,8 +290,8 @@
 
   /* ---- the computer players: every move a Table move, kept with yours */
   const bots = () => (net ? [] : t.seats.map((s, i) => i).filter((i) => i !== me || game.watch));
-  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); if (r.ok && view.did) view.did(i, a); return r.ok; }
-  const record = (i) => (a) => game.moves.push({ s: i, a });
+  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); if (r.ok && view.did) view.did(i, a); if (r.ok) talk.said(i, a.kind); return r.ok; }
+  const record = (i) => (a) => { game.moves.push({ s: i, a }); if (a.kind === 'trip' && t.seats[i].town.trader) talk.said(i, 'trip'); };
   /* Each morning, before its work: the cards put to it answered and its trader seen to (docs/js/bots.js). */
   const choresDone = new Map();
   /** A computer player's morning: the cards put to it answered and its trader seen to. True if it did anything. */
@@ -296,7 +305,7 @@
     const s = t.seats[i];
     if (t.phase !== 'actions' || s.done) return false;
     if (chores(i)) return true;
-    const made = Bots.step(s.town, (a) => botMove(i, a));
+    const made = Bots.step(s.town, (a) => botMove(i, a), Bots.mindOf(t, i));
     if (!made && !holdPass) { Bots.answerCards(T, t, i, record(i)); botMove(i, { kind: 'pass' }); }
     return made;
   }
@@ -315,7 +324,7 @@
       /* cards first, wherever it stands: one it passes on comes round to you while you can still answer it */
       if (chores(i)) { moved = true; continue; }
       if (!view.arrived(i)) continue;
-      const want = Bots.intent(s.town);
+      const want = Bots.intent(s.town, Bots.mindOf(t, i));
       /* a town drawn beside yours walks to where its next move is made; one out of sight just makes it */
       const key = JSON.stringify(want);
       if (walking.get(i) !== key) { walking.set(i, key); if (view.walkTo(i, want)) continue; }
@@ -335,8 +344,14 @@
     const c0 = t.seats[me].town.coin;
     const r = T.act(t, me, a);
     if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); tut.note(`move:${a.kind}`); if (view.did) view.did(me, a); heardMove(a, t.seats[me].town.coin - c0); }
-    /* an offer to a computer player is answered at once, by its one fixed rule (docs/js/bots.js answerOffer) */
-    if (r.ok && a.kind === 'offer' && bots().includes(Number(a.to))) { Bots.answerOffers(T, t, Number(a.to), record(Number(a.to))); save(); r.lines.push(t.seats[me].town.log.slice(-1)[0].text); }
+    /* an offer to a computer player is answered at once, by its one rule weighed by its temperament (docs/js/bots.js answerOffer) */
+    if (r.ok && a.kind === 'offer' && bots().includes(Number(a.to))) {
+      const to = Number(a.to), from = game.moves.length;
+      Bots.answerOffers(T, t, to, record(to)); save(); r.lines.push(t.seats[me].town.log.slice(-1)[0].text);
+      /* its answer in its own words (docs/js/botcharacter.js): always, since it is answering you */
+      const ans = game.moves.slice(from).map((m) => m.a).find((x) => x.kind === 'accept' || x.kind === 'decline');
+      if (ans) talk.said(to, ans.kind, true);
+    }
     const site = r.ok && a.kind === 'work' && t.seats[me].town.sites.find((x) => x.uid === Number(a.site));
     toast((r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.')) + (site && site.points >= site.need ? ' Finished: it stands at nightfall, and can be used from tomorrow.' : ''), !r.ok);
     if (r.ok && a.kind === 'orders') draft = null;
@@ -634,7 +649,7 @@
         jobRow(pull);
     } else if (what.kind === 'theirs') {
       const o = t.seats[what.seat], ot = o.town;
-      html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's fixed strategy (feed everyone, then build, then produce), through the same table you do.</p>` +
+      html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's strategy (feed everyone, then build, then produce), through the same table you do. ${esc(BotCharacter.about(D, t, what.seat))}</p>` +
         `<p>Score ${Words.points(E.score(ot).total)}${(() => { const w = ScoreNotes.last(ot); return w ? ` (last: ${esc(w.why)})` : ''; })()} · coin ${money(ot.coin)} · workers ${ot.workers}/${E.bedsOf(ot)} · unrest ${ot.unrest} · hours ${E.remainingEffort(ot)}/${ot.effort}</p>` +
         `<p><b>Built:</b> ${ot.buildings.map((b) => esc(D.name('building', b.id))).join(', ')}</p>` +
         `<p><b>Last moves:</b></p><ul>${ot.log.map((l) => Words.tidy(l.text)).filter(Boolean).slice(-6).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -879,7 +894,7 @@
     }, pace().nightMs);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }

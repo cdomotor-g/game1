@@ -25,8 +25,8 @@
      `seats`, people and computer players alike; one kept by the page names its
      player and its `bots`. Either way the moves are the same moves. */
   function seatsOf(g) {
-    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...heroOf(g, x) }));
-    return [{ peopleId: g.people, name: g.name, place: g.place, ...heroOf(g, { character: g.character }) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b) })));
+    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...heroOf(g, x), ...(x.difficulty ? { difficulty: x.difficulty } : {}) }));
+    return [{ peopleId: g.people, name: g.name, place: g.place, ...heroOf(g, { character: g.character }), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...(b.difficulty ? { difficulty: b.difficulty } : {}) })));
   }
 
   /* A game kept with `heroes` deals one to every seat (docs/js/hero.js): the
@@ -57,15 +57,17 @@
    * Computer players for a game at `place`: `beside` sharing the place (and so
    * its market), and one at the other end of its road if `far`. Each is one of
    * the characters after the first, in order - a name and a people a player
-   * can look up on a card.
+   * can look up on a card, and so a temperament (data/temperaments.json, 5.6).
+   * `difficulty`, when given, is kept on each of them; a game kept without one
+   * plays them as they always played.
    */
-  function botsFor(place, beside, far) {
+  function botsFor(place, beside, far, difficulty) {
     const chars = D.raw.characters.characters.filter((c) => D.peoples.some((p) => p.id === c.people)).slice(1);
     const other = (D.raw.places.routes.find((r) => r.between.includes(place)) || { between: [] }).between.find((x) => x !== place);
     const at = [];
     for (let k = 0; k < beside; k++) at.push(place);
     if (far && other) at.push(other);
-    return at.map((pl, k) => ({ name: chars[k].name, people: chars[k].people, place: pl }));
+    return at.map((pl, k) => ({ name: chars[k].name, people: chars[k].people, place: pl, ...(difficulty ? { difficulty } : {}) }));
   }
 
   global.WorldGame = { replay, apply, botsFor, seatsOf };
