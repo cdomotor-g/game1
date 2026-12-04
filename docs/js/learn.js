@@ -116,12 +116,14 @@
     var table = {};
     var out = (D.raw.places.places || []).map(function (p) {
       table[p.id] = 1;
-      var road = roads.some(function (r) { return r.between.indexOf(p.id) >= 0; });
-      var why = !p.earth ? 'it has no real latitude and longitude' : !grounded[p.id] ? 'its ground has not been fetched yet (tools/earth/ground.py)' : !road ? 'no road leads from it yet' : '';
+      var mine = roads.filter(function (r) { return r.between.indexOf(p.id) >= 0; });
+      var walked = mine.some(function (r) { return r.ground && r.ground.length; });
+      var why = !p.earth ? 'it has no real latitude and longitude' : !grounded[p.id] ? 'its ground has not been fetched yet (tools/earth/ground.py)' :
+        !mine.length ? 'no road leads from it yet' : !walked ? 'its road has not been read off the real ground yet, or crosses water (P-51)' : '';
       return { id: p.id, name: p.name, kind: 'place', start: !why, why: why };
     });
     (groundIndex || []).forEach(function (g) {
-      if (!table[g.site]) out.push({ id: g.site, name: g.name, kind: g.kind || 'port', start: false, why: 'the rules do not give it a market and a road yet (P-51)' });
+      if (!table[g.site]) out.push({ id: g.site, name: g.name, kind: g.kind || 'port', start: false, why: 'it has no near neighbour and road yet: add it to data/places.json with `read` (P-51)' });
     });
     return out;
   }

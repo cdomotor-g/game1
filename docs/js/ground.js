@@ -391,7 +391,64 @@
     }
   }
 
-  const api = { read, classify, clear, pack, unpack, stage, paint, splat, washes, bearing, waterBearing, coverIndex, bilinear };
+  /* ---------------------------------------------------------------- roads and places, read */
+
+  /**
+   * A road between two real places, read off the real ground (data/ground.json
+   * roads; Addendum I, P-51 layer 1). `road` is data/earth/roads/<route>.samples.json:
+   * one sampled square per stretch, from the first place to the second. Each is
+   * classified and cleared like a site, and the covers within corridorM of the
+   * line name the stretch through roads.letter. Returns { ground, stretches } with
+   * ground null when a stretch is too wet to walk.
+   */
+  function readRoad(road, spec) {
+    const rd = spec.roads, idx = coverIndex(spec), water = idx.get('water');
+    const R = Math.PI / 180;
+    const dE = (road.to.lon - road.from.lon) * Math.cos(((road.from.lat + road.to.lat) / 2) * R), dN = road.to.lat - road.from.lat;
+    const len = Math.hypot(dE, dN) || 1, ue = dE / len, un = dN / len;
+    const out = [];
+    let ok = true;
+    for (const st of road.stretches) {
+      const g = read(Object.assign({ site: road.route, name: road.route }, st));
+      const { cover } = clear(classify(g, spec), g.cn, spec, idx.get('meadow'));
+      const n = g.cn, cellKm = (g.realRadiusKm * 2) / n, tally = new Map();
+      let all = 0, wet = 0;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const e = (x + 0.5 - n / 2) * cellKm, no = (n / 2 - y - 0.5) * cellKm;
+        if (Math.abs(e * un - no * ue) * 1000 > rd.corridorM || Math.abs(e * ue + no * un) > g.realRadiusKm) continue;
+        const c = cover[y * n + x];
+        all++;
+        if (c === water) { wet++; continue; }
+        const id = spec.covers[c].id;
+        if (rd.letter[id]) tally.set(id, (tally.get(id) || 0) + 1);
+      }
+      let best = null, bc = -1;
+      for (const [id, k] of tally) if (k > bc) { bc = k; best = id; }
+      const share = all ? wet / all : 1, walk = share <= rd.waterMax && best;
+      if (!walk) ok = false;
+      out.push({ lat: st.lat, lon: st.lon, cover: best, letter: walk ? rd.letter[best] : null, water: Math.round(share * 100) / 100 });
+    }
+    return { ground: ok ? out.map((s) => s.letter) : null, stretches: out };
+  }
+
+  /** A place's terrain and waters, read off its cleared covers (data/ground.json placeGround): the plot it clears, then what holds a share round it. */
+  function readPlace(cover, spec) {
+    const pg = spec.placeGround, water = coverIndex(spec).get('water'), share = new Map();
+    let dry = 0, wet = 0;
+    for (let i = 0; i < cover.length; i++) {
+      if (cover[i] === water) { wet++; continue; }
+      const t = spec.covers[cover[i]].terrain;
+      if (!t) continue;
+      dry++; share.set(t, (share.get(t) || 0) + 1);
+    }
+    /* the town clears its own plot to stage.plotCover, so it always stands on that cover's terrain first */
+    const plot = (spec.covers.find((c) => c.id === spec.stage.plotCover) || {}).terrain;
+    const around = [...share].filter(([, k]) => k / (dry || 1) >= pg.terrainShare).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+    const terrain = (plot ? [plot] : []).concat(around.filter((t) => t !== plot));
+    return { terrain, waters: wet / cover.length >= pg.watersShare ? [pg.waters] : [] };
+  }
+
+  const api = { readRoad, readPlace, read, classify, clear, pack, unpack, stage, paint, splat, washes, bearing, waterBearing, coverIndex, bilinear };
   global.Ground = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

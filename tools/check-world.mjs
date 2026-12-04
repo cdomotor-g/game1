@@ -472,5 +472,20 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('no ship is moored that nobody owns', TF.moored(D, T.newTable({ seed: 2, seats: [{ peopleId: 'human', name: 'A', place: 'harbour' }] }), 'harbour').length === 0);
 }
 
+{ // a real place given its town by the rule (P-51 layer 1): Thermo plays, its trader takes the road that was READ to Nafpaktos
+  const route = D.raw.places.routes.find((r) => r.id === 'thermo-nafpaktos');
+  check('the road from Thermo to Nafpaktos was read, not typed', !!(route && route.read && route.ground.length), route ? route.ground.join('') : 'missing');
+  const bots = G.botsFor('thermo', 2, true);
+  check('a computer player at Thermo has one down the road at Nafpaktos', bots.some((b) => b.place === 'nafpaktos'), bots.map((b) => b.place).join(','));
+  const t = T.newTable({ seed: 4, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  const kinds = {};
+  for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) for (let i = 0; i < t.seats.length; i++) B.playDay(T, t, i, (a) => { kinds[a.kind] = (kinds[a.kind] || 0) + 1; });
+  check(`a game started at Thermo plays all ${LENGTH} rounds`, t.phase === 'over' && t.round === LENGTH, `round ${t.round}, ${t.phase}`);
+  const home = t.seats.find((x) => x.place === 'thermo');
+  check('the town at Thermo stands on the ground read off the real ground', JSON.stringify(home.town.terrain) === JSON.stringify(D.raw.places.places.find((p) => p.id === 'thermo').ground.terrain), home.town.terrain.join(','));
+  check('the town at Thermo can sow: it stands on the plot it clears (ground.json stage.plotCover)', home.town.terrain[0] === 'grassland');
+  /* seed 4, as at the Vale above: a trader CAN go and road CAN be laid on a read road, not that it always is */
+  check('a computer player at Thermo sends a trader and lays road on the read road', (kinds.trip || 0) > 0 && (t.roads['thermo-nafpaktos'] || []).some((o) => o !== null), `${kinds.trip || 0} trips, ${kinds.lay || 0} hexes`);
+}
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

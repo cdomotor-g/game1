@@ -73,6 +73,19 @@
     "fallback": "board",
     "$note": "How the built-over is taken out. First a 3 x 3 majority pass (majority: passes) wipes the one-cell lines roads and walls leave. Then every developed cell takes the cover of the NEAREST undeveloped cell that is not water, distance wobbled by `jitter` cells of noise so the grown-over edge is ragged like a real one. A place with no natural cell at all (the middle of a great city) takes the cover its own board hex says - `board` - read off the region board's terrain through `boardCover` below."
   },
+  "roads": {
+    "stretchKm": 4,
+    "corridorM": 300,
+    "waterMax": 0.5,
+    "letter": { "meadow": "G", "dry-grass": "G", "forest": "F", "scrub": "H", "rock": "H", "marsh": "B", "sand": "D", "snow": "T" },
+    "$note": "How a road between two real places is READ, never typed (Addendum I, P-51, layer 1). The straight line between them is cut into stretches of about stretchKm - one hex of road each, the scale of the road between The Vale and Saltmarsh Harbour, about four kilometres a hex - and tools/earth/ground.py samples a square round each stretch. tools/build-ground.mjs classifies it with the rules above, clears what people built, and counts the covers within corridorM of the line: the commonest names the stretch, through `letter`, in travel.json's terrain codes. A stretch more than waterMax water cannot be walked, so the road is not read and neither end is offered as a start. A cover with no letter (water) never names a stretch. The road is written into data/places.json with `read` on it, so it can be told from the one road that was typed."
+  },
+  "placeGround": {
+    "terrainShare": 0.12,
+    "watersShare": 0.04,
+    "waters": "shallow-water",
+    "$note": "A new place's ground (data/places.json `ground`, the terrain and waters its town stands on) is read off its cleared covers the same way: first the terrain of stage.plotCover, because a town clears its own plot to that (the classifier reads dark summer farmland as wood, so without it the Vale itself would read as a town with nothing to sow), then every terrain whose covers hold terrainShare of the dry ground round the place, and `waters` when water holds watersShare of the whole. Deposits cannot be seen from above, so a read ground names none and the town keeps the game's common deposits (Addendum I, P-51)."
+  },
   "boardCover": { "G": "meadow", "F": "forest", "H": "scrub", "M": "rock", "B": "marsh", "T": "snow", "D": "sand", "R": "meadow", "L": "water", "S": "water", "O": "water" },
   "paint": {
     "texelsPerStageMetre": 2.5,

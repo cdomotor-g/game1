@@ -798,6 +798,8 @@ Impact ★★★★☆ · size L (several sessions, 3–8% of a week) · stream 
 
 **Progress** (2026-12-04): the start sheet lists every real place with ground and says why each one is not a start yet, read off the same list as `node tools/start-places.mjs`. A real place cannot become a start by data alone, because nothing says how its road is made: finding R-116 and proposal P-51 (a near neighbour, and a road read off the real ground) wait for a decision.
 
+**Progress** (2026-12-04, later): P-51 is **adopted** as three layers, one per distance: a near neighbour and a road read off the real ground (built), the long road on the Mediterranean board (P-62, proposed) and harbours trading by sea (P-63, proposed). A new place is added with `read` in `data/places.json`; `tools/earth/ground.py` samples its road as well, and `tools/build-ground.mjs` writes the road's letters and the town's terrain back into that file. The first pair is **Thermo** and **Nafpaktos** in western Greece, about 24 km apart over the mountains (road `F F F H G F`), and both are starts. `tools/check-world.mjs` plays a whole game from Thermo. Still to do: the 21 harbours with ground each need a near neighbour before they are starts, and a player's own town (a nearby town named in chat) is added the same way.
+
 ### 8.2 Learn as you go
 
 Impact ★★★★☆ · size S–M (one or two runs, about 1% of a week) · stream **Real Earth** · Sonnet5 / Med · [#83](https://github.com/cdomotor-g/game1/issues/83)

@@ -118,6 +118,15 @@ window.GroundIndex = [
   "cleared": 3.7
  },
  {
+  "site": "nafpaktos",
+  "name": "Nafpaktos",
+  "lat": 38.392,
+  "lon": 21.828,
+  "kind": "place",
+  "from": "places",
+  "cleared": 2.7
+ },
+ {
   "site": "naples",
   "name": "Naples",
   "lat": 40.85,
@@ -161,6 +170,15 @@ window.GroundIndex = [
   "kind": "port",
   "from": "earth-mediterranean",
   "cleared": 50.2
+ },
+ {
+  "site": "thermo",
+  "name": "Thermo",
+  "lat": 38.5713,
+  "lon": 21.6651,
+  "kind": "place",
+  "from": "places",
+  "cleared": 0.7
  },
  {
   "site": "thessaloniki",

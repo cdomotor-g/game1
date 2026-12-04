@@ -1695,7 +1695,8 @@ console.log(`\n${counts}`);
     for (const r of pl.routes) {
       if (r.between.length !== 2 || !r.between.every((x) => ids.has(x))) errors.push(`places: route ${r.id} must join two places that exist`);
       for (const g of r.ground) if (!tv.terrainCodes.includes(g)) errors.push(`places: route ${r.id} has ground "${g}", which is not a terrain code in travel.json`);
-      if (!r.ground.length) errors.push(`places: route ${r.id} has no ground to cross, so no journey would take any time`);
+      if (!r.ground.length && r.read) warnings.push(`places: road ${r.id} is read off the real ground and has not been read yet - python3 tools/earth/ground.py ${r.between.join(' ')}, then node tools/build-ground.mjs (P-51); neither end is offered as a start until it is`);
+      else if (!r.ground.length) errors.push(`places: route ${r.id} has no ground to cross, so no journey would take any time`);
     }
     for (const p of pl.places) if (!pl.routes.some((r) => r.between.includes(p.id)) && pl.places.length > 1) errors.push(`places: ${p.id} is joined to nothing`);
     /* A place's ground is terrain.json's terrains and waters and deposits.json's deposits, by id. */
@@ -1707,7 +1708,8 @@ console.log(`\n${counts}`);
       for (const x of p.ground.terrain ?? []) if (!terIds.has(x)) errors.push(`places: ${p.id} stands on terrain "${x}", which terrain.json does not have`);
       for (const x of p.ground.waters ?? []) if (!terIds.has(x)) errors.push(`places: ${p.id} has water "${x}", which terrain.json does not have`);
       for (const x of p.ground.deposits ?? []) if (!depIds.has(x)) errors.push(`places: ${p.id} has deposit "${x}", which deposits.json does not have`);
-      if (!(p.ground.terrain ?? []).length) errors.push(`places: ${p.id} gives a ground with no terrain, so its town could do nothing`);
+      if (!(p.ground.terrain ?? []).length && p.read) warnings.push(`places: ${p.id}'s ground is read off the real ground and has not been read yet (P-51)`);
+      else if (!(p.ground.terrain ?? []).length) errors.push(`places: ${p.id} gives a ground with no terrain, so its town could do nothing`);
     }
   }
   if (ck && !(Number.isFinite(ck.dayMinutes) && ck.dayMinutes > 0)) errors.push('clock: dayMinutes must be a positive number');

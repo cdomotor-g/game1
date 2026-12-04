@@ -4,6 +4,13 @@
     python3 tools/earth/ground.py            # every site that has no samples yet
     python3 tools/earth/ground.py --all      # every site, again
     python3 tools/earth/ground.py vale rome  # just these
+    python3 tools/earth/ground.py --roads    # also every road marked as read, again
+
+A road (a route in data/places.json that carries `read`) is sampled as
+well: its line between its two places is cut into stretches of
+data/ground.json roads.stretchKm, and each stretch is sampled like a small site,
+centred on its middle, into data/earth/roads/<route>.samples.json. A road is
+fetched with its places, or alone with --roads; tools/build-ground.mjs reads it.
 
 A person runs this, like fetch-earth.mjs and relief.py: it is the one step that
 needs the network, and CI never runs it. It writes
@@ -26,6 +33,7 @@ from PIL import Image
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(DATA, 'earth', 'ground')
+ROADS = os.path.join(DATA, 'earth', 'roads')
 
 
 def read(p):
@@ -107,6 +115,57 @@ def rgb(im):
     return np.asarray(im.convert('RGB'), dtype=np.float64)
 
 
+def km_between(a, b):
+    r = math.radians
+    x = math.sin(r(b['lat'] - a['lat']) / 2) ** 2 + math.cos(r(a['lat'])) * math.cos(r(b['lat'])) * math.sin(r(b['lon'] - a['lon']) / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(x))
+
+
+def roads():
+    """Every route whose ground is read, with its two ends' latitude and longitude."""
+    pl = read(os.path.join(DATA, 'places.json'))
+    at = {p['id']: p.get('earth') for p in pl['places']}
+    out = []
+    for r in pl.get('routes', []):
+        if r.get('read') and all(at.get(x) for x in r['between']):
+            out.append({'id': r['id'], 'between': r['between'], 'a': at[r['between'][0]], 'b': at[r['between'][1]]})
+    return out
+
+
+def sample_road(road, spec):
+    """The road's line cut into stretches; each sampled square, a stretch on a side, round its middle."""
+    rd = spec['roads']
+    km = km_between(road['a'], road['b'])
+    n = max(1, round(km / rd['stretchKm']))
+    ext = spec['extent']
+    cell_km = ext['realRadiusKm'] * 2 / ext['coverCells']
+    hcell_km = ext['realRadiusKm'] * 2 / ext['heightCells']
+    half = km / n / 2
+    stretches = []
+    for k in range(n):
+        f = (k + 0.5) / n
+        mid = {'lat': road['a']['lat'] + (road['b']['lat'] - road['a']['lat']) * f, 'lon': road['a']['lon'] + (road['b']['lon'] - road['a']['lon']) * f}
+        cn, hn = max(8, round(half * 2 / cell_km)), max(6, round(half * 2 / hcell_km))
+        hl, hg = grid(mid, hn, half)
+        h = sampler(spec['sources']['elevation'], hl, hg, terrarium)[..., 0]
+        cl, cg = grid(mid, cn, half)
+        c = sampler(spec['sources']['imagery'], cl, cg, rgb)
+        halves = np.clip(np.round(h * 2), -32768, 32767).astype('<i2')
+        colour = np.clip(np.round(c), 0, 255).astype(np.uint8)
+        stretches.append({
+            'lat': round(mid['lat'], 5), 'lon': round(mid['lon'], 5), 'realRadiusKm': round(half, 4),
+            'height': {'cells': hn, 'unit': 'half-metre', 'type': 'int16le', 'order': 'rows north to south', 'data': base64.b64encode(halves.tobytes()).decode()},
+            'imagery': {'cells': cn, 'type': 'rgb8', 'order': 'rows north to south', 'data': base64.b64encode(colour.tobytes()).decode()},
+        })
+    return {
+        '$generated': 'by tools/earth/ground.py - real samples along a road, never edited; read them with data/ground.json roads',
+        'route': road['id'], 'between': road['between'], 'from': road['a'], 'to': road['b'], 'km': round(km, 2),
+        'stretches': stretches,
+        'credits': [spec['sources']['elevation']['credit'], spec['sources']['imagery']['credit']],
+        'fetched': time.strftime('%Y-%m-%d'),
+    }
+
+
 def grid(site, n, radius_km):
     """Rows north to south, columns west to east, cell centres, in degrees."""
     k = (np.arange(n) + 0.5) / n * 2 - 1
@@ -154,6 +213,17 @@ def main(argv):
             f.write('\n')
         print(f"{s['id']:14s} {s['lat']:8.3f} {s['lon']:8.3f}  {os.path.getsize(path) // 1024} KB")
     print(f"{len(every)} sites; samples in {os.path.relpath(OUT, ROOT)}")
+    os.makedirs(ROADS, exist_ok=True)
+    for r in roads():
+        path = os.path.join(ROADS, f"{r['id']}.samples.json")
+        wanted = '--roads' in argv or (names and any(x in names for x in r['between'])) or (not names and not os.path.exists(path))
+        if not wanted:
+            continue
+        out = sample_road(r, spec)
+        with open(path, 'w', encoding='utf8') as f:
+            json.dump(out, f, separators=(',', ':'))
+            f.write('\n')
+        print(f"road {r['id']:20s} {out['km']:6.1f} km in {len(out['stretches'])} stretches  {os.path.getsize(path) // 1024} KB")
 
 
 if __name__ == '__main__':

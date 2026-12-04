@@ -25219,7 +25219,7 @@ window.GAME_DATA = {
     }
   },
   "places": {
-    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start. A place MAY carry `earth` - the real latitude and longitude it stands on, which is where the 3D world reads its hills and its ground (data/ground.json) and which way its road leaves - and `rank`, the size of the printed settlement it is when no player claims it at the start (data/ports.json start.buildingsByRank). The Vale stands in the Achelous plain below Agrinio and Saltmarsh Harbour on the Messolonghi lagoon, which really is meadow and salt marsh with salt pans.",
+    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start. A place MAY carry `earth` - the real latitude and longitude it stands on, which is where the 3D world reads its hills and its ground (data/ground.json) and which way its road leaves - and `rank`, the size of the printed settlement it is when no player claims it at the start (data/ports.json start.buildingsByRank). The Vale stands in the Achelous plain below Agrinio and Saltmarsh Harbour on the Messolonghi lagoon, which really is meadow and salt marsh with salt pans. A place or route that carries `read` is a real place given its town by the rule (Addendum I, P-51 layer 1): its `ground` - a place's terrain and waters, a road's letters - is READ off the real ground by tools/build-ground.mjs from data/ground.json roads and placeGround, and written here; never type it. A read place names no deposits, which cannot be seen from above, so its town keeps the common ones.",
     "version": "0.1.0",
     "places": [
       {
@@ -25254,6 +25254,48 @@ window.GAME_DATA = {
             "salt-dome"
           ]
         }
+      },
+      {
+        "id": "thermo",
+        "name": "Thermo",
+        "rank": "village",
+        "earth": {
+          "lat": 38.5713,
+          "lon": 21.6651
+        },
+        "read": "tools/build-ground.mjs",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "forest",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        },
+        "note": "On the hills above the east end of Lake Trichonida, where the Aetolians met every year at the sanctuary of Apollo. The first real place given a road by the rule rather than by hand (P-51)."
+      },
+      {
+        "id": "nafpaktos",
+        "name": "Nafpaktos",
+        "rank": "town",
+        "earth": {
+          "lat": 38.392,
+          "lon": 21.828
+        },
+        "read": "tools/build-ground.mjs",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        },
+        "note": "A walled harbour on the narrows of the Gulf of Corinth, off which the galleys fought at Lepanto in 1571. Thermo's near neighbour, over the mountains to the south."
       }
     ],
     "routes": [
@@ -25272,6 +25314,23 @@ window.GAME_DATA = {
           "G"
         ],
         "note": "Six hexes: two of meadow, a wood, meadow, a rise, meadow into the harbour."
+      },
+      {
+        "id": "thermo-nafpaktos",
+        "between": [
+          "thermo",
+          "nafpaktos"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "F",
+          "F",
+          "F",
+          "H",
+          "G",
+          "F"
+        ],
+        "note": "Read off the real ground, never typed: the straight line over the mountains cut into stretches, each named by the cover most of it crosses."
       }
     ]
   },
@@ -25589,6 +25648,28 @@ window.GAME_DATA = {
       "jitter": 0.6,
       "fallback": "board",
       "$note": "How the built-over is taken out. First a 3 x 3 majority pass (majority: passes) wipes the one-cell lines roads and walls leave. Then every developed cell takes the cover of the NEAREST undeveloped cell that is not water, distance wobbled by `jitter` cells of noise so the grown-over edge is ragged like a real one. A place with no natural cell at all (the middle of a great city) takes the cover its own board hex says - `board` - read off the region board's terrain through `boardCover` below."
+    },
+    "roads": {
+      "stretchKm": 4,
+      "corridorM": 300,
+      "waterMax": 0.5,
+      "letter": {
+        "meadow": "G",
+        "dry-grass": "G",
+        "forest": "F",
+        "scrub": "H",
+        "rock": "H",
+        "marsh": "B",
+        "sand": "D",
+        "snow": "T"
+      },
+      "$note": "How a road between two real places is READ, never typed (Addendum I, P-51, layer 1). The straight line between them is cut into stretches of about stretchKm - one hex of road each, the scale of the road between The Vale and Saltmarsh Harbour, about four kilometres a hex - and tools/earth/ground.py samples a square round each stretch. tools/build-ground.mjs classifies it with the rules above, clears what people built, and counts the covers within corridorM of the line: the commonest names the stretch, through `letter`, in travel.json's terrain codes. A stretch more than waterMax water cannot be walked, so the road is not read and neither end is offered as a start. A cover with no letter (water) never names a stretch. The road is written into data/places.json with `read` on it, so it can be told from the one road that was typed."
+    },
+    "placeGround": {
+      "terrainShare": 0.12,
+      "watersShare": 0.04,
+      "waters": "shallow-water",
+      "$note": "A new place's ground (data/places.json `ground`, the terrain and waters its town stands on) is read off its cleared covers the same way: first the terrain of stage.plotCover, because a town clears its own plot to that (the classifier reads dark summer farmland as wood, so without it the Vale itself would read as a town with nothing to sow), then every terrain whose covers hold terrainShare of the dry ground round the place, and `waters` when water holds watersShare of the whole. Deposits cannot be seen from above, so a read ground names none and the town keeps the game's common deposits (Addendum I, P-51)."
     },
     "boardCover": {
       "G": "meadow",
