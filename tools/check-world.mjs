@@ -130,5 +130,28 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   }
   check('far off, every surface averages to within 24/255 of its own wash', far.length === 0, far.join(', '));
 }
+{ // the ground's surfaces, and the road's track: each draws, and far off is still the wash it is laid over
+  const g = D.raw.ground, terrains = D.raw.terrain.terrains, road = D.raw.components.world.road;
+  for (const f of ['docs/js/ground.js']) new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, f), 'utf8')} }`).call(shim, shim, undefined);
+  const wash = shim.Ground.washes(g, terrains), hex = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const laid = g.covers.map((c, k) => [c, k]).filter(([c]) => c.surface);
+  check('every cover but the built-over has a surface underfoot', g.covers.every((c) => c.developed || c.surface), g.covers.filter((c) => !c.developed && !c.surface).map((c) => c.id).join(', '));
+  check('every ground surface, and the road\'s, names a pattern surfaces.js draws', [...laid.map(([c]) => c.surface), road.surface].every((s) => S.PATTERNS.includes(s.pattern)));
+  check('every detail level of the world says how many times the ground lays its surfaces', Object.keys(D.raw.components.buildingModel.detail.levels).every((l) => Number.isInteger(g.detail.levels[l])));
+  const far = [];
+  const away = (s, w, name) => {
+    const out = S.draw(s, w, 64, { hatch: false }), sum = [0, 0, 0];
+    for (let i = 0; i < out.colour.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += out.colour[i + k];
+    const want = [1, 3, 5].map((i) => parseInt(w.slice(i, i + 2), 16)), got = sum.map((x) => x / (out.colour.length / 4));
+    const off = Math.max(...got.map((v, k) => Math.abs(v - want[k])));
+    if (off > 24) far.push(`${name} ${Math.round(off)}`);
+  };
+  for (const [c, k] of laid) away(c.surface, hex(wash[k]), c.id);
+  away({ ...road.surface, tileM: road.width * road.surface.spread }, road.colour, 'road');
+  check('far off, every ground surface averages to within 24/255 of the cover it lies on', far.length === 0, far.join(', '));
+  const sg = { spec: g, covers: g.covers, half: 10, ground: { cn: 8 }, coverAt: (x) => (x < 0 ? 3 : 6) };
+  const sp = shim.Ground.splat(sg, 16), row = 8 * 16, share = (i, k) => sp.layers[k >> 2][(row + i) * 4 + (k & 3)];
+  check('the splat gives each texel its covers\' shares, all of one at either end and a blend between', share(0, 3) === 255 && share(15, 6) === 255 && share(7, 3) > 0 && share(8, 6) > 0, `${share(0, 3)} ${share(15, 6)} ${share(7, 3)} ${share(8, 6)}`);
+}
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

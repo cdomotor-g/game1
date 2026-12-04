@@ -20767,8 +20767,19 @@ window.GAME_DATA = {
       },
       "road": {
         "width": 3,
-        "colour": "#D9CBAF",
-        "$note": "paper.foxing in docs/art/palette.json: a track worn pale."
+        "colour": "#A89366",
+        "surface": {
+          "pattern": "track",
+          "spread": 1.5,
+          "ruts": [
+            0.34,
+            0.66
+          ],
+          "rutWidth": 0.06,
+          "edge": 0.16,
+          "fadeEnds": 1.5
+        },
+        "$note": "A cart track of packed earth: the hills wash (data/terrain.json) a shade lighter, where it used to be paper.foxing, a flat pale strip that read as a painted line. Its surface is docs/js/surfaces.js `track` - two wheel ruts at `ruts` (fractions across the strip), a grass spine between them, stones trodden in - laid on a strip `spread` times the road's width, whose outer `edge` frays into the ground under it and whose two ends fade into it over `fadeEnds` of the strip's width. The repeat is the strip's own width along the road, so a texel is square."
       },
       "stall": {
         "edge": 0.86,
@@ -23075,7 +23086,11 @@ window.GAME_DATA = {
         "terrain": "shallow-water",
         "tone": 0,
         "grain": 0,
-        "mark": "none"
+        "mark": "none",
+        "surface": {
+          "pattern": "ripples",
+          "tileM": 3
+        }
       },
       {
         "id": "marsh",
@@ -23083,7 +23098,12 @@ window.GAME_DATA = {
         "terrain": "marsh",
         "tone": 0.05,
         "grain": 0.35,
-        "mark": "reeds"
+        "mark": "reeds",
+        "surface": {
+          "pattern": "reeds",
+          "tileM": 4,
+          "course": 0.22
+        }
       },
       {
         "id": "sand",
@@ -23091,7 +23111,12 @@ window.GAME_DATA = {
         "terrain": "desert",
         "tone": 0.08,
         "grain": 0.25,
-        "mark": "ripples"
+        "mark": "ripples",
+        "surface": {
+          "pattern": "dunes",
+          "tileM": 4,
+          "course": 0.12
+        }
       },
       {
         "id": "meadow",
@@ -23099,7 +23124,14 @@ window.GAME_DATA = {
         "terrain": "grassland",
         "tone": 0,
         "grain": 0.3,
-        "mark": "tufts"
+        "mark": "tufts",
+        "surface": {
+          "pattern": "grass",
+          "tileM": 4,
+          "course": 0.16,
+          "cover": 1,
+          "dry": 0.06
+        }
       },
       {
         "id": "dry-grass",
@@ -23108,7 +23140,15 @@ window.GAME_DATA = {
         "tone": 0.28,
         "toward": "desert",
         "grain": 0.3,
-        "mark": "tufts"
+        "mark": "tufts",
+        "surface": {
+          "pattern": "grass",
+          "tileM": 4,
+          "course": 0.15,
+          "cover": 0.75,
+          "dry": 0.5,
+          "blade": 0.1
+        }
       },
       {
         "id": "scrub",
@@ -23117,7 +23157,15 @@ window.GAME_DATA = {
         "tone": -0.1,
         "toward": "forest",
         "grain": 0.45,
-        "mark": "bushes"
+        "mark": "bushes",
+        "surface": {
+          "pattern": "grass",
+          "tileM": 4,
+          "course": 0.14,
+          "cover": 0.45,
+          "dry": 0.25,
+          "blade": 0.08
+        }
       },
       {
         "id": "forest",
@@ -23125,7 +23173,12 @@ window.GAME_DATA = {
         "terrain": "forest",
         "tone": 0,
         "grain": 0.55,
-        "mark": "canopy"
+        "mark": "canopy",
+        "surface": {
+          "pattern": "litter",
+          "tileM": 4,
+          "course": 0.14
+        }
       },
       {
         "id": "rock",
@@ -23134,7 +23187,12 @@ window.GAME_DATA = {
         "tone": 0.12,
         "toward": "hills",
         "grain": 0.4,
-        "mark": "strata"
+        "mark": "strata",
+        "surface": {
+          "pattern": "scree",
+          "tileM": 4,
+          "course": 0.35
+        }
       },
       {
         "id": "snow",
@@ -23142,7 +23200,12 @@ window.GAME_DATA = {
         "terrain": "tundra",
         "tone": 0.35,
         "grain": 0.1,
-        "mark": "none"
+        "mark": "none",
+        "surface": {
+          "pattern": "drift",
+          "tileM": 6,
+          "course": 1.2
+        }
       },
       {
         "id": "built",
@@ -23151,7 +23214,7 @@ window.GAME_DATA = {
         "$note": "Towns, roads, quarries, glasshouses: anything people made. Never painted - every built cell is grown over by the nearest natural cover (clearing below)."
       }
     ],
-    "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js.",
+    "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js. `surface` is what lies UNDERFOOT, at its true size in stage metres, the way a building material's surface is (components.json buildingModel.surfaces): a pattern from the closed list docs/js/surfaces.js draws, tileM metres a repeat, `course` the size of one blade, leaf, ripple or stone, and for grass `cover` (how much of the ground is grass), `dry` (how much of the grass has gone to straw) and `blade` (a blade's width at the root, in courses). It is drawn in the cover's own wash and averages back to it, so up close it is grass and from the hill opposite it is the painting.",
     "classify": {
       "$comment": "Read top to bottom; the first rule that holds names the cover. Brightness is (r+g+b)/3, green is g minus the larger of r and b, warm is r minus b, cool is b minus r, blue is b minus the larger of r and g, grey is the spread between the largest and smallest channel, slope is in degrees off the real heights, height in real metres, texture the standard deviation of brightness over a 3 x 3 cell neighbourhood.",
       "rules": [
@@ -23312,6 +23375,37 @@ window.GAME_DATA = {
       "poolEdge": 0.1,
       "paper": 0.06,
       "$note": "How the page paints the covers. The texture is as many texels as the ground is stage metres times texelsPerStageMetre, up to maxSize a side. Cell edges are warped by edgeWarp cells of noise so nothing reads as a pixel; a cover's edge darkens by poolEdge, the way a watercolour wash pools where it stops; and the whole ground takes `paper` of the tallow page's grain."
+    },
+    "detail": {
+      "levels": {
+        "low": 0,
+        "normal": 1,
+        "high": 2
+      },
+      "splatPerStageMetre": 0.9,
+      "splatMax": 640,
+      "fade": [
+        45,
+        140
+      ],
+      "strength": 1,
+      "secondScale": 1.7,
+      "secondWeight": 0.35,
+      "secondTurnDeg": 37,
+      "$note": "The covers' surfaces laid over the painting on screen. The painting is a few texels a metre, which is the country seen from a hill and a smear underfoot; the surfaces are the close-up. Which cover lies where is a SPLAT, splatPerStageMetre texels a stage metre (up to splatMax a side), each texel the share of every cover painted under it, so one surface gives way to the next over a metre or two instead of at a ruled line. They are full strength nearer than fade[0] stage metres and gone past fade[1], where the painting's own grain takes over. `levels` follows the world's detail level (components.json buildingModel.detail): 0 lays no surface, 1 lays each once, 2 lays it twice, the second time secondScale times larger, turned secondTurnDeg and counting secondWeight of the whole, so the repeat cannot be seen across a meadow. A screen without WebGL2 lays none."
+    },
+    "slopeHatch": {
+      "fromDeg": 20,
+      "fullDeg": 42,
+      "spacing": 0.9,
+      "width": 0.1,
+      "strength": 0.4,
+      "light": [
+        -0.5,
+        0.7,
+        -0.5
+      ],
+      "$note": "Where the ground is steep the pen hatches it, as on every plate: 45-degree lines spacing stage metres apart, width of that spacing thick, from nothing at fromDeg of slope to full at fullDeg, and twice as strong on a face turned away from `light` (the plates' light, from above and to the upper left, a direction not a sun) as on one turned to it. The lines fade as they grow too fine to draw, so far slopes go grey, not to moire."
     }
   },
   "tutorial": {

@@ -33,18 +33,18 @@
     "$note": "How real ground becomes the stage. The stage hex is data/components.json world.hexRadius metres and stands for a town's ground, not for 42 real metres, so the land is shrunk twelve times and its heights by the same over verticalExaggeration - enough that a hill reads as a hill from inside the town. A town LEVELS its plot: inside plotRadius hex radii of a town's middle the ground is the height at the middle, blending back into the real slope over plotBlend radii, and never lower than plotMinAboveSea above the water; and it CLEARS it - wood, scrub and rock inside the plot are painted as plotCover, the ground a town stands on. The stage is turned so the road leaves towards the real place at the other end of its route."
   },
   "covers": [
-    { "id": "water", "name": "Water", "terrain": "shallow-water", "tone": 0, "grain": 0, "mark": "none" },
-    { "id": "marsh", "name": "Marsh", "terrain": "marsh", "tone": 0.05, "grain": 0.35, "mark": "reeds" },
-    { "id": "sand", "name": "Sand and shingle", "terrain": "desert", "tone": 0.08, "grain": 0.25, "mark": "ripples" },
-    { "id": "meadow", "name": "Meadow", "terrain": "grassland", "tone": 0, "grain": 0.3, "mark": "tufts" },
-    { "id": "dry-grass", "name": "Dry grass", "terrain": "grassland", "tone": 0.28, "toward": "desert", "grain": 0.3, "mark": "tufts" },
-    { "id": "scrub", "name": "Scrub", "terrain": "hills", "tone": -0.1, "toward": "forest", "grain": 0.45, "mark": "bushes" },
-    { "id": "forest", "name": "Forest", "terrain": "forest", "tone": 0, "grain": 0.55, "mark": "canopy" },
-    { "id": "rock", "name": "Bare rock", "terrain": "mountain", "tone": 0.12, "toward": "hills", "grain": 0.4, "mark": "strata" },
-    { "id": "snow", "name": "Snow", "terrain": "tundra", "tone": 0.35, "grain": 0.1, "mark": "none" },
+    { "id": "water", "name": "Water", "terrain": "shallow-water", "tone": 0, "grain": 0, "mark": "none", "surface": { "pattern": "ripples", "tileM": 3 } },
+    { "id": "marsh", "name": "Marsh", "terrain": "marsh", "tone": 0.05, "grain": 0.35, "mark": "reeds", "surface": { "pattern": "reeds", "tileM": 4, "course": 0.22 } },
+    { "id": "sand", "name": "Sand and shingle", "terrain": "desert", "tone": 0.08, "grain": 0.25, "mark": "ripples", "surface": { "pattern": "dunes", "tileM": 4, "course": 0.12 } },
+    { "id": "meadow", "name": "Meadow", "terrain": "grassland", "tone": 0, "grain": 0.3, "mark": "tufts", "surface": { "pattern": "grass", "tileM": 4, "course": 0.16, "cover": 1, "dry": 0.06 } },
+    { "id": "dry-grass", "name": "Dry grass", "terrain": "grassland", "tone": 0.28, "toward": "desert", "grain": 0.3, "mark": "tufts", "surface": { "pattern": "grass", "tileM": 4, "course": 0.15, "cover": 0.75, "dry": 0.5, "blade": 0.1 } },
+    { "id": "scrub", "name": "Scrub", "terrain": "hills", "tone": -0.1, "toward": "forest", "grain": 0.45, "mark": "bushes", "surface": { "pattern": "grass", "tileM": 4, "course": 0.14, "cover": 0.45, "dry": 0.25, "blade": 0.08 } },
+    { "id": "forest", "name": "Forest", "terrain": "forest", "tone": 0, "grain": 0.55, "mark": "canopy", "surface": { "pattern": "litter", "tileM": 4, "course": 0.14 } },
+    { "id": "rock", "name": "Bare rock", "terrain": "mountain", "tone": 0.12, "toward": "hills", "grain": 0.4, "mark": "strata", "surface": { "pattern": "scree", "tileM": 4, "course": 0.35 } },
+    { "id": "snow", "name": "Snow", "terrain": "tundra", "tone": 0.35, "grain": 0.1, "mark": "none", "surface": { "pattern": "drift", "tileM": 6, "course": 1.2 } },
     { "id": "built", "name": "Built over", "developed": true, "$note": "Towns, roads, quarries, glasshouses: anything people made. Never painted - every built cell is grown over by the nearest natural cover (clearing below)." }
   ],
-  "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js.",
+  "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js. `surface` is what lies UNDERFOOT, at its true size in stage metres, the way a building material's surface is (components.json buildingModel.surfaces): a pattern from the closed list docs/js/surfaces.js draws, tileM metres a repeat, `course` the size of one blade, leaf, ripple or stone, and for grass `cover` (how much of the ground is grass), `dry` (how much of the grass has gone to straw) and `blade` (a blade's width at the root, in courses). It is drawn in the cover's own wash and averages back to it, so up close it is grass and from the hill opposite it is the painting.",
   "classify": {
     "$comment": "Read top to bottom; the first rule that holds names the cover. Brightness is (r+g+b)/3, green is g minus the larger of r and b, warm is r minus b, cool is b minus r, blue is b minus the larger of r and g, grey is the spread between the largest and smallest channel, slope is in degrees off the real heights, height in real metres, texture the standard deviation of brightness over a 3 x 3 cell neighbourhood.",
     "rules": [
@@ -81,5 +81,25 @@
     "poolEdge": 0.1,
     "paper": 0.06,
     "$note": "How the page paints the covers. The texture is as many texels as the ground is stage metres times texelsPerStageMetre, up to maxSize a side. Cell edges are warped by edgeWarp cells of noise so nothing reads as a pixel; a cover's edge darkens by poolEdge, the way a watercolour wash pools where it stops; and the whole ground takes `paper` of the tallow page's grain."
+  },
+  "detail": {
+    "levels": { "low": 0, "normal": 1, "high": 2 },
+    "splatPerStageMetre": 0.9,
+    "splatMax": 640,
+    "fade": [45, 140],
+    "strength": 1,
+    "secondScale": 1.7,
+    "secondWeight": 0.35,
+    "secondTurnDeg": 37,
+    "$note": "The covers' surfaces laid over the painting on screen. The painting is a few texels a metre, which is the country seen from a hill and a smear underfoot; the surfaces are the close-up. Which cover lies where is a SPLAT, splatPerStageMetre texels a stage metre (up to splatMax a side), each texel the share of every cover painted under it, so one surface gives way to the next over a metre or two instead of at a ruled line. They are full strength nearer than fade[0] stage metres and gone past fade[1], where the painting's own grain takes over. `levels` follows the world's detail level (components.json buildingModel.detail): 0 lays no surface, 1 lays each once, 2 lays it twice, the second time secondScale times larger, turned secondTurnDeg and counting secondWeight of the whole, so the repeat cannot be seen across a meadow. A screen without WebGL2 lays none."
+  },
+  "slopeHatch": {
+    "fromDeg": 20,
+    "fullDeg": 42,
+    "spacing": 0.9,
+    "width": 0.1,
+    "strength": 0.4,
+    "light": [-0.5, 0.7, -0.5],
+    "$note": "Where the ground is steep the pen hatches it, as on every plate: 45-degree lines spacing stage metres apart, width of that spacing thick, from nothing at fromDeg of slope to full at fullDeg, and twice as strong on a face turned away from `light` (the plates' light, from above and to the upper left, a direction not a sun) as on one turned to it. The lines fade as they grow too fine to draw, so far slopes go grey, not to moire."
   }
 }

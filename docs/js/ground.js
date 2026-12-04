@@ -14,6 +14,8 @@
  *                            turned so the road leaves towards o.bearing, with
  *                            o.plots levelled flat
  *   paint(stage, size, ...)  an RGBA texture of the covers, painted, not photographed
+ *   splat(stage, n)          which cover lies where, as shares, for the page to
+ *                            lay each cover's close-up surface (docs/js/surfaces.js)
  */
 (function (global) {
   'use strict';
@@ -272,7 +274,7 @@
       const z = -sg.half + ((j + 0.5) / size) * 2 * sg.half;
       for (let i = 0; i < size; i++) {
         const x = -sg.half + ((i + 0.5) / size) * 2 * sg.half;
-        const wx = x + (vnoise(x * 0.09, z * 0.09) - 0.5) * 2 * warp + (vnoise(x * 0.55, z * 0.55) - 0.5) * cellStage * 1.3, wz = z + (vnoise(x * 0.09 + 31, z * 0.09 + 7) - 0.5) * 2 * warp + (vnoise(x * 0.55 + 13, z * 0.55 + 71) - 0.5) * cellStage * 1.3;
+        const [wx, wz] = warped(x, z, warp, cellStage);
         const c = sg.coverAt(wx, wz);
         let [r, g, b] = wash[c];
         /* the wash's own unevenness, a big soft bloom and a finer grain */
@@ -291,6 +293,46 @@
       }
     }
     return out;
+  }
+
+  /** A point moved by the noise that ragged-edges every cover: paint and splat move it the same way, so they agree where a cover stops. */
+  function warped(x, z, warp, cellStage) {
+    return [
+      x + (vnoise(x * 0.09, z * 0.09) - 0.5) * 2 * warp + (vnoise(x * 0.55, z * 0.55) - 0.5) * cellStage * 1.3,
+      z + (vnoise(x * 0.09 + 31, z * 0.09 + 7) - 0.5) * 2 * warp + (vnoise(x * 0.55 + 13, z * 0.55 + 71) - 0.5) * cellStage * 1.3,
+    ];
+  }
+
+  /**
+   * The SPLAT: which cover lies where, as shares. An n x n grid over the same
+   * square paint() covers (row 0 the far edge, -z), each texel holding the
+   * share of every cover under it - the cover at its middle, softened by
+   * one pass of a 3 x 3 blur - so one surface gives way to the next over a
+   * texel or two. Shares are bytes, four covers to an RGBA layer, cover k in
+   * layer k >> 2, channel k & 3. Returns { n, layers: [Uint8Array n*n*4] }.
+   */
+  function splat(sg, n) {
+    const spec = sg.spec, K = sg.covers.length, L = Math.ceil(K / 4);
+    const cellStage = (2 * sg.half) / sg.ground.cn, warp = spec.paint.edgeWarp * cellStage, step = (2 * sg.half) / n;
+    const share = new Float32Array(n * n * K);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const [wx, wz] = warped(-sg.half + (i + 0.5) * step, -sg.half + (j + 0.5) * step, warp, cellStage);
+      share[(j * n + i) * K + sg.coverAt(wx, wz)] = 1;
+    }
+    const layers = Array.from({ length: L }, () => new Uint8Array(n * n * 4));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      for (let k = 0; k < K; k++) {
+        let sum = 0, w = 0;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          const jj = j + dj, ii = i + di;
+          if (jj < 0 || ii < 0 || jj >= n || ii >= n) continue;
+          const f = di === 0 && dj === 0 ? 4 : di === 0 || dj === 0 ? 2 : 1;
+          sum += share[(jj * n + ii) * K + k] * f; w += f;
+        }
+        layers[k >> 2][(j * n + i) * 4 + (k & 3)] = Math.round((sum / w) * 255);
+      }
+    }
+    return { n, layers };
   }
 
   /** How much soot a mark puts at (x, z): 0 none, up to about a third. */
@@ -333,7 +375,7 @@
     }
   }
 
-  const api = { read, classify, clear, pack, unpack, stage, paint, washes, bearing, waterBearing, coverIndex, bilinear };
+  const api = { read, classify, clear, pack, unpack, stage, paint, splat, washes, bearing, waterBearing, coverIndex, bilinear };
   global.Ground = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

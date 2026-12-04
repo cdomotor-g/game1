@@ -214,6 +214,47 @@
     if (!spec || !global.Surfaces) return;
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(global.Surfaces.uvs(list, spec.tileM, global.Surfaces.offsetOf(id)), 2));
   }
+  /*
+   * THE GROUND'S SURFACES. Every cover's close-up (data/ground.json
+   * covers[].surface) drawn at the detail level's size into one array texture,
+   * a layer a cover, stored as each texel's change from the cover's own wash
+   * (half a byte is no change), so laid over the painting it adds grass and
+   * stones without moving the painting's colour. The road's track is drawn the
+   * same way, in its own wash and with its frayed edge. Made once a size.
+   */
+  const groundTex = new Map();
+  function groundSurfaces(px) {
+    const key = `ground|${px}`;
+    if (groundTex.has(key)) return groundTex.get(key);
+    const spec = D.raw.ground, terrains = D.raw.terrain.terrains, wash = global.Ground.washes(spec, terrains), K = spec.covers.length;
+    const data = new Uint8Array(px * px * 4 * K).fill(128);
+    const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    spec.covers.forEach((cv, k) => {
+      if (!cv.surface) return;
+      const hex = '#' + wash[k].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+      const out = global.Surfaces.draw(cv.surface, hex, px, { soot: W().sky.night, seed: k * 13, hatch: false });
+      const base = wash[k].map(lin), o = k * px * px * 4;
+      for (let i = 0; i < px * px; i++) for (let c = 0; c < 3; c++) data[o + i * 4 + c] = Math.max(0, Math.min(255, Math.round((lin(out.colour[i * 4 + c]) / Math.max(0.002, base[c])) * 127.5)));
+    });
+    const t = new THREE.DataArrayTexture(data, px, px, K);
+    t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    t.anisotropy = levelNow().anisotropy; t.needsUpdate = true;
+    groundTex.set(key, t);
+    return t;
+  }
+  /** The road's track, in its own wash, frayed at the edges: one repeat is the strip's width along it. */
+  function roadSurface(surface, colour, wide) {
+    const px = levelNow().px, key = `road|${px}|${colour}|${wide}`;
+    if (groundTex.has(key)) return groundTex.get(key);
+    const out = global.Surfaces.draw({ ...surface, tileM: wide }, colour, px, { soot: W().sky.night, hatch: false });
+    const t = new THREE.DataTexture(out.colour, px, px, THREE.RGBAFormat);
+    t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    t.anisotropy = levelNow().anisotropy; t.needsUpdate = true;
+    groundTex.set(key, t);
+    return t;
+  }
+
   /**
    * Move to a detail level: drop the textures of the old one (their memory goes
    * back to the card) and re-dress every material, drawing the new ones between
@@ -448,7 +489,7 @@
     }
     const groundMeshes = new Map();
     function groundMesh() {
-      const key = `${at}|${ground.bearing}|${besideYou().length}`;
+      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}`;
       if (groundMeshes.has(key)) return groundMeshes.get(key);
       const half = ground.half, segs = 192;
       const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
@@ -470,9 +511,84 @@
       const rep = (half * 2) / 6, uv2 = new Float32Array(uv.count * 2);
       for (let i = 0; i < uv.count; i++) { uv2[i * 2] = uv.getX(i) * rep; uv2[i * 2 + 1] = uv.getY(i) * rep; }
       geo.setAttribute('uv2', new THREE.BufferAttribute(uv2, 2));
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, aoMap: grainTexture(), aoMapIntensity: 0.9 }));
+      const mesh = new THREE.Mesh(geo, groundMaterial(tex) || new THREE.MeshLambertMaterial({ map: tex, aoMap: grainTexture(), aoMapIntensity: 0.9 }));
       groundMeshes.set(key, mesh);
       return mesh;
+    }
+    /**
+     * The ground's material with every cover's close-up surface laid over the
+     * painting (data/ground.json detail): the splat says how much of each cover
+     * is under a point, each cover's surface (docs/js/surfaces.js) is sampled
+     * at its true size and multiplied in as a change from the cover's own wash,
+     * so it adds blades and stones and never changes the colour of the country;
+     * it fades out with distance; and where the ground is steep the pen hatches
+     * it (ground.json slopeHatch). Null where it cannot be laid - no WebGL2, no
+     * surfaces, or a detail level that lays none - and the old brush grain is used.
+     */
+    function groundMaterial(tex) {
+      const spec = groundSpec(), dS = spec.detail, hs = spec.slopeHatch;
+      const scales = dS ? dS.levels[detailLevel] || 0 : 0;
+      if (!scales || !renderer.capabilities.isWebGL2 || !global.Surfaces || !THREE.DataArrayTexture) return null;
+      const covers = spec.covers, K = covers.length, half = ground.half;
+      const n = Math.min(dS.splatMax, Math.round(half * 2 * dS.splatPerStageMetre));
+      const sp = G().splat(ground, n);
+      const splats = sp.layers.map((data) => {
+        const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+        t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.flipY = false; t.needsUpdate = true;
+        return t;
+      });
+      const arr = groundSurfaces(levelNow().px);
+      const turn = (dS.secondTurnDeg * Math.PI) / 180, c2 = Math.cos(turn) / dS.secondScale, s2 = Math.sin(turn) / dS.secondScale;
+      const lights = hs ? new THREE.Vector3(...hs.light).normalize() : new THREE.Vector3(0, 1, 0);
+      const ch = ['r', 'g', 'b', 'a'], f = (x) => Number(x).toFixed(5);
+      /* two layers averaged are flatter than either: the difference is scaled back up by the drop in its spread, so high is no fainter than normal */
+      const sw = dS.secondWeight == null ? 0.5 : dS.secondWeight;
+      let lay = '';
+      covers.forEach((cv, k) => {
+        if (!cv.surface) return;
+        const tile = f(1 / cv.surface.tileM), w = `gs${k >> 2}.${ch[k & 3]}`;
+        lay += `gDet += ${w} * texture(uGDetail, vec3(gp * ${tile}, ${k}.0)).rgb; gW += ${w};\n`;
+        if (scales > 1) lay += `gDet2 += ${w} * texture(uGDetail, vec3(gq * ${tile}, ${k}.0)).rgb;\n`;
+      });
+      const m = new THREE.MeshLambertMaterial({ map: tex });
+      m.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, {
+          uGDetail: { value: arr }, uGHalf: { value: half },
+          uGFade: { value: new THREE.Vector3(dS.fade[0], dS.fade[1], dS.strength) },
+          uGHatch: { value: new THREE.Vector4(hs ? hs.fromDeg : 90, hs ? hs.fullDeg : 91, hs ? hs.spacing : 1, hs ? hs.strength : 0) },
+          uGHatchW: { value: hs ? hs.width : 0 }, uGLight: { value: lights },
+          uGSoot: { value: new THREE.Color(W().sky.night) },
+        });
+        splats.forEach((t, i) => { sh.uniforms[`uGSplat${i}`] = { value: t }; });
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vGLocal; varying vec3 vGNormal; varying float vGDepth;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvGLocal = position; vGNormal = normalize(objectNormal); vGDepth = -mvPosition.z;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', `#include <common>
+varying vec3 vGLocal; varying vec3 vGNormal; varying float vGDepth;
+uniform highp sampler2DArray uGDetail; uniform float uGHalf; uniform vec3 uGFade; uniform vec4 uGHatch; uniform float uGHatchW; uniform vec3 uGLight; uniform vec3 uGSoot;
+${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
+          .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  vec2 gp = vGLocal.xz, gsUv = (gp + uGHalf) / (2.0 * uGHalf);
+  vec2 gq = vec2(${f(c2)} * gp.x - ${f(s2)} * gp.y, ${f(s2)} * gp.x + ${f(c2)} * gp.y);
+  ${splats.map((_, i) => `vec4 gs${i} = texture2D(uGSplat${i}, gsUv);`).join(' ')}
+  vec3 gDet = vec3(0.0), gDet2 = vec3(0.0); float gW = 0.0;
+  ${lay}
+  gDet = gW > 0.001 ? gDet / gW * 2.0 : vec3(1.0);
+  ${scales > 1 ? `gDet = 1.0 + (mix(gDet, gW > 0.001 ? gDet2 / gW * 2.0 : vec3(1.0), ${f(sw)}) - 1.0) * ${f(1 / Math.hypot(1 - sw, sw))};` : ''}
+  float gFade = (1.0 - smoothstep(uGFade.x, uGFade.y, vGDepth)) * uGFade.z;
+  diffuseColor.rgb *= mix(vec3(1.0), gDet, gFade);
+  vec3 gn = normalize(vGNormal);
+  float gSlope = degrees(acos(clamp(gn.y, -1.0, 1.0)));
+  float gSteep = smoothstep(uGHatch.x, uGHatch.y, gSlope) * (1.0 - 0.5 * clamp(dot(gn, uGLight), 0.0, 1.0));
+  float gt = (gp.x + gp.y) / uGHatch.z, gfw = fwidth(gt), gd = min(fract(gt), 1.0 - fract(gt));
+  float gInk = (1.0 - smoothstep(uGHatchW - gfw, uGHatchW + gfw, gd)) * clamp(1.5 - gfw * 6.0, 0.0, 1.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uGSoot, gInk * gSteep * uGHatch.w);
+}`);
+      };
+      m.customProgramCacheKey = () => `ground|${scales}|${K}|${splats.length}|${lay.length}`;
+      return m;
     }
     let grain = null;
     /** A tileable brush grain, 6 stage metres a tile: soft blots and short strokes, so the ground underfoot is not a smear. */
@@ -508,15 +624,35 @@
       g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: W().sky.night, transparent: true, opacity: 0.35 }));
     }
-    /** A strip laid on the ground: the road. */
-    function drape(width, fromZ, toZ, colour) {
-      const n = Math.max(2, Math.round(Math.abs(toZ - fromZ) / 1));
-      const geo = new THREE.PlaneGeometry(width, Math.abs(toZ - fromZ), 2, n);
+    /**
+     * A strip laid on the ground: the road. With a surface (components.json
+     * world.road.surface) it is a cart track drawn by docs/js/surfaces.js on a
+     * strip `spread` times the road's width, fraying into the ground at its
+     * edges; the repeat runs along the road at the strip's own width, so a
+     * texel is square. Without one it is the flat wash it always was.
+     */
+    function drape(width, fromZ, toZ, colour, surface) {
+      const wide = surface ? width * (surface.spread || 1) : width, len = Math.abs(toZ - fromZ);
+      const n = Math.max(2, Math.round(len / 1));
+      const geo = new THREE.PlaneGeometry(wide, len, surface ? 6 : 2, n);
       geo.rotateX(-Math.PI / 2); geo.translate(0, 0, (fromZ + toZ) / 2);
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setY(i, H(pos.getX(i), pos.getZ(i)) + 0.12);
       geo.computeVertexNormals();
-      return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: colour, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      const tx = surface && global.Surfaces ? roadSurface(surface, colour, wide) : null;
+      if (tx) {
+        /* along the road at the strip's own width; and both ends fade out over `fadeEnds` of a width, so the track starts in the grass, not at a ruled line */
+        const uv = geo.attributes.uv, a = new Float32Array(pos.count * 4), fe = wide * (surface.fadeEnds || 1.5);
+        for (let i = 0; i < uv.count; i++) {
+          uv.setY(i, uv.getY(i) * (len / wide));
+          const d = Math.min(Math.abs(pos.getZ(i) - fromZ), Math.abs(pos.getZ(i) - toZ));
+          a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 1; a[i * 4 + 3] = Math.min(1, d / fe);
+        }
+        geo.setAttribute('color', new THREE.BufferAttribute(a, 4));
+      }
+      return new THREE.Mesh(geo, new THREE.MeshLambertMaterial(tx
+        ? { map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }
+        : { color: colour, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     }
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
@@ -636,7 +772,7 @@
       }
       /* the road, out past the stall, across the next hex and into the haze */
       const len = R * (1 + w.trader.roadReach + 1);
-      stage.add(drape(w.road.width, R * 0.1, -len, w.road.colour));
+      stage.add(drape(w.road.width, R * 0.1, -len, w.road.colour, w.road.surface));
 
       /* the market as a stall, on the road */
       const stall = stand(look({ kind: 'stall', label: `Market - ${placeName(at)}` }), { ...stallAt, y: H(stallAt.x, stallAt.z) }, { kind: 'stall', at });

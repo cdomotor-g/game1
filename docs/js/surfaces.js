@@ -23,6 +23,11 @@
  * wall or up a roof's slope) and returns [shade, ink, height, alt]: shade
  * multiplies the wash, ink is how much soot pen line lies on it, height is the
  * relief, alt is how much of the pattern's second colour shows (mortar, rust).
+ * A pattern may return a fifth, how much of the surface is there at all (the
+ * colour's alpha): the road's track uses it to fray into the ground.
+ *
+ * The same patterns dress the GROUND: grass, a wood's floor, sand, scree,
+ * snow, reeds and a cart track, at their true size underfoot.
  */
 (function (global) {
   'use strict';
@@ -70,6 +75,29 @@
   const pen = (d, w) => clamp(1 - (d - w * 0.5), 0, 1);
   /** How many of something fit the repeat: a whole number, so it tiles. */
   const fit = (tileM, size, even) => { let n = Math.max(1, Math.round(tileM / size)); if (even && n % 2) n += 1; return n; };
+  /**
+   * Blades seen from above: short tapering strokes rooted in an n x n grid of
+   * cells, two to a cell, each at its own angle, kept by `density` (0 to 1).
+   * `len` is a blade's length and `width` its root width, both in cells.
+   * Returns null where no blade lies, else { t: how far up the blade (0 root,
+   * 1 tip), edge: pen on its outline, r, r2: the blade's own two dice }.
+   */
+  function blades(u, v, n, s, density, len, width, px) {
+    const x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y);
+    let best = null;
+    for (let j = -2; j <= 1; j++) for (let i = -2; i <= 1; i++) for (let k = 0; k < 2; k++) {
+      const cx = mod(xi + i, n), cy = mod(yi + j, n);
+      if (ih(cx, cy, s + k * 7) > density) continue;
+      const rx = xi + i + ih(cx, cy, s + 1 + k * 7), ry = yi + j + ih(cx, cy, s + 2 + k * 7);
+      const a = ih(cx, cy, s + 3 + k * 7) * Math.PI * 2, L = len * (0.6 + 0.8 * ih(cx, cy, s + 4 + k * 7));
+      const dx = x - rx, dy = y - ry, t = (dx * Math.cos(a) + dy * Math.sin(a)) / L;
+      if (t < 0 || t > 1) continue;
+      const e = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a)), w = width * (1 - t * 0.85);
+      if (e > w) continue;
+      if (!best || t > best.t) best = { t, edge: pen((w - e) * (px / n), 0.7), r: ih(cx, cy, s + 5 + k * 7), r2: ih(cx, cy, s + 6 + k * 7) };
+    }
+    return best;
+  }
 
   /* ---------------------------------------------------------------- patterns */
 
@@ -79,6 +107,8 @@
    * colour, which a texel shows in proportion to the fourth number it returns.
    */
   const MORTAR = '#D9CBAF', RUST = '#8A4A2A', FOAM = '#EDE4D1';
+  /* the ground's second colours: straw in the grass, a brown leaf, a pale shell, lichen, the blue of snow in shadow, marsh water, the green verge */
+  const DRY = '#C9B27A', LEAF = '#8A6436', SHELL = '#EDE4D1', LICHEN = '#9AA36A', SNOWSHADE = '#A9BCCF', POOL = '#4E6A6E', VERGE = '#7E9A4F';
   const PATTERNS = {
     /* Courses of brick in running bond, laid in a pale mortar and outlined in pen. */
     brick(spec, px) {
@@ -206,6 +236,123 @@
         }
       };
     },
+    /*
+     * ---- THE GROUND. The patterns below are laid on the 3D world's ground
+     * (data/ground.json covers[].surface) and its road (components.json
+     * world.road.surface), seen from above at a man's height: a grass blade, a
+     * leaf, a stone, a wheel rut at its true size. The painting under them
+     * carries the colour and the country; these carry what is underfoot.
+     */
+    /* Grass: blades in clumps, each its own green, some gone to straw, the soil dark between. */
+    grass(spec, px) {
+      const T = spec.tileM, n = fit(T, spec.course || 0.16), clump = Math.max(3, Math.round(T * 2)), cover = spec.cover == null ? 1 : spec.cover, dry = spec.dry || 0;
+      return {
+        alt: DRY,
+        at(u, v) {
+          const [d1, , cid] = worley(u, v, clump, 201), dense = cover * (1.25 - 0.7 * d1);
+          const b = blades(u, v, n, 203, dense, 1.3, spec.blade || 0.13, px);
+          const soil = 0.55 + 0.25 * (1 - cover) + 0.2 * vnoise(u, v, n, n, 205) + 0.1 * ih(cid, 0, 207);
+          if (!b) return [soil, vnoise(u, v, n * 2, n * 2, 209) > 0.85 ? 0.18 : 0, 0.1, 0];
+          const lit = 0.88 + 0.3 * b.t + 0.16 * (b.r - 0.5);
+          return [lit, b.edge * 0.32, 0.4 + 0.6 * b.t, b.r2 < dry ? 0.7 : 0];
+        }
+      };
+    },
+    /* The floor of a wood: fallen leaves, each its own brown, a twig or two, dappled by the canopy. */
+    litter(spec, px) {
+      const T = spec.tileM, p = fit(T, spec.course || 0.14), q = fit(T, 0.7);
+      return {
+        alt: LEAF,
+        at(u, v) {
+          const [d1, d2, id] = worley(u, v, p, 211), [e1, e2, id2] = worley(u + 0.23, v + 0.61, p, 213);
+          const top = e1 < d1 * 0.9, a = top ? e1 : d1, gap = top ? e2 - e1 : d2 - d1, lid = top ? id2 : id;
+          const dapple = 0.82 + 0.36 * fbm(u, v, q, 215, 2);
+          const tw = blades(u, v, fit(T, 0.6), 217, 0.18, 1.6, 0.05, px);
+          const shade = (0.78 + 0.34 * ih(lid, 0, 219) - 0.25 * a) * dapple;
+          return [tw ? 0.5 : shade, Math.max(pen(gap * (px / p), 0.8) * 0.45, tw ? 0.4 : 0), tw ? 0.9 : 1 - a, ih(lid, 1, 221) > 0.55 ? 0.6 : 0];
+        }
+      };
+    },
+    /* Sand: ripples blown across it, the lee side shadowed, grains and the odd shell. */
+    dunes(spec, px) {
+      const T = spec.tileM, lines = fit(T, spec.course || 0.12);
+      return {
+        alt: SHELL,
+        at(u, v) {
+          const y = v * lines + 1.4 * (fbm(u, v, 3, 231, 2) - 0.5) * 2 + 0.25 * Math.sin(u * Math.PI * 2 * 3), f = y - Math.floor(y);
+          const face = f < 0.7 ? 1.02 + 0.06 * (f / 0.7) : 0.86, grain = 0.06 * (vnoise(u, v, px / 2, px / 2, 233) - 0.5);
+          const crest = pen(Math.abs(f - 0.7) * (px / lines), 0.8) * 0.18, shell = vnoise(u, v, 48, 48, 235) > 0.9;
+          return [face + grain, crest, f < 0.7 ? f / 0.7 : (1 - f) / 0.3, shell ? 0.8 : 0];
+        }
+      };
+    },
+    /* Bare rock and scree: stones packed together, each its own grey, cracked, outlined in pen, lichen on some. */
+    scree(spec, px) {
+      const T = spec.tileM, p = fit(T, spec.course || 0.35);
+      return {
+        alt: LICHEN,
+        at(u, v) {
+          const [d1, d2, id] = worley(u, v, p, 241), [c1, c2] = worley(u, v, p * 3, 243);
+          const gap = (d2 - d1) * (px / p), crack = ih(id, 0, 245) > 0.5 && (c2 - c1) * (px / p / 3) < 0.9;
+          const face = 0.78 + 0.34 * ih(id, 1, 247) - 0.22 * d1 + 0.1 * (fbm(u, v, p, 249, 2) - 0.5);
+          return [gap < 1.5 ? 0.5 : face, Math.max(pen(gap, 1.1) * 0.6, crack ? 0.3 : 0), step(0, 3, gap) * (1 - 0.5 * d1), vnoise(u, v, p * 2, p * 2, 251) > 0.78 && ih(id, 2, 253) > 0.6 ? 0.55 : 0];
+        }
+      };
+    },
+    /* Snow: soft drifts, blue in the hollows, a crust that catches the light. */
+    drift(spec, px) {
+      const T = spec.tileM, p = fit(T, spec.course || 1.2);
+      return {
+        alt: SNOWSHADE,
+        at(u, v) {
+          const h = fbm(u, v, p, 261, 3), lee = clamp((0.5 - h) * 3, 0, 1);
+          const sparkle = vnoise(u, v, px / 3, px / 3, 263) > 0.93 ? 0.08 : 0;
+          const sastrugi = pen(Math.abs(Math.sin((v * p * 2 + h * 3) * Math.PI)) * (px / p / 4), 0.8) * 0.08;
+          return [1 + sparkle - 0.04 * lee, sastrugi, h, lee * 0.7];
+        }
+      };
+    },
+    /* Marsh: reeds standing in clumps out of dark water and mud. */
+    reeds(spec, px) {
+      const T = spec.tileM, n = fit(T, spec.course || 0.22), pool = Math.max(2, Math.round(T * 1.2));
+      return {
+        alt: POOL,
+        at(u, v) {
+          const wet = fbm(u, v, pool, 271, 2), b = blades(u, v, n, 273, wet > 0.45 ? 0.9 : 0.3, 2.2, 0.09, px);
+          if (b) return [0.85 + 0.35 * b.t, b.edge * 0.4, 0.5 + 0.5 * b.t, 0];
+          const water = step(0.42, 0.5, 1 - wet);
+          return [0.62 + 0.15 * vnoise(u, v, n, n, 275), water * pen(Math.abs(wet - 0.5) * px * 0.08, 0.7) * 0.35, 0.1, water * 0.85];
+        }
+      };
+    },
+    /*
+     * A cart track, ACROSS the road on u (the whole strip, its frayed edges
+     * included) and ALONG it on v: packed earth, two wheel ruts, a grass spine
+     * down the middle, stones trodden in, and the verge growing over the edges.
+     * It returns a fifth number, how much of the strip is there at all, so the
+     * track frays into the ground rather than stopping at a ruled line.
+     */
+    track(spec, px) {
+      const T = spec.tileM, ruts = spec.ruts || [0.34, 0.66], rutW = spec.rutWidth || 0.07, edge = spec.edge || 0.16, n = fit(T, 0.12), stones = fit(T, 0.1);
+      return {
+        alt: VERGE,
+        at(u, v) {
+          const wob = 0.025 * (fbm(u, v, 2, 281, 2) - 0.5) * 2, x = u + wob;
+          const fray = edge * (0.6 + 0.8 * vnoise(u, v, 6, fit(T, 0.5), 283));
+          const there = step(0, fray, Math.min(x, 1 - x) - 0.02);
+          let rut = 0;
+          for (const r of ruts) rut = Math.max(rut, 1 - step(rutW * 0.4, rutW, Math.abs(x - r)));
+          const spine = 1 - step(0.04, 0.09, Math.abs(x - 0.5));
+          const [d1, d2, id] = worley(u, v, stones, 285), stone = d1 < 0.28 && ih(id, 0, 287) > 0.55;
+          const g = blades(u, v, n, 289, Math.max(spine * 0.45, 1.1 * (1 - there)), 1.2, 0.12, px);
+          let shade = 1.02 + 0.12 * (fbm(u, v, 4, 291, 3) - 0.5) - 0.28 * rut + 0.05 * (vnoise(u, v, px / 3, px / 3, 293) - 0.5);
+          let ink = rut > 0.5 ? pen(Math.abs(Math.abs(x - (x < 0.5 ? ruts[0] : ruts[1])) - rutW * 0.7) * px, 1) * 0.3 : 0;
+          if (stone) { shade = 0.85 + 0.35 * ih(id, 1, 295); ink = Math.max(ink, pen((0.28 - d1) * (px / stones), 1) * 0.5); }
+          if (g) return [0.9 + 0.3 * g.t, g.edge * 0.3, 0.6, 0.9, Math.max(there, 0.9)];
+          return [shade, ink, 0.6 - 0.5 * rut + (stone ? 0.3 : 0), spine * 0.35, there];
+        }
+      };
+    },
     /* Woven cloth: over one, under one. */
     weave(spec, px) {
       const n = Math.max(8, Math.round(px / 6));
@@ -247,24 +394,27 @@
   /**
    * Draw one surface: `spec` its entry in buildingModel.surfaces, `wash` its
    * colour, `px` texels across. Returns { px, colour, height }, both RGBA bytes,
-   * colour in sRGB. Row 0 is the bottom (v = 0) of the repeat.
+   * colour in sRGB. Row 0 is the bottom (v = 0) of the repeat. `opts.hatch`
+   * false leaves out the 45-degree hatching in the dark: the ground's, which
+   * lies flat and seen edge-on turns hatching to moire, and has its own pen
+   * on the slopes instead (data/ground.json slopeHatch).
    */
   function draw(spec, wash, px, opts) {
     const make = PATTERNS[spec.pattern];
     if (!make) throw new Error(`no such surface pattern: ${spec.pattern}`);
     const P = make(spec, px), soot = rgb((opts && opts.soot) || '#1A1714').map(lin), base = rgb(wash).map(lin), alt = P.alt ? rgb(P.alt).map(lin) : base;
-    const lc = new Float32Array(px * px * 3), colour = new Uint8Array(px * px * 4), height = new Uint8Array(px * px * 4);
-    const hatch = Math.max(8, Math.round(px / 5)), seed = (opts && opts.seed) || 0, mean = [0, 0, 0];
+    const lc = new Float32Array(px * px * 3), colour = new Uint8Array(px * px * 4), height = new Uint8Array(px * px * 4), alpha = new Uint8Array(px * px);
+    const hatch = Math.max(8, Math.round(px / 5)), seed = (opts && opts.seed) || 0, mean = [0, 0, 0], hatching = !(opts && opts.hatch === false);
     for (let j = 0; j < px; j++) {
       const v = (j + 0.5) / px;
       for (let i = 0; i < px; i++) {
         const u = (i + 0.5) / px;
-        let [shade, ink, h, a] = P.at(u, v);
+        let [shade, ink, h, a, there] = P.at(u, v);
         /* the wash blooms: thinner here, pooled there, the paper never quite even */
         shade *= 1 + 0.14 * (fbm(u, v, 3, 101 + seed, 3) - 0.5);
         /* and where it turns dark the pen hatches it, at 45 degrees, as on every plate */
         const t = (u + v) * hatch, dl = Math.min(t - Math.floor(t), 1 - (t - Math.floor(t))) * (px / hatch) * Math.SQRT1_2;
-        ink = Math.max(ink, pen(dl, 0.8) * 0.4 * clamp((0.9 - shade) / 0.3, 0, 1));
+        if (hatching) ink = Math.max(ink, pen(dl, 0.8) * 0.4 * clamp((0.9 - shade) / 0.3, 0, 1));
         const o = (j * px + i) * 3;
         for (let k = 0; k < 3; k++) {
           let c = base[k] * shade;
@@ -274,6 +424,7 @@
         }
         const hv = Math.round(clamp(h, 0, 1) * 255), q = (j * px + i) * 4;
         height[q] = height[q + 1] = height[q + 2] = hv; height[q + 3] = 255;
+        alpha[j * px + i] = there == null ? 255 : Math.round(clamp(there, 0, 1) * 255);
       }
     }
     /*
@@ -285,7 +436,7 @@
     const n = px * px, gain = mean.map((m, k) => (m > 0 ? base[k] / (m / n) : 1));
     for (let p = 0; p < n; p++) {
       for (let k = 0; k < 3; k++) colour[p * 4 + k] = Math.round(clamp(srgb(clamp(lc[p * 3 + k] * gain[k], 0, 1)), 0, 1) * 255);
-      colour[p * 4 + 3] = 255;
+      colour[p * 4 + 3] = alpha[p];
     }
     return { px, colour, height };
   }

@@ -852,6 +852,17 @@ undeveloped until the players develop it. If a city comes out wrong, change a ru
 in `classify.rules`, never a cell. `build-ground --proof <site>` puts the satellite,
 the covers read, the covers cleared and the painting side by side.
 
+**Underfoot the ground has surfaces, the way a building does.** Each cover names
+one (`covers[].surface` in `data/ground.json`: a pattern from the closed list
+`docs/js/surfaces.js` draws, at its true size), and the page lays it over the
+painting through a splat (`Ground.splat`) that blends one cover into the next,
+fading out with distance, with pen hatching on steep slopes (`slopeHatch`). A
+surface multiplies the painting by its change from the cover's own wash, so it
+adds blades and stones and never moves the colour of the country;
+`tools/check-world.mjs` fails one that drifts. The road is a `track` surface
+(`components.json world.road.surface`) that frays into the ground. Never add an
+image file for any of it.
+
 A place nobody claims at the start is a **free town** (Law 9.5A.1.1A): buildings
 by its rank from `data/ports.json start.buildingsByRank`, belonging to nobody, with
 a market. `Table.freeTown` and `Table.marketAt` hold that once.
