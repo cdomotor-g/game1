@@ -374,3 +374,92 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 - Growing back moved from dawn to the Production Tick, beside the woods: the same moment between one round's actions and the next.
 - The Mediterranean board was put right on the way: France's centre moved to France's true middle, so Barcelona is Iberian, and Tunisia was given a region of its own, with a short reach so Tripoli stays Libyan; Tunis had been counted as Italian.
 - The 3D world keeps two things of its own, as part of the hunter's code rather than the count: a young animal or a mother with young is never offered a shot, and nor is the last of a kind at a place.
+
+### P-41 · Lessons are one system: the Commonplace Book (design note 18) — new; no clause of the Law changes · proposed
+
+{{fig:plate:tile-alchemist|margin|The alembic, the alchemist and alcohol are all Arabic words beginning al-: one line of the Commonplace Book.}}
+
+**The rule.** Book I gains one paragraph, at the end of *What the game is*: Much of what is in this game is real: the winds, the trees and the animals of each country, the plagues, the way a price moves. **The Commonplace Book** at the back of the Almanac says what each thing teaches, three ways: *See it*, in a sentence a child can follow; *Name it*, as a school would call it; and *Go deeper*, with the people who found it out. Nothing in it is a rule, and nothing in the game asks you a question about it.
+
+**Why.** The designer asked for the game to teach far more than it does, across every subject and to every age, without turning into a lesson (design note 18, *Lessons in play*; epic #97, ideas L-01 to L-61). Lessons already live in three places that do not know about each other: the map's `lessons`, the campaign's `teaches` and each chapter card's `lesson`, and the 3D world's field book. A fourth and a fifth would be the same mistake the data was split into one file per system to avoid. One file, with one record per lesson pointing at the thing it is about, lets the explorer, the Almanac and the 3D world show the same words, and lets the validator refuse a lesson about a card that does not exist.
+
+**The data.** A new file, `data/lessons.json`, with a `manifest.json` entry. One record per lesson: `id`; `at`, the thing it is attached to, as a reference the validator resolves (an event card, a building, a tool, a commodity, a recipe, a map lesson, a campaign chapter, or a scene in the 3D world); `subject`, one of the eight in design note 18; `see`, `name` and `deeper`; `credit` (who, where, when); `source`, which every `deeper` must have; and `legend`, true when the story told is the famous one rather than the true one, with a sentence saying which is which. The map's lessons and the campaign's lines are referenced, not copied. A line in `references.checks` teaches the validator, and so the graph, that a lesson points at its thing. On adoption: an annex of the Almanac, *The Commonplace Book*, printed by subject and by thing; a *What this teaches* fold in the explorer's side sheet; and the 3D world's field book (B) writing down every lesson a player meets. No card face changes.
+
+### P-42 · The University, the Library and the studies (design note 18) — new clauses after Law 6.6.7 · proposed
+
+{{fig:plate:tile-harbour|margin|A harbour with a diving bell: what knowing how air behaves under water was for.}}
+
+**The rule.** The **University** is a civic building, and its specialist is a **scholar**. While it stands, its town may run the job **Study** there: a worker and the scholar spend the study's hours and its parchment, and begin a study from the STUDIES deck. A study is finished when it wins its trial (P-43). A finished study lies face up beside the town's board for the rest of the game and does what its card says, and **what a study does is always the thing its discovery was for**, never a bonus to a number:
+
+| Study | What it unlocks |
+| --- | --- |
+| The spring of the air (Boyle) | The Diving Bell job at a harbour: salvage a wreck in a sea hex beside it, at more hours for a deeper wreck |
+| The weight of the air (Torricelli) | A force pump: a well may stand on hills or dry ground |
+| Scurvy (Lind) | The citrus ration: a long voyage costs a crew no strength |
+| Cowpox (Jenner) | The town is spared Grey-pox |
+| Germs (Pasteur, Semmelweis) | Scald, at a dairy: one batch skips one spoil roll; soap in an infirmary heals one more |
+| The size of the Earth (Eratosthenes) | With an Observatory and a second town, a chart that shortens a sea lane |
+
+The deck also holds **false studies**, cures that do not work, such as bloodletting. A false study looks like any other until it is tried.
+
+A **Library** keeps a copy of every study finished in its town: a finished study that a card or a fire would take is not lost while the library stands, and a town that can reach a library may copy a study finished there for the study's parchment, with no trial.
+
+**Why.** Design note 18. A University that sold +1s would be a shop. One whose studies unlock what each discovery was really for gives a player a reason to want the knowledge before they know the lesson in it: a player who wants the wreck off Antikythera learns Boyle's law to get there. The Library teaches the other half, that knowledge is not used up when it is shared, which is why copying a study costs parchment and not a trial.
+
+**The data.** `buildings.json`: `university` and `library` (category `civic`; yard `walls`; cost, build points and worker slots for the designer, with the footprint, the tile and the model all derived as every building's are); `peoples.json professions`: `scholar` at the university and `copyist` at the library; `recipes.json`: `study`, `diving-bell`, and the scald and soap jobs; a new file, `data/studies.json`, with a manifest entry and a STUDIES deck in `components.json decks`: each study names its hours, its parchment, its effect for the trial (P-43), what it unlocks, and the lesson it is (P-41). On adoption, two paragraphs after Law 6.6.7 and a row each in the buildings table.
+
+### P-43 · Proof by trial (design note 18) — new clauses after the University's in Part 6 · proposed
+
+{{fig:plate:event-marsh-ague|margin|Draining a marsh cured the ague for the wrong reason: a lesson in what a trial can and cannot show.}}
+
+**The rule.** A study is proven by a **trial**. The player who began it does not touch the dice: the player on their left reads the study's **effect** from the sealed table at the back of the Commonplace Book, and rolls three pairs behind their hand. In each pair one die is the **treated** die, with the effect added, and one is the **control**. The treated die must beat the control, a tie going to the control, in two pairs of the three. The player on the left says only which side won each pair. If the treated die wins two, the study is finished; if not, its hours and parchment are spent and it may be tried again in a later round. A true study's effect is 2; a false study's is 0, and it can still pass. A false study that has passed does nothing when it is used, and that is how its town finds out.
+
+**One choice left open.** How long a trial is. The odds are worked out exactly:
+
+| Trial | A true study passes | A false study passes |
+| --- | --- | --- |
+| Three pairs, two to win | 81 in 100 | 38 in 100 |
+| Five pairs, four to win | 57 in 100 | 10 in 100 |
+
+Recommended: three pairs. It is quick, and it fools a town often enough that every table meets a false cure that passed, which is the lesson. The long trial is the right rule for a later study that does more.
+
+**Why.** The designer asked how to teach statistics, and correlation against causation (design note 18, *Statistics, cause and chance*). The game's dice are real chance, so the trial makes a player meet noise, a control, a blind and a false positive by doing them rather than reading about them. In the digital game, the same note adds a page at the end of a game that shows two things that rose together in the player's own game and the third thing behind both (L-35); that needs no rule, only the record the twin already keeps.
+
+**The data.** `studies.json`: each study's `effect`, which the Almanac prints only in the sealed answer table and the digital game never shows; `rules.json`: `trial.pairs` and `trial.toWin`. The twin plays the trial in `docs/js/table.js` and hides the effect. On adoption, a paragraph after the University's in Part 6.
+
+### P-44 · The Bank: deposit, letter of credit and a loan that climbs (design note 18) — new section after Law 9.6 · proposed
+
+{{fig:plate:tile-trading-house|margin|The trading house deals in goods; the bank deals in coin and time.}}
+
+**The rule.** The **Bank** is a civic building, and its specialist is a **banker**. While it stands, a player at its place may:
+
+- **Deposit** coin. Coin on deposit is safe from any card that takes coin, a heist, a robbery or a raid, and is drawn out at the bank.
+- **Write a letter of credit** for coin on deposit, for a fee of 1 coin. The letter is paid out at any other bank, and nothing on the road can take it.
+- **Borrow** a loan of 20 coin. Put a debt chit on the foot of the interest ladder. In every Market phase every debt chit steps up one figure. To repay, pay the figure the chit stands on and take it off. A chit still on the ladder at the end of the game takes the points printed beside its figure off its owner's V columns.
+
+The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27 · 28 · 30 · 31 · 33 · 34 · 36 · 38 · 40 · 42 · 44 · 46 · 48 · 51 · 53 · 56 · 59 · 61 · 65.
+
+**Why.** Design note 18. Interest is charged on interest, which is multiplication, and nothing at this table multiplies. Printing the answer as a ladder keeps the sum to one step a round and makes the lesson visible: the steps are 1 at the foot, 2 by the middle and 3 at the top, so the debt grows faster the longer it is left, and it has doubled by the fourteenth step. Deposits and letters teach what banks were first for, keeping coin safe and moving value without moving coin, which is what the Medici's letters did across Europe. A player who borrows to raise a building early and repays in a few rounds has learnt leverage.
+
+**The data.** `buildings.json`: `bank` (category `civic`, everything else derived); `peoples.json professions`: `banker`; `rules.json`: a `bank` block with `loan`, `letterFee`, `ladder` and the points beside each figure; the ladder printed down one edge of the market rules sheet (`marketboard.json` and `components.json marketBoard`), and a debt chit in `components.json tokens`. The twin keeps deposits and debts in `docs/js/table.js`. Insurance and general average (L-40) and the assayer's test of gold (L-04) are later jobs at the same building. On adoption, a section *The bank* after Law 9.6, and the cards that take coin say that coin on deposit is safe.
+
+### P-45 · The Theatre and its repertory (design note 18) — new clauses after Law 6.6.7 and a row in Law 7.3 · proposed
+
+{{fig:plate:event-festival|margin|A festival lifts every spirit for a week; a theatre does it on purpose.}}
+
+**The rule.** The **Theatre** is a civic building. Once a round, while it stands, its town may run the job **Stage a play**: workers spend the play's hours and the cloth for its costumes, and draw the top card of the REPERTORY deck. Staging a play clears unrest, as the table in *Unrest* says, and the card may do one more small thing, as it says. A play staged goes to the bottom of the deck. The first repertory, each card the real play and what it might do:
+
+| Play | Where and when | What it might do |
+| --- | --- | --- |
+| *The Persians*, Aeschylus | Athens, 472 BC: the oldest play that survives, told from the enemy's side | A Border Dispute this round ends without a fight |
+| *Antigone*, Sophocles | Athens, about 441 BC: a law against a conscience | A Tax Levy this round takes one less |
+| *Lysistrata*, Aristophanes | Athens, 411 BC: the women strike to end a war | No player may start a battle at this place this round |
+| *Shakuntala*, Kalidasa | India, about the 400s: a lost ring found inside a fish | The next fishing job here finds a coin |
+| *Atsumori*, Zeami | Japan, the 1400s: a warrior mourns the boy he killed | Clears one more unrest |
+| *The Merchant of Venice*, Shakespeare | London, about 1597: a loan and its bond | No debt at a bank here climbs this round (P-44) |
+| *The Government Inspector*, Gogol | St Petersburg, 1836: a town takes a nobody for the inspector | The next Tax Levy here may be refused |
+| *An Enemy of the People*, Ibsen | Norway, 1882: a doctor finds the baths are poisoned, and the town turns on him | Clears one less; a well here may be closed at no cost |
+
+**Why.** Design note 18. The inn already clears unrest with drink (P-30); Juvenal's complaint was that Rome's people traded their vote for bread *and circuses*, and the theatre is the other half of his line, with the question of whether that is a fair way to govern left for the table. Every card is a real play from somewhere in the world, so a town that stages one meets it, and the Commonplace Book (P-41) says what it is.
+
+**The data.** `buildings.json`: `theatre` (category `civic`, everything else derived); `recipes.json`: `stage-play`; `rules.json`: a row in the unrest-clearing table; a new file, `data/repertory.json`, with a manifest entry and a REPERTORY deck in `components.json decks`, each card's plate commissioned like any other. On adoption, a paragraph after Law 6.6.7 and a row in the table under Law 7.3.
