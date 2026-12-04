@@ -28,6 +28,12 @@
  * it is a view, like walking out into the hex beside yours. A place nobody
  * claims shows its free town (Table.freeTown); its stall is where your trader
  * trades when your trader is there.
+ *
+ * YOU CAN GO INSIDE. Walk through a building's door and the view goes in: the
+ * room is that building's own body made hollow, furnished from what it holds
+ * (BuildingForm.interior, kit buildingModel.interior). Walk back out through
+ * the door to leave. The inside is a view like any other - the rules do not
+ * know you went in, and the building is used from inside as from outside.
  */
 (function (global) {
   'use strict';
@@ -155,6 +161,37 @@
     models.set(id, out);
     return out;
   }
+  /**
+   * A building's inside as a three.js group, in the building's frame (so it is
+   * placed exactly as the model is): the hollow room, its furniture and a lamp.
+   * Painted inside and out, since you see the walls from within. Null for a
+   * building with no room. Made once a building.
+   */
+  const rooms = new Map();
+  function roomOf(id) {
+    if (rooms.has(id)) return rooms.get(id);
+    const kit = kitOf(), b = D.byId.building.get(id), I = global.BuildingForm && b && b.model ? global.BuildingForm.interior(b, kit) : null;
+    if (!I) { rooms.set(id, null); return null; }
+    const byMat = new Map();
+    for (const s of I.solids) { const list = byMat.get(s.mat) || []; byMat.set(s.mat, list); for (const t of s.hull.tris) for (const i of t) list.push(...s.hull.verts[i]); }
+    const g = new THREE.Group(), ink = new THREE.LineBasicMaterial({ color: W().sky.night, transparent: true, opacity: kit.ink.opacity });
+    for (const [mat, list] of byMat) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
+      geo.computeVertexNormals();
+      const lit = mat === 'light';
+      const mesh = new THREE.Mesh(geo, lit ? new THREE.MeshBasicMaterial({ color: kit.materials[mat] }) : new THREE.MeshLambertMaterial({ color: kit.materials[mat] || '#888888', side: THREE.DoubleSide }));
+      g.add(mesh);
+      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), ink));
+    }
+    const L = kit.interior.lamp, r = I.room, c = Math.cos((r.turn * Math.PI) / 180), sn = Math.sin((r.turn * Math.PI) / 180);
+    const lamp = new THREE.PointLight(L.colour, L.intensity, L.distanceM);
+    lamp.position.set(r.at[0], r.y + r.h * 0.85, r.at[1]);
+    g.add(lamp);
+    const out = { group: g, I, matrix: new THREE.Matrix4().makeRotationY((r.turn * Math.PI) / 180).setPosition(r.at[0], r.y, r.at[1]), c, sn };
+    rooms.set(id, out);
+    return out;
+  }
   /** How wide a thing stands, in stage metres: a model's footprint, or a cut-out's card. */
   function widthOf(view) {
     if (view.as === 'model') return modelOf(view.id).width;
@@ -176,6 +213,8 @@
     g.position.set(at.x, at.y || 0, at.z);
     const f = toward || { x: 0, z: 0 };
     g.lookAt(f.x, at.y || 0, f.z);
+    /* a finished building with a room is a doorway: world.mount looks for these */
+    if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
     return { group: g, pick };
   }
 
@@ -228,7 +267,7 @@
     renderer.setPixelRatio(Math.min(2, global.devicePixelRatio || 1));
     renderer.outputEncoding = THREE.sRGBEncoding;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1200);
+    const FOV = 62, camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 1200);
     const LIGHT = { hemi: 0.55, sun: 0.5 };
     const hemi = new THREE.HemisphereLight(0xffffff, 0x444033, LIGHT.hemi);
     const sun = new THREE.DirectionalLight(0xffffff, LIGHT.sun);
@@ -485,6 +524,7 @@
       for (const i of besideYou()) townAt(i, false);
       const ft = freeHere();
       if (ft) freeTownAt(ft);
+      if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
       placeTrader();
       for (const f of walkers.values()) {
         const h = spotOf(f.seat, null);
@@ -495,6 +535,7 @@
 
     /** Look round another place: the rules do not move, only the view. `free` is a free town to show at a place the table has no market for (a port on a region board). */
     function visit(place, free) {
+      if (inside) leave();
       at = place || me().place;
       visitingFree = free || null;
       for (const f of walkers.values()) f.placed = false;
@@ -578,10 +619,84 @@
       }
     }
 
+    /* ---- going inside: through a door, into the building's own room (roomOf) */
+    let inside = null;    // { key, id, room, toRoom, fromRoom, I, floorY, picks, data }
+    const doorKey = (g) => `${g.userData.doorway.id}@${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`;
+    const doorways = () => stage.children.filter((g) => g.userData && g.userData.doorway);
+    const V3 = THREE.Vector3;
+    /** A doorway group's room frame: world <-> room-local matrices. */
+    function frameOf(g) {
+      g.updateMatrixWorld(true);
+      const toWorld = g.matrixWorld.clone().multiply(roomOf(g.userData.doorway.id).matrix);
+      return { toWorld, toRoom: toWorld.clone().invert() };
+    }
+    function enter(g, at) {
+      const id = g.userData.doorway.id, R0 = roomOf(id), fr = frameOf(g), r = R0.I.room;
+      const room = R0.group.clone(true);
+      room.matrixAutoUpdate = false; room.matrix.copy(g.matrixWorld); room.updateMatrixWorld(true);
+      const picks2 = [];
+      room.traverse((o) => { if (o.isMesh) { o.userData = g.userData.doorway.data; picks2.push(o); } });
+      scene.add(room);
+      g.visible = false;
+      const door = at || r.doors[0];
+      const p = new V3(door.x, 0, r.d / 2 - kitOf().interior.wallM - 0.35).applyMatrix4(fr.toWorld);
+      camera.fov = kitOf().interior.fovDeg; camera.updateProjectionMatrix();
+      const ahead = new V3(door.x, 0, -r.d).applyMatrix4(fr.toWorld);
+      you.x = p.x; you.z = p.z; you.yaw = Math.atan2(ahead.x - p.x, ahead.z - p.z); you.pitch = -0.12;
+      inside = { key: doorKey(g), id, room, ...fr, I: R0.I, floorY: p.y + r.floor, picks: picks2, data: g.userData.doorway.data };
+      if (handle.onRoom) handle.onRoom({ id, data: inside.data });
+    }
+    function leave(door) {
+      if (!inside) return;
+      const r = inside.I.room, d = door || r.doors[0], K = kitOf().interior;
+      const p = new V3(d.x, 0, r.d / 2 + K.enter.standM).applyMatrix4(inside.toWorld);
+      const away = new V3(d.x, 0, r.d * 2).applyMatrix4(inside.toWorld);
+      you.x = p.x; you.z = p.z; you.yaw = Math.atan2(away.x - p.x, away.z - p.z); you.pitch = -0.05;
+      scene.remove(inside.room);
+      camera.fov = FOV; camera.updateProjectionMatrix();
+      for (const g of doorways()) if (doorKey(g) === inside.key) g.visible = true;
+      inside = null;
+      if (handle.onRoom) handle.onRoom(null);
+    }
+    /** Did the step from (px, pz) to where you are now cross a door's line, from outside? */
+    function throughDoor(px, pz) {
+      const K = kitOf().interior;
+      for (const g of doorways()) {
+        const fr = frameOf(g), r = roomOf(g.userData.doorway.id).I.room;
+        const a = new V3(px, 0, pz).applyMatrix4(fr.toRoom), b = new V3(you.x, 0, you.z).applyMatrix4(fr.toRoom);
+        for (const dr of r.doors) {
+          if (Math.abs(b.x - dr.x) < dr.w / 2 && a.z > r.d / 2 && a.z < r.d / 2 + K.enter.reachM + 0.5 && b.z <= r.d / 2) return { g, dr };
+        }
+      }
+      return null;
+    }
+    /** Walking about a room: kept off the walls and the furniture, and out through a door. */
+    function walkInside(px, pz) {
+      const r = inside.I.room, K = kitOf().interior, m = 0.3;
+      const b = new V3(you.x, 0, you.z).applyMatrix4(inside.toRoom);
+      const [iw, id] = r.inner;
+      for (const dr of r.doors) if (Math.abs(b.x - dr.x) < dr.w / 2 - 0.1 && b.z > id / 2) { leave(dr); return; }
+      const blocked = inside.I.furniture.some((f) => Math.abs(b.x - f.x) < f.w / 2 + 0.25 && Math.abs(b.z - f.z) < f.d / 2 + 0.25);
+      if (blocked) { you.x = px; you.z = pz; return; }
+      const inDoor = r.doors.some((dr) => Math.abs(b.x - dr.x) < dr.w / 2 - 0.1);
+      b.x = Math.max(-iw / 2 + m, Math.min(iw / 2 - m, b.x));
+      b.z = Math.max(-id / 2 + m, Math.min(inDoor ? id / 2 + K.wallM + 0.2 : id / 2 - m, b.z));
+      const w2 = b.applyMatrix4(inside.toWorld);
+      you.x = w2.x; you.z = w2.z;
+    }
+    /** For a proof or a tool: go into the nth building with id `id` that stands here, or come out. */
+    function goInside(id, n) {
+      if (inside) leave();
+      const g = doorways().filter((x) => x.userData.doorway.id === id)[n || 0];
+      if (!g) return false;
+      enter(g);
+      return true;
+    }
+
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
     function look3() {
-      camera.position.set(you.x, H(you.x, you.z) + w.eyeHeight + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : H(you.x, you.z)) + w.eyeHeight + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       camera.lookAt(camera.position.clone().add(dir));
     }
@@ -591,9 +706,11 @@
       const side = (k.has('d') || p.has('right') ? 1 : 0) - (k.has('a') || p.has('left') ? 1 : 0);
       const turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0);
       you.yaw -= turn * dt * 1.8;
-      const s = w.walkSpeed * dt;
+      const s = w.walkSpeed * dt * (inside ? 0.5 : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
+      if (inside) { walkInside(px, pz); return; }
+      if (fwd || side) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * 2.7;
       if (r > max) { you.x *= max / r; you.z *= max / r; }
@@ -622,7 +739,7 @@
     function inReach() {
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
       ray.far = w.reach + w.cutout.height;
-      const hit = ray.intersectObjects(picks, false)[0];
+      const hit = ray.intersectObjects(inside ? inside.picks : picks, false)[0];
       if (!hit) return null;
       return Math.hypot(hit.point.x - you.x, hit.point.z - you.z) <= w.reach ? hit.object.userData : null;
     }
@@ -655,10 +772,11 @@
     }
     global.requestAnimationFrame(frame);
 
-    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground };
+    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground,
+      inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null };
     global.World.current = handle;
     return handle;
   }
 
-  global.World = { mount, look, modelOf };
+  global.World = { mount, look, modelOf, roomOf };
 })(typeof window !== 'undefined' ? window : globalThis);

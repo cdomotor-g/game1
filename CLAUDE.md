@@ -857,6 +857,14 @@ printer makes. A model's size is its tile's: never type a footprint. Change the
 parts, never add supports. `--proof` photographs them all. `docs/models/README.md`
 has the rules.
 
+**The inside is the same parts made hollow, and it is on screen only.** Walking
+through a door in the 3D world goes into the building's first hall or tower with a
+door (`BuildingForm.interior`), furnished from what the building holds - the
+holdings the tile's ground model already counts, through
+`components.json buildingModel.interior.furnish`. Never furnish a room by hand and
+never write an interior into an STL. `build-models` fails a room that cannot hold
+what its building holds; `validate-data` fails a holding nothing furnishes.
+
 ## Nothing here draws the thing you are about to ship — so look at it
 
 Every check in this repository proves something about the numbers. None of them

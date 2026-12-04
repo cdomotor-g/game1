@@ -200,34 +200,200 @@
   }
 
   /**
-   * A door on the front (+z) and windows along the long walls, raised from
-   * the wall by kit.relief: a door is a pointed arch standing on the ground,
-   * a window a diamond - both shapes a printer can draw without support.
+   * Where a body's door(s) and windows go: the one plan both the outside
+   * (openings) and the inside (interior) read, so a window seen from the street
+   * and the same window seen from the bench are one window.
    */
-  function openings(P, w, d, h, add, kit) {
-    const rel = kit.relief, doors = P.doors == null ? 1 : P.doors;
+  function openingPlan(P, w, d, h, kit) {
+    const doors = P.doors == null ? 1 : P.doors;
     const dw = kit.door.width, dh = Math.min(kit.door.height, kit.storeyM * 0.85);
-    for (let i = 0; i < doors; i++) {
-      const x = doors === 1 ? (P.doorAt || 0) : -w / 2 + (w * (i + 0.5)) / doors;
-      const z = d / 2;
-      add('timber', [[x - dw / 2, 0, z - rel * 0.5], [x + dw / 2, 0, z - rel * 0.5], [x - dw / 2, dh - dw / 2, z - rel * 0.5], [x + dw / 2, dh - dw / 2, z - rel * 0.5], [x, dh, z - rel * 0.5],
-        [x - dw / 2, 0, z + rel], [x + dw / 2, 0, z + rel], [x - dw / 2, dh - dw / 2, z + rel], [x + dw / 2, dh - dw / 2, z + rel], [x, dh, z + rel]]);
-    }
+    const doorXs = Array.from({ length: doors }, (_, i) => (doors === 1 ? (P.doorAt || 0) : -w / 2 + (w * (i + 0.5)) / doors));
     const storeys = Math.max(1, Math.round(h / kit.storeyM));
     const per = P.windows == null ? Math.max(0, Math.floor(w / kit.window.every)) : P.windows;
-    const s = kit.window.size / 2;
+    const windows = [];
     for (let k = 0; k < storeys; k++) {
       const y = k * kit.storeyM + kit.storeyM * 0.55;
       for (let i = 0; i < per; i++) {
         const x = -w / 2 + (w * (i + 0.5)) / per;
         if (k === 0 && doors && Math.abs(x - (doors === 1 ? P.doorAt || 0 : x + 99)) < dw) continue;
-        for (const z of [d / 2, -d / 2]) {
-          const out = Math.sign(z) * rel, back = -Math.sign(z) * rel * 0.5;
-          add('ink', [[x - s, y, z + back], [x + s, y, z + back], [x, y - s, z + back], [x, y + s, z + back], [x - s, y, z + out], [x + s, y, z + out], [x, y - s, z + out], [x, y + s, z + out]]);
-        }
+        for (const z of [d / 2, -d / 2]) windows.push({ x, y, z, storey: k });
       }
     }
+    return { doorXs, dw, dh, windows, s: kit.window.size / 2 };
   }
+
+  /**
+   * A door on the front (+z) and windows along the long walls, raised from
+   * the wall by kit.relief: a door is a pointed arch standing on the ground,
+   * a window a diamond - both shapes a printer can draw without support.
+   */
+  function openings(P, w, d, h, add, kit) {
+    const rel = kit.relief, plan = openingPlan(P, w, d, h, kit), { dw, dh, s } = plan;
+    for (const x of plan.doorXs) {
+      const z = d / 2;
+      add('timber', [[x - dw / 2, 0, z - rel * 0.5], [x + dw / 2, 0, z - rel * 0.5], [x - dw / 2, dh - dw / 2, z - rel * 0.5], [x + dw / 2, dh - dw / 2, z - rel * 0.5], [x, dh, z - rel * 0.5],
+        [x - dw / 2, 0, z + rel], [x + dw / 2, 0, z + rel], [x - dw / 2, dh - dw / 2, z + rel], [x + dw / 2, dh - dw / 2, z + rel], [x, dh, z + rel]]);
+    }
+    for (const { x, y, z } of plan.windows) {
+      const out = Math.sign(z) * rel, back = -Math.sign(z) * rel * 0.5;
+      add('ink', [[x - s, y, z + back], [x + s, y, z + back], [x, y - s, z + back], [x, y + s, z + back], [x - s, y, z + out], [x + s, y, z + out], [x, y - s, z + out], [x, y + s, z + out]]);
+    }
+  }
+
+
+  /* ---------------------------------------------------------------- inside */
+
+  /**
+   * The room you walk into: the first hall or tower on the building that has a
+   * door. It is the same part the outside is made of - its size, its walls'
+   * material, its roof, its door and its windows - made hollow. Null for a
+   * building with no such part (a quarry, an orchard, a shrine): there is no
+   * inside to walk into.
+   */
+  function roomPart(building) {
+    const m = building && building.model;
+    if (!m || !m.parts) return null;
+    return m.parts.find((p) => (p.part === 'hall' || p.part === 'tower') && p.doors !== 0) || null;
+  }
+
+  /**
+   * How many of each piece of furniture a building holds, read off the numbers
+   * it already carries (kit.interior.furnish): a bed a housed worker, a bench a
+   * worker slot, a crate a few hundred kilograms of storage. Nothing about a
+   * room's furniture is written on the building.
+   */
+  function holdings(building, kit) {
+    const out = [];
+    for (const f of kit.interior.furnish) {
+      const n = Math.ceil((Number(building[f.field]) || 0) / (f.per || 1));
+      if (n > 0) out.push({ piece: f.piece, field: f.field, n });
+    }
+    return out;
+  }
+
+  /**
+   * A building's inside, ON SCREEN ONLY - the printed model stays solid.
+   * Returns null when the building has no room, else
+   *   { part, room: { w, d, h, inner: [iw, id], floor, doors: [{ x, w, h }], at, turn },
+   *     solids: [{ mat, hull, role }], furniture: [{ piece, field, x, z, w, d, turn }],
+   *     wants: [{ piece, field, n }], problems: [string] }
+   * Solids are in the building's frame (like form()); `room` and `furniture`
+   * are in the room's own frame - its middle on the floor at the origin, the
+   * door towards +z - with room.at/turn placing it in the building.
+   */
+  function interior(building, kit) {
+    const P = roomPart(building);
+    if (!P) return null;
+    const K = kit.interior, t = K.wallM, fl = K.floorM;
+    const w = P.size[0], d = P.part === 'tower' ? P.size[0] : P.size[1];
+    const storeys = P.storeys || (P.part === 'tower' ? 2 : 1), h = storeys * kit.storeyM;
+    const H = storeys > 1 ? kit.storeyM : h;          // the ground-floor room: up to the ceiling, or up to the roof
+    const at = P.at, turn = P.turn || 0, y0 = P.y || 0;
+    const plan = openingPlan(P.part === 'tower' ? { ...P, windows: P.windows == null ? storeys : P.windows } : P, w, d, h, kit);
+    const solids = [];
+    const add = (role, mat, pts) => solids.push({ role, mat, pts: place(pts, at, turn, y0) });
+    const slab = (x0, x1, y, y1, z0, z1) => { const pts = []; for (const x of [x0, x1]) for (const yy of [y, y1]) for (const z of [z0, z1]) pts.push([x, yy, z]); return pts; };
+    const wallMat = P.mat || (P.part === 'tower' ? 'stone' : 'plaster');
+    /* the floor, and the four walls made hollow: back, two sides, and a front cut round its door(s) */
+    add('floor', K.floorMat, slab(-w / 2 + t, w / 2 - t, 0, fl, -d / 2 + t, d / 2 - t));
+    add('wall', wallMat, slab(-w / 2, w / 2, 0, H, -d / 2, -d / 2 + t));
+    add('wall', wallMat, slab(-w / 2, -w / 2 + t, 0, H, -d / 2, d / 2));
+    add('wall', wallMat, slab(w / 2 - t, w / 2, 0, H, -d / 2, d / 2));
+    const gaps = plan.doorXs.map((x) => [x - plan.dw / 2, x + plan.dw / 2]).sort((a, b) => a[0] - b[0]);
+    let from = -w / 2 + t;
+    for (const [g0, g1] of gaps) {
+      if (g0 - from > 1e-3) add('wall', wallMat, slab(from, g0, 0, H, d / 2 - t, d / 2));
+      add('wall', wallMat, slab(g0, g1, plan.dh, H, d / 2 - t, d / 2));        // over the door
+      from = g1;
+    }
+    if (w / 2 - t - from > 1e-3) add('wall', wallMat, slab(from, w / 2 - t, 0, H, d / 2 - t, d / 2));
+    /* overhead: the next floor, or the building's own roof seen from under it */
+    if (storeys > 1) add('ceiling', K.floorMat, slab(-w / 2, w / 2, H - fl, H, -d / 2, d / 2));
+    else if (P.part === 'hall') roof(P.roof || 'gable', w, d, h, P.roofMat || 'thatch', (m, pts) => add('roof', m, pts), kit);
+    /* the windows of the ground-floor room, as light on the inside of the wall */
+    for (const win of plan.windows.filter((x) => x.storey === 0)) {
+      const zi = win.z > 0 ? d / 2 - t : -d / 2 + t, inn = -Math.sign(win.z) * K.windowM, s = plan.s;
+      add('window', 'light', [[win.x - s, win.y, zi], [win.x + s, win.y, zi], [win.x, win.y - s, zi], [win.x, win.y + s, zi],
+        [win.x - s, win.y, zi + inn], [win.x + s, win.y, zi + inn], [win.x, win.y - s, zi + inn], [win.x, win.y + s, zi + inn]]);
+    }
+    /* the furniture, round the walls and then in the middle */
+    const iw = w - 2 * t, id = d - 2 * t;
+    const wants = holdings(building, kit);
+    const open = K.inTheOpen || { yards: [], fields: [] };
+    const spills = (field) => open.yards.includes(building.yard) && open.fields.includes(field);
+    const laid = furnish(wants, iw, id, plan, K, H - fl, spills);
+    for (const f of laid.furniture) {
+      const pc = K.pieces[f.piece], [pw, ph, pd] = pc.size, c = Math.cos(rad(f.turn)), sn = Math.sin(rad(f.turn));
+      for (let k = 0; k < (pc.stack || 1); k++) {
+        const pts = box(pw, ph, pd, fl + k * ph).map(([x, y, z]) => [f.x + x * c + z * sn, y, f.z - x * sn + z * c]);
+        add('furniture', pc.mat, pts);
+      }
+    }
+    return {
+      part: P.part,
+      room: { w, d, h: H, inner: [iw, id], floor: fl, doors: plan.doorXs.map((x) => ({ x, w: plan.dw, h: plan.dh })), at: at || [0, 0], turn, y: y0 },
+      solids: solids.map((s) => ({ mat: s.mat, role: s.role, part: P.part, hull: hull(s.pts) })),
+      furniture: laid.furniture, outside: laid.outside, wants, problems: laid.problems,
+    };
+  }
+
+  /**
+   * Lay furniture out in a room iw x id (its middle at the origin, the door to
+   * +z): every piece against a wall first - back, then the sides, then the
+   * front either side of the door - and what is left in the middle, each piece
+   * kept clear of the door's way in and with room to walk round it. A piece
+   * that will not go in stands in the yard when `spills(field)` says the
+   * building's yard is for it (kit.interior.inTheOpen), and is otherwise a
+   * problem, named - never a piece quietly dropped.
+   */
+  function furnish(wants, iw, id, plan, K, headroom, spills) {
+    const placed = [], problems = [], outside = [], gap = K.gapM, clear = K.clearM;
+    const keep = plan.doorXs.map((x) => ({ x0: x - plan.dw / 2 - gap, x1: x + plan.dw / 2 + gap, z0: id / 2 - clear, z1: id / 2 + 1 }));
+    const overlaps = (a, b, pad) => a.x0 < b.x1 + pad && a.x1 + pad > b.x0 && a.z0 < b.z1 + pad && a.z1 + pad > b.z0;
+    const fits = (r, pad) => r.x0 >= -iw / 2 - 1e-6 && r.x1 <= iw / 2 + 1e-6 && r.z0 >= -id / 2 - 1e-6 && r.z1 <= id / 2 + 1e-6
+      && !keep.some((k) => overlaps(r, k, 0)) && !placed.some((p) => overlaps(r, p.rect, pad));
+    const rectOf = (x, z, a, b) => ({ x0: x - a / 2, x1: x + a / 2, z0: z - b / 2, z1: z + b / 2 });
+    const step = 0.05;
+    /* biggest first, so the beds find their wall before the crates take it */
+    const queue = [];
+    for (const w of wants) for (let i = 0; i < w.n; i++) queue.push(w);
+    queue.sort((a, b) => { const A = K.pieces[a.piece].size, B = K.pieces[b.piece].size; return B[0] * B[2] - A[0] * A[2]; });
+    for (const w of queue) {
+      const pc = K.pieces[w.piece], [pw, ph, pd] = pc.size;
+      if (ph * (pc.stack || 1) > headroom) { problems.push(`a ${w.piece} is ${ph * (pc.stack || 1)} m tall and the room has ${headroom.toFixed(2)} m`); continue; }
+      let spot = null;
+      /* against a wall: the piece's back to the wall, its long side along it */
+      const walls = [
+        (u) => ({ x: u, z: -id / 2 + pd / 2, a: pw, b: pd, turn: 0 }),          // back
+        (u) => ({ x: -iw / 2 + pd / 2, z: u, a: pd, b: pw, turn: 90 }),         // left
+        (u) => ({ x: iw / 2 - pd / 2, z: u, a: pd, b: pw, turn: -90 }),         // right
+        (u) => ({ x: u, z: id / 2 - pd / 2, a: pw, b: pd, turn: 180 }),         // front, beside the door
+      ];
+      for (const at of walls) {
+        for (let u = -Math.max(iw, id) / 2; u <= Math.max(iw, id) / 2 && !spot; u += step) {
+          const c = at(u), r = rectOf(c.x, c.z, c.a, c.b);
+          if (fits(r, gap)) spot = { ...c, rect: r };
+        }
+        if (spot) break;
+      }
+      /* in the middle, with a walkway round it */
+      for (let z = -id / 2; z <= id / 2 && !spot; z += step) for (let x = -iw / 2; x <= iw / 2 && !spot; x += step) {
+        for (const tn of [0, 90]) {
+          const a = tn ? pd : pw, b = tn ? pw : pd, r = rectOf(x, z, a, b);
+          const inset = r.x0 >= -iw / 2 + clear && r.x1 <= iw / 2 - clear && r.z0 >= -id / 2 + clear && r.z1 <= id / 2 - clear;
+          if (inset && fits(r, clear)) { spot = { x, z, a, b, turn: tn, rect: r }; break; }
+        }
+      }
+      if (!spot) {
+        if (spills && spills(w.field)) { const o = outside.find((x) => x.piece === w.piece); if (o) o.n++; else outside.push({ piece: w.piece, field: w.field, n: 1 }); }
+        else problems.push(`no room for a ${w.piece} (for its ${w.field})`);
+        continue;
+      }
+      placed.push({ piece: w.piece, field: w.field, x: round3(spot.x), z: round3(spot.z), w: round3(spot.a), d: round3(spot.b), turn: spot.turn, rect: spot.rect });
+    }
+    return { furniture: placed.map(({ rect, ...f }) => f), outside, problems };
+  }
+  const round3 = (n) => Math.round(n * 1000) / 1000;
 
   /* ---------------------------------------------------------------- a building */
 
@@ -276,6 +442,6 @@
     return min;
   }
 
-  const api = { hull, inside, solids, form, supportProblems, thinness };
+  const api = { hull, inside, solids, form, supportProblems, thinness, roomPart, holdings, interior };
   global.BuildingForm = api;
 })(typeof window !== 'undefined' ? window : globalThis);

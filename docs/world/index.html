@@ -74,7 +74,7 @@
   <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
   <label title="Your town is played by a computer player too, and the days run on by themselves; walk about and watch"><input type="checkbox" id="s-watch"> Only computer players: watch them play</label>
-  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. Your game is kept in this browser.</p>
+  <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Walk through a building's door to go inside it, and back out through the door to leave. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. Your game is kept in this browser.</p>
   <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
 </div></div>
 
@@ -138,6 +138,7 @@
     $('start').style.display = 'none';
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
     view = World.mount($('world'), t, 0);
+    view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
     dawn();
   }
 

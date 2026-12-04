@@ -41,6 +41,8 @@ At first, the drawn plates are stood up as paper cut-outs in a 3D world. This is
 
 The first walkable slice keeps both halves of that promise. The slot hands back the same plate the building tile is drawn from, cut with the same crop the tiles and cards use, so a building in the world and its tile on the table are one picture. And the world holds no rule of its own: every hour spent, every sale at the stall and every card answered is a move put to the same table the playtest tool plays, so the 3D view and the text game cannot disagree about what happened.
 
+Then the cut-outs became models, and the models got insides. A building is a handful of simple solids read off its own record, the same solid on screen and on the 3D printer. Walking through its door takes you into the room the outside promised: the same walls made hollow, the same windows, and the furniture its numbers already say it has - a bed for each worker it houses, a bench for each worker slot, crates for its storage. Nobody furnishes a room by hand, for the reason nobody types a footprint: the building already carries the numbers, and a second copy of them would drift. The inside is a view, like looking round another town, so the rules never learn that you went in; and the printed model stays solid, because a hollow building is a print that needs supports.
+
 ## Where it lives
 
 One player and the bots fit entirely in the website as it is published now, free of charge. Two players in different houses need somewhere to keep the shared game and pass moves between them, such as a small database or a small always-on server. Supabase and Cloudflare are both already connected to this project, and both have free tiers.

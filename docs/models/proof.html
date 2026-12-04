@@ -9,7 +9,7 @@
   body { margin: 0; background: #EDE4D1; color: #1A1714; font: 14px/1.3 Georgia, "Times New Roman", serif; }
   h1 { font-size: 22px; margin: 14px 16px 2px; }
   p { margin: 0 16px 10px; max-width: 80ch; }
-  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; padding: 0 16px 16px; }
+  #grid, #rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; padding: 0 16px 16px; }
   figure { margin: 0; border: 1.5px solid #1A1714; background: #EDE4D1; }
   figure img { display: block; width: 100%; aspect-ratio: 1; }
   figcaption { padding: 4px 6px; border-top: 1px solid #D9CBAF; font-size: 13px; }
@@ -20,6 +20,9 @@
 <h1>Building models</h1>
 <p>Every building as the 3D world shows it and the 3D printer prints it, from the parts on its own record (data/buildings.json <code>model</code>), made by docs/js/buildingform.js. The printed size is the building standing on its own tile. The files to print are the <code>.stl</code> beside this page in <code>buildings/</code>; each one prints with no supports.</p>
 <div id="grid"></div>
+<h1>Inside</h1>
+<p>The room you walk into on screen: the building's first hall or tower with a door, made hollow, seen from above with its roof lifted off. What stands in it is read off what the building holds - a bed for each housed worker, a bench for each worker slot, a stack of crates for each few hundred kilograms of storage (data/components.json <code>buildingModel.interior</code>). On screen only: the printed model stays solid.</p>
+<div id="rooms"></div>
 <script src="../data/bundle.js"></script>
 <script src="../js/framing.js"></script>
 <script src="../js/data.js"></script>
@@ -57,6 +60,34 @@
     fig.innerHTML = `<figcaption><b>${b.name}</b> <span>${info.shape}, ${info.heightMm} mm tall printed</span></figcaption>`;
     fig.prepend(img); grid.append(fig);
     scene.remove(g, base);
+  }
+  /* the rooms, roof off, from above */
+  const kit = D.raw.components.buildingModel, rooms = document.getElementById('rooms');
+  for (const b of D.raw.buildings.buildings.filter((x) => x.model)) {
+    const I = BuildingForm.interior(b, kit);
+    if (!I) continue;
+    const g = new THREE.Group(), byMat = new Map();
+    for (const s of I.solids.filter((x) => x.role !== 'roof' && x.role !== 'ceiling')) { const l = byMat.get(s.mat) || []; byMat.set(s.mat, l); for (const t of s.hull.tris) for (const i of t) l.push(...s.hull.verts[i]); }
+    for (const [mat, l] of byMat) {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: kit.materials[mat], side: THREE.DoubleSide })));
+      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), new THREE.LineBasicMaterial({ color: 0x1A1714, transparent: true, opacity: kit.ink.opacity })));
+    }
+    /* turn the room square to the camera, its door at the bottom */
+    const r = I.room, inner = new THREE.Group(); inner.add(g);
+    g.position.set(-r.at[0], -r.y, -r.at[1]); const turned = new THREE.Group(); turned.add(inner); inner.rotation.y = 0;
+    const wrap = new THREE.Group(); wrap.add(turned); turned.rotation.y = -r.turn * Math.PI / 180;
+    scene.add(wrap);
+    const span = Math.max(r.w, r.d);
+    cam.position.set(0, span * 1.9, span * 1.15); cam.lookAt(0, 0, 0.2);
+    renderer.render(scene, cam);
+    const img = new Image(); img.src = renderer.domElement.toDataURL('image/png');
+    const holds = I.wants.map((w) => `${w.n} ${w.piece}`).join(', ') || 'nothing';
+    const out = I.outside.length ? `; in the yard: ${I.outside.map((w) => `${w.n} ${w.piece}`).join(', ')}` : '';
+    const fig = document.createElement('figure');
+    fig.innerHTML = `<figcaption><b>${b.name}</b> <span>${r.w} x ${r.d} m; holds ${holds}${out}</span></figcaption>`;
+    fig.prepend(img); rooms.append(fig);
+    scene.remove(wrap);
   }
   window.proofDone = true;
 })();

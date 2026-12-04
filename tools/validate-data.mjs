@@ -1186,6 +1186,29 @@ for (const b of buildings) {
     }
   }
 
+  /* The inside of a building is furnished from what it HOLDS - the same holdings
+     the ground model counts - so a holding the ground model weighs and no piece of
+     furniture stands for is a room that silently forgets something (components.json
+     buildingModel.interior). Every furnished field is a real holding, every piece
+     it names is drawn, and the yards that let a bench stand in the open are real. */
+  const inner = components.buildingModel?.interior;
+  if (inner) {
+    const furnished = new Set(inner.furnish.map((f) => f.field));
+    for (const term of tiles.ground.terms) {
+      if (!furnished.has(term.field) && !(inner.notFurnished || {})[term.field]) {
+        errors.push(`components: buildingModel.interior furnishes nothing for \`${term.field}\`, which the ground model counts as something a building holds - add a piece to interior.furnish, or say why not in interior.notFurnished`);
+      }
+    }
+    for (const f of inner.furnish) {
+      if (!tiles.ground.terms.some((t) => t.field === f.field)) errors.push(`components: buildingModel.interior furnishes \`${f.field}\`, which the ground model does not count as a holding`);
+      if (!inner.pieces[f.piece]) errors.push(`components: buildingModel.interior furnishes \`${f.field}\` with "${f.piece}", which interior.pieces does not draw`);
+      else if (!components.buildingModel.materials[inner.pieces[f.piece].mat]) errors.push(`components: interior piece "${f.piece}" is made of "${inner.pieces[f.piece].mat}", which buildingModel.materials has no wash for`);
+      if (!(f.per > 0)) errors.push(`components: buildingModel.interior furnishes \`${f.field}\` with no \`per\``);
+    }
+    for (const y of inner.inTheOpen?.yards ?? []) if (!yardIds.has(y)) errors.push(`components: buildingModel.interior.inTheOpen names the yard "${y}", which data/buildingtiles.json does not declare`);
+    for (const f of inner.inTheOpen?.fields ?? []) if (!furnished.has(f)) errors.push(`components: buildingModel.interior.inTheOpen lets \`${f}\` stand outside, and nothing furnishes it inside`);
+  }
+
   /* The pieces themselves: they have to fit a mini-map, they have to be able to
      say what ground they stand on, and a name has to set above the press floor. */
   const rows = tileSubjects(ROOT);

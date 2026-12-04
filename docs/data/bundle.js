@@ -20424,12 +20424,128 @@ window.GAME_DATA = {
         "ink": "#1A1714",
         "straw": "#D4B46A",
         "water": "#5F9CBE",
+        "light": "#FFF8E4",
+        "wool": "#B9AE98",
         "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, ink is soot. The printed model has no colour; a player paints it, or does not."
       },
       "ink": {
         "edgeAngle": 28,
         "opacity": 0.55,
         "$note": "The pen line on screen: every edge where two faces meet at more than edgeAngle degrees is drawn in soot, the plates' own line."
+      },
+      "interior": {
+        "$comment": "The inside of a building, ON SCREEN ONLY: the printed model stays solid (tools/build-models.mjs never writes an interior). The room is the building's first hall or tower with a door, made hollow - its own size, wall material, roof, door and windows (docs/js/buildingform.js interior) - so nothing about a room is drawn by hand and no building names one. What stands in it is read off what the building HOLDS, the same holdings the tile's ground model counts (data/buildingtiles.json ground.terms): `furnish` says which piece a holding is and how much of it one piece is. build-models fails a room that cannot hold what its building holds, and validate-data fails a holding the ground model counts that no piece furnishes.",
+        "wallM": 0.3,
+        "floorM": 0.12,
+        "floorMat": "timber",
+        "windowM": 0.06,
+        "gapM": 0.15,
+        "clearM": 0.9,
+        "$clearNote": "Floor kept clear: in front of every door (so the way in is never blocked) and round anything stood in the middle of the room rather than against a wall (so you can walk round it).",
+        "furnish": [
+          {
+            "field": "housing",
+            "per": 1,
+            "piece": "bed"
+          },
+          {
+            "field": "specialistHousing",
+            "per": 1,
+            "piece": "bed"
+          },
+          {
+            "field": "garrison",
+            "per": 2,
+            "piece": "bunk"
+          },
+          {
+            "field": "workerSlots",
+            "per": 1,
+            "piece": "bench"
+          },
+          {
+            "field": "livestockSlots",
+            "per": 2,
+            "piece": "pen"
+          },
+          {
+            "field": "storage",
+            "per": 300,
+            "piece": "crates"
+          }
+        ],
+        "inTheOpen": {
+          "yards": [
+            "yard",
+            "works"
+          ],
+          "fields": [
+            "workerSlots",
+            "livestockSlots"
+          ],
+          "$note": "At a building whose yard is `yard` or `works` (data/buildingtiles.json ground.yards: the trade needs open ground), a bench or a pen the room cannot take stands out in that yard - the yard is what it is for. At a `walls` building the walls are the whole of it, so everything must go in; and a bed, a bunk or a crate never goes out at all."
+        },
+        "notFurnished": {
+          "buildPoints": "the fabric: the walls, floor and roof themselves"
+        },
+        "pieces": {
+          "$note": "size is [across, high, deep] in stage metres, deep being away from the wall it stands against; stack is how many stand one on another in the same spot.",
+          "bed": {
+            "size": [
+              0.9,
+              0.45,
+              1.9
+            ],
+            "mat": "wool"
+          },
+          "bunk": {
+            "size": [
+              0.9,
+              0.8,
+              1.9
+            ],
+            "mat": "timber",
+            "stack": 2
+          },
+          "bench": {
+            "size": [
+              1.4,
+              0.85,
+              0.6
+            ],
+            "mat": "timber"
+          },
+          "pen": {
+            "size": [
+              1.2,
+              0.9,
+              1.2
+            ],
+            "mat": "straw"
+          },
+          "crates": {
+            "size": [
+              0.8,
+              0.7,
+              0.8
+            ],
+            "mat": "timber",
+            "stack": 3
+          }
+        },
+        "enter": {
+          "reachM": 0.8,
+          "standM": 0.9,
+          "$note": "Walking through a door takes you in: you are inside once you cross the door's line within its width, coming no further than reachM from outside. Going out, you stand standM in front of the door."
+        },
+        "fovDeg": 80,
+        "$fovNote": "The camera's field of view inside, in degrees: wider than outdoors, because a room is a few metres across and at the outdoor field you see one wall and nothing else.",
+        "lamp": {
+          "colour": "#F2C27A",
+          "intensity": 0.8,
+          "distanceM": 12,
+          "$note": "A warm light hung in the room, so the inside reads at night too."
+        }
       }
     },
     "world": {

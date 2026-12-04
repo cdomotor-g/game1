@@ -26,6 +26,19 @@ Each part is a convex solid. A model is several solids that overlap, and every s
 
 If a building fails, change its parts. Never add supports.
 
-## Later
+## Inside
 
-The models are solid. Going inside a building, which is planned for the digital game, needs hollow models with floors. That is a later step on `ROADMAP.md` step 8.
+On screen you can walk into a building through its door. The room is **the building's own body made hollow**: its first hall or tower with a door, at its own size, in its own wall material, under its own roof (or the floor above, if it has storeys), with its own windows letting light in on the inside. Nothing about a room is drawn by hand.
+
+What stands in the room is read off what the building **holds**, the same holdings that decide how big its tile is (`data/buildingtiles.json`, the ground model):
+
+- a **bed** for each housed worker, a **bunk** for every two of a garrison,
+- a **bench** for each worker slot,
+- a **pen** for every two animals,
+- a stack of **crates** for every 300 kg of storage.
+
+The pieces, their sizes and the clear floor kept in front of a door are `data/components.json buildingModel.interior`. Pieces go against the walls first and then in the middle of the room, with room to walk round them.
+
+At a building whose yard is `yard` or `works` (the trade needs open ground), a bench or a pen the room cannot take stands out in the yard. At a `walls` building everything must go in, and a bed, a bunk or a crate never goes outside. `build-models` fails a room that cannot hold what its building holds, and `validate-data` fails a holding that no piece of furniture stands for.
+
+**The printed model stays solid.** The interior is on screen only: `build-models` checks it and lists each room in `buildings/index.js`, and never writes it into an STL. `proof.html` shows every room from above with its roof off.
