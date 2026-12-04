@@ -224,7 +224,7 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 {{fig:plate:tile-pasture|margin|The pasture: the one building that holds animals.}}
 
-**Severity** unclear · **Where** Law 6.6.5.1, *Extraction and production* (the pasture holds its head); Law 6.3.3.1A, the game (wild animals); Annex I, *The flows of work* (Graze Livestock) · **Status** Proposed · P-56
+**Severity** unclear · **Where** Law 6.6.5.1, *Extraction and production* (the pasture holds its head); Law 6.3.3.1A, the game (wild animals); Annex I, *The flows of work* (Graze Livestock) · **Status** Corrected · P-56
 
 **As printed.** The pasture holds {{buildings.buildings[id=pasture].livestockSlots}} head, and Graze Livestock breeds "up to the pasture's livestock slots". Nothing says whether a head bought at a market past that room is refused, whether the young that Graze Livestock is still raising take a slot, or whether a second pasture adds its own. And the only way into a pasture is a market: the wild animals Law 6.3.3.1A counts can be taken only dead, with a knife, though every sheep, pig, horse and cow in the game was a wild animal once. The digital twin bred past the pasture's room without noticing, because nothing it read said where the room stopped.
 

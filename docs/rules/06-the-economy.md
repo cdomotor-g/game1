@@ -90,6 +90,21 @@ A recipe names one of six kinds of site:
 
 > **Open.** Only the regions of the Mediterranean board have a figure for their game (wild animals) yet. A town on any other board hunts uncounted until its board's regions are given one.
 
+**Animals can be caught alive.** {{count:husbandry.kinds}} kinds of wild animal can be taken alive instead of dead, and each becomes a kind of livestock once it is tame. A deer, a gazelle and a kind kept wild are never caught. Horses and cattle gone wild are a **feral herd**: counted apart from the town's game, never hunted, only caught.
+
+1. **Catch.** *Lasso an Animal* ({{recipes.recipes[id=lasso-animal].effortHours}} hours, a lasso, at a town with a pasture) ropes one animal. *Muster a Herd* ({{recipes.recipes[id=muster-herd].effortHours}} hours, a lasso and a horse to ride) drives a herd. Roll two BLUE dice for you against two RED dice and the kind's wildness, and take the red from the blue. Nought or better and it is held; worse and it is away, the hours spent and the lasso worn. A muster brings in one head, and one more for every point the roll is over nought, never more than the kind's largest herd, than stands above its breeding stock, or than the pasture has room for. A catch takes only from above the breeding stock, as a hunt does.
+2. **New stock.** An animal caught is **new stock** in the pasture. In every Feeding phase, after the town has eaten, each head of new stock eats {{husbandry.tame.fodder[commodity=grain].qty}} grain and is one night tamer; one the stockpile cannot feed breaks out that night and goes back to the wild. *Gentle the New Stock* ({{recipes.recipes[id=gentle-stock].effortHours}} hour at the pasture, once a round) makes every head of new stock {{husbandry.tame.gentle.adds}} night tamer at once. A head tamed for its kind's nights is livestock like any other.
+3. **Room.** Every animal in a pasture takes a place: each head of livestock (a coop of chickens is one), each head of new stock, each animal on the rope on its way there, and the young a Graze Livestock is still raising. Every pasture a town owns adds its own room. Nothing is caught or bred past it. A head bought at a market is never refused, but a town that buys past its room breeds nothing until it has room again.
+
+| Wild kind | Becomes | Wildness | Nights to tame |
+| --- | --- | --- | --- |
+| Mouflon | Sheep | {{husbandry.kinds[id=mouflon].wildness}} | {{husbandry.kinds[id=mouflon].tameNights}} |
+| Wild boar | Pig | {{husbandry.kinds[id=wild-boar].wildness}} | {{husbandry.kinds[id=wild-boar].tameNights}} |
+| Feral horse | Horse | {{husbandry.kinds[id=feral-horse].wildness}} | {{husbandry.kinds[id=feral-horse].tameNights}} |
+| Feral cattle | Cattle | {{husbandry.kinds[id=feral-cattle].wildness}} | {{husbandry.kinds[id=feral-cattle].tameNights}} |
+
+Keep a head's nights fed on its livestock token laid face down in its pasture slot with a pip for each night, turned face up when it is tame, and keep a feral herd's count beside the game column. The herder's code says what a player is held to by hand, as the hunter's code does for a hunt.
+
 A few recipes take either of two sites: felling timber runs on a forest hex or at a lumber camp, and drawing water runs at a well, on a marsh, or beside fresh water.
 
 ### Tools and specialists
@@ -260,7 +275,7 @@ A hut houses {{buildings.buildings[id=hut].housing}} worker, a timber house {{bu
 
 ### Extraction and production
 
-Extraction buildings are where the land is worked: the lumber camp lets you fell on any forest hex within one, and stores {{kg:buildings.buildings[id=lumber-camp].storage}} of logs on site; the quarry, clay pit, sand pit, mine and derrick dig; the well draws water; the farm sows on its {{buildings.buildings[id=farm].fieldSlots}} field slots; the pasture holds {{buildings.buildings[id=pasture].livestockSlots}} head; the orchard, vineyard and apiary crop; and the dock nets fish. Production buildings turn one thing into another, and two of them work harder for where they stand: a sawmill on a waterside hex gives one extra lumber per batch, and a mill on hills or waterside gives extra flour. The steelworks only really works on coal. What each one takes and gives is in Annex I, *The flows of work*.
+Extraction buildings are where the land is worked: the lumber camp lets you fell on any forest hex within one, and stores {{kg:buildings.buildings[id=lumber-camp].storage}} of logs on site; the quarry, clay pit, sand pit, mine and derrick dig; the well draws water; the farm sows on its {{buildings.buildings[id=farm].fieldSlots}} field slots; the pasture holds {{buildings.buildings[id=pasture].livestockSlots}} head, counting new stock and young still being raised, and every pasture a town owns adds its own; the orchard, vineyard and apiary crop; and the dock nets fish. Production buildings turn one thing into another, and two of them work harder for where they stand: a sawmill on a waterside hex gives one extra lumber per batch, and a mill on hills or waterside gives extra flour. The steelworks only really works on coal. What each one takes and gives is in Annex I, *The flows of work*.
 
 ### Storage
 

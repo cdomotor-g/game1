@@ -558,7 +558,9 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 
 **The data.** `rules.json victory`: a `lengths` list, `{ "id": "full", "rounds": 24 }` and `{ "id": "taster", "rounds": 8 }`, with `gameLengthRounds` kept as the full length, so every chapter token that prints it still prints 24. `events.json deck.lateGame`: `fromHalf: true` beside `round`, so the round is worked out as half the chosen length plus one, which is 13 for a full game as it is now. The twin takes the length at `Table.newTable` (a `rounds` option, the full length when none is given) and reads it wherever it reads `gameLengthRounds` today: the last night, the end of the game, the late game and the bar's "day 3 of 24". The front door of the online game offers *A taster: 8 days* under More choices. On adoption, one sentence in *The game*, *Length*, and one in *The round*, *Events*, printed from those tokens, and a Law amendment to 1.3.1, 4.3.3 and 4.10.1.
 
-### P-56 · Animals caught alive and tamed (R-122) — new clauses after Law 6.3.3.1A; amends Law 6.6.5.1 · proposed
+### P-56 · Animals caught alive and tamed (R-122) — new clauses after Law 6.3.3.1A; amends Law 6.6.5.1 · adopted
+
+**Adopted.** This proposal is now the rule, in *Commodities, recipes and buildings* (after the game, and in *Extraction and production*), and R-122 is marked Corrected. The printed pasture card and the recipe count carry the three jobs. The proposal is kept below as it was made.
 
 **The rule.**
 
