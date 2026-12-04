@@ -111,6 +111,12 @@ export function makeServer(opts = {}) {
     const r = T.act(t, seat, a);
     if (!r.ok) return { status: 200, out: { ok: false, lines: r.lines } };
     g.setup.moves.push({ s: seat, a });
+    /* an offer to a computer player is answered at once, by its one fixed rule (docs/js/bots.js answerOffer) */
+    const to = Number(a.to);
+    if (a.kind === 'offer' && g.setup.seats[to] && g.setup.seats[to].who === 'computer') {
+      B.answerOffers(T, t, to, (x) => g.setup.moves.push({ s: to, a: x }));
+      r.lines.push(...t.seats[seat].town.log.slice(-1).map((l) => l.text));
+    }
     if (t.round !== round) { g.dayStartedAt = Date.now(); computersPlay(g); }
     save(g); wake(g);
     return { status: 200, out: { ok: true, lines: r.lines, length: g.setup.moves.length } };

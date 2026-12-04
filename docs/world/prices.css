@@ -57,3 +57,21 @@
   .prices .pv-line { grid-template-columns: 1fr auto auto; grid-template-areas: "name price move" "spark spark spark" "meta meta meta"; }
 }
 .stock .pv-dearer { margin-left: 4px; padding: 0 8px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font-size: .82em; }
+
+/* Deals (docs/js/dealviews.js, Good to great 5.4): offers between players */
+.prices .badge, .act .badge { display: inline-block; min-width: 1.3em; padding: 0 4px; border-radius: 999px; background: var(--oxide); color: var(--paper); font-style: normal; font-size: .75em; text-align: center; line-height: 1.4; }
+.act .badge { position: absolute; top: 2px; right: 2px; }
+.prices .dv-offer { border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+.prices .dv-offer p { margin: 4px 0; }
+.prices .dv-weigh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 6px 0; padding: 4px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.prices .dv-net { font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.prices .dv-net.good { color: var(--green); }
+.prices .dv-net.bad { color: var(--oxide); }
+.prices .dv-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.prices .dv-sides h4 { margin: 8px 0 4px; }
+.prices .dv-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
+.prices .dv-row small { display: block; }
+.prices .dv-row input { width: 4.5em; }
+.prices .dv-row select { width: 100%; }
+@media (max-width: 520px) { .prices .dv-sides { grid-template-columns: 1fr; } }
+#b-markets { position: relative; }

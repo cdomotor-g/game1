@@ -140,6 +140,11 @@ jobs:
       - name: Check the game server
         run: node tools/check-server.mjs
 
+      # Good to great 5.4: deals between players - the moves, a computer player's
+      # answer, two people dealing through the server, and the Deals tab.
+      - name: Check trade between players
+        run: node tools/check-trade.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current

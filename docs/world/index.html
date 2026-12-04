@@ -66,6 +66,7 @@
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
 <script src="../js/prices.js"></script>
+<script src="../js/dealviews.js"></script>
 <script src="../js/priceviews.js"></script>
 <script src="../js/ground.js"></script>
 <script src="../js/buildingform.js"></script>
@@ -104,7 +105,7 @@
   /* ---- the tutorial (docs/js/tutorial.js, words in data/tutorial.json): it reads the page and never moves the game */
   const glassLeft = () => (game && game.dayMinutes ? Math.max(0, 1 - (Date.now() - dayStart) / (game.dayMinutes * 60000)) : null);
   /* ---- the Trader's Eye sheets (docs/js/priceviews.js): the price board, where it is dearer, a trade planned. They read the table and play through act(). */
-  const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide() });
+  const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide(), computer: (j) => bots().includes(j) || (net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   /* ---- your hero (docs/js/herocard.js): the character card on screen, its moves sent through act() like any other */
   const heroCard = HeroCard.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => hide() });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
@@ -178,7 +179,10 @@
     v.moves.forEach((m, k) => { if (v.from + k === game.moves.length) { WorldGame.apply(t, m); game.moves.push(m); n++; } });
     if (!n) return;
     game.round = t.round;
-    view.refresh(); hud(); if (open) show(open);
+    view.refresh(); hud(); if (open) show(open); prices.refresh();
+    /* another person's offer to you: say so, and the Markets button carries the count (Deals, docs/js/dealviews.js) */
+    const fresh = v.moves.filter((m) => m.s !== me && m.a && m.a.kind === 'offer' && Number(m.a.to) === me);
+    if (fresh.length) toast(`${t.seats[fresh[fresh.length - 1].s].name} makes you an offer: open Markets, Deals (M).`);
     if (t.phase === 'actions' && (t.choices || []).some((c) => c.seat === me) && !dayOver) { show({ kind: 'choices' }); }
     if (t.round !== watchFrom.round || t.phase !== 'actions') {
       if (!dayOver || $('night').style.display !== 'flex') { dayOver = true; hide(); sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
@@ -239,7 +243,7 @@
   function chores(i) {
     if (t.phase !== 'actions' || t.seats[i].done || choresDone.get(i) === t.round) return false;
     choresDone.set(i, t.round);
-    return Bots.answerCards(T, t, i, record(i)) + Bots.traderMoves(T, t, i, record(i)) > 0;
+    return Bots.answerOffers(T, t, i, record(i)) + Bots.answerCards(T, t, i, record(i)) + Bots.traderMoves(T, t, i, record(i)) > 0;
   }
   /** One move for seat i, when its figure has got where it was going. Returns false when it has passed. */
   function botStep(i, holdPass) {
@@ -284,6 +288,8 @@
     if (net) { netMove(a); return true; }
     const r = T.act(t, me, a);
     if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); tut.note(`move:${a.kind}`); }
+    /* an offer to a computer player is answered at once, by its one fixed rule (docs/js/bots.js answerOffer) */
+    if (r.ok && a.kind === 'offer' && bots().includes(Number(a.to))) { Bots.answerOffers(T, t, Number(a.to), record(Number(a.to))); save(); r.lines.push(t.seats[me].town.log.slice(-1)[0].text); }
     const site = r.ok && a.kind === 'work' && t.seats[me].town.sites.find((x) => x.uid === Number(a.site));
     toast((r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.')) + (site && site.points >= site.need ? ' Finished: it stands at nightfall, and can be used from tomorrow.' : ''), !r.ok);
     if (r.ok && a.kind === 'orders') draft = null;
@@ -291,6 +297,8 @@
     return r.ok;
   }
 
+  /** The Markets sheet opens on Deals while an offer waits for your answer, on the price board otherwise. */
+  const marketsTab = () => ((t.offers || []).some((o) => o.to === me) ? 'deals' : 'board');
   let toastTimer = 0, lastBar = '';
   function toast(text, bad) {
     const el = $('toast'); el.innerHTML = `<span class="t-ic">${Looks.icon(bad ? 'bad' : 'ok')}</span><span>${esc(text)}</span>`; el.className = `toast${bad ? ' bad' : ''}`;
@@ -321,7 +329,7 @@
       `<div class="hud-acts">` + (game.watch ? '' :
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
-        `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}</button>` +
+        `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
       `<button class="act small" id="b-journal" title="The journal: what the maps have taught you about the real places you and your trader have reached (J)">${I('journal')}<span>Journal</span>${kb('J')}</button>` +
@@ -338,7 +346,7 @@
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
-    if ($('b-markets')) $('b-markets').onclick = () => prices.open('board');
+    if ($('b-markets')) $('b-markets').onclick = () => prices.open(marketsTab());
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-journal').onclick = () => journal.open();
     $('b-help').onclick = () => tut.openHelp();
@@ -776,7 +784,7 @@
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
     if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
-    if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open('board'); return; }
+    if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }

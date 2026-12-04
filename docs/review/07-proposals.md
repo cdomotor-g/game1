@@ -517,3 +517,27 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 - **P-51.3 Harbours trade by sea.** A harbour's far trade goes by ship across the Mediterranean board. It fits the ports best and suits nowhere inland, and it needs the online game to sail a ship over the board first.
 
 **The data.** `data/places.json`: a new place carries `earth`, `rank` and `ground`, and its road carries `ground` written by a tool, marked as read rather than typed. `data/ground.json`: which road letter each kind of ground counts as (meadow is G, forest F, rock H, marsh B), beside the rules it already has. `tools/earth/ground.py` samples the strip along each road as well as each place; a person runs it, as now. `node tools/start-places.mjs` lists every real place and what it still lacks, and the start sheet reads the same list.
+
+### P-52 · Towns at one place can always deal (R-117) — amends Law 9.1.2 · proposed
+
+**The rule.** Law 9.1.2 reads: Two players trade whenever they can reach each other: **towns that stand at the same place**, heroes or merchants standing in the same hex or settlement, or trading houses joined by a route, below.
+
+**Why.** It is what the twin has always played, and what a shared market means: the people of two towns at one place meet at it every day. Without it nobody can deal with anybody until a merchant is trained or a trading house is built, which is most of the game.
+
+**The data.** None. The twin already plays it (`Table.canReach`).
+
+### P-53 · A trader may deal where it stands (R-118) — amends Law 9.1.2 and inserts Law 9.5.1A · proposed
+
+**The rule.** After Law 9.5.1: **A trader** away from home may deal with any town at the place where it stands, and with any other player's trader there, from its pack and into it, with no spread. It is still not a merchant: with the board it trades at the spread. Law 9.1.2 adds "a trader at the other's place" to who can reach whom.
+
+**Why.** Deals between towns at one place are worth only the spread (R-118). The deals that teach buying cheap here and selling dear there are between places, and a trader is the piece that goes there. A merchant figure keeps what makes it worth training: no spread at the board, and reach at any distance through a trading house.
+
+**The data.** None. In the twin, `Table.canReach` gains the trader's case and a deal made by a trader takes from and puts into its pack, the way its trades with the board already do.
+
+### P-54 · A gift stays a deal (R-120) — no clause of the Law changes · proposed
+
+**The rule.** Law 9.1.2 stands as written: any price includes nothing. Nobody enforces a bargain but the table, and that includes a gift.
+
+**Why.** Any rule against a gift is beaten by a price of one coin, so a rule would only make the table check prices without stopping anything. What stops kingmaking at a table is that everybody sees it. The twin keeps the same answer: every deal is a move in the game's record, which anybody can play back, and a server seat is joined by its own code. The other way, if the designer wants one, is that a deal must move something each way; it is listed here so that it is a decision, not an oversight.
+
+**The data.** None.

@@ -207,6 +207,51 @@
     return n;
   }
 
+  /* ------------------------------------------------------------ deals (Good to great 5.4) */
+
+  /**
+   * What a side of a deal is worth to seat i: every good at its own place's
+   * ledger price, no spread (Law 9.1.2 - a deal between players has none), and
+   * coin at face value.
+   */
+  function dealValue(t, i, side) {
+    const market = t.markets[t.seats[i].place];
+    return Object.entries(side || {}).reduce((n, [k, q]) => n + (Number(q) || 0) * (k === 'coin' ? 1 : E.priceOf({ market }, k).base), 0);
+  }
+
+  /**
+   * How a computer player answers an offer put to it: one fixed rule. It takes
+   * the deal when, at its own board's prices, what it gets is worth at least
+   * what it gives, it can pay, and paying leaves it two rounds of food, its
+   * tool money, and whatever its next building is still short of. Otherwise it
+   * declines. It never haggles and never makes an offer of its own.
+   */
+  function answerOffer(t, i, o) {
+    const town = t.seats[i].town;
+    const pay = o.get || {}, gets = o.give || {};
+    if (Object.entries(pay).some(([k, n]) => (k === 'coin' ? town.coin : (town.stock[k] || 0)) < (Number(n) || 0))) return false;
+    if (dealValue(t, i, gets) < dealValue(t, i, pay)) return false;
+    const after = { ...town, stock: { ...town.stock }, coin: town.coin - (Number(pay.coin) || 0) + (Number(gets.coin) || 0) };
+    for (const [k, n] of Object.entries(pay)) if (k !== 'coin') after.stock[k] = (after.stock[k] || 0) - Number(n);
+    for (const [k, n] of Object.entries(gets)) if (k !== 'coin') after.stock[k] = (after.stock[k] || 0) + Number(n);
+    if (foodHeld(after) < Math.min(foodHeld(town), foodNeeded(town) * 2)) return false;
+    if ((Number(pay.coin) || 0) > 0 && after.coin < Math.min(town.coin, reserve)) return false;
+    const goal = nextWanted(town);
+    const short = goal ? (D.byId.building.get(goal).cost || []).filter((c) => (town.stock[c.commodity] || 0) <= c.qty).map((c) => c.commodity) : [];
+    if (Object.keys(pay).some((k) => short.includes(k))) return false;
+    return true;
+  }
+
+  /** Every offer waiting on seat i, answered through `act`. Returns the number answered. */
+  function answerOffers(T, t, i, record) {
+    let n = 0;
+    for (const o of t.offers.filter((x) => x.to === i)) {
+      const a = { kind: answerOffer(t, i, o) ? 'accept' : 'decline', offer: o.id };
+      T.act(t, i, a); if (record) record(a); n++;
+    }
+    return n;
+  }
+
   /* ------------------------------------------------------------ a trader */
 
   /**
@@ -338,7 +383,7 @@
   function playDay(T, t, i, record) {
     const s = t.seats[i];
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerCards(T, t, i, record) + traderMoves(T, t, i, record) + roadMoves(T, t, i, record);
+    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; });
       if (!made) break;
@@ -347,5 +392,5 @@
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
+  global.Bots = { BUILD_ORDER, FOOD_JOBS, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

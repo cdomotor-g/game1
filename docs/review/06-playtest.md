@@ -648,3 +648,32 @@ Game 13 was the first played with a hero for every seat: the text engine dealt e
 **Severity** unclear (the twin) · **Where** Law 3.2.6.1, *Found your town*; Law 9.7.4.3, *Loading and routes*; Law 9.5A.1.1A, *Port cards* · **Status** Proposed · on the 3D page, 2026-12-04
 
 **In play.** The printed rules found a town on any G or F hex (Law 3.2.6.1) and run a route between two settlements over the board's own hexes (Law 9.7.4.3). The table the online game runs on knows {{count:places.places}} places, The Vale and Saltmarsh Harbour, each with a market and one road between them whose ground is written out hex by hex. The 3D world also has the real ground of every harbour on the Mediterranean board, and you can look round each one, but no town can be founded at any of them: the table refuses a place it keeps no market for, and nothing says how long a road from a new real place runs or what ground it crosses. The one road there is was typed by hand, which a real place must never be. So *Play where you live* (Good to great 8.1) cannot be done by adding data: the rules have to say how a real place gets its road first. The start sheet now lists every real place with ground, and says beside each one why it is not a place to start yet. — P-51.
+## Deals between players: the offer, the answer and the computer players
+
+Trade between players (Good to great 5.4) was played in text first, two people at the Vale (`tools/play.mjs`, seed 5): offers made, accepted, declined, taken back and left to lapse, and every bad deal the tool could be asked to send. Then `tools/check-trade.mjs --games 40` played forty games in which one computer player was given a trade bias: each morning it offered its spare food, beyond three rounds of need, to its two neighbours at the ledger price. Of 126 offers the neighbours took 74, worth 35 coin a game to the seller, and the seller finished on 4,790 on average against 5,000 on the same seeds without them; its neighbours on 5,150 against 5,260. A deal at one place is worth little, and the reason is a finding (R-118).
+
+A computer player answers an offer at once, by one fixed rule: it takes a deal when, at its own market's prices, what it gets is worth at least what it gives, and paying leaves it two rounds of food, its tool money and whatever its next building is still short of. It never haggles and never makes an offer. That is a player, not a rule: until it reaches its tool money it buys whatever it is offered at the ledger price, so it is a buyer with no spread for anything you have too much of, and a person who notices can use it.
+
+### R-117 · Towns that share a place deal every day, and the Law does not say they may
+
+**Severity** unclear · **Where** Law 9.1.2, *Two kinds of trade*; Law 9.5.2, 9.5.3, *Who may trade with whom* · **Status** Proposed · P-52
+
+**In play.** Ada and Bo, both at the Vale, made five offers on the first morning and struck two: grain for lumber, and a gift of coin. The twin has always let two towns at one place reach each other. Law 9.1.2 says two players trade "whenever they can reach each other", and names who can: heroes or merchants standing in the same hex or settlement, or trading houses joined by a route. A town is none of those. Read strictly, two towns at one place cannot deal until one of them has a merchant or a trading house, which nobody has in the first rounds; read the twin's way, a town's own people are at the shared market every day and can deal there.
+
+### R-118 · A trader away is not a merchant, so the deals that would pay cannot be made
+
+**Severity** unclear · **Where** Law 9.1.2, *Two kinds of trade*; Law 9.5.1, 9.5.2, *Who may trade with whom*; Law 9.7.1, *Moving goods* · **Status** Proposed · P-53
+
+**In play.** Two towns at one place read one ledger, so a deal between them can beat the board by its spread and no more: the forty games above made 35 coin a game that way and left the seller worse off. The deal worth making is between places, where one town has what the other's board prices dear. A trader carries cargo to another place and trades there with the board, with the spread, as any traveller does (Law 9.5.1). Whether it may also deal with the towns that stand there, or with another trader it meets, the Law does not say: 9.1.2 says "merchants", and a merchant figure (9.5.2) trades without the spread, which a trader does not. The twin keeps a trader out of deals until this is settled, so today the only deals on the 3D page are between towns at one place.
+
+### R-119 · An offer has no length, and nobody can take one back
+
+**Severity** unclear (the twin) · **Where** Law 9.1.2, *Two kinds of trade*; Law 9.1.3 · **Status** Corrected · in the twin, 2026-12-04; no clause of the Law changes
+
+**In play.** At a table an offer is spoken and answered before anybody moves on. In the twin, where the players are not in one room and may answer hours apart, an offer stood until it was answered, and night cleared it without a word, so Ada's last offer of the day vanished and neither side was told. Nor could the one who made it take it back. Now the one who made an offer can take it back until it is answered, and at nightfall an offer nobody answered lapses, and both sides are told. An offer is checked again when it is accepted: the maker must still hold what was offered, and the two must still be able to reach each other.
+
+### R-120 · A gift is a price
+
+**Severity** exploit · **Where** Law 9.1.2, *Two kinds of trade* · **Status** Proposed · P-54
+
+**In play.** "Any price the two of you agree" includes nothing. Ada offered Bo ten coin for nothing and Bo took it. At a table that is a kindness or a bribe, and the table sees it. In a game of three, a player who cannot win can hand everything to the one they would rather saw win; on a server, one person holding two seats can feed one town from the other.

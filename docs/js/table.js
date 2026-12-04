@@ -522,6 +522,7 @@
    *   train {id}          train a specialist
    *   offer {to, give, get}  propose a deal to another seat (give/get: {commodity: qty, coin: n})
    *   accept {offer} / decline {offer}
+   *   withdraw {offer}    take back an offer you made that nobody has answered
    *   hunt {animal, lost}  hunt one named animal by hand (the 3D world): Hunt Game
    *                       aimed at it, or, `lost`, its hours spent and nothing home (P-40)
    *   hero {do, ...}      the seat's hero (docs/js/hero.js): go, walk, back, carry, leave, shop,
@@ -542,7 +543,7 @@
       seat.away = false;
       if (seat.done && !seat.town.log.some((l) => l.round === t.round && /^Passed/.test(l.text))) seat.done = false;
     }
-    const why = (action.kind === 'accept' || action.kind === 'decline' || action.kind === 'orders') ? acceptBlocker(t, i) : cannotAct(t, i);
+    const why = (action.kind === 'accept' || action.kind === 'decline' || action.kind === 'withdraw' || action.kind === 'orders') ? acceptBlocker(t, i) : cannotAct(t, i);
     if (why) return { ok: false, lines: [why] };
     /* Writing orders while away is a word left at the door, not a day at the
        table: it resets the safety net but leaves the orders to dusk. */
@@ -571,6 +572,7 @@
       case 'offer': ok = makeOffer(t, i, action); break;
       case 'accept': ok = settleOffer(t, i, Number(action.offer), true); break;
       case 'decline': ok = settleOffer(t, i, Number(action.offer), false); break;
+      case 'withdraw': ok = withdrawOffer(t, i, Number(action.offer)); break;
       case 'choose': ok = TE.choose(t, i, Number(action.id), action.pick, bad, action.what); break;
       case 'orders': ok = C.setOrders(t, i, action); break;
       case 'away': ok = goAway(t, i); break;
@@ -610,11 +612,31 @@
     return t.seats[i].place === t.seats[j].place;
   }
 
+  /**
+   * What is wrong with a deal as written, or null (Law 9.1.2: any goods, any
+   * coin, any price). A side is coin and commodities, each a whole number above
+   * nothing; one side may be empty - a gift is a price (R-120) - but not both.
+   */
+  function dealProblem(a) {
+    for (const side of [a.give, a.get]) {
+      if (side !== undefined && (typeof side !== 'object' || side === null || Array.isArray(side))) return 'A deal names coin and goods, each with how many.';
+      for (const [k, n] of Object.entries(side || {})) {
+        if (k !== 'coin' && !D.byId.commodity.get(k)) return `There is no good called "${k}".`;
+        const v = Number(n);
+        if (!Number.isInteger(v) || v < 0) return `${k === 'coin' ? 'Coin' : D.name('commodity', k)} must be a whole number.`;
+      }
+    }
+    if (!bundle(a.give).length && !bundle(a.get).length) return 'That deal is nothing for nothing.';
+    return null;
+  }
+
   function makeOffer(t, i, a) {
     const town = t.seats[i].town;
     const j = Number(a.to);
     if (!t.seats[j] || j === i) { town.log.push({ round: t.round, kind: 'bad', text: 'Offer to whom?' }); return false; }
     if (!canReach(t, i, j)) { town.log.push({ round: t.round, kind: 'bad', text: `${t.seats[j].name} is not where you can reach them.` }); return false; }
+    const problem = dealProblem(a);
+    if (problem) { town.log.push({ round: t.round, kind: 'bad', text: problem }); return false; }
     if (!canPay(town, a.give)) { town.log.push({ round: t.round, kind: 'bad', text: `You do not hold ${describe(a.give)}.` }); return false; }
     const id = t.nextOffer++;
     t.offers.push({ id, from: i, to: j, give: a.give, get: a.get, round: t.round });
@@ -635,6 +657,7 @@
       from.log.push({ round: t.round, kind: '', text: `${t.seats[j].name} declines offer #${id}.` });
       return true;
     }
+    if (!canReach(t, o.from, j)) { town.log.push({ round: t.round, kind: 'bad', text: `${t.seats[o.from].name} is no longer where you can reach them.` }); return false; }
     if (!canPay(from, o.give)) { town.log.push({ round: t.round, kind: 'bad', text: `${t.seats[o.from].name} no longer holds ${describe(o.give)}.` }); return false; }
     if (!canPay(town, o.get)) { town.log.push({ round: t.round, kind: 'bad', text: `You do not hold ${describe(o.get)}.` }); return false; }
     move(from, town, o.give);
@@ -644,6 +667,30 @@
     from.log.push({ round: t.round, kind: 'good', text: `Deal #${id} struck with ${t.seats[j].name}: gave ${describe(o.give)}, took ${describe(o.get)}.` });
     return true;
   }
+
+  /** The seat that made an offer takes it back before it is answered: nothing changes hands. */
+  function withdrawOffer(t, i, id) {
+    const town = t.seats[i].town;
+    const k = t.offers.findIndex((o) => o.id === id && o.from === i);
+    if (k < 0) { town.log.push({ round: t.round, kind: 'bad', text: `You have no open offer #${id}.` }); return false; }
+    const o = t.offers.splice(k, 1)[0];
+    town.log.push({ round: t.round, kind: '', text: `Took back offer #${id}.` });
+    t.seats[o.to].town.log.push({ round: t.round, kind: '', text: `${t.seats[i].name} takes back offer #${id}.` });
+    return true;
+  }
+
+  /** At nightfall every offer nobody answered lapses, and both sides are told (R-119). */
+  function lapseOffers(t) {
+    for (const o of t.offers) {
+      const text = `Offer #${o.id} (${describe(o.give)} for ${describe(o.get)}) was not answered and lapsed at nightfall.`;
+      t.seats[o.from].town.log.push({ round: t.round, kind: '', text });
+      t.seats[o.to].town.log.push({ round: t.round, kind: '', text });
+    }
+    t.offers = [];
+  }
+
+  /** The offers a seat is part of: made to it, and made by it. */
+  const offersOf = (t, i) => ({ toMe: t.offers.filter((o) => o.to === i), fromMe: t.offers.filter((o) => o.from === i) });
 
   /** A seat is done for the round. When every seat is, night falls. */
   function pass(t, i) {
@@ -1008,7 +1055,7 @@
     TE.ageHolds(t);
     C.nightfall(t);
     for (const c of TE.lapseChoices(t)) note(t, `Choice #${c.id} (${c.card}) was not answered and lapsed.`);
-    t.offers = [];
+    lapseOffers(t);
     t.first = (t.first + 1) % t.seats.length;
     if (t.seats.some((s) => s.town.over)) {
       t.phase = 'over';
@@ -1024,5 +1071,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { wild: { regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { wild: { regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

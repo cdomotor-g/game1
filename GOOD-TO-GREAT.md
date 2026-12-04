@@ -502,7 +502,7 @@ Two people in different houses play a game that fits around their lives. Epic: [
 | [5.1](#51-put-the-server-online) | Put the server online 🙋 | ★★★★★ | M | Together | open | [#68](https://github.com/cdomotor-g/game1/issues/68) |
 | [5.2](#52-slow-games-with-nudges) | Slow games with nudges | ★★★★★ | M | Together | open | [#69](https://github.com/cdomotor-g/game1/issues/69) |
 | [5.3](#53-a-lobby) | A lobby | ★★★★☆ | M | Together | open | [#70](https://github.com/cdomotor-g/game1/issues/70) |
-| [5.4](#54-trade-between-players) | Trade between players | ★★★★☆ | M | Trader's Eye | open | [#71](https://github.com/cdomotor-g/game1/issues/71) |
+| [5.4](#54-trade-between-players) | Trade between players | ★★★★☆ | M | Trader's Eye | done | [#71](https://github.com/cdomotor-g/game1/issues/71) |
 | [5.5](#55-talk-safely) | Talk safely | ★★★☆☆ | S–M | Together | open | [#72](https://github.com/cdomotor-g/game1/issues/72) |
 | [5.6](#56-computer-players-with-character) | Computer players with character | ★★★☆☆ | M | Trader's Eye | open | [#73](https://github.com/cdomotor-g/game1/issues/73) |
 
@@ -572,6 +572,8 @@ Impact ★★★★☆ · size M (a solid session, 1–3% of a week) · stream *
 - Works through the server, every move refereed.
 
 **Starts after:** Nothing for the solo game; 5.1 for two people.
+
+**Done.** Offer, accept, decline and take back are table moves (`docs/js/table.js`), played in text first; an offer lapses at nightfall. A computer player answers at once, by one fixed rule (`answerOffer` in `docs/js/bots.js`). The Markets sheet has a fourth tab, **Deals** (`docs/js/dealviews.js`). The server referees every move. Checked by `tools/check-trade.mjs` in CI and photographed in two browsers by `tools/deals-proof.mjs`. Findings R-117 to R-120. Proposals P-52 (towns at one place deal), P-53 (a trader deals where it stands) and P-54 (a gift stays a deal) wait for the designer: until P-53, the only deals are between towns at one place.
 
 ### 5.5 Talk safely
 

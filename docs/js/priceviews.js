@@ -1,14 +1,16 @@
 /*
  * game1 price views - the Trader's Eye sheets on the 3D world's page (Good to
  * great 6.1, 6.2, 6.3): the price board, where it is dearer, and a trade planned.
+ * The fourth tab, Deals (5.4), is drawn by docs/js/dealviews.js.
  *
  * Everything shown is docs/js/prices.js; everything done is a Table.act move,
  * handed to the page's own act(). This file draws and holds no rule. It keeps a
  * sheet of its own (div.panel.prices) so the page's panel is left alone, and
  * takes each look's panel styling from the shared .panel class.
  *
- *   const pv = PriceViews.mount({ table, me, act, base, onOpen });
- *   pv.open('board' | 'map' | 'plan', { place, good, buyAt, sellAt });
+ *   const pv = PriceViews.mount({ table, me, act, base, onOpen, computer });
+ *   pv.open('board' | 'map' | 'plan' | 'deals', { place, good, buyAt, sellAt });
+ * computer(seat) says whether a seat is a computer player (the Deals tab says how it answers).
  */
 (function (global) {
   'use strict';
@@ -19,7 +21,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const money = (n) => `${n}${R.currency.symbol}`;
   const icon = (k) => (global.Looks ? global.Looks.icon(k) : '');
-  const TABS = [['board', 'Price board'], ['map', 'Where is it dearer'], ['plan', 'Plan a trade']];
+  const TABS = [['board', 'Price board'], ['map', 'Where is it dearer'], ['plan', 'Plan a trade'], ['deals', 'Deals']];
 
   /* ---- small drawings */
 
@@ -65,7 +67,8 @@
     function close() { state = null; host.style.display = 'none'; }
 
     function tabs() {
-      return `<div class="pv-tabs" role="tablist">${TABS.map(([id, label]) => `<button role="tab" aria-selected="${state.tab === id}" data-tab="${id}">${label}</button>`).join('')}</div>`;
+      const waiting = (t().offers || []).filter((x) => x.to === me()).length;
+      return `<div class="pv-tabs" role="tablist">${TABS.map(([id, label]) => `<button role="tab" aria-selected="${state.tab === id}" data-tab="${id}">${label}${id === 'deals' && waiting ? ` <i class="badge" title="Offers waiting for your answer">${waiting}</i>` : ''}</button>`).join('')}</div>`;
     }
 
     /* ---- 6.1 the price board */
@@ -177,7 +180,8 @@
 
     function draw() {
       if (!state) return;
-      const body = state.tab === 'map' ? map() : state.tab === 'plan' ? plan() : board();
+      const deal = { t: t(), me: me(), state, act: o.act, computer: o.computer, redraw: draw };
+      const body = state.tab === 'map' ? map() : state.tab === 'plan' ? plan() : state.tab === 'deals' ? global.DealViews.render(deal) : board();
       const was = host.querySelector('.pbody'), scrolled = was && host.dataset.tab === state.tab ? was.scrollTop : 0;
       host.dataset.tab = state.tab;
       host.innerHTML = `<button class="close" data-close title="Close (Esc)" aria-label="Close">${icon('close')}</button><div class="pbody"><h2>Markets</h2>${tabs()}${body}</div>`;
@@ -193,6 +197,7 @@
       const pick = (id, key) => { if (q(id)) q(id).onchange = (e) => { state[key] = e.target.value; if (key === 'buyAt' && state.sellAt === state.buyAt) state.sellAt = null; draw(); }; };
       pick('#pv-pgood', 'good'); pick('#pv-buy', 'buyAt'); pick('#pv-sell', 'sellAt'); pick('#pv-mode', 'mode');
       if (q('#pv-qty')) q('#pv-qty').onchange = (e) => { state.qty = e.target.value === '' ? null : Math.max(0, Math.floor(Number(e.target.value) || 0)); draw(); };
+      if (state.tab === 'deals') global.DealViews.wire(host, deal);
       if (q('#pv-send')) q('#pv-send').onclick = () => {
         const moves = state.moves || [];
         for (const a of moves) if (!o.act(a)) break;

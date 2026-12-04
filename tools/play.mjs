@@ -27,7 +27,7 @@
  *   1 return                  the trader sets off home
  *   1 lay <route> <hex>       lay one hex of road (Lay Roadbed) on a route; hexes count from the end the route is written from
  *   1 buy-tool <tool> [size]  1 craft-tool <tool> [size]   1 train <profession>
- *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>
+ *   1 offer 2 give=grain:2,coin:5 get=logs:3     2 accept <id>   2 decline <id>   1 withdraw <id>
  *   1 choose <id> <n> [what]  answer an offer card's choice (n counts branches from 1; what = potion ids, or how many mead/ale)
  *   1 orders buy=grain:20:6 jobs=sow-grain,harvest-grain sell=grain:12:5   standing orders
  *                             (buy id:up-to:max-price, sell id:keep:min-price), or: 1 orders clear
@@ -209,7 +209,7 @@ function parseAction(w) {
       const get = parseBundle((w.find((x) => x.startsWith('get=')) || '').slice(4));
       return { kind: 'offer', to: Number(a) - 1, give, get };
     }
-    case 'accept': case 'decline': return { kind: verb, offer: a };
+    case 'accept': case 'decline': case 'withdraw': return { kind: verb, offer: a };
     case 'choose': return { kind: 'choose', id: a, pick: b, ...(w[3] ? { what: w[3] } : {}) };
     case 'away': return { kind: 'away' };
     case 'orders': return parseOrders(w.slice(1));
@@ -246,7 +246,7 @@ function printTable(table) {
   for (const [rid, hexes] of Object.entries(table.roads)) if (hexes.some((h) => h !== null)) {
     console.log(`  road ${rid}: ${hexes.map((h, k) => (h === null ? '·' : table.seats[h].name[0])).join(' ')}`);
   }
-  if (table.offers.length) console.log(`  open offers: ${table.offers.map((o) => `#${o.id} ${o.from + 1}→${o.to + 1}`).join(', ')}`);
+  for (const o of table.offers) console.log(`  open offer #${o.id}: ${table.seats[o.from].name} → ${table.seats[o.to].name}, ${T.describeDeal(o.give)} for ${T.describeDeal(o.get)}`);
   if (table.phase === 'over') look(['score']);
 }
 
