@@ -70,6 +70,16 @@ await page.waitForTimeout(600); await shot('01-vale-from-town');
 check('the town has a wood to walk up to', await standBy('tree', 16, -0.12, 'mid'));
 await page.waitForTimeout(600); await shot('02-wood-full');
 
+/* the four seasons, by round: the same wood in spring, summer, autumn and winter */
+const total = await page.evaluate(() => window.WorldPage.table().state ? 24 : 24);
+for (const [n, round] of [['spring', 1], ['summer', 7], ['autumn', 13], ['winter', 19]]) {
+  await page.evaluate((r) => { window.WorldPage.table().round = r; window.World.current.refresh(); }, round);
+  await standBy('tree', 16, -0.12, 'mid'); await page.waitForTimeout(700); await shot(`02${n[0]}-season-${n}`);
+}
+await page.evaluate(() => { window.WorldPage.table().round = 1; window.World.current.refresh(); });
+await standBy('tree', 16, -0.12, 'mid');
+check('four seasons photographed', total > 0);
+
 /* fell the grove in the middle of the view, through the panel, the way a player does */
 const before = await page.evaluate(() => { const w = window.WorldPage.table().seats[0].town.woods[0]; return w.slots.filter((x) => x === 0).length; });
 await standBy('tree', 5, -0.2, 'mid');

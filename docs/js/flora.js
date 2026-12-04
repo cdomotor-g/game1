@@ -101,6 +101,24 @@
     colourCache.set(sp.id, out);
     return out;
   }
+  /** The season of a round (looks only): the game's rounds cut into equal runs, one per season in components.json world.flora.seasons. */
+  function seasonOf(round) {
+    const list = (KIT().seasons || {}).list || [];
+    if (!list.length) return null;
+    const total = ((D.raw.rules || {}).victory || {}).gameLengthRounds || 24;
+    const r = Math.max(1, Math.min(total, Math.round(round) || 1));
+    return list[Math.min(list.length - 1, Math.floor(((r - 1) / total) * list.length))];
+  }
+  /** A plant's leaf colour in a season, and whether its crown stands at all (false when the tree is bare). */
+  function inSeason(sp, col, season) {
+    if (!season) return { leaf: col.leaf, bare: false, bloom: col.bloom };
+    const rule = sp.kind === 'weed' ? season.weed : sp.evergreen ? season.evergreen : season.deciduous;
+    const r = rule || {};
+    let leaf = col.leaf;
+    if (r.toward) leaf = mix(leaf, ink(r.toward), r.by || 0);
+    leaf = tone(leaf, r.tone || 0);
+    return { leaf, bare: !!r.bare && sp.kind !== 'weed', bloom: season.bloom === false ? null : col.bloom };
+  }
   /** A plant's stage height: its species' real height scaled down part of the way, kept between the kit's bounds. */
   const stageHeight = (sp) => Math.max(KIT().minHeight, Math.min(KIT().maxHeight, sp.heightM * KIT().heightScale));
 
@@ -266,9 +284,10 @@ gl_Position = projectionMatrix * mvPosition;`);
    * `grow` 0..1 (a sapling's way to grown, default 1) and `stump` for a felled
    * tree. Returns a THREE.Group of instanced meshes, one per form and part, its
    * plants coloured one by one. `uniforms` is swayUniforms(), shared so one
-   * update moves every plant on the stage.
+   * update moves every plant on the stage. `season` (seasonOf(round)) tints the
+   * leaves, bares the deciduous trees in winter and shows or hides the flowers.
    */
-  function plant(THREE, items, uniforms) {
+  function plant(THREE, items, uniforms, season) {
     const group = new THREE.Group();
     const buckets = new Map();
     const add = (key, geo, item, colour, scale) => {
@@ -281,8 +300,9 @@ gl_Position = projectionMatrix * mvPosition;`);
       if (it.stump) { add('stump', stumpOf(THREE), it, tone(col.bark, 0.18 + shade), 1); continue; }
       const f = formOf(THREE, it.sp.form), g = it.grow === undefined ? 1 : it.grow;
       add(`${it.sp.form}|trunk`, f.trunk, it, tone(col.bark, shade), g);
-      add(`${it.sp.form}|crown`, f.crown, it, tone(col.leaf, shade + (g < 1 ? 0.08 : 0)), g);
-      if (col.bloom && g >= 1) add(`${it.sp.form}|bloom`, f.bloom, it, col.bloom, g);
+      const sc = g < 1 ? { leaf: col.leaf, bare: false, bloom: null } : inSeason(it.sp, col, season);
+      if (!sc.bare) add(`${it.sp.form}|crown`, f.crown, it, tone(sc.leaf, shade + (g < 1 ? 0.08 : 0)), g);
+      if (sc.bloom && g >= 1 && !sc.bare) add(`${it.sp.form}|bloom`, f.bloom, it, sc.bloom, g);
     }
     const mat = swayMaterial(THREE, uniforms);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
@@ -303,5 +323,5 @@ gl_Position = projectionMatrix * mvPosition;`);
     return group;
   }
 
-  global.Flora = { realmAt, zoneAt, candidates, pick, hash, colours, stageHeight, scatter, plant, swayUniforms };
+  global.Flora = { realmAt, zoneAt, candidates, pick, hash, colours, seasonOf, inSeason, stageHeight, scatter, plant, swayUniforms };
 })(typeof window !== 'undefined' ? window : globalThis);

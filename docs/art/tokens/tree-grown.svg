@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26.25 26.25" width="26.25mm" height="26.25mm">
+  <g id="wash"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62" fill="#adbaa4"/><path d="M13.12,5.56 L17.32,12.7 L8.92,12.7 Z" fill="#40614e"/><path d="M13.12,9.55 L18.48,16.27 L7.77,16.27 Z" fill="#3b5746"/><path d="M13.12,13.54 L19.63,19.84 L6.61,19.84 Z" fill="#364d3e"/><rect x="12.39" y="18.58" width="1.47" height="3.36" fill="#5f291d"/></g>
+  <g id="ink" fill="none" stroke="#1A1714" stroke-width="0.71" stroke-linecap="round" stroke-linejoin="round"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62"/><path d="M13.12,5.56 L17.32,12.7 L8.92,12.7 Z"/><path d="M13.12,9.55 L18.48,16.27 L7.77,16.27 Z"/><path d="M13.12,13.54 L19.63,19.84 L6.61,19.84 Z"/><rect x="12.39" y="18.58" width="1.47" height="3.36"/><path d="M11.44,11.02 l-0.84,1.47 M13.96,10.6 l-1.05,1.68" stroke-width="0.42"/><path d="M11.44,14.59 l-0.84,1.47 M13.96,14.17 l-1.05,1.68" stroke-width="0.42"/><path d="M11.44,18.16 l-0.84,1.47 M13.96,17.74 l-1.05,1.68" stroke-width="0.42"/></g>
+  <g id="grime"/>
+</svg>

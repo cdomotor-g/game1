@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * Draws the tree token (a grown tree on one face, a sapling on the other) and
+ * the weed token into docs/art/tokens/.
+ *
+ * What a token IS is data/components.json `tokens.tree` and `tokens.weed`: the
+ * shape, the size across the flats, the wash's ink name. The pictures are drawn
+ * here from those and nothing else, in the two-plate contract every generated
+ * piece keeps (docs/art/01-two-plate-system.md): #wash is a flat tint, #ink is
+ * the line in soot alone, #grime is empty - a 21 mm chit has no room to be dirty.
+ * Delete the wash and the picture still reads. No number and no word on any face.
+ *
+ * Usage: node tools/build-tokens.mjs [--check]
+ */
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readPalette, inkHex } from './lib/palette.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'docs', 'art', 'tokens');
+const check = process.argv.includes('--check');
+const C = JSON.parse(readFileSync(join(ROOT, 'data/components.json'), 'utf8'));
+const P = readPalette(ROOT);
+const ink = (n) => inkHex(n, P);
+const SOOT = P.ink.soot.hex, TALLOW = P.paper.tallow.hex;
+const f = (n) => Math.round(n * 100) / 100;
+
+/** A flat-top hexagon's corners, centred on (cx, cy), `across` mm flat to flat. */
+function hex(cx, cy, across) {
+  const r = across / Math.sqrt(3);
+  return Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 3) * i; return `${f(cx + r * Math.cos(a))},${f(cy + r * Math.sin(a))}`; }).join(' ');
+}
+const W = (n) => (n < 0 ? 0 : n);
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+
+/** One face as a standalone SVG: size mm square, wash, ink. */
+function face(token, wash, drawing) {
+  const s = token.acrossFlatsMm, pad = 1, size = (s * 2) / Math.sqrt(3) + pad * 2, c = size / 2;
+  const line = f(s * 0.034);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(size)} ${f(size)}" width="${f(size)}mm" height="${f(size)}mm">
+  <g id="wash"><polygon points="${hex(c, c, s)}" fill="${wash}"/>${drawing.wash(c, s)}</g>
+  <g id="ink" fill="none" stroke="${SOOT}" stroke-width="${line}" stroke-linecap="round" stroke-linejoin="round"><polygon points="${hex(c, c, s)}"/>${drawing.ink(c, s)}</g>
+  <g id="grime"/>
+</svg>
+`;
+}
+
+const tierPath = (cx, top, bot, w) => `M${f(cx)},${f(top)} L${f(cx + w)},${f(bot)} L${f(cx - w)},${f(bot)} Z`;
+const grown = {
+  wash: (c, s) => [0, 1, 2].map((k) => `<path d="${tierPath(c, c - s * (0.36 - k * 0.02) + k * s * 0.17, c - s * 0.02 + k * s * 0.17, s * (0.2 + k * 0.055))}" fill="${mixHex(ink('verdigris'), SOOT, 0.25 + k * 0.1)}"/>`).join('') +
+    `<rect x="${f(c - s * 0.035)}" y="${f(c + s * 0.26)}" width="${f(s * 0.07)}" height="${f(s * 0.16)}" fill="${mixHex(ink('oxide'), SOOT, 0.5)}"/>`,
+  ink: (c, s) => [0, 1, 2].map((k) => `<path d="${tierPath(c, c - s * (0.36 - k * 0.02) + k * s * 0.17, c - s * 0.02 + k * s * 0.17, s * (0.2 + k * 0.055))}"/>`).join('') +
+    `<rect x="${f(c - s * 0.035)}" y="${f(c + s * 0.26)}" width="${f(s * 0.07)}" height="${f(s * 0.16)}"/>` +
+    [0, 1, 2].map((k) => { const y = c - s * 0.02 + k * s * 0.17; return `<path d="M${f(c - s * 0.08)},${f(y - s * 0.08)} l${f(-s * 0.04)},${f(s * 0.07)} M${f(c + s * 0.04)},${f(y - s * 0.1)} l${f(-s * 0.05)},${f(s * 0.08)}" stroke-width="${f(s * 0.02)}"/>`; }).join(''),
+};
+const sapling = {
+  wash: (c, s) => `<ellipse cx="${f(c - s * 0.12)}" cy="${f(c - s * 0.06)}" rx="${f(s * 0.12)}" ry="${f(s * 0.06)}" transform="rotate(-30 ${f(c - s * 0.12)} ${f(c - s * 0.06)})" fill="${mixHex(ink('verdigris'), TALLOW, 0.2)}"/>` +
+    `<ellipse cx="${f(c + s * 0.12)}" cy="${f(c - s * 0.14)}" rx="${f(s * 0.12)}" ry="${f(s * 0.06)}" transform="rotate(30 ${f(c + s * 0.12)} ${f(c - s * 0.14)})" fill="${mixHex(ink('verdigris'), TALLOW, 0.2)}"/>`,
+  ink: (c, s) => `<path d="M${f(c)},${f(c + s * 0.3)} Q${f(c + s * 0.02)},${f(c + s * 0.1)} ${f(c)},${f(c - s * 0.2)}"/>` +
+    `<ellipse cx="${f(c - s * 0.12)}" cy="${f(c - s * 0.06)}" rx="${f(s * 0.12)}" ry="${f(s * 0.06)}" transform="rotate(-30 ${f(c - s * 0.12)} ${f(c - s * 0.06)})"/>` +
+    `<ellipse cx="${f(c + s * 0.12)}" cy="${f(c - s * 0.14)}" rx="${f(s * 0.12)}" ry="${f(s * 0.06)}" transform="rotate(30 ${f(c + s * 0.12)} ${f(c - s * 0.14)})"/>` +
+    `<path d="M${f(c - s * 0.2)},${f(c + s * 0.3)} L${f(c + s * 0.2)},${f(c + s * 0.3)}"/>`,
+};
+const blades = (c, s, tag) => [-0.26, -0.14, -0.04, 0.07, 0.18, 0.27].map((dx, k) => {
+  const h = s * (0.34 + 0.1 * ((k * 7) % 3) / 2), lean = s * (dx * 0.5);
+  return `<path d="M${f(c + dx * s * 0.8)},${f(c + s * 0.28)} Q${f(c + dx * s * 0.8 + lean * 0.4)},${f(c + s * 0.28 - h * 0.6)} ${f(c + dx * s * 0.8 + lean)},${f(c + s * 0.28 - h)}"${tag}/>`;
+}).join('');
+const weed = {
+  wash: (c, s) => '',
+  ink: (c, s) => blades(c, s, '') + `<path d="M${f(c - s * 0.3)},${f(c + s * 0.3)} L${f(c + s * 0.3)},${f(c + s * 0.3)}"/>`,
+};
+const plain = { wash: () => '', ink: () => '' };
+
+const T = C.tokens, tw = (t) => mixHex(ink(t.wash), TALLOW, 0.55);
+const faces = {
+  'tree-grown': face(T.tree, mixHex(ink(T.tree.wash), TALLOW, 0.6), grown),
+  'tree-sapling': face(T.tree, mixHex(ink(T.tree.wash), TALLOW, 0.82), sapling),
+  'weed': face(T.weed, mixHex(ink(T.weed.wash), TALLOW, 0.6), weed),
+  'weed-back': face(T.weed, mixHex(ink(T.weed.wash), TALLOW, 0.85), plain),
+};
+const SIZE = (T.tree.acrossFlatsMm * 2) / Math.sqrt(3) + 2;
+const sheet = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE * 4 + 5} ${SIZE + 2}" width="${SIZE * 4 + 5}mm" height="${SIZE + 2}mm">
+${Object.values(faces).map((svg, i) => `<g transform="translate(${1 + i * (SIZE + 1)} 1)">${svg.replace(/^<svg[^>]*>\n?/, '').replace(/<\/svg>\n?$/, '')}</g>`).join('\n')}
+</svg>
+`;
+faces['tokens'] = sheet;
+
+let stale = 0;
+if (!check) mkdirSync(OUT, { recursive: true });
+for (const [name, svg] of Object.entries(faces)) {
+  const p = join(OUT, `${name}.svg`);
+  if (check) { if (!existsSync(p) || readFileSync(p, 'utf8') !== svg) { console.log(`stale: ${p}`); stale++; } }
+  else writeFileSync(p, svg);
+}
+if (check) { if (stale) { console.error('token drawings are stale: run node tools/build-tokens.mjs'); process.exit(1); } console.log('token drawings are current'); }
+else console.log(`wrote ${Object.keys(faces).length} token drawings to docs/art/tokens/`);

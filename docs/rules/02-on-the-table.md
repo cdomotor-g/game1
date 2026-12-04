@@ -36,12 +36,12 @@ What stands on the map:
 
 - **Figures** — prospector, merchant, soldier and hero: the pieces that move rather than work. Your hero is the figure a character card belongs to.
 - **Deposit tokens** — {{components.tokens.deposit.acrossFlatsMm}} mm hexagons laid face down at setup, the deposit's mark on one face and what it holds on the other. A survey turns one over. A deposit is not a commodity; it is a place a mine draws from until it is empty.
-- **Tree tokens** — a grown tree on one face and a sapling on the other. A forest hex carries {{terrain.terrains[id=forest].treeTokens}}, a hex with scattered trees fewer. Felling takes a grown tree off; the trees left standing seed saplings, face up, in the places it leaves; when the last token goes, a forest is grassland. See [Commodities, recipes and buildings](06-the-economy.md).
-- **Weed tokens** — up to {{flora.weeds.max}} beside each town hall: the ground nobody has tended.
+- **Tree tokens** — {{components.tokens.tree.acrossFlatsMm}} mm hexagons with a picture and no word: a grown tree on one face and a sapling on the other. A forest hex carries {{terrain.terrains[id=forest].treeTokens}}, a hex with scattered trees fewer. Felling takes a grown tree off; the trees left standing seed saplings, face up, in the places it leaves; when the last token goes, a forest is grassland. See [Commodities, recipes and buildings](06-the-economy.md).
+- **Weed tokens** — {{components.tokens.weed.acrossFlatsMm}} mm hexagons with a tuft of weeds on one face and nothing on the other: up to {{flora.weeds.max}} beside each town hall, the ground nobody has tended.
+
+{{fig:token:tokens|The tree token's two faces (grown, sapling), and the weed token's two (tuft, plain).}}
 - **Route tokens** — a road, a rail or a bridge is a bar laid along the line between two hex centres. Rail carries sleepers across its width; a bridge has squared ends and a parapet and lies across one water hex. Peg holes down the centre line say whose it is — one for the first player, two for the second, and so on — as well as the colour. An unmarked road belongs to nobody.
 - **Building tiles**, below, with a **building marker** in your colour on the ones that are yours, and whatever a discovery roll leaves behind — a monster's card, a cave, a quest site — marked on its hex so the whole table can see it.
-
-> **Open.** The tree token's two faces and the weed token are not drawn yet. Until they are, lay a tree token face down for a sapling, and count weeds with spare pips.
 
 ## Cards
 

@@ -743,6 +743,25 @@
       "carries": "the deposit's mark on one face, its yield on the other - deposits differ, see data/deposits.json tokenYields",
       "$note": "Cut from the same stock and nested the same way, and bigger than a commodity token because it lies on a map hex rather than in a heap: size is what tells the two apart on the table, since both are hexes."
     },
+    "tree": {
+      "shape": "hex",
+      "orientation": "flat-top",
+      "acrossFlatsMm": 21,
+      "engravable": true,
+      "wash": "verdigris",
+      "faces": { "grown": "a leafy tree standing on the ground, in the wash", "sapling": "a thin stem with a pair of leaves, in a paler wash" },
+      "carries": "a picture and no word and no number: a grown tree on one face and a sapling on the other (rules.json, data/flora.json woods)",
+      "$note": "A forest hex carries terrain.json treeTokens of these, so they are smaller than a deposit (24 mm) and bigger than a commodity token (18 mm); with the deposit they are the only tokens lying on the map, and the picture - not a word, which is a commodity token's way - says what it is. One plate, two faces, in the way a building tile's back is its face with the colour dropped."
+    },
+    "weed": {
+      "shape": "hex",
+      "orientation": "flat-top",
+      "acrossFlatsMm": 21,
+      "engravable": true,
+      "wash": "ochre",
+      "carries": "a tuft of weeds on one face; the other face is left plain, so a weed token is never mistaken for a tree",
+      "$note": "Up to flora.json weeds.max lie beside a town hall, the ground nobody has tended; Pull Weeds takes one away. Cut from the same stock as the tree token and nested the same way."
+    },
     "coin": {
       "shape": "round",
       "engravable": true,
@@ -1346,6 +1365,15 @@
       "sapling": { "from": 0.16, "to": 0.62 },
       "stump": { "height": 0.5, "radius": 0.32 },
       "weeds": { "tufts": 7, "spread": 1.6, "ring": [0.62, 0.95], "$note": "A town's weeds stand on its plot, one patch of `tufts` weeds `spread` metres across for every weed the rules count, at fractions `ring` of the hex radius between the buildings and the sites." },
+      "seasons": {
+        "$note": "LOOKS ONLY, no rule. The game has no calendar, so a season is read off the round: the game's rounds (rules.json victory.gameLengthRounds) are cut into as many equal runs as `list` has seasons, in order, and round 1 is the first. Spring, summer, autumn and winter are every table's own, whatever the hemisphere. `deciduous` is what happens to a tree or shrub that is not evergreen (data/flora.json): `toward` an ink by `by`, then toned, or `bare` (no crown at all, only the trunk). `evergreen` and `weed` are the same for a tree that keeps its leaves and for a weed. `tone` lightens (+) or darkens (-). `bloom` says whether a species' flowers show. A sapling and a stump are drawn as they are.",
+        "list": [
+          { "id": "spring", "name": "Spring", "deciduous": { "tone": 0.12 }, "evergreen": { "tone": 0.04 }, "weed": { "tone": 0.08 }, "bloom": true },
+          { "id": "summer", "name": "Summer", "deciduous": {}, "evergreen": {}, "weed": {}, "bloom": true },
+          { "id": "autumn", "name": "Autumn", "deciduous": { "toward": "ochre", "by": 0.62, "tone": 0.03 }, "evergreen": {}, "weed": { "toward": "ochre", "by": 0.4 }, "bloom": false },
+          { "id": "winter", "name": "Winter", "deciduous": { "bare": true }, "evergreen": { "tone": -0.06 }, "weed": { "toward": "slate", "by": 0.3, "tone": 0.1 }, "bloom": false }
+        ]
+      },
       "sway": { "speed": 1.4, "amount": 0.045, "overcast": 0.8, "rain": 2.2, "$note": "Plants lean with the wind (weather.wind.directionDeg) and sway with it, the top most and the root not at all; harder under cloud and hardest in rain. A plant's swing is `amount` of its height." },
       "forms": {
         "cone":     { "trunk": [0.32, 0.04], "crown": { "shape": "tiers", "from": 0.14, "to": 1, "width": 0.36, "tiers": 3 } },

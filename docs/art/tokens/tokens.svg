@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109.99484522385714 28.248711305964285" width="109.99484522385714mm" height="28.248711305964285mm">
+<g transform="translate(1 1)">  <g id="wash"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62" fill="#adbaa4"/><path d="M13.12,5.56 L17.32,12.7 L8.92,12.7 Z" fill="#40614e"/><path d="M13.12,9.55 L18.48,16.27 L7.77,16.27 Z" fill="#3b5746"/><path d="M13.12,13.54 L19.63,19.84 L6.61,19.84 Z" fill="#364d3e"/><rect x="12.39" y="18.58" width="1.47" height="3.36" fill="#5f291d"/></g>
+  <g id="ink" fill="none" stroke="#1A1714" stroke-width="0.71" stroke-linecap="round" stroke-linejoin="round"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62"/><path d="M13.12,5.56 L17.32,12.7 L8.92,12.7 Z"/><path d="M13.12,9.55 L18.48,16.27 L7.77,16.27 Z"/><path d="M13.12,13.54 L19.63,19.84 L6.61,19.84 Z"/><rect x="12.39" y="18.58" width="1.47" height="3.36"/><path d="M11.44,11.02 l-0.84,1.47 M13.96,10.6 l-1.05,1.68" stroke-width="0.42"/><path d="M11.44,14.59 l-0.84,1.47 M13.96,14.17 l-1.05,1.68" stroke-width="0.42"/><path d="M11.44,18.16 l-0.84,1.47 M13.96,17.74 l-1.05,1.68" stroke-width="0.42"/></g>
+  <g id="grime"/>
+</g>
+<g transform="translate(28.248711305964285 1)">  <g id="wash"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62" fill="#d0d1bd"/><ellipse cx="10.6" cy="11.86" rx="2.52" ry="1.26" transform="rotate(-30 10.6 11.86)" fill="#6c8f77"/><ellipse cx="15.64" cy="10.18" rx="2.52" ry="1.26" transform="rotate(30 15.64 10.18)" fill="#6c8f77"/></g>
+  <g id="ink" fill="none" stroke="#1A1714" stroke-width="0.71" stroke-linecap="round" stroke-linejoin="round"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62"/><path d="M13.12,19.42 Q13.54,15.22 13.12,8.92"/><ellipse cx="10.6" cy="11.86" rx="2.52" ry="1.26" transform="rotate(-30 10.6 11.86)"/><ellipse cx="15.64" cy="10.18" rx="2.52" ry="1.26" transform="rotate(30 15.64 10.18)"/><path d="M8.92,19.42 L17.32,19.42"/></g>
+  <g id="grime"/>
+</g>
+<g transform="translate(55.49742261192857 1)">  <g id="wash"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62" fill="#ddbf8f"/></g>
+  <g id="ink" fill="none" stroke="#1A1714" stroke-width="0.71" stroke-linecap="round" stroke-linejoin="round"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62"/><path d="M8.76,19 Q7.66,14.72 6.03,11.86"/><path d="M10.77,19 Q10.18,14.09 9.3,10.81"/><path d="M12.45,19 Q12.28,13.46 12.03,9.76"/><path d="M14.3,19 Q14.59,14.72 15.04,11.86"/><path d="M16.15,19 Q16.9,14.09 18.04,10.81"/><path d="M17.66,19 Q18.79,13.46 20.5,9.76"/><path d="M6.82,19.42 L19.42,19.42"/></g>
+  <g id="grime"/>
+</g>
+<g transform="translate(82.74613391789285 1)">  <g id="wash"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62" fill="#e7d6b8"/></g>
+  <g id="ink" fill="none" stroke="#1A1714" stroke-width="0.71" stroke-linecap="round" stroke-linejoin="round"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62"/></g>
+  <g id="grime"/>
+</g>
+</svg>

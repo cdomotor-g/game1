@@ -703,7 +703,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
     function wildPlants() {
       if (!FLR) return null;
-      const key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}`;
+      const season = FLR.seasonOf(t.round), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}`;
       if (floraMeshes.has(key)) return floraMeshes.get(key);
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
@@ -711,7 +711,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
-      const g = FLR.plant(THREE, list, floraU);
+      const g = FLR.plant(THREE, list, floraU, season);
       g.userData.count = list.length;
       floraMeshes.set(key, g);
       return g;
@@ -767,7 +767,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const one = FLR.pick(where, 'meadow', 'weed', FLR.hash(px, pz, 13));
         proxy(px, pz, wk.spread, { kind: 'weeds', seat: i, species: one && one.name, learn: one && one.learn, label: `${UI.plural(tw.weeds, 'weed')} on the town's ground` });
       }
-      if (items.length) stage.add(FLR.plant(THREE, items, floraU));
+      if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round)));
     }
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */

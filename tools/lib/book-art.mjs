@@ -13,6 +13,7 @@
  *   tile:<building-id>   a building tile's face, docs/tiles/<id>.svg
  *   flow:<building-id>   the flow of work at a building, docs/art/flows/<id>.svg
  *   icon:<name>          a mark, docs/art/icons/<name>.svg
+ *   token:<name>         a loose token's drawing, docs/art/tokens/<name>.svg
  *   board:<name>         a sheet - player, items, record, market, depletion, ledger, minimap-<terrain>
  *   map:<map-id>         a map's plate, drawn or generated
  *   graph:dependencies   the web of the data
@@ -113,6 +114,12 @@ export function artIndex(root, data) {
     const id = f.replace(/\.svg$/, '');
     const size = sizeOf(join(ICONS, f));
     add({ ref: `icon:${id}`, kind: 'icon', thing: `icon:${id}`, id, name: id.replace(/-/g, ' '), names: [], src: `../art/icons/${f}`, ...size, shape: 'square', what: 'icon' });
+  }
+  /* the loose tokens the rules lay on the map: docs/art/tokens/<name>.svg (tools/build-tokens.mjs) */
+  const TOKENS = join(root, 'docs', 'art', 'tokens');
+  if (existsSync(TOKENS)) for (const f of readdirSync(TOKENS).filter((f) => f.endsWith('.svg'))) {
+    const id = f.replace(/\.svg$/, '');
+    add({ ref: `token:${id}`, kind: 'token', thing: `token:${id}`, id, name: id.replace(/-/g, ' '), names: [], src: `../art/tokens/${f}`, ...sizeOf(join(TOKENS, f)), shape: 'square', what: 'icon' });
   }
   const sheets = [
     ['player', 'docs/boards/player-board.svg', 'The player board'], ['market', 'docs/markets/market-board.svg', 'The market board'],

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26.25 26.25" width="26.25mm" height="26.25mm">
+  <g id="wash"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62" fill="#ddbf8f"/></g>
+  <g id="ink" fill="none" stroke="#1A1714" stroke-width="0.71" stroke-linecap="round" stroke-linejoin="round"><polygon points="25.25,13.12 19.19,23.62 7.06,23.62 1,13.12 7.06,2.62 19.19,2.62"/><path d="M8.76,19 Q7.66,14.72 6.03,11.86"/><path d="M10.77,19 Q10.18,14.09 9.3,10.81"/><path d="M12.45,19 Q12.28,13.46 12.03,9.76"/><path d="M14.3,19 Q14.59,14.72 15.04,11.86"/><path d="M16.15,19 Q16.9,14.09 18.04,10.81"/><path d="M17.66,19 Q18.79,13.46 20.5,9.76"/><path d="M6.82,19.42 L19.42,19.42"/></g>
+  <g id="grime"/>
+</svg>

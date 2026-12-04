@@ -213,6 +213,9 @@ jobs:
       - name: Fail if the committed element icons are stale
         run: node tools/build-icons.mjs --check
 
+      - name: Fail if the committed token drawings are stale
+        run: node tools/build-tokens.mjs --check
+
       - name: Fail if the book's JPEG copies of the plates are missing or stale
         run: node tools/build-book-art.mjs --check
 
