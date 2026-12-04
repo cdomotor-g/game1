@@ -76,7 +76,7 @@ export function makeServer(opts = {}) {
       const round = t.round;
       g.setup.seats.forEach((x, i) => {
         if (x.who !== 'computer' || t.round !== round || t.seats[i].done) return;
-        B.playDay(T, t, i, (a) => g.setup.moves.push({ s: i, a }));
+        B.playDay(T, t, i, (a) => g.setup.moves.push({ s: i, a }), { computer: (j) => !!(g.setup.seats[j] && g.setup.seats[j].who === 'computer'), recordFor: (j) => (a) => g.setup.moves.push({ s: j, a }) });
       });
       if (t.round === round) break; /* the people are still at it */
       g.dayStartedAt = Date.now();

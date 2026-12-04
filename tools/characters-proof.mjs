@@ -122,6 +122,31 @@ await shot(game, '03-answering-your-offer');
 if (process.env.DBG) console.log(await game.evaluate(() => JSON.stringify(window.__cls)), await game.evaluate(() => [...document.querySelectorAll('.bc-say')].map((e) => e.outerHTML.slice(0, 300) + ' ' + getComputedStyle(e).display)));
 check('a computer player answers your offer in its own words, by its temperament', said && said === asked.line, `${asked.name}: ${said || JSON.stringify(asked)}`);
 
+/* ---- a computer player's own offer: made through the table, said in its own words, waiting in your Deals tab */
+const own = await game.evaluate(() => {
+  const W = window.WorldPage, t = W.table(), me = W.me();
+  const from = t.seats.findIndex((s, i) => i !== me && s.place === t.seats[me].place);
+  const town = t.seats[from].town; town.stock = { ...town.stock, grain: 400 };
+  t.offers = t.offers.filter((o) => o.from !== from);
+  const kept = [];
+  const made = window.Bots.makeOffers(window.Table, t, from, (a) => kept.push(a), { computer: (j) => j !== me });
+  const offer = t.offers.find((o) => o.from === from && o.to === me);
+  const mine = W.talk.said(from, 'offer', true);
+  return { from, name: town && t.seats[from].name, made, offer: !!offer, said: mine, line: W.talk.line(from, 'offer') };
+});
+await game.evaluate(() => window.WorldPage.hide());
+await game.evaluate((o) => window.WorldPage.talk.said(o.from, 'offer', true), own);
+await shot(game, '05-its-own-offer');
+check('a computer player makes an offer of its own, to you, through the table', own.made > 0 && own.offer, `${own.name}: ${own.made} made`);
+check('it says so in its own words, by its temperament', !!own.line && own.said === own.line, own.line || 'no line');
+await game.keyboard.press('m');
+await game.waitForTimeout(300);
+await game.click('.panel.prices [data-tab="deals"]').catch(() => {});
+await game.waitForTimeout(300);
+const dealsText = await game.evaluate(() => (document.querySelector('.panel.prices') || { textContent: '' }).textContent);
+await shot(game, '06-its-offer-in-deals');
+check('its offer waits in your Deals tab, to accept or decline', /offers/.test(dealsText) && /Accept/.test(dealsText), (dealsText.match(/[A-Z][^.]{0,40} offers[^.]{0,60}/) || [''])[0]);
+
 /* ---- their town's sheet says how they play */
 await game.evaluate((to) => window.WorldPage.show({ kind: 'theirs', seat: to }), asked.to);
 await game.waitForTimeout(300);

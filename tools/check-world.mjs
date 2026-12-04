@@ -399,7 +399,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
 { // computer players with character (Good to great 5.6): one strategy, weighted; a difficulty kept on the seat; lines as data
   const TM = D.raw.temperaments;
   const plain = B.mind();
-  check('a computer player with no character plays the strategy\'s own numbers', Object.entries(TM.strategy).filter(([k]) => !k.startsWith('$')).every(([k, v]) => plain.w[k] === v) && plain.w.hours === 1 && plain.w.trades === true, JSON.stringify(plain));
+  check('a computer player with no character plays the strategy\'s own numbers, moved by the default temperament only', Object.entries({ ...TM.strategy, ...TM.temperaments.find((x) => x.id === TM.defaults.temperament).weights }).filter(([k]) => !k.startsWith('$')).every(([k, v]) => plain.w[k] === v) && plain.w.hours === 1 && plain.w.trades === true, JSON.stringify(plain));
   check('every temperament weighs only numbers the strategy has', TM.temperaments.every((tm) => Object.keys(tm.weights).every((k) => k in TM.strategy)), TM.temperaments.map((tm) => Object.keys(tm.weights).filter((k) => !(k in TM.strategy)).join(',')).join(' '));
   check('every difficulty weighs only how much of a day it works and whether it trades', TM.difficulties.every((d) => Object.keys(d.weights).every((k) => k === 'hours' || k === 'trades')));
   const bots = G.botsFor('vale', 2, true, 'gentle');

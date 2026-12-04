@@ -291,14 +291,14 @@
   /* ---- the computer players: every move a Table move, kept with yours */
   const bots = () => (net ? [] : t.seats.map((s, i) => i).filter((i) => i !== me || game.watch));
   function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); if (r.ok && view.did) view.did(i, a); if (r.ok) talk.said(i, a.kind); return r.ok; }
-  const record = (i) => (a) => { game.moves.push({ s: i, a }); if (a.kind === 'trip' && t.seats[i].town.trader) talk.said(i, 'trip'); };
+  const record = (i) => (a) => { game.moves.push({ s: i, a }); if (a.kind === 'trip' && t.seats[i].town.trader) talk.said(i, 'trip'); if (a.kind === 'offer') talk.said(i, 'offer'); };
   /* Each morning, before its work: the cards put to it answered and its trader seen to (docs/js/bots.js). */
   const choresDone = new Map();
   /** A computer player's morning: the cards put to it answered and its trader seen to. True if it did anything. */
   function chores(i) {
     if (t.phase !== 'actions' || t.seats[i].done || choresDone.get(i) === t.round) return false;
     choresDone.set(i, t.round);
-    return Bots.answerOffers(T, t, i, record(i)) + Bots.answerCards(T, t, i, record(i)) + Bots.traderMoves(T, t, i, record(i)) > 0;
+    return Bots.answerOffers(T, t, i, record(i)) + Bots.answerCards(T, t, i, record(i)) + Bots.traderMoves(T, t, i, record(i)) + Bots.makeOffers(T, t, i, record(i), { computer: (j) => bots().includes(j), recordFor: record }) > 0;
   }
   /** One move for seat i, when its figure has got where it was going. Returns false when it has passed. */
   function botStep(i, holdPass) {

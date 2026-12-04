@@ -289,7 +289,7 @@
    * its temperament's share (dealMargin) of what it gives, it can pay, and
    * paying leaves it its nights of food, its tool money, and whatever its next
    * building is still short of. Otherwise it declines. It never haggles and
-   * never makes an offer of its own.
+   * It makes offers of its own in makeOffers, below.
    */
   function answerOffer(t, i, o) {
     const town = t.seats[i].town, w = mindOf(t, i).w, reserve = w.reserve;
@@ -313,6 +313,77 @@
     for (const o of t.offers.filter((x) => x.to === i)) {
       const a = { kind: answerOffer(t, i, o) ? 'accept' : 'decline', offer: o.id };
       T.act(t, i, a); if (record) record(a); n++;
+    }
+    return n;
+  }
+
+  /* ------------------------------------------------------------ offers of its own (Good to great 5.4 / 5.6) */
+
+  /**
+   * What seat i would put to a neighbour today, as offers: each a deal at its
+   * own place's ledger price (no spread, Law 9.1.2), asked for at offerMarkup.
+   * The temperament says which kinds it makes - spare food, spare goods, or
+   * coin for what its next building is short of - and in what lots. It never
+   * looks at what a neighbour holds, and it offers nothing it would need.
+   */
+  function offerWares(t, i) {
+    const s = t.seats[i], town = s.town, w = mindOf(t, i).w, out = [];
+    const base = (id) => E.priceOf({ market: t.markets[s.place] }, id).base;
+    const ask = (id, qty) => Math.max(1, Math.ceil(qty * base(id) * w.offerMarkup));
+    const goal = nextWanted(town), cost = goal ? (D.byId.building.get(goal).cost || []) : [];
+    if (w.offersFood) {
+      const keep = foodNeeded(town) * w.offerFoodAbove;
+      const id = Object.keys(town.stock).filter((k) => { const c = D.byId.commodity.get(k); return c && c.category === 'food' && town.stock[k] > 0; })
+        .sort((a, b) => town.stock[b] - town.stock[a] || (a < b ? -1 : 1))[0];
+      for (let q = id ? Math.min(w.offerQty, town.stock[id]) : 0; q >= 1; q--) {
+        const after = { ...town, stock: { ...town.stock, [id]: town.stock[id] - q } };
+        if (foodHeld(after) >= keep) { out.push({ give: { [id]: q }, get: { coin: ask(id, q) } }); break; }
+      }
+    }
+    if (w.offersGoods) {
+      const needs = cost.map((c) => c.commodity);
+      const id = Object.keys(town.stock).sort().find((k) => {
+        const c = D.byId.commodity.get(k);
+        return c && c.category !== 'food' && c.category !== 'drink' && c.category !== 'container' && !needs.includes(k) && town.stock[k] > w.goodsKeep;
+      });
+      if (id) { const q = Math.min(w.offerQty, town.stock[id] - w.goodsKeep); out.push({ give: { [id]: q }, get: { coin: ask(id, q) } }); }
+    }
+    if (w.offersBuy) {
+      const short = cost.find((c) => (town.stock[c.commodity] || 0) < c.qty);
+      if (short) {
+        const q = Math.min(short.qty - (town.stock[short.commodity] || 0), w.offerQty * 2), price = ask(short.commodity, q);
+        if (q > 0 && town.coin - price >= w.reserve) out.push({ give: { coin: price }, get: { [short.commodity]: q } });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * A computer player's offers for the day, made through `act`. Each ware goes
+   * to up to offerReach neighbours at its own place, taking them in turn from a
+   * place that changes with the day, one offer of a good to a neighbour a day.
+   * With `opts.computer(j)` it may offer to any neighbour, and a computer
+   * player's answer comes at once (`opts.recordFor(j)` keeps it); without, it
+   * offers only to a seat that has yet to play its day. Returns the offers made.
+   */
+  function makeOffers(T, t, i, record, opts) {
+    const w = mindOf(t, i).w;
+    if (!w.trades || !(w.offersFood || w.offersGoods || w.offersBuy)) return 0;
+    const near = t.seats.map((x, j) => j).filter((j) => j !== i && T.canReach(t, i, j) && (opts && opts.computer ? true : j > i));
+    if (!near.length) return 0;
+    let n = 0;
+    for (const ware of offerWares(t, i)) {
+      const key = JSON.stringify(Object.keys(ware.give).concat(Object.keys(ware.get)).sort());
+      for (let k = 0; k < Math.min(w.offerReach, near.length); k++) {
+        const j = near[(t.round + i + k) % near.length];
+        if (t.offers.some((o) => o.from === i && o.to === j && JSON.stringify(Object.keys(o.give).concat(Object.keys(o.get)).sort()) === key)) continue;
+        const a = { kind: 'offer', to: j, give: ware.give, get: ware.get };
+        const r = T.act(t, i, a);
+        if (record) record(a);
+        if (!r.ok) continue;
+        n++;
+        if (opts && opts.computer && opts.computer(j)) answerOffers(T, t, j, opts.recordFor ? opts.recordFor(j) : null);
+      }
     }
     return n;
   }
@@ -448,10 +519,10 @@
    * `record(action)` is told about each move the table accepted or refused, so
    * a game kept as its moves can play it again. Returns the number of moves made.
    */
-  function playDay(T, t, i, record) {
+  function playDay(T, t, i, record, opts) {
     const s = t.seats[i], m = mindOf(t, i);
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + roadMoves(T, t, i, record);
+    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; }, m);
       if (!made) break;
@@ -460,5 +531,5 @@
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
+  global.Bots = { BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

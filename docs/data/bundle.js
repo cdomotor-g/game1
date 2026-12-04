@@ -31836,14 +31836,31 @@ window.GAME_DATA = {
       "goodsKeep": 6,
       "$goodsKeepNote": "How many of a good it keeps back before it sells any, when it sells goods at all.",
       "buysShort": false,
-      "$buysShortNote": "Whether it buys what its next building is short of at its own market, keeping its reserve, rather than only making it."
+      "$buysShortNote": "Whether it buys what its next building is short of at its own market, keeping its reserve, rather than only making it.",
+      "offersFood": false,
+      "$offersFoodNote": "Whether it offers spare food to a neighbour: food it holds beyond offerFoodAbove nights of need, in lots of offerQty.",
+      "offerFoodAbove": 4,
+      "$offerFoodAboveNote": "How many nights of food it must still hold after an offer of food.",
+      "offersGoods": false,
+      "$offersGoodsNote": "Whether it offers spare goods as well: any good it holds more than goodsKeep of that its next building does not need.",
+      "offersBuy": false,
+      "$offersBuyNote": "Whether it offers coin to a neighbour for what its next building is short of, keeping its reserve.",
+      "offerQty": 2,
+      "$offerQtyNote": "How many of a good it puts in one offer.",
+      "offerMarkup": 1,
+      "$offerMarkupNote": "The price it asks for what it offers, as a share of the ledger price at its own place: 1 is the ledger price exactly (Law 9.1.2 has no spread); more is greedier. Rounded up to whole coin.",
+      "offerReach": 1,
+      "$offerReachNote": "How many neighbours it makes each offer to in a day. It makes no more than one offer of each good a day to each, and it never looks at what a neighbour holds."
     },
     "temperaments": [
       {
         "id": "steady",
         "name": "Steady",
         "summary": "Plays the strategy as it stands: food first, then building, then whatever pays best.",
-        "weights": {},
+        "weights": {
+          "offersFood": true,
+          "offerFoodAbove": 4
+        },
         "lines": {
           "found": [
             "A start. We will see it up by the end of the week.",
@@ -31865,6 +31882,10 @@ window.GAME_DATA = {
           "decline": [
             "Not today, thank you.",
             "We need that more than you do, I think."
+          ],
+          "offer": [
+            "A little spare, if you want it.",
+            "Take it off my hands, at a fair price."
           ]
         }
       },
@@ -31877,7 +31898,10 @@ window.GAME_DATA = {
           "sellAbove": 5,
           "reserve": 60,
           "tripMarkup": 2,
-          "dealMargin": 1.25
+          "dealMargin": 1.25,
+          "offersFood": true,
+          "offerFoodAbove": 6,
+          "offerMarkup": 1.15
         },
         "lines": {
           "found": [
@@ -31899,6 +31923,10 @@ window.GAME_DATA = {
           "decline": [
             "And leave my store bare? I think not.",
             "You will have to do better than that."
+          ],
+          "offer": [
+            "I will part with it, but not cheaply.",
+            "There is a little over. A little."
           ]
         }
       },
@@ -31911,7 +31939,12 @@ window.GAME_DATA = {
           "sellsGoods": true,
           "reserve": 30,
           "tripMarkup": 1.25,
-          "dealMargin": 0.95
+          "dealMargin": 0.95,
+          "offersFood": true,
+          "offerFoodAbove": 3,
+          "offersGoods": true,
+          "offerQty": 3,
+          "offerReach": 2
         },
         "lines": {
           "found": [
@@ -31933,6 +31966,10 @@ window.GAME_DATA = {
           "decline": [
             "No profit in that for either of us.",
             "Make it a fair price and we will talk."
+          ],
+          "offer": [
+            "I have stock to move, and you have coin.",
+            "Goods on the shelf earn nothing. Care to buy?"
           ]
         }
       },
@@ -31942,7 +31979,8 @@ window.GAME_DATA = {
         "summary": "Raises buildings: buys what the next one is short of at its own market rather than waiting to make it.",
         "weights": {
           "buysShort": true,
-          "reserve": 30
+          "reserve": 30,
+          "offersBuy": true
         },
         "lines": {
           "found": [
@@ -31965,6 +32003,10 @@ window.GAME_DATA = {
           "decline": [
             "That is half a wall you are asking for.",
             "I need every plank I have."
+          ],
+          "offer": [
+            "I need timber, and I pay for it.",
+            "Name a fair price for the stone and it is yours."
           ]
         }
       }
@@ -31973,7 +32015,7 @@ window.GAME_DATA = {
       {
         "id": "gentle",
         "name": "Gentle",
-        "summary": "Works about half of each day and never sends a trader. For a first game.",
+        "summary": "Works about half of each day and never sends a trader or makes an offer. For a first game.",
         "weights": {
           "hours": 0.5,
           "trades": false
@@ -32028,6 +32070,10 @@ window.GAME_DATA = {
         {
           "id": "decline",
           "when": "it turns your offer down"
+        },
+        {
+          "id": "offer",
+          "when": "it makes an offer of its own"
         }
       ],
       "perDay": 1

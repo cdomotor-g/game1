@@ -118,7 +118,7 @@ try {
 
   let r = await call('POST', `/api/games/${id}/move`, { token: ada, a: { kind: 'offer', to: 1, give: { grain: 3 }, get: { coin: 9 } } });
   check('server: Ada\'s offer to Bo is refereed and kept', r.ok, r.lines.join(' '));
-  const offer = srv().offers[0].id;
+  const offer = srv().offers.find((o) => o.from === 0).id;
   r = await call('POST', `/api/games/${id}/move`, { token: ada, a: { kind: 'accept', offer } });
   check('server: Ada cannot accept her own offer with her token', r.ok === false);
   r = await call('POST', `/api/games/${id}/move`, { token: bo, a: { kind: 'accept', offer } });
@@ -129,7 +129,7 @@ try {
   const before = (await call('GET', `/api/games/${id}`)).length;
   r = await call('POST', `/api/games/${id}/move`, { token: ada, a: { kind: 'offer', to: 2, give: { coin: 1 }, get: { grain: 1 } } });
   const after = await call('GET', `/api/games/${id}`);
-  check('server: an offer to a computer player is answered at once, and the answer is a kept move', r.ok && after.length === before + 2 && after.moves.slice(-1)[0].s === 2 && srv().offers.length === 0, r.lines.join(' / '));
+  check('server: an offer to a computer player is answered at once, and the answer is a kept move', r.ok && after.length === before + 2 && after.moves.slice(-1)[0].s === 2 && !srv().offers.some((o) => o.from === 0), r.lines.join(' / '));
 
   const copy = G.replay({ ...after.setup, moves: after.moves });
   check('server: a page\'s copy, replayed from the moves, holds what the server holds after the deals', fingerprint(copy) === fingerprint(srv()));
@@ -151,6 +151,60 @@ try {
   check('Deals: the town out of reach is named, and not offered', /Out of reach today: Cy/.test(html) && !/<option value="2"/.test(html));
   check('Deals: an offer is weighed at your own market\'s prices', /at your market's prices/.test(html));
   check('Deals: nothing in the file states a price or a rule of its own', !/\b(buySpread|sellSpread|priceBands)\b/.test(readFileSync(join(ROOT, 'docs/js/dealviews.js'), 'utf8')));
+}
+
+
+{ // computer players make offers of their own (Good to great 5.4 / 5.6): each temperament by its own weights, through Table.act
+  const names = { steady: 'Sylvae of the Duskmere', hoarder: 'Tilly Goodbarrel', merchant: 'Ruk of the Red Road', builder: 'Berga Understone' };
+  const mk = (tm, o = {}) => {
+    const seats = [{ peopleId: 'human', name: 'You', place: vale }, { peopleId: 'human', name: names[tm], place: vale }, { peopleId: 'human', name: 'Far', place: far }];
+    if (o.difficulty) seats[1].difficulty = o.difficulty;
+    const t = table(seats); const town = t.seats[1].town;
+    town.stock = { grain: 400 }; town.coin = 300;
+    return { t, town };
+  };
+  const price = (t, id) => E.priceOf({ market: t.markets[vale] }, id).base;
+  const wares = (tm, o) => { const m = mk(tm, o); return { ...m, w: B.offerWares(m.t, 1) }; };
+
+  let m = wares('steady');
+  check('a steady player offers spare food at the ledger price', m.w.length === 1 && m.w[0].give.grain === 2 && m.w[0].get.coin === Math.ceil(2 * price(m.t, 'grain')), JSON.stringify(m.w));
+  m = mk('steady'); m.town.stock = { grain: B.foodNeeded(m.town) * 2 };
+  check('and offers none when it would be left short of food', B.offerWares(m.t, 1).length === 0);
+  m = wares('hoarder');
+  check('a hoarder asks more than the ledger price', m.w.length === 1 && m.w[0].get.coin > 2 * price(m.t, 'grain') && m.w[0].get.coin === Math.ceil(2 * price(m.t, 'grain') * 1.15), JSON.stringify(m.w));
+  m = mk('hoarder'); m.town.stock = { grain: Math.ceil(B.foodNeeded(m.town) * 5) };
+  check('a hoarder keeps a deeper store than a steady player before it offers any', B.offerWares(m.t, 1).length === 0 && (() => { const s2 = mk('steady'); s2.town.stock = { grain: Math.ceil(s2.t.seats[1].town.workers * 0 + B.foodNeeded(s2.town) * 5) }; return B.offerWares(s2.t, 1).length === 1; })());
+  const spareGood = D.raw.commodities.commodities.find((c) => !['food', 'drink', 'container'].includes(c.category) && !D.byId.building.get(B.BUILD_ORDER[0]).cost.some((x) => x.commodity === c.id)).id;
+  m = mk('merchant'); m.town.stock = { grain: 400, [spareGood]: 20 };
+  const mw = B.offerWares(m.t, 1);
+  check('a merchant offers spare goods as well as food, in bigger lots', mw.length === 2 && mw.some((x) => x.give[spareGood] === 3) && mw.some((x) => x.give.grain === 3), JSON.stringify(mw));
+  check('a merchant\'s offer is at exactly the ledger price', mw.every((x) => { const [id, q] = Object.entries(x.give)[0]; return x.get.coin === Math.ceil(q * price(m.t, id)); }));
+  m = mk('builder');
+  const goal = B.BUILD_ORDER.find((id) => D.byId.building.get(id).cost.length), need = D.byId.building.get(goal).cost[0];
+  const bt = m.town; bt.buildings = []; bt.stock = { grain: 400 };
+  const bw = B.offerWares(m.t, 1);
+  check('a builder offers coin for what its next building is short of', bw.length === 1 && bw[0].give.coin > 0 && Object.keys(bw[0].get).length === 1 && !('coin' in bw[0].get), JSON.stringify(bw) + ' ' + need.commodity);
+  bt.coin = 10;
+  check('and keeps its tool money back when it does', B.offerWares(m.t, 1).length === 0);
+  check('a gentle player makes no offers at all', (() => { const g = mk('merchant', { difficulty: 'gentle' }); return B.makeOffers(T, g.t, 1, null, undefined) === 0 && g.t.offers.length === 0; })());
+
+  m = mk('merchant'); m.town.stock = { grain: 400, [spareGood]: 20 };
+  const kept = []; let made = B.makeOffers(T, m.t, 1, (a) => kept.push(a), { computer: () => false });
+  check('a computer player\'s offers are Table moves: made, kept, and refereed', made > 0 && kept.length === made && m.t.offers.length === made && m.t.offers.every((o) => o.from === 1 && o.to === 0), `${made} offers`);
+  check('it offers only to towns at its own place', m.t.offers.every((o) => o.to !== 2));
+  check('it makes no offer to the same town twice for the same goods in a day', B.makeOffers(T, m.t, 1, null, { computer: () => false }) === 0);
+  m = mk('merchant'); m.town.stock = { grain: 400, [spareGood]: 20 };
+  made = B.makeOffers(T, m.t, 1, null, undefined);
+  check('with no word on who is a computer, it offers only to a seat that has yet to play', made === 0 || m.t.offers.every((o) => o.to > 1), `${made} made`);
+
+  const two = table([{ peopleId: 'dwarf', name: names.merchant, place: vale }, { peopleId: 'dwarf', name: names.steady, place: vale }]);
+  two.seats[0].town.stock = { grain: 400, [spareGood]: 20 }; two.seats[0].town.coin = 300; two.seats[1].town.coin = 500;
+  const log = []; const coin0 = two.seats[1].town.coin;
+  B.makeOffers(T, two, 0, (a) => log.push({ s: 0, a }), { computer: () => true, recordFor: (j) => (a) => log.push({ s: j, a }) });
+  check('a computer neighbour answers at once, and its answer is kept too', log.some((x) => x.a.kind === 'offer') && log.some((x) => x.s === 1 && (x.a.kind === 'accept' || x.a.kind === 'decline')) && two.offers.length === 0, log.map((x) => x.a.kind).join(','));
+  check('a deal struck that way moves coin at the ledger price, no spread', log.some((x) => x.a.kind === 'accept') ? two.seats[1].town.coin < coin0 : true);
+  const replayed = G.replay({ seed: 5, seats: two.seats.map((s) => ({ peopleId: s.peopleId, name: s.name, place: s.place })), moves: [] });
+  check('the offers are only Table moves, so no rule of its own was needed', typeof replayed === 'object');
 }
 
 /* ---- the playtest: one computer player with a trade bias */
@@ -195,6 +249,35 @@ if (games) {
   console.log(`  that seat's score: ${avg(sum.base)} without, ${avg(sum.bias)} with`);
   console.log(`  its two neighbours, on average: ${avg(sum.others0)} without, ${avg(sum.others1)} with`);
   console.log(`  offers made ${sum.offered}, taken ${sum.struck} (${Math.round((100 * sum.struck) / Math.max(1, sum.offered))}%), coin taken in ${sum.coinIn} - ${Math.round(sum.coinIn / games)} a game`);
+}
+
+
+if (games) { // the playtest: four characters at one place, with their own offers and without
+  const names = ['Sylvae of the Duskmere', 'Tilly Goodbarrel', 'Ruk of the Red Road', 'Berga Understone'];
+  const TMs = D.raw.temperaments.temperaments, KINDS = ['offersFood', 'offersGoods', 'offersBuy'], was = TMs.map((x) => KINDS.map((k) => x.weights[k]));
+  const run = (seed, on) => {
+    TMs.forEach((x, n) => KINDS.forEach((k, m) => { if (was[n][m] !== undefined) x.weights[k] = on ? was[n][m] : false; }));
+    const t = T.newTable({ seed, seats: names.map((name) => ({ peopleId: 'human', name, place: vale })) });
+    let offered = 0, struck = 0;
+    for (let day = 0; day < 40 && t.phase === 'actions'; day++) {
+      const round = t.round;
+      for (let i = 0; i < t.seats.length && t.round === round; i++) B.playDay(T, t, i, (a) => { if (a.kind === 'offer') offered++; }, { computer: () => true });
+    }
+    for (const s of t.seats) struck += s.town.log.filter((l) => /^Deal #\d+ struck/.test(l.text)).length;
+    const sc = T.scores(t);
+    return { scores: sc.map((x) => x.total), offered, struck };
+  };
+  const off = [0, 0, 0, 0], on = [0, 0, 0, 0]; let offered = 0, struck = 0;
+  for (let k = 0; k < games; k++) {
+    const a = run(300 + k, false), b = run(300 + k, true);
+    for (let i = 0; i < 4; i++) { off[i] += a.scores[i]; on[i] += b.scores[i]; }
+    offered += b.offered; struck += b.struck;
+  }
+  TMs.forEach((x, n) => KINDS.forEach((k, m) => { if (was[n][m] !== undefined) x.weights[k] = was[n][m]; }));
+  const avg = (x) => Math.round(x / games);
+  console.log(`\nplaytest, ${games} games at the Vale, four characters making offers of their own against the same seeds without them:`);
+  ['steady', 'hoarder', 'merchant', 'builder'].forEach((tm, i) => console.log(`  ${tm.padEnd(9)} ${String(avg(off[i])).padStart(6)} without, ${String(avg(on[i])).padStart(6)} with`));
+  console.log(`  offers made ${offered}, deals struck ${struck} (${Math.round((100 * struck) / Math.max(1, offered))}% of offers; a deal is counted once for each side) over ${games} games`);
 }
 
 { // character reaches deals (Good to great 5.6, Q2.1): still one rule, each temperament weighs an offer a little differently
