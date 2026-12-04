@@ -159,10 +159,12 @@
         break;
       }
       case 'crown': {
-        /* a block capping the top of posts or legs, so they end joined rather than loose in the air.
-           Its underside flares out from r to R no more steeply than the printer's overhang, then stands straight h. */
-        const n = P.sides || 4, r = P.r, R = P.R, rise = (R - r) / Math.tan(rad(kit.overhang)), h = P.h || 0.5;
-        add(mat(P.mat, 'timber'), [...ngon(n, r, Math.PI / n).map(([x, z]) => [x, 0, z]), ...ngon(n, R, Math.PI / n).map(([x, z]) => [x, rise, z]), ...ngon(n, R, Math.PI / n).map(([x, z]) => [x, rise + h, z])]);
+        /* a block capping the top of posts or legs, so they end joined rather than loose in the air. It is SUNK into
+           them: y is where the legs end, and the block's underside tapers down from R to r inside the legs below that,
+           no more steeply than the printer's overhang, so on a filament printer almost nothing of it hangs out. Keep R
+           close to the legs' own spread at y; only that margin overhangs. It stands h above y. */
+        const n = P.sides || 4, r = P.r, R = P.R, sink = (R - r) / Math.tan(rad(kit.overhang)), h = P.h || 0.5;
+        add(mat(P.mat, 'timber'), [...ngon(n, r, Math.PI / n).map(([x, z]) => [x, -sink, z]), ...ngon(n, R, Math.PI / n).map(([x, z]) => [x, 0, z]), ...ngon(n, R, Math.PI / n).map(([x, z]) => [x, h, z])]);
         break;
       }
       case 'fence': {

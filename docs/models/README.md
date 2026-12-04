@@ -27,7 +27,7 @@ Every model prints straight off the bed with no supports. This is checked, not h
 - **Nothing starts in mid-air.** Every part rests on the bed or on another part. A chimney stands inside its roof, and a bollard stands on its quay.
 - **Nothing is thinner than 0.6 mm** once scaled, so fences, posts and crenels survive the nozzle.
 - **Nothing leaves the tile**, nor hangs over the notch where two of its hexes meet: a wall whose corners stand on two hexes can still span the gap between them, and that is checked too.
-- **A post's top is never loose.** Where legs or posts meet at the top (a derrick, a well, a crane, a headframe) a **crown** block caps them, its underside flaring out at the printer's 45 degrees, so they print joined and stay joined. A water wheel stands against its own wall, not on its own.
+- **A post's top is never loose.** Where legs or posts meet at the top (a derrick, a well, a crane, a headframe) a **crown** block caps them. It is sunk into the leg tops, its underside tapering down inside the legs, and barely wider than the legs, so on a filament printer it hangs out by under a tenth of a millimetre. A water wheel stands against its own wall, not on its own.
 
 Each part is a convex solid. A model is several solids that overlap, and every slicer (PrusaSlicer, Cura, Bambu Studio, Orca) prints them as one piece. A resin printer prints them as they are.
 
