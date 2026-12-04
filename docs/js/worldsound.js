@@ -142,6 +142,19 @@
       X.env(g2.gain, t + 0.01, 0.02, 0.2, 0.25); X.chain(s, f, g2, X.out);
       return 0.4;
     },
+    rope(X) {
+      /* a loop whirled overhead (a rising, throbbing swish), then let fly and drawn taut */
+      const t = X.t, turns = 5, len = 0.9;
+      for (let i = 0; i < turns; i++) {
+        const at = t + (i / turns) * len, k = 0.5 + 0.5 * (i / turns);
+        const s = X.n(at, 0.16, true), f = X.f('bandpass', 1200 + i * 350, 1.2), g = X.g(0);
+        f.frequency.setValueAtTime(900 + i * 300, at); f.frequency.exponentialRampToValueAtTime(2400 + i * 300, at + 0.14);
+        X.env(g.gain, at, 0.05, 0.55 * k, 0.12); X.chain(s, f, g, X.out);
+      }
+      grain(X, t + len, 3200, 2, 0.05, 0.5);
+      creak(X, t + len + 0.05, 0.35, [60, 80, 70], 900, 0.08);
+      return len + 0.45;
+    },
     thud(X) { thump(X, X.t, 95, 45, 0.3, 0.7); grain(X, X.t, 260, 0.8, 0.2, 0.45, 'lowpass'); return 0.4; },
     hooves(X) {
       let at = X.t; const n = 12;
@@ -759,7 +772,7 @@
       const nearWater = (spread) => (G.waterAt ? { x: G.waterAt.x + rnd(-spread, spread), z: G.waterAt.z + rnd(-spread, spread) } : around([20, 50]));
 
       /* the sea, and a harbour's gulls and hulls */
-      const sea = clamp((G.water || 0) * 2.2, 0, 1);
+      const sea = clamp((G.water || 0) * 2.2 * lean(sc.site, 'sea'), 0, 1);
       if (sea > 0.05) every('waves', [3.5, 5.5], () => play('waves', { ...nearWater(10), gain: B.sea * sea * 2 }));
       const lap = (sc.port ? 1 : sea * 0.5) * lean(sc.site, 'lapping');
       if (lap > 0.1) every('lapping', [1.8, 2.6], () => play('lapping', { ...nearWater(15), gain: B.lapping * lap * 2 }));

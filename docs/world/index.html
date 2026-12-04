@@ -357,6 +357,7 @@
     else if (a.kind === 'found') s.deed('found', at);
     else if (a.kind === 'trip') s.deed('trip');
     else if (a.kind === 'hunt' && !a.lost) s.deed('hunt');
+    else if (a.kind === 'catch' || a.kind === 'muster') s.deed(a.kind);
     else if (a.kind === 'job') {
       if (a.id === 'fell-timber') s.deed('fell');
       else if (a.id === 'pull-weeds') s.deed('weed');

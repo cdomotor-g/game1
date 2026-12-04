@@ -157,7 +157,8 @@
   },
 
   "places": [
-    { "site": "venice", "lapping": 2.2, "note": "Canals: water against stone everywhere you stand." },
+    { "site": "venice", "lapping": 2.2,
+    "sea": 6, "note": "Canals: water against stone everywhere you stand." },
     { "site": "cairo", "crowd": 1.6, "birdsong": 0.5, "note": "The busiest market on the board." },
     { "site": "istanbul", "crowd": 1.4, "gulls": 1.5 },
     { "site": "naples", "crowd": 1.3 },
@@ -174,6 +175,8 @@
     "fell": ["axe", "axe", "treefall"],
     "weed": ["rustle"],
     "loose": ["bowshot"],
+    "catch": ["rope", "thud"],
+    "muster": ["rope", "hooves"],
     "door": ["door"]
   },
 
@@ -194,6 +197,7 @@
     { "id": "coins", "name": "Coins poured", "channel": "you", "summary": "A purse emptied: a soft thump, then clinks, as many as the sum is worth." },
     { "id": "door", "name": "Door", "channel": "you", "summary": "A wooden door's hinge creaking, then the latch." },
     { "id": "bowshot", "name": "Bow", "channel": "you", "summary": "The string's twang and the arrow's hiss." },
+    { "id": "rope", "name": "Lasso", "channel": "you", "summary": "A loop whirled overhead, then let fly and drawn taut." },
     { "id": "thud", "name": "Thud", "channel": "you", "summary": "Something heavy set down." },
     { "id": "hooves", "name": "Hooves", "channel": "you", "summary": "A pack animal walking off down the road, wheels creaking." },
     { "id": "rustle", "name": "Rustle", "channel": "you", "summary": "Weeds pulled up by the roots." },

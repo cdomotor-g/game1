@@ -31223,6 +31223,7 @@ window.GAME_DATA = {
       {
         "site": "venice",
         "lapping": 2.2,
+        "sea": 6,
         "note": "Canals: water against stone everywhere you stand."
       },
       {
@@ -31276,6 +31277,14 @@ window.GAME_DATA = {
       "loose": [
         "bowshot"
       ],
+      "catch": [
+        "rope",
+        "thud"
+      ],
+      "muster": [
+        "rope",
+        "hooves"
+      ],
       "door": [
         "door"
       ]
@@ -31314,6 +31323,12 @@ window.GAME_DATA = {
         "name": "Bow",
         "channel": "you",
         "summary": "The string's twang and the arrow's hiss."
+      },
+      {
+        "id": "rope",
+        "name": "Lasso",
+        "channel": "you",
+        "summary": "A loop whirled overhead, then let fly and drawn taut."
       },
       {
         "id": "thud",
