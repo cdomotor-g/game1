@@ -6,6 +6,7 @@
 <title>Walk your town</title>
 <!-- How the controls look: docs/world/looks.css, three looks chosen by docs/js/worldlooks.js. Colours are docs/art/palette.json's, except Cosy Pop's, which is the one look meant to break from the book. -->
 <link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="prices.css">
 </head>
 <body>
 <script src="../js/worldlooks.js"></script>
@@ -62,6 +63,8 @@
 <script src="../js/table.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
+<script src="../js/prices.js"></script>
+<script src="../js/priceviews.js"></script>
 <script src="../js/ground.js"></script>
 <script src="../js/buildingform.js"></script>
 <script src="../js/surfaces.js"></script>
@@ -94,6 +97,8 @@
 
   /* ---- the tutorial (docs/js/tutorial.js, words in data/tutorial.json): it reads the page and never moves the game */
   const glassLeft = () => (game && game.dayMinutes ? Math.max(0, 1 - (Date.now() - dayStart) / (game.dayMinutes * 60000)) : null);
+  /* ---- the Trader's Eye sheets (docs/js/priceviews.js): the price board, where it is dearer, a trade planned. They read the table and play through act(). */
+  const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide() });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
 
   /* ---- the start sheet */
@@ -257,7 +262,7 @@
     const site = r.ok && a.kind === 'work' && t.seats[me].town.sites.find((x) => x.uid === Number(a.site));
     toast((r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.')) + (site && site.points >= site.need ? ' Finished: it stands at nightfall, and can be used from tomorrow.' : ''), !r.ok);
     if (r.ok && a.kind === 'orders') draft = null;
-    view.refresh(); hud(); if (open) show(open);
+    view.refresh(); hud(); if (open) show(open); prices.refresh();
     return r.ok;
   }
 
@@ -291,6 +296,7 @@
       `<div class="hud-acts">` + (game.watch ? '' :
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
+        `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}</button>` +
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
       `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
@@ -306,6 +312,7 @@
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
+    if ($('b-markets')) $('b-markets').onclick = () => prices.open('board');
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-help').onclick = () => tut.openHelp();
     }
@@ -322,6 +329,7 @@
     const tr = tw.trader;
     const trText = !tr ? '' : tr.at !== null ? `at ${esc(placeName(tr.at))}, waiting for you at the signpost` : `on the road to ${esc(placeName(tr.to))}, ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go`;
     $('stock').innerHTML = `<b data-tip="stock">Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
+      ` <button class="pv-dearer" data-pvstock="1" title="Where is what you hold dearer? One good's price at every market you know">Where is it dearer?</button>` +
       `<br><b${held < need ? ' class="bad"' : ''}>Food</b> ${held}, the town eats ${need} tonight${need ? ` (${nights === 0 ? 'not enough' : `enough for ${nights} night${nights === 1 ? '' : 's'}`})` : ''}` +
       (crops.length ? `<br><b>Fields:</b> ${crops.join('; ')}` : '') +
       /* the woods and the weeds (data/flora.json): what is left to fell, and what is choking the fields */
@@ -387,7 +395,7 @@
       html += `<h2>${esc(D.name('commodity', what.id))}</h2>` + (jobs.map(jobRow).join('') || '<p>Growing.</p>');
     } else if (what.kind === 'stall' && what.at && what.at !== t.seats[me].place) {
       const tr = tw.trader;
-      html += `<h2>The market at ${esc(placeName(what.at))}</h2>`;
+      html += `<h2>The market at ${esc(placeName(what.at))}</h2>` + (t.markets[what.at] && Prices.known(t, me).some((k) => k.place === what.at) ? priceLinks(what.at) : '');
       if (!t.markets[what.at]) html += `<p>A free town on the Mediterranean board: it belongs to nobody and keeps a market. It is not one of this game's places yet, so there is nothing here to trade with - look round, and come home by the bar.</p>`;
       else if (tr && tr.at === what.at) html += farTrade(tr);
       else html += `<p>Your trader trades here when they stand here: send one from the signpost at home.</p>`;
@@ -397,10 +405,10 @@
       const ids = D.commodities.map((c) => c.id).filter((id) => (tw.market.stock[id] || 0) > 0 || (tw.stock[id] || 0) > 0);
       const mine = E.ownedBuilding(tw, 'market'), owners = t.seats.filter((x, k) => k !== me && x.place === t.seats[me].place && E.ownedBuilding(x.town, 'market')).map((x) => x.name);
       if (!mine) {
-        html += `<h2>The market</h2><p>You have no market of your own, so you cannot trade with the board here${owners.length ? `, though ${esc(owners.join(' and '))} ${owners.length === 1 ? 'has' : 'have'} one at this place` : ''}. Found a market at your town hall. <span class="key">The rules say any market (Law 9.1.1); the twin follows Law 6.6.7.1, a town trades through its own (R-97).</span></p>` +
+        html += `<h2>The market</h2>${priceLinks(t.seats[me].place)}<p>You have no market of your own, so you cannot trade with the board here${owners.length ? `, though ${esc(owners.join(' and '))} ${owners.length === 1 ? 'has' : 'have'} one at this place` : ''}. Found a market at your town hall. <span class="key">The rules say any market (Law 9.1.1); the twin follows Law 6.6.7.1, a town trades through its own (R-97).</span></p>` +
           ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(tw, id).base)} · board ${tw.market.stock[id] || 0} · yours ${tw.stock[id] || 0}</span></span></div>`).join('');
       } else
-      html += `<h2>The market</h2><p class="key" data-tip="spread">Prices are the board's, at this place; buying pays the spread on top. The board sells what its supply dice rolled, and buys anything.</p>` +
+      html += `<h2>The market</h2>${priceLinks(t.seats[me].place)}<p class="key" data-tip="spread">Prices are the board's, at this place; buying pays the spread on top. The board sells what its supply dice rolled, and buys anything.</p>` +
         ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key" data-tip="board">${money(E.priceOf(tw, id).base)} · board ${tw.market.stock[id] || 0} · yours ${tw.stock[id] || 0}</span></span><span><button data-buy="${esc(id)}" ${(tw.market.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-sell="${esc(id)}" ${(tw.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('') +
         /* a good nobody has traded here yet has no column on the board: the first trade seats it and the board rolls its stock */
         /* tools are bought here too (Law: a broken tool is gone): the ones a job here needs first, each size at the price buyTool charges */
@@ -486,7 +494,7 @@
       if (!view.home()) {
         html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>`;
       } else {
-      html += `<p><button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>`;
+      html += `<p><button data-pv="plan:${esc(far)}" title="Buy here, sell there: the days, the tolls, the profit and the risks">Plan a trade</button> <button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>`;
       if (!tr) {
         const modes = D.raw.transport.modes.filter((m) => m.requires === 'none');
         const sendMode = load.mode || 'porter';
@@ -543,8 +551,11 @@
     p.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.fbuy, qty: 1, at: tw.trader.at }); });
     p.querySelectorAll('[data-fsell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.fsell, qty: 1, at: tw.trader.at }); });
     p.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => act({ kind: 'return' }); });
+    p.querySelectorAll('[data-pv]').forEach((b) => { b.onclick = () => { const [tab, place] = b.dataset.pv.split(':'); prices.open(tab, tab === 'plan' ? { buyAt: t.seats[me].place, sellAt: place } : { place }); }; });
     p.querySelectorAll('[data-visit]').forEach((b) => { b.onclick = () => { visit(b.dataset.visit || null); hide(); }; });
   }
+  /** The Trader's Eye at a stall: the board's prices with their moves, and where each good is dearer (docs/js/priceviews.js). */
+  const priceLinks = (place) => `<p class="pv-links"><button data-pv="board:${esc(place)}" title="Every good's price here, this round's move and a small chart of the rounds you saw">Price board</button> <button data-pv="map:${esc(place)}" title="One good's price at every market you know, on the region board">Where is it dearer?</button></p>`;
   /** Your trader's pack, traded against the board where they stand. */
   function farTrade(tr) {
     const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock };
@@ -734,7 +745,8 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else hide(); return; }
+    if (k === 'escape') { if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else hide(); return; }
+    if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open('board'); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
@@ -748,7 +760,7 @@
   });
   $('use').onclick = use;
   /* on a phone the stockpile folds to its first lines: a tap opens it */
-  $('stock').onclick = () => $('stock').classList.toggle('open');
+  $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } $('stock').classList.toggle('open'); };
   Looks.stick($('pad'), () => view && view.you.pad);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
   const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };

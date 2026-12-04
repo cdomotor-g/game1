@@ -609,9 +609,9 @@ Buying cheap in one place and selling dear in another is the lesson, learned by 
 
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
-| [6.1](#61-a-price-board-you-can-read) | A price board you can read | ★★★★☆ | M | Trader's Eye | open | [#74](https://github.com/cdomotor-g/game1/issues/74) |
-| [6.2](#62-where-is-it-dearer-a-price-map) | Where is it dearer: a price map | ★★★★★ | M | Trader's Eye | open | [#75](https://github.com/cdomotor-g/game1/issues/75) |
-| [6.3](#63-a-route-planner) | A route planner | ★★★★☆ | M | Trader's Eye | open | [#76](https://github.com/cdomotor-g/game1/issues/76) |
+| [6.1](#61-a-price-board-you-can-read) | A price board you can read | ★★★★☆ | M | Trader's Eye | done | [#74](https://github.com/cdomotor-g/game1/issues/74) |
+| [6.2](#62-where-is-it-dearer-a-price-map) | Where is it dearer: a price map | ★★★★★ | M | Trader's Eye | done | [#75](https://github.com/cdomotor-g/game1/issues/75) |
+| [6.3](#63-a-route-planner) | A route planner | ★★★★☆ | M | Trader's Eye | done | [#76](https://github.com/cdomotor-g/game1/issues/76) |
 | [6.4](#64-see-trade-moving) | See trade moving | ★★★☆☆ | M | Living Town | open | [#77](https://github.com/cdomotor-g/game1/issues/77) |
 
 ### 6.1 A price board you can read

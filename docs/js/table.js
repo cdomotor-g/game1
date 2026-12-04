@@ -348,6 +348,7 @@
       if (s.quiet) { s.done = true; s.town.dice = []; s.town.effort = 0; continue; }
       E.labourRoll(s.town);
     }
+    writeLedger(t);
     t.phase = 'actions';
     /* P-33: a seat whose player is away keeps its hours until DUSK. If its
        player comes back during the day the hours are theirs; if not, the town
@@ -355,6 +356,29 @@
     for (const s of t.seats) if (s.away && !s.quiet) s.town.log.push({ round: t.round, kind: '', text: 'Away: the standing orders wait for dusk, in case you come back today.' });
     t.turn = t.first;
     if (t.mode === 'turns' && !moving(t.seats[t.turn])) { const next = turnOrder(t).find((k) => moving(t.seats[k])); if (next !== undefined) t.turn = next; }
+  }
+
+  /**
+   * The ledger (data/ledger.json): one row a round for every market, written each
+   * morning once the cards have moved the board - the band each seated good's
+   * price stands on, the move box beside it, and the stock the board rolled.
+   * Nothing plays off it; it is what a player looks back on (docs/js/prices.js).
+   * Beside it, what each seat has SEEN (Good to great 6.2): the rounds it stood at
+   * a place, by its own town or by its trader standing there. No dice, so adding
+   * it changed no game.
+   */
+  function writeLedger(t) {
+    t.ledgers = t.ledgers || {};
+    for (const [place, m] of Object.entries(t.markets)) {
+      const row = { round: t.round, bands: {}, moves: {}, stock: {} };
+      for (const id of m.seated || Object.keys(m.bands)) { row.bands[id] = m.bands[id]; row.moves[id] = m.lastMove[id] || 0; row.stock[id] = m.stock[id] || 0; }
+      (t.ledgers[place] = t.ledgers[place] || []).push(row);
+    }
+    for (const s of t.seats) {
+      s.sighted = s.sighted || {};
+      const tr = s.town.trader, at = [s.place].concat(tr && tr.at && tr.at !== s.place ? [tr.at] : []);
+      for (const p of at) (s.sighted[p] = s.sighted[p] || []).push(t.round);
+    }
   }
 
   /* A seat still to move today: not passed, and not away with no move made. */
@@ -726,6 +750,19 @@
     return legs;
   }
 
+  /**
+   * What a trip weighs, said once for setOut and for anything that plans one
+   * (docs/js/prices.js): the cargo and coin, the food packed for `legs` days
+   * there and as many back (transport.json trader), and the mode's packaging.
+   */
+  function tripLoad(modeId, legs, load, coin = 0) {
+    const mode = transportMode(modeId), T = D.raw.transport.trader, meal = D.byId.commodity.get(T.meal);
+    const meals = Math.ceil((2 * legs) / T.daysPerMeal), foodKg = meals * meal.massKg;
+    const wrap = kgOf(Object.fromEntries((mode.packaging || []).map((p) => [p.commodity, p.qty])));
+    const cargo = kgOf(load, coin);
+    return { meals, meal: T.meal, foodKg, wrap, cargo, weight: cargo + foodKg + wrap, capacity: mode.capacity };
+  }
+
   function legsFor(routeId, modeId, fromPlace, roads) {
     const plan = planLegs(routeId, modeId, fromPlace, roads);
     return plan === null ? null : plan.length;
@@ -765,12 +802,9 @@
 
     const load = Object.fromEntries(bundle(a.load).filter(([k]) => k !== 'coin'));
     const coin = Number((a.load || {}).coin) || 0;
-    const T = D.raw.transport.trader, meal = D.byId.commodity.get(T.meal);
-    const meals = Math.ceil((2 * legs) / T.daysPerMeal);
-    /* Everything that goes weighs: the cargo, the coin, the food for the whole trip and the sacks and crates it travels in. */
-    const wrap = kgOf(Object.fromEntries((mode.packaging || []).map((p) => [p.commodity, p.qty])));
-    const weight = kgOf(load, coin) + meals * meal.massKg + wrap;
-    if (weight > mode.capacity) return bad(town, r, `That is ${kgText(kgOf(load, coin))} of cargo and coin, ${kgText(meals * meal.massKg)} of food for ${2 * legs} days on the road there and back and ${kgText(wrap)} of packaging, ${kgText(weight)} in all, and a ${mode.name} carries ${kgText(mode.capacity)}.`);
+    const T = D.raw.transport.trader;
+    const { meals, foodKg, wrap, weight } = tripLoad(mode.id, legs, load, coin);
+    if (weight > mode.capacity) return bad(town, r, `That is ${kgText(kgOf(load, coin))} of cargo and coin, ${kgText(foodKg)} of food for ${2 * legs} days on the road there and back and ${kgText(wrap)} of packaging, ${kgText(weight)} in all, and a ${mode.name} carries ${kgText(mode.capacity)}.`);
     if (coin > town.coin) return bad(town, r, 'You do not hold that much coin.');
     const need = {};
     for (const [k, n] of Object.entries(load)) need[k] = (need[k] || 0) + n;
@@ -805,7 +839,7 @@
     town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, escort: escort ? { id: escort.id, name: escort.name, strength: escort.strength } : null, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
     if (escort) town.log.push({ round: r, kind: '', text: `A ${escort.name} hired at the inn goes with the trader for ${escort.coinPerJourney}${R.currency.symbol} and eats nothing.` });
-    town.log.push({ round: r, kind: '', text: `The trader packed ${meals} ${D.name('commodity', T.meal)} for the road there and back (${kgText(meals * meal.massKg)}) and eats nothing at home while away.` });
+    town.log.push({ round: r, kind: '', text: `The trader packed ${meals} ${D.name('commodity', T.meal)} for the road there and back (${kgText(foodKg)}) and eats nothing at home while away.` });
     return true;
   }
 
@@ -981,5 +1015,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { wild: { regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { wild: { regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

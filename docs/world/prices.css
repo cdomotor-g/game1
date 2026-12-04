@@ -1,0 +1,59 @@
+/* The Trader's Eye sheets (docs/js/priceviews.js): the price board, where it is
+   dearer, and a trade planned. The sheet is a .panel, so each look in looks.css
+   places and inks it; this file only lays out what is inside, in the look's own
+   --paper, --ink, --green and --oxide. */
+.panel.prices { z-index: 21; }
+.prices .pv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.prices .pv-tabs button { border: 1px solid currentColor; background: transparent; border-radius: 999px; padding: 3px 12px; }
+.prices .pv-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.prices .pv-places { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.prices .chip { border: 1px solid currentColor; background: transparent; border-radius: 8px; padding: 3px 9px; text-align: left; }
+.prices .chip small { display: block; font-size: .75em; opacity: .75; }
+.prices .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.prices .pv-board { display: grid; gap: 2px; }
+.prices .pv-line { display: grid; grid-template-columns: minmax(7em, 1fr) auto auto auto; grid-template-areas: "name price move spark" "meta meta meta meta"; align-items: center; column-gap: 8px; padding: 5px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.prices .pv-name { grid-area: name; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+.prices .pv-price { grid-area: price; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.prices .pv-move { grid-area: move; display: inline-flex; align-items: baseline; gap: 1px; min-width: 2.2em; font-size: .95em; }
+.prices .pv-move small { font-size: .75em; }
+.prices .pv-move.up { color: var(--green); }
+.prices .pv-move.down { color: var(--oxide); }
+.prices .pv-move.flat { opacity: .45; }
+.prices .pv-spark { grid-area: spark; display: block; }
+.prices .pv-spark polyline { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.prices .pv-spark .dot { fill: currentColor; }
+.prices .pv-spark .now { fill: var(--ochre); stroke: var(--ink); stroke-width: .6; }
+.prices .pv-spark.none { font-size: .75em; opacity: .55; font-style: italic; }
+.prices .pv-meta { grid-area: meta; }
+
+.prices .pv-map { margin: 8px 0; }
+.prices .pv-map svg { display: block; width: 100%; height: auto; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 4px; background: var(--fox); }
+.prices .pv-map .lead { stroke: var(--ink); opacity: .8; }
+.prices .pv-map .pin { fill: var(--paper); stroke: var(--ink); }
+.prices .pv-map .pin.cheap { fill: var(--green); }
+.prices .pv-map .pin.dear { fill: var(--oxide); }
+.prices .pv-map .tag rect { fill: var(--paper); stroke: var(--ink); opacity: .94; }
+.prices .pv-map .tag text { fill: var(--ink); font-family: Georgia, serif; }
+.prices .pv-map .tag.cheap rect { stroke: var(--green); }
+.prices .pv-map .tag.dear rect { stroke: var(--oxide); }
+.prices .pv-tag { display: inline-block; font-size: .72em; padding: 0 6px; border-radius: 999px; color: var(--paper); vertical-align: 1px; }
+.prices .pv-tag.cheap { background: var(--green); }
+.prices .pv-tag.dear { background: var(--oxide); }
+
+.prices .pv-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 6px 10px; }
+.prices .pv-form label { display: flex; flex-direction: column; font-size: .85em; }
+.prices .pv-form select, .prices .pv-form input { max-width: none; width: 100%; }
+.prices .pv-days { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 4px; }
+.prices .pv-days b { font-size: 1.4em; }
+.prices .pv-sum .row b { font-variant-numeric: tabular-nums; }
+.prices .pv-profit { border-top: 2px solid var(--ink); font-size: 1.1em; }
+.prices .pv-profit.good b { color: var(--green); }
+.prices .pv-profit.bad b { color: var(--oxide); }
+.prices .pv-risks { margin: 4px 0; padding-left: 1.2em; }
+.prices .pv-risks li { margin: 3px 0; }
+.prices .pv-risks li.bad, .prices .pv-why { color: var(--oxide); }
+@media (max-width: 520px) {
+  .prices .pv-line { grid-template-columns: 1fr auto auto; grid-template-areas: "name price move" "spark spark spark" "meta meta meta"; }
+}
+.stock .pv-dearer { margin-left: 4px; padding: 0 8px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font-size: .82em; }

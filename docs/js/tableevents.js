@@ -982,6 +982,28 @@
   }
 
   /**
+   * The d20 faces that bring a monster where a leg ends on `hex` of `route`
+   * today: the discovery table's monster band, widened by any card that moves the
+   * band and narrowed by 2 at either end of the road. Said once, for the roll
+   * below and for anything that tells a player the odds (docs/js/prices.js).
+   * Returns { bottom, top, chance } or null when the ground has no monster band.
+   */
+  function monsterBand(t, route, hex, table) {
+    state(t);
+    if (!table) {
+      const roads = roadsOf(t, route.id), code = roads[hex] !== null ? 'road' : route.ground[hex];
+      table = (D.raw.discovery.tables || []).find((x) => (code === 'road' ? x.id === 'road' : x.code === code));
+    }
+    const band = table && table.entries.find((e) => e.result === 'monster');
+    if (!band) return null;
+    let shift = t.holds.filter((h) => h.kind === 'band').reduce((n, h) => n + h.value, 0);
+    if (hex === 0 || hex === route.ground.length - 1) shift -= 2;
+    const [a, b] = String(band.roll).split('-').map(Number), top = b || a, bottom = Math.max(2, a - shift);
+    const faces = bottom <= top ? Math.max(0, Math.min(top, 19) - bottom + 1) : 0;
+    return { bottom, top, chance: faces / 20 };
+  }
+
+  /**
    * The discovery roll a trader makes where a leg ends on the road (Law 11.1).
    * A lair on the hex attacks instead. The twin plays the monster band, which is
    * what Blood Moon and the Quiet Season move; a monster fights the trader one
@@ -1001,13 +1023,10 @@
       const table = (D.raw.discovery.tables || []).find((x) => (code === 'road' ? x.id === 'road' : x.code === code));
       if (!table) return;
       const r = d(t, 20);
-      let shift = t.holds.filter((h) => h.kind === 'band').reduce((n, h) => n + h.value, 0);
-      if (hex === 0 || hex === route.ground.length - 1) shift -= 2;
-      const band = table.entries.find((e) => e.result === 'monster');
+      const band = monsterBand(t, route, hex, table);
       let result = (table.entries.find((e) => { const [a, b] = String(e.roll).split('-').map(Number); return r >= a && r <= (b || a); }) || {}).result;
       if (band) {
-        const [a, b] = String(band.roll).split('-').map(Number), top = b || a, bottom = Math.max(2, a - shift);
-        if (r >= bottom && r <= top && bottom <= top && r < 20) result = 'monster';
+        if (r >= band.bottom && r <= band.top && band.bottom <= band.top && r < 20) result = 'monster';
         else if (result === 'monster') result = 'nothing';
       }
       if (result !== 'monster') {
@@ -1149,18 +1168,25 @@
    * its owner roadPerHex, up to capPerLeg for the leg, out of the pack's coin as
    * far as it goes. Returns [{ owner, paid }].
    */
-  function legToll(t, tr, hexes) {
-    const roads = (t.roads || {})[tr.route];
-    if (!roads) return [];
-    const T = R.infrastructure.toll;
+  /** What one day leg owes in road tolls, { owner seat: coin }, paying nothing: said once for legToll and for a plan. */
+  function legTollOwed(t, routeId, seat, hexes) {
+    const roads = (t.roads || {})[routeId];
     const owed = {};
+    if (!roads) return owed;
+    const T = R.infrastructure.toll;
     let total = 0;
     for (const h of hexes) {
       const o = roads[h];
-      if (o === null || o === undefined || o === tr.seat) continue;
+      if (o === null || o === undefined || o === seat) continue;
       if (total >= T.capPerLeg) break;
       owed[o] = (owed[o] || 0) + T.roadPerHex; total += T.roadPerHex;
     }
+    return owed;
+  }
+
+  function legToll(t, tr, hexes) {
+    if (!(t.roads || {})[tr.route]) return [];
+    const owed = legTollOwed(t, tr.route, tr.seat, hexes);
     const out = [];
     for (const [o, n] of Object.entries(owed)) {
       const paid = Math.min(n, tr.pack.coin);
@@ -1171,5 +1197,5 @@
     return out;
   }
 
-  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, roadCost, lay, legToll, state, dawn, discover, fabricOf };
+  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, roadCost, lay, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf };
 })(typeof window !== 'undefined' ? window : globalThis);

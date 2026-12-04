@@ -112,6 +112,12 @@ jobs:
       - name: Check the 3D world's games and computer players
         run: node tools/check-world.mjs
 
+      # The Trader's Eye (Good to great 6.1-6.3): the price board reads the table's
+      # own ledger, a seat sees only the markets it has reached, and a planned
+      # trade costs what the trade then costs.
+      - name: Check the price board, the price map and the route planner
+        run: node tools/check-prices.mjs
+
       # The 3D world's tutorial: every Law clause it cites is standing, every
       # number in it is read off the data, every step waits for something the
       # page can send, and the guided day is moves the table accepts.

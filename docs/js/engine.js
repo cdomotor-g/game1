@@ -1164,6 +1164,13 @@
     return true;
   }
 
+  /** What `qty` of a good costs to buy, or fetches sold, at this state's market: the price on the ledger, the spread on top or off. Said once, for trade() and for anything that shows it. */
+  function quote(state, commodityId, qty, side) {
+    const { base } = priceOf(state, commodityId);
+    const spread = hasFreeMarket(state) ? 0 : (side === 'buy' ? R.market.buySpread : R.market.sellSpread);
+    return Math.round(base * (1 + spread) * qty);
+  }
+
   function trade(state, commodityId, qty, side) {
     if (!ownedBuilding(state, 'market')) return fail(state, 'You need a Market to trade with the board.');
     seatLine(state, commodityId);
@@ -1175,10 +1182,7 @@
         return fail(state, `The board has ${stock} ${D.name('commodity', commodityId)} left this round — that was the supply roll.`);
       }
     }
-    const { base } = priceOf(state, commodityId);
-    const spread = hasFreeMarket(state) ? 0 : (side === 'buy' ? R.market.buySpread : R.market.sellSpread);
-    const unit = base * (1 + spread);
-    const total = Math.round(unit * qty);
+    const total = quote(state, commodityId, qty, side);
 
     if (side === 'buy') {
       if (state.coin < total) return fail(state, `Not enough coin: ${total} needed.`);
@@ -1764,7 +1768,7 @@
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,
-    trade, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist,
+    trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,
