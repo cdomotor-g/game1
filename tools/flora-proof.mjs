@@ -88,6 +88,8 @@ await page.keyboard.press('e'); await page.waitForTimeout(400);
 await shot('03-tree-panel');
 const fellable = await page.isVisible('#panel [data-fell]');
 check('a grown tree in your wood opens with Fell this tree', fellable);
+/* the journal's note on reaching a place (docs/js/journal.js) stands over the page until it is closed */
+await page.evaluate(() => document.querySelectorAll('[data-jr="close"]').forEach((b) => b.click()));
 if (fellable) await page.click('#panel [data-fell]');
 await page.waitForTimeout(500);
 const after = await page.evaluate(() => { const w = window.WorldPage.table().seats[0].town.woods[0]; return w.slots.filter((x) => x === 0).length; });
