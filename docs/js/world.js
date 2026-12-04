@@ -271,6 +271,10 @@
   }
   /** The reader's pick, kept in their browser: 'auto', or a level by name. */
   function detailPick() { try { const v = global.localStorage && global.localStorage.getItem(DETAIL_KEY); return v && (v === 'auto' || detailSpec().levels[v]) ? v : 'auto'; } catch (e) { return 'auto'; } }
+  const WEATHER_KEY = 'game1.world.weather';
+  /** The reader's weather: 'auto' follows the place's climate, or hold it clear, cloudy or rainy. */
+  function weatherPick() { try { const v = global.localStorage && global.localStorage.getItem(WEATHER_KEY); return v && (v === 'auto' || W().weather.modes[v]) ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function keepWeatherPick(v) { try { global.localStorage.setItem(WEATHER_KEY, v); } catch (e) { /* private window */ } }
   function keepDetailPick(v) { try { global.localStorage.setItem(DETAIL_KEY, v); } catch (e) { /* private window: the pick lasts as long as the tab */ } }
 
   const models = new Map();
@@ -990,13 +994,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     canvas.addEventListener('pointerup', () => { drag = null; });
 
     /* ---- the sky: day is the Actions phase, night the rest */
-    const skyNow = new THREE.Color(w.sky.day);
-    let skyTo = new THREE.Color(w.sky.day), lightTo = 1;
-    function sky(phase) {
-      skyTo = new THREE.Color(w.sky[phase] || w.sky.day);
-      lightTo = phase === 'night' ? 0.15 : phase === 'dusk' ? 0.6 : 1;
-    }
+    const dome = global.Sky.create(THREE, scene, w);
+    dome.setMode(weatherPick());
+    let placeKey = null;
+    function sky(phase) { dome.sky(phase); }
+    function setWeather(v) { dome.setMode(v); keepWeatherPick(v); }
     scene.fog = new THREE.Fog(w.sky.day, R * w.fog.near, R * w.fog.far);
+    const hemiSky = new THREE.Color(), white = new THREE.Color(1, 1, 1);
 
     const ray = new THREE.Raycaster();
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
@@ -1025,11 +1029,19 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       walk(dt);
       stepActors(dt);
-      skyNow.lerp(skyTo, Math.min(1, dt * 1.6));
-      scene.background = skyNow;
-      scene.fog.color = skyNow;
-      hemi.intensity += (LIGHT.hemi * lightTo - hemi.intensity) * Math.min(1, dt * 1.6);
-      sun.intensity += (LIGHT.sun * lightTo - sun.intensity) * Math.min(1, dt * 1.6);
+      const key = `${at}`;
+      if (key !== placeKey) { placeKey = key; const e = earthOf(at); dome.setPlace(at, e ? e.lat : 45); }
+      dome.update(dt, { camera, ground: H, inside: !!inside });
+      scene.background = dome.horizon;
+      scene.fog.color.copy(dome.horizon);
+      scene.fog.far = R * w.fog.far * dome.fogScale;
+      scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15);
+      /* the lights follow the sky: the sun or the moon where it is, dimmer under cloud */
+      hemi.intensity = LIGHT.hemi * dome.light * dome.lightScale;
+      sun.intensity = LIGHT.sun * dome.light * dome.lightScale * (1 - 0.7 * dome.overcast);
+      sun.position.copy(dome.sunDir).multiplyScalar(80);
+      sun.color.copy(dome.sunColour).lerp(white, 0.35);
+      hemi.color.copy(white).lerp(hemiSky.copy(dome.horizon), 0.4);
       look3();
       stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       renderer.render(scene, camera);
@@ -1039,7 +1051,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
-      detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail };
+      detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
+      weather: () => ({ pick: dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain }), setWeather };
     global.World.current = handle;
     return handle;
   }

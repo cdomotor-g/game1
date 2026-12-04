@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/surfaces.js', 'docs/js/sky.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, Surfaces: S, Sky: K } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -153,5 +153,21 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const sp = shim.Ground.splat(sg, 16), row = 8 * 16, share = (i, k) => sp.layers[k >> 2][(row + i) * 4 + (k & 3)];
   check('the splat gives each texel its covers\' shares, all of one at either end and a blend between', share(0, 3) === 255 && share(15, 6) === 255 && share(7, 3) > 0 && share(8, 6) > 0, `${share(0, 3)} ${share(15, 6)} ${share(7, 3)} ${share(8, 6)}`);
 }
+{ // the sky: weather follows the climate, is seeded, and rain needs thick cloud
+  const wx = D.raw.components.world.weather, dome = D.raw.components.world.dome;
+  const wet = (lat, seed) => { const w = K.weather(seed, K.climateOf(lat, wx), wx, 'auto'); let n = 0, N = 40000, bad = 0; for (let i = 0; i < N; i++) { const st = w.step(1); if (st.rain > 0.05) n++; if (st.rain > 0 && st.cover < wx.rain.minCover - 0.13) bad++; } return { frac: n / N, bad }; };
+  const tropic = wet(2, 'a'), desert = wet(25, 'a'), mild = wet(48, 'a');
+  check('climates are read off latitude: the tropics, the dry belts, the temperate and the cold', ['tropic', 'dry', 'temperate', 'cold'].join() === [3, 25, 48, 75].map((l) => K.climateOf(l, wx).id).join() && K.climateOf(-48, wx).id === 'temperate');
+  check('it rains most in the tropics, least in the dry belts, with some showers between', tropic.frac > mild.frac && mild.frac > desert.frac && desert.frac < 0.08 && mild.frac > 0.03, `tropic ${tropic.frac.toFixed(2)}, temperate ${mild.frac.toFixed(2)}, dry ${desert.frac.toFixed(2)}`);
+  check('rain only falls under thick cloud', tropic.bad + desert.bad + mild.bad === 0);
+  const a = K.weather('same', K.climateOf(48, wx), wx, 'auto'), b = K.weather('same', K.climateOf(48, wx), wx, 'auto');
+  let same = true; for (let i = 0; i < 500; i++) { a.step(1); b.step(1); if (a.state.cover !== b.state.cover) same = false; }
+  check('one place and hour gives one sky', same);
+  const m = K.weather('m', K.climateOf(48, wx), wx, 'auto'); m.setMode('clear'); for (let i = 0; i < 90; i++) m.step(1);
+  const clear = { ...m.state }; m.setMode('rain'); for (let i = 0; i < 90; i++) m.step(1);
+  check('a reader can hold the sky clear or rainy, and it gets there within a minute and a half', clear.rain === 0 && clear.cover < 0.3 && m.state.rain > 0.5, `clear ${clear.cover.toFixed(2)}, rain ${m.state.rain.toFixed(2)}`);
+  check('every phase has a wash, a sun and a moon, and the climates cover every latitude', ['day', 'dusk', 'night'].every((p) => dome.phases[p] && dome.phases[p].horizon && dome.sunColour[p]) && wx.climates[wx.climates.length - 1].maxLat >= 90);
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

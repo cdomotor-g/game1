@@ -1279,6 +1279,34 @@
     "trader": { "roadReach": 3.2, "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table." },
     "neighbours": { "$note": "Computer players who share your place stand their towns in the hexes beside yours, going round from the one after the road, so they share your market stall and you can watch them work." },
     "fog": { "near": 2.2, "far": 7, "$note": "Where the haze begins and where it hides everything, in hex radii. Far enough out to see the real hills round a place (data/ground.json), near enough that the edge of the sampled ground is never seen." },
-    "sky": { "day": "#EDE4D1", "dusk": "#C4882B", "night": "#1A1714", "$note": "Three skies, all from docs/art/palette.json: the day is paper.tallow, so the cut-outs stand on the page they were drawn on; dusk is inks.ochre, lamplight; night is ink.soot. The day is the Actions phase; the night is the other five, settled while the screen is dark (design note 17)." }
+    "sky": { "day": "#EDE4D1", "dusk": "#C4882B", "night": "#1A1714", "$note": "Three skies, all from docs/art/palette.json: the day is paper.tallow, so the cut-outs stand on the page they were drawn on; dusk is inks.ochre, lamplight; night is ink.soot. The day is the Actions phase; the night is the other five, settled while the screen is dark (design note 17)." },
+    "dome": {
+      "$note": "What the sky is painted as, docs/js/sky.js: three washes from the horizon up (horizon, mid, zenith) for each phase, the colour of the sun and moon, and how much of each shows. The three flat colours in `sky` stay what the cut-outs and the ground stand against; these are the sky itself. Overcast greys every wash toward `grey` by `greyAmount`, and a storm darkens it.",
+      "phases": {
+        "day":   { "horizon": "#E3E7DF", "mid": "#A9C5DB", "zenith": "#6F9CC4", "light": 1,    "sunElevation": 1.0,  "sunAmount": 1, "moonElevation": -0.3, "moonAmount": 0,   "stars": 0 },
+        "dusk":  { "horizon": "#F0B25E", "mid": "#C98F8A", "zenith": "#4F5E86", "light": 0.75, "sunElevation": 0.07, "sunAmount": 1, "moonElevation": 0.35, "moonAmount": 0.5, "stars": 0.25 },
+        "night": { "horizon": "#2A2D40", "mid": "#151B2E", "zenith": "#080C19", "light": 0.14, "sunElevation": -0.4, "sunAmount": 0, "moonElevation": 0.75, "moonAmount": 1,   "stars": 1 }
+      },
+      "sunColour": { "day": "#FFF3D6", "dusk": "#FFB45A", "night": "#FFF3D6" },
+      "moonColour": "#DCE6F5",
+      "sunAzimuthDeg": 56,
+      "grey": "#8C969C", "greyAmount": 0.8, "stormDarken": 0.3,
+      "clouds": { "scale": 1.6, "heightScale": 0.1, "softness": 0.2, "windSpeed": 0.012, "cirrus": 0.35, "$note": "scale is how big a cloud is (smaller is bigger clouds); heightScale flattens the layer toward the horizon; windSpeed is in layer units a second and grows with rain." }
+    },
+    "weather": {
+      "$note": "A climate is read off the place's latitude (data/places.json earth, or a harbour's own): the first band whose maxLat is not less than its distance from the equator. `cover` is the range of cloud a spell can have, `rain` the chance that a spell is wet, `spell` how many seconds a spell lasts. A spell is a target the sky eases to, so cloud builds before rain and thins after it. Nothing here is a rule of the game.",
+      "climates": [
+        { "id": "tropic",    "maxLat": 12, "cover": [0.25, 0.9], "rain": 0.38, "spell": [90, 220] },
+        { "id": "dry",       "maxLat": 32, "cover": [0.0, 0.45], "rain": 0.04, "spell": [120, 300] },
+        { "id": "temperate", "maxLat": 58, "cover": [0.1, 0.9],  "rain": 0.26, "spell": [100, 260] },
+        { "id": "cold",      "maxLat": 90, "cover": [0.2, 0.85], "rain": 0.16, "spell": [120, 300] }
+      ],
+      "rain": { "minCover": 0.62, "coverWhenWet": [0.78, 1.0], "intensity": [0.25, 1.0], "intensityBias": 1.6, "easeSeconds": 25 },
+      "modes": { "clear": { "cover": 0.14, "rain": 0 }, "cloudy": { "cover": 0.8, "rain": 0 }, "rain": { "cover": 0.95, "rain": 0.8 } },
+      "wind": { "directionDeg": 70, "overcastFogScale": 0.8, "rainFogScale": 0.55, "rainLightScale": 0.7 },
+      "streaks": { "count": 3000, "radiusM": 15, "heightM": 20, "lengthM": 1.1, "speedMps": 14, "slant": 0.18, "colour": "#C9D3DA", "opacity": 0.65 },
+      "splashes": { "count": 220, "radiusM": 13, "seconds": 0.45, "sizePx": 15, "colour": "#D5DEE4" },
+      "curtains": { "radiusM": 170, "heightM": 110, "opacity": 0.5, "patches": 5 }
+    }
   }
 }
