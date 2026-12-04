@@ -78,6 +78,14 @@
   <label title="A guided first day, tips on the bar, call-outs when something needs you, and a handbook. The ? button on the bar switches it off and on at any time"><input type="checkbox" id="s-tut"> Show me how to play (the tutorial)</label>
   <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. Walk through a building's door to go inside it, and back out through the door to leave. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. The ? button opens the handbook. Your game is kept in this browser.</p>
   <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
+  <details id="s-two"><summary title="Two people in different houses play one town each at the same place; a game server keeps the moves and says yes or no to each one">Play with another person</summary>
+    <p class="key">A game server (tools/server.mjs) keeps the game. Your settings above give your name, people and place; the other person is the next seat, and any computer players above play on the server.</p>
+    <label>The game server <input id="s-srv" size="26" placeholder="http://localhost:8787"></label>
+    <label>The other person's name <input id="s-name2" value="Friend" size="12"></label>
+    <label>Their people <select id="s-people2"></select></label>
+    <p><button id="s-share">Make the game</button></p>
+    <div id="s-links" class="key"></div>
+  </details>
 </div></div>
 
 <script src="../data/bundle.js"></script>
@@ -109,14 +117,16 @@
 
   /* ---- a game is its setup and its moves, replayed from the seed: docs/js/worldgame.js. */
   let game = null, t = null, view = null, dayStart = 0, dayOver = false;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
+  /* me: the seat this page plays (0 alone; the seat in the link on a server). net: set when joined to a server game. */
+  let me = 0, net = null;
+  const save = () => { if (net) return; try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
 
   const replay = WorldGame.replay, botsFor = WorldGame.botsFor;
 
   /* ---- the tutorial (docs/js/tutorial.js, words in data/tutorial.json): it reads the page and never moves the game */
   const glassLeft = () => (game && game.dayMinutes ? Math.max(0, 1 - (Date.now() - dayStart) / (game.dayMinutes * 60000)) : null);
-  const tut = Tutorial.mount(D, { table: () => t, game: () => game, view: () => view, dayOver: () => dayOver, glass: glassLeft });
+  const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
@@ -127,6 +137,20 @@
   if (saved) { $('s-load').hidden = false; $('s-load').textContent = `Carry on (${saved.name}, round ${saved.round || '?'})`; }
   /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
   const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0 }); };
+  for (const p of D.peoples) $('s-people2').append(new Option(p.name, p.id));
+  if (/^https?:$/.test(location.protocol) && location.port && location.port !== '80') $('s-srv').value = location.origin;
+  $('s-share').onclick = async () => {
+    const base = ($('s-srv').value || '').replace(/\/$/, ''), place = $('s-place').value, out = $('s-links');
+    if (!base) { out.textContent = 'Say where the game server is.'; return; }
+    const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person' }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
+      .concat(botsFor(place, Number($('s-beside').value), $('s-far').checked).map((b) => ({ ...b, who: 'computer' })));
+    let made;
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
+    const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
+    const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
+    out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
+  };
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
@@ -142,19 +166,70 @@
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
 
+
+  /* ---- two people on a server (ROADMAP step 7): ?server=<url>&game=<id>&seat=<n>&code=<c>.
+     The server keeps the game as its seed and its moves and says yes or no to each; this page sends
+     its player's moves, long-polls for everybody else's and plays each through the same table code.
+     Computer players are played on the server, so nothing here moves them. */
+  const netUrl = (path) => `${net.base}/api/games/${net.id}${path}`;
+  const netJson = async (url, body) => { const r = await fetch(url, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); return r.json(); };
+  /** Play the moves the server sent that this page has not played yet, in order. */
+  function netApply(v) {
+    let n = 0;
+    v.moves.forEach((m, k) => { if (v.from + k === game.moves.length) { WorldGame.apply(t, m); game.moves.push(m); n++; } });
+    if (!n) return;
+    game.round = t.round;
+    view.refresh(); hud(); if (open) show(open);
+    if (t.phase === 'actions' && (t.choices || []).some((c) => c.seat === me) && !dayOver) { show({ kind: 'choices' }); }
+    if (t.round !== watchFrom.round || t.phase !== 'actions') {
+      if (!dayOver || $('night').style.display !== 'flex') { dayOver = true; hide(); view.sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
+    }
+  }
+  const netPull = async (wait) => { const v = await netJson(netUrl(`?from=${game.moves.length}${wait ? `&wait=${wait}` : ''}`)); netApply(v); return v; };
+  async function netMove(a) {
+    const r = await netJson(netUrl('/move'), { token: net.token, a });
+    if (!r.ok) { toast((r.lines || ['The server did not take that.']).slice(-1)[0], true); return false; }
+    await netPull(0);
+    toast((r.lines || []).slice(-1)[0] || 'Done.');
+    tut.note(`move:${a.kind}`);
+    return true;
+  }
+  async function netLoop() { for (;;) { try { await netPull(20000); } catch (e) { await new Promise((ok) => setTimeout(ok, 3000)); } } }
+  async function joinServer(p) {
+    const base = (p.get('server') || location.origin).replace(/\/$/, ''), id = p.get('game'), seat = Number(p.get('seat'));
+    net = { base, id };
+    $('start').style.display = 'none';
+    const tokKey = `game1.world.token.${id}.${seat}`;
+    let token = null; try { token = localStorage.getItem(tokKey); } catch (e) { /* none kept */ }
+    if (!token) {
+      const j = await netJson(netUrl('/join'), { seat, code: p.get('code') });
+      if (!j.token) { net = null; $('start').querySelector('h1').textContent = 'This link will not open'; throw new Error(j.error || 'the server would not seat you'); }
+      token = j.token; try { localStorage.setItem(tokKey, token); } catch (e) { /* the seat lasts as long as the tab */ }
+    }
+    net.token = token; me = seat;
+    const v = await netJson(netUrl('?from=0'));
+    const g = { ...v.setup, moves: v.moves, name: v.setup.seats[seat].name, server: true };
+    begin(g);
+    dayStart = Date.now() - v.dayAge;
+    watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
+    netLoop();
+  }
+  if (params.get('game')) joinServer(params).catch((e) => { $('start').style.display = 'flex'; toast(e.message, true); });
+
   function begin(g) {
     game = g;
     t = replay(g);
+    if (net) t.seats.forEach((x, i) => { x.person = g.seats[i].who === 'person'; });
     $('start').style.display = 'none';
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
-    view = World.mount($('world'), t, 0);
+    view = World.mount($('world'), t, me);
     view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
     dawn();
     tut.start();
   }
 
   /* ---- the computer players: every move a Table move, kept with yours */
-  const bots = () => t.seats.map((s, i) => i).filter((i) => i > 0 || game.watch);
+  const bots = () => (net ? [] : t.seats.map((s, i) => i).filter((i) => i !== me || game.watch));
   function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); return r.ok; }
   const record = (i) => (a) => game.moves.push({ s: i, a });
   /* Each morning, before its work: the cards put to it answered and its trader seen to (docs/js/bots.js). */
@@ -176,7 +251,7 @@
   }
   /* Back from being away, you are still "away" to the table until your first
      move; the others keep their pass until then, so the day is not ended under you. */
-  const holding = () => !game.watch && t.seats[0].away && !t.seats[0].live;
+  const holding = () => !game.watch && t.seats[me].away && !t.seats[me].live;
   /** Everybody else finishes their day at once (you ended yours, or went away). */
   function finishBots() { const round = t.round; for (const i of bots()) { let g = 0; while (t.phase === 'actions' && t.round === round && !t.seats[i].done && g++ < 80) botStep(i); } }
   const walking = new Map();
@@ -205,9 +280,10 @@
   /* ---- moves: every one is a Table move, and the engine says yes or no */
   function act(a) {
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
-    const r = T.act(t, 0, a);
+    if (net) { netMove(a); return true; }
+    const r = T.act(t, me, a);
     if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); tut.note(`move:${a.kind}`); }
-    const site = r.ok && a.kind === 'work' && t.seats[0].town.sites.find((x) => x.uid === Number(a.site));
+    const site = r.ok && a.kind === 'work' && t.seats[me].town.sites.find((x) => x.uid === Number(a.site));
     toast((r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.')) + (site && site.points >= site.need ? ' Finished: it stands at nightfall, and can be used from tomorrow.' : ''), !r.ok);
     if (r.ok && a.kind === 'orders') draft = null;
     view.refresh(); hud(); if (open) show(open);
@@ -222,7 +298,7 @@
 
   /* ---- the bar and the stockpile */
   function hud() {
-    const s = t.seats[0], tw = s.town, sc = E.score(tw);
+    const s = t.seats[me], tw = s.town, sc = E.score(tw);
     const glass = glassLeft();
     $('bar').innerHTML = (game.watch ? `<span title="Every town is a computer player's; walk about and watch"><b>Watching</b> ${esc(s.name)}'s town</span>` : '') + `<span data-tip="round"><b>Round ${t.round}</b> · ${t.phase === 'actions' ? 'day' : 'night'}</span>` +
       `<span data-tip="hours" title="Hours of effort left today, of what the labour roll gave">hours <b>${E.remainingEffort(tw)}</b>/${tw.effort}</span>` +
@@ -234,7 +310,7 @@
       (view && !view.home() ? `<span><b>Looking round ${esc(placeName(view.at()))}</b> <button id="b-home">Come home</button></span>` : '') +
       (ports().length ? `<select id="b-port" data-tip="port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">Look round a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select>` : '') +
       (view && view.detail ? `<select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>Detail: ${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select>` : '') +
-      `<span class="sp"></span>` + (game.watch ? '' : `<button id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand">Your town</button> <button id="b-choices" data-tip="choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end" data-tip="end">End the day</button>`) +
+      `<span class="sp"></span>` + (game.watch ? '' : `<button id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand">Your town</button> <button id="b-choices" data-tip="choices" ${t.choices && t.choices.some((c) => c.seat === me) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end" data-tip="end">End the day</button>`) +
       ` <button id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">?</button>`;
     if ($('b-end')) $('b-end').onclick = () => endDay(false);
     if ($('b-home')) $('b-home').onclick = () => visit(null);
@@ -244,7 +320,7 @@
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     $('b-help').onclick = () => tut.openHelp();
     $('awaybar').style.display = s.away ? 'block' : 'none';
-    const others = t.seats.slice(1).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
+    const others = t.seats.filter((x, k) => k !== me).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
     const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `${esc(D.name('commodity', id))} ${n}`);
     /* what tonight's Feeding will ask, and what is in the ground: the two things a town starves for forgetting */
@@ -270,7 +346,7 @@
   function show(what) {
     open = what;
     tut.note(`open:${what.kind}`); if (what.id) tut.note(`open:${what.kind}:${what.id}`);
-    const tw = t.seats[0].town, p = $('panel');
+    const tw = t.seats[me].town, p = $('panel');
     const jobRow = (j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span>${j.runnable ? '' : `<br><span class="why">${esc(j.blockers[0])}</span>`}</span><button data-job="${esc(j.recipe.id)}" ${j.runnable ? '' : 'disabled'}>Do it</button></div>`;
     let html = '<button class="close" id="p-close" title="Close">×</button>';
     if (what.kind === 'building' || what.kind === 'town') {
@@ -293,7 +369,7 @@
     } else if (what.kind === 'crop') {
       const jobs = E.jobs(tw).filter((j) => j.recipe.site && j.recipe.site.ripeCrop === what.id);
       html += `<h2>${esc(D.name('commodity', what.id))}</h2>` + (jobs.map(jobRow).join('') || '<p>Growing.</p>');
-    } else if (what.kind === 'stall' && what.at && what.at !== t.seats[0].place) {
+    } else if (what.kind === 'stall' && what.at && what.at !== t.seats[me].place) {
       const tr = tw.trader;
       html += `<h2>The market at ${esc(placeName(what.at))}</h2>`;
       if (!t.markets[what.at]) html += `<p>A free town on the Mediterranean board: it belongs to nobody and keeps a market. It is not one of this game's places yet, so there is nothing here to trade with - look round, and come home by the bar.</p>`;
@@ -303,7 +379,7 @@
       html += `<h2>${esc(what.label)}</h2><p>Part of the free town at ${esc(placeName(view.at()))}. It was standing before anybody came, and it belongs to nobody: nobody works it, and it is never scored. The town's market is the one thing the rules use, and your trader trades there.</p>`;
     } else if (what.kind === 'stall') {
       const ids = D.commodities.map((c) => c.id).filter((id) => (tw.market.stock[id] || 0) > 0 || (tw.stock[id] || 0) > 0);
-      const mine = E.ownedBuilding(tw, 'market'), owners = t.seats.filter((x, k) => k > 0 && x.place === t.seats[0].place && E.ownedBuilding(x.town, 'market')).map((x) => x.name);
+      const mine = E.ownedBuilding(tw, 'market'), owners = t.seats.filter((x, k) => k !== me && x.place === t.seats[me].place && E.ownedBuilding(x.town, 'market')).map((x) => x.name);
       if (!mine) {
         html += `<h2>The market</h2><p>You have no market of your own, so you cannot trade with the board here${owners.length ? `, though ${esc(owners.join(' and '))} ${owners.length === 1 ? 'has' : 'have'} one at this place` : ''}. Found a market at your town hall. <span class="key">The rules say any market (Law 9.1.1); the twin follows Law 6.6.7.1, a town trades through its own (R-97).</span></p>` +
           ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(tw, id).base)} · board ${tw.market.stock[id] || 0} · yours ${tw.stock[id] || 0}</span></span></div>`).join('');
@@ -317,7 +393,7 @@
             D.tools.filter((x) => want.has(x.id)).sort((a, b) => held.has(a.id) - held.has(b.id)).map((x) => `<div class="row"><span>${esc(x.name)}${held.has(x.id) ? '' : ' <span class="why">you have none</span>'}</span><span>${R.tools.sizes.map((z) => `<button data-tool="${esc(x.id)}:${z.id}" ${tw.coin >= E.toolPrice(tw, x.id, z.id) ? '' : 'disabled'}>${z.id} ${money(E.toolPrice(tw, x.id, z.id))}</button>`).join(' ')}</span></div>`).join(''); })() +
         `<h3>Ask for something else</h3><p class="key">The board only rolls stock for a good once somebody trades it here. Asking seats it.</p><div class="row"><select id="m-ask">${D.commodities.filter((c) => !ids.includes(c.id)).map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button id="m-askbuy">Buy 1</button></div>`;
     } else if (what.kind === 'choices') {
-      const mine = (t.choices || []).filter((c) => c.seat === 0);
+      const mine = (t.choices || []).filter((c) => c.seat === me);
       if (!mine.length) return hide();
       html += '<h2>A card asks you</h2>' + mine.map((c) => {
         const card = D.raw.events.cards.find((x) => x.id === c.card);
@@ -337,7 +413,7 @@
         `<p><b>Built:</b> ${ot.buildings.map((b) => esc(D.name('building', b.id))).join(', ')}</p>` +
         `<p><b>Last moves:</b></p><ul>${ot.log.slice(-6).map((l) => `<li>${esc(l.text)}</li>`).join('')}</ul>`;
     } else if (what.kind === 'orders') {
-      const s0 = t.seats[0], o = draft || (draft = s0.orders ? JSON.parse(JSON.stringify(s0.orders)) : { jobs: [], buy: [], sell: [] });
+      const s0 = t.seats[me], o = draft || (draft = s0.orders ? JSON.parse(JSON.stringify(s0.orders)) : { jobs: [], buy: [], sell: [] });
       const goods = D.commodities.map((c) => c.id);
       const sel = (name, k, v) => `<select data-o="${name}:${k}:id">${goods.map((id) => `<option value="${esc(id)}" ${id === v ? 'selected' : ''}>${esc(D.name('commodity', id))}</option>`).join('')}</select>`;
       const num = (name, k, f, v) => `<input type="number" min="0" step="1" data-o="${name}:${k}:${f}" value="${v}">`;
@@ -349,7 +425,7 @@
         `<p><button class="go" data-owrite="1">Write these orders</button> <button data-owrite="clear">Clear them</button></p>` +
         `<h3>Leave</h3><p>Go away for <select id="o-days">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> days <button class="go" data-oaway="1">Go away</button></p>`;
     } else if (what.kind === 'road') {
-      const tr = tw.trader, rt = D.raw.places.routes.find((r) => r.between.includes(t.seats[0].place));
+      const tr = tw.trader, rt = D.raw.places.routes.find((r) => r.between.includes(t.seats[me].place));
       const far = what.to;
       html += `<h2>The road to ${esc(placeName(far))}</h2>`;
       if (!view.home()) {
@@ -359,7 +435,7 @@
       if (!tr) {
         const modes = D.raw.transport.modes.filter((m) => m.requires === 'none');
         const sendMode = load.mode || 'porter';
-        const days = T.legsFor(rt.id, sendMode, t.seats[0].place, T.roadsOf(t, rt.id));
+        const days = T.legsFor(rt.id, sendMode, t.seats[me].place, T.roadsOf(t, rt.id));
         const m = modes.find((x) => x.id === sendMode);
         html += `<p class="key">A trader is one of your workers, gone for the whole journey with what you load. The road takes as many days as its ground and the way of carrying say; the trader eats food packed for there and back. At ${esc(placeName(far))} the trader trades with the board there - if somebody there has built a market.</p>` +
           `<p>Carry it by <select id="r-mode" data-tip="mode">${modes.map((x) => `<option value="${x.id}" ${x.id === sendMode ? 'selected' : ''}>${esc(x.name)} (${x.capacity} kg${x.buyCost ? `, ${money(x.buyCost)} to buy` : ''})</option>`).join('')}</select> · <b>${days === null ? 'cannot cross this ground' : `${days} day${days === 1 ? '' : 's'} each way`}</b></p>` +
@@ -371,7 +447,7 @@
       } else if (tr.at !== null) {
         html += farTrade(tr);
       } else {
-        html += `<p>Your trader is on the road ${tr.to === t.seats[0].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>`;
+        html += `<p>Your trader is on the road ${tr.to === t.seats[me].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>`;
       }
       }
     }
@@ -427,7 +503,7 @@
     return st ? T.freeTown(st.rank || 'town', !!st.harbour) : null;
   }
   function visit(place) {
-    if (!place || place === t.seats[0].place) { view.visit(null); toast('Home.'); }
+    if (!place || place === t.seats[me].place) { view.visit(null); toast('Home.'); }
     else { view.visit(place, t.markets[place] ? null : portFree(place)); toast(`Looking round ${placeName(place)}. Only the view has moved.`); }
     hud();
   }
@@ -439,7 +515,7 @@
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
   let autoMorning = true, nightTimer = 0;
   function nightSheet(title, from, fromT) {
-    const tw = t.seats[0].town;
+    const tw = t.seats[me].town;
     const lines = tw.log.slice(from).filter((l) => !/^Passed/.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
     const table = t.log.slice(fromT).filter((l) => !/turns /.test(l.text)).map((l) => `<li>${esc(l.text)}</li>`);
     /* watching, every town's night is the news, not only seat 0's */
@@ -466,15 +542,20 @@
       let n = 0;
       for (const i of bots()) if (chores(i)) n++;
       if (n) { game.round = t.round; save(); }
-      if (n && (t.choices || []).some((c) => c.seat === 0)) { hud(); show({ kind: 'choices' }); toast('A card came round to you before nightfall: answer it, then end the day.', true); return; }
+      if (n && (t.choices || []).some((c) => c.seat === me)) { hud(); show({ kind: 'choices' }); toast('A card came round to you before nightfall: answer it, then end the day.', true); return; }
     }
     dayOver = true; hide();
     view.sky('dusk');
-    const from = t.seats[0].town.log.length, fromT = t.log.length;
+    const from = t.seats[me].town.log.length, fromT = t.log.length;
+    if (net) { /* the server turns the night once every seat has passed; the poll shows the sheet */
+      watchFrom = { round: t.round, from, fromT };
+      netMove({ kind: 'pass' }).then((ok) => { if (!ok) { dayOver = false; view.sky('day'); } else toast('You passed. The night falls when everybody has.'); });
+      return;
+    }
     setTimeout(() => {
       view.sky('night');
       if (timeUp) { T.callTime(t); game.moves.push({ time: true }); }
-      else { const a = { kind: 'pass' }; T.act(t, 0, a); game.moves.push({ a }); finishBots(); }
+      else { const a = { kind: 'pass' }; T.act(t, me, a); game.moves.push({ a }); finishBots(); }
       game.round = t.round; save();
       nightSheet(`The night${timeUp ? ' (the sand ran out)' : ''}`, from, fromT);
     }, 900);
@@ -488,11 +569,16 @@
     if (!t || t.phase !== 'actions' || dayOver) return;
     dayOver = true; hide();
     view.sky('dusk');
-    const from = t.seats[0].town.log.length, fromT = t.log.length;
+    const from = t.seats[me].town.log.length, fromT = t.log.length;
+    if (net) { /* on a server one move is made: away, which passes today; the server plays the days */
+      watchFrom = { round: t.round, from, fromT };
+      netMove({ kind: 'away' }).then((ok) => { if (!ok) { dayOver = false; view.sky('day'); } });
+      return;
+    }
     setTimeout(() => {
       view.sky('night');
       const a = { kind: 'away' };
-      T.act(t, 0, a); game.moves.push({ a }); finishBots();
+      T.act(t, me, a); game.moves.push({ a }); finishBots();
       for (let d = 1; d < days && t.phase === 'actions'; d++) {
         const round = t.round;
         finishBots();
@@ -503,13 +589,13 @@
     }, 900);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut };
+  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut };
 
   function dawn() {
     dayOver = false; dayStart = Date.now(); view.sky('day'); view.refresh(); hud();
     tut.note('morning');
-    watchFrom = { round: t.round, from: t.seats[0].town.log.length, fromT: t.log.length };
-    if (!game.watch && (t.choices || []).some((c) => c.seat === 0)) show({ kind: 'choices' });
+    watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
+    if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });
   }
 
   /* ---- keys, the pad, the prompt, the hourglass */
@@ -527,7 +613,7 @@
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
   });
   $('use').onclick = use;
-  const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: (x) => (x.at && x.at !== t.seats[0].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
+  const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
@@ -536,7 +622,7 @@
     botsTick();
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();
-      if (Date.now() - dayStart >= game.dayMinutes * 60000) endDay(true);
+      if (!net && Date.now() - dayStart >= game.dayMinutes * 60000) endDay(true);
     }
   }, 250);
 })();

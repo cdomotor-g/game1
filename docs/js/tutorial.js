@@ -85,7 +85,7 @@
    * `mem` is the tutorial's own memory between ticks (what it saw last time).
    */
   const WHEN = {
-    cardAsks: (c) => c.t.phase === 'actions' && (c.t.choices || []).some((x) => x.seat === 0),
+    cardAsks: (c) => c.t.phase === 'actions' && (c.t.choices || []).some((x) => x.seat === c.me),
     noHall: (c) => !c.tw.buildings.some((b) => b.id === 'town-hall'),
     noHours: (c) => c.t.phase === 'actions' && !c.dayOver && c.E.remainingEffort(c.tw) <= 0,
     hungry: (c) => { if (c.t.phase !== 'actions') return false; const l = larder(c.D, c.tw); return l.held < l.mouths; },
@@ -238,7 +238,7 @@
     call.addEventListener('click', (e) => { if (e.target.closest('[data-tk]')) { calloutNow = null; drawCall(); } });
     function checkCallouts() {
       const t = page.table(); if (!t || !prefs.on || !prefs.callouts || watching()) { if (calloutNow) { calloutNow = null; drawCall(); } return; }
-      const s = t.seats[0], ctx = { D, E, t, s, tw: s.town, game: page.game(), dayOver: page.dayOver(), glass: page.glass(), mem };
+      const me = page.me ? page.me() : 0, s = t.seats[me], ctx = { me, D, E, t, s, tw: s.town, game: page.game(), dayOver: page.dayOver(), glass: page.glass(), mem };
       const seen = seenNow();
       for (const c of T.callouts || []) {
         const w = WHEN[c.when];
@@ -288,7 +288,7 @@
     function worldThing(want) {
       const v = page.view(), t = page.table();
       if (!v || !v.picks || !global.THREE) return null;
-      const home = t.seats[0].place;
+      const home = t.seats[page.me ? page.me() : 0].place;
       let best = null, bestD = Infinity;
       for (const o of v.picks()) {
         const u = o.userData || {};

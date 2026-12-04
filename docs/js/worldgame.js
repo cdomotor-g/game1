@@ -29,15 +29,18 @@
     return [{ peopleId: g.people, name: g.name, place: g.place }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place })));
   }
 
-  function replay(g) {
+  /** One kept move, played on `table`. A page joined to a server plays each move it is sent through this. */
+  function apply(table, m) {
     const T = global.Table;
-    const table = T.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g) });
-    for (const m of g.moves) {
-      if (m.pass) T.pass(table, 0);
-      else if (m.time) T.callTime(table);
-      else if (m.wait) T.wait(table, m.wait);
-      else T.act(table, m.s || 0, m.a);
-    }
+    if (m.pass) T.pass(table, 0);
+    else if (m.time) T.callTime(table);
+    else if (m.wait) T.wait(table, m.wait);
+    else T.act(table, m.s || 0, m.a);
+  }
+
+  function replay(g) {
+    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g) });
+    for (const m of g.moves) apply(table, m);
     return table;
   }
 
@@ -56,5 +59,5 @@
     return at.map((pl, k) => ({ name: chars[k].name, people: chars[k].people, place: pl }));
   }
 
-  global.WorldGame = { replay, botsFor, seatsOf };
+  global.WorldGame = { replay, apply, botsFor, seatsOf };
 })(typeof window !== 'undefined' ? window : globalThis);

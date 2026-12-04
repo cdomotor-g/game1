@@ -29,7 +29,7 @@
  *                                   -> { id, codes: [{ seat, code }] }   who is 'person' or 'computer'
  *   POST /api/games/:id/join        { seat, code } -> { token, seat }
  *   GET  /api/games/:id?from=n&wait=ms
- *                                   -> { id, setup, from, moves, length, round, phase, scores }
+ *                                   -> { id, setup, from, moves, length, round, phase, dayAge, scores }
  *                                      wait holds the answer until a move after n arrives, or ms pass
  *   POST /api/games/:id/move        { token, a } -> { ok, lines, length }   a is a Table.act move
  */
@@ -99,7 +99,7 @@ export function makeServer(opts = {}) {
   function view(g, from) {
     const t = live(g), n = Math.max(0, Math.min(Number(from) || 0, g.setup.moves.length));
     const { moves, ...setup } = g.setup;
-    return { id: g.id, setup, from: n, moves: moves.slice(n), length: moves.length, round: t.round, phase: t.phase, scores: T.scores(t).map((s) => ({ name: s.name, total: s.total })) };
+    return { id: g.id, setup, from: n, moves: moves.slice(n), length: moves.length, round: t.round, phase: t.phase, dayAge: Date.now() - g.dayStartedAt, scores: T.scores(t).map((s) => ({ name: s.name, total: s.total })) };
   }
 
   function move(g, body) {

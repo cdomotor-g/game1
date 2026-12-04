@@ -716,7 +716,7 @@
     /* Computer players: a figure each, walking to where their next move is made. */
     const walkers = new Map();
     function walker(i) {
-      if (!walkers.has(i)) walkers.set(i, { seat: i, group: figure(i, `${t.seats[i].name} (computer)`), to: null, placed: false });
+      if (!walkers.has(i)) walkers.set(i, { seat: i, group: figure(i, `${t.seats[i].name}${t.seats[i].person ? '' : ' (computer)'}`), to: null, placed: false });
       return walkers.get(i);
     }
     /** Send seat i's figure towards where move `a` is made. Returns the spot, or null if their town is out of sight. */
