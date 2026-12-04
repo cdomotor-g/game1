@@ -108,6 +108,8 @@
       }, '← Back'));
     }
     UI.append(drawerBody, build ? build(entry) : [el('h2', entry.name || id)]);
+    /* What this teaches (docs/js/lessonlink.js): a fold per lesson attached here. */
+    if (global.Lessons) Lessons.addFolds(drawerBody, kind, id);
 
     /* Every record with a plate opens on it, large: a builder that already
        shows one has it moved to the top, the rest are given one. */

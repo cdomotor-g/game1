@@ -140,6 +140,12 @@ jobs:
       - name: Check the 3D world's goals
         run: node tools/check-goals.mjs
 
+      # Lessons in play (#171, #174, #175): every lesson opens as a fold on its own
+      # thing, every record fits the learning-record inbox and carries nothing but the
+      # lesson, and the pass and the queue behave.
+      - name: Check lessons in play and the learning record
+        run: node tools/check-lessons.mjs
+
       # Step 7: two people and a computer player play one game on tools/server.mjs,
       # and each one's copy, replayed from the moves, stands where the server stands.
       - name: Check the game server

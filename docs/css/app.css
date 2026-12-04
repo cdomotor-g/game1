@@ -586,3 +586,36 @@ td.num, th.num { text-align: right; font-family: var(--mono); }
 .flow-stage .f-token { cursor: pointer; }
 .flow-stage .f-token:hover rect { stroke-width: 2.2; }
 .flow-stage .f-token:hover text { text-decoration: underline; }
+
+/* ---------- What this teaches (docs/js/lessonlink.js) ---------- */
+
+.drawer section.lessons { margin-top: 22px; }
+details.lesson {
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 6px; padding: 8px 12px; margin-top: 8px; background: var(--bg);
+}
+details.lesson + details.lesson { margin-top: 10px; }
+details.lesson summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+details.lesson summary .lesson-kicker {
+  flex-basis: 100%; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint);
+}
+details.lesson summary small { color: var(--ink-faint); font-size: 12px; }
+.lesson-readings { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 10px 0 0; font-size: 13.5px; }
+.lesson-readings dt { font-weight: 600; color: var(--ink-soft); cursor: help; }
+.lesson-readings dd { margin: 0; }
+.lesson-legend, .lesson-source, .lesson-codes, .lesson-rec { font-size: 12.5px; color: var(--ink-soft); margin: 8px 0 0; }
+.lesson-legend { border-left: 2px solid var(--line-strong); padding-left: 8px; }
+.lesson-codes code { margin-right: 6px; font-size: 12px; }
+.lesson-rec { color: var(--accent); }
+@media (max-width: 480px) { .lesson-readings { grid-template-columns: 1fr; } }
+
+#learning-badge {
+  position: fixed; left: 12px; bottom: 12px; z-index: 60; max-width: calc(100% - 24px);
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px;
+  background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 999px;
+  font-size: 13px; color: var(--ink-soft); box-shadow: var(--shadow);
+}
+#learning-badge button {
+  appearance: none; border: 1px solid var(--line-strong); background: none; color: inherit;
+  border-radius: 999px; padding: 2px 10px; cursor: pointer; font: inherit;
+}
