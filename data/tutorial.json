@@ -1,0 +1,351 @@
+{
+  "$comment": "The 3D world's tutorial (docs/world/): the guided first day, the call-outs that speak up when something needs you, the tips on the bar and the panels, and the handbook. Words for a player, never a rule: every rule a line here talks about is the Law of the Land's, cited by clause number in `law` (docs/book/law.html#s<clause>) and, where it helps, by the Almanac heading in `almanac` (docs/book/index.html#<id>). No constant is typed: a number the data holds is a {{path}} token, resolved by docs/js/tutorial.js against the bundle and checked by tools/check-tutorial.mjs, which also checks every clause, heading, step event and call-out condition named here. A step finishes on the first of its `until` events the page reports (docs/js/tutorial.js EVENTS); a call-out speaks once a game when its `when` holds (docs/js/tutorial.js WHEN), and waits while the step on screen is `quiet`.",
+
+  "links": { "law": "../book/law.html#s", "almanac": "../book/index.html#" },
+
+  "steps": [
+    {
+      "id": "welcome",
+      "quiet": true,
+      "name": "Welcome to your town",
+      "text": "This is one hex of ground and the town that stands on it. A game is {{rules.victory.gameLengthRounds}} rounds. Each round is a day you spend as you like and a night the table settles for everybody. You score points by building, by making fine goods and by trading far, the moment you do it; the highest score after the last night wins.",
+      "law": ["1.3.1", "1.6.1"],
+      "almanac": "rules-01-the-game--the-object-of-the-game",
+      "until": ["next"]
+    },
+    {
+      "id": "bar",
+      "quiet": true,
+      "name": "Your town at a glance",
+      "text": "The bar along the top is your town: the round and whether it is day or night, the hours your workers rolled for today, your coin, your workers against the beds they sleep in, unrest and your score. Rest the pointer on any of them, or hold a finger on it, to read what it means.",
+      "law": ["4.4.1", "7.1.1"],
+      "target": { "dom": "#bar" },
+      "until": ["next"]
+    },
+    {
+      "id": "look",
+      "quiet": true,
+      "name": "Look round",
+      "text": "Drag on the picture to turn and look up and down. On a keyboard the left and right arrow keys turn you as well.",
+      "until": ["looked"]
+    },
+    {
+      "id": "walk",
+      "quiet": true,
+      "name": "Walk",
+      "text": "Walk with W A S D, or the up and down arrow keys, or the pad in the corner. You can walk into the hexes beside yours to watch your neighbours work.",
+      "target": { "dom": "#pad" },
+      "until": ["walked"]
+    },
+    {
+      "id": "hall",
+      "name": "Find your town hall",
+      "text": "The marker points at your town hall. Walk up to it until the ring in the middle of the screen rests on it and a line under the ring names it.",
+      "target": { "world": { "kind": "building", "id": "town-hall" } },
+      "until": ["reach:building:town-hall", "open:building:town-hall", "open:town"]
+    },
+    {
+      "id": "use",
+      "name": "Use what is in front of you",
+      "text": "Press E, or Use on the pad, to open what the ring rests on. Everything you can do is done this way: a building opens its jobs, the stall opens the market, the signpost opens the road. The town hall's sheet is also on the bar, as Your town, wherever you stand.",
+      "target": { "dom": "#prompt" },
+      "until": ["open:building:town-hall", "open:town"]
+    },
+    {
+      "id": "job",
+      "name": "Spend hours on a job",
+      "text": "This sheet lists the work done here and on the ground round your town. Each job costs hours and says how many; a job you cannot do yet says why in red. Forage needs no tool and no building: it takes {{recipes.recipes[id=forage].effortHours}} hours and brings in whatever the land gives. Try it, or any job that is not greyed out.",
+      "law": ["5.3.1", "6.4.1"],
+      "almanac": "rules-05-effort-and-jobs--running-a-job",
+      "target": { "dom": "#panel" },
+      "until": ["move:job"]
+    },
+    {
+      "id": "found",
+      "name": "Found a building",
+      "text": "Further down is Found a building. Founding pays every material at once and leaves a site; hours put into the site finish it. A hut is the cheapest bed: an empty bed in a town that ate fills with a new worker, and every worker rolls a die of hours each morning. A building you cannot pay for yet says what it is short of; gather that, or press Skip and come back to it.",
+      "law": ["5.6.2", "7.1.1A"],
+      "almanac": "rules-05-effort-and-jobs--building",
+      "target": { "dom": "#panel" },
+      "until": ["move:found"]
+    },
+    {
+      "id": "site",
+      "name": "Work the site",
+      "text": "Your new site stands faint where the marker points. Walk to it, Use it, and put hours in. Each hour is a build point; when the points are all in and the rounds it needs have passed, the night finishes it. Out of hours? Leave it for tomorrow and press Next.",
+      "law": ["5.6.3", "5.6.4"],
+      "target": { "world": { "kind": "site" } },
+      "until": ["move:work", "next"]
+    },
+    {
+      "id": "stock",
+      "name": "Your stockpile",
+      "text": "Bottom left is your stockpile. It is counted in kilograms, not in pieces, and whatever is over the limit at the end of the night is lost. Under it are today's event card, your trader if one is out, and how the other players stand.",
+      "law": ["5.7.1", "5.7.4", "10.2.1"],
+      "almanac": "rules-05-effort-and-jobs--storage-and-overflow",
+      "target": { "dom": "#stock" },
+      "until": ["next"]
+    },
+    {
+      "id": "market",
+      "name": "The market stall",
+      "text": "The stall on the road is your place's market. Trading with the board needs a Market building in your town: until you have one, the stall shows the prices and says so. Prices are the board's and move every night; buying pays a little on top.",
+      "law": ["9.1.1", "9.3.1"],
+      "almanac": "rules-09-trade-and-the-market--two-kinds-of-trade",
+      "target": { "world": { "kind": "stall" } },
+      "until": ["open:stall", "next"]
+    },
+    {
+      "id": "road",
+      "name": "The road and the signpost",
+      "text": "Past the stall the signpost sends a trader down the road: one of your workers, gone the whole journey, with a pack of goods to sell at the far market and buy there. You can also look round the far place from it without moving the game.",
+      "law": ["9.7.1"],
+      "almanac": "rules-09-trade-and-the-market--moving-goods",
+      "target": { "world": { "kind": "road" } },
+      "until": ["open:road", "next"]
+    },
+    {
+      "id": "end",
+      "name": "End the day",
+      "text": "When your hours are spent, or whenever you have done what you want, end the day. Hours you do not spend are gone: they never keep. If the hourglass is on, the day also ends when the sand runs out.",
+      "law": ["4.4.2", "4.5.1", "4.5.3"],
+      "almanac": "rules-04-the-round--3-actions",
+      "target": { "dom": "#b-end" },
+      "until": ["night"]
+    },
+    {
+      "id": "night",
+      "name": "The night",
+      "text": "The night settles everything nobody chooses: what is in progress ticks on, the town eats, and the market rolls tomorrow's prices. Then the next round's cards come out and your workers roll their hours. Read what happened, then press Morning.",
+      "law": ["4.6.1", "7.2.1", "4.8.1"],
+      "almanac": "rules-04-the-round--the-six-phases",
+      "target": { "dom": "#nightsheet" },
+      "until": ["morning"]
+    },
+    {
+      "id": "done",
+      "name": "That is a whole round",
+      "text": "The ? button on the bar opens the handbook at any time: how to play here, what every word means, and the rules by number. Switch the tutorial off there when you no longer need it. While it is on, the bar explains itself under the pointer and a call-out speaks up when something needs you.",
+      "target": { "dom": "#b-help" },
+      "until": ["next", "help"]
+    }
+  ],
+
+  "callouts": [
+    {
+      "id": "card-asks",
+      "when": "cardAsks",
+      "title": "A card asks you",
+      "text": "An event card is waiting for your answer. Open it from the bar; a card nobody answers lapses at nightfall.",
+      "law": ["10.2.1"],
+      "target": { "dom": "#b-choices" }
+    },
+    {
+      "id": "no-hall",
+      "when": "noHall",
+      "title": "Your town hall is gone",
+      "text": "Your town hall has burnt down. Your town, on the bar, still opens the work on the ground and the list of buildings to found; found a new town hall there to get its storage back.",
+      "law": ["5.6.2", "5.7.3"],
+      "target": { "dom": "#b-town" }
+    },
+    {
+      "id": "no-hours",
+      "when": "noHours",
+      "title": "No hours left today",
+      "text": "Your workers have spent every hour they rolled. You can still trade and look round; when you are done, end the day.",
+      "law": ["4.4.2"],
+      "target": { "dom": "#b-end" }
+    },
+    {
+      "id": "hungry",
+      "when": "hungry",
+      "title": "Not enough to eat",
+      "text": "Your stockpile holds less food and drink than your town eats tonight: {{rules.population.foodPerWorkerPerRound}} for each worker. Every mouth that goes unfed adds {{rules.population.starvation.unrestPerUnfedWorker}} unrest. Forage, harvest or buy food before the night.",
+      "law": ["7.2.1", "7.3.1"],
+      "almanac": "rules-07-people--feeding",
+      "target": { "dom": "#stock" }
+    },
+    {
+      "id": "unrest",
+      "when": "unrestHigh",
+      "title": "Unrest is rising",
+      "text": "At {{rules.population.starvation.unrestToRiot}} unrest the town riots and every worker rolls a smaller die; at {{rules.population.starvation.workerLeavesAt}} workers start to leave. Feeding the town fully clears {{rules.population.starvation.clearedByFullFeeding}} a night, and a feast clears {{rules.population.starvation.clearedByFeast}}.",
+      "law": ["7.3.1", "7.3.2"],
+      "almanac": "rules-07-people--unrest",
+      "target": { "dom": "[data-tip=unrest]" }
+    },
+    {
+      "id": "full",
+      "when": "nearlyFull",
+      "title": "The stockpile is nearly full",
+      "text": "Whatever weighs more than your storage at the end of the night is thrown out, the least valuable first. Sell, use, or build storage.",
+      "law": ["5.7.4"],
+      "target": { "dom": "#stock" }
+    },
+    {
+      "id": "built",
+      "when": "justBuilt",
+      "title": "A building is finished",
+      "text": "Your new building stands in the town. Walk to it and Use it to see the jobs it opens.",
+      "law": ["5.6.4"]
+    },
+    {
+      "id": "trader-there",
+      "when": "traderThere",
+      "title": "Your trader has arrived",
+      "text": "Your trader stands at the far market. Use the signpost to trade from the pack at that place's prices, then send them home.",
+      "law": ["9.1.1", "9.7.1"],
+      "target": { "world": { "kind": "road" } }
+    },
+    {
+      "id": "sand-low",
+      "when": "sandLow",
+      "title": "The sand is running out",
+      "text": "The hourglass is nearly empty. When it runs out the day ends whether you have passed or not.",
+      "law": ["4.5.1", "4.5.3"],
+      "target": { "dom": ".glass" }
+    },
+    {
+      "id": "away",
+      "when": "away",
+      "title": "You were away",
+      "text": "Your town played its standing orders at dusk on every day you made no move. Your next move brings you back.",
+      "law": ["4.5.5"],
+      "target": { "dom": "#awaybar" }
+    },
+    {
+      "id": "last-round",
+      "when": "lastRound",
+      "title": "The last round",
+      "text": "This is round {{rules.victory.gameLengthRounds}}, the last. The game ends when tonight's market is done, and the boards already say who has won.",
+      "law": ["4.10.1", "1.6.1"]
+    }
+  ],
+
+  "tips": {
+    "round": { "text": "The round, out of {{rules.victory.gameLengthRounds}}, and whether it is day (you act) or night (the table settles).", "law": ["1.3.1", "4.1.1"] },
+    "hours": { "text": "Hours of effort left today, of what your workers rolled this morning. Every job costs hours; what is not spent is gone at nightfall.", "law": ["4.4.1", "4.4.2"] },
+    "coin": { "text": "Coin buys tools, figures and goods. It weighs something, and it is not the score.", "law": ["1.4.1", "1.4.3"] },
+    "workers": { "text": "Workers, and the beds your town has for them. Each worker rolls a die of hours every morning and eats every night. An empty bed in a fed town fills with a new worker.", "law": ["7.1.1", "7.1.1A"] },
+    "unrest": { "text": "Unrest: every unfed mouth adds to it. At {{rules.population.starvation.unrestToRiot}} the town riots and rolls smaller dice; at {{rules.population.starvation.workerLeavesAt}} workers leave.", "law": ["7.3.1"] },
+    "score": { "text": "Victory points, scored the moment they are earned. The highest score after round {{rules.victory.gameLengthRounds}} wins.", "law": ["1.6.1"] },
+    "glass": { "text": "The hourglass: when the sand runs out the day ends for everybody.", "law": ["4.5.1", "4.5.3"] },
+    "port": { "text": "Look round a harbour on the Mediterranean board: a free town on its own real ground. Only the view moves, never the game.", "law": ["9.5A.1"] },
+    "detail": { "text": "How much detail the screen draws. Auto steps down by itself on a slow machine." },
+    "choices": { "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.", "law": ["10.2.1"] },
+    "away": { "text": "Write standing orders and leave your town to run on them for some days.", "law": ["4.5.5"] },
+    "end": { "text": "Finish your day. The night is settled at once for everybody, and the next round begins in the morning.", "law": ["4.5.1"] },
+    "town": { "text": "Your town's sheet, wherever you stand: the work on the ground and the buildings you can found. It is the town hall's sheet, and it is still here if the hall burns down.", "law": ["5.6.2", "6.4.1"] },
+    "help": { "text": "The handbook: how to play here, the words, the rules by number, and the tutorial's switches." },
+    "stock": { "text": "Your stockpile, in kilograms against what your town can store, with today's card and the other players under it.", "law": ["5.7.1", "5.7.2"] },
+    "pad": { "text": "Walk with these, or with W A S D on a keyboard. Use opens what the ring in the middle rests on." },
+    "use": { "text": "Open what the ring in the middle of the screen rests on. E on a keyboard does the same." },
+    "ground": { "text": "Jobs done on bare ground round your town rather than in a building: foraging, gathering, clearing forest.", "law": ["6.4.1"] },
+    "found": { "text": "Founding pays every material now and leaves a site. Put hours into the site to finish it.", "law": ["5.6.2", "5.6.3"] },
+    "board": { "text": "How many the market board has to sell. It sells what its supply dice rolled and no more, and buys any amount.", "law": ["9.1.1", "9.3.1"] },
+    "spread": { "text": "Buying pays a small spread on top of the board's price; selling gets the price.", "law": ["9.1.1"] },
+    "mode": { "text": "How the trader carries the pack. The road takes as many days as its ground and the way of carrying say.", "law": ["9.7.1", "9.7.2"] },
+    "orders": { "text": "Standing orders: buy, work, sell, played at dusk on every day you make no move.", "law": ["4.5.5"] }
+  },
+
+  "handbook": [
+    {
+      "id": "controls",
+      "title": "How to play here",
+      "body": [
+        "Walk with W A S D, the arrow keys, or the pad in the corner. Drag on the picture to look round.",
+        "The ring in the middle of the screen is your hand. When it rests on something within reach a line under it names it: press E, Enter or Use to open it.",
+        "Your town hall, or Your town on the bar, opens the work on the ground and the list of buildings to found. A building opens its jobs, a faint site takes your hours, a crop is harvested when it is ripe, the stall is the market, and the signpost on the road sends a trader.",
+        "Walk through a finished building's door to go inside it, and back out through the door to leave.",
+        "Escape closes a sheet. The ? button, or H, opens this handbook."
+      ]
+    },
+    {
+      "id": "goal",
+      "title": "How to win",
+      "body": [
+        "A game is {{rules.victory.gameLengthRounds}} rounds. Points are scored the moment they are earned: a finished building, fine goods made in your town, road and rail that join settlements, a hero's deeds. Coin is never counted.",
+        "The highest score after the last round's market wins."
+      ],
+      "law": ["1.3.1", "1.4.3", "1.6.1"],
+      "almanac": "rules-01-the-game--the-object-of-the-game"
+    },
+    {
+      "id": "round",
+      "title": "A day and a night",
+      "body": [
+        "Every round is the same six phases. The first two happen as the morning comes: the event cards are turned, and every worker rolls a die whose pips are hours.",
+        "The day is the third phase, Actions: everybody spends hours, coin and goods at the same time, in any order. End the day when you are done; when everybody has, or the sand runs out, the day is over.",
+        "The night is the last three: everything in progress ticks on, every town eats, and the market rolls new prices."
+      ],
+      "law": ["4.1.1", "4.4.1", "4.5.1", "4.6.1", "4.7.6", "4.8.1"],
+      "almanac": "rules-04-the-round--the-six-phases"
+    },
+    {
+      "id": "town",
+      "title": "Your town: workers, food and unrest",
+      "body": [
+        "Workers live in beds. Each eats {{rules.population.foodPerWorkerPerRound}} food a night; three or more different foods in one night earn every worker an extra hour next round.",
+        "Each mouth that goes unfed adds {{rules.population.starvation.unrestPerUnfedWorker}} unrest. At {{rules.population.starvation.unrestToRiot}} the town riots and its workers roll a smaller die; at {{rules.population.starvation.workerLeavesAt}} workers leave.",
+        "An empty bed in a town that ate fills with a new worker, one a round."
+      ],
+      "law": ["7.1.1", "7.1.1A", "7.2.1", "7.2.2", "7.3.1", "7.3.2"],
+      "almanac": "rules-07-people--feeding"
+    },
+    {
+      "id": "build",
+      "title": "Building",
+      "body": [
+        "A building is raised in three steps: found it, work it, finish it. Founding pays every material at once and leaves a site. Every hour put into the site is a build point. When the points are in and the rounds it needs have passed, the night finishes it.",
+        "Your stockpile is counted in kilograms. Storage buildings add room; whatever is over the limit at the end of the night is lost, the least valuable first."
+      ],
+      "law": ["5.6.1", "5.6.2", "5.6.3", "5.6.4", "5.7.1", "5.7.4"],
+      "almanac": "rules-05-effort-and-jobs--building"
+    },
+    {
+      "id": "trade",
+      "title": "Trade and the road",
+      "body": [
+        "With a Market in your town you trade with the board at the stall, at the price it shows. The board sells only what its supply dice rolled; it buys any amount.",
+        "Prices move every night: two blue dice for demand, two red for supply, a green die for the season, all added up.",
+        "The signpost sends a trader: one of your workers, gone the whole journey with a pack. At the far end they trade at that place's prices, if somebody there has built a market, and you send them home."
+      ],
+      "law": ["9.1.1", "9.1.3", "9.3.1", "9.3.4", "9.7.1"],
+      "almanac": "rules-09-trade-and-the-market--two-kinds-of-trade"
+    },
+    {
+      "id": "cards",
+      "title": "Event cards",
+      "body": [
+        "Cards come out first thing every round: weather, markets, crime, disasters, monsters. Today's card is under your stockpile.",
+        "Some cards ask you to choose. The bar says when one is waiting; a card nobody answers lapses at nightfall."
+      ],
+      "law": ["10.1.1", "10.2.1", "10.3.1"],
+      "almanac": "rules-10-events--reading-a-card"
+    },
+    {
+      "id": "away",
+      "title": "Going away",
+      "body": [
+        "Going away leaves your town on standing orders: what to buy, which jobs to work in turn, what to sell. At dusk on every day you make no move the town plays them.",
+        "After {{clock.safetyNet.quietAfterDays}} days with no move of yours the town goes quiet and stops changing until you come back."
+      ],
+      "law": ["4.5.5"],
+      "almanac": "rules-04-the-round--3-actions"
+    }
+  ],
+
+  "words": [
+    { "term": "Hours", "means": "Effort. The pips your workers roll each morning, spent on jobs and building. They never keep.", "law": ["4.4.1"] },
+    { "term": "Job", "means": "A recipe you can run now: it takes hours, sometimes a tool, a building or goods, and makes something.", "law": ["5.3.1"] },
+    { "term": "Site", "means": "A building founded and not yet finished. Hours put into it are build points.", "law": ["5.6.2"] },
+    { "term": "Build points", "means": "What a site needs before it is finished: one for every hour put in.", "law": ["5.6.3"] },
+    { "term": "Stockpile", "means": "Everything your town holds, counted by weight in kilograms.", "law": ["5.7.2"] },
+    { "term": "Unrest", "means": "How unhappy the town is. Hunger raises it; feeding and feasts clear it.", "law": ["7.3.1"] },
+    { "term": "Market board", "means": "The market of a place: its prices and what it has to sell. You need a Market building to trade with it.", "law": ["9.1.1"] },
+    { "term": "Trader", "means": "A worker sent down the road with a pack, to trade at another place's market.", "law": ["9.7.1"] },
+    { "term": "Free town", "means": "A place nobody claimed at the start. Its buildings belong to nobody; its market is open to any trader.", "law": ["9.5A.1"] },
+    { "term": "Standing orders", "means": "What your town does at dusk on a day you make no move.", "law": ["4.5.5"] },
+    { "term": "Round", "means": "One day and one night: six phases, the same every time.", "law": ["4.1.1"] }
+  ]
+}

@@ -579,3 +579,13 @@ The page was mended while the game was played, from round 11 on, and the game re
 **Severity** nit (the twin) · **Where** Events: The Aerial Post, Letter of Marque, Smuggling Ring; Law 10.2.6, *Offers* · **Status** Open
 
 **In play.** The Aerial Post says "only a player with an airship may take it. If nobody has one it is discarded, and shuffled back in ten rounds later". Nobody had an airship, and the twin still put it to every town, eleven times across the two games, and let *Take it* be pressed for nothing; Letter of Marque, for players with ships, the same. The Smuggling Ring's *Deal* lets a player "sell up to 6 units at 150% of base value"; the twin sells the six dearest units in the stockpile with no say in which or how many, which in round 17 would have been three arcane herbs, the barrel and two of the town's last grain. The twin should discard a card nobody can take, as the card says, and ask which goods and how many before a deal.
+
+## The tutorial's walk-through
+
+The 3D page's tutorial (the guided first day, its call-outs, tips and handbook, words in `data/tutorial.json`) was played through in a headless browser by `tools/tutorial-proof.mjs`, as a new player would: look, walk, find the town hall, forage, found a hut, work its site, open the stall and the signpost, end the day, the morning, and a trader sent on day two. It found one thing the games before it had not.
+
+### R-108 · The signpost would not open, so no trader could be sent from the page
+
+**Severity** breaks play (the twin) · **Where** Law 9.7.1, *Moving goods*; Law 9.7.2 · **Status** Corrected · on the 3D page, 2026-12-04
+
+**In play.** Using the signpost on the road threw an error and opened nothing, so from the page a player could not send a trader at all; the computer players, which send theirs through the table directly, were not affected. The page read the ways of carrying from a list that the transport data no longer has, since the modes became one plain list. Once it opened, it also let *Send the trader* be pressed with no hours left, and the table refused it: setting out costs an hour, and loading a porter {{transport.modes[id=porter].effortToLoad}} more, and the sheet did not say so. The signpost now opens, says how many hours setting out takes against the hours left, and holds the button until they are there. The walk-through sends a trader every time it runs, so the signpost cannot break again unseen.

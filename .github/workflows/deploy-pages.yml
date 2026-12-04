@@ -106,6 +106,12 @@ jobs:
       - name: Check the 3D world's games and computer players
         run: node tools/check-world.mjs
 
+      # The 3D world's tutorial: every Law clause it cites is standing, every
+      # number in it is read off the data, every step waits for something the
+      # page can send, and the guided day is moves the table accepts.
+      - name: Check the 3D world's tutorial
+        run: node tools/check-tutorial.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current
