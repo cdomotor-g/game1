@@ -91,7 +91,11 @@ await standBy('tree', 16, -0.12, 'mid'); await page.waitForTimeout(600); await s
 check('saplings show as their own groves', await page.evaluate(() => window.World.current.picks().some((x) => x.userData.kind === 'tree' && x.userData.state > 0)));
 check('every weed is a patch on the ground', await page.evaluate(() => window.World.current.picks().filter((x) => x.userData.kind === 'weeds').length === 5));
 await standBy('weeds', 7, -0.35); await page.waitForTimeout(500); await shot('06-weeds');
-await page.keyboard.press('e'); await page.waitForTimeout(300); await shot('07-weeds-panel'); await page.keyboard.press('Escape');
+/* close enough that the ring in the middle of the view rests on the patch */
+await standBy('weeds', 2.5, -0.55); await page.waitForTimeout(500);
+await page.keyboard.press('e'); await page.waitForTimeout(400); await shot('07-weeds-panel');
+check('a patch of weeds opens with Pull Weeds', (await page.isVisible('#panel')) && /pull weeds/i.test(await page.textContent('#panel')));
+await page.keyboard.press('Escape');
 
 /* the same plants nowhere else: harbours in other corners of the Mediterranean */
 for (const site of ['alexandria', 'barcelona', 'athens']) {
