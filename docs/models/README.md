@@ -13,6 +13,12 @@ Nothing here is drawn by hand. Each building lists its **parts** in its own reco
 
 How big a model is comes from the building's tile, never from the building. The footprint is the tile's cells (`tools/lib/tiles.mjs`), and one cell is `buildingModel.cellM` stage metres on screen and one world hex (16.7 mm) when printed. That is about 2 mm to the metre: a hut stands about 12 mm tall and the town hall about 31 mm.
 
+## The base
+
+Every model stands on a base that is its tile's own hexes: one for a hut, two for a smithy, three or four for the big works. It is 3 mm thick. The bottom 0.6 mm stands straight up, which hides the little squash of the first layers; above that each outside edge leans in a touch (0.35 mm), so the top of the base is slightly smaller than the bottom. Where two hexes meet the edge does not lean, so the hexes join flush. The base's top is where the building stands, and its bottom still stops short of the printed tile's edge. All the numbers are `data/components.json buildingModel.print`.
+
+**The building's name is cut into the underside**, so a piece says what it is when you turn it over. It is cut in, never raised (raised letters would hold the base off the bed), and it reads the right way round from beneath. Cut letters on the bed face print cleanly: each letter is a gap in the first layers and its roof is a bridge one stroke wide, the shortest span a printer makes. The name is set as large as the base holds, up to 4.5 mm a letter: the full name where it fits, else the short word the tile prints; on one line or two, and a long word broken with a hyphen only when that sets it much larger. The letters are a plain stroke font in `tools/lib/stroke-font.mjs`. `build-models` fails a name that will not set at 2.4 mm.
+
 ## Printing with no supports
 
 Every model prints straight off the bed with no supports. This is checked, not hoped for: `build-models` fails a building that breaks any of these rules.
@@ -20,7 +26,8 @@ Every model prints straight off the bed with no supports. This is checked, not h
 - **Nothing leans out more than 45 degrees over nothing.** Roofs are pitched at 45 degrees and have no eaves. Doors have pointed heads. Windows are diamonds. A water wheel is an octagon standing on a flat side. A tree's crown slopes out of its trunk at 45 degrees.
 - **Nothing starts in mid-air.** Every part rests on the bed or on another part. A chimney stands inside its roof, and a bollard stands on its quay.
 - **Nothing is thinner than 0.6 mm** once scaled, so fences, posts and crenels survive the nozzle.
-- **Nothing leaves the tile.**
+- **Nothing leaves the tile**, nor hangs over the notch where two of its hexes meet: a wall whose corners stand on two hexes can still span the gap between them, and that is checked too.
+- **A post's top is never loose.** Where legs or posts meet at the top (a derrick, a well, a crane, a headframe) a **crown** block caps them, its underside flaring out at the printer's 45 degrees, so they print joined and stay joined. A water wheel stands against its own wall, not on its own.
 
 Each part is a convex solid. A model is several solids that overlap, and every slicer (PrusaSlicer, Cura, Bambu Studio, Orca) prints them as one piece. A resin printer prints them as they are.
 

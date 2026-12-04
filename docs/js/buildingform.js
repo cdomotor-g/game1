@@ -158,6 +158,13 @@
         add(mat(P.mat, 'timber'), pts);
         break;
       }
+      case 'crown': {
+        /* a block capping the top of posts or legs, so they end joined rather than loose in the air.
+           Its underside flares out from r to R no more steeply than the printer's overhang, then stands straight h. */
+        const n = P.sides || 4, r = P.r, R = P.R, rise = (R - r) / Math.tan(rad(kit.overhang)), h = P.h || 0.5;
+        add(mat(P.mat, 'timber'), [...ngon(n, r, Math.PI / n).map(([x, z]) => [x, 0, z]), ...ngon(n, R, Math.PI / n).map(([x, z]) => [x, rise, z]), ...ngon(n, R, Math.PI / n).map(([x, z]) => [x, rise + h, z])]);
+        break;
+      }
       case 'fence': {
         const h = P.h || 1.2, w = Math.max(P.w || kit.minFeatureM, kit.minFeatureM), path = P.path;
         for (let i = 0; i + 1 < path.length; i++) {
@@ -442,6 +449,61 @@
     return min;
   }
 
-  const api = { hull, inside, solids, form, supportProblems, thinness, roomPart, holdings, interior };
+  /* ---------------------------------------------------------------- the printed base */
+
+  /**
+   * The base a printed model stands on: the tile's own cells, each a hexagon,
+   * print.baseMm thick. Its top is the tile drawn a little smaller
+   * (print.footprintInset), which is where a model may stand. Every OUTER edge
+   * leans out from there by print.chamferMm on the way down, so the top is a
+   * touch smaller than the bottom, and the bottom print.footMm stands straight
+   * (the first layers squash out a little, and a straight band hides that). An
+   * edge shared with the next cell does not lean, so the cells meet flush.
+   *
+   * cells: centres in stage metres. mmPerM: the print scale. hole: optional
+   * { x0, x1, z0, z1 } in stage metres - a rectangle the foot leaves out,
+   * for the name cut into the underside.
+   * Returns { solids: [{ part, pts }], tops: [{ c, lines }] } in stage metres,
+   * y up, the top of the base at y 0; tops say where a model may stand.
+   */
+  function base(cells, kit, mmPerM, hole) {
+    const P = kit.print, k = P.footprintInset, a = (kit.cellM / 2) * k;
+    const B = P.baseMm / mmPerM, F = P.footMm / mmPerM, C = P.chamferMm / mmPerM;
+    const centres = cells.map(([x, z]) => [x * k, z * k]);
+    const solidsOut = [], tops = [];
+    const normal = (i) => { const t = rad(120 + 60 * i); return [Math.cos(t), Math.sin(t)]; };
+    /* the polygon inside six lines: vertex i is where line i-1 meets line i */
+    const corners = (L) => L.map((l, i) => {
+      const m = L[(i + 5) % 6], det = m.n[0] * l.n[1] - m.n[1] * l.n[0];
+      return [(m.d * l.n[1] - l.d * m.n[1]) / det, (m.n[0] * l.d - l.n[0] * m.d) / det];
+    });
+    centres.forEach((c, ci) => {
+      /* edge i faces along normal i; it leans unless another cell lies across it */
+      const edges = Array.from({ length: 6 }, (_, i) => {
+        const n = normal(i), across = [c[0] + n[0] * 2 * a, c[1] + n[1] * 2 * a];
+        return { n, inner: centres.some((o) => Math.hypot(o[0] - across[0], o[1] - across[1]) < a * 0.1) };
+      });
+      /* the top is the tile drawn footprintInset smaller - where a model may stand; the foot steps out chamferMm at every outer edge */
+      const lines = edges.map((e) => ({ n: e.n, d: e.n[0] * c[0] + e.n[1] * c[1] + a, inner: e.inner }));
+      const top = corners(lines), ring = corners(edges.map((e, i) => ({ n: e.n, d: lines[i].d + (e.inner ? 0 : C) })));
+      tops.push({ c, lines });
+      solidsOut.push({ part: 'base', pts: [...ring.map(([x, z]) => [x, -B + F, z]), ...top.map(([x, z]) => [x, 0, z])] });
+      const foot = (poly) => { if (poly.length >= 3) solidsOut.push({ part: 'base', pts: [...poly.map(([x, z]) => [x, -B, z]), ...poly.map(([x, z]) => [x, -B + F, z])] }); };
+      if (!hole || ![[hole.x0, hole.x1], [hole.z0, hole.z1]].every(([lo, hi], j) => ring.some((p) => p[j] > lo) && ring.some((p) => p[j] < hi))) { foot(ring); return; }
+      /* the foot round the cut: four pieces, each the hexagon clipped to one side of the rectangle */
+      const clip = (poly, f) => { const out = []; poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q); if (fp >= 0) out.push(p); if ((fp >= 0) !== (fq >= 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); return out; };
+      const { x0, x1, z0, z1 } = hole;
+      foot(clip(ring, ([x]) => x0 - x));
+      foot(clip(ring, ([x]) => x - x1));
+      foot(clip(clip(clip(ring, ([x]) => x - x0), ([x]) => x1 - x), ([, z]) => z0 - z));
+      foot(clip(clip(clip(ring, ([x]) => x - x0), ([x]) => x1 - x), ([, z]) => z - z1));
+    });
+    return { solids: solidsOut, tops };
+  }
+
+  /** Does a point (stage metres, x and z) stand on the top of the base? */
+  const onBase = (tops, x, z) => tops.some((t) => t.lines.every((L) => L.n[0] * x + L.n[1] * z <= L.d + 1e-6));
+
+  const api = { hull, inside, solids, form, supportProblems, thinness, roomPart, holdings, interior, base, onBase };
   global.BuildingForm = api;
 })(typeof window !== 'undefined' ? window : globalThis);

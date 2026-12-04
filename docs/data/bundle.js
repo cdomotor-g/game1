@@ -3237,8 +3237,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                0,
-                -0.28
+                0.21,
+                0
               ],
               "size": [
                 9.34,
@@ -3550,8 +3550,8 @@ window.GAME_DATA = {
             {
               "part": "tree",
               "at": [
-                3.04,
-                1.14
+                3.16,
+                0.81
               ],
               "h": 5.5,
               "r": 1.42
@@ -3700,6 +3700,18 @@ window.GAME_DATA = {
               ],
               "w": 0.35,
               "mat": "timber"
+            },
+            {
+              "part": "crown",
+              "at": [
+                3.5,
+                -2
+              ],
+              "y": 5.5,
+              "r": 0.24,
+              "R": 0.5,
+              "h": 0.45,
+              "mat": "timber"
             }
           ]
         }
@@ -3737,7 +3749,7 @@ window.GAME_DATA = {
               ],
               "size": [
                 9,
-                4.5
+                4.2
               ],
               "h": 0.35,
               "mat": "earth"
@@ -3825,7 +3837,7 @@ window.GAME_DATA = {
               ],
               "size": [
                 9,
-                4.5
+                4.2
               ],
               "h": 0.35,
               "mat": "straw"
@@ -3980,6 +3992,18 @@ window.GAME_DATA = {
               "roof": "shed",
               "doors": 0,
               "windows": 0
+            },
+            {
+              "part": "crown",
+              "at": [
+                -4.5,
+                -0.5
+              ],
+              "y": 6.5,
+              "r": 0.24,
+              "R": 0.5,
+              "h": 0.45,
+              "mat": "timber"
             }
           ]
         }
@@ -4026,9 +4050,9 @@ window.GAME_DATA = {
                 -3.6
               ],
               "to": [
-                -2.25,
+                -1.9,
                 12,
-                -2.25
+                -1.9
               ],
               "w": 0.35,
               "mat": "iron"
@@ -4045,9 +4069,9 @@ window.GAME_DATA = {
                 0
               ],
               "to": [
-                -2.25,
+                -1.9,
                 12,
-                -1.35
+                -1.7
               ],
               "w": 0.35,
               "mat": "iron"
@@ -4064,9 +4088,9 @@ window.GAME_DATA = {
                 -3.6
               ],
               "to": [
-                -1.35,
+                -1.7,
                 12,
-                -2.25
+                -1.9
               ],
               "w": 0.35,
               "mat": "iron"
@@ -4083,9 +4107,9 @@ window.GAME_DATA = {
                 0
               ],
               "to": [
-                -1.35,
+                -1.7,
                 12,
-                -1.35
+                -1.7
               ],
               "w": 0.35,
               "mat": "iron"
@@ -4126,6 +4150,18 @@ window.GAME_DATA = {
               "roof": "shed",
               "roofMat": "iron",
               "windows": 0
+            },
+            {
+              "part": "crown",
+              "at": [
+                -1.8,
+                -1.8
+              ],
+              "y": 12,
+              "r": 0.38,
+              "R": 0.75,
+              "h": 0.6,
+              "mat": "iron"
             }
           ]
         }
@@ -4203,6 +4239,18 @@ window.GAME_DATA = {
                 0
               ],
               "w": 0.4
+            },
+            {
+              "part": "crown",
+              "at": [
+                0,
+                0
+              ],
+              "y": 2.8,
+              "r": 0.27,
+              "R": 0.5,
+              "h": 0.4,
+              "mat": "timber"
             }
           ]
         }
@@ -4248,7 +4296,7 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                3.4,
+                3.42,
                 -0.7
               ],
               "size": [
@@ -4263,8 +4311,8 @@ window.GAME_DATA = {
             {
               "part": "rows",
               "at": [
-                1.5,
-                2.4
+                1.36,
+                1.27
               ],
               "size": [
                 7,
@@ -4334,7 +4382,7 @@ window.GAME_DATA = {
                   -3.66
                 ],
                 [
-                  5.33,
+                  5.1,
                   -1.99
                 ],
                 [
@@ -4856,7 +4904,7 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 -1.5,
-                -2.8
+                -1.77
               ],
               "size": [
                 8,
@@ -4870,7 +4918,7 @@ window.GAME_DATA = {
             {
               "part": "disc",
               "at": [
-                3,
+                2.8,
                 -2.3
               ],
               "r": 2,
@@ -5086,8 +5134,8 @@ window.GAME_DATA = {
             {
               "part": "heap",
               "at": [
-                -3.43,
-                1.62
+                -3.72,
+                1.28
               ],
               "r": 0.75,
               "h": 0.8,
@@ -5680,7 +5728,7 @@ window.GAME_DATA = {
                 ]
               ],
               "h": 2.2,
-              "w": 0.3
+              "w": 0.4
             },
             {
               "part": "fence",
@@ -5695,7 +5743,7 @@ window.GAME_DATA = {
                 ]
               ],
               "h": 2.2,
-              "w": 0.3
+              "w": 0.4
             }
           ]
         }
@@ -5790,8 +5838,8 @@ window.GAME_DATA = {
             {
               "part": "disc",
               "at": [
-                1.2,
-                -0.5
+                0.3,
+                0
               ],
               "r": 2.2,
               "w": 0.8,
@@ -6011,8 +6059,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -1.99,
-                -0.36
+                -1.78,
+                -0.16
               ],
               "size": [
                 6.27,
@@ -6267,8 +6315,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -1,
-                -2.6
+                -1.07,
+                -2.07
               ],
               "size": [
                 8,
@@ -6357,8 +6405,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                0,
-                -1.6
+                0.19,
+                -0.72
               ],
               "size": [
                 3.4,
@@ -6383,8 +6431,8 @@ window.GAME_DATA = {
             {
               "part": "round",
               "at": [
-                0,
-                1.52
+                -0.11,
+                1.39
               ],
               "r": 0.8,
               "h": 0.5,
@@ -6462,11 +6510,11 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 0,
-                -0.36
+                0
               ],
               "size": [
                 9.4,
-                4.7
+                4.2
               ],
               "storeys": 3,
               "mat": "stone",
@@ -6507,8 +6555,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -1.37,
-                -0.17
+                -1.31,
+                -0.04
               ],
               "size": [
                 6.23,
@@ -6667,8 +6715,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -2.17,
-                -0.54
+                -2.18,
+                -0.02
               ],
               "size": [
                 6.27,
@@ -6810,8 +6858,8 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                0,
-                -2.66
+                0.26,
+                -2.32
               ],
               "size": [
                 9.34,
@@ -7217,8 +7265,8 @@ window.GAME_DATA = {
             {
               "part": "slab",
               "at": [
-                0,
-                -3
+                0.33,
+                -2.61
               ],
               "size": [
                 12.9,
@@ -7334,6 +7382,18 @@ window.GAME_DATA = {
               "h": 0.7,
               "y": 1.1,
               "mat": "iron"
+            },
+            {
+              "part": "crown",
+              "at": [
+                -5,
+                -3
+              ],
+              "y": 6,
+              "r": 0.24,
+              "R": 0.5,
+              "h": 0.45,
+              "mat": "timber"
             }
           ]
         }
@@ -20405,10 +20465,30 @@ window.GAME_DATA = {
       "trunk": 0.5,
       "minFeatureM": 0.3,
       "print": {
-        "baseMm": 1.2,
+        "baseMm": 3,
+        "footMm": 0.6,
+        "chamferMm": 0.35,
         "minFeatureMm": 0.6,
         "footprintInset": 0.93,
-        "$note": "The base is the tile's own cells as hexagons baseMm thick, a little inside the tile (footprintInset) so the model sits on the printed tile without hiding its edge. Nothing thinner than minFeatureMm once scaled to the cell: a fence, a post, a crenel."
+        "label": {
+          "strokeMm": 0.5,
+          "marginMm": 0.9,
+          "maxHeightMm": 4.5,
+          "spaceMm": 0.45,
+          "minHeightMm": 2.4,
+          "lineGap": 2,
+          "hyphenLongerThan": 5,
+          "narrow": 0.75,
+          "prefer": {
+            "tileWord": 0.65,
+            "hyphen": 0.7,
+            "narrow": 0.85,
+            "twoLines": 0.95
+          },
+          "gridMm": 0.1,
+          "$note": "The building's name cut into the underside of the base, footMm deep, in strokes strokeMm wide (a groove in the first layers, so it may be finer than minFeatureMm, which is for what stands), mirrored so it reads right way round when the piece is turned over. Letters stand spaceMm of solid apart. Every way of setting it is tried - the full name or the shorter word the tile prints; on one line or two (split at a space, or a word longer than hyphenLongerThan letters broken near its middle with a hyphen); letters full width or condensed to narrow - centred on the tile's middle or one of its cells, as large as the top of the base holds marginMm inside its edge, up to maxHeightMm a letter. The one that wins is the tallest after each liberty it takes costs its forfeit in prefer. A name that will not set at minHeightMm fails the build. gridMm is how finely the cut is traced."
+        },
+        "$note": "The base is the tile's own cells as hexagons baseMm thick. Its top is a little inside the tile (footprintInset), and that is where the model stands. Every outer edge leans out from the top by chamferMm on the way down, so the top is a touch smaller than the bottom and the bottom still stops short of the tile's edge rather than hiding it. The bottom footMm stands straight (it hides the squash of the first layers, and the name is cut into it). Nothing thinner than minFeatureMm once scaled to the cell: a fence, a post, a crenel."
       },
       "materials": {
         "plaster": "#E3D7BC",

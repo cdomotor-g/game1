@@ -1176,10 +1176,25 @@
     "trunk": 0.5,
     "minFeatureM": 0.3,
     "print": {
-      "baseMm": 1.2,
+      "baseMm": 3,
+      "footMm": 0.6,
+      "chamferMm": 0.35,
       "minFeatureMm": 0.6,
       "footprintInset": 0.93,
-      "$note": "The base is the tile's own cells as hexagons baseMm thick, a little inside the tile (footprintInset) so the model sits on the printed tile without hiding its edge. Nothing thinner than minFeatureMm once scaled to the cell: a fence, a post, a crenel."
+      "label": {
+        "strokeMm": 0.5,
+        "marginMm": 0.9,
+        "maxHeightMm": 4.5,
+        "spaceMm": 0.45,
+        "minHeightMm": 2.4,
+        "lineGap": 2,
+        "hyphenLongerThan": 5,
+        "narrow": 0.75,
+        "prefer": { "tileWord": 0.65, "hyphen": 0.7, "narrow": 0.85, "twoLines": 0.95 },
+        "gridMm": 0.1,
+        "$note": "The building's name cut into the underside of the base, footMm deep, in strokes strokeMm wide (a groove in the first layers, so it may be finer than minFeatureMm, which is for what stands), mirrored so it reads right way round when the piece is turned over. Letters stand spaceMm of solid apart. Every way of setting it is tried - the full name or the shorter word the tile prints; on one line or two (split at a space, or a word longer than hyphenLongerThan letters broken near its middle with a hyphen); letters full width or condensed to narrow - centred on the tile's middle or one of its cells, as large as the top of the base holds marginMm inside its edge, up to maxHeightMm a letter. The one that wins is the tallest after each liberty it takes costs its forfeit in prefer. A name that will not set at minHeightMm fails the build. gridMm is how finely the cut is traced."
+      },
+      "$note": "The base is the tile's own cells as hexagons baseMm thick. Its top is a little inside the tile (footprintInset), and that is where the model stands. Every outer edge leans out from the top by chamferMm on the way down, so the top is a touch smaller than the bottom and the bottom still stops short of the tile's edge rather than hiding it. The bottom footMm stands straight (it hides the squash of the first layers, and the name is cut into it). Nothing thinner than minFeatureMm once scaled to the cell: a fence, a post, a crenel."
     },
     "materials": {
       "plaster": "#E3D7BC", "timber": "#7A5A3A", "stone": "#9A968C", "brick": "#A33B26", "thatch": "#C4A15A",

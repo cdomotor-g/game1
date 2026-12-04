@@ -42,17 +42,19 @@
   scene.add(new THREE.HemisphereLight(0xffffff, 0x666055, 0.7));
   const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-30, 50, 40); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 500);
-  const grid = document.getElementById('grid');
+  const grid = document.getElementById('grid'), kit = D.raw.components.buildingModel;
   /* the surfaces drawn at once, at the middle level, so the photograph has them */
   World.setDetailLevel('normal', true);
   for (const b of D.raw.buildings.buildings.filter((x) => x.model)) {
     const m = World.modelOf(b.id), info = M.buildings[b.id];
     const g = m.group.clone(true);
-    /* the tile under it, as the print's base */
-    const base = new THREE.Group();
-    for (const [x, z] of info.cells) {
-      const hex = new THREE.Mesh(new THREE.CylinderGeometry(M.cellM / Math.sqrt(3) * 0.93, M.cellM / Math.sqrt(3) * 0.93, 0.3, 6), new THREE.MeshLambertMaterial({ color: 0xD9CBAF }));
-      hex.position.set(x * 0.93, -0.15, z * 0.93); base.add(hex);
+    /* the print's base under it: the tile's cells, chamfered (the name cut under it is in the STL only) */
+    const base = new THREE.Group(), baseMat = new THREE.MeshLambertMaterial({ color: 0xD9CBAF });
+    for (const s of BuildingForm.base(info.cells, kit, M.mmPerM).solids) {
+      const h = BuildingForm.hull(s.pts), l = [];
+      for (const t of h.tris) for (const i of t) l.push(...h.verts[i]);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); geo.computeVertexNormals();
+      base.add(new THREE.Mesh(geo, baseMat));
     }
     scene.add(g, base);
     const r = Math.max(m.width, m.top) * 0.95 + 4;
@@ -60,12 +62,12 @@
     renderer.render(scene, cam);
     const img = new Image(); img.src = renderer.domElement.toDataURL('image/png');
     const fig = document.createElement('figure');
-    fig.innerHTML = `<figcaption><b>${b.name}</b> <span>${info.shape}, ${info.heightMm} mm tall printed</span></figcaption>`;
+    fig.innerHTML = `<figcaption><b>${b.name}</b> <span>${info.shape}, ${info.heightMm} mm tall printed; under it: ${info.underside.lines.join(' / ')}</span></figcaption>`;
     fig.prepend(img); grid.append(fig);
     scene.remove(g, base);
   }
   /* the rooms, roof off, from above */
-  const kit = D.raw.components.buildingModel, rooms = document.getElementById('rooms');
+  const rooms = document.getElementById('rooms');
   for (const b of D.raw.buildings.buildings.filter((x) => x.model)) {
     const I = BuildingForm.interior(b, kit);
     if (!I) continue;
