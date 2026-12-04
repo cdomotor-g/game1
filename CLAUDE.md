@@ -808,6 +808,16 @@ rule talks about - a plate as the card it is on, a tile plate as its tile; a pla
 no piece is left out - each in a box of fixed size. Friezes and vignettes are the
 Almanac's alone.
 
+**The index is read off the chapters, never written.** `tools/lib/law-index.mjs` is one
+model both books print: the Law as its back leaves (I-1, I-2 ...: the Index, the Index of
+things, the Schedule of figures) by clause number, the Almanac as its last section by chapter
+and head. A word is in the index because it is a `##`/`###` head or set in **bold** in a
+clause (that clause is its definition); a thing is in it because it is a record in a deck
+(`components.json decks`) or a node of `data/graph.json` and a rule names it; a figure because
+a rule prints its `{{token}}`. To index a word, bold it where it is defined; to keep an
+emphasis out, add it to `NOT_TERMS`. The index leaves are packed stably like the Parts, so a
+change reprints only the index leaves whose entries moved.
+
 When reporting a rules change, say which leaves the build said to reprint.
 
 ## A miniature is built to print with no supports

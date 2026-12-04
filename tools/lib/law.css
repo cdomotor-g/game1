@@ -240,3 +240,48 @@ button.plain { background: none; border: 1px solid var(--t40); border-radius: 3p
   .leaf.over::after { content: none; }
   .u th, .u.record th { background: #eee; }
 }
+
+/* ------------------------------------------------------ the back leaves
+   The Index, the Index of things and the Schedule of figures: two columns
+   across the whole body, gutter and all, each entry a unit with a hanging
+   indent, so a column's height is still the plain sum of what is in it. */
+.ixcols { display: flex; gap: ${IX_GAP}mm; align-items: flex-start; }
+.ixc { width: ${IX_COL}mm; flex: none; }
+.u.ixw.head .purpose { padding-left: 0; }
+.u.ixw.head .purpose b { margin-left: 0; width: auto; margin-right: 2mm; }
+.u.ixg { padding: 2.6mm 0 .6mm; }
+.ixl { font: 700 9.5pt/1.1 var(--sans); letter-spacing: .1em; text-transform: uppercase; border-bottom: .2mm solid var(--t40); padding-bottom: .5mm; }
+.u.ixe { padding: .45mm 0 0 3.5mm; text-indent: -3.5mm; font-size: 8.2pt; line-height: 1.32; }
+.u.ixe .ixh { font-weight: 700; }
+.u.ixe a { color: var(--soot); font: 8pt var(--sans); font-variant-numeric: lining-nums tabular-nums; }
+.u.ixe a b { font-weight: 700; }
+.u.ixe a.thr i { color: var(--t70); }
+.u.ixe .ixs, .u.ixe .ixa { padding-left: 3.5mm; }
+.u.ixe .ixa i { color: var(--t70); }
+.u.ixf .ixp { font: 700 7.8pt var(--sans); overflow-wrap: anywhere; }
+.u.ixf .ixv { font: italic 8pt var(--body); color: var(--t85); }
+.u.ixf .ixv::before { content: '= '; font-style: normal; color: var(--t70); }
+
+/* the search: what a word finds, under the bar */
+.found {
+  position: sticky; top: 46px; z-index: 4; max-height: 55vh; overflow: auto; margin: 0 auto; width: min(760px, calc(100% - 32px));
+  background: var(--tallow); border: 1px solid var(--t40); border-top: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
+  font: 13.5px/1.35 var(--sans); padding: 8px 14px 12px;
+}
+.found h3 { font: 700 11.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--t70); margin: 8px 0 4px; }
+.found ol { list-style: none; margin: 0; padding: 0; }
+.found li { padding: 3px 0; border-bottom: 1px dotted var(--t25); }
+.found li a { color: var(--soot); display: block; }
+.found li.ix a { display: inline; font-weight: 400; }
+.found li.ix .ixh { font-weight: 700; }
+.found li.ix .ixs, .found li.ix .ixa { padding-left: 1.2em; }
+.found li a:hover { background: var(--t12); text-decoration: none; }
+.found li b.n { display: inline-block; min-width: 5.5em; }
+.found mark { background: color-mix(in srgb, var(--ochre) 35%, transparent); color: inherit; }
+.found .close { float: right; }
+@media print { .found { display: none !important; } }
+@media screen and (max-width: 860px) {
+  .ixcols { flex-direction: column; gap: 0; }
+  .ixc { width: 100%; }
+  .found { top: 0; width: 100%; }
+}

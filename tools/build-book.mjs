@@ -31,6 +31,8 @@ import { renderMarkdown, escapeHtml } from './lib/docpage.mjs';
 import { loadData, interpolate, openCatalogue, sheets, roman, word, inline, esc, BOOK_FONTS as FONTS } from './lib/book.mjs';
 import { artIndex, figureTokens, placeFigures, figureHtml, autoVignettes, tailpiece, pictureHtml, friezeBand } from './lib/book-art.mjs';
 import { crop, readFraming } from './lib/framing.mjs';
+import { treeOf, fresh } from './lib/law.mjs';
+import { indexNodes, buildIndex, entryHtml, letterOf } from './lib/law-index.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES = join(ROOT, 'docs', 'rules');
@@ -41,7 +43,7 @@ const OUT = join(OUT_DIR, 'index.html');
 const checkOnly = process.argv.includes('--check');
 
 const palette = JSON.parse(readFileSync(join(ROOT, 'docs/art/palette.json'), 'utf8'));
-const { data } = loadData(ROOT);
+const { manifest, data } = loadData(ROOT);
 const cat = openCatalogue(ROOT, { data });
 const art = artIndex(ROOT, data);
 const framing = readFraming(ROOT);
@@ -613,6 +615,70 @@ if (reviewFiles.length) {
     chapters: reviewFiles.map((f, i) => reviewChapter(f, i + 1)),
   });
 }
+
+/* The index: every word Book I is set out under or defines in bold, and every
+   named thing it mentions, with the chapter and head each one is found under.
+   The model is tools/lib/law-index.mjs, the one The Law of the Land prints its
+   index from - the Law points at clause numbers, this at chapters and heads,
+   because a printed page number is the one thing this book cannot know. */
+function indexChapters() {
+  if (!rulesFiles.length) return [];
+  const plainOf = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  const parts = rulesFiles.map((file, i) => {
+    const where = `docs/rules/${file}`;
+    const tree = treeOf(readFileSync(join(RULES, file), 'utf8'), where);
+    const children = fresh(tree.children);
+    const num = (list, pre) => list.forEach((n) => { n.num = `${pre}.${n.n}`; num(n.children, n.num); });
+    num(children, String(i + 1));
+    return { num: i + 1, title: tree.title, file: where, slug: slugOf(file), children };
+  });
+  const byFile = new Map(parts.map((p) => [p.file, p]));
+  const nodes = indexNodes(parts, (n, p, title) => plainOf(title ? inline(interpolate(n.src, data, p.file)) : renderMarkdown(interpolate(n.src ?? '', data, p.file)).html));
+  const ix = buildIndex({ root: ROOT, data, manifest, nodes });
+  /* a clause as a place in this book: its chapter and the head it stands under */
+  const place = (num) => {
+    const n = ix.byNum.get(num);
+    const h = n.kind === 'section' || n.kind === 'subsection' ? n : n.sub ?? n.sec;
+    const p = byFile.get(n.file);
+    return { key: `${p.num}|${h?.slug ?? ''}`, part: p.num, href: `#rules-${p.slug}${h ? `--${h.slug}` : ''}`, label: h ? h.title : p.title };
+  };
+  const refs = (e) => {
+    const defs = new Set((e.defs ?? []).map((d) => place(d).key));
+    const seen = new Map();
+    for (const r of e.refs) { const pl = place(r); if (!seen.has(pl.key)) seen.set(pl.key, pl); }
+    let list = [...seen.values()];
+    /* past a dozen heads, a word is listed by chapter - and where it is defined */
+    if (list.length > 12) {
+      const byPart = new Map();
+      for (const pl of list) {
+        if (defs.has(pl.key)) byPart.set(`d${pl.key}`, pl);
+        else if (!byPart.has(pl.part)) byPart.set(pl.part, { ...pl, href: `#rules-${parts[pl.part - 1].slug}`, label: null });
+      }
+      list = [...byPart.values()];
+    }
+    return list.map((pl) => `<a href="${pl.href}">${defs.has(pl.key) && pl.label ? '<b>' : ''}<span class="ixn">${roman(pl.part)}</span>${pl.label ? ` ${esc(pl.label)}` : ''}${defs.has(pl.key) && pl.label ? '</b>' : ''}</a>`).join('; ');
+  };
+  const general = [];
+  let letter = null;
+  for (const e of ix.general) {
+    const l = letterOf(e);
+    if (l !== letter) { letter = l; general.push(`<h3 class="ixl">${l}</h3>`); }
+    general.push(entryHtml(e, refs));
+  }
+  const things = ix.things.map((g) => `<h3 class="ixl">${esc(g.label)}</h3>${g.entries.map((e) => entryHtml(e, refs)).join('')}`);
+  const how = '<p class="ixhow">Each word is followed by the chapter of Book I it is found in and the head it stands under; a place in <b>bold</b> is where the word is defined. <i>The Law of the Land</i> has the same index by rule number, with a schedule of every figure the rules print.</p>';
+  return [
+    { id: 'index-words', title: 'Index', kind: 'text', cols: true, html: `<header class="chap small"><div class="num">Index</div><h2 class="title">Index</h2>${ORNAMENT}</header>${how}${general.join('\n')}` },
+    { id: 'index-things', title: 'Index of things', kind: 'text', cols: true, html: `<header class="chap small"><div class="num">Index</div><h2 class="title">Index of things</h2>${ORNAMENT}</header><p class="ixhow">Every named thing in the game that a rule mentions, under the kind of thing it is.</p>${things.join('\n')}` },
+  ];
+}
+sections.push({
+  id: 'index', label: 'Index', title: 'The Index',
+  subtitle: 'every word the rules define, and every thing they name, with where to find it',
+  plate: 'tile-granary', plateFormat: 'landscape', plateAlt: 'The granary', caption: 'The granary',
+  frieze: ['tool:pick', 'board:record', 'tile:sawmill', 'item:lantern', 'people:halfling'],
+  chapters: indexChapters(),
+});
 
 /* -------------------------------------------------------------- the page */
 

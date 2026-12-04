@@ -46,8 +46,9 @@ import { execFileSync } from 'node:child_process';
 import { renderMarkdown, escapeHtml } from './lib/docpage.mjs';
 import { loadData, interpolate, inline, BOOK_FONTS } from './lib/book.mjs';
 import { artIndex, pictureHtml } from './lib/book-art.mjs';
-import { treeOf, align, fresh, packGreedy, packStable, hash } from './lib/law.mjs';
+import { treeOf, align, fresh, packGreedy, packStable, between, hash } from './lib/law.mjs';
 import { findChromium } from './lib/chromium.mjs';
+import { indexNodes, buildIndex, lawRefs, entryHtml, letterOf } from './lib/law-index.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES = join(ROOT, 'docs', 'rules');
@@ -74,14 +75,19 @@ LEAF.BODY = LEAF.H - LEAF.TOP - LEAF.BOTTOM - LEAF.HEAD - LEAF.FOOT;
 LEAF.CAP = LEAF.BODY - LEAF.SAFETY;
 LEAF.TEXT = LEAF.W - LEAF.LEFT - LEAF.RIGHT - LEAF.GUTTER;
 const TOC = { ROW: 5.3, PART: 9.5, HEAD: 17 };
+/* the back leaves - the index and the schedule - are set in two columns across
+   the whole width of the body, the clause-number gutter included */
+const IX = { GAP: 6 };
+IX.COL = (LEAF.W - LEAF.LEFT - LEAF.RIGHT - IX.GAP) / 2;
 const RECORD_ROW = 7.4;
 
 const palette = JSON.parse(readFileSync(join(ROOT, 'docs/art/palette.json'), 'utf8'));
-const { data } = loadData(ROOT);
+const { manifest, data } = loadData(ROOT);
 const art = artIndex(ROOT, data);
 
+/* a leaf's code as printed: 4–3, and the index's I–2 */
+const dash = (id) => id.replace(/^i-/, 'I-').replace('-', '–');
 const fmtDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const dash = (id) => id.replace('-', '–');
 const plain = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<\/t[dh]>/g, ' | ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 /* ------------------------------------------------------------ the register */
@@ -303,7 +309,7 @@ if (changes.length) {
    note of where it came from - which is printed for good, unlike the change
    bar, which marks only what the leaf's own latest issue changed. */
 function unitHtml(u, { bar = false } = {}) {
-  if (u.cls === 'head' || u.cls.startsWith('toc') || u.cls === 'title' || u.cls === 'record' || u.cls === 'tochead') {
+  if (u.cls === 'head' || u.cls.startsWith('toc') || u.cls.startsWith('ix') || u.cls === 'title' || u.cls === 'record' || u.cls === 'tochead') {
     return `<div class="u ${u.cls}"${u.anchor ? ` id="${u.anchor}"` : ''} data-u="${u.id}">${u.html}</div>`;
   }
   const n = u.node;
@@ -323,7 +329,7 @@ const fill = (s) => s.replace(/\$\{(\w+)\}/g, (_, k) => ({
   OCHRE: palette.inks.ochre.hex, OXIDE: palette.inks.oxide.hex, SLATE: palette.inks.slate.hex, LINK: palette.categories.drink.wash,
   LEAF_W: LEAF.W, LEAF_H: LEAF.H, LEAF_TOP: LEAF.TOP, LEAF_BOTTOM: LEAF.BOTTOM, LEAF_LEFT: LEAF.LEFT, LEAF_RIGHT: LEAF.RIGHT,
   LEAF_HEAD: LEAF.HEAD, LEAF_FOOT: LEAF.FOOT, LEAF_BODY: LEAF.BODY, LEAF_CAP: LEAF.CAP, LEAF_GUTTER: LEAF.GUTTER, LEAF_STEP: LEAF.STEP,
-  UNIT_PAD: LEAF.UNIT_PAD, BAR_OFF: LEAF.BAR_OFF, TOC_ROW: TOC.ROW, TOC_PART: TOC.PART, TOC_HEAD: TOC.HEAD, RECORD_ROW,
+  UNIT_PAD: LEAF.UNIT_PAD, BAR_OFF: LEAF.BAR_OFF, TOC_ROW: TOC.ROW, TOC_PART: TOC.PART, TOC_HEAD: TOC.HEAD, RECORD_ROW, IX_GAP: IX.GAP, IX_COL: IX.COL,
 })[k] ?? `\${${k}}`);
 const css = fill(readFileSync(join(ROOT, 'tools', 'lib', 'law.css'), 'utf8'));
 
@@ -333,7 +339,7 @@ let measured = 'none';
  * leaf's body, with the page's own faces and stylesheet. `null` when there is
  * no browser; the caller estimates instead.
  */
-function measure(units) {
+function measure(units, cols = []) {
   const chromium = estimateOnly ? null : findChromium();
   if (!chromium) return null;
   const dir = join(tmpdir(), `law-measure-${process.pid}`);
@@ -346,7 +352,7 @@ function measure(units) {
     for (const u of document.querySelectorAll('.lbody > .u')) out[u.dataset.u] = +(u.getBoundingClientRect().height * k).toFixed(2);
     document.body.innerHTML = '<pre id="law-measure">' + JSON.stringify(out) + '</pre>';
   }, 50));`;
-  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(OUT_DIR).href}/"><style>${BOOK_FONTS}\n${css}</style></head><body><div class="lbody" style="width:${LEAF.W - LEAF.LEFT - LEAF.RIGHT}mm;height:auto;border:0">${units.map((u) => unitHtml(u)).join('')}</div><script>${script}</script></body></html>`);
+  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(OUT_DIR).href}/"><style>${BOOK_FONTS}\n${css}</style></head><body><div class="lbody" style="width:${LEAF.W - LEAF.LEFT - LEAF.RIGHT}mm;height:auto;border:0">${units.map((u) => unitHtml(u)).join('')}</div><div class="lbody" style="width:${IX.COL}mm;height:auto;border:0">${cols.map((u) => unitHtml(u)).join('')}</div><script>${script}</script></body></html>`);
   try {
     /* a window as wide as a desk: at the headless default of 800px the page's
        phone layout applies, and every clause measured for the wrong page */
@@ -446,10 +452,168 @@ for (const ap of allParts) {
 }
 for (const slug of goneParts) withdrawn.push(...reg.parts[slug].leaves.map((l) => `${reg.parts[slug].part}-${l.code}`));
 
+/* ------------------------------------------------------------ back matter */
+
+/**
+ * The index, the index of things and the schedule of figures
+ * (tools/lib/law-index.mjs), printed after the last Part in two columns. They
+ * point at clause numbers, which never move, so a leaf of the index changes only
+ * when the words of a rule do. Each of the three starts a leaf of its own, and
+ * the leaves run I-1, I-2 ... through all three.
+ *
+ * They are held still the way the Parts are: every entry goes back on the leaf
+ * it was printed on, a new one on the leaf of the entry before it, and a leaf
+ * whose entries print as they did keeps its columns, its code and its issue. A
+ * leaf that changed is set again on its own; one too full for what was added
+ * hands the rest to a companion (I-3a). So a reworded rule reprints the index
+ * leaves that hold its words, not every leaf after them.
+ */
+const ixText = (n, p, title) => (title ? plain(inline(interpolate(n.src, data, p.where))) : plain(md(n.src ?? '', p.where)));
+const ixNodes = indexNodes(allParts.map(({ p }) => ({ num: p.num, title: p.title, file: p.where, children: p.children })), ixText);
+const ixModel = buildIndex({
+  root: ROOT, data, manifest, nodes: ixNodes,
+  figure: (token, n) => { const v = plain(md(`{{${token}}}`, n.file)); return v.length > 48 ? `${v.slice(0, 46)}…` : v; },
+});
+const lawRefsOf = (e) => lawRefs(e.refs, e.defs);
+const backUnits = [];
+const wide = (id, title, purpose) => backUnits.push({ id, cls: 'ixw head', anchor: id.replace(':', '-'), wide: true, keep: true, start: true,
+  html: `<div class="pno">Index</div><h2>${title}</h2><p class="purpose"><b>Using it</b>${purpose}</p>` });
+const group = (id, label) => backUnits.push({ id, cls: 'ixg', keep: true, html: `<div class="ixl">${escapeHtml(label)}</div>` });
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+wide('ix:index', 'Index', 'Every word the rules are set out under, and every word a rule defines in bold, with each clause that uses it. A number in <strong>bold</strong> is where the word is defined; <i>all</i> 9.2 means the word runs through the whole of section 9.2. Words set beneath a word are its subsections; <i>see also</i> names the words its definition leans on.');
+let letter = null;
+for (const e of ixModel.general) {
+  const l = letterOf(e);
+  if (l !== letter) { letter = l; group(`ix:l:${l}`, l); }
+  backUnits.push({ id: `ix:e:${e.key}`, cls: 'ixe', head: e.head, html: entryHtml(e, (x) => lawRefs(x.refs, x.defs ?? [])).replace(/^<div class="ixe">|<\/div>$/g, '') });
+}
+wide('ix:things', 'Index of things', 'Every named thing in the game that a rule mentions, under the kind of thing it is, with each clause that names it. A thing the rules use as one of their own words - the market, a road - is in the Index instead.');
+for (const g of ixModel.things) {
+  group(`ix:g:${slug(g.label)}`, g.label);
+  for (const e of g.entries) backUnits.push({ id: `ix:t:${slug(g.label)}:${e.key}`, cls: 'ixe', head: e.head, html: entryHtml(e, lawRefsOf).replace(/^<div class="ixe">|<\/div>$/g, '') });
+}
+wide('ix:figures', 'Schedule of figures', 'Every number a rule takes from the game’s data: where it is kept, what it is in this edition, and the clauses that print it. When a figure changes, these are the clauses that change with it, and the leaves that hold them are reissued.');
+for (const g of ixModel.figures) {
+  group(`ix:f:${g.label}`, g.label);
+  for (const r of g.rows) backUnits.push({ id: `ix:f:${r.token}`, cls: 'ixe ixf', head: r.path, html: `<span class="ixp">${escapeHtml(r.token.replace(/\./g, '.​'))}</span> <span class="ixv">${escapeHtml(r.value)}</span> ${lawRefs(r.refs)}` });
+}
+{
+  const seen = new Set();
+  for (const u of backUnits) {
+    if (seen.has(u.id)) throw new Error(`the index has two entries filed as ${u.id}`);
+    seen.add(u.id);
+    u.sig = hash(`${u.id}|${plain(u.html)}`);
+  }
+}
+
+/* A leaf of the back: its full-width head, if it opens one of the three, and
+   two columns. Its fingerprint is its units and where the column breaks. */
+const backSig = (l) => hash(`${edition.n}|${l.wide.map((u) => u.sig).join(',')}|${l.cols.map((c) => c.map((u) => u.sig).join(',')).join('/')}`);
+function packBack(units) {
+  const leaves = [];
+  let leaf = null; let col = 0; let used = 0; let top = 0;
+  const open = () => { leaf = { wide: [], cols: [[], []] }; leaves.push(leaf); col = 0; used = 0; top = 0; };
+  let i = 0;
+  while (i < units.length) {
+    const u = units[i];
+    if (u.wide) { open(); leaf.wide.push(u); top = u.h; i++; continue; }
+    let j = i; let gh = u.h;
+    while (units[j].keep && !units[j + 1]?.wide && j + 1 < units.length) { j++; gh += units[j].h; }
+    const grp = units.slice(i, j + 1);
+    if (!leaf) open();
+    if (used && used + gh > LEAF.CAP - top) {
+      if (col === 0) { col = 1; used = 0; } else { open(); }
+    }
+    leaf.cols[col].push(...grp); used += gh; i = j + 1;
+  }
+  return leaves;
+}
+function packBackStable(units, old) {
+  const where = new Map();
+  old.forEach((l, i) => [...l.wide, ...l.cols.flat()].forEach((id) => where.set(id, i)));
+  const buckets = old.map(() => []);
+  let at = 0;
+  for (const u of units) { const w = where.get(u.id); if (w != null && w > at) at = w; buckets[at].push(u); }
+  const used = new Set(old.map((l) => l.code));
+  const out = [];
+  for (let i = 0; i < buckets.length; i++) {
+    const b = buckets[i]; const o = old[i];
+    if (!b.length) { withdrawn.push(`i-${o.code}`); continue; }
+    const ids = b.map((u) => u.id); const oids = [...o.wide, ...o.cols.flat()];
+    if (ids.length === oids.length && ids.every((id, k) => id === oids[k])) {
+      const byId = new Map(b.map((u) => [u.id, u]));
+      const l = { code: o.code, wide: o.wide.map((id) => byId.get(id)), cols: o.cols.map((c) => c.map((id) => byId.get(id))) };
+      l.sig = backSig(l);
+      if (l.sig === o.sig) { out.push({ ...l, since: o.since }); continue; }
+    }
+    const chunks = packBack(b);
+    const next = old[i + 1]?.code ?? null;
+    let prev = o.code;
+    for (let k = 0; k < chunks.length; k++) {
+      let code = o.code;
+      if (k) {
+        code = between(prev, next, used, false);
+        /* no code free between this leaf and the next (I-3, I-3a): what does
+           not fit runs on into the next leaf, which is reissued with it */
+        if (!code && i + 1 < buckets.length && !buckets[i + 1][0]?.wide) { buckets[i + 1] = [...chunks.slice(k).flatMap((c) => [...c.wide, ...c.cols.flat()]), ...buckets[i + 1]]; break; }
+        if (!code) throw new Error(`no index leaf code is free after I-${prev}; consolidate the Law`);
+        used.add(code);
+      }
+      const l = { code, ...chunks[k] };
+      l.sig = backSig(l);
+      l.since = !k && l.sig === o.sig ? o.since : -2;
+      out.push(l); prev = code;
+    }
+  }
+  return out;
+}
+const oldBack = freshBook ? null : reg.back?.leaves ?? null;
+const unitById = new Map(backUnits.map((u) => [u.id, u]));
+let backLeaves = null;
+if (oldBack && !repaginate) {
+  /* the old leaves, rebuilt from what is on them now: kept whole if every unit
+     is still there in the same order and every leaf prints as it did */
+  const flatOld = oldBack.flatMap((l) => [...l.wide, ...l.cols.flat()]);
+  const sameUnits = flatOld.length === backUnits.length && flatOld.every((id, k) => backUnits[k].id === id);
+  if (sameUnits) {
+    const rebuilt = oldBack.map((l) => ({ code: l.code, wide: l.wide.map((id) => unitById.get(id)), cols: l.cols.map((c) => c.map((id) => unitById.get(id))), since: l.since, oldSig: l.sig }));
+    if (rebuilt.every((l) => backSig(l) === l.oldSig)) backLeaves = rebuilt.map((l) => ({ ...l, sig: l.oldSig }));
+  }
+}
+if (!backLeaves) {
+  if (checkOnly) {
+    console.error('docs/book/law.html is stale: the index has moved since the Law was last built. Run: node tools/build-law.mjs');
+    process.exit(1);
+  }
+  const hs = measure(backUnits.filter((u) => u.wide), backUnits.filter((u) => !u.wide));
+  if (measured !== 'estimate') measured = hs ? 'chromium' : 'estimate';
+  if (!hs) console.warn('warning  no browser to measure the index in; its leaves are packed from an estimate');
+  const est = (u) => (u.wide ? 34 : u.cls === 'ixg' ? 7 : 1.2 + 3.6 * Math.max(1, Math.ceil(plain(u.html).length / (IX.COL * 0.62))));
+  const sized = backUnits.map((u) => ({ ...u, h: hs?.[u.id] ?? est(u) }));
+  backLeaves = oldBack && !repaginate ? packBackStable(sized, oldBack) : packBack(sized).map((l, k) => {
+    const code = String(k + 1);
+    const out = { code, ...l };
+    out.sig = backSig(out);
+    const was = oldBack?.find((x) => x.code === code);
+    out.since = freshBook ? 0 : was && was.sig === out.sig ? was.since : -2;
+    return out;
+  });
+  if (oldBack && repaginate) withdrawn.push(...oldBack.filter((l) => !backLeaves.some((x) => x.code === l.code)).map((l) => `i-${l.code}`));
+  if (!freshBook && !oldBack) changes.push({ num: 'I', what: 'inserted', x: 'The Index, the Index of things and the Schedule of figures' });
+  for (const l of backLeaves) {
+    if (l.since === -2) l.since = current();
+    for (const c of l.cols) {
+      const h = c.reduce((s, u) => s + u.h, 0) + (l.wide[0]?.h ?? 0);
+      if (h > LEAF.CAP + 0.01) console.warn(`warning  index leaf I-${l.code} holds ${h.toFixed(0)}mm on a ${LEAF.CAP}mm page`);
+    }
+  }
+}
 /* --------------------------------------------------------- front matter */
 
 const leafOf = new Map(); /* unit id -> leaf id */
 for (const { p, leaves } of allParts) for (const l of leaves) for (const u of l.units) leafOf.set(u.id, `${p.num}-${l.code}`);
+for (const l of backLeaves) for (const u of [...l.wide, ...l.cols.flat()]) leafOf.set(u.id, `i-${l.code}`);
 
 const titleUnit = {
   id: 'title', cls: 'title', alone: true, h: LEAF.CAP,
@@ -484,6 +648,12 @@ for (const { p, units } of allParts) {
     tocUnits.push({ id: `toc:${u.id}`, cls: `toc${rep ? ' rep' : ''}`, h: TOC.ROW, html: row('sec', u.id, rep ? '[Repealed]' : inline(interpolate(u.node.title, data, p.where)), leafOf.get(u.id), `s${u.id}`) });
   }
 }
+{
+  const row = (t, leaf, href) => `<span class="no">Index</span><a class="t" href="#${href}">${t}</a><span class="dots"></span><span class="lv">${dash(leaf)}</span>`;
+  tocUnits.push({ id: 'toc:i', cls: 'toc part', keep: true, h: TOC.PART, html: row('Index', leafOf.get('ix:index'), 'ix-index') });
+  tocUnits.push({ id: 'toc:i:things', cls: 'toc', h: TOC.ROW, html: row('Index of things', leafOf.get('ix:things'), 'ix-things').replace('<span class="no">Index</span>', '<span class="no"></span>') });
+  tocUnits.push({ id: 'toc:i:figures', cls: 'toc', h: TOC.ROW, html: row('Schedule of figures', leafOf.get('ix:figures'), 'ix-figures').replace('<span class="no">Index</span>', '<span class="no"></span>') });
+}
 for (const u of tocUnits) u.sig = hash(`${u.id}|${plain(u.html)}`);
 titleUnit.sig = hash(`title|${plain(titleUnit.html)}`);
 recordUnit.sig = hash(`record|${recordRows}|${plain(recordUnit.html)}`);
@@ -510,6 +680,7 @@ for (const l of frontLeaves) if (l.since === -2) l.since = current();
 const allLeaves = [
   ...frontLeaves.map((l) => ({ ...l, part: 0, id: `0-${l.code}`, title: 'Preliminary' })),
   ...allParts.flatMap(({ p, leaves }) => leaves.map((l) => ({ ...l, part: p.num, id: `${p.num}-${l.code}`, title: p.title }))),
+  ...backLeaves.map((l) => ({ ...l, part: 'i', id: `i-${l.code}`, title: 'Index', units: [...l.wide, ...l.cols.flat()] })),
 ];
 if (CUR != null) {
   let a = amendments.find((x) => x.n === CUR);
@@ -531,6 +702,7 @@ if (CUR != null) {
 
 const stamp = (sig) => sig.slice(0, 4).toUpperCase();
 function leafHtml(l) {
+  if (l.part === 'i') return backLeafHtml(l);
   const numbered = l.units.filter((u) => u.node);
   const range = l.part === 0 ? (l.units.some((u) => u.id === 'title') ? 'Title' : l.units.some((u) => u.id === 'record') ? 'Record of amendments' : 'Contents')
     : numbered.length ? `§${numbered[0].id}${numbered.length > 1 ? ` – §${numbered.at(-1).id}` : ''}` : `Part ${l.part}`;
@@ -545,9 +717,23 @@ ${body}
 </section>`;
 }
 
+function backLeafHtml(l) {
+  const entries = l.cols.flat().filter((u) => u.head);
+  const range = entries.length ? `${entries[0].head} – ${entries.at(-1).head}` : 'Index';
+  const issue = l.since ? `Amendment ${l.since}, ${fmtDate(dateOf(l.since))}` : `Original issue, ${fmtDate(edition.date)}`;
+  return `<section class="leaf back" id="leaf-${l.id}" data-leaf="${l.id}" data-part="i" data-since="${l.since}">
+<header class="lhead"><span class="lt">${TITLE} · Index</span><span class="lc">${dash(l.id)}</span></header>
+<div class="lbody">
+${l.wide.map((u) => unitHtml(u)).join('\n')}
+<div class="ixcols">${l.cols.map((c) => `<div class="ixc">${c.map((u) => unitHtml(u)).join('')}</div>`).join('')}</div>
+</div>
+<footer class="lfoot"><span>Edition ${edition.n} · ${issue}</span><span class="rng">${escapeHtml(range)}</span><span class="stamp" title="This leaf's fingerprint: if a printed copy shows a different stamp, it is out of date">Stamp ${stamp(l.sig)}</span></footer>
+</section>`;
+}
+
 const pageData = {
   edition,
-  parts: allParts.map(({ p }) => ({ num: p.num, title: p.title })),
+  parts: [...allParts.map(({ p }) => ({ num: p.num, title: p.title })), { num: 'i', title: 'Index, index of things and schedule of figures' }],
   leaves: allLeaves.map((l) => ({ id: l.id, part: l.part, since: l.since, stamp: stamp(l.sig) })),
   amendments: amendments.map((a) => ({ n: a.n, date: a.date, leaves: a.leaves, withdrawn: a.withdrawn, changes: a.changes })),
 };
@@ -569,10 +755,12 @@ ${css}
   <strong>${TITLE}</strong>
   <a href="index.html" title="The same rules, set to be read">The Almanac</a>
   <a href="../index.html">Explorer</a>
-  <form id="jump" role="search"><input id="jump-to" type="text" placeholder="4.2.3 or 4-3" aria-label="Go to a rule number or a leaf code" title="Type a rule number (4.2.3), a leaf code (4-3) or a Part (4)"><button type="submit" class="plain">Go</button></form>
+  <a href="#ix-index" title="Every word the rules define, every thing they name, every figure they print">Index</a>
+  <form id="jump" role="search"><input id="jump-to" type="search" placeholder="4.2.3, 4-3 or a word" aria-label="Go to a rule number or a leaf code, or search the rules for a word" title="Type a rule number (4.2.3), a leaf code (4-3), a Part (4) - or any word to search the rules for it"><button type="submit" class="plain">Go</button></form>
   <span class="msg" id="jump-msg" role="status"></span>
   <button type="button" class="primary" id="open-print">Print…</button>
 </div>
+<div class="found" id="found" hidden></div>
 <main class="leaves">
 ${allLeaves.map(leafHtml).join('\n')}
 </main>
@@ -612,6 +800,7 @@ const register = {
   edition,
   amendments,
   front: { leaves: frontLeaves.map(leafRow) },
+  back: { leaves: backLeaves.map((l) => ({ code: l.code, sig: l.sig, since: l.since, wide: l.wide.map((u) => u.id), cols: l.cols.map((c) => c.map((u) => u.id)) })) },
   parts: Object.fromEntries(allParts.map(({ p, leaves }) => [p.slug, { part: p.num, title: p.title, nodes: flat(p.children), leaves: leaves.map(leafRow) }])),
 };
 /* one clause and one leaf to a line, so a diff of the register reads as a list
@@ -619,7 +808,7 @@ const register = {
 function regJson(r) {
   const line = (o) => JSON.stringify(o);
   const parts = Object.entries(r.parts).map(([slug, p]) => `    ${line(slug)}: {\n      "part": ${p.part}, "title": ${line(p.title)},\n      "nodes": [\n${p.nodes.map((x) => `        ${line(x)}`).join(',\n')}\n      ],\n      "leaves": [\n${p.leaves.map((x) => `        ${line(x)}`).join(',\n')}\n      ]\n    }`);
-  return `{\n  "about": ${line(r.about)},\n  "edition": ${line(r.edition)},\n  "amendments": [${r.amendments.map((a) => `\n    ${line(a)}`).join(',')}${r.amendments.length ? '\n  ' : ''}],\n  "front": {\n    "leaves": [\n${r.front.leaves.map((x) => `      ${line(x)}`).join(',\n')}\n    ]\n  },\n  "parts": {\n${parts.join(',\n')}\n  }\n}\n`;
+  return `{\n  "about": ${line(r.about)},\n  "edition": ${line(r.edition)},\n  "amendments": [${r.amendments.map((a) => `\n    ${line(a)}`).join(',')}${r.amendments.length ? '\n  ' : ''}],\n  "front": {\n    "leaves": [\n${r.front.leaves.map((x) => `      ${line(x)}`).join(',\n')}\n    ]\n  },\n  "back": {\n    "leaves": [\n${r.back.leaves.map((x) => `      ${line(x)}`).join(',\n')}\n    ]\n  },\n  "parts": {\n${parts.join(',\n')}\n  }\n}\n`;
 }
 const regOut = regJson(register);
 

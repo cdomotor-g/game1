@@ -1,6 +1,8 @@
 /* The Law of the Land's page script, inlined by tools/build-law.mjs.
 
-   Three jobs. GO TO: a rule number, a leaf code or a Part, typed into the bar.
+   Four jobs. GO TO: a rule number, a leaf code or a Part, typed into the bar.
+   SEARCH: anything else typed there - the index's own entries first, then
+   every clause whose words hold it.
    PRINT: choose leaves - what changed since an amendment a reader last filed,
    one Part, a list of codes, or everything - and print only those. And a check
    on screen that no leaf holds more than its sheet.
@@ -17,7 +19,7 @@
   const data = JSON.parse(document.getElementById('law-data').textContent);
   const $ = (id) => document.getElementById(id);
   const leafEls = () => [...document.querySelectorAll('section.leaf')];
-  const dash = (id) => id.replace('-', '–');
+  const dash = (id) => id.replace(/^i-/, 'I-').replace('-', '–');
   const fmt = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const norm = (s) => s.trim().replace(/[–—]/g, '-').replace(/^§\s*/, '').replace(/\s+/g, '');
 
@@ -33,12 +35,59 @@
     msg.textContent = '';
     if (!q) return;
     let el = null;
-    if (/^\d+-\d+[a-z]*$/i.test(q)) el = $(`leaf-${q.toLowerCase()}`);
+    if (/^(\d+|i)-\d+[a-z]*$/i.test(q)) el = $(`leaf-${q.toLowerCase()}`);
     else if (/^\d+$/.test(q)) el = $(`part-${q}`) || (q === '0' ? $('leaf-0-1') : null);
-    else el = $(`s${q}`);
+    else if (/^\d+(\.\d+[A-Z]*)+$/i.test(q)) el = $(`s${q}`);
+    else return search(raw);
+    hideFound();
     if (el) { flash(el); history.replaceState(null, '', `#${el.id}`); } else msg.textContent = `No ${q} in this edition`;
   }
   $('jump').addEventListener('submit', (e) => { e.preventDefault(); go($('jump-to').value); });
+
+  /* --------------------------------------------------------------- search */
+  const found = $('found');
+  const hideFound = () => { found.hidden = true; found.innerHTML = ''; };
+  const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /* a clause read once, as plain words, the first time anything is searched */
+  let clauses = null;
+  const readClauses = () => clauses ??= [...document.querySelectorAll('.leaf:not(.back) .u[id^="s"]')].map((el) => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('.no, figure, .hist, .xref').forEach((x) => x.remove());
+    /* a table's cells and a list's items are words apart, not run together */
+    c.querySelectorAll('td, th, p, li, br, h3, h4').forEach((x) => x.append(' '));
+    return { el, num: el.id.slice(1), text: c.textContent.replace(/\s+/g, ' ').trim() };
+  });
+  function search(raw) {
+    const q = raw.trim();
+    if (q.length < 2) { hideFound(); return; }
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const res = words.map((w) => new RegExp(`(?<![a-z0-9])${reEsc(w)}`, 'i'));
+    const hit = (t) => res.every((r) => r.test(t));
+    /* the index first: an entry whose word is the word asked for */
+    const entries = [...document.querySelectorAll('.u.ixe')].filter((el) => hit(el.querySelector('.ixh, .ixp')?.textContent ?? '')).slice(0, 12);
+    const all = readClauses().filter((c) => hit(c.text));
+    const shown = all.slice(0, 60);
+    const mark = (t) => res.reduce((s, r) => s.replace(new RegExp(r.source, 'gi'), (m) => `\u0001${m}\u0002`), t);
+    const excerpt = (t) => {
+      const at = Math.max(0, t.toLowerCase().indexOf(words[0]) - 50);
+      const cut = (at ? '…' : '') + t.slice(at, at + 170) + (t.length > at + 170 ? '…' : '');
+      return escH(mark(cut)).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>');
+    };
+    found.innerHTML = `<button type="button" class="plain close" id="found-close">Close</button>`
+      + (entries.length ? `<h3>In the index</h3><ol>${entries.map((el) => `<li class="ix">${el.innerHTML}</li>`).join('')}</ol>` : '')
+      + `<h3>${all.length ? `${all.length} clause${all.length === 1 ? '' : 's'} using “${escH(q)}”${all.length > shown.length ? ` — the first ${shown.length}` : ''}` : `No clause uses “${escH(q)}”`}</h3>`
+      + `<ol>${shown.map((c) => `<li><a href="#s${c.num}"><b class="n">${c.num}</b> ${excerpt(c.text)}</a></li>`).join('')}</ol>`;
+    found.hidden = false;
+    $('found-close').addEventListener('click', hideFound);
+  }
+  found.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const el = document.getElementById(a.getAttribute('href').slice(1));
+    if (el) { e.preventDefault(); flash(el); history.replaceState(null, '', `#${el.id}`); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !found.hidden) hideFound(); });
 
   /* --------------------------------------------------------- what to print */
   const since = $('since');
@@ -46,7 +95,7 @@
   /* the newest is listed but means "nothing since"; the default is the one before it */
   since.innerHTML = optSince.map((o) => `<option value="${o.n}">${o.label}</option>`).join('');
   since.value = String(optSince.length > 1 ? optSince[optSince.length - 2].n : 0);
-  $('part').innerHTML = [{ num: 0, title: 'Preliminary — title, record, contents' }, ...data.parts].map((p) => `<option value="${p.num}">${p.num ? `Part ${p.num} — ` : ''}${p.title}</option>`).join('');
+  $('part').innerHTML = [{ num: 0, title: 'Preliminary — title, record, contents' }, ...data.parts].map((p) => `<option value="${p.num}">${p.num === 'i' ? 'Index — ' : p.num ? `Part ${p.num} — ` : ''}${p.title}</option>`).join('');
   /* with nothing amended yet, the only thing worth printing is the whole book */
   if (!data.amendments.length) document.querySelector('input[value="all"]').checked = true;
   const choice = () => document.querySelector('input[name="what"]:checked').value;

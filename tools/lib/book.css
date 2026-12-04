@@ -539,3 +539,15 @@ svg.inl { display: block; }
 .cols .fig.row.tail { margin: 2mm 0 0; }
 .card-chapter .plate.stand-in figcaption { font: italic 350 7pt/1.3 var(--body); color: var(--t70); margin-top: .8mm; }
 .titlepage.contents .tfrieze { margin: 3mm 0 3mm; }
+
+/* ---------------------------------------------------------------- the index
+   tools/lib/law-index.mjs, set in the chapter's two columns: a word, then the
+   chapters and heads it is found under, a hanging indent for what runs over. */
+.ixhow { font-style: italic; color: ${T85}; }
+h3.ixl { margin: .9em 0 .3em; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 1em; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid ${T40}; break-after: avoid; }
+.ixe { padding-left: 1.3em; text-indent: -1.3em; font-size: .86em; line-height: 1.38; margin: 0 0 .28em; break-inside: avoid; }
+.ixe .ixh { font-weight: 700; }
+.ixe a { color: inherit; }
+.ixe .ixn { font-family: 'Alegreya Sans', system-ui, sans-serif; font-weight: 700; font-size: .92em; color: ${T70}; }
+.ixe .ixs, .ixe .ixa { padding-left: 1.3em; }
+.ixe .ixa i { color: ${T70}; }

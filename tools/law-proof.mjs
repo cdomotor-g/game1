@@ -32,7 +32,7 @@ if (!existsSync(LAW)) { console.error('docs/book/law.html is not built. Run: nod
 const chromium = findChromium();
 if (!chromium) { console.error(noBrowser('law-proof', 'The book itself is fine; only this proof needs one.')); process.exit(2); }
 
-const all = [...readFileSync(LAW, 'utf8').matchAll(/<section class="leaf" id="leaf-([^"]+)"/g)].map((m) => m[1]);
+const all = [...readFileSync(LAW, 'utf8').matchAll(/<section class="leaf[^"]*" id="leaf-([^"]+)"/g)].map((m) => m[1]);
 const asked = process.argv.slice(2).filter((a) => !a.startsWith('--')).map((a) => a.replace(/[–—]/g, '-').toLowerCase());
 const unknown = asked.filter((a) => !all.includes(a));
 if (unknown.length) { console.error(`no leaf ${unknown.join(', ')} in this edition`); process.exit(1); }
@@ -64,7 +64,7 @@ if (sheets !== picks.length) {
    screen sets a leaf as print does. */
 const dom = execFileSync(chromium, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--window-size=1400,2000',
   '--virtual-time-budget=30000', '--dump-dom', pathToFileURL(LAW).href], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-const over = [...dom.matchAll(/<section class="leaf over" id="leaf-([^"]+)"/g)].map((m) => m[1]).filter((id) => picks.includes(id));
+const over = [...dom.matchAll(/<section class="leaf\b[^"]*\bover\b[^"]*" id="leaf-([^"]+)"/g)].map((m) => m[1]).filter((id) => picks.includes(id));
 if (over.length) {
   console.error(`fuller than their sheet: ${over.map((id) => id.replace('-', '–')).join(', ')}. Rebuild with node tools/build-law.mjs --repaginate on a machine with a browser, then proof again.`);
   process.exit(1);
