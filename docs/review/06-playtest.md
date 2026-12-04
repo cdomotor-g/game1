@@ -589,3 +589,55 @@ The 3D page's tutorial (the guided first day, its call-outs, tips and handbook, 
 **Severity** breaks play (the twin) · **Where** Law 9.7.1, *Moving goods*; Law 9.7.2 · **Status** Corrected · on the 3D page, 2026-12-04
 
 **In play.** Using the signpost on the road threw an error and opened nothing, so from the page a player could not send a trader at all; the computer players, which send theirs through the table directly, were not affected. The page read the ways of carrying from a list that the transport data no longer has, since the modes became one plain list. Once it opened, it also let *Send the trader* be pressed with no hours left, and the table refused it: setting out costs an hour, and loading a porter {{transport.modes[id=porter].effortToLoad}} more, and the sheet did not say so. The signpost now opens, says how many hours setting out takes against the hours left, and holds the button until they are there. The walk-through sends a trader every time it runs, so the signpost cannot break again unseen.
+
+## Heroes in text
+
+Game 13 was the first played with a hero for every seat: the text engine dealt each one a character card, set its tracks from the card's strip and sent it along the road, one day leg a round on the card's own pace (ADVENTURE.md, step 1). Two towns stood at the two places and only foraged; the heroes were the game. Ada's town was dealt Elpenor and Bo's Old Mother Keswick, and over ten rounds each walked the six hexes to the other town and back, one twice. What follows is what Book I did not say, or said only in words the table cannot read.
+
+{{fig:plate:character-chr-13,plate:character-chr-08,plate:item-rations-3-day,plate:tile-market|frieze}}
+
+### R-110 · A people's feet, the kit and the traits are words, so every hero walks on the bare card
+
+{{fig:plate:item-coil-of-rope|margin|A coil of rope: "1 less for hills and mountain", in words only.}}
+
+**Severity** unclear (the twin) · **Where** Law 8.4.4B, *Legs*; Law 3.2.3.1, *Take a character*; Annex II, *Items* · **Status** Proposed · P-46
+
+**In play.** Law 8.4.4B says a dwarf pays 1 less for hills and mountain, an elf 1 for forest, boots take 1 off marsh and mountain, a coil of rope 1 off hills and mountain, and a travelling cloak, a staff and a map add pace "as their cards say". None of it is in the data: the travel table prints one cost per ground for everybody on foot, and the cards say it in a sentence. The same goes for every character's two traits — Corin Vale's *Wayfinder* adds a hex on a leg that starts on a road; Berga Understone's feet are a dwarf's. A table can read a sentence; the twin cannot, so in game 13 every hero walked on the bare pace of its card and the page says so beside the traits. A rule a computer cannot read is also a rule two players can read two ways: "+1 pace" from a cloak against "1 less" on a hex is two different sums on a mixed leg.
+
+### R-111 · A ration card wears out after three meals, and is filled again without end
+
+{{fig:plate:item-rations-3-day|margin|Three-Day Rations: a W box and a K box for the same three meals.}}
+
+**Severity** wrong · **Where** Law 14.4.3, *Kit* (the class table: a provision's wear "is the days left"); Law 8.6.1.1A, 8.6.1.6, *Food and sleep on the road* · **Status** Proposed · P-47
+
+**As printed.** The class table says a provision wears 1 "for every figure it feeds" and that its wear is the days left; Part 8 says a meal knocks the card's capacity ladder down a rung and the card is filled again at any inn or market, up to its K box. Three-Day Rations print both, W {{items.items[id=rations-3-day].wear}} and K {{items.items[id=rations-3-day].uses}}. Read one way the card is spent after three meals and the fill can never be bought; read the other, it is refilled for ever and the W box means nothing. The twin walks only the K ladder and never discards the card, and writes the gap down when a card runs empty.
+
+### R-112 · A hero who falls where there is no medical aid never gets up
+
+{{fig:plate:character-chr-08|margin|Old Mother Keswick: a fallen hero needs somebody like her, and a young town has nobody.}}
+
+**Severity** breaks play · **Where** Law 14.3.1, *Health and strength at nothing*; Law 8.6.2; Law 8.6.1.4 · **Status** Proposed · P-48
+
+**As printed.** At 0 health a character is carried to the nearest settlement and "stays there until healed to half its H under medical aid", and health comes back only from a healer, an infirmary, a physician character or a potion. A young player's town has none of them, a printed town rank does not keep an infirmary (only a seat does, `start.buildingsByRank`), and the twin's two places were both players' towns. A hero who fell on the road in game 13's check was carried to the Vale and lay there with nobody to tend them, which as printed is the rest of the game. Nothing says they may be carried on to somewhere with care, or home.
+
+### R-113 · The card's coin box is the town's whole purse, from 10 to 90 coin
+
+{{fig:plate:character-chr-13|margin|Elpenor, youngest of the crew, and the smallest purse in the deck.}}
+
+**Severity** balance · **Where** Law 3.2.4.1, *Take your coin*; Law 3.2.3.1, *Take a character* · **Status** Proposed · P-49
+
+**In play.** With heroes in play the card's coin is the purse, and it stands in for the {{rules.currency.startingAmount}} a town starts with when no hero is dealt (R-14). Every card is playable in free play, the Odyssey's cast included, and the deck runs from Elpenor's {{characters.characters[id=elpenor].startingGold}} to Penelope's {{characters.characters[id=penelope].startingGold}}. Game 13 dealt Ada's town Elpenor: {{characters.characters[id=elpenor].startingGold}} coin, against Bo's {{characters.characters[id=mother-keswick].startingGold}} from Old Mother Keswick. Ada's hero walked to the far town with five coin and could buy nothing from a merchant whose cheapest card was eleven; the town could not afford a tool. A deal from the character deck decides more of the opening than the people chosen, and a player cannot see it coming, because picking or dealing is decided "before anyone looks".
+
+### R-114 · Food on the road never bites on a short road, and there is nowhere to buy it
+
+{{fig:plate:item-rations-10-day|margin|Ten-Day Rations: one of the two provision cards in the items deck.}}
+
+**Severity** balance · **Where** Law 8.6.1.1, 8.6.1.1A, 8.6.1.6, *Food and sleep on the road*; Law 9.6.1, *Shopping*; Law 8.7.2, *Settlements and inns* · **Status** Proposed · P-50
+
+**In play.** No character starts with a ration card. A card is bought from a merchant, who deals {{rules.market.merchantStock.town}} cards a visit at a town, and two of the items deck's cards are provisions: in game 13 the merchants dealt eighty cards over ten rounds and not one was a ration card. Meals are bought at an inn or a market, and neither place had either: a player's town has an inn only when it builds one, and Bo never built a market. So every hero walked out and back on nothing. It cost them nothing either: hunger climbs {{rules.upkeep.hunger.risePerRound}} rungs a round and bleeds only at {{rules.upkeep.hunger.limit}}, so a hero can walk ten rounds unfed, and a hero home again is fed back to 0 at once. Book I says "other food a party carries is a commodity", and nothing says whether a hero may eat the grain in their own pack. On the Atlas, where a voyage runs for weeks, that silence will matter.
+
+### R-115 · A player's town has no rank, so its merchant deals nothing printed
+
+**Severity** nit · **Where** Law 9.6.1, *Shopping*; Law 8.7.1 · **Status** Proposed · P-50
+
+**As printed.** Items are bought from merchants "met on the road or visited in any settlement", and the table of how many cards a merchant deals is by the settlement's rank. A printed settlement has a rank; a player's own town does not, and a place a player claims has no printed settlement at all (`data/places.json` gives a place a rank only for when nobody claims it). The twin dealt by the place's rank and wrote the gap down every time a hero looked.

@@ -463,3 +463,45 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 **Why.** Design note 18. The inn already clears unrest with drink (P-30); Juvenal's complaint was that Rome's people traded their vote for bread *and circuses*, and the theatre is the other half of his line, with the question of whether that is a fair way to govern left for the table. Every card is a real play from somewhere in the world, so a town that stages one meets it, and the Commonplace Book (P-41) says what it is.
 
 **The data.** `buildings.json`: `theatre` (category `civic`, everything else derived); `recipes.json`: `stage-play`; `rules.json`: a row in the unrest-clearing table; a new file, `data/repertory.json`, with a manifest entry and a REPERTORY deck in `components.json decks`, each card's plate commissioned like any other. On adoption, a paragraph after Law 6.6.7 and a row in the table under Law 7.3.
+### P-46 · A people's feet and a card's pace in the data (R-110) — amends Law 8.4.4B · proposed
+
+**The rule.** Unchanged in words: a dwarf pays 1 less for hills and mountain, an elf 1 for forest; boots take 1 off marsh and mountain, a coil of rope 1 off hills and mountain; a travelling cloak and a staff add 1 to your pace; nothing makes a hex cost less than 1. What changes is where it is written: each is a number on the people or the card it belongs to, and the chapter prints it from there.
+
+**Why.** R-110: a rule written only as a sentence is one the twin cannot play and two players can sum two ways. Once the numbers are on the record, Law 8.4.4B prints them as tokens like every other cost in the chapter, and the twin walks a dwarf the way a dwarf walks.
+
+**The data.** `peoples.json`: a `travel` block on a people, `{ "hexCost": { "H": -1, "M": -1 } }` for dwarves and `{ "hexCostSet": { "F": 1 } }` for elves. `items.json`: a `travel` block on boots `{ "hexCost": { "B": -1, "M": -1 } }`, the coil of rope `{ "hexCost": { "H": -1, "M": -1 } }`, the travelling cloak and the staff `{ "pace": 1 }`. `travel.json legs`: `"hexCostFloor": 1`. A character's traits stay words for now; making them data is a larger piece of work, one trait at a time, and each that changes a number will come back as its own proposal.
+
+### P-47 · A provision card has no wear: its K ladder is its meals (R-111) — amends Law 14.4.3 · proposed
+
+**The rule.** A provision card's K ladder is its meals. A meal eaten takes a rung off; a meal bought at an inn or a market, or filled from your own town's stock, puts one back, up to the K box. It has no W box and never wears out.
+
+**Why.** R-111: the card printed two ladders for one thing, and one of them made the other's refill a thing nobody could ever buy. A ration card is a sack you fill, and the sack lasts.
+
+**The data.** `items.json`: drop `wear` from `rations-3-day` and `rations-10-day`. The class table in Law 14.4.3 says, for a provision, "never: its K ladder is its meals".
+
+### P-48 · A fallen hero is carried to care (R-112) — amends Law 14.3.1 and 8.6.2 · proposed
+
+**The rule.** At 0 health a character falls. It is carried to the nearest settlement that gives medical aid — a healer, an infirmary, or a physician character standing there — or, if none is nearer than its own town, home. In its own town it is tended for nothing at {{rules.rest.medicalAid.physicianPerRound}} health a round even with no healer, and stays until healed to half its H. It loses everything it was carrying on the way, as now.
+
+**Why.** R-112: as printed, a hero who falls in a young town lies there for the rest of the game, and nothing a player can do in a round brings care to them. Home is where somebody will sit up with them, and {{rules.rest.medicalAid.physicianPerRound}} a round is the slowest care the rules already have, so a healer and an infirmary are still worth building.
+
+**The data.** `rules.json rest.medicalAid`: `"home": { "perRound": "physicianPerRound", "note": "A fallen hero in its own town with no healer is tended at the physician's rate, free." }`. Law 14.3.1 and 8.6.2 print it.
+
+### P-49 · The town keeps its purse; the card's coin is the hero's (R-113) — amends Law 3.2.4.1 · proposed
+
+**The rule.** Every town starts with {{rules.currency.startingAmount}} coin, hero or no hero. The coin box on your character card is the hero's own purse: it starts in their purse, weighs as coin does, and goes into the town's coin when the hero is next at home.
+
+**Why.** R-113: dealt at random, the card's coin box decided a town's opening more than the people chosen did, from {{characters.characters[id=elpenor].startingGold}} to {{characters.characters[id=penelope].startingGold}}. Kept as the hero's purse it is still a difference between characters — Penelope arrives a richer woman than Elpenor — but one that adds to a fair start rather than replacing it, and it puts real coin in the purse a hero takes out of town on the first day, which is when a merchant's card is worth having.
+
+**The data.** None: `characters.json startingGold` and `rules.json currency.startingAmount` already say both numbers. Law 3.2.4.1 is reworded; `docs/js/hero.js` deals the purse instead of setting the town's coin.
+
+### P-50 · A hero eats what they carry, and a merchant is always in town (R-114, R-115) — amends Law 8.6.1.1A and 9.6.1 · proposed
+
+**The rule.**
+
+1. **Away from home, a figure may eat a unit of food it carries as a meal**, where it would knock a rung off a ration card. Food in a pack is a commodity and weighs as one; a ration card is lighter for the meals it holds, which is what it is for.
+2. **A player's own town deals a merchant's stock as a village does** ({{rules.market.merchantStock.village}} cards), and a town with a market as a town does ({{rules.market.merchantStock.town}}).
+
+**Why.** R-114: the one thing that made a hero's food a decision was the ration card, and two cards in the items deck is not a thing a player can plan on. Letting a hero pack the town's own grain makes the decision the weight, which is the decision Book I already asks of a trader. R-115: a player's town is a settlement with no printed rank, and a market is what makes it more than a village.
+
+**The data.** `rules.json upkeep.food`: `"carried": "A unit of food carried in a figure's pack is one meal, eaten in the Feeding phase as a ration card's rung would be."` `rules.json market.merchantStock`: `"playerTown": "village", "playerTownWithMarket": "town"`. Law 8.6.1.1A and 9.6.1 print them.

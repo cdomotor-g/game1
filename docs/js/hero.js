@@ -1,0 +1,553 @@
+/*
+ * game1 heroes - every seat's hero, played by the table (GOOD-TO-GREAT 3.1,
+ * ADVENTURE.md step 1).
+ *
+ * The town engine (engine.js) plays a town and table.js plays the seats round
+ * it. Neither had a hero: the town counted one more mouth every night and that
+ * was all. This file is the hero the rules describe - a character card with its
+ * strip set on the tracks, a kit, a purse, and a figure that is at home or out
+ * on the road - and it plays only what Book I prints:
+ *
+ *   Law 3.2.3.1  Take a character: dealt, or picked; what it brings with it
+ *   Law 3.2.4.1  Take your coin: the card's coin box is the town's purse
+ *   Law 3.2.5.1  Set your player board: every marker from the card's strip
+ *   Law 8.4.1, 8.4.3  Legs: one day leg a round on the card's pace, hex by hex
+ *   Law 8.6    Food and sleep on the road: hunger, thirst, a meal, a camp
+ *   Law 8.7.2  Settlements and inns: a bed, a cup, meals for the ration card
+ *   Law 9.6    Shopping: a merchant's cards dealt face up, base value + a tenth
+ *   Law 14     Heroes, vehicles and gear: burden, kit, health at nothing
+ *   Law 16     A hero's career: deeds, levels, milestone rises (16.4), drink (16.6)
+ *
+ * Where Book I is silent, or says a thing only in words the data does not
+ * carry, the hero does the least it can and the table writes the gap down
+ * (table.js gap), which is how the review learns of it. Nothing here holds a
+ * number of its own: every figure is read off the card, the item, or
+ * rules.json / travel.json, and the career's sums are the engine's own
+ * (Engine.addDeeds, drink, sober, hungerAfterRound, thirstAfterRound).
+ *
+ * It is switched on per table (`newTable({ heroes: true })`), so a game kept
+ * before heroes existed replays exactly as it was played.
+ */
+(function (global) {
+  'use strict';
+
+  const D = global.GameData;
+  const R = D.rules;
+  const E = global.Engine;
+
+  const chars = () => D.raw.characters.characters;
+  const charOf = (id) => chars().find((c) => c.id === id) || null;
+  const itemOf = (id) => (D.raw.items.items || []).find((x) => x.id === id) || null;
+  const kitSlots = () => ((D.raw.itemboard.slots || []).find((s) => s.id === 'kit') || { count: 4 }).count;
+  const ceiling = () => D.raw.components.board.track.to;
+  const sym = () => R.currency.symbol;
+  const kgText = (kg) => `${Math.round(kg * 10) / 10} kg`;
+  const plate = (c) => (c && c.cardCode ? `character-${c.cardCode.toLowerCase()}` : null);
+  const onFoot = () => D.raw.travel.modes.list.find((m) => m.id === 'on-foot');
+  const terrainByCode = (code) => (D.raw.terrain.terrains || []).find((x) => x.code === code) || null;
+  const placeOf = (id) => D.raw.places.places.find((p) => p.id === id) || null;
+  const routeOf = (id) => D.raw.places.routes.find((r) => r.id === id) || null;
+  const routeBetween = (a, b) => D.raw.places.routes.find((r) => r.between.includes(a) && r.between.includes(b)) || null;
+
+  /* ------------------------------------------------------------ setup */
+
+  /**
+   * Deal every seat its hero (Law 3.2.3.1). A seat may name its `character`
+   * (picking); the rest are dealt from what is left of the deck with the
+   * table's own dice, so a seed deals the same heroes every time. A seat may
+   * bring its `record` (Law 3.2.5A.1, a hero who has played before).
+   */
+  function deal(t, list, gap) {
+    const named = new Set(list.map((s) => s.character).filter(Boolean));
+    for (const id of named) if (!charOf(id)) throw new Error(`no such character: ${id}`);
+    const deck = chars().map((c) => c.id).filter((id) => !named.has(id));
+    t.seats.forEach((s, i) => {
+      let id = list[i] && list[i].character;
+      if (!id) id = deck.splice(Math.floor(t.rng() * deck.length), 1)[0];
+      s.hero = newHero(t, s, charOf(id), list[i] && list[i].record);
+    });
+    gap(null, 'hero-feet', 'A hero walks on the bare pace of its card: a people\'s feet (Law 8.4.4B), its kit and its traits are printed as words and nowhere in the data, so the table cannot apply them (R-110).');
+  }
+
+  function newHero(t, s, c, record) {
+    const rec = record || { level: 0, deeds: 0, rises: [] };
+    const box = {
+      health: c.health, strength: c.strength, burden: c.start.burden, charisma: c.start.charisma,
+      wisdom: c.start.wisdom, pace: c.start.pace, mana: c.manaCapacity || 0,
+    };
+    /* Law 3.2.5A.1.2: every rise the record sheet shows is added to its box. */
+    for (const stat of rec.rises || []) {
+      const r = R.level.milestones.choose.find((x) => x.stat === stat);
+      if (r) box[stat] = Math.min(ceiling(), box[stat] + r.by);
+    }
+    const h = {
+      id: c.id, name: c.name, calling: c.calling, people: c.people, cardCode: c.cardCode, plate: plate(c),
+      traits: (c.traits || []).slice(), box,
+      health: box.health, strength: box.strength, charisma: box.charisma, wisdom: box.wisdom, wisdomLost: 0, drunk: false,
+      hunger: c.start.hunger || 0, thirst: c.start.thirst || 0, pace: box.pace, mana: 0,
+      level: rec.level || 0, deeds: rec.deeds || 0, rises: (rec.rises || []).slice(), owed: [], fameSeen: 0,
+      kit: [], purse: 0, pack: {},
+      at: s.place, road: null, walked: 0, resting: 0, fallen: false,
+    };
+    /* Law 3.2.5.1.7: what came with the card goes in a kit slot, its pip at its W and its K full. */
+    for (const id of c.startsWith || []) {
+      const it = itemOf(id);
+      if (it && h.kit.length < kitSlots()) h.kit.push(kitCard(it));
+    }
+    /* Law 3.2.4.1: the card's coin box is the purse, standing in for what a town begins with when no hero is in play. */
+    s.town.coin = c.startingGold;
+    s.town.heroAtHome = true;
+    s.town.log.push({ round: t.round, kind: 'good', text: `Your hero is ${c.name}, ${c.calling}: H${box.health} S${box.strength} B${box.burden} C${box.charisma} P${box.pace}, ${c.startingGold}${sym()} the town's purse${h.kit.length ? `, with ${h.kit.map((k) => itemOf(k.id).name).join(', ')}` : ''}.` });
+    return h;
+  }
+
+  const kitCard = (it) => ({ id: it.id, wear: it.wear === undefined ? null : it.wear, uses: it.uses === undefined ? null : it.uses });
+
+  /* ------------------------------------------------------------ what a hero carries */
+
+  /** Kilograms of kit, purse and pack on the hero's back (Law 14.2). */
+  function carried(h) {
+    const kit = h.kit.reduce((n, k) => n + ((itemOf(k.id) || {}).massKg || 0), 0);
+    const pack = Object.entries(h.pack).reduce((n, [id, q]) => n + ((D.byId.commodity.get(id) || {}).massKg || 0) * q, 0);
+    return kit + pack + h.purse / R.carrying.coin.perKg;
+  }
+  /** The B track: what the hero can still take on. */
+  const burdenLeft = (h) => h.box.burden - carried(h);
+
+  /* ------------------------------------------------------------ where a hero is */
+
+  const home = (t, i) => { const h = t.seats[i].hero; return !!h && !h.road && h.at === t.seats[i].place; };
+
+  /** Every town standing at a place, and the free town if nobody claims it. */
+  const townsAt = (t, place) => t.seats.filter((x) => x.place === place).map((x) => x.town);
+  const freeHas = (t, place, id) => !!(t.free && t.free[place] && t.free[place].buildings.some((b) => b.id === id));
+  /** Is there an inn where the hero stands? A player-built town needs the inn building; a printed settlement has one (Law 8.7.1). */
+  const innAt = (t, place) => freeHas(t, place, 'inn') || townsAt(t, place).some((tw) => E.ownedBuilding(tw, 'inn'));
+  const infirmaryAt = (t, place) => freeHas(t, place, 'infirmary') || townsAt(t, place).some((tw) => E.ownedBuilding(tw, 'infirmary'));
+
+  /** The ground the hero ends the round on: a hex of the road, or the place it stands in. */
+  function groundHere(h) {
+    if (!h.road) return { settlement: true, terrain: null };
+    const route = routeOf(h.road.route), code = route.ground[h.road.hex];
+    const ter = terrainByCode(code);
+    return { settlement: false, terrain: ter ? ter.id : null, code };
+  }
+
+  /* ------------------------------------------------------------ the day */
+
+  const bad = (town, t, text) => { town.log.push({ round: t.round, kind: 'bad', text }); return false; };
+  const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text }); return true; };
+
+  /**
+   * One hero move. `a.do` is one of:
+   *   go {to, coin}    set out for another place along its route, carrying `coin` from the town, and walk today's leg
+   *   walk             walk today's leg on the journey already begun
+   *   back             turn round on the road, and walk today's leg the other way
+   *   carry {coin} / leave {coin}   at home: take coin from the town into the purse, or put it back
+   *   shop             see what the merchant at this place deals today (Law 9.6)
+   *   buy-item {id}    buy one of those cards, at its base value and a tenth, into a kit slot
+   *   drop {id}        put a kit card down (at home, into nothing: it is given up)
+   *   buy / sell {id, qty}   trade the pack at the market where the hero stands (P-37: with the spread)
+   *   fill {meals}     put meals back on a provision card: coin at an inn or a market, food from stock at home
+   *   drink            a cup at an inn (Law 16.6)
+   *   rest             a day under medical aid, where there is any (Law 8.6.1.4)
+   *   rise {stat}      take a milestone rise that is owed (Law 16.4.5)
+   */
+  function act(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (!h) return bad(town, t, 'This game has no heroes.');
+    if (h.fallen && a.do !== 'rise') return bad(town, t, `${h.name} is down, and lies where they were carried until healed to half their health.`);
+    switch (a.do) {
+      case 'go': return go(t, i, a, gap);
+      case 'walk': return walk(t, i, gap);
+      case 'back': return turnBack(t, i, gap);
+      case 'carry': case 'leave': return purse(t, i, a);
+      case 'shop': return shop(t, i, gap);
+      case 'buy-item': return buyItem(t, i, a, gap);
+      case 'drop': return drop(t, i, a);
+      case 'buy': case 'sell': return trade(t, i, a);
+      case 'fill': return fill(t, i, a, gap);
+      case 'drink': return drinkCup(t, i);
+      case 'rest': return rest(t, i);
+      case 'rise': return rise(t, i, a);
+      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise.`);
+    }
+  }
+
+  function go(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (h.road) return bad(town, t, `${h.name} is already on the road; walk on, or turn back.`);
+    const to = a.to;
+    if (!placeOf(to) || to === h.at) return bad(town, t, `Go where? Places: ${D.raw.places.places.map((p) => p.id).filter((p) => p !== h.at).join(', ')}.`);
+    const route = routeBetween(h.at, to);
+    if (!route) return bad(town, t, `No road joins ${h.at} and ${to}.`);
+    const coin = Math.max(0, Math.floor(Number(a.coin) || 0));
+    if (coin) {
+      if (!home(t, i)) return bad(town, t, 'Coin is carried out of your own town; away from it, the purse is what the hero has.');
+      if (coin > town.coin) return bad(town, t, `The town holds ${town.coin}${sym()}.`);
+      if (coin / R.carrying.coin.perKg > burdenLeft(h)) return bad(town, t, `${coin}${sym()} weighs ${kgText(coin / R.carrying.coin.perKg)} and ${h.name} can take on ${kgText(Math.max(0, burdenLeft(h)))} more (Law 14.2.1.3).`);
+      town.coin -= coin; h.purse += coin;
+    }
+    const order = route.ground.map((_, k) => k);
+    if (route.between[0] !== h.at) order.reverse();
+    h.road = { route: route.id, from: h.at, to, order, next: 0, hex: null };
+    h.at = null;
+    say(town, t, `${h.name} sets out for ${placeOf(to).name}${coin ? `, carrying ${coin}${sym()}` : ''}.`, 'good');
+    return walk(t, i, gap);
+  }
+
+  function turnBack(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (!h.road) return bad(town, t, `${h.name} is not on the road.`);
+    if (h.walked === t.round) return bad(town, t, `${h.name} has walked today's leg already (Law 8.4.1).`);
+    const r = h.road, done = r.order.slice(0, r.next);
+    /* Back the way they came: the hexes already walked, nearest first, then the place they left. */
+    h.road = { route: r.route, from: r.to, to: r.from, order: done.slice(0, -1).reverse(), next: 0, hex: r.hex };
+    say(town, t, `${h.name} turns back for ${placeOf(h.road.to).name}.`);
+    if (!h.road.order.length) return arrive(t, i);
+    return walk(t, i, gap);
+  }
+
+  /**
+   * One day leg (Law 8.4.1, 8.4.3): set the pace track to the card's P, and every hex
+   * entered takes its cost off; a hex that costs more than what is left waits,
+   * unless it costs more than the whole pace, which may be the whole of a leg
+   * begun with a full track. A laid road costs the road cost whatever is under it.
+   */
+  function walk(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
+    if (!r) return bad(town, t, `${h.name} is not on the road; set out with "go".`);
+    if (h.walked === t.round) return bad(town, t, `${h.name} has walked today's leg already (Law 8.4.1).`);
+    if (h.drunk) return bad(town, t, `${h.name} is drunk and goes nowhere today (Law 16.6.1.3).`);
+    const route = routeOf(r.route);
+    const TE = global.TableEvents;
+    const stop = TE.stoppedBy(t, 'porter', route);
+    if (stop) return bad(town, t, `${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
+    const roads = TE.roadsOf(t, route.id), foot = onFoot();
+    h.pace = h.box.pace;
+    const full = h.pace;
+    const entered = [];
+    while (r.next < r.order.length) {
+      const hex = r.order[r.next];
+      const laid = roads[hex] !== null && roads[hex] !== undefined;
+      const cost = laid ? foot.road : foot.hexCost[route.ground[hex]];
+      if (cost === null || cost === undefined) { gap(i, 'hero-ground', `${route.ground[hex]} ground cannot be walked on foot; ${h.name} stops short of it.`); break; }
+      const wholeLeg = cost > full && h.pace === full;
+      if (cost > h.pace && !wholeLeg) break;
+      h.pace = Math.max(0, h.pace - cost);
+      entered.push(hex); r.next += 1; r.hex = hex;
+      if (wholeLeg || h.pace === 0) break;
+    }
+    h.walked = t.round;
+    if (!entered.length) return say(town, t, `${h.name} could make no ground today.`, 'bad');
+    /* Every hex of another player's road pays its owner a toll (Law 8.4.5); the leg pays it out of the purse. */
+    const tr = { route: route.id, seat: i, pack: { coin: h.purse } };
+    for (const p of TE.legToll(t, tr, entered)) {
+      town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their road: ${p.paid}${sym()}${p.paid < p.owed ? ` of ${p.owed}${sym()} owed` : ''}.` });
+      t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${sym()} road toll from ${h.name}.` });
+      if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
+    }
+    h.purse = tr.pack.coin;
+    if (r.next >= r.order.length) return arrive(t, i);
+    say(town, t, `${h.name} walks ${entered.length} hex${entered.length === 1 ? '' : 'es'} towards ${placeOf(r.to).name}: ${r.order.length - r.next} to go.`);
+    gap(i, 'hero-discovery', 'A hero\'s leg ends on the road and no discovery roll is made: the twin rolls one for a trader and not yet for a hero (ADVENTURE.md step 3, Law 11.1.1).');
+    return true;
+  }
+
+  function arrive(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    h.at = h.road.to; h.road = null;
+    if (h.at === s.place) {
+      /* Home: the purse goes back into the one pool, the pack into the stockpile (Law 3.2.4.1). */
+      town.coin += h.purse;
+      for (const [k, n] of Object.entries(h.pack)) town.stock[k] = (town.stock[k] || 0) + n;
+      const brought = [h.purse ? `${h.purse}${sym()}` : '', ...Object.entries(h.pack).map(([k, n]) => `${n} ${D.name('commodity', k)}`)].filter(Boolean);
+      h.purse = 0; h.pack = {};
+      return say(town, t, `${h.name} is home${brought.length ? `, with ${brought.join(', ')}` : ''}.`, 'good');
+    }
+    return say(town, t, `${h.name} reaches ${placeOf(h.at).name}.`, 'good');
+  }
+
+  function purse(t, i, a) {
+    const s = t.seats[i], h = s.hero, town = s.town, n = Math.max(0, Math.floor(Number(a.coin) || 0));
+    if (!home(t, i)) return bad(town, t, 'Coin goes in and out of the purse in your own town.');
+    if (!n) return bad(town, t, 'How much coin?');
+    if (a.do === 'carry') {
+      if (n > town.coin) return bad(town, t, `The town holds ${town.coin}${sym()}.`);
+      if (n / R.carrying.coin.perKg > burdenLeft(h)) return bad(town, t, `That is ${kgText(n / R.carrying.coin.perKg)} and ${h.name} can take on ${kgText(Math.max(0, burdenLeft(h)))} more.`);
+      town.coin -= n; h.purse += n;
+    } else {
+      if (n > h.purse) return bad(town, t, `The purse holds ${h.purse}${sym()}.`);
+      h.purse -= n; town.coin += n;
+    }
+    return say(town, t, `${h.name}'s purse: ${h.purse}${sym()}.`);
+  }
+
+  /* ---- coin to spend: the purse away from home, the one pool at home */
+  const coinOf = (t, i) => (home(t, i) ? t.seats[i].town.coin : t.seats[i].hero.purse);
+  function pay(t, i, n) {
+    if (home(t, i)) t.seats[i].town.coin -= n; else t.seats[i].hero.purse -= n;
+  }
+
+  /**
+   * Shopping (Law 9.6): the items deck shuffled and dealt face up, as many cards
+   * as the settlement's rank deals, at base value and a tenth. One deal a place a
+   * round, the same for everybody who looks.
+   */
+  function stockAt(t, place, gap, i) {
+    t.shops = t.shops || {};
+    const have = t.shops[place];
+    if (have && have.round === t.round) return have.cards;
+    const pl = placeOf(place), n = R.market.merchantStock[pl.rank || 'village'] || R.market.merchantStock.village;
+    if (t.seats.some((x) => x.place === place)) gap(i, 'hero-shop', `A merchant is visited "in any settlement" (Law 9.6.1); ${pl.name} is a player's town, which has no printed rank, so the place's own rank (${pl.rank}) deals the stock.`);
+    /* The items deck is what components.json says it is: weapons, armour and talismans are dealt from their own decks (Law 9.6.3). */
+    const def = (D.raw.components.decks || []).find((x) => x.id === 'items') || {}, f = def.sourceFilter || {};
+    const deck = (D.raw.items.items || []).filter((x) => (!f.class || x.class === f.class) && !(f.classNot || []).includes(x.class)).map((x) => x.id);
+    const cards = [];
+    for (let k = 0; k < n && deck.length; k++) cards.push(deck.splice(Math.floor(t.rng() * deck.length), 1)[0]);
+    t.shops[place] = { round: t.round, cards };
+    return cards;
+  }
+  const priceOfItem = (it) => Math.round(it.baseValue * (1 + R.market.merchantMarkup));
+
+  function shop(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (h.road) return bad(town, t, 'There is no merchant on the open road unless the road turns one up (Law 11.1).');
+    const cards = stockAt(t, h.at, gap, i);
+    return say(town, t, `The merchant at ${placeOf(h.at).name} deals: ${cards.map((id) => { const it = itemOf(id); return `${it.name} (${id}) ${priceOfItem(it)}${sym()}`; }).join('; ')}.`);
+  }
+
+  function buyItem(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (h.road) return bad(town, t, 'There is no merchant on the open road.');
+    const cards = stockAt(t, h.at, gap, i);
+    const k = cards.indexOf(a.id);
+    if (k < 0) return bad(town, t, `The merchant at ${placeOf(h.at).name} has no ${a.id} today; "shop" shows what he deals.`);
+    const it = itemOf(a.id), price = priceOfItem(it);
+    if (h.kit.length >= kitSlots()) return bad(town, t, `${h.name} has ${kitSlots()} kit slots and every one is full; drop something first (Law 14.4.1).`);
+    if (it.massKg > burdenLeft(h)) return bad(town, t, `${it.name} weighs ${kgText(it.massKg)} and ${h.name} can take on ${kgText(Math.max(0, burdenLeft(h)))} more.`);
+    if (coinOf(t, i) < price) return bad(town, t, `${it.name} costs ${price}${sym()}.`);
+    pay(t, i, price);
+    cards.splice(k, 1);
+    h.kit.push(kitCard(it));
+    return say(town, t, `${h.name} buys ${it.name} for ${price}${sym()}.`, 'good');
+  }
+
+  function drop(t, i, a) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const k = h.kit.findIndex((x) => x.id === a.id);
+    if (k < 0) return bad(town, t, `${h.name} carries no ${a.id}.`);
+    h.kit.splice(k, 1);
+    return say(town, t, `${h.name} puts down ${itemOf(a.id).name}${home(t, i) ? '' : ' and leaves it where it lies'}.`);
+  }
+
+  /** The pack trades at the market where the hero stands (P-37, adopted: a hero away from home trades with the spread). */
+  function trade(t, i, a) {
+    const s = t.seats[i], h = s.hero, town = s.town, qty = Math.max(1, Number(a.qty) || 1);
+    if (home(t, i)) return bad(town, t, 'At home the town trades with its own market; the hero\'s pack is for away.');
+    if (h.road) return bad(town, t, 'There is no market on the open road.');
+    if (!global.Table.marketAt(t, h.at)) return bad(town, t, `There is no market at ${placeOf(h.at).name}.`);
+    const c = D.byId.commodity.get(a.id);
+    if (!c) return bad(town, t, `No such good: ${a.id}.`);
+    if (a.do === 'buy' && c.massKg * qty > burdenLeft(h)) return bad(town, t, `That is ${kgText(c.massKg * qty)} and ${h.name} can take on ${kgText(Math.max(0, burdenLeft(h)))} more.`);
+    const proxy = { coin: h.purse, stock: h.pack, market: t.markets[h.at], rng: t.rng, round: t.round, buildings: [{ id: 'market' }], specialists: [], log: [], onGap: town.onGap };
+    const ok = E.trade(proxy, a.id, qty, a.do);
+    h.purse = proxy.coin;
+    for (const l of proxy.log) town.log.push({ ...l, text: `${h.name} at ${placeOf(h.at).name}: ${l.text}` });
+    return ok;
+  }
+
+  /**
+   * A provision card filled (Law 8.6.1.6): coin a meal at any inn or market, up to
+   * its K box; in your own town a unit of food from stock fills one meal.
+   */
+  function fill(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const card = h.kit.find((k) => (itemOf(k.id) || {}).class === 'provision');
+    if (!card) return bad(town, t, `${h.name} carries no provision card to fill; one is bought from a merchant ("shop").`);
+    const it = itemOf(card.id), room = it.uses - card.uses;
+    const want = Math.min(room, Math.max(1, Number(a.meals) || room));
+    if (!want) return bad(town, t, `${it.name} is full.`);
+    if (h.road) return bad(town, t, 'Meals are bought at an inn or a market, not on the open road.');
+    if (home(t, i)) {
+      const food = Object.keys(town.stock).map((id) => D.byId.commodity.get(id)).filter((c) => c && c.category === 'food' && town.stock[c.id] > 0).sort((x, y) => x.baseValue - y.baseValue);
+      let got = 0;
+      for (const c of food) while (got < want && town.stock[c.id] > 0) { town.stock[c.id] -= 1; if (!town.stock[c.id]) delete town.stock[c.id]; got += 1; }
+      if (!got) return bad(town, t, 'The town has no food to spare for the road.');
+      card.uses += got;
+      return say(town, t, `${h.name} fills ${it.name} from the stockpile: ${got} meal${got === 1 ? '' : 's'} (${card.uses} of ${it.uses}).`);
+    }
+    if (!innAt(t, h.at) && !global.Table.marketAt(t, h.at)) return bad(town, t, `There is no inn and no market at ${placeOf(h.at).name}.`);
+    const per = R.upkeep.food.refill.coinPerMeal, n = Math.min(want, Math.floor(h.purse / per));
+    if (!n) return bad(town, t, `A meal is ${per}${sym()} and the purse holds ${h.purse}${sym()}.`);
+    h.purse -= n * per; card.uses += n;
+    return say(town, t, `${h.name} buys ${n} meal${n === 1 ? '' : 's'} for ${it.name}, ${n * per}${sym()} (${card.uses} of ${it.uses}).`);
+  }
+
+  function drinkCup(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const where = h.road ? null : h.at;
+    if (!where || !innAt(t, where)) return bad(town, t, 'A cup is bought at an inn (Law 8.7.2).');
+    const cup = R.drink.coinPerCup;
+    if (coinOf(t, i) < cup) return bad(town, t, `A cup is ${cup}${sym()}.`);
+    pay(t, i, cup);
+    const next = E.drink({ charisma: h.charisma, wisdom: h.wisdom, wisdomLost: h.wisdomLost, thirst: h.thirst });
+    Object.assign(h, { charisma: next.charisma, wisdom: next.wisdom, wisdomLost: next.wisdomLost, thirst: next.thirst, drunk: next.drunk });
+    return say(town, t, `${h.name} drinks a cup (${cup}${sym()}): charisma ${h.charisma}, wisdom ${h.wisdom}${h.drunk ? ' - drunk, and does nothing else today' : ''}.`);
+  }
+
+  /** Medical aid where the hero stands: an infirmary, or a healer in your own town (Law 8.6.1.4). */
+  function aidHere(t, i) {
+    const s = t.seats[i], h = s.hero;
+    if (h.road) return null;
+    const own = home(t, i);
+    if (own && s.town.specialists.includes('healer')) return { per: R.rest.medicalAid.healerPerRound, coin: 0, by: 'the town\'s healer' };
+    if (infirmaryAt(t, h.at)) return { per: R.rest.medicalAid.infirmaryPerRound, coin: own ? 0 : R.rest.medicalAid.cost.coin, by: 'the infirmary' };
+    return null;
+  }
+
+  function rest(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (h.health >= h.box.health) return bad(town, t, `${h.name} is not hurt.`);
+    const aid = aidHere(t, i);
+    if (!aid) return bad(town, t, 'Health comes back only under medical aid - a healer, an infirmary or a physician - and there is none here (Law 8.6.1.4).');
+    h.resting = t.round;
+    return say(town, t, `${h.name} rests under ${aid.by} today${aid.coin ? `, ${aid.coin}${sym()} at nightfall` : ''}.`);
+  }
+
+  function rise(t, i, a) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (!h.owed.length) return bad(town, t, `${h.name} has no rise owed; one comes every ${R.level.milestones.every}th level (Law 16.4.5).`);
+    const r = R.level.milestones.choose.find((x) => x.stat === a.stat);
+    if (!r) return bad(town, t, `A rise is one of: ${R.level.milestones.choose.map((x) => x.stat).join(', ')}.`);
+    if (h.box[r.stat] + r.by > ceiling()) return bad(town, t, `That would take ${r.stat} past ${ceiling()}; choose again.`);
+    h.owed.shift();
+    h.box[r.stat] += r.by;
+    if (r.stat !== 'burden') h[r.stat] += r.by;
+    h.rises.push(r.stat);
+    return say(town, t, `${h.name} rises: ${r.stat} +${r.by}, now ${h.box[r.stat]}, this game and every game after.`, 'good');
+  }
+
+  /* ------------------------------------------------------------ dawn and night */
+
+  /** Morning: the pace track goes back to the card (Law 3.2.5.1.4C). */
+  function dawn(t) {
+    for (const s of t.seats) if (s.hero) s.hero.pace = s.hero.box.pace;
+  }
+
+  /** Before the Feeding phase: a hero in their own town is one more mouth there (rules.json upkeep.food.atHome). */
+  function beforeFeeding(t) {
+    t.seats.forEach((s, i) => { if (s.hero) s.town.heroAtHome = home(t, i) && !s.hero.fallen; });
+  }
+
+  /**
+   * The night, after the towns have eaten (Law 8.6.1): a hero at home has eaten
+   * with the workers and drunk at the well; one away eats a meal off a provision
+   * card or goes without, and drinks only where there is water. Then the limits
+   * bleed health, a sleep puts strength and drink back, aid mends, and fame
+   * the town's score earned becomes deeds.
+   */
+  function night(t, gap) {
+    t.seats.forEach((s, i) => {
+      const h = s.hero;
+      if (!h || s.quiet) return;
+      const town = s.town, ground = groundHere(h);
+      if (home(t, i)) {
+        /* Fed with the workers if the town fed everybody (Engine feed: fedInFull); a town that went short counts its hero among the unfed. */
+        if (town.fedInFull !== false) h.hunger = 0; else h.hunger = E.hungerAfterRound(h.hunger, null, 0);
+        h.thirst = 0;
+      } else {
+        const card = h.kit.find((k) => (itemOf(k.id) || {}).class === 'provision' && k.uses > 0);
+        const meals = card ? 1 : 0;
+        if (card) card.uses -= 1;
+        h.hunger = E.hungerAfterRound(h.hunger, ground.terrain, meals);
+        const water = ground.settlement || ['B', 'R', 'L'].includes(ground.code);
+        h.thirst = water ? 0 : E.thirstAfterRound(h.thirst, ground.terrain);
+        if (card) say(town, t, `${h.name} eats a meal off ${itemOf(card.id).name} (${card.uses} left).`);
+        else say(town, t, `${h.name} has nothing to eat tonight: hunger ${h.hunger} of ${R.upkeep.hunger.limit}.`, 'bad');
+        if (card && card.uses === 0) gap(i, 'hero-ration-wear', `${itemOf(card.id).name} is empty. Law 14.4.3 says a provision's wear is the days left; Law 8.6.1.6 says it is filled again. The table walks only its K ladder and never discards it (R-111).`);
+      }
+      if (h.hunger >= R.upkeep.hunger.limit) { h.health += R.upkeep.hunger.atLimit.health; say(town, t, `${h.name} is starving: health ${h.health}.`, 'bad'); }
+      if (h.thirst >= R.upkeep.thirst.limit) { h.health += R.upkeep.thirst.atLimit.health; say(town, t, `${h.name} is parched: health ${h.health}.`, 'bad'); }
+      /* Medical aid: a rest asked for, or a hero who is down and lies where there is care. */
+      const aid = aidHere(t, i);
+      if (aid && (h.resting === t.round || h.fallen) && h.health < h.box.health) {
+        const can = aid.coin ? coinOf(t, i) >= aid.coin : true;
+        if (can) {
+          if (aid.coin) pay(t, i, aid.coin);
+          h.health = Math.min(h.box.health, h.health + aid.per);
+          say(town, t, `${aid.by[0].toUpperCase()}${aid.by.slice(1)} mends ${h.name}: health ${h.health} of ${h.box.health}.`, 'good');
+        } else say(town, t, `${h.name} cannot pay for care tonight (${aid.coin}${sym()}).`, 'bad');
+      }
+      if (h.fallen && h.health * 2 >= h.box.health) { h.fallen = false; say(town, t, `${h.name} is on their feet again.`, 'good'); }
+      if (!h.fallen && h.health <= 0) fall(t, i, gap);
+      else if (h.fallen && !aid) gap(i, 'hero-no-aid', `${h.name} is down where there is no medical aid, and Book I has them stay "until healed to half" (Law 14.3.1, 8.6.2), which here is never (R-112).`);
+      /* A night's sleep, a camp or a bed: strength back in full, and drink worn off (Law 8.6.1.3, 16.6.1.2). */
+      h.strength = h.box.strength;
+      if (h.wisdomLost || h.drunk) {
+        const back = E.sober({ charisma: h.charisma, wisdom: h.wisdom, wisdomLost: h.wisdomLost }, h.box.charisma);
+        Object.assign(h, { charisma: back.charisma, wisdom: back.wisdom, wisdomLost: 0, drunk: false });
+      }
+      fame(t, i);
+    });
+  }
+
+  /** At 0 health a hero falls (Law 14.3.1): carried to the nearest settlement, losing everything carried but a dirk. */
+  function fall(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (h.road) {
+      const r = h.road, back = r.next, ahead = r.order.length - r.next;
+      h.at = ahead < back ? r.to : r.from; h.road = null;
+    }
+    const kept = h.kit.filter((k) => k.id === 'dagger');
+    const lost = [...h.kit.filter((k) => k.id !== 'dagger').map((k) => itemOf(k.id).name), h.purse ? `${h.purse}${sym()}` : '', ...Object.entries(h.pack).map(([k, n]) => `${n} ${D.name('commodity', k)}`)].filter(Boolean);
+    h.kit = kept; h.purse = 0; h.pack = {}; h.health = 0; h.fallen = true;
+    say(town, t, `${h.name} falls, and is carried to ${placeOf(h.at).name}${lost.length ? `, losing ${lost.join(', ')} on the way` : ''}.`, 'bad');
+    gap(i, 'hero-satchel', 'A satchel keeps "one named item" when its hero falls (Law 14.3.1); the table names none yet.');
+  }
+
+  /** Fame the town's score has earned (score.json fame) is a deed for the hero; levels follow (Law 16.4). */
+  function fame(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const fresh = (town.fameDeeds || 0) - h.fameSeen;
+    if (fresh <= 0) return;
+    h.fameSeen = town.fameDeeds;
+    const before = h.level;
+    const { record, milestones } = E.addDeeds({ level: h.level, deeds: h.deeds }, fresh);
+    h.level = record.level; h.deeds = record.deeds;
+    h.owed.push(...milestones);
+    say(town, t, `${h.name} earns ${fresh} deed${fresh === 1 ? '' : 's'} of fame${h.level > before ? ` and rises to level ${h.level}` : ''} (${h.deeds} toward the next).`, 'good');
+    for (const m of milestones) say(town, t, `Level ${m} is a milestone: ${h.name} is owed a rise (hero rise <${R.level.milestones.choose.map((x) => x.stat).join('|')}>).`, 'good');
+  }
+
+  /* ------------------------------------------------------------ reading it */
+
+  /** The strip, as the card prints it and as the tracks stand: [{ key, label, now, box }]. */
+  function strip(h) {
+    return [
+      { key: 'H', label: 'health', now: h.health, box: h.box.health },
+      { key: 'S', label: 'strength', now: h.strength, box: h.box.strength },
+      { key: 'B', label: 'burden (kg left)', now: Math.round(burdenLeft(h) * 10) / 10, box: h.box.burden },
+      { key: 'C', label: 'charisma', now: h.charisma, box: h.box.charisma },
+      { key: 'F', label: 'hunger', now: h.hunger, box: R.upkeep.hunger.limit },
+      { key: 'T', label: 'thirst', now: h.thirst, box: R.upkeep.thirst.limit },
+      { key: 'P', label: 'pace', now: h.pace, box: h.box.pace },
+      { key: 'M', label: 'mana', now: h.mana, box: h.box.mana },
+      { key: 'I', label: 'wisdom', now: h.wisdom, box: h.box.wisdom },
+      { key: 'L', label: 'level', now: h.level, box: R.level.to },
+    ];
+  }
+
+  /** Where the hero is, in words. */
+  function whereText(t, i) {
+    const s = t.seats[i], h = s.hero;
+    if (!h) return '';
+    if (h.road) return `on the road to ${placeOf(h.road.to).name}, ${h.road.order.length - h.road.next} hex${h.road.order.length - h.road.next === 1 ? '' : 'es'} to go`;
+    return h.at === s.place ? 'at home' : `at ${placeOf(h.at).name}`;
+  }
+
+  /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
+  const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
+
+  global.Heroes = { deal, act, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem };
+})(typeof window !== 'undefined' ? window : globalThis);

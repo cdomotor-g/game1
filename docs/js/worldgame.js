@@ -25,8 +25,17 @@
      `seats`, people and computer players alike; one kept by the page names its
      player and its `bots`. Either way the moves are the same moves. */
   function seatsOf(g) {
-    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place }));
-    return [{ peopleId: g.people, name: g.name, place: g.place }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place })));
+    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...heroOf(g, x) }));
+    return [{ peopleId: g.people, name: g.name, place: g.place, ...heroOf(g, { character: g.character }) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b) })));
+  }
+
+  /* A game kept with `heroes` deals one to every seat (docs/js/hero.js): the
+     character a seat names, else - for a computer player - the one it is named
+     after, else one dealt from the deck. A game kept before heroes has none. */
+  function heroOf(g, x) {
+    if (!g.heroes) return {};
+    const named = x.character || ((D.raw.characters.characters || []).find((c) => c.name === x.name) || {}).id;
+    return { ...(named ? { character: named } : {}), ...(x.record ? { record: x.record } : {}) };
   }
 
   /** One kept move, played on `table`. A page joined to a server plays each move it is sent through this. */
@@ -39,7 +48,7 @@
   }
 
   function replay(g) {
-    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g) });
+    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g), heroes: !!g.heroes });
     for (const m of g.moves) apply(table, m);
     return table;
   }

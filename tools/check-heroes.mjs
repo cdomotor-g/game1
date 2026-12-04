@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/**
+ * The heroes, checked against what docs/js/hero.js says it plays and the
+ * rules it cites (ADVENTURE.md step 1, GOOD-TO-GREAT 3.1): dealt from the
+ * card, walking a leg on the card's pace, eating at home and going without on
+ * the road, a purse that weighs, a career that counts deeds - and a table set
+ * without heroes playing exactly as it did. Nothing here is a game.
+ *
+ *   node tools/check-heroes.mjs
+ */
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
+shim.window = shim;
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+  new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
+}
+const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G } = shim;
+const R = D.rules;
+
+let failed = 0;
+const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ` - ${extra}` : ''}`); if (!ok) failed++; };
+const seats = (a, b) => [{ peopleId: 'human', name: 'Ada', place: 'vale', ...(a ? { character: a } : {}) }, { peopleId: 'dwarf', name: 'Bo', place: 'harbour', ...(b ? { character: b } : {}) }];
+const fresh = (a = 'corin-vale', b = 'berga-understone', seed = 21) => T.newTable({ seed, heroes: true, seats: seats(a, b) });
+const act = (t, i, a) => T.act(t, i, a).ok;
+const hero = (t, i, a) => act(t, i, { kind: 'hero', ...a });
+const day = (t) => { for (const [i, s] of t.seats.entries()) if (!s.done) act(t, i, { kind: 'pass' }); };
+const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
+
+{ // a table without heroes is the table it always was
+  const a = T.newTable({ seed: 21, seats: seats() }), b = T.newTable({ seed: 21, seats: seats() });
+  check('a table set without heroes has none', !a.heroes && a.seats.every((s) => !s.hero));
+  check('...and its towns start with the purse a town starts with', a.seats.every((s) => s.town.coin === R.currency.startingAmount));
+  check('...and a hero move is refused', !act(a, 0, { kind: 'hero', do: 'shop' }));
+  day(a); day(b);
+  check('...and two of them play alike', JSON.stringify(a.seats.map((s) => s.town.stock)) === JSON.stringify(b.seats.map((s) => s.town.stock)));
+}
+{ // Law 3.2.3.1 - 3.2.5.1: the card is the hero
+  const t = fresh();
+  const h = t.seats[0].hero, c = ch('corin-vale');
+  check('a picked character is the hero', h.id === 'corin-vale' && t.seats[1].hero.id === 'berga-understone');
+  check('every marker is set from the strip', h.health === c.health && h.strength === c.strength && h.charisma === c.start.charisma && h.wisdom === c.start.wisdom && h.pace === c.start.pace && h.level === 0 && h.hunger === 0 && h.thirst === 0);
+  check('what came with the card is in a kit slot', h.kit.length === 1 && h.kit[0].id === 'travelling-cloak' && h.kit[0].wear === H.itemOf('travelling-cloak').wear);
+  check('the card\'s coin box is the town\'s purse (Law 3.2.4.1)', t.seats[0].town.coin === c.startingGold);
+  check('burden counts the kit (Law 14.2.1.2)', Math.abs(H.burdenLeft(h) - (c.start.burden - H.itemOf('travelling-cloak').massKg)) < 1e-9);
+  const d1 = T.newTable({ seed: 5, heroes: true, seats: seats() }), d2 = T.newTable({ seed: 5, heroes: true, seats: seats() });
+  check('dealt heroes are the seed\'s, and two seats never share one', d1.seats[0].hero.id === d2.seats[0].hero.id && d1.seats[0].hero.id !== d1.seats[1].hero.id);
+  const rec = T.newTable({ seed: 5, heroes: true, seats: [{ ...seats('corin-vale')[0], record: { level: 5, deeds: 2, rises: ['health'] } }, seats()[1]] });
+  check('a record sheet sets the level and adds its rises (Law 3.2.5A.1)', rec.seats[0].hero.level === 5 && rec.seats[0].hero.box.health === c.health + 1 && rec.seats[0].hero.health === c.health + 1);
+}
+{ // Law 8.4.1, 8.4.3: a day leg on the card's pace
+  const t = fresh();
+  const h = t.seats[0].hero, route = D.raw.places.routes[0], foot = D.raw.travel.modes.list.find((m) => m.id === 'on-foot');
+  check('a hero sets out with coin from the town, and it weighs', hero(t, 0, { do: 'go', to: 'harbour', coin: 40 }) && h.purse === 40 && t.seats[0].town.coin === ch('corin-vale').startingGold - 40);
+  let left = h.box.pace, n = 0;
+  for (const code of route.ground) { const c = foot.hexCost[code]; if (c > left) break; left -= c; n += 1; if (!left) break; }
+  check('the first leg enters as many hexes as the pace pays for', h.road.next === n, `${h.road.next} vs ${n}`);
+  check('one leg a round', !hero(t, 0, { do: 'walk' }));
+  check('a purse too heavy for the burden is refused', !hero(T.newTable({ seed: 2, heroes: true, seats: seats('mother-keswick') }), 0, { do: 'carry', coin: 1000 }));
+  day(t);
+  check('a hero away does not eat at home (upkeep.food.atHome)', !t.seats[0].town.heroAtHome);
+  check('a hero on the road with no provision goes hungry (Law 8.6.1.1)', h.hunger === R.upkeep.hunger.risePerRound);
+  check('...and thirsty away from water (Law 8.6.1.2)', h.thirst === R.upkeep.thirst.risePerRound);
+  let guard = 0;
+  while (h.road && guard++ < 10) { hero(t, 0, { do: 'walk' }); if (h.road) day(t); }
+  check('the hero reaches the far place', h.at === 'harbour' && !h.road);
+  day(t);
+  check('a settlement is water: thirst back to 0', h.thirst === 0);
+  guard = 0;
+  hero(t, 0, { do: 'go', to: 'vale' });
+  while (h.road && guard++ < 10) { day(t); hero(t, 0, { do: 'walk' }); }
+  const coin = t.seats[0].town.coin;
+  check('home again, the purse goes back into the town', h.at === 'vale' && h.purse === 0 && coin >= ch('corin-vale').startingGold - 40 + 40 - 0);
+  day(t);
+  check('a hero at home eats with the town and hunger is 0 (upkeep.hunger.atHome)', h.hunger === 0 && t.seats[0].town.heroAtHome);
+}
+{ // a meal off a provision card, and a fill
+  const t = fresh();
+  const h = t.seats[0].hero;
+  h.kit.push({ id: 'rations-3-day', wear: 3, uses: 3 });
+  hero(t, 0, { do: 'go', to: 'harbour' });
+  day(t);
+  check('a meal off the card holds hunger where it is', h.hunger === 0 && h.kit.find((k) => k.id === 'rations-3-day').uses === 2);
+  check('a provision is not filled on the road', !hero(t, 0, { do: 'fill' }));
+}
+{ // Law 14.3.1: at 0 health a hero falls and loses what they carry
+  const t = fresh();
+  const h = t.seats[0].hero;
+  hero(t, 0, { do: 'go', to: 'harbour', coin: 10 });
+  h.health = 1; h.hunger = R.upkeep.hunger.limit;
+  day(t);
+  check('a hero bled to nothing falls and is carried to a settlement', h.fallen && !h.road && ['vale', 'harbour'].includes(h.at));
+  check('...losing the purse and the kit', h.purse === 0 && h.kit.length === 0);
+  check('...and does nothing until healed', !hero(t, 0, { do: 'walk' }));
+}
+{ // Law 16.4: fame is deeds, deeds are levels, a milestone is a rise
+  const t = fresh();
+  const h = t.seats[0].hero;
+  t.seats[0].town.fameDeeds = 15; // levels 1..5 cost 1+2+3+4+5 = 15
+  day(t);
+  check('the town\'s fame becomes the hero\'s deeds and levels', h.level === 5 && h.deeds === 0, `level ${h.level}, ${h.deeds} deeds`);
+  check('level 5 is a milestone, and a rise is owed', h.owed.length === 1);
+  check('a rise past the ceiling is refused', !(() => { h.box.health = D.raw.components.board.track.to; return hero(t, 0, { do: 'rise', stat: 'health' }); })());
+  check('a rise is taken onto its box', hero(t, 0, { do: 'rise', stat: 'charisma' }) && h.box.charisma === ch('corin-vale').start.charisma + 1 && !h.owed.length);
+  check('the record sheet carries level, deeds and rises', JSON.stringify(H.record(h)) === JSON.stringify({ id: 'corin-vale', level: 5, deeds: 0, rises: ['charisma'] }));
+}
+{ // Law 9.6: a merchant deals the items deck, base value and a tenth
+  const t = fresh();
+  hero(t, 0, { do: 'shop' });
+  const cards = t.shops.vale.cards, items = D.raw.components.decks.find((d) => d.id === 'items').sourceFilter.classNot;
+  check('a town\'s merchant deals its rank\'s count', cards.length === R.market.merchantStock[D.raw.places.places[0].rank]);
+  check('...from the items deck only', cards.every((id) => !items.includes(H.itemOf(id).class)));
+  const cheap = cards.map(H.itemOf).filter((it) => H.priceOfItem(it) <= t.seats[0].town.coin && it.massKg <= H.burdenLeft(t.seats[0].hero))[0];
+  if (cheap) check('a card bought goes in a kit slot at its price', hero(t, 0, { do: 'buy-item', id: cheap.id }) && t.seats[0].hero.kit.some((k) => k.id === cheap.id) && t.seats[0].town.coin === ch('corin-vale').startingGold - H.priceOfItem(cheap));
+}
+{ // the 3D world's game: a kept game with heroes replays to the same heroes
+  const g = { seed: 8, heroes: true, name: 'You', people: 'human', place: 'vale', character: 'corin-vale', bots: G.botsFor('vale', 1, true), moves: [] };
+  const a = G.replay(g), b = G.replay(g);
+  check('a kept game names its heroes, and replays them', a.seats[0].hero.id === 'corin-vale' && a.seats.map((s) => s.hero.id).join() === b.seats.map((s) => s.hero.id).join());
+  check('a computer player\'s hero is the character it is named after', a.seats.slice(1).every((s) => s.hero.name === s.name));
+  const old = G.replay({ seed: 8, name: 'You', people: 'human', place: 'vale', bots: G.botsFor('vale', 1, true), moves: [] });
+  check('a game kept before heroes replays without them', !old.heroes);
+}
+
+console.log(failed ? `\n${failed} check(s) failed.` : '\nAll hero checks pass.');
+process.exit(failed ? 1 : 0);

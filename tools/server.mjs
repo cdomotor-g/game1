@@ -25,7 +25,7 @@
  * memory. It also serves docs/ so a page can be opened from the same address.
  *
  * The API, all JSON:
- *   POST /api/games                 { seats: [{ name, people, place, who }], seed?, dayMinutes? }
+ *   POST /api/games                 { seats: [{ name, people, place, who, character? }], seed?, dayMinutes?, heroes? }
  *                                   -> { id, codes: [{ seat, code }] }   who is 'person' or 'computer'
  *   POST /api/games/:id/join        { seat, code } -> { token, seat }
  *   GET  /api/games/:id?from=n&wait=ms
@@ -84,10 +84,10 @@ export function makeServer(opts = {}) {
   }
 
   function newGame(body) {
-    const seats = (body.seats || []).map((x) => ({ name: String(x.name || 'Player'), people: x.people || 'human', place: x.place || D.raw.places.places[0].id, who: x.who === 'computer' ? 'computer' : 'person' }));
+    const seats = (body.seats || []).map((x) => ({ name: String(x.name || 'Player'), people: x.people || 'human', place: x.place || D.raw.places.places[0].id, who: x.who === 'computer' ? 'computer' : 'person', ...(x.character ? { character: String(x.character) } : {}) }));
     if (!seats.some((x) => x.who === 'person')) throw new Error('a game needs at least one person');
     const id = code() + code();
-    const setup = { seed: Number(body.seed) || Math.floor(Math.random() * 1e9), dayMinutes: Number(body.dayMinutes) || 0, seats, moves: [] };
+    const setup = { seed: Number(body.seed) || Math.floor(Math.random() * 1e9), dayMinutes: Number(body.dayMinutes) || 0, seats, ...(body.heroes ? { heroes: true } : {}), moves: [] };
     const g = { id, created: new Date().toISOString(), setup, codes: {}, tokens: {}, dayStartedAt: Date.now() };
     seats.forEach((x, i) => { if (x.who === 'person') g.codes[i] = code(); });
     games.set(id, g);

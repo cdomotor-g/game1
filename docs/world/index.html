@@ -35,6 +35,7 @@
   <label>Your name <input id="s-name" value="You" size="12"></label>
   <label>Your people <select id="s-people"></select></label>
   <label>Your place <select id="s-place"></select></label>
+  <label title="Your hero is the character card in your board's recess: your figure, with its own tracks (Law 3.2.3). Dealt from the deck, or picked">Your hero <select id="s-hero"></select></label>
   <label>How long a day lasts <select id="s-day"></select></label>
   <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
@@ -61,6 +62,7 @@
 <script src="../js/tableevents.js"></script>
 <script src="../js/clock.js"></script>
 <script src="../js/table.js"></script>
+<script src="../js/hero.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
 <script src="../js/prices.js"></script>
@@ -79,6 +81,7 @@
 <script src="../js/wildlife.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
+<script src="../js/herocard.js"></script>
 <script>
 (function () {
   'use strict';
@@ -102,6 +105,8 @@
   const glassLeft = () => (game && game.dayMinutes ? Math.max(0, 1 - (Date.now() - dayStart) / (game.dayMinutes * 60000)) : null);
   /* ---- the Trader's Eye sheets (docs/js/priceviews.js): the price board, where it is dearer, a trade planned. They read the table and play through act(). */
   const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide() });
+  /* ---- your hero (docs/js/herocard.js): the character card on screen, its moves sent through act() like any other */
+  const heroCard = HeroCard.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => hide() });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
   /* ---- the journal (docs/js/journal.js, notes read off the Earth boards by docs/js/learn.js): it reads the page and never moves the game */
   const shown = (id) => getComputedStyle($(id)).display !== 'none';
@@ -110,6 +115,8 @@
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
   for (const p of D.raw.places.places) $('s-place').append(new Option(p.name, p.id));
+  $('s-hero').append(new Option('Dealt from the deck', ''));
+  for (const c of D.raw.characters.characters) $('s-hero').append(new Option(`${c.name}, ${c.calling}`, c.id));
   const day = D.raw.clock.dayMinutes;
   for (const [label, v] of [[`${day} minutes (the table's hourglass)`, day], ['15 minutes', 15], ['No hourglass: the day ends when you say', 0]]) $('s-day').append(new Option(label, v));
   const saved = loadSaved();
@@ -121,10 +128,10 @@
   $('s-share').onclick = async () => {
     const base = ($('s-srv').value || '').replace(/\/$/, ''), place = $('s-place').value, out = $('s-links');
     if (!base) { out.textContent = 'Say where the game server is.'; return; }
-    const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person' }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
+    const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(botsFor(place, Number($('s-beside').value), $('s-far').checked).map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
@@ -135,7 +142,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: botsFor($('s-place').value, Number($('s-beside').value), $('s-far').checked), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -143,7 +150,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1'), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1'), ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), moves: [] };
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
 
@@ -326,6 +333,7 @@
     $('b-help').onclick = () => tut.openHelp();
     }
     $('awaybar').style.display = s.away ? 'block' : 'none';
+    heroCard.render();
     const others = t.seats.filter((x, k) => k !== me).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
     const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `${esc(D.name('commodity', id))} ${n}`);
@@ -378,6 +386,7 @@
   /* ---- what is in front of you */
   let open = null;
   function show(what) {
+    heroCard.close();
     open = what;
     tut.note(`open:${what.kind}`); if (what.id) tut.note(`open:${what.kind}:${what.id}`);
     const tw = t.seats[me].town, p = $('panel');
@@ -755,11 +764,12 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else hide(); return; }
+    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open('board'); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
+    if (k === 'y') { heroCard.toggle(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);

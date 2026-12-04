@@ -101,6 +101,12 @@ jobs:
       - name: Check the clock
         run: node tools/check-clock.mjs
 
+      # The heroes (docs/js/hero.js, ADVENTURE.md step 1): a hero dealt from its
+      # card, walking a leg on its pace, eating at home and going without on the
+      # road, a career counting deeds - and a table without heroes unchanged.
+      - name: Check the heroes
+        run: node tools/check-heroes.mjs
+
       # What grows (data/flora.json): woods grow back from the trees left
       # standing and never from bare ground, weeds come up on a town left alone,
       # and every corner of the Earth a town can stand on has plants of its own.

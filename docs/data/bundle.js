@@ -1032,6 +1032,8 @@ window.GAME_DATA = {
       "recordedOn": "data/ledger.json - the price ledger. One column per commodity traded, one row per round, and the price written in three hollow seven-segment figures the player colours in, struck through when it changes and the new one written under it. No board tracks a price any more, and no token walks a band.",
       "$bandNote": "THE BANDS ARE A PRINTED ROW, NOT A LADDER. Every commodity's six prices are worked out from its base value and printed as one row of six figures in the annex - grain is 3 · 4 · 5 · 6 · 8 · 10 - so a price move is a step ALONG THAT ROW. The price you last wrote in the ledger is one of the six; the swing ruler says how many places to step; the figure you land on is the new price. There is nothing to multiply, no band index to remember and no bar to walk, which is what let the price ladder come off the market board without anything replacing it.",
       "playerTradeIsFree": true,
+      "merchantMarkup": 0.1,
+      "$merchantMarkupNote": "The tenth a merchant adds to an item's base value (Law 9.8.1, Shopping: 'at base value plus a tenth'), as a number so the twin reads it rather than carrying it. A price is rounded to the nearest coin, as the board's spread is.",
       "merchantStock": {
         "$comment": "When a player meets a merchant - on the road via a discovery roll, or by visiting a settlement - shuffle the item deck and deal this many cards face up. That is what is for sale this visit, at base value +10%. Bigger places carry deeper stock.",
         "roadside": 2,

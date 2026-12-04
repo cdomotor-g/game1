@@ -910,6 +910,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (ft) freeTownAt(ft);
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
       placeTrader();
+      placeHero();
       standWild();
       for (const f of walkers.values()) {
         const h = spotOf(f.seat, null);
@@ -926,6 +927,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const f of walkers.values()) f.placed = false;
       you.x = 0; you.z = R * 0.25; you.yaw = Math.PI;
       if (trader) { actors.remove(trader.group); trader = null; }
+      if (heroFig) { actors.remove(heroFig.group); heroFig = null; }
       loadGround(at, () => build());
       build();
     }
@@ -965,24 +967,28 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     const plateOfSeat = (i) => {
       const s = t.seats[i];
+      /* a seat's figure is its hero's card when the game has heroes (docs/js/hero.js) */
+      if (s.hero && s.hero.plate) return s.hero.plate;
       const ch = (D.raw.characters.characters || []).find((c) => c.name === s.name) || (D.raw.characters.characters || []).find((c) => c.people === s.peopleId);
       return ch && ch.cardCode ? `character-${ch.cardCode.toLowerCase()}` : null;
     };
-    function figure(i, label) {
-      const g = cutout(look({ kind: 'figure', plateId: plateOfSeat(i), label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
+    function figure(i, label, plateId) {
+      const g = cutout(look({ kind: 'figure', plateId: plateId === undefined ? plateOfSeat(i) : plateId, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
       actors.add(g);
       return g;
     }
 
     /* Your trader: drawn on the road at the fraction of the journey the table says is behind them. */
     let trader = null;
+    /* With heroes the trader is one of the town's workers, so it wears its people's plate rather than the hero's face. */
+    const traderPlate = () => (me().hero ? (art()[`people-${me().peopleId}`] ? `people-${me().peopleId}` : null) : undefined);
     function placeTrader() {
       const tr = town().trader;
       if (!tr || (!home() && tr.at !== at)) { if (trader) { actors.remove(trader.group); trader = null; } return; }
       if (!home()) {
         /* looking round where your trader stands: they wait at the stall */
         const label = `Your trader, at ${placeName(at)}`;
-        if (!trader || trader.label !== label) { if (trader) actors.remove(trader.group); trader = { group: figure(seat, label), label }; trader.group.position.set(stallAt.x - 3, 0, stallAt.z + 3); }
+        if (!trader || trader.label !== label) { if (trader) actors.remove(trader.group); trader = { group: figure(seat, label, traderPlate()), label }; trader.group.position.set(stallAt.x - 3, 0, stallAt.z + 3); }
         trader.to = new THREE.Vector3(stallAt.x - 3, 0, stallAt.z + 3);
         return;
       }
@@ -994,10 +1000,38 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!trader || trader.label !== label) {
         const from = trader ? trader.group.position.clone() : new THREE.Vector3(signAt.x - w.road.width * 0.9, 0, signAt.z);
         if (trader) actors.remove(trader.group);
-        trader = { group: figure(seat, label), label };
+        trader = { group: figure(seat, label, traderPlate()), label };
         trader.group.position.copy(from);
       }
       trader.to = new THREE.Vector3(-w.road.width * 0.25, 0, signAt.z - frac * R * w.trader.roadReach);
+    }
+
+    /* Your hero (docs/js/hero.js): the character's plate, standing by your town hall at home,
+       on the road at the share of the journey walked, or at the far place when you look round it. */
+    let heroFig = null;
+    function placeHero() {
+      const h = me().hero;
+      const want = (() => {
+        if (!h) return null;
+        if (h.road) {
+          if (!home()) return null;
+          const len = Math.max(1, h.road.order.length), out = h.road.from === me().place;
+          const frac = out ? h.road.next / len : 1 - h.road.next / len;
+          return { label: `${h.name}, to ${placeName(h.road.to)}: ${len - h.road.next} hex${len - h.road.next === 1 ? '' : 'es'}`, x: w.road.width * 0.25, z: signAt.z - frac * R * w.trader.roadReach };
+        }
+        /* at home: in the open ground where you first stand, a step from the town's buildings */
+        if (h.at === me().place && home()) return { label: `${h.name}, your hero`, x: 2.2, z: R * 0.15 };
+        if (h.at === at && !home()) return { label: `${h.name}, your hero`, x: stallAt.x + 3, z: stallAt.z + 3 };
+        return null;
+      })();
+      if (!want) { if (heroFig) { actors.remove(heroFig.group); heroFig = null; } return; }
+      if (!heroFig || heroFig.label !== want.label) {
+        const from = heroFig ? heroFig.group.position.clone() : new THREE.Vector3(want.x, 0, want.z);
+        if (heroFig) actors.remove(heroFig.group);
+        heroFig = { group: figure(seat, want.label, h.plate), label: want.label, hero: true };
+        heroFig.group.position.copy(from);
+      }
+      heroFig.to = new THREE.Vector3(want.x, 0, want.z);
     }
 
     /* Computer players: a figure each, walking to where their next move is made. */
@@ -1023,9 +1057,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function stepActors(dt) {
       const movers = [...walkers.values()];
       if (trader) movers.push(trader);
+      if (heroFig) movers.push(heroFig);
       for (const f of movers) {
         if (!f.to) continue;
-        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f === trader ? 3 : 1);
+        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f === trader || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
         p.y = H(p.x, p.z);
         /* a cut-out turns to face the way it walks, and when it stops, faces you */
@@ -1230,7 +1265,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     global.requestAnimationFrame(frame);
 
-    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground,
+    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null),
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
       plants: () => { let n = 0; stage.traverse((o) => { if (o.isInstancedMesh) n += o.count; }); return n; },

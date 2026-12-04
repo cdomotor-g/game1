@@ -1,0 +1,155 @@
+/*
+ * game1 hero card - your hero on the 3D page (GOOD-TO-GREAT 3.1, ADVENTURE.md step 2).
+ *
+ * The character card is your figure: its drawn plate, its name and calling, and
+ * the strip of tracks the player board keeps - H S B C F T P M I L - standing as
+ * they stand now against the box the card prints. Pressing it (or Y) opens the
+ * hero's sheet: where they are, their kit and purse, and the moves a hero has.
+ * Every move is a Table move (`{ kind: 'hero', do }`, docs/js/hero.js) sent
+ * through the page's own act(), so the table says yes or no and nothing here
+ * is a rule. The track letters are the player board's own (playerboard.json),
+ * so the card and the printed board cannot disagree about what H means.
+ *
+ * The card dresses as the stockpile box does in each look (class "stock"), and
+ * its sheet as the page's panel (class "panel"), so docs/world/looks.css needs
+ * nothing new; the few lines it does need are written here.
+ */
+(function (global) {
+  'use strict';
+
+  const STYLE = `
+  #herocard.stock { left: auto; bottom: auto; right: 12px; top: 12px; width: 312px; padding: 10px 12px; cursor: pointer; display: none; }
+  #herocard .hc-top { display: flex; gap: 10px; align-items: center; }
+  #herocard .hc-face, #herosheet .hc-face { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
+  #herocard .hc-name { font-weight: 700; font-size: 15px; line-height: 1.15; }
+  #herocard .hc-where { font-size: 12px; opacity: .85; }
+  #herocard .hc-strip, #herosheet .hc-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px 6px; margin-top: 8px; }
+  .hc-chip { display: flex; align-items: baseline; gap: 3px; font-size: 12px; white-space: nowrap; }
+  .hc-chip i { font: 600 11px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .06em; opacity: .75; }
+  .hc-chip b { font-weight: 700; }
+  .hc-chip small { opacity: .6; }
+  .hc-chip.low b { color: #c0472c; }
+  .hc-chip.high b { color: #c0472c; }
+  #herocard .hc-note { font-size: 11px; margin-top: 4px; }
+  #herosheet .hc-top { display: flex; gap: 12px; align-items: center; margin: 0 34px 6px 0; }
+  #herosheet .hc-face { width: 92px; height: 92px; }
+  #herosheet .hc-strip { grid-template-columns: repeat(2, 1fr); }
+  #herosheet .hc-chip { font-size: 13px; }
+  #herosheet .hc-chip span { opacity: .75; }
+  #herosheet ul { margin: 4px 0; padding-left: 18px; }
+  @media (max-width: 760px) {
+    #herocard.stock { width: auto; top: auto; bottom: 214px; right: 12px; }
+    #herocard .hc-strip, #herocard .hc-note { display: none; }
+    #herocard .hc-face { width: 44px; height: 44px; }
+  }`;
+
+  function mount(D, ctx) {
+    const R = D.rules, H = global.Heroes, F = global.Framing;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const money = (n) => `${n}${R.currency.symbol}`;
+    const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || {}).name || id;
+    const doc = global.document;
+    const css = doc.createElement('style'); css.textContent = STYLE; doc.head.appendChild(css);
+    const card = doc.createElement('div'); card.id = 'herocard'; card.className = 'stock'; card.setAttribute('role', 'button');
+    card.title = 'Your hero: the character card is your figure. Press for their sheet (Y)';
+    doc.body.appendChild(card);
+    const sheet = doc.createElement('div'); sheet.id = 'herosheet'; sheet.className = 'panel'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Your hero');
+    doc.body.appendChild(sheet);
+    let isOpen = false, merchant = false, last = '';
+
+    /* What each track letter means, read off the player board's own tracks where it has one. */
+    const trackName = (key, fallback) => { const tr = (D.raw.playerboard.tracks || []).find((x) => x.letter === key); return tr ? tr.name : fallback; };
+
+    const t = () => ctx.table();
+    const seat = () => t() && t().seats[ctx.me()];
+    const hero = () => (t() && t().heroes && seat() ? seat().hero : null);
+
+    /** The portrait: the plate's JPEG copy, cropped round the face the way the card window crops it. */
+    function face(h) {
+      const p = ((D.raw.art && D.raw.art.renders) || {})[h.plate];
+      if (!p || !F) return `background-image:url(../book/art/${h.plate}-s.jpg)`;
+      const box = F.crop({ width: p.width, height: p.height }, p.subject || F.WHOLE_PLATE, 1, D.raw.art.pad || 0, p.focal, p.focalTarget || D.raw.art.focalTarget);
+      const pos = (o, w) => (w >= 1 ? 50 : (o / (1 - w)) * 100);
+      return `background-image:url(../book/art/${h.plate}-s.jpg);background-size:${100 / box.w}% ${100 / box.h}%;background-position:${pos(box.x, box.w).toFixed(1)}% ${pos(box.y, box.h).toFixed(1)}%`;
+    }
+
+    function chip(x, long) {
+      const climbing = x.key === 'F' || x.key === 'T';
+      const low = !climbing && x.key !== 'L' && x.key !== 'M' && x.key !== 'B' && x.now < x.box;
+      const high = climbing && x.now >= x.box / 2;
+      const title = `${trackName(x.key, x.label)}: ${x.now}${climbing ? ` (bleeds at ${x.box})` : x.key === 'L' ? ` of ${x.box}` : ` of ${x.box} on the card`}`;
+      return `<span class="hc-chip${low ? ' low' : ''}${high ? ' high' : ''}" title="${esc(title)}"><i>${x.key}</i><b>${x.now}</b>${climbing || x.key === 'L' ? '' : `<small>/${x.box}</small>`}${long ? ` <span>${esc(x.label)}</span>` : ''}</span>`;
+    }
+
+    function render() {
+      const h = hero();
+      if (!h) { card.style.display = 'none'; if (isOpen) close(); return; }
+      card.style.display = isOpen ? 'none' : 'block';
+      const where = H.whereText(t(), ctx.me());
+      const html = `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div><div class="hc-name">${esc(h.name)}</div><div class="hc-where">${esc(h.calling)} · ${esc(where)}${h.fallen ? ' · <b>down</b>' : ''}${h.drunk ? ' · drunk' : ''}</div></div></div>` +
+        `<div class="hc-strip">${H.strip(h).map((x) => chip(x)).join('')}</div>` +
+        (h.owed.length ? '<div class="hc-note"><b>A rise is owed:</b> open the sheet to take it.</div>' : '');
+      if (html !== last) { card.innerHTML = html; last = html; }
+      if (isOpen) draw();
+    }
+
+    function close() { isOpen = false; merchant = false; sheet.style.display = 'none'; if (hero()) card.style.display = 'block'; }
+    function open() { if (!hero()) return; if (ctx.onOpen) ctx.onOpen(); isOpen = true; draw(); sheet.style.display = 'block'; card.style.display = 'none'; }
+    function toggle() { if (isOpen) close(); else open(); }
+    card.onclick = toggle;
+
+    function act(a) { const ok = ctx.act({ kind: 'hero', ...a }); render(); return ok; }
+
+    function draw() {
+      const h = hero(), tb = t(), i = ctx.me();
+      if (!h) return close();
+      const home = H.home(tb, i), road = h.road, here = road ? null : h.at, today = h.walked === tb.round;
+      const places = D.raw.places.places.filter((p) => p.id !== here && D.raw.places.routes.some((r) => r.between.includes(p.id) && r.between.includes(here)));
+      const shop = (tb.shops || {})[here];
+      const carry = H.burdenLeft(h);
+      let html = `<button class="close" id="hc-close" title="Close (Esc)" aria-label="Close">${global.Looks ? global.Looks.icon('close') : '×'}</button><div class="pbody">` +
+        `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div><h2 style="margin:0">${esc(h.name)}</h2><div>${esc(h.calling)}, ${esc((D.peoples.find((p) => p.id === h.people) || {}).name || h.people)} · <span class="key">${esc(h.cardCode)}</span></div><div class="key">${esc(H.whereText(tb, i))}${h.fallen ? ' · down: lies where they were carried until healed to half their health (Law 14.3.1)' : ''}</div></div></div>` +
+        `<h3>The tracks</h3><div class="hc-strip">${H.strip(h).map((x) => chip(x, true)).join('')}</div>` +
+        `<p class="key">Hunger climbs ${R.upkeep.hunger.risePerRound} a round off your own town unless a meal is eaten; thirst climbs where there is no water. At ${R.upkeep.hunger.limit} either one costs health every round (Law 8.6.1.5, 8.6.1.8).</p>` +
+        `<h3>Traits</h3><ul>${h.traits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="key">The traits are printed on the card; the online game does not apply them yet (R-110).</p>` +
+        `<h3>Kit <span class="key">${h.kit.length} of ${H.kitSlots()} slots · ${Math.round(H.carried(h) * 10) / 10} kg carried, ${Math.round(carry * 10) / 10} kg more</span></h3>` +
+        (h.kit.length ? h.kit.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}${k.uses !== null ? ` · ${k.uses} of ${it.uses} left` : ''}</span></span><button data-hdrop="${esc(k.id)}" title="Put it down${home ? '' : ' and leave it where it lies'}">Put down</button></div>`; }).join('') : '<p class="key">Nothing in the kit slots.</p>') +
+        `<p>Purse: <b>${money(h.purse)}</b>${Object.keys(h.pack).length ? ` · pack: ${Object.entries(h.pack).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ')}` : ''}${home ? ' <span class="key">(at home the town\'s coin is the purse)</span>' : ''}</p>`;
+
+      /* moving: one day leg a round on the card's pace (Law 8.4) */
+      html += '<h3>The road</h3>';
+      if (h.fallen) html += '<p class="key">A hero who is down does not walk.</p>';
+      else if (road) {
+        html += `<p>On the road to <b>${esc(placeName(road.to))}</b>: ${road.order.length - road.next} hex${road.order.length - road.next === 1 ? '' : 'es'} to go. ${today ? 'Today\'s leg is walked.' : `A leg is ${h.box.pace} pace.`}</p>` +
+          `<p><button class="go" data-hdo="walk" ${today || h.drunk ? 'disabled' : ''}>Walk today's leg</button> <button data-hdo="back" ${today ? 'disabled' : ''}>Turn back</button></p>`;
+      } else if (places.length) {
+        html += places.map((p) => `<div class="row"><span>Set out for <b>${esc(p.name)}</b>${home ? ` carrying <input type="number" min="0" max="${tb.seats[i].town.coin}" value="0" data-hcoin="${esc(p.id)}">${esc(R.currency.symbol)}` : ''}</span><button class="go" data-hgo="${esc(p.id)}" ${today || h.drunk ? 'disabled' : ''}>Set out</button></div>`).join('') +
+          `<p class="key">Setting out walks today's leg at once. A coin weighs ${1000 / R.carrying.coin.perKg} g (Law 14.2.1.2); what is carried comes home with the hero.</p>`;
+      }
+      /* where the hero stands: the merchant, the inn, meals, care */
+      if (here && !h.fallen) {
+        html += `<h3>At ${esc(placeName(here))}</h3>`;
+        html += `<p><button data-hdo="shop" ${merchant && shop && shop.round === tb.round ? 'disabled' : ''}>See the merchant</button> <button data-hdo="fill" title="Meals onto a provision card: ${money(R.upkeep.food.refill.coinPerMeal)} each at an inn or market, or food from the town's stock at home">Fill rations</button> <button data-hdo="drink" ${H.innAt(tb, here) ? '' : 'disabled'} title="${H.innAt(tb, here) ? `A cup at the inn, ${money(R.drink.coinPerCup)}: charisma up, wisdom down, until you sleep` : 'There is no inn here'}">A cup at the inn</button> <button data-hdo="rest" ${h.health < h.box.health ? '' : 'disabled'} title="A day under medical aid, where there is any">Rest</button></p>`;
+        if (merchant && shop && shop.round === tb.round) {
+          html += shop.cards.length ? shop.cards.map((id) => { const it = H.itemOf(id), p = H.priceOfItem(it); return `<div class="row"><span>${esc(it.name)} <span class="key">${it.class} · ${it.massKg} kg · ${(it.effects || [])[0] ? esc(it.effects[0]) : ''}</span></span><button data-hbuy="${esc(id)}">${money(p)}</button></div>`; }).join('') : '<p class="key">The merchant has sold out today.</p>';
+        }
+      }
+      /* the career (Law 16) */
+      const next = (h.level + 1) * R.level.perLevel;
+      html += `<h3>Career</h3><p>Level <b>${h.level}</b>; ${h.deeds} of ${next} deeds toward level ${h.level + 1}. Every ${R.level.milestones.every}th level is a rise that this hero keeps in every game after.</p>`;
+      if (h.owed.length) html += `<p><b>A rise is owed</b> (level ${h.owed[0]}):</p><p>${R.level.milestones.choose.map((r) => `<button data-hrise="${r.stat}">${r.stat} +${r.by}</button>`).join(' ')}</p>`;
+      html += '</div>';
+      sheet.innerHTML = html;
+      sheet.querySelector('#hc-close').onclick = close;
+      for (const b of sheet.querySelectorAll('[data-hdo]')) b.onclick = () => { if (b.dataset.hdo === 'shop') merchant = true; act({ do: b.dataset.hdo }); };
+      for (const b of sheet.querySelectorAll('[data-hgo]')) b.onclick = () => { const c = sheet.querySelector(`[data-hcoin="${b.dataset.hgo}"]`); act({ do: 'go', to: b.dataset.hgo, coin: c ? Number(c.value) || 0 : 0 }); };
+      for (const b of sheet.querySelectorAll('[data-hbuy]')) b.onclick = () => act({ do: 'buy-item', id: b.dataset.hbuy });
+      for (const b of sheet.querySelectorAll('[data-hdrop]')) b.onclick = () => act({ do: 'drop', id: b.dataset.hdrop });
+      for (const b of sheet.querySelectorAll('[data-hrise]')) b.onclick = () => act({ do: 'rise', stat: b.dataset.hrise });
+    }
+
+    return { render, open, close, toggle, isOpen: () => isOpen, el: card };
+  }
+
+  global.HeroCard = { mount };
+})(typeof window !== 'undefined' ? window : globalThis);

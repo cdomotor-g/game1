@@ -26,6 +26,8 @@ proposal P-20 would: everybody at once, first come first served at the board.
 against the round it was made in. The full list of moves is at the top of
 `tools/play.mjs`.
 
+**Heroes.** `--heroes` deals every seat a hero from the character deck (`--chars corin-vale,berga-understone` picks them instead), and `1 hero go harbour 20`, `1 hero walk`, `1 hero shop`, `1 hero buy-item torch`, `1 hero fill`, `1 hero drink` and the rest play them (docs/js/hero.js; ADVENTURE.md step 1). `hero` shows every hero's card, tracks, kit and record sheet. A game made without `--heroes` has none and plays as it always did. Game 13 (`2026-12-04-game-13.json`) is the first played with them: ten rounds, two towns that only forage, and two heroes walking the road; it found R-110 to R-115.
+
 ## A game played in the 3D world
 
 The 3D page (`docs/world/`) keeps a game the same way, as its seed and its

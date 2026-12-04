@@ -120,6 +120,9 @@
       t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false });
     });
 
+    /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
+    t.heroes = !!o.heroes;
+    if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
     newWild(t);
     /* A place nobody claims is a free town (data/ports.json start.buildingsByRank). */
     t.free = {};
@@ -330,6 +333,7 @@
     t.round += 1;
     for (const s of t.seats) { E.openRound(s.town); s.done = false; s.live = false; s.seen = false; }
     wildDawn(t);
+    if (t.heroes) global.Heroes.dawn(t);
     t.phase = 'events';
     /* Before any card: a monster a refusal sent comes, and soldiers go out to a lair by their place. */
     TE.dawn(t);
@@ -520,6 +524,8 @@
    *   accept {offer} / decline {offer}
    *   hunt {animal, lost}  hunt one named animal by hand (the 3D world): Hunt Game
    *                       aimed at it, or, `lost`, its hours spent and nothing home (P-40)
+   *   hero {do, ...}      the seat's hero (docs/js/hero.js): go, walk, back, carry, leave, shop,
+   *                       buy-item, drop, buy, sell, fill, drink, rest, rise
    *   pass                done for this round
    */
   function act(t, i, action) {
@@ -548,6 +554,7 @@
     switch (action.kind) {
       case 'job': ok = E.runJob(town, action.id, action.wood !== undefined ? { wood: action.wood, slot: action.slot } : undefined); break;
       case 'hunt': ok = hunt(t, i, action); break;
+      case 'hero': ok = t.heroes ? global.Heroes.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set without heroes.'); break;
       case 'found': ok = E.foundSite(town, action.id); break;
       case 'work': ok = E.workSite(town, Number(action.site), Number(action.hours) || 1); break;
       case 'buy': case 'sell':
@@ -985,7 +992,9 @@
     for (const s of awake) E.productionTick(s.town);
     for (const s of awake) settleTollDebts(t, s);
     for (const s of awake) soldiersNight(t, s);
+    if (t.heroes) global.Heroes.beforeFeeding(t);
     for (const s of awake) E.feedingPhase(s.town);
+    if (t.heroes) global.Heroes.night(t, (seat, kind, text) => gap(t, seat, kind, text));
     for (const place of Object.keys(t.markets)) {
       const roller = { market: t.markets[place], rng: t.rng, stock: {}, log: [], round: t.round };
       E.rollMarket(roller);

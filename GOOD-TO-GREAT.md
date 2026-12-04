@@ -64,7 +64,7 @@ Every stream pulls before it pushes (`git pull --rebase origin main`), puts a ne
 | **Together** | [5.1](#51-put-the-server-online), [5.2](#52-slow-games-with-nudges), [5.3](#53-a-lobby), [11.3](#113-error-reports), [9.2](#92-accounts-and-saves-kept-online), [11.2](#112-anonymous-counts), [5.5](#55-talk-safely) | Now (5.1 is roadmap step 7) | Your Cloudflare sign-in to put the server online (5.1); your say on how people sign in (9.2). |
 | **Come Back** | [4.2](#42-share-a-game-as-a-link), [4.3](#43-a-proper-ending-and-a-chronicle), [4.1](#41-a-daily-game-with-a-leaderboard), [11.4](#114-feed-online-games-into-the-review), [4.6](#46-seasons-and-special-weeks) | Now (the parts that live in the browser); the shared leaderboard after 5.1 | 5.1 for anything kept on the server. |
 | **Trader's Eye** | [6.1](#61-a-price-board-you-can-read), [6.2](#62-where-is-it-dearer-a-price-map), [6.3](#63-a-route-planner), [5.4](#54-trade-between-players), [5.6](#56-computer-players-with-character) | Now | Nothing for the views; 5.4 is engine work and is played in text first. |
-| **Adventure** | [3.1](#31-your-hero-walks-the-world), [3.3](#33-unknown-ground-fills-in-as-you-walk), [3.2](#32-sail-the-atlas), [3.4](#34-monsters-and-battle-as-a-short-scene), [3.5](#35-the-odyssey-as-a-story-mode), [4.4](#44-deeds-worth-chasing), [4.5](#45-something-that-carries-between-games) | Now, but its first run writes its own roadmap and plays heroes in text | Your say on each rule it proposes. |
+| **Adventure** ([ADVENTURE.md](ADVENTURE.md)) | [3.1](#31-your-hero-walks-the-world) ✓, [3.3](#33-unknown-ground-fills-in-as-you-walk), [3.2](#32-sail-the-atlas), [3.4](#34-monsters-and-battle-as-a-short-scene), [3.5](#35-the-odyssey-as-a-story-mode), [4.4](#44-deeds-worth-chasing), [4.5](#45-something-that-carries-between-games) | Now: its own roadmap is [ADVENTURE.md](ADVENTURE.md), and 3.1 is done | Your say on each rule it proposes (P-46 to P-50 now). |
 | **Real Earth** | [8.2](#82-learn-as-you-go), [8.1](#81-play-where-you-live), [8.3](#83-real-seasons-by-latitude) | Now (8.2 first) | A person running `tools/earth/ground.py` for each new place (it needs the network). |
 | **Reach** | [9.1](#91-phones-and-tablets), [9.3](#93-accessibility), [9.5](#95-other-languages) | After Front Door's quick wins land (it checks what they made) | Front Door's first run. |
 | **Table Helper** | [10.1](#101-a-table-helper), [10.2](#102-print-your-town), [10.3](#103-a-scan-code-on-each-printed-card) | Now | Your say on where a scan code goes on a card (10.3). |
@@ -296,7 +296,7 @@ The part no other game has: heroes, voyages on real winds, discovery, monsters a
 
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
-| [3.1](#31-your-hero-walks-the-world) | Your hero walks the world | ★★★★☆ | M–L | Adventure | open | [#57](https://github.com/cdomotor-g/game1/issues/57) |
+| [3.1](#31-your-hero-walks-the-world) | Your hero walks the world | ★★★★☆ | M–L | Adventure | done | [#57](https://github.com/cdomotor-g/game1/issues/57) |
 | [3.2](#32-sail-the-atlas) | Sail the Atlas | ★★★★★ | XL | Adventure | open | [#58](https://github.com/cdomotor-g/game1/issues/58) |
 | [3.3](#33-unknown-ground-fills-in-as-you-walk) | Unknown ground fills in as you walk | ★★★★☆ | L | Adventure | open | [#59](https://github.com/cdomotor-g/game1/issues/59) |
 | [3.4](#34-monsters-and-battle-as-a-short-scene) | Monsters, and battle as a short scene | ★★★☆☆ | L | Adventure | open | [#60](https://github.com/cdomotor-g/game1/issues/60) |
@@ -317,6 +317,8 @@ Impact ★★★★☆ · size M–L (one to several sessions, 2–6% of a week)
 - The hero eats at home, as the rules already say (`upkeep.food.atHome`).
 
 **Starts after:** The stream's own roadmap (its first run).
+
+**Done** (2026-12-04, Adventure steps 1 and 2 in [ADVENTURE.md](ADVENTURE.md)). The table keeps a hero for every seat ([docs/js/hero.js](docs/js/hero.js)), played in text first (`tools/play.mjs --heroes`, game 13) and checked in CI ([tools/check-heroes.mjs](tools/check-heroes.mjs)); the hero eats at home with the town and goes without on the road. On the 3D page your figure is your character's plate, in town or on the road, and the hero card shows the strip of tracks and opens the hero's sheet (Y). What the rules left unsaid is R-110 to R-115, with P-46 to P-50 for your say.
 
 ### 3.2 Sail the Atlas
 
