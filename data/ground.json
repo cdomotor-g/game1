@@ -1,0 +1,85 @@
+{
+  "$comment": "The ground of the 3D world: where its height and its look come from. A place in the 3D world stands on the real Earth - data/places.json `earth`, or a harbour on a region board - and the hills under it are the real hills there, sampled once by tools/earth/ground.py (the only part that needs the network, like fetch-earth) into data/earth/ground/<site>.samples.json. Everything after that is a rule in this file: tools/build-ground.mjs and the 3D page both run docs/js/ground.js over the samples, so a rule changed here changes every place at once and no cell is ever typed. Satellite imagery is far too coarse to show, so it is never shown: it is READ, cell by cell, into one of a closed list of covers, and the page paints the ground from the covers at whatever resolution it wants. Anything the imagery shows that people built is taken out and grown over from the land around it - the world is undeveloped until the players develop it.",
+  "version": "0.1.0",
+  "sources": {
+    "elevation": {
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+      "zoom": 13,
+      "encoding": "terrarium",
+      "credit": "Terrain tiles (Mapzen, hosted on AWS Open Data): SRTM, GMTED, ETOPO1 and others, public domain or open licences.",
+      "$note": "Terrarium packs a height into a pixel as (R*256 + G + B/256) - 32768 metres. The sea floor is in it too, which is how the sea is found: anything below sea level that the imagery agrees is water."
+    },
+    "imagery": {
+      "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",
+      "zoom": 14,
+      "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0.",
+      "$note": "The 2016 mosaic, because it is the one under CC BY. The later years are non-commercial only. About 8 metres a pixel at these latitudes, read down to the cover grid below."
+    }
+  },
+  "extent": {
+    "realRadiusKm": 3.6,
+    "heightCells": 161,
+    "coverCells": 256,
+    "$note": "A square of real ground twice realRadiusKm on a side, centred on the place, sampled into a heightCells x heightCells grid of heights and a coverCells x coverCells grid of imagery. Heights are kept in half metres."
+  },
+  "stage": {
+    "realMetresPerStageMetre": 12,
+    "verticalExaggeration": 1.6,
+    "seaLevel": 0,
+    "plotRadius": 1.15,
+    "plotBlend": 0.55,
+    "plotMinAboveSea": 0.6,
+    "plotCover": "meadow",
+    "$note": "How real ground becomes the stage. The stage hex is data/components.json world.hexRadius metres and stands for a town's ground, not for 42 real metres, so the land is shrunk twelve times and its heights by the same over verticalExaggeration - enough that a hill reads as a hill from inside the town. A town LEVELS its plot: inside plotRadius hex radii of a town's middle the ground is the height at the middle, blending back into the real slope over plotBlend radii, and never lower than plotMinAboveSea above the water; and it CLEARS it - wood, scrub and rock inside the plot are painted as plotCover, the ground a town stands on. The stage is turned so the road leaves towards the real place at the other end of its route."
+  },
+  "covers": [
+    { "id": "water", "name": "Water", "terrain": "shallow-water", "tone": 0, "grain": 0, "mark": "none" },
+    { "id": "marsh", "name": "Marsh", "terrain": "marsh", "tone": 0.05, "grain": 0.35, "mark": "reeds" },
+    { "id": "sand", "name": "Sand and shingle", "terrain": "desert", "tone": 0.08, "grain": 0.25, "mark": "ripples" },
+    { "id": "meadow", "name": "Meadow", "terrain": "grassland", "tone": 0, "grain": 0.3, "mark": "tufts" },
+    { "id": "dry-grass", "name": "Dry grass", "terrain": "grassland", "tone": 0.28, "toward": "desert", "grain": 0.3, "mark": "tufts" },
+    { "id": "scrub", "name": "Scrub", "terrain": "hills", "tone": -0.1, "toward": "forest", "grain": 0.45, "mark": "bushes" },
+    { "id": "forest", "name": "Forest", "terrain": "forest", "tone": 0, "grain": 0.55, "mark": "canopy" },
+    { "id": "rock", "name": "Bare rock", "terrain": "mountain", "tone": 0.12, "toward": "hills", "grain": 0.4, "mark": "strata" },
+    { "id": "snow", "name": "Snow", "terrain": "tundra", "tone": 0.35, "grain": 0.1, "mark": "none" },
+    { "id": "built", "name": "Built over", "developed": true, "$note": "Towns, roads, quarries, glasshouses: anything people made. Never painted - every built cell is grown over by the nearest natural cover (clearing below)." }
+  ],
+  "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js.",
+  "classify": {
+    "$comment": "Read top to bottom; the first rule that holds names the cover. Brightness is (r+g+b)/3, green is g minus the larger of r and b, warm is r minus b, cool is b minus r, blue is b minus the larger of r and g, grey is the spread between the largest and smallest channel, slope is in degrees off the real heights, height in real metres, texture the standard deviation of brightness over a 3 x 3 cell neighbourhood.",
+    "rules": [
+      { "cover": "water", "when": { "heightBelow": 0.5, "brightnessBelow": 95 } },
+      { "cover": "water", "when": { "blueOver": 6, "brightnessBelow": 80, "slopeBelow": 3 } },
+      { "cover": "water", "when": { "coolOver": 18, "brightnessBelow": 90, "slopeBelow": 1.5 } },
+      { "cover": "snow", "when": { "brightnessOver": 200, "greyBelow": 25, "heightOver": 1400 } },
+      { "cover": "built", "when": { "greyBelow": 22, "brightnessOver": 105, "brightnessBelow": 215, "slopeBelow": 9, "textureOver": 13 } },
+      { "cover": "built", "when": { "greyBelow": 14, "brightnessOver": 150, "slopeBelow": 6 } },
+      { "cover": "built", "when": { "greenBelow": -14, "brightnessOver": 118, "textureOver": 11, "slopeBelow": 9 } },
+      { "cover": "built", "when": { "greenBelow": -18, "warmOver": 30, "textureOver": 15, "slopeBelow": 9 } },
+      { "cover": "marsh", "when": { "heightBelow": 4, "slopeBelow": 2, "greenOver": -4, "brightnessBelow": 110 } },
+      { "cover": "sand", "when": { "brightnessOver": 165, "warmOver": 25, "heightBelow": 25, "slopeBelow": 6 } },
+      { "cover": "rock", "when": { "slopeOver": 28 } },
+      { "cover": "rock", "when": { "brightnessOver": 150, "greenBelow": -10, "slopeOver": 12 } },
+      { "cover": "forest", "when": { "brightnessBelow": 72, "greenOver": -6 } },
+      { "cover": "scrub", "when": { "brightnessBelow": 105, "greenOver": -16 } },
+      { "cover": "meadow", "when": { "greenOver": 2 } },
+      { "cover": "dry-grass", "when": { "brightnessBelow": 175 } },
+      { "cover": "rock", "when": {} }
+    ]
+  },
+  "clearing": {
+    "majority": 2,
+    "jitter": 0.6,
+    "fallback": "board",
+    "$note": "How the built-over is taken out. First a 3 x 3 majority pass (majority: passes) wipes the one-cell lines roads and walls leave. Then every developed cell takes the cover of the NEAREST undeveloped cell that is not water, distance wobbled by `jitter` cells of noise so the grown-over edge is ragged like a real one. A place with no natural cell at all (the middle of a great city) takes the cover its own board hex says - `board` - read off the region board's terrain through `boardCover` below."
+  },
+  "boardCover": { "G": "meadow", "F": "forest", "H": "scrub", "M": "rock", "B": "marsh", "T": "snow", "D": "sand", "R": "meadow", "L": "water", "S": "water", "O": "water" },
+  "paint": {
+    "texelsPerStageMetre": 2.5,
+    "maxSize": 2048,
+    "edgeWarp": 1.4,
+    "poolEdge": 0.1,
+    "paper": 0.06,
+    "$note": "How the page paints the covers. The texture is as many texels as the ground is stage metres times texelsPerStageMetre, up to maxSize a side. Cell edges are warped by edgeWarp cells of noise so nothing reads as a pixel; a cover's edge darkens by poolEdge, the way a watercolour wash pools where it stops; and the whole ground takes `paper` of the tallow page's grain."
+  }
+}

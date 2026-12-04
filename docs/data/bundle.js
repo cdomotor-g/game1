@@ -243,6 +243,13 @@ window.GAME_DATA = {
         "summary": "Where a town can stand and the routes between places, as ground a traveller crosses. A place is a market; a journey's length is worked out from the ground and the mode's pace, never written here."
       },
       {
+        "key": "ground",
+        "file": "ground.json",
+        "collection": "covers",
+        "idField": "id",
+        "summary": "The 3D world's ground: where its real heights and satellite imagery come from, how the imagery is read into covers, how what people built is cleared away, and how the covers are painted."
+      },
+      {
         "key": "clock",
         "file": "clock.json",
         "collection": null,
@@ -3175,7 +3182,25 @@ window.GAME_DATA = {
           "marsh",
           "tundra"
         ],
-        "notes": "The cheapest way to add a worker, and the first thing every player builds."
+        "notes": "The cheapest way to add a worker, and the first thing every player builds.",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                5,
+                4
+              ],
+              "mat": "timber",
+              "roof": "gable",
+              "windows": 1
+            }
+          ]
+        }
       },
       {
         "id": "timber-house",
@@ -3206,7 +3231,40 @@ window.GAME_DATA = {
           "forest",
           "hills",
           "tundra"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -0.28
+              ],
+              "size": [
+                9.34,
+                4.25
+              ],
+              "storeys": 2,
+              "mat": "timber",
+              "roofMat": "thatch",
+              "doorAt": -2.42
+            },
+            {
+              "part": "box",
+              "at": [
+                3.5,
+                -1.2
+              ],
+              "size": [
+                0.8,
+                3,
+                0.8
+              ],
+              "y": 6.4,
+              "mat": "brick"
+            }
+          ]
+        }
       },
       {
         "id": "brick-house",
@@ -3241,7 +3299,54 @@ window.GAME_DATA = {
           "hills",
           "tundra",
           "desert"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                9.38,
+                3.97
+              ],
+              "storeys": 2,
+              "mat": "brick",
+              "roofMat": "slate",
+              "doors": 2
+            },
+            {
+              "part": "box",
+              "at": [
+                -4,
+                -1
+              ],
+              "size": [
+                0.9,
+                3,
+                0.9
+              ],
+              "y": 6.5,
+              "mat": "brick"
+            },
+            {
+              "part": "box",
+              "at": [
+                4,
+                -1
+              ],
+              "size": [
+                0.9,
+                3,
+                0.9
+              ],
+              "y": 6.5,
+              "mat": "brick"
+            }
+          ]
+        }
       },
       {
         "id": "manor",
@@ -3279,7 +3384,84 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
-        "victoryPoints": 5000
+        "victoryPoints": 5000,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1.9,
+                -2.47
+              ],
+              "size": [
+                9.34,
+                5.1
+              ],
+              "storeys": 2,
+              "mat": "stone",
+              "roof": "hip",
+              "roofMat": "tile",
+              "doors": 1,
+              "doorAt": -2.42
+            },
+            {
+              "part": "hall",
+              "at": [
+                3.42,
+                1.14
+              ],
+              "size": [
+                4.08,
+                4.9
+              ],
+              "storeys": 1,
+              "mat": "stone",
+              "roofMat": "tile",
+              "turn": 90,
+              "doors": 0
+            },
+            {
+              "part": "tower",
+              "at": [
+                -5.32,
+                -0.85
+              ],
+              "size": [
+                2.16
+              ],
+              "storeys": 3,
+              "roof": "pyramid",
+              "roofMat": "slate"
+            },
+            {
+              "part": "tree",
+              "at": [
+                -1.5,
+                3.6
+              ],
+              "h": 5,
+              "r": 1.6
+            },
+            {
+              "part": "tree",
+              "at": [
+                2.38,
+                4.27
+              ],
+              "h": 4.5,
+              "r": 1.19
+            },
+            {
+              "part": "tree",
+              "at": [
+                7.5,
+                4
+              ],
+              "h": 4.5,
+              "r": 1.3
+            }
+          ]
+        }
       },
       {
         "id": "lumber-camp",
@@ -3303,7 +3485,89 @@ window.GAME_DATA = {
         "storage": 400,
         "terrain": [
           "forest"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -3.5,
+                -2.8
+              ],
+              "size": [
+                4.5,
+                3.5
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                2.5,
+                -2.8
+              ],
+              "size": [
+                5,
+                1.2,
+                1.4
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                2.5,
+                -2.8
+              ],
+              "size": [
+                4,
+                1.1,
+                1.2
+              ],
+              "y": 1.2,
+              "mat": "timber"
+            },
+            {
+              "part": "tree",
+              "at": [
+                0,
+                4.2
+              ],
+              "h": 6,
+              "r": 1.8
+            },
+            {
+              "part": "tree",
+              "at": [
+                -2.2,
+                1.6
+              ],
+              "h": 5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                3.04,
+                1.14
+              ],
+              "h": 5.5,
+              "r": 1.42
+            },
+            {
+              "part": "heap",
+              "at": [
+                -0.2,
+                -0.6
+              ],
+              "r": 0.5,
+              "h": 0.5,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "quarry",
@@ -3326,7 +3590,119 @@ window.GAME_DATA = {
         "terrain": [
           "hills",
           "mountain"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "heap",
+              "at": [
+                0,
+                3.2
+              ],
+              "r": 2.6,
+              "h": 2.4,
+              "mat": "stone",
+              "top": 0.3
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.5,
+                -2.8
+              ],
+              "size": [
+                1.6,
+                1.6,
+                1.6
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                -2.6,
+                -2.6
+              ],
+              "size": [
+                1.4,
+                1.2,
+                1.4
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.3,
+                -2.6
+              ],
+              "size": [
+                1.2,
+                1.2,
+                1.2
+              ],
+              "y": 1.6,
+              "mat": "stone"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                1.2999999999999998,
+                0,
+                -3.3200000000000003
+              ],
+              "to": [
+                3.5,
+                5.5,
+                -2
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                5.7,
+                0,
+                -3.3200000000000003
+              ],
+              "to": [
+                3.5,
+                5.5,
+                -2
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                3.5,
+                0,
+                0.20000000000000018
+              ],
+              "to": [
+                3.5,
+                5.5,
+                -2
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "clay-pit",
@@ -3350,7 +3726,71 @@ window.GAME_DATA = {
           "marsh",
           "grassland"
         ],
-        "requiresDeposit": "clay-bed"
+        "requiresDeposit": "clay-bed",
+        "model": {
+          "parts": [
+            {
+              "part": "slab",
+              "at": [
+                1,
+                0
+              ],
+              "size": [
+                9,
+                4.5
+              ],
+              "h": 0.35,
+              "mat": "earth"
+            },
+            {
+              "part": "heap",
+              "at": [
+                -1,
+                0.2
+              ],
+              "r": 1.3,
+              "h": 1,
+              "mat": "brick"
+            },
+            {
+              "part": "heap",
+              "at": [
+                2.5,
+                -0.6
+              ],
+              "r": 1,
+              "h": 0.8,
+              "mat": "brick"
+            },
+            {
+              "part": "hall",
+              "at": [
+                -5.5,
+                -0.4
+              ],
+              "size": [
+                3,
+                3
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "thatch"
+            },
+            {
+              "part": "box",
+              "at": [
+                5.5,
+                1
+              ],
+              "size": [
+                1.6,
+                0.8,
+                1
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "sand-pit",
@@ -3374,7 +3814,58 @@ window.GAME_DATA = {
           "desert"
         ],
         "orWaterside": "any",
-        "$watersideNote": "Desert sand, OR the sand any water leaves on its bank - a sea shore, a lake rim, a river bar. `orWaterside` is an alternative to the terrain list, the way recipes.json site.orWaterside is; `waterside` on its own (the dock, the harbour) is a requirement on top of it. This is the pair of keys the coast terrain used to hide: coast was in the list and meant both things at once."
+        "$watersideNote": "Desert sand, OR the sand any water leaves on its bank - a sea shore, a lake rim, a river bar. `orWaterside` is an alternative to the terrain list, the way recipes.json site.orWaterside is; `waterside` on its own (the dock, the harbour) is a requirement on top of it. This is the pair of keys the coast terrain used to hide: coast was in the list and meant both things at once.",
+        "model": {
+          "parts": [
+            {
+              "part": "slab",
+              "at": [
+                1,
+                0
+              ],
+              "size": [
+                9,
+                4.5
+              ],
+              "h": 0.35,
+              "mat": "straw"
+            },
+            {
+              "part": "heap",
+              "at": [
+                0,
+                0
+              ],
+              "r": 1.6,
+              "h": 1.2,
+              "mat": "straw"
+            },
+            {
+              "part": "heap",
+              "at": [
+                3.5,
+                0.5
+              ],
+              "r": 1.2,
+              "h": 0.9,
+              "mat": "straw"
+            },
+            {
+              "part": "hall",
+              "at": [
+                -5.5,
+                -0.4
+              ],
+              "size": [
+                3,
+                3
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "thatch"
+            }
+          ]
+        }
       },
       {
         "id": "mine",
@@ -3413,7 +3904,85 @@ window.GAME_DATA = {
           "gem-vein",
           "salt-dome"
         ],
-        "notes": "One mine per deposit. A deposit is exhausted after its yield total is drawn; flip the deposit token."
+        "notes": "One mine per deposit. A deposit is exhausted after its yield total is drawn; flip the deposit token.",
+        "model": {
+          "parts": [
+            {
+              "part": "heap",
+              "at": [
+                2.5,
+                -0.5
+              ],
+              "r": 2.6,
+              "h": 2.2,
+              "mat": "earth",
+              "top": 0.4
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.5,
+                -0.5
+              ],
+              "size": [
+                3.2,
+                3.2,
+                2.4
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -6,
+                0,
+                -0.5
+              ],
+              "to": [
+                -4.5,
+                6.5,
+                -0.5
+              ],
+              "w": 0.35
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -3,
+                0,
+                -0.5
+              ],
+              "to": [
+                -4.5,
+                6.5,
+                -0.5
+              ],
+              "w": 0.35
+            },
+            {
+              "part": "hall",
+              "at": [
+                4.27,
+                1.9
+              ],
+              "size": [
+                2.65,
+                2.21
+              ],
+              "roof": "shed",
+              "doors": 0,
+              "windows": 0
+            }
+          ]
+        }
       },
       {
         "id": "oil-derrick",
@@ -3442,7 +4011,124 @@ window.GAME_DATA = {
         "minRounds": 4,
         "yard": "works",
         "workerSlots": 3,
-        "requiresDeposit": "oil-field"
+        "requiresDeposit": "oil-field",
+        "model": {
+          "parts": [
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -3.6,
+                0,
+                -3.6
+              ],
+              "to": [
+                -2.25,
+                12,
+                -2.25
+              ],
+              "w": 0.35,
+              "mat": "iron"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -3.6,
+                0,
+                0
+              ],
+              "to": [
+                -2.25,
+                12,
+                -1.35
+              ],
+              "w": 0.35,
+              "mat": "iron"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                0,
+                0,
+                -3.6
+              ],
+              "to": [
+                -1.35,
+                12,
+                -2.25
+              ],
+              "w": 0.35,
+              "mat": "iron"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                0,
+                0,
+                0
+              ],
+              "to": [
+                -1.35,
+                12,
+                -1.35
+              ],
+              "w": 0.35,
+              "mat": "iron"
+            },
+            {
+              "part": "round",
+              "at": [
+                4.5,
+                2.5
+              ],
+              "r": 1.8,
+              "h": 3.2,
+              "mat": "iron",
+              "top": "dome"
+            },
+            {
+              "part": "round",
+              "at": [
+                0.5,
+                3.8
+              ],
+              "r": 1.4,
+              "h": 2.6,
+              "mat": "iron",
+              "top": "dome"
+            },
+            {
+              "part": "hall",
+              "at": [
+                3.79,
+                -2.25
+              ],
+              "size": [
+                3.13,
+                2.34
+              ],
+              "mat": "timber",
+              "roof": "shed",
+              "roofMat": "iron",
+              "windows": 0
+            }
+          ]
+        }
       },
       {
         "id": "well",
@@ -3469,7 +4155,57 @@ window.GAME_DATA = {
           "desert",
           "tundra",
           "marsh"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "round",
+              "at": [
+                0,
+                0
+              ],
+              "r": 1.3,
+              "h": 1,
+              "mat": "stone"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -1.3,
+                0,
+                0
+              ],
+              "to": [
+                0,
+                2.8,
+                0
+              ],
+              "w": 0.4
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                1.3,
+                0,
+                0
+              ],
+              "to": [
+                0,
+                2.8,
+                0
+              ],
+              "w": 0.4
+            }
+          ]
+        }
       },
       {
         "id": "farm",
@@ -3492,7 +4228,65 @@ window.GAME_DATA = {
         "fieldSlots": 4,
         "terrain": [
           "grassland"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -4,
+                -0.6
+              ],
+              "size": [
+                5,
+                4
+              ],
+              "mat": "plaster",
+              "roof": "gable",
+              "roofMat": "thatch"
+            },
+            {
+              "part": "hall",
+              "at": [
+                3.4,
+                -0.7
+              ],
+              "size": [
+                4.8,
+                4.03
+              ],
+              "mat": "timber",
+              "roofMat": "thatch",
+              "windows": 0,
+              "doorAt": -1.1
+            },
+            {
+              "part": "rows",
+              "at": [
+                1.5,
+                2.4
+              ],
+              "size": [
+                7,
+                1.8
+              ],
+              "n": 2,
+              "h": 0.6,
+              "mat": "straw"
+            },
+            {
+              "part": "heap",
+              "at": [
+                -6.4,
+                1.6
+              ],
+              "r": 0.9,
+              "h": 1.5,
+              "mat": "straw",
+              "top": 0.2
+            }
+          ]
+        }
       },
       {
         "id": "pasture",
@@ -3521,7 +4315,144 @@ window.GAME_DATA = {
           "grassland",
           "hills",
           "tundra"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "fence",
+              "path": [
+                [
+                  -5.33,
+                  -1.99
+                ],
+                [
+                  -2.65,
+                  -3.66
+                ],
+                [
+                  2.65,
+                  -3.66
+                ],
+                [
+                  5.33,
+                  -1.99
+                ],
+                [
+                  6.32,
+                  1.32
+                ],
+                [
+                  6.32,
+                  2.33
+                ],
+                [
+                  -1.66,
+                  3.66
+                ],
+                [
+                  -4.65,
+                  1.66
+                ],
+                [
+                  -5.33,
+                  -1.99
+                ]
+              ],
+              "h": 1.1,
+              "w": 0.3
+            },
+            {
+              "part": "hall",
+              "at": [
+                -4.5,
+                -2.6
+              ],
+              "size": [
+                4,
+                3
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "thatch",
+              "windows": 0
+            },
+            {
+              "part": "box",
+              "at": [
+                2,
+                -2
+              ],
+              "size": [
+                2.5,
+                0.6,
+                0.7
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "tree",
+              "at": [
+                4.5,
+                1.5
+              ],
+              "h": 5,
+              "r": 1.6
+            },
+            {
+              "part": "tree",
+              "at": [
+                -1.5,
+                2.6
+              ],
+              "h": 4.5,
+              "r": 1.3
+            },
+            {
+              "part": "heap",
+              "at": [
+                0.5,
+                0
+              ],
+              "r": 0.6,
+              "h": 0.8,
+              "mat": "plaster",
+              "top": 0.5
+            },
+            {
+              "part": "heap",
+              "at": [
+                3,
+                -3.5
+              ],
+              "r": 0.6,
+              "h": 0.8,
+              "mat": "plaster",
+              "top": 0.5
+            },
+            {
+              "part": "heap",
+              "at": [
+                5.3,
+                -0.81
+              ],
+              "r": 0.36,
+              "h": 0.8,
+              "mat": "plaster",
+              "top": 0.5
+            },
+            {
+              "part": "heap",
+              "at": [
+                -2,
+                -0.5
+              ],
+              "r": 0.6,
+              "h": 0.8,
+              "mat": "plaster",
+              "top": 0.5
+            }
+          ]
+        }
       },
       {
         "id": "orchard",
@@ -3548,7 +4479,92 @@ window.GAME_DATA = {
         "terrain": [
           "grassland",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "tree",
+              "at": [
+                -5,
+                -3
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                -1.5,
+                -3.3
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                2,
+                -3.3
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                5.5,
+                -3
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                -3,
+                0
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                0.5,
+                0
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                4,
+                0
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                -1.2,
+                3.2
+              ],
+              "h": 4.5,
+              "r": 1.5
+            },
+            {
+              "part": "tree",
+              "at": [
+                2,
+                3.3
+              ],
+              "h": 4.5,
+              "r": 1.5
+            }
+          ]
+        }
       },
       {
         "id": "vineyard",
@@ -3575,7 +4591,54 @@ window.GAME_DATA = {
         "terrain": [
           "hills",
           "grassland"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "rows",
+              "at": [
+                0,
+                -2.2
+              ],
+              "size": [
+                10,
+                3.2
+              ],
+              "n": 4,
+              "h": 1.3,
+              "mat": "leaf"
+            },
+            {
+              "part": "rows",
+              "at": [
+                0,
+                1.5
+              ],
+              "size": [
+                5,
+                2.6
+              ],
+              "n": 3,
+              "h": 1.3,
+              "mat": "leaf"
+            },
+            {
+              "part": "hall",
+              "at": [
+                0,
+                4.6
+              ],
+              "size": [
+                3.4,
+                2.8
+              ],
+              "mat": "stone",
+              "roofMat": "tile",
+              "turn": 180,
+              "windows": 0
+            }
+          ]
+        }
       },
       {
         "id": "apiary",
@@ -3599,7 +4662,75 @@ window.GAME_DATA = {
           "grassland",
           "forest",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "heap",
+              "at": [
+                -2,
+                -1.2
+              ],
+              "r": 0.65,
+              "h": 1.1,
+              "mat": "straw",
+              "top": 0.3
+            },
+            {
+              "part": "heap",
+              "at": [
+                0,
+                -1.6
+              ],
+              "r": 0.65,
+              "h": 1.1,
+              "mat": "straw",
+              "top": 0.3
+            },
+            {
+              "part": "heap",
+              "at": [
+                2,
+                -1.2
+              ],
+              "r": 0.65,
+              "h": 1.1,
+              "mat": "straw",
+              "top": 0.3
+            },
+            {
+              "part": "heap",
+              "at": [
+                -1,
+                0.6
+              ],
+              "r": 0.65,
+              "h": 1.1,
+              "mat": "straw",
+              "top": 0.3
+            },
+            {
+              "part": "heap",
+              "at": [
+                1,
+                0.6
+              ],
+              "r": 0.65,
+              "h": 1.1,
+              "mat": "straw",
+              "top": 0.3
+            },
+            {
+              "part": "tree",
+              "at": [
+                0,
+                2.8
+              ],
+              "h": 4,
+              "r": 1.2
+            }
+          ]
+        }
       },
       {
         "id": "dock",
@@ -3623,7 +4754,74 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 3,
-        "waterside": "any"
+        "waterside": "any",
+        "model": {
+          "parts": [
+            {
+              "part": "slab",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                2.94,
+                6.69
+              ],
+              "h": 1,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                -0.9,
+                -2.5
+              ],
+              "r": 0.3,
+              "h": 0.7,
+              "mat": "iron",
+              "y": 1
+            },
+            {
+              "part": "round",
+              "at": [
+                0.9,
+                2.6
+              ],
+              "r": 0.3,
+              "h": 0.7,
+              "mat": "iron",
+              "y": 1
+            },
+            {
+              "part": "box",
+              "at": [
+                0.6,
+                -0.4
+              ],
+              "size": [
+                1.2,
+                1,
+                1.2
+              ],
+              "y": 1,
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                -0.8,
+                1
+              ],
+              "size": [
+                1,
+                0.9,
+                1
+              ],
+              "y": 1,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "sawmill",
@@ -3651,7 +4849,76 @@ window.GAME_DATA = {
           "forest",
           "grassland",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1.5,
+                -2.8
+              ],
+              "size": [
+                8,
+                5
+              ],
+              "mat": "timber",
+              "roof": "shed",
+              "roofMat": "timber",
+              "doorAt": 1.76
+            },
+            {
+              "part": "disc",
+              "at": [
+                3,
+                -2.3
+              ],
+              "r": 2,
+              "w": 0.7,
+              "turn": 90
+            },
+            {
+              "part": "box",
+              "at": [
+                1,
+                3.4
+              ],
+              "size": [
+                5,
+                1,
+                1.6
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                1,
+                3.4
+              ],
+              "size": [
+                4,
+                0.9,
+                1.4
+              ],
+              "y": 1,
+              "mat": "timber"
+            },
+            {
+              "part": "slab",
+              "at": [
+                -4.07,
+                0.65
+              ],
+              "size": [
+                1.83,
+                1.22
+              ],
+              "h": 0.35,
+              "mat": "water"
+            }
+          ]
+        }
       },
       {
         "id": "charcoal-kiln",
@@ -3680,7 +4947,61 @@ window.GAME_DATA = {
           "forest",
           "grassland",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "heap",
+              "at": [
+                -3.5,
+                -0.2
+              ],
+              "r": 2.4,
+              "h": 2,
+              "mat": "iron",
+              "top": 0.15
+            },
+            {
+              "part": "heap",
+              "at": [
+                2.2,
+                -0.4
+              ],
+              "r": 2,
+              "h": 1.7,
+              "mat": "iron",
+              "top": 0.15
+            },
+            {
+              "part": "box",
+              "at": [
+                6,
+                -1
+              ],
+              "size": [
+                1.4,
+                1.2,
+                2.6
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "hall",
+              "at": [
+                5.23,
+                1.72
+              ],
+              "size": [
+                2.04,
+                1.73
+              ],
+              "roof": "shed",
+              "doors": 0,
+              "windows": 0,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "smelter",
@@ -3712,7 +5033,68 @@ window.GAME_DATA = {
           "hills",
           "grassland",
           "mountain"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "round",
+              "at": [
+                -2.5,
+                -2
+              ],
+              "r": 1.9,
+              "h": 4.5,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                -2.5,
+                -2
+              ],
+              "r": 0.8,
+              "h": 3.5,
+              "y": 4.5,
+              "mat": "brick"
+            },
+            {
+              "part": "hall",
+              "at": [
+                3,
+                -2.8
+              ],
+              "size": [
+                4.61,
+                3.69
+              ],
+              "mat": "stone",
+              "roof": "gable",
+              "roofMat": "slate",
+              "windows": 1,
+              "doorAt": -1.1
+            },
+            {
+              "part": "heap",
+              "at": [
+                0,
+                3.2
+              ],
+              "r": 1.5,
+              "h": 1.1,
+              "mat": "earth"
+            },
+            {
+              "part": "heap",
+              "at": [
+                -3.43,
+                1.62
+              ],
+              "r": 0.75,
+              "h": 0.8,
+              "mat": "iron"
+            }
+          ]
+        }
       },
       {
         "id": "steelworks",
@@ -3745,7 +5127,68 @@ window.GAME_DATA = {
         "terrain": [
           "hills",
           "grassland"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1.62,
+                -1.44
+              ],
+              "size": [
+                7.94,
+                4.69
+              ],
+              "mat": "brick",
+              "storeys": 2,
+              "roof": "gable",
+              "roofMat": "slate",
+              "doors": 2
+            },
+            {
+              "part": "round",
+              "at": [
+                4.2,
+                2.6
+              ],
+              "r": 0.9,
+              "h": 13,
+              "mat": "brick"
+            },
+            {
+              "part": "round",
+              "at": [
+                0.5,
+                3.6
+              ],
+              "r": 0.8,
+              "h": 11,
+              "mat": "brick"
+            },
+            {
+              "part": "heap",
+              "at": [
+                4.8,
+                -2.01
+              ],
+              "r": 0.81,
+              "h": 1.2,
+              "mat": "iron"
+            },
+            {
+              "part": "round",
+              "at": [
+                -4.78,
+                1.47
+              ],
+              "r": 0.67,
+              "h": 3,
+              "mat": "iron",
+              "top": "dome"
+            }
+          ]
+        }
       },
       {
         "id": "brickworks",
@@ -3778,7 +5221,74 @@ window.GAME_DATA = {
           "grassland",
           "hills",
           "marsh"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "round",
+              "at": [
+                -2.8,
+                -2.2
+              ],
+              "r": 2.4,
+              "h": 2.6,
+              "mat": "brick",
+              "top": "dome"
+            },
+            {
+              "part": "round",
+              "at": [
+                -2.8,
+                1
+              ],
+              "r": 0.55,
+              "h": 9,
+              "mat": "brick"
+            },
+            {
+              "part": "hall",
+              "at": [
+                3,
+                -2.6
+              ],
+              "size": [
+                4.8,
+                3.84
+              ],
+              "mat": "timber",
+              "roof": "shed",
+              "roofMat": "tile",
+              "windows": 0,
+              "doorAt": -1.1
+            },
+            {
+              "part": "box",
+              "at": [
+                0.5,
+                3
+              ],
+              "size": [
+                2.4,
+                1.1,
+                1.2
+              ],
+              "mat": "brick"
+            },
+            {
+              "part": "box",
+              "at": [
+                2.5,
+                2
+              ],
+              "size": [
+                1.4,
+                1.1,
+                1.2
+              ],
+              "mat": "brick"
+            }
+          ]
+        }
       },
       {
         "id": "glassworks",
@@ -3811,7 +5321,59 @@ window.GAME_DATA = {
           "grassland",
           "hills",
           "desert"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "round",
+              "at": [
+                -1,
+                -0.8
+              ],
+              "r": 3,
+              "h": 3,
+              "mat": "brick",
+              "top": "cone",
+              "topH": 6.5,
+              "roofMat": "brick"
+            },
+            {
+              "part": "round",
+              "at": [
+                -1,
+                -0.8
+              ],
+              "r": 0.8,
+              "h": 3,
+              "y": 7,
+              "mat": "brick"
+            },
+            {
+              "part": "hall",
+              "at": [
+                4.4,
+                -2.6
+              ],
+              "size": [
+                4,
+                3.6
+              ],
+              "mat": "stone",
+              "roofMat": "tile",
+              "windows": 1
+            },
+            {
+              "part": "heap",
+              "at": [
+                -4.8,
+                -3
+              ],
+              "r": 0.9,
+              "h": 0.8,
+              "mat": "straw"
+            }
+          ]
+        }
       },
       {
         "id": "blacksmith",
@@ -3848,7 +5410,85 @@ window.GAME_DATA = {
           "tundra",
           "desert",
           "marsh"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -2.53,
+                -0.36
+              ],
+              "size": [
+                4.89,
+                3.46
+              ],
+              "mat": "stone",
+              "roofMat": "slate",
+              "doorAt": -1.43
+            },
+            {
+              "part": "box",
+              "at": [
+                -1.2,
+                -1
+              ],
+              "size": [
+                1,
+                3.5,
+                1
+              ],
+              "y": 3,
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                3.4,
+                1
+              ],
+              "size": [
+                0.8,
+                0.8,
+                0.5
+              ],
+              "mat": "iron"
+            },
+            {
+              "part": "fence",
+              "path": [
+                [
+                  1.06,
+                  -2.3
+                ],
+                [
+                  6.55,
+                  -2.3
+                ],
+                [
+                  6.55,
+                  2.3
+                ],
+                [
+                  1.06,
+                  2.3
+                ]
+              ],
+              "h": 1,
+              "w": 0.3
+            },
+            {
+              "part": "heap",
+              "at": [
+                5.5,
+                -0.8
+              ],
+              "r": 0.8,
+              "h": 0.7,
+              "mat": "iron"
+            }
+          ]
+        }
       },
       {
         "id": "carpenter",
@@ -3878,7 +5518,38 @@ window.GAME_DATA = {
           "grassland",
           "forest",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -0.4
+              ],
+              "size": [
+                5.76,
+                4.22
+              ],
+              "mat": "timber",
+              "roofMat": "tile",
+              "doorAt": -1.32
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                2.85
+              ],
+              "size": [
+                2.83,
+                0.9,
+                0.88
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "weaver",
@@ -3908,7 +5579,25 @@ window.GAME_DATA = {
           "grassland",
           "forest",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                6,
+                4.8
+              ],
+              "storeys": 2,
+              "mat": "plaster",
+              "roofMat": "tile"
+            }
+          ]
+        }
       },
       {
         "id": "tannery",
@@ -3935,7 +5624,81 @@ window.GAME_DATA = {
         "terrain": [
           "grassland",
           "marsh"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -4,
+                -2.8
+              ],
+              "size": [
+                5.28,
+                3.84
+              ],
+              "mat": "timber",
+              "roofMat": "thatch",
+              "doorAt": -1.21
+            },
+            {
+              "part": "slab",
+              "at": [
+                3,
+                -2.6
+              ],
+              "size": [
+                3.4,
+                2.8
+              ],
+              "h": 0.35,
+              "mat": "water"
+            },
+            {
+              "part": "slab",
+              "at": [
+                -0.5,
+                2.2
+              ],
+              "size": [
+                2.6,
+                2.4
+              ],
+              "h": 0.35,
+              "mat": "earth"
+            },
+            {
+              "part": "fence",
+              "path": [
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  4.2
+                ]
+              ],
+              "h": 2.2,
+              "w": 0.3
+            },
+            {
+              "part": "fence",
+              "path": [
+                [
+                  3.46,
+                  0.96
+                ],
+                [
+                  3.46,
+                  4.03
+                ]
+              ],
+              "h": 2.2,
+              "w": 0.3
+            }
+          ]
+        }
       },
       {
         "id": "tailor",
@@ -3960,7 +5723,26 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 2,
         "specialist": "tailor",
-        "requiresBuilding": "weaver"
+        "requiresBuilding": "weaver",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                5.6,
+                4.6
+              ],
+              "storeys": 2,
+              "mat": "plaster",
+              "roofMat": "tile",
+              "windows": 2
+            }
+          ]
+        }
       },
       {
         "id": "mill",
@@ -3987,7 +5769,49 @@ window.GAME_DATA = {
         "terrain": [
           "grassland",
           "hills"
-        ]
+        ],
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -2.25,
+                -0.45
+              ],
+              "size": [
+                4.33,
+                3.47
+              ],
+              "storeys": 2,
+              "mat": "stone",
+              "roofMat": "tile",
+              "doorAt": -1.32
+            },
+            {
+              "part": "disc",
+              "at": [
+                1.2,
+                -0.5
+              ],
+              "r": 2.2,
+              "w": 0.8,
+              "turn": 90
+            },
+            {
+              "part": "slab",
+              "at": [
+                4.8,
+                0
+              ],
+              "size": [
+                4.4,
+                4
+              ],
+              "h": 0.35,
+              "mat": "water"
+            }
+          ]
+        }
       },
       {
         "id": "bakery",
@@ -4010,7 +5834,36 @@ window.GAME_DATA = {
         "buildPoints": 12,
         "minRounds": 2,
         "yard": "walls",
-        "workerSlots": 2
+        "workerSlots": 2,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -0.6,
+                -0.6
+              ],
+              "size": [
+                4.61,
+                3.87
+              ],
+              "mat": "plaster",
+              "roofMat": "tile",
+              "doorAt": -1.1
+            },
+            {
+              "part": "round",
+              "at": [
+                2.06,
+                2.06
+              ],
+              "r": 0.77,
+              "h": 0.6,
+              "mat": "brick",
+              "top": "dome"
+            }
+          ]
+        }
       },
       {
         "id": "butcher",
@@ -4033,7 +5886,37 @@ window.GAME_DATA = {
         "buildPoints": 9,
         "minRounds": 2,
         "yard": "walls",
-        "workerSlots": 2
+        "workerSlots": 2,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -0.4
+              ],
+              "size": [
+                5.4,
+                4.4
+              ],
+              "mat": "plaster",
+              "roofMat": "slate"
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                3
+              ],
+              "size": [
+                2.4,
+                0.9,
+                0.8
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "dairy",
@@ -4056,7 +5939,45 @@ window.GAME_DATA = {
         "buildPoints": 11,
         "minRounds": 2,
         "yard": "walls",
-        "workerSlots": 2
+        "workerSlots": 2,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -0.6
+              ],
+              "size": [
+                5.38,
+                4.03
+              ],
+              "mat": "plaster",
+              "roofMat": "thatch",
+              "doorAt": -1.23
+            },
+            {
+              "part": "round",
+              "at": [
+                -1.2,
+                2.8
+              ],
+              "r": 0.45,
+              "h": 1,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                0.2,
+                2.8
+              ],
+              "r": 0.45,
+              "h": 1,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "brewery",
@@ -4084,7 +6005,68 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "yard",
         "workerSlots": 3,
-        "specialist": "brewer"
+        "specialist": "brewer",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1.99,
+                -0.36
+              ],
+              "size": [
+                6.27,
+                3.92
+              ],
+              "storeys": 2,
+              "mat": "brick",
+              "roofMat": "tile",
+              "doors": 2
+            },
+            {
+              "part": "round",
+              "at": [
+                4.4,
+                -1.2
+              ],
+              "r": 1.4,
+              "h": 3.2,
+              "mat": "brick",
+              "top": "cone",
+              "roofMat": "tile"
+            },
+            {
+              "part": "round",
+              "at": [
+                3,
+                2.2
+              ],
+              "r": 0.55,
+              "h": 1,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                4.4,
+                2.2
+              ],
+              "r": 0.55,
+              "h": 1,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                5.8,
+                2.2
+              ],
+              "r": 0.55,
+              "h": 1,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "winery",
@@ -4112,7 +6094,59 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "yard",
         "workerSlots": 3,
-        "requiresBuilding": "vineyard"
+        "requiresBuilding": "vineyard",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -2.4,
+                -0.51
+              ],
+              "size": [
+                4.65,
+                3.2
+              ],
+              "mat": "stone",
+              "roofMat": "tile",
+              "doorAt": -1.54
+            },
+            {
+              "part": "rows",
+              "at": [
+                4.4,
+                0
+              ],
+              "size": [
+                4,
+                4.4
+              ],
+              "n": 3,
+              "h": 1.2,
+              "mat": "leaf"
+            },
+            {
+              "part": "round",
+              "at": [
+                -4.8,
+                2.6
+              ],
+              "r": 0.6,
+              "h": 1.1,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                -3.3,
+                2.6
+              ],
+              "r": 0.6,
+              "h": 1.1,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "warehouse",
@@ -4138,7 +6172,66 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 1,
         "storage": 1200,
-        "theftTarget": true
+        "theftTarget": true,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -1.33
+              ],
+              "size": [
+                9.34,
+                5.42
+              ],
+              "storeys": 2,
+              "mat": "timber",
+              "roofMat": "tile",
+              "doors": 2
+            },
+            {
+              "part": "box",
+              "at": [
+                -1.6,
+                3.4
+              ],
+              "size": [
+                1.4,
+                1.2,
+                1.4
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                0.2,
+                3.6
+              ],
+              "size": [
+                1.2,
+                1,
+                1.2
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                -1.6,
+                3.4
+              ],
+              "size": [
+                1,
+                0.9,
+                1
+              ],
+              "y": 1.2,
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "granary",
@@ -4168,7 +6261,47 @@ window.GAME_DATA = {
           "drink"
         ],
         "theftTarget": true,
-        "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of."
+        "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of.",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1,
+                -2.6
+              ],
+              "size": [
+                8,
+                4.4
+              ],
+              "mat": "stone",
+              "roofMat": "thatch",
+              "windows": 1
+            },
+            {
+              "part": "round",
+              "at": [
+                4.4,
+                -1.6
+              ],
+              "r": 1.6,
+              "h": 4,
+              "mat": "plaster",
+              "top": "cone"
+            },
+            {
+              "part": "round",
+              "at": [
+                0.2,
+                2.8
+              ],
+              "r": 1.6,
+              "h": 4,
+              "mat": "plaster",
+              "top": "cone"
+            }
+          ]
+        }
       },
       {
         "id": "market",
@@ -4188,7 +6321,110 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "yard",
         "workerSlots": 2,
-        "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement."
+        "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement.",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -5,
+                -0.8
+              ],
+              "size": [
+                3.4,
+                2.8
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "tile",
+              "windows": 0
+            },
+            {
+              "part": "hall",
+              "at": [
+                5,
+                -0.8
+              ],
+              "size": [
+                3.4,
+                2.8
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "slate",
+              "windows": 0
+            },
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -1.6
+              ],
+              "size": [
+                3.4,
+                2.8
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "thatch",
+              "windows": 0
+            },
+            {
+              "part": "round",
+              "at": [
+                0,
+                1.6
+              ],
+              "r": 0.5,
+              "h": 2.4,
+              "mat": "stone",
+              "sides": 8
+            },
+            {
+              "part": "round",
+              "at": [
+                0,
+                1.52
+              ],
+              "r": 0.8,
+              "h": 0.5,
+              "mat": "stone"
+            },
+            {
+              "part": "heap",
+              "at": [
+                -3,
+                1.8
+              ],
+              "r": 0.6,
+              "h": 0.6,
+              "mat": "straw"
+            },
+            {
+              "part": "heap",
+              "at": [
+                3.4,
+                1.6
+              ],
+              "r": 0.6,
+              "h": 0.6,
+              "mat": "leaf"
+            },
+            {
+              "part": "box",
+              "at": [
+                5.5,
+                1.8
+              ],
+              "size": [
+                1,
+                0.8,
+                0.8
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "trading-house",
@@ -4219,7 +6455,27 @@ window.GAME_DATA = {
         "workerSlots": 2,
         "specialist": "merchant",
         "requiresBuilding": "market",
-        "victoryPoints": 4000
+        "victoryPoints": 4000,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -0.36
+              ],
+              "size": [
+                9.4,
+                4.7
+              ],
+              "storeys": 3,
+              "mat": "stone",
+              "roof": "hip",
+              "roofMat": "tile",
+              "doors": 2
+            }
+          ]
+        }
       },
       {
         "id": "town-hall",
@@ -4245,7 +6501,41 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 1,
         "storage": 600,
-        "unique": "per-town"
+        "unique": "per-town",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1.37,
+                -0.17
+              ],
+              "size": [
+                6.23,
+                4.16
+              ],
+              "storeys": 2,
+              "mat": "stone",
+              "roof": "hip",
+              "roofMat": "slate",
+              "doors": 1,
+              "doorAt": -1.98
+            },
+            {
+              "part": "tower",
+              "at": [
+                5.2,
+                -0.6
+              ],
+              "size": [
+                3.07
+              ],
+              "storeys": 4,
+              "roof": "pyramid",
+              "roofMat": "slate"
+            }
+          ]
+        }
       },
       {
         "id": "guildhall",
@@ -4273,7 +6563,40 @@ window.GAME_DATA = {
         "buildPoints": 18,
         "minRounds": 3,
         "yard": "walls",
-        "workerSlots": 1
+        "workerSlots": 1,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -0.85,
+                -0.17
+              ],
+              "size": [
+                7.03,
+                3.83
+              ],
+              "storeys": 2,
+              "mat": "timber",
+              "roofMat": "tile",
+              "doors": 2
+            },
+            {
+              "part": "tower",
+              "at": [
+                5.8,
+                -0.4
+              ],
+              "size": [
+                2.6
+              ],
+              "storeys": 3,
+              "roof": "pyramid",
+              "roofMat": "tile",
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "inn",
@@ -4338,7 +6661,55 @@ window.GAME_DATA = {
           "coin": 5,
           "toll": "At an inn owned by another player, the 5 coin goes to that player rather than to the board. At your own, it is waived."
         },
-        "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's."
+        "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's.",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -2.17,
+                -0.54
+              ],
+              "size": [
+                6.27,
+                4.22
+              ],
+              "storeys": 2,
+              "mat": "plaster",
+              "roofMat": "thatch",
+              "doors": 1,
+              "doorAt": -1.76
+            },
+            {
+              "part": "hall",
+              "at": [
+                4.18,
+                -0.95
+              ],
+              "size": [
+                3.54,
+                3.54
+              ],
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "thatch",
+              "windows": 0
+            },
+            {
+              "part": "box",
+              "at": [
+                4.4,
+                2.2
+              ],
+              "size": [
+                2.2,
+                0.6,
+                0.6
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
       },
       {
         "id": "infirmary",
@@ -4367,7 +6738,49 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "yard",
         "workerSlots": 1,
-        "specialist": "healer"
+        "specialist": "healer",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -1.08,
+                -0.18
+              ],
+              "size": [
+                8.27,
+                3.91
+              ],
+              "mat": "stone",
+              "roofMat": "tile",
+              "doors": 1,
+              "doorAt": -2.42
+            },
+            {
+              "part": "tower",
+              "at": [
+                5.8,
+                -0.2
+              ],
+              "size": [
+                2.4
+              ],
+              "storeys": 2,
+              "roof": "pyramid",
+              "roofMat": "tile",
+              "windows": 1
+            },
+            {
+              "part": "tree",
+              "at": [
+                -5.05,
+                2.35
+              ],
+              "h": 4,
+              "r": 0.86
+            }
+          ]
+        }
       },
       {
         "id": "barracks",
@@ -4391,7 +6804,67 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "yard",
         "workerSlots": 2,
-        "garrison": 4
+        "garrison": 4,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -2.66
+              ],
+              "size": [
+                9.34,
+                3.91
+              ],
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 2
+            },
+            {
+              "part": "tower",
+              "at": [
+                0,
+                3.2
+              ],
+              "size": [
+                3.6
+              ],
+              "storeys": 3,
+              "roof": "crenels"
+            },
+            {
+              "part": "fence",
+              "path": [
+                [
+                  -5.4,
+                  -0.2
+                ],
+                [
+                  -2.4,
+                  1.2
+                ]
+              ],
+              "h": 2.2,
+              "w": 0.4
+            },
+            {
+              "part": "fence",
+              "path": [
+                [
+                  5.4,
+                  -0.2
+                ],
+                [
+                  2.4,
+                  1.2
+                ]
+              ],
+              "h": 2.2,
+              "w": 0.4
+            }
+          ]
+        }
       },
       {
         "id": "watchtower",
@@ -4415,7 +6888,23 @@ window.GAME_DATA = {
         "buildPoints": 14,
         "minRounds": 2,
         "yard": "walls",
-        "workerSlots": 1
+        "workerSlots": 1,
+        "model": {
+          "parts": [
+            {
+              "part": "tower",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                4
+              ],
+              "storeys": 4,
+              "roof": "crenels"
+            }
+          ]
+        }
       },
       {
         "id": "palisade",
@@ -4434,7 +6923,65 @@ window.GAME_DATA = {
         "buildPoints": 10,
         "minRounds": 2,
         "yard": "walls",
-        "workerSlots": 0
+        "workerSlots": 0,
+        "model": {
+          "parts": [
+            {
+              "part": "fence",
+              "path": [
+                [
+                  -3,
+                  -0.6
+                ],
+                [
+                  -3,
+                  -1.6
+                ],
+                [
+                  0,
+                  -3.3
+                ],
+                [
+                  3,
+                  -1.6
+                ],
+                [
+                  3,
+                  1.6
+                ],
+                [
+                  0,
+                  3.3
+                ],
+                [
+                  -1.1,
+                  2.7
+                ]
+              ],
+              "h": 3,
+              "w": 0.6
+            },
+            {
+              "part": "fence",
+              "path": [
+                [
+                  -3,
+                  0.6
+                ],
+                [
+                  -3,
+                  1.6
+                ],
+                [
+                  -2,
+                  2.2
+                ]
+              ],
+              "h": 3,
+              "w": 0.6
+            }
+          ]
+        }
       },
       {
         "id": "alchemist",
@@ -4463,7 +7010,54 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "walls",
         "workerSlots": 2,
-        "specialist": "alchemist"
+        "specialist": "alchemist",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -3.04,
+                -0.38
+              ],
+              "size": [
+                4.9,
+                4.08
+              ],
+              "storeys": 2,
+              "mat": "stone",
+              "roof": "pyramid",
+              "roofMat": "slate",
+              "doorAt": -1.32
+            },
+            {
+              "part": "round",
+              "at": [
+                3.6,
+                -0.6
+              ],
+              "r": 1.7,
+              "h": 8,
+              "mat": "stone",
+              "top": "cone",
+              "roofMat": "slate",
+              "topH": 3.4
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.6,
+                -1.2
+              ],
+              "size": [
+                0.9,
+                3,
+                0.9
+              ],
+              "y": 6.5,
+              "mat": "stone"
+            }
+          ]
+        }
       },
       {
         "id": "shrine",
@@ -4487,7 +7081,40 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 0,
-        "victoryPoints": 3000
+        "victoryPoints": 3000,
+        "model": {
+          "parts": [
+            {
+              "part": "round",
+              "at": [
+                0,
+                -0.6
+              ],
+              "r": 2,
+              "h": 3,
+              "mat": "stone",
+              "top": "dome"
+            },
+            {
+              "part": "tree",
+              "at": [
+                -2.06,
+                2.06
+              ],
+              "h": 4,
+              "r": 0.77
+            },
+            {
+              "part": "tree",
+              "at": [
+                2.06,
+                2.06
+              ],
+              "h": 4,
+              "r": 0.77
+            }
+          ]
+        }
       },
       {
         "id": "road",
@@ -4584,7 +7211,132 @@ window.GAME_DATA = {
         "workerSlots": 2,
         "waterside": "sea",
         "requiresBuilding": "dock",
-        "victoryPoints": 4000
+        "victoryPoints": 4000,
+        "model": {
+          "parts": [
+            {
+              "part": "slab",
+              "at": [
+                0,
+                -3
+              ],
+              "size": [
+                12.9,
+                3.32
+              ],
+              "h": 1.1,
+              "mat": "stone"
+            },
+            {
+              "part": "hall",
+              "at": [
+                -1.35,
+                1.62
+              ],
+              "size": [
+                4.7,
+                3.13
+              ],
+              "mat": "timber",
+              "roofMat": "tile",
+              "storeys": 2,
+              "turn": 180,
+              "doorAt": -1.32
+            },
+            {
+              "part": "round",
+              "at": [
+                5.2,
+                -3
+              ],
+              "r": 1.1,
+              "h": 7,
+              "y": 1.1,
+              "mat": "plaster",
+              "top": "cone",
+              "roofMat": "tile"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -6,
+                0,
+                -3.6
+              ],
+              "to": [
+                -5,
+                6,
+                -3
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -4,
+                0,
+                -3.6
+              ],
+              "to": [
+                -5,
+                6,
+                -3
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -5,
+                0,
+                -2
+              ],
+              "to": [
+                -5,
+                6,
+                -3
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                -2,
+                -1.6
+              ],
+              "r": 0.3,
+              "h": 0.7,
+              "y": 1.1,
+              "mat": "iron"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.5,
+                -1.6
+              ],
+              "r": 0.3,
+              "h": 0.7,
+              "y": 1.1,
+              "mat": "iron"
+            }
+          ]
+        }
       },
       {
         "id": "rail-depot",
@@ -4613,7 +7365,64 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "works",
         "workerSlots": 2,
-        "requiresBuilding": "rail"
+        "requiresBuilding": "rail",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -2.17
+              ],
+              "size": [
+                9.4,
+                4.22
+              ],
+              "mat": "brick",
+              "storeys": 2,
+              "roofMat": "slate",
+              "doors": 2
+            },
+            {
+              "part": "round",
+              "at": [
+                0,
+                3.4
+              ],
+              "r": 1.4,
+              "h": 7,
+              "mat": "brick",
+              "top": "cone",
+              "roofMat": "slate"
+            },
+            {
+              "part": "slab",
+              "at": [
+                -2.6,
+                1.4
+              ],
+              "size": [
+                3,
+                0.4
+              ],
+              "h": 0.35,
+              "mat": "iron"
+            },
+            {
+              "part": "slab",
+              "at": [
+                -2.4,
+                2.4
+              ],
+              "size": [
+                2.4,
+                0.4
+              ],
+              "h": 0.35,
+              "mat": "iron"
+            }
+          ]
+        }
       }
     ]
   },
@@ -15925,6 +18734,51 @@ window.GAME_DATA = {
         "seat": 24
       },
       "unrest": 0,
+      "buildingsByRank": {
+        "village": [
+          "market",
+          "hut",
+          "hut",
+          "well",
+          "farm"
+        ],
+        "town": [
+          "town-hall",
+          "timber-house",
+          "timber-house",
+          "granary",
+          "inn",
+          "blacksmith",
+          "bakery"
+        ],
+        "city": [
+          "trading-house",
+          "warehouse",
+          "guildhall",
+          "brick-house",
+          "brick-house",
+          "carpenter",
+          "shrine",
+          "weaver"
+        ],
+        "seat": [
+          "manor",
+          "watchtower",
+          "barracks",
+          "infirmary"
+        ]
+      },
+      "waterside": {
+        "village": [
+          "dock"
+        ],
+        "town": [],
+        "city": [
+          "harbour"
+        ],
+        "seat": []
+      },
+      "$buildingsNote": "The FREE TOWN: what a printed settlement - or a place on data/places.json - already has standing when no player claims it at the start, so a player can go there to look round and trade from the first round. The ladder adds up: a town has the village's buildings and its own, a city a town's and its own, a seat all four. A waterside settlement (a harbour on its board, or a place whose ground has water) adds `waterside` the same way. A free town belongs to nobody: it is never scored, never works a job and never builds, and the one thing the rules take from it is its market - Book I says every printed settlement keeps one - which is the board a trader trades with there.",
       "$note": "The sizes are a ladder that doubles each rank from the village, and every one sits well inside what a mini-map's three digit tracks read. A player's own town is not on this ladder - it starts with its people's starting workers (peoples.json), and homeTown below is the card for it."
     },
     "homeTown": {
@@ -17530,6 +20384,54 @@ window.GAME_DATA = {
         }
       ]
     },
+    "buildingModel": {
+      "$comment": "How a building is made as a solid - the 3D world stands it up and tools/build-models.mjs prints it (docs/js/buildingform.js; ROADMAP step 8). The same bargain as itemPlate: the PARTS are content on each building (data/buildings.json `model`), and this says how a part is made, what its materials look like and what a printer can make. No building is named here. Lengths are stage metres; a printed model is the same solid at print.mmPerCell to one tile cell.",
+      "cellM": 8,
+      "$cellNote": "One tile cell, flat to flat, in stage metres. A building's footprint is its tile's cells (tools/lib/tiles.mjs, never typed on the building), so a hut stands on one hex 8 m across and a manor on four. Printed, the cell is the world hex (tools/lib/tiles.mjs worldHexMm), so the model stands exactly on its tile.",
+      "storeyM": 3,
+      "roofPitch": 45,
+      "overhang": 45,
+      "$overhangNote": "Degrees from upright a face may lean out over nothing and still print. Every part is shaped to keep to it - roofs pitched at 45 degrees with no eaves, a door with a pointed head, windows as diamonds, a wheel as an octagon, a tree's crown sloping out of its trunk - and build-models fails a building with a single face that does not. The minis' rule (docs/minis/README.md, Printing with no supports) applied to architecture.",
+      "relief": 0.3,
+      "door": {
+        "width": 1.4,
+        "height": 2.6
+      },
+      "window": {
+        "size": 0.9,
+        "every": 3.2
+      },
+      "crenel": 0.6,
+      "trunk": 0.5,
+      "minFeatureM": 0.3,
+      "print": {
+        "baseMm": 1.2,
+        "minFeatureMm": 0.6,
+        "footprintInset": 0.93,
+        "$note": "The base is the tile's own cells as hexagons baseMm thick, a little inside the tile (footprintInset) so the model sits on the printed tile without hiding its edge. Nothing thinner than minFeatureMm once scaled to the cell: a fence, a post, a crenel."
+      },
+      "materials": {
+        "plaster": "#E3D7BC",
+        "timber": "#7A5A3A",
+        "stone": "#9A968C",
+        "brick": "#A33B26",
+        "thatch": "#C4A15A",
+        "tile": "#B0553A",
+        "slate": "#3C5A6E",
+        "earth": "#8A7350",
+        "leaf": "#4C7A61",
+        "iron": "#4A4642",
+        "ink": "#1A1714",
+        "straw": "#D4B46A",
+        "water": "#5F9CBE",
+        "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, ink is soot. The printed model has no colour; a player paints it, or does not."
+      },
+      "ink": {
+        "edgeAngle": 28,
+        "opacity": 0.55,
+        "$note": "The pen line on screen: every edge where two faces meet at more than edgeAngle degrees is drawn in soot, the plates' own line."
+      }
+    },
     "world": {
       "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
       "hexRadius": 42,
@@ -17578,6 +20480,11 @@ window.GAME_DATA = {
       },
       "neighbours": {
         "$note": "Computer players who share your place stand their towns in the hexes beside yours, going round from the one after the road, so they share your market stall and you can watch them work."
+      },
+      "fog": {
+        "near": 2.2,
+        "far": 7,
+        "$note": "Where the haze begins and where it hides everything, in hex radii. Far enough out to see the real hills round a place (data/ground.json), near enough that the edge of the sampled ground is never seen."
       },
       "sky": {
         "day": "#EDE4D1",
@@ -19756,17 +22663,27 @@ window.GAME_DATA = {
     }
   },
   "places": {
-    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start.",
+    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start. A place MAY carry `earth` - the real latitude and longitude it stands on, which is where the 3D world reads its hills and its ground (data/ground.json) and which way its road leaves - and `rank`, the size of the printed settlement it is when no player claims it at the start (data/ports.json start.buildingsByRank). The Vale stands in the Achelous plain below Agrinio and Saltmarsh Harbour on the Messolonghi lagoon, which really is meadow and salt marsh with salt pans.",
     "version": "0.1.0",
     "places": [
       {
         "id": "vale",
         "name": "The Vale",
+        "rank": "town",
+        "earth": {
+          "lat": 38.585,
+          "lon": 21.37
+        },
         "note": "Where every earlier playtest stood: farmland, timber and a river."
       },
       {
         "id": "harbour",
         "name": "Saltmarsh Harbour",
+        "rank": "town",
+        "earth": {
+          "lat": 38.372,
+          "lon": 21.43
+        },
         "note": "A second town on the coast, a few days over the hill. Meadow and salt marsh: no wood to fell and no hill to quarry, so its timber and stone come over the road (R-73, P-29).",
         "ground": {
           "terrain": [
@@ -19801,6 +22718,286 @@ window.GAME_DATA = {
         "note": "Six hexes: two of meadow, a wood, meadow, a rise, meadow into the harbour."
       }
     ]
+  },
+  "ground": {
+    "$comment": "The ground of the 3D world: where its height and its look come from. A place in the 3D world stands on the real Earth - data/places.json `earth`, or a harbour on a region board - and the hills under it are the real hills there, sampled once by tools/earth/ground.py (the only part that needs the network, like fetch-earth) into data/earth/ground/<site>.samples.json. Everything after that is a rule in this file: tools/build-ground.mjs and the 3D page both run docs/js/ground.js over the samples, so a rule changed here changes every place at once and no cell is ever typed. Satellite imagery is far too coarse to show, so it is never shown: it is READ, cell by cell, into one of a closed list of covers, and the page paints the ground from the covers at whatever resolution it wants. Anything the imagery shows that people built is taken out and grown over from the land around it - the world is undeveloped until the players develop it.",
+    "version": "0.1.0",
+    "sources": {
+      "elevation": {
+        "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+        "zoom": 13,
+        "encoding": "terrarium",
+        "credit": "Terrain tiles (Mapzen, hosted on AWS Open Data): SRTM, GMTED, ETOPO1 and others, public domain or open licences.",
+        "$note": "Terrarium packs a height into a pixel as (R*256 + G + B/256) - 32768 metres. The sea floor is in it too, which is how the sea is found: anything below sea level that the imagery agrees is water."
+      },
+      "imagery": {
+        "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg",
+        "zoom": 14,
+        "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0.",
+        "$note": "The 2016 mosaic, because it is the one under CC BY. The later years are non-commercial only. About 8 metres a pixel at these latitudes, read down to the cover grid below."
+      }
+    },
+    "extent": {
+      "realRadiusKm": 3.6,
+      "heightCells": 161,
+      "coverCells": 256,
+      "$note": "A square of real ground twice realRadiusKm on a side, centred on the place, sampled into a heightCells x heightCells grid of heights and a coverCells x coverCells grid of imagery. Heights are kept in half metres."
+    },
+    "stage": {
+      "realMetresPerStageMetre": 12,
+      "verticalExaggeration": 1.6,
+      "seaLevel": 0,
+      "plotRadius": 1.15,
+      "plotBlend": 0.55,
+      "plotMinAboveSea": 0.6,
+      "plotCover": "meadow",
+      "$note": "How real ground becomes the stage. The stage hex is data/components.json world.hexRadius metres and stands for a town's ground, not for 42 real metres, so the land is shrunk twelve times and its heights by the same over verticalExaggeration - enough that a hill reads as a hill from inside the town. A town LEVELS its plot: inside plotRadius hex radii of a town's middle the ground is the height at the middle, blending back into the real slope over plotBlend radii, and never lower than plotMinAboveSea above the water; and it CLEARS it - wood, scrub and rock inside the plot are painted as plotCover, the ground a town stands on. The stage is turned so the road leaves towards the real place at the other end of its route."
+    },
+    "covers": [
+      {
+        "id": "water",
+        "name": "Water",
+        "terrain": "shallow-water",
+        "tone": 0,
+        "grain": 0,
+        "mark": "none"
+      },
+      {
+        "id": "marsh",
+        "name": "Marsh",
+        "terrain": "marsh",
+        "tone": 0.05,
+        "grain": 0.35,
+        "mark": "reeds"
+      },
+      {
+        "id": "sand",
+        "name": "Sand and shingle",
+        "terrain": "desert",
+        "tone": 0.08,
+        "grain": 0.25,
+        "mark": "ripples"
+      },
+      {
+        "id": "meadow",
+        "name": "Meadow",
+        "terrain": "grassland",
+        "tone": 0,
+        "grain": 0.3,
+        "mark": "tufts"
+      },
+      {
+        "id": "dry-grass",
+        "name": "Dry grass",
+        "terrain": "grassland",
+        "tone": 0.28,
+        "toward": "desert",
+        "grain": 0.3,
+        "mark": "tufts"
+      },
+      {
+        "id": "scrub",
+        "name": "Scrub",
+        "terrain": "hills",
+        "tone": -0.1,
+        "toward": "forest",
+        "grain": 0.45,
+        "mark": "bushes"
+      },
+      {
+        "id": "forest",
+        "name": "Forest",
+        "terrain": "forest",
+        "tone": 0,
+        "grain": 0.55,
+        "mark": "canopy"
+      },
+      {
+        "id": "rock",
+        "name": "Bare rock",
+        "terrain": "mountain",
+        "tone": 0.12,
+        "toward": "hills",
+        "grain": 0.4,
+        "mark": "strata"
+      },
+      {
+        "id": "snow",
+        "name": "Snow",
+        "terrain": "tundra",
+        "tone": 0.35,
+        "grain": 0.1,
+        "mark": "none"
+      },
+      {
+        "id": "built",
+        "name": "Built over",
+        "developed": true,
+        "$note": "Towns, roads, quarries, glasshouses: anything people made. Never painted - every built cell is grown over by the nearest natural cover (clearing below)."
+      }
+    ],
+    "$coversNote": "A cover is painted in its terrain's own wash (data/terrain.json colour), lightened or darkened by `tone` and pulled `toward` a second terrain's wash by the same amount, so a cover never owns a colour. `grain` is how strong its brush texture is and `mark` the pattern laid on it, both drawn by docs/js/ground.js.",
+    "classify": {
+      "$comment": "Read top to bottom; the first rule that holds names the cover. Brightness is (r+g+b)/3, green is g minus the larger of r and b, warm is r minus b, cool is b minus r, blue is b minus the larger of r and g, grey is the spread between the largest and smallest channel, slope is in degrees off the real heights, height in real metres, texture the standard deviation of brightness over a 3 x 3 cell neighbourhood.",
+      "rules": [
+        {
+          "cover": "water",
+          "when": {
+            "heightBelow": 0.5,
+            "brightnessBelow": 95
+          }
+        },
+        {
+          "cover": "water",
+          "when": {
+            "blueOver": 6,
+            "brightnessBelow": 80,
+            "slopeBelow": 3
+          }
+        },
+        {
+          "cover": "water",
+          "when": {
+            "coolOver": 18,
+            "brightnessBelow": 90,
+            "slopeBelow": 1.5
+          }
+        },
+        {
+          "cover": "snow",
+          "when": {
+            "brightnessOver": 200,
+            "greyBelow": 25,
+            "heightOver": 1400
+          }
+        },
+        {
+          "cover": "built",
+          "when": {
+            "greyBelow": 22,
+            "brightnessOver": 105,
+            "brightnessBelow": 215,
+            "slopeBelow": 9,
+            "textureOver": 13
+          }
+        },
+        {
+          "cover": "built",
+          "when": {
+            "greyBelow": 14,
+            "brightnessOver": 150,
+            "slopeBelow": 6
+          }
+        },
+        {
+          "cover": "built",
+          "when": {
+            "greenBelow": -14,
+            "brightnessOver": 118,
+            "textureOver": 11,
+            "slopeBelow": 9
+          }
+        },
+        {
+          "cover": "built",
+          "when": {
+            "greenBelow": -18,
+            "warmOver": 30,
+            "textureOver": 15,
+            "slopeBelow": 9
+          }
+        },
+        {
+          "cover": "marsh",
+          "when": {
+            "heightBelow": 4,
+            "slopeBelow": 2,
+            "greenOver": -4,
+            "brightnessBelow": 110
+          }
+        },
+        {
+          "cover": "sand",
+          "when": {
+            "brightnessOver": 165,
+            "warmOver": 25,
+            "heightBelow": 25,
+            "slopeBelow": 6
+          }
+        },
+        {
+          "cover": "rock",
+          "when": {
+            "slopeOver": 28
+          }
+        },
+        {
+          "cover": "rock",
+          "when": {
+            "brightnessOver": 150,
+            "greenBelow": -10,
+            "slopeOver": 12
+          }
+        },
+        {
+          "cover": "forest",
+          "when": {
+            "brightnessBelow": 72,
+            "greenOver": -6
+          }
+        },
+        {
+          "cover": "scrub",
+          "when": {
+            "brightnessBelow": 105,
+            "greenOver": -16
+          }
+        },
+        {
+          "cover": "meadow",
+          "when": {
+            "greenOver": 2
+          }
+        },
+        {
+          "cover": "dry-grass",
+          "when": {
+            "brightnessBelow": 175
+          }
+        },
+        {
+          "cover": "rock",
+          "when": {}
+        }
+      ]
+    },
+    "clearing": {
+      "majority": 2,
+      "jitter": 0.6,
+      "fallback": "board",
+      "$note": "How the built-over is taken out. First a 3 x 3 majority pass (majority: passes) wipes the one-cell lines roads and walls leave. Then every developed cell takes the cover of the NEAREST undeveloped cell that is not water, distance wobbled by `jitter` cells of noise so the grown-over edge is ragged like a real one. A place with no natural cell at all (the middle of a great city) takes the cover its own board hex says - `board` - read off the region board's terrain through `boardCover` below."
+    },
+    "boardCover": {
+      "G": "meadow",
+      "F": "forest",
+      "H": "scrub",
+      "M": "rock",
+      "B": "marsh",
+      "T": "snow",
+      "D": "sand",
+      "R": "meadow",
+      "L": "water",
+      "S": "water",
+      "O": "water"
+    },
+    "paint": {
+      "texelsPerStageMetre": 2.5,
+      "maxSize": 2048,
+      "edgeWarp": 1.4,
+      "poolEdge": 0.1,
+      "paper": 0.06,
+      "$note": "How the page paints the covers. The texture is as many texels as the ground is stage metres times texelsPerStageMetre, up to maxSize a side. Cell edges are warped by edgeWarp cells of noise so nothing reads as a pixel; a cover's edge darkens by poolEdge, the way a watercolour wash pools where it stops; and the whole ground takes `paper` of the tallow page's grain."
+    }
   },
   "clock": {
     "$comment": "How long a day lasts is a SETTING, not a rule (design note 17). The rules count days and hours of effort, never seconds, so everything here is read by whatever is keeping time - an hourglass on a table, a countdown on a screen, a day of the calendar for a slow game online - and the engine never reads it. A rule since P-25 (Addendum I): the length is announced when the game begins.",

@@ -18,28 +18,32 @@
       "story": "One room, a smoke hole and a door that does not fit. Everybody means to replace it inside the year; half of them are still in it a decade on, roof patched, door still not fitting.",
       "cost": [{ "commodity": "logs", "qty": 2 }], "buildPoints": 4, "minRounds": 1, "yard": "walls",
       "housing": 1, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "marsh", "tundra"],
-      "notes": "The cheapest way to add a worker, and the first thing every player builds."
+      "notes": "The cheapest way to add a worker, and the first thing every player builds.",
+      "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [5, 4], "mat": "timber", "roof": "gable", "windows": 1}]}
     },
     {
       "id": "timber-house", "name": "Timber House", "shortName": "Cottage", "cardCode": "BLD-02", "category": "housing", "tier": 2,
       "summary": "A proper house of sawn lumber. Houses two workers.",
       "story": "Sawn boards, a plank floor and a chimney that draws properly. The difference between this and the hut beside it is one winter, and anybody who has spent that winter can tell you which is which.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
-      "housing": 2, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "tundra"]
+      "housing": 2, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "tundra"],
+      "model": {"parts":[{"part":"hall","at":[0,-0.28],"size":[9.34,4.25],"storeys":2,"mat":"timber","roofMat":"thatch","doorAt":-2.42},{"part":"box","at":[3.5,-1.2],"size":[0.8,3,0.8],"y":6.4,"mat":"brick"}]}
     },
     {
       "id": "brick-house", "name": "Brick House", "shortName": "Terrace", "cardCode": "BLD-03", "category": "housing", "tier": 3,
       "summary": "Houses three workers, and they are warm: brick-housed workers ignore Cold Snap events.",
       "story": "Brick takes the day's heat in and gives it back at night, which is the whole argument for what it costs. The people inside sleep through the frost that has the hut next door awake and stamping.",
       "cost": [{ "commodity": "brick", "qty": 6 }, { "commodity": "lumber", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
-      "housing": 3, "workerSlots": 0, "terrain": ["grassland", "hills", "tundra", "desert"]
+      "housing": 3, "workerSlots": 0, "terrain": ["grassland", "hills", "tundra", "desert"],
+      "model": {"parts":[{"part":"hall","at":[0,0],"size":[9.38,3.97],"storeys":2,"mat":"brick","roofMat":"slate","doors":2},{"part":"box","at":[-4,-1],"size":[0.9,3,0.9],"y":6.5,"mat":"brick"},{"part":"box","at":[4,-1],"size":[0.9,3,0.9],"y":6.5,"mat":"brick"}]}
     },
     {
       "id": "manor", "name": "Manor", "cardCode": "BLD-04", "category": "housing", "tier": 4,
       "summary": "Houses four workers and one specialist, and scores once it is finished.",
       "story": "Glass in every window, a name cut over the door and a kitchen garden walled against the wind. Nobody needs one. The point of a manor is that everyone can see you did not need one.",
       "cost": [{ "commodity": "brick", "qty": 8 }, { "commodity": "stone", "qty": 4 }, { "commodity": "glass", "qty": 2 }, { "commodity": "fine-cloth", "qty": 1 }], "buildPoints": 30, "minRounds": 4, "yard": "yard",
-      "housing": 4, "specialistHousing": 1, "workerSlots": 0, "terrain": ["grassland", "hills"], "victoryPoints": 5000
+      "housing": 4, "specialistHousing": 1, "workerSlots": 0, "terrain": ["grassland", "hills"], "victoryPoints": 5000,
+      "model": {"parts":[{"part":"hall","at":[-1.9,-2.47],"size":[9.34,5.1],"storeys":2,"mat":"stone","roof":"hip","roofMat":"tile","doors":1,"doorAt":-2.42},{"part":"hall","at":[3.42,1.14],"size":[4.08,4.9],"storeys":1,"mat":"stone","roofMat":"tile","turn":90,"doors":0},{"part":"tower","at":[-5.32,-0.85],"size":[2.16],"storeys":3,"roof":"pyramid","roofMat":"slate"},{"part":"tree","at":[-1.5,3.6],"h":5,"r":1.6},{"part":"tree","at":[2.38,4.27],"h":4.5,"r":1.19},{"part":"tree","at":[7.5,4],"h":4.5,"r":1.3}]}
     },
 
     {
@@ -47,21 +51,24 @@
       "summary": "Lets you fell trees on any forest tile within 1 tile, and stores logs on site.",
       "story": "A saw pit, a bunkhouse and a road of churned mud running back to town. It moves every few seasons, always deeper in, and the stumps behind it map every year it has worked.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 6, "minRounds": 1, "yard": "works",
-      "workerSlots": 3, "storage": 400, "terrain": ["forest"]
+      "workerSlots": 3, "storage": 400, "terrain": ["forest"],
+      "model": {"parts":[{"part":"hall","at":[-3.5,-2.8],"size":[4.5,3.5],"roof":"shed","mat":"timber","roofMat":"timber"},{"part":"box","at":[2.5,-2.8],"size":[5,1.2,1.4],"mat":"timber"},{"part":"box","at":[2.5,-2.8],"size":[4,1.1,1.2],"y":1.2,"mat":"timber"},{"part":"tree","at":[0,4.2],"h":6,"r":1.8},{"part":"tree","at":[-2.2,1.6],"h":5,"r":1.5},{"part":"tree","at":[3.04,1.14],"h":5.5,"r":1.42},{"part":"heap","at":[-0.2,-0.6],"r":0.5,"h":0.5,"mat":"timber"}]}
     },
     {
       "id": "quarry", "name": "Quarry", "cardCode": "BLD-06", "category": "extraction", "tier": 1,
       "summary": "Cuts stone out of hills and mountains.",
       "story": "A step cut into the hill and taken down a course at a time, so the hole ends up the exact shape of every wall in town. Nobody who has worked one is ever surprised by how much stone a house eats.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 8, "minRounds": 2, "yard": "works",
-      "workerSlots": 4, "terrain": ["hills", "mountain"]
+      "workerSlots": 4, "terrain": ["hills", "mountain"],
+      "model": {"parts": [{"part": "heap", "at": [0, 3.2], "r": 2.6, "h": 2.4, "mat": "stone", "top": 0.3}, {"part": "box", "at": [-4.5, -2.8], "size": [1.6, 1.6, 1.6], "mat": "stone"}, {"part": "box", "at": [-2.6, -2.6], "size": [1.4, 1.2, 1.4], "mat": "stone"}, {"part": "box", "at": [-4.3, -2.6], "size": [1.2, 1.2, 1.2], "y": 1.6, "mat": "stone"}, {"part": "leg", "at": [0, 0], "from": [1.2999999999999998, 0, -3.3200000000000003], "to": [3.5, 5.5, -2.0], "w": 0.35, "mat": "timber"}, {"part": "leg", "at": [0, 0], "from": [5.7, 0, -3.3200000000000003], "to": [3.5, 5.5, -2.0], "w": 0.35, "mat": "timber"}, {"part": "leg", "at": [0, 0], "from": [3.5, 0, 0.20000000000000018], "to": [3.5, 5.5, -2.0], "w": 0.35, "mat": "timber"}]}
     },
     {
       "id": "clay-pit", "name": "Clay Pit", "cardCode": "BLD-07", "category": "extraction", "tier": 1,
       "summary": "Digs clay from marshes, river banks and wet ground.",
       "story": "Wet ground opened up and left to weather. The clay comes out grey and comes back red, and the pit fills with water every spring whether anybody wants it to or not.",
       "cost": [{ "commodity": "logs", "qty": 2 }], "buildPoints": 5, "minRounds": 1, "yard": "works",
-      "workerSlots": 3, "terrain": ["marsh", "grassland"], "requiresDeposit": "clay-bed"
+      "workerSlots": 3, "terrain": ["marsh", "grassland"], "requiresDeposit": "clay-bed",
+      "model": {"parts": [{"part": "slab", "at": [1, 0], "size": [9, 4.5], "h": 0.35, "mat": "earth"}, {"part": "heap", "at": [-1, 0.2], "r": 1.3, "h": 1.0, "mat": "brick"}, {"part": "heap", "at": [2.5, -0.6], "r": 1.0, "h": 0.8, "mat": "brick"}, {"part": "hall", "at": [-5.5, -0.4], "size": [3, 3], "roof": "shed", "mat": "timber", "roofMat": "thatch"}, {"part": "box", "at": [5.5, 1.0], "size": [1.6, 0.8, 1.0], "mat": "timber"}]}
     },
     {
       "id": "sand-pit", "name": "Sand Pit", "cardCode": "BLD-08", "category": "extraction", "tier": 1,
@@ -69,7 +76,8 @@
       "story": "A bank scraped back to clean sand and screened by hand. It looks the least of the diggings and it is the one thing the glassworks cannot do without.",
       "cost": [{ "commodity": "logs", "qty": 2 }], "buildPoints": 5, "minRounds": 1, "yard": "works",
       "workerSlots": 3, "terrain": ["desert"], "orWaterside": "any",
-      "$watersideNote": "Desert sand, OR the sand any water leaves on its bank - a sea shore, a lake rim, a river bar. `orWaterside` is an alternative to the terrain list, the way recipes.json site.orWaterside is; `waterside` on its own (the dock, the harbour) is a requirement on top of it. This is the pair of keys the coast terrain used to hide: coast was in the list and meant both things at once."
+      "$watersideNote": "Desert sand, OR the sand any water leaves on its bank - a sea shore, a lake rim, a river bar. `orWaterside` is an alternative to the terrain list, the way recipes.json site.orWaterside is; `waterside` on its own (the dock, the harbour) is a requirement on top of it. This is the pair of keys the coast terrain used to hide: coast was in the list and meant both things at once.",
+      "model": {"parts": [{"part": "slab", "at": [1, 0], "size": [9, 4.5], "h": 0.35, "mat": "straw"}, {"part": "heap", "at": [0, 0], "r": 1.6, "h": 1.2, "mat": "straw"}, {"part": "heap", "at": [3.5, 0.5], "r": 1.2, "h": 0.9, "mat": "straw"}, {"part": "hall", "at": [-5.5, -0.4], "size": [3, 3], "roof": "shed", "mat": "timber", "roofMat": "thatch"}]}
     },
     {
       "id": "mine", "name": "Mine", "cardCode": "BLD-09", "category": "extraction", "tier": 2,
@@ -77,63 +85,72 @@
       "story": "A head-frame, a windlass and a hole going down after whatever the survey promised. The seam decides what comes up. The miners only decide how fast, and for how long.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 14, "minRounds": 3, "yard": "yard",
       "workerSlots": 4, "terrain": ["hills", "mountain", "tundra", "desert", "grassland"], "requiresDepositAny": ["coal-seam", "iron-deposit", "copper-deposit", "gold-deposit", "gem-vein", "salt-dome"],
-      "notes": "One mine per deposit. A deposit is exhausted after its yield total is drawn; flip the deposit token."
+      "notes": "One mine per deposit. A deposit is exhausted after its yield total is drawn; flip the deposit token.",
+      "model": {"parts":[{"part":"heap","at":[2.5,-0.5],"r":2.6,"h":2.2,"mat":"earth","top":0.4},{"part":"box","at":[-4.5,-0.5],"size":[3.2,3.2,2.4],"mat":"stone"},{"part":"leg","at":[0,0],"from":[-6,0,-0.5],"to":[-4.5,6.5,-0.5],"w":0.35},{"part":"leg","at":[0,0],"from":[-3,0,-0.5],"to":[-4.5,6.5,-0.5],"w":0.35},{"part":"hall","at":[4.27,1.9],"size":[2.65,2.21],"roof":"shed","doors":0,"windows":0}]}
     },
     {
       "id": "oil-derrick", "name": "Oil Derrick", "shortName": "Derrick", "cardCode": "BLD-10", "category": "extraction", "tier": 4,
       "summary": "Late-game. Pumps crude oil out of an oil field.",
       "story": "A timber tower over a hole nobody can see the bottom of. It makes a noise the whole valley can hear and a smell the whole valley can place, and it pays for both.",
       "cost": [{ "commodity": "steel", "qty": 4 }, { "commodity": "lumber", "qty": 4 }, { "commodity": "ironware", "qty": 2 }], "buildPoints": 26, "minRounds": 4, "yard": "works",
-      "workerSlots": 3, "requiresDeposit": "oil-field"
+      "workerSlots": 3, "requiresDeposit": "oil-field",
+      "model": {"parts":[{"part":"leg","at":[0,0],"from":[-3.6,0,-3.6],"to":[-2.25,12,-2.25],"w":0.35,"mat":"iron"},{"part":"leg","at":[0,0],"from":[-3.6,0,0],"to":[-2.25,12,-1.35],"w":0.35,"mat":"iron"},{"part":"leg","at":[0,0],"from":[0,0,-3.6],"to":[-1.35,12,-2.25],"w":0.35,"mat":"iron"},{"part":"leg","at":[0,0],"from":[0,0,0],"to":[-1.35,12,-1.35],"w":0.35,"mat":"iron"},{"part":"round","at":[4.5,2.5],"r":1.8,"h":3.2,"mat":"iron","top":"dome"},{"part":"round","at":[0.5,3.8],"r":1.4,"h":2.6,"mat":"iron","top":"dome"},{"part":"hall","at":[3.79,-2.25],"size":[3.13,2.34],"mat":"timber","roof":"shed","roofMat":"iron","windows":0}]}
     },
     {
       "id": "well", "name": "Well", "cardCode": "BLD-11", "category": "extraction", "tier": 1,
       "summary": "A town without a well or adjacent water cannot draw water at all.",
       "story": "A shaft, a windlass and a stone kerb worn into a saddle by two generations of buckets. The cheapest thing in the book, and the first thing anybody asks about a new site.",
       "cost": [{ "commodity": "stone", "qty": 3 }], "buildPoints": 6, "minRounds": 1, "yard": "walls",
-      "workerSlots": 1, "terrain": ["grassland", "forest", "hills", "desert", "tundra", "marsh"]
+      "workerSlots": 1, "terrain": ["grassland", "forest", "hills", "desert", "tundra", "marsh"],
+      "model": {"parts": [{"part": "round", "at": [0, 0], "r": 1.3, "h": 1.0, "mat": "stone"}, {"part": "leg", "at": [0, 0], "from": [-1.3, 0, 0], "to": [0, 2.8, 0], "w": 0.4}, {"part": "leg", "at": [0, 0], "from": [1.3, 0, 0], "to": [0, 2.8, 0], "w": 0.4}]}
     },
     {
       "id": "farm", "name": "Farm", "cardCode": "BLD-12", "category": "extraction", "tier": 1,
       "summary": "Four field slots. Each slot holds one sown crop through its growth track.",
       "story": "A long house, a cart shed and fields worked in turn. The steading is the small part of it; what a farm actually is lies outside the fence and changes colour four times a year.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 8, "minRounds": 2, "yard": "yard",
-      "workerSlots": 4, "fieldSlots": 4, "terrain": ["grassland"]
+      "workerSlots": 4, "fieldSlots": 4, "terrain": ["grassland"],
+      "model": {"parts":[{"part":"hall","at":[-4,-0.6],"size":[5,4],"mat":"plaster","roof":"gable","roofMat":"thatch"},{"part":"hall","at":[3.4,-0.7],"size":[4.8,4.03],"mat":"timber","roofMat":"thatch","windows":0,"doorAt":-1.1},{"part":"rows","at":[1.5,2.4],"size":[7,1.8],"n":2,"h":0.6,"mat":"straw"},{"part":"heap","at":[-6.4,1.6],"r":0.9,"h":1.5,"mat":"straw","top":0.2}]}
     },
     {
       "id": "pasture", "name": "Pasture", "cardCode": "BLD-13", "category": "extraction", "tier": 1,
       "summary": "Holds livestock. Animals breed here and can be sheared, milked or butchered.",
       "story": "A run of fence, a water trough and as much grass as the animals can keep down. It costs almost nothing to put up and takes more ground than the manor does.",
       "cost": [{ "commodity": "logs", "qty": 3 }, { "commodity": "rope", "qty": 1 }], "buildPoints": 7, "minRounds": 1, "yard": "works",
-      "workerSlots": 3, "livestockSlots": 6, "terrain": ["grassland", "hills", "tundra"]
+      "workerSlots": 3, "livestockSlots": 6, "terrain": ["grassland", "hills", "tundra"],
+      "model": {"parts":[{"part":"fence","path":[[-5.33,-1.99],[-2.65,-3.66],[2.65,-3.66],[5.33,-1.99],[6.32,1.32],[6.32,2.33],[-1.66,3.66],[-4.65,1.66],[-5.33,-1.99]],"h":1.1,"w":0.3},{"part":"hall","at":[-4.5,-2.6],"size":[4,3],"roof":"shed","mat":"timber","roofMat":"thatch","windows":0},{"part":"box","at":[2,-2],"size":[2.5,0.6,0.7],"mat":"timber"},{"part":"tree","at":[4.5,1.5],"h":5,"r":1.6},{"part":"tree","at":[-1.5,2.6],"h":4.5,"r":1.3},{"part":"heap","at":[0.5,0],"r":0.6,"h":0.8,"mat":"plaster","top":0.5},{"part":"heap","at":[3,-3.5],"r":0.6,"h":0.8,"mat":"plaster","top":0.5},{"part":"heap","at":[5.3,-0.81],"r":0.36,"h":0.8,"mat":"plaster","top":0.5},{"part":"heap","at":[-2,-0.5],"r":0.6,"h":0.8,"mat":"plaster","top":0.5}]}
     },
     {
       "id": "orchard", "name": "Orchard", "cardCode": "BLD-14", "category": "extraction", "tier": 2,
       "summary": "Takes three rounds to establish, then yields every round without re-sowing.",
       "story": "Three years of doing nothing but weeding, and then fruit every autumn for a lifetime. The people who plant orchards are rarely the people who get the best of them.",
       "cost": [{ "commodity": "logs", "qty": 2 }, { "commodity": "water", "qty": 2 }], "buildPoints": 10, "minRounds": 3, "yard": "works",
-      "workerSlots": 2, "terrain": ["grassland", "hills"]
+      "workerSlots": 2, "terrain": ["grassland", "hills"],
+      "model": {"parts": [{"part": "tree", "at": [-5, -3], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [-1.5, -3.3], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [2, -3.3], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [5.5, -3], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [-3, 0], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [0.5, 0], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [4, 0], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [-1.2, 3.2], "h": 4.5, "r": 1.5}, {"part": "tree", "at": [2, 3.3], "h": 4.5, "r": 1.5}]}
     },
     {
       "id": "vineyard", "name": "Vineyard", "cardCode": "BLD-15", "category": "extraction", "tier": 2,
       "summary": "Grapes only, and only on sun-facing ground.",
       "story": "Rows running with the slope, on the side of the hill that gets the afternoon. Vines want poor ground and good light, which is why a vineyard sits where nothing else would pay.",
       "cost": [{ "commodity": "logs", "qty": 3 }, { "commodity": "water", "qty": 2 }], "buildPoints": 12, "minRounds": 3, "yard": "works",
-      "workerSlots": 3, "terrain": ["hills", "grassland"]
+      "workerSlots": 3, "terrain": ["hills", "grassland"],
+      "model": {"parts": [{"part": "rows", "at": [0, -2.2], "size": [10, 3.2], "n": 4, "h": 1.3, "mat": "leaf"}, {"part": "rows", "at": [0, 1.5], "size": [5, 2.6], "n": 3, "h": 1.3, "mat": "leaf"}, {"part": "hall", "at": [0, 4.6], "size": [3.4, 2.8], "mat": "stone", "roofMat": "tile", "turn": 180, "windows": 0}]}
     },
     {
       "id": "apiary", "name": "Apiary", "cardCode": "BLD-16", "category": "extraction", "tier": 1,
       "summary": "Bees. Honey for mead, and an orchard next door yields +1.",
       "story": "A row of skeps under a hedge and a keeper who has stopped flinching. The honey is the trade; the reason the orchard next door crops heavier is on nobody's ledger.",
       "cost": [{ "commodity": "lumber", "qty": 2 }], "buildPoints": 5, "minRounds": 1, "yard": "walls",
-      "workerSlots": 1, "terrain": ["grassland", "forest", "hills"]
+      "workerSlots": 1, "terrain": ["grassland", "forest", "hills"],
+      "model": {"parts": [{"part": "heap", "at": [-2, -1.2], "r": 0.65, "h": 1.1, "mat": "straw", "top": 0.3}, {"part": "heap", "at": [0, -1.6], "r": 0.65, "h": 1.1, "mat": "straw", "top": 0.3}, {"part": "heap", "at": [2, -1.2], "r": 0.65, "h": 1.1, "mat": "straw", "top": 0.3}, {"part": "heap", "at": [-1, 0.6], "r": 0.65, "h": 1.1, "mat": "straw", "top": 0.3}, {"part": "heap", "at": [1, 0.6], "r": 0.65, "h": 1.1, "mat": "straw", "top": 0.3}, {"part": "tree", "at": [0, 2.8], "h": 4, "r": 1.2}]}
     },
     {
       "id": "dock", "name": "Dock", "cardCode": "BLD-17", "category": "extraction", "tier": 1,
       "summary": "Fishing, and the cheap end of water transport. Goes on any land the water reaches - a sea shore, a lake rim or a river bank all do.",
       "story": "Planks on piles, a bollard, and a boat that leaks slowly enough. It is the cheapest way there is to touch water, and half the towns on the map began as one.",
       "cost": [{ "commodity": "logs", "qty": 4 }, { "commodity": "rope", "qty": 1 }], "buildPoints": 8, "minRounds": 2, "yard": "walls",
-      "workerSlots": 3, "waterside": "any"
+      "workerSlots": 3, "waterside": "any",
+      "model": {"parts":[{"part":"slab","at":[0,0],"size":[2.94,6.69],"h":1,"mat":"timber"},{"part":"round","at":[-0.9,-2.5],"r":0.3,"h":0.7,"mat":"iron","y":1},{"part":"round","at":[0.9,2.6],"r":0.3,"h":0.7,"mat":"iron","y":1},{"part":"box","at":[0.6,-0.4],"size":[1.2,1,1.2],"y":1,"mat":"timber"},{"part":"box","at":[-0.8,1],"size":[1,0.9,1],"y":1,"mat":"timber"}]}
     },
 
     {
@@ -141,119 +158,136 @@
       "summary": "Logs into lumber. Doubles its rate on a waterside tile - water drives the saw.",
       "story": "A frame saw, a race and a wheel, turning out lengths no one could cut straight by hand in a day. Beside running water it does the work twice over and asks for nothing extra.",
       "cost": [{ "commodity": "logs", "qty": 4 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 10, "minRounds": 2, "yard": "works",
-      "workerSlots": 3, "terrain": ["forest", "grassland", "hills"]
+      "workerSlots": 3, "terrain": ["forest", "grassland", "hills"],
+      "model": {"parts":[{"part":"hall","at":[-1.5,-2.8],"size":[8,5],"mat":"timber","roof":"shed","roofMat":"timber","doorAt":1.76},{"part":"disc","at":[3,-2.3],"r":2,"w":0.7,"turn":90},{"part":"box","at":[1,3.4],"size":[5,1,1.6],"mat":"timber"},{"part":"box","at":[1,3.4],"size":[4,0.9,1.4],"y":1,"mat":"timber"},{"part":"slab","at":[-4.07,0.65],"size":[1.83,1.22],"h":0.35,"mat":"water"}]}
     },
     {
       "id": "charcoal-kiln", "name": "Charcoal Kiln", "shortName": "Hearth", "cardCode": "BLD-19", "category": "production", "tier": 1,
       "summary": "Logs into charcoal, for smelting where there is no coal.",
       "story": "A covered stack burned slow for a week and watched day and night so it smoulders and never catches. The colliers sleep in shifts beside it and go home the colour of it.",
       "cost": [{ "commodity": "clay", "qty": 3 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 8, "minRounds": 2, "yard": "yard",
-      "workerSlots": 2, "terrain": ["forest", "grassland", "hills"]
+      "workerSlots": 2, "terrain": ["forest", "grassland", "hills"],
+      "model": {"parts":[{"part":"heap","at":[-3.5,-0.2],"r":2.4,"h":2,"mat":"iron","top":0.15},{"part":"heap","at":[2.2,-0.4],"r":2,"h":1.7,"mat":"iron","top":0.15},{"part":"box","at":[6,-1],"size":[1.4,1.2,2.6],"mat":"timber"},{"part":"hall","at":[5.23,1.72],"size":[2.04,1.73],"roof":"shed","doors":0,"windows":0,"mat":"timber"}]}
     },
     {
       "id": "smelter", "name": "Smelter", "cardCode": "BLD-20", "category": "production", "tier": 2,
       "summary": "Ore plus fuel into metal.",
       "story": "Ore, fuel and air, and the hill's iron running out of the bottom. The slag heap by the door grows faster than the metal does, which surprises everybody exactly once.",
       "cost": [{ "commodity": "stone", "qty": 6 }, { "commodity": "clay", "qty": 2 }, { "commodity": "lumber", "qty": 2 }], "buildPoints": 16, "minRounds": 3, "yard": "works",
-      "workerSlots": 3, "terrain": ["hills", "grassland", "mountain"]
+      "workerSlots": 3, "terrain": ["hills", "grassland", "mountain"],
+      "model": {"parts":[{"part":"round","at":[-2.5,-2],"r":1.9,"h":4.5,"mat":"stone"},{"part":"round","at":[-2.5,-2],"r":0.8,"h":3.5,"y":4.5,"mat":"brick"},{"part":"hall","at":[3,-2.8],"size":[4.61,3.69],"mat":"stone","roof":"gable","roofMat":"slate","windows":1,"doorAt":-1.1},{"part":"heap","at":[0,3.2],"r":1.5,"h":1.1,"mat":"earth"},{"part":"heap","at":[-3.43,1.62],"r":0.75,"h":0.8,"mat":"iron"}]}
     },
     {
       "id": "steelworks", "name": "Steelworks", "shortName": "Foundry", "cardCode": "BLD-21", "category": "production", "tier": 3,
       "summary": "The refinery. Pig iron plus coal into steel - and it only really works on coal.",
       "story": "Coal, not charcoal - hand it charcoal and it sulks. What comes out holds an edge through a whole season of felling, and every smith within a week's cart ride knows its name.",
       "cost": [{ "commodity": "brick", "qty": 8 }, { "commodity": "stone", "qty": 4 }, { "commodity": "ironware", "qty": 2 }], "buildPoints": 26, "minRounds": 4, "yard": "works",
-      "workerSlots": 4, "requiresBuilding": "smelter", "terrain": ["hills", "grassland"]
+      "workerSlots": 4, "requiresBuilding": "smelter", "terrain": ["hills", "grassland"],
+      "model": {"parts":[{"part":"hall","at":[-1.62,-1.44],"size":[7.94,4.69],"mat":"brick","storeys":2,"roof":"gable","roofMat":"slate","doors":2},{"part":"round","at":[4.2,2.6],"r":0.9,"h":13,"mat":"brick"},{"part":"round","at":[0.5,3.6],"r":0.8,"h":11,"mat":"brick"},{"part":"heap","at":[4.8,-2.01],"r":0.81,"h":1.2,"mat":"iron"},{"part":"round","at":[-4.78,1.47],"r":0.67,"h":3,"mat":"iron","top":"dome"}]}
     },
     {
       "id": "brickworks", "name": "Brickworks", "shortName": "Kiln", "cardCode": "BLD-22", "category": "production", "tier": 2,
       "summary": "Clay plus fuel into brick.",
       "story": "Clay moulded, dried in the open and burned in a kiln that runs for days. A brickworks is mostly stacks: green ones waiting, fired ones cooling, and one being carted away.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "clay", "qty": 4 }, { "commodity": "lumber", "qty": 2 }], "buildPoints": 14, "minRounds": 3, "yard": "works",
-      "workerSlots": 3, "terrain": ["grassland", "hills", "marsh"]
+      "workerSlots": 3, "terrain": ["grassland", "hills", "marsh"],
+      "model": {"parts":[{"part":"round","at":[-2.8,-2.2],"r":2.4,"h":2.6,"mat":"brick","top":"dome"},{"part":"round","at":[-2.8,1],"r":0.55,"h":9,"mat":"brick"},{"part":"hall","at":[3,-2.6],"size":[4.8,3.84],"mat":"timber","roof":"shed","roofMat":"tile","windows":0,"doorAt":-1.1},{"part":"box","at":[0.5,3],"size":[2.4,1.1,1.2],"mat":"brick"},{"part":"box","at":[2.5,2],"size":[1.4,1.1,1.2],"mat":"brick"}]}
     },
     {
       "id": "glassworks", "name": "Glassworks", "shortName": "Glazier", "cardCode": "BLD-23", "category": "production", "tier": 3,
       "summary": "Sand plus heavy fuel into glass. Hot, hungry and profitable.",
       "story": "A furnace that is never allowed to go out, and men working in front of it in leather aprons in high summer. Hot, hungry and profitable, in that order and by some distance.",
       "cost": [{ "commodity": "brick", "qty": 6 }, { "commodity": "stone", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 22, "minRounds": 3, "yard": "works",
-      "workerSlots": 3, "terrain": ["grassland", "hills", "desert"]
+      "workerSlots": 3, "terrain": ["grassland", "hills", "desert"],
+      "model": {"parts": [{"part": "round", "at": [-1.0, -0.8], "r": 3.0, "h": 3.0, "mat": "brick", "top": "cone", "topH": 6.5, "roofMat": "brick"}, {"part": "round", "at": [-1.0, -0.8], "r": 0.8, "h": 3.0, "y": 7.0, "mat": "brick"}, {"part": "hall", "at": [4.4, -2.6], "size": [4, 3.6], "mat": "stone", "roofMat": "tile", "windows": 1}, {"part": "heap", "at": [-4.8, -3.0], "r": 0.9, "h": 0.8, "mat": "straw"}]}
     },
     {
       "id": "blacksmith", "name": "Blacksmith", "shortName": "Smithy", "cardCode": "BLD-24", "category": "production", "tier": 2,
       "summary": "Where every tool in the game is made and repaired.",
       "story": "An anvil, a hearth and a floor of beaten scale. Every tool in the game came out of a door like this one, and comes back through it a little thinner every few seasons.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "clay", "qty": 1 }], "buildPoints": 14, "minRounds": 2, "yard": "yard",
-      "workerSlots": 2, "specialist": "smith", "terrain": ["grassland", "forest", "hills", "tundra", "desert", "marsh"]
+      "workerSlots": 2, "specialist": "smith", "terrain": ["grassland", "forest", "hills", "tundra", "desert", "marsh"],
+      "model": {"parts":[{"part":"hall","at":[-2.53,-0.36],"size":[4.89,3.46],"mat":"stone","roofMat":"slate","doorAt":-1.43},{"part":"box","at":[-1.2,-1],"size":[1,3.5,1],"y":3,"mat":"stone"},{"part":"box","at":[3.4,1],"size":[0.8,0.8,0.5],"mat":"iron"},{"part":"fence","path":[[1.06,-2.3],[6.55,-2.3],[6.55,2.3],[1.06,2.3]],"h":1,"w":0.3},{"part":"heap","at":[5.5,-0.8],"r":0.8,"h":0.7,"mat":"iron"}]}
     },
     {
       "id": "carpenter", "name": "Carpenter's Shop", "shortName": "Joinery", "cardCode": "BLD-25", "category": "production", "tier": 2,
       "summary": "Wooden equipment: ploughs, looms, wheels, barrels, crates.",
       "story": "Shavings to the ankle and every wall hung with patterns. Wheelwright, cooper and joiner are three trades and one bench - and in a small town, one person as well.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "walls",
-      "workerSlots": 2, "specialist": "carpenter", "terrain": ["grassland", "forest", "hills"]
+      "workerSlots": 2, "specialist": "carpenter", "terrain": ["grassland", "forest", "hills"],
+      "model": {"parts":[{"part":"hall","at":[0,-0.4],"size":[5.76,4.22],"mat":"timber","roofMat":"tile","doorAt":-1.32},{"part":"box","at":[0,2.85],"size":[2.83,0.9,0.88],"mat":"timber"}]}
     },
     {
       "id": "weaver", "name": "Weaver's Shed", "shortName": "Weaver", "cardCode": "BLD-26", "category": "production", "tier": 2,
       "summary": "Houses spinning wheels and looms. Fibre in, cloth out.",
       "story": "Looms in a long room with the best light in the building, because the work stops when the light does. The clack of it carries three streets, and the neighbours stop hearing it inside a week.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "walls",
-      "workerSlots": 3, "specialist": "weaver", "terrain": ["grassland", "forest", "hills"]
+      "workerSlots": 3, "specialist": "weaver", "terrain": ["grassland", "forest", "hills"],
+      "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [6, 4.8], "storeys": 2, "mat": "plaster", "roofMat": "tile"}]}
     },
     {
       "id": "tannery", "name": "Tannery", "cardCode": "BLD-27", "category": "production", "tier": 2,
       "summary": "Hide plus water into leather. Nobody wants it upwind of the town.",
       "story": "Pits, bark stacks and racks of hide drying in the wind. Every town puts it downwind and downstream, and every town would notice inside a month if it were gone.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 11, "minRounds": 2, "yard": "works",
-      "workerSlots": 2, "terrain": ["grassland", "marsh"]
+      "workerSlots": 2, "terrain": ["grassland", "marsh"],
+      "model": {"parts":[{"part":"hall","at":[-4,-2.8],"size":[5.28,3.84],"mat":"timber","roofMat":"thatch","doorAt":-1.21},{"part":"slab","at":[3,-2.6],"size":[3.4,2.8],"h":0.35,"mat":"water"},{"part":"slab","at":[-0.5,2.2],"size":[2.6,2.4],"h":0.35,"mat":"earth"},{"part":"fence","path":[[2,1],[2,4.2]],"h":2.2,"w":0.3},{"part":"fence","path":[[3.46,0.96],[3.46,4.03]],"h":2.2,"w":0.3}]}
     },
     {
       "id": "tailor", "name": "Tailor", "cardCode": "BLD-28", "category": "production", "tier": 3,
       "summary": "Cloth and leather into clothing and light armour.",
       "story": "Cloth, shears and a table long enough to lay a bolt out flat. Half the work is the good coat somebody will be buried in. The other half is patching the one they have on.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "brick", "qty": 2 }], "buildPoints": 14, "minRounds": 2, "yard": "walls",
-      "workerSlots": 2, "specialist": "tailor", "requiresBuilding": "weaver"
+      "workerSlots": 2, "specialist": "tailor", "requiresBuilding": "weaver",
+      "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [5.6, 4.6], "storeys": 2, "mat": "plaster", "roofMat": "tile", "windows": 2}]}
     },
     {
       "id": "mill", "name": "Mill", "cardCode": "BLD-29", "category": "production", "tier": 1,
       "summary": "Grain into flour. Free extra output on a hills tile or a waterside one (wind and water).",
       "story": "Stones the width of a cart, dressed by hand every few months, turning on whatever the site will give - a hill's wind or a river's fall. The miller takes a share and is never entirely trusted.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 3 }], "buildPoints": 10, "minRounds": 2, "yard": "yard",
-      "workerSlots": 2, "terrain": ["grassland", "hills"]
+      "workerSlots": 2, "terrain": ["grassland", "hills"],
+      "model": {"parts":[{"part":"hall","at":[-2.25,-0.45],"size":[4.33,3.47],"storeys":2,"mat":"stone","roofMat":"tile","doorAt":-1.32},{"part":"disc","at":[1.2,-0.5],"r":2.2,"w":0.8,"turn":90},{"part":"slab","at":[4.8,0],"size":[4.4,4],"h":0.35,"mat":"water"}]}
     },
     {
       "id": "bakery", "name": "Bakery", "cardCode": "BLD-30", "category": "production", "tier": 2,
       "summary": "Flour, water and fuel into bread - the most efficient food in the game.",
       "story": "An oven fired once and used all day as it cools, hottest bread first. It turns less grain into more food than anything else in the book, and the whole street knows when it is lit.",
       "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "lumber", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "walls",
-      "workerSlots": 2
+      "workerSlots": 2,
+      "model": {"parts":[{"part":"hall","at":[-0.6,-0.6],"size":[4.61,3.87],"mat":"plaster","roofMat":"tile","doorAt":-1.1},{"part":"round","at":[2.06,2.06],"r":0.77,"h":0.6,"mat":"brick","top":"dome"}]}
     },
     {
       "id": "butcher", "name": "Butcher", "cardCode": "BLD-31", "category": "production", "tier": 1,
       "summary": "Livestock into meat and hide. Salt on hand turns meat into salted meat.",
       "story": "A hook, a block, and nothing wasted. Salt on hand is the difference between meat for this week and meat for the winter, and the butcher will tell you so before you ask.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 9, "minRounds": 2, "yard": "walls",
-      "workerSlots": 2
+      "workerSlots": 2,
+      "model": {"parts": [{"part": "hall", "at": [0, -0.4], "size": [5.4, 4.4], "mat": "plaster", "roofMat": "slate"}, {"part": "box", "at": [0, 3.0], "size": [2.4, 0.9, 0.8], "mat": "timber"}]}
     },
     {
       "id": "dairy", "name": "Dairy", "cardCode": "BLD-32", "category": "production", "tier": 2,
       "summary": "Milk into cheese, which unlike milk keeps.",
       "story": "Cool, dark and scrubbed back to the grain. Milk is a day from spoiling and cheese is a year from it, and the whole building exists to move one into the other.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 11, "minRounds": 2, "yard": "walls",
-      "workerSlots": 2
+      "workerSlots": 2,
+      "model": {"parts":[{"part":"hall","at":[0,-0.6],"size":[5.38,4.03],"mat":"plaster","roofMat":"thatch","doorAt":-1.23},{"part":"round","at":[-1.2,2.8],"r":0.45,"h":1,"mat":"timber"},{"part":"round","at":[0.2,2.8],"r":0.45,"h":1,"mat":"timber"}]}
     },
     {
       "id": "brewery", "name": "Brewery", "cardCode": "BLD-33", "category": "production", "tier": 2,
       "summary": "Grain or honey, water and a barrel into ale or mead.",
       "story": "Mash, barrel, and a cellar at an even temperature. Ale is grain the town will actually drink; mead is the apiary's honey come back as something worth arguing about.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 15, "minRounds": 3, "yard": "yard",
-      "workerSlots": 3, "specialist": "brewer"
+      "workerSlots": 3, "specialist": "brewer",
+      "model": {"parts":[{"part":"hall","at":[-1.99,-0.36],"size":[6.27,3.92],"storeys":2,"mat":"brick","roofMat":"tile","doors":2},{"part":"round","at":[4.4,-1.2],"r":1.4,"h":3.2,"mat":"brick","top":"cone","roofMat":"tile"},{"part":"round","at":[3,2.2],"r":0.55,"h":1,"mat":"timber"},{"part":"round","at":[4.4,2.2],"r":0.55,"h":1,"mat":"timber"},{"part":"round","at":[5.8,2.2],"r":0.55,"h":1,"mat":"timber"}]}
     },
     {
       "id": "winery", "name": "Winery", "cardCode": "BLD-34", "category": "production", "tier": 3,
       "summary": "Grapes, water and a barrel into wine. Must be built on or beside a vineyard.",
       "story": "A press, a cellar, and a great deal of waiting. It stands on the vines because grapes will not travel: a day on a cart and what you are making is vinegar.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "brick", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "yard",
-      "workerSlots": 3, "requiresBuilding": "vineyard"
+      "workerSlots": 3, "requiresBuilding": "vineyard",
+      "model": {"parts":[{"part":"hall","at":[-2.4,-0.51],"size":[4.65,3.2],"mat":"stone","roofMat":"tile","doorAt":-1.54},{"part":"rows","at":[4.4,0],"size":[4,4.4],"n":3,"h":1.2,"mat":"leaf"},{"part":"round","at":[-4.8,2.6],"r":0.6,"h":1.1,"mat":"timber"},{"part":"round","at":[-3.3,2.6],"r":0.6,"h":1.1,"mat":"timber"}]}
     },
 
     {
@@ -261,7 +295,8 @@
       "summary": "Twelve hundred kilograms of room for anything. A prime target for thieves.",
       "story": "Twelve bays, a strong door and a ledger nailed by the entrance. It will hold anything at all, which is exactly why it is the first place a thief asks after.",
       "cost": [{ "commodity": "lumber", "qty": 5 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 12, "minRounds": 2, "yard": "yard",
-      "workerSlots": 1, "storage": 1200, "theftTarget": true
+      "workerSlots": 1, "storage": 1200, "theftTarget": true,
+      "model": {"parts":[{"part":"hall","at":[0,-1.33],"size":[9.34,5.42],"storeys":2,"mat":"timber","roofMat":"tile","doors":2},{"part":"box","at":[-1.6,3.4],"size":[1.4,1.2,1.4],"mat":"timber"},{"part":"box","at":[0.2,3.6],"size":[1.2,1,1.2],"mat":"timber"},{"part":"box","at":[-1.6,3.4],"size":[1,0.9,1],"y":1.2,"mat":"timber"}]}
     },
     {
       "id": "granary", "name": "Granary", "cardCode": "BLD-36", "category": "storage", "tier": 1,
@@ -269,7 +304,8 @@
       "story": "Raised on staddle stones, floor swept, dry and dark and shut against the weather. What goes in comes out the same the following spring, and that is the whole trick of it.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "yard",
       "workerSlots": 1, "storage": 1000, "storageFilter": ["food", "drink"], "theftTarget": true,
-      "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of."
+      "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of.",
+      "model": {"parts": [{"part": "hall", "at": [-1.0, -2.6], "size": [8, 4.4], "mat": "stone", "roofMat": "thatch", "windows": 1}, {"part": "round", "at": [4.4, -1.6], "r": 1.6, "h": 4.0, "mat": "plaster", "top": "cone"}, {"part": "round", "at": [0.2, 2.8], "r": 1.6, "h": 4.0, "mat": "plaster", "top": "cone"}]}
     },
 
     {
@@ -278,28 +314,32 @@
       "story": "Trestles, an awning and a bell rung at noon. A town puts one up before it can afford anything else, because a stall and an armful of gathered wood is how somebody with nothing starts again.",
       "cost": [{ "commodity": "logs", "qty": 4 }], "buildPoints": 8, "minRounds": 2, "yard": "yard",
       "workerSlots": 2,
-      "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement."
+      "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement.",
+      "model": {"parts":[{"part":"hall","at":[-5,-0.8],"size":[3.4,2.8],"roof":"shed","mat":"timber","roofMat":"tile","windows":0},{"part":"hall","at":[5,-0.8],"size":[3.4,2.8],"roof":"shed","mat":"timber","roofMat":"slate","windows":0},{"part":"hall","at":[0,-1.6],"size":[3.4,2.8],"roof":"shed","mat":"timber","roofMat":"thatch","windows":0},{"part":"round","at":[0,1.6],"r":0.5,"h":2.4,"mat":"stone","sides":8},{"part":"round","at":[0,1.52],"r":0.8,"h":0.5,"mat":"stone"},{"part":"heap","at":[-3,1.8],"r":0.6,"h":0.6,"mat":"straw"},{"part":"heap","at":[3.4,1.6],"r":0.6,"h":0.6,"mat":"leaf"},{"part":"box","at":[5.5,1.8],"size":[1,0.8,0.8],"mat":"timber"}]}
     },
     {
       "id": "trading-house", "name": "Trading House", "shortName": "Trader", "cardCode": "BLD-38", "category": "civic", "tier": 3,
       "summary": "Removes the market spread for its owner in that town, and lets them trade with any player who has a merchant or trading house connected by a route.",
       "story": "A counting room, a strong box, and a clerk who knows the price in four towns without looking it up. What it deals in is not goods but the spread - and to its owner it sells that at nothing.",
       "cost": [{ "commodity": "brick", "qty": 5 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "parchment", "qty": 2 }], "buildPoints": 20, "minRounds": 3, "yard": "walls",
-      "workerSlots": 2, "specialist": "merchant", "requiresBuilding": "market", "victoryPoints": 4000
+      "workerSlots": 2, "specialist": "merchant", "requiresBuilding": "market", "victoryPoints": 4000,
+      "model": {"parts":[{"part":"hall","at":[0,-0.36],"size":[9.4,4.7],"storeys":3,"mat":"stone","roof":"hip","roofMat":"tile","doors":2}]}
     },
     {
       "id": "town-hall", "name": "Town Hall", "shortName": "Town", "cardCode": "BLD-39", "category": "civic", "tier": 2,
       "summary": "Founds a town on a tile and marks its stockpile. One per town, always the first thing placed.",
       "story": "A room, a table and a locked chest, and the first thing anybody sets down. Everything else on the tile is measured from its door, including how much the town thinks of itself.",
       "cost": [{ "commodity": "logs", "qty": 4 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
-      "workerSlots": 1, "storage": 600, "unique": "per-town"
+      "workerSlots": 1, "storage": 600, "unique": "per-town",
+      "model": {"parts":[{"part":"hall","at":[-1.37,-0.17],"size":[6.23,4.16],"storeys":2,"mat":"stone","roof":"hip","roofMat":"slate","doors":1,"doorAt":-1.98},{"part":"tower","at":[5.2,-0.6],"size":[3.07],"storeys":4,"roof":"pyramid","roofMat":"slate"}]}
     },
     {
       "id": "guildhall", "name": "Guildhall", "shortName": "Guild", "cardCode": "BLD-40", "category": "civic", "tier": 3,
       "summary": "Train a worker into a specialist here. One training per round.",
       "story": "A hall, a master, and a set of standards nobody is allowed to write down. A worker goes in able and comes out qualified, which is a different thing and is charged for as one.",
       "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "lumber", "qty": 4 }, { "commodity": "parchment", "qty": 1 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
-      "workerSlots": 1
+      "workerSlots": 1,
+      "model": {"parts":[{"part":"hall","at":[-0.85,-0.17],"size":[7.03,3.83],"storeys":2,"mat":"timber","roofMat":"tile","doors":2},{"part":"tower","at":[5.8,-0.4],"size":[2.6],"storeys":3,"roof":"pyramid","roofMat":"tile","mat":"timber"}]}
     },
     {
       "id": "inn", "name": "Inn", "cardCode": "BLD-41", "category": "civic", "tier": 2,
@@ -330,14 +370,16 @@
       "coin": 5,
       "toll": "At an inn owned by another player, the 5 coin goes to that player rather than to the board. At your own, it is waived."
     },
-    "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's."
+    "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's.",
+      "model": {"parts":[{"part":"hall","at":[-2.17,-0.54],"size":[6.27,4.22],"storeys":2,"mat":"plaster","roofMat":"thatch","doors":1,"doorAt":-1.76},{"part":"hall","at":[4.18,-0.95],"size":[3.54,3.54],"roof":"shed","mat":"timber","roofMat":"thatch","windows":0},{"part":"box","at":[4.4,2.2],"size":[2.2,0.6,0.6],"mat":"timber"}]}
     },
     {
       "id": "infirmary", "name": "Infirmary", "shortName": "Hospice", "cardCode": "BLD-42", "category": "civic", "tier": 2,
       "summary": "Where the sick are tended and healers are trained. A town with a fed healer weathers illness cards that empty other towns.",
       "story": "Clean linen, a still, and a healer asleep in the next room. In a good year it looks like money thrown away. In a plague year it is why the town is still on the map.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 2 }, { "commodity": "parchment", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "yard",
-      "workerSlots": 1, "specialist": "healer"
+      "workerSlots": 1, "specialist": "healer",
+      "model": {"parts":[{"part":"hall","at":[-1.08,-0.18],"size":[8.27,3.91],"mat":"stone","roofMat":"tile","doors":1,"doorAt":-2.42},{"part":"tower","at":[5.8,-0.2],"size":[2.4],"storeys":2,"roof":"pyramid","roofMat":"tile","windows":1},{"part":"tree","at":[-5.05,2.35],"h":4,"r":0.86}]}
     },
 
     {
@@ -345,21 +387,24 @@
       "summary": "Turns fed workers into soldiers, and holds them without them costing you effort.",
       "story": "Bunks, a rack and a yard to drill in. Fed workers go in and soldiers come out, and the yard is a good deal more of the building than the roof is.",
       "cost": [{ "commodity": "lumber", "qty": 5 }, { "commodity": "stone", "qty": 3 }], "buildPoints": 16, "minRounds": 3, "yard": "yard",
-      "workerSlots": 2, "garrison": 4
+      "workerSlots": 2, "garrison": 4,
+      "model": {"parts":[{"part":"hall","at":[0,-2.66],"size":[9.34,3.91],"mat":"stone","roofMat":"slate","doors":2},{"part":"tower","at":[0,3.2],"size":[3.6],"storeys":3,"roof":"crenels"},{"part":"fence","path":[[-5.4,-0.2],[-2.4,1.2]],"h":2.2,"w":0.4},{"part":"fence","path":[[5.4,-0.2],[2.4,1.2]],"h":2.2,"w":0.4}]}
     },
     {
       "id": "watchtower", "name": "Watchtower", "shortName": "Tower", "cardCode": "BLD-44", "category": "military", "tier": 2,
       "summary": "Cancels one theft or raid event per game against the town it stands in, and reveals adjacent face-down tiles.",
       "story": "One room at the top, a bell, and somebody bored in it. It earns its whole cost on the single night that is not boring, and nobody can tell you in advance which night that will be.",
       "cost": [{ "commodity": "stone", "qty": 5 }, { "commodity": "lumber", "qty": 2 }], "buildPoints": 14, "minRounds": 2, "yard": "walls",
-      "workerSlots": 1
+      "workerSlots": 1,
+      "model": {"parts": [{"part": "tower", "at": [0, 0], "size": [4], "storeys": 4, "roof": "crenels"}]}
     },
     {
       "id": "palisade", "name": "Palisade", "cardCode": "BLD-45", "category": "military", "tier": 1,
       "summary": "Defenders in this town roll one extra combat die.",
       "story": "Split trunks set in a ditch, sharpened, and leaning very slightly outward. It will not stop an army. It was never meant to: it is there to make one slow down inside bowshot.",
       "cost": [{ "commodity": "logs", "qty": 6 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
-      "workerSlots": 0
+      "workerSlots": 0,
+      "model": {"parts": [{"part": "fence", "path": [[-3.0, -0.6], [-3.0, -1.6], [0, -3.3], [3.0, -1.6], [3.0, 1.6], [0, 3.3], [-1.1, 2.7]], "h": 3.0, "w": 0.6}, {"part": "fence", "path": [[-3.0, 0.6], [-3.0, 1.6], [-2.0, 2.2]], "h": 3.0, "w": 0.6}]}
     },
 
     {
@@ -367,14 +412,16 @@
       "summary": "Brews potions from foraged ingredients and mana crystals. Needs an alembic.",
       "story": "Glass, charcoal, and a shelf of jars labelled in a hand only their owner can read. The alembic is the whole trade - without one the room is a kitchen with an expensive smell.",
       "cost": [{ "commodity": "brick", "qty": 3 }, { "commodity": "glass", "qty": 2 }, { "commodity": "parchment", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
-      "workerSlots": 2, "specialist": "alchemist"
+      "workerSlots": 2, "specialist": "alchemist",
+      "model": {"parts":[{"part":"hall","at":[-3.04,-0.38],"size":[4.9,4.08],"storeys":2,"mat":"stone","roof":"pyramid","roofMat":"slate","doorAt":-1.32},{"part":"round","at":[3.6,-0.6],"r":1.7,"h":8,"mat":"stone","top":"cone","roofMat":"slate","topH":3.4},{"part":"box","at":[-4.6,-1.2],"size":[0.9,3,0.9],"y":6.5,"mat":"stone"}]}
     },
     {
       "id": "shrine", "name": "Shrine", "cardCode": "BLD-47", "category": "arcane", "tier": 2,
       "summary": "Once per round, re-roll one effort die in this town.",
       "story": "Four posts, a lintel, and a stone somebody stood upright a very long time ago. Nobody agrees what it is for. Everyone touches it on the way past, and the work goes better.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
-      "workerSlots": 0, "victoryPoints": 3000
+      "workerSlots": 0, "victoryPoints": 3000,
+      "model": {"parts":[{"part":"round","at":[0,-0.6],"r":2,"h":3,"mat":"stone","top":"dome"},{"part":"tree","at":[-2.06,2.06],"h":4,"r":0.77},{"part":"tree","at":[2.06,2.06],"h":4,"r":0.77}]}
     },
 
     {
@@ -400,14 +447,16 @@
       "summary": "Lets ships load and unload. Sea routes are slow to set up and very cheap to run.",
       "story": "An arm of stone thrown out into the water, and behind it flat calm on the roughest day. The most expensive thing a coast town ever builds, and the reason there is a coast town at all.",
       "cost": [{ "commodity": "stone", "qty": 6 }, { "commodity": "lumber", "qty": 6 }, { "commodity": "rope", "qty": 2 }], "buildPoints": 22, "minRounds": 3, "yard": "works",
-      "workerSlots": 2, "waterside": "sea", "requiresBuilding": "dock", "victoryPoints": 4000
+      "workerSlots": 2, "waterside": "sea", "requiresBuilding": "dock", "victoryPoints": 4000,
+      "model": {"parts":[{"part":"slab","at":[0,-3],"size":[12.9,3.32],"h":1.1,"mat":"stone"},{"part":"hall","at":[-1.35,1.62],"size":[4.7,3.13],"mat":"timber","roofMat":"tile","storeys":2,"turn":180,"doorAt":-1.32},{"part":"round","at":[5.2,-3],"r":1.1,"h":7,"y":1.1,"mat":"plaster","top":"cone","roofMat":"tile"},{"part":"leg","at":[0,0],"from":[-6,0,-3.6],"to":[-5,6,-3],"w":0.35,"mat":"timber"},{"part":"leg","at":[0,0],"from":[-4,0,-3.6],"to":[-5,6,-3],"w":0.35,"mat":"timber"},{"part":"leg","at":[0,0],"from":[-5,0,-2],"to":[-5,6,-3],"w":0.35,"mat":"timber"},{"part":"round","at":[-2,-1.6],"r":0.3,"h":0.7,"y":1.1,"mat":"iron"},{"part":"round","at":[1.5,-1.6],"r":0.3,"h":0.7,"y":1.1,"mat":"iron"}]}
     },
     {
       "id": "rail-depot", "name": "Rail Depot", "shortName": "Depot", "cardCode": "BLD-49", "category": "infrastructure", "tier": 3,
       "summary": "The point where a town joins the rail network. Trains can only load here.",
       "story": "A siding, a platform, and a crane it takes two people to swing. Trains will pass a town all day long; this is the thing that makes one stop.",
       "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "steel", "qty": 2 }, { "commodity": "lumber", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "works",
-      "workerSlots": 2, "requiresBuilding": "rail"
+      "workerSlots": 2, "requiresBuilding": "rail",
+      "model": {"parts":[{"part":"hall","at":[0,-2.17],"size":[9.4,4.22],"mat":"brick","storeys":2,"roofMat":"slate","doors":2},{"part":"round","at":[0,3.4],"r":1.4,"h":7,"mat":"brick","top":"cone","roofMat":"slate"},{"part":"slab","at":[-2.6,1.4],"size":[3.0,0.4],"h":0.35,"mat":"iron"},{"part":"slab","at":[-2.4,2.4],"size":[2.4,0.4],"h":0.35,"mat":"iron"}]}
     }
   ]
 }

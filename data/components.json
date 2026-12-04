@@ -1161,6 +1161,34 @@
       { "id": "draft", "label": "Draft", "set": { "blues": "faint", "greens": "pale", "warm": "pale", "paper": "faint" } }
     ]
   },
+  "buildingModel": {
+    "$comment": "How a building is made as a solid - the 3D world stands it up and tools/build-models.mjs prints it (docs/js/buildingform.js; ROADMAP step 8). The same bargain as itemPlate: the PARTS are content on each building (data/buildings.json `model`), and this says how a part is made, what its materials look like and what a printer can make. No building is named here. Lengths are stage metres; a printed model is the same solid at print.mmPerCell to one tile cell.",
+    "cellM": 8,
+    "$cellNote": "One tile cell, flat to flat, in stage metres. A building's footprint is its tile's cells (tools/lib/tiles.mjs, never typed on the building), so a hut stands on one hex 8 m across and a manor on four. Printed, the cell is the world hex (tools/lib/tiles.mjs worldHexMm), so the model stands exactly on its tile.",
+    "storeyM": 3,
+    "roofPitch": 45,
+    "overhang": 45,
+    "$overhangNote": "Degrees from upright a face may lean out over nothing and still print. Every part is shaped to keep to it - roofs pitched at 45 degrees with no eaves, a door with a pointed head, windows as diamonds, a wheel as an octagon, a tree's crown sloping out of its trunk - and build-models fails a building with a single face that does not. The minis' rule (docs/minis/README.md, Printing with no supports) applied to architecture.",
+    "relief": 0.3,
+    "door": { "width": 1.4, "height": 2.6 },
+    "window": { "size": 0.9, "every": 3.2 },
+    "crenel": 0.6,
+    "trunk": 0.5,
+    "minFeatureM": 0.3,
+    "print": {
+      "baseMm": 1.2,
+      "minFeatureMm": 0.6,
+      "footprintInset": 0.93,
+      "$note": "The base is the tile's own cells as hexagons baseMm thick, a little inside the tile (footprintInset) so the model sits on the printed tile without hiding its edge. Nothing thinner than minFeatureMm once scaled to the cell: a fence, a post, a crenel."
+    },
+    "materials": {
+      "plaster": "#E3D7BC", "timber": "#7A5A3A", "stone": "#9A968C", "brick": "#A33B26", "thatch": "#C4A15A",
+      "tile": "#B0553A", "slate": "#3C5A6E", "earth": "#8A7350", "leaf": "#4C7A61", "iron": "#4A4642",
+      "ink": "#1A1714", "straw": "#D4B46A", "water": "#5F9CBE",
+      "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, ink is soot. The printed model has no colour; a player paints it, or does not."
+    },
+    "ink": { "edgeAngle": 28, "opacity": 0.55, "$note": "The pen line on screen: every edge where two faces meet at more than edgeAngle degrees is drawn in soot, the plates' own line." }
+  },
   "world": {
     "$comment": "How the 3D world LOOKS (ROADMAP step 5, design note 17): sizes and distances of the stage, never a rule. The world is a view of the table the engine runs, the way a card is a view of the data, so nothing here is a price, an hour or a count. Read by docs/js/world.js. Distances are in metres of the stage.",
     "hexRadius": 42,
@@ -1177,6 +1205,7 @@
     "figure": { "height": 2.6, "aspect": 0.62, "walkSpeed": 5, "$note": "A person - your trader, a computer player - stood up as their character's plate, cut round the figure. They walk slower than you, so you can watch where they go." },
     "trader": { "roadReach": 3.2, "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table." },
     "neighbours": { "$note": "Computer players who share your place stand their towns in the hexes beside yours, going round from the one after the road, so they share your market stall and you can watch them work." },
+    "fog": { "near": 2.2, "far": 7, "$note": "Where the haze begins and where it hides everything, in hex radii. Far enough out to see the real hills round a place (data/ground.json), near enough that the edge of the sampled ground is never seen." },
     "sky": { "day": "#EDE4D1", "dusk": "#C4882B", "night": "#1A1714", "$note": "Three skies, all from docs/art/palette.json: the day is paper.tallow, so the cut-outs stand on the page they were drawn on; dusk is inks.ochre, lamplight; night is ink.soot. The day is the Actions phase; the night is the other five, settled while the screen is dark (design note 17)." }
   }
 }

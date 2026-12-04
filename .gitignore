@@ -38,3 +38,5 @@ docs/book/proofs/
 # is a picture of it.
 docs/minis/proof/
 __pycache__/
+docs/models/proofs/
+docs/world/proofs/

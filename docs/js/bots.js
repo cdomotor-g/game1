@@ -222,7 +222,7 @@
     const meal = D.raw.transport.trader.meal, perMeal = D.raw.transport.trader.daysPerMeal;
     for (const r of D.raw.places.routes.filter((x) => x.between.includes(s.place))) {
       const to = r.between.find((x) => x !== s.place);
-      if (!t.markets[to] || !t.seats.some((x) => x.place === to && E.ownedBuilding(x.town, 'market'))) continue;
+      if (!t.markets[to] || !global.Table.marketAt(t, to)) continue;
       const legs = T.legsFor(r.id, mode.id, s.place, T.roadsOf(t, r.id));
       if (!legs) continue;
       /* A lair on the road (R-84): a leg that ends on one is met, so the trader goes with an escort or not at all. */
@@ -284,7 +284,7 @@
   function roadMoves(T, t, i, record) {
     const s = t.seats[i], town = s.town;
     /* the route a trader of this town would take: the first that leads to a place with a market of somebody's */
-    const route = D.raw.places.routes.find((r) => r.between.includes(s.place) && (() => { const to = r.between.find((x) => x !== s.place); return t.markets[to] && t.seats.some((x) => x.place === to && E.ownedBuilding(x.town, 'market')); })());
+    const route = D.raw.places.routes.find((r) => r.between.includes(s.place) && (() => { const to = r.between.find((x) => x !== s.place); return t.markets[to] && global.Table.marketAt(t, to); })());
     if (!route) return 0;
     let n = 0;
     const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };

@@ -48,6 +48,24 @@
   const MODES = ['simultaneous', 'turns'];
 
   /**
+   * What a free town has standing: data/ports.json start.buildingsByRank, the
+   * ranks up to and including `rank` added together, and `waterside` likewise
+   * by the water. No rule reads more of it than whether there is a market.
+   */
+  function freeTown(rank, waterside) {
+    const st = (D.raw.ports && D.raw.ports.start) || {}, ladder = st.buildingsByRank || {}, ranks = Object.keys(ladder);
+    const upTo = ranks.slice(0, Math.max(0, ranks.indexOf(rank)) + 1);
+    const ids = [];
+    for (const r of upTo) { ids.push(...(ladder[r] || [])); if (waterside) ids.push(...((st.waterside || {})[r] || [])); }
+    return { rank, waterside, buildings: ids.map((id, n) => ({ id, uid: `free-${n}` })) };
+  }
+
+  /** Whether `place` has a market board to trade with: a seat there built one, or it is a free town that keeps one. */
+  function marketAt(t, place) {
+    return t.seats.some((x) => x.place === place && E.ownedBuilding(x.town, 'market')) || !!(t.free && t.free[place] && t.free[place].buildings.some((b) => b.id === 'market'));
+  }
+
+  /**
    * A new table. `seats` is [{ name, peopleId, place }]; `place` is one of
    * data/places.json and defaults to the first. Every place has a market of its
    * own - its own prices and its own board stock - while the depletion sheet
@@ -102,6 +120,9 @@
       t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false });
     });
 
+    /* A place nobody claims is a free town (data/ports.json start.buildingsByRank). */
+    t.free = {};
+    for (const pl of places) if (!t.seats.some((x) => x.place === pl.id)) t.free[pl.id] = freeTown(pl.rank || 'village', !!(pl.ground && pl.ground.waters && pl.ground.waters.length));
     const where = [...new Set(t.seats.map((x) => x.place))];
     note(t, `${t.seats.length} seats at ${where.length} market${where.length === 1 ? '' : 's'} (${where.join(', ')}), ${mode} play, a ${t.clock.dayMinutes}-minute day, seed ${seed}.`);
     /* Book I does not say who is first player in round 1 (its own Open note;
@@ -622,7 +643,7 @@
   function tradeAway(t, i, a) {
     const s = t.seats[i], town = s.town, tr = town.trader;
     if (!tr || tr.at !== a.at) return bad(town, t.round, `Your trader is not at ${a.at}.`);
-    if (!t.seats.some((x) => x.place === a.at && E.ownedBuilding(x.town, 'market'))) {
+    if (!marketAt(t, a.at)) {
       return bad(town, t.round, `Nobody at ${a.at} has built a market, so there is no board to trade with.`);
     }
     const qty = Number(a.qty) || 1;
@@ -765,5 +786,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
   }
 
-  global.Table = { newTable, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { newTable, freeTown, marketAt, act, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -824,6 +824,39 @@ hung from the legs, V-cut lettering. Change the pose and the costume, never
 add supports. Start a new figure from `athena.py`, not `corin-vale.py` (Corin
 predates the rules and prints with supports). Put the proof sheet in the reply.
 
+## The 3D world stands on the real Earth, and its ground is painted, not photographed
+
+Every place the 3D world shows has a real latitude and longitude: `earth` on a place
+in `data/places.json`, or a harbour on a region board. `python3 tools/earth/ground.py`
+(a person runs it, like fetch-earth: it needs the network) samples the real heights
+and the Sentinel-2 cloudless 2016 imagery there into `data/earth/ground/`, and
+`node tools/build-ground.mjs` runs the rules in `data/ground.json` over them through
+`docs/js/ground.js` - the one copy the page runs too - into `docs/world/ground/`.
+
+**The imagery is read, never shown.** Each cell becomes one of a closed list of
+covers (water, marsh, sand, meadow, dry grass, scrub, forest, rock, snow), and the
+page paints the covers at whatever resolution it wants, in each terrain's own wash.
+**Anything people built is cleared**: a `developed` cover is never painted, and
+each such cell takes the cover of the nearest natural ground. The world is
+undeveloped until the players develop it. If a city comes out wrong, change a rule
+in `classify.rules`, never a cell. `build-ground --proof <site>` puts the satellite,
+the covers read, the covers cleared and the painting side by side.
+
+A place nobody claims at the start is a **free town** (Law 9.5A.1.1A): buildings
+by its rank from `data/ports.json start.buildingsByRank`, belonging to nobody, with
+a market. `Table.freeTown` and `Table.marketAt` hold that once.
+
+## A building is a solid, and it prints with no supports
+
+A building's look on screen and its 3D print are one model: parts on the building
+(`data/buildings.json model`), the kit in `data/components.json buildingModel`,
+made by `docs/js/buildingform.js`. `node tools/build-models.mjs` writes
+`docs/models/buildings/<id>.stl` and **fails** a model that leaves its tile, leans
+out more than 45 degrees over nothing, starts in mid-air, or is thinner than a
+printer makes. A model's size is its tile's: never type a footprint. Change the
+parts, never add supports. `--proof` photographs them all. `docs/models/README.md`
+has the rules.
+
 ## Nothing here draws the thing you are about to ship — so look at it
 
 Every check in this repository proves something about the numbers. None of them
@@ -928,6 +961,8 @@ node tools/build-ledger.mjs    # regenerate docs/ledger/ from ledger + component
 node tools/build-record.mjs    # regenerate docs/records/ - the character record sheet, from recordsheet + rules.level
 node tools/build-minimaps.mjs  # regenerate docs/minimaps/sheets/ from minimap + terrain
 node tools/build-tiles.mjs     # regenerate docs/tiles/ from buildingtiles + buildings + recipes
+node tools/build-models.mjs    # every building as a solid: docs/models/buildings/*.stl, printable with no supports
+node tools/build-ground.mjs    # the 3D world's real ground, classified and cleared -> docs/world/ground/
 node tools/build-book-art.mjs  # JPEG copies of new or changed plates -> docs/book/art/ (needs Chromium; --check does not)
 node tools/build-book.mjs      # regenerate docs/book/ from docs/rules/, docs/review/, data/ and docs/design/
 node tools/build-law.mjs       # The Law of the Land - records any change to a rule as an amendment

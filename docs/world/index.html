@@ -72,7 +72,7 @@
   <label>Your place <select id="s-place"></select></label>
   <label>How long a day lasts <select id="s-day"></select></label>
   <label title="Computer players play the simulator's fixed strategy, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
-  <label title="Your trader can only trade at a place where somebody has built a market"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
+  <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
   <label title="Your town is played by a computer player too, and the days run on by themselves; walk about and watch"><input type="checkbox" id="s-watch"> Only computer players: watch them play</label>
   <p class="key">Walk with W A S D or the arrows, look by dragging, press E (or Use) at what is in front of you. The signpost on the road sends a trader; "Going away" in the bar leaves your town on standing orders. Your game is kept in this browser.</p>
   <p><button class="go" id="s-new">Begin</button> <button id="s-load" hidden>Carry on</button></p>
@@ -88,6 +88,9 @@
 <script src="../js/table.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
+<script src="../js/ground.js"></script>
+<script src="../js/buildingform.js"></script>
+<script src="ground/index.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../js/world.js"></script>
 <script>
@@ -98,7 +101,7 @@
   const KEY = 'game1.world';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const money = (n) => `${n}${R.currency.symbol}`;
-  const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || {}).name || id;
+  const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || (window.GroundIndex || []).find((x) => x.site === id) || {}).name || id;
 
   /* ---- a game is its setup and its moves, replayed from the seed: docs/js/worldgame.js. */
   let game = null, t = null, view = null, dayStart = 0, dayOver = false;
@@ -207,8 +210,12 @@
       `<span title="Unrest: at the riot line workers roll a d4">unrest <b>${tw.unrest}</b></span>` +
       `<span>score <b>${sc.total}</b></span>` +
       (glass !== null ? `<span class="glass" title="The hourglass: when the sand runs out the day ends"><i style="width:${Math.round(glass * 100)}%"></i></span>` : '') +
+      (view && !view.home() ? `<span><b>Looking round ${esc(placeName(view.at()))}</b> <button id="b-home">Come home</button></span>` : '') +
+      (ports().length ? `<select id="b-port" title="Look round a harbour on the Mediterranean board: a free town on its own real ground"><option value="">Look round a port…</option>${ports().map((x) => `<option value="${esc(x.site)}">${esc(x.name)}</option>`).join('')}</select>` : '') +
       (game.watch ? '' : `<span class="sp"></span><button id="b-choices" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>A card asks you</button> <button id="b-away" title="Write standing orders and leave the town to run on them">Going away…</button> <button class="go" id="b-end">End the day</button>`);
     if ($('b-end')) $('b-end').onclick = () => endDay(false);
+    if ($('b-home')) $('b-home').onclick = () => visit(null);
+    if ($('b-port')) $('b-port').onchange = () => { const v = $('b-port').value; if (v) visit(v); };
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     $('awaybar').style.display = s.away ? 'block' : 'none';
     const others = t.seats.slice(1).map((x) => `${esc(x.name)} at ${esc(placeName(x.place))}: score ${E.score(x.town).total}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`);
@@ -245,6 +252,14 @@
     } else if (what.kind === 'crop') {
       const jobs = E.jobs(tw).filter((j) => j.recipe.site && j.recipe.site.ripeCrop === what.id);
       html += `<h2>${esc(D.name('commodity', what.id))}</h2>` + (jobs.map(jobRow).join('') || '<p>Growing.</p>');
+    } else if (what.kind === 'stall' && what.at && what.at !== t.seats[0].place) {
+      const tr = tw.trader;
+      html += `<h2>The market at ${esc(placeName(what.at))}</h2>`;
+      if (!t.markets[what.at]) html += `<p>A free town on the Mediterranean board: it belongs to nobody and keeps a market. It is not one of this game's places yet, so there is nothing here to trade with - look round, and come home by the bar.</p>`;
+      else if (tr && tr.at === what.at) html += farTrade(tr);
+      else html += `<p>Your trader trades here when they stand here: send one from the signpost at home.</p>`;
+    } else if (what.kind === 'free') {
+      html += `<h2>${esc(what.label)}</h2><p>Part of the free town at ${esc(placeName(view.at()))}. It was standing before anybody came, and it belongs to nobody: nobody works it, and it is never scored. The town's market is the one thing the rules use, and your trader trades there.</p>`;
     } else if (what.kind === 'stall') {
       const ids = D.commodities.map((c) => c.id).filter((id) => (tw.market.stock[id] || 0) > 0 || (tw.stock[id] || 0) > 0);
       html += `<h2>The market</h2><p class="key">Prices are the board's, at this place; buying pays the spread on top. The board sells what its supply dice rolled, and buys anything.</p>` +
@@ -282,6 +297,10 @@
       const tr = tw.trader, rt = D.raw.places.routes.find((r) => r.between.includes(t.seats[0].place));
       const far = what.to;
       html += `<h2>The road to ${esc(placeName(far))}</h2>`;
+      if (!view.home()) {
+        html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>`;
+      } else {
+      html += `<p><button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>`;
       if (!tr) {
         const modes = D.raw.transport.modes.list.filter((m) => m.requires === 'none');
         const sendMode = load.mode || 'porter';
@@ -293,14 +312,10 @@
           `<div class="row"><span>Coin to take <span class="key">you hold ${money(tw.coin)}</span></span><input type="number" min="0" step="1" id="r-coin" value="${load.coin}"></div>` +
           `<p><button class="go" data-send="1" ${m ? '' : 'disabled'}>Send the trader</button></p>`;
       } else if (tr.at !== null) {
-        const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock };
-        const ids = D.commodities.map((c) => c.id).filter((id) => (fm.stock[id] || 0) > 0 || (tr.pack.stock[id] || 0) > 0);
-        html += `<p>Your trader stands at ${esc(placeName(tr.at))} with ${money(tr.pack.coin)} and ${Object.entries(tr.pack.stock).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ') || 'nothing'} in the pack.</p>` +
-          `<p class="key">These are ${esc(placeName(tr.at))}'s prices, not yours.</p>` +
-          ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(fake, id).base)} · board ${fm.stock[id] || 0} · pack ${tr.pack.stock[id] || 0}</span></span><span><button data-fbuy="${esc(id)}" ${(fm.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-fsell="${esc(id)}" ${(tr.pack.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('') +
-          `<p><button class="go" data-home="1">Send the trader home</button></p>`;
+        html += farTrade(tr);
       } else {
         html += `<p>Your trader is on the road ${tr.to === t.seats[0].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>`;
+      }
       }
     }
     p.innerHTML = html; p.style.display = 'block'; $('pad').style.display = 'none';
@@ -330,7 +345,31 @@
     p.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.fbuy, qty: 1, at: tw.trader.at }); });
     p.querySelectorAll('[data-fsell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.fsell, qty: 1, at: tw.trader.at }); });
     p.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => act({ kind: 'return' }); });
+    p.querySelectorAll('[data-visit]').forEach((b) => { b.onclick = () => { visit(b.dataset.visit || null); hide(); }; });
   }
+  /** Your trader's pack, traded against the board where they stand. */
+  function farTrade(tr) {
+    const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock };
+    const ids = D.commodities.map((c) => c.id).filter((id) => (fm.stock[id] || 0) > 0 || (tr.pack.stock[id] || 0) > 0);
+    return `<p>Your trader stands at ${esc(placeName(tr.at))} with ${money(tr.pack.coin)} and ${Object.entries(tr.pack.stock).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ') || 'nothing'} in the pack.</p>` +
+      `<p class="key">These are ${esc(placeName(tr.at))}'s prices, not yours.</p>` +
+      ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(fake, id).base)} · board ${fm.stock[id] || 0} · pack ${tr.pack.stock[id] || 0}</span></span><span><button data-fbuy="${esc(id)}" ${(fm.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-fsell="${esc(id)}" ${(tr.pack.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('') +
+      `<p><button class="go" data-home="1">Send the trader home</button></p>`;
+  }
+
+  /* ---- looking round: another place on this table, or a port on the region board (a free town by its rank) */
+  const ports = () => (window.GroundIndex || []).filter((x) => x.kind === 'port');
+  function portFree(site) {
+    const m = (D.raw.maps || []).find((x) => x.id === (ports().find((p) => p.site === site) || {}).from);
+    const st = m && (m.settlements || []).find((x) => x.id === site);
+    return st ? T.freeTown(st.rank || 'town', !!st.harbour) : null;
+  }
+  function visit(place) {
+    if (!place || place === t.seats[0].place) { view.visit(null); toast('Home.'); }
+    else { view.visit(place, t.markets[place] ? null : portFree(place)); toast(`Looking round ${placeName(place)}. Only the view has moved.`); }
+    hud();
+  }
+
   let draft = null, load = { mode: 'porter', goods: {}, coin: 0 };
   function hide() { open = null; draft = null; $('panel').style.display = 'none'; $('pad').style.display = ''; }
   function use() { const here = view && view.inReach(); if (here) show(here); }
@@ -416,7 +455,7 @@
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
   });
   $('use').onclick = use;
-  const names = { building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: () => 'the market stall', road: (x) => `the road to ${placeName(x.to)}`, theirs: (x) => `${t.seats[x.seat].name}'s town` };
+  const names = { free: (x) => `${x.label} (free town)`, building: (x) => D.name('building', x.id), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, stall: (x) => (x.at && x.at !== t.seats[0].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();

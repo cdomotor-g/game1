@@ -17,6 +17,17 @@
  *
  * No DOM of its own beyond the canvas it is handed: the page (docs/world/) owns
  * the panels and asks this file what is in reach.
+ *
+ * THE GROUND IS THE REAL EARTH. A place with real samples (docs/world/ground/,
+ * built by tools/build-ground.mjs) stands on its own hills, painted from what
+ * the satellite saw there by docs/js/ground.js and turned so the road leaves
+ * towards the real place at its other end. A place without them stands on the
+ * flat coloured hexes it always had. Either way the hex grid is an overlay.
+ *
+ * You can LOOK ROUND another place - visit(place) - without the rules moving:
+ * it is a view, like walking out into the hex beside yours. A place nobody
+ * claims shows its free town (Table.freeTown); its stall is where your trader
+ * trades when your trader is there.
  */
 (function (global) {
   'use strict';
@@ -44,6 +55,9 @@
       const shape = thing.kind === 'figure' ? W().figure : { height: 1.6, aspect: 3 };
       return { as: 'cutout', plate, src: plate ? `../book/art/${thing.plateId}-s.jpg` : null, height: shape.height, aspect: shape.aspect, label: thing.label, faint: false, small: true };
     }
+    const bid = thing.kind === 'stall' ? 'market' : thing.id;
+    const b = (thing.kind === 'building' || thing.kind === 'site' || thing.kind === 'stall') && global.BuildingForm && D.byId.building.get(bid);
+    if (b && b.model) return { as: 'model', id: bid, label: thing.label, faint: thing.kind === 'site' };
     const plateId = thing.kind === 'crop' ? `tile-crop-${thing.id}` : `tile-${thing.kind === 'stall' ? 'market' : thing.id}`;
     const plate = art()[plateId] || null;
     const shape = thing.kind === 'crop' ? W().crop : W().cutout;
@@ -96,10 +110,73 @@
     tag.position.y = W().cutout.stand + h + (view.small ? 0.4 : 0.6);
     tag.userData = data;
     g.add(face, base, tag);
-    g.position.set(at.x, 0, at.z);
+    g.position.set(at.x, at.y || 0, at.z);
     const f = toward || { x: 0, z: 0 };
-    g.lookAt(f.x, 0, f.z);
+    g.lookAt(f.x, at.y || 0, f.z);
     return { group: g, pick: [face, tag] };
+  }
+
+  /**
+   * Stand a thing on the stage as look() says it looks: a cut-out, or - when
+   * look() says `model` - its building model (docs/js/buildingform.js).
+   */
+  function stand(view, at, data, toward) {
+    return view.as === 'model' ? model(view, at, data, toward) : cutout(view, at, data, toward);
+  }
+  /* ------------------------------------------------------------ models */
+
+  const kitOf = () => D.raw.components.buildingModel;
+  const models = new Map();
+  /**
+   * A building's model as a three.js group: one mesh a material, flat-shaded
+   * (it is a low-poly model and should look it), and the pen line in soot on
+   * every edge sharper than buildingModel.ink.edgeAngle. Made once a building.
+   */
+  function modelOf(id) {
+    if (models.has(id)) return models.get(id);
+    const kit = kitOf(), solids = global.BuildingForm.form(D.byId.building.get(id), kit);
+    const byMat = new Map();
+    let top = 0, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (const s of solids) {
+      const list = byMat.get(s.mat) || []; byMat.set(s.mat, list);
+      for (const t of s.hull.tris) for (const i of t) { const v = s.hull.verts[i]; list.push(v[0], v[1], v[2]); top = Math.max(top, v[1]); lo = [Math.min(lo[0], v[0]), Math.min(lo[1], v[2])]; hi = [Math.max(hi[0], v[0]), Math.max(hi[1], v[2])]; }
+    }
+    const g = new THREE.Group(), ink = new THREE.LineBasicMaterial({ color: W().sky.night, transparent: true, opacity: kit.ink.opacity });
+    for (const [mat, list] of byMat) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: kit.materials[mat] || '#888888' }));
+      mesh.userData.mat = mat;
+      g.add(mesh);
+      if (mat !== 'ink') g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, kit.ink.edgeAngle), ink));
+    }
+    const out = { group: g, top, width: Math.max(hi[0] - lo[0], hi[1] - lo[1]) };
+    models.set(id, out);
+    return out;
+  }
+  /** How wide a thing stands, in stage metres: a model's footprint, or a cut-out's card. */
+  function widthOf(view) {
+    if (view.as === 'model') return modelOf(view.id).width;
+    return view.height * view.aspect;
+  }
+  /** A building model stood on the ground, its door side towards `toward`, its name on a card above it. */
+  function model(view, at, data, toward) {
+    const m = modelOf(view.id), g = new THREE.Group(), body = m.group.clone(true), pick = [];
+    body.traverse((o) => {
+      if (o.isMesh) {
+        if (view.faint) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; }
+        o.userData = data; pick.push(o);
+      }
+      if (o.isLineSegments && view.faint) { o.material = o.material.clone(); o.material.opacity = 0.2; }
+    });
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(Math.max(m.width * 0.7, 4), 7), 0.75), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
+    tag.position.y = m.top + 1.1; tag.userData = Object.assign({}, data, { faceCamera: true }); pick.push(tag);
+    g.add(body, tag);
+    g.position.set(at.x, at.y || 0, at.z);
+    const f = toward || { x: 0, z: 0 };
+    g.lookAt(f.x, at.y || 0, f.z);
+    return { group: g, pick };
   }
 
   /** A flat hexagon of ground, a point to the east. */
@@ -108,6 +185,34 @@
     m.rotation.x = -Math.PI / 2;
     if (at) m.position.set(at.x, -0.02, at.z);
     return m;
+  }
+
+  /* ------------------------------------------------------------ the ground */
+
+  const G = () => global.Ground;
+  const groundSpec = () => D.raw.ground;
+  /** Load a site's ground script once (a script, so the page works off disk); cb when it is there or is not. */
+  const groundWaits = new Map();
+  function loadGround(site, cb) {
+    const have = global.GroundSites && global.GroundSites[site];
+    if (have || !G() || !groundSpec() || typeof document === 'undefined') return cb(have || null);
+    if (!(global.GroundIndex || []).some((x) => x.site === site)) return cb(null);
+    if (groundWaits.has(site)) { groundWaits.get(site).push(cb); return; }
+    groundWaits.set(site, [cb]);
+    const el = document.createElement('script');
+    const done = () => { const list = groundWaits.get(site) || []; groundWaits.delete(site); for (const f of list) f((global.GroundSites || {})[site] || null); };
+    el.src = `ground/${site}.js`; el.onload = done; el.onerror = done;
+    document.head.appendChild(el);
+  }
+  const unpacked = new Map();
+  const groundOf = (site) => { const p = global.GroundSites && global.GroundSites[site]; if (!p) return null; if (!unpacked.has(site)) unpacked.set(site, G().unpack(p)); return unpacked.get(site); };
+
+  /** A real place's latitude and longitude: data/places.json earth, or a harbour on a region board. */
+  function earthOf(id) {
+    const pl = D.raw.places.places.find((p) => p.id === id);
+    if (pl && pl.earth) return pl.earth;
+    const ix = (global.GroundIndex || []).find((x) => x.site === id);
+    return ix ? { lat: ix.lat, lon: ix.lon } : null;
   }
 
   /* ------------------------------------------------------------ the world */
@@ -123,7 +228,7 @@
     renderer.setPixelRatio(Math.min(2, global.devicePixelRatio || 1));
     renderer.outputEncoding = THREE.sRGBEncoding;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 600);
+    const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1200);
     const LIGHT = { hemi: 0.55, sun: 0.5 };
     const hemi = new THREE.HemisphereLight(0xffffff, 0x444033, LIGHT.hemi);
     const sun = new THREE.DirectionalLight(0xffffff, LIGHT.sun);
@@ -136,20 +241,116 @@
     const R = w.hexRadius;
     const me = () => t.seats[seat];
     const town = () => me().town;
-    const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || {}).name || id;
-    /* The road leaves to the north; the route's first hex out of this place is the neighbour it crosses into. */
-    const route = () => D.raw.places.routes.find((r) => r.between.includes(me().place));
+    /* The place on view: your own, or one you are looking round (visit()). */
+    let at = me().place;
+    const home = () => at === me().place;
+    const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || (global.GroundIndex || []).find((x) => x.site === id) || {}).name || id;
+    /* The road leaves to the stage's north; the route's first hex out of this place is the neighbour it crosses into. */
+    const route = () => D.raw.places.routes.find((r) => r.between.includes(at));
     const roadAngle = -Math.PI / 2;
     const centreOf = (k) => (k === null ? { x: 0, z: 0 } : { x: Math.cos(roadAngle + (k * Math.PI) / 3) * R * Math.sqrt(3), z: Math.sin(roadAngle + (k * Math.PI) / 3) * R * Math.sqrt(3) });
     const ringAt = (c, frac, k, n, gap) => {
       const span = Math.PI * 2 - 2 * gap, a = roadAngle + gap + (span * (k + 0.5)) / Math.max(1, n);
       return { x: c.x + Math.cos(a) * R * frac, z: c.z + Math.sin(a) * R * frac };
     };
-    /* Seats that share your place stand their towns beside yours, from the hex after the road round. */
-    const besideYou = () => t.seats.map((s, i) => i).filter((i) => i !== seat && t.seats[i].place === me().place).slice(0, 5);
-    const hexOfSeat = (i) => (i === seat ? null : besideYou().indexOf(i) + 1 || undefined);
+    /* Who stands where at the place on view: at home you have the middle hex; looking round, the first seat there does. */
+    const seatsHere = () => t.seats.map((s, i) => i).filter((i) => t.seats[i].place === at);
+    const middle = () => (home() ? seat : seatsHere()[0]);
+    const besideYou = () => seatsHere().filter((i) => i !== middle()).slice(0, 5);
+    const hexOfSeat = (i) => (i === middle() ? null : besideYou().indexOf(i) + 1 || undefined);
+    const freeHere = () => (t.free && t.free[at]) || (!t.markets[at] && seatsHere().length === 0 ? visitingFree : null);
+    let visitingFree = null;
     const stallAt = { x: 0, z: -R * w.stall.edge };
     const signAt = { x: w.road.width * 0.9, z: -R * w.signpost.edge };
+
+    /* ---- the ground under the place on view */
+    let ground = null;   // Ground.stage(), or null for the flat hexes
+    const H = (x, z) => (ground ? ground.heightAt(x, z) : 0);
+    function bearingHere() {
+      const rt = route(), a = earthOf(at);
+      if (rt && a) { const far = earthOf(rt.between.find((x) => x !== at)); if (far) return G().bearing(a, far); }
+      const g = groundOf(at);
+      return g && g.waterBearing != null ? (g.waterBearing + 180) % 360 : 0;
+    }
+    function standGround() {
+      const g = groundOf(at);
+      if (!g) { ground = null; return; }
+      const plots = [{ x: 0, z: 0 }];
+      for (let k = 0; k < besideYou().length; k++) plots.push(centreOf(k + 1));
+      ground = G().stage(g, groundSpec(), { bearing: bearingHere(), hexRadius: R, plots });
+    }
+    const groundMeshes = new Map();
+    function groundMesh() {
+      const key = `${at}|${ground.bearing}|${besideYou().length}`;
+      if (groundMeshes.has(key)) return groundMeshes.get(key);
+      const half = ground.half, segs = 192;
+      const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) pos.setY(i, ground.heightAt(pos.getX(i), pos.getZ(i)));
+      geo.computeVertexNormals();
+      const p = groundSpec().paint, size = Math.min(p.maxSize, Math.round(half * 2 * p.texelsPerStageMetre));
+      const pal = D.raw.palette || {};
+      const rgba = G().paint(ground, size, D.raw.terrain.terrains, ((pal.ink || {}).soot || {}).hex, ((pal.paper || {}).tallow || {}).hex);
+      const tex = new THREE.DataTexture(rgba, size, size, THREE.RGBAFormat);
+      tex.encoding = THREE.sRGBEncoding; tex.flipY = false; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.needsUpdate = true;
+      /* the painting carries the ground to a few texels a metre; underfoot, a fine brush grain repeats on top of it */
+      /* the painting's first row is the far edge (-z), where the plane's v is 1: turn the plane's v to match */
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+      const rep = (half * 2) / 6, uv2 = new Float32Array(uv.count * 2);
+      for (let i = 0; i < uv.count; i++) { uv2[i * 2] = uv.getX(i) * rep; uv2[i * 2 + 1] = uv.getY(i) * rep; }
+      geo.setAttribute('uv2', new THREE.BufferAttribute(uv2, 2));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, aoMap: grainTexture(), aoMapIntensity: 0.9 }));
+      groundMeshes.set(key, mesh);
+      return mesh;
+    }
+    let grain = null;
+    /** A tileable brush grain, 6 stage metres a tile: soft blots and short strokes, so the ground underfoot is not a smear. */
+    function grainTexture() {
+      if (grain) return grain;
+      const n = 256, px = new Uint8Array(n * n * 4);
+      const h = (x, y) => { let v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+      const vn = (x, y, f) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const H2 = (a, b) => h(((a % f) + f) % f, ((b % f) + f) % f); return H2(xi, yi) * (1 - u) * (1 - v) + H2(xi + 1, yi) * u * (1 - v) + H2(xi, yi + 1) * (1 - u) * v + H2(xi + 1, yi + 1) * u * v; };
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const v = 0.55 * vn(x / 16, y / 16, 16) + 0.3 * vn(x / 6.4, y / 6.4, 40) + 0.15 * vn(x / 2.56, y / 2.56, 100);
+        const stroke = h(Math.floor(x / 5), Math.floor(y / 7)) > 0.9 && ((x + Math.floor(y / 7) * 3) % 5) === 1 ? 0.1 : 0;
+        const g = Math.max(0, Math.min(255, 255 * (0.78 + (v - 0.5) * 0.35 - stroke)));
+        const o = (y * n + x) * 4; px[o] = px[o + 1] = px[o + 2] = g; px[o + 3] = 255;
+      }
+      grain = new THREE.DataTexture(px, n, n, THREE.RGBAFormat);
+      grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.magFilter = THREE.LinearFilter; grain.minFilter = THREE.LinearMipmapLinearFilter; grain.generateMipmaps = true; grain.needsUpdate = true;
+      return grain;
+    }
+
+    /** The hex grid, drawn on the ground at read time and never into it. */
+    function hexLines(centres) {
+      const pts = [];
+      for (const c of centres) for (let k = 0; k < 6; k++) {
+        const a0 = (k * Math.PI) / 3, a1 = ((k + 1) * Math.PI) / 3;
+        for (let s2 = 0; s2 < 12; s2++) {
+          const f0 = s2 / 12, f1 = (s2 + 1) / 12;
+          const p0 = { x: c.x + R * (Math.cos(a0) * (1 - f0) + Math.cos(a1) * f0), z: c.z + R * (Math.sin(a0) * (1 - f0) + Math.sin(a1) * f0) };
+          const p1 = { x: c.x + R * (Math.cos(a0) * (1 - f1) + Math.cos(a1) * f1), z: c.z + R * (Math.sin(a0) * (1 - f1) + Math.sin(a1) * f1) };
+          pts.push(p0.x, H(p0.x, p0.z) + 0.08, p0.z, p1.x, H(p1.x, p1.z) + 0.08, p1.z);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: W().sky.night, transparent: true, opacity: 0.35 }));
+    }
+    /** A strip laid on the ground: the road. */
+    function drape(width, fromZ, toZ, colour) {
+      const n = Math.max(2, Math.round(Math.abs(toZ - fromZ) / 1));
+      const geo = new THREE.PlaneGeometry(width, Math.abs(toZ - fromZ), 2, n);
+      geo.rotateX(-Math.PI / 2); geo.translate(0, 0, (fromZ + toZ) / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) pos.setY(i, H(pos.getX(i), pos.getZ(i)) + 0.12);
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: colour, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    }
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
     let spots = new Map();
@@ -160,14 +361,15 @@
       const c = centreOf(k), tw = t.seats[i].town, mine = { building: {}, site: {}, hall: c };
       spots.set(i, mine);
       const place = (thing, at, data) => {
-        const cut = cutout(look(thing), at, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, c);
+        const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, c);
         stage.add(cut.group); picks.push(...cut.pick);
       };
       const owner = i === seat ? '' : `${t.seats[i].name}: `;
-      /* the buildings, round the middle */
+      /* the buildings, round the middle, each given the room its model takes */
       const bs = tw.buildings;
+      const spotsOf = layout(c, bs.map((b) => look({ kind: 'building', id: b.id, label: '' })));
       bs.forEach((b, n) => {
-        const at = ringAt(c, w.ring.buildings, n, bs.length, 0.35);
+        const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
         if (b.id === 'town-hall') mine.hall = at;
         place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
@@ -201,43 +403,105 @@
       return sp.hall;
     }
 
+    /**
+     * Where things stand round a middle: rings outwards from world.ring.buildings,
+     * each thing given the arc its own width needs, leaving the road clear - the
+     * way a town grows out from its first buildings.
+     */
+    function layout(c, views) {
+      const out = [], gap = 0.35;
+      let ring = 0, r = R * w.ring.buildings, used = 0, start = 0;
+      const rows = [];
+      for (let n = 0; n < views.length; n++) {
+        const need = widthOf(views[n]) + 2;
+        if (used + need > (Math.PI * 2 - 2 * gap) * r && used > 0) { rows.push({ r, from: start, to: n, used }); ring++; r += R * 0.36; used = 0; start = n; }
+        used += need;
+      }
+      rows.push({ r, from: start, to: views.length, used });
+      for (const row of rows) {
+        const span = Math.PI * 2 - 2 * gap, spare = (span * row.r - row.used) / Math.max(1, row.to - row.from);
+        let arc = spare / 2;
+        for (let n = row.from; n < row.to; n++) {
+          const need = widthOf(views[n]) + 2, a = roadAngle + gap + (arc + need / 2) / row.r;
+          out[n] = { x: c.x + Math.cos(a) * row.r, z: c.z + Math.sin(a) * row.r };
+          arc += need + spare;
+        }
+      }
+      return out;
+    }
+
+    /** A free town: what stands at a place nobody claims, in the middle hex, belonging to nobody. */
+    function freeTownAt(ft) {
+      const c = { x: 0, z: 0 }, bs = ft.buildings;
+      const where = layout(c, bs.map((b) => look({ kind: 'building', id: b.id, label: '' })));
+      bs.forEach((b, n) => {
+        const p = where[n];
+        const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, c);
+        stage.add(cut.group); picks.push(...cut.pick);
+      });
+    }
+
     function build() {
       while (stage.children.length) stage.remove(stage.children[0]);
       picks = []; spots = new Map();
+      standGround();
       const tw = town();
-      /* the hex, and its six neighbours in the town's own country */
-      stage.add(hex(R, terrainColour(tw.terrain[0])));
-      if (w.neighbourRing) {
-        const around = [...tw.terrain, ...tw.waters];
-        const rt = route();
-        const beside = besideYou();
-        for (let k = 0; k < 6; k++) {
-          let ground = around[k % around.length];
-          if (k === 0 && rt) ground = rt.between[0] === me().place ? rt.ground[0] : rt.ground[rt.ground.length - 1];
-          if (k > 0 && beside[k - 1] !== undefined) ground = t.seats[beside[k - 1]].town.terrain[0];
-          stage.add(hex(R * 0.98, terrainColour(ground), centreOf(k)));
+      if (ground) {
+        stage.add(groundMesh());
+        const centres = [centreOf(null)];
+        for (let k = 0; k < 6; k++) centres.push(centreOf(k));
+        stage.add(hexLines(centres));
+      } else {
+        /* no real ground: the hex, and its six neighbours in the town's own country */
+        const host = middle() !== undefined ? t.seats[middle()].town : tw;
+        stage.add(hex(R, terrainColour(host.terrain[0])));
+        if (w.neighbourRing) {
+          const around = [...host.terrain, ...host.waters];
+          const rt = route();
+          const beside = besideYou();
+          for (let k = 0; k < 6; k++) {
+            let gr = around[k % around.length];
+            if (k === 0 && rt) gr = rt.between[0] === at ? rt.ground[0] : rt.ground[rt.ground.length - 1];
+            if (k > 0 && beside[k - 1] !== undefined) gr = t.seats[beside[k - 1]].town.terrain[0];
+            stage.add(hex(R * 0.98, terrainColour(gr), centreOf(k)));
+          }
         }
       }
       /* the road, out past the stall, across the next hex and into the haze */
       const len = R * (1 + w.trader.roadReach + 1);
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(w.road.width, len), new THREE.MeshLambertMaterial({ color: w.road.colour }));
-      road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, -len / 2);
-      stage.add(road);
+      stage.add(drape(w.road.width, R * 0.1, -len, w.road.colour));
 
       /* the market as a stall, on the road */
-      const stall = cutout(look({ kind: 'stall', label: `Market - ${placeName(me().place)}` }), stallAt, { kind: 'stall' });
+      const stall = stand(look({ kind: 'stall', label: `Market - ${placeName(at)}` }), { ...stallAt, y: H(stallAt.x, stallAt.z) }, { kind: 'stall', at });
       stage.add(stall.group); picks.push(...stall.pick);
       /* the signpost where the road leaves: the trader is sent from here */
       const rt = route();
       if (rt) {
-        const far = rt.between.find((x) => x !== me().place);
-        const sign = cutout(look({ kind: 'signpost', label: `The road to ${placeName(far)}` }), signAt, { kind: 'road', to: far }, { x: signAt.x, z: signAt.z + 10 });
+        const far = rt.between.find((x) => x !== at);
+        const sign = cutout(look({ kind: 'signpost', label: home() ? `The road to ${placeName(far)}` : `The road home to ${placeName(far)}` }), { ...signAt, y: H(signAt.x, signAt.z) }, { kind: 'road', to: far }, { x: signAt.x, z: signAt.z + 10 });
         stage.add(sign.group); picks.push(...sign.pick);
       }
-      townAt(seat, true);
+      if (middle() !== undefined) townAt(middle(), home());
       for (const i of besideYou()) townAt(i, false);
+      const ft = freeHere();
+      if (ft) freeTownAt(ft);
       placeTrader();
-      for (const f of walkers.values()) if (!f.placed) { const at = spotOf(f.seat, null); if (at) { f.group.position.set(at.x, 0, at.z); f.placed = true; } }
+      for (const f of walkers.values()) {
+        const h = spotOf(f.seat, null);
+        f.group.visible = !!h;
+        if (h && !f.placed) { f.group.position.set(h.x, H(h.x, h.z), h.z); f.placed = true; }
+      }
+    }
+
+    /** Look round another place: the rules do not move, only the view. `free` is a free town to show at a place the table has no market for (a port on a region board). */
+    function visit(place, free) {
+      at = place || me().place;
+      visitingFree = free || null;
+      for (const f of walkers.values()) f.placed = false;
+      you.x = 0; you.z = R * 0.25; you.yaw = Math.PI;
+      if (trader) { actors.remove(trader.group); trader = null; }
+      loadGround(at, () => build());
+      build();
     }
 
     /* ---- people: the trader on the road, and the computer players walking about */
@@ -258,7 +522,14 @@
     let trader = null;
     function placeTrader() {
       const tr = town().trader;
-      if (!tr) { if (trader) { actors.remove(trader.group); trader = null; } return; }
+      if (!tr || (!home() && tr.at !== at)) { if (trader) { actors.remove(trader.group); trader = null; } return; }
+      if (!home()) {
+        /* looking round where your trader stands: they wait at the stall */
+        const label = `Your trader, at ${placeName(at)}`;
+        if (!trader || trader.label !== label) { if (trader) actors.remove(trader.group); trader = { group: figure(seat, label), label }; trader.group.position.set(stallAt.x - 3, 0, stallAt.z + 3); }
+        trader.to = new THREE.Vector3(stallAt.x - 3, 0, stallAt.z + 3);
+        return;
+      }
       const plan = tr.plan || [], total = Math.max(1, plan.length), done = tr.at !== null ? total : total - tr.legsLeft;
       const out = tr.at !== null || tr.to !== me().place;
       /* 0 is the signpost, 1 is where the haze takes them. */
@@ -284,32 +555,33 @@
       const at = spotOf(i, a);
       if (!at) return null;
       const f = walker(i);
-      if (!f.placed) { const h = spotOf(i, null); f.group.position.set(h.x, 0, h.z); f.placed = true; }
+      if (!f.placed) { const h = spotOf(i, null); f.group.position.set(h.x, H(h.x, h.z), h.z); f.placed = true; }
       /* stand a step short of the thing, on the side towards the middle of its hex */
       const c = centreOf(hexOfSeat(i) === undefined ? null : hexOfSeat(i));
       const dx = c.x - at.x, dz = c.z - at.z, d = Math.hypot(dx, dz) || 1, back = at === stallAt ? 3 : 4;
       f.to = new THREE.Vector3(at.x + (dx / d) * back + (at === stallAt ? (i % 2 ? 2.2 : -2.2) : 0), 0, at.z + (dz / d) * back);
       return at;
     }
-    const arrived = (i) => { const f = walkers.get(i); return !f || !f.to || f.group.position.distanceTo(f.to) < 0.3; };
+    const arrived = (i) => { const f = walkers.get(i); if (!f || !f.to) return true; const p = f.group.position; return Math.hypot(p.x - f.to.x, p.z - f.to.z) < 0.3; };
 
     function stepActors(dt) {
       const movers = [...walkers.values()];
       if (trader) movers.push(trader);
       for (const f of movers) {
         if (!f.to) continue;
-        const p = f.group.position, d = p.distanceTo(f.to), st = w.figure.walkSpeed * dt * (f === trader ? 3 : 1);
-        if (d > 0.01) p.add(f.to.clone().sub(p).multiplyScalar(Math.min(1, st / d)));
+        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f === trader ? 3 : 1);
+        if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
+        p.y = H(p.x, p.z);
         /* a cut-out turns to face the way it walks, and when it stops, faces you */
         const look = d > 0.3 ? f.to : new THREE.Vector3(you.x, 0, you.z);
-        f.group.lookAt(look.x, 0, look.z);
+        f.group.lookAt(look.x, p.y, look.z);
       }
     }
 
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
     function look3() {
-      camera.position.set(you.x, w.eyeHeight, you.z);
+      camera.position.set(you.x, H(you.x, you.z) + w.eyeHeight + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       camera.lookAt(camera.position.clone().add(dir));
     }
@@ -343,7 +615,7 @@
       skyTo = new THREE.Color(w.sky[phase] || w.sky.day);
       lightTo = phase === 'night' ? 0.15 : phase === 'dusk' ? 0.6 : 1;
     }
-    scene.fog = new THREE.Fog(w.sky.day, R * 1.2, R * 4);
+    scene.fog = new THREE.Fog(w.sky.day, R * w.fog.near, R * w.fog.far);
 
     const ray = new THREE.Raycaster();
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
@@ -364,6 +636,7 @@
     global.addEventListener('resize', size);
     size();
     build();
+    loadGround(at, () => build());
 
     let last = performance.now();
     function frame(now) {
@@ -376,15 +649,16 @@
       hemi.intensity += (LIGHT.hemi * lightTo - hemi.intensity) * Math.min(1, dt * 1.6);
       sun.intensity += (LIGHT.sun * lightTo - sun.intensity) * Math.min(1, dt * 1.6);
       look3();
+      stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       renderer.render(scene, camera);
       global.requestAnimationFrame(frame);
     }
     global.requestAnimationFrame(frame);
 
-    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou };
+    const handle = { refresh: build, sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground };
     global.World.current = handle;
     return handle;
   }
 
-  global.World = { mount, look };
+  global.World = { mount, look, modelOf };
 })(typeof window !== 'undefined' ? window : globalThis);
