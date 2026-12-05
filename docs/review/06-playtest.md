@@ -1005,7 +1005,7 @@ The twin fought a monster once and walked on: one exchange where a leg ended, an
 
 ### R-157 · A monster never leaves a fight, because nothing says when it would
 
-**Severity** unclear · **Where** Law 12.2.6, *The battle roll*; Law 11.3.1.3, *Running an encounter* · **Status** Proposed · P-87
+**Severity** unclear · **Where** Law 12.2.6, *The battle roll*; Law 11.3.1.3, *Running an encounter* · **Status** Corrected · P-87 adopted: a monster stays until slain, enslaved, befriended or left
 
 **As printed.** "After an exchange either side may withdraw if it can — for you, the flee rule above; for a monster, its own pace — or stay for the next round." The monster is run by the player to the left, "as a player who is not a person. It now has everything a player has." Nothing says how that player chooses for it.
 
@@ -1017,7 +1017,7 @@ The twin fought a monster once and walked on: one exchange where a leg ended, an
 
 ### R-158 · A lair met again: at the health it was left with, or whole?
 
-**Severity** wrong · **Where** Law 12.2.7, *The battle roll* (Open); Law 11.3.1.5, *Running an encounter* · **Status** Proposed · P-88
+**Severity** wrong · **Where** Law 12.2.7, *The battle roll* (Open); Law 11.3.1.5, *Running an encounter* · **Status** Corrected · P-88 adopted: a lair heals when its board is cleared
 
 **As printed.** The Open note under the battle roll waits a monster nobody finished "on its hex at the health it has". The encounter's last step says: "Clear the board, its V columns back to 0. Nothing is written down; a lair met again starts again at its S plus its H." A cleared board has no health on it, and a table that writes nothing down cannot remember the health.
 
@@ -1077,7 +1077,7 @@ The twin fought a monster once and walked on: one exchange where a leg ended, an
 
 ### R-164 · A dragon on the road out of town
 
-**Severity** breaks play · **Where** Law 11.2.5, *The results* (Monster); Law 12.1.5.1, *Running away*; Annex II, *Monsters* · **Status** Proposed · P-94
+**Severity** breaks play · **Where** Law 11.2.5, *The results* (Monster); Law 12.1.5.1, *Running away*; Annex II, *Monsters* · **Status** Corrected · P-94 adopted: a unique monster is not in the discovery deck
 
 {{fig:plate:monster-vhalrik-the-cinder-crowned|margin|Vhalrik: dealt to a starting hero off an ordinary roll on the hills.}}
 

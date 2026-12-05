@@ -56,9 +56,9 @@ One exchange is one **round of battle**, and a battle is one exchange in each ro
 
 **Riders.** Many weapons carry a clause — a war hammer takes the whole of the other side's armour off their total, a boar spear holds off a charge, a crossbow counts only every second round, a bow needs a quiver. The card is the rule. A potion or a spell that changes a fight is drunk or cast before the dice are rolled.
 
-After an exchange either side may withdraw if it can — for you, the flee rule above; for a monster, its own pace — or stay for the next round. A monster left standing on its hex when the party goes is a lair.
+After an exchange you may withdraw if you can — the flee rule above — or stay for the next round. A monster stays until it is slain, enslaved or befriended, or the party leaves it, unless its card says otherwise; the player running it rolls its dice and makes no other choice for it. A monster left standing on its hex when the party goes is a lair.
 
-> **Open.** What an inconclusive exchange leaves behind — whether a monster that neither fled nor fell pursues, heals, or simply waits — is not settled. Until it is, it waits on its hex at the health it has, and a party that leaves it leaves it there.
+A monster left standing goes back to its full H when its board is cleared. Nothing is written down: a lair met again starts again at its S plus its H, and at its H.
 
 ## Health, and what happens at nothing
 

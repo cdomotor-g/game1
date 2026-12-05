@@ -873,7 +873,9 @@ Three ways to go on, for the designer to choose:
 **The data.** `rules.json heroes.startTalisman: "talisman-bone-charm"`; `docs/js/hero.js` deals it with the card.
 
 
-### P-87 · A monster stays (R-157) — amends Law 12.2.6 · proposed
+### P-87 · A monster stays (R-157) — amends Law 12.2.6 · adopted
+
+**Adopted.** This proposal is now the rule, in *The battle roll* (Law 12.2.6): a monster stays until it is slain, enslaved or befriended, or the party leaves it, unless its card says otherwise, and whoever runs it only rolls its dice. `docs/js/battle.js` already played it and no longer writes it down as a gap. R-157 is marked Corrected. The proposal is kept below as it was made.
 
 **The rule.** A monster stays in a battle until it is slain, enslaved or befriended, or the party leaves it, unless its card says otherwise. The player running it rolls its dice and makes no other choice for it.
 
@@ -881,7 +883,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** None. The chapter sentence is all; `docs/js/battle.js` already plays it.
 
-### P-88 · A lair heals (R-158) — settles the Open note under Law 12.2.7 · proposed
+### P-88 · A lair heals (R-158) — settles the Open note under Law 12.2.7 · adopted
+
+**Adopted.** This proposal is now the rule, in *The battle roll* (Law 12.2.7, which was the Open note): a monster left standing goes back to its full H when its board is cleared. `docs/js/hero.js foeOfLair` and `voyage.js` meet a lair at its card's H, and `docs/js/battle.js` heals it when a battle ends. The designer chose it over a damage marker. R-158 is marked Corrected. The proposal is kept below as it was made.
 
 **The rule.** A monster left standing goes back to its full H when its board is cleared. Nothing is written down; a lair met again starts again at its S plus its H, and at its H.
 
@@ -931,7 +935,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** None.
 
-### P-94 · A unique monster is not met on the road (R-164) — amends Law 11.2.5 · proposed
+### P-94 · A unique monster is not met on the road (R-164) — amends Law 11.2.5 · adopted
+
+**Adopted.** This proposal is now the rule, in *The results* (Law 11.2.5, Monster): a unique monster card is set aside from the deck a discovery roll draws from. `docs/js/hero.js outcome` and `voyage.js` leave the unique cards out of the draw. The designer chose it over letting a low-level hero run from anything. R-164 is marked Corrected. The proposal is kept below as it was made.
 
 **The rule.** A monster card marked unique is not in the deck a discovery roll draws from. It is met only where a quest, a campaign card or an event card names it.
 

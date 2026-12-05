@@ -102,7 +102,7 @@ function meet(t, id, i = 0) {
   const round = t.round;
   day(t);
   check('a round with no blow struck by day is fought at nightfall (Law 12.2.1)', h.battle && h.battle.exchanges === 2 && h.battle.last === round);
-  check('the monster stays every round, and that is written down (Law 12.2.6, R-157)', t.gaps.some((g) => g.kind === 'battle-monster-stays'));
+  check('the monster stays every round, and it is no longer a gap (Law 12.2.6, P-87 adopted)', !t.gaps.some((g) => g.kind === 'battle-monster-stays'));
   check('...and the fight is fought by day when the hero moves', hero(t, 0, { do: 'fight' }) && h.battle.exchanges === 3 && h.battle.last === t.round);
   const bounty = h.battle.bounty, wounds = h.battle.wounds;
   check('every wound it deals adds to its bounty (Law 11.3.1.4)', bounty === (m.strength + m.health) * sc.per + wounds * sc.perWound);
@@ -126,8 +126,7 @@ function meet(t, id, i = 0) {
   const id = b.lair, hex = h.road.hex;
   check('a hero faster than the monster may run in the middle of a battle (Law 12.2.6)', hero(t, 0, { do: 'flee' }) && !h.battle);
   const lair = t.lairs.find((l) => l.id === id);
-  check('...the monster stays on its hex, a lair at the health it has (Law 12.2.7)', lair && lair.hex === hex && lair.health === 5 && lair.battle === undefined);
-  check('...and the difference with Law 11.3.1.5 is written down (R-158)', t.gaps.some((g) => g.kind === 'battle-lair-health'));
+  check('...the monster stays on its hex, a lair healed to its full H as its board is cleared (Law 12.2.7, P-88 adopted)', lair && lair.hex === hex && lair.health === monster('gravel-wyrm').health && lair.battle === undefined);
   check('...and the hero is back the way they came (Law 12.1.5.2)', !h.road || h.road.hex !== hex || h.at === 'vale');
   /* met again */
   const u = fresh();
@@ -136,9 +135,24 @@ function meet(t, id, i = 0) {
   w.health = 99; w.strength = 0; w.answer = 'fight';
   w.road.next = 0; w.walked = 0;
   hero(u, 0, { do: 'walk', hexes: 1 });
-  check('a lair met again is fought at the health it was left with', w.battle && w.battle.health <= 5);
+  check('a lair met again starts again at its full H (Law 12.2.7, P-88 adopted)', w.battle && w.battle.healthBox === monster('gravel-wyrm').health && w.battle.health > 5, `${w.battle && w.battle.health} of ${monster('gravel-wyrm').health}`);
   check('...and its bounty starts again at its S plus its H (Law 11.3.1.5)', w.battle && w.battle.bounty === (monster('gravel-wyrm').strength + monster('gravel-wyrm').health) * sc.per + w.battle.wounds * sc.perWound);
   check('not in a battle: fight, flee and befriend are refused', !hero(fresh(), 0, { do: 'fight' }) && !hero(fresh(), 0, { do: 'flee' }) && !hero(fresh(), 0, { do: 'befriend' }));
+}
+
+{ // Law 11.2.5 (P-94 adopted): a unique monster is not in the deck a discovery roll draws from
+  const uniques = D.raw.monsters.monsters.filter((m) => m.unique);
+  const ground = new Set(uniques.flatMap((m) => m.terrains || []));
+  const r = D.raw.places.routes.find((x) => x.ground.some((g) => { const tr = D.raw.terrain.terrains.find((y) => y.code === g || y.id === g); return tr && ground.has(tr.id); }));
+  let drawn = 0, unique = 0;
+  for (let seed = 1; r && seed <= 120; seed++) {
+    const t = fresh(seed), h = onRoad(t); h.health = 99; h.strength = 0; h.answer = 'fight';
+    const hex = r.ground.findIndex((g) => { const tr = D.raw.terrain.terrains.find((y) => y.code === g || y.id === g); return tr && ground.has(tr.id); });
+    h.road = { ...h.road, route: r.id, hex };
+    H.outcome(t, 0, 'monster', { route: r, hex, gap: gapOf(t), cave: false });
+    if (h.battle) { drawn++; if (monster(h.battle.monster) && monster(h.battle.monster).unique) unique++; }
+  }
+  check('a hundred and twenty monster rolls on ground a unique monster walks: none of them unique', !!r && drawn > 0 && unique === 0, `${drawn} met, ${unique} unique`);
 }
 
 { // Law 12.1.3, Enslave

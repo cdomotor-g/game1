@@ -597,8 +597,8 @@
       case 'monster': {
         const ground = terrainByCode(route.ground[hex]);
         const held = new Set((t.lairs || []).map((l) => l.monster).filter(Boolean));
-        /* Law 11.2.5: drawn until its ground includes this hex's terrain, the rest shuffled back - one card off those that match. A card standing in a lair is not in the deck (11.3.1.5). */
-        const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !held.has(m.id) && (m.terrains || []).includes(ground && ground.id));
+        /* Law 11.2.5: drawn until its ground includes this hex's terrain, the rest shuffled back - one card off those that match. A card standing in a lair is not in the deck (11.3.1.5), nor is a unique one (11.2.5, P-94 adopted). */
+        const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !m.unique && !held.has(m.id) && (m.terrains || []).includes(ground && ground.id));
         if (!deck.length) return say(town, t, `No monster in the deck walks ${ground ? ground.name : 'this ground'}; the country is quiet.`);
         const m = pick(t, deck);
         return meet(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, gap, at.cave);
@@ -647,8 +647,8 @@
   /** The foe a lair holds: its card at its full S and H again (Law 11.3.1.5), or an event's beast, which has only a strength. */
   function foeOfLair(lair) {
     const m = lair.monster ? D.raw.monsters.monsters.find((x) => x.id === lair.monster) : null;
-    /* Law 12.2.7: a monster left standing waits at the health it has (R-158). */
-    return { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : lair.armour || 0, pace: m ? m.pace : lair.pace, health: m ? (lair.health ?? m.health) : null, wounds: 0, lair };
+    /* Law 12.2.7 (P-88, adopted): a lair heals when its board is cleared, so it is met again at its card's full H. */
+    return { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : lair.armour || 0, pace: m ? m.pace : lair.pace, health: m ? m.health : null, wounds: 0, lair };
   }
 
   /**

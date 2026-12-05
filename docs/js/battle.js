@@ -151,19 +151,23 @@
     /* Wrecked under the hero (the hull walked to 0), or the hero at nothing: the battle is over, and the monster waits where it stands (Law 12.2.7). */
     if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is carried off the sea, and the ${b.name} keeps the water`, gap);
     if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing on its hex`, gap);
-    /* Law 12.2.6: after an exchange either side may withdraw. The monster's side is the runner's to choose, and the data gives it no way to choose (R-157). */
-    if (b.exchanges === 1) gap(i, 'battle-monster-stays', `After an exchange "either side may withdraw if it can" (Law 12.2.6), and the monster's side is the choice of the player running it (11.3.1.3). Book I says nothing of how it chooses, so the ${b.name} stays every round (R-157, P-87).`);
+    /* Law 12.2.6 (P-87, adopted): a monster stays until it is slain, enslaved or befriended, or the party leaves it; its runner only rolls its dice. */
     return true;
   }
 
-  /** The battle ends with the monster on its hex as it stands: a lair, at the health it has (Law 12.2.7). */
+  /** The battle ends with the monster on its hex: a lair, back at its full H once its board is cleared (Law 12.2.7, P-88 adopted). */
   function leave(t, i, text, gap) {
     const s = t.seats[i], h = s.hero, b = h.battle, lair = lairOf(t, b);
-    if (lair) { lair.health = b.health; lair.wounds = 0; delete lair.battle; }
+    if (lair) { lair.health = fullHealth(b); lair.wounds = 0; delete lair.battle; }
     h.battle = null;
-    say(s.town, t, `${text}${b.health !== null ? `, at ${b.health} health` : ''}.`, 'bad');
-    gap(i, 'battle-lair-health', 'A monster left standing waits "at the health it has" (Law 12.2.7), but a lair met again "starts again at its S plus its H" (11.3.1.5): the twin keeps the health it has and starts the bounty again (R-158).');
+    say(s.town, t, `${text}${b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
     return true;
+  }
+
+  /** A monster's full H, off its card: what a lair goes back to when its board is cleared (Law 12.2.7). */
+  function fullHealth(b) {
+    const m = b.monster ? D.raw.monsters.monsters.find((x) => x.id === b.monster) : null;
+    return m ? m.health : b.health;
   }
 
   /** Law 12.4: bounty onto the slayer's V columns, then the lesser of its Y and the purple die in its element. */
@@ -272,7 +276,7 @@
       return true;
     }
     const lair = lairOf(t, b);
-    if (lair) { lair.friend = i; lair.by = h.name; lair.health = b.health; lair.wounds = 0; delete lair.battle; }
+    if (lair) { lair.friend = i; lair.by = h.name; lair.health = fullHealth(b); lair.wounds = 0; delete lair.battle; }
     h.battle = null;
     say(town, t, `${h.name} gives the ${b.name} ${gift} and rolls ${die} + Charisma ${h.charisma} = ${total}: befriended. It guards its hex for ${s.name || h.name}. No mana.`, 'good');
     gap(i, 'battle-friend-food', `A befriended monster "leaves the first round you cannot feed it" (Law 12.1.3), and Book I does not say how much it eats or from where; the twin does not feed it, and it stays (R-160).`);

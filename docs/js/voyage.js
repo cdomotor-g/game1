@@ -433,7 +433,7 @@
       say(town, t, `${h.ship.name}'s leg ends ${where}, on a lair: ${lair.name}.`, 'bad');
       const m = lair.monster ? D.raw.monsters.monsters.find((x) => x.id === lair.monster) : null;
       /* Law 12.2.7: it waits at the health it has (R-158). */
-      return Hr.meet(t, i, { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : 0, pace: m ? m.pace : lair.pace, health: m ? (lair.health ?? m.health) : null, wounds: 0, lair }, gap, false, seaSite(t, i, gap));
+      return Hr.meet(t, i, { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : 0, pace: m ? m.pace : lair.pace, health: m ? m.health : null, wounds: 0, lair }, gap, false, seaSite(t, i, gap));
     }
     const table = (D.raw.discovery.tables || []).find((x) => x.code === g.code);
     if (!table) return gap(i, 'voyage-discovery-table', `No discovery table is read by ${g.terrain} on the Atlas.`);
@@ -456,7 +456,7 @@
       }
       case 'monster': {
         const held = new Set((t.lairs || []).map((l) => l.monster).filter(Boolean));
-        const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !held.has(m.id) && (m.terrains || []).includes(g.terrain));
+        const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !m.unique && !held.has(m.id) && (m.terrains || []).includes(g.terrain));   // Law 11.2.5: no unique monster (P-94)
         if (!deck.length) return say(town, t, 'No monster in the deck swims these waters; the sea is quiet.');
         const m = Hr.pick(t, deck);
         return Hr.meet(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, gap, false, seaSite(t, i, gap));

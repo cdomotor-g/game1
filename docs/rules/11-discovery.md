@@ -45,7 +45,7 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Bandits.** Strength 2, plus 1 for every full 500 kg of cargo the party carries. Fight them, or pay a toll of a quarter of the value of what you are carrying. An escort — a soldier or a hireling — rolls first.
 
-**Monster.** Draw from the monster deck until the drawn monster's ground includes this hex's terrain, shuffling the others back. Deal it onto the encounter board and resolve it — [Monsters and battle](12-battle.md).
+**Monster.** Draw from the monster deck until the drawn monster's ground includes this hex's terrain, shuffling the others back. A monster card marked unique is not in the deck this roll draws from: set the unique cards aside when you build the deck. A unique monster is met only where a quest, a campaign card or an event card names it. Deal the drawn monster onto the encounter board and resolve it — [Monsters and battle](12-battle.md).
 
 **Trace.** Something worth digging showed in a cutting or a stream bed. Put a trace tile on the hex: a survey here is at +2 until the deposit is found or ruled out.
 
