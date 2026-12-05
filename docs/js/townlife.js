@@ -267,6 +267,48 @@
   }
 
   /**
+   * What a people has that the human models do not: pointed ears (form.ears), tusks (form.tusks).
+   * Each is a small cone made in the page (personModel.heroes.features: where, how big, which way,
+   * in metres of the model's own body, measured from its head bone with up, forward and out the
+   * figure's own), stood on the model at rest and then handed to the head bone with attach(), which
+   * keeps where it stands - so it turns with the head in every clip without anybody knowing the
+   * bone's own axes.
+   */
+  function features(THREE, root, f, Hd) {
+    const F = Hd.features;
+    if (!F) return;
+    let head = null;
+    const hn = F.headBone || 'Head';
+    root.traverse((m) => { if (!head && m.isBone && m.name === hn) head = m; });
+    if (!head) return;
+    root.updateMatrixWorld(true);
+    /* the head bone's place in the model's own (unscaled) space */
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const at = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld).applyMatrix4(inv);
+    const deg = Math.PI / 180;
+    const add = (spec, hex, rough) => {
+      for (const sx of [-1, 1]) {
+        const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0 });
+        const c = new THREE.Mesh(new THREE.ConeGeometry(spec.radiusM, spec.lengthM, 12), mat);
+        c.geometry.translate(0, spec.lengthM / 2, 0);   /* the base at the origin, the point along +y */
+        c.castShadow = true; c.userData.person = true;
+        c.position.set(at.x + sx * spec.at[0], at.y + spec.at[1], at.z + spec.at[2]);
+        c.rotation.set(spec.tiltDeg[0] * deg, sx * spec.tiltDeg[1] * deg, -sx * spec.tiltDeg[2] * deg, 'YXZ');
+        if (spec.flatten) c.scale.z = spec.flatten;
+        root.add(c);
+        head.attach(c);
+      }
+    };
+    if (f.ears === 'pointed' && F.ears) {
+      /* the people's skin as the painting shows it: skin times the painted skin's own middle over base */
+      const c = new THREE.Color(f.skin), S = Hd.skin || {};
+      if (S.painted && S.base) { const p = new THREE.Color(S.painted), b = new THREE.Color(S.base); c.setRGB(c.r * p.r / b.r, c.g * p.g / b.g, c.b * p.b / b.b); }
+      add(F.ears, c, 0.8);
+    }
+    if (f.tusks && F.tusks) add(F.tusks, paint(F.tusks.colour), 0.45);
+  }
+
+  /**
    * Put a person in their sculpted body (components.json personModel.heroes): the
    * built figure is hidden the moment the model's file is in and the model takes its
    * place in the same group, so whoever holds the group never notices. The model
@@ -312,6 +354,7 @@
         grip.scale.set(gs.x / ws.x, gs.y / ws.y, gs.z / ws.z);
       } else g.add(grip);
       if (Hd.holdRotDeg) grip.rotation.set(Hd.holdRotDeg[0] * Math.PI / 180, Hd.holdRotDeg[1] * Math.PI / 180, Hd.holdRotDeg[2] * Math.PI / 180);
+      features(THREE, root, f, Hd);
       const dummy = () => new THREE.Group();
       const torso = dummy(); torso.position.y = p.legH + (PM().plan.hips * p.H); g.add(torso);
       const armR = dummy(); armR.userData.grip = grip;

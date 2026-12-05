@@ -23442,17 +23442,52 @@ window.GAME_DATA = {
         "$heightNote": "The model is sized so its body stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall.",
         "skin": {
           "base": "#C9A27E",
+          "painted": "#AA7451",
           "materials": [
             "Regular",
             "Superhero"
           ],
-          "$note": "The painted skin is one human tone, and `base` is the colour a human people's form.skin has: a people's own skin (peoples.json form.skin) is laid on it as the ratio of the two, so a human is the painting as it is, a darker people darkens it, an orc tints it green and an elf lightens it. `materials` names the models' skin materials, by a word in their name."
+          "$note": "The painted skin is one human tone, and `base` is the colour a human people's form.skin has: a people's own skin (peoples.json form.skin) is laid on it as the ratio of the two, so a human is the painting as it is, a darker people darkens it, an orc tints it green and an elf lightens it. `painted` is the middle colour of the painted skin itself (the median of the skin texture, measured off the files): a part the page adds, an elf's ear, is the people's skin times painted over base, so it matches the face it sits on. `materials` names the models' skin materials, by a word in their name."
         },
         "hair": {
           "materials": [
             "Hair"
           ],
           "$note": "A people's hair colour (form.hair) multiplies the model's hair and eyebrow material, which is painted light grey for the purpose."
+        },
+        "features": {
+          "headBone": "Head",
+          "ears": {
+            "at": [
+              0.072,
+              0.095,
+              -0.02
+            ],
+            "lengthM": 0.075,
+            "radiusM": 0.017,
+            "flatten": 0.45,
+            "tiltDeg": [
+              -30,
+              0,
+              38
+            ]
+          },
+          "tusks": {
+            "at": [
+              0.023,
+              0.026,
+              0.1
+            ],
+            "lengthM": 0.05,
+            "radiusM": 0.011,
+            "tiltDeg": [
+              -15,
+              0,
+              10
+            ],
+            "colour": "paper.tallow"
+          },
+          "$note": "What a people has that the human models do not, made in the page as a small cone each side (townlife.js `features`) and handed to the head bone so it moves with the head. `at` is metres from the head bone in the model's own body (out, up, forward), mirrored to the other side; the cone's point is along tiltDeg (back, round, out) from straight up; `flatten` thins an ear front to back. A people says which it has (peoples.json form.ears, form.tusks)."
         },
         "holdRotDeg": [
           -80,
