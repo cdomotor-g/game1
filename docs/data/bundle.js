@@ -23632,20 +23632,20 @@ window.GAME_DATA = {
               "stepM": 0.004
             },
             "mask": {
-              "liftM": 0.012,
+              "liftM": 0.004,
               "spanM": 0.025,
               "segments": 15,
               "overlap": 3.6,
               "proudM": 0.0005,
               "sinkOfDepth": 0.45,
-              "gapM": 0.006,
+              "gapM": 0.0015,
               "upper": {
-                "halfM": 0.0048,
-                "depthM": 0.006
+                "halfM": 0.0058,
+                "depthM": 0.008
               },
               "lower": {
-                "halfM": 0.0055,
-                "depthM": 0.007
+                "halfM": 0.0078,
+                "depthM": 0.009
               },
               "lip": {
                 "colour": "inks.oxide",
@@ -23661,9 +23661,9 @@ window.GAME_DATA = {
               },
               "teeth": {
                 "widthM": 0.0046,
-                "heightM": 0.0065,
+                "heightM": 0.0055,
                 "depthM": 0.003,
-                "overTopM": 0.0042,
+                "overTopM": 0.0032,
                 "frontOfBackM": 0.001,
                 "colour": "paper.tallow"
               }
