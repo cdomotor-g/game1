@@ -45,6 +45,8 @@ Deal one card from the character deck, or pick one; the table decides which way 
 
 Some characters are dealt an item with the card — Corin Vale's travelling cloak, Ruk's war axe, Old Mother Keswick's bone charm. Find it in the items, weapons or talismans deck and take it now. Then shuffle the rest of the character deck and set it aside face down: strangers met on the road are dealt from it.
 
+Every hero is also dealt a **{{items.items[id=talisman-bone-charm].name}}** from the talismans deck into a kit slot, unless their card already names one or holds {{items.items[id=talisman-bone-charm].manaCapacity}} mana or more in the body. It holds {{items.items[id=talisman-bone-charm].manaCapacity}} mana, so a hero can keep two dawns' mana overnight for a spell. A hero who sells, loses or swaps it plays on without it.
+
 ### Take your coin
 
 {{fig:card:CHR-01|margin|Corin Vale's card; the coin box in the strip is the purse you take.}}

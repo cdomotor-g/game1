@@ -984,7 +984,7 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 ### R-155 · The dawn's mana mostly blows away: a hero with no talisman can spend one mana, and only Kindle costs one
 
-**Severity** balance · **Where** Law 13.1.1.1, *Mana* (Gained, Held); Law 13.3.2, *Spells* · **Status** Open
+**Severity** balance · **Where** Law 13.1.1.1, *Mana* (Gained, Held); Law 13.3.2, *Spells* · **Status** Corrected · P-86 adopted: every hero starts with a bone charm
 
 **In play.** Forty games of computer players with heroes (`node tools/magic-survey.mjs 40 --seed 100`), before and after P-84. Before: no spell cast and no mana gained in any of them. After: about two spells a hero a game, almost all of them Mend Stone and Cleanse - 154 Mend Stones, 42 Cleanses and 3 Kindles in 120 heroes. But of 2,509 mana gained at dawn, 2,181 blew away. The two who cast are Mother Keswick, whose bone charm keeps two earth for Mend Stone, and the elf, who holds three water for Cleanse. A hero with no talisman holds nothing overnight, and with one mana in hand the only spell they can pay for is Kindle, so for a hero born to earth, water or air the dawn's mana is a gift that always blows away. Every spell but Kindle costs {{arcana.spells[id=mend-stone].cost}} or more.
 

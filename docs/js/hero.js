@@ -98,6 +98,9 @@
       const it = itemOf(id);
       if (it && h.kit.length < kitSlots()) h.kit.push(kitCard(it));
     }
+    /* Law 3.2.5.1.8: every hero is dealt the starting talisman too, unless the card already holds as much mana or names one. */
+    const st = R.heroes && R.heroes.startTalisman ? itemOf(R.heroes.startTalisman) : null;
+    if (st && (c.manaCapacity || 0) < (st.manaCapacity || 0) && !h.kit.some((k) => k.id === st.id) && h.kit.length < kitSlots()) h.kit.push(kitCard(st));
     /* Law 3.2.4.1: the card's coin box is the purse, standing in for what a town begins with when no hero is in play. */
     s.town.coin = c.startingGold;
     s.town.heroAtHome = true;

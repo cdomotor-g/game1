@@ -858,7 +858,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `recipes.json brew-potion` loses `specialist`; Ley Tincture and Dragonsbane keep the one they name. The chapter's hours token becomes the potion's own.
 
-### P-86 · The dawn's mana is kept (R-155) — amends Law 3 (*Setting up*, heroes) and Law 13.1.1.2 · proposed
+### P-86 · The dawn's mana is kept (R-155) — amends Law 3 (*Setting up*, heroes) and Law 13.1.1.2 · adopted
+
+**Adopted.** This proposal is now the rule, in *Setting up* (Take a character) and *Mana, talismans, spells and potions* (Held): every hero is dealt a bone charm unless their card already names one or holds as much mana (`rules.json heroes.startTalisman`, dealt by `docs/js/hero.js`). The designer chose it from the four ways offered. R-155 is marked Corrected. The proposal is kept below as it was made.
 
 **The rule.** Every hero starts the game with a Bone Charm in a kit slot, as well as what their card names, unless their card already holds {{items.items[id=talisman-bone-charm].manaCapacity}} mana or more. A hero who sells, loses or swaps it plays on without it.
 

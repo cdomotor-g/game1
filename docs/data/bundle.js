@@ -1353,6 +1353,10 @@ window.GAME_DATA = {
       "overflowRule": "Commodities over the town's storage spoil at the end of the Feeding phase: lose half the kilograms over, rounded up to whole units, the cheapest per kilogram first.",
       "notes": "Storage is kilograms, the same kilograms a commodity's massKg and a figure's Burden count. A stockpile holds what its free allowance and its buildings add up to; coin in a town takes no room."
     },
+    "heroes": {
+      "startTalisman": "talisman-bone-charm",
+      "$startTalismanNote": "Every hero starts with this talisman in a kit slot as well as what their card names, unless the card already holds as much mana as it does (P-86, adopted). A card that already names one does not get a second."
+    },
     "market": {
       "priceBands": [
         0.5,
