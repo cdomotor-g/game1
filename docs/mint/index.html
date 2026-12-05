@@ -603,10 +603,10 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <hr>
 <h2 id="building-tiles">Building tiles</h2>
 <p>One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in <a href="../art/prompts/buildingtiles.md"><code>docs/art/prompts/buildingtiles.md</code></a>, plates in <code>docs/art/renders/</code>, aimed by <strong>FRAME</strong> in <code>docs/art/framing.json</code>.</p>
-<p><strong>44 of 56 minted.</strong> 0 waiting on a brief, 12 waiting on art, 0 waiting on frame.</p>
+<p><strong>44 of 56 minted.</strong> 0 waiting on a brief, 11 waiting on art, 1 waiting on frame.</p>
 <h3 id="1-write-the-designer-2">1 · WRITE — the designer</h3>
 <p>Nothing waiting.</p>
-<h3 id="2-draw-the-artist-12-tiles">2 · DRAW — the artist — 12 tiles</h3>
+<h3 id="2-draw-the-artist-11-tiles">2 · DRAW — the artist — 11 tiles</h3>
 <p>The brief is written and there is no plate. Generate it at <strong>the deck’s declared format</strong>, at least 626–1095 px on the long side depending on the subject's own footprint (1252–2191 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in <a href="../art/07-ai-agent-brief.md"><code>../07-ai-agent-brief.md</code></a>, and commit <code>docs/art/renders/&lt;plate&gt;.png</code>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Tile</th><th>Category</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
@@ -620,10 +620,12 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <tr><td><code>bank</code></td><td>Bank</td><td>Civic</td><td><code>tile-bank</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>inn</code></td><td>Inn</td><td>Civic</td><td><code>tile-inn</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>infirmary</code></td><td>Infirmary</td><td>Civic</td><td><code>tile-infirmary</code></td><td>✓</td><td>·</td><td>·</td></tr>
-<tr><td><code>watchtower</code></td><td>Watchtower</td><td>Military</td><td><code>tile-watchtower</code></td><td>✓</td><td>·</td><td>·</td></tr>
-<tr><td><code>embassy</code></td><td>Embassy</td><td>Civic</td><td><code>tile-embassy</code></td><td>✓</td><td>·</td><td>·</td></tr></tbody></table></div>
-<h3 id="3-frame-whoever-accepts-the-plate-1">3 · FRAME — whoever accepts the plate</h3>
-<p>Nothing waiting.</p>
+<tr><td><code>watchtower</code></td><td>Watchtower</td><td>Military</td><td><code>tile-watchtower</code></td><td>✓</td><td>·</td><td>·</td></tr></tbody></table></div>
+<h3 id="3-frame-whoever-accepts-the-plate-1-tile">3 · FRAME — whoever accepts the plate — 1 tile</h3>
+<p>The plate is committed and <code>docs/art/framing.json</code> says nothing about it yet. A <code>subject</code> box, a <code>focal</code> point and a one-line <code>note</code> — the contract is <a href="../art/09-framing-and-composition.md"><code>docs/art/09-framing-and-composition.md</code></a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Tile</th><th>Category</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
+<tbody><tr><td><code>embassy</code></td><td>Embassy</td><td>Civic</td><td><code>tile-embassy</code></td><td>✓</td><td>✓</td><td>·</td></tr></tbody></table></div>
 <h3 id="minted-2">Minted</h3>
 <p>44 tiles complete: <code>hut</code>, <code>timber-house</code>, <code>brick-house</code>, <code>manor</code>, <code>lumber-camp</code>, <code>quarry</code>, <code>clay-pit</code>, <code>sand-pit</code>, <code>mine</code>, <code>oil-derrick</code>, <code>well</code>, <code>farm</code>, <code>pasture</code>, <code>orchard</code>, <code>vineyard</code>, <code>apiary</code>, <code>dock</code>, <code>sawmill</code>, <code>charcoal-kiln</code>, <code>smelter</code>, <code>steelworks</code>, <code>tailor</code>, <code>mill</code>, <code>bakery</code>, <code>butcher</code>, <code>dairy</code>, <code>brewery</code>, <code>winery</code>, <code>warehouse</code>, <code>granary</code>, <code>market</code>, <code>trading-house</code>, <code>town-hall</code>, <code>barracks</code>, <code>palisade</code>, <code>alchemist</code>, <code>shrine</code>, <code>harbour</code>, <code>rail-depot</code>, <code>crop-grain</code>, <code>crop-vegetables</code>, <code>crop-flax</code>, <code>crop-cotton</code>, <code>crop-hops</code>.</p>
 <p>Every minted tile is fully aimed: a <code>subject</code> box, a <code>focal</code> point and a one-line <code>note</code>.</p>

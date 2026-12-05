@@ -53108,6 +53108,17 @@ window.GAME_DATA = {
           0.45
         ]
       },
+      "tile-embassy": {
+        "file": "art/renders/tile-embassy.png",
+        "width": 1792,
+        "height": 1792,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "tile-farm": {
         "file": "art/renders/tile-farm.png",
         "width": 1536,

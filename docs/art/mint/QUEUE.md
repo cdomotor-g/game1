@@ -177,13 +177,13 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**44 of 56 minted.** 0 waiting on a brief, 12 waiting on art, 0 waiting on frame.
+**44 of 56 minted.** 0 waiting on a brief, 11 waiting on art, 1 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 12 tiles
+### 2 · DRAW — the artist — 11 tiles
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 626–1095 px on the long side depending on the subject's own footprint (1252–2191 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -200,11 +200,14 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `inn` | Inn | Civic | `tile-inn` | ✓ | · | · |
 | `infirmary` | Infirmary | Civic | `tile-infirmary` | ✓ | · | · |
 | `watchtower` | Watchtower | Military | `tile-watchtower` | ✓ | · | · |
-| `embassy` | Embassy | Civic | `tile-embassy` | ✓ | · | · |
 
-### 3 · FRAME — whoever accepts the plate
+### 3 · FRAME — whoever accepts the plate — 1 tile
 
-Nothing waiting.
+The plate is committed and `docs/art/framing.json` says nothing about it yet. A `subject` box, a `focal` point and a one-line `note` — the contract is [`docs/art/09-framing-and-composition.md`](../09-framing-and-composition.md).
+
+| Code | Tile | Category | Plate | brief | plate | frame |
+| --- | --- | --- | --- | :-: | :-: | :-: |
+| `embassy` | Embassy | Civic | `tile-embassy` | ✓ | ✓ | · |
 
 ### Minted
 
