@@ -57,6 +57,7 @@
     ['boards/index.html', 'The player board'],
     ['markets/index.html', 'The market board'],
     ['tiles/index.html', 'The building tiles'],
+    ['models/index.html', 'Building models to print (STL files)'],
     ['map/index.html', 'The map viewer'],
     ['mint/index.html', 'The mint — how art is made'],
   ];

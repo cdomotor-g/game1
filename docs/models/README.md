@@ -5,7 +5,7 @@ Every building in the game as a solid. The same model is used in two places:
 - **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot.
 - **On the table.** A 3D printer prints the `.stl` in `buildings/` to stand on the building's own tile. The base is the tile's own hexes, so the model sits exactly on the tile.
 
-`proof.html` shows them all on one page.
+**To download the files, open `index.html`** (on the site: `models/index.html`, also in the explorer's page list): one tap per building. `proof.html` shows them all drawn on one page.
 
 ## Where a model comes from
 

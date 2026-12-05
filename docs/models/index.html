@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building models to print</title>
+<style>
+  /* docs/art/palette.json: paper.tallow, ink.soot, paper.foxing */
+  body { margin: 0; background: #EDE4D1; color: #1A1714; font: 16px/1.4 Georgia, "Times New Roman", serif; }
+  main { max-width: 56rem; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  p { margin: 0 0 12px; }
+  a { color: #1A1714; }
+  input { font: inherit; padding: 6px 8px; width: 100%; box-sizing: border-box; border: 1.5px solid #1A1714; background: #fff8; margin: 4px 0 12px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 8px; }
+  li { border: 1.5px solid #1A1714; }
+  li a { display: block; padding: 8px 10px; text-decoration: none; }
+  li a:hover, li a:focus { background: #D9CBAF; }
+  li b { display: block; }
+  li span { color: #5a524a; font-size: 13px; }
+  .dl { float: right; font-size: 13px; text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+<h1>Building models to print</h1>
+<p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a></p>
+<input type="search" id="q" placeholder="Find a building…" aria-label="Find a building">
+<p id="count"></p>
+<ul id="list"></ul>
+</main>
+<script src="../data/bundle.js"></script>
+<script src="../js/data.js"></script>
+<script src="buildings/index.js"></script>
+<script>
+(function () {
+  'use strict';
+  const info = window.BuildingModels.buildings;
+  const names = {};
+  for (const b of GameData.raw.buildings.buildings) names[b.id] = b.name;
+  const rows = Object.keys(info).map((id) => ({ id, name: names[id] || id, i: info[id] }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q');
+  function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function draw() {
+    const t = q.value.trim().toLowerCase();
+    const shown = rows.filter((r) => !t || r.name.toLowerCase().includes(t) || r.id.includes(t));
+    list.innerHTML = shown.map((r) => `<li><a href="buildings/${esc(r.id)}.stl" download>` +
+      `<b>${esc(r.name)}</b><span>${esc(r.i.shape)}, ${r.i.heightMm} mm tall · ${esc(r.id)}.stl</span></a></li>`).join('');
+    count.textContent = `${shown.length} of ${rows.length} buildings`;
+  }
+  q.addEventListener('input', draw); draw();
+})();
+</script>
+</body>
+</html>
