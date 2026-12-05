@@ -124,6 +124,8 @@
   "market": {
     "priceBands": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
     "startingBandIndex": 2,
+    "alwaysSeated": ["arcane-herb"],
+    "$alwaysSeatedNote": "Goods whose token stands in a seat of EVERY ledger from the start, so every market sells them from round 1 (P-84, adopted: arcane herbs at every market). Like any good seated before the first Market phase, the board rolls two red dice for its stock.",
     "buySpread": 0.15,
     "sellSpread": -0.15,
     "pricedBy": "data/pricing.json. Every Market phase each town rolls two BLUE dice for demand, two RED for supply and one GREEN for volatility, per commodity line on the ledger, and reads the result on the swing ruler printed on the market board. The whole sum is addition: Demand − Supply + Volatility + whatever the good's own nature adds. Nothing multiplies and nothing is halved.",

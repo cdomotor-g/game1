@@ -818,7 +818,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `data/events.json hard-frost.effects` gains `{ "type": "movement", "op": "freeze", "terrain": ["marsh", "river", "lake", "shallow-water"] }`. `docs/js/tableevents.js` plays it.
 
-### P-82 · What a character can see (R-147) — amends Law 13.3.2 and Stormcall · proposed
+### P-82 · What a character can see (R-147) — amends Law 13.3.2 and Stormcall · adopted
+
+**Adopted.** This proposal is now the rule, in *Mana, talismans, spells and potions* (Spells), and `arcana.json casting.sight` carries the sentence; R-147 is marked Corrected. Stormcall's card is left as printed: the chapter's sentence is where "you can see" is defined, and the card keeps its window. The proposal is kept below as it was made.
 
 **The rule.** A character can see anything on the hex they stand on, on any hex of a road they stand on, on any road out of the place they stand in, and anything within one hex at sea. Stormcall's card says "one party, vehicle or cargo you can see (Law 13.3)".
 
@@ -826,7 +828,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `arcana.json casting.sight`, one sentence; `docs/js/arcana.js` `sees` already plays it.
 
-### P-83 · A potion or a spell for the morning is taken the night before (R-148) — amends Law 13.6.1 · proposed
+### P-83 · A potion or a spell for the morning is taken the night before (R-148) — amends Law 13.6.1 · adopted
+
+**Adopted.** This proposal is now the rule, in *Mana, talismans, spells and potions* (Spells), and R-148 is marked Corrected. The proposal is kept below as it was made.
 
 **The rule.** A potion or spell that works on the Labour Roll or against an event card is drunk or cast in the Actions phase, and works at the next round's Events and Labour Roll. Where its card says "this round", read "the next round".
 
@@ -834,7 +838,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** None. The chapter sentence is all; the twin already plays it.
 
-### P-84 · Mana a player can plan for (R-150) — amends Law 13.1.1.1 · proposed
+### P-84 · Mana a player can plan for (R-150) — amends Law 13.1.1.1 · adopted
+
+**Adopted, in another form.** The designer chose two different ways from the two below: **every hero gains {{arcana.mana.dawn.n}} mana of their own element at dawn** (`arcana.json mana.dawn`, and `characters.json manaElement`, printed on the card), and **every market sells arcane herbs** from the start (`rules.json market.alwaysSeated`), which a new potion, the **Wellspring Draught**, turns into {{items.items[id=potion-wellspring].play.n}} mana of the drinker's own element (`items.json potion-wellspring`). Both are in *Mana, talismans, spells and potions* and *Setting up*, and R-150 is marked Corrected. A starting M full and the attuned crystal below were not adopted; R-155 is what the adopted form did in forty games. The proposal is kept below as it was made.
 
 **The rule.** Two more ways to come by mana. A character with an M of their own (an elf, and the few characters who print one) starts the game with it full, in the element printed beside it on their card. And an alchemist specialist may break a mana crystal (Attune, 1 hour, at an alchemist) for 1 mana of an element the alchemist chooses, given to a character in that town who can hold it.
 
@@ -842,10 +848,23 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `characters.json manaElement` on each character with a `manaCapacity`; a recipe `attune` in `recipes.json` with `"gives": { "mana": 1 }`; `docs/js/arcana.js` plays both.
 
-### P-85 · Who brews, and for how long (R-151, R-152) — amends Law 13.6.1 · proposed
+### P-85 · Who brews, and for how long (R-151, R-152) — amends Law 13.6.1 · adopted
+
+**Adopted.** This proposal is now the rule, in *Mana, talismans, spells and potions* (Potions): Brew Potion needs no specialist, and a town with an alchemist specialist brews with them, for the extra round (`arcana.json brewing.specialist`). R-151 and R-152 are marked Corrected. The proposal is kept below as it was made.
 
 **The rule.** A potion is brewed at an alchemist with an alembic, for the hours the potion prints, and 1 water and its ingredients. A potion whose card names a specialist needs one. A potion brewed by an alchemist specialist lasts one round longer than its card says.
 
 **Why.** R-151 and R-152: as printed every brewed potion needs the specialist, so the extra round is everybody's, and the job's hours disagree with every potion's.
 
 **The data.** `recipes.json brew-potion` loses `specialist`; Ley Tincture and Dragonsbane keep the one they name. The chapter's hours token becomes the potion's own.
+
+### P-86 · The dawn's mana is kept (R-155) — amends Law 3 (*Setting up*, heroes) and Law 13.1.1.2 · proposed
+
+**The rule.** Every hero starts the game with a Bone Charm in a kit slot, as well as what their card names, unless their card already holds {{items.items[id=talisman-bone-charm].manaCapacity}} mana or more. A hero who sells, loses or swaps it plays on without it.
+
+**Why.** R-155: of the mana the dawn gave in forty games, six parts in seven blew away, because a hero with no talisman keeps nothing overnight and every spell but Kindle costs {{arcana.spells[id=mend-stone].cost}} or more. A charm that holds {{items.items[id=talisman-bone-charm].manaCapacity}} lets every hero save two dawns for a spell of the cheaper kind, and still leaves the dearer ones to a monster, a crystal or a Wellspring Draught. It keeps the body rule as it is - a human holds nothing in the flesh - and costs a kit slot, which is a choice a player makes.
+
+**Other ways the designer may prefer.** Every hero's body holds {{arcana.mana.dawn.n}} mana more than their people's (`characters.json manaCapacity`), which keeps the slot but changes what a human is; or one spell of each element at a cost of 1, which is new cards.
+
+**The data.** `rules.json heroes.startTalisman: "talisman-bone-charm"`; `docs/js/hero.js` deals it with the card.
+

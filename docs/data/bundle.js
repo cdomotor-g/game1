@@ -1363,6 +1363,10 @@ window.GAME_DATA = {
         2
       ],
       "startingBandIndex": 2,
+      "alwaysSeated": [
+        "arcane-herb"
+      ],
+      "$alwaysSeatedNote": "Goods whose token stands in a seat of EVERY ledger from the start, so every market sells them from round 1 (P-84, adopted: arcane herbs at every market). Like any good seated before the first Market phase, the board rolls two red dice for its stock.",
       "buySpread": 0.15,
       "sellSpread": -0.15,
       "pricedBy": "data/pricing.json. Every Market phase each town rolls two BLUE dice for demand, two RED for supply and one GREEN for volatility, per commodity line on the ledger, and reads the result on the swing ruler printed on the market board. The whole sum is addition: Demand − Supply + Volatility + whatever the good's own nature adds. Nothing multiplies and nothing is halved.",
@@ -10119,7 +10123,6 @@ window.GAME_DATA = {
           "building": "alchemist"
         },
         "tool": "alembic",
-        "specialist": "alchemist",
         "effortHours": 3,
         "inputs": [
           {
@@ -15245,6 +15248,29 @@ window.GAME_DATA = {
         ]
       },
       {
+        "id": "potion-wellspring",
+        "name": "Wellspring Draught",
+        "class": "potion",
+        "madeAt": "alchemist",
+        "play": {
+          "does": "mana",
+          "n": 2
+        },
+        "inputs": [
+          {
+            "commodity": "arcane-herb",
+            "qty": 2
+          }
+        ],
+        "effortHours": 3,
+        "baseValue": 75,
+        "massKg": 0.25,
+        "effects": [
+          "The drinker gains 2 mana of their own element, held like any mana gained.",
+          "Brewed from the herbs every market sells: the one way to make mana rather than win it."
+        ]
+      },
+      {
         "id": "torch",
         "name": "Torch",
         "class": "light",
@@ -16652,7 +16678,12 @@ window.GAME_DATA = {
       "split": "Among the characters who fought, as they agree. Mana with nowhere to hold it blows away at the end of the round, so an over-full party leaves some of it behind whatever the die said."
     },
     "mana": {
-      "gained": "Slaying a monster yields mana of its element to the characters who fought it - the LESSER of the number in the monster's Y box and a roll of the purple mana die (manaDie above). Some quests and hoards yield mana directly, at the number they name, with no die.",
+      "gained": "Slaying a monster yields mana of its element to the characters who fought it - the LESSER of the number in the monster's Y box and a roll of the purple mana die (manaDie above). Some quests and hoards yield mana directly, at the number they name, with no die. Every hero also gains mana at dawn (dawn below), and a Wellspring Draught brewed from arcane herbs gives it in a bottle (items.json potion-wellspring).",
+      "dawn": {
+        "n": 1,
+        "rule": "At dawn every hero who has not fallen gains this much mana of their own element (characters.json manaElement). It is held like any mana gained: spent that round, kept if there is room on the M track, blown away that night if not.",
+        "$note": "P-84 as the designer adopted it (R-150): a hero met a monster about one game in two and cast one spell in twelve games. A trickle every hero can plan for, and the monsters stay the big source."
+      },
       "stored": "Mana must be held: in a body with innate capacity (elves, up to 3) or in a talisman. Mana gained with nowhere to hold it blows away at the end of the round.",
       "element": "Stored mana keeps its element. A talisman can hold a mix - note each element's share beside the bar.",
       "traded": "Characters in the same hex may pass mana freely between talismans. Mana in a talisman is stolen with the talisman.",
@@ -16660,6 +16691,8 @@ window.GAME_DATA = {
     },
     "brewing": {
       "specialistRounds": 1,
+      "specialist": "alchemist",
+      "$specialistNote": "Which specialist makes a brewed potion last longer (P-85): the town brews with one when it has one. Brew Potion itself needs no specialist; a potion whose card names one needs it (items.json specialist).",
       "$note": "A potion brewed by an alchemist specialist lasts this many rounds longer than its card says (Law 13, Potions). Only what is counted in rounds grows; a potion for one battle is for one battle."
     },
     "spells": [
@@ -16949,6 +16982,7 @@ window.GAME_DATA = {
       "who": "Any character holding the mana - innately or in a carried talisman. Workers and soldiers do not cast.",
       "when": "Any time its effect makes sense; combat spells before hits are applied, Mist Veil after the discovery roll.",
       "limit": "One spell per character per round.",
+      "sight": "A character can see anything on the hex they stand on, on any hex of a road they stand on, on any road out of the place they stand in, and anything within one hex at sea (P-82).",
       "reaches": [
         {
           "id": "self",
@@ -18090,6 +18124,7 @@ window.GAME_DATA = {
   },
   "characters": {
     "$comment": "The character deck: named adventurers a player's hero figure can be. Each player deals or picks one at setup; the card gives the hero a face, a summary of their numbers and a story.\n\nCard layout: name and card code at the top, then a SUMMARY STRIP across the card - one lettered box per number, the letter the same one the player board's track carries, so H 10 on the card and the H track on the board are obviously the same thing. The strip prints the MAXIMUM and nothing else: there is no bar to walk on a card any more, because the board took the walking over and a card in a recess is a card whose edges you cannot reach. Under the strip the portrait runs the full width the frame allows, and the story sits low.\n\nThe strip is two rows: a starting value for every track on the player board (health, strength, burden, charisma, thirst, pace, mana, wisdom, level, renown) and then coin. `start` holds the ones a character has no field of their own for; the rest are read off health, strength, manaCapacity and startingGold. Burden is a printed number of kilograms - not a sum - and the coin in the purse counts against it like everything else (rules.json carrying.coin). Thirst starts at 0; level and renown start at 0 on the card and at whatever the character record sheet says for a hero who has played before (rules.json career). PACE is the hexes of easy ground the hero walks in a round - the P track is set to it at the start of every round and each hex entered takes its cost off (travel.json pace). It used to print 0 here, because the number was read off a table of the ground once a leg began; the card now carries it and the ground is what it costs to spend. DEFENCE has gone off the strip along with the to-hit roll it existed to shift: a battle is one opposed total now (rules.json conflict.battle), and what a character brings to it besides strength is the gear in their kit slots. A character at 0 health is carried to the nearest settlement and mends only under medical aid (rules.json rest); a character at 0 strength does not fight and carries nothing, and one night's sleep puts all of it back. Art prompts in docs/art/prompts/characters.md.",
+    "$manaElementNote": "manaElement is the element a character is born to (P-84, adopted): at dawn every hero gains arcana.json mana.dawn.n mana of it, held like any mana gained, so a hero with nowhere to hold it may still spend it that round. It is printed on the card beside the people and the calling.",
     "version": "0.3.0",
     "characters": [
       {
@@ -18112,6 +18147,7 @@ window.GAME_DATA = {
         "health": 10,
         "startingGold": 45,
         "manaCapacity": 0,
+        "manaElement": "air",
         "traits": [
           "Wayfinder: +1 hex on any day leg that starts on a road.",
           "Knows the inns: resting costs Corin no coin, anywhere."
@@ -18141,6 +18177,7 @@ window.GAME_DATA = {
         "health": 12,
         "startingGold": 55,
         "manaCapacity": 0,
+        "manaElement": "earth",
         "traits": [
           "Nose for Ore: +1 on survey rolls, and trace results widen by 1 for her party.",
           "Surefooted, like all her people: hills and mountain cost 1 less to cross, minimum 1."
@@ -18170,6 +18207,7 @@ window.GAME_DATA = {
         "health": 8,
         "startingGold": 70,
         "manaCapacity": 3,
+        "manaElement": "water",
         "manaNote": "Innate - no talisman needed for the first 3.",
         "traits": [
           "Greenwise: +1 on forage rolls, and Sylvae harvests arcane herbs without a knife.",
@@ -18198,6 +18236,7 @@ window.GAME_DATA = {
         "health": 8,
         "startingGold": 80,
         "manaCapacity": 0,
+        "manaElement": "earth",
         "traits": [
           "Iron Stomach: Tilly and her party ignore illness event cards.",
           "Quartermaster: food carried by her party never perishes."
@@ -18225,6 +18264,7 @@ window.GAME_DATA = {
         "health": 13,
         "startingGold": 50,
         "manaCapacity": 0,
+        "manaElement": "fire",
         "traits": [
           "Scarred Escort: bandits never demand a toll of Ruk's party - they fight, or they leave.",
           "+1 combat die in any battle protecting cargo."
@@ -18254,6 +18294,7 @@ window.GAME_DATA = {
         "health": 9,
         "startingGold": 65,
         "manaCapacity": 0,
+        "manaElement": "water",
         "traits": [
           "Physician: once per round, cure one illness marker or restore 2 health, anywhere she stands - no infirmary needed.",
           "Her party ignores Camp Fever."
@@ -18283,6 +18324,7 @@ window.GAME_DATA = {
         "health": 10,
         "startingGold": 60,
         "manaCapacity": 0,
+        "manaElement": "fire",
         "traits": [
           "Linesman: a train Havik rides spends 1 less coal per leg.",
           "Tinker: repairs 1 point of vehicle hull per round, free, wherever the vehicle stands."
@@ -18310,6 +18352,7 @@ window.GAME_DATA = {
         "health": 7,
         "startingGold": 35,
         "manaCapacity": 0,
+        "manaElement": "earth",
         "manaNote": "Human - every drop she holds lives in a talisman, and she holds plenty.",
         "traits": [
           "Hedge Magic: spells cost Keswick 1 less mana, minimum 1.",
@@ -18341,6 +18384,7 @@ window.GAME_DATA = {
         "health": 12,
         "startingGold": 40,
         "manaCapacity": 0,
+        "manaElement": "water",
         "traits": [
           "Man of many turns: once per round, re-roll one of his blue dice and keep the second roll.",
           "Nobody: once per game, after a battle, he gives a false name - the monster does not pursue, whatever its pace. (Book IX.)"
@@ -18371,6 +18415,7 @@ window.GAME_DATA = {
         "health": 11,
         "startingGold": 25,
         "manaCapacity": 0,
+        "manaElement": "fire",
         "traits": [
           "Will not go in: he never enters a hall, cave or wood the party has not seen someone come out of, and so is never the first to take a wound.",
           "Mutineer: when the crew is asked, his voice counts double. He talked them into the cattle of the Sun."
@@ -18402,6 +18447,7 @@ window.GAME_DATA = {
         "health": 10,
         "startingGold": 20,
         "manaCapacity": 0,
+        "manaElement": "earth",
         "traits": [
           "First through the door: +1 on any roll to befriend.",
           "Steady at the oar: the fleet's pace never falls below 3 while he lives."
@@ -18431,6 +18477,7 @@ window.GAME_DATA = {
         "health": 10,
         "startingGold": 20,
         "manaCapacity": 0,
+        "manaElement": "air",
         "traits": [
           "Steady hands: he ties the knots, and a bound figure cannot free itself while Perimedes holds the rope.",
           "Holds the victims: at any sacrifice, the party's offering counts as one more."
@@ -18462,6 +18509,7 @@ window.GAME_DATA = {
         "health": 8,
         "startingGold": 10,
         "manaCapacity": 0,
+        "manaElement": "air",
         "traits": [
           "Not the bravest in a fight nor the steadiest of head - Homer's words: -1 on his blue total, but nobody looks at him twice, and a monster that has a choice never picks him.",
           "Asked for a burial: his oar planted on his grave, and the party goes back for it."
@@ -18491,6 +18539,7 @@ window.GAME_DATA = {
         "health": 10,
         "startingGold": 15,
         "manaCapacity": 0,
+        "manaElement": "fire",
         "traits": [
           "Spearman: +1 on his blue total against anything of strength 5 or more.",
           "Egyptius's son: an old man in Ithaca is waiting for him, and he knows it - he never abandons a companion."
@@ -18522,6 +18571,7 @@ window.GAME_DATA = {
         "health": 10,
         "startingGold": 60,
         "manaCapacity": 0,
+        "manaElement": "air",
         "traits": [
           "Athena's charge: +1 on any roll while a character with the Mentor trait stands in his hex.",
           "Coming of age: the first time he wounds an enemy, add 1 strength for the rest of the game - the board has the room."
@@ -18552,6 +18602,7 @@ window.GAME_DATA = {
         "health": 9,
         "startingGold": 90,
         "manaCapacity": 0,
+        "manaElement": "earth",
         "traits": [
           "The loom: once per round, undo one thing made this round - a die, a market roll, a suitor's demand - and nobody may object. Three years the shroud was woven by day and unpicked by night.",
           "The house is hers: resting in Ithaca costs nothing and mends 1 health while she holds it."
@@ -18582,6 +18633,7 @@ window.GAME_DATA = {
         "health": 11,
         "startingGold": 15,
         "manaCapacity": 0,
+        "manaElement": "earth",
         "traits": [
           "Guest-friendship: any character resting at his steading mends 2 health, free, and is not asked their name.",
           "Keeps the pigs: starts with 4 pig in the sty, and sows and herds count as his workers."
@@ -18612,6 +18664,7 @@ window.GAME_DATA = {
         "health": 9,
         "startingGold": 70,
         "manaCapacity": 0,
+        "manaElement": "water",
         "traits": [
           "Hospitality: a stranger she brings to a settlement is fed, clothed and given a bed at no cost.",
           "The washing: cloth and clothing in her party never take wear."
@@ -18641,6 +18694,7 @@ window.GAME_DATA = {
         "health": 12,
         "startingGold": 30,
         "manaCapacity": 6,
+        "manaElement": "fire",
         "manaNote": "Innate. A daughter of Helios holds her own.",
         "traits": [
           "Wand and drug: once per round, spend 2 mana to turn one figure in her hex into a pig until the round ends - it cannot fight, carry or speak. A figure holding moly is proof against it.",
@@ -18671,6 +18725,7 @@ window.GAME_DATA = {
         "health": 12,
         "startingGold": 20,
         "manaCapacity": 5,
+        "manaElement": "water",
         "manaNote": "Innate. The daughter of Atlas needs no talisman.",
         "traits": [
           "The cave on Ogygia: a character resting there mends 2 health a round - and may not leave the island while she wishes it, unless a god says otherwise.",
@@ -18699,6 +18754,7 @@ window.GAME_DATA = {
         "health": 14,
         "startingGold": 10,
         "manaCapacity": 8,
+        "manaElement": "air",
         "manaNote": "Innate. A goddess is her own vessel.",
         "traits": [
           "Mentor: one character in her hex adds 1 to every roll.",
@@ -18730,6 +18786,7 @@ window.GAME_DATA = {
         "health": 11,
         "startingGold": 80,
         "manaCapacity": 0,
+        "manaElement": "fire",
         "traits": [
           "The hall behind him: in Ithaca's hall he rolls a third red die and keeps the best two. There are a hundred and eight of them.",
           "Throws a stool: in the first exchange of any battle he is in, the other side counts no armour."

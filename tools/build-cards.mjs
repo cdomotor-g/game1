@@ -935,7 +935,8 @@ for (const c of characters) {
   const start = { health: c.health, strength: c.strength, mana: c.manaCapacity, coin: c.startingGold, ...c.start };
   specs.push({
     code: c.cardCode, name: c.name, portrait: render, campaignMark: campaignMarkOf(c.campaign),
-    kicker: `${peoplesById.get(c.people)?.name || c.people} · ${c.calling}`,
+    /* The element the hero is born to: the mana they gain at dawn (arcana.json mana.dawn). */
+    kicker: `${peoplesById.get(c.people)?.name || c.people} · ${c.calling}${c.manaElement ? ` · ${(ELEMENTS.get(c.manaElement)?.name || c.manaElement).toLowerCase()}` : ''}`,
     desc: `Character card: ${c.name}, ${c.calling}. Health ${c.health}, strength ${c.strength}, burden ${start.burden}kg, charisma ${start.charisma}, wisdom ${start.wisdom}, ${c.startingGold} coin to start.`,
     /* ELEVEN boxes: a starting value for every board track, then coin (see startStrip). */
     stats: startStrip(start, { career: true }),

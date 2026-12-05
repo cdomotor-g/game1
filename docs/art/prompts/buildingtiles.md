@@ -2071,7 +2071,7 @@ them there.
 
 ## tile-embassy — one cell, square
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **626 px on the long side** (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 1252 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-embassy.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-embassy.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]

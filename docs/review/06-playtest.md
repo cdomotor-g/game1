@@ -916,7 +916,7 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 ### R-147 · Stormcall falls on what "you can see", and nothing says how far that is
 
-**Severity** unclear · **Where** Law 13.3.2, *Spells* (Stormcall); Annex II, *Spells* · **Status** Proposed
+**Severity** unclear · **Where** Law 13.3.2, *Spells* (Stormcall); Annex II, *Spells* · **Status** Corrected · P-82 adopted: what a character can see is the hex, the road they are on, a road out of their place, and a hex at sea
 
 **As printed.** Stormcall: "One party, vehicle or cargo you can see loses its next leg entirely." No rule says what a character can see. A hex is a valley on a Region board and a fourteen-hundred-kilometre square on the Atlas.
 
@@ -926,7 +926,7 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 ### R-148 · A potion for the Labour Roll, and a ward against a card, come too late in the round to be used
 
-**Severity** unclear · **Where** Law 4.3, 4.4, 4.5, *The round*; Law 13.6.1, *Potions*; Law 13.3.2 (Deep Draught) · **Status** Proposed
+**Severity** unclear · **Where** Law 4.3, 4.4, 4.5, *The round*; Law 13.6.1, *Potions*; Law 13.3.2 (Deep Draught) · **Status** Corrected · P-83 adopted: a potion or spell for the morning is taken the night before
 
 **As printed.** A potion is "usually spent during the Labour Roll" (Annex II, *Items*, potions). Draught of Vigour steps a worker's die up "for one round"; Brewmaster's Round is "+1 flat effort to every worker in one town this round"; Deep Draught makes a town ignore Drought "this round". But the round is Events, then the Labour Roll, then Actions (Law 4.3 to 4.5), and nothing lets anybody act before the Actions phase.
 
@@ -942,7 +942,7 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 ### R-150 · Mana is almost never won, so the magic chapter is almost never played
 
-**Severity** wrong · **Where** Law 13.1.1.1, *Mana* (Gained); Law 12, *Monsters and battle* · **Status** Proposed
+**Severity** wrong · **Where** Law 13.1.1.1, *Mana* (Gained); Law 12, *Monsters and battle* · **Status** Corrected · P-84 adopted as the designer answered it: every hero gains {{arcana.mana.dawn.n}} mana of their own element at dawn, every market sells arcane herbs, and a Wellspring Draught brewed from them gives {{items.items[id=potion-wellspring].play.n}} mana. R-155 is what that did
 
 **As printed.** Mana comes from a slain monster, the lesser of its Y and the purple die, and from "some quests and hoards". There is no other way to get any.
 
@@ -952,7 +952,7 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 ### R-151 · Every brewed potion is brewed by a specialist, so "one round longer" is every potion's rule
 
-**Severity** unclear · **Where** Law 13.6.1, *Potions*; `recipes.json` Brew Potion · **Status** Proposed
+**Severity** unclear · **Where** Law 13.6.1, *Potions*; `recipes.json` Brew Potion · **Status** Corrected · P-85 adopted: any worker brews, a potion that names a specialist needs one, and a town's alchemist specialist adds the round
 
 **As printed.** "A potion is brewed at an alchemist by an alchemist specialist with an alembic", and "a potion brewed by an alchemist specialist lasts one round longer than its card says". The Brew Potion job needs the specialist, so there is no other kind of brewed potion; only one bought from a merchant is ever without the extra round.
 
@@ -962,7 +962,7 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 ### R-152 · Brew Potion's hours: the job says one figure, the potions another
 
-**Severity** unclear · **Where** Law 13.6.1, *Potions*; Annex II, *Items* · **Status** Proposed
+**Severity** unclear · **Where** Law 13.6.1, *Potions*; Annex II, *Items* · **Status** Corrected · P-85 adopted: the potion's own hours
 
 **As printed.** The chapter says Brew Potion "is a job of {{recipes.recipes[id=brew-potion].effortHours}} hours", and every potion prints its own hours, from {{items.items[id=potion-vigour].effortHours}} for a Draught of Vigour to {{items.items[id=potion-dragonsbane].effortHours}} for Dragonsbane.
 
@@ -981,3 +981,18 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 **As printed.** The chapter's table says Bulwark ignores "2 of the difference"; the card says "2 hits". A battle roll is one subtraction and the loser loses the difference in health; there is no count of hits. Stonehide ("ignores all hits") and Dragonsbane ("halves its hits") share the word.
 
 **In play.** The twin reads a hit as one point of the difference, which is the chapter's reading. The cards should say "health" or "of the difference".
+
+### R-155 · The dawn's mana mostly blows away: a hero with no talisman can spend one mana, and only Kindle costs one
+
+**Severity** balance · **Where** Law 13.1.1.1, *Mana* (Gained, Held); Law 13.3.2, *Spells* · **Status** Open
+
+**In play.** Forty games of computer players with heroes (`node tools/magic-survey.mjs 40 --seed 100`), before and after P-84. Before: no spell cast and no mana gained in any of them. After: about two spells a hero a game, almost all of them Mend Stone and Cleanse - 154 Mend Stones, 42 Cleanses and 3 Kindles in 120 heroes. But of 2,509 mana gained at dawn, 2,181 blew away. The two who cast are Mother Keswick, whose bone charm keeps two earth for Mend Stone, and the elf, who holds three water for Cleanse. A hero with no talisman holds nothing overnight, and with one mana in hand the only spell they can pay for is Kindle, so for a hero born to earth, water or air the dawn's mana is a gift that always blows away. Every spell but Kindle costs {{arcana.spells[id=mend-stone].cost}} or more.
+
+**Fix.** P-86.
+
+### R-156 · The computer players never brew a Wellspring Draught
+
+**Severity** nit (the twin) · **Where** Law 13.6.1, *Potions*; `docs/js/bots.js` · **Status** Open
+
+**In play.** A computer player brews a Wellspring Draught when its town has an alchemist, an alembic and two arcane herbs, and drinks it when its hero has room. In the same forty games no town built an alchemist, so none was brewed, and no computer player buys arcane herbs at the market to brew with. The rule is checked in `tools/check-arcana.mjs`; the computer players do not play it yet. They wait for a reason to build an alchemist, not for a rule.
+

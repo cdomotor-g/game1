@@ -282,6 +282,8 @@ export function openCatalogue(root, { data }) {
           { letter: L.health, value: c.health, tint: 'oxide' }, { letter: L.strength, value: c.strength, tint: 'ochre' },
           { letter: L.burden, value: c.start.burden, tint: 'slate' }, { letter: L.charisma, value: c.start.charisma, tint: 'verdigris' },
           { letter: L.pace, value: c.start.pace, tint: 'verdigris' }, { letter: L.mana, value: c.manaCapacity ?? 0, tint: 'bruise' }, { letter: L.gold, value: c.startingGold, tint: 'ochre' },
+          /* the element the hero is born to: their dawn mana (arcana.json mana.dawn) */
+          ...(c.manaElement ? [{ element: c.manaElement }] : []),
         ])}${cardInset(c.cardCode)}${facts([
           ...(c.traits ?? []).map(inline),
           kit.length ? `<em>Starts with</em> ${esc(andList(kit))}.` : null,

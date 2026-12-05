@@ -1045,14 +1045,17 @@
          seated, which is what the sandbox has always done; a table's market
          starts with none, and a good is seated the first time it is traded
          there (seatLine). */
-      seated: o.seated ? [] : null,
+      /* ...except the goods every ledger seats from the start (rules.json
+         market.alwaysSeated: arcane herbs, P-84), which every market sells. */
+      seated: o.seated ? (R.market.alwaysSeated || []).filter((id) => D.byId.commodity.get(id)) : null,
     };
     const dealer = { rng, market };
     for (const c of D.commodities) {
       market.bands[c.id] = R.market.startingBandIndex;
       market.lastMove[c.id] = 0;
       if (market.depletion[c.id] === undefined) market.depletion[c.id] = 0;
-      if (!market.seated) market.stock[c.id] = rollDice(dealer, diceSet('supply'));
+      /* Seated before the first Market phase: two red dice of stock (Law 3, Setting up). A market opened with no dice of its own (a far port) rolls at its first Market. */
+      if (!market.seated || market.seated.includes(c.id)) market.stock[c.id] = rng ? rollDice(dealer, diceSet('supply')) : 0;
     }
     return market;
   }
@@ -1438,7 +1441,9 @@
       if (tool.wear >= tool.max) { state.tools = state.tools.filter((x) => x.uid !== tool.uid); log(state, 'bad', `The ${D.name('tool', tool.id)} breaks.`); }
     }
     state.items = (state.items || []).concat(itemId);
-    if (hasSpecialist(state, job.specialist || who)) state.brewed = (state.brewed || []).concat(itemId);
+    /* The town's alchemist brews it when the town has one, and a specialist's potion lasts longer (P-85, arcana.json brewing). */
+    const brewer = (D.raw.arcana.brewing || {}).specialist;
+    if (brewer && hasSpecialist(state, brewer)) state.brewed = (state.brewed || []).concat(itemId);
     log(state, 'good', `Brewed ${it.name} (${hours}h): it waits in the town until it is drunk.`);
     return true;
   }

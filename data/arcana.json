@@ -39,14 +39,15 @@
   },
 
   "mana": {
-    "gained": "Slaying a monster yields mana of its element to the characters who fought it - the LESSER of the number in the monster's Y box and a roll of the purple mana die (manaDie above). Some quests and hoards yield mana directly, at the number they name, with no die.",
+    "gained": "Slaying a monster yields mana of its element to the characters who fought it - the LESSER of the number in the monster's Y box and a roll of the purple mana die (manaDie above). Some quests and hoards yield mana directly, at the number they name, with no die. Every hero also gains mana at dawn (dawn below), and a Wellspring Draught brewed from arcane herbs gives it in a bottle (items.json potion-wellspring).",
+    "dawn": { "n": 1, "rule": "At dawn every hero who has not fallen gains this much mana of their own element (characters.json manaElement). It is held like any mana gained: spent that round, kept if there is room on the M track, blown away that night if not.", "$note": "P-84 as the designer adopted it (R-150): a hero met a monster about one game in two and cast one spell in twelve games. A trickle every hero can plan for, and the monsters stay the big source." },
     "stored": "Mana must be held: in a body with innate capacity (elves, up to 3) or in a talisman. Mana gained with nowhere to hold it blows away at the end of the round.",
     "element": "Stored mana keeps its element. A talisman can hold a mix - note each element's share beside the bar.",
     "traded": "Characters in the same hex may pass mana freely between talismans. Mana in a talisman is stolen with the talisman.",
     "spent": "On spells, below. Spells state their element; mana of the wrong element does not cast them."
   },
 
-  "brewing": { "specialistRounds": 1, "$note": "A potion brewed by an alchemist specialist lasts this many rounds longer than its card says (Law 13, Potions). Only what is counted in rounds grows; a potion for one battle is for one battle." },
+  "brewing": { "specialistRounds": 1, "specialist": "alchemist", "$specialistNote": "Which specialist makes a brewed potion last longer (P-85): the town brews with one when it has one. Brew Potion itself needs no specialist; a potion whose card names one needs it (items.json specialist).", "$note": "A potion brewed by an alchemist specialist lasts this many rounds longer than its card says (Law 13, Potions). Only what is counted in rounds grows; a potion for one battle is for one battle." },
   "spells": [
     { "id": "kindle", "cardCode": "SPL-01", "name": "Kindle", "element": "fire", "cost": 1, "reach": "self",
       "effect": "Light: the caster's party counts as carrying a torch until dawn (nothing to spend), or light any fire without fuel - a furnace so lit runs one batch without paying its fuel.",
@@ -149,6 +150,7 @@
     "who": "Any character holding the mana - innately or in a carried talisman. Workers and soldiers do not cast.",
     "when": "Any time its effect makes sense; combat spells before hits are applied, Mist Veil after the discovery roll.",
     "limit": "One spell per character per round.",
+    "sight": "A character can see anything on the hex they stand on, on any hex of a road they stand on, on any road out of the place they stand in, and anything within one hex at sea (P-82).",
     "reaches": [
       { "id": "self", "name": "Self", "summary": "On the caster, or on what the caster is holding: a light, a voice that carries." },
       { "id": "one", "name": "One", "summary": "On one thing within reach: a unit, a character, a building, a vehicle, a tool." },

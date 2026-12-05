@@ -322,7 +322,7 @@
       "inputs": [], "outputs": [{ "commodity": "frost-lichen", "qty": 1 }],
       "notes": "Grows on the shaded side of standing stones. Physicians pay well for it." },
     { "id": "brew-potion", "name": "Brew Potion", "category": "arcane",
-      "site": { "building": "alchemist" }, "tool": "alembic", "specialist": "alchemist", "effortHours": 3,
+      "site": { "building": "alchemist" }, "tool": "alembic", "effortHours": 3,
       "inputs": [{ "commodity": "water", "qty": 1 }], "outputs": [], "brews": "potion",
       "effect": "Make any potion from items.json, paying its listed ingredients on top of the water." },
 

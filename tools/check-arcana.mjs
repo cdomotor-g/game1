@@ -24,6 +24,9 @@ const give = (h, el, n) => { h.manaBy = h.manaBy || {}; h.manaBy[el] = (h.manaBy
 const spell = (id) => D.raw.arcana.spells.find((s) => s.id === id);
 const item = (id) => D.raw.items.items.find((x) => x.id === id);
 const potions = D.raw.items.items.filter((x) => x.class === 'potion');
+/* Most checks below count mana given by hand, so the dawn's own gain (P-84) is held off for them and checked on its own at the end. */
+const DAWN = D.raw.arcana.mana.dawn.n;
+D.raw.arcana.mana.dawn.n = 0;
 
 { // every play block is a verb the table plays, and the module is loaded wherever heroes are
   const t = fresh();
@@ -289,6 +292,38 @@ const potions = D.raw.items.items.filter((x) => x.class === 'potion');
 { // every spell and every potion has been tried above
   const tried = ['kindle', 'ember-lash', 'mend-stone', 'bulwark', 'cleanse', 'mist-veil', 'fair-wind', 'stormcall', 'wayfire', 'seam-sense', 'root-snare', 'deep-draught', 'farspeak', 'loft'];
   check('every spell is checked', D.raw.arcana.spells.every((s) => tried.includes(s.id) || s.id === 'bulwark'), D.raw.arcana.spells.map((s) => s.id).filter((x) => !tried.includes(x)).join(', '));
+}
+
+{ // P-84: mana every hero can plan for
+  D.raw.arcana.mana.dawn.n = DAWN;
+  check('every character is born to an element', D.raw.characters.characters.every((c) => D.raw.arcana.elements.some((e) => e.id === c.manaElement)));
+  const t = fresh('corin-vale', 'mother-keswick'), a = t.seats[0].hero, b = t.seats[1].hero;
+  const elA = D.raw.characters.characters.find((c) => c.id === 'corin-vale').manaElement;
+  check(`at dawn of round 1 every hero gains ${DAWN} of their own element (Law 13.1.1.1)`, a.manaBy[elA] === DAWN && b.mana === DAWN, `${Arcana.manaText(a)} / ${Arcana.manaText(b)}`);
+  check('...with no talisman it is still the hero\'s for the round', a.mana === DAWN && Arcana.room(t, a) === 0);
+  day(t);
+  check('...and blows away that night, and the next dawn brings more', a.mana === DAWN, `M ${a.mana}`);
+  day(t);
+  check("Mother Keswick's bone charm keeps it, dawn on dawn", b.mana === Math.min(item('talisman-bone-charm').manaCapacity, 2 * DAWN) + DAWN, `M ${b.mana}`);
+  const fallen = fresh(); fallen.seats[0].hero.fallen = true; const m0 = fallen.seats[0].hero.mana; Arcana.dawn(fallen);
+  check('a fallen hero gains nothing at dawn', fallen.seats[0].hero.mana === m0);
+
+  const t2 = fresh();
+  check('every market seats arcane herbs from the start, with stock (rules.json market.alwaysSeated)', Object.values(t2.markets).every((m) => D.rules.market.alwaysSeated.every((id) => E.isSeated(m, id))) && Object.values(t2.markets).some((m) => m.stock['arcane-herb'] > 0));
+
+  const s = t2.seats[0], town = s.town, h = s.hero;
+  const well = item('potion-wellspring');
+  town.buildings.push({ uid: 960, id: 'alchemist' });
+  town.tools.push({ uid: 961, id: 'alembic', size: 'small', wear: 0, max: 10 });
+  town.stock['arcane-herb'] = 2; town.stock.water = 1;
+  const r = act(t2, 0, { kind: 'brew', id: well.id });
+  check('Brew Potion needs no specialist for a potion that names none (P-85)', r.ok && town.items.includes(well.id), r.lines.join(' | '));
+  const el = h.element, before = h.manaBy[el] || 0;
+  const q = hero(t2, 0, { do: 'quaff', id: well.id });
+  check(`a Wellspring Draught gives ${well.play.n} of the drinker's own element`, q.ok && h.manaBy[el] === before + well.play.n, q.lines.join(' | '));
+  town.stock['arcane-herb'] = 2; town.stock.water = 1;
+  const r2 = act(t2, 0, { kind: 'brew', id: 'potion-ley-tincture' });
+  check('...but a potion that names a specialist still needs one', !r2.ok && said(r2, /needs a/));
 }
 
 { // a game with magic replays exactly (the server sends only the moves)

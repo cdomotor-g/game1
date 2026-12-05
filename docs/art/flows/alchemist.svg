@@ -1,214 +1,221 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1756" font-family="Georgia, 'Times New Roman', serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1794" font-family="Georgia, 'Times New Roman', serif">
 <defs><marker id="f-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5F564C"/></marker></defs>
-<rect width="780" height="1756" fill="#EDE4D1"/>
+<rect width="780" height="1794" fill="#EDE4D1"/>
 <text x="16" y="24" font-size="15" font-weight="bold" fill="#1A1714" class="f-token" data-kind="buildings" data-id="alchemist">Alchemist</text><text x="16" y="40" font-size="8.5" fill="#3D3630">Build it from 3 Brick + 2 Glass + 2 Parchment — 18 build points</text><text x="16" y="52" font-size="8.5" fill="#3D3630">run by a Alchemist</text>
-<g class="f-token" data-kind="commodities" data-id="water"><rect x="16" y="78" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="90.5" font-size="9" fill="#1A1714">1 × Water</text></g>
-<text x="23" y="104" font-size="7" fill="#5F564C" font-style="italic">from the Well</text>
-<line x1="75.74" y1="87" x2="296" y2="92" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="recipes" data-id="brew-potion"><rect x="300" y="68" width="220" height="48" rx="5" fill="#e2cbb7" stroke="#A33B26" stroke-width="1.3"/><text x="410" y="82" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Brew Potion</text><text x="410" y="94" text-anchor="middle" font-size="8" fill="#3D3630">3h effort · needs Alembic</text><text x="410" y="105" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
-<text x="552" y="85.5" font-size="7.5" font-style="italic" fill="#5F564C">Make any potion from items.json, paying</text>
-<text x="552" y="94.5" font-size="7.5" font-style="italic" fill="#5F564C">its listed ingredients on top of the</text>
-<text x="552" y="103.5" font-size="7.5" font-style="italic" fill="#5F564C">water.</text>
-<line x1="16" y1="122" x2="764" y2="122" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="128" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="140.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
-<text x="23" y="154" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="137" x2="296" y2="158.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="161" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="173.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
-<text x="23" y="187" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
-<line x1="75.74" y1="170" x2="296" y2="158.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-vigour"><rect x="300" y="140" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Draught of Vigour</text><text x="410" y="166" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="158.5" x2="548" y2="158.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-vigour"><rect x="552" y="149.5" width="96.62" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="162" font-size="9" fill="#1A1714">Draught of Vigour</text></g>
-<line x1="16" y1="195" x2="764" y2="195" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="201" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="213.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
-<text x="23" y="227" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="210" x2="296" y2="231.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="mushrooms"><rect x="16" y="234" width="77.18" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="246.5" font-size="9" fill="#1A1714">2 × Mushrooms</text></g>
-<text x="23" y="260" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="95.18" y1="243" x2="296" y2="231.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-toil"><rect x="300" y="213" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="227" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Tireless Toil</text><text x="410" y="239" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="231.5" x2="548" y2="231.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-toil"><rect x="552" y="222.5" width="77.18" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="235" font-size="9" fill="#1A1714">Tireless Toil</text></g>
-<line x1="16" y1="268" x2="764" y2="268" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="ale"><rect x="16" y="274" width="48.02" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="286.5" font-size="9" fill="#1A1714">1 × Ale</text></g>
-<text x="23" y="300" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
-<line x1="66.02" y1="283" x2="296" y2="304.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="307" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="319.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
-<text x="23" y="333" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="316" x2="296" y2="304.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-crew"><rect x="300" y="286" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="300" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Brewmaster's Round</text><text x="410" y="312" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
-<line x1="524" y1="304.5" x2="548" y2="304.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-crew"><rect x="552" y="295.5" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="308" font-size="9" fill="#1A1714">Brewmaster's Round</text></g>
-<line x1="16" y1="341" x2="764" y2="341" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="347" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="359.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
-<text x="23" y="373" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="356" x2="296" y2="377.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="berries"><rect x="16" y="380" width="67.46" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="392.5" font-size="9" fill="#1A1714">2 × Berries</text></g>
-<text x="23" y="406" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="85.46" y1="389" x2="296" y2="377.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-healing"><rect x="300" y="359" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="373" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Healing Draught</text><text x="410" y="385" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="377.5" x2="548" y2="377.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-healing"><rect x="552" y="368.5" width="86.9" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="381" font-size="9" fill="#1A1714">Healing Draught</text></g>
-<line x1="16" y1="414" x2="764" y2="414" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="420" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="432.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
-<text x="23" y="446" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="429" x2="296" y2="450.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="453" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="465.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
-<text x="23" y="479" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
-<line x1="109.76" y1="462" x2="296" y2="450.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-swiftness"><rect x="300" y="432" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="446" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Swiftfoot</text><text x="410" y="458" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="450.5" x2="548" y2="450.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-swiftness"><rect x="552" y="441.5" width="57.74" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="454" font-size="9" fill="#1A1714">Swiftfoot</text></g>
-<line x1="16" y1="487" x2="764" y2="487" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="493" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="505.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
-<text x="23" y="519" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
-<line x1="109.76" y1="502" x2="296" y2="523.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="mushrooms"><rect x="16" y="526" width="77.18" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="538.5" font-size="9" fill="#1A1714">2 × Mushrooms</text></g>
-<text x="23" y="552" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="95.18" y1="535" x2="296" y2="523.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-fortitude"><rect x="300" y="505" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="519" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Stonehide</text><text x="410" y="531" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
-<line x1="524" y1="523.5" x2="548" y2="523.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-fortitude"><rect x="552" y="514.5" width="57.74" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="527" font-size="9" fill="#1A1714">Stonehide</text></g>
-<line x1="16" y1="560" x2="764" y2="560" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="566" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="578.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
-<text x="23" y="592" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
-<line x1="109.76" y1="575" x2="296" y2="596.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="599" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="611.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
-<text x="23" y="625" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="608" x2="296" y2="596.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-clarity"><rect x="300" y="578" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="592" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Prospector's Clarity</text><text x="410" y="604" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
-<line x1="524" y1="596.5" x2="548" y2="596.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-clarity"><rect x="552" y="587.5" width="111.2" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="600" font-size="9" fill="#1A1714">Prospector's Clarity</text></g>
-<line x1="16" y1="633" x2="764" y2="633" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="gold"><rect x="16" y="639" width="52.88" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="651.5" font-size="9" fill="#1A1714">1 × Gold</text></g>
-<text x="23" y="665" font-size="7" fill="#5F564C" font-style="italic">from the Smelter</text>
-<line x1="70.88" y1="648" x2="296" y2="669.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="672" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="684.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
-<text x="23" y="698" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="681" x2="296" y2="669.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-fortune"><rect x="300" y="651" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="665" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Merchant's Fortune</text><text x="410" y="677" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
-<line x1="524" y1="669.5" x2="548" y2="669.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-fortune"><rect x="552" y="660.5" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="673" font-size="9" fill="#1A1714">Merchant's Fortune</text></g>
-<line x1="16" y1="706" x2="764" y2="706" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="moon-blossom"><rect x="16" y="712" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="724.5" font-size="9" fill="#1A1714">2 × Moon Blossom</text></g>
-<text x="23" y="738" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="109.76" y1="721" x2="296" y2="742.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="745" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="757.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
-<text x="23" y="771" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="754" x2="296" y2="742.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-nightsight"><rect x="300" y="724" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="738" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Owl's Eye</text><text x="410" y="750" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="742.5" x2="548" y2="742.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-nightsight"><rect x="552" y="733.5" width="57.74" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="746" font-size="9" fill="#1A1714">Owl's Eye</text></g>
-<line x1="16" y1="779" x2="764" y2="779" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="frost-lichen"><rect x="16" y="785" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="797.5" font-size="9" fill="#1A1714">2 × Frost Lichen</text></g>
-<text x="23" y="811" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="109.76" y1="794" x2="296" y2="815.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="818" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="830.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
-<text x="23" y="844" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
-<line x1="75.74" y1="827" x2="296" y2="815.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-physic"><rect x="300" y="797" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="811" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Physic Tonic</text><text x="410" y="823" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="815.5" x2="548" y2="815.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-physic"><rect x="552" y="806.5" width="72.32" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="819" font-size="9" fill="#1A1714">Physic Tonic</text></g>
-<line x1="16" y1="852" x2="764" y2="852" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="ember-root"><rect x="16" y="858" width="82.04" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="870.5" font-size="9" fill="#1A1714">2 × Ember Root</text></g>
-<text x="23" y="884" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="100.04" y1="867" x2="296" y2="888.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="891" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="903.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
-<text x="23" y="917" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
-<line x1="75.74" y1="900" x2="296" y2="888.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-emberguard"><rect x="300" y="870" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="884" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Emberguard Salve</text><text x="410" y="896" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="888.5" x2="548" y2="888.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-emberguard"><rect x="552" y="879.5" width="91.76" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="892" font-size="9" fill="#1A1714">Emberguard Salve</text></g>
-<line x1="16" y1="925" x2="764" y2="925" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="931" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="943.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
-<text x="23" y="957" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
-<line x1="109.76" y1="940" x2="296" y2="961.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="964" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="976.5" font-size="9" fill="#1A1714">3 × Arcane Herb</text></g>
-<text x="23" y="990" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="973" x2="296" y2="961.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-ley-tincture"><rect x="300" y="937.5" width="220" height="48" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="951.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Ley Tincture</text><text x="410" y="963.5" text-anchor="middle" font-size="8" fill="#3D3630">5h effort</text><text x="410" y="974.5" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
-<line x1="524" y1="961.5" x2="548" y2="961.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-ley-tincture"><rect x="552" y="952.5" width="72.32" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="965" font-size="9" fill="#1A1714">Ley Tincture</text></g>
-<line x1="16" y1="998" x2="764" y2="998" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="mead"><rect x="16" y="1004" width="52.88" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1016.5" font-size="9" fill="#1A1714">2 × Mead</text></g>
-<text x="23" y="1030" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
-<line x1="70.88" y1="1013" x2="296" y2="1034.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1037" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1049.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
-<text x="23" y="1063" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="1046" x2="296" y2="1034.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-forbearance"><rect x="300" y="1016" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1030" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Innkeeper's Forbearance</text><text x="410" y="1042" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="1034.5" x2="548" y2="1034.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-forbearance"><rect x="552" y="1025.5" width="125.78" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1038" font-size="9" fill="#1A1714">Innkeeper's Forbearance</text></g>
-<line x1="16" y1="1071" x2="764" y2="1071" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="1077" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1089.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
-<text x="23" y="1103" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
-<line x1="75.74" y1="1086" x2="296" y2="1124" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="salted-meat"><rect x="16" y="1110" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1122.5" font-size="9" fill="#1A1714">1 × Salted Meat</text></g>
-<text x="23" y="1136" font-size="7" fill="#5F564C" font-style="italic">from the Butcher</text>
-<line x1="104.9" y1="1119" x2="296" y2="1124" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1143" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1155.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
-<text x="23" y="1169" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="1152" x2="296" y2="1124" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-long-ration"><rect x="300" y="1105.5" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1119.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Long Ration</text><text x="410" y="1131.5" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="1124" x2="548" y2="1124" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-long-ration"><rect x="552" y="1115" width="67.46" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1127.5" font-size="9" fill="#1A1714">Long Ration</text></g>
-<line x1="16" y1="1177" x2="764" y2="1177" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="ember-root"><rect x="16" y="1183" width="82.04" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1195.5" font-size="9" fill="#1A1714">2 × Ember Root</text></g>
-<text x="23" y="1209" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="100.04" y1="1192" x2="296" y2="1230" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="frost-lichen"><rect x="16" y="1216" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1228.5" font-size="9" fill="#1A1714">2 × Frost Lichen</text></g>
-<text x="23" y="1242" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="109.76" y1="1225" x2="296" y2="1230" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="1249" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1261.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
-<text x="23" y="1275" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
-<line x1="109.76" y1="1258" x2="296" y2="1230" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-dragonsbane"><rect x="300" y="1206" width="220" height="48" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1220" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Dragonsbane Draught</text><text x="410" y="1232" text-anchor="middle" font-size="8" fill="#3D3630">6h effort</text><text x="410" y="1243" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
-<line x1="524" y1="1230" x2="548" y2="1230" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-dragonsbane"><rect x="552" y="1221" width="106.34" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1233.5" font-size="9" fill="#1A1714">Dragonsbane Draught</text></g>
-<line x1="16" y1="1283" x2="764" y2="1283" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="moon-blossom"><rect x="16" y="1289" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1301.5" font-size="9" fill="#1A1714">1 × Moon Blossom</text></g>
-<text x="23" y="1315" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="109.76" y1="1298" x2="296" y2="1336" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="ale"><rect x="16" y="1322" width="48.02" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1334.5" font-size="9" fill="#1A1714">1 × Ale</text></g>
-<text x="23" y="1348" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
-<line x1="66.02" y1="1331" x2="296" y2="1336" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1355" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1367.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
-<text x="23" y="1381" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
-<line x1="104.9" y1="1364" x2="296" y2="1336" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-aeronaut"><rect x="300" y="1317.5" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1331.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Aeronaut's Nerve</text><text x="410" y="1343.5" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
-<line x1="524" y1="1336" x2="548" y2="1336" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="potion-aeronaut"><rect x="552" y="1327" width="91.76" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1339.5" font-size="9" fill="#1A1714">Aeronaut's Nerve</text></g>
-<line x1="16" y1="1389" x2="764" y2="1389" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="1395" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1407.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
-<text x="23" y="1421" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
-<line x1="109.76" y1="1404" x2="296" y2="1442" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="glass"><rect x="16" y="1428" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1440.5" font-size="9" fill="#1A1714">1 × Glass</text></g>
-<text x="23" y="1454" font-size="7" fill="#5F564C" font-style="italic">from the Glassworks</text>
-<line x1="75.74" y1="1437" x2="296" y2="1442" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="gold"><rect x="16" y="1461" width="52.88" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1473.5" font-size="9" fill="#1A1714">1 × Gold</text></g>
-<text x="23" y="1487" font-size="7" fill="#5F564C" font-style="italic">from the Smelter</text>
-<line x1="70.88" y1="1470" x2="296" y2="1442" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="talisman-crystal-phylactery"><rect x="300" y="1418" width="220" height="48" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1432" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Crystal Phylactery</text><text x="410" y="1444" text-anchor="middle" font-size="8" fill="#3D3630">6h effort</text><text x="410" y="1455" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
-<line x1="524" y1="1442" x2="548" y2="1442" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="items" data-id="talisman-crystal-phylactery"><rect x="552" y="1433" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1445.5" font-size="9" fill="#1A1714">Crystal Phylactery</text></g>
-<line x1="16" y1="1495" x2="764" y2="1495" stroke="#C0B7A9" stroke-width="0.6"/>
-<g><rect x="16" y="1516" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1528.5" font-size="9" fill="#1A1714">nothing but the hours</text></g>
-<g class="f-token" data-kind="modifications" data-id="keelbound"><rect x="300" y="1501" width="220" height="48" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1515" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Keelbound</text><text x="410" y="1527" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1538" text-anchor="middle" font-size="8" fill="#3D3630">fits: ship, barge</text></g>
-<line x1="524" y1="1525" x2="548" y2="1525" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="modifications" data-id="keelbound"><rect x="552" y="1516" width="57.74" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1528.5" font-size="9" fill="#1A1714">Keelbound</text></g>
-<line x1="16" y1="1555" x2="764" y2="1555" stroke="#C0B7A9" stroke-width="0.6"/>
-<g><rect x="16" y="1576" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1588.5" font-size="9" fill="#1A1714">nothing but the hours</text></g>
-<g class="f-token" data-kind="modifications" data-id="fleetfoot-binding"><rect x="300" y="1561" width="220" height="48" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1575" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Fleetfoot Binding</text><text x="410" y="1587" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1598" text-anchor="middle" font-size="8" fill="#3D3630">fits: any</text></g>
-<line x1="524" y1="1585" x2="548" y2="1585" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="modifications" data-id="fleetfoot-binding"><rect x="552" y="1576" width="96.62" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1588.5" font-size="9" fill="#1A1714">Fleetfoot Binding</text></g>
-<line x1="16" y1="1615" x2="764" y2="1615" stroke="#C0B7A9" stroke-width="0.6"/>
-<g><rect x="16" y="1636" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1648.5" font-size="9" fill="#1A1714">nothing but the hours</text></g>
-<g class="f-token" data-kind="modifications" data-id="warded-hold"><rect x="300" y="1621" width="220" height="48" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1635" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Warded Hold</text><text x="410" y="1647" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1658" text-anchor="middle" font-size="8" fill="#3D3630">fits: any</text></g>
-<line x1="524" y1="1645" x2="548" y2="1645" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="modifications" data-id="warded-hold"><rect x="552" y="1636" width="67.46" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1648.5" font-size="9" fill="#1A1714">Warded Hold</text></g>
-<line x1="16" y1="1675" x2="764" y2="1675" stroke="#C0B7A9" stroke-width="0.6"/>
-<g><rect x="16" y="1701.5" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1714" font-size="9" fill="#1A1714">nothing but the hours</text></g>
-<g class="f-token" data-kind="modifications" data-id="salamander-grate"><rect x="300" y="1681" width="220" height="59" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1695" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Salamander Grate</text><text x="410" y="1707" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1718" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text><text x="410" y="1729" text-anchor="middle" font-size="8" fill="#3D3630">fits: train, ship, airship</text></g>
-<line x1="524" y1="1710.5" x2="548" y2="1710.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="modifications" data-id="salamander-grate"><rect x="552" y="1701.5" width="91.76" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1714" font-size="9" fill="#1A1714">Salamander Grate</text></g>
+<g class="f-token" data-kind="commodities" data-id="water"><rect x="16" y="72.5" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="85" font-size="9" fill="#1A1714">1 × Water</text></g>
+<text x="23" y="98.5" font-size="7" fill="#5F564C" font-style="italic">from the Well</text>
+<line x1="75.74" y1="81.5" x2="296" y2="86.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="recipes" data-id="brew-potion"><rect x="300" y="68" width="220" height="37" rx="5" fill="#e2cbb7" stroke="#A33B26" stroke-width="1.3"/><text x="410" y="82" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Brew Potion</text><text x="410" y="94" text-anchor="middle" font-size="8" fill="#3D3630">3h effort · needs Alembic</text></g>
+<text x="552" y="80" font-size="7.5" font-style="italic" fill="#5F564C">Make any potion from items.json, paying</text>
+<text x="552" y="89" font-size="7.5" font-style="italic" fill="#5F564C">its listed ingredients on top of the</text>
+<text x="552" y="98" font-size="7.5" font-style="italic" fill="#5F564C">water.</text>
+<line x1="16" y1="111" x2="764" y2="111" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="117" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="129.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
+<text x="23" y="143" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="126" x2="296" y2="147.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="150" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="162.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
+<text x="23" y="176" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
+<line x1="75.74" y1="159" x2="296" y2="147.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-vigour"><rect x="300" y="129" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="143" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Draught of Vigour</text><text x="410" y="155" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="147.5" x2="548" y2="147.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-vigour"><rect x="552" y="138.5" width="96.62" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="151" font-size="9" fill="#1A1714">Draught of Vigour</text></g>
+<line x1="16" y1="184" x2="764" y2="184" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="190" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="202.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
+<text x="23" y="216" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="199" x2="296" y2="220.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="mushrooms"><rect x="16" y="223" width="77.18" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="235.5" font-size="9" fill="#1A1714">2 × Mushrooms</text></g>
+<text x="23" y="249" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="95.18" y1="232" x2="296" y2="220.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-toil"><rect x="300" y="202" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="216" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Tireless Toil</text><text x="410" y="228" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="220.5" x2="548" y2="220.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-toil"><rect x="552" y="211.5" width="77.18" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="224" font-size="9" fill="#1A1714">Tireless Toil</text></g>
+<line x1="16" y1="257" x2="764" y2="257" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="ale"><rect x="16" y="263" width="48.02" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="275.5" font-size="9" fill="#1A1714">1 × Ale</text></g>
+<text x="23" y="289" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
+<line x1="66.02" y1="272" x2="296" y2="293.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="296" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="308.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
+<text x="23" y="322" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="305" x2="296" y2="293.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-crew"><rect x="300" y="275" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="289" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Brewmaster's Round</text><text x="410" y="301" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
+<line x1="524" y1="293.5" x2="548" y2="293.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-crew"><rect x="552" y="284.5" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="297" font-size="9" fill="#1A1714">Brewmaster's Round</text></g>
+<line x1="16" y1="330" x2="764" y2="330" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="336" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="348.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
+<text x="23" y="362" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="345" x2="296" y2="366.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="berries"><rect x="16" y="369" width="67.46" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="381.5" font-size="9" fill="#1A1714">2 × Berries</text></g>
+<text x="23" y="395" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="85.46" y1="378" x2="296" y2="366.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-healing"><rect x="300" y="348" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="362" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Healing Draught</text><text x="410" y="374" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="366.5" x2="548" y2="366.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-healing"><rect x="552" y="357.5" width="86.9" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="370" font-size="9" fill="#1A1714">Healing Draught</text></g>
+<line x1="16" y1="403" x2="764" y2="403" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="409" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="421.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
+<text x="23" y="435" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="418" x2="296" y2="439.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="442" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="454.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
+<text x="23" y="468" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
+<line x1="109.76" y1="451" x2="296" y2="439.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-swiftness"><rect x="300" y="421" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="435" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Swiftfoot</text><text x="410" y="447" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="439.5" x2="548" y2="439.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-swiftness"><rect x="552" y="430.5" width="57.74" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="443" font-size="9" fill="#1A1714">Swiftfoot</text></g>
+<line x1="16" y1="476" x2="764" y2="476" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="482" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="494.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
+<text x="23" y="508" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
+<line x1="109.76" y1="491" x2="296" y2="512.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="mushrooms"><rect x="16" y="515" width="77.18" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="527.5" font-size="9" fill="#1A1714">2 × Mushrooms</text></g>
+<text x="23" y="541" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="95.18" y1="524" x2="296" y2="512.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-fortitude"><rect x="300" y="494" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="508" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Stonehide</text><text x="410" y="520" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
+<line x1="524" y1="512.5" x2="548" y2="512.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-fortitude"><rect x="552" y="503.5" width="57.74" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="516" font-size="9" fill="#1A1714">Stonehide</text></g>
+<line x1="16" y1="549" x2="764" y2="549" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="555" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="567.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
+<text x="23" y="581" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
+<line x1="109.76" y1="564" x2="296" y2="585.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="588" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="600.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
+<text x="23" y="614" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="597" x2="296" y2="585.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-clarity"><rect x="300" y="567" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="581" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Prospector's Clarity</text><text x="410" y="593" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
+<line x1="524" y1="585.5" x2="548" y2="585.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-clarity"><rect x="552" y="576.5" width="111.2" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="589" font-size="9" fill="#1A1714">Prospector's Clarity</text></g>
+<line x1="16" y1="622" x2="764" y2="622" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="gold"><rect x="16" y="628" width="52.88" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="640.5" font-size="9" fill="#1A1714">1 × Gold</text></g>
+<text x="23" y="654" font-size="7" fill="#5F564C" font-style="italic">from the Smelter</text>
+<line x1="70.88" y1="637" x2="296" y2="658.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="661" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="673.5" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
+<text x="23" y="687" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="670" x2="296" y2="658.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-fortune"><rect x="300" y="640" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="654" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Merchant's Fortune</text><text x="410" y="666" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
+<line x1="524" y1="658.5" x2="548" y2="658.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-fortune"><rect x="552" y="649.5" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="662" font-size="9" fill="#1A1714">Merchant's Fortune</text></g>
+<line x1="16" y1="695" x2="764" y2="695" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="moon-blossom"><rect x="16" y="701" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="713.5" font-size="9" fill="#1A1714">2 × Moon Blossom</text></g>
+<text x="23" y="727" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="109.76" y1="710" x2="296" y2="731.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="734" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="746.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
+<text x="23" y="760" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="743" x2="296" y2="731.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-nightsight"><rect x="300" y="713" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="727" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Owl's Eye</text><text x="410" y="739" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="731.5" x2="548" y2="731.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-nightsight"><rect x="552" y="722.5" width="57.74" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="735" font-size="9" fill="#1A1714">Owl's Eye</text></g>
+<line x1="16" y1="768" x2="764" y2="768" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="frost-lichen"><rect x="16" y="774" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="786.5" font-size="9" fill="#1A1714">2 × Frost Lichen</text></g>
+<text x="23" y="800" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="109.76" y1="783" x2="296" y2="804.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="807" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="819.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
+<text x="23" y="833" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
+<line x1="75.74" y1="816" x2="296" y2="804.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-physic"><rect x="300" y="786" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="800" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Physic Tonic</text><text x="410" y="812" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="804.5" x2="548" y2="804.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-physic"><rect x="552" y="795.5" width="72.32" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="808" font-size="9" fill="#1A1714">Physic Tonic</text></g>
+<line x1="16" y1="841" x2="764" y2="841" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="ember-root"><rect x="16" y="847" width="82.04" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="859.5" font-size="9" fill="#1A1714">2 × Ember Root</text></g>
+<text x="23" y="873" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="100.04" y1="856" x2="296" y2="877.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="880" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="892.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
+<text x="23" y="906" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
+<line x1="75.74" y1="889" x2="296" y2="877.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-emberguard"><rect x="300" y="859" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="873" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Emberguard Salve</text><text x="410" y="885" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="877.5" x2="548" y2="877.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-emberguard"><rect x="552" y="868.5" width="91.76" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="881" font-size="9" fill="#1A1714">Emberguard Salve</text></g>
+<line x1="16" y1="914" x2="764" y2="914" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="920" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="932.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
+<text x="23" y="946" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
+<line x1="109.76" y1="929" x2="296" y2="950.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="953" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="965.5" font-size="9" fill="#1A1714">3 × Arcane Herb</text></g>
+<text x="23" y="979" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="962" x2="296" y2="950.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-ley-tincture"><rect x="300" y="926.5" width="220" height="48" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="940.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Ley Tincture</text><text x="410" y="952.5" text-anchor="middle" font-size="8" fill="#3D3630">5h effort</text><text x="410" y="963.5" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
+<line x1="524" y1="950.5" x2="548" y2="950.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-ley-tincture"><rect x="552" y="941.5" width="72.32" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="954" font-size="9" fill="#1A1714">Ley Tincture</text></g>
+<line x1="16" y1="987" x2="764" y2="987" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="mead"><rect x="16" y="993" width="52.88" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1005.5" font-size="9" fill="#1A1714">2 × Mead</text></g>
+<text x="23" y="1019" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
+<line x1="70.88" y1="1002" x2="296" y2="1023.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1026" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1038.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
+<text x="23" y="1052" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="1035" x2="296" y2="1023.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-forbearance"><rect x="300" y="1005" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1019" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Innkeeper's Forbearance</text><text x="410" y="1031" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="1023.5" x2="548" y2="1023.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-forbearance"><rect x="552" y="1014.5" width="125.78" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1027" font-size="9" fill="#1A1714">Innkeeper's Forbearance</text></g>
+<line x1="16" y1="1060" x2="764" y2="1060" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="honey"><rect x="16" y="1066" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1078.5" font-size="9" fill="#1A1714">1 × Honey</text></g>
+<text x="23" y="1092" font-size="7" fill="#5F564C" font-style="italic">from the Apiary</text>
+<line x1="75.74" y1="1075" x2="296" y2="1113" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="salted-meat"><rect x="16" y="1099" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1111.5" font-size="9" fill="#1A1714">1 × Salted Meat</text></g>
+<text x="23" y="1125" font-size="7" fill="#5F564C" font-style="italic">from the Butcher</text>
+<line x1="104.9" y1="1108" x2="296" y2="1113" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1132" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1144.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
+<text x="23" y="1158" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="1141" x2="296" y2="1113" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-long-ration"><rect x="300" y="1094.5" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1108.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Long Ration</text><text x="410" y="1120.5" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="1113" x2="548" y2="1113" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-long-ration"><rect x="552" y="1104" width="67.46" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1116.5" font-size="9" fill="#1A1714">Long Ration</text></g>
+<line x1="16" y1="1166" x2="764" y2="1166" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="ember-root"><rect x="16" y="1172" width="82.04" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1184.5" font-size="9" fill="#1A1714">2 × Ember Root</text></g>
+<text x="23" y="1198" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="100.04" y1="1181" x2="296" y2="1219" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="frost-lichen"><rect x="16" y="1205" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1217.5" font-size="9" fill="#1A1714">2 × Frost Lichen</text></g>
+<text x="23" y="1231" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="109.76" y1="1214" x2="296" y2="1219" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="1238" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1250.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
+<text x="23" y="1264" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
+<line x1="109.76" y1="1247" x2="296" y2="1219" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-dragonsbane"><rect x="300" y="1195" width="220" height="48" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1209" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Dragonsbane Draught</text><text x="410" y="1221" text-anchor="middle" font-size="8" fill="#3D3630">6h effort</text><text x="410" y="1232" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
+<line x1="524" y1="1219" x2="548" y2="1219" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-dragonsbane"><rect x="552" y="1210" width="106.34" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1222.5" font-size="9" fill="#1A1714">Dragonsbane Draught</text></g>
+<line x1="16" y1="1272" x2="764" y2="1272" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="moon-blossom"><rect x="16" y="1278" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1290.5" font-size="9" fill="#1A1714">1 × Moon Blossom</text></g>
+<text x="23" y="1304" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="109.76" y1="1287" x2="296" y2="1325" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="ale"><rect x="16" y="1311" width="48.02" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1323.5" font-size="9" fill="#1A1714">1 × Ale</text></g>
+<text x="23" y="1337" font-size="7" fill="#5F564C" font-style="italic">from the Brewery</text>
+<line x1="66.02" y1="1320" x2="296" y2="1325" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1344" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1356.5" font-size="9" fill="#1A1714">1 × Arcane Herb</text></g>
+<text x="23" y="1370" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="1353" x2="296" y2="1325" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-aeronaut"><rect x="300" y="1306.5" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1320.5" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Aeronaut's Nerve</text><text x="410" y="1332.5" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="1325" x2="548" y2="1325" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-aeronaut"><rect x="552" y="1316" width="91.76" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1328.5" font-size="9" fill="#1A1714">Aeronaut's Nerve</text></g>
+<line x1="16" y1="1378" x2="764" y2="1378" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="arcane-herb"><rect x="16" y="1388.5" width="86.9" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1401" font-size="9" fill="#1A1714">2 × Arcane Herb</text></g>
+<text x="23" y="1414.5" font-size="7" fill="#5F564C" font-style="italic">from gathering the arcane</text>
+<line x1="104.9" y1="1397.5" x2="296" y2="1402.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-wellspring"><rect x="300" y="1384" width="220" height="37" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1398" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Wellspring Draught</text><text x="410" y="1410" text-anchor="middle" font-size="8" fill="#3D3630">3h effort</text></g>
+<line x1="524" y1="1402.5" x2="548" y2="1402.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="potion-wellspring"><rect x="552" y="1393.5" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1406" font-size="9" fill="#1A1714">Wellspring Draught</text></g>
+<line x1="16" y1="1427" x2="764" y2="1427" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="mana-crystal"><rect x="16" y="1433" width="91.76" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1445.5" font-size="9" fill="#1A1714">1 × Mana Crystal</text></g>
+<text x="23" y="1459" font-size="7" fill="#5F564C" font-style="italic">from the Mine</text>
+<line x1="109.76" y1="1442" x2="296" y2="1480" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="glass"><rect x="16" y="1466" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1478.5" font-size="9" fill="#1A1714">1 × Glass</text></g>
+<text x="23" y="1492" font-size="7" fill="#5F564C" font-style="italic">from the Glassworks</text>
+<line x1="75.74" y1="1475" x2="296" y2="1480" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="gold"><rect x="16" y="1499" width="52.88" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="1511.5" font-size="9" fill="#1A1714">1 × Gold</text></g>
+<text x="23" y="1525" font-size="7" fill="#5F564C" font-style="italic">from the Smelter</text>
+<line x1="70.88" y1="1508" x2="296" y2="1480" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="talisman-crystal-phylactery"><rect x="300" y="1456" width="220" height="48" rx="5" fill="#e7d5c2" stroke="#c2826e" stroke-width="1.3"/><text x="410" y="1470" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Crystal Phylactery</text><text x="410" y="1482" text-anchor="middle" font-size="8" fill="#3D3630">6h effort</text><text x="410" y="1493" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text></g>
+<line x1="524" y1="1480" x2="548" y2="1480" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="items" data-id="talisman-crystal-phylactery"><rect x="552" y="1471" width="101.48" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="1483.5" font-size="9" fill="#1A1714">Crystal Phylactery</text></g>
+<line x1="16" y1="1533" x2="764" y2="1533" stroke="#C0B7A9" stroke-width="0.6"/>
+<g><rect x="16" y="1554" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1566.5" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="modifications" data-id="keelbound"><rect x="300" y="1539" width="220" height="48" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1553" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Keelbound</text><text x="410" y="1565" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1576" text-anchor="middle" font-size="8" fill="#3D3630">fits: ship, barge</text></g>
+<line x1="524" y1="1563" x2="548" y2="1563" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="modifications" data-id="keelbound"><rect x="552" y="1554" width="57.74" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1566.5" font-size="9" fill="#1A1714">Keelbound</text></g>
+<line x1="16" y1="1593" x2="764" y2="1593" stroke="#C0B7A9" stroke-width="0.6"/>
+<g><rect x="16" y="1614" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1626.5" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="modifications" data-id="fleetfoot-binding"><rect x="300" y="1599" width="220" height="48" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1613" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Fleetfoot Binding</text><text x="410" y="1625" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1636" text-anchor="middle" font-size="8" fill="#3D3630">fits: any</text></g>
+<line x1="524" y1="1623" x2="548" y2="1623" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="modifications" data-id="fleetfoot-binding"><rect x="552" y="1614" width="96.62" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1626.5" font-size="9" fill="#1A1714">Fleetfoot Binding</text></g>
+<line x1="16" y1="1653" x2="764" y2="1653" stroke="#C0B7A9" stroke-width="0.6"/>
+<g><rect x="16" y="1674" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1686.5" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="modifications" data-id="warded-hold"><rect x="300" y="1659" width="220" height="48" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1673" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Warded Hold</text><text x="410" y="1685" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1696" text-anchor="middle" font-size="8" fill="#3D3630">fits: any</text></g>
+<line x1="524" y1="1683" x2="548" y2="1683" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="modifications" data-id="warded-hold"><rect x="552" y="1674" width="67.46" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1686.5" font-size="9" fill="#1A1714">Warded Hold</text></g>
+<line x1="16" y1="1713" x2="764" y2="1713" stroke="#C0B7A9" stroke-width="0.6"/>
+<g><rect x="16" y="1739.5" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="1752" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="modifications" data-id="salamander-grate"><rect x="300" y="1719" width="220" height="59" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="1733" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Salamander Grate</text><text x="410" y="1745" text-anchor="middle" font-size="8" fill="#3D3630">0h effort</text><text x="410" y="1756" text-anchor="middle" font-size="8" fill="#3D3630">by a Alchemist</text><text x="410" y="1767" text-anchor="middle" font-size="8" fill="#3D3630">fits: train, ship, airship</text></g>
+<line x1="524" y1="1748.5" x2="548" y2="1748.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="modifications" data-id="salamander-grate"><rect x="552" y="1739.5" width="91.76" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="1752" font-size="9" fill="#1A1714">Salamander Grate</text></g>
 </svg>

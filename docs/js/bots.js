@@ -572,6 +572,16 @@
       const worn = (town.sites || []).some((x) => x.repair && x.points < x.need) || (town.tools || []).some((x) => x.max && x.wear * 2 >= x.max);
       if (can('spell', 'cleanse') && (h.health < h.box.health || sick)) go({ kind: 'hero', do: 'cast', spell: 'cleanse' });
       else if (can('spell', 'mend-stone') && worn) go({ kind: 'hero', do: 'cast', spell: 'mend-stone' });
+      /* Mana that will blow away tonight (the dawn's, with no talisman to keep it) is spent on the cheapest thing that helps: Kindle saves a batch's fuel. */
+      else if (h.mana > AR.room(t, h) && can('spell', 'kindle') && (town.buildings || []).some((b) => D.recipes.some((r) => r.fuel && r.site && r.site.building === b.id))) go({ kind: 'hero', do: 'cast', spell: 'kindle', on: 'fuel' });
+    }
+    /* Mana in a bottle (P-84): a Wellspring Draught is brewed from arcane herbs when the hero has room to keep what it gives, and drunk at home. */
+    if (h && !h.fallen && global.Heroes.home(t, i)) {
+      const well = D.raw.items.items.find((x) => x.id === 'potion-wellspring');
+      if (well && (town.items || []).includes(well.id) && AR.room(t, h) - h.mana >= well.play.n) go({ kind: 'hero', do: 'quaff', id: well.id });
+      const job = E.jobs(town).find((j) => j.recipe.brews);
+      if (well && job && !(town.items || []).includes(well.id) && AR.room(t, h) - h.mana >= well.play.n && job.blockers.every((b) => /brew <id>/.test(b)) &&
+          [...job.recipe.inputs, ...well.inputs].every((c) => (town.stock[c.commodity] || 0) >= c.qty) && E.remainingEffort(town) >= well.effortHours + 4) go({ kind: 'brew', id: well.id });
     }
     const holds = (id) => (town.items || []).includes(id);
     const sick = (town.modifiers || []).some((m) => m.dieStep < 0 && m.from && D.byId.card && D.byId.card.get(m.from));

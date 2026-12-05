@@ -85,7 +85,7 @@
       if (r) box[stat] = Math.min(ceiling(), box[stat] + r.by);
     }
     const h = {
-      id: c.id, name: c.name, calling: c.calling, people: c.people, cardCode: c.cardCode, plate: plate(c),
+      id: c.id, name: c.name, calling: c.calling, people: c.people, element: c.manaElement || null, cardCode: c.cardCode, plate: plate(c),
       traits: (c.traits || []).slice(), box,
       health: box.health, strength: box.strength, charisma: box.charisma, wisdom: box.wisdom, wisdomLost: 0, drunk: false,
       hunger: c.start.hunger || 0, thirst: c.start.thirst || 0, pace: box.pace, mana: 0, manaBy: {},
@@ -790,6 +790,8 @@
   /** Morning: the pace track goes back to the card (Law 3.2.5.1.4C). */
   function dawn(t) {
     for (const s of t.seats) if (s.hero) s.hero.pace = s.hero.box.pace;
+    /* and every hero gains mana of their own element (Law 13.1.1.1, P-84) */
+    if (global.Arcana) global.Arcana.dawn(t);
   }
 
   /** Before the Feeding phase: a hero in their own town is one more mouth there (rules.json upkeep.food.atHome). */

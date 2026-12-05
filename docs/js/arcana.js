@@ -78,6 +78,28 @@
     return n;
   }
 
+  /** The element a hero is born to (characters.json manaElement): the mana they gain at dawn and from a Wellspring Draught. */
+  function elementOf(h) {
+    if (h.element) return h.element;
+    const c = (D.raw.characters.characters || []).find((x) => x.id === h.id);
+    return (c && c.manaElement) || null;
+  }
+
+  /** Dawn: every hero who has not fallen gains mana of their own element (arcana.json mana.dawn, P-84). It is held for the round like any mana gained. */
+  function dawn(t) {
+    const n = ((arcana().mana || {}).dawn || {}).n || 0;
+    if (!n) return;
+    t.seats.forEach((s) => {
+      const h = s.hero;
+      if (!h || h.fallen || s.quiet) return;
+      const el = elementOf(h);
+      if (!el) return;
+      gain(t, h, el, n);
+      const top = room(t, h);
+      say(s.town, t, `Dawn: ${h.name} gains ${n} ${elName(el)} mana (M ${h.mana} of ${top})${h.mana > top ? ' - spend it today, or it blows away tonight' : ''}.`);
+    });
+  }
+
   /** Tonight: mana past the top of the track blows away, the largest share first; a Ley Tincture spent with mana still in it bites. */
   function night(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town;
@@ -352,6 +374,15 @@
       h.fed = t.round + c.rounds - 1;
       return say(c.s.town, t, `${c.card.name}: ${h.name} eats nothing and goes no hungrier for ${c.rounds} rounds.`, 'good');
     },
+    mana(c) {
+      const { t, h, play } = c;
+      if (!h) return 'only a character drinks this';
+      const el = elementOf(h);
+      if (!el) return `${h.name} is born to no element`;
+      gain(t, h, el, play.n);
+      const top = room(t, h);
+      return say(c.s.town, t, `${c.card.name}: ${h.name} gains ${play.n} ${elName(el)} mana (M ${h.mana} of ${top})${h.mana > top ? ' - what will not fit blows away tonight' : ''}.`, 'good');
+    },
     'hold-mana'(c) {
       const { t, h, play } = c;
       if (!h) return 'only a character drinks this';
@@ -573,5 +604,5 @@
   /** The hero's mana as the M track's note beside it: "2 fire, 1 air". */
   const manaText = (h) => Object.entries(pool(h)).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${elName(k)}`).join(', ');
 
-  global.Arcana = { act, cast, quaff, take, gain, room, night, veil, battle, lit, burnt, opened, fed, stuck, paceOf, seaBoost, speaking, watered, offer, manaText, pool, near, sees, DOES: Object.keys(DO) };
+  global.Arcana = { act, dawn, elementOf, cast, quaff, take, gain, room, night, veil, battle, lit, burnt, opened, fed, stuck, paceOf, seaBoost, speaking, watered, offer, manaText, pool, near, sees, DOES: Object.keys(DO) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,6 @@
 # Mana, talismans, spells and potions
 
-Magic is small and it is economic. Mana comes out of dead monsters, is held in a body or a talisman, and is spent on spells that buy hours, movement, safety and repair. Potions are brewed out of things that grow, and are drunk once. This chapter is how mana is held and spent, and what the arcane trade is made of.
+Magic is small and it is economic. Mana comes with every dawn, out of a bottle of herbs and, most of all, out of dead monsters; it is held in a body or a talisman, and is spent on spells that buy hours, movement, safety and repair. Potions are brewed out of things that grow, and are drunk once. This chapter is how mana is held and spent, and what the arcane trade is made of.
 
 {{fig:plate:spell-fair-wind,plate:tile-alchemist,plate:monster-ash-drake,plate:event-wandering-wizard|frieze}}
 
@@ -12,9 +12,9 @@ Magic is small and it is economic. Mana comes out of dead monsters, is held in a
 
 Mana is not a commodity. It weighs nothing, sits in no stockpile and goes in no crate. It is **held**, and it is counted on the M track of the player board whose card holds it ([On the table](02-on-the-table.md)).
 
-- **Gained.** Slaying a monster yields mana of its element: the lesser of the monster's Y and one roll of the purple die, split among the characters who fought ([Monsters and battle](12-battle.md)). Some quests and hoards give mana outright, at the number they name, with no die.
-- **Held.** Mana lives in a body that can hold it — an elf holds up to {{peoples.peoples[id=elf].manaStorage.innate}}, and a few characters print an M of their own — or in a **talisman** in a kit slot. Your M track may climb to the M on your card plus the M of every talisman in your slots, and no higher. Mana you gain with nowhere to hold it blows away at the end of the round.
-- **Keeps its element.** Mana is fire, earth, water or air, as the monster was. A talisman may hold a mix; note each element's share beside the track.
+- **Gained.** At dawn, every hero who has not fallen gains {{arcana.mana.dawn.n}} mana of their own element, the one printed on their card beside their people and calling. Slaying a monster yields mana of its element: the lesser of the monster's Y and one roll of the purple die, split among the characters who fought ([Monsters and battle](12-battle.md)). Some quests and hoards give mana outright, at the number they name, with no die. And a Wellspring Draught, brewed from arcane herbs (Potions, below), gives the character who drinks it {{items.items[id=potion-wellspring].play.n}} mana of their own element.
+- **Held.** Mana lives in a body that can hold it — an elf holds up to {{peoples.peoples[id=elf].manaStorage.innate}}, and a few characters print an M of their own — or in a **talisman** in a kit slot. Your M track may climb to the M on your card plus the M of every talisman in your slots, and no higher. Mana you gain is yours for the rest of the round wherever it fits; at the end of the round, what the track cannot hold blows away. So a hero with no talisman may still spend the dawn's mana that day.
+- **Keeps its element.** Mana is fire, earth, water or air, as the monster was or the hero is. A talisman may hold a mix; note each element's share beside the track.
 - **Passed and stolen.** Characters in the same hex may pass mana between talismans freely. Mana in a talisman is stolen with the talisman, and a talisman is an item like any other.
 - **Spent.** On spells, below, and on enchantments. Mana of the wrong element casts nothing.
 
@@ -33,6 +33,8 @@ A spell is cast by a character holding the mana it costs, in its element, in the
 - **One spell per character per round.**
 - Cast it when its effect makes sense: a combat spell before the dice are rolled, Mist Veil after the discovery roll.
 - Pay the cost off the M track as it is cast.
+- **For the morning, the night before.** A spell or potion that works on the Labour Roll or against an event card is cast or drunk in the Actions phase, and works at the next round's Events and Labour Roll. Where its card says "this round", read "the next round".
+- **What you can see.** A character can see anything on the hex they stand on, on any hex of a road they stand on, on any road out of the place they stand in, and anything within one hex at sea. A spell that falls on what you can see, such as Stormcall, reaches that far and no further.
 
 | Spell | Element | Mana | What it does |
 | --- | --- | --- | --- |
@@ -78,10 +80,11 @@ There are {{count:arcana.enchantments.cards}} enchantments for buildings, tools,
 Two arcane commodities feed the trade, and unlike mana they are goods: stored, carried by weight, priced and stolen.
 
 - **Mana crystal** is mined from a mana vein, the scarcest deposit on the board (survey difficulty {{deposits.deposits[id=mana-vein].surveyDifficulty}}). Its holder may shatter one for 2 mana of any one element, held at once or lost; mana never freezes back into crystal. Elves will not mine it.
+- **Arcane herbs** are sold at every market: their token stands in a seat of every ledger from the start ([Setting up](03-setting-up.md)).
 - **Arcane herbs, moon blossom, ember root and frost lichen** are foraged and gathered. Forage needs nothing at all and finds an arcane herb on a 6; Harvest Arcane Herbs needs a knife on forest, marsh or mountain, and an elf takes two. Moon blossom opens only after dark and is picked on a night leg.
 
 ## Potions
 
 {{fig:flow:alchemist|half|The alchemist's jobs; Brew Potion takes water and the ingredients the potion lists}}
 
-A potion is brewed at an **alchemist** by an alchemist specialist with an alembic: Brew Potion is a job of {{recipes.recipes[id=brew-potion].effortHours}} hours and 1 water, plus the ingredients the potion lists. A potion is an item in the items deck, drunk once and discarded; it has no W box. Every potion buys something the game already counts — hours, movement, a wound mended, a survey made, a price shifted, a night walked — and the full list is in Annex II, *Items*. A Draught of Vigour steps a worker's die up two sizes; a Healing Draught cancels a worker lost or mends 3 health; Owl's Eye lets a party walk a night as if under a lantern; a Physic Tonic cures one illness anywhere. A potion brewed by an alchemist specialist lasts one round longer than its card says.
+A potion is brewed at an **alchemist** with an alembic, for the hours the potion prints, from 1 water and the ingredients the potion lists. A potion whose card names a specialist needs one; any other is brewed by any worker. A potion is an item in the items deck, drunk once and discarded; it has no W box. Every potion buys something the game already counts — hours, movement, a wound mended, a survey made, a price shifted, a night walked — and the full list is in Annex II, *Items*. A Wellspring Draught, two arcane herbs and water, gives its drinker {{items.items[id=potion-wellspring].play.n}} mana of their own element; a Draught of Vigour steps a worker's die up two sizes; a Healing Draught cancels a worker lost or mends 3 health; Owl's Eye lets a party walk a night as if under a lantern; a Physic Tonic cures one illness anywhere. A potion brewed in a town with an alchemist specialist is brewed by them, and lasts one round longer than its card says.

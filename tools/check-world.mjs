@@ -38,12 +38,12 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
 }
 { // computer players play a whole game through Table.act, three at two places
   const bots = G.botsFor('vale', 2, true);
-  /* Seed 4: whether a computer player at the far place gets a market up, sells
+  /* Seed 8 (seed 4 until every market seated arcane herbs from the start, P-84, which moved the dice): whether a computer player at the far place gets a market up, sells
      there and lays road is a matter of the dice - about a third of the seeds
      since the deck is dealt from its copies (R-100), and since each computer
      player plays its character's temperament (5.6) - and this checks that it CAN
      happen through the table, not that it always does. */
-  const t = T.newTable({ seed: 4, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  const t = T.newTable({ seed: 8, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
   let moves = 0, refused = 0;
   const kinds = {};
   for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) {
@@ -57,7 +57,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   /* R-92: a computer player answers the cards put to it, rather than letting every one lapse */
   const answered = t.seats.flatMap((s) => s.town.log).filter((l) => /^[^(]*: [^(]*$/.test(l.text) && !/not answered by nightfall/.test(l.text) && /^(Smuggling Ring|Boar in the Fields|Border Dispute|Mercenaries for Hire|Migrants|Travelling Master|Wandering Wizard|Letter of Marque|The Aerial Post|The Sign of the Green Man|Mead Run|The Frame-Breakers|The Dragon's Tithe): /.test(l.text));
   check('computer players answer cards', (kinds.choose || 0) > 0 && answered.length > 0, `${kinds.choose || 0} answers`);
-  /* and sends a trader with a light, dear good and sells it at the far board (seed 4) */
+  /* and sends a trader with a light, dear good and sells it at the far board (seed 8) */
   const soldAway = t.seats.some((s) => s.town.log.some((l) => new RegExp(`^${t.seats.find((x) => x.place !== s.place).place}: Sold`).test(l.text)));
   check('a computer player sends a trader and sells at the far board', (kinds.trip || 0) > 0 && soldAway, `${kinds.trip || 0} trips tried`);
   check('a computer player lays road on the route it trades along (R-84)', (kinds.lay || 0) > 0 && (t.roads['vale-harbour'] || []).some((o) => o !== null), `${kinds.lay || 0} hexes`);
@@ -484,7 +484,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('the road from Thermo to Nafpaktos was read, not typed', !!(route && route.read && route.ground.length), route ? route.ground.join('') : 'missing');
   const bots = G.botsFor('thermo', 2, true);
   check('a computer player at Thermo has one down the road at Nafpaktos', bots.some((b) => b.place === 'nafpaktos'), bots.map((b) => b.place).join(','));
-  const t = T.newTable({ seed: 4, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  const t = T.newTable({ seed: 8, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
   const kinds = {};
   for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) for (let i = 0; i < t.seats.length; i++) B.playDay(T, t, i, (a) => { kinds[a.kind] = (kinds[a.kind] || 0) + 1; });
   check(`a game started at Thermo plays all ${LENGTH} rounds`, t.phase === 'over' && t.round === LENGTH, `round ${t.round}, ${t.phase}`);

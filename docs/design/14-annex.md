@@ -967,6 +967,7 @@ One-shot consumable, usually spent during the Labour Roll or a battle.
 | Long Ration | alchemist | 1 honey + 1 salted-meat + 1 arcane-herb | 3 | 75 | 0.25 kg | — | One travelling party eats nothing for two rounds, and nobody complains until the third. |
 | Dragonsbane Draught | alchemist | 2 ember-root + 2 frost-lichen + 1 mana-crystal | 6 | 380 | 0.25 kg | — | For one battle, the drinker's party ignores the free first round any monster of strength 5 or more gets, and halves its hits, rounded up. It does not help you win. It helps you still be there at the end. |
 | Aeronaut's Nerve | alchemist | 1 moon-blossom + 1 ale + 1 arcane-herb | 3 | 110 | 0.25 kg | — | Re-roll one airship wind roll and keep the better result - see travel.json. The crew are steady at any height for the rest of the journey, which matters more than the roll does. |
+| Wellspring Draught | alchemist | 2 arcane-herb | 3 | 75 | 0.25 kg | — | The drinker gains 2 mana of their own element, held like any mana gained. Brewed from the herbs every market sells: the one way to make mana rather than win it. |
 
 ### Light
 
