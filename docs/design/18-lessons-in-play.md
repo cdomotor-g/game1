@@ -225,6 +225,12 @@ Every idea, by subject. **Fit** says how much of the lesson is the rule: 3, the 
 | **L-51** The ship of Theseus | Identity: what makes a thing the same thing. A ship's hull, walked down by damage and mended a rung at a time. | 3 | S | [#148](https://github.com/cdomotor-g/game1/issues/148) |
 | **L-52** The frame-breakers | Who wins and who loses when a machine arrives. The Frame-Breakers card, already in the deck. | 3 | S | [#149](https://github.com/cdomotor-g/game1/issues/149) |
 | **L-53** Two tellings: flood stories and both sides of a raid | Myths shared across peoples; history told by each side. The Flood and Raiders cards. | 2 | S | [#150](https://github.com/cdomotor-g/game1/issues/150) |
+| **L-57** Letters between brothers | The Amarna letters: diplomacy by clay tablet, gifts and complaints. The Embassy (Expansion I, design note 20). | 2 | S | — |
+| **L-58** The treaty of Kadesh | A peace treaty kept in both kings' copies. The Parley job. | 2 | S | — |
+| **L-59** A friend of the foreigners | The Greek proxenos, ancestor of the honorary consul. The Embassy. | 2 | S | — |
+| **L-60** Guest-friends | Xenia in Homer, legend around a real custom. The Embassy; the Odyssey campaign. | 2 | S | — |
+| **L-61** Do not harm the messenger | Heralds, Herodotus and the Vienna Convention: diplomatic immunity. The Parley job. | 2 | S | — |
+| **L-62** Tit for tat | Axelrod's tournaments and the repeated prisoner's dilemma, played by the computer players and the stances themselves. The Parley job. | 3 | S | — |
 
 ### Words, stories and art
 

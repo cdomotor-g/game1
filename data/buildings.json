@@ -467,6 +467,15 @@
       "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "steel", "qty": 2 }, { "commodity": "lumber", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "works",
       "workerSlots": 2, "requiresBuilding": "rail",
       "model": {"parts":[{"part":"hall","at":[0,-2.17],"size":[9.4,4.22],"mat":"brick","storeys":2,"roofMat":"slate","doors":2},{"part":"round","at":[0,3.4],"r":1.4,"h":7,"mat":"brick","top":"cone","roofMat":"slate"},{"part":"slab","at":[-2.6,1.4],"size":[3.0,0.4],"h":0.35,"mat":"iron"},{"part":"slab","at":[-2.4,2.4],"size":[2.4,0.4],"h":0.35,"mat":"iron"}]}
+    },
+    {
+      "id": "embassy", "name": "Embassy", "cardCode": "BLD-51", "category": "civic", "tier": 2, "expansion": "embassies",
+      "summary": "Lets this town send an envoy to Parley with one neighbour a round, to warm or cool the stance between you (Expansion I, P-65).",
+      "story": "A good house with a flag at the door, kept by somebody else's people. Inside are a table, a ledger of what was promised and when, and a cupboard of gifts that nobody in the town is allowed to touch.",
+      "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "lumber", "qty": 2 }, { "commodity": "parchment", "qty": 2 }, { "commodity": "fine-cloth", "qty": 1 }],
+      "buildPoints": 14, "minRounds": 2, "yard": "walls",
+      "workerSlots": 1, "requiresBuilding": "town-hall", "victoryPoints": 3000,
+      "model": {"parts":[{"part":"hall","at":[0,-0.5],"size":[5.2,3.6],"storeys":2,"mat":"stone","roof":"hip","roofMat":"tile","doors":1},{"part":"tree","at":[2.2,2.1],"h":4,"r":0.7}]}
     }
   ]
 }

@@ -24,6 +24,7 @@
  *
  * Usage: node tools/build-book.mjs [--check]
  */
+import { make as makeDiplomacy } from './lib/diplomacy.mjs';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -416,6 +417,30 @@ const P = (s) => (s ? `<p>${inline(s)}</p>` : '');
 const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const list = (xs, tag = 'ul') => `<${tag}>${xs.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;
 
+/* An expansion that brings rules prints them from its own dataset's prose (expansions[].rules
+   names it), the way a campaign prints its own: nothing is typed here, and the odds are worked
+   out by the same model the explorer plays. Only diplomacy brings rules so far. */
+function expansionRulesChapters(x, ordinal) {
+  if (x.rules !== 'diplomacy' || !data.diplomacy) return [];
+  const dip = data.diplomacy;
+  const D = makeDiplomacy(dip, data.pricing);
+  const pct = (f) => `${Math.round(f * 100)}%`;
+  const most = dip.parley.additions.filter((a) => a.add > 0).reduce((s, a) => s + (a.max ?? a.add), 0);
+  const oddsRows = [];
+  for (let n = -2; n <= most; n++) { const o = D.odds(n); oddsRows.push([n > 0 ? `+${n}` : String(n), pct(o.warmer), pct(o.same), pct(o.colder)]); }
+  const html = `<header class="chap"><div class="num">Expansion ${roman(ordinal)}</div><h2 class="title">Playing ${esc(x.name)}</h2>${ORNAMENT}</header>`
+    + `<p class="dropcap"><strong>A proposal.</strong> These rules are ${esc(x.proposal ?? 'proposed')} in the review: a table that owns the expansion plays them, and nothing here changes the base game until the designer adopts it.</p>`
+    + `<h3>Neighbours</h3>${P(dip.neighbours.rule)}`
+    + `<h3>The three stances</h3>${table(['Stance', 'On the table', 'What it does'], dip.stances.map((s) => [`<strong>${esc(s.name)}</strong>`, esc(s.chit), inline(s.rule)]))}`
+    + `<h3>The chits</h3>${P(dip.chit.rule)}`
+    + `<h3>Parley</h3>${P(dip.parley.rule)}${list(dip.parley.additions.map((a) => `<strong>${esc(a.name)}.</strong> ${inline(a.rule)}`))}`
+    + `<h3>The odds of a Parley</h3><p>Worked out from the dice, never guessed: what you add down the side, and what becomes of the stance across.</p>${table(['Added', 'One step warmer', 'No change', 'One step colder'], oddsRows)}`
+    + `<h3>Turning hostile</h3>${P(dip.turningHostile.rule)}`
+    + `<h3>Free towns</h3>${P(dip.freeTowns.rule)}`
+    + `<h3>Computer players</h3>${P(dip.computerPlayers.rule)}`;
+  return [{ id: `expansion-${x.id}-rules`, title: `Playing ${x.name}`, kind: 'text', cols: true, runOn: true, html }];
+}
+
 function campaignChapters(camp, ordinal) {
   const prefix = `campaign-${camp.id}`;
   const running = { idPrefix: prefix, head: `Campaign ${roman(ordinal)} · ${camp.name}` };
@@ -589,6 +614,7 @@ data.campaigns.campaigns.forEach((camp, i) => {
     subtitle: x.subtitle, plate: x.plate ?? null, plateFormat: x.plateFormat ?? 'portrait', caption: x.caption ?? '',
     chapters: [
       { id: `expansion-${x.id}-about`, title: 'About the expansion', kind: 'text', cols: true, html: `<header class="chap"><div class="num">Expansion ${roman(i + 1)}</div><h2 class="title">${esc(x.name)}</h2>${ORNAMENT}</header>${P(x.summary)}` },
+      ...expansionRulesChapters(x, i + 1),
       ...catalogueChapters(`expansion:${x.id}`, { idPrefix: `expansion-${x.id}`, head: `Expansion ${roman(i + 1)} · ${x.name}` }),
     ],
   });

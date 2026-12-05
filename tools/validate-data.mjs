@@ -1129,6 +1129,52 @@ if (lessonData) {
   }
 }
 
+// Diplomacy (P-65, proposed: Expansion I, Embassies). Three stances on one
+// ladder, neutral the absence of a chit, and a Parley that is two dice against
+// two plus additions read off the table. Each rule is stated twice - prose for
+// the book, numbers for docs/js/diplomacy.js - so the Parley job's own words
+// must carry the same numbers the data does, or one was changed and not the other.
+const dip = datasets.diplomacy;
+if (dip) {
+  const where = 'diplomacy';
+  const ids = (dip.stances ?? []).map((s) => s.id);
+  const ladder = dip.ladder ?? [];
+  if (ladder.length !== ids.length || ids.some((id) => ladder.filter((l) => l === id).length !== 1)) {
+    errors.push(`${where}: the ladder must hold every stance exactly once (stances ${ids.join(', ')}; ladder ${ladder.join(', ')})`);
+  }
+  for (const s of dip.stances ?? []) {
+    if (!String(s.rule ?? '').trim()) errors.push(`${where}: stance "${s.id}" has no rule`);
+    for (const k of ['trade', 'spread', 'toll', 'deals']) if (!(k in (s.effects ?? {}))) errors.push(`${where}: stance "${s.id}" says nothing about ${k}`);
+  }
+  const start = (dip.stances ?? []).find((s) => s.id === dip.start);
+  if (start && start.mark !== null) errors.push(`${where}: the starting stance "${start.id}" must be the absence of a chit (mark null) - a table starts with nothing between the towns`);
+  const marks = (dip.stances ?? []).map((s) => s.mark).filter(Boolean).sort();
+  const faces = [...(dip.chit?.faces ?? [])].sort();
+  if (marks.join() !== faces.join()) errors.push(`${where}: the chit's faces (${faces.join(', ')}) must be exactly the stances' marks (${marks.join(', ')})`);
+  const p = dip.parley ?? {};
+  if (!(p.margin > 0) || !(p.blue > 0) || p.blue !== p.red) errors.push(`${where}: a Parley is as many blue dice as red, and a margin above nothing`);
+  const recipe = datasets.recipes?.recipes?.find((r) => r.id === p.recipe);
+  const said = String(recipe?.effect ?? '');
+  const sign = (n) => (n > 0 ? `+${n}` : `-${Math.abs(n)}`);
+  if (recipe && !said.includes(`by ${p.margin} or more`)) errors.push(`${where}: the ${p.recipe} job's effect does not say "by ${p.margin} or more" - the margin moved in one place and not the other`);
+  for (const a of p.additions ?? []) {
+    if (!Number.isInteger(a.add) || a.add === 0) errors.push(`${where}: the addition "${a.id}" must add a whole number other than nothing`);
+    if (!String(a.reads ?? '').trim()) errors.push(`${where}: the addition "${a.id}" does not say what on the table it is read from`);
+    if (recipe && !said.includes(sign(a.add))) errors.push(`${where}: the ${p.recipe} job's effect never says ${sign(a.add)} (the "${a.id}" addition)`);
+    if (a.per && !said.includes(`${a.per} coin`)) errors.push(`${where}: the ${p.recipe} job's effect does not say "${a.per} coin" for "${a.id}"`);
+    if (a.max && !said.includes(`at most ${sign(a.max)}`)) errors.push(`${where}: the ${p.recipe} job's effect does not say "at most ${sign(a.max)}" for "${a.id}"`);
+  }
+  // An expansion's things carry its tag, so the book files them in its annex.
+  const tag = dip.expansion;
+  const site = datasets.buildings?.buildings?.find((b) => b.id === p.building);
+  if (site && site.expansion !== tag) errors.push(`${where}: the ${site.id} is part of the "${tag}" expansion and is not tagged with it`);
+  if (recipe && recipe.expansion !== tag) errors.push(`${where}: the ${recipe.id} job is part of the "${tag}" expansion and is not tagged with it`);
+  if (recipe && recipe.site?.building !== p.building) errors.push(`${where}: the ${recipe.id} job is not run at the ${p.building}`);
+}
+for (const x of datasets.expansions?.expansions ?? []) {
+  if (x.rules && !datasets[x.rules]) errors.push(`expansions: "${x.id}" takes its rules from "${x.rules}", which is no dataset`);
+}
+
 // Foreign exchange (P-61, proposed). A rate is a printed row stepped like a
 // price, so the row must climb, hold par at its start, and leave room for the
 // ruler's biggest move either way. Every pull is read off something already on

@@ -410,6 +410,83 @@
     ]);
   };
 
+  /* Diplomacy (P-65, proposed: Expansion I, Embassies). The three stances, and a
+     Parley a reader can try: tick what the envoy brings, see the exact odds from
+     docs/js/diplomacy.js, roll, and watch the chit between two towns move. */
+  views.diplomacy = function () {
+    const raw = D.raw.diplomacy;
+    if (!raw || !global.Diplomacy) return el('div', pageHead('Diplomacy', 'The Embassies expansion is not in this build.'));
+    const M = global.Diplomacy.make(raw, D.raw.pricing);
+    const rel = M.relations();
+    const A = 'your-town', B = 'neighbour';
+    let round = 1;
+    const ctx = { giftCoin: 0, embassyThere: false, traderThere: false, oweThem: false };
+    const pct = (f) => `${Math.round(f * 100)}%`;
+    const tip = { friendly: 'Friends: no spread at each other’s market, no toll on each other’s roads.', neutral: 'Strangers: no chit, every rule as printed.', hostile: 'Enemies: markets shut to each other, no deals, a road charges its whole toll cap.' };
+    const chit = el('div', { style: 'font-size:15px;margin:8px 0' });
+    const oddsBox = el('div', { style: 'font-size:13.5px;color:var(--ink-soft)' });
+    const out = el('div', { style: 'font-size:13.5px;margin-top:8px;min-height:3em' });
+    const show = () => {
+      const s = M.stanceOf(rel, A, B), name = M.stances.find((x) => x.id === s).name;
+      chit.textContent = '';
+      chit.append(el('span', 'Your town — '), el('strong', { title: tip[s] }, s === raw.start ? `${name} (no chit)` : `${name} (${M.stances.find((x) => x.id === s).chit})`), el('span', ' — the neighbour'));
+      const extra = M.additions(ctx).reduce((t, a) => t + a.add, 0);
+      const o = M.odds(extra);
+      oddsBox.textContent = '';
+      oddsBox.append(`Your envoy adds ${extra >= 0 ? '+' : ''}${extra}. Odds, worked out from the dice: ${pct(o.warmer)} one step warmer · ${pct(o.same)} no change · ${pct(o.colder)} one step colder.`);
+    };
+    const tick = (label, k, hint) => el('label', { title: hint, style: 'display:block;font-size:13.5px' }, [
+      el('input', { type: 'checkbox', onchange: (e) => { ctx[k] = e.target.checked; show(); } }), ` ${label}`]);
+    const gift = el('input', { type: 'range', min: 0, max: 40, step: 10, value: 0, oninput: (e) => { ctx.giftCoin = +e.target.value; giftLabel.textContent = `Gift: ${ctx.giftCoin} coin`; show(); } });
+    const giftLabel = el('span', 'Gift: 0 coin');
+    const roll = () => {
+      const r = M.parley(rel, A, B, round++, ctx);
+      out.textContent = '';
+      const word = r.moved > 0 ? 'The envoy is welcomed: one step warmer.' : r.moved < 0 ? 'The envoy has given offence: one step colder.' : r.net >= M.margin ? 'They are already friends: nothing warmer to step to.' : r.net <= -M.margin ? 'Nothing colder than hostile.' : 'A polite hearing, and nothing changes.';
+      out.append(el('div', `Blue ${r.blue.join(' + ')}${r.additions.map((a) => ` ${a.add > 0 ? '+' : '−'} ${Math.abs(a.add)} (${a.name.toLowerCase()})`).join('')} = ${r.yours}; red ${r.red.join(' + ')} = ${r.theirs}. ${word}`));
+      show();
+    };
+    const hostile = () => { M.turnHostile(rel, A, B); out.textContent = ''; out.append(el('div', 'Turned hostile in one move, for nothing. Coming back is a Parley, a step at a time.')); show(); };
+    show();
+    const lessons = (D.raw.lessons?.lessons ?? []).filter((l) => l.at?.building === raw.parley.building || l.at?.recipe === raw.parley.recipe);
+    return el('div', [
+      pageHead('Diplomacy', 'Expansion I, Embassies (P-65, proposed). Every town stands to each neighbour as a friend, a stranger or an enemy, shown by a two-faced chit between them. An Embassy sends an envoy to Parley: two blue dice against two red, with what the envoy brings added. Nothing here is a rule of the base game yet.'),
+      el('div.table-wrap', el('div.panel', el('table', [
+        el('thead', el('tr', [el('th', 'Stance'), el('th', 'On the table'), el('th', 'What it does')])),
+        el('tbody', M.stances.map((s) => el('tr', [el('td', el('strong', s.name)), el('td', s.chit), el('td', s.rule)]))),
+      ]))),
+      el('div.cols', [
+        el('div.panel', [
+          el('h3', 'Try a Parley'),
+          chit,
+          el('div', [giftLabel, ' ', gift]),
+          tick('They have an embassy too', 'embassyThere', 'Embassies exchanged: +1'),
+          tick('A trader of yours stands at their place', 'traderThere', 'A trader at their gate: +1'),
+          tick('You owe them coin', 'oweThem', 'A wrong unmended: −2'),
+          oddsBox,
+          el('div', { style: 'margin-top:8px;display:flex;gap:8px' }, [
+            el('button.btn', { type: 'button', onclick: roll }, 'Send the envoy'),
+            el('button.btn', { type: 'button', onclick: hostile, title: 'Free, and no roll' }, 'Turn hostile'),
+          ]),
+          out,
+        ]),
+        el('div.panel', [
+          el('h3', 'Why it works like this'),
+          el('ul', { style: 'margin:0;padding-left:18px;color:var(--ink-soft);font-size:13.5px' }, [
+            el('li', raw.turningHostile.rule),
+            el('li', raw.freeTowns.rule),
+            el('li', raw.computerPlayers.rule),
+          ]),
+          lessons.length ? el('h3', 'What it teaches') : null,
+          lessons.length ? el('div.linklist', lessons.map((l) => el('div.linkrow', { style: 'cursor:default' }, [el('strong', l.name), el('div.lr-sub', l.see)]))) : null,
+          el('div.linklist', [
+            el('button.linkrow', { type: 'button', onclick: () => open('building', raw.parley.building) }, [el('strong', D.name('building', raw.parley.building) || 'Embassy'), el('div.lr-sub', 'the building')]),
+          ]),
+        ]),
+      ]),
+    ]);
+  };
+
   views.transport = function () {
     return el('div', [
       pageHead('Transport & trade', 'Capacity is kilograms, speed in tiles per round. The packaging travels with the cargo and comes back with the empty vehicle.'),

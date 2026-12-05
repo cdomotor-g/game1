@@ -75,7 +75,9 @@ function walk(root, path) {
 /**
  * Replace every {{token}} in `text` with its value out of the data.
  *   {{rules.wear.perUse}}          a number or string, or a flat array joined with commas
- *   {{count:monsters.monsters}}    an array's length
+ *   {{count:monsters.monsters}}    an array's length - of the BASE GAME: a record tagged
+ *                                  `expansion` (data/expansions.json) is not counted, so
+ *                                  an expansion never moves a number Book I prints
  *   {{pct:rules.market.buySpread}} a fraction as a percentage, 0.15 -> 15%
  *   {{kg:transport.modes[id=cart].capacity}} a weight, 2400 -> 2,400 kg
  *   {{pts:score.fame.every}}       a score, 10000 -> 10,000
@@ -93,7 +95,7 @@ export function interpolate(text, data, where = 'text') {
     if (v === undefined) throw new Error(`${where}: {{${path}}} does not resolve`);
     if (fn === 'count') {
       if (!Array.isArray(v)) throw new Error(`${where}: {{count:${path}}} is not an array`);
-      return String(v.length);
+      return String(v.filter((x) => !(x && typeof x === 'object' && x.expansion)).length);
     }
     if (fn === 'abs') {
       if (typeof v !== 'number') throw new Error(`${where}: {{abs:${path}}} is not a number`);

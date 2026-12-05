@@ -328,6 +328,7 @@
       "site": { "building": "market" }, "effortHours": 1,
       "inputs": [], "outputs": [],
       "effect": "Buy or sell up to 150 kg of commodities at the town's current price band, paying the spread. Each extra hour buys another 150 kg." },
+    {"id": "parley", "name": "Parley", "category": "civic", "site": {"building": "embassy"}, "effortHours": 2, "inputs": [], "outputs": [], "expansion": "embassies", "effect": "Send an envoy to one neighbour - another player's town or a free town you can reach. Roll two blue dice and add +1 for every full 10 coin of gift (at most +3), +1 if they have an embassy too, +1 if a trader of yours stands at their place, and -2 if you owe them coin; they roll two red. Beat them by 3 or more and the stance between you steps one warmer; lose by 3 or more and it steps one colder. Once a round for each neighbour (Expansion I, P-65)."},
     { "id": "broker-trade", "name": "Broker a Trade", "category": "civic",
       "site": { "building": "trading-house" }, "specialist": "merchant", "effortHours": 1,
       "inputs": [], "outputs": [],

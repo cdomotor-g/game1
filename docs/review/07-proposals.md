@@ -666,3 +666,25 @@ Three ways to bring it in, for the designer to choose:
 - **P-61.3 The online game first.** The twin rolls the rates and keeps the trays, and the table learns it by watching; the printed version follows once it has been played.
 
 **The data.** `data/currencies.json` (new, with a manifest entry and validator checks): the lot, the silver, the rate row, the spread, the tray, the debasement strip, the four pulls with what each is read off, the three periods with their boards, and every coin with its regions, a line about it and its source. On adoption: an exchange ledger in `ledger.json` and `components.json ledger` (one row per currency), a tray and a strip per currency and a silver token in `components.json tokens`, the strip on the market rules sheet (`marketboard.json`); `docs/js/engine.js` rolls a rate as it rolls a price; a section *Foreign exchange* in Part 9; and a lesson in `data/lessons.json` for the money-changer, the debasement strip and Gresham's law.
+
+### P-65 · Embassies: friendly, neutral and hostile neighbours (design note 20, R-129) — Expansion I; a new Part of the Law on adoption · proposed
+
+{{fig:plate:tile-trading-house|margin|The trading house reaches a neighbour along a route; the embassy reaches the neighbour itself.}}
+
+**The rule.** Every other town you can reach, each other player's and each free town, is your **neighbour**, and each pair of neighbours has one **stance**, the same from either side: **friendly**, **neutral** or **hostile**. Neutral is no chit and the rules as printed. Friendly is a chit olive branch up: your travellers trade at a friend's market with no spread, and neither pays a toll on the other's roads. Hostile is the same chit spears up: the two markets will not trade with each other's travellers, no deal is struck, and a leg into a hostile town's road pays the road's whole toll cap.
+
+- **The Embassy** (BLD-51) is a civic building that needs a Town Hall. Its one job is **Parley**, {{recipes.recipes[id=parley].effortHours}} hours: an envoy to one neighbour, at most once a round each.
+- **The Parley** is two blue dice against two red. Add +1 for every full 10 coin of gift, to at most +3; +1 if they have an embassy too; +1 if a trader of yours stands at their place; −2 if you owe them coin. Win by {{diplomacy.parley.margin}} or more and the stance steps one warmer; lose by as much and it steps one colder.
+- **Turning hostile** is free, needs no roll, and is done in your own turn. Coming back is a Parley a step at a time.
+- **Free towns** never parley or turn hostile, but may be parleyed.
+- **Computer players** play tit for tat with reciprocity: never hostile first, a gift only when it is their turn to give, and an envoy to make peace {{diplomacy.computerPlayers.forgiveAfterRounds}} rounds after a neighbour turns hostile.
+
+**Why.** Design note 20. It is the game's first lesson in diplomacy and it is played, not read: trust is slow to build and quick to break, gifts tip fair dice, and the strategy that wins is the one Axelrod found. It costs a table one building, one job and a handful of chits, and the base game is untouched without it.
+
+Three ways to go on, for the designer to choose:
+
+- **P-65.1 Keep it an expansion** (as built). Printed in its own annex, played by tables that want it, and the base game exactly as it was.
+- **P-65.2 Give hostility a temptation**, so it is a true prisoner's dilemma: a hostile town's soldiers may stop a neighbour's trader on its own road and take a share of the pack. That answers R-129 and is a bigger change, touching battle (Part 12) and the road.
+- **P-65.3 Adopt it into the base game** as a new Part of the Law after *Trade and the market*, with the chits in the box.
+
+**The data.** `data/diplomacy.json` (new, a manifest entry, reference checks and validator checks that the Parley job's own words carry the data's numbers); the Embassy in `data/buildings.json` and Parley in `data/recipes.json`, both tagged `expansion: embassies`; the expansion in `data/expansions.json`; six lessons, L-57 to L-62, in `data/lessons.json`; the model in `docs/js/diplomacy.js`, checked by `tools/check-diplomacy.mjs` in CI. On adoption as P-65.3: a chapter in `docs/rules/`, the stance chits in `components.json tokens` with their two marks drawn by `build-icons`, and `docs/js/table.js` calling the model where it now charges the spread and the toll.

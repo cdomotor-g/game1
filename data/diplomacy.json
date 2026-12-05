@@ -1,0 +1,109 @@
+{
+  "$comment": "Diplomacy (P-65, design note 20): the EMBASSIES expansion. PROPOSED, not a rule of the base game: no chapter of Book I prints any of this until the designer adopts P-65; until then it is Expansion I, printed in its own annex from the prose below. Two towns stand to each other in one of three ways - friendly, neutral or hostile - and the stance is a two-faced chit on the table between them, so nothing on any board remembers it. Neutral is no chit at all: it is the rules as printed, the absence of a rule given a name, the way a staple good is. A stance moves one step at a time, warmer only by a Parley at an embassy and colder by a Parley gone wrong or by a town simply turning hostile. The Parley is scored the way a battle and a market are: two BLUE dice for what you want, two RED for what stands in your way, and whatever is on the table added. Nothing multiplies. Each rule is stated twice on purpose: prose for the book, and the fields beside it for docs/js/diplomacy.js, which plays it off these same numbers.",
+  "version": "0.1.0",
+  "status": "proposed",
+  "proposal": "P-65",
+  "expansion": "embassies",
+
+  "neighbours": {
+    "rule": "Your neighbours are every other town you can reach: each other player's town, and each free town, at your own place or at a place joined to yours by a route, a road, or a sea lane. Each pair of neighbours has exactly one stance between them, the same seen from either side.",
+    "$note": "A stance is mutual on purpose. Real relations are not always symmetrical, but a chit that meant one thing to one player and another to the other is a chit two players argue over, and the lesson the expansion teaches - that what you do to a neighbour comes back - is clearer when it is literally the same piece."
+  },
+
+  "start": "neutral",
+  "ladder": ["hostile", "neutral", "friendly"],
+  "$ladderNote": "Three steps and no more. A five-step ladder (allied, friendly, neutral, cool, hostile) was considered and is a distinction the table would have to remember the meaning of; three is what the designer asked for and what a chit with two faces can show.",
+
+  "stances": [
+    {
+      "id": "friendly",
+      "name": "Friendly",
+      "chit": "the olive face",
+      "mark": "olive-branch",
+      "rule": "Friends trade as their own. Your travellers buy from and sell to a friend's market at the ledger price with no spread, and neither of you pays a toll on the other's roads.",
+      "effects": { "trade": true, "spread": false, "toll": "none", "deals": true }
+    },
+    {
+      "id": "neutral",
+      "name": "Neutral",
+      "chit": "no chit",
+      "mark": null,
+      "rule": "No chit. Every rule is as printed: travellers trade with the spread, tolls are paid, and deals are made as the base game allows. Neutral is not a rule; it is the absence of one.",
+      "effects": { "trade": true, "spread": true, "toll": "printed", "deals": true }
+    },
+    {
+      "id": "hostile",
+      "name": "Hostile",
+      "chit": "the spear face",
+      "mark": "crossed-spears",
+      "rule": "Enemies do not trade. A hostile town's market will not buy from or sell to your travellers, nor yours to theirs; no deal is struck between you; and a leg of yours that enters a hostile town's road pays that road's whole toll cap, however few of its hexes it crosses.",
+      "effects": { "trade": false, "spread": true, "toll": "cap", "deals": false }
+    }
+  ],
+
+  "parley": {
+    "recipe": "parley",
+    "building": "embassy",
+    "rule": "Parley is the embassy's job: an envoy speaks for your town to one neighbour. Roll two BLUE dice for your goodwill and two RED for their grievance, and add whatever is on the table. Your total is blue plus your additions; theirs is red. If yours beats theirs by the margin or more, the stance moves one step warmer. If theirs beats yours by the margin or more, the envoy has given offence and it moves one step colder. Anything closer, and nothing changes. A town may parley each neighbour at most once a round.",
+    "blue": 2,
+    "red": 2,
+    "margin": 3,
+    "$marginNote": "Two dice against two, with nothing added, beat each other by 3 or more about a quarter of the time each way - so an envoy sent with empty hands is a coin toss between a friend and an insult, and one sent with a gift and a standing embassy is very likely to come home with a treaty. That spread is the point: the dice are fair, and what you bring is what tips them.",
+    "additions": [
+      {
+        "id": "gift",
+        "name": "A gift",
+        "reads": "the goods or coin the envoy hands over, priced on the neighbour's own ledger",
+        "add": 1,
+        "per": 10,
+        "max": 3,
+        "rule": "+1 for every full 10 coin's worth of goods or coin the envoy gives, priced at the neighbour's ledger, to at most +3. The gift is theirs whatever the dice say."
+      },
+      {
+        "id": "embassies",
+        "name": "Embassies exchanged",
+        "reads": "an embassy standing in each town",
+        "add": 1,
+        "rule": "+1 if the neighbour has an embassy too. Envoys who are expected are heard."
+      },
+      {
+        "id": "at-their-gate",
+        "name": "A trader at their gate",
+        "reads": "a figure of yours standing at the neighbour's place",
+        "add": 1,
+        "rule": "+1 if a trader or merchant of yours stands at the neighbour's place now. Trade is the oldest introduction."
+      },
+      {
+        "id": "a-wrong-unmended",
+        "name": "A wrong unmended",
+        "reads": "a toll debt you owe them, still unpaid on the table",
+        "add": -2,
+        "rule": "-2 if your town owes the neighbour coin it has not paid."
+      }
+    ]
+  },
+
+  "turningHostile": {
+    "rule": "Any town may turn a neighbour hostile at any time in its own turn: flip the chit to spears, or lay it spears up where there was none. It costs nothing and needs no roll. Turning back is a Parley, one step at a time.",
+    "cost": 0,
+    "$note": "The asymmetry is the lesson. Trust is built a step at a time and broken in one move; nothing here pretends otherwise, and a table that has played a few rounds of it understands why treaties are written down."
+  },
+
+  "freeTowns": {
+    "rule": "A free town belongs to nobody, so it never parleys and never turns hostile of its own accord. It is a neighbour all the same: you may parley it, and it answers with the red dice like anyone else.",
+    "parleysBack": false
+  },
+
+  "computerPlayers": {
+    "strategy": "tit-for-tat",
+    "forgiveAfterRounds": 2,
+    "rule": "A computer player plays tit for tat. It never turns a neighbour hostile first. It parleys a neutral neighbour, with a gift it can spare, but only when it is its turn to give: it sends no second gift until that neighbour has sent an envoy back. If a neighbour turns hostile, it holds the spears face - the shut market is the answer - and after two rounds it sends an envoy, with a gift if it can spare one, to make peace.",
+    "$note": "Robert Axelrod's tournaments of 1980 found that the strategy that did best against every other was the simplest: be nice first, hit back at once, forgive soon, and be easy to read. The computer players play it here so that a player who watches them learns it by being on the other side of it."
+  },
+
+  "chit": {
+    "rule": "Each player has stance chits in their own colour, olive branch on one face and crossed spears on the other. A chit sits on the route between two neighbours' places, or between the two towns when they share a place, or on a free town's own hex.",
+    "faces": ["olive-branch", "crossed-spears"],
+    "perPlayer": 6
+  }
+}

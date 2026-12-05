@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 183" font-family="Georgia, 'Times New Roman', serif">
+<defs><marker id="f-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5F564C"/></marker></defs>
+<rect width="780" height="183" fill="#EDE4D1"/>
+<text x="16" y="24" font-size="15" font-weight="bold" fill="#1A1714" class="f-token" data-kind="buildings" data-id="embassy">Embassy</text><text x="16" y="40" font-size="8.5" fill="#3D3630">Build it from 4 Brick + 2 Lumber + 2 Parchment + 1 Fine Cloth — 14 build points</text><text x="16" y="52" font-size="8.5" fill="#3D3630">needs a Town Hall first</text>
+<g><rect x="16" y="108.5" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="121" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="recipes" data-id="parley"><rect x="300" y="99" width="220" height="37" rx="5" fill="#e2cbb7" stroke="#A33B26" stroke-width="1.3"/><text x="410" y="113" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Parley</text><text x="410" y="125" text-anchor="middle" font-size="8" fill="#3D3630">2h effort</text></g>
+<text x="552" y="75" font-size="7.5" font-style="italic" fill="#5F564C">Send an envoy to one neighbour - another</text>
+<text x="552" y="84" font-size="7.5" font-style="italic" fill="#5F564C">player's town or a free town you can</text>
+<text x="552" y="93" font-size="7.5" font-style="italic" fill="#5F564C">reach. Roll two blue dice and add +1 for</text>
+<text x="552" y="102" font-size="7.5" font-style="italic" fill="#5F564C">every full 10 coin of gift (at most +3),</text>
+<text x="552" y="111" font-size="7.5" font-style="italic" fill="#5F564C">+1 if they have an embassy too, +1 if a</text>
+<text x="552" y="120" font-size="7.5" font-style="italic" fill="#5F564C">trader of yours stands at their place, and</text>
+<text x="552" y="129" font-size="7.5" font-style="italic" fill="#5F564C">-2 if you owe them coin; they roll two</text>
+<text x="552" y="138" font-size="7.5" font-style="italic" fill="#5F564C">red. Beat them by 3 or more and the stance</text>
+<text x="552" y="147" font-size="7.5" font-style="italic" fill="#5F564C">between you steps one warmer; lose by 3 or</text>
+<text x="552" y="156" font-size="7.5" font-style="italic" fill="#5F564C">more and it steps one colder. Once a round</text>
+<text x="552" y="165" font-size="7.5" font-style="italic" fill="#5F564C">for each neighbour (Expansion I, P-65).</text>
+</svg>

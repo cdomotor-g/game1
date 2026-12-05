@@ -486,7 +486,7 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <h1 id="the-mint-queue">The mint queue</h1>
 <p>Every subject the mint has declared that is not a finished artefact yet, and whose turn it is. The mint is a multi-tool: one <strong>line</strong> per kind of thing that goes designer → artist → build, declared in <a href="../../data/mint.json"><code>../../../data/mint.json</code></a>, and every line runs the same four steps. Who owns each one, and the handover that carries it, are in <a href="#s-mint"><code>../../MINT.md</code></a>; how to set the two agents up is in <a href="#s-setup"><code>../../MINT-SETUP.md</code></a>.</p>
 <p>Nothing here is tracked by hand. A subject's step is worked out from what is in the repository — the brief, the plate, the entry that ties the two to the data — so this file cannot disagree with the truth, only be out of date, and <code>--check</code> catches that in CI.</p>
-<p><strong>cards 208/264 · maps 1/1 · building tiles 44/55</strong></p>
+<p><strong>cards 208/264 · maps 1/1 · building tiles 44/56</strong></p>
 <blockquote><p><strong>Note.</strong> cards: 46 of 264 plates are GENERATED, not commissioned - Ports, drawn by <code>node tools/draw-port.mjs</code> from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is <code>CHR-12</code> at 1488 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 66 of 66 are under the 1299 px this line would want for print — smallest is <code>TAL-01</code> at 1254 px. That is an aspiration, not a fault.</p></blockquote>
@@ -569,7 +569,7 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <p>Declared, numbered, backed — and simply not being illustrated this round. Set <code>minting: true</code> on one to bring it into the queue above.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Deck</th><th>Cards in the data</th><th>Plate format</th></tr></thead>
-<tbody><tr><td>Buildings</td><td>50</td><td>the tile's own, derived from its footprint</td></tr></tbody></table></div>
+<tbody><tr><td>Buildings</td><td>51</td><td>the tile's own, derived from its footprint</td></tr></tbody></table></div>
 <hr>
 <h2 id="maps">Maps</h2>
 <p>One drawn map plate, and the hex board read off it. Briefs in <a href="../art/prompts/maps.md"><code>docs/art/prompts/maps.md</code></a>, plates in <code>docs/map/</code>, aimed by <strong>TRACE</strong> in <code>data/maps/{id}.json</code>.</p>
@@ -595,10 +595,10 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <hr>
 <h2 id="building-tiles">Building tiles</h2>
 <p>One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in <a href="../art/prompts/buildingtiles.md"><code>docs/art/prompts/buildingtiles.md</code></a>, plates in <code>docs/art/renders/</code>, aimed by <strong>FRAME</strong> in <code>docs/art/framing.json</code>.</p>
-<p><strong>44 of 55 minted.</strong> 0 waiting on a brief, 11 waiting on art, 0 waiting on frame.</p>
+<p><strong>44 of 56 minted.</strong> 0 waiting on a brief, 12 waiting on art, 0 waiting on frame.</p>
 <h3 id="1-write-the-designer-2">1 · WRITE — the designer</h3>
 <p>Nothing waiting.</p>
-<h3 id="2-draw-the-artist-11-tiles">2 · DRAW — the artist — 11 tiles</h3>
+<h3 id="2-draw-the-artist-12-tiles">2 · DRAW — the artist — 12 tiles</h3>
 <p>The brief is written and there is no plate. Generate it at <strong>the deck’s declared format</strong>, at least 626–1095 px on the long side depending on the subject's own footprint (1252–2191 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in <a href="../art/07-ai-agent-brief.md"><code>../07-ai-agent-brief.md</code></a>, and commit <code>docs/art/renders/&lt;plate&gt;.png</code>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Tile</th><th>Category</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
@@ -612,7 +612,8 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <tr><td><code>bank</code></td><td>Bank</td><td>Civic</td><td><code>tile-bank</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>inn</code></td><td>Inn</td><td>Civic</td><td><code>tile-inn</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>infirmary</code></td><td>Infirmary</td><td>Civic</td><td><code>tile-infirmary</code></td><td>✓</td><td>·</td><td>·</td></tr>
-<tr><td><code>watchtower</code></td><td>Watchtower</td><td>Military</td><td><code>tile-watchtower</code></td><td>✓</td><td>·</td><td>·</td></tr></tbody></table></div>
+<tr><td><code>watchtower</code></td><td>Watchtower</td><td>Military</td><td><code>tile-watchtower</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>embassy</code></td><td>Embassy</td><td>Civic</td><td><code>tile-embassy</code></td><td>✓</td><td>·</td><td>·</td></tr></tbody></table></div>
 <h3 id="3-frame-whoever-accepts-the-plate-1">3 · FRAME — whoever accepts the plate</h3>
 <p>Nothing waiting.</p>
 <h3 id="minted-2">Minted</h3>

@@ -101,6 +101,12 @@ jobs:
       - name: Check the clock
         run: node tools/check-clock.mjs
 
+      # Diplomacy (P-65, proposed: Expansion I, Embassies): the Parley's odds
+      # worked out from the dice, the three stances' effects, and the computer
+      # players' tit for tat winning a tournament against three other ways.
+      - name: Check diplomacy
+        run: node tools/check-diplomacy.mjs
+
       # The heroes (docs/js/hero.js, ADVENTURE.md step 1): a hero dealt from its
       # card, walking a leg on its pace, eating at home and going without on the
       # road, a career counting deeds - and a table without heroes unchanged.

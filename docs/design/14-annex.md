@@ -112,6 +112,8 @@ every box clickable.
 
 ![Harbour — what goes in and what comes out](../art/flows/harbour.svg)
 
+![Embassy — what goes in and what comes out](../art/flows/embassy.svg)
+
 ![In the open country — what goes in and what comes out](../art/flows/field-gathering.svg)
 
 ![Gathering the arcane — what goes in and what comes out](../art/flows/field-arcane.svg)
@@ -778,6 +780,7 @@ A size used to multiply durability as well, and it does not any more. A bigger l
 | Bridge | infrastructure | 2 | 4 stone + 4 lumber + 1 ironware | 16 | shallow-water |
 | Harbour | infrastructure | 3 | 6 stone + 6 lumber + 2 rope | 22 | — |
 | Rail Depot | infrastructure | 3 | 4 brick + 2 steel + 2 lumber | 18 | — |
+| Embassy | civic | 2 | 4 brick + 2 lumber + 2 parchment + 1 fine-cloth | 14 | — |
 
 ## Peoples
 
@@ -1729,6 +1732,16 @@ marked as a legend, and says which part.
 
 *Found out by* Pappus of Alexandria, about AD 300; Thomas Hales, 1999. *Source:* Hales, T. C. (2001), 'The Honeycomb Conjecture', Discrete and Computational Geometry 25: 1-22, arXiv:math/9906042; Virgil, Aeneid, book 1.
 
+**Tit for tat** - the Parley (job).
+
+*See it.* In a game played over and over, the best plan turned out to be: be friendly first, hit back at once if someone is mean, and forgive them quickly.
+
+*Name it.* Game theory: the maths of choices where what is best for you depends on what the others do. This game is the repeated prisoner's dilemma.
+
+*Go deeper.* In 1980 the political scientist Robert Axelrod invited experts to send computer programs to play the prisoner's dilemma against each other two hundred times over. The winner, sent by Anatol Rapoport, was the shortest: TIT FOR TAT, which cooperates on the first move and then copies whatever the other did last. It won a second, bigger tournament too. Axelrod's summary: be nice, retaliate, forgive, and be clear. The computer players in this expansion play it.
+
+*Found out by* Robert Axelrod and Anatol Rapoport, 1980. *Source:* Axelrod, R. (1984), The Evolution of Cooperation, Basic Books; Axelrod, R. (1980), 'Effective choice in the prisoner's dilemma', Journal of Conflict Resolution 24: 3-25.
+
 ### People and power
 
 **The frame-breakers** - the The Frame-Breakers (event card).
@@ -1740,6 +1753,46 @@ marked as a legend, and says which part.
 *Go deeper.* The Luddites were English cloth workers who smashed knitting frames and cloth-finishing machines between 1811 and 1816, signing their threatening letters in the name of 'General Ludd'. In 1812 Parliament made breaking a frame punishable by death. They were protesting about pay and working conditions as much as about machines. *Legend:* The frame-breaking is history. Ned Ludd, the weaver they named themselves after, is a legend and probably never lived.
 
 *Found out by* Cloth workers of Nottinghamshire, Yorkshire and Lancashire, 1811-1816. *Source:* Encyclopaedia Britannica, 'Luddite', https://www.britannica.com/event/Luddite.
+
+**Letters between brothers** - the Embassy (building).
+
+*See it.* Long ago the kings of Egypt and Babylon wrote each other letters on clay, sent gifts back and forth, and called each other brother even though they never met.
+
+*Name it.* Diplomacy: running the relations between independent states by letters, envoys and gifts rather than by war.
+
+*Go deeper.* In 1887 villagers digging at el-Amarna in Egypt found clay tablets that turned out to be the foreign office files of the pharaohs Amenhotep III and Akhenaten, from about 1360 to 1330 BC. They are written mostly in Akkadian cuneiform, the shared language of diplomacy then, to and from the kings of Babylon, Assyria, Mitanni, the Hittites and Cyprus, and the small rulers of Canaan. The great kings call each other brother, haggle over gifts and marriages, and complain: the king of Babylon wrote that gold sent from Egypt came out of the furnace short of its weight.
+
+*Found out by* The scribes of the Egyptian court and of Babylon, Mitanni and Hatti, about 1360-1330 BC. *Source:* Moran, W. L. (1992), The Amarna Letters, Johns Hopkins University Press.
+
+**The treaty of Kadesh** - the Parley (job).
+
+*See it.* Two great kings who had fought a huge battle later wrote down a promise of peace, and each kept a copy in his own language.
+
+*Name it.* Treaty: a written agreement between states. This one has a promise not to attack, a promise to defend each other, and a promise to send back people who flee.
+
+*Go deeper.* In 1274 BC the armies of Ramesses II of Egypt and the Hittite king Muwatalli II fought at Kadesh in Syria, and neither won. About sixteen years later Ramesses and the next Hittite king, Hattusili III, made peace. Egypt carved its copy on temple walls at Karnak; the Hittite copy, in Akkadian on clay, was found at their capital Hattusa in Turkey. It is one of the oldest peace treaties whose words survive, and a copy of the Hittite tablet hangs at the United Nations in New York.
+
+*Found out by* Ramesses II and Hattusili III, about 1259 BC. *Source:* Bryce, T. (2005), The Kingdom of the Hittites, new edition, Oxford University Press, chapter 10.
+
+**A friend of the foreigners** - the Embassy (building).
+
+*See it.* In old Greek cities, a person from the town looked after visitors from one particular other city, and that city thanked them for it.
+
+*Name it.* Consul: someone who looks after a foreign country's people and business in a town. The Greek proxenos is the ancestor of today's honorary consul.
+
+*Go deeper.* A Greek city did not send ambassadors to live abroad. Instead it chose a citizen of the other city to be its proxenos, its friend there: he housed its envoys, spoke for its traders in court and passed on its messages, and in return the city carved his name on stone and gave him honours. Thousands of these grants survive in inscriptions, and they show the Greek cities tied together by a net of personal friendships rather than embassies.
+
+*Found out by* The cities of ancient Greece, from the 6th century BC. *Source:* Mack, W. (2015), Proxeny and Polis: Institutional Networks in the Ancient Greek World, Oxford University Press.
+
+**Do not harm the messenger** - the Parley (job).
+
+*See it.* Everywhere, for thousands of years, people have agreed that a messenger from the other side must not be hurt, or nobody could ever talk peace.
+
+*Name it.* Diplomatic immunity: an envoy cannot be arrested or harmed by the country they are sent to.
+
+*Go deeper.* Greek heralds were sacred to Hermes. Herodotus tells that when the Spartans threw the Persian king's heralds into a well, the gods' anger fell on Sparta until two Spartans volunteered to go to Persia to die in payment, and the Persian king sent them home unharmed, saying he would not do the wrong he blamed Sparta for. Today the rule is written in the Vienna Convention on Diplomatic Relations of 1961, Article 29: the person of a diplomatic agent shall be inviolable.
+
+*Found out by* Herodotus, about 430 BC; the United Nations conference at Vienna, 1961. *Source:* Herodotus, Histories 7.133-136; Vienna Convention on Diplomatic Relations (1961), Article 29, United Nations Treaty Series vol. 500.
 
 ### Words, stories and art
 
@@ -1763,15 +1816,31 @@ marked as a legend, and says which part.
 
 *Found out by* Aesop's fables, Greece, from the 500s BC; Jean de La Fontaine, France, 1668. *Source:* Perry, B. E. (1952), Aesopica, no. 373; Herodotus, Histories 2.134.
 
+**Guest-friends** - the Embassy (building).
+
+*See it.* In Homer's stories a stranger at the door is fed and given a bath before anyone asks his name, and a family that once hosted a guest stays friends with his family for ever.
+
+*Name it.* Hospitality (xenia): the duty between host and guest, protected in Greek belief by Zeus.
+
+*Go deeper.* In book 6 of the Iliad, Diomedes and Glaukos meet in battle and stop when they find their grandfathers were guest-friends; they swap armour instead of fighting. In the Odyssey the whole story turns on hospitality, kept by the Phaeacians and broken by the suitors and the Cyclops. Ritual friendship between families in different cities was a real Greek custom that outlasted Homer's world by centuries. *Legend:* Diomedes, Glaukos, Odysseus and the Cyclops are legend; guest-friendship between families of different cities is history.
+
+*Found out by* Homer; Gabriel Herman, 1987. *Source:* Homer, Iliad 6.119-236 and the Odyssey; Herman, G. (1987), Ritualised Friendship and the Greek City, Cambridge University Press.
+
 ### By thing
 
 | Thing | Lesson | Subject | Curriculum outcomes |
 | --- | --- | --- | --- |
 | Alchemist (building) | Words with a past: al- | Words, stories and art | AC9E5LY09, AC9E6LY09, AC9E7LY08 |
 | Apiary (building) | Bees for the orchard | Living things | AC9S3U01, AC9S4U01 |
+| Embassy (building) | Letters between brothers | People and power | AC9HH7K12, AC9HH7K08 |
+| Embassy (building) | A friend of the foreigners | People and power | AC9HH7K10, AC9HH7K12 |
+| Embassy (building) | Guest-friends | Words, stories and art | AC9HH7K11 |
 | Granary (building) | The ant and the grasshopper | Words, stories and art | AC9E3LE01, AC9E4LE01 |
 | Marsh Ague (event card) | Bad air: the right cure for the wrong reason | Living things | AC9S5H01, AC9S7H01, AC9S8H01 |
 | Palisade (building) | Shapes that save wall | Numbers and chance | AC9M4M02, AC9M5M02, AC9M6SP03 |
+| Parley (job) | The treaty of Kadesh | People and power | AC9HH7K12, AC9HH7K13 |
+| Parley (job) | Do not harm the messenger | People and power | AC9HH7K12, AC9HH7K11 |
+| Parley (job) | Tit for tat | Numbers and chance | AC9M7P01 |
 | The Frame-Breakers (event card) | The frame-breakers | People and power | AC9HS2K02, AC9HH9K13, AC9HH9K16 |
 
 The curriculum codes are Australian Curriculum v9.0 (F-10), ACARA curriculum workbook, https://www.australiancurriculum.edu.au/ (CC BY 4.0, © ACARA 2010 to present).

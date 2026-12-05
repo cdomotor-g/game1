@@ -2069,6 +2069,52 @@ the business of it fall to the right anyway - this is asking you to keep
 them there.
 ```
 
+## tile-embassy — one cell, square
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **626 px on the long side** (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 1252 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-embassy.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A handsome stone town house of two storeys under a hipped roof of red
+clay tiles, set a little back behind a low wall with an open gate - a
+residence, not a workshop, and too well kept for the street it is on.
+Over the door a tall pole leans out at an angle from the wall with a long
+plain pennant hanging from it in a colour the town does not use anywhere
+else: that foreign flag is what says embassy and nothing else may say it.
+On the steps a table carried out into the sun, two stools facing each
+other across it, a sealed scroll and a small lidded chest of gifts on the
+table between them. A potted bay tree by the gate. Wash: warm limestone on
+the walls, red ochre on the roof tiles, one clear unexpected blue on the
+pennant, ochre on the chest and the table, flat.
+
+FRAMING. Square plate, ground to all four edges. The house fills the upper half
+with the door and the leaning pennant above it; the table, the two facing
+stools and the chest across the lower middle, which is what the tile is
+of. Paving and the foot of the wall in the lower-left corner, which is
+ground the band may cover. No market stall, no scales and no bales - those
+are the trading house's and this must not borrow them.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps only the
+middle 87% of its width - between 7% and 93% across. Outside that band
+nothing can be relied on, whatever else this brief says. (Worked out from
+this tile's own single footprint, 1 cell, on the 1792 x 1792 page it is
+drawn at. It is not a rule of thumb.) The cut piece reads square - no long
+axis to compose along; where the composition above says otherwise, this
+wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 23% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
 ## tile-town-hall — two cells, 3:2 landscape
 
 > ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-town-hall.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.

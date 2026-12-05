@@ -37,6 +37,7 @@
     ['terrain', 'Terrain', 'World', () => D.terrains.length],
     ['transport', 'Transport', 'World'],
     ['peoples', 'Peoples', 'World', () => D.peoples.length],
+    ['diplomacy', 'Diplomacy', 'World'],
     ['characters', 'Characters', 'Adventure', () => D.characters.length],
     ['monsters', 'Monsters', 'Adventure', () => D.monsters.length],
     ['vehicles', 'Vehicles', 'Adventure', () => D.vehicles.length],

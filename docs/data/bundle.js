@@ -327,6 +327,13 @@ window.GAME_DATA = {
         "summary": "The Commonplace Book (P-41): one record per lesson, each attached to one thing in the game, written three ways (See it, Name it, Go deeper) with its source, an honest legend flag, and the school curriculum outcomes it touches, by framework. Nothing in it is a rule; Annex I prints it."
       },
       {
+        "key": "diplomacy",
+        "file": "diplomacy.json",
+        "collection": "stances",
+        "idField": "id",
+        "summary": "Diplomacy (P-65, PROPOSED - Expansion I, Embassies; no chapter of Book I prints it yet): three stances between neighbouring towns (friendly, neutral, hostile) kept as a two-faced chit, and the Parley at an embassy that moves one a step at a time - two blue against two red, plus what is on the table. Nothing multiplies and nothing on a board remembers."
+      },
+      {
         "key": "currencies",
         "file": "currencies.json",
         "collection": "currencies",
@@ -961,6 +968,36 @@ window.GAME_DATA = {
           "from": "flora",
           "path": "species[].kind",
           "to": "flora.kinds"
+        },
+        {
+          "from": "diplomacy",
+          "path": "ladder[]",
+          "to": "diplomacy"
+        },
+        {
+          "from": "diplomacy",
+          "path": "start",
+          "to": "diplomacy"
+        },
+        {
+          "from": "diplomacy",
+          "path": "parley.recipe",
+          "to": "recipes"
+        },
+        {
+          "from": "diplomacy",
+          "path": "parley.building",
+          "to": "buildings"
+        },
+        {
+          "from": "diplomacy",
+          "path": "expansion",
+          "to": "expansions"
+        },
+        {
+          "from": "recipes",
+          "path": "recipes[].expansion",
+          "to": "expansions"
         },
         {
           "from": "currencies",
@@ -7911,6 +7948,69 @@ window.GAME_DATA = {
             }
           ]
         }
+      },
+      {
+        "id": "embassy",
+        "name": "Embassy",
+        "cardCode": "BLD-51",
+        "category": "civic",
+        "tier": 2,
+        "expansion": "embassies",
+        "summary": "Lets this town send an envoy to Parley with one neighbour a round, to warm or cool the stance between you (Expansion I, P-65).",
+        "story": "A good house with a flag at the door, kept by somebody else's people. Inside are a table, a ledger of what was promised and when, and a cupboard of gifts that nobody in the town is allowed to touch.",
+        "cost": [
+          {
+            "commodity": "brick",
+            "qty": 4
+          },
+          {
+            "commodity": "lumber",
+            "qty": 2
+          },
+          {
+            "commodity": "parchment",
+            "qty": 2
+          },
+          {
+            "commodity": "fine-cloth",
+            "qty": 1
+          }
+        ],
+        "buildPoints": 14,
+        "minRounds": 2,
+        "yard": "walls",
+        "workerSlots": 1,
+        "requiresBuilding": "town-hall",
+        "victoryPoints": 3000,
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -0.5
+              ],
+              "size": [
+                5.2,
+                3.6
+              ],
+              "storeys": 2,
+              "mat": "stone",
+              "roof": "hip",
+              "roofMat": "tile",
+              "doors": 1
+            },
+            {
+              "part": "tree",
+              "at": [
+                2.2,
+                2.1
+              ],
+              "h": 4,
+              "r": 0.7
+            }
+          ]
+        }
       }
     ]
   },
@@ -9885,6 +9985,19 @@ window.GAME_DATA = {
         "inputs": [],
         "outputs": [],
         "effect": "Buy or sell up to 150 kg of commodities at the town's current price band, paying the spread. Each extra hour buys another 150 kg."
+      },
+      {
+        "id": "parley",
+        "name": "Parley",
+        "category": "civic",
+        "site": {
+          "building": "embassy"
+        },
+        "effortHours": 2,
+        "inputs": [],
+        "outputs": [],
+        "expansion": "embassies",
+        "effect": "Send an envoy to one neighbour - another player's town or a free town you can reach. Roll two blue dice and add +1 for every full 10 coin of gift (at most +3), +1 if they have an embassy too, +1 if a trader of yours stands at their place, and -2 if you owe them coin; they roll two red. Beat them by 3 or more and the stance between you steps one warmer; lose by 3 or more and it steps one colder. Once a round for each neighbour (Expansion I, P-65)."
       },
       {
         "id": "broker-trade",
@@ -33441,7 +33554,19 @@ window.GAME_DATA = {
   "expansions": {
     "$comment": "The EXPANSION system: which things in the box arrived with which set.\n\nThe game is one box until it is not. A CAMPAIGN (data/campaigns.json) brings characters, monsters and a board with it and tags each of them with the campaign's id; an EXPANSION does the same for anything a later set adds to the base game - a new deck of monsters, a run of vehicles, a people. The tag is one field, `expansion`, on the record itself, resolved against the list here the way `campaign` resolves against campaigns.json, and it changes nothing about how the thing plays: an expansion's monster is dealt from the same deck as any other. What the tag decides is where the thing is FILED. The printed book (tools/build-book.mjs) catalogues the base game in one annex, each campaign in its own, and each expansion in its own, so a table that owns the box and not the expansion can print the book it owns - and the tag is how the book knows. The explorer reads the same field.\n\nThere are no expansions yet. The list is here so that the first one is a tag and an entry, not a rewrite: add it below, tag its records, and the annex appears. `plate` names a catalogue plate for its title page (a plate id under docs/art/renders/), `plateFormat` says which way that page is drawn, and `summary` is the paragraph that opens its annex.",
     "version": "0.1.0",
-    "expansions": []
+    "expansions": [
+      {
+        "id": "embassies",
+        "name": "Embassies",
+        "subtitle": "friends, strangers and enemies next door",
+        "status": "proposed",
+        "proposal": "P-65",
+        "rules": "diplomacy",
+        "plate": null,
+        "plateFormat": "landscape",
+        "summary": "Diplomacy for the table. Every town stands to each of its neighbours as a friend, a stranger or an enemy, shown by a two-faced chit between them; a friend's market trades without the spread and its roads are free, an enemy's market is shut to you. An Embassy sends an envoy to Parley, two blue dice against two red with your gifts and your good faith added, and moves the stance a step at a time - while anyone may turn a neighbour hostile in one move. Six entries in the Commonplace Book go with it: the Amarna letters, the Treaty of Kadesh, the Greek proxenos, guest-friendship in the Odyssey, why an envoy may not be harmed, and the tournament that found tit for tat. It is a proposal (P-65): nothing here is a rule of the base game until the designer adopts it."
+      }
+    ]
   },
   "lessons": {
     "$comment": "The Commonplace Book (P-41, design note 18): one record per lesson, each attached to ONE thing in the game through `at` (exactly one key: building, event, tool, commodity, recipe or monster, resolved by manifest.json references.checks). The three readings are `see` (a sentence a child can follow), `term` (Name it: what a school would call it) and `deeper` (Go deeper: the history and the people). Every `deeper` has a `source`; a famous story that is not true is told as one, with `legend` true and `legendNote` saying which part is legend. Nothing here is a rule and nothing here is printed on a card face. `outcomes` ties a lesson to school curriculum outcomes, one framework at a time (`frameworks` below), so a learning record can say what a lesson covered: every code was checked against the framework's own published list when it was written. `idea` is the catalogue number in design note 18 (issues #98-#158).",
@@ -33666,8 +33791,274 @@ window.GAME_DATA = {
             "code": "AC9E4LE01"
           }
         ]
+      },
+      {
+        "id": "letters-between-brothers",
+        "name": "Letters between brothers",
+        "idea": "L-57",
+        "at": {
+          "building": "embassy"
+        },
+        "subject": "people-power",
+        "see": "Long ago the kings of Egypt and Babylon wrote each other letters on clay, sent gifts back and forth, and called each other brother even though they never met.",
+        "term": "Diplomacy: running the relations between independent states by letters, envoys and gifts rather than by war.",
+        "deeper": "In 1887 villagers digging at el-Amarna in Egypt found clay tablets that turned out to be the foreign office files of the pharaohs Amenhotep III and Akhenaten, from about 1360 to 1330 BC. They are written mostly in Akkadian cuneiform, the shared language of diplomacy then, to and from the kings of Babylon, Assyria, Mitanni, the Hittites and Cyprus, and the small rulers of Canaan. The great kings call each other brother, haggle over gifts and marriages, and complain: the king of Babylon wrote that gold sent from Egypt came out of the furnace short of its weight.",
+        "credit": "The scribes of the Egyptian court and of Babylon, Mitanni and Hatti, about 1360-1330 BC",
+        "source": "Moran, W. L. (1992), The Amarna Letters, Johns Hopkins University Press",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
+      },
+      {
+        "id": "the-treaty-of-kadesh",
+        "name": "The treaty of Kadesh",
+        "idea": "L-58",
+        "at": {
+          "recipe": "parley"
+        },
+        "subject": "people-power",
+        "see": "Two great kings who had fought a huge battle later wrote down a promise of peace, and each kept a copy in his own language.",
+        "term": "Treaty: a written agreement between states. This one has a promise not to attack, a promise to defend each other, and a promise to send back people who flee.",
+        "deeper": "In 1274 BC the armies of Ramesses II of Egypt and the Hittite king Muwatalli II fought at Kadesh in Syria, and neither won. About sixteen years later Ramesses and the next Hittite king, Hattusili III, made peace. Egypt carved its copy on temple walls at Karnak; the Hittite copy, in Akkadian on clay, was found at their capital Hattusa in Turkey. It is one of the oldest peace treaties whose words survive, and a copy of the Hittite tablet hangs at the United Nations in New York.",
+        "credit": "Ramesses II and Hattusili III, about 1259 BC",
+        "source": "Bryce, T. (2005), The Kingdom of the Hittites, new edition, Oxford University Press, chapter 10",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K13"
+          }
+        ]
+      },
+      {
+        "id": "the-proxenos",
+        "name": "A friend of the foreigners",
+        "idea": "L-59",
+        "at": {
+          "building": "embassy"
+        },
+        "subject": "people-power",
+        "see": "In old Greek cities, a person from the town looked after visitors from one particular other city, and that city thanked them for it.",
+        "term": "Consul: someone who looks after a foreign country's people and business in a town. The Greek proxenos is the ancestor of today's honorary consul.",
+        "deeper": "A Greek city did not send ambassadors to live abroad. Instead it chose a citizen of the other city to be its proxenos, its friend there: he housed its envoys, spoke for its traders in court and passed on its messages, and in return the city carved his name on stone and gave him honours. Thousands of these grants survive in inscriptions, and they show the Greek cities tied together by a net of personal friendships rather than embassies.",
+        "credit": "The cities of ancient Greece, from the 6th century BC",
+        "source": "Mack, W. (2015), Proxeny and Polis: Institutional Networks in the Ancient Greek World, Oxford University Press",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K10"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          }
+        ]
+      },
+      {
+        "id": "guest-friends",
+        "name": "Guest-friends",
+        "idea": "L-60",
+        "at": {
+          "building": "embassy"
+        },
+        "subject": "words-stories-art",
+        "see": "In Homer's stories a stranger at the door is fed and given a bath before anyone asks his name, and a family that once hosted a guest stays friends with his family for ever.",
+        "term": "Hospitality (xenia): the duty between host and guest, protected in Greek belief by Zeus.",
+        "deeper": "In book 6 of the Iliad, Diomedes and Glaukos meet in battle and stop when they find their grandfathers were guest-friends; they swap armour instead of fighting. In the Odyssey the whole story turns on hospitality, kept by the Phaeacians and broken by the suitors and the Cyclops. Ritual friendship between families in different cities was a real Greek custom that outlasted Homer's world by centuries.",
+        "credit": "Homer; Gabriel Herman, 1987",
+        "source": "Homer, Iliad 6.119-236 and the Odyssey; Herman, G. (1987), Ritualised Friendship and the Greek City, Cambridge University Press",
+        "legend": true,
+        "legendNote": "Diomedes, Glaukos, Odysseus and the Cyclops are legend; guest-friendship between families of different cities is history.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K11"
+          }
+        ]
+      },
+      {
+        "id": "do-not-harm-the-messenger",
+        "name": "Do not harm the messenger",
+        "idea": "L-61",
+        "at": {
+          "recipe": "parley"
+        },
+        "subject": "people-power",
+        "see": "Everywhere, for thousands of years, people have agreed that a messenger from the other side must not be hurt, or nobody could ever talk peace.",
+        "term": "Diplomatic immunity: an envoy cannot be arrested or harmed by the country they are sent to.",
+        "deeper": "Greek heralds were sacred to Hermes. Herodotus tells that when the Spartans threw the Persian king's heralds into a well, the gods' anger fell on Sparta until two Spartans volunteered to go to Persia to die in payment, and the Persian king sent them home unharmed, saying he would not do the wrong he blamed Sparta for. Today the rule is written in the Vienna Convention on Diplomatic Relations of 1961, Article 29: the person of a diplomatic agent shall be inviolable.",
+        "credit": "Herodotus, about 430 BC; the United Nations conference at Vienna, 1961",
+        "source": "Herodotus, Histories 7.133-136; Vienna Convention on Diplomatic Relations (1961), Article 29, United Nations Treaty Series vol. 500",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K11"
+          }
+        ]
+      },
+      {
+        "id": "tit-for-tat",
+        "name": "Tit for tat",
+        "idea": "L-62",
+        "at": {
+          "recipe": "parley"
+        },
+        "subject": "numbers-chance",
+        "see": "In a game played over and over, the best plan turned out to be: be friendly first, hit back at once if someone is mean, and forgive them quickly.",
+        "term": "Game theory: the maths of choices where what is best for you depends on what the others do. This game is the repeated prisoner's dilemma.",
+        "deeper": "In 1980 the political scientist Robert Axelrod invited experts to send computer programs to play the prisoner's dilemma against each other two hundred times over. The winner, sent by Anatol Rapoport, was the shortest: TIT FOR TAT, which cooperates on the first move and then copies whatever the other did last. It won a second, bigger tournament too. Axelrod's summary: be nice, retaliate, forgive, and be clear. The computer players in this expansion play it.",
+        "credit": "Robert Axelrod and Anatol Rapoport, 1980",
+        "source": "Axelrod, R. (1984), The Evolution of Cooperation, Basic Books; Axelrod, R. (1980), 'Effective choice in the prisoner's dilemma', Journal of Conflict Resolution 24: 3-25",
+        "legend": false,
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9M7P01"
+          }
+        ]
       }
     ]
+  },
+  "diplomacy": {
+    "$comment": "Diplomacy (P-65, design note 20): the EMBASSIES expansion. PROPOSED, not a rule of the base game: no chapter of Book I prints any of this until the designer adopts P-65; until then it is Expansion I, printed in its own annex from the prose below. Two towns stand to each other in one of three ways - friendly, neutral or hostile - and the stance is a two-faced chit on the table between them, so nothing on any board remembers it. Neutral is no chit at all: it is the rules as printed, the absence of a rule given a name, the way a staple good is. A stance moves one step at a time, warmer only by a Parley at an embassy and colder by a Parley gone wrong or by a town simply turning hostile. The Parley is scored the way a battle and a market are: two BLUE dice for what you want, two RED for what stands in your way, and whatever is on the table added. Nothing multiplies. Each rule is stated twice on purpose: prose for the book, and the fields beside it for docs/js/diplomacy.js, which plays it off these same numbers.",
+    "version": "0.1.0",
+    "status": "proposed",
+    "proposal": "P-65",
+    "expansion": "embassies",
+    "neighbours": {
+      "rule": "Your neighbours are every other town you can reach: each other player's town, and each free town, at your own place or at a place joined to yours by a route, a road, or a sea lane. Each pair of neighbours has exactly one stance between them, the same seen from either side.",
+      "$note": "A stance is mutual on purpose. Real relations are not always symmetrical, but a chit that meant one thing to one player and another to the other is a chit two players argue over, and the lesson the expansion teaches - that what you do to a neighbour comes back - is clearer when it is literally the same piece."
+    },
+    "start": "neutral",
+    "ladder": [
+      "hostile",
+      "neutral",
+      "friendly"
+    ],
+    "$ladderNote": "Three steps and no more. A five-step ladder (allied, friendly, neutral, cool, hostile) was considered and is a distinction the table would have to remember the meaning of; three is what the designer asked for and what a chit with two faces can show.",
+    "stances": [
+      {
+        "id": "friendly",
+        "name": "Friendly",
+        "chit": "the olive face",
+        "mark": "olive-branch",
+        "rule": "Friends trade as their own. Your travellers buy from and sell to a friend's market at the ledger price with no spread, and neither of you pays a toll on the other's roads.",
+        "effects": {
+          "trade": true,
+          "spread": false,
+          "toll": "none",
+          "deals": true
+        }
+      },
+      {
+        "id": "neutral",
+        "name": "Neutral",
+        "chit": "no chit",
+        "mark": null,
+        "rule": "No chit. Every rule is as printed: travellers trade with the spread, tolls are paid, and deals are made as the base game allows. Neutral is not a rule; it is the absence of one.",
+        "effects": {
+          "trade": true,
+          "spread": true,
+          "toll": "printed",
+          "deals": true
+        }
+      },
+      {
+        "id": "hostile",
+        "name": "Hostile",
+        "chit": "the spear face",
+        "mark": "crossed-spears",
+        "rule": "Enemies do not trade. A hostile town's market will not buy from or sell to your travellers, nor yours to theirs; no deal is struck between you; and a leg of yours that enters a hostile town's road pays that road's whole toll cap, however few of its hexes it crosses.",
+        "effects": {
+          "trade": false,
+          "spread": true,
+          "toll": "cap",
+          "deals": false
+        }
+      }
+    ],
+    "parley": {
+      "recipe": "parley",
+      "building": "embassy",
+      "rule": "Parley is the embassy's job: an envoy speaks for your town to one neighbour. Roll two BLUE dice for your goodwill and two RED for their grievance, and add whatever is on the table. Your total is blue plus your additions; theirs is red. If yours beats theirs by the margin or more, the stance moves one step warmer. If theirs beats yours by the margin or more, the envoy has given offence and it moves one step colder. Anything closer, and nothing changes. A town may parley each neighbour at most once a round.",
+      "blue": 2,
+      "red": 2,
+      "margin": 3,
+      "$marginNote": "Two dice against two, with nothing added, beat each other by 3 or more about a quarter of the time each way - so an envoy sent with empty hands is a coin toss between a friend and an insult, and one sent with a gift and a standing embassy is very likely to come home with a treaty. That spread is the point: the dice are fair, and what you bring is what tips them.",
+      "additions": [
+        {
+          "id": "gift",
+          "name": "A gift",
+          "reads": "the goods or coin the envoy hands over, priced on the neighbour's own ledger",
+          "add": 1,
+          "per": 10,
+          "max": 3,
+          "rule": "+1 for every full 10 coin's worth of goods or coin the envoy gives, priced at the neighbour's ledger, to at most +3. The gift is theirs whatever the dice say."
+        },
+        {
+          "id": "embassies",
+          "name": "Embassies exchanged",
+          "reads": "an embassy standing in each town",
+          "add": 1,
+          "rule": "+1 if the neighbour has an embassy too. Envoys who are expected are heard."
+        },
+        {
+          "id": "at-their-gate",
+          "name": "A trader at their gate",
+          "reads": "a figure of yours standing at the neighbour's place",
+          "add": 1,
+          "rule": "+1 if a trader or merchant of yours stands at the neighbour's place now. Trade is the oldest introduction."
+        },
+        {
+          "id": "a-wrong-unmended",
+          "name": "A wrong unmended",
+          "reads": "a toll debt you owe them, still unpaid on the table",
+          "add": -2,
+          "rule": "-2 if your town owes the neighbour coin it has not paid."
+        }
+      ]
+    },
+    "turningHostile": {
+      "rule": "Any town may turn a neighbour hostile at any time in its own turn: flip the chit to spears, or lay it spears up where there was none. It costs nothing and needs no roll. Turning back is a Parley, one step at a time.",
+      "cost": 0,
+      "$note": "The asymmetry is the lesson. Trust is built a step at a time and broken in one move; nothing here pretends otherwise, and a table that has played a few rounds of it understands why treaties are written down."
+    },
+    "freeTowns": {
+      "rule": "A free town belongs to nobody, so it never parleys and never turns hostile of its own accord. It is a neighbour all the same: you may parley it, and it answers with the red dice like anyone else.",
+      "parleysBack": false
+    },
+    "computerPlayers": {
+      "strategy": "tit-for-tat",
+      "forgiveAfterRounds": 2,
+      "rule": "A computer player plays tit for tat. It never turns a neighbour hostile first. It parleys a neutral neighbour, with a gift it can spare, but only when it is its turn to give: it sends no second gift until that neighbour has sent an envoy back. If a neighbour turns hostile, it holds the spears face - the shut market is the answer - and after two rounds it sends an envoy, with a gift if it can spare one, to make peace.",
+      "$note": "Robert Axelrod's tournaments of 1980 found that the strategy that did best against every other was the simplest: be nice first, hit back at once, forgive soon, and be easy to read. The computer players play it here so that a player who watches them learns it by being on the other side of it."
+    },
+    "chit": {
+      "rule": "Each player has stance chits in their own colour, olive branch on one face and crossed spears on the other. A chit sits on the route between two neighbours' places, or between the two towns when they share a place, or on a free town's own hex.",
+      "faces": [
+        "olive-branch",
+        "crossed-spears"
+      ],
+      "perPlayer": 6
+    }
   },
   "currencies": {
     "$comment": "Foreign exchange (P-61, design note 19). PROPOSED, not a rule: no chapter prints any of this until the designer adopts P-61. A currency area is a set of regions on one board, in one period, that pay in one coin. Its markets price in that coin; a stranger changes money to buy there. Every rate is a printed row stepped along by the market's own sum, and everything that moves it is read off something already on the table. Nothing multiplies: a rate is a lot of ten coin priced in silver, and two currencies are changed through silver, two look-ups and a subtraction.",
