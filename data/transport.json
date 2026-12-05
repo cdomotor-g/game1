@@ -61,7 +61,33 @@
       "craft": { "building": "glassworks", "inputs": [{ "commodity": "fine-cloth", "qty": 8 }, { "commodity": "rope", "qty": 6 }, { "commodity": "lumber", "qty": 4 }, { "commodity": "ironware", "qty": 3 }], "effortHours": 18 },
       "upkeep": 5, "fuelPerTile": [{ "commodity": "charcoal", "qty": 1 }],
       "theftRisk": 0, "waterCapable": true,
-      "notes": "Ignores terrain entirely - there is no ground up there - but it is the only mode weather can stop dead, and the only one with nowhere to tie up. It must end each journey at a settlement or lose 1 hull to the mooring. Cargo aboard an airship cannot be robbed on the road; it can be dropped." }
+      "notes": "Ignores terrain entirely - there is no ground up there - but it is the only mode weather can stop dead, and the only one with nowhere to tie up. It must end each journey at a settlement or lose 1 hull to the mooring. Cargo aboard an airship cannot be robbed on the road; it can be dropped." },
+
+    { "id": "fishing-boat", "name": "Fishing Boat", "look": "smack", "tier": 1,
+      "summary": "A small open boat with a mast, a net and a crew of three. It carries little, and it is the only thing afloat that comes home with more than it left with.",
+      "capacity": 3000, "requires": "dock", "buyCost": 45, "effortToLoad": 1,
+      "packaging": [{ "commodity": "barrel", "qty": 2 }],
+      "craft": { "building": "dock", "inputs": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "rope", "qty": 2 }, { "commodity": "cloth", "qty": 1 }], "effortHours": 4 },
+      "upkeep": 1, "theftRisk": 1, "waterCapable": true, "waters": ["river", "lake", "shallow-water", "deep-water"],
+      "notes": "Fishes instead of moving: a fishing boat that spends its day leg on a water hex with its net out rolls on the catch table in sea.json. It goes anywhere there is water, and on the open sea it goes slowly." },
+
+    { "id": "galley", "name": "Galley", "look": "galley", "tier": 2,
+      "summary": "A long, low hull with a mast that comes down and a bank of oars down each side. It goes where its rowers take it, wind or no wind, and it eats like a village.",
+      "capacity": 20000, "requires": "dock", "buyCost": 220, "effortToLoad": 2,
+      "packaging": [{ "commodity": "crate", "qty": 6 }],
+      "craft": { "building": "dock", "inputs": [{ "commodity": "lumber", "qty": 10 }, { "commodity": "rope", "qty": 3 }, { "commodity": "cloth", "qty": 2 }, { "commodity": "ironware", "qty": 2 }], "effortHours": 10 },
+      "upkeep": 4, "theftRisk": 2, "waterCapable": true, "waters": ["river", "lake", "shallow-water", "deep-water"],
+      "notes": "Rowed, not sailed: a gale that halves a ship's pace does not halve a galley's (events.json, Gale). Light enough to go up a river and shallow enough to hug a coast, and slower than a ship out of sight of land." },
+
+    { "id": "submarine", "name": "Submarine", "look": "submarine", "tier": 4,
+      "summary": "A sealed brass hull that can go under the sea and come up again. Nothing on the surface can see it, rob it or sink it in a storm - and down there it is on its own.",
+      "capacity": 4000, "requires": "harbour", "buyCost": 640, "effortToLoad": 3,
+      "packaging": [{ "commodity": "crate", "qty": 4 }],
+      "craft": { "building": "harbour", "inputs": [{ "commodity": "steel", "qty": 6 }, { "commodity": "copper", "qty": 3 }, { "commodity": "glass", "qty": 2 }, { "commodity": "ironware", "qty": 4 }, { "commodity": "rope", "qty": 2 }], "effortHours": 22 },
+      "upkeep": 5, "fuelPerTile": [{ "commodity": "coal", "qty": 1 }],
+      "theftRisk": 0, "waterCapable": true, "waters": ["shallow-water", "deep-water"],
+      "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends." }
+
   ],
   "routes": {
     "$comment": "A route is a chain of tiles between two towns. Cargo moves along it on its mode's pace, spending what each hex costs that mode (travel.json).",

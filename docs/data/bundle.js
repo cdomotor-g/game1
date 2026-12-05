@@ -96,6 +96,13 @@ window.GAME_DATA = {
         "summary": "Pace and what a hex costs it, by mode and terrain code; night, light, wind and cave rules."
       },
       {
+        "key": "sea",
+        "file": "sea.json",
+        "collection": "layers",
+        "idField": "id",
+        "summary": "Working the sea and what lies under it: the sea floor as a second layer of every sea hex, the shelf a diver reaches and the deep only a submarine does; diving and surfacing; and the catch a fishing boat takes by ground."
+      },
+      {
         "key": "discovery",
         "file": "discovery.json",
         "collection": "tables",
@@ -606,6 +613,36 @@ window.GAME_DATA = {
         {
           "from": "transport",
           "path": "modes[].upgrade.commodity",
+          "to": "commodities"
+        },
+        {
+          "from": "sea",
+          "path": "layers[].under",
+          "to": "terrain"
+        },
+        {
+          "from": "sea",
+          "path": "layers[].table",
+          "to": "discovery"
+        },
+        {
+          "from": "sea",
+          "path": "dive.modes[]",
+          "to": "transport"
+        },
+        {
+          "from": "sea",
+          "path": "catch.modes[]",
+          "to": "transport"
+        },
+        {
+          "from": "sea",
+          "path": "diver.gear",
+          "to": "modifications"
+        },
+        {
+          "from": "sea",
+          "path": "catch.fish",
           "to": "commodities"
         },
         {
@@ -11269,6 +11306,157 @@ window.GAME_DATA = {
         "theftRisk": 0,
         "waterCapable": true,
         "notes": "Ignores terrain entirely - there is no ground up there - but it is the only mode weather can stop dead, and the only one with nowhere to tie up. It must end each journey at a settlement or lose 1 hull to the mooring. Cargo aboard an airship cannot be robbed on the road; it can be dropped."
+      },
+      {
+        "id": "fishing-boat",
+        "name": "Fishing Boat",
+        "look": "smack",
+        "tier": 1,
+        "summary": "A small open boat with a mast, a net and a crew of three. It carries little, and it is the only thing afloat that comes home with more than it left with.",
+        "capacity": 3000,
+        "requires": "dock",
+        "buyCost": 45,
+        "effortToLoad": 1,
+        "packaging": [
+          {
+            "commodity": "barrel",
+            "qty": 2
+          }
+        ],
+        "craft": {
+          "building": "dock",
+          "inputs": [
+            {
+              "commodity": "lumber",
+              "qty": 3
+            },
+            {
+              "commodity": "rope",
+              "qty": 2
+            },
+            {
+              "commodity": "cloth",
+              "qty": 1
+            }
+          ],
+          "effortHours": 4
+        },
+        "upkeep": 1,
+        "theftRisk": 1,
+        "waterCapable": true,
+        "waters": [
+          "river",
+          "lake",
+          "shallow-water",
+          "deep-water"
+        ],
+        "notes": "Fishes instead of moving: a fishing boat that spends its day leg on a water hex with its net out rolls on the catch table in sea.json. It goes anywhere there is water, and on the open sea it goes slowly."
+      },
+      {
+        "id": "galley",
+        "name": "Galley",
+        "look": "galley",
+        "tier": 2,
+        "summary": "A long, low hull with a mast that comes down and a bank of oars down each side. It goes where its rowers take it, wind or no wind, and it eats like a village.",
+        "capacity": 20000,
+        "requires": "dock",
+        "buyCost": 220,
+        "effortToLoad": 2,
+        "packaging": [
+          {
+            "commodity": "crate",
+            "qty": 6
+          }
+        ],
+        "craft": {
+          "building": "dock",
+          "inputs": [
+            {
+              "commodity": "lumber",
+              "qty": 10
+            },
+            {
+              "commodity": "rope",
+              "qty": 3
+            },
+            {
+              "commodity": "cloth",
+              "qty": 2
+            },
+            {
+              "commodity": "ironware",
+              "qty": 2
+            }
+          ],
+          "effortHours": 10
+        },
+        "upkeep": 4,
+        "theftRisk": 2,
+        "waterCapable": true,
+        "waters": [
+          "river",
+          "lake",
+          "shallow-water",
+          "deep-water"
+        ],
+        "notes": "Rowed, not sailed: a gale that halves a ship's pace does not halve a galley's (events.json, Gale). Light enough to go up a river and shallow enough to hug a coast, and slower than a ship out of sight of land."
+      },
+      {
+        "id": "submarine",
+        "name": "Submarine",
+        "look": "submarine",
+        "tier": 4,
+        "summary": "A sealed brass hull that can go under the sea and come up again. Nothing on the surface can see it, rob it or sink it in a storm - and down there it is on its own.",
+        "capacity": 4000,
+        "requires": "harbour",
+        "buyCost": 640,
+        "effortToLoad": 3,
+        "packaging": [
+          {
+            "commodity": "crate",
+            "qty": 4
+          }
+        ],
+        "craft": {
+          "building": "harbour",
+          "inputs": [
+            {
+              "commodity": "steel",
+              "qty": 6
+            },
+            {
+              "commodity": "copper",
+              "qty": 3
+            },
+            {
+              "commodity": "glass",
+              "qty": 2
+            },
+            {
+              "commodity": "ironware",
+              "qty": 4
+            },
+            {
+              "commodity": "rope",
+              "qty": 2
+            }
+          ],
+          "effortHours": 22
+        },
+        "upkeep": 5,
+        "fuelPerTile": [
+          {
+            "commodity": "coal",
+            "qty": 1
+          }
+        ],
+        "theftRisk": 0,
+        "waterCapable": true,
+        "waters": [
+          "shallow-water",
+          "deep-water"
+        ],
+        "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends."
       }
     ],
     "routes": {
@@ -11945,10 +12133,12 @@ window.GAME_DATA = {
             "op": "block",
             "modes": [
               "ship",
-              "barge"
+              "barge",
+              "galley",
+              "fishing-boat"
             ],
             "rounds": 1,
-            "text": "No ship or barge moves for one round."
+            "text": "No boat on the surface moves for one round."
           },
           {
             "type": "cargo",
@@ -11956,9 +12146,10 @@ window.GAME_DATA = {
             "value": 0.5,
             "unit": "fraction",
             "modes": [
-              "ship"
+              "ship",
+              "galley"
             ],
-            "text": "Every ship at sea loses half the cargo tokens aboard it."
+            "text": "Every ship and galley at sea loses half the cargo tokens aboard it."
           }
         ],
         "mitigations": [
@@ -12181,7 +12372,9 @@ window.GAME_DATA = {
             "unit": "fraction",
             "modes": [
               "ship",
-              "barge"
+              "barge",
+              "galley",
+              "fishing-boat"
             ],
             "target": "all-players",
             "text": "Every player loses half the cargo tokens they have afloat, highest value first."
@@ -12920,7 +13113,9 @@ window.GAME_DATA = {
             "unit": "tokens",
             "modes": [
               "ship",
-              "barge"
+              "barge",
+              "galley",
+              "fishing-boat"
             ],
             "text": "Every player with cargo at sea loses one cargo token - highest value first."
           },
@@ -13062,10 +13257,11 @@ window.GAME_DATA = {
             "value": 0.5,
             "modes": [
               "ship",
-              "barge"
+              "barge",
+              "fishing-boat"
             ],
             "rounds": 1,
-            "text": "Ships and barges move half as far for one round."
+            "text": "Ships, barges and fishing boats move half as far for one round. A galley rows on."
           },
           {
             "type": "building",
@@ -15245,6 +15441,63 @@ window.GAME_DATA = {
           "note": "One cost for every ground, because there is no ground up there. What an airship pays instead is the wind: see wind, below."
         },
         {
+          "id": "fishing-boat",
+          "name": "Fishing Boat",
+          "pace": 4,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": 1,
+            "L": 1,
+            "S": 1,
+            "O": 2
+          },
+          "note": "Anywhere there is water, and the open sea at half pace: a boat this size keeps the land in sight when it can."
+        },
+        {
+          "id": "galley",
+          "name": "Galley",
+          "pace": 5,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": 2,
+            "L": 1,
+            "S": 1,
+            "O": 2
+          },
+          "note": "The reverse of a ship: cheap along a coast, dear out of sight of land, and able to row up a river against the current."
+        },
+        {
+          "id": "submarine",
+          "name": "Submarine",
+          "pace": 4,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": null,
+            "L": null,
+            "S": 2,
+            "O": 1
+          },
+          "note": "The same cost on the surface and under it. Deep water is its road; on the shelf it creeps, sounding the bottom. Diving and surfacing are in sea.json."
+        },
+        {
           "id": "train",
           "name": "Train",
           "pace": 6,
@@ -15331,6 +15584,94 @@ window.GAME_DATA = {
       "why": "Caves are where the earth and fire monsters keep what they have taken, and where more than one campaign stage leads."
     }
   },
+  "sea": {
+    "$comment": "Working the sea, and what lies under it. The surface is the map as it always was: shallow water (S) and deep water (O), sailed on travel.json's costs, rolled for on discovery.json's water tables. Under every sea hex is the sea floor - one more layer of the same hex, never a second map - and it has two parts: the SHELF under shallow water, which a diver can reach from a boat, and the DEEP under deep water, which only a submarine reaches. A thing below rolls on its layer's table in discovery.json instead of the water's. Nothing here moves a figure: a submarine pays the same hexCost above and below. Nothing on a board remembers which layer a submarine is in - its token lies on its side while it is below, the way a wrecked one lies face down.",
+    "version": "0.1.0",
+    "layers": [
+      {
+        "id": "surface",
+        "name": "The surface",
+        "under": null,
+        "table": null,
+        "reach": "any boat",
+        "summary": "The sea as every ship knows it. Rolls on the water's own discovery table."
+      },
+      {
+        "id": "shelf",
+        "name": "The shelf",
+        "under": "shallow-water",
+        "table": "sea-shelf",
+        "reach": "a submarine, or a diver from a boat",
+        "summary": "Sand, weed and rock in green light, close enough to the surface for a diver on a line. Wrecks, oyster beds, shoals and the towns the sea has taken."
+      },
+      {
+        "id": "deep",
+        "name": "The deep",
+        "under": "deep-water",
+        "table": "sea-deep",
+        "reach": "a submarine only",
+        "summary": "Dark and cold and very quiet. Fewer finds, worse company, and the oldest wrecks."
+      }
+    ],
+    "dive": {
+      "modes": [
+        "submarine"
+      ],
+      "when": "At the start of a day leg, and only then, a submarine on a sea hex may dive or surface. Lay its token on its side while it is below.",
+      "below": "Below, it moves on its own pace and the same costs as on the surface. Where its leg ends it rolls on the table of the layer it is in - the shelf under shallow water, the deep under deep water - and not on the water's.",
+      "untouched": "While it is below, no Storms at Sea, Gale, Piracy or Black Sails card touches it, and no pirate on a discovery roll finds it. A fight below is with what lives there.",
+      "surface": "It must surface before the round ends: at the end of the Actions phase a submarine still below comes up where it lies, and every figure aboard loses 1 strength for the air."
+    },
+    "diver": {
+      "gear": "diving-bell",
+      "rule": "A boat fitted with a diving bell, ending its day leg on shallow water, may send one figure down. The diver makes one draw on the shelf table, after the boat's own discovery roll. A monster the diver meets is fought by the diver alone; a find is hauled up into the boat's hold."
+    },
+    "catch": {
+      "modes": [
+        "fishing-boat"
+      ],
+      "die": "d6",
+      "rule": "A fishing boat may spend its day leg fishing instead of moving: it stays on its water hex, rolls a d6, and takes the fish its ground gives for that face into the hold. It still rolls for discovery where it lies.",
+      "fish": "fish",
+      "$byGroundNote": "Crates of fish for each face of the d6, 1 to 6, by the terrain code of the hex fished. Rivers and lakes are steady and small; the shelf is where the fish are; the open sea is feast or famine.",
+      "byGround": {
+        "R": [
+          0,
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "L": [
+          0,
+          1,
+          2,
+          2,
+          3,
+          3
+        ],
+        "S": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "O": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "shoal": 2,
+      "$shoalNote": "Fish more on a hex with a shoal tile on it (discovery.json shoal). The tile comes off when a catch roll there comes up 1."
+    }
+  },
   "discovery": {
     "$comment": "Discovery rolls: what the land does back. When a figure, party or vehicle ENDS a movement leg, roll a d20 once on the table for the hex it stopped in - one roll per leg, never one per hex crossed. Tables are keyed by terrain (the letter codes in terrain.json); a road or rail on the hex overrides its terrain table. Bands are deliberately skewed: roads grow merchants and bandits, deserts and mountains grow monsters, and commodity traces are rare everywhere because discovery is what you find when you are NOT looking - surveying and foraging are jobs, with their own recipes.",
     "version": "0.1.0",
@@ -15395,6 +15736,26 @@ window.GAME_DATA = {
         "id": "hoard",
         "name": "Hoard",
         "summary": "Something laired here once, and left in a hurry. Gain 20 coin and one item card dealt from the item deck."
+      },
+      {
+        "id": "wreck",
+        "name": "Wreck",
+        "summary": "A ship that did not come home, lying on its side in the silt. Gain 4 units of a random commodity - roll on the commodity reference, rerolling livestock - and on a d6 of 6 one item card dealt from the item deck as well."
+      },
+      {
+        "id": "pearl-bed",
+        "name": "Pearl Bed",
+        "summary": "Oyster beds on the rocks, and a few of them worth opening. Gain 1 gems."
+      },
+      {
+        "id": "shoal",
+        "name": "Shoal",
+        "summary": "Fish so thick the water darkens with them. Place a shoal tile on the hex: a fishing boat that fishes here takes 2 more fish while the tile lies there, and the tile comes off when a catch roll on the hex comes up 1."
+      },
+      {
+        "id": "drowned-ruin",
+        "name": "Drowned Ruin",
+        "summary": "A town the sea took long ago, roofs and streets under the silt. Place a ruin tile on the hex. A diver or a submarine below may search it, now or on any later visit: searching resolves one draw on the cave table."
       }
     ],
     "tables": [
@@ -15945,6 +16306,92 @@ window.GAME_DATA = {
           "fire": 2,
           "air": 0,
           "water": 1
+        }
+      },
+      {
+        "id": "sea-shelf",
+        "name": "On the Shelf",
+        "terrain": null,
+        "overlay": "shelf",
+        "$comment": "The sea floor under shallow water. Rolled instead of the shallow-water table by a submarine that ends a leg below, and by a diver sent down from a boat - see sea.json.",
+        "entries": [
+          {
+            "roll": "1-2",
+            "result": "hazard"
+          },
+          {
+            "roll": "3-8",
+            "result": "nothing"
+          },
+          {
+            "roll": "9-10",
+            "result": "shoal"
+          },
+          {
+            "roll": "11-12",
+            "result": "pearl-bed"
+          },
+          {
+            "roll": "13-14",
+            "result": "wreck"
+          },
+          {
+            "roll": "15-17",
+            "result": "monster"
+          },
+          {
+            "roll": "18-19",
+            "result": "drowned-ruin"
+          },
+          {
+            "roll": "20",
+            "result": "quest-omen"
+          }
+        ],
+        "elementWeights": {
+          "water": 4,
+          "earth": 1,
+          "air": 0,
+          "fire": 0
+        }
+      },
+      {
+        "id": "sea-deep",
+        "name": "In the Deep",
+        "terrain": null,
+        "overlay": "deep",
+        "$comment": "The sea floor under deep water, where only a submarine goes. Rolled instead of the deep-water table by a submarine that ends a leg below - see sea.json.",
+        "entries": [
+          {
+            "roll": "1-3",
+            "result": "hazard"
+          },
+          {
+            "roll": "4-10",
+            "result": "nothing"
+          },
+          {
+            "roll": "11-13",
+            "result": "wreck"
+          },
+          {
+            "roll": "14-18",
+            "result": "monster"
+          },
+          {
+            "roll": "19",
+            "result": "drowned-ruin"
+          },
+          {
+            "roll": "20",
+            "result": "quest-omen"
+          }
+        ],
+        "elementWeights": {
+          "water": 4,
+          "earth": 1,
+          "fire": 1,
+          "air": 0
         }
       }
     ],
@@ -16862,11 +17309,40 @@ window.GAME_DATA = {
         },
         "special": "The song. Any figure within a hex that can hear them goes to them and is lost. Wax in the ears - 1 honey, spent - or being bound to a mast by another figure is the only proof. A party that passes deaf has beaten them; nobody has ever fought them.",
         "story": "Two of them, in a meadow of flowers heaped with the bones and the shrivelled skin of the men who listened. They do not chase and they do not fly. They sing that they know everything that ever happened on the wide earth, and they sing it to you by name. Odysseus is the only man who heard it and lived, tied to the mast and begging to be untied."
+      },
+      {
+        "id": "great-squid",
+        "start": {
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "MON-20",
+        "name": "The Great Squid",
+        "element": "water",
+        "strength": 4,
+        "armour": 1,
+        "pace": 5,
+        "health": 9,
+        "manaYield": 2,
+        "terrains": [
+          "deep-water"
+        ],
+        "options": {
+          "enslave": false,
+          "befriend": false,
+          "domesticate": false
+        },
+        "special": "Ten arms and no interest in a fight it is losing: after any exchange it loses, roll a d6, and on 4 or more it is gone in a cloud of ink and the battle ends with no spoils.",
+        "story": "Longer than a galley from fin to the tips of its two long arms, with an eye the size of a dinner plate that has never seen the sun. Whalers find its beaks in the bellies of sperm whales and the round scars of its suckers on their hides. Divers who have seen it alive mostly say so once and then stop talking about it."
       }
     ]
   },
   "vehicles": {
-    "$comment": "The vehicle deck: named, individual vehicles as cards - seventeen now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
+    "$comment": "The vehicle deck: named, individual vehicles as cards - twenty-three now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
     "version": "0.1.0",
     "cardIdScheme": {
       "$comment": "Every card in every deck carries a code: a deck prefix, a dash, a two-digit sequence. VEH vehicles, MON monsters, CHR characters, QST quests, TAL talismans, EVT events, ITM items, SPL spells. A revision suffix (VEH-03 v2) marks a reprinted card; unrevised cards carry no suffix. The numbering is this repository's own - anyone forking the game is free to renumber, which is why the code is data, not identity: the id field is the identity.",
@@ -17224,6 +17700,126 @@ window.GAME_DATA = {
         "hull": 7,
         "quirk": "Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it.",
         "story": "Havik Coalbrand drew the rig on the back of a timetable: fix the top spar, hinge the bottom one, and let eight strong people row the air. It looks absurd, it sounds like a mill, and it is the only airship in the Reach that has ever kept an appointment in a headwind."
+      },
+      {
+        "id": "concordia",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 5,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-18",
+        "name": "The Concordia",
+        "mode": "galley",
+        "cargoCapacity": 12000,
+        "hull": 10,
+        "quirk": "A Roman five with a bronze beak: +2 combat dice in any battle at sea she starts. Her rowers eat 2 grain more every round she is away from home.",
+        "story": "Three banks of oars a side and the eye of a god painted on her bow. She was built in sixty days against a deadline, and her rowers still sing the shipwright's name, not kindly. Where she goes the sea lanes are quiet, which is the whole point of her."
+      },
+      {
+        "id": "lupa",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 6,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-19",
+        "name": "The Lupa",
+        "mode": "galley",
+        "cargoCapacity": 6000,
+        "hull": 6,
+        "quirk": "A liburnian, light and low: a river hex costs her 1, and she may beach on any waterside hex to unload, harbour or none.",
+        "story": "Two banks of oars, one mast, and a hull you could carry up a beach with forty people and some swearing. The Illyrian pirates built them first; the navy copied them, then hanged the pirates. She still has a pirate's habits, and a pirate's turn of speed."
+      },
+      {
+        "id": "old-tunny",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 4,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-20",
+        "name": "Old Tunny",
+        "mode": "fishing-boat",
+        "cargoCapacity": 2500,
+        "hull": 4,
+        "quirk": "Built for the tunny runs: fishing on deep water she takes 2 more fish on any roll of 4 or more.",
+        "story": "A broad open boat with a lateen yard, a painted eye on each bow and a smell nobody aboard notices any more. Her crew wait all spring for the tunny to come through the strait, and then do not sleep for a fortnight."
+      },
+      {
+        "id": "herring-lass",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 5,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-21",
+        "name": "The Herring Lass",
+        "mode": "fishing-boat",
+        "cargoCapacity": 3000,
+        "hull": 5,
+        "quirk": "Drift-netter: she may fish and still move 1 hex in the same leg, the net streaming out behind her.",
+        "story": "A tarred northern lugger, two masts and a mile of net laid out at dusk and hauled at dawn. Her skipper reads the water by the gulls and the colour of it, and has not been wrong about herring in eleven years, which he will tell you."
+      },
+      {
+        "id": "drebbels-folly",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 3,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-22",
+        "name": "Drebbel's Folly",
+        "mode": "submarine",
+        "cargoCapacity": 1200,
+        "hull": 5,
+        "quirk": "Rowed under the water through greased leather sleeves: she burns no coal, and may dive on a river or a lake as well as the sea.",
+        "story": "A rowing boat roofed over with greased hides, twelve oarsmen in the dark and an inventor with a jar of something he swears freshens the air. She went under the river at the capital and came up three hours later, which was more than anyone had bet on."
+      },
+      {
+        "id": "lantern-fish",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 5,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-23",
+        "name": "The Lantern Fish",
+        "mode": "submarine",
+        "cargoCapacity": 4000,
+        "hull": 9,
+        "quirk": "Brass, steam and a row of thick glass ports. Below, her lamps keep the curious away: roll on the sea floor's tables with the monster band shrunk by 2.",
+        "story": "Riveted brass the length of a barge, a boiler banked down to a glow whenever she dives, and a captain who keeps a logbook of everything that has looked in through the glass. Nobody else has seen most of it. Nobody else has been down there to look."
       }
     ]
   },
@@ -19754,7 +20350,8 @@ window.GAME_DATA = {
         "name": "Iron Ram",
         "class": "hull",
         "fits": [
-          "ship"
+          "ship",
+          "galley"
         ],
         "madeAt": "harbour",
         "specialist": "smith",
@@ -19941,6 +20538,42 @@ window.GAME_DATA = {
         "massKg": 0,
         "effect": "The firebox burns without fuel: the vehicle pays no fuel per leg, ever. It also never runs cold - the vehicle may take a night leg with no light, because the glare from the grate is light enough.",
         "story": "A cast grate with something bound under it that was never quite alive and is now definitely not dead. Firemen on a grated engine have nothing to do but watch it, and they mostly do not."
+      },
+      {
+        "id": "diving-bell",
+        "cardCode": "MOD-12",
+        "name": "Diving Bell",
+        "class": "hull",
+        "fits": [
+          "fishing-boat",
+          "galley",
+          "ship",
+          "barge"
+        ],
+        "madeAt": "glassworks",
+        "inputs": [
+          {
+            "commodity": "copper",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 1
+          },
+          {
+            "commodity": "rope",
+            "qty": 3
+          },
+          {
+            "commodity": "leather",
+            "qty": 1
+          }
+        ],
+        "effortHours": 6,
+        "baseValue": 150,
+        "massKg": 700,
+        "effect": "Sends one figure down to the sea floor: ending a day leg on shallow water, the boat may lower the bell and the figure in it makes one draw on the shelf table, after the boat's own discovery roll. It cannot reach the deep - the line is not long enough, and nothing else would be.",
+        "story": "A copper bell as tall as a man, a thick glass port in its crown, a leather hose to the pump on deck and a bench inside for one. Whoever goes down sits in the trapped air with the sea at their knees and a lead-weighted rake, and comes up blue-lipped and talking too fast."
       }
     ]
   },
@@ -22412,12 +23045,34 @@ window.GAME_DATA = {
             "colour": "#D8CDB0",
             "load": "#6E5236",
             "altitudeM": 22
+          },
+          "smack": {
+            "shape": "hull",
+            "lengthM": 6,
+            "colour": "#6A4E34",
+            "sail": "#B8945E",
+            "net": "#4A5A52"
+          },
+          "galley": {
+            "shape": "hull",
+            "lengthM": 16,
+            "colour": "#5A3E2A",
+            "sail": "#D9C9A6",
+            "oars": 12,
+            "ram": "#8A6A3A"
+          },
+          "submarine": {
+            "shape": "submarine",
+            "lengthM": 10,
+            "colour": "#8A6A3A",
+            "port": "#C9D6CF",
+            "awashM": 0.25
           }
         },
         "escortGapM": 1.6,
         "otherSideM": 0.75,
         "moorRing": 1.15,
-        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns."
+        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns."
       },
       "aloft": {
         "heightR": 1.35,
@@ -32285,6 +32940,44 @@ window.GAME_DATA = {
       "debris": "debris",
       "debrisPerSecond": 4
     },
+    "$vesselsNote": "The boats in view, each heard where it lies in its own voice: one entry for every look of components.json townLife.traffic.looks that sits on the water, keyed by that look, its voice or null for silence. A moored boat is heard half as often as one under way. A ship and a barge are silent here because a harbour's rigging bed already carries them.",
+    "vessels": [
+      {
+        "look": "ship",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "look": "barge",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "look": "galley",
+        "voice": "oars",
+        "everyS": [
+          6,
+          12
+        ]
+      },
+      {
+        "look": "smack",
+        "voice": "net",
+        "everyS": [
+          14,
+          30
+        ]
+      },
+      {
+        "look": "submarine",
+        "voice": "vent",
+        "everyS": [
+          25,
+          60
+        ],
+        "gain": 0.8
+      }
+    ],
     "$findsNote": "What a discovery roll left on the road is heard where it stands (docs/js/unknownground.js), and only on ground your own hero has walked. One entry for every kind a hero can leave (docs/js/hero.js: a lair, a trace, a cave mouth, and a cave once spent), its voice or null for silence. A lair is its monster growling, lower than a bear; a cave and a trace are silent until a voice is made for them (a cave's breath of wind wants one of its own, not a wolf's howl slowed down).",
     "finds": [
       {
@@ -32606,6 +33299,24 @@ window.GAME_DATA = {
         "name": "Rigging",
         "channel": "places",
         "summary": "Hulls and ropes creaking at their moorings."
+      },
+      {
+        "id": "oars",
+        "name": "Oars",
+        "channel": "places",
+        "summary": "A galley under way: the stroke drum, then every blade in the water together and the looms knocking their pins."
+      },
+      {
+        "id": "net",
+        "name": "Net hauled",
+        "channel": "places",
+        "summary": "A fishing boat hauling: wet rope over the gunwale, the drip, and the catch slapping on the boards."
+      },
+      {
+        "id": "vent",
+        "name": "Tanks blown",
+        "channel": "places",
+        "summary": "A submarine blowing or venting its tanks: a long roar of air through water, bubbling away, and the hull groaning under it."
       },
       {
         "id": "crowd",
@@ -34678,6 +35389,11 @@ window.GAME_DATA = {
       {
         "id": "deposits",
         "name": "Deposit",
+        "wash": "verdigris"
+      },
+      {
+        "id": "sea",
+        "name": "Sea layer",
         "wash": "verdigris"
       },
       {

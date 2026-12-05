@@ -1423,10 +1423,13 @@
         "barge":   { "shape": "hull",    "lengthM": 7,   "colour": "#6E5236", "sail": null },
         "ship":    { "shape": "hull",    "lengthM": 11,  "colour": "#5E4630", "sail": "#E6DCC4" },
         "train":   { "shape": "cart",    "lengthM": 4,   "wheels": 4, "count": 4, "colour": "#3A3A3A", "load": "#8E8A80" },
-        "airship": { "shape": "airship", "lengthM": 12,  "colour": "#D8CDB0", "load": "#6E5236", "altitudeM": 22 }
+        "airship": { "shape": "airship", "lengthM": 12,  "colour": "#D8CDB0", "load": "#6E5236", "altitudeM": 22 },
+        "smack":   { "shape": "hull",    "lengthM": 6,   "colour": "#6A4E34", "sail": "#B8945E", "net": "#4A5A52" },
+        "galley":  { "shape": "hull",    "lengthM": 16,  "colour": "#5A3E2A", "sail": "#D9C9A6", "oars": 12, "ram": "#8A6A3A" },
+        "submarine": { "shape": "submarine", "lengthM": 10, "colour": "#8A6A3A", "port": "#C9D6CF", "awashM": 0.25 }
       },
       "escortGapM": 1.6, "otherSideM": 0.75, "moorRing": 1.15,
-      "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns."
+      "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns."
     },
     "aloft": {
       "heightR": 1.35, "pitchDeg": -62, "seconds": 1.1, "panSpeed": 3, "fogScale": 2.2, "key": "v",

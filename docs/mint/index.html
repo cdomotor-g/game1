@@ -486,8 +486,8 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <h1 id="the-mint-queue">The mint queue</h1>
 <p>Every subject the mint has declared that is not a finished artefact yet, and whose turn it is. The mint is a multi-tool: one <strong>line</strong> per kind of thing that goes designer → artist → build, declared in <a href="../../data/mint.json"><code>../../../data/mint.json</code></a>, and every line runs the same four steps. Who owns each one, and the handover that carries it, are in <a href="#s-mint"><code>../../MINT.md</code></a>; how to set the two agents up is in <a href="#s-setup"><code>../../MINT-SETUP.md</code></a>.</p>
 <p>Nothing here is tracked by hand. A subject's step is worked out from what is in the repository — the brief, the plate, the entry that ties the two to the data — so this file cannot disagree with the truth, only be out of date, and <code>--check</code> catches that in CI.</p>
-<p><strong>cards 208/264 · maps 1/1 · building tiles 44/56</strong></p>
-<blockquote><p><strong>Note.</strong> cards: 46 of 264 plates are GENERATED, not commissioned - Ports, drawn by <code>node tools/draw-port.mjs</code> from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.</p></blockquote>
+<p><strong>cards 208/272 · maps 1/1 · building tiles 44/56</strong></p>
+<blockquote><p><strong>Note.</strong> cards: 46 of 272 plates are GENERATED, not commissioned - Ports, drawn by <code>node tools/draw-port.mjs</code> from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is <code>CHR-12</code> at 1488 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 66 of 66 are under the 1299 px this line would want for print — smallest is <code>TAL-01</code> at 1254 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is <code>korvane-reach</code> at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.</p></blockquote>
@@ -497,14 +497,22 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <blockquote><p><strong>Note.</strong> buildingtiles: 1 landed plate is drawn on a page the brief did not ask for — <code>tile-timber-house</code> asks for A4 landscape, 3:2 and is 1054x1492, an A4 portrait page. The card or tile window still cuts to the shape the brief names, so what the wrong page added is thrown away. Redrawing on the right page is the only fix; <code>node tools/aim-preview.mjs</code> shows what is being lost.</p></blockquote>
 <h2 id="cards">Cards</h2>
 <p>One card in one of the adventure decks. Briefs in <a href="../art/prompts/"><code>docs/art/prompts/</code></a>, one file per deck, plates in <code>docs/art/renders/</code>, aimed by <strong>FRAME</strong> in <code>docs/art/framing.json</code>.</p>
-<p><strong>208 of 264 minted.</strong> 0 waiting on a brief, 56 waiting on art, 0 waiting on frame.</p>
+<p><strong>208 of 272 minted.</strong> 0 waiting on a brief, 64 waiting on art, 0 waiting on frame.</p>
 <h3 id="1-write-the-designer">1 · WRITE — the designer</h3>
 <p>Nothing waiting.</p>
-<h3 id="2-draw-the-artist-56-cards">2 · DRAW — the artist — 56 cards</h3>
-<p>The brief is written and there is no plate. Generate it at <strong>the deck’s declared format</strong>, at least 866 px on the long side (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi), 1299 px if it can be had, check it against the acceptance checklist in <a href="../art/07-ai-agent-brief.md"><code>../07-ai-agent-brief.md</code></a>, and commit <code>docs/art/renders/&lt;plate&gt;.png</code>.</p>
+<h3 id="2-draw-the-artist-64-cards">2 · DRAW — the artist — 64 cards</h3>
+<p>The brief is written and there is no plate. Generate it at <strong>the deck’s declared format</strong>, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in <a href="../art/07-ai-agent-brief.md"><code>../07-ai-agent-brief.md</code></a>, and commit <code>docs/art/renders/&lt;plate&gt;.png</code>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Card</th><th>Deck</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
-<tbody><tr><td><code>EVT-39</code></td><td>Letter of Marque</td><td>Events</td><td><code>event-letter-of-marque</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tbody><tr><td><code>VEH-18</code></td><td>The Concordia</td><td>Vehicles</td><td><code>vehicle-veh-18</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>VEH-19</code></td><td>The Lupa</td><td>Vehicles</td><td><code>vehicle-veh-19</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>VEH-20</code></td><td>Old Tunny</td><td>Vehicles</td><td><code>vehicle-veh-20</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>VEH-21</code></td><td>The Herring Lass</td><td>Vehicles</td><td><code>vehicle-veh-21</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>VEH-22</code></td><td>Drebbel's Folly</td><td>Vehicles</td><td><code>vehicle-veh-22</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>VEH-23</code></td><td>The Lantern Fish</td><td>Vehicles</td><td><code>vehicle-veh-23</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>MON-20</code></td><td>The Great Squid</td><td>Monsters</td><td><code>monster-great-squid</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>MOD-12</code></td><td>Diving Bell</td><td>Modifications</td><td><code>modification-diving-bell</code></td><td>✓</td><td>·</td><td>·</td></tr>
+<tr><td><code>EVT-39</code></td><td>Letter of Marque</td><td>Events</td><td><code>event-letter-of-marque</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>EVT-40</code></td><td>Press Gang</td><td>Events</td><td><code>event-press-gang</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>EVT-41</code></td><td>The Dragon's Tithe</td><td>Events</td><td><code>event-dragons-tithe</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>EVT-42</code></td><td>The Aerial Post</td><td>Events</td><td><code>event-aerial-post</code></td><td>✓</td><td>·</td><td>·</td></tr>

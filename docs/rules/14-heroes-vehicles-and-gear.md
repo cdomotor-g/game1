@@ -70,7 +70,7 @@ A vehicle card is a specific machine — a named engine, a ship with a history, 
 
 {{fig:card:VEH-04|margin|Gullwing's card: H the hull, P its pace, CG the kilograms its hold carries, and a quirk}}
 
-A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a barge at a dock, a ship at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
+A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a barge, a fishing boat or a galley at a dock, a ship or a submarine at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
 
 > **Open.** How a particular vehicle card is dealt when one is built or bought is not settled. Until it is, draw from the vehicle deck until a card of the right mode turns up, and shuffle the rest back.
 

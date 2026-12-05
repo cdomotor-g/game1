@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/264 · maps 1/1 · building tiles 44/56**
+**cards 208/272 · maps 1/1 · building tiles 44/56**
 
-> **Note.** cards: 46 of 264 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 272 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -38,18 +38,26 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**208 of 264 minted.** 0 waiting on a brief, 56 waiting on art, 0 waiting on frame.
+**208 of 272 minted.** 0 waiting on a brief, 64 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 56 cards
+### 2 · DRAW — the artist — 64 cards
 
-The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi), 1299 px if it can be had, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
+The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
 | Code | Card | Deck | Plate | brief | plate | frame |
 | --- | --- | --- | --- | :-: | :-: | :-: |
+| `VEH-18` | The Concordia | Vehicles | `vehicle-veh-18` | ✓ | · | · |
+| `VEH-19` | The Lupa | Vehicles | `vehicle-veh-19` | ✓ | · | · |
+| `VEH-20` | Old Tunny | Vehicles | `vehicle-veh-20` | ✓ | · | · |
+| `VEH-21` | The Herring Lass | Vehicles | `vehicle-veh-21` | ✓ | · | · |
+| `VEH-22` | Drebbel's Folly | Vehicles | `vehicle-veh-22` | ✓ | · | · |
+| `VEH-23` | The Lantern Fish | Vehicles | `vehicle-veh-23` | ✓ | · | · |
+| `MON-20` | The Great Squid | Monsters | `monster-great-squid` | ✓ | · | · |
+| `MOD-12` | Diving Bell | Modifications | `modification-diving-bell` | ✓ | · | · |
 | `EVT-39` | Letter of Marque | Events | `event-letter-of-marque` | ✓ | · | · |
 | `EVT-40` | Press Gang | Events | `event-press-gang` | ✓ | · | · |
 | `EVT-41` | The Dragon's Tithe | Events | `event-dragons-tithe` | ✓ | · | · |

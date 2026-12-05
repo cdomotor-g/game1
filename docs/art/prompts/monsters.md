@@ -588,3 +588,33 @@ be relied on, whatever else this brief says. (Worked out from this deck's
 card window, 340.5 x 200, on the 1280 x 1920 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
+
+## monster-great-squid — The Great Squid *(water, MON-20)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 portrait. At least **1260 px on the long side** (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi); 1890 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/monster-great-squid.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A giant squid drawn as a naturalist's plate, in the dark water of the deep:
+a long tapering mantle with two broad fins at its tip, one enormous eye the
+size of a plate, eight arms and the two much longer feeding arms trailing
+behind, suckers ringed and drawn true. It is swimming away, mantle first,
+unhurried. For scale, small in the upper part of the page, the brass hull of
+a submarine with its row of lit round ports, which the squid is passing.
+A thin cloud of ink unfurls behind it as hatching. No gore, no ship in its
+arms, nothing staged as an attack. Wash: rust red and ochre on the squid,
+cold slate water, flat.
+
+FRAMING. A4 portrait, whole page drawn edge to edge.
+The creature's head and the scale object inside the middle 39% of the page
+height; the full width survives the crop. Terrain and sky may run to the
+margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 39% of its height - everything that matters
+must sit between 30% and 70% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 340.5 x 200, on the 1280 x 1920 page this deck is drawn at. It
+is not a rule of thumb.)
+```

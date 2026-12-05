@@ -412,3 +412,30 @@ relied on, whatever else this brief says. (Worked out from this deck's card
 window, 340.5 x 331, on the 1792 x 1792 page this deck is drawn at. It is
 not a rule of thumb.)
 ```
+
+## modification-diving-bell — Diving Bell *(hull, MOD-12)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/modification-diving-bell.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A copper diving bell as tall as a man, hung from a timber derrick over the
+side of a fishing boat, just lifted clear of the water and streaming: a
+domed crown with one thick round glass port, a rim weighted with lead, a
+plank bench visible inside the open bottom. A leather air hose runs up from
+the crown to a two-handled pump on deck, worked by two crew. A diver sits on
+the gunwale in a wet shirt, blue-lipped, holding up a basket of oysters.
+Wash: verdigris and ochre copper, rust red leather hose, cold slate water,
+flat.
+
+FRAMING. Square plate, whole page drawn edge to edge. The bell, its glass
+port, the hose and the pump inside the middle 97%.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 97% of its height - everything that matters
+must sit between 1% and 99% down the page. Outside that band nothing can be
+relied on, whatever else this brief says. (Worked out from this deck's card
+window, 340.5 x 331, on the 1792 x 1792 page this deck is drawn at. It is
+not a rule of thumb.)
+```

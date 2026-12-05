@@ -60,8 +60,8 @@
     { "id": "storms", "cardCode": "EVT-04", "name": "Storms at Sea", "category": "weather", "scene": "storm", "scope": "global", "copies": 2,
       "text": "Nothing sails this round, and something already at sea does not arrive.",
       "effects": [
-        { "type": "movement", "op": "block", "modes": ["ship", "barge"], "rounds": 1, "text": "No ship or barge moves for one round." },
-        { "type": "cargo", "op": "loss-fraction", "value": 0.5, "unit": "fraction", "modes": ["ship"], "text": "Every ship at sea loses half the cargo tokens aboard it." }
+        { "type": "movement", "op": "block", "modes": ["ship", "barge", "galley", "fishing-boat"], "rounds": 1, "text": "No boat on the surface moves for one round." },
+        { "type": "cargo", "op": "loss-fraction", "value": 0.5, "unit": "fraction", "modes": ["ship", "galley"], "text": "Every ship and galley at sea loses half the cargo tokens aboard it." }
       ],
       "mitigations": ["Cargo in a harbour tile is safe."] },
     { "id": "flood", "cardCode": "EVT-05", "name": "Flood", "category": "disaster", "scene": "flood", "scope": "local", "copies": 2,
@@ -112,7 +112,7 @@
     { "id": "piracy", "cardCode": "EVT-12", "name": "Piracy", "category": "crime", "scope": "global", "copies": 1,
       "text": "A sail on the horizon, and it is not a friendly one.",
       "effects": [
-        { "type": "cargo", "op": "steal", "value": 0.5, "unit": "fraction", "modes": ["ship", "barge"], "target": "all-players", "text": "Every player loses half the cargo tokens they have afloat, highest value first." }
+        { "type": "cargo", "op": "steal", "value": 0.5, "unit": "fraction", "modes": ["ship", "barge", "galley", "fishing-boat"], "target": "all-players", "text": "Every player loses half the cargo tokens they have afloat, highest value first." }
       ] },
     { "id": "smuggling-ring", "cardCode": "EVT-13", "name": "Smuggling Ring", "category": "crime", "scope": "offer", "copies": 2,
       "text": "Someone offers to move goods without the market's cut - and without any guarantees.",
@@ -282,7 +282,7 @@
     { "id": "black-sails", "cardCode": "EVT-38", "name": "Black Sails on the Horizon", "category": "crime", "scope": "global", "copies": 2,
       "text": "A squadron under no flag anyone will name works the sea lanes for a season.",
       "effects": [
-        { "type": "cargo", "op": "steal", "value": 1.0, "unit": "tokens", "modes": ["ship", "barge"], "text": "Every player with cargo at sea loses one cargo token - highest value first." },
+        { "type": "cargo", "op": "steal", "value": 1.0, "unit": "tokens", "modes": ["ship", "barge", "galley", "fishing-boat"], "text": "Every player with cargo at sea loses one cargo token - highest value first." },
         { "type": "price", "op": "band", "value": 1, "family": "luxury", "text": "Anything that has to come by sea gets dearer." }
       ],
       "mitigations": ["A ship with a Warded Hold or an escort of 2+ soldiers keeps its cargo.", "A player whose shore hex is patrolled by a befriended Reef Serpent is not touched.", "Cargo sitting in a harbour is safe - it just is not moving."] },
@@ -316,7 +316,7 @@
       "text": "It comes off the ice and does not stop until it reaches the sea.",
       "effects": [
         { "type": "movement", "op": "block", "modes": ["airship"], "rounds": 1, "text": "Nothing flies. An airship in the air when this is drawn marks 2 damage and comes down on the nearest land hex." },
-        { "type": "movement", "op": "slow", "value": 0.5, "modes": ["ship", "barge"], "rounds": 1, "text": "Ships and barges move half as far for one round." },
+        { "type": "movement", "op": "slow", "value": 0.5, "modes": ["ship", "barge", "fishing-boat"], "rounds": 1, "text": "Ships, barges and fishing boats move half as far for one round. A galley rows on." },
         { "type": "building", "op": "damage", "value": 1, "target": "all-timber-buildings", "chance": "d6 6", "text": "Roll a d6 for every timber building on the board: on a 6 it takes 1 damage." }
       ],
       "mitigations": ["An airship moored at a settlement takes no damage.", "A ship in harbour is unaffected.", "A sweep-rigged airship marks 1 damage instead of 2 - the crew can at least steer the descent."] },

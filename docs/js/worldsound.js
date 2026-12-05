@@ -442,6 +442,41 @@
       }
       return at - X.t;
     },
+    /* ---- the boats (data/sound.json vessels) */
+    oars(X) {
+      /* a galley under way: the stroke drum, then every blade in together - a swash and the looms knocking the thole pins */
+      let at = X.t; const n = Math.floor(rnd(3, 5)), beat = rnd(1.5, 1.9);
+      for (let i = 0; i < n; i++) {
+        thump(X, at, 110, 55, 0.22, 0.55);
+        const s = X.n(at + 0.18, 0.7), f = X.f('bandpass', 700, 0.8), g = X.g(0);
+        X.curve(f.frequency, at + 0.18, 0.7, [1400, 900, 500, 350]);
+        X.env(g.gain, at + 0.18, 0.08, 0.35, 0.55); X.chain(s, f, g, X.out);
+        for (let k = 0; k < 4; k++) grain(X, at + 0.14 + rnd(0, 0.06), rnd(900, 1400), 6, 0.03, 0.12);
+        at += beat;
+      }
+      return at - X.t;
+    },
+    net(X) {
+      /* a net hauled over the gunwale: wet rope on wood, the drip, and the catch slapping in the bottom boards */
+      let at = X.t; const n = Math.floor(rnd(4, 7));
+      for (let i = 0; i < n; i++) {
+        const d = rnd(0.35, 0.6), s = X.n(at, d), f = X.f('bandpass', rnd(500, 800), 1.2), g = X.g(0);
+        X.env(g.gain, at, 0.05, 0.25, d * 0.8); X.chain(s, f, g, X.out);
+        for (let k = 0, m = Math.floor(rnd(2, 5)); k < m; k++) grain(X, at + rnd(0.1, d), rnd(1800, 3200), 4, 0.03, 0.08);
+        at += d + rnd(0.15, 0.35);
+      }
+      for (let k = 0, m = Math.floor(rnd(3, 7)); k < m; k++) thump(X, at + k * rnd(0.08, 0.2), rnd(220, 320), 140, 0.06, 0.3);
+      return at - X.t + 0.8;
+    },
+    vent(X) {
+      /* a submarine blowing its tanks to surface, or venting them to dive: a long roar of air through water, bubbling out */
+      const t = X.t, d = rnd(2.4, 3.4), s = X.n(t, d), f = X.f('lowpass', 900, 0.9), g = X.g(0);
+      X.curve(f.frequency, t, d, [300, 1100, 800, 500, 260]);
+      X.env(g.gain, t, 0.25, 0.5, d * 0.7, d * 0.2); X.chain(s, f, g, X.out);
+      for (let k = 0, m = Math.floor(rnd(10, 18)); k < m; k++) thump(X, t + d * 0.4 + rnd(0, d * 0.7), rnd(500, 1100), rnd(250, 400), 0.04, 0.12);
+      const hull = X.o('sine', 46, t + 0.3, d), hg = X.g(0); X.env(hg.gain, t + 0.3, 0.6, 0.12, d * 0.6); X.chain(hull, hg, X.out);
+      return d + 0.6;
+    },
     rigging(X) {
       let at = X.t;
       for (let i = 0, n = Math.floor(rnd(2, 4)); i < n; i++) {
@@ -861,6 +896,7 @@
      *   buildings: [{ id, x, z }], herds: [{ x, z, stock: { cattle: n, ... } }],
      *   animals: wild.animals(), weather: the sky's state { rain, fire, ... }, shake,
      *   finds: [{ kind: 'lair' | 'cave' | 'cave-spent' | 'trace', x, z }]  - what a roll left on ground your hero walked
+     *   vessels: [{ key, look, x, z, still }]  - the boats in view, under way or moored (still)
      * }
      */
     function update(dt, sc) {
@@ -894,6 +930,12 @@
         every('gull', [B.gulls[0] / gk, B.gulls[1] / gk], () => play('gull', { ...nearWater(35), gain: 0.9, pitch: rnd(0.9, 1.1) }));
       }
       if (sc.port) every('rigging', B.rigging, () => play('rigging', { ...nearWater(20), gain: 0.9 }));
+      /* the boats in view, each in its own voice where it lies (data/sound.json vessels) */
+      for (const v of sc.vessels || []) {
+        const e = (D.vessels || []).find((x) => x.look === v.look);
+        if (!e || !e.voice || Math.hypot(v.x - view.x, v.z - view.z) > D.hearing.maxM) continue;
+        every(`boat:${v.key}`, v.still ? [e.everyS[0] * 2, e.everyS[1] * 2] : e.everyS, () => play(e.voice, { x: v.x, z: v.z, gain: e.gain === undefined ? 0.9 : e.gain, pitch: rnd(0.95, 1.05) }));
+      }
 
       /* the land's own: birds by day where there is cover for them, insects, frogs, an owl */
       const cover = clamp((G.wood || 0) * 1.5 + (G.grass || 0) * 0.6, 0, 1), dry = 1 - clamp(rain * 2, 0, 1);

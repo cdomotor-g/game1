@@ -1,0 +1,42 @@
+{
+  "$comment": "Working the sea, and what lies under it. The surface is the map as it always was: shallow water (S) and deep water (O), sailed on travel.json's costs, rolled for on discovery.json's water tables. Under every sea hex is the sea floor - one more layer of the same hex, never a second map - and it has two parts: the SHELF under shallow water, which a diver can reach from a boat, and the DEEP under deep water, which only a submarine reaches. A thing below rolls on its layer's table in discovery.json instead of the water's. Nothing here moves a figure: a submarine pays the same hexCost above and below. Nothing on a board remembers which layer a submarine is in - its token lies on its side while it is below, the way a wrecked one lies face down.",
+  "version": "0.1.0",
+
+  "layers": [
+    { "id": "surface", "name": "The surface", "under": null, "table": null, "reach": "any boat",
+      "summary": "The sea as every ship knows it. Rolls on the water's own discovery table." },
+    { "id": "shelf", "name": "The shelf", "under": "shallow-water", "table": "sea-shelf", "reach": "a submarine, or a diver from a boat",
+      "summary": "Sand, weed and rock in green light, close enough to the surface for a diver on a line. Wrecks, oyster beds, shoals and the towns the sea has taken." },
+    { "id": "deep", "name": "The deep", "under": "deep-water", "table": "sea-deep", "reach": "a submarine only",
+      "summary": "Dark and cold and very quiet. Fewer finds, worse company, and the oldest wrecks." }
+  ],
+
+  "dive": {
+    "modes": ["submarine"],
+    "when": "At the start of a day leg, and only then, a submarine on a sea hex may dive or surface. Lay its token on its side while it is below.",
+    "below": "Below, it moves on its own pace and the same costs as on the surface. Where its leg ends it rolls on the table of the layer it is in - the shelf under shallow water, the deep under deep water - and not on the water's.",
+    "untouched": "While it is below, no Storms at Sea, Gale, Piracy or Black Sails card touches it, and no pirate on a discovery roll finds it. A fight below is with what lives there.",
+    "surface": "It must surface before the round ends: at the end of the Actions phase a submarine still below comes up where it lies, and every figure aboard loses 1 strength for the air."
+  },
+
+  "diver": {
+    "gear": "diving-bell",
+    "rule": "A boat fitted with a diving bell, ending its day leg on shallow water, may send one figure down. The diver makes one draw on the shelf table, after the boat's own discovery roll. A monster the diver meets is fought by the diver alone; a find is hauled up into the boat's hold."
+  },
+
+  "catch": {
+    "modes": ["fishing-boat"],
+    "die": "d6",
+    "rule": "A fishing boat may spend its day leg fishing instead of moving: it stays on its water hex, rolls a d6, and takes the fish its ground gives for that face into the hold. It still rolls for discovery where it lies.",
+    "fish": "fish",
+    "$byGroundNote": "Crates of fish for each face of the d6, 1 to 6, by the terrain code of the hex fished. Rivers and lakes are steady and small; the shelf is where the fish are; the open sea is feast or famine.",
+    "byGround": {
+      "R": [0, 1, 1, 2, 2, 3],
+      "L": [0, 1, 2, 2, 3, 3],
+      "S": [1, 2, 3, 4, 5, 6],
+      "O": [0, 2, 4, 6, 8, 10]
+    },
+    "shoal": 2,
+    "$shoalNote": "Fish more on a hex with a shoal tile on it (discovery.json shoal). The tile comes off when a catch roll there comes up 1."
+  }
+}

@@ -192,6 +192,14 @@
     "debrisPerSecond": 4
   },
 
+  "$vesselsNote": "The boats in view, each heard where it lies in its own voice: one entry for every look of components.json townLife.traffic.looks that sits on the water, keyed by that look, its voice or null for silence. A moored boat is heard half as often as one under way. A ship and a barge are silent here because a harbour's rigging bed already carries them.",
+  "vessels": [
+    { "look": "ship", "voice": null, "everyS": null },
+    { "look": "barge", "voice": null, "everyS": null },
+    { "look": "galley", "voice": "oars", "everyS": [6, 12] },
+    { "look": "smack", "voice": "net", "everyS": [14, 30] },
+    { "look": "submarine", "voice": "vent", "everyS": [25, 60], "gain": 0.8 }
+  ],
   "$findsNote": "What a discovery roll left on the road is heard where it stands (docs/js/unknownground.js), and only on ground your own hero has walked. One entry for every kind a hero can leave (docs/js/hero.js: a lair, a trace, a cave mouth, and a cave once spent), its voice or null for silence. A lair is its monster growling, lower than a bear; a cave and a trace are silent until a voice is made for them (a cave's breath of wind wants one of its own, not a wolf's howl slowed down).",
   "finds": [
     { "kind": "lair", "voice": "growl", "everyS": [16, 45], "pitch": 0.72 },
@@ -264,6 +272,9 @@
     { "id": "lapping", "name": "Water lapping", "channel": "places", "summary": "Small water against stone and hulls." },
     { "id": "gull", "name": "Gull", "channel": "places", "summary": "A gull's falling kyow." },
     { "id": "rigging", "name": "Rigging", "channel": "places", "summary": "Hulls and ropes creaking at their moorings." },
+    { "id": "oars", "name": "Oars", "channel": "places", "summary": "A galley under way: the stroke drum, then every blade in the water together and the looms knocking their pins." },
+    { "id": "net", "name": "Net hauled", "channel": "places", "summary": "A fishing boat hauling: wet rope over the gunwale, the drip, and the catch slapping on the boards." },
+    { "id": "vent", "name": "Tanks blown", "channel": "places", "summary": "A submarine blowing or venting its tanks: a long roar of air through water, bubbling away, and the hull groaning under it." },
     { "id": "crowd", "name": "Crowd", "channel": "places", "summary": "A market's murmur: voices you cannot quite make out." },
     { "id": "birdsong", "name": "Birdsong", "channel": "places", "summary": "A songbird's phrase of trills and chirps." },
     { "id": "crickets", "name": "Crickets", "channel": "places", "summary": "Crickets chirping after dark." },

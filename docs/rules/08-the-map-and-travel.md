@@ -67,7 +67,7 @@ Every hex you enter takes its **cost** off the P track: the cost for your way of
 | Deep water | — | — | — | — | — | {{travel.modes.list[id=ship].hexCost.O}} | — | {{travel.modes.list[id=airship].hexCost.O}} |
 | On a road | {{travel.modes.list[id=on-foot].road}} | {{travel.modes.list[id=mounted].road}} | {{travel.modes.list[id=cart].road}} | {{travel.modes.list[id=caravan].road}} | — | — | — | — |
 
-A dash is ground that mode cannot enter at all. Mounted travel needs a horse, either the commodity ridden or a horse card, and a horse card prints its own pace. A train runs only on rail, depot to depot, and a hex of rail costs it {{travel.modes.list[id=train].rail}} whatever the ground; a train card prints its pace and one with no card has {{travel.modes.list[id=train].pace}}. On a road, use the road cost whatever lies under it.
+A dash is ground that mode cannot enter at all. A fishing boat, a galley and a submarine pay their own costs for water, in [The sea](17-the-sea.md). Mounted travel needs a horse, either the commodity ridden or a horse card, and a horse card prints its own pace. A train runs only on rail, depot to depot, and a hex of rail costs it {{travel.modes.list[id=train].rail}} whatever the ground; a train card prints its pace and one with no card has {{travel.modes.list[id=train].pace}}. On a road, use the road cost whatever lies under it.
 
 Gear and peoples change the cost of ground. A dwarf pays 1 less for mountain and hills, and an elf pays 1 for forest. Boots take 1 off marsh and mountain, and a party with a coil of rope pays 1 less for hills and mountain. A travelling cloak, a staff, a map between two printed settlements and a Fair Wind each add pace as their cards say. Nothing makes a hex cost less than 1.
 

@@ -1277,7 +1277,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const g = new THREE.Group();
       g.add(TRF.vehicle(THREE, spec));
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), new THREE.MeshBasicMaterial({ map: labelTexture(label, true), side: THREE.DoubleSide }));
-      tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : (spec.lengthM || 8) * 0.85;
+      tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : spec.shape === 'submarine' ? 3 : (spec.lengthM || 8) * 0.85;
       tag.userData = { kind: 'figure', seat: i, faceCamera: true };
       g.add(tag);
       actors.add(g);
@@ -1297,7 +1297,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (x.where === 'stall') pos = { x: stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
         else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, pos, spec: x.spec, boat: boat || air, back: x.coming });
+        want.set(`${i}`, { i, label, pos, spec: x.spec, look: x.look, boat: boat || air, back: x.coming });
         if (x.escort && !boat && !air) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
@@ -1305,7 +1305,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const sp = spots.get(x.seat); if (!sp) continue;
         const wt = waterNear(sp.c, 0.4, K.moorRing); if (!wt) continue;
         if (life) holders.push({ kind: 'moored', x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 });
-        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, boat: true, still: true });
+        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, look: x.look, boat: true, still: true });
       }
       for (const [k, f] of traders) if (!want.has(k) || want.get(k).label !== f.label) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
@@ -1315,7 +1315,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           if (!x.boat && x.spec && x.spec.shape !== 'pack' && g.userData.body) g.add(TRF.vehicle(THREE, x.spec));
           if (!x.boat && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
           g.position.set(x.pos.x, 0, x.pos.z);
-          f = { group: g, label: x.label, fast: true, boat: x.boat };
+          f = { group: g, label: x.label, fast: true, boat: x.boat, look: x.look, still: !!x.still };
           traders.set(k, f);
         }
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
@@ -1633,6 +1633,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         animals: wild && !inside ? wild.animals() : [],
         weather: dome.state || {}, shake: dome.shake || 0,
         finds: inside ? [] : roadHeard,
+        vessels: inside ? [] : [...traders].filter(([, f]) => f.boat && f.look).map(([k, f]) => ({ key: k, look: f.look, x: f.group.position.x, z: f.group.position.z, still: f.still })),
       };
     }
     let placeKey = null, sceneKey = null, preview = null;

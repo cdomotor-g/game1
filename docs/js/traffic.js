@@ -2,7 +2,7 @@
  * game1 traffic - trade seen moving (GOOD-TO-GREAT 6.4). Every trader out on
  * the road in view, yours and every other player's, drawn as the way it
  * carries: a porter with a pack, a cart or a caravan walked along, a sled, a
- * barge or a ship on the water, an airship over the road, and the hireling
+ * barge, a ship, a galley, a fishing smack or a submarine on the water, an airship over the road, and the hireling
  * escort a step behind. A ship or barge a town owns and is not using lies
  * moored by the town.
  *
@@ -22,7 +22,7 @@
     const m = modeOf(D, id), L = TK(D).looks;
     return { mode: m, look: L[m.look] ? m.look : 'pack', spec: L[m.look] || L.pack };
   };
-  const onWater = (spec) => spec.shape === 'hull';
+  const onWater = (spec) => spec.shape === 'hull' || spec.shape === 'submarine';
 
   /**
    * Every trader the view of place `at` can see, on route `routeId`:
@@ -106,13 +106,35 @@
     } else if (spec.shape === 'hull') {
       const L = spec.lengthM || 8, W = L * 0.3;
       const hull = new THREE.Mesh(new THREE.CylinderGeometry(W / 2, W / 2.6, L, 8, 1, false, 0, Math.PI), mat(THREE, spec.colour));
-      hull.rotation.set(Math.PI / 2, 0, Math.PI / 2); hull.scale.set(1, 1, 0.55); hull.position.y = 0.35; g.add(hull);
+      /* the half-cylinder's axis laid along the keel (z), its curve down, flattened in depth */
+      hull.rotation.set(Math.PI / 2, 0, -Math.PI / 2, 'ZYX'); hull.scale.set(0.55, 1, 1); hull.position.y = 0.35; g.add(hull);
       const deck = box(THREE, W * 0.9, 0.08, L * 0.92, '#' + new THREE.Color(spec.colour).multiplyScalar(1.25).getHexString()); deck.position.y = 0.38; g.add(deck);
       if (spec.sail) {
         const mast = box(THREE, 0.12, L * 0.75, 0.12, spec.colour); mast.position.set(0, 0.38 + L * 0.375, 0); g.add(mast);
         const sail = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.4, L * 0.5), new THREE.MeshLambertMaterial({ color: spec.sail, side: THREE.DoubleSide }));
         sail.rotation.y = Math.PI / 2; sail.position.set(0, 0.38 + L * 0.45, 0.1); g.add(sail);
       } else { const load = box(THREE, W * 0.7, 0.5, L * 0.6, '#C9B48A'); load.position.y = 0.66; g.add(load); }
+      /* a smack's net heaped aft, a galley's oars down each side and its beak at the waterline */
+      if (spec.net) { const net = box(THREE, W * 0.6, 0.35, L * 0.22, spec.net); net.position.set(0, 0.6, -L * 0.3); g.add(net); }
+      if (spec.oars) {
+        const n = spec.oars, dark = '#' + new THREE.Color(spec.colour).multiplyScalar(0.7).getHexString();
+        for (const sx of [-1, 1]) for (let k = 0; k < n; k++) {
+          const oar = box(THREE, W * 0.9, 0.05, 0.08, dark);
+          oar.position.set(sx * W * 0.62, 0.3, -L * 0.36 + (k + 0.5) * (L * 0.72) / n);
+          oar.rotation.z = -sx * 0.35; g.add(oar);
+        }
+      }
+      if (spec.ram) { const ram = new THREE.Mesh(new THREE.ConeGeometry(W * 0.12, L * 0.12, 6), mat(THREE, spec.ram)); ram.rotation.x = Math.PI / 2; ram.position.set(0, 0.1, L / 2 + L * 0.05); g.add(ram); }
+    } else if (spec.shape === 'submarine') {
+      /* a brass cigar lying awash: most of it under the line, a tower and a row of glass ports above */
+      const L = spec.lengthM || 10, R = L * 0.09, up = spec.awashM === undefined ? 0.25 : spec.awashM;
+      const body = new THREE.Mesh(new THREE.SphereGeometry(R, 12, 8), mat(THREE, spec.colour)); body.scale.set(1, 1, L / (2 * R)); body.position.y = up - R * 0.4; g.add(body);
+      const tower = box(THREE, R * 0.9, R * 1.1, L * 0.16, spec.colour); tower.position.set(0, up + R * 0.5, L * 0.08); g.add(tower);
+      for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) {
+        const port = new THREE.Mesh(new THREE.CircleGeometry(R * 0.16, 10), mat(THREE, spec.port || '#C9D6CF'));
+        port.position.set(sx * R * 0.93, up + R * 0.05, -L * 0.22 + k * L * 0.14); port.rotation.y = sx * Math.PI / 2; g.add(port);
+      }
+      const fin = box(THREE, 0.06, R * 1.2, L * 0.08, spec.colour); fin.position.set(0, up - R * 0.2, -L / 2 + L * 0.03); g.add(fin);
     } else if (spec.shape === 'airship') {
       const L = spec.lengthM || 12;
       const bag = new THREE.Mesh(new THREE.SphereGeometry(L / 2, 12, 8), mat(THREE, spec.colour)); bag.scale.set(0.32, 0.32, 1); bag.position.y = spec.altitudeM || 20; g.add(bag);

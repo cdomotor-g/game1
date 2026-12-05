@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "nodes": [
     { "id": "terrain", "name": "Terrain", "wash": "verdigris" },
-    { "id": "deposits", "name": "Deposit", "wash": "verdigris" },
+    { "id": "deposits", "name": "Deposit", "wash": "verdigris" }, { "id": "sea", "name": "Sea layer", "wash": "verdigris" },
     { "id": "commodities", "name": "Commodity", "wash": "ochre" },
     { "id": "pricing", "name": "Price model", "wash": "ochre" },
     { "id": "peoples", "name": "People", "wash": "ochre" },

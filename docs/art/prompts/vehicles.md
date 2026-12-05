@@ -1,6 +1,6 @@
-# The vehicles — plates (vehicle-veh-01 … vehicle-veh-17)
+# The vehicles — plates (vehicle-veh-01 … vehicle-veh-23)
 
-Seventeen plates, one per vehicle card (`data/vehicles.json`), in deck order.
+Twenty-three plates, one per vehicle card (`data/vehicles.json`), in deck order.
 Drawn like pages from a **carrier's trade catalogue**: the machine in full
 profile, working, crewed lightly or not at all, with the wear its story earns
 it. A4 landscape proportion — the card crops a wide band from the middle.
@@ -519,6 +519,189 @@ She FILLS THE PAGE: envelope and gondola together occupy the height, the
 envelope running nearly the full width. Horizon tiny in the bottom eighth, and
 no more than the top eighth bare paper. A page that is half blank paper is a
 rejected page.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 80% of its height - everything that matters
+must sit between 10% and 90% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 242, on the 2112 x 1408 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## vehicle-veh-18 — The Concordia *(Roman war galley)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/vehicle-veh-18.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A Roman quinquereme in full profile on a calm drawn sea, rowing: three banks
+of oars down the near side caught together mid-stroke, every blade in the
+water at once, the oarports in three staggered rows along a long low black
+hull. A bronze ram at the waterline of the bow, three-finned, green with
+verdigris. A large painted eye on the bow planking. Single mast stepped with
+the square sail brailed up to the yard; a small steering oar each side of the
+curved stern, which rises in a tall fan-like sternpost. Marines with oval
+shields stand along the fighting deck; a boarding bridge with a spike
+(a corvus) stands upright at the bow, held by its pulley rope. Wash: rust
+red hull wales, ochre deck and sail, verdigris on the ram, cold slate sea,
+flat.
+
+FRAMING. A4 landscape plate, whole page drawn edge to edge.
+The whole vessel, bow to stern, inside the middle 84% of the page width;
+nothing the card names against the left or right margin. She FILLS THE
+WIDTH; water and sky take the rest, and no more than the top eighth is bare
+paper.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 80% of its height - everything that matters
+must sit between 10% and 90% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 242, on the 2112 x 1408 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## vehicle-veh-19 — The Lupa *(liburnian galley)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/vehicle-veh-19.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A light, low Roman liburnian galley run up on a shingle beach at a river
+mouth, bow on the stones, two short banks of oars shipped and stowed upright
+along her side. One mast with a furled square sail; a small beak at the
+bow. Her crew of thirty are dragging her the last yard up the beach on two
+ropes, feet braced, and a pair of them are already unloading amphorae
+handed down over the bow. A she-wolf painted small on the bow planking.
+Wash: ochre hull and shingle, grey-green river water, cold slate sea beyond,
+flat.
+
+FRAMING. A4 landscape plate, whole page drawn edge to edge.
+The whole vessel, bow to stern, inside the middle 84% of the page width;
+nothing the card names against the left or right margin. She FILLS THE
+WIDTH; water and sky take the rest, and no more than the top eighth is bare
+paper.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 80% of its height - everything that matters
+must sit between 10% and 90% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 242, on the 2112 x 1408 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## vehicle-veh-20 — Old Tunny *(Mediterranean fishing boat)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/vehicle-veh-20.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A broad, open Mediterranean fishing boat, double-ended, with a single lateen
+yard and a patched sail, a painted eye on each bow. Five fishermen haul a
+heavy net over the side together; a tunny as long as a man is half over the
+gunwale, its tail still in the water, and two more lie in the bilge among
+coils of rope and a basket of floats. A clay water jar lashed to the mast
+step. Close inshore: a headland with a watchtower drawn small on the right.
+Wash: ochre sail, rust red eye and wales, grey-green inshore water, flat.
+
+FRAMING. A4 landscape plate, whole page drawn edge to edge.
+The whole vessel, bow to stern, inside the middle 84% of the page width;
+nothing the card names against the left or right margin. She FILLS THE
+WIDTH; water and sky take the rest, and no more than the top eighth is bare
+paper.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 80% of its height - everything that matters
+must sit between 10% and 90% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 242, on the 2112 x 1408 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## vehicle-veh-21 — The Herring Lass *(northern drift-net lugger)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/vehicle-veh-21.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A tarred two-masted northern fishing lugger at dawn on a grey swell, her
+foremast lowered and the mizzen set, lying head to wind at the end of a
+long drift net that runs away from her in a line of cork floats across the
+whole width of the page. Four crew in oilskins haul the net in over a roller
+at the bow, silver herring shaken out of the mesh into the hold in a
+glittering heap, gulls wheeling in quick pen loops. Wash: tarred near-black
+hull warmed with ochre, dusty grey-green swell, rust red tan sail, flat.
+
+FRAMING. A4 landscape plate, whole page drawn edge to edge.
+The whole vessel, bow to stern, inside the middle 84% of the page width;
+nothing the card names against the left or right margin. She FILLS THE
+WIDTH; water and sky take the rest, and no more than the top eighth is bare
+paper.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 80% of its height - everything that matters
+must sit between 10% and 90% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 242, on the 2112 x 1408 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## vehicle-veh-22 — Drebbel's Folly *(oared wooden submarine)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/vehicle-veh-22.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+An early submarine drawn half above and half below a river's surface in a
+cut-away view, the waterline crossing the page: a big rowing boat roofed
+over with a curved deck of greased hides, stitched and lashed over hoops.
+Below the line, six oars a side come out through leather sleeves tied tight
+round each loom; a small glass port in the bow; a pair of tubes rising to
+the surface held up by floats. Above the line, a little crowd on a stone
+river stair, watching. Through the cut-away, the oarsmen sit in the
+half-dark and an inventor in a long coat holds up a stoppered jar. Wash:
+dusty grey-green river, ochre hides, rust red on the leather sleeves, flat.
+
+FRAMING. A4 landscape plate, whole page drawn edge to edge.
+The whole vessel, bow to stern, inside the middle 84% of the page width;
+nothing the card names against the left or right margin. She FILLS THE
+WIDTH; water and sky take the rest, and no more than the top eighth is bare
+paper.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 80% of its height - everything that matters
+must sit between 10% and 90% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 242, on the 2112 x 1408 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## vehicle-veh-23 — The Lantern Fish *(brass steam submarine)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/vehicle-veh-23.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A riveted brass submarine the length of a barge, drawn fully under the sea
+in side view a few fathoms down, cigar-shaped with a low conning tower, a
+row of thick round glass ports along her flank with lamplight showing
+behind them as flat ochre (not a glow), a propeller and cross-shaped rudders
+at the stern, diving planes at the bow. Below her the sea floor: rocks,
+weed and the broken ribs of an old wreck half buried in sand; a few fish
+and a ray drawn as a naturalist would. Surface drawn as a wavering hatched
+line near the top of the page. Wash: ochre brass, cold slate sea, grey-green
+weed, flat.
+
+FRAMING. A4 landscape plate, whole page drawn edge to edge.
+The whole vessel, bow to stern, inside the middle 84% of the page width;
+nothing the card names against the left or right margin. She FILLS THE
+WIDTH; water and sky take the rest, and no more than the top eighth is bare
+paper.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
 of the page but only the middle 80% of its height - everything that matters

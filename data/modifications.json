@@ -48,7 +48,7 @@
       "story": "Plate the whole underbody in copper below the waterline and she comes out of a year's trading as clean as she went in. It costs what a small farm costs. Every owner who has paid it says the same thing, which is that they should have paid it sooner." },
 
     { "id": "iron-ram", "cardCode": "MOD-04", "name": "Iron Ram", "class": "hull",
-      "fits": ["ship"], "madeAt": "harbour", "specialist": "smith",
+      "fits": ["ship", "galley"], "madeAt": "harbour", "specialist": "smith",
       "inputs": [{ "commodity": "ironware", "qty": 4 }, { "commodity": "steel", "qty": 2 }, { "commodity": "lumber", "qty": 3 }],
       "effortHours": 7, "baseValue": 210, "massKg": 900,
       "effect": "+3 combat dice in the first round of any battle at sea, attacking only. -1 hex per leg, always: it is a great deal of iron a long way forward.",
@@ -97,6 +97,13 @@
       "fits": ["train", "ship", "airship"], "madeAt": "alchemist", "manaCost": 6, "specialist": "alchemist",
       "effortHours": 0, "baseValue": 0, "massKg": 0,
       "effect": "The firebox burns without fuel: the vehicle pays no fuel per leg, ever. It also never runs cold - the vehicle may take a night leg with no light, because the glare from the grate is light enough.",
-      "story": "A cast grate with something bound under it that was never quite alive and is now definitely not dead. Firemen on a grated engine have nothing to do but watch it, and they mostly do not." }
+      "story": "A cast grate with something bound under it that was never quite alive and is now definitely not dead. Firemen on a grated engine have nothing to do but watch it, and they mostly do not." },
+
+    { "id": "diving-bell", "cardCode": "MOD-12", "name": "Diving Bell", "class": "hull",
+      "fits": ["fishing-boat", "galley", "ship", "barge"], "madeAt": "glassworks",
+      "inputs": [{ "commodity": "copper", "qty": 4 }, { "commodity": "glass", "qty": 1 }, { "commodity": "rope", "qty": 3 }, { "commodity": "leather", "qty": 1 }],
+      "effortHours": 6, "baseValue": 150, "massKg": 700,
+      "effect": "Sends one figure down to the sea floor: ending a day leg on shallow water, the boat may lower the bell and the figure in it makes one draw on the shelf table, after the boat's own discovery roll. It cannot reach the deep - the line is not long enough, and nothing else would be.",
+      "story": "A copper bell as tall as a man, a thick glass port in its crown, a leather hose to the pump on deck and a bench inside for one. Whoever goes down sits in the trapped air with the sea at their knees and a lead-weighted rake, and comes up blue-lipped and talking too fast." }
   ]
 }

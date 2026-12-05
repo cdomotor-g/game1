@@ -188,6 +188,9 @@ At the start of each round set the P track to the P on the card in the recess - 
 | Ship | 5 | — | — | — | — | — | — | — | — | — | 2 | 1 | — | — |
 | Sled | 5 | 5 | 5 | 2 | 2 | 2 | 1 | — | 2 | 2 | 2 | — | — | — |
 | Airship | 5 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | — | — |
+| Fishing Boat | 4 | — | — | — | — | — | — | — | 1 | 1 | 1 | 2 | — | — |
+| Galley | 5 | — | — | — | — | — | — | — | 2 | 1 | 1 | 2 | — | — |
+| Submarine | 4 | — | — | — | — | — | — | — | — | — | 2 | 1 | — | — |
 | Train | 6 | — | — | — | — | — | — | — | — | — | — | — | — | 1 |
 
 A dash is ground that mode cannot enter. The pace is for a figure or vehicle with no card of its own; a card prints its own. Nothing makes a hex cost less than 1. Gear and traits that say 'costs 1 less' stop there.
@@ -227,6 +230,8 @@ hex with a tile or figure.
 | On a Road | 1-2 bandits · 3-7 merchant · 8-10 traveller · 11-17 nothing · 18-19 monster · 20 quest-omen |
 | On the Rail | 1-2 bandits · 3-5 merchant · 6-7 traveller · 8-17 nothing · 18-19 monster · 20 quest-omen |
 | Inside a Cave | 1-2 hazard · 3-8 nothing · 9-12 commodity-trace · 13-16 monster · 17-19 hoard · 20 quest-omen |
+| On the Shelf | 1-2 hazard · 3-8 nothing · 9-10 shoal · 11-12 pearl-bed · 13-14 wreck · 15-17 monster · 18-19 drowned-ruin · 20 quest-omen |
+| In the Deep | 1-3 hazard · 4-10 nothing · 11-13 wreck · 14-18 monster · 19 drowned-ruin · 20 quest-omen |
 
 Monster element weights by table:
 
@@ -246,6 +251,8 @@ Monster element weights by table:
 | On a Road | 1 | 2 | 1 | 1 |
 | On the Rail | 1 | 2 | 0 | 1 |
 | Inside a Cave | 2 | 3 | 1 | 0 |
+| On the Shelf | 0 | 1 | 4 | 0 |
+| In the Deep | 1 | 1 | 4 | 0 |
 
 ## The market
 
@@ -991,6 +998,9 @@ Stores mana. Most peoples cannot hold mana in the body at all - see peoples.json
 | Train | 3 | 80,000 kg | 6 | rail-depot | 350 | 4 | ★★ |
 | Sled | 2 | 300 kg | 5 | — | 90 | 2 | ★ |
 | Airship | 4 | 3,000 kg | 5 | — | 520 | 5 | — |
+| Fishing Boat | 1 | 3,000 kg | 4 | dock | 45 | 1 | ★ |
+| Galley | 2 | 20,000 kg | 5 | dock | 220 | 4 | ★★ |
+| Submarine | 4 | 4,000 kg | 4 | harbour | 640 | 5 | — |
 
 ## Vehicle deck
 
@@ -1018,6 +1028,12 @@ track, and the cargo and modifications lie in its four kit slots.
 | VEH-15 | The Carrion Queen | ship | 5 | 45,000 kg | 12 | +3 combat dice at sea, and any ship she catches must hand over one cargo token or fight. Nobody legitimate will berth her: she may not use a harbour she does not own, and pays double at any market that takes her coin at all. |
 | VEH-16 | The Pilgrim's Patience | airship | 5 | 3,000 kg | 6 | Goes over everything: no terrain costs her anything, and she cannot be robbed on the road. Roll the wind each leg (travel.json) - she has no answer to it. |
 | VEH-17 | The Sweep of Vossgard | airship | 5 | 2,300 kg | 7 | Sweep-rigged: a fixed upper beam and a working lower one down each flank, rowed by the crew. Treat any Foul or Contrary wind as Contrary at full pace, for 1 extra crew fed that round. She cannot beat the wind - she can refuse to be beaten by it. |
+| VEH-18 | The Concordia | galley | 5 | 12,000 kg | 10 | A Roman five with a bronze beak: +2 combat dice in any battle at sea she starts. Her rowers eat 2 grain more every round she is away from home. |
+| VEH-19 | The Lupa | galley | 6 | 6,000 kg | 6 | A liburnian, light and low: a river hex costs her 1, and she may beach on any waterside hex to unload, harbour or none. |
+| VEH-20 | Old Tunny | fishing-boat | 4 | 2,500 kg | 4 | Built for the tunny runs: fishing on deep water she takes 2 more fish on any roll of 4 or more. |
+| VEH-21 | The Herring Lass | fishing-boat | 5 | 3,000 kg | 5 | Drift-netter: she may fish and still move 1 hex in the same leg, the net streaming out behind her. |
+| VEH-22 | Drebbel's Folly | submarine | 3 | 1,200 kg | 5 | Rowed under the water through greased leather sleeves: she burns no coal, and may dive on a river or a lake as well as the sea. |
+| VEH-23 | The Lantern Fish | submarine | 5 | 4,000 kg | 9 | Brass, steam and a row of thick glass ports. Below, her lamps keep the curious away: roll on the sea floor's tables with the monster band shrunk by 2. |
 
 ## Monster deck
 
@@ -1050,6 +1066,7 @@ S = slay (always allowed), E = enslave, B = befriend, D = domesticate.
 | MON-17 | Scylla *(unique)* | 14 | 6 | 3 | 5 | 4 | ![](../art/icons/element-water.svg) water | deep-water, shallow-water, mountain | S |
 | MON-18 | Charybdis *(unique)* | 14 | 7 | 3 | 1 | 4 | ![](../art/icons/element-water.svg) water | deep-water, shallow-water | S |
 | MON-19 | The Sirens *(unique)* | 4 | 2 | 0 | 1 | 3 | ![](../art/icons/element-air.svg) air | grassland, shallow-water | S |
+| MON-20 | The Great Squid | 9 | 4 | 1 | 5 | 2 | ![](../art/icons/element-water.svg) water | deep-water | S |
 
 
 **In a fight:** Both sides total strength, gear and dice. The lower total loses health equal to the difference.
@@ -1079,7 +1096,7 @@ the way you came, lose your discovery roll, done — which made every monster op
 most of them decorative. A party may run only if its pace is GREATER than the monster's. Equal is not greater: a thing that matches you stays with you. A party that cannot outpace the monster may not decline the fight. It may still befriend it, or offer it something, or die.
 Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle, whatever its pace.
 
-12 of the 19 monsters above cannot be outrun by a hero of the commonest pace, 4, on open ground, and the P column tops out at
+13 of the 20 monsters above cannot be outrun by a hero of the commonest pace, 4, on open ground, and the P column tops out at
 **8** — the storm roc. That is what puts a road, a horse and a night's sleep
 into the same decision as a sword.
 
@@ -1559,7 +1576,7 @@ shipwright and a hedge-witch are competing for the same hull.
 | MOD-01 | Spinnaker | rigging | ship, barge | 4 fine-cloth + 3 rope + 1 lumber | +2 pace on any leg run with the wind - which at sea means any leg that is not into a storm. Cancel the bonus in a Storms at Sea round: the spinnaker is the first thing struck, and a skipper who leaves it up loses it. |
 | MOD-02 | Sweep Rig | rigging | airship | 4 lumber + 3 fine-cloth + 4 rope + 2 ironware | A fixed upper beam and a hinged lower one down each flank, worked by the crew: treat any Foul or Contrary wind roll as Contrary at full pace, for 1 extra crew fed that round. It cannot beat the wind - it can refuse to be beaten by it. |
 | MOD-03 | Copper Sheathing | hull | ship, barge | 6 copper + 2 ironware | +1 hex per leg, permanently - a foul bottom is a slow bottom. The hull takes no damage from reef, ice or grounding, and worms and rot never touch her. |
-| MOD-04 | Iron Ram | hull | ship | 4 ironware + 2 steel + 3 lumber | +3 combat dice in the first round of any battle at sea, attacking only. -1 hex per leg, always: it is a great deal of iron a long way forward. |
+| MOD-04 | Iron Ram | hull | ship, galley | 4 ironware + 2 steel + 3 lumber | +3 combat dice in the first round of any battle at sea, attacking only. -1 hex per leg, always: it is a great deal of iron a long way forward. |
 | MOD-05 | Storm Shutters | hull | ship, barge, airship, train | 3 lumber + 2 leather + 1 ironware | Cargo aboard loses nothing to weather: ignore every cargo-loss effect from a weather or disaster event card. The vehicle itself still takes its damage. |
 | MOD-06 | Ice Runners | running-gear | cart, caravan, sled | 2 steel + 2 lumber | Shod runners that swap for the wheels in an hour. While the winter rule in travel.json is in force the vehicle pays sled costs; the rest of the year it is 70 kg of steel in the bed and does nothing at all. |
 | MOD-07 | Compound Boiler | powerplant | train, ship, airship | 4 steel + 3 copper + 2 ironware | Uses the same steam twice. Halve the vehicle's fuel per leg, rounded up, and +1 hex per leg. It is delicate: on any hazard or battle result, roll d6 and on a 1 the boiler is out until repaired at a steelworks. |
@@ -1567,6 +1584,7 @@ shipwright and a hedge-witch are competing for the same hull.
 | MOD-09 | Fleetfoot Binding | enchantment | any | 4 air mana | +2 pace every round, whatever the mode and whatever the ground. An airship instead re-rolls one wind roll per journey. |
 | MOD-10 | Warded Hold | enchantment | any | 4 earth mana | Nothing is taken from this vehicle that its owner did not hand over. Cancel every theft, robbery, piracy and heist card aimed at its cargo. A boarder who wins a battle may still take the vehicle entire - the ward is on the hold, not on the owner. |
 | MOD-11 | Salamander Grate | enchantment | train, ship, airship | 6 fire mana | The firebox burns without fuel: the vehicle pays no fuel per leg, ever. It also never runs cold - the vehicle may take a night leg with no light, because the glare from the grate is light enough. |
+| MOD-12 | Diving Bell | hull | fishing-boat, galley, ship, barge | 4 copper + 1 glass + 3 rope + 1 leather | Sends one figure down to the sea floor: ending a day leg on shallow water, the boat may lower the bell and the figure in it makes one draw on the shelf table, after the boat's own discovery roll. It cannot reach the deep - the line is not long enough, and nothing else would be. |
 
 ## Event deck
 
@@ -1580,7 +1598,7 @@ the build if an effect ever loses its sentence.
 | EVT-01 | Hard Frost | weather | global | 3 | Every growing crop stalls: nothing advances for one round. Every worker on tundra, mountain or hills produces 1 less effort. |
 | EVT-02 | Drought | weather | local | 2 | Every crop in the region yields half when it is harvested. Every town in the region loses 2 water. |
 | EVT-03 | Long Summer | weather | global | 2 | Every growing crop advances one step, free. Every worker produces 1 more effort. |
-| EVT-04 | Storms at Sea | weather | global | 2 | No ship or barge moves for one round. Every ship at sea loses half the cargo tokens aboard it. |
+| EVT-04 | Storms at Sea | weather | global | 2 | No boat on the surface moves for one round. Every ship and galley at sea loses half the cargo tokens aboard it. |
 | EVT-05 | Flood | disaster | local | 2 | Every crop growing on a farm in the region is destroyed. Every building on a river hex in the region stops for one round. Silt: a small consolation. |
 | EVT-06 | Earthquake | disaster | local | 1 | Halve the build track - the building stops until it is repaired. Nothing crosses a mountain hex for two rounds. |
 | EVT-07 | Wildfire | disaster | local | 2 | Roll a d6 for every timber building in the region except a town hall: on 4 or more it burns down and leaves a ruin. A crop in the ground burns with the farm it grows on. A house that burns takes its beds with it, and a worker left with no bed leaves; a town always keeps one. Every town in the region loses 4 logs. |
@@ -1619,7 +1637,7 @@ the build if an effect ever loses its sentence.
 | EVT-40 | Press Gang | crime | targeted | 2 | Two workers are gone. They may come back - see the mitigation. That town gains 1 unrest. |
 | EVT-41 | The Dragon's Tithe | conflict | global | 1 | Every player hands over 1 gold, 1 gems or 2 jewellery, their choice, from any one town. A player with none of those loses their highest-value commodity stack that is not food or drink instead; only a town holding nothing else loses its larder. Any player who refuses places Vhalrik on their richest town. He attacks it at the start of the next round. |
 | EVT-42 | The Aerial Post | industry | offer | 1 | Take it if you own an airship: 40 coin now, and 15 coin at the end of every round in which that airship ends its leg at a different settlement from the one it started at. Miss two rounds running and the contract is cancelled. |
-| EVT-43 | Gale | weather | global | 2 | Nothing flies. An airship in the air when this is drawn marks 2 damage and comes down on the nearest land hex. Ships and barges move half as far for one round. Roll a d6 for every timber building on the board: on a 6 it takes 1 damage. |
+| EVT-43 | Gale | weather | global | 2 | Nothing flies. An airship in the air when this is drawn marks 2 damage and comes down on the nearest land hex. Ships, barges and fishing boats move half as far for one round. A galley rows on. Roll a d6 for every timber building on the board: on a 6 it takes 1 damage. |
 | EVT-44 | Early Thaw | weather | global | 2 | The winter rule in travel.json lifts. Any sled standing on marsh or water is lost with its cargo. Every growing crop advances one step, free. The fens are impassable to everything. |
 | EVT-45 | Clipped Coin | market | global | 2 | Every price band shifts up one step. Prices are higher; the coin in your hand is not. Every town with a market gains 1 unrest. |
 | EVT-46 | Guild Embargo | market | targeted | 2 | Pick the commodity family you sell most of: you sell it at two bands worse for 3 rounds. Everyone else sells it at one band better. |

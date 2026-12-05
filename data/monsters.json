@@ -133,6 +133,12 @@
       "terrains": ["grassland", "shallow-water"],
       "options": { "enslave": false, "befriend": false, "domesticate": false },
       "special": "The song. Any figure within a hex that can hear them goes to them and is lost. Wax in the ears - 1 honey, spent - or being bound to a mast by another figure is the only proof. A party that passes deaf has beaten them; nobody has ever fought them.",
-      "story": "Two of them, in a meadow of flowers heaped with the bones and the shrivelled skin of the men who listened. They do not chase and they do not fly. They sing that they know everything that ever happened on the wide earth, and they sing it to you by name. Odysseus is the only man who heard it and lived, tied to the mast and begging to be untied." }
+      "story": "Two of them, in a meadow of flowers heaped with the bones and the shrivelled skin of the men who listened. They do not chase and they do not fly. They sing that they know everything that ever happened on the wide earth, and they sing it to you by name. Odysseus is the only man who heard it and lived, tied to the mast and begging to be untied." },
+    { "id": "great-squid", "start": { "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "mana": 0, "coin": 0 }, "cardCode": "MON-20", "name": "The Great Squid", "element": "water",
+      "strength": 4, "armour": 1, "pace": 5, "health": 9, "manaYield": 2,
+      "terrains": ["deep-water"],
+      "options": { "enslave": false, "befriend": false, "domesticate": false },
+      "special": "Ten arms and no interest in a fight it is losing: after any exchange it loses, roll a d6, and on 4 or more it is gone in a cloud of ink and the battle ends with no spoils.",
+      "story": "Longer than a galley from fin to the tips of its two long arms, with an eye the size of a dinner plate that has never seen the sun. Whalers find its beaks in the bellies of sperm whales and the round scars of its suckers on their hides. Divers who have seen it alive mostly say so once and then stop talking about it." }
   ]
 }
