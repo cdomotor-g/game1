@@ -216,7 +216,93 @@
     }
     g.userData.person = { legs, arms, torso, head, H, legH, held: null, heldWhat: null, phase: (o.seed || 0) * 1.7, beat: (o.seed || 0) * 0.37 };
     g.traverse((m) => { if (m.isMesh) m.userData.person = true; });
+    if (!o.built) wearHero(THREE, g, o, ppl, f, leader);
     return g;
+  }
+
+  /* ------------------------------------------------------------ sculpted people */
+
+  const heroSlots = new Map();   // model id -> { ready, root, clips, size, wait }
+  /** The sculpted look the address asks for (?sculpt=off or built: none), else the data's own. */
+  function heroLook() {
+    const q = global.location && global.location.search ? new URLSearchParams(global.location.search).get('sculpt') : null;
+    if (q === 'off' || q === 'built') return null;
+    const H = PM().heroes;
+    return (H && H.look) || null;
+  }
+  function loadPerson(THREE, id, base, cb) {
+    let slot = heroSlots.get(id);
+    if (!slot) {
+      slot = { ready: false, wait: [] };
+      heroSlots.set(id, slot);
+      new THREE.GLTFLoader().load(base + id + '.glb', (gltf) => {
+        const sz = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
+        gltf.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material && o.material.map) o.material.map.anisotropy = 4; } });
+        Object.assign(slot, { root: gltf.scene, clips: gltf.animations, size: sz, ready: true });
+        const w = slot.wait; slot.wait = []; for (const f of w) f();
+      }, undefined, () => { slot.failed = true; slot.wait = []; });
+    }
+    if (cb && !slot.failed) { if (slot.ready) setTimeout(cb, 0); else slot.wait.push(cb); }
+    return slot;
+  }
+
+  /**
+   * Put a person in their sculpted body (components.json personModel.heroes): the
+   * built figure is hidden the moment the model's file is in and the model takes its
+   * place in the same group, so whoever holds the group never notices. The model
+   * is sized off the people's own height and build; the team's colour is a ring on
+   * the ground at the feet (the built figure's tunic is the colour; a painted
+   * model's is not ours to change). userData.person keeps the same fields, with the
+   * mixer and the hand bone's grip.
+   */
+  function wearHero(THREE, g, o, ppl, f, leader) {
+    const Hd = PM().heroes, look = heroLook();
+    if (!Hd || !look || !THREE.GLTFLoader || !THREE.SkeletonUtils) return;
+    const list = (leader ? Hd.leader : Hd.worker) || [];
+    const id = list.length ? list[Math.abs(Math.floor(o.seed || 0)) % list.length] : null;
+    if (!id || !Hd.models[id]) return;
+    const base = o.base || 'models/people/';
+    const arrive = () => {
+      const slot = heroSlots.get(id);
+      if (!slot || !slot.ready || g.userData.hero) return;
+      const p = g.userData.person, b = PM().builds[f.build] || 1;
+      const scale = (f.height * Hd.height.of) / slot.size.y, bw = Math.sqrt(b);
+      const root = THREE.SkeletonUtils.clone(slot.root);
+      root.scale.set(scale * bw, scale, scale * bw);
+      root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; } });
+      for (const c of [...g.children]) g.remove(c);
+      g.add(root);
+      /* the team's colour, flat on the ground under the feet */
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(f.height * 0.2, f.height * 0.018, 6, 28), new THREE.MeshLambertMaterial({ color: paint(`peoples.${ppl.id}`) }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = f.height * 0.02; ring.receiveShadow = true; g.add(ring);
+      const clips = Object.assign({}, Hd.clips, Hd.models[id].clips || {});
+      const mixer = new THREE.AnimationMixer(root), act = {};
+      for (const [name, clip] of Object.entries(clips)) { const c = THREE.AnimationClip.findByName(slot.clips, clip); if (c) act[name] = mixer.clipAction(c); }
+      let hand = null;
+      const holderName = Hd.weaponHolder.replace(/[.]/g, ''); /* the loader drops a dot from a node's name */
+      root.traverse((m) => { if (!hand && m.isBone && (m.name === Hd.weaponHolder || m.name === holderName)) hand = m; });
+      /* the grip is metres whatever the bone's own scale is: undo the bone's world scale */
+      const grip = new THREE.Object3D();
+      if (hand) {
+        hand.add(grip);
+        g.updateMatrixWorld(true);
+        const ws = new THREE.Vector3(); hand.getWorldScale(ws);
+        const gs = new THREE.Vector3(); g.getWorldScale(gs);
+        grip.scale.set(gs.x / ws.x, gs.y / ws.y, gs.z / ws.z);
+      } else g.add(grip);
+      if (Hd.holdRotDeg) grip.rotation.set(Hd.holdRotDeg[0] * Math.PI / 180, Hd.holdRotDeg[1] * Math.PI / 180, Hd.holdRotDeg[2] * Math.PI / 180);
+      const dummy = () => new THREE.Group();
+      const torso = dummy(); torso.position.y = p.legH + (PM().plan.hips * p.H); g.add(torso);
+      const armR = dummy(); armR.userData.grip = grip;
+      /* a tool already in the hand is moved to the new grip */
+      const was = p.heldWhat, wasHex = p.loadHex; p.held = null; p.heldWhat = null;
+      Object.assign(p, { legs: [dummy(), dummy()], arms: [dummy(), armR], torso, head: dummy(), hero: { mixer, act, cur: null, root, id, lean: 0 } });
+      g.userData.hero = id;
+      if (was) hold(THREE, g, was, wasHex);
+      if (typeof o.onHero === 'function') o.onHero(root);
+    };
+    loadPerson(THREE, id, base, arrive);
+    arrive();
   }
 
   /** The first drawing of a person: boxes and cones, for a page without docs/js/bodyform.js. */
@@ -306,6 +392,7 @@
    */
   function animate(g, st, dt) {
     const p = g.userData.person, pm = PM(), G = pm.gait, rad = Math.PI / 180;
+    if (p.hero) return animateHero(g, p, st, dt, pm, G);
     const [legL, legR] = p.legs, [armL, armR] = p.arms;
     let swing = 0;
     if (st.walking) {
@@ -337,6 +424,36 @@
     }
     armL.rotation.x = aL; armR.rotation.x = aR; armL.rotation.z = zL; armR.rotation.z = zR;
     p.torso.rotation.x = lean; p.head.rotation.x = headDip;
+  }
+
+  /**
+   * Move a sculpted person one frame: the clip for what they are doing, cross-faded,
+   * played at the pace they walk, with the same states animate() takes (walking,
+   * motion, mood, carry). A job that stoops is the model's bend; one that strikes is
+   * its swing; a slump is the idle, slow, with the body hung forward.
+   */
+  function animateHero(g, p, st, dt, pm, G) {
+    const h = p.hero, Hd = pm.heroes, m = st.motion && pm.motions[st.motion];
+    let want = 'idle', rate = 1, lean = 0;
+    if (st.walking) {
+      const sp = st.speed || G.walkSpeed;
+      want = sp > Hd.runAboveMps ? 'run' : 'walk';
+      rate = Math.max(0.5, Math.min(2.2, sp / (want === 'run' ? Hd.runClipAtMps : Hd.walkClipAtMps)));
+      g.userData.bob = 0;
+    } else if (st.carry || (m && st.motion === 'carry')) { want = 'idle'; lean = -0.06; }
+    else if (st.mood === 'slump' && !m) { want = 'idle'; rate = 0.45; lean = pm.mood.slumpDeg * Math.PI / 180 * 0.6; }
+    else if (st.mood === 'riot' && !m) { want = 'swing'; rate = 2.4; }
+    else if (m) { want = m.stoop ? 'bend' : m.lift >= 100 ? 'swing' : 'idle'; if (m.beatS) rate = Math.max(0.4, Math.min(2.5, 1.2 / m.beatS)); }
+    const next = h.act[want] || h.act.idle;
+    if (next && h.cur !== next) {
+      next.reset().setEffectiveWeight(1).fadeIn(Hd.fadeS).play();
+      if (h.cur) h.cur.fadeOut(Hd.fadeS);
+      h.cur = next;
+    }
+    if (h.cur) h.cur.setEffectiveTimeScale(rate);
+    h.lean += (lean - h.lean) * Math.min(1, dt * 4);
+    h.root.rotation.x = h.lean;
+    h.mixer.update(dt);
   }
 
   /** A word over a head or a pile: a sprite, so it always faces you. */

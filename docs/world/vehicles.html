@@ -134,7 +134,7 @@
       const wearIt = (h) => { const R = g.userData.ride; if (!R || R.A.hero || thing !== g) return; h.position.copy(R.horse.position); g.remove(R.horse); g.add(h); R.horse = h; R.A = h.userData.animal; };
       const horse = Wildlife.wear(THREE, { id: st.id, form: st.form, hero: st.hero || null }, { male: true, onArrive: wearIt });
       horse.position.z = -horse.userData.animal.L * C.world.ride.seatAheadOfLength; g.add(horse);
-      const rider = TownLife.person(THREE, { people: raw.peoples.peoples[0].id, role: 'worker', seed: 2 });
+      const rider = TownLife.person(THREE, { people: raw.peoples.peoples[0].id, role: 'worker', seed: 2, built: true });
       VehicleForm.rider(THREE, rider); rider.position.y = horse.userData.animal.Hh * C.world.ride.seatOfHeight - rider.userData.person.legH * 0.88; g.add(rider);
       g.userData.ride = { horse, A: horse.userData.animal, phase: 0 };
       thing = g;

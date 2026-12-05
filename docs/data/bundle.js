@@ -23306,6 +23306,84 @@ window.GAME_DATA = {
       },
       "onScreenSecondsPerHour": 2.5,
       "$onScreenNote": "How long a worker is seen at a job, for each hour the table spent on it - a picture of the hours, never the hours: the table has already settled the move when the worker sets out.",
+      "heroes": {
+        "$comment": "Sculpted people: the figure on screen is an animated model (a binary glTF, docs/world/models/people/<model id>.glb, made by tools/build-people.mjs from the CC0 Quaternius RPG Character Pack kept unchanged in assets/models/quaternius-rpg-characters/) worn in place of the built one (docs/js/townlife.js, `wearHero`), the way the animals wear theirs (animalModel.heroes). Nothing here is a rule or a person's name: which model a worker or a leader wears is a pick from a list by their own seed, how tall it stands is the people's own form.height, and how wide is the people's build. On unless the address says ?sculpt=off; until the file comes, and on a page without the loader, the built figure is drawn.",
+        "look": "painted",
+        "weaponHolder": "Weapon.R",
+        "$weaponNote": "The model's own bone for the right hand. Every model carries a weapon on it (a sword, a staff, a bow); build-people drops the weapon, and what a worker holds is the town's own tool (motions[].held), hung from this same bone so it sits where the weapon was.",
+        "models": {
+          "monk": {
+            "source": "Monk.gltf",
+            "clips": {
+              "swing": "Attack"
+            }
+          },
+          "rogue": {
+            "source": "Rogue.gltf",
+            "clips": {
+              "swing": "Dagger_Attack"
+            }
+          },
+          "ranger": {
+            "source": "Ranger.gltf",
+            "clips": {
+              "swing": "Punch"
+            }
+          },
+          "warrior": {
+            "source": "Warrior.gltf",
+            "clips": {
+              "swing": "Sword_Attack"
+            }
+          },
+          "wizard": {
+            "source": "Wizard.gltf",
+            "clips": {
+              "swing": "Staff_Attack"
+            }
+          },
+          "cleric": {
+            "source": "Cleric.gltf",
+            "clips": {
+              "swing": "Staff_Attack"
+            }
+          }
+        },
+        "clips": {
+          "idle": "Idle",
+          "walk": "Walk",
+          "run": "Run",
+          "bend": "PickUp"
+        },
+        "$clipsNote": "What each thing a person does is played from: idle and walk and run by what they are doing, `bend` for the jobs that stoop (a motion with `stoop`), `swing` (set per model above) for the ones that strike. A model's own `clips` win.",
+        "worker": [
+          "monk",
+          "rogue",
+          "ranger"
+        ],
+        "leader": [
+          "warrior",
+          "wizard",
+          "cleric"
+        ],
+        "$pickNote": "A worker's model is the list's entry for their seed; a leader (a player, or their trader) is picked from the grander list by their seat, so a town's leader is never mistaken for one of its hands.",
+        "height": {
+          "fit": "body",
+          "of": 1
+        },
+        "$heightNote": "The model is sized so its body (weapon and all gone) stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall.",
+        "holdRotDeg": [
+          -80,
+          0,
+          0
+        ],
+        "$holdNote": "A tool in the hand is turned this much (degrees about x, y, z) from the way townlife.js draws it, because the model's hand bone has its own axes: -80 about x hangs it blade-down and a little forward, the way a worker carries one between jobs.",
+        "fadeS": 0.2,
+        "runAboveMps": 4,
+        "walkClipAtMps": 1.4,
+        "runClipAtMps": 3.2,
+        "$gaitNote": "runAboveMps: a figure moving faster than this runs. The walk (run) clip plays at its own pace when the figure moves at walkClipAtMps (runClipAtMps) and faster or slower in proportion, so feet do not skate. fadeS is the cross-fade between clips."
+      },
       "tag": {
         "aboveHeadM": 0.45,
         "widthM": 0.9,

@@ -158,7 +158,8 @@
   }
   /** A person stood on the ground, facing `toward`, their name over them. */
   function personAt(view, at, data, toward) {
-    const g = new THREE.Group(), body = global.TownLife.person(THREE, { people: view.people, role: view.role, seed: (data && data.seat) || 0 });
+    const pick = [];
+    const g = new THREE.Group(), body = global.TownLife.person(THREE, { people: view.people, role: view.role, seed: (data && data.seat) || 0, onHero: (root) => root.traverse((o) => { if (o.isMesh) { o.userData = data; pick.push(o); } }) });
     body.traverse((o) => { if (o.isMesh) o.userData = data; });
     g.add(body);
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.5), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
@@ -168,7 +169,7 @@
     g.position.set(at.x, at.y || 0, at.z);
     const f = toward || { x: 0, z: 0 };
     g.lookAt(f.x, at.y || 0, f.z);
-    const pick = []; body.traverse((o) => { if (o.isMesh) pick.push(o); }); pick.push(tag);
+    body.traverse((o) => { if (o.isMesh) pick.push(o); }); pick.push(tag);
     return { group: g, pick };
   }
   /** A sown crop's bed, and its name on a card beside it. */
@@ -1620,7 +1621,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         g.add(horse);
         let rider = null;
         if (TLF && TLF.person) {
-          rider = TLF.person(THREE, { people: me().peopleId, role: 'worker', seed: seat + 3 });
+          rider = TLF.person(THREE, { people: me().peopleId, role: 'worker', seed: seat + 3, built: true });
           if (global.VehicleForm) global.VehicleForm.rider(THREE, rider);
           rider.position.y = A.Hh * r.seatOfHeight - rider.userData.person.legH * 0.88;
           rider.visible = false;
