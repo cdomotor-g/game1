@@ -20,7 +20,13 @@ Three, because the designer asked for friendly, neutral and hostile, and because
 
 **Friendly** opens the market as if it were your own: your travellers trade there at the ledger price with no spread, and neither of you pays a toll on the other's roads. It is what a trading house does for its owner, granted to a neighbour.
 
-**Hostile** shuts it. A hostile town's market will not trade with your travellers, nor yours with theirs; no deal is struck between you; and a leg of yours that enters their road pays that road's whole toll cap, however few of its hexes it crosses. There is no raiding and no war in this expansion. Hostility costs both sides the same thing, which is each other, and that is honest: most of history's quarrels between neighbours were embargoes, not battles.
+**Hostile** shuts it. A hostile town's market will not trade with your travellers, nor yours with theirs; no deal is struck between you; and a leg of yours that enters their road pays that road's whole toll cap, however few of its hexes it crosses. Hostility costs both sides each other, and that is honest: most of history's quarrels between neighbours were embargoes, not battles. It gains a town one thing, and only once: **a trader caught on the wrong road**.
+
+## Seizing a pack
+
+A town may take up to {{diplomacy.seizure.units}} units of goods from the pack of an enemy's trader or merchant standing on its road or at its place, once a figure, and may turn a neighbour hostile and seize in the same turn. The figure then goes home empty-handed. That is the whole rule (P-65.2), and it is what makes the expansion the prisoner's dilemma its lesson names. In one round between two neighbours whose traders are on each other's roads: both keeping faith is worth 2 each (the round as friends); betraying a friend is worth 3 to the betrayer (the pack) and costs the betrayed 3; both hostile is worth nothing. Temptation beats reward beats punishment beats the sucker's loss, and keeping faith twice beats taking turns to betray. Those four numbers are checked.
+
+It is a fixed count, not a share of the pack worked out, because nothing in this game halves. It needs no battle, because the road is the town's own and so are the people who keep it: a raid by soldiers with dice is a bigger expansion. And the answer to it is built in. The betrayer's own trader is still on its victim's road until its owner's next turn, so a victim that hits back at once takes as much as it lost. That is exactly what the computer players do.
 
 **A stance is mutual.** One chit, between the two places, the same seen from either side. Real relations are lopsided often enough, but a chit that meant one thing to one player and another to the other is a chit two players argue over, and the lesson is clearer when what you do to a neighbour is literally done to you too.
 
@@ -36,7 +42,9 @@ The odds are worked out from the dice, not sampled: `node tools/check-diplomacy.
 
 The computer players play tit for tat (`computerPlayers` in `data/diplomacy.json`): never turn a neighbour hostile first, court a stranger with a gift when one can be spared, hold the spears face when wronged, and send an envoy to make peace after {{diplomacy.computerPlayers.forgiveAfterRounds}} rounds. They also **reciprocate**: no second gift goes to a neighbour until that neighbour has sent an envoy back.
 
-That last rule was not in the first draft, and the check found why it has to be. `tools/check-diplomacy.mjs` plays a small Axelrod tournament - tit for tat, always hostile, never parleys and a backstabber who turns hostile every fourth round, every one against every other over a whole game. Without reciprocity, a town that **never sent an envoy at all** won it: it let its neighbours pay for the friendship and paid nothing. That is the free-rider problem, and a real one, so it went into the review as a finding (R-129) rather than being tuned away. With reciprocity, tit for tat wins the tournament again, but the free rider still beats it head to head by a little, because in this expansion turning hostile gains a town nothing and friendship is a thing two towns share. A true prisoner's dilemma needs a temptation to betray; this one has none, and whether it should is the open question P-65 leaves for the designer.
+That last rule was not in the first draft, and the check found why it has to be. `tools/check-diplomacy.mjs` plays a small Axelrod tournament - tit for tat, always hostile, never parleys and a backstabber who turns hostile every fourth round, every one against every other over a whole game. Without reciprocity, a town that **never sent an envoy at all** won it: it let its neighbours pay for the friendship and paid nothing. That is the free-rider problem, and a real one, so it went into the review as a finding (R-129) rather than being tuned away. With reciprocity, tit for tat wins the tournament again, but the free rider still beat it head to head by a little, because turning hostile gained a town nothing and friendship is a thing two towns share.
+
+So the tournament now has seizing in it, and two betrayers to try it: the backstabber, and one that **betrays every friend** it makes the moment it has made one. Tit for tat still wins. Both betrayers come last, because a betrayal pays once and is answered at once, and then the markets are shut. The free rider falls back a long way, because the betrayers take its packs and it never courted the friends who would answer for it. Head to head it still edges tit for tat by a point and a half: somebody has to pay for the first gift, and that is the free-rider problem as it really is, not a fault in the dice. It stays in the review as R-129.
 
 ## The lessons
 
@@ -53,12 +61,12 @@ Each names the Australian Curriculum v9.0 outcomes it touches, read off the curr
 
 ## What it does not do
 
-- **No war.** There is no battle between towns and nothing about a hostile stance lets a player take anything. That is a bigger expansion, and it would give betrayal the temptation the tournament found missing.
+- **No war.** There is no battle between towns. A hostile town may seize a fixed count of goods from an enemy's trader on its own road, and nothing more; a raid with soldiers and dice is a bigger expansion.
 - **No alliances of three.** A stance is between two towns. A bloc of friends is simply a set of pairs.
 - **No change to the base game.** Untagged, nothing moves. A table that does not own *Embassies* never sees a chit.
 
 ## Open
 
-- Whether hostility should gain a town anything (a raid, a seized cargo, a closed road that only its own traders may use), which would make this a real prisoner's dilemma and give the free rider something to fear. P-65.2.
+- Whether seizing a pack stays (P-65.2): it makes the Parley a true prisoner's dilemma and gives the free rider something to fear, at the price of a rule that a gentle table might never want to use.
 - Whether a stance should be one-sided after all, for the Atlas, where an empire and a city-state are not equals.
 - What the chits look like: the olive branch and the crossed spears are named in the data and drawn nowhere yet.

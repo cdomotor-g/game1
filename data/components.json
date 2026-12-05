@@ -271,6 +271,15 @@
         "$sizeNote": "Card units, 8 to the millimetre: 3.25 mm, the height of a capital in the code beside it plus a little, because a three-stroke glyph needs a little more room than a letter to read as a ship."
       }
     },
+    "stance": {
+      "$comment": "The two faces of a stance chit (Expansion I, Embassies; data/diplomacy.json). A stance is a two-faced chit on the table between two towns, so the mark is all there is on each face: line and nothing else, like a campaign mark, in soot, on the 24-grid. Same bargain as every mark here - the PATH is data on the stance (data/diplomacy.json stances[].markPath) and this says how to draw it. Neutral is no chit, so it has no mark.",
+      "pathsFrom": "diplomacy.stances[].markPath",
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "strokeWidth": 1.6,
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
     "pricing": {
       "$comment": "The four marks that say what KIND OF GOOD a commodity is: a level balance, a picked-clean fish, a running glass, a rising run. Same bargain as the element and terrain marks one storey up - the PATH is data on the model (data/pricing.json models[].mark) and this says how to draw it - and for the same reason. The mark is engraved in a corner of every commodity token and printed on the market board, which is a sheet about nothing else now, so the piece in your hand and the sheet you are reading say `this one rots` the same way.\n\nTHERE ARE FOUR, AND THERE WERE THREE. The fourth is STAPLE, and it is not a new rule - it is the absence of one, given a face. More than half the commodities in the game run under it - thirty-four of sixty-six - and they used to be filed as gluts, which quietly claimed that stone and rope could be drowned in a market the way fish can. They cannot. A mark that says `nothing special happens here` is worth engraving, because the alternative is a blank corner that could equally mean somebody forgot.\n\nThey are held apart by SHAPE rather than by detail: a symmetrical beam, a horizontal spine with ribs, an hourglass pinched in the middle, a line climbing to a point. At token size the detail is gone and the silhouette is all that is left, which is the test every mark in this game is drawn to - and the balance is the only symmetrical one in the set, on purpose, because the other three all lean.",
       "pathsFrom": "pricing.models[].mark.path",

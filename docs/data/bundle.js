@@ -20875,6 +20875,15 @@ window.GAME_DATA = {
           "$sizeNote": "Card units, 8 to the millimetre: 3.25 mm, the height of a capital in the code beside it plus a little, because a three-stroke glyph needs a little more room than a letter to read as a ship."
         }
       },
+      "stance": {
+        "$comment": "The two faces of a stance chit (Expansion I, Embassies; data/diplomacy.json). A stance is a two-faced chit on the table between two towns, so the mark is all there is on each face: line and nothing else, like a campaign mark, in soot, on the 24-grid. Same bargain as every mark here - the PATH is data on the stance (data/diplomacy.json stances[].markPath) and this says how to draw it. Neutral is no chit, so it has no mark.",
+        "pathsFrom": "diplomacy.stances[].markPath",
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "strokeWidth": 1.6,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
       "pricing": {
         "$comment": "The four marks that say what KIND OF GOOD a commodity is: a level balance, a picked-clean fish, a running glass, a rising run. Same bargain as the element and terrain marks one storey up - the PATH is data on the model (data/pricing.json models[].mark) and this says how to draw it - and for the same reason. The mark is engraved in a corner of every commodity token and printed on the market board, which is a sheet about nothing else now, so the piece in your hand and the sheet you are reading say `this one rots` the same way.\n\nTHERE ARE FOUR, AND THERE WERE THREE. The fourth is STAPLE, and it is not a new rule - it is the absence of one, given a face. More than half the commodities in the game run under it - thirty-four of sixty-six - and they used to be filed as gluts, which quietly claimed that stone and rope could be drowned in a market the way fish can. They cannot. A mark that says `nothing special happens here` is worth engraving, because the alternative is a blank corner that could equally mean somebody forgot.\n\nThey are held apart by SHAPE rather than by detail: a symmetrical beam, a horizontal spine with ribs, an hourglass pinched in the middle, a line climbing to a point. At token size the detail is gone and the silhouette is all that is left, which is the test every mark in this game is drawn to - and the balance is the only symmetrical one in the set, on purpose, because the other three all lean.",
         "pathsFrom": "pricing.models[].mark.path",
@@ -36937,12 +36946,15 @@ window.GAME_DATA = {
         "name": "Friendly",
         "chit": "the olive face",
         "mark": "olive-branch",
+        "markPath": "M4 21C7 15 12 9 20 3M7 16C4 15 3 12 4 9C6 10 7 13 7 16ZM9 14C12 15 14 14 15 12C12 11 10 12 9 14ZM11 11C9 9 9 6 10 4C12 6 12 8 11 11ZM14 8C16 9 18 8 19 6C17 5 15 6 14 8ZM15.5 15.5A1.5 1.5 0 1 0 18.5 15.5A1.5 1.5 0 1 0 15.5 15.5Z",
+        "markNote": "An olive branch: a stem, four leaves in pairs and one olive. Friendship, on the face of the chit that opens a market.",
         "rule": "Friends trade as their own. Your travellers buy from and sell to a friend's market at the ledger price with no spread, and neither of you pays a toll on the other's roads.",
         "effects": {
           "trade": true,
           "spread": false,
           "toll": "none",
-          "deals": true
+          "deals": true,
+          "seize": false
         }
       },
       {
@@ -36955,7 +36967,8 @@ window.GAME_DATA = {
           "trade": true,
           "spread": true,
           "toll": "printed",
-          "deals": true
+          "deals": true,
+          "seize": false
         }
       },
       {
@@ -36963,12 +36976,15 @@ window.GAME_DATA = {
         "name": "Hostile",
         "chit": "the spear face",
         "mark": "crossed-spears",
-        "rule": "Enemies do not trade. A hostile town's market will not buy from or sell to your travellers, nor yours to theirs; no deal is struck between you; and a leg of yours that enters a hostile town's road pays that road's whole toll cap, however few of its hexes it crosses.",
+        "markPath": "M3 21L16 8M21 3L17.8 3.8L16 8L20.2 6.2ZM21 21L8 8M3 3L6.2 3.8L8 8L3.8 6.2Z",
+        "markNote": "Two spears crossed, each a shaft and a head. Enmity, on the face of the chit that shuts a market.",
+        "rule": "Enemies do not trade. A hostile town's market will not buy from or sell to your travellers, nor yours to theirs; no deal is struck between you; a leg of yours that enters a hostile town's road pays that road's whole toll cap, however few of its hexes it crosses; and a trader of yours caught on their road or at their place may have goods taken from its pack.",
         "effects": {
           "trade": false,
           "spread": true,
           "toll": "cap",
-          "deals": false
+          "deals": false,
+          "seize": true
         }
       }
     ],
@@ -37018,6 +37034,17 @@ window.GAME_DATA = {
       "cost": 0,
       "$note": "The asymmetry is the lesson. Trust is built a step at a time and broken in one move; nothing here pretends otherwise, and a table that has played a few rounds of it understands why treaties are written down."
     },
+    "seizure": {
+      "rule": "In your own turn, you may seize goods from the pack of a trader or merchant of a town hostile to yours that stands on your road or at your place: take up to 2 units of goods of your choice into your own store. Each such figure may be seized from once, and then it goes home empty-handed in its owner's next turn. You may turn a neighbour hostile and seize from its trader in the same turn. Goods you give back later count as a gift in a Parley, like any other.",
+      "units": 2,
+      "perFigure": 1,
+      "who": [
+        "trader",
+        "merchant"
+      ],
+      "where": "your road or your place",
+      "$note": "P-65.2, the temptation: the one thing turning hostile gains a town that friendship does not. It makes the Parley a true prisoner's dilemma - betraying a friend whose trader is on your road pays once, at the friend's cost - and it is answered the way tit for tat answers anything, because the betrayer's own trader is still on the friend's road until its owner's next turn. It is a fixed count of units, never a share worked out, because nothing in this game halves. It needs no battle: the road is yours, and so are the people who keep it."
+    },
     "freeTowns": {
       "rule": "A free town belongs to nobody, so it never parleys and never turns hostile of its own accord. It is a neighbour all the same: you may parley it, and it answers with the red dice like anyone else.",
       "parleysBack": false
@@ -37025,7 +37052,7 @@ window.GAME_DATA = {
     "computerPlayers": {
       "strategy": "tit-for-tat",
       "forgiveAfterRounds": 2,
-      "rule": "A computer player plays tit for tat. It never turns a neighbour hostile first. It parleys a neutral neighbour, with a gift it can spare, but only when it is its turn to give: it sends no second gift until that neighbour has sent an envoy back. If a neighbour turns hostile, it holds the spears face - the shut market is the answer - and after two rounds it sends an envoy, with a gift if it can spare one, to make peace.",
+      "rule": "A computer player plays tit for tat. It never turns a neighbour hostile first and never seizes from a friend or a stranger. It parleys a neutral neighbour, with a gift it can spare, but only when it is its turn to give: it sends no second gift until that neighbour has sent an envoy back. If a neighbour turns hostile, it hits back at once - it seizes from any trader of theirs still on its road, and holds the spears face - and after two rounds it sends an envoy, with a gift if it can spare one, to make peace.",
       "$note": "Robert Axelrod's tournaments of 1980 found that the strategy that did best against every other was the simplest: be nice first, hit back at once, forgive soon, and be easy to read. The computer players play it here so that a player who watches them learns it by being on the other side of it."
     },
     "chit": {

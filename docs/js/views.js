@@ -447,6 +447,7 @@
       show();
     };
     const hostile = () => { M.turnHostile(rel, A, B); out.textContent = ''; out.append(el('div', 'Turned hostile in one move, for nothing. Coming back is a Parley, a step at a time.')); show(); };
+    const seize = () => { const r = M.seize(rel, A, B); out.textContent = ''; out.append(el('div', r.ok ? `You take ${r.units} units from the pack of their trader on your road. It goes home empty-handed - and yours is still on their road until your next turn.` : r.why)); show(); };
     show();
     const lessons = (D.raw.lessons?.lessons ?? []).filter((l) => l.at?.building === raw.parley.building || l.at?.recipe === raw.parley.recipe);
     return el('div', [
@@ -467,6 +468,7 @@
           el('div', { style: 'margin-top:8px;display:flex;gap:8px' }, [
             el('button.btn', { type: 'button', onclick: roll }, 'Send the envoy'),
             el('button.btn', { type: 'button', onclick: hostile, title: 'Free, and no roll' }, 'Turn hostile'),
+            el('button.btn', { type: 'button', onclick: seize, title: 'Only from an enemy: a fixed count of units from a trader on your road' }, 'Seize a pack'),
           ]),
           out,
         ]),

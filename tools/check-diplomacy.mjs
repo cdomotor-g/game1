@@ -63,29 +63,46 @@ function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t 
   check('an envoy who gives offence steps it colder', lost.now === 'hostile' && lost.moved === -1);
   const close = D.parley(rel, 'vale', 'harbour', 4, {}, null, { blue: [4, 3], red: [3, 3] });
   check('a near thing changes nothing', close.moved === 0 && close.now === 'hostile');
+  check('nothing may be seized from a stranger', !D.seize(D.relations(), 'vale', 'harbour').ok);
+  const took = D.seize(rel, 'vale', 'harbour');
+  check('an enemy\'s trader may be seized from, a fixed count of units', took.ok && took.units === dip.seizure.units);
   const floor = D.parley(rel, 'vale', 'harbour', 5, {}, null, { blue: [1, 1], red: [6, 6] });
   check('there is nothing colder than hostile', floor.now === 'hostile' && floor.moved === 0);
 }
 
 // The tournament: two neighbours, 24 rounds, every strategy against every other,
 // scored by the rounds their markets were open to each other - 2 a round as
-// friends, 1 as strangers, nothing as enemies - less 1 for every gift given.
+// friends, 1 as strangers, nothing as enemies - less 1 for every gift given
+// (a point is the gift's own step of coin). Each town keeps a trader on the
+// other's road while they are not enemies; when they are, it walks home in its
+// owner's next turn, and until then it may be seized from (P-65.2): the taker
+// gains the units' worth and the owner loses it. A unit is reckoned at
+// UNIT_WORTH coin - a tournament's assumption, not a rule.
 const ROUNDS = raw.rules?.victory?.gameLengthRounds ?? 24;
+const UNIT_WORTH = 15;
+const SEIZED = (dip.seizure.units * UNIT_WORTH) / dip.parley.additions.find((a) => a.id === 'gift').per;
 const strategies = {
-  'tit for tat': (rel, me, them, r, mind) => D.titForTat(rel, me, [{ id: them }], r, mind, () => 10),
-  'always hostile': (rel, me, them) => (D.stanceOf(rel, me, them) !== 'hostile' ? [{ kind: 'hostile', to: them }] : []),
+  'tit for tat': (rel, me, them, r, mind, here) => D.titForTat(rel, me, [{ id: them }], r, mind, () => 10, here),
+  'always hostile': (rel, me, them) => [{ kind: 'hostile', to: them }, { kind: 'seize', to: them }],
   'never parleys': () => [],
-  'backstabber': (rel, me, them, r) => (r % 4 === 0 ? [{ kind: 'hostile', to: them }] : D.stanceOf(rel, me, them) !== 'friendly' ? [{ kind: 'parley', to: them, gift: 10 }] : []),
+  'backstabber': (rel, me, them, r) => (r % 4 === 0 ? [{ kind: 'hostile', to: them }, { kind: 'seize', to: them }] : D.stanceOf(rel, me, them) !== 'friendly' ? [{ kind: 'parley', to: them, gift: 10 }] : []),
+  'betrays friends': (rel, me, them) => (D.stanceOf(rel, me, them) === 'friendly' ? [{ kind: 'hostile', to: them }, { kind: 'seize', to: them }] : [{ kind: 'parley', to: them, gift: 10 }]),
 };
 function match(a, b, seed) {
   const rng = mulberry32(seed);
   const rel = D.relations();
   const minds = [{}, {}], score = [0, 0], names = [a, b], ids = ['p0', 'p1'];
+  const onRoad = [true, true]; // onRoad[i]: town i's trader stands on the other town's road, pack full
   for (let r = 1; r <= ROUNDS; r++) {
     for (let i = 0; i < 2; i++) {
-      for (const m of strategies[names[i]](rel, ids[i], ids[1 - i], r, minds[i])) {
+      // Town i's own trader moves first: home off an enemy's road, out onto a friend's or a stranger's.
+      onRoad[i] = D.stanceOf(rel, ids[0], ids[1]) !== 'hostile';
+      const here = () => onRoad[1 - i];
+      for (const m of strategies[names[i]](rel, ids[i], ids[1 - i], r, minds[i], here)) {
         if (m.kind === 'hostile') D.turnHostile(rel, ids[i], m.to);
-        else { D.parley(rel, ids[i], m.to, r, { giftCoin: m.gift ?? 0 }, rng); if (m.gift) score[i] -= 1; }
+        else if (m.kind === 'seize') {
+          if (onRoad[1 - i] && D.seize(rel, ids[i], m.to).ok) { score[i] += SEIZED; score[1 - i] -= SEIZED; onRoad[1 - i] = false; }
+        } else { D.parley(rel, ids[i], m.to, r, { giftCoin: m.gift ?? 0 }, rng); if (m.gift) score[i] -= 1; }
       }
     }
     const s = D.stanceOf(rel, 'p0', 'p1'), v = s === 'friendly' ? 2 : s === 'neutral' ? 1 : 0;
@@ -93,9 +110,13 @@ function match(a, b, seed) {
   }
   return score;
 }
+{ // P-65.2: one round between two neighbours is a prisoner's dilemma
+  const R = 2, P = 0, T = SEIZED, S = -SEIZED; // friends both get R; the betrayer gets the pack (markets shut), the betrayed loses it
+  check('betraying a friend pays more in the round than keeping faith, and both keeping faith beats taking turns to betray', T > R && R > P && P > S && 2 * R > T + S, `T ${T} > R ${R} > P ${P} > S ${S}`);
+}
 const names = Object.keys(strategies);
 const total = Object.fromEntries(names.map((n) => [n, 0]));
-console.log('\n     tournament, 24 rounds, 200 seeds a pairing (average score of the row against the column)');
+console.log(`\n     tournament, ${ROUNDS} rounds, 200 seeds a pairing (average score of the row against the column); a seized pack is worth ${SEIZED}`);
 console.log(`     ${''.padEnd(15)}${names.map((n) => n.padStart(15)).join('')}`);
 for (const a of names) {
   const row = [];

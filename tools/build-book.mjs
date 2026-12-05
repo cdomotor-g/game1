@@ -432,10 +432,11 @@ function expansionRulesChapters(x, ordinal) {
     + `<p class="dropcap"><strong>A proposal.</strong> These rules are ${esc(x.proposal ?? 'proposed')} in the review: a table that owns the expansion plays them, and nothing here changes the base game until the designer adopts it.</p>`
     + `<h3>Neighbours</h3>${P(dip.neighbours.rule)}`
     + `<h3>The three stances</h3>${table(['Stance', 'On the table', 'What it does'], dip.stances.map((s) => [`<strong>${esc(s.name)}</strong>`, esc(s.chit), inline(s.rule)]))}`
-    + `<h3>The chits</h3>${P(dip.chit.rule)}`
+    + `<h3>The chits</h3>${P(dip.chit.rule)}<p>${dip.stances.filter((s) => s.mark).map((s) => `<img class="cmark big" src="../art/icons/stance-${esc(s.mark)}.svg" alt="${esc(s.name)}"> ${inline(s.markNote)}`).join(' ')}</p>`
     + `<h3>Parley</h3>${P(dip.parley.rule)}${list(dip.parley.additions.map((a) => `<strong>${esc(a.name)}.</strong> ${inline(a.rule)}`))}`
     + `<h3>The odds of a Parley</h3><p>Worked out from the dice, never guessed: what you add down the side, and what becomes of the stance across.</p>${table(['Added', 'One step warmer', 'No change', 'One step colder'], oddsRows)}`
     + `<h3>Turning hostile</h3>${P(dip.turningHostile.rule)}`
+    + (dip.seizure ? `<h3>Seizing a pack</h3>${P(dip.seizure.rule)}` : '')
     + `<h3>Free towns</h3>${P(dip.freeTowns.rule)}`
     + `<h3>Computer players</h3>${P(dip.computerPlayers.rule)}`;
   return [{ id: `expansion-${x.id}-rules`, title: `Playing ${x.name}`, kind: 'text', cols: true, runOn: true, html }];

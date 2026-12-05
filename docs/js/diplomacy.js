@@ -94,6 +94,17 @@
       return { was, now: ladder[0] };
     }
 
+    /**
+     * Seizing a pack (P-65.2): `taker` takes goods from a trader of `victim`'s
+     * standing on its road or at its place. Only between enemies, and the most
+     * it may take is the data's fixed count of units - nothing here halves.
+     */
+    function seize(rel, taker, victim) {
+      if (taker === victim) return { ok: false, why: 'A town cannot seize from itself.' };
+      if (!effects(rel, taker, victim).seize) return { ok: false, why: 'Goods may be seized only from an enemy.' };
+      return { ok: true, taker, victim, units: dip.seizure.units };
+    }
+
     /** May a traveller from `mover` trade at `owner`'s market? And does the spread apply? */
     const mayTrade = (rel, mover, owner) => effects(rel, mover, owner).trade;
     const spreadApplies = (rel, mover, owner) => effects(rel, mover, owner).spread;
@@ -131,9 +142,10 @@
      * A computer player's diplomacy: tit for tat (data/diplomacy.json computerPlayers).
      * `mind` is the computer player's own memory - a player may remember, a board may not:
      * { wronged: { neighbourId: theRoundItFirstSawThemHostile } }.
-     * Returns the moves it wants this round: [{ kind:'hostile'|'parley', to, gift }].
+     * `theirTraderHere(id)` says whether a trader of that neighbour stands on our road now.
+     * Returns the moves it wants this round: [{ kind:'hostile'|'parley'|'seize', to, gift }].
      */
-    function titForTat(rel, me, neighbours, round, mind, canGift = () => 0) {
+    function titForTat(rel, me, neighbours, round, mind, canGift = () => 0, theirTraderHere = () => false) {
       const cp = dip.computerPlayers;
       const moves = [];
       mind.wronged ??= {};
@@ -146,8 +158,10 @@
         // answers gets one gift and then courtesy, never a stream of presents.
         const ourTurn = lastSpoke(me, n.id) === 0 || lastSpoke(n.id, me) >= lastSpoke(me, n.id);
         if (s === ladder[0]) {
-          // Hit back at once: a hostile chit shuts both markets, so holding it is the retaliation.
+          // Hit back at once: a hostile chit shuts both markets, and a trader of
+          // theirs still on our road is seized, as theirs may have been from ours.
           mind.wronged[n.id] ??= round;
+          if (theirTraderHere(n.id)) moves.push({ kind: 'seize', to: n.id });
           // Forgive soon: after the quiet rounds, an envoy goes to make peace.
           if (round - mind.wronged[n.id] >= cp.forgiveAfterRounds && ourTurn) moves.push({ kind: 'parley', to: n.id, gift: canGift(n.id) });
           continue;
@@ -162,7 +176,7 @@
       return moves;
     }
 
-    return { key, relations, stanceOf, effects, setStance, step, additions, parley, turnHostile, mayTrade, spreadApplies, toll, odds, titForTat, ladder, stances: dip.stances, margin: P.margin };
+    return { key, relations, stanceOf, effects, setStance, step, additions, parley, turnHostile, seize, mayTrade, spreadApplies, toll, odds, titForTat, ladder, stances: dip.stances, margin: P.margin };
   }
 
   global.Diplomacy = { make };

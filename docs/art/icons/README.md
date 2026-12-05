@@ -21,6 +21,9 @@ node tools/build-icons.mjs
 | [`pricing-deplete.svg`](pricing-deplete.svg) | Finite — the easy ore came out first |
 | [`pricing-hype.svg`](pricing-hype.svg) | Sought — it is bought because it is going up |
 | [`pricing.svg`](pricing.svg) | All three together — the key to the corner of every commodity token |
+| [`stance-olive-branch.svg`](stance-olive-branch.svg) | Friendly — an olive branch: a stem, four leaves in pairs and one olive; a face of the stance chit (Expansion I, Embassies) |
+| [`stance-crossed-spears.svg`](stance-crossed-spears.svg) | Hostile — two spears crossed, each a shaft and a head; a face of the stance chit (Expansion I, Embassies) |
+| [`stances.svg`](stances.svg) | Both faces together — the key to the chit |
 | [`campaign-homers-odyssey.svg`](campaign-homers-odyssey.svg) | Homer's Odyssey — a black ship under a square sail - the one thing every chapter of the poem has in it; printed beside the code of every card the campaign brings |
 
 The **element** marks are stroked, never filled, on a 24-unit grid, and each one

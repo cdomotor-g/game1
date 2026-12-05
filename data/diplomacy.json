@@ -20,8 +20,10 @@
       "name": "Friendly",
       "chit": "the olive face",
       "mark": "olive-branch",
+      "markPath": "M4 21C7 15 12 9 20 3M7 16C4 15 3 12 4 9C6 10 7 13 7 16ZM9 14C12 15 14 14 15 12C12 11 10 12 9 14ZM11 11C9 9 9 6 10 4C12 6 12 8 11 11ZM14 8C16 9 18 8 19 6C17 5 15 6 14 8ZM15.5 15.5A1.5 1.5 0 1 0 18.5 15.5A1.5 1.5 0 1 0 15.5 15.5Z",
+      "markNote": "An olive branch: a stem, four leaves in pairs and one olive. Friendship, on the face of the chit that opens a market.",
       "rule": "Friends trade as their own. Your travellers buy from and sell to a friend's market at the ledger price with no spread, and neither of you pays a toll on the other's roads.",
-      "effects": { "trade": true, "spread": false, "toll": "none", "deals": true }
+      "effects": { "trade": true, "spread": false, "toll": "none", "deals": true, "seize": false }
     },
     {
       "id": "neutral",
@@ -29,15 +31,17 @@
       "chit": "no chit",
       "mark": null,
       "rule": "No chit. Every rule is as printed: travellers trade with the spread, tolls are paid, and deals are made as the base game allows. Neutral is not a rule; it is the absence of one.",
-      "effects": { "trade": true, "spread": true, "toll": "printed", "deals": true }
+      "effects": { "trade": true, "spread": true, "toll": "printed", "deals": true, "seize": false }
     },
     {
       "id": "hostile",
       "name": "Hostile",
       "chit": "the spear face",
       "mark": "crossed-spears",
-      "rule": "Enemies do not trade. A hostile town's market will not buy from or sell to your travellers, nor yours to theirs; no deal is struck between you; and a leg of yours that enters a hostile town's road pays that road's whole toll cap, however few of its hexes it crosses.",
-      "effects": { "trade": false, "spread": true, "toll": "cap", "deals": false }
+      "markPath": "M3 21L16 8M21 3L17.8 3.8L16 8L20.2 6.2ZM21 21L8 8M3 3L6.2 3.8L8 8L3.8 6.2Z",
+      "markNote": "Two spears crossed, each a shaft and a head. Enmity, on the face of the chit that shuts a market.",
+      "rule": "Enemies do not trade. A hostile town's market will not buy from or sell to your travellers, nor yours to theirs; no deal is struck between you; a leg of yours that enters a hostile town's road pays that road's whole toll cap, however few of its hexes it crosses; and a trader of yours caught on their road or at their place may have goods taken from its pack.",
+      "effects": { "trade": false, "spread": true, "toll": "cap", "deals": false, "seize": true }
     }
   ],
 
@@ -89,6 +93,15 @@
     "$note": "The asymmetry is the lesson. Trust is built a step at a time and broken in one move; nothing here pretends otherwise, and a table that has played a few rounds of it understands why treaties are written down."
   },
 
+  "seizure": {
+    "rule": "In your own turn, you may seize goods from the pack of a trader or merchant of a town hostile to yours that stands on your road or at your place: take up to 2 units of goods of your choice into your own store. Each such figure may be seized from once, and then it goes home empty-handed in its owner's next turn. You may turn a neighbour hostile and seize from its trader in the same turn. Goods you give back later count as a gift in a Parley, like any other.",
+    "units": 2,
+    "perFigure": 1,
+    "who": ["trader", "merchant"],
+    "where": "your road or your place",
+    "$note": "P-65.2, the temptation: the one thing turning hostile gains a town that friendship does not. It makes the Parley a true prisoner's dilemma - betraying a friend whose trader is on your road pays once, at the friend's cost - and it is answered the way tit for tat answers anything, because the betrayer's own trader is still on the friend's road until its owner's next turn. It is a fixed count of units, never a share worked out, because nothing in this game halves. It needs no battle: the road is yours, and so are the people who keep it."
+  },
+
   "freeTowns": {
     "rule": "A free town belongs to nobody, so it never parleys and never turns hostile of its own accord. It is a neighbour all the same: you may parley it, and it answers with the red dice like anyone else.",
     "parleysBack": false
@@ -97,7 +110,7 @@
   "computerPlayers": {
     "strategy": "tit-for-tat",
     "forgiveAfterRounds": 2,
-    "rule": "A computer player plays tit for tat. It never turns a neighbour hostile first. It parleys a neutral neighbour, with a gift it can spare, but only when it is its turn to give: it sends no second gift until that neighbour has sent an envoy back. If a neighbour turns hostile, it holds the spears face - the shut market is the answer - and after two rounds it sends an envoy, with a gift if it can spare one, to make peace.",
+    "rule": "A computer player plays tit for tat. It never turns a neighbour hostile first and never seizes from a friend or a stranger. It parleys a neutral neighbour, with a gift it can spare, but only when it is its turn to give: it sends no second gift until that neighbour has sent an envoy back. If a neighbour turns hostile, it hits back at once - it seizes from any trader of theirs still on its road, and holds the spears face - and after two rounds it sends an envoy, with a gift if it can spare one, to make peace.",
     "$note": "Robert Axelrod's tournaments of 1980 found that the strategy that did best against every other was the simplest: be nice first, hit back at once, forgive soon, and be easy to read. The computer players play it here so that a player who watches them learns it by being on the other side of it."
   },
 

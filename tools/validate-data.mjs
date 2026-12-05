@@ -1144,7 +1144,7 @@ if (dip) {
   }
   for (const s of dip.stances ?? []) {
     if (!String(s.rule ?? '').trim()) errors.push(`${where}: stance "${s.id}" has no rule`);
-    for (const k of ['trade', 'spread', 'toll', 'deals']) if (!(k in (s.effects ?? {}))) errors.push(`${where}: stance "${s.id}" says nothing about ${k}`);
+    for (const k of ['trade', 'spread', 'toll', 'deals', 'seize']) if (!(k in (s.effects ?? {}))) errors.push(`${where}: stance "${s.id}" says nothing about ${k}`);
   }
   const start = (dip.stances ?? []).find((s) => s.id === dip.start);
   if (start && start.mark !== null) errors.push(`${where}: the starting stance "${start.id}" must be the absence of a chit (mark null) - a table starts with nothing between the towns`);
@@ -1163,6 +1163,14 @@ if (dip) {
     if (recipe && !said.includes(sign(a.add))) errors.push(`${where}: the ${p.recipe} job's effect never says ${sign(a.add)} (the "${a.id}" addition)`);
     if (a.per && !said.includes(`${a.per} coin`)) errors.push(`${where}: the ${p.recipe} job's effect does not say "${a.per} coin" for "${a.id}"`);
     if (a.max && !said.includes(`at most ${sign(a.max)}`)) errors.push(`${where}: the ${p.recipe} job's effect does not say "at most ${sign(a.max)}" for "${a.id}"`);
+  }
+  // Seizing a pack (P-65.2): a fixed count, never a share, and only from an enemy.
+  const sz = dip.seizure;
+  if (sz) {
+    if (!(Number.isInteger(sz.units) && sz.units > 0)) errors.push(`${where}: seizure.units must be a whole number of units above nothing - nothing in this game halves`);
+    if (!String(sz.rule ?? '').includes(`${sz.units} units`)) errors.push(`${where}: the seizure rule does not say "${sz.units} units" - the count moved in one place and not the other`);
+    const may = (dip.stances ?? []).filter((s) => s.effects?.seize).map((s) => s.id);
+    if (may.join() !== ladder[0]) errors.push(`${where}: only the coldest stance (${ladder[0]}) may seize; ${may.join(', ') || 'none'} does`);
   }
   // An expansion's things carry its tag, so the book files them in its annex.
   const tag = dip.expansion;

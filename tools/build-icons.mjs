@@ -34,6 +34,8 @@ const arcana = JSON.parse(readFileSync(join(ROOT, 'data/arcana.json'), 'utf8'));
 const pricing = JSON.parse(readFileSync(join(ROOT, 'data/pricing.json'), 'utf8'));
 const campaigns = JSON.parse(readFileSync(join(ROOT, 'data/campaigns.json'), 'utf8'));
 const components = JSON.parse(readFileSync(join(ROOT, 'data/components.json'), 'utf8'));
+const diplomacy = JSON.parse(readFileSync(join(ROOT, 'data/diplomacy.json'), 'utf8'));
+const stances = diplomacy.stances.filter((s) => s.mark && s.markPath);
 const palette = readPalette(ROOT);
 
 const SOOT = palette.ink.soot.hex;
@@ -105,6 +107,22 @@ function campaignMark(camp, x, y, size) {
       `<g transform="translate(${num(x)} ${num(y)}) scale(${num(k)})" fill="${spec.fill}" stroke="${SOOT}" ` +
       `stroke-width="${spec.strokeWidth}" stroke-linecap="${spec.strokeLinecap}" ` +
       `stroke-linejoin="${spec.strokeLinejoin}"><path d="${camp.mark.path}"/></g>`,
+  };
+}
+
+/**
+ * One face of a stance chit (Expansion I, Embassies). Line and nothing else, in
+ * soot: the mark is the whole face, and a chit has no wash to give it.
+ */
+function stanceMark(st, x, y, size) {
+  const spec = components.marks.stance;
+  const k = size / 24;
+  return {
+    wash: '',
+    ink:
+      `<g transform="translate(${num(x)} ${num(y)}) scale(${num(k)})" fill="${spec.fill}" stroke="${SOOT}" ` +
+      `stroke-width="${spec.strokeWidth}" stroke-linecap="${spec.strokeLinecap}" ` +
+      `stroke-linejoin="${spec.strokeLinejoin}"><path d="${st.markPath}"/></g>`,
   };
 }
 
@@ -227,6 +245,45 @@ for (const c of campaigns.campaigns) {
   );
 }
 
+/* ------------------------------------------- one per face of a stance chit */
+
+for (const st of stances) {
+  const g = stanceMark(st, PAD, PAD, SIZE - 2 * PAD);
+  wanted.set(
+    `stance-${st.mark}.svg`,
+    plates({
+      w: SIZE, h: SIZE,
+      title: `${st.name} — a face of the stance chit`,
+      desc: `${st.markNote} Expansion I, Embassies (${diplomacy.proposal}, ${diplomacy.status}).`,
+      from: 'data/diplomacy.json',
+      wash: g.wash, ink: g.ink,
+    })
+  );
+}
+{
+  const stanceCells = stances.map((st, i) => {
+    const g = stanceMark(st, i * CELL + 12, 12, CELL - 24);
+    return {
+      wash: g.wash,
+      ink:
+        g.ink +
+        `<text x="${i * CELL + CELL / 2}" y="${CELL + 12}" font-size="11" text-anchor="middle" letter-spacing="1.6" ` +
+        `font-family="Helvetica, Arial, sans-serif" fill="${SOOT}">${st.name.toUpperCase()}</text>`,
+    };
+  });
+  wanted.set(
+    'stances.svg',
+    plates({
+      w: CELL * stances.length, h: CELL + LABEL,
+      title: 'The two faces of a stance chit',
+      desc: 'One chit between two neighbours: the olive face friendly, the spear face hostile, and no chit at all neutral. Expansion I, Embassies.',
+      from: 'data/diplomacy.json',
+      wash: stanceCells.map((c) => c.wash).join('\n  '),
+      ink: stanceCells.map((c) => c.ink).join('\n  '),
+    })
+  );
+}
+
 wanted.set(
   'README.md',
   `# Generated icons
@@ -246,6 +303,8 @@ ${arcana.elements.map((e) => `| [\`element-${e.id}.svg\`](element-${e.id}.svg) |
 | [\`elements.svg\`](elements.svg) | All four together, for the art docs and the rulebook |
 ${pricing.models.map((m) => `| [\`pricing-${m.id}.svg\`](pricing-${m.id}.svg) | ${m.name} — ${m.line.toLowerCase().replace(/\.$/, '')} |`).join('\n')}
 | [\`pricing.svg\`](pricing.svg) | All three together — the key to the corner of every commodity token |
+${stances.map((st) => `| [\`stance-${st.mark}.svg\`](stance-${st.mark}.svg) | ${st.name} — ${st.markNote.split('.')[0].toLowerCase()}; a face of the stance chit (Expansion I, Embassies) |`).join('\n')}
+| [\`stances.svg\`](stances.svg) | Both faces together — the key to the chit |
 ${campaigns.campaigns.map((c) => `| [\`campaign-${c.id}.svg\`](campaign-${c.id}.svg) | ${c.name} — ${c.mark.note.split('.')[0].toLowerCase()}; printed beside the code of every card the campaign brings |`).join('\n')}
 
 The **element** marks are stroked, never filled, on a 24-unit grid, and each one
@@ -278,13 +337,13 @@ if (checkOnly) {
     }
   }
   if (stale) { console.error('Run: node tools/build-icons.mjs'); process.exit(1); }
-  console.log(`docs/art/icons/ is up to date (${arcana.elements.length} element marks, ${pricing.models.length} pricing marks, ${campaigns.campaigns.length} campaign marks)`);
+  console.log(`docs/art/icons/ is up to date (${arcana.elements.length} element marks, ${pricing.models.length} pricing marks, ${campaigns.campaigns.length} campaign marks, ${stances.length} stance marks)`);
 } else {
   mkdirSync(OUT_DIR, { recursive: true });
   for (const f of readdirSync(OUT_DIR)) if (!wanted.has(f)) unlinkSync(join(OUT_DIR, f));
   for (const [name, content] of wanted) writeFileSync(join(OUT_DIR, name), content, 'utf8');
   console.log(
     `wrote ${wanted.size} files to docs/art/icons/ — ${arcana.elements.map((e) => e.id).join(', ')}` +
-    ` and ${pricing.models.map((m) => m.id).join(', ')}, and ${campaigns.campaigns.map((c) => c.id).join(', ')}`
+    ` and ${pricing.models.map((m) => m.id).join(', ')}, and ${campaigns.campaigns.map((c) => c.id).join(', ')}, and ${stances.map((st) => st.mark).join(', ')}`
   );
 }
