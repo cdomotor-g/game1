@@ -18,7 +18,7 @@ copy of the pack, the Git LFS store of `francisb1996/brave-chicken-assets`
 fingerprint that copy's LFS pointer names exactly:
 `222cc0873c5cc69f6c04ba0bafd1b30de0426e2bdc3891b33efdbc9b7275702a`.
 
-**Eleven of them are in the game.** `tools/build-animals.mjs` makes the stag, deer, horse, white horse, bull, cow, fox, wolf, donkey, husky and Shiba Inu into `docs/world/models/animals/<id>.glb` (only the clips the world plays), and the 3D world puts them on the deer, horses, cattle, foxes, wolves and jackals, and on a town's donkeys and dogs (CLAUDE.md, *An animal or a person is rounded, lit and drawn*). The alpaca stays here only: the game has no alpaca for it to be. These source files are never edited.
+**Eleven of them are in the game** (two more, the pig and the sheep, come from `../quaternius-farm/`). `tools/build-animals.mjs` makes the stag, deer, horse, white horse, bull, cow, fox, wolf, donkey, husky and Shiba Inu into `docs/world/models/animals/<id>.glb` (only the clips the world plays), and the 3D world puts them on the deer, horses, cattle, foxes, wolves and jackals, and on a town's donkeys and dogs (CLAUDE.md, *An animal or a person is rounded, lit and drawn*). The alpaca stays here only: the game has no alpaca for it to be. These source files are never edited.
 
 | File | Triangles | Animations |
 | --- | --- | --- |

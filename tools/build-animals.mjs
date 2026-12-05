@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The sculpted animal bodies the 3D world wears (components.json animalModel.heroes),
- * made from the CC0 Quaternius set kept unchanged in assets/models/quaternius-animals/.
+ * made from the CC0 Quaternius sets kept unchanged in assets/models/<pack>/glTF/ - a model's
+ * `pack` (heroes.packs), quaternius-animals unless it says otherwise.
  *
  * Each model the data names is read from its source file there, every animation the
  * world never plays is dropped (heroes.clips, and a model's own `clips`), the data
@@ -18,12 +19,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(ROOT, 'assets', 'models', 'quaternius-animals', 'glTF');
 const OUT = join(ROOT, 'docs', 'world', 'models', 'animals');
 const check = process.argv.includes('--check');
 const H = JSON.parse(readFileSync(join(ROOT, 'data', 'components.json'), 'utf8')).animalModel.heroes;
 
-function trim(src, keepClips) {
+function trim(src, keepClips, credit) {
   const j = JSON.parse(readFileSync(src, 'utf8'));
   const bin = Buffer.from(j.buffers[0].uri.split(',')[1], 'base64');
   j.animations = (j.animations || []).filter((a) => keepClips.has(a.name));
@@ -53,7 +53,7 @@ function trim(src, keepClips) {
   const body = Buffer.concat(chunks);
   const binChunk = Buffer.concat([body, Buffer.alloc((4 - (body.length % 4)) % 4)]);
   j.buffers = [{ byteLength: binChunk.length }];
-  j.asset = { ...j.asset, extras: { source: 'Quaternius, Ultimate Animated Animals (CC0 1.0); unused clips removed by tools/build-animals.mjs' } };
+  j.asset = { ...j.asset, extras: { source: `${credit}; unused clips removed by tools/build-animals.mjs` } };
   let json = Buffer.from(JSON.stringify(j), 'utf8');
   json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 0x20)]);
   const head = Buffer.alloc(12); head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(12 + 8 + json.length + 8 + binChunk.length, 8);
@@ -65,10 +65,12 @@ if (!check) mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const wanted = new Set();
 for (const [id, m] of Object.entries(H.models)) {
-  const src = join(SRC, m.source);
-  if (!existsSync(src)) { console.log(`FAIL ${id}: no source ${m.source} in assets/models/quaternius-animals/glTF/`); bad++; continue; }
+  const pack = m.pack || H.defaultPack, credit = H.packs[pack];
+  if (!credit) { console.log(`FAIL ${id}: pack ${pack} is not in heroes.packs`); bad++; continue; }
+  const src = join(ROOT, 'assets', 'models', pack, 'glTF', m.source);
+  if (!existsSync(src)) { console.log(`FAIL ${id}: no source ${m.source} in assets/models/${pack}/glTF/`); bad++; continue; }
   const clips = new Set(Object.values({ ...H.clips, ...(m.clips || {}) }));
-  const { glb, clips: kept } = trim(src, clips);
+  const { glb, clips: kept } = trim(src, clips, credit);
   const missing = [...clips].filter((c) => !kept.includes(c));
   if (missing.length) { console.log(`FAIL ${id}: ${m.source} has no clip ${missing.join(', ')}`); bad++; }
   const out = join(OUT, `${id}.glb`); wanted.add(`${id}.glb`);

@@ -22878,7 +22878,13 @@ window.GAME_DATA = {
       },
       "$plansNote": "Each part is [length, thickness] as fractions: lengths of the species' length, thicknesses of its shoulder height; legs are [height, thickness] of the shoulder height. A neck's third number is how far it rises, in degrees above level. `snout` draws a cone for a muzzle, `hunch` raises the haunches above the shoulders by that much of the body's depth.",
       "heroes": {
-        "$comment": "A sculpted body is an animated model (a glTF file, made from `source` in the CC0 Quaternius set kept in assets/models/quaternius-animals/ by tools/build-animals.mjs, which drops the clips the world never plays and writes docs/world/models/animals/<model id>.glb) worn in place of the built one. Which kind wears which is `hero` on the species (data/wildlife.json) or the kind of livestock (data/husbandry.json stock): one model id, a list each animal's own die picks from, or { male, female, young }. This says how to size, paint, dress and animate each file. `look` is what the 3D world shows unless its address says otherwise: ?sculpt=off draws every animal built, ?sculpt=cartoon the file's own colours, ?sculpt=fur (the default) the animal's own colours with the drawn fur (bodySurfaces) laid on. Nothing here is a rule.",
+        "$comment": "A sculpted body is an animated model (a glTF file, made from `source` in the CC0 Quaternius sets kept in assets/models/<pack>/ by tools/build-animals.mjs, which drops the clips the world never plays and writes docs/world/models/animals/<model id>.glb) worn in place of the built one. Which kind wears which is `hero` on the species (data/wildlife.json) or the kind of livestock (data/husbandry.json stock): one model id, a list each animal's own die picks from, or { male, female, young }. This says how to size, paint, dress and animate each file. `look` is what the 3D world shows unless its address says otherwise: ?sculpt=off draws every animal built, ?sculpt=cartoon the file's own colours, ?sculpt=fur (the default) the animal's own colours with the drawn fur (bodySurfaces) laid on. Nothing here is a rule.",
+        "defaultPack": "quaternius-animals",
+        "packs": {
+          "quaternius-animals": "Quaternius, Ultimate Animated Animals (CC0 1.0)",
+          "quaternius-farm": "Quaternius, Farm Animals (CC0 1.0)"
+        },
+        "$packNote": "Each pack is a folder under assets/models/ holding the maker's files unchanged (glTF/ and License.txt); a model says `pack` when it is not in defaultPack. Every pack here must be CC0.",
         "look": "fur",
         "lengthFactor": 1.1,
         "$lengthNote": "A sculpted body is sized so its nose-to-rump (the file's length times its bodyShare, which leaves a long tail out) is the species' form.length times this; a young one is youngScale of that, as a built young one is.",
@@ -22985,9 +22991,35 @@ window.GAME_DATA = {
             "plain": [
               "Black"
             ]
+          },
+          "pig": {
+            "pack": "quaternius-farm",
+            "source": "Pig.gltf",
+            "plain": [
+              "Material"
+            ],
+            "paint": {
+              "Material.003": "coat"
+            },
+            "clips": {
+              "run": "Run",
+              "graze": "Idle"
+            }
+          },
+          "sheep": {
+            "pack": "quaternius-farm",
+            "source": "Sheep.gltf",
+            "paint": {
+              "White": "coat",
+              "Black": "face"
+            },
+            "clips": {
+              "run": "Run",
+              "graze": "Idle"
+            }
           }
         },
-        "$modelsNote": "Eleven of the set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, the donkey by the town's donkeys, and the husky and the Shiba Inu by the town's dogs (the Shiba in its own colours; it was tried as the jackal and read as a pet, which a town's dog may). The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be."
+        "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, the donkey by the town's donkeys, and the husky and the Shiba Inu by the town's dogs (the Shiba in its own colours; it was tried as the jackal and read as a pet, which a town's dog may). The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the town's pigs and the wild boar, and the sheep, worn by the town's sheep and the mouflon."
       },
       "antlers": {
         "spike": [
@@ -29037,6 +29069,7 @@ window.GAME_DATA = {
           "belly": "#5E4E41",
           "stripes": "#8A7556"
         },
+        "hero": "pig",
         "note": "Lives in sounders of sows and their striped young. Leave a sow with young alone, and never follow a wounded boar into cover without being ready for it."
       },
       {
@@ -29277,6 +29310,7 @@ window.GAME_DATA = {
           "saddle": "#E5DACA",
           "horns": "curl"
         },
+        "hero": "sheep",
         "note": "The wild sheep of Corsica, Sardinia and Cyprus, where the island's mouflon is on its coins."
       },
       {
@@ -30399,7 +30433,8 @@ window.GAME_DATA = {
           "belly": "#D6CCBA",
           "face": "#3A3028",
           "legs": "#3A3028"
-        }
+        },
+        "hero": "sheep"
       },
       {
         "id": "pig",
@@ -30411,7 +30446,8 @@ window.GAME_DATA = {
           "coat": "#D9A894",
           "belly": "#C99582",
           "face": "#C99582"
-        }
+        },
+        "hero": "pig"
       },
       {
         "id": "cattle",

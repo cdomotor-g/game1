@@ -46,8 +46,8 @@
     "$note": "lassoRangeM is as far as a loop is thrown, and lassoCloseM nearer than which an animal shies and the throw is not offered; an animal must stand still (wildlife.json respect.stillSeconds) to be thrown at, as a shot must. A muster is offered at a herd within musterRangeM, which is also how far the herd is driven from. Animals led home walk leadGapM apart in a file behind you. throwSeconds is how long the loop is in the air."
   },
   "stock": [
-    { "id": "sheep", "perUnit": 1, "form": { "plan": "goat", "length": 1.3, "height": 0.75, "coat": "#E4DACA", "belly": "#D6CCBA", "face": "#3A3028", "legs": "#3A3028" } },
-    { "id": "pig", "perUnit": 1, "form": { "plan": "boar", "length": 1.3, "height": 0.72, "coat": "#D9A894", "belly": "#C99582", "face": "#C99582" } },
+    { "id": "sheep", "perUnit": 1, "form": { "plan": "goat", "length": 1.3, "height": 0.75, "coat": "#E4DACA", "belly": "#D6CCBA", "face": "#3A3028", "legs": "#3A3028" }, "hero": "sheep" },
+    { "id": "pig", "perUnit": 1, "form": { "plan": "boar", "length": 1.3, "height": 0.72, "coat": "#D9A894", "belly": "#C99582", "face": "#C99582" }, "hero": "pig" },
     { "id": "cattle", "perUnit": 1, "form": { "plan": "cattle", "length": 2.1, "height": 1.3, "coat": "#8A5A3A", "belly": "#A57452", "face": "#EFE6D6", "horns": "lyre" }, "hero": { "male": "bull", "female": "cow", "young": "cow" } },
     { "id": "horse", "perUnit": 1, "form": { "plan": "horse", "length": 2.1, "height": 1.45, "coat": "#7A5236", "belly": "#7A5236", "mane": "#2A1F18", "legs": "#2A1F18", "tail": 0.42 }, "hero": ["horse", "horse-white"] },
     { "id": "chickens", "perUnit": 3, "form": { "plan": "bird", "length": 0.36, "height": 0.32, "coat": "#B5582A", "belly": "#8C3E1E", "beak": "#D9A84A" } },
