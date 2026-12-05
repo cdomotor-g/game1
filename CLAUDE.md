@@ -8,7 +8,7 @@
 
 Every hand-over prompt states where the work is on `ROADMAP.md`: "step N of M", every step in one line, which step this run moved, and which step is next. Keep `ROADMAP.md` true in the same commit as the work.
 
-Every hand-over prompt also carries a **hash code** on its first line, `Hand-over H-xxxxxx`, so it can be named in a later chat: the first six characters of the SHA-1 of the prompt text below that line (`printf %s "$TEXT" | sha1sum | cut -c1-6`). Compute it; do not invent it.
+Every chat is named by its **chat code** (the shared instructions' *Chat code* rule): `H-xxxxxx · short title`, where xxxxxx is the first six characters of the SHA-1 of the person's first message. A hand-over keeps its chain's hash and counts up (`H-xxxxxx-1`, `-2`; several at once nest, `-2.1`, `-2.2`), and its first line is `Hand-over H-xxxxxx-n`, so it can be named in a later chat. Compute the hash; do not invent it.
 
 ## The real Earth is THE map. Korvane Reach is shelved.
 
