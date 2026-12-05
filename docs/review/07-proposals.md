@@ -919,7 +919,10 @@ Three ways to go on, for the designer to choose:
 
 **The data.** None. `docs/js/battle.js befriend` marks the round's exchange as spent.
 
-### P-92 · A monster's card rules as data (R-162) — no change to any rule · proposed
+### P-92 · A monster's card rules as data (R-162) — no change to any rule · adopted
+
+**Adopted.** Every special, enslaved and befriended rule on a monster card now has its data beside its prose: `specialDoes`, `enslavedDoes` and `befriendedDoes` in `monsters.json`, each of a kind listed in `encounterOptions.cardRules`, and `validate-data` fails a card whose words have no data or whose data has no words. The same was done for the Odyssey's chapter cards: each card's *play* has its steps beside it (`campaigns.json`, `does`). `docs/js/battle.js` plays the Great Squid's ink, the Laestrygonians' range and the Barrow Troll's d8; `docs/js/campaign.js` plays the Odyssey's monsters. The rest is written down where it falls (R-166). The designer chose it first, ahead of step 9. R-162 is marked Corrected. The proposal is kept below as it was made.
+
 
 **The rule.** None changes. Each special, enslaved and befriended rule on a monster card is written as data beside its prose, the way its gift now is: an escape roll (`flees: { die, atLeast, after: "loss" }`), a worker die and the sites it works (`thrall: { die, at }`), a range that strips gear, a no-fight, and so on.
 
@@ -946,3 +949,97 @@ Three ways to go on, for the designer to choose:
 **Other ways the designer may prefer.** Keep uniques in the deck but let a hero of level below 2 run from anything; that changes the flee rule instead.
 
 **The data.** None: `unique` is already on the cards. `docs/js/hero.js outcome` and `voyage.js` leave them out of the draw.
+
+### P-95 · The Odyssey sails in the legs its cards print (R-176, R-177, R-178) — amends Law 15.2.3.1; changes the Odyssey's cards · proposed
+
+**The rule.** On a campaign board, the party moves from card to card in the legs the card prints, not at its pace across the hexes: "Sail for Cape Malea: 2 legs." A campaign leg rolls no discovery unless its card says it does. The board shows where the story is; it does not measure the journey. Law 15.2.3.1 gains one sentence: "On a campaign board, the card before says how many legs the next takes, and no leg rolls for discovery unless a card says so."
+
+**Why.** R-177: as printed, the Odyssey cannot be won. The fleet's own pace takes about 73 rounds to row Act I and the game has 24. Five cards already print their legs (Aeolus, the Land of the Dead, the raft, the Phaeacians, the peace), and they are the ones that play well. Printing the rest the same way lets the designer hit the length note's "about fourteen" rounds for Act I by choosing the numbers, and keeps the board's 32 by 24 hexes as a picture of the voyage. It also answers R-176 (how the party gets there) and R-178 (a leg rolling on a board with no discovery table).
+
+**Other ways the designer may prefer.** Give the campaign its own length: the Odyssey at 96 rounds, which the twin finishes in 85 to 99. That keeps the sailing and quadruples the game. Or keep the hexes and let the fleet sail every hex as 1 at sea, with a pace of 12: about half as long, and still too long.
+
+**The data.** Each `does` step that sails to the next card gets `legs`; `docs/js/campaign.js sail` already plays a step with `legs`. The twin's length check in `tools/check-odyssey.mjs` would then expect a win inside the printed rounds.
+
+### P-96 · A campaign sets up no towns (R-167) — amends Law 15.2.2.4 · proposed
+
+**The rule.** "Everything else is set up as in free play — but no towns are founded, and the event deck is drawn only when a campaign card says so." A player's board holds their figure; the market stands at each place a card names.
+
+**Why.** R-167: a town nobody visits is a town that starves, and the Odyssey is a story about being away from home. The twin already holds every town still for the whole campaign; this says so.
+
+**Other ways the designer may prefer.** Keep one town, Ithaca, run by the household in Act II: it has its herds on the ledger already. That is a bigger change, and the cards would need to say what it does.
+
+**The data.** None. `docs/js/table.js` would stop founding the towns rather than holding them still.
+
+### P-97 · The party eats where a card says (R-168) — amends Law 8.6.1 for a campaign · proposed
+
+**The rule.** In a campaign the party's hunger and thirst are not tracked. It eats only where a card says it does, from the hold.
+
+**Why.** R-168: Homer's crew eat every day and the poem never counts it, except on Thrinacia, where counting it is the whole chapter. Tracking hunger as printed would starve the party a dozen times before the cattle, and the card that is about food would mean nothing.
+
+**Other ways the designer may prefer.** Keep hunger, and put provisions in the hold at setup and at every host's table. That makes the Cattle of the Sun a real choice, and adds a step to every card.
+
+**The data.** None. `docs/js/campaign.js heroNight` already plays it.
+
+### P-98 · The Odyssey's cards say what the story chose (R-172) — changes three cards; no change to any rule · proposed
+
+**The rule.** None changes. Law 15.2.3.3 stands, and three cards are rewritten to keep it:
+- *Scylla and Charybdis*: "Row under Scylla: she takes six men — FLEET P −1 — with no roll offered, and the ship passes." Charybdis comes on the next card, where the poem meets her.
+- *The Telemachy*: "Telemachus and Athena sail home by night, past Antinous's ambush." No day leg.
+- *The Bow and the Axes*: "Telemachus tries the bow three times and on the fourth stops himself at a sign from his father." No roll.
+
+**Why.** R-172: each of the three offers a choice the poem did not make, and none says what the other branch costs. A card that tells what was chosen costs nothing at the table.
+
+**Other ways the designer may prefer.** Amend Law 15.2.3.3 to allow a fork whose other branch costs more and comes back to the story. Charybdis's side already works that way; the ambush would still need its price printed.
+
+**The data.** The three cards' `play` and `does` lose their `choose` and `roll` steps.
+
+### P-99 · Who plays whom (R-174, R-175) — changes the Odyssey's cast · proposed
+
+**The rule.** None changes in Book I. The Odyssey's cast says:
+- A man of the crew is H 8, S 3, P 4, printed on a card of his own in the cast, so a player who runs out of named companions has a card to play.
+- A companion at 0 health is put away. He does not fall to a settlement, and his fall does not replay the chapter; only Odysseus's does.
+- Act II's cards are dealt to the players who hold no figure, in seat order. Any the players cannot take are run by the one voice, as Act I's companions are.
+
+**Why.** R-174 and R-175: each of these is what the twin plays already, and each is a question every table of one, two or five players will ask.
+
+**The data.** `campaigns.json cast.crew` (the man of the crew's numbers); `docs/js/campaign.js` reads it instead of the companion he replaces.
+
+### P-100 · A party fights one board (R-184) — amends Law 12.2.1 · proposed
+
+**The rule.** When a card has a party fight one board, each figure in the party makes one exchange against it each round, in seat order unless the card says "in turn". A foe with no health prints how many exchanges it fights, or that the party must win one. A roll a card asks for in the middle of a battle (Melanthius) is that figure's exchange for the round. A figure that loses an exchange loses health as Law 12.2.1.3 says, and nothing more unless the card says so.
+
+**Why.** R-184: Book I has heroes meet monsters one at a time, and the Odyssey's landing at Ismarus and the slaughter in the hall are fights of the whole party. The twin plays this already; written down, the hall becomes the fight of four figures it is in the poem.
+
+**The data.** Each foe with no health gets `exchanges` or `mustWin` on its card's `does` step (the Cicones, the suitors' hall, Irus).
+
+### P-101 · A chapter replayed twice is passed (R-183, R-186) — amends Law 15.2.3.4 · proposed
+
+**The rule.** "A chapter that goes wrong is replayed from its first line, keeping the figures the party has lost; the hero stands again at half health, and the foes stand again whole. A chapter that goes wrong a second time is passed at the price it has cost: the hero stands at 1 health and the story goes on." Where a card's own replay (Charybdis) would leave nothing to replay with, it is replayed with the ship and crew as they stood when it began.
+
+**Why.** R-186: as printed, the slaughter can be lost for ever, each try harder than the last, and "the story has one ending" never comes. R-183: "keeping whatever the party has already lost" read strictly leaves Charybdis's replay with no ship. Passing the chapter at a price keeps the rule's promise that the dice decide the price, never the outcome.
+
+**The data.** None. `docs/js/campaign.js falls` counts the replays already.
+
+### P-102 · A won monster's work at home (R-166) — amends Law 12.1.3 · proposed
+
+**The rule.** A thrall whose card names sites works only at those sites: its die is rolled for a job at one of them, and is idle otherwise. A friend's card rule is played where the friend stands; a friend that works in a town (the Forge-Wight) walks there first, as P-90 has it.
+
+**Why.** R-166: the cards say where these monsters work, and the twin can now read it (P-92). The town's dice need to know which job a thrall's die belongs to.
+
+**The data.** None in the cards; `docs/js/engine.js` rolls a thrall's die per site.
+
+### P-103 · The Odyssey's cards, said exactly (R-165, R-169, R-170, R-171, R-173, R-179, R-180, R-181, R-182, R-185) — changes the Odyssey's cards and board; no change to any rule · proposed
+
+**The rule.** None changes. These are the card and board fixes, each the reading the twin already plays:
+- *The Laestrygonians* (R-165): "the first exchange is thrown stones: the hero's gear counts for nothing; the Laestrygonian's armour is its hide and counts". And (R-169): "every companion is aboard Odysseus's ship".
+- *The Telemachy* (R-170): Penelope's loom "undoes one suitor's claim a round" or comes off the card; a herd eaten to nothing stays at nothing.
+- *Aeolus*, *Circe*, *Calypso* (R-171): each rest says "all health back" or "no health back", not strength, which a night's sleep already gives.
+- *The Cave of the Cyclops* (R-173, R-181, R-179): "he eats Antiphus and Polites"; "1 wine puts him to sleep"; "blind him with 2 blue dice, 8 or more; a miss is tried again the next round".
+- *The Storm off Malea* (R-179): "the green die read on its strip (−2, 0 or +2), plus 4".
+- *Circe of Aeaea* (R-180): "Perimedes and Elpenor are turned to pigs; Eurylochus waits by the ship".
+- *The Sirens* (R-182): "Circe gives the wax", in place of 1 honey.
+- *The Wine-Dark Sea* (R-185): move Thrinacia's mark to its shore, or say the ship lands at its nearest shore.
+
+**Why.** Each one is a question a table has to stop and settle, and each answer here is the poem's.
+
+**The data.** The cards' `play` and `does` in `campaigns.json`; Thrinacia's `labelAt` in `data/maps/wine-dark-sea.json`.

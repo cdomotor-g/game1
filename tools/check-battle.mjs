@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/campaign.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
 const { GameData: D, Engine: E, Table: T, Heroes: H, Battles: B, Voyages: V } = shim;
@@ -88,7 +88,25 @@ function meet(t, id, i = 0) {
   check('it stands on its hex as a lair, its health on the record (Law 12.2.7)', lair && lair.route === route.id && lair.hex === h.road.hex && lair.health === b.health && lair.battle === 0);
   const sp = fresh(); const sh = onRoad(sp); sh.health = 99; sh.strength = 0;
   meet(sp, 'great-squid');
-  check('...and a card\'s special rule, printed in words, is written down rather than guessed (Law 12.1.4, R-162)', sp.gaps.some((g) => g.kind === 'battle-special'));
+  /* A card's special rule is data now (P-92, adopted): the squid that loses an exchange and still stands inks on its die and is gone (Law 12.1.4). */
+  const ink = monster('great-squid').specialDoes;
+  check('a card\'s special rule is data beside its words (P-92): the great squid flees on a loss', ink && ink.kind === 'flees' && ink.after === 'loss');
+  check('...so its rule is played, not written down as a gap (Law 12.1.4)', !sp.gaps.some((g) => g.kind === 'battle-special'));
+  sp.seats[0].hero.battle.health = 60; sp.seats[0].hero.battle.last = 0;
+  let inked = false;
+  for (let k = 0; k < 30 && !inked; k++) {
+    const sb = sp.seats[0].hero.battle; if (!sb) break;
+    sh.strength = 40; sh.health = 99; sb.last = 0; sb.health = 60;
+    hero(sp, 0, { do: 'fight' });
+    inked = !sp.seats[0].hero.battle;
+  }
+  check(`...it loses, rolls its ${ink.die}, and on ${ink.atLeast} or more inks and is gone: no lair, no spoils`, inked && !sp.lairs.some((l) => l.monster === 'great-squid') && /it is gone/.test(logSince(sp, 0, 0)));
+  /* The Laestrygonians throw from the cliffs: the first exchange is fought with no gear on the hero (P-92). */
+  const lt = fresh(); const lh = onRoad(lt); lh.health = 99;
+  lh.kit = [{ id: 'sword', wear: 0 }];
+  meet(lt, 'laestrygonian');
+  const lr = lh.battle && lh.battle.roll;
+  check('the Laestrygonians\' first exchange is at range: the hero\'s gear counts for nothing (P-92)', !!lr && lr.blue.gear === 0);
   /* while the battle stands */
   check('a hero in a battle cannot walk on', !hero(t, 0, { do: 'walk' }));
   check('...nor fight twice in one round', !hero(t, 0, { do: 'fight' }));
@@ -198,17 +216,18 @@ function meet(t, id, i = 0) {
   day(t);
   h.strength = 30;
   check('a card that allows it: enslave declared before the dice, and a win by 2 or more that leaves it standing', hero(t, 0, { do: 'fight', enslave: true }) && !h.battle);
-  check('...it goes to the town as a worker on its own die', (town.thralls || []).length === 1 && town.thralls[0].die === opts.thrall.die);
+  const own = monster('barrow-troll').enslavedDoes;
+  check('...it goes to the town as a worker on its card\'s own die (P-92)', (town.thralls || []).length === 1 && town.thralls[0].die === own.die);
   const held = town.thralls; town.thralls = [];
   const food = E.foodNeed(town); town.thralls = held;
-  check('...eating its food each round', E.foodNeed(town) === food + opts.thrall.foodPerRound);
+  check('...eating the food its card names each round', E.foodNeed(town) === food + own.foodPerRound);
   check('...and adding its unrest while it lives there', town.unrest === Math.min(R.population.starvation.unrestCeiling, unrest + opts.thrall.unrest));
   check('...and it leaves no lair', !t.lairs.some((l) => l.monster === 'barrow-troll'));
   const dice = town.dice ? town.dice.length : 0;
   day(t);
-  check('the next labour roll has a die for it', town.dice.some((d) => d.thrall === 'barrow-troll' && d.die === opts.thrall.die));
+  check('the next labour roll has a die for it', town.dice.some((d) => d.thrall === 'barrow-troll' && d.die === own.die));
   check('unrest does not ease below what it holds up (R-160)', town.unrest >= opts.thrall.unrest);
-  check('the card\'s words for its enslaved work are written down, not played (R-162)', t.gaps.some((g) => g.kind === 'battle-thrall-card'));
+  check('the sites its card keeps it to are written down: the town\'s thralls roll one pool of hours', t.gaps.some((g) => g.kind === 'battle-thrall-sites'));
   void dice;
 }
 

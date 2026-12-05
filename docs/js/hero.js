@@ -73,7 +73,7 @@
     gap(null, 'hero-feet', 'A hero walks on the bare pace of its card: a people\'s feet (Law 8.4.4B), its kit and its traits are printed as words and nowhere in the data, so the table cannot apply them (R-110).');
   }
 
-  function newHero(t, s, c, record) {
+  function newHero(t, s, c, record, opts = {}) {
     const rec = record || { level: 0, deeds: 0, rises: [] };
     const box = {
       health: c.health, strength: c.strength, burden: c.start.burden, charisma: c.start.charisma,
@@ -101,6 +101,8 @@
     /* Law 3.2.5.1.8: every hero is dealt the starting talisman too, unless the card already holds as much mana or names one. */
     const st = R.heroes && R.heroes.startTalisman ? itemOf(R.heroes.startTalisman) : null;
     if (st && (c.manaCapacity || 0) < (st.manaCapacity || 0) && !h.kit.some((k) => k.id === st.id) && h.kit.length < kitSlots()) h.kit.push(kitCard(st));
+    /* A figure a campaign deals mid-game (docs/js/campaign.js) leaves the town's purse and log alone. */
+    if (opts.quiet) return h;
     /* Law 3.2.4.1: the card's coin box is the purse, standing in for what a town begins with when no hero is in play. */
     s.town.coin = c.startingGold;
     s.town.heroAtHome = true;
@@ -123,7 +125,7 @@
 
   /* ------------------------------------------------------------ where a hero is */
 
-  const home = (t, i) => { const h = t.seats[i].hero; return !!h && !h.road && h.at === t.seats[i].place; };
+  const home = (t, i) => { const h = t.seats[i].hero; return !!h && !h.party && !h.road && h.at === t.seats[i].place; };
 
   /** Every town standing at a place, and the free town if nobody claims it. */
   const townsAt = (t, place) => t.seats.filter((x) => x.place === place).map((x) => x.town);
@@ -133,7 +135,8 @@
   const infirmaryAt = (t, place) => freeHas(t, place, 'infirmary') || townsAt(t, place).some((tw) => E.ownedBuilding(tw, 'infirmary'));
 
   /** The ground the hero ends the round on: a hex of the road, or the place it stands in. */
-  function groundHere(h) {
+  function groundHere(h, t) {
+    if (h.party && t && global.Campaigns) return global.Campaigns.groundOf(t);
     if (h.sea && global.Voyages) return global.Voyages.groundOf(h);
     if (!h.road) return { settlement: true, terrain: null };
     const route = routeOf(h.road.route), code = route.ground[h.road.hex];
@@ -170,6 +173,8 @@
     if (!h) return bad(town, t, 'This game has no heroes.');
     if (h.fallen && a.do !== 'rise') return bad(town, t, `${h.name} is down, and lies where they were carried until healed to half their health.`);
     /* Casting, drinking and taking a potion (docs/js/arcana.js, Law 13) go wherever the hero is, at sea too. */
+    /* A hero in a campaign's party (docs/js/campaign.js): the story moves it, and only rises, cards and magic are the hero's own. */
+    if (h.party && global.Campaigns) { const c = global.Campaigns.heroAct(t, i, a); if (c !== undefined) return c; }
     const m = global.Arcana ? global.Arcana.act(t, i, a, gap) : undefined;
     if (m !== undefined) return m;
     /* A battle (docs/js/battle.js, Law 12): while one stands the hero fights, flees or befriends, and nothing else. */
@@ -795,7 +800,9 @@
     t.seats.forEach((s, i) => {
       const h = s.hero;
       if (!h || s.quiet) return;
-      const town = s.town, ground = groundHere(h);
+      /* In a campaign the party is fed by the story (docs/js/campaign.js, R-166): a night's sleep, and fame, and nothing else here. */
+      if (h.party && global.Campaigns) { global.Campaigns.heroNight(t, i, gap); h.strength = h.box.strength; fame(t, i); return; }
+      const town = s.town, ground = groundHere(h, t);
       if (home(t, i)) {
         /* Fed with the workers if the town fed everybody (Engine feed: fedInFull); a town that went short counts its hero among the unfed. */
         if (town.fedInFull !== false) h.hunger = 0; else h.hunger = E.hungerAfterRound(h.hunger, null, 0);
@@ -891,6 +898,7 @@
   function whereText(t, i) {
     const s = t.seats[i], h = s.hero;
     if (!h) return '';
+    if (h.party && global.Campaigns) return global.Campaigns.whereText(t, i);
     if (h.road) return `on the road to ${placeOf(h.road.to).name}, ${h.road.order.length - h.road.next} hex${h.road.order.length - h.road.next === 1 ? '' : 'es'} to go`;
     if ((h.sea || h.port) && global.Voyages) return global.Voyages.whereText(t, i);
     return h.at === s.place ? 'at home' : `at ${placeOf(h.at).name}`;
@@ -899,7 +907,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem,
+  global.Heroes = { deal, newHero, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

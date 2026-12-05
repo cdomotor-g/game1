@@ -17,6 +17,7 @@
  *                         [--places vale,harbour] [--seed 7] [--mode simultaneous|turns]
  *                         [--minutes 5] [--heroes] [--chars corin-vale,berga-understone]
  *                         [--grant "1:dock,harbour,coin=400"]   a playtest scenario: no rule prints this start
+ *                         [--campaign homers-odyssey] [--from 13]   a campaign (Law 15.2); --from starts at a chapter, a playtest scenario
  *   (--heroes deals every seat a hero, docs/js/hero.js; --chars picks them instead of dealing)
  *   node tools/play.mjs <game.json> "<command>" ["<command>" ...]
  *
@@ -62,9 +63,15 @@
  *   1 hero load <good> <n> / 1 hero unload <good> <n>   at home, between the stockpile and the hold
  *   (at a far port: hero buy / sell trade the hold, hero fill / drink at its inn)
  *
+ * A campaign (docs/js/campaign.js, Law 15.2, ADVENTURE.md step 9): the story's moves
+ *   1 story turn              turn the next card when the story reaches it (Law 15.2.3.1)
+ *   1 story roll [as <who>]   a roll the card asks of a figure     1 story fight [as <who>]   the figure's exchange this round
+ *   1 story choose <option> [as <who>]   where the card names a choice     1 story say [text] [as <who>]   where the card has someone speak
+ *   ("as <who>" moves a figure no seat holds, such as a companion the one voice runs)
+ *
  * Commands that only look (never recorded):
  *   show [seat]   jobs <seat> [all]   builds <seat>   prices   gaps   log <seat> [n]
- *   score   notes   roads   hero [seat]
+ *   score   notes   roads   hero [seat]   story [seat]
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -76,7 +83,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/campaign.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
   new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents',
     `with (this) { ${src} }`
@@ -114,6 +121,8 @@ if (argv[0] === 'new') {
       ...(flag('minutes', '') ? { dayMinutes: Number(flag('minutes', '')) } : {}),
       ...(argv.includes('--heroes') || flag('chars', '') ? { heroes: true } : {}),
       ...(flag('grant', '') ? { grant: parseGrant(flag('grant', '')) } : {}),
+      ...(flag('campaign', '') ? { campaign: flag('campaign', '') } : {}),
+      ...(flag('from', '') ? { from: Number(flag('from', '')) } : {}),
     },
     moves: [],
     notes: [],
@@ -181,7 +190,9 @@ if (!commands.length || commands.every((c) => /^\d+\s/.test(c) || /^time|^note|^
 /** A fingerprint of everything on the table, so a file that no longer replays to itself says so. */
 function digest(table) {
   const towns = table.seats.map((s) => { const { log, rng, onGap, market, ...rest } = s.town; return rest; });
-  return createHash('sha1').update(JSON.stringify({ round: table.round, phase: table.phase, towns, markets: table.markets })).digest('hex').slice(0, 12);
+  /* a campaign's story is on the table too: where the party is, what is open, who stands (added only for a campaign, so older games keep their fingerprint) */
+  const story = table.campaign ? { ...table.campaign, figures: Object.values(table.campaign.figures).map((f) => [f.id, f.seat, f.out, f.hero.health]) } : null;
+  return createHash('sha1').update(JSON.stringify({ round: table.round, phase: table.phase, towns, markets: table.markets, ...(story ? { story } : {}) })).digest('hex').slice(0, 12);
 }
 
 /**
@@ -208,7 +219,7 @@ function grant(table, list) {
 }
 
 function build(g) {
-  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes });
+  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, campaign: g.setup.campaign, from: g.setup.from });
   grant(table, g.setup.grant);
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }
@@ -257,6 +268,12 @@ function parseAction(w) {
     case 'away': return { kind: 'away' };
     case 'orders': return parseOrders(w.slice(1));
     case 'pass': return { kind: 'pass' };
+    case 'story': {
+      const as = w.indexOf('as') > 0 ? w[w.indexOf('as') + 1] : null;
+      const rest = (as ? w.slice(0, w.indexOf('as')) : w).slice(2);
+      if (!['turn', 'roll', 'fight', 'choose', 'say'].includes(a)) return null;
+      return { kind: 'story', do: a, ...(a === 'choose' ? { pick: rest[0] } : {}), ...(a === 'say' && rest.length ? { text: rest.join(' ') } : {}), ...(as ? { as } : {}) };
+    }
     case 'hero': {
       const [, d, x, y] = w;
       if (d === 'go') return { kind: 'hero', do: 'go', to: x, coin: Number(y) || 0, ...(Number(w[4]) ? { hexes: Number(w[4]) } : {}) };
@@ -336,7 +353,7 @@ function printHero(table, i) {
 
 function printNight(table, round) {
   console.log(`\n-- night of round ${round}`);
-  for (const l of table.log.filter((x) => x.round === round)) if (/^Market/.test(l.text)) console.log(`   ${l.text}`);
+  for (const l of table.log.filter((x) => x.round === round)) if (/^Market/.test(l.text) || (table.campaign && l.night)) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => {
     const lines = s.town.log.filter((l) => l.round === round && (l.kind === 'good' || l.kind === 'bad') && !/^(Bought|Sold|Seated|Deal|Offer)/.test(l.text));
     const night = lines.filter((l) => /Fed|unfed|riot|Spoiled|No room|Ready|ripe|finished|Game over|meal|nothing to eat|starving|parched|mends|falls|deed|feet again|of the Atlas|no new hex|makes no way|makes [A-Z]|leg ends|hull|wreck|lost over|taken from|ashore|runs at|stands and|on the blue|slays|enslaved|befriended|fight as the light/.test(l.text));
@@ -414,6 +431,18 @@ function look(w) {
       if (!t.heroes) { console.log('This game has no heroes (start one with --heroes).'); break; }
       for (const k of (w[1] ? [seat] : t.seats.map((_, n) => n))) { console.log(`\n[${k + 1}] ${t.seats[k].name}`); printHero(t, k); console.log(`      record sheet now: ${JSON.stringify(shim.Heroes.record(t.seats[k].hero))}`); }
       break;
+    case 'story': {
+      if (!t.campaign) { console.log('This game plays no campaign (start one with --campaign homers-odyssey).'); break; }
+      const v = shim.Campaigns.view(t, w[1] ? seat : undefined);
+      console.log(`\n${v.campaign}, ${v.act || ''} · round ${t.round}/${v.rounds} · board ${v.map} · ${v.where}${v.won ? ` · WON in round ${v.won}` : v.lost ? ' · the story was not brought home' : ''}`);
+      console.log(`  fleet: H ${v.fleet.ships} P ${v.fleet.rowers}${v.raft ? ` · raft ${JSON.stringify(v.raft)}` : ''} · hold: ${v.hold.map((x) => `${x.qty} ${x.name}`).join(', ') || 'empty'} · ${v.left} cards to turn${v.replays ? ` · ${v.replays} replays` : ''}`);
+      for (const o of v.open) console.log(`  open: chapter ${o.chapter}, ${o.name} (${o.cardCode}) step ${o.step + 1}/${o.of}: ${o.waiting}`);
+      if (v.ready) console.log(`  ready to turn: chapter ${v.ready.chapter}, ${v.ready.name}`);
+      for (const b of v.board) console.log(`  encounter board: ${b.name || b.id} (${b.kind})${b.health != null ? ` H${b.health}` : ''}`);
+      if (v.foe) console.log(`  battle: ${v.foe.name} S${v.foe.strength} A${v.foe.armour}${v.foe.health != null ? ` H${v.foe.health}/${v.foe.healthBox}` : ''}, run by ${v.foe.runBy}${v.foe.next ? `, next: ${v.foe.next}` : ''}`);
+      for (const f of v.figures) console.log(`  ${f.name}${f.seat != null ? ` [${f.seat + 1} ${t.seats[f.seat].name}]` : ' (the one voice)'}: health ${f.health}/${f.healthBox}, strength ${f.strength}${f.pig ? ', a pig' : ''}${f.held ? ', held' : ''}`);
+      break;
+    }
     case 'notes':
       for (const n of game.notes) console.log(`  r${n.round} ${n.text}`);
       break;

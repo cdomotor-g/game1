@@ -2049,6 +2049,49 @@ console.log(`\n${counts}`);
   }
 }
 
+/* --- a card's rules in words have their data beside them (P-92, adopted) ---
+   A monster card's special, enslaved and befriended rule, and a campaign card's
+   play, are each written twice: words for the book, and data for the twin. A
+   card with the words and no data is a rule the online game cannot play. */
+{
+  const mo = datasets.monsters, kinds = (mo && mo.encounterOptions && mo.encounterOptions.cardRules) || {};
+  const buildingIds = new Set(buildings.map((b) => b.id));
+  for (const m of (mo && mo.monsters) || []) {
+    for (const key of ['special', 'enslaved', 'befriended']) {
+      const does = m[`${key}Does`];
+      if (m[key] && !does) errors.push(`monsters: ${m.id} prints its ${key} rule in words and has no ${key}Does beside it (P-92)`);
+      if (does && !m[key]) errors.push(`monsters: ${m.id} has ${key}Does and no ${key} words for the card to print`);
+      if (does && (!does.kind || !kinds[does.kind] || does.kind.startsWith('$'))) errors.push(`monsters: ${m.id} ${key}Does names kind "${does && does.kind}", which encounterOptions.cardRules does not have`);
+      for (const b of (does && does.buildings) || []) if (!buildingIds.has(b)) errors.push(`monsters: ${m.id} ${key}Does names building "${b}", which buildings.json does not have`);
+      for (const p of (does && does.proof) || []) if (p.commodity && !commodities.some((c) => c.id === p.commodity)) errors.push(`monsters: ${m.id} ${key}Does names "${p.commodity}", which is not a commodity`);
+    }
+  }
+  const ca = datasets.campaigns, steps = (ca && ca.steps) || {};
+  const monsterIds = new Set(((mo && mo.monsters) || []).map((m) => m.id));
+  const charIds = new Set(((datasets.characters && datasets.characters.characters) || []).map((c) => c.id));
+  const walk = (card, list, where) => {
+    for (const [n, s] of (list || []).entries()) {
+      const at = `campaigns: ${card.id} does[${where}${n}]`;
+      if (!s.kind || !steps[s.kind] || s.kind.startsWith('$')) { errors.push(`${at} is kind "${s.kind}", which campaigns.json steps does not have`); continue; }
+      if (s.monster && !monsterIds.has(s.monster)) errors.push(`${at} names monster "${s.monster}", which monsters.json does not have`);
+      if (s.foe && s.foe.monster && !monsterIds.has(s.foe.monster)) errors.push(`${at} fights monster "${s.foe.monster}", which monsters.json does not have`);
+      if (s.character && !charIds.has(s.character)) errors.push(`${at} names character "${s.character}", which characters.json does not have`);
+      for (const w of [].concat(s.who || [], s.inTurn || [])) if (typeof w === 'string' && !['choice', 'companions', 'ithaca'].includes(w) && !charIds.has(w)) errors.push(`${at} names "${w}", which is not a character`);
+      if (s.kind === 'hold') for (const g of Object.keys({ ...(s.add || {}), ...(s.spend || {}) })) if (!commodities.some((c) => c.id === g)) errors.push(`${at} names "${g}", which is not a commodity`);
+      if (['sleep', 'blind', 'song', 'toll', 'whirl', 'cling'].includes(s.kind)) {
+        const m = ((mo && mo.monsters) || []).find((x) => x.id === s.monster);
+        if (!(m && m.specialDoes)) errors.push(`${at} plays ${s.monster}'s special, which has no specialDoes`);
+      }
+      if (s.kind === 'choose') for (const [k, sub] of Object.entries(s.options || {})) walk(card, sub, `${where}${n}.${k}.`);
+    }
+  };
+  for (const card of (ca && ca.cards) || []) {
+    if (!card.does || !card.does.length) { errors.push(`campaigns: ${card.id} prints its play in words and has no does beside it`); continue; }
+    walk(card, card.does, '');
+    for (const id of (card.meets && card.meets.monsters) || []) if (!JSON.stringify(card.does).includes(`"${id}"`)) errors.push(`campaigns: ${card.id} meets ${id}, and no step of its does names it`);
+  }
+}
+
 /* --- report: last, so a check written below the counts is printed too, not just counted --- */
 if (!quiet) {
   for (const w of warnings) console.log(`  warn  ${w}`);

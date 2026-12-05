@@ -1,0 +1,363 @@
+{
+ "version": 1,
+ "commit": "dd78d59",
+ "setup": {
+  "seed": 19,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada"
+   },
+   {
+    "peopleId": "human",
+    "name": "Bo"
+   }
+  ],
+  "campaign": "homers-odyssey",
+  "from": 7
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 24,
+   "text": "Two players, a scenario from chapter 7. The Laestrygonians' first exchange is at range with no gear (P-92, adopted): Odysseus took 8. Eleven ships were lost with no roll, as the card says. Circe turned Elpenor and Perimedes to pigs (R-180) and Odysseus beat her with moly."
+  },
+  {
+   "round": 24,
+   "text": "The Land of the Dead took a leg there and a leg back to Aeaea to bury Elpenor, then seven rounds of rowing to the Sirens; the Sirens were passed with the wax though no honey was aboard (R-182). Scylla's Rock was reached in round 24 (R-177)."
+  }
+ ],
+ "digest": "ac188885f907"
+}

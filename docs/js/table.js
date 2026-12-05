@@ -96,7 +96,8 @@
     if (!MODES.includes(mode)) throw new Error(`mode must be one of ${MODES.join(', ')}`);
     const rng = mulberry32(seed);
     const depletion = {};
-    const list = o.seats && o.seats.length ? o.seats : [{ peopleId: 'human' }, { peopleId: 'human' }];
+    /* A campaign (Law 15.2.2, docs/js/campaign.js) deals its own cast, and plays with heroes. */
+    const list = o.campaign ? global.Campaigns.seatList(o.campaign, o.seats) : o.seats && o.seats.length ? o.seats : [{ peopleId: 'human' }, { peopleId: 'human' }];
     const places = inPlay(list.map((s) => s.place || D.raw.places.places[0].id));
     const clock = D.raw.clock;
     const t = {
@@ -138,8 +139,9 @@
     });
 
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
-    t.heroes = !!o.heroes;
+    t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
+    if (o.campaign) global.Campaigns.setUp(t, o.campaign, (seat, kind, text) => gap(t, seat, kind, text), o.from);
     newWild(t);
     /* A place nobody claims is a free town (data/ports.json start.buildingsByRank). */
     t.free = {};
@@ -424,13 +426,16 @@
        unresolved and another is turned. The late-game second card is the first
        player's own, and it resolves whatever it is. */
     /* A quiet town (the safety net, data/clock.json) turns no card and rolls no labour. */
-    const order = turnOrder(t).filter((i) => !t.seats[i].quiet);
+    /* In a campaign the event deck is drawn only when a card says so (Law 15.2.2.4), and none of the Odyssey's does. */
+    const order = t.campaign ? [] : turnOrder(t).filter((i) => !t.seats[i].quiet);
     order.forEach((i, k) => turnCard(t, i, { keepGlobal: k === 0 }));
     const late = D.raw.events && D.raw.events.deck && D.raw.events.deck.lateGame;
     if (late && t.round >= late.round && order.length) turnCard(t, order[0], { keepGlobal: true });
 
     for (const s of t.seats) {
       if (s.quiet) { s.done = true; s.town.dice = []; s.town.effort = 0; continue; }
+      /* A campaign table holds its towns still (docs/js/campaign.js, R-165). */
+      if (t.campaign) { s.town.dice = []; s.town.effort = 0; continue; }
       E.labourRoll(s.town);
     }
     writeLedger(t);
@@ -646,6 +651,7 @@
     switch (action.kind) {
       case 'job': ok = E.runJob(town, action.id, action.wood !== undefined ? { wood: action.wood, slot: action.slot } : undefined); break;
       case 'hunt': ok = hunt(t, i, action); break;
+      case 'story': ok = t.campaign ? global.Campaigns.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This table is not playing a campaign.'); break;
       case 'hero': ok = t.heroes ? global.Heroes.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set without heroes.'); break;
       case 'catch': ok = catchByHand(t, i, action, 'one'); break;
       case 'muster': ok = catchByHand(t, i, action, 'herd'); break;
@@ -1226,6 +1232,7 @@
    */
   function night(t) {
     t.phase = 'night';
+    if (t.campaign) return storyNight(t);
     travelNight(t);
     /* A quiet town ticks nothing, eats nothing, spoils nothing and pays nothing (the safety net). */
     const awake = t.seats.filter((s) => !s.quiet);
@@ -1257,6 +1264,25 @@
     if (t.seats.some((s) => s.town.over)) {
       t.phase = 'over';
       note(t, `Game over after ${t.round} rounds.`);
+      return;
+    }
+    beginRound(t);
+  }
+
+  /**
+   * The night at a campaign table: the towns are held still (R-165), so it is the
+   * heroes' night, then the story's (docs/js/campaign.js), and the round's end.
+   */
+  function storyNight(t) {
+    const g = (seat, kind, text) => gap(t, seat, kind, text);
+    global.Heroes.night(t, g);
+    global.Campaigns.night(t, g);
+    for (const s of t.seats) { s.town.untended = false; if (!t.campaign.won) E.closeRound(s.town); }
+    lapseOffers(t);
+    t.first = (t.first + 1) % t.seats.length;
+    if (t.campaign.won || t.campaign.lost || t.seats.some((s) => s.town.over)) {
+      t.phase = 'over';
+      note(t, t.campaign.won ? `The campaign is won in round ${t.round}.` : `Game over after ${t.round} rounds.`);
       return;
     }
     beginRound(t);

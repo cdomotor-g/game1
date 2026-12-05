@@ -1057,7 +1057,7 @@ The twin fought a monster once and walked on: one exchange where a leg ended, an
 
 ### R-162 · The cards a monster carries in words
 
-**Severity** nit (the twin) · **Where** Law 12.1.4, *Meeting a monster*; Annex II, *Monsters* · **Status** Proposed · P-92
+**Severity** nit (the twin) · **Where** Law 12.1.4, *Meeting a monster*; Annex II, *Monsters* · **Status** Corrected · P-92 adopted: every monster card rule has its data beside its words
 
 **As printed.** "Some monsters carry a special rule on their card in place of a fight, and the card is the rule." Six cards carry one (the Great Squid in the base game, and the five of the Odyssey), two say what they do enslaved and four what they do befriended. All of it is prose.
 
@@ -1088,3 +1088,237 @@ The twin fought a monster once and walked on: one exchange where a leg ended, an
 **Why it matters.** A unique dragon is the end of a campaign, not a hazard of the road out of town, and a fight nobody can leave or win is a dice roll that takes a hero out of the game.
 
 **Fix.** P-94.
+
+## The Odyssey, played
+
+Homer's Odyssey is the first campaign (Law 15.2, Annex III), and until now nobody had played it. The twin plays it now (`docs/js/campaign.js`, ADVENTURE.md step 9). A table made with a campaign stands on the campaign's own board, the Wine-Dark Sea, and deals Odysseus to the first seat and a companion to each of the others. The twenty-two chapter cards are stacked in order. Every card's *play* has its steps written as data beside it (`campaigns.json`, `does`), the way P-92 writes a monster's card rules, and the twin walks those steps. A sail is rowed leg by leg at the fleet's pace. A battle is fought on the encounter board, one exchange a round. A roll the card asks for waits for the figure's move, and a figure at 0 health is put away or the chapter replayed. Every move is a `Table.act` move (`story turn`, `story roll`, `story fight`, `story choose`, `story say`, then `pass`), and the one voice at the table moves for the figures nobody holds.
+
+Five games were played, at every table size the campaign allows (`docs/playtests/2026-12-05-game-19.json` to `-23.json`). Game 19 is one player from chapter 1, as printed. Games 20 to 23 are playtest scenarios that begin later in the story, so that every chapter is played at least once: three players from chapter 4, two from chapter 7, four from chapter 10, five from chapter 13. `tools/check-odyssey.mjs` plays the whole story at every table size, and the CI runs it. Only the scenario from chapter 13 was won inside the {{rules.victory.gameLengthRounds}} rounds. These are what they found.
+
+{{fig:plate:monster-polyphemus|margin|Polyphemus: blinded on the first roll in game 20, on the fifth in the full game.}}
+
+### R-165 · The Laestrygonians' stones and a monster's hide
+
+**Severity** unclear · **Where** Law 12.1.4, *Meeting a monster*; Law 12.2.1.2, *The battle roll*; Annex III, *The Laestrygonian* · **Status** Proposed · P-103
+
+**As printed.** The first exchange with a Laestrygonian is "thrown stones, and nobody's gear counts on either side". A monster's total is "its strength, its armour, and 2 red dice" (Law 12.2.1.2). Armour is printed on its strip, beside its strength, and it is not an item.
+
+**In play.** The twin drops the hero's items for that exchange and keeps the Laestrygonian's A 1. In game 21 Odysseus took 8 from the first stone.
+
+**Fix.** P-103.
+
+### R-166 · What a won monster's card does at home
+
+**Severity** nit (the twin) · **Where** Law 12.1.3, *Meeting a monster* (Enslave, Befriend); Law 12.1.4 · **Status** Proposed · P-102
+
+**As printed.** An enslaved Barrow Troll works "at any mine, quarry or construction site" on a d8. An Ash Drake fires a smelter or a kiln with no fuel. A befriended Forge-Wight mends tools; a Reef Serpent, a Rime Harpy and Vhalrik each do a thing of their own. These are data now (P-92), and the twin rolls the troll's d8 and feeds it what its card says.
+
+**In play.** A town's thralls roll into one pool of hours, so the twin cannot keep the troll's hours to its three sites. The Drake's furnace and the friends' work are written down and not played.
+
+**Fix.** P-102.
+
+### R-167 · Every player has a town the Odyssey never visits
+
+**Severity** wrong · **Where** Law 15.2.2.4, *Setting a campaign up*; Law 15.2.1, *Campaign mode* · **Status** Proposed · P-96
+
+**As printed.** "Everything else is set up as in free play." In free play every player founds a town. A campaign "says where the party is and what happens there", and the Odyssey's party never goes home until Ithaca.
+
+**Why it matters.** A town that is set up must be worked and fed every round. Nobody at the table is there to do it, and in a first run of the twin with the towns left running, every town starved before round 24.
+
+**In play.** The twin sets the towns up and holds them still for the whole campaign: no labour, no feeding, no events.
+
+**Fix.** P-96.
+
+### R-168 · The party's food
+
+**Severity** wrong · **Where** Law 8.6.1, 8.6.1.1, *Out of town*; Annex III, *The Cattle of the Sun* · **Status** Proposed · P-97
+
+**As printed.** "A party out of town keeps itself": hunger rises every round, and a party with no food goes hungry. The Odyssey prints no food for the party except on the Cattle of the Sun, where "the party eats 4 food a round for three rounds or the cattle are killed".
+
+**In play.** The twin feeds the party, and asks for food only where a card does. In game 22 the hold held 2 wine and no food when the ship landed on Thrinacia, so the cattle were killed at once. Under the hunger rule as printed every figure would have been starving long before.
+
+**Fix.** P-97.
+
+### R-169 · Who was aboard the eleven ships
+
+**Severity** nit · **Where** Annex III, *The Laestrygonians* · **Status** Proposed · P-103
+
+**As printed.** The Laestrygonians sink eleven ships "with every companion aboard them". Six companions are named, and the later cards name four of them alive.
+
+**In play.** The twin has every named companion aboard Odysseus's ship. The fleet goes from H 12 to H 1 and nobody named is lost.
+
+**Fix.** P-103.
+
+### R-170 · Penelope's loom and the herds of Ithaca
+
+**Severity** unclear · **Where** Annex III, *The Telemachy*; the Odyssey's setup · **Status** Proposed · P-103
+
+**As printed.** Penelope's loom "undoes one thing a round", and nothing says one thing of what. The suitors eat Ithaca's herds every round of the Telemachy, from the 8 cattle, 8 pig, 6 sheep and 6 wine written at setup, and nothing says what happens when a herd is gone.
+
+**In play.** The twin undoes nothing with the loom and lets the suitors eat each herd to nothing. Nothing in the later cards reads the herds, so what they eat changes nothing.
+
+**Fix.** P-103.
+
+### R-171 · A host's rest: strength or health
+
+**Severity** unclear · **Where** Law 8.6.1.3, 8.6.1.4, *Out of town*; Annex III, *Aeolus*, *Circe*, *Calypso* · **Status** Proposed · P-103
+
+**As printed.** A night's sleep gives all the strength back anywhere, and "sleep mends no health at all" (Law 8.6.1.4). Aeolus's card rests the party "free, all strength back", which a night's sleep already does; Circe's gives "all health back"; Calypso's says nothing either way.
+
+**In play.** The twin mends health only where a card says health: at Circe's, Eumaeus's and the Phaeacians'. Odysseus reached Aeolus at health 4 in the full game and left at 4.
+
+**Fix.** P-103.
+
+### R-172 · Cards that offer a fork the story did not take
+
+**Severity** wrong · **Where** Law 15.2.3.3, *Playing one*; Annex III, *Scylla and Charybdis*, *The Telemachy*, *The Bow and the Axes* · **Status** Proposed · P-98
+
+**As printed.** "A card never offers a fork the story did not take. Where the story chose, the card says what was chosen and the table does the same." Three cards offer one: Scylla's side or Charybdis's, a day leg into Antinous's ambush or a night leg past it, and a Telemachus who "may try" the bow when Homer's "stopped himself".
+
+**In play.** The twin takes the poem's side unless a player names the other, and writes the fork down. Nothing says what the ambush does; on Charybdis's side the ship can be lost and the chapter replayed from Scylla's side, which is the poem's choice reached the long way.
+
+**Fix.** P-98.
+
+### R-173 · The Cyclops's choice
+
+**Severity** unclear · **Where** Law 12.2.6, *The battle roll* (P-87); Annex III, *The Cave of the Cyclops* · **Status** Proposed · P-103
+
+**As printed.** Polyphemus eats Antiphus "and one other companion of the Cyclops's choosing". The player running a monster rolls its dice and makes no other choice for it (P-87, adopted).
+
+**In play.** The twin takes the companion no later card names: Polites, in every game.
+
+**Fix.** P-103.
+
+### R-174 · A man of the crew, and a companion who falls
+
+**Severity** unclear · **Where** Annex III, the cast; Law 12.3.1, 14.3.1, *A character at 0 health*; Law 15.2.3.4 · **Status** Proposed · P-99
+
+**As printed.** A player whose companion is put away "takes up the next"; when the named companions run out he plays "a man of the crew" at "the human base numbers". The human base prints strength 3 and burden 9, and no health or pace. A character at 0 health is carried to the nearest settlement (Law 12.3.1); a chapter that goes wrong is "the hero at 0 health" (Law 15.2.3.4), and a companion is not the hero.
+
+**In play.** The twin gives a man of the crew the health and pace of the companion he replaces. A companion at 0 is put away, as the poem does its dead. In game 20 Cy played on as a man of the crew from chapter 5; in the full game Telemachus fell in the hall.
+
+**Fix.** P-99.
+
+### R-175 · The household has more cards than there are players
+
+**Severity** unclear · **Where** Annex III, *The Telemachy*; Law 1.2.1 · **Status** Proposed · P-99
+
+**As printed.** The Telemachy deals Telemachus, Penelope and Athena "to the players not at Ogygia". With one or two players there are fewer players than cards, and with one there are none.
+
+**In play.** The twin deals them to the seats whose figure is put away, in seat order, and gives the rest to the one voice, as Act I does its companions. At five players, in game 23, every seat held a figure by chapter 17.
+
+**Fix.** P-99.
+
+### R-176 · How the party reaches the next card
+
+**Severity** unclear · **Where** Law 15.2.3.1, *Playing one* · **Status** Proposed · P-95
+
+**As printed.** "Turn a card when the story reaches it. The card before it says when." Five cards say how many legs a journey takes. The rest end without saying how the party reaches the next card: the Cicones' card ends with Maron's wine in the hold, and the next card is at Cape Malea, 24 hexes off.
+
+**In play.** The twin rows from each card's place to the next card's at the fleet's pace on the Wine-Dark Sea, along the cheapest water, and turns the card when the party arrives.
+
+**Fix.** P-95.
+
+### R-177 · The Odyssey does not fit in 24 rounds
+
+**Severity** breaks play · **Where** Law 15.2.4.1, *Winning a campaign*; Law 8.4.1, *Pace*; Annex III, the Odyssey's length · **Status** Proposed · P-95
+
+**As printed.** The campaign is won when the last card is turned and finished "within the game's {{rules.victory.gameLengthRounds}} rounds". The Odyssey's own length note says Act I "is meant to take about fourteen of them and Act II the rest". The fleet rows at its P, 6 at the start and less with every loss, on a board of 32 by 24 hexes where shallow water costs 2.
+
+**Why it matters.** Nobody can win it. The dice decide only how badly it is lost.
+
+**In play.** Troy to Ismarus is 15 hexes, five rounds. Ismarus to Cape Malea is 24 hexes, nine rounds. Game 19, one player as printed, turned chapter 4 in round 20 and lost in round 24 with eighteen cards unturned. Played to the end on a table given 120 rounds, the story is finished in round 85 to 99 depending on the dice, at every table size: Act I takes about 73 rounds and Act II about 18. Even Act II on its own, in game 23, was won only in round 21. The cards' own fixed costs (rests, swims, nights) add up to more than ten rounds before anybody sails anywhere.
+
+**Fix.** P-95.
+
+### R-178 · A leg at sea on the campaign board rolls no discovery
+
+**Severity** nit · **Where** Law 11.1.1, *Discovery*; Annex III · **Status** Proposed · P-95
+
+**As printed.** "When a leg ends — a day leg or a night leg — roll a d20 on the discovery table for the hex you stopped in." Some Odyssey cards say "no discovery roll", which says the others do. The Wine-Dark Sea prints no discovery table, and an ordinary roll would deal a monster into the middle of Homer's story.
+
+**In play.** The twin rolls none.
+
+**Fix.** P-95.
+
+### R-179 · How a card's dice are read
+
+**Severity** unclear · **Where** Law 9.3.2, *The green die*; Annex III, *The Storm off Malea*, *The Cave of the Cyclops*, *Scylla and Charybdis* · **Status** Proposed · P-103
+
+**As printed.** The storm off Malea blows the fleet "the green die plus 4" hexes, and the green die is read on its strip as −2, 0 or +2 (Law 9.3.2), not as its face. "One blue roll of 8 or more" blinds the Cyclops: one blue die cannot roll 8. Nothing says what a miss costs, and the dice decide "the price, never the outcome" (Law 15.2.3.3).
+
+**In play.** The twin reads the green die on its strip, makes "a blue roll" two blue dice, and has a figure that misses roll again the next round, the round spent. Odysseus needed five rounds to blind the Cyclops in the full game and one in game 20.
+
+**Fix.** P-103.
+
+### R-180 · Eurylochus's half
+
+**Severity** nit · **Where** Annex III, *Circe of Aeaea* · **Status** Proposed · P-103
+
+**As printed.** "Eurylochus's half of the party is turned to pigs." Nothing says which figures are his half, and in the poem Eurylochus is the one who is not turned, and comes back to tell it.
+
+**In play.** The twin turns the later half of the companions in the cast's order, not Eurylochus. In game 21 Perimedes and Elpenor were turned.
+
+**Fix.** P-103.
+
+### R-181 · How much wine
+
+**Severity** nit · **Where** Annex III, *The Cave of the Cyclops*; Annex III, *Polyphemus* · **Status** Proposed · P-103
+
+**As printed.** "The wine puts him to sleep." The Cicones' card puts 2 wine in the hold. Neither card says how much the Cyclops drinks.
+
+**In play.** The twin pours 1.
+
+**Fix.** P-103.
+
+### R-182 · The Sirens' honey
+
+**Severity** wrong · **Where** Annex III, *The Sirens* · **Status** Proposed · P-103
+
+**As printed.** "Spend 1 honey for the wax." With none, every companion who hears the song goes over the side. Nothing in the Odyssey puts honey aboard, and the poem loses nobody to the Sirens.
+
+**In play.** The twin has the wax aboard, as Homer's Circe gives it, and spends nothing. As printed, every table would lose every companion here.
+
+**Fix.** P-103.
+
+### R-183 · A replay keeps what was lost, and Charybdis takes everything
+
+**Severity** unclear · **Where** Law 15.2.3.4, *Playing one*; Annex III, *Scylla and Charybdis* · **Status** Proposed · P-101
+
+**As printed.** A chapter that goes wrong "is replayed from its first line, keeping whatever the party has already lost". On Charybdis's side "the ship is lost with all hands, and the chapter is replayed from Scylla's side". If the last ship and every companion are what was lost, the replay has no ship to row past Scylla, and the next card lands that ship on Thrinacia with Eurylochus aboard.
+
+**In play.** On Charybdis the twin replays with the ship and its crew as they stood. When Odysseus falls, the twin stands him again at half his health.
+
+**Fix.** P-101.
+
+### R-184 · A party against one board
+
+**Severity** unclear · **Where** Law 12.2.1, *The battle roll*; Law 11.3.1.3; Annex III, *The Cicones*, *A Beggar in his own Hall*, *The Slaughter of the Suitors* · **Status** Proposed · P-100
+
+**As printed.** Book I fights a monster one hero at a time: "one exchange is one round of battle". The Odyssey fights with the whole party: the Cicones against the landing party, the suitors against Odysseus, Telemachus, Eumaeus and Athena "in turn". The Cicones and the suitors' hall print a strength and no health, and the hall "keeps its third die until Melanthius is caught by a blue roll of 7 or more from any character", without saying when that roll is made. Irus fights Odysseus, and nothing says what Odysseus's loss costs. Mentor "may once turn one red die to a 1", and not when.
+
+**In play.** Every figure in the party makes one exchange a round against the one board. A foe with no health fights one exchange, or until the party wins one where the card says it must win. Catching Melanthius is a figure's exchange for that round. Mentor turns the highest red die the first time the hall would wound someone. In game 23 Irus beat Odysseus by 3 and the story went on.
+
+**Fix.** P-100.
+
+### R-185 · Thrinacia's mark stands inland
+
+**Severity** nit · **Where** Annex III, *The Wine-Dark Sea*; *The Cattle of the Sun* · **Status** Proposed · P-103
+
+**As printed.** The Cattle of the Sun's card has the ship land at Thrinacia. Thrinacia's mark on the Wine-Dark Sea stands on a hill with land on every side.
+
+**In play.** The twin lands at the shore of Thrinacia nearest its mark. Before that fix, its course found no water to Thrinacia at all.
+
+**Fix.** P-103.
+
+### R-186 · The slaughter can be replayed for ever
+
+**Severity** breaks play · **Where** Law 15.2.3.4, *Playing one*; Annex III, *The Slaughter of the Suitors* · **Status** Proposed · P-101
+
+**As printed.** A chapter that goes wrong is replayed from its first line, "keeping whatever the party has already lost". The story "has one ending".
+
+**Why it matters.** The suitors stand again whole each time; the companions who fell stay fallen; Odysseus stands again at half his health. Each replay is harder than the last, and nothing in Book I ends the loop except the rounds running out.
+
+**In play.** With the table given 120 rounds, three dice seeds in eight lost the hall: Telemachus, Eumaeus and Athena fell in the first try, and Odysseus fought it alone six to nine times until the rounds ran out.
+
+**Fix.** P-101.

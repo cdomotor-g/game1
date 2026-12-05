@@ -132,6 +132,13 @@ jobs:
       - name: Check battle
         run: node tools/check-battle.mjs
 
+      # The Odyssey in text (ADVENTURE.md step 9, Law 15.2): a campaign named at
+      # setup deals its cast and board, turns its cards in order, replays a
+      # chapter that goes wrong, and is won by the table together - at every
+      # table size from 1 to 5, every move a Table.act move.
+      - name: Check the Odyssey
+        run: node tools/check-odyssey.mjs
+
       # What grows (data/flora.json): woods grow back from the trees left
       # standing and never from bare ground, weeds come up on a town left alone,
       # and every corner of the Earth a town can stand on has plants of its own.

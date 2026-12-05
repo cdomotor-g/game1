@@ -1,0 +1,231 @@
+{
+ "version": 1,
+ "commit": "dd78d59",
+ "setup": {
+  "seed": 19,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada"
+   }
+  ],
+  "campaign": "homers-odyssey"
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "roll",
+    "as": "eurylochus"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "roll",
+    "as": "polites"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "roll",
+    "as": "perimedes"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 24,
+   "text": "One player, the Odyssey as printed from chapter 1 (Law 15.2.2). Every companion is run by the one voice. The fleet rows 6 a leg on the Wine-Dark Sea: Troy to Ismarus is 15 hexes (5 rounds), Ismarus to Cape Malea 24 hexes (9 rounds). Chapter 4 was turned in round 20 and the story was not brought home in 24 rounds (Law 15.2.4.1): R-177."
+  },
+  {
+   "round": 24,
+   "text": "The Cicones hit Odysseus for 8 in one exchange (health 12 to 4); the card prints no health for them, so one exchange settles it (R-184)."
+  }
+ ],
+ "digest": "c1a1997f515e"
+}

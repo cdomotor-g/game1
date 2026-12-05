@@ -1,0 +1,673 @@
+{
+ "version": 1,
+ "commit": "dd78d59",
+ "setup": {
+  "seed": 19,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada"
+   },
+   {
+    "peopleId": "human",
+    "name": "Bo"
+   },
+   {
+    "peopleId": "human",
+    "name": "Cy"
+   },
+   {
+    "peopleId": "human",
+    "name": "Di"
+   }
+  ],
+  "campaign": "homers-odyssey",
+  "from": 10
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "choose"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "roll"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "roll"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 24,
+   "text": "Four players, a scenario from chapter 10. Odysseus chose Scylla's side as the poem did, the card offering a fork (R-172). Thrinacia's mark stands inland and the ship landed at its nearest shore (R-185). The hold had no food, the cattle were killed, the last ship was lost, Odysseus clung to the fig tree on his second roll."
+  },
+  {
+   "round": 24,
+   "text": "Act II: Telemachus, Penelope and Athena were dealt to Bo, Cy and Di (R-175). The Telemachy sailed by night past the ambush (R-172). The raft was wrecked and Odysseus swam; the game ran out in round 24 on the way to Scheria."
+  }
+ ],
+ "digest": "b8d2a032a50a"
+}

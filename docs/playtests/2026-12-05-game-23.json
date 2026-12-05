@@ -1,0 +1,911 @@
+{
+ "version": 1,
+ "commit": "dd78d59",
+ "setup": {
+  "seed": 19,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada"
+   },
+   {
+    "peopleId": "human",
+    "name": "Bo"
+   },
+   {
+    "peopleId": "human",
+    "name": "Cy"
+   },
+   {
+    "peopleId": "human",
+    "name": "Di"
+   },
+   {
+    "peopleId": "human",
+    "name": "Ed"
+   }
+  ],
+  "campaign": "homers-odyssey",
+  "from": 13
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "roll"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "roll"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "roll"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "story",
+    "do": "roll"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "turn"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 2,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 3,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 4,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "story",
+    "do": "say"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "story",
+    "do": "fight"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 21,
+   "text": "Five players, a scenario from chapter 13: Act II only. Every seat held a figure by chapter 17 (Ed was dealt Eumaeus). Irus beat Odysseus in round 16 and the card does not say what a loss costs (R-184). Telemachus rolled 3 at the bow and stopped himself."
+  },
+  {
+   "round": 21,
+   "text": "The slaughter: Penelope caught Melanthius on her first roll, Athena struck the last blow in round 20, and the table won together in round 21, inside the 24 rounds. Act II alone fits; Act I alone does not (R-177)."
+  }
+ ],
+ "digest": "5fa3278a7dec"
+}

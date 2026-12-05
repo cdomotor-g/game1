@@ -18,6 +18,8 @@
  *   Law 12.2.7    what is left waits on its hex, healed when its board is cleared (P-88)
  *   Law 12.3.1    a hero at 0 falls (hero.js fall, at night)
  *   Law 12.4      bounty and mana for whoever slays it
+ *   Law 12.1.4    a card's own rule, from the data beside its words (P-92):
+ *                 a monster that flees on its die, the first exchange at range
  *
  * A battle is held on the hero (`h.battle`), as plain data, so a table kept
  * and replayed, or sent to the server, carries it. Every move is a hero move
@@ -50,6 +52,8 @@
   const options = () => D.raw.monsters.encounterOptions;
   const sym = () => R.currency.symbol;
   const VERBS = ['fight', 'flee', 'befriend', 'battle'];
+  /* The kinds of card rule (monsters.json encounterOptions.cardRules, P-92) a battle plays itself. */
+  const PLAYED = ['flees', 'range'];
 
   const bad = (town, t, text) => { town.log.push({ round: t.round, kind: 'bad', text }); return false; };
   const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text }); return true; };
@@ -100,7 +104,9 @@
     };
     const m = foe.card;
     say(town, t, `${h.name} and the ${foe.name} face each other: its board reads H${board.health ?? '-'} S${board.strength} A${board.armour} P${board.pace ?? '-'}, bounty ${board.bounty}, run by ${t.seats[h.battle.runBy].name || `seat ${h.battle.runBy + 1}`} (Law 11.3.1.3).`, 'bad');
-    if (m && m.special) gap(i, 'battle-special', `The ${m.name} carries a special rule on its card, in words (Law 12.1.4: "the card is the rule"); the twin cannot read words and fights it as a plain monster (R-162).`);
+    /* Law 12.1.4: "the card is the rule" - read from the data beside its words (P-92, adopted). Its ink and its stones are played here; a rule made for a story (sleep, toll, whirl, song) is played by docs/js/campaign.js. */
+    const rule = m && m.specialDoes;
+    if (rule && !PLAYED.includes(rule.kind)) gap(i, 'battle-special', `The ${m.name}'s card rule (${rule.kind}) is a story's, played by the campaign; met in free play it is fought as a plain monster.`);
     return exchange(t, i, gap, {});
   }
 
@@ -128,7 +134,11 @@
     const foe = { card: m, name: b.name, strength: b.strength, armour: b.armour, pace: b.pace, health: b.health };
     /* Law 13.3: a combat spell readied, and a battle potion drunk, come in before the dice (docs/js/arcana.js). */
     const magic = global.Arcana ? global.Arcana.battle(t, i) : null;
-    const res = E.battle({ rng: () => H().unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: b.strength, armour: b.armour });
+    /* A card rule of range (the Laestrygonian's stones, P-92): the first exchanges are thrown, and no item counts. A monster's A is its hide, not gear, and stays (R-165). */
+    const rule = m && m.specialDoes, thrown = !!(rule && rule.kind === 'range' && b.exchanges < rule.exchanges);
+    const res = E.battle({ rng: () => H().unit(t) }, { strength: h.strength, items: thrown ? [] : h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: b.strength, armour: b.armour });
+    if (thrown) say(town, t, `The ${b.name} throws from the cliff: this exchange is at range, and ${h.name}'s gear does not count (its card).`, 'bad');
+    if (thrown) gap(i, 'battle-range-armour', `The ${b.name}'s card says "nobody's gear counts on either side"; a monster's armour is its hide, not gear (Law 11.3.1.2), so the twin keeps its A and drops only the hero's items (R-165).`);
     const was = res.damage;
     if (magic) magic.after(res, foe);
     /* The roll as plain data, for a screen to show the dice and the sum (docs/js/battlescene.js); no rule reads it. */
@@ -155,6 +165,12 @@
     } else say(town, t, `${said}: nobody is hurt (Law 12.2.1.3).`);
     if (lair) { lair.health = b.health; lair.wounds = b.wounds; }
     if (res.wounded === 'them' && (b.health === null || b.health <= 0)) return slay(t, i);
+    /* A card rule of fleeing (the Great Squid's ink, P-92): after an exchange it loses, its die; on the mark it is gone and the battle ends with no spoils. */
+    if (res.wounded === 'them' && rule && rule.kind === 'flees') {
+      const die = H().roll(t, Number(String(rule.die).replace(/\D/g, '')) || 6);
+      if (die >= rule.atLeast) return inked(t, i, die, rule);
+      say(town, t, `The ${b.name} rolls ${die} on its ${rule.die}, short of ${rule.atLeast}, and stays.`);
+    }
     /* Wrecked under the hero (the hull walked to 0), or the hero at nothing: the battle is over, and the monster waits where it stands (Law 12.2.7). */
     if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is carried off the sea, and the ${b.name} keeps the water`, gap, 'wrecked');
     if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing on its hex`, gap, 'down');
@@ -179,6 +195,15 @@
     h.battle = null;
     say(s.town, t, `${text}${b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
     return true;
+  }
+
+  /** Gone in a cloud of ink (a card rule of fleeing, P-92): off its hex, the battle over, no bounty and no mana. */
+  function inked(t, i, die, rule) {
+    const s = t.seats[i], h = s.hero, b = h.battle;
+    if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
+    ended(t, i, 'gone');
+    h.battle = null;
+    return say(s.town, t, `The ${b.name} rolls ${die} on its ${rule.die}: it is gone${rule.spoils === false ? ', and the battle ends with no spoils' : ''} (its card).`, 'bad');
   }
 
   /** A monster's full H, off its card: what a lair goes back to when its board is cleared (Law 12.2.7). */
@@ -215,9 +240,13 @@
     if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
     ended(t, i, 'enslaved');
     h.battle = null;
-    E.takeThrall(town, { monster: m.id, name: m.name, die: th.die, food: th.foodPerRound, unrest: th.unrest });
-    say(town, t, `The ${m.name} is enslaved and goes to ${(D.raw.places.places.find((p) => p.id === s.place) || { name: s.place }).name}: a ${th.die} worker that eats ${th.foodPerRound} food a round, and ${th.unrest} unrest while it lives there. No mana.`, 'good');
-    if (m.enslaved) gap(i, 'battle-thrall-card', `The ${m.name}'s card says what it does enslaved, in words ("${m.enslaved}"); the twin cannot read words, so it works as the plain ${th.die} worker (R-162).`);
+    /* The card's enslaved rule as data (P-92): a worker on its own die and its own food. */
+    const own = m.enslavedDoes && m.enslavedDoes.kind === 'worker' ? m.enslavedDoes : null;
+    const die = own ? own.die : th.die, food = own ? own.foodPerRound : th.foodPerRound;
+    E.takeThrall(town, { monster: m.id, name: m.name, die, food, unrest: th.unrest, ...(own ? { at: own.at.slice() } : {}) });
+    say(town, t, `The ${m.name} is enslaved and goes to ${(D.raw.places.places.find((p) => p.id === s.place) || { name: s.place }).name}: a ${die} worker that eats ${food} food a round, and ${th.unrest} unrest while it lives there. No mana.`, 'good');
+    if (own) gap(i, 'battle-thrall-sites', `The ${m.name} works "at any ${own.at.join(', ')} site" (its card); the town's thralls roll into one pool of hours, so the twin cannot keep its hours to those sites (R-166).`);
+    else if (m.enslavedDoes) gap(i, 'battle-thrall-card', `The ${m.name}'s enslaved rule (${m.enslavedDoes.kind}) is data now (P-92), and the town has no furnace to hand it: it works as the plain ${th.die} worker (R-166).`);
     gap(i, 'battle-thrall-walk', `Book I sends an enslaved monster to "one of your towns" (Law 12.1.3) and does not say how it gets there; the twin has it there at once, the way a befriended one guards at once (R-160).`);
     return true;
   }
@@ -299,6 +328,7 @@
     ended(t, i, 'befriended');
     h.battle = null;
     say(town, t, `${h.name} gives the ${b.name} ${gift} and rolls ${die} + Charisma ${h.charisma} = ${total}: befriended. It guards its hex for ${s.name || h.name}. No mana.`, 'good');
+    if (m.befriendedDoes) gap(i, 'battle-friend-card', `The ${m.name}'s befriended rule (${m.befriendedDoes.kind}) is data now (P-92); the twin keeps the friend on its hex and does not play the ${m.befriendedDoes.kind} yet (R-166).`);
     gap(i, 'battle-friend-food', `A befriended monster "leaves the first round you cannot feed it" (Law 12.1.3), and Book I does not say how much it eats or from where; the twin does not feed it, and it stays (R-160).`);
     if (allows(b, 'domesticate')) gap(i, 'battle-domesticate', `The ${b.name} may now be domesticated: "two rounds in a row with it at a pasture" (Law 12.1.3), and Book I does not say how a guard on a hex of the road is brought to one; the twin leaves it guarding (R-160).`);
     return true;

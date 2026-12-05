@@ -17043,6 +17043,21 @@ window.GAME_DATA = {
       "befriend": "Offer the gift named on its card and roll d6 and add your Charisma (rules.json charisma): on 4+ it is befriended - it guards its hex for you, or travels with your party as a strength-equal escort. It leaves the first round you cannot feed it. No mana.",
       "domesticate": "Befriend it first, or win without killing, then spend 2 consecutive rounds with it at a pasture. A domesticated monster is livestock with the benefit on its card. No mana.",
       "flee": "Run, and you have to be faster than it: your party's pace must be GREATER than the P on its card. Succeed and you withdraw the way you came, ending your movement, with no discovery roll this leg and nothing looted. Fail the comparison and you may not run at all - the option is not offered. Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle whatever its pace. See rules.json conflict.flee.",
+      "cardRules": {
+        "$comment": "P-92 (adopted): every rule a monster card prints in words - its special, what it does enslaved, what it does befriended - is written beside the words as data, `specialDoes`, `enslavedDoes` and `befriendedDoes`, the way its gift is written as `giftTakes`. No rule changed: the prose is still what the card prints and the book reads, and this is the same rule in a form docs/js/battle.js and docs/js/campaign.js can play. Each one names a `kind` from this list; validate-data fails a card whose words have no data beside them, or a kind that is not here.",
+        "flees": "After an exchange it loses, it rolls `die`; on `atLeast` or more it is gone and the battle ends with no spoils (`spoils` false).",
+        "range": "The first `exchanges` of any battle are at range: no item counts for either side (`gear` false). A vehicle in the same hex takes the difference too (`vehicleTakes`).",
+        "sleep": "Put to sleep by any of `by`; asleep, a `blind` roll (`dice` of `colour`, `atLeast`) blinds it; blinded it is not slain, keeps its hex, and a party may leave it at any pace.",
+        "toll": "Not fought (`fight` false): a hull passing it loses `crew` men - a vehicle `vehicleHull` hull, a fleet `fleetPace` pace - with no roll, and fleeing past is always allowed at that price.",
+        "whirl": "Not fought: `perDay` times a day a hull in its hex rolls the `hull` roll and on `atLeast` is lost with all hands; a character clings on the `cling` roll.",
+        "song": "Not fought: any figure within `within` hexes that can hear it goes to it and is `lost`; each of `proof` keeps one figure safe. A party that passes deaf has beaten it.",
+        "furnace": "Enslaved, instead of working: `count` of `buildings` in its town pays no fuel.",
+        "worker": "Enslaved, it works on `die` instead of the thrall's die, only at `at`, and eats `foodPerRound`.",
+        "mend": "Befriended, guarding a hex of yours: `of` in that `where` take `wear` wear.",
+        "patrol": "Befriended, patrolling a hex of `water` of yours: `stops` never trouble `of` that start or end there.",
+        "courier": "Befriended: `perRound` times a round it carries a message or `massKg` between `between`, `instant`.",
+        "burn": "Befriended: `perGame` times a game, name a `target`: it burns it and everything in it, whoever owns it, and then it `then`."
+      },
       "lair": "An unresolved monster stays on its hex as a figure. It attacks any party that ends a leg there, and event cards may move it."
     },
     "monsters": [
@@ -17114,7 +17129,17 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "story": "Not the dragon of the sighting cards - a smaller, meaner cousin, wingless, that swims through scree the way an eel swims a weir. Chained beside a smelter it earns its keep: the forge it sleeps under never wants for heat. It is not grateful.",
-        "enslaved": "Instead of working as a d4 worker, an enslaved drake may serve as a furnace: one smelter or kiln in its town pays no fuel."
+        "enslaved": "Instead of working as a d4 worker, an enslaved drake may serve as a furnace: one smelter or kiln in its town pays no fuel.",
+        "enslavedDoes": {
+          "kind": "furnace",
+          "count": 1,
+          "buildings": [
+            "smelter",
+            "charcoal-kiln"
+          ],
+          "noFuel": true,
+          "insteadOfWork": true
+        }
       },
       {
         "id": "forge-wight",
@@ -17153,7 +17178,13 @@ window.GAME_DATA = {
           ]
         ],
         "story": "The shape of a smith, in iron nobody forged, warm as a banked fire. It haunts old workings and finished tunnels, mending what it finds there. Befriended, it mends for you; enslaved, it hates you carefully and forever.",
-        "befriended": "While it guards a hex of yours, tools in that town take half wear."
+        "befriended": "While it guards a hex of yours, tools in that town take half wear.",
+        "befriendedDoes": {
+          "kind": "mend",
+          "wear": "half",
+          "of": "tools",
+          "where": "town"
+        }
       },
       {
         "id": "barrow-troll",
@@ -17183,7 +17214,17 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "story": "It was buried with honours under the hill, by people who are not remembered either. It digs like six men and sleeps like a landslide, and it is always, always hungry.",
-        "enslaved": "Works as a d8 worker at any mine, quarry or construction site - but eats 3 food per round, not 1."
+        "enslaved": "Works as a d8 worker at any mine, quarry or construction site - but eats 3 food per round, not 1.",
+        "enslavedDoes": {
+          "kind": "worker",
+          "die": "d8",
+          "at": [
+            "mine",
+            "quarry",
+            "construction"
+          ],
+          "foodPerRound": 3
+        }
       },
       {
         "id": "stone-boar",
@@ -17324,6 +17365,15 @@ window.GAME_DATA = {
           ]
         ],
         "befriended": "While it patrols an inshore hex of yours, pirates never trouble barges or ships that start or end there.",
+        "befriendedDoes": {
+          "kind": "patrol",
+          "water": "inshore",
+          "stops": "pirates",
+          "of": [
+            "barge",
+            "ship"
+          ]
+        },
         "story": "Fishing villages paint its coils on their boats and spill it a share of every catch. Skippers who call the custom superstition are welcome to sail without it."
       },
       {
@@ -17392,7 +17442,14 @@ window.GAME_DATA = {
           ]
         ],
         "story": "It nests in the wind-hollowed ice and collects what shines: coins, gems, buckles, once famously an entire surveyor's kit. Its voice is a dead friend's, badly rehearsed.",
-        "befriended": "Once per round it flies a message or 10 kg between any two of your towns, instantly."
+        "befriended": "Once per round it flies a message or 10 kg between any two of your towns, instantly.",
+        "befriendedDoes": {
+          "kind": "courier",
+          "perRound": 1,
+          "massKg": 10,
+          "between": "your towns",
+          "instant": true
+        }
       },
       {
         "id": "dust-devil",
@@ -17496,6 +17553,12 @@ window.GAME_DATA = {
           ]
         ],
         "befriended": "He does not guard, escort or carry. Once per game, name a settlement: he burns it, and everything in it, whoever owns it. Then he goes back to the mountain and will not speak to you again.",
+        "befriendedDoes": {
+          "kind": "burn",
+          "perGame": 1,
+          "target": "settlement",
+          "then": "leaves"
+        },
         "story": "This is the dragon the sighting cards are about. Four hundred years on one hoard under the Kholvar peaks, old enough to be bored and rich enough to be patient. He talks, which is the frightening part, and he negotiates, which is worse: everyone who has bargained with Vhalrik got exactly what they asked for."
       },
       {
@@ -17560,6 +17623,24 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "special": "One eye. Put to sleep - on wine, or by a spell - he is blinded by a blue roll of 8 or more from any figure in his hex, and a blinded Cyclops is not slain: he keeps his hex and his sheep, and a party may leave him at any pace.",
+        "specialDoes": {
+          "kind": "sleep",
+          "by": [
+            "wine",
+            "spell"
+          ],
+          "blind": {
+            "dice": 2,
+            "colour": "blue",
+            "atLeast": 8,
+            "by": "any figure in his hex"
+          },
+          "blinded": {
+            "slain": false,
+            "keepsHex": true,
+            "leaveAtAnyPace": true
+          }
+        },
         "story": "A shepherd the size of a hill, son of Poseidon, who milks his ewes and sets his cheeses in racks and does not hold with the gods or with guests. Homer's Odysseus put out his eye with an olive stake and told him his name was Nobody. He is still on the island; ask any goat."
       },
       {
@@ -17591,6 +17672,12 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "special": "Stones from the cliff: the first exchange of any battle is at range, and nobody's gear counts on either side. A vehicle in the same hex takes the difference too.",
+        "specialDoes": {
+          "kind": "range",
+          "exchanges": 1,
+          "gear": false,
+          "vehicleTakes": true
+        },
         "story": "Not giants of the story-book kind - they have a king, a city, a spring where the daughters draw water - and every one of them can lift a rock that a crane could not. Eleven of Odysseus's twelve ships went down in their harbour under a rain of them, and the crews were speared like fish."
       },
       {
@@ -17624,6 +17711,15 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "special": "Six heads. She is never fought to a finish from a deck: a hull passing her rock loses six crew - a vehicle takes 2 hull, a fleet 1 pace - with no roll offered, and fleeing past her is always allowed at that price.",
+        "specialDoes": {
+          "kind": "toll",
+          "fight": false,
+          "crew": 6,
+          "vehicleHull": 2,
+          "fleetPace": 1,
+          "roll": false,
+          "fleeAlways": true
+        },
         "story": "Twelve feet, six necks, six heads each with three rows of teeth, in a cave halfway up a cliff too smooth to climb, yelping like a new-born puppy. Circe's advice was to accept her: six men to Scylla, or the whole ship to Charybdis across the strait. Homer's Odysseus armed himself anyway, and lost six."
       },
       {
@@ -17656,6 +17752,22 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "special": "Not a thing to fight. Three times a day she swallows the strait and spews it back: a hull in her hex rolls two red dice, and on 7 or more it is lost with all hands. A character clings to the fig tree over her on a blue roll of 8 or more, and drops onto the wreckage when it comes up.",
+        "specialDoes": {
+          "kind": "whirl",
+          "fight": false,
+          "perDay": 3,
+          "hull": {
+            "dice": 2,
+            "colour": "red",
+            "atLeast": 7,
+            "lost": true
+          },
+          "cling": {
+            "dice": 2,
+            "colour": "blue",
+            "atLeast": 8
+          }
+        },
         "story": "A whirlpool with an appetite, under a fig tree in full leaf on the rock above her. Nothing swims it. Odysseus passed her twice: once by choosing Scylla instead, and once alone on a mast and a keel, hanging from the fig tree like a bat until she gave the timbers back."
       },
       {
@@ -17688,6 +17800,22 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "special": "The song. Any figure within a hex that can hear them goes to them and is lost. Wax in the ears - 1 honey, spent - or being bound to a mast by another figure is the only proof. A party that passes deaf has beaten them; nobody has ever fought them.",
+        "specialDoes": {
+          "kind": "song",
+          "fight": false,
+          "within": 1,
+          "lost": true,
+          "proof": [
+            {
+              "commodity": "honey",
+              "qty": 1,
+              "spent": true
+            },
+            {
+              "bound": "by another figure"
+            }
+          ]
+        },
         "story": "Two of them, in a meadow of flowers heaped with the bones and the shrivelled skin of the men who listened. They do not chase and they do not fly. They sing that they know everything that ever happened on the wide earth, and they sing it to you by name. Odysseus is the only man who heard it and lived, tied to the mast and begging to be untied."
       },
       {
@@ -17717,6 +17845,13 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "special": "Ten arms and no interest in a fight it is losing: after any exchange it loses, roll a d6, and on 4 or more it is gone in a cloud of ink and the battle ends with no spoils.",
+        "specialDoes": {
+          "kind": "flees",
+          "after": "loss",
+          "die": "d6",
+          "atLeast": 4,
+          "spoils": false
+        },
         "story": "Longer than a galley from fin to the tips of its two long arms, with an eye the size of a dinner plate that has never seen the sun. Whalers find its beaks in the bellies of sperm whales and the round scars of its suckers on their hides. Divers who have seen it alive mostly say so once and then stop talking about it."
       }
     ]
@@ -42682,6 +42817,56 @@ window.GAME_DATA = {
         "freePlay": "Every character and monster here is in its own deck for free play: the Wine-Dark Sea is a board like any other, Circe and Calypso and Athena are characters a player may take at setup, and Scylla is a water monster a discovery roll can turn up on any deep-water hex. Only the order is the campaign's."
       }
     ],
+    "steps": {
+      "$comment": "The grammar of a campaign card's `does`: the card's *play* written as data beside its words, step by step in the order the card prints them, the way a monster card's special is written beside its words (monsters.json encounterOptions.cardRules, P-92). docs/js/campaign.js plays a card by walking its steps; validate-data fails a card with no `does` or a step whose kind is not here. No rule is in this list: each line says what one step is, and the card's own words are what the table reads. Where a card's words leave a number out, the step carries `null` and the twin's reading is written down as a gap (Addendum I).",
+      "deal-cast": "Deal the cast: `act` deals that act's heroes as `cast.companions` says; `who` deals those characters `to` the seats with no figure with Odysseus (`not-with-odysseus`) or with no card at all (`no-card`).",
+      "stand": "Stand the party's figure `at` a place.",
+      "fleet": "The fleet board: `set` or `add` to `ships` (H) and `rowers` (P). `aboard: lost` puts away every companion aboard a ship lost.",
+      "sail": "The party sails: `to` a place or region (`next` is the next card's site) or `toward` one for `hexes`; in exactly `legs` legs where the card counts them, else at the fleet's pace on its board. `discovery` false: no roll where a leg ends. `vessel` the raft instead of the fleet.",
+      "blown": "Blown off course: the `die` plus `add` hexes towards `heading` in one leg, ending where it lands.",
+      "carried": "The party is carried `to` a place or region at once, by the story.",
+      "battle": "A battle against a `foe` (a monster card, or a name with strength, armour, health and a third red die): fought by `who`, or by the party, or `inTurn`; for `exchanges` exchanges where the card counts them, until the foe is at 0, or until the party has won one where it `mustWin`. `loseDie` takes the foe's third die away on a roll; `once` is a figure's one-time power.",
+      "hold": "The fleet's hold: `add` goods aboard, or `spend` them.",
+      "ashore": "`count` companions go ashore; each makes the `roll`; one that fails is `held` that many rounds.",
+      "wait": "The party spends `rounds` rounds.",
+      "rest": "The party rests `rounds` rounds at a host's table: `health` back (`full`, or `null` where the card does not say), `free`, and `leave` false if it may not go.",
+      "note": "Something the card says that no track counts: read it out.",
+      "deal": "Deal a `monster`, or a `character` `as` a host or an adversary, onto the encounter board.",
+      "put-away": "Put figures away: named characters, `choice` (one more, of the monster's choosing), or `companions` (every one).",
+      "sleep": "Put a monster to sleep `on` goods from the hold (its card's `specialDoes`).",
+      "blind": "A figure makes the monster's `blind` roll (its card's `specialDoes`).",
+      "leave": "The party leaves the monster at any pace.",
+      "mark": "A standing state the card sets or `clear`s: Poseidon's curse, moly, the disguise, the loom.",
+      "pigs": "Half of the companions, `of` one's half, are turned to pigs and cannot act until the next step is won.",
+      "contest": "`who` against a character's red total, holding what it `needs`, once a round until won.",
+      "read": "Read a later chapter's card aloud now, before its turn.",
+      "song": "The monster's song (its card's `specialDoes`): the `wax` from the hold makes every companion deaf; `bound` is bound to the mast and does nothing this round.",
+      "choose": "A fork the card offers: each of `options` its own steps; `story` is the one the poem took.",
+      "toll": "Pass the monster at its toll (its card's `specialDoes`).",
+      "whirl": "Pass the monster's whirl (its card's `specialDoes`); a hull `lost` replays the chapter and takes `then`.",
+      "eat": "The party eats `food` a round for `rounds` rounds, or `else`.",
+      "cling": "`who` makes the roll; on a `fail`, health goes to `fail.health` and the roll is made again the next round.",
+      "end-act": "The act is over: the next deals the next act's cast.",
+      "turn": "Turn a card: `chapter` beside this one, or the next.",
+      "raft": "Build a raft in `rounds` rounds, run `as` a vehicle with `hull`.",
+      "stores": "Every round until `until`, the stores on the ledger `at` the place change by `perRound`.",
+      "loom": "Penelope's loom undoes `undo` thing a round.",
+      "voyage": "`who` make a voyage of `legs` legs `via` those places, with an `ambush` that a leg of the kind `avoid` names escapes.",
+      "until": "This card is done when `event` happens.",
+      "wreck": "The `vessel` is wrecked.",
+      "swim": "`rounds` rounds in the water, `health` each round; `drowns` false.",
+      "strip": "`who` loses everything carried.",
+      "heal": "`who` (a figure, or every figure at a place) back `to` full health.",
+      "tell": "Each `each` names `what`, in order.",
+      "coin": "`who` takes `add` coin.",
+      "host": "A host keeps the party: `mend` health a round, free, while it stays.",
+      "join": "The household players join Odysseus's party.",
+      "wound": "`who` takes `health`; `strikeBack` false.",
+      "item": "`who` takes up the item `give`.",
+      "say": "`who` says `what` aloud. No roll.",
+      "roll": "`who` rolls `dice` of `colour`: `atLeast` is the mark; `then` is what follows either way.",
+      "win": "The campaign is won."
+    },
     "cards": [
       {
         "id": "odyssey-twelve-ships",
@@ -42697,6 +42882,29 @@ window.GAME_DATA = {
         },
         "told": "Troy has fallen after ten years of siege, and Odysseus sails for Ithaca with twelve ships and the men of the islands. It is the first year of a voyage that will take ten. Homer does not begin here: the poem opens on Ithaca in the tenth year, and everything from Troy to Calypso is told by Odysseus himself, in one night, at the court of the Phaeacians - Books IX to XII.",
         "play": "Setup. Deal Odysseus and a companion to each player. Stand the party at Troy. On a spare board set the FLEET: H 12 for the ships, P 6 for the rowers. Sail north for Ismarus.",
+        "does": [
+          {
+            "kind": "deal-cast",
+            "act": "wanderings"
+          },
+          {
+            "kind": "stand",
+            "at": {
+              "place": "troy"
+            }
+          },
+          {
+            "kind": "fleet",
+            "set": {
+              "ships": 12,
+              "rowers": 6
+            }
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "None yet.",
         "meets": {
           "characters": [],
@@ -42719,6 +42927,34 @@ window.GAME_DATA = {
         },
         "told": "The fleet's first landfall is Ismarus in Thrace, city of the Cicones, allies of Troy. Odysseus sacks it and shares out the spoil; the crews will not leave when he tells them to, and feast on the beach while the Cicones fetch their inland kin, who come at dawn 'thick as leaves and flowers in spring'. The Greeks are driven to the ships and lose six men from every ship. One thing is saved from Ismarus: Maron, priest of Apollo, whom Odysseus spared, gives him twelve jars of a red wine so strong it takes twenty parts of water to one.",
         "play": "Fight the Cicones on the beach: strength 4, armour 1, and a third red die kept best two - they came in numbers. Win or lose, the fleet loses six men a ship: FLEET P -1. Take 2 wine aboard, Maron's gift, and keep it - the Cyclops card wants it.",
+        "does": [
+          {
+            "kind": "battle",
+            "foe": {
+              "name": "the Cicones",
+              "strength": 4,
+              "armour": 1,
+              "extraDie": true,
+              "health": null
+            }
+          },
+          {
+            "kind": "fleet",
+            "add": {
+              "rowers": -1
+            }
+          },
+          {
+            "kind": "hold",
+            "add": {
+              "wine": 2
+            }
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Fleet P -1. Whatever the battle takes.",
         "meets": {
           "characters": [],
@@ -42744,6 +42980,19 @@ window.GAME_DATA = {
         },
         "told": "Rounding Cape Malea at the southern tip of the Peloponnese - the last corner before home - the fleet is caught by a north wind that splits the sails to rags. For nine days it is driven south across the open sea, and on the tenth it makes a coast that is on no Greek chart. This is the moment the voyage stops being a journey and becomes the Wanderings.",
         "play": "No landing at Malea. Roll the green die and add 4: the fleet is blown that many hexes south-west from the cape in one leg, with no discovery roll, and ends where it lands. Ithaca is two days off, and you will not see it again for nine years.",
+        "does": [
+          {
+            "kind": "blown",
+            "die": "green",
+            "add": 4,
+            "heading": "south-west",
+            "discovery": false
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "The way home.",
         "meets": {
           "characters": [],
@@ -42766,6 +43015,34 @@ window.GAME_DATA = {
         },
         "told": "Odysseus sends three men inland to learn who lives here. The Lotus-Eaters mean no harm: they give the scouts the honey-sweet fruit of the lotus, and whoever eats it forgets his home and wants only to stay and feed on lotus. Odysseus drags the three back to the ships weeping, ties them under the rowing benches, and orders everyone else aboard at once before another man tastes it.",
         "play": "Three companions go ashore, Odysseus last. Each rolls one blue die: on 1-3 he has eaten and does nothing this round or next until bound and carried aboard. The market here will give lotus for nothing and take anything for it. None may be carried away: Odysseus throws it over the side.",
+        "does": [
+          {
+            "kind": "ashore",
+            "count": 3,
+            "roll": {
+              "dice": 1,
+              "colour": "blue",
+              "failOn": [
+                1,
+                2,
+                3
+              ]
+            },
+            "held": 2
+          },
+          {
+            "kind": "note",
+            "text": "The market gives lotus for nothing and takes anything for it; none may be carried away."
+          },
+          {
+            "kind": "wait",
+            "rounds": 1
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "A round, and three men's wits.",
         "meets": {
           "characters": [],
@@ -42791,6 +43068,51 @@ window.GAME_DATA = {
         },
         "told": "From the goat island where the fleet waits, Odysseus crosses with twelve men and a skin of Maron's wine to the cave of Polyphemus, son of Poseidon, to see whether the giant keeps guest-friendship. The Cyclops rolls a boulder across the door and eats two men at supper, two at breakfast and two more the next night. Odysseus gives him the wine, names himself 'Nobody', and when the giant sleeps drives a heated olive stake into his one eye. Polyphemus roars for the other Cyclopes, who ask who is hurting him - 'Nobody!' - and go away. At dawn the men escape slung under the bellies of his rams. Sailing off, Odysseus cannot resist shouting his true name, and Polyphemus prays to his father Poseidon that Odysseus come home late, alone, on a stranger's ship, to find trouble in his house. Every word of it is granted.",
         "play": "Deal Polyphemus onto the encounter board. He eats before the fight: Antiphus is put away, and one other companion of the Cyclops's choosing - Homer counts six. The wine puts him to sleep; then one blue roll of 8 or more by Odysseus blinds him. He is not slain, and the party leaves at any pace under the rams. Then Odysseus shouts his name from the ship - the poem allows no other reading - and Poseidon hears: the storms of Act II are his.",
+        "does": [
+          {
+            "kind": "deal",
+            "monster": "polyphemus"
+          },
+          {
+            "kind": "put-away",
+            "who": [
+              "antiphus",
+              "choice"
+            ]
+          },
+          {
+            "kind": "sleep",
+            "monster": "polyphemus",
+            "on": {
+              "commodity": "wine",
+              "qty": null
+            }
+          },
+          {
+            "kind": "blind",
+            "monster": "polyphemus",
+            "who": "odysseus"
+          },
+          {
+            "kind": "leave",
+            "pace": "any"
+          },
+          {
+            "kind": "fleet",
+            "add": {
+              "rowers": -1
+            }
+          },
+          {
+            "kind": "mark",
+            "flag": "poseidon",
+            "text": "Odysseus shouts his name from the ship, and Poseidon hears."
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Antiphus and five men: FLEET P -1. Poseidon's curse.",
         "meets": {
           "characters": [
@@ -42820,6 +43142,39 @@ window.GAME_DATA = {
         },
         "told": "Aeolus, keeper of the winds, hosts the fleet a month on his floating island walled in bronze, and sends Odysseus off with an oxhide bag holding every wind but the west, which blows the fleet nine days to within sight of Ithaca - close enough to see the fires on the shore. Odysseus, who has held the sheet the whole way, sleeps. The crew, sure the bag is gold and silver, open it; the winds burst out and blow the fleet all the way back to Aeolia, where Aeolus refuses to help a man the gods so plainly hate.",
         "play": "Rest a full round at Aeolus's table, free, all strength back. Then the bag: the fleet moves nine hexes towards Ithaca in one leg and stops in sight of it. Odysseus sleeps; the crew opens the bag; the winds carry the fleet back to this hex. Aeolus will not host you twice: leave next round, unrested.",
+        "does": [
+          {
+            "kind": "rest",
+            "rounds": 1,
+            "health": null,
+            "free": true
+          },
+          {
+            "kind": "sail",
+            "toward": {
+              "place": "ithaca"
+            },
+            "hexes": 9,
+            "legs": 1,
+            "discovery": false
+          },
+          {
+            "kind": "carried",
+            "to": {
+              "place": "aeolia"
+            },
+            "text": "The crew opens the bag, and the winds carry the fleet back."
+          },
+          {
+            "kind": "wait",
+            "rounds": 1,
+            "text": "Aeolus will not host you twice."
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Two rounds, and the sight of home.",
         "meets": {
           "characters": [],
@@ -42845,6 +43200,31 @@ window.GAME_DATA = {
         },
         "told": "Six days' rowing brings the fleet to Telepylus, the Laestrygonians' city, where the harbour is a cliff-walled basin with a narrow mouth. Eleven captains moor inside; Odysseus alone ties up outside on the rocks. The scouts meet the king's daughter at a spring and are taken to the king, Antiphates, who snatches one of them up and eats him. The Laestrygonians - giants, not men - line the cliffs and smash the ships in the basin with boulders, spearing the crews like fish. Odysseus cuts his cable with his sword and rows for it. Of twelve ships, one is left.",
         "play": "The fleet moors in the basin; Odysseus's ship outside. Deal a Laestrygonian onto the encounter board: the first exchange is thrown stones, and nobody's gear counts. Then FLEET H falls to 1 - eleven ships are lost in the harbour with every companion aboard them. From here the campaign is one ship: set FLEET P to 4.",
+        "does": [
+          {
+            "kind": "deal",
+            "monster": "laestrygonian"
+          },
+          {
+            "kind": "battle",
+            "foe": {
+              "monster": "laestrygonian"
+            },
+            "exchanges": 1
+          },
+          {
+            "kind": "fleet",
+            "set": {
+              "ships": 1,
+              "rowers": 4
+            },
+            "aboard": "lost"
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Eleven ships. Fleet H 1, P 4.",
         "meets": {
           "characters": [],
@@ -42872,6 +43252,53 @@ window.GAME_DATA = {
         },
         "told": "On Aeaea, Eurylochus leads half the crew to a house in a clearing where wolves and lions fawn like dogs. Circe, daughter of Helios, gives them a drink of cheese, barley, honey and wine, strikes them with her wand, and turns them into pigs. Eurylochus, who waited outside, runs back. Odysseus goes alone; on the way Hermes gives him the herb moly - black root, milk-white flower - so her drug cannot take him. He makes Circe swear an oath, she restores the men younger and handsomer than before, and the crew stays a year in her hall. When at last they ask to go, she says the way home runs through the house of Hades. That night Elpenor, drunk on the roof, falls and breaks his neck, and nobody notices he is gone.",
         "play": "Eurylochus's half of the party is turned to pigs: those companions cannot act until Odysseus, holding moly (this card gives it), beats Circe's red total. Deal Circe onto the encounter board. Won, she hosts the crew a year: rest two rounds, all health back, free, and take 2 sheep for the dead. Leaving, Elpenor is put away, fallen from the roof, and Circe tells you the next card.",
+        "does": [
+          {
+            "kind": "pigs",
+            "of": "eurylochus",
+            "share": "half"
+          },
+          {
+            "kind": "mark",
+            "flag": "moly",
+            "text": "This card gives Odysseus moly."
+          },
+          {
+            "kind": "deal",
+            "character": "circe",
+            "as": "host"
+          },
+          {
+            "kind": "contest",
+            "who": "odysseus",
+            "against": {
+              "character": "circe"
+            },
+            "needs": "moly"
+          },
+          {
+            "kind": "rest",
+            "rounds": 2,
+            "health": "full",
+            "free": true
+          },
+          {
+            "kind": "hold",
+            "add": {
+              "sheep": 2
+            }
+          },
+          {
+            "kind": "put-away",
+            "who": [
+              "elpenor"
+            ]
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Two rounds. Elpenor.",
         "meets": {
           "characters": [
@@ -42901,6 +43328,43 @@ window.GAME_DATA = {
         },
         "told": "Circe's north wind carries the ship in a single day to the edge of Ocean and the land of the Cimmerians, on whom the sun never shines. At the place she named, Odysseus digs a pit, pours libations, and cuts the throats of a ram and a black ewe; the dead crowd to the blood and he holds them off with his sword until the prophet Tiresias has drunk and spoken: you may come home, if you leave the cattle of the Sun untouched - and if you do not, late, alone, on a stranger's ship, to trouble in your house. Then Elpenor asks for burial and his oar on the grave; Odysseus's mother Anticleia, dead of grief, tells him of Penelope's waiting and Laertes' misery; Agamemnon warns him against wives; Achilles would rather be a living farmhand than king of the dead; Ajax will not speak to him at all.",
         "play": "One leg west from Aeaea with no discovery roll: Circe's wind. At the grove, sacrifice the 2 sheep. Tiresias speaks: read the Cattle of the Sun card aloud now, before its turn. Nobody mends here. Next leg the ship returns to Aeaea to bury Elpenor, oar and all.",
+        "does": [
+          {
+            "kind": "sail",
+            "to": {
+              "place": "grove-of-persephone"
+            },
+            "legs": 1,
+            "discovery": false
+          },
+          {
+            "kind": "hold",
+            "spend": {
+              "sheep": 2
+            }
+          },
+          {
+            "kind": "read",
+            "chapter": 12
+          },
+          {
+            "kind": "mark",
+            "flag": "no-mending",
+            "text": "Nobody mends here."
+          },
+          {
+            "kind": "sail",
+            "to": {
+              "place": "aeaea"
+            },
+            "legs": 1,
+            "text": "to bury Elpenor, oar and all"
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Two legs and the sheep.",
         "meets": {
           "characters": [
@@ -42924,6 +43388,25 @@ window.GAME_DATA = {
         },
         "told": "Circe warns of the Sirens, who sit in a meadow among the bones of the men their song has held, and whose song promises each man all that has happened on the earth. Odysseus stops the crew's ears with beeswax and has himself bound to the mast, ordering that if he begs to be freed they bind him tighter. The Sirens sing to him by name; he strains at the ropes; Perimedes and Eurylochus add more. The ship passes, and the wind drops as if nothing had happened.",
         "play": "Deal the Sirens. Spend 1 honey for the wax: every companion but Odysseus is deaf and rows on, fleet pace unchanged. Odysseus is bound and hears everything, and does nothing this round. A companion with no wax and no rope goes over the side to them and is put away. Nobody fights the Sirens; passing them is the win.",
+        "does": [
+          {
+            "kind": "deal",
+            "monster": "sirens"
+          },
+          {
+            "kind": "song",
+            "monster": "sirens",
+            "wax": {
+              "commodity": "honey",
+              "qty": 1
+            },
+            "bound": "odysseus"
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "1 honey. A round of Odysseus.",
         "meets": {
           "characters": [
@@ -42950,6 +43433,40 @@ window.GAME_DATA = {
         },
         "told": "Circe offered the choice: the Wandering Rocks, which no ship but the Argo has passed, or the strait between Scylla - six heads on six long necks in a cave high in the cliff, each with three rows of teeth - and Charybdis, who three times a day sucks down the sea and spews it back. Her counsel: hug Scylla's rock and lose six men rather than the whole ship to Charybdis. Odysseus arms himself anyway, against her advice, and while every eye is on the whirlpool Scylla takes six of his best men off the deck, still calling his name.",
         "play": "Deal Scylla and Charybdis both. Choose a side of the strait. Scylla's side: she takes six men - FLEET P -1 - with no roll offered, and the ship passes. Charybdis's side: roll two red dice; 7 or more and the ship is lost with all hands, and the chapter is replayed from Scylla's side. Homer's Odysseus rowed under Scylla.",
+        "does": [
+          {
+            "kind": "deal",
+            "monster": "scylla"
+          },
+          {
+            "kind": "deal",
+            "monster": "charybdis"
+          },
+          {
+            "kind": "choose",
+            "story": "scylla",
+            "options": {
+              "scylla": [
+                {
+                  "kind": "toll",
+                  "monster": "scylla"
+                }
+              ],
+              "charybdis": [
+                {
+                  "kind": "whirl",
+                  "monster": "charybdis",
+                  "lost": "replay",
+                  "then": "scylla"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "Six men: Fleet P -1.",
         "meets": {
           "characters": [],
@@ -42974,6 +43491,53 @@ window.GAME_DATA = {
         },
         "told": "Odysseus wants to row past Thrinacia, where the cattle of Helios graze, and the crew, led by Eurylochus, refuse: they are exhausted and it is night. They swear not to touch the herds. A south wind then pins them for a month; the provisions run out; and while Odysseus sleeps, Eurylochus persuades the men to kill the best of the cattle - the hides crawl and the meat lows on the spits. Helios demands satisfaction from Zeus. Seven days out the ship is struck by a thunderbolt and every man is drowned but Odysseus, who lashes the mast to the keel and is carried back to Charybdis; he clings to the fig tree over her while she swallows the wreck, and drops onto it when she spews it up. Nine days later he is washed ashore on Ogygia.",
         "play": "The ship lands at Thrinacia: Eurylochus's voice is double, and it always lands. A month's storm - the party eats 4 food a round for three rounds or the cattle are killed; Homer's crew killed them on the third. The bolt: every companion is put away and FLEET H 0. Odysseus alone rolls two blue dice: 8 or more clings to the fig tree over Charybdis; less, and he rolls again next round at 1 health. He drifts to Ogygia. End of Act I.",
+        "does": [
+          {
+            "kind": "note",
+            "text": "Eurylochus's voice is double, and the ship lands."
+          },
+          {
+            "kind": "eat",
+            "food": 4,
+            "rounds": 3,
+            "else": "the cattle are killed"
+          },
+          {
+            "kind": "put-away",
+            "who": [
+              "companions"
+            ]
+          },
+          {
+            "kind": "fleet",
+            "set": {
+              "ships": 0
+            }
+          },
+          {
+            "kind": "cling",
+            "who": "odysseus",
+            "monster": "charybdis",
+            "dice": 2,
+            "colour": "blue",
+            "atLeast": 8,
+            "fail": {
+              "health": 1,
+              "again": "next round"
+            }
+          },
+          {
+            "kind": "carried",
+            "to": {
+              "place": "calypsos-cave"
+            },
+            "text": "He drifts to Ogygia."
+          },
+          {
+            "kind": "end-act",
+            "act": "wanderings"
+          }
+        ],
         "cost": "The last ship, and every companion.",
         "meets": {
           "characters": [
@@ -43003,6 +43567,34 @@ window.GAME_DATA = {
         },
         "told": "Calypso, nymph daughter of Atlas, keeps Odysseus on Ogygia for seven years and offers him immortality if he will stay. He spends his days on the shore weeping for home. In the tenth year Athena moves Zeus, and Hermes is sent with the order to let him go. Calypso gives him an axe, an adze and an augur; in four days he builds a raft, and on the fifth she sends him off with a fair wind, provisioned and clothed.",
         "play": "Odysseus alone, dealt Calypso as host. Seven years pass in three rounds: he rests and may not leave. In the same three rounds the other players are in Ithaca - turn the Telemachy card and play it beside this one. On the fourth round Calypso gives the tools: Odysseus builds a raft, run as a barge with hull 4, in one round, and sails.",
+        "does": [
+          {
+            "kind": "deal",
+            "character": "calypso",
+            "as": "host"
+          },
+          {
+            "kind": "turn",
+            "chapter": 14,
+            "beside": true
+          },
+          {
+            "kind": "rest",
+            "rounds": 3,
+            "health": null,
+            "free": true,
+            "leave": false
+          },
+          {
+            "kind": "raft",
+            "hull": 4,
+            "as": "barge",
+            "rounds": 1
+          },
+          {
+            "kind": "turn"
+          }
+        ],
         "cost": "Three rounds.",
         "meets": {
           "characters": [
@@ -43030,6 +43622,52 @@ window.GAME_DATA = {
         },
         "told": "This is where the poem begins. Athena, as the stranger Mentes and then as Mentor, finds Telemachus among a hundred and eight suitors who have camped three years in his father's hall, eating the herds and courting Penelope. She has held them off by weaving a shroud for old Laertes by day and unpicking it by night, until a maid betrayed her. Athena sends Telemachus to Pylos, to old Nestor, and to Sparta, to Menelaus and Helen, for news; Menelaus tells him Odysseus lives, held by Calypso. The suitors set an ambush for his ship on the way home. He comes home by another way.",
         "play": "Deal Telemachus, Penelope and Athena to the players not at Ogygia. Each round the suitors sit, Ithaca's stores lose 2 cattle, 2 pig and 1 wine. Telemachus and Mentor sail to Pylos, to Sparta and back - three legs; Antinous's ambush waits in the strait home, and a night leg avoids it. Penelope's loom undoes one thing a round. When Odysseus's raft sails, this card is done.",
+        "does": [
+          {
+            "kind": "deal-cast",
+            "who": [
+              "telemachus",
+              "penelope",
+              "athena"
+            ],
+            "to": "not-with-odysseus"
+          },
+          {
+            "kind": "stores",
+            "at": "ithaca",
+            "perRound": {
+              "cattle": -2,
+              "pig": -2,
+              "wine": -1
+            },
+            "until": "raft"
+          },
+          {
+            "kind": "loom",
+            "undo": 1
+          },
+          {
+            "kind": "voyage",
+            "who": [
+              "telemachus",
+              "athena"
+            ],
+            "legs": 3,
+            "via": [
+              "pylos",
+              "sparta",
+              "ithaca"
+            ],
+            "ambush": {
+              "by": "antinous",
+              "avoid": "night"
+            }
+          },
+          {
+            "kind": "until",
+            "event": "raft"
+          }
+        ],
         "cost": "The herds.",
         "meets": {
           "characters": [
@@ -43059,6 +43697,41 @@ window.GAME_DATA = {
         },
         "told": "Seventeen days Odysseus steers by the Bear, keeping it on his left as Calypso taught him, and on the eighteenth he sees the hills of Scheria. Poseidon, coming back from the Ethiopians, sees him too, and raises every wind at once. The raft is broken. The sea-nymph Ino gives him her veil to tie about his chest; two days and two nights he swims; Athena calms a river mouth for him and he crawls ashore, throws the veil back into the sea as he promised, and sleeps under two olive bushes in a bed of leaves.",
         "play": "Five legs towards Scheria on the raft, no discovery rolls. Then Poseidon: the raft is wrecked. Odysseus swims three rounds, losing 1 health each; Ino's veil keeps him from drowning whatever he rolls. He lands on Scheria's shore with what health is left and nothing else. He arrives naked.",
+        "does": [
+          {
+            "kind": "sail",
+            "toward": {
+              "region": "scheria"
+            },
+            "legs": 5,
+            "discovery": false,
+            "vessel": "raft"
+          },
+          {
+            "kind": "wreck",
+            "vessel": "raft"
+          },
+          {
+            "kind": "swim",
+            "rounds": 3,
+            "health": -1,
+            "drowns": false
+          },
+          {
+            "kind": "strip",
+            "who": "odysseus"
+          },
+          {
+            "kind": "carried",
+            "to": {
+              "region": "scheria"
+            },
+            "text": "He lands on the shore of Scheria."
+          },
+          {
+            "kind": "turn"
+          }
+        ],
         "cost": "The raft. 3 health.",
         "meets": {
           "characters": [],
@@ -43081,6 +43754,48 @@ window.GAME_DATA = {
         },
         "told": "Athena sends Nausicaa, the king's daughter, to wash clothes at the river mouth; the girls' ball wakes the sleeper, and Odysseus, naked and holding a branch, speaks to her so carefully that she gives him clothes and shows him the road to the palace of Alcinous and Arete. The Phaeacians are the poem's perfect hosts: a feast, the games, the bard Demodocus, who sings of Troy until Odysseus weeps and is asked his name - and then, in Books IX to XII, he tells them everything on the cards before this one. They load him with gifts and carry him to Ithaca in a night, asleep on the deck. Poseidon turns their ship to stone in sight of its own harbour.",
         "play": "Deal Nausicaa: she brings Odysseus to Phaeacia, where he is fed, clothed and rested free - full health. He tells the tale: every player names one card of Act I aloud, in order. The Phaeacians give 100 coin in gifts and a ship: Odysseus lands on Ithaca next leg, asleep, with no discovery roll.",
+        "does": [
+          {
+            "kind": "deal",
+            "character": "nausicaa",
+            "as": "host"
+          },
+          {
+            "kind": "carried",
+            "to": {
+              "place": "phaeacia"
+            },
+            "text": "Nausicaa brings him to the city."
+          },
+          {
+            "kind": "heal",
+            "who": "odysseus",
+            "to": "full"
+          },
+          {
+            "kind": "tell",
+            "each": "player",
+            "what": "a card of Act I"
+          },
+          {
+            "kind": "coin",
+            "who": "odysseus",
+            "add": 100
+          },
+          {
+            "kind": "sail",
+            "to": {
+              "place": "ithaca"
+            },
+            "legs": 1,
+            "discovery": false,
+            "text": "asleep, on the Phaeacian ship"
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "None. This is what a host is for.",
         "meets": {
           "characters": [
@@ -43108,6 +43823,36 @@ window.GAME_DATA = {
         },
         "told": "Odysseus wakes on a shore he does not know. Athena, disguised as a shepherd, tells him it is Ithaca, hides his treasure in a cave, and turns him into an old beggar. She sends him to Eumaeus, the swineherd, loyal for twenty years, who feeds him without asking his name. Telemachus comes to the hut on his way home from Sparta; Athena restores Odysseus's looks for a moment, and father and son, alone, weep and plan: he will go to the hall as a beggar, and Telemachus must hide the weapons.",
         "play": "Odysseus is disguised: until the Bow card nobody but Athena may name him, and he takes no gift. Eumaeus hosts him: mend 2 health a round, free. Telemachus arrives - the Telemachy players join here, and Eumaeus is dealt to whoever has no card. The plan: Telemachus empties the hall's kit slots of every weapon, and the party goes down to the town.",
+        "does": [
+          {
+            "kind": "mark",
+            "flag": "disguised",
+            "text": "Until the Bow card nobody but Athena may name him, and he takes no gift."
+          },
+          {
+            "kind": "host",
+            "by": "eumaeus",
+            "mend": 2
+          },
+          {
+            "kind": "join"
+          },
+          {
+            "kind": "deal-cast",
+            "who": [
+              "eumaeus"
+            ],
+            "to": "no-card"
+          },
+          {
+            "kind": "note",
+            "text": "Telemachus empties the hall's kit slots of every weapon."
+          },
+          {
+            "kind": "sail",
+            "to": "next"
+          }
+        ],
         "cost": "None.",
         "meets": {
           "characters": [
@@ -43137,6 +43882,39 @@ window.GAME_DATA = {
         },
         "told": "At the gate the old dog Argos, bred by Odysseus twenty years before and left on a dungheap, knows him, wags his tail, and dies. In the hall the suitors mock the beggar; Antinous throws a footstool. Odysseus boxes the beggar Irus for the suitors' sport and wins. That night Penelope questions the stranger, who says he has seen her husband; the old nurse Eurycleia, washing his feet, finds the boar's scar on his thigh and knows him, and he silences her. Penelope announces the contest of the bow.",
         "play": "Deal Antinous onto the encounter board: the hall is his, and he rolls a third red die. Odysseus takes 1 wound from the stool and may not strike back. Fight Irus - strength 2, armour 0 - for the suitors: win, and Antinous cannot have the beggar thrown out. Eurycleia knows him and nobody says so. Penelope sets the contest: turn the Bow card.",
+        "does": [
+          {
+            "kind": "deal",
+            "character": "antinous",
+            "as": "adversary",
+            "extraDie": true
+          },
+          {
+            "kind": "wound",
+            "who": "odysseus",
+            "health": -1,
+            "strikeBack": false,
+            "text": "the stool"
+          },
+          {
+            "kind": "battle",
+            "foe": {
+              "name": "Irus",
+              "strength": 2,
+              "armour": 0,
+              "health": null
+            },
+            "who": "odysseus",
+            "mustWin": true
+          },
+          {
+            "kind": "note",
+            "text": "Eurycleia knows him, and nobody says so. Penelope sets the contest."
+          },
+          {
+            "kind": "turn"
+          }
+        ],
         "cost": "1 health.",
         "meets": {
           "characters": [
@@ -43165,6 +43943,34 @@ window.GAME_DATA = {
         },
         "told": "Penelope brings out the great bow of Odysseus, the gift of Iphitus, which he left at home when he sailed for Troy, and twelve axes: she will marry the man who can string the bow and shoot through the twelve axe-heads in a row. Telemachus nearly strings it and stops at his father's glance. Suitor after suitor fails, even warming the bow with fat. The beggar asks his turn; the suitors are outraged; Penelope insists; Telemachus sends her upstairs. Odysseus strings it as easily as a bard strings a lyre, plucks it so that it sings like a swallow, and sends the arrow through all twelve.",
         "play": "Each suitor fails in turn, with no roll. Telemachus may try: one blue die, and a 6 strings it - Homer's Telemachus stopped himself. Odysseus strings the bow with no roll and shoots the axes: he takes up the bow (weapon, battle 2) and drops the disguise. Eumaeus bars the doors. Turn the Slaughter.",
+        "does": [
+          {
+            "kind": "note",
+            "text": "Each suitor fails in turn, with no roll."
+          },
+          {
+            "kind": "roll",
+            "who": "telemachus",
+            "dice": 1,
+            "colour": "blue",
+            "atLeast": 6,
+            "then": "he stops himself"
+          },
+          {
+            "kind": "item",
+            "who": "odysseus",
+            "give": "bow"
+          },
+          {
+            "kind": "mark",
+            "flag": "disguised",
+            "clear": true,
+            "text": "Odysseus drops the disguise; Eumaeus bars the doors."
+          },
+          {
+            "kind": "turn"
+          }
+        ],
         "cost": "None.",
         "meets": {
           "characters": [
@@ -43191,6 +43997,44 @@ window.GAME_DATA = {
         },
         "told": "Odysseus's first arrow takes Antinous through the throat as he lifts his cup. He names himself. Eurymachus offers restitution and is refused; the suitors fight with tables for shields. The goatherd Melanthius arms them from the storeroom and is caught; Athena, as Mentor, rallies Odysseus and then, from the rafters in the shape of a swallow, turns the suitors' spears aside. When the arrows run out the four - Odysseus, Telemachus, Eumaeus and the cowherd Philoetius - fight with spears until every suitor is dead. Only the bard and the herald are spared. The twelve faithless maids are hanged, and Melanthius is mutilated.",
         "play": "Antinous dies to the first arrow: put him away. The hall is then one monster - strength 5, armour 1, health 14 - rolling a third red die until Melanthius is caught by a blue roll of 7 or more from any character. Odysseus, Telemachus, Eumaeus and Mentor fight in turn; Mentor may once turn one red die to a 1. At 0 health the suitors are dead.",
+        "does": [
+          {
+            "kind": "put-away",
+            "who": [
+              "antinous"
+            ]
+          },
+          {
+            "kind": "battle",
+            "foe": {
+              "name": "the suitors in the hall",
+              "strength": 5,
+              "armour": 1,
+              "health": 14,
+              "extraDie": true
+            },
+            "inTurn": [
+              "odysseus",
+              "telemachus",
+              "eumaeus",
+              "athena"
+            ],
+            "loseDie": {
+              "dice": 2,
+              "colour": "blue",
+              "atLeast": 7,
+              "by": "any character",
+              "text": "Melanthius is caught"
+            },
+            "once": {
+              "who": "athena",
+              "turns": "one red die to 1"
+            }
+          },
+          {
+            "kind": "turn"
+          }
+        ],
         "cost": "Whatever the hall takes.",
         "meets": {
           "characters": [
@@ -43221,6 +44065,32 @@ window.GAME_DATA = {
         },
         "told": "Eurycleia wakes Penelope, who will not believe her. Odysseus, bathed and made handsome by Athena, waits; Penelope tests him: she orders the nurse to move the great bed out of the bedroom for him. Odysseus flares up - that bed cannot be moved; he built it himself around a living olive tree rooted in the floor, and only the two of them and one maid know it. Penelope's knees give way: she has her proof. Athena holds back the dawn so that they can talk the whole night through.",
         "play": "Penelope's test: her player says what the secret of the bed is, and Odysseus's answers it. No roll. The house is whole: every character in Ithaca is at full health, and Penelope's loom is put away. One card remains.",
+        "does": [
+          {
+            "kind": "say",
+            "who": "penelope",
+            "what": "the secret of the bed"
+          },
+          {
+            "kind": "say",
+            "who": "odysseus",
+            "what": "the answer"
+          },
+          {
+            "kind": "heal",
+            "who": "ithaca",
+            "to": "full"
+          },
+          {
+            "kind": "mark",
+            "flag": "loom",
+            "clear": true,
+            "text": "Penelope's loom is put away."
+          },
+          {
+            "kind": "turn"
+          }
+        ],
         "cost": "None.",
         "meets": {
           "characters": [
@@ -43248,6 +44118,35 @@ window.GAME_DATA = {
         },
         "told": "Hermes leads the suitors' souls down to the asphodel meadow, where Agamemnon hears from them how Odysseus came home. Odysseus goes out to the farm where old Laertes digs among his trees in rags, and tests his father too - then proves himself by the scar and by naming the trees Laertes gave him as a boy: thirteen pear, ten apple, forty fig, fifty rows of vines. The suitors' fathers, led by Antinous's, arm and come against them; Laertes kills the first; and Zeus and Athena stop the fight before it becomes a war. Athena makes peace between them, and the poem ends.",
         "play": "One leg to Laertes' farm, no discovery. Odysseus names the trees - 13 pear, 10 apple, 40 fig, 50 vines - and Laertes knows him. The fathers come: one battle exchange against strength 4, armour 1, and then Athena ends it whoever was winning. Odysseus is home. The campaign is won.",
+        "does": [
+          {
+            "kind": "sail",
+            "to": {
+              "place": "laertes-farm"
+            },
+            "legs": 1,
+            "discovery": false
+          },
+          {
+            "kind": "say",
+            "who": "odysseus",
+            "what": "the trees: 13 pear, 10 apple, 40 fig, 50 vines"
+          },
+          {
+            "kind": "battle",
+            "foe": {
+              "name": "the fathers of the suitors",
+              "strength": 4,
+              "armour": 1,
+              "health": null
+            },
+            "exchanges": 1,
+            "then": "Athena ends it"
+          },
+          {
+            "kind": "win"
+          }
+        ],
         "cost": "None. It is over.",
         "meets": {
           "characters": [
