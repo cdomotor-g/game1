@@ -149,6 +149,7 @@
         voices, drink: kind === 'potion' ? SND.drink : null,
         gain: lerp(SND.scale.gain, p), pitch: lerp(SND.scale.pitch, p),
         rumble: p >= SND.scale.rumbleFrom ? SND.rumble : null, chime: SND.chime, chimes: Math.min(4, ch.links),
+        layers: SND.scale.layers ? Math.round(lerp(SND.scale.layers, p)) : 1,
       } : null,
     };
   }

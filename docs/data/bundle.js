@@ -35204,7 +35204,7 @@ window.GAME_DATA = {
       }
     ],
     "magic": {
-      "$note": "How a spell or a potion is HEARD (docs/js/worldsound.js magic). Its size is the one docs/js/magic.js works out for the eye - a spell's mana cost, a potion's worth, each laid 0 to 1 over its own kind, with the chain's surge added - so a spell cannot look big and sound small. A spell is heard in its element's voice; a potion is uncorked and drunk, then heard in its element's voice at its own size (raw mana's, `mana`, when it has none). Every [small, big] pair is played at that size along the line between them: louder, lower and longer the bigger it is. From rumbleFrom up the ground answers too, and every cast that chains onto magic still in the air rings the chime once more for every cast it chains onto.",
+      "$note": "How a spell or a potion is HEARD (docs/js/worldsound.js magic). Its size is the one docs/js/magic.js works out for the eye - a spell's mana cost, a potion's worth, each laid 0 to 1 over its own kind, with the chain's surge added - so a spell cannot look big and sound small. A spell is heard in its element's voice; a potion is uncorked and drunk, then heard in its element's voice at its own size (raw mana's, `mana`, when it has none). Every [small, big] pair is played at that size along the line between them: louder, lower and longer the bigger it is. From rumbleFrom up the ground answers too, a big spell is `layers` takes of its voice at once (each a shade lower and later, so a recording of one flame becomes a furnace), and every cast that chains onto magic still in the air rings the chime once more for every cast it chains onto.",
       "elements": [
         {
           "element": "fire",
@@ -35229,14 +35229,18 @@ window.GAME_DATA = {
       "chime": "mana-chime",
       "scale": {
         "gain": [
-          0.45,
-          1
+          0.6,
+          1.1
         ],
         "pitch": [
-          1.25,
-          0.72
+          1.2,
+          0.7
         ],
-        "rumbleFrom": 0.6
+        "rumbleFrom": 0.35,
+        "layers": [
+          1,
+          3
+        ]
       }
     },
     "ride": {
@@ -35721,7 +35725,7 @@ window.GAME_DATA = {
         "id": "spell-fire",
         "name": "Fire spell",
         "channel": "magic",
-        "summary": "A catch of breath and a whump, then a roar and crackle - a spark for Kindle, a furnace door flung open for the biggest.",
+        "summary": "A catch of breath and a blast, then a roar over a driven furnace and its crackle - a spark for Kindle, a building going up for the biggest.",
         "demo": {
           "size": 0.6
         }
@@ -35730,7 +35734,7 @@ window.GAME_DATA = {
         "id": "spell-earth",
         "name": "Earth spell",
         "channel": "magic",
-        "summary": "Stone grinding on stone and knocks under your feet, deeper and longer the bigger the spell.",
+        "summary": "The ground heaving under you, stone grinding on stone and boulders knocking; the biggest settle with a second shove.",
         "demo": {
           "size": 0.6
         }
@@ -35739,7 +35743,7 @@ window.GAME_DATA = {
         "id": "spell-water",
         "name": "Water spell",
         "channel": "magic",
-        "summary": "Bubbles rising through a glassy shimmer, swelling to a wave for a big one.",
+        "summary": "A heavy whump of water thrown up, a wave rushing in and breaking, bubbles boiling through it.",
         "demo": {
           "size": 0.6
         }
@@ -35748,7 +35752,7 @@ window.GAME_DATA = {
         "id": "spell-air",
         "name": "Air spell",
         "channel": "magic",
-        "summary": "A whistling gust that sweeps across you; the biggest ends in a crack of thunder.",
+        "summary": "A howling gust that sweeps across you with a roar of air under it; from middling up it ends in a crack of thunder and the sky rolling.",
         "demo": {
           "size": 0.6
         }
@@ -35757,7 +35761,7 @@ window.GAME_DATA = {
         "id": "mana-chime",
         "name": "Mana",
         "channel": "magic",
-        "summary": "Raw mana: a handful of glassy, untuned bells, more of them the more there is.",
+        "summary": "Raw mana: a great bronze bowl humming under a handful of glassy, untuned bells, more of them the more there is.",
         "demo": {
           "size": 0.6
         }
@@ -35766,7 +35770,7 @@ window.GAME_DATA = {
         "id": "mana-rumble",
         "name": "The ground answering",
         "channel": "magic",
-        "summary": "A deep swell under a big spell, felt more than heard.",
+        "summary": "The ground answering a big spell: a blow, then a deep swell that shakes the chest.",
         "demo": {
           "size": 0.9
         }
@@ -37996,6 +38000,258 @@ window.GAME_DATA = {
         "searchS": [
           0.8,
           15
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "bray",
+        "query": "donkey bray",
+        "kind": "shot",
+        "lenS": [
+          1.5,
+          5
+        ],
+        "searchS": [
+          1,
+          30
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "snort",
+        "query": "horse snort",
+        "kind": "shot",
+        "lenS": [
+          0.4,
+          2
+        ],
+        "searchS": [
+          0.3,
+          10
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "hoof-hard",
+        "query": "horse hooves walking",
+        "kind": "shot",
+        "lenS": [
+          0.08,
+          0.35
+        ],
+        "searchS": [
+          1,
+          60
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "hoof-soft",
+        "query": "horse hooves dirt",
+        "kind": "shot",
+        "lenS": [
+          0.08,
+          0.35
+        ],
+        "searchS": [
+          1,
+          60
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "oars",
+        "query": "rowing boat",
+        "kind": "bed",
+        "lenS": [
+          3,
+          7
+        ],
+        "searchS": [
+          5,
+          300
+        ],
+        "keep": 2
+      },
+      {
+        "voice": "net",
+        "query": "fishing net",
+        "kind": "shot",
+        "lenS": [
+          1.5,
+          5
+        ],
+        "searchS": [
+          1,
+          60
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "vent",
+        "query": "bubbles underwater",
+        "kind": "shot",
+        "lenS": [
+          2,
+          6
+        ],
+        "searchS": [
+          2,
+          60
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "wheels",
+        "query": "horse drawn carriage",
+        "kind": "bed",
+        "lenS": [
+          3,
+          7
+        ],
+        "searchS": [
+          5,
+          300
+        ],
+        "keep": 2
+      },
+      {
+        "voice": "engine",
+        "query": "steam locomotive",
+        "kind": "bed",
+        "lenS": [
+          3,
+          7
+        ],
+        "searchS": [
+          5,
+          300
+        ],
+        "keep": 2
+      },
+      {
+        "voice": "steam-whistle",
+        "query": "steam whistle",
+        "kind": "shot",
+        "lenS": [
+          1,
+          4
+        ],
+        "searchS": [
+          1,
+          20
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "airscrew",
+        "query": "propeller plane",
+        "kind": "bed",
+        "lenS": [
+          3,
+          7
+        ],
+        "searchS": [
+          5,
+          300
+        ],
+        "keep": 2
+      },
+      {
+        "voice": "spell-fire",
+        "query": "fire whoosh",
+        "kind": "shot",
+        "lenS": [
+          1,
+          4
+        ],
+        "searchS": [
+          0.5,
+          10
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "spell-earth",
+        "query": "rocks falling",
+        "kind": "shot",
+        "lenS": [
+          1,
+          4
+        ],
+        "searchS": [
+          1,
+          15
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "spell-water",
+        "query": "big splash",
+        "kind": "shot",
+        "lenS": [
+          0.8,
+          3.5
+        ],
+        "searchS": [
+          0.5,
+          10
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "spell-air",
+        "query": "wind gust",
+        "kind": "shot",
+        "lenS": [
+          1,
+          4
+        ],
+        "searchS": [
+          1,
+          20
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "mana-chime",
+        "query": "singing bowl",
+        "kind": "shot",
+        "lenS": [
+          1.5,
+          4
+        ],
+        "searchS": [
+          2,
+          30
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "mana-rumble",
+        "query": "earthquake rumble",
+        "kind": "shot",
+        "lenS": [
+          2,
+          5
+        ],
+        "searchS": [
+          2,
+          60
+        ],
+        "keep": 3
+      },
+      {
+        "voice": "draught",
+        "query": "drinking gulp",
+        "kind": "shot",
+        "lenS": [
+          1,
+          3
+        ],
+        "searchS": [
+          1,
+          10
         ],
         "keep": 3
       },
@@ -40891,42 +41147,6 @@ window.GAME_DATA = {
         "seconds": 3
       },
       {
-        "id": "clatter-1",
-        "name": "clatter 1: CourtshipDrummingOfWoodpecker.wav",
-        "kind": "shot",
-        "voice": "clatter",
-        "source": {
-          "soundId": 620236,
-          "title": "CourtshipDrummingOfWoodpecker.wav",
-          "author": "JKata",
-          "page": "https://freesound.org/people/JKata/sounds/620236/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/620/620236_966329-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 3.38,
-        "gain": 1,
-        "seconds": 3.38
-      },
-      {
-        "id": "clatter-2",
-        "name": "clatter 2: Woodpecker drumming in a pine forest",
-        "kind": "shot",
-        "voice": "clatter",
-        "source": {
-          "soundId": 867542,
-          "title": "Woodpecker drumming in a pine forest",
-          "author": "zachrau",
-          "page": "https://freesound.org/people/zachrau/sounds/867542/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/867/867542_676927-hq.mp3"
-        },
-        "fromS": 1.48,
-        "toS": 2.65,
-        "gain": 1,
-        "seconds": 1.17
-      },
-      {
         "id": "bowshot-1",
         "name": "bowshot 1: Crossbow Firing and Hitting Target",
         "kind": "shot",
@@ -41195,6 +41415,870 @@ window.GAME_DATA = {
         "toS": 0.6,
         "gain": 1,
         "seconds": 0.6
+      },
+      {
+        "id": "bray-1",
+        "name": "bray 1: A donkey is braying in his enclosure, in south of France.",
+        "kind": "shot",
+        "voice": "bray",
+        "source": {
+          "soundId": 157763,
+          "title": "A donkey is braying in his enclosure, in south of France.",
+          "author": "felix.blume",
+          "page": "https://freesound.org/people/felix.blume/sounds/157763/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/157/157763_1661766-hq.mp3"
+        },
+        "fromS": 0.26,
+        "toS": 5.26,
+        "gain": 1,
+        "seconds": 5
+      },
+      {
+        "id": "bray-2",
+        "name": "bray 2: Donkey braying loud with distant village atmosphere, close r",
+        "kind": "shot",
+        "voice": "bray",
+        "source": {
+          "soundId": 705300,
+          "title": "Donkey braying loud with distant village atmosphere, close recording",
+          "author": "felix.blume",
+          "page": "https://freesound.org/people/felix.blume/sounds/705300/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/705/705300_1661766-hq.mp3"
+        },
+        "fromS": 0.04,
+        "toS": 3.67,
+        "gain": 1,
+        "seconds": 3.63
+      },
+      {
+        "id": "bray-3",
+        "name": "bray 3: Donkey Braying in mountain (Blumlein)",
+        "kind": "shot",
+        "voice": "bray",
+        "source": {
+          "soundId": 759893,
+          "title": "Donkey Braying in mountain (Blumlein)",
+          "author": "Sacha.Julien",
+          "page": "https://freesound.org/people/Sacha.Julien/sounds/759893/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/759/759893_14889307-hq.mp3"
+        },
+        "fromS": 3.4,
+        "toS": 8.4,
+        "gain": 1,
+        "seconds": 5
+      },
+      {
+        "id": "snort-1",
+        "name": "snort 1: Horse(snort)_3.wav",
+        "kind": "shot",
+        "voice": "snort",
+        "source": {
+          "soundId": 475483,
+          "title": "Horse(snort)_3.wav",
+          "author": "o_ciz",
+          "page": "https://freesound.org/people/o_ciz/sounds/475483/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/475/475483_7009965-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 0.51,
+        "gain": 1,
+        "seconds": 0.51
+      },
+      {
+        "id": "snort-2",
+        "name": "snort 2: Horse_Snorting.wav",
+        "kind": "shot",
+        "voice": "snort",
+        "source": {
+          "soundId": 628978,
+          "title": "Horse_Snorting.wav",
+          "author": "KaleidacousticsAudio",
+          "page": "https://freesound.org/people/KaleidacousticsAudio/sounds/628978/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/628/628978_13875907-hq.mp3"
+        },
+        "fromS": 0.26,
+        "toS": 2.26,
+        "gain": 1,
+        "seconds": 2
+      },
+      {
+        "id": "snort-3",
+        "name": "snort 3: Horse Snort.wav",
+        "kind": "shot",
+        "voice": "snort",
+        "source": {
+          "soundId": 397236,
+          "title": "Horse Snort.wav",
+          "author": "black_trillium",
+          "page": "https://freesound.org/people/black_trillium/sounds/397236/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/397/397236_4889106-hq.mp3"
+        },
+        "fromS": 0.43,
+        "toS": 0.87,
+        "gain": 1,
+        "seconds": 0.44
+      },
+      {
+        "id": "hoof-hard-1",
+        "name": "hoof hard 1: Coconut Horse Walking Sound Effects (Slow Gallop, Faster Gal",
+        "kind": "shot",
+        "voice": "hoof-hard",
+        "source": {
+          "soundId": 843303,
+          "title": "Coconut Horse Walking Sound Effects (Slow Gallop, Faster Gallop)",
+          "author": "BorzSounds",
+          "page": "https://freesound.org/people/BorzSounds/sounds/843303/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/843/843303_16979474-hq.mp3"
+        },
+        "fromS": 25.18,
+        "toS": 25.46,
+        "gain": 1,
+        "seconds": 0.28
+      },
+      {
+        "id": "hoof-hard-2",
+        "name": "hoof hard 2: Coconut Horse Walking Sound Effects (Slow Gallop, Faster Gal",
+        "kind": "shot",
+        "voice": "hoof-hard",
+        "source": {
+          "soundId": 843303,
+          "title": "Coconut Horse Walking Sound Effects (Slow Gallop, Faster Gallop)",
+          "author": "BorzSounds",
+          "page": "https://freesound.org/people/BorzSounds/sounds/843303/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/843/843303_16979474-hq.mp3"
+        },
+        "fromS": 15.72,
+        "toS": 15.94,
+        "gain": 1,
+        "seconds": 0.22
+      },
+      {
+        "id": "hoof-hard-3",
+        "name": "hoof hard 3: Coconut Horse Walking Sound Effects (Slow Gallop, Faster Gal",
+        "kind": "shot",
+        "voice": "hoof-hard",
+        "source": {
+          "soundId": 843303,
+          "title": "Coconut Horse Walking Sound Effects (Slow Gallop, Faster Gallop)",
+          "author": "BorzSounds",
+          "page": "https://freesound.org/people/BorzSounds/sounds/843303/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/843/843303_16979474-hq.mp3"
+        },
+        "fromS": 5.58,
+        "toS": 5.72,
+        "gain": 1,
+        "seconds": 0.14
+      },
+      {
+        "id": "hoof-soft-1",
+        "name": "hoof soft 1: Footsteps Dirt 01",
+        "kind": "shot",
+        "voice": "hoof-soft",
+        "source": {
+          "soundId": 264469,
+          "title": "Footsteps Dirt 01",
+          "author": "aglinder",
+          "page": "https://freesound.org/people/aglinder/sounds/264469/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/264/264469_1042839-hq.mp3"
+        },
+        "fromS": 12.45,
+        "toS": 12.57,
+        "gain": 1,
+        "seconds": 0.12
+      },
+      {
+        "id": "hoof-soft-2",
+        "name": "hoof soft 2: Footsteps Dirt 01",
+        "kind": "shot",
+        "voice": "hoof-soft",
+        "source": {
+          "soundId": 264469,
+          "title": "Footsteps Dirt 01",
+          "author": "aglinder",
+          "page": "https://freesound.org/people/aglinder/sounds/264469/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/264/264469_1042839-hq.mp3"
+        },
+        "fromS": 13.38,
+        "toS": 13.47,
+        "gain": 1,
+        "seconds": 0.09
+      },
+      {
+        "id": "hoof-soft-3",
+        "name": "hoof soft 3: Footsteps Dirt 01",
+        "kind": "shot",
+        "voice": "hoof-soft",
+        "source": {
+          "soundId": 264469,
+          "title": "Footsteps Dirt 01",
+          "author": "aglinder",
+          "page": "https://freesound.org/people/aglinder/sounds/264469/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/264/264469_1042839-hq.mp3"
+        },
+        "fromS": 10.75,
+        "toS": 10.84,
+        "gain": 1,
+        "seconds": 0.09
+      },
+      {
+        "id": "oars-1",
+        "name": "oars 1: Rowboat and cicadas",
+        "kind": "bed",
+        "voice": "oars",
+        "source": {
+          "soundId": 834328,
+          "title": "Rowboat and cicadas",
+          "author": "ali.g",
+          "page": "https://freesound.org/people/ali.g/sounds/834328/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/834/834328_17584222-hq.mp3"
+        },
+        "fromS": 29,
+        "toS": 36,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "oars-2",
+        "name": "oars 2: BOAT ANCHORING AND DINGHY PADDLING",
+        "kind": "bed",
+        "voice": "oars",
+        "source": {
+          "soundId": 648655,
+          "title": "BOAT ANCHORING AND DINGHY PADDLING",
+          "author": "Elenalostale",
+          "page": "https://freesound.org/people/Elenalostale/sounds/648655/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/648/648655_10933546-hq.mp3"
+        },
+        "fromS": 122,
+        "toS": 129,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "net-1",
+        "name": "net 1: Fish Being Netted on River.wav",
+        "kind": "shot",
+        "voice": "net",
+        "source": {
+          "soundId": 581580,
+          "title": "Fish Being Netted on River.wav",
+          "author": "paulprit",
+          "page": "https://freesound.org/people/paulprit/sounds/581580/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/581/581580_8682843-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 4.06,
+        "gain": 1,
+        "seconds": 4.06
+      },
+      {
+        "id": "vent-1",
+        "name": "vent 1: WATRUndwtr_Underwater Submerge Transition_KOLBYR_FREE SOUNDS",
+        "kind": "shot",
+        "voice": "vent",
+        "source": {
+          "soundId": 852167,
+          "title": "WATRUndwtr_Underwater Submerge Transition_KOLBYR_FREE SOUNDS",
+          "author": "KolbyRFX",
+          "page": "https://freesound.org/people/KolbyRFX/sounds/852167/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/852/852167_18763192-hq.mp3"
+        },
+        "fromS": 50.92,
+        "toS": 54.87,
+        "gain": 1,
+        "seconds": 3.95
+      },
+      {
+        "id": "vent-2",
+        "name": "vent 2: Bubbles 001.wav",
+        "kind": "shot",
+        "voice": "vent",
+        "source": {
+          "soundId": 539823,
+          "title": "Bubbles 001.wav",
+          "author": "ristooooo1",
+          "page": "https://freesound.org/people/ristooooo1/sounds/539823/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/539/539823_6205597-hq.mp3"
+        },
+        "fromS": 0.24,
+        "toS": 4.33,
+        "gain": 1,
+        "seconds": 4.09
+      },
+      {
+        "id": "vent-3",
+        "name": "vent 3: Aquatic sound of some bubble in a swimming pool (underwater ",
+        "kind": "shot",
+        "voice": "vent",
+        "source": {
+          "soundId": 208816,
+          "title": "Aquatic sound of some bubble in a swimming pool (underwater recording)",
+          "author": "felix.blume",
+          "page": "https://freesound.org/people/felix.blume/sounds/208816/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/208/208816_1661766-hq.mp3"
+        },
+        "fromS": 8.44,
+        "toS": 11.71,
+        "gain": 1,
+        "seconds": 3.27
+      },
+      {
+        "id": "wheels-1",
+        "name": "wheels 1: HorseCentralPark.aif",
+        "kind": "bed",
+        "voice": "wheels",
+        "source": {
+          "soundId": 124132,
+          "title": "HorseCentralPark.aif",
+          "author": "MarkThai",
+          "page": "https://freesound.org/people/MarkThai/sounds/124132/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/124/124132_2259746-hq.mp3"
+        },
+        "fromS": 16,
+        "toS": 23,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "wheels-2",
+        "name": "wheels 2: Horsedrawn carriage horses trotting bells DECEMBER 6 2024",
+        "kind": "bed",
+        "voice": "wheels",
+        "source": {
+          "soundId": 776556,
+          "title": "Horsedrawn carriage horses trotting bells DECEMBER 6 2024",
+          "author": "kvgarlic",
+          "page": "https://freesound.org/people/kvgarlic/sounds/776556/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/776/776556_1050391-hq.mp3"
+        },
+        "fromS": 1,
+        "toS": 8,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "engine-1",
+        "name": "engine 1: steam train from 1912 locomotive - loop",
+        "kind": "bed",
+        "voice": "engine",
+        "source": {
+          "soundId": 199828,
+          "title": "steam train from 1912 locomotive - loop",
+          "author": "xo9rh11o3w",
+          "page": "https://freesound.org/people/xo9rh11o3w/sounds/199828/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/199/199828_2814100-hq.mp3"
+        },
+        "fromS": 12,
+        "toS": 19,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "engine-2",
+        "name": "engine 2: small steam locomotive hiss and honk sound effect",
+        "kind": "bed",
+        "voice": "engine",
+        "source": {
+          "soundId": 575649,
+          "title": "small steam locomotive hiss and honk sound effect",
+          "author": "Garuda1982",
+          "page": "https://freesound.org/people/Garuda1982/sounds/575649/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/575/575649_2061858-hq.mp3"
+        },
+        "fromS": 29,
+        "toS": 36,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "steam-whistle-1",
+        "name": "steam whistle 1: steam_locomotive_close.aif",
+        "kind": "shot",
+        "voice": "steam-whistle",
+        "source": {
+          "soundId": 9922,
+          "title": "steam_locomotive_close.aif",
+          "author": "Heigh-hoo",
+          "page": "https://freesound.org/people/Heigh-hoo/sounds/9922/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/9/9922_21830-hq.mp3"
+        },
+        "fromS": 4.48,
+        "toS": 8.48,
+        "gain": 1,
+        "seconds": 4
+      },
+      {
+        "id": "steam-whistle-2",
+        "name": "steam whistle 2: steam-train-whistle.wav",
+        "kind": "shot",
+        "voice": "steam-whistle",
+        "source": {
+          "soundId": 188240,
+          "title": "steam-train-whistle.wav",
+          "author": "gadzooks",
+          "page": "https://freesound.org/people/gadzooks/sounds/188240/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/188/188240_44431-hq.mp3"
+        },
+        "fromS": 0.01,
+        "toS": 4.01,
+        "gain": 1,
+        "seconds": 4
+      },
+      {
+        "id": "airscrew-1",
+        "name": "airscrew 1: Propeller plane",
+        "kind": "bed",
+        "voice": "airscrew",
+        "source": {
+          "soundId": 515293,
+          "title": "Propeller plane",
+          "author": "Breviceps",
+          "page": "https://freesound.org/people/Breviceps/sounds/515293/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/515/515293_9159316-hq.mp3"
+        },
+        "fromS": 11,
+        "toS": 18,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "airscrew-2",
+        "name": "airscrew 2: A small propeller plane.wav",
+        "kind": "bed",
+        "voice": "airscrew",
+        "source": {
+          "soundId": 403316,
+          "title": "A small propeller plane.wav",
+          "author": "straget",
+          "page": "https://freesound.org/people/straget/sounds/403316/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/403/403316_7707368-hq.mp3"
+        },
+        "fromS": 4,
+        "toS": 11,
+        "gain": 1,
+        "seconds": 7
+      },
+      {
+        "id": "spell-earth-1",
+        "name": "spell earth 1: rock slide.wav",
+        "kind": "shot",
+        "voice": "spell-earth",
+        "source": {
+          "soundId": 655368,
+          "title": "rock slide.wav",
+          "author": "21100495",
+          "page": "https://freesound.org/people/21100495/sounds/655368/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/655/655368_13723333-hq.mp3"
+        },
+        "fromS": 1.92,
+        "toS": 5.92,
+        "gain": 1,
+        "seconds": 4
+      },
+      {
+        "id": "spell-earth-2",
+        "name": "spell earth 2: SFX ROCKImpt_INT_Crystals Falling On Tile_Group 29_OWSFX",
+        "kind": "shot",
+        "voice": "spell-earth",
+        "source": {
+          "soundId": 708654,
+          "title": "SFX ROCKImpt_INT_Crystals Falling On Tile_Group 29_OWSFX",
+          "author": "Karla_Bezuidenhout",
+          "page": "https://freesound.org/people/Karla_Bezuidenhout/sounds/708654/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/708/708654_14711759-hq.mp3"
+        },
+        "fromS": 0.66,
+        "toS": 4.39,
+        "gain": 1,
+        "seconds": 3.73
+      },
+      {
+        "id": "spell-earth-3",
+        "name": "spell earth 3: Bricks/Stones/Rocks/Gravel Falling",
+        "kind": "shot",
+        "voice": "spell-earth",
+        "source": {
+          "soundId": 567249,
+          "title": "Bricks/Stones/Rocks/Gravel Falling",
+          "author": "iwanPlays",
+          "page": "https://freesound.org/people/iwanPlays/sounds/567249/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/567/567249_7108319-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 3.42,
+        "gain": 1,
+        "seconds": 3.42
+      },
+      {
+        "id": "spell-water-1",
+        "name": "spell water 1: Văng Nước - Lớn Tiếng - Đơn Kênh",
+        "kind": "shot",
+        "voice": "spell-water",
+        "source": {
+          "soundId": 676380,
+          "title": "Văng Nước - Lớn Tiếng - Đơn Kênh",
+          "author": "SieuAmThanh",
+          "page": "https://freesound.org/people/SieuAmThanh/sounds/676380/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/676/676380_7554526-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 1.48,
+        "gain": 1,
+        "seconds": 1.48
+      },
+      {
+        "id": "spell-water-2",
+        "name": "spell water 2: Watersplash",
+        "kind": "shot",
+        "voice": "spell-water",
+        "source": {
+          "soundId": 469608,
+          "title": "Watersplash",
+          "author": "Sheyvan",
+          "page": "https://freesound.org/people/Sheyvan/sounds/469608/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/469/469608_3248005-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 1.52,
+        "gain": 1,
+        "seconds": 1.52
+      },
+      {
+        "id": "spell-water-3",
+        "name": "spell water 3: Ice Splash 5",
+        "kind": "shot",
+        "voice": "spell-water",
+        "source": {
+          "soundId": 666549,
+          "title": "Ice Splash 5",
+          "author": "giwake",
+          "page": "https://freesound.org/people/giwake/sounds/666549/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/666/666549_4421107-hq.mp3"
+        },
+        "fromS": 0.01,
+        "toS": 1.86,
+        "gain": 1,
+        "seconds": 1.85
+      },
+      {
+        "id": "spell-air-1",
+        "name": "spell air 1: WindGust",
+        "kind": "shot",
+        "voice": "spell-air",
+        "source": {
+          "soundId": 738085,
+          "title": "WindGust",
+          "author": "phuonglamb",
+          "page": "https://freesound.org/people/phuonglamb/sounds/738085/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/738/738085_9523513-hq.mp3"
+        },
+        "fromS": 0.08,
+        "toS": 1.96,
+        "gain": 1,
+        "seconds": 1.88
+      },
+      {
+        "id": "spell-air-2",
+        "name": "spell air 2: Wind5.mp3",
+        "kind": "shot",
+        "voice": "spell-air",
+        "source": {
+          "soundId": 379472,
+          "title": "Wind5.mp3",
+          "author": "vandale",
+          "page": "https://freesound.org/people/vandale/sounds/379472/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/379/379472_1934086-hq.mp3"
+        },
+        "fromS": 0.61,
+        "toS": 3.19,
+        "gain": 1,
+        "seconds": 2.58
+      },
+      {
+        "id": "spell-air-3",
+        "name": "spell air 3: Wind Gust",
+        "kind": "shot",
+        "voice": "spell-air",
+        "source": {
+          "soundId": 146932,
+          "title": "Wind Gust",
+          "author": "crashoverride6",
+          "page": "https://freesound.org/people/crashoverride6/sounds/146932/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/146/146932_1274078-hq.mp3"
+        },
+        "fromS": 0.62,
+        "toS": 4.62,
+        "gain": 1,
+        "seconds": 4
+      },
+      {
+        "id": "mana-chime-1",
+        "name": "mana chime 1: Singing bowl - Rattle",
+        "kind": "shot",
+        "voice": "mana-chime",
+        "source": {
+          "soundId": 785111,
+          "title": "Singing bowl - Rattle",
+          "author": "Vrymaa",
+          "page": "https://freesound.org/people/Vrymaa/sounds/785111/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/785/785111_13973196-hq.mp3"
+        },
+        "fromS": 0.45,
+        "toS": 3.18,
+        "gain": 1,
+        "seconds": 2.73
+      },
+      {
+        "id": "mana-chime-2",
+        "name": "mana chime 2: singingbowlstruck2.wav",
+        "kind": "shot",
+        "voice": "mana-chime",
+        "source": {
+          "soundId": 59159,
+          "title": "singingbowlstruck2.wav",
+          "author": "Coleco",
+          "page": "https://freesound.org/people/Coleco/sounds/59159/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/59/59159_333271-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 4,
+        "gain": 1,
+        "seconds": 4
+      },
+      {
+        "id": "mana-chime-3",
+        "name": "mana chime 3: Singing Bowl Male Frequency",
+        "kind": "shot",
+        "voice": "mana-chime",
+        "source": {
+          "soundId": 449951,
+          "title": "Singing Bowl Male Frequency",
+          "author": "steffcaffrey",
+          "page": "https://freesound.org/people/steffcaffrey/sounds/449951/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/449/449951_1844073-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 4,
+        "gain": 1,
+        "seconds": 4
+      },
+      {
+        "id": "draught-1",
+        "name": "draught 1: Drinking.wav",
+        "kind": "shot",
+        "voice": "draught",
+        "source": {
+          "soundId": 517173,
+          "title": "Drinking.wav",
+          "author": "craigglenday",
+          "page": "https://freesound.org/people/craigglenday/sounds/517173/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/517/517173_2290066-hq.mp3"
+        },
+        "fromS": 2.28,
+        "toS": 4.04,
+        "gain": 1,
+        "seconds": 1.76
+      },
+      {
+        "id": "draught-2",
+        "name": "draught 2: Gulping Water.",
+        "kind": "shot",
+        "voice": "draught",
+        "source": {
+          "soundId": 328010,
+          "title": "Gulping Water.",
+          "author": "Koolwhip",
+          "page": "https://freesound.org/people/Koolwhip/sounds/328010/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/328/328010_5665770-hq.mp3"
+        },
+        "fromS": 7.09,
+        "toS": 8.28,
+        "gain": 1,
+        "seconds": 1.19
+      },
+      {
+        "id": "clatter-1",
+        "name": "clatter 1: CourtshipDrummingOfWoodpecker.wav",
+        "kind": "shot",
+        "voice": "clatter",
+        "source": {
+          "soundId": 620236,
+          "title": "CourtshipDrummingOfWoodpecker.wav",
+          "author": "JKata",
+          "page": "https://freesound.org/people/JKata/sounds/620236/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/620/620236_966329-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 3.38,
+        "gain": 1,
+        "seconds": 3.38
+      },
+      {
+        "id": "clatter-2",
+        "name": "clatter 2: Woodpecker drumming in a pine forest",
+        "kind": "shot",
+        "voice": "clatter",
+        "source": {
+          "soundId": 867542,
+          "title": "Woodpecker drumming in a pine forest",
+          "author": "zachrau",
+          "page": "https://freesound.org/people/zachrau/sounds/867542/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/867/867542_676927-hq.mp3"
+        },
+        "fromS": 1.48,
+        "toS": 2.65,
+        "gain": 1,
+        "seconds": 1.17
+      },
+      {
+        "id": "spell-fire-1",
+        "name": "spell fire 1: Flamethrower",
+        "kind": "shot",
+        "voice": "spell-fire",
+        "source": {
+          "soundId": 459884,
+          "title": "Flamethrower",
+          "author": "LilMati",
+          "page": "https://freesound.org/people/LilMati/sounds/459884/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/459/459884_6142149-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 1.48,
+        "gain": 1,
+        "seconds": 1.48
+      },
+      {
+        "id": "spell-fire-2",
+        "name": "spell fire 2: Basic Fire Whoosh 2",
+        "kind": "shot",
+        "voice": "spell-fire",
+        "source": {
+          "soundId": 260555,
+          "title": "Basic Fire Whoosh 2",
+          "author": "LookIMadeAThing",
+          "page": "https://freesound.org/people/LookIMadeAThing/sounds/260555/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/260/260555_3968707-hq.mp3"
+        },
+        "fromS": 0.03,
+        "toS": 1.51,
+        "gain": 1,
+        "seconds": 1.48
+      },
+      {
+        "id": "spell-fire-3",
+        "name": "spell fire 3: Fire-Bottle_AUDIO.mp3",
+        "kind": "shot",
+        "voice": "spell-fire",
+        "source": {
+          "soundId": 457209,
+          "title": "Fire-Bottle_AUDIO.mp3",
+          "author": "RedVulpus",
+          "page": "https://freesound.org/people/RedVulpus/sounds/457209/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/457/457209_9541337-hq.mp3"
+        },
+        "fromS": 0.73,
+        "toS": 1.98,
+        "gain": 1,
+        "seconds": 1.25
+      },
+      {
+        "id": "mana-rumble-1",
+        "name": "mana rumble 1: Subterranean Deep Sub-Bass Rumble Drop",
+        "kind": "shot",
+        "voice": "mana-rumble",
+        "source": {
+          "soundId": 856174,
+          "title": "Subterranean Deep Sub-Bass Rumble Drop",
+          "author": "brktkrgll",
+          "page": "https://freesound.org/people/brktkrgll/sounds/856174/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/856/856174_18901108-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 3,
+        "gain": 1,
+        "seconds": 3
+      },
+      {
+        "id": "mana-rumble-2",
+        "name": "mana rumble 2: Boom with Rumble",
+        "kind": "shot",
+        "voice": "mana-rumble",
+        "source": {
+          "soundId": 879263,
+          "title": "Boom with Rumble",
+          "author": "Qvantor",
+          "page": "https://freesound.org/people/Qvantor/sounds/879263/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/879/879263_19512113-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 5,
+        "gain": 1,
+        "seconds": 5
+      },
+      {
+        "id": "mana-rumble-3",
+        "name": "mana rumble 3: Quake Short.wav",
+        "kind": "shot",
+        "voice": "mana-rumble",
+        "source": {
+          "soundId": 199803,
+          "title": "Quake Short.wav",
+          "author": "TheMinkman",
+          "page": "https://freesound.org/people/TheMinkman/sounds/199803/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/199/199803_3491501-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 5,
+        "gain": 1,
+        "seconds": 5
       }
     ],
     "dropped": [

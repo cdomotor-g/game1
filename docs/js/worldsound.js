@@ -107,6 +107,30 @@
     o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g2); g2.connect(g); g.connect(X.out);
   }
 
+  /** A saturator: soft-clips what passes through it, so a low swell gets the grit of something huge rather than a clean hum. */
+  function drive(X, k) {
+    const w = X.c.createWaveShaper(), n = 1024, c = new Float32Array(n), t = Math.tanh(k);
+    for (let i = 0; i < n; i++) c[i] = Math.tanh(k * (i * 2 / n - 1)) / t;
+    w.curve = c; w.oversample = '2x';
+    return w;
+  }
+  /** The weight under a spell: a sub-bass drop and a blast of driven low noise, heavier and longer the bigger it is (s 0-1). */
+  function blast(X, at, s, p, gain) {
+    const v = gain === undefined ? 1 : gain, d = 0.8 + 1.6 * s, dr = drive(X, 2 + 5 * s), out = X.g(0.6 * v);
+    const o = X.o('sine', 95 * p, at, d), og = X.g(0);
+    o.frequency.setValueAtTime(95 * p, at); o.frequency.exponentialRampToValueAtTime(30 * p, at + d * 0.9);
+    X.env(og.gain, at, 0.015, 0.45 + 0.45 * s, d);
+    const n = X.n(at, d * 0.8, false), nf = X.f('lowpass', 200 + 500 * s, 0.9), ng = X.g(0);
+    X.env(ng.gain, at, 0.02, 0.3 + 0.5 * s, d * 0.7);
+    X.chain(o, og, dr); X.chain(n, nf, ng, dr); X.chain(dr, out, X.out);
+    return d;
+  }
+  /** A made voice's own ceiling: everything it makes passes a soft clip and comes out no louder than `top`, so a
+   * spell can hit as hard as it likes without the first instant slipping past the mixer's limiter. */
+  function ceiling(X, top) { const d = drive(X, 1.4), g = X.g(top); X.chain(d, g, X.out); return X.into(d); }
+  /** When the beats of a stride fall, over its `dur`: a canter's three come close together, then the suspension. */
+  const beatsOf = (n, dur) => Array.from({ length: n }, (_, i) => (n === 3 ? [0, 0.18, 0.36][i] * dur * 1.3 : (i / n) * dur) + rnd(-0.01, 0.01));
+
   /* ------------------------------------------------------------ the voices: id -> (X, o) => seconds */
 
   const VOICES = {
@@ -682,98 +706,119 @@
     },
     /* ---- magic: every voice here reads o.size, 0 (the smallest of its kind) to 1 (the biggest), and grows with it (docs/js/magic.js) */
     'spell-fire'(X, o) {
-      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.7 + 2.6 * s;
+      X = ceiling(X, 0.8);
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.9 + 3.0 * s;
       /* the catch of breath before it goes */
       const br = X.n(t, 0.2, true), bf = X.f('bandpass', 1500, 1.2), bg = X.g(0);
       bf.frequency.setValueAtTime(1600, t); bf.frequency.exponentialRampToValueAtTime(600, t + 0.18);
-      X.env(bg.gain, t, 0.05, 0.1, 0.12); X.chain(br, bf, bg, X.out);
-      /* the whump of it catching */
-      thump(X, t + 0.12, 150 * p, 42, 0.25 + 0.35 * s, 0.3 + 0.3 * s);
-      /* the roar, opening and closing */
-      const r = X.n(t + 0.1, d, false), rf = X.f('lowpass', 300, 0.9), rg = X.g(0), top = (900 + 2200 * s) * p;
-      X.curve(rf.frequency, t + 0.1, d, [300, top, top * 0.8, top * 0.6, 380]);
-      X.env(rg.gain, t + 0.1, 0.15, 0.12 + 0.22 * s, d * 0.4, d * 0.45); X.chain(r, rf, rg, X.out);
+      X.env(bg.gain, t, 0.05, 0.14, 0.12); X.chain(br, bf, bg, X.out);
+      /* the blast of it catching */
+      blast(X, t + 0.12, s, p, 0.7 + 0.5 * s);
+      /* the roar, opening and closing: a bright throat over a driven furnace */
+      const r = X.n(t + 0.1, d, false), rf = X.f('lowpass', 300, 0.9), rg = X.g(0), top = (1000 + 2600 * s) * p;
+      X.curve(rf.frequency, t + 0.1, d, [300, top, top * 0.85, top * 0.6, 380]);
+      X.env(rg.gain, t + 0.1, 0.12, 0.3 + 0.35 * s, d * 0.4, d * 0.45); X.chain(r, rf, rg, X.out);
+      const fu = X.n(t + 0.1, d, false), ff = X.f('lowpass', (160 + 160 * s) * p, 0.8), fam = X.g(0.7), fg = X.g(0), fd = drive(X, 3 + 4 * s);
+      X.wobble(fam.gain, t + 0.1, d, rnd(9, 14), 0.3);
+      X.env(fg.gain, t + 0.1, 0.1, 0.35 + 0.45 * s, d * 0.45, d * 0.4); X.chain(fu, ff, fam, fg, fd, X.out);
       /* and the crackle in it, more the bigger it is */
-      for (let i = 0, n = Math.round(5 + 40 * s); i < n; i++) grain(X, t + 0.15 + Math.random() * d * 0.9, rnd(2000, 6000), 3, rnd(0.004, 0.012), rnd(0.05, 0.18), 'bandpass', true);
-      return d + 0.35;
+      for (let i = 0, n = Math.round(8 + 50 * s); i < n; i++) grain(X, t + 0.15 + Math.random() * d * 0.9, rnd(1500, 6000), 3, rnd(0.004, 0.014), rnd(0.08, 0.26), 'bandpass', true);
+      return d + 0.5;
     },
     'spell-earth'(X, o) {
-      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.9 + 2.4 * s;
-      /* stone grinding on stone */
-      const n = X.n(t, d, false), f = X.f('lowpass', (180 + 140 * s) * p, 1.4), am = X.g(0.5), g = X.g(0);
+      X = ceiling(X, 0.8);
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 1.0 + 2.8 * s;
+      /* the ground heaving: a blast under your feet */
+      blast(X, t, s, p * 0.8, 0.8 + 0.6 * s);
+      /* stone grinding on stone, driven so it growls */
+      const n = X.n(t, d, false), f = X.f('lowpass', (200 + 200 * s) * p, 1.4), am = X.g(0.5), g = X.g(0), gd = drive(X, 2 + 3 * s);
       X.wobble(am.gain, t, d, rnd(7, 11), 0.45, 'square');
-      X.env(g.gain, t, 0.2, 0.22 + 0.22 * s, d * 0.35, d * 0.5); X.chain(n, f, am, g, X.out);
-      /* knocks under your feet */
-      for (let i = 0, k = Math.round(2 + 8 * s); i < k; i++) {
+      X.env(g.gain, t, 0.15, 0.35 + 0.35 * s, d * 0.35, d * 0.5); X.chain(n, f, am, g, gd, X.out);
+      /* boulders knocking, and the grit off them */
+      for (let i = 0, k = Math.round(3 + 10 * s); i < k; i++) {
         const at = t + 0.1 + (i / k) * d * 0.85 + rnd(0, 0.08);
-        thump(X, at, rnd(110, 170) * p, 50, 0.2, 0.22 + 0.18 * s);
-        grain(X, at, rnd(700, 1200), 2, 0.04, 0.12);
+        thump(X, at, rnd(90, 160) * p, 40, 0.25, 0.35 + 0.25 * s);
+        grain(X, at, rnd(600, 1300), 2, 0.06, 0.18 + 0.1 * s);
       }
-      /* the deep shove of a big one */
-      if (s > 0.35) thump(X, t, 55 * p, 30, 0.7 + 0.6 * s, 0.45 * s);
-      return d + 0.4;
+      /* and the deep shove of a big one, late, as the ground settles */
+      if (s > 0.4) blast(X, t + d * 0.55, s * 0.8, p * 0.7, 0.6 * s);
+      return d + 0.6;
     },
     'spell-water'(X, o) {
-      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.8 + 2.4 * s;
-      /* bubbles rising */
-      for (let i = 0, k = Math.round(6 + 34 * s); i < k; i++) {
-        const at = t + Math.random() * d * 0.85, f0 = rnd(350, 1100) * p, len = rnd(0.04, 0.09), b = X.o('sine', f0, at, len), g = X.g(0);
+      X = ceiling(X, 0.8);
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.9 + 2.6 * s;
+      /* the water thrown up: a heavy whump of it */
+      blast(X, t, s * 0.8, p * 1.1, 0.55 + 0.5 * s);
+      /* the wave, rushing in and breaking */
+      const w = X.n(t, d, false), wf = X.f('bandpass', 500, 0.6), wg = X.g(0);
+      X.curve(wf.frequency, t, d, [250, 600, 1400 + 800 * s, 700, 300]);
+      X.env(wg.gain, t, d * 0.35, 0.3 + 0.45 * s, d * 0.55); X.chain(w, wf, wg, X.out);
+      const hw = X.n(t + d * 0.3, d * 0.6, true), hf = X.f('highpass', 2500, 0.7), hg = X.g(0);
+      X.env(hg.gain, t + d * 0.3, 0.05, 0.08 + 0.14 * s, d * 0.5); X.chain(hw, hf, hg, X.out);
+      /* bubbles boiling up through it */
+      for (let i = 0, k = Math.round(10 + 40 * s); i < k; i++) {
+        const at = t + Math.random() * d * 0.85, f0 = rnd(250, 1000) * p, len = rnd(0.04, 0.1), b = X.o('sine', f0, at, len), g = X.g(0);
         b.frequency.setValueAtTime(f0, at); b.frequency.exponentialRampToValueAtTime(f0 * 1.8, at + len);
-        X.env(g.gain, at, 0.004, rnd(0.04, 0.11), len); X.chain(b, g, X.out);
+        X.env(g.gain, at, 0.004, rnd(0.06, 0.15), len); X.chain(b, g, X.out);
       }
-      /* a glassy shimmer over them */
+      /* a glassy shimmer over all of it */
       const sh = X.g(0); X.env(sh.gain, t, d * 0.3, 0.05 + 0.05 * s, d * 0.45, d * 0.2); sh.connect(X.out);
-      for (const r of [1, 1.5, 2.25]) { const w = X.o('sine', 660 * p * r, t, d), wg = X.g(0.33); X.wobble(w.frequency, t, d, rnd(4, 6), 4 * r); X.chain(w, wg, sh); }
-      /* a wave swelling under a big one */
-      if (s > 0.3) {
-        const w = X.n(t, d, false), wf = X.f('bandpass', 500, 0.7), wg = X.g(0);
-        X.curve(wf.frequency, t, d, [300, 700, 1100, 600, 300]);
-        X.env(wg.gain, t, d * 0.45, 0.28 * s, d * 0.5); X.chain(w, wf, wg, X.out);
-      }
-      return d + 0.3;
+      for (const r of [1, 1.5, 2.25]) { const o2 = X.o('sine', 660 * p * r, t, d), og = X.g(0.33); X.wobble(o2.frequency, t, d, rnd(4, 6), 4 * r); X.chain(o2, og, sh); }
+      return d + 0.4;
     },
     'spell-air'(X, o) {
-      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.7 + 2.6 * s;
-      /* a whistling gust that sweeps across you, left to right */
-      const n = X.n(t, d, true), wf = X.f('bandpass', 600, 5), lf = X.f('lowpass', 900, 0.7), g = X.g(0), g2 = X.g(0), top = (1400 + 1400 * s) * p;
+      X = ceiling(X, 0.8);
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.8 + 2.8 * s;
+      /* a howling gust that sweeps across you, left to right, with a roar of air under the whistle */
+      const n = X.n(t, d, true), wf = X.f('bandpass', 600, 5), lf = X.f('lowpass', 700, 0.7), g = X.g(0), g2 = X.g(0), top = (1400 + 1600 * s) * p;
       X.curve(wf.frequency, t, d, [500 * p, top, top * 0.7, 700 * p]);
-      X.env(g.gain, t, d * 0.3, 0.34 + 0.06 * s, d * 0.55, d * 0.1); X.env(g2.gain, t, d * 0.35, 0.26 + 0.04 * s, d * 0.55);
+      X.env(g.gain, t, d * 0.3, 0.4 + 0.15 * s, d * 0.55, d * 0.1); X.env(g2.gain, t, d * 0.3, 0.35 + 0.35 * s, d * 0.55);
+      const ld = drive(X, 2 + 3 * s);
       const pan = X.c.createStereoPanner ? X.c.createStereoPanner() : X.g(1);
       if (pan.pan) X.curve(pan.pan, t, d, [-0.8, -0.3, 0.3, 0.8]);
-      n.connect(wf); wf.connect(g); n.connect(lf); lf.connect(g2); g.connect(pan); g2.connect(pan); pan.connect(X.out);
-      /* the biggest end in a crack of thunder */
+      n.connect(wf); wf.connect(g); n.connect(lf); lf.connect(g2); g2.connect(ld); g.connect(pan); ld.connect(pan); pan.connect(X.out);
+      /* from middling up it ends in a crack of thunder, and the sky rolling after it */
       let len = d + 0.3;
-      if (s > 0.7) {
-        const at = t + d * 0.75;
-        grain(X, at, 2500, 0.6, 0.06, 0.4, 'highpass', true);
-        const r = X.n(at, 2, false), rf = X.f('lowpass', 160, 0.8), rg = X.g(0);
-        X.env(rg.gain, at, 0.02, 0.5 * s, 1.6); X.chain(r, rf, rg, X.out);
-        len = d * 0.75 + 2.1;
+      if (s > 0.45) {
+        const at = t + d * 0.7;
+        grain(X, at, 2500, 0.6, 0.08, 0.55, 'highpass', true);
+        blast(X, at, s, p * 0.9, 0.9 * s + 0.3);
+        const r = X.n(at, 2.6, false), rf = X.f('lowpass', 180, 0.8), rg = X.g(0);
+        X.env(rg.gain, at, 0.02, 0.4 + 0.5 * s, 2.2); X.chain(r, rf, rg, X.out);
+        len = d * 0.7 + 2.8;
       }
       return len;
     },
     'mana-chime'(X, o) {
       const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1;
-      const steps = [1, 1.19, 1.5, 1.68, 2, 2.38, 3], n = 2 + Math.round(6 * s);
-      let at = X.t;
+      const steps = [1, 1.19, 1.5, 1.68, 2, 2.38, 3], n = 2 + Math.round(6 * s), dk = 0.8 + 1.4 * s;
+      /* a great bronze bowl struck under the bells: its hum beats slowly against itself */
+      const t = X.t, hum = X.g(0);
+      X.env(hum.gain, t, 0.01, 0.16 + 0.22 * s, dk * 1.6); hum.connect(X.out);
+      for (const [r, gv] of [[1, 1], [1.006, 0.8], [2.71, 0.35], [5.1, 0.12]]) { const w = X.o('sine', 220 * p * r, t, dk * 1.6 + 0.1), g = X.g(gv); X.chain(w, g, hum); }
+      let at = t;
       for (let i = 0; i < n; i++) {
-        const f = 880 * p * pick(steps), dk = 0.6 + 0.9 * s;
+        const f = 880 * p * pick(steps);
         [[1, 1, dk], [2.76, 0.45, dk * 0.5], [5.4, 0.22, dk * 0.25]].forEach(([r, gv, dd]) => {
           const w = X.o('sine', f * r, at, dd + 0.05), g = X.g(0);
-          X.env(g.gain, at, 0.003, 0.11 * gv, dd); X.chain(w, g, X.out);
+          X.env(g.gain, at, 0.003, 0.15 * gv, dd); X.chain(w, g, X.out);
         });
         at += rnd(0.05, 0.16);
       }
-      return at - X.t + 0.6 + 0.9 * s;
+      return Math.max(at - t + dk, dk * 1.6) + 0.1;
     },
     'mana-rumble'(X, o) {
-      const s = clamp(o.size === undefined ? 0.8 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 1.2 + 2 * s;
-      const w = X.o('sine', 44 * p, t, d), g = X.g(0);
-      w.frequency.setValueAtTime(48 * p, t); w.frequency.exponentialRampToValueAtTime(34 * p, t + d);
-      X.env(g.gain, t, 0.3, 0.35 + 0.25 * s, d * 0.6, d * 0.2); X.chain(w, g, X.out);
-      const n = X.n(t, d, false), f = X.f('lowpass', 120, 0.7), g2 = X.g(0);
-      X.env(g2.gain, t, 0.4, 0.25 * s + 0.1, d * 0.5, d * 0.2); X.chain(n, f, g2, X.out);
-      return d + 0.2;
+      X = ceiling(X, 0.8);
+      const s = clamp(o.size === undefined ? 0.8 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 1.6 + 2.6 * s;
+      /* the ground answering: a blow, then a swell that shakes the chest */
+      blast(X, t, s, p * 0.8, 0.7 + 0.5 * s);
+      const w = X.o('sine', 44 * p, t, d), g = X.g(0), wd = drive(X, 3 + 3 * s);
+      w.frequency.setValueAtTime(50 * p, t); w.frequency.exponentialRampToValueAtTime(32 * p, t + d);
+      X.env(g.gain, t, 0.25, 0.5 + 0.35 * s, d * 0.6, d * 0.2); X.chain(w, g, wd, X.out);
+      const n = X.n(t, d, false), f = X.f('lowpass', 140, 0.7), am = X.g(0.6), g2 = X.g(0);
+      X.wobble(am.gain, t, d, rnd(5, 8), 0.4);
+      X.env(g2.gain, t, 0.3, 0.3 * s + 0.2, d * 0.5, d * 0.2); X.chain(n, f, am, g2, X.out);
+      return d + 0.3;
     },
     draught(X) {
       const t = X.t;
@@ -795,9 +840,8 @@
     /* ---- your horse under you (sound.json ride): one stride, as many beats as the gait has */
     'hoof-hard'(X, o) {
       const n = Math.max(1, o.beats || 4), dur = Math.max(0.25, o.dur || 0.7), v = o.vel || 1;
-      for (let i = 0; i < n; i++) {
-        /* a canter's three beats come close together, then the suspension */
-        const at = X.t + (n === 3 ? [0, 0.18, 0.36][i] * dur * 1.3 : (i / n) * dur) + rnd(-0.01, 0.01);
+      for (const b of beatsOf(n, dur)) {
+        const at = X.t + b;
         grain(X, at, rnd(1700, 2500), 4, 0.035, 0.32 * v, 'bandpass', true);
         thump(X, at, rnd(380, 460), 200, 0.06, 0.4 * v);
         grain(X, at + 0.01, 700, 2, 0.05, 0.18 * v);
@@ -806,8 +850,8 @@
     },
     'hoof-soft'(X, o) {
       const n = Math.max(1, o.beats || 4), dur = Math.max(0.25, o.dur || 0.7), v = o.vel || 1;
-      for (let i = 0; i < n; i++) {
-        const at = X.t + (n === 3 ? [0, 0.18, 0.36][i] * dur * 1.3 : (i / n) * dur) + rnd(-0.01, 0.01);
+      for (const b of beatsOf(n, dur)) {
+        const at = X.t + b;
         thump(X, at, rnd(150, 180), 70, 0.09, 0.5 * v);
         grain(X, at, 420, 0.8, 0.08, 0.22 * v, 'lowpass');
         if (n === 3) grain(X, at + 0.03, rnd(2000, 3200), 1, 0.07, 0.1 * v, 'bandpass', true);
@@ -949,6 +993,12 @@
     if (!v) return 0;
     const X = maker(K, dest, when === undefined ? K.ctx.currentTime + 0.02 : when);
     const R = K.recording && K.recording(id);
+    if (R && o && o.beats) {
+      /* a stride of hooves: one recorded fall a beat, each picked afresh */
+      let end = 0;
+      for (const b of beatsOf(Math.max(1, o.beats), Math.max(0.25, o.dur || 0.7))) end = Math.max(end, b + heard(X.at(X.t + b), K.recording(id) || R, o));
+      return end;
+    }
     if (R) return heard(X, R, o || {});
     const pr = printOf(id);
     return pr ? said(X, pr, o || {}) : v(X, o || {});
@@ -1252,7 +1302,9 @@
       const go = (id, o, t0) => { const len = play(id, { ...here, ...o, when: t0, channel: 'magic', indoor: !at }); end = Math.max(end, t0 + len); return len; };
       if (P.drink) when += go(P.drink, { gain: 0.9 }, when) * 0.8;
       const n = P.voices.length;
-      P.voices.forEach((v, i) => go(v, { size: plan.power, pitch: P.pitch * (1 + 0.06 * i), gain: P.gain / Math.sqrt(n) }, when + i * 0.15));
+      /* a big spell is several takes of its recording at once, each a shade lower and later: one flame becomes a
+       * furnace. A made voice already grows with the size it is given, so it is played once. */
+      P.voices.forEach((v, i) => { const L = K.recording && K.recording(v) ? Math.max(1, P.layers || 1) : 1; for (let k = 0; k < L; k++) go(v, { size: plan.power, pitch: P.pitch * (1 + 0.06 * i) * (1 - 0.07 * k), gain: (P.gain / Math.sqrt(n)) * (k ? 0.6 : 1) }, when + i * 0.15 + k * 0.09); });
       if (P.rumble) go(P.rumble, { size: plan.power, gain: P.gain }, when + 0.05);
       for (let i = 0; i < P.chimes; i++) go(P.chime, { size: 0.25 + 0.15 * i, pitch: 1 + 0.12 * i, gain: 0.6 }, when + 0.08 + i * 0.12);
       return end - start;

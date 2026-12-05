@@ -40,6 +40,11 @@ UA = {'User-Agent': 'game-sound-study/1.0 (CC0 sounds for a board game, credited
 HOP = 0.01
 
 
+def footfall(w):
+    """A footstep or a hoof: one recording of someone walking gives several clips, each a single fall."""
+    return (w.get('voice') or '').startswith(('step-', 'hoof-'))
+
+
 def key_of(w):
     return w.get('voice') or w.get('weather')
 
@@ -134,7 +139,7 @@ def best_shot(x, w):
     floor, top = max(-70.0, np.percentile(e, 15)), e.max()
     thr = max(floor + 12, top - 32)
     on = e > thr
-    gap = 0.08 if (w.get('voice') or '').startswith('step-') else 0.3
+    gap = 0.08 if footfall(w) else 0.3
     segs, i = [], 0
     while i < len(on):
         if on[i]:
@@ -249,7 +254,7 @@ def gather(w, d, have=()):
     want = w['keep'] - len(have)
     if want <= 0:
         return []
-    if not k.startswith('step-'):
+    if not footfall(w):
         rej |= {x['soundId'] for x in d.get('dropped', []) if x.get('key') == k}  # one clip a source: a dropped one is the source dropped
     avoid = [a.lower() for a in d.get('avoidWords', [])]
     cands = [c for c in search(w) if c['soundId'] not in rej and not any(a in c['title'].lower() for a in avoid)]
@@ -263,14 +268,14 @@ def gather(w, d, have=()):
             continue
         found = best_shot(x, w) if w['kind'] == 'shot' else best_bed(x, w)
         found.sort(key=lambda r: -r[2])
-        for s0, s1, sc in found[:3 if (w.get('voice') or '').startswith('step-') else 1]:
+        for s0, s1, sc in found[:3 if footfall(w) else 1]:
             pieces.append((sc - rank * 1.5, c, s0, s1))
     pieces.sort(key=lambda p: -p[0])
     keep, per = [], {}
     for r in have:
         per[r['source']['soundId']] = per.get(r['source']['soundId'], 0) + 1
     for sc, c, s0, s1 in pieces:
-        lim = 3 if (w.get('voice') or '').startswith('step-') else 1
+        lim = 3 if footfall(w) else 1
         if per.get(c['soundId'], 0) >= lim or sc < 20 or overlaps(c['soundId'], s0, s1, spans):
             continue
         per[c['soundId']] = per.get(c['soundId'], 0) + 1

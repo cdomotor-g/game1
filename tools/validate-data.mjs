@@ -1856,6 +1856,7 @@ console.log(`\n${counts}`);
       for (const e of ar.elements) if (!M.elements.some((x) => x.element === e.id)) errors.push(`sound: element "${e.id}" has no voice in sound.json magic.elements, so a spell of it would be silent`);
       for (const x of M.elements) { if (!ar.elements.some((e) => e.id === x.element)) errors.push(`sound: magic.elements names "${x.element}", which is not an element in arcana.json`); if (!voices.has(x.voice)) errors.push(`sound: magic.elements ${x.element} names voice "${x.voice}", which is not a voice`); }
       for (const k of ['mana', 'drink', 'rumble', 'chime']) if (!voices.has(M[k])) errors.push(`sound: magic.${k} names voice "${M[k]}", which is not a voice`);
+      if (M.scale.layers !== undefined && !(Array.isArray(M.scale.layers) && M.scale.layers.length === 2 && M.scale.layers.every((v) => Number.isInteger(v) && v >= 1) && M.scale.layers[1] >= M.scale.layers[0])) errors.push('sound: magic.scale.layers must be [small, big], whole takes, at least 1, small no more than big');
       for (const k of ['gain', 'pitch']) if (!(Array.isArray(M.scale[k]) && M.scale[k].length === 2 && M.scale[k].every((v) => v > 0))) errors.push(`sound: magic.scale.${k} must be [small, big], both above 0`);
     }
     /* your horse under you, and every way of carrying on land or in the air: each look decided, voiced or silent (a boat is heard through vessels, above) */

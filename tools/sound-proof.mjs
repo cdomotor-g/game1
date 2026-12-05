@@ -15,7 +15,11 @@
  *      time - home at noon, a harbour at noon, the same harbour at night.
  *
  *   node tools/sound-proof.mjs            # all of it
+ *   3. magic: a spell of each element and a potion, cast small, middling and
+ *      big - as the game plays it, and made in the page only, to compare;
+ *
  *   node tools/sound-proof.mjs moo coins  # just these voices, no scenes
+ *   node tools/sound-proof.mjs magic      # just the casts
  *
  * Not in the build, like card-proof: a machine without Playwright gets a
  * message, not a failure.
@@ -74,7 +78,7 @@ page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text()
 /* ---- 1. every voice */
 await page.goto(`${base}/world/sounds.html`);
 await page.waitForFunction(() => window.WorldSound && window.SoundKit && window.GAME_DATA);
-const ids = only.length ? only : await page.evaluate(() => window.GAME_DATA.sound.voices.map((v) => v.id));
+const ids = only.length ? only.filter((x) => x !== 'magic') : await page.evaluate(() => window.GAME_DATA.sound.voices.map((v) => v.id));
 const RATE = 44100;
 const table = [];
 for (const id of ids) {
@@ -94,6 +98,41 @@ for (const id of ids) {
   const ok = !r.nan && r.peak > 0.02 && r.peak < 0.995 && r.heardS < 11.5;
   check(`voice ${id}`, ok, `${r.heardS.toFixed(2)} s heard, peak ${r.peak.toFixed(2)}, rms ${r.rms.toFixed(3)}${r.nan ? ', NaN!' : ''}`);
   table.push({ id, ...r, L: undefined, R: undefined });
+}
+
+/* ---- 3. magic: a spell of each element, and raw mana, cast small, middling and big through WorldSound.magic -
+ * once as the game plays it (recordings where there are any) and once made in the page only, so the two can be
+ * compared by ear. The plan is docs/js/magic.js's own, so the proof cannot disagree with the game about size. */
+const casts = [];
+if (!only.length || only.includes('magic')) {
+  for (const src of ['../js/data.js', '../js/magic.js']) await page.addScriptTag({ url: `${base}/world/${src}` });
+  const picks = await page.evaluate(() => {
+    const D = window.GameData, out = [];
+    for (const el of ['fire', 'earth', 'water', 'air']) { const sp = Magic.list(D).spells.find((x) => x.element === el); if (sp) out.push({ name: el, kind: 'spell', id: sp.id }); }
+    const pot = Magic.list(D).potions.find((x) => !x.elements.length) || Magic.list(D).potions[0];
+    if (pot) out.push({ name: 'potion', kind: 'potion', id: pot.id });
+    return out;
+  });
+  for (const p of picks) for (const size of [0.15, 0.55, 1]) for (const made of [false, true]) {
+    const r = await page.evaluate(async ({ p, size, made, RATE }) => {
+      const ctx = new OfflineAudioContext(2, RATE * 9, RATE), K = SoundKit.kitFor(ctx, { flat: true });
+      const plan = Magic.plan(window.GameData, p.kind, p.id, { size });
+      if (!made) await K.preload([...plan.sound.voices, plan.sound.rumble, plan.sound.chime, plan.sound.drink].filter(Boolean));
+      const kit = made ? { ...K, recording: () => null } : K;
+      const s = WorldSound.create({ kit, now: () => 0.05 });
+      s.magic(plan);
+      const buf = await ctx.startRendering();
+      const L = buf.getChannelData(0), R = buf.getChannelData(1);
+      let peak = 0, sum = 0, last = 0;
+      for (let i = 0; i < L.length; i++) { const v = Math.abs(L[i]); if (v > peak) peak = v; sum += L[i] * L[i]; if (v > 0.002) last = i; }
+      const end = Math.min(L.length, last + Math.round(RATE * 0.3));
+      return { peak, rms: Math.sqrt(sum / Math.max(1, last)), L: Array.from(L.subarray(0, end)), R: Array.from(R.subarray(0, end)), layers: plan.sound.layers, rumble: !!plan.sound.rumble };
+    }, { p, size, made, RATE });
+    const name = `magic-${p.name}-${Math.round(size * 100)}${made ? '-made' : ''}`;
+    writeFileSync(join(OUT, `${name}.wav`), wav(r.L, r.R, RATE));
+    check(name, r.peak > 0.05 && r.peak < 0.999, `peak ${r.peak.toFixed(2)}, rms ${r.rms.toFixed(3)}, ${r.layers} take(s)${r.rumble ? ', the ground answers' : ''}`);
+    casts.push(name);
+  }
 }
 
 /* ---- 2. scenes: the world page's own scene, through the scheduler */
