@@ -76,6 +76,7 @@
 <script src="../js/clock.js"></script>
 <script src="../js/table.js"></script>
 <script src="../js/hero.js"></script>
+<script src="../js/arcana.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
 <script src="../js/botcharacter.js"></script>
@@ -715,13 +716,23 @@
         `<p><button class="go" data-owrite="1">Write these orders</button> <button data-owrite="clear">Clear them</button></p>` +
         `<h3>Leave</h3><p>Go away for <select id="o-days">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> days <button class="go" data-oaway="1">Go away</button></p>`;
     } else if (what.kind === 'magic') {
-      /* every spell and potion, each as big as its cost or its worth (docs/js/magic.js): look and sound only, never a Table move */
+      /* Magic played (docs/js/arcana.js, Law 13): every spell and potion, each as big as its cost or its worth (docs/js/magic.js).
+         A button is a Table move; what the table refuses is greyed with the reason, and what it accepts is seen and heard where it happens. */
       const L = Magic.list(D), bar = (k) => `<span class="key" title="How big it is drawn and heard: its mana cost, or its worth, laid on the smallest to the biggest of its kind">${'●'.repeat(1 + Math.round(k * 4))}${'○'.repeat(4 - Math.round(k * 4))}</span>`;
       const elName = (e) => (e === 'mana' ? 'raw mana' : D.raw.arcana.elements.find((x) => x.id === e).name.toLowerCase());
       const reachName = (r) => ((D.raw.arcana.casting.reaches || []).find((x) => x.id === r) || { name: r }).name.toLowerCase();
-      html += `<h2>Magic</h2><p class="key">See and hear a spell or a potion as big as it is: a spell by its mana cost, a potion by its worth. Cast several within a few seconds and they build on each other. This shows it only: it casts nothing on the table and spends no mana or potion.</p>` +
-        `<h3>Spells</h3>` + L.spells.map((s) => `<div class="row"><span><b>${esc(s.name)}</b> ${bar(s.size)}<br><span class="key">${esc(elName(s.element))}, ${s.cost} mana, falls on ${esc(reachName(s.reach))}</span></span><button data-cast="spell:${esc(s.id)}">Cast</button></div>`).join('') +
-        `<h3>Potions</h3>` + L.potions.map((x) => `<div class="row"><span><b>${esc(x.name)}</b> ${bar(x.size)}<br><span class="key">${esc(x.elements.map(elName).join(' and '))}, worth ${x.baseValue}${D.raw.rules.currency.symbol}</span></span><button data-cast="potion:${esc(x.id)}">Drink</button></div>`).join('');
+      const s0 = t.seats[me], h = s0.hero, AR = window.Arcana, can = AR ? AR.offer(t, me) : [], by = (k, id) => can.find((x) => x.kind === k && x.id === id) || {};
+      const others = t.seats.map((x, j) => ({ j, x })).filter(({ j, x }) => j !== me && x.hero);
+      const AT_SEAT = new Set(['lose-leg', 'snare', 'speak']);
+      const pickSeat = (id) => `<select data-on="${esc(id)}" title="Who it falls on">${others.map(({ j, x }) => `<option value="${j}">${esc(x.hero.name)} (${esc(x.name)})</option>`).join('')}</select>`;
+      const tw = s0.town, brewOk = E.jobs(tw).find((j) => j.recipe.brews) || null, brewWhy = brewOk ? brewOk.blockers.filter((b) => !/brew <id>/.test(b)) : ['no job brews'];
+      const mana = h ? `M ${h.mana} of ${AR ? AR.room(t, h) : h.box.mana}${h.mana ? `: ${esc(AR ? AR.manaText(h) : '')}` : ''}` : '';
+      html += `<h2>Magic</h2><p class="key">${h ? `<b>${esc(h.name)}</b> holds ${mana}. A spell costs mana of its own element, one spell a round (Law 13). Mana comes from monsters slain, and keeps the monster's element.` : 'This game has no heroes, so nobody casts; the town still brews and drinks potions.'} A spell or potion that works is seen and heard as big as it is. <a href="magic.html" target="_blank" title="Every spell and potion, played as a show, without spending anything">Try them all</a>.</p>` +
+        `<details class="key"><summary>What the words mean</summary><p><b>Mana</b>: magic held in a body or a talisman, counted on the M track; fire, earth, water or air. <b>Readied</b>: a spell that waits for the moment it is for - Mist Veil for a discovery roll that turns up trouble, a battle spell for the next battle - and is paid for then. <b>Brew</b>: make a potion at an alchemist; it waits in the town until it is drunk.</p></details>` +
+        `<h3>Spells</h3>` + L.spells.map((sp) => { const o = by('spell', sp.id), card = D.raw.arcana.spells.find((x) => x.id === sp.id), seatPick = AT_SEAT.has(card.play.does) && others.length;
+          return `<div class="row"><span><b>${esc(sp.name)}</b> ${bar(sp.size)}<br><span class="key" title="${esc(card.effect)}">${esc(elName(sp.element))}, ${sp.cost} mana, falls on ${esc(reachName(sp.reach))}${o.ready ? ' · <b>readied</b>' : ''}${o.why ? ` · ${esc(o.why)}` : ''}</span></span>${seatPick ? pickSeat(sp.id) : ''}<button data-cast="spell:${esc(sp.id)}" ${o.can && (!AT_SEAT.has(card.play.does) || others.length) ? '' : 'disabled'} title="${esc(o.can ? card.effect : o.why || 'no hero')}">Cast</button></div>`; }).join('') +
+        `<h3>Potions</h3>` + L.potions.map((x) => { const o = by('potion', x.id), card = D.raw.items.items.find((y) => y.id === x.id);
+          return `<div class="row"><span><b>${esc(x.name)}</b> ${bar(x.size)}${o.held ? ` ×${o.held}` : ''}<br><span class="key" title="${esc((card.effects || []).join(' '))}">${esc(x.elements.map(elName).join(' and '))}, worth ${x.baseValue}${D.raw.rules.currency.symbol}</span></span><button data-brew="${esc(x.id)}" ${brewWhy.length ? 'disabled' : ''} title="${esc(brewWhy.length ? `Brew: ${brewWhy[0]}` : `Brew it: water and ${(card.inputs || []).map((i) => `${i.qty} ${D.name('commodity', i.commodity)}`).join(', ')}, ${card.effortHours}h`)}">Brew</button><button data-cast="potion:${esc(x.id)}" ${o.can ? '' : 'disabled'} title="${esc(o.can ? (card.effects || [])[0] : 'none held')}">Drink</button></div>`; }).join('');
     } else if (what.kind === 'fieldbook') {
       const book = fieldBook(), e = view.earth(), reg = e && T.wild.regionOf(e), here = t.wild && t.wild[view.at()];
       const rid = WLD().fairTake.recipes[0], hrs = (D.byId.recipe.get(rid) || {}).effortHours;
@@ -784,7 +795,15 @@
     p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
-    p.querySelectorAll('[data-cast]').forEach((b) => { b.onclick = () => { const [kind, id] = b.dataset.cast.split(':'); hide(); SoundKit.start(); view.castMagic(kind, id); }; });
+    /* a cast or a drink is a Table move (docs/js/arcana.js); the world shows it once the table has said yes (world.js seeCasts) */
+    p.querySelectorAll('[data-cast]').forEach((b) => { b.onclick = () => {
+      const [kind, id] = b.dataset.cast.split(':'), on = p.querySelector(`[data-on="${id}"]`), h = t.seats[me].hero;
+      SoundKit.start();
+      if (kind === 'spell') act({ kind: 'hero', do: 'cast', spell: id, ...(on ? { on: Number(on.value) } : {}) });
+      else if (h) act({ kind: 'hero', do: 'quaff', id });
+      else act({ kind: 'potion', id });
+    }; });
+    p.querySelectorAll('[data-brew]').forEach((b) => { b.onclick = () => act({ kind: 'brew', id: b.dataset.brew }); });
     p.querySelectorAll('[data-pen]').forEach((b) => { b.onclick = () => act({ kind: 'pen' }); });
     p.querySelectorAll('[data-letgo]').forEach((b) => { b.onclick = () => act({ kind: 'let-go' }); });
     p.querySelectorAll('[data-fell]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: 'fell-timber', wood: what.wood, slot: what.slot }); });

@@ -30,6 +30,8 @@ against the round it was made in. The full list of moves is at the top of
 
 **Voyages.** A hero at a harbour buys a ship (`1 hero buy-ship`), loads it at home (`1 hero load grain 6`, `1 hero unload grain 2`), lists the Atlas ports and how many rounds each is (`1 hero ports`) and sails (`1 hero sail lisbon`); the ship sails each night on the Atlas's winds, and at a port the hero buys and sells from the hold (ADVENTURE.md step 5; docs/js/voyage.js). No opening reaches a harbour (R-133), so `--grant "1:dock,harbour,coin=400"` stands buildings and coin in a seat's town before round 1. The file says it is a playtest scenario, not a start any rule prints. Game 16 is the first played with it and found R-130 to R-137; the ship and travel chapters read against the data found R-138 to R-145.
 
+**Magic.** `1 hero cast <spell> [on]` casts a spell (on a seat, numbered from 1, or on what it falls on: `fuel`, `tool`, `building`, `ship`, `illness`); `1 brew <potion>` brews one at an alchemist; `1 hero take <potion>` puts one the town holds into a kit slot; `1 hero quaff <potion>` drinks it; `1 potion <potion>` has the town drink one it holds. `hero` shows each hero's mana by element and anything readied. Game 17 is a whole game of it.
+
 ## A game played in the 3D world
 
 The 3D page (`docs/world/`) keeps a game the same way, as its seed and its

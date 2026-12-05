@@ -554,10 +554,44 @@
    * `record(action)` is told about each move the table accepted or refused, so
    * a game kept as its moves can play it again. Returns the number of moves made.
    */
+  /**
+   * Magic (Law 13, docs/js/arcana.js), the way a careful player uses it: a hero at
+   * home mends what is hurt or worn with the mana it holds, the town drinks the
+   * potion that answers a trouble it has now (unrest, a sickness, a worker's day),
+   * and a town that can brew keeps one Healing Draught by it against the next
+   * plague. Every move is a Table move, refused like anybody's.
+   */
+  function magicMoves(T, t, i, record) {
+    const s = t.seats[i], town = s.town, h = s.hero, AR = global.Arcana;
+    if (!AR) return 0;
+    let n = 0;
+    const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
+    const can = (kind, id) => (AR.offer(t, i).find((x) => x.kind === kind && x.id === id) || {}).can;
+    if (h && !h.fallen && global.Heroes.home(t, i) && h.castRound !== t.round) {
+      const sick = (town.modifiers || []).some((m) => m.dieStep < 0 && m.from && D.byId.card && D.byId.card.get(m.from));
+      const worn = (town.sites || []).some((x) => x.repair && x.points < x.need) || (town.tools || []).some((x) => x.max && x.wear * 2 >= x.max);
+      if (can('spell', 'cleanse') && (h.health < h.box.health || sick)) go({ kind: 'hero', do: 'cast', spell: 'cleanse' });
+      else if (can('spell', 'mend-stone') && worn) go({ kind: 'hero', do: 'cast', spell: 'mend-stone' });
+    }
+    const holds = (id) => (town.items || []).includes(id);
+    const sick = (town.modifiers || []).some((m) => m.dieStep < 0 && m.from && D.byId.card && D.byId.card.get(m.from));
+    if (holds('potion-forbearance') && town.unrest > 0) go({ kind: 'potion', id: 'potion-forbearance' });
+    if (holds('potion-physic') && sick) go({ kind: 'potion', id: 'potion-physic' });
+    for (const id of ['potion-crew', 'potion-vigour', 'potion-toil']) if (holds(id)) go({ kind: 'potion', id });
+    /* one Healing Draught kept by, against the next plague (tableevents.js spends it for the town) */
+    const brew = E.jobs(town).find((j) => j.recipe.brews);
+    const heal = D.raw.items.items.find((x) => x.id === 'potion-healing');
+    if (brew && heal && !holds('potion-healing') && brew.blockers.every((b) => /brew <id>/.test(b)) &&
+        [...brew.recipe.inputs, ...heal.inputs].every((c) => (town.stock[c.commodity] || 0) >= c.qty) && E.remainingEffort(town) >= heal.effortHours + 2) {
+      go({ kind: 'brew', id: heal.id });
+    }
+    return n;
+  }
+
   function playDay(T, t, i, record, opts) {
     const s = t.seats[i], m = mindOf(t, i);
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + roadMoves(T, t, i, record);
+    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; }, m);
       if (!made) break;
@@ -566,5 +600,5 @@
     return n;
   }
 
-  global.Bots = { BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, learned, whomFor, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
+  global.Bots = { magicMoves, BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, learned, whomFor, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1886,6 +1886,32 @@ console.log(`\n${counts}`);
   }
 }
 
+/* ---- magic played (docs/js/arcana.js): every spell and potion names a verb the table plays, and the job that brews says what it brews */
+{
+  const ar = readJson('arcana.json'), it = readJson('items.json'), rc = readJson('recipes.json');
+  if (ar && it) {
+    const src = readFileSync(join(ROOT, 'docs/js/arcana.js'), 'utf8');
+    const block = (src.match(/const DO = \{([\s\S]*?)\n  \};/) || [])[1] || '';
+    const verbs = new Set([...block.matchAll(/^ {4}'?([a-z-]+)'?\(c\)/gm)].map((m) => m[1]));
+    if (!verbs.size) errors.push('arcana: docs/js/arcana.js has no verbs this check can read (its DO table)');
+    const els = new Set(ar.elements.map((e) => e.id));
+    for (const s of ar.spells) {
+      if (!s.play || !s.play.does) errors.push(`arcana: spell "${s.id}" has no play block, so the table cannot cast it`);
+      else if (!verbs.has(s.play.does)) errors.push(`arcana: spell "${s.id}" plays "${s.play.does}", a verb docs/js/arcana.js does not know`);
+      if (s.play && s.play.element && !els.has(s.play.element)) errors.push(`arcana: spell "${s.id}" play names element "${s.play.element}", which is not an element`);
+    }
+    for (const p of it.items.filter((x) => x.class === 'potion')) {
+      if (!p.play || !p.play.does) errors.push(`items: potion "${p.id}" has no play block, so nobody can drink it`);
+      else if (!verbs.has(p.play.does)) errors.push(`items: potion "${p.id}" plays "${p.play.does}", a verb docs/js/arcana.js does not know`);
+      if (p.play && p.play.element && !els.has(p.play.element)) errors.push(`items: potion "${p.id}" play names element "${p.play.element}", which is not an element`);
+    }
+    if (!(Number.isInteger(ar.brewing?.specialistRounds) && ar.brewing.specialistRounds >= 0)) errors.push('arcana: brewing.specialistRounds must be a whole number of rounds (Law 13, Potions)');
+    const brews = (rc?.recipes || []).filter((r) => r.brews);
+    for (const r of brews) if (!it.classes.some((c) => c.id === r.brews)) errors.push(`recipes: "${r.id}" brews "${r.brews}", which is not a class of item`);
+    if (!brews.some((r) => r.brews === 'potion')) errors.push('recipes: no job brews a potion, so no potion can be made');
+  }
+}
+
 /* ---- music: every recording is public domain, is on disk, is used, and every mood asks only questions docs/js/music.js can answer */
 {
   const mu = readJson('music.json'), snd = readJson('sound.json');

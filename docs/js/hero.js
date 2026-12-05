@@ -88,7 +88,7 @@
       id: c.id, name: c.name, calling: c.calling, people: c.people, cardCode: c.cardCode, plate: plate(c),
       traits: (c.traits || []).slice(), box,
       health: box.health, strength: box.strength, charisma: box.charisma, wisdom: box.wisdom, wisdomLost: 0, drunk: false,
-      hunger: c.start.hunger || 0, thirst: c.start.thirst || 0, pace: box.pace, mana: 0,
+      hunger: c.start.hunger || 0, thirst: c.start.thirst || 0, pace: box.pace, mana: 0, manaBy: {},
       level: rec.level || 0, deeds: rec.deeds || 0, rises: (rec.rises || []).slice(), owed: [], fameSeen: 0,
       kit: [], purse: 0, pack: {},
       at: s.place, road: null, walked: 0, resting: 0, fallen: false,
@@ -159,11 +159,15 @@
    *   rise {stat}      take a milestone rise that is owed (Law 16.4.5)
    *   answer {how}     flee or fight: how the hero meets a monster it could outrun (Law 12)
    *   cave             go into a cave tile where the hero stands, with a torch or a lantern (Law 11.2.7)
+   *   cast {spell, on} / quaff {id, on} / take {id}   magic (Law 13): docs/js/arcana.js
    */
   function act(t, i, a, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
     if (!h) return bad(town, t, 'This game has no heroes.');
     if (h.fallen && a.do !== 'rise') return bad(town, t, `${h.name} is down, and lies where they were carried until healed to half their health.`);
+    /* Casting, drinking and taking a potion (docs/js/arcana.js, Law 13) go wherever the hero is, at sea too. */
+    const m = global.Arcana ? global.Arcana.act(t, i, a, gap) : undefined;
+    if (m !== undefined) return m;
     /* A ship, a voyage, or a hero at a far port: docs/js/voyage.js plays it, or hands it back. */
     const v = global.Voyages ? global.Voyages.act(t, i, a, gap) : undefined;
     if (v !== undefined) return v;
@@ -189,6 +193,8 @@
   function go(t, i, a, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
     if (h.road) return bad(town, t, `${h.name} is already on the road; walk on, or turn back.`);
+    const held = global.Arcana && global.Arcana.stuck(t, h, false);
+    if (held) return bad(town, t, `${h.name} ${held}.`);
     const to = a.to;
     if (!placeOf(to) || to === h.at) return bad(town, t, `Go where? Places: ${D.raw.places.places.map((p) => p.id).filter((p) => p !== h.at).join(', ')}.`);
     const route = routeBetween(h.at, to);
@@ -233,18 +239,20 @@
     if (h.walked === t.round) return bad(town, t, `${h.name} has walked today's leg already (Law 8.4.1).`);
     if (h.drunk) return bad(town, t, `${h.name} is drunk and goes nowhere today (Law 16.6.1.3).`);
     const route = routeOf(r.route);
-    const TE = global.TableEvents;
+    const TE = global.TableEvents, Ar = global.Arcana;
+    const held = Ar && Ar.stuck(t, h, true);
+    if (held) { h.walked = t.round; return bad(town, t, `${h.name} ${held}.`); }
     const stop = TE.stoppedBy(t, 'porter', route);
-    if (stop) return bad(town, t, `${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
+    if (stop && !(Ar && Ar.opened(t, route.id, stop))) return bad(town, t, `${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
     const roads = TE.roadsOf(t, route.id), foot = onFoot();
-    h.pace = h.box.pace;
+    h.pace = Ar ? Ar.paceOf(t, h) : h.box.pace;
     const full = h.pace;
     const entered = [];
     const most = Number(hexes) > 0 ? Math.floor(Number(hexes)) : Infinity;
     while (r.next < r.order.length && entered.length < most) {
       const hex = r.order[r.next];
       const laid = roads[hex] !== null && roads[hex] !== undefined;
-      const cost = laid ? foot.road : foot.hexCost[route.ground[hex]];
+      const cost = Ar && Ar.burnt(t, h, route.id, hex) ? 0 : laid ? foot.road : foot.hexCost[route.ground[hex]];
       if (cost === null || cost === undefined) { gap(i, 'hero-ground', `${route.ground[hex]} ground cannot be walked on foot; ${h.name} stops short of it.`); break; }
       const wholeLeg = cost > full && h.pace === full;
       if (cost > h.pace && !wholeLeg) break;
@@ -564,6 +572,8 @@
       wearDown(t, i, glass);
     }
     say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, ${table.name} (${said}): ${resultOf(result).name}.`);
+    /* Law 13.3: Mist Veil, readied, is cast after the roll. */
+    if (global.Arcana) result = global.Arcana.veil(t, i, result);
     return outcome(t, i, result, { route, hex, gap, cave: false });
   }
 
@@ -713,7 +723,10 @@
   /** One round of battle (Law 12, The battle roll): blue against red, the lower loses the difference; weapon and armour take their wear. */
   function exchange(t, i, foe, route, hex, gap, sea = null) {
     const s = t.seats[i], h = s.hero, town = s.town;
-    const res = E.battle({ rng: () => unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id) }, { strength: foe.strength, armour: foe.armour });
+    /* Law 13.3: a combat spell readied, and a battle potion drunk, come in before the dice (docs/js/arcana.js). */
+    const magic = global.Arcana ? global.Arcana.battle(t, i) : null;
+    const res = E.battle({ rng: () => unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: foe.strength, armour: foe.armour });
+    if (magic) magic.after(res, foe);
     for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((itemOf(card.id) || {}).class)) wearDown(t, i, card);
     /* At sea a wound walks the hull down (Law 14.5.4.4); the voyage says what that does. */
     if (res.wounded === 'you' && sea) { foe.wounds += 1; say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: the ship takes ${res.damage}.`, 'bad'); sea.wound(res.damage); }
@@ -729,9 +742,11 @@
       E.addPoints(town, pts, 'renown', `the ${foe.name} slain by ${h.name}`);
       let mana = '';
       if (foe.card) {
-        const got = E.manaFrom({ rng: () => unit(t) }, foe.card), room = Math.max(0, h.box.mana - h.mana), kept = Math.min(got, room);
-        h.mana += kept;
-        mana = got ? `; ${got} ${foe.card.element} mana${kept < got ? `, ${kept} of it held (M${h.box.mana})` : ''}` : '';
+        /* Mana keeps the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
+        const got = E.manaFrom({ rng: () => unit(t) }, foe.card), Ar = global.Arcana;
+        if (Ar) Ar.gain(t, h, foe.card.element, got); else h.mana = Math.min(h.box.mana, h.mana + got);
+        const top = Ar ? Ar.room(t, h) : h.box.mana;
+        mana = got ? `; ${got} ${foe.card.element} mana${h.mana > top ? `, and only ${top} can be held: the rest blows away tonight` : ''}` : '';
       }
       return say(town, t, `${h.name} slays the ${foe.name}: ${pts} renown${mana}.`, 'good');
     }
@@ -760,7 +775,7 @@
     if (!c) return bad(town, t, `There is no cave on hex ${r.hex + 1}.`);
     if (c.spent) return bad(town, t, 'This cave is spent: a known camp now, and nothing in it.');
     if (h.caved === t.round) return bad(town, t, `${h.name} has been in once today.`);
-    const lantern = h.kit.find((k) => k.id === 'lantern'), torch = h.kit.find((k) => k.id === 'torch' && k.uses > 0);
+    const lantern = h.kit.find((k) => k.id === 'lantern') || (global.Arcana && global.Arcana.lit(t, h) ? { id: 'spell' } : null), torch = h.kit.find((k) => k.id === 'torch' && k.uses > 0);
     if (!lantern && !torch) return bad(town, t, 'A cave is entered with a lit torch or lantern (Law 11.2.7).');
     h.caved = t.round;
     if (!lantern) { torch.uses -= 1; if (!torch.uses) h.kit.splice(h.kit.indexOf(torch), 1); }
@@ -801,16 +816,19 @@
         if (town.fedInFull !== false) h.hunger = 0; else h.hunger = E.hungerAfterRound(h.hunger, null, 0);
         h.thirst = 0;
       } else {
-        const card = h.kit.find((k) => (itemOf(k.id) || {}).class === 'provision' && k.uses > 0);
+        const card = !(global.Arcana && global.Arcana.fed(t, h)) && h.kit.find((k) => (itemOf(k.id) || {}).class === 'provision' && k.uses > 0);
         const meals = card ? 1 : 0;
         if (card) card.uses -= 1;
-        h.hunger = E.hungerAfterRound(h.hunger, ground.terrain, meals);
+        /* Long Ration (docs/js/arcana.js): no hungrier tonight. */
+        if (!(global.Arcana && global.Arcana.fed(t, h))) h.hunger = E.hungerAfterRound(h.hunger, ground.terrain, meals);
         const water = ground.settlement || ['B', 'R', 'L'].includes(ground.code);   // and at sea: "Sea water is not drink" (Law 8.6.1.2)
         h.thirst = water ? 0 : E.thirstAfterRound(h.thirst, ground.terrain);
-        if (card) say(town, t, `${h.name} eats a meal off ${itemOf(card.id).name} (${card.uses} left).`);
+        if (global.Arcana && global.Arcana.fed(t, h)) say(town, t, `${h.name} lives on the Long Ration tonight.`);
+        else if (card) say(town, t, `${h.name} eats a meal off ${itemOf(card.id).name} (${card.uses} left).`);
         else say(town, t, `${h.name} has nothing to eat tonight: hunger ${h.hunger} of ${R.upkeep.hunger.limit}.`, 'bad');
         if (card && card.uses === 0) gap(i, 'hero-ration-wear', `${itemOf(card.id).name} is empty. Law 14.4.3 says a provision's wear is the days left; Law 8.6.1.6 says it is filled again. The table walks only its K ladder and never discards it (R-111).`);
       }
+      if (global.Arcana) global.Arcana.night(t, i);
       if (h.hunger >= R.upkeep.hunger.limit) { h.health += R.upkeep.hunger.atLimit.health; say(town, t, `${h.name} is starving: health ${h.health}.`, 'bad'); }
       if (h.thirst >= R.upkeep.thirst.limit) { h.health += R.upkeep.thirst.atLimit.health; say(town, t, `${h.name} is parched: health ${h.health}.`, 'bad'); }
       /* Medical aid: a rest asked for, or a hero who is down and lies where there is care. */
@@ -877,7 +895,7 @@
       { key: 'F', label: 'hunger', now: h.hunger, box: R.upkeep.hunger.limit },
       { key: 'T', label: 'thirst', now: h.thirst, box: R.upkeep.thirst.limit },
       { key: 'P', label: 'pace', now: h.pace, box: h.box.pace },
-      { key: 'M', label: 'mana', now: h.mana, box: h.box.mana },
+      { key: 'M', label: 'mana', now: h.mana, box: global.Arcana ? global.Arcana.room({ round: Infinity }, h) : h.box.mana, note: global.Arcana ? global.Arcana.manaText(h) : '' },
       { key: 'I', label: 'wisdom', now: h.wisdom, box: h.box.wisdom },
       { key: 'L', label: 'level', now: h.level, box: R.level.to },
     ];

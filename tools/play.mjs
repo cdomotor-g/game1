@@ -46,6 +46,10 @@
  *   1 hero buy <good> <n> / 1 hero sell <good> <n>   the pack, at the market where the hero stands
  *   1 hero fill [meals]       meals onto a provision card            1 hero drink     a cup at an inn
  *   1 hero rest               a day under medical aid               1 hero rise <stat>   a milestone rise
+ * Magic (docs/js/arcana.js, Law 13):
+ *   1 hero cast <spell> [on]  a spell, on a seat (numbered from 1) or a thing: fuel, tool, building, ship, illness
+ *   1 hero quaff <potion> [on]   drink one from a kit slot, or from the town's at home     1 hero take <potion>   into a kit slot
+ *   1 brew <potion>           brew one at an alchemist (Law 13, Potions)     1 potion <potion> [on]   the town drinks one it holds
  * The hero's ship (docs/js/voyage.js, ADVENTURE.md step 5):
  *   1 hero buy-ship           a ship where a harbour stands (Law 14.5.2)
  *   1 hero ports              where she could sail from here, and how many rounds
@@ -67,7 +71,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
   new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents',
     `with (this) { ${src} }`
@@ -230,7 +234,8 @@ function parseOrders(w) {
 function parseAction(w) {
   const [verb, a, b] = w;
   switch (verb) {
-    case 'job': case 'found': case 'train': return { kind: verb, id: a };
+    case 'job': case 'found': case 'train': case 'brew': return { kind: verb, id: a };
+    case 'potion': return { kind: 'potion', id: a, ...(b !== undefined ? { on: b } : {}) };
     case 'work': return { kind: 'work', site: a, hours: b };
     case 'buy': case 'sell': return { kind: verb, id: a, qty: b, ...(w[3] === 'at' ? { at: w[4] } : {}) };
     case 'trip': return { kind: 'trip', to: a, mode: b || 'porter', load: parseBundle(w[3]) };
@@ -258,6 +263,11 @@ function parseAction(w) {
       if (d === 'sail') return { kind: 'hero', do: 'sail', to: x };
       if (d === 'fill') return { kind: 'hero', do: 'fill', meals: Number(x) || 0 };
       if (d === 'rise') return { kind: 'hero', do: 'rise', stat: x };
+      /* magic (docs/js/arcana.js): "on" is a seat (numbered from 1, like every seat here) or what the spell falls on */
+      const on = y === undefined ? {} : { on: /^\d+$/.test(y) ? Number(y) - 1 : y };
+      if (d === 'cast') return { kind: 'hero', do: 'cast', spell: x, ...on };
+      if (d === 'quaff') return { kind: 'hero', do: 'quaff', id: x, ...on };
+      if (d === 'take') return { kind: 'hero', do: 'take', id: x };
       return d ? { kind: 'hero', do: d } : null;
     }
     default: return null;
@@ -313,6 +323,7 @@ function printHero(table, i) {
   console.log(`    hero: ${h.name}, ${h.calling} (${h.people}) — ${H.whereText(table, i)}${h.fallen ? ', DOWN' : ''}${h.drunk ? ', drunk' : ''}`);
   console.log(`      ${strip}  purse ${h.purse}${R.currency.symbol}${Object.keys(h.pack).length ? ` · pack ${list(h.pack)}` : ''}${h.owed.length ? ` · RISE OWED (${h.owed.join(', ')})` : ''}`);
   if (h.ship) console.log(`      ship: ${shim.Voyages.shipText(table, i)}`);
+  if (shim.Arcana && (h.mana || h.ready || (table.seats[i].town.items || []).length)) console.log(`      mana: ${shim.Arcana.manaText(h) || 'none'}${h.ready ? ` · readied: ${h.ready.spell}` : ''}${(table.seats[i].town.items || []).length ? ` · the town holds ${table.seats[i].town.items.join(', ')}` : ''}`);
   console.log(`      kit: ${h.kit.map((k) => `${H.itemOf(k.id).name}${k.wear !== null ? ` W${k.wear}` : ''}${k.uses !== null ? ` K${k.uses}` : ''}`).join(', ') || '—'}  (${h.kit.length}/${H.kitSlots()} slots)`);
 }
 

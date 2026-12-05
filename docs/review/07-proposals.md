@@ -817,3 +817,35 @@ Three ways to go on, for the designer to choose:
 **Why.** R-145: the card says nothing of ice, the clause's second half has no reading, and a ship caught in a frost has no rule at all.
 
 **The data.** `data/events.json hard-frost.effects` gains `{ "type": "movement", "op": "freeze", "terrain": ["marsh", "river", "lake", "shallow-water"] }`. `docs/js/tableevents.js` plays it.
+
+### P-82 · What a character can see (R-147) — amends Law 13.3.2 and Stormcall · proposed
+
+**The rule.** A character can see anything on the hex they stand on, on any hex of a road they stand on, on any road out of the place they stand in, and anything within one hex at sea. Stormcall's card says "one party, vehicle or cargo you can see (Law 13.3)".
+
+**Why.** R-147: the spell's reach rests on a word nobody has defined. These are the twin's reading, which needs no new counting: a road and a place are already on every board.
+
+**The data.** `arcana.json casting.sight`, one sentence; `docs/js/arcana.js` `sees` already plays it.
+
+### P-83 · A potion or a spell for the morning is taken the night before (R-148) — amends Law 13.6.1 · proposed
+
+**The rule.** A potion or spell that works on the Labour Roll or against an event card is drunk or cast in the Actions phase, and works at the next round's Events and Labour Roll. Where its card says "this round", read "the next round".
+
+**Why.** R-148: the round gives no moment before the card and the dice for a player to act, so as printed these potions and Deep Draught's ward can never be used.
+
+**The data.** None. The chapter sentence is all; the twin already plays it.
+
+### P-84 · Mana a player can plan for (R-150) — amends Law 13.1.1.1 · proposed
+
+**The rule.** Two more ways to come by mana. A character with an M of their own (an elf, and the few characters who print one) starts the game with it full, in the element printed beside it on their card. And an alchemist specialist may break a mana crystal (Attune, 1 hour, at an alchemist) for 1 mana of an element the alchemist chooses, given to a character in that town who can hold it.
+
+**Why.** R-150: in twelve games a hero cast one spell. Monsters stay the big source, and the die still decides how much; a crystal is a trade good a town can plan around, which is what the rest of this game is made of.
+
+**The data.** `characters.json manaElement` on each character with a `manaCapacity`; a recipe `attune` in `recipes.json` with `"gives": { "mana": 1 }`; `docs/js/arcana.js` plays both.
+
+### P-85 · Who brews, and for how long (R-151, R-152) — amends Law 13.6.1 · proposed
+
+**The rule.** A potion is brewed at an alchemist with an alembic, for the hours the potion prints, and 1 water and its ingredients. A potion whose card names a specialist needs one. A potion brewed by an alchemist specialist lasts one round longer than its card says.
+
+**Why.** R-151 and R-152: as printed every brewed potion needs the specialist, so the extra round is everybody's, and the job's hours disagree with every potion's.
+
+**The data.** `recipes.json brew-potion` loses `specialist`; Ley Tincture and Dragonsbane keep the one they name. The chapter's hours token becomes the potion's own.

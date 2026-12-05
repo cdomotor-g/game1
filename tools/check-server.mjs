@@ -102,6 +102,23 @@ try {
   check('a game kept on disk opens again where it was', reopened && fingerprint(G.replay(reopened.setup)) === fingerprint(server));
   check('and the join codes and tokens stayed on the server, never in what a page is sent', !('codes' in v.setup) && !('tokens' in v.setup) && !JSON.stringify(v).includes(code(0)));
   again.close();
+
+  /* Magic is refereed like any move (docs/js/arcana.js): a spell without its mana, or a potion with nothing to cure, is refused and not kept */
+  const mg = await call('POST', '/api/games', { seed: 5, heroes: true, seats: [
+    { name: 'Ada', people: 'elf', place, who: 'person', character: 'sylvae-of-the-duskmere' },
+    { name: 'Bo', people: 'human', place, who: 'person', character: 'elspeth-marrow' },
+  ] });
+  const mcode = (seat) => mg.codes.find((c) => c.seat === seat).code;
+  const mada = (await call('POST', `/api/games/${mg.id}/join`, { seat: 0, code: mcode(0) })).token;
+  const mbo = (await call('POST', `/api/games/${mg.id}/join`, { seat: 1, code: mcode(1) })).token;
+  const m0 = (await call('GET', `/api/games/${mg.id}`)).length;
+  r = await call('POST', `/api/games/${mg.id}/move`, { token: mada, a: { kind: 'hero', do: 'cast', spell: 'kindle' } });
+  check('a spell cast with no mana is refused by the server and not kept', r.ok === false && (await call('GET', `/api/games/${mg.id}`)).length === m0, JSON.stringify(r.lines));
+  r = await call('POST', `/api/games/${mg.id}/move`, { token: mbo, a: { kind: 'hero', do: 'quaff', id: 'potion-physic' } });
+  check('a potion with nobody to cure is refused, and stays in the kit', r.ok === false, JSON.stringify(r.lines));
+  r = await call('POST', `/api/games/${mg.id}/move`, { token: mbo, a: { kind: 'hero', do: 'answer', how: 'fight' } });
+  const mcopy = await catchUp('magic', mg.id);
+  check('a game with heroes and magic in it replays on a page as it stands on the server', fingerprint(mcopy) === fingerprint(s.games.get(mg.id).table) && JSON.stringify(mcopy.seats.map((x) => x.hero.manaBy)) === JSON.stringify(s.games.get(mg.id).table.seats.map((x) => x.hero.manaBy)));
 } finally {
   s.close();
   rmSync(dir, { recursive: true, force: true });

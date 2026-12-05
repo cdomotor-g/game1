@@ -10024,6 +10024,7 @@ window.GAME_DATA = {
           }
         ],
         "outputs": [],
+        "brews": "potion",
         "effect": "Make any potion from items.json, paying its listed ingredients on top of the water."
       },
       {
@@ -14697,6 +14698,11 @@ window.GAME_DATA = {
         "name": "Draught of Vigour",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "worker-die",
+          "steps": 2,
+          "rounds": 1
+        },
         "inputs": [
           {
             "commodity": "arcane-herb",
@@ -14719,6 +14725,10 @@ window.GAME_DATA = {
         "name": "Tireless Toil",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "worker-reroll",
+          "rounds": 1
+        },
         "inputs": [
           {
             "commodity": "arcane-herb",
@@ -14741,6 +14751,11 @@ window.GAME_DATA = {
         "name": "Brewmaster's Round",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "effort",
+          "flat": 1,
+          "rounds": 1
+        },
         "inputs": [
           {
             "commodity": "ale",
@@ -14763,6 +14778,10 @@ window.GAME_DATA = {
         "name": "Healing Draught",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "heal",
+          "health": 3
+        },
         "inputs": [
           {
             "commodity": "arcane-herb",
@@ -14786,6 +14805,11 @@ window.GAME_DATA = {
         "name": "Swiftfoot",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "pace",
+          "times": 2,
+          "rounds": 1
+        },
         "inputs": [
           {
             "commodity": "arcane-herb",
@@ -14808,6 +14832,10 @@ window.GAME_DATA = {
         "name": "Stonehide",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "battle-ignore",
+          "all": true
+        },
         "inputs": [
           {
             "commodity": "mana-crystal",
@@ -14830,6 +14858,11 @@ window.GAME_DATA = {
         "name": "Prospector's Clarity",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "sense",
+          "ring": 1,
+          "survey": true
+        },
         "inputs": [
           {
             "commodity": "mana-crystal",
@@ -14852,6 +14885,10 @@ window.GAME_DATA = {
         "name": "Merchant's Fortune",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "fortune",
+          "steps": 2
+        },
         "inputs": [
           {
             "commodity": "gold",
@@ -14874,6 +14911,10 @@ window.GAME_DATA = {
         "name": "Owl's Eye",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "light",
+          "rounds": 1
+        },
         "inputs": [
           {
             "commodity": "moon-blossom",
@@ -14896,6 +14937,9 @@ window.GAME_DATA = {
         "name": "Physic Tonic",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "cure"
+        },
         "inputs": [
           {
             "commodity": "frost-lichen",
@@ -14919,6 +14963,10 @@ window.GAME_DATA = {
         "name": "Emberguard Salve",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "battle-ward",
+          "element": "fire"
+        },
         "inputs": [
           {
             "commodity": "ember-root",
@@ -14941,6 +14989,12 @@ window.GAME_DATA = {
         "name": "Ley Tincture",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "hold-mana",
+          "n": 3,
+          "rounds": 1,
+          "damage": 1
+        },
         "inputs": [
           {
             "commodity": "mana-crystal",
@@ -14965,6 +15019,11 @@ window.GAME_DATA = {
         "name": "Innkeeper's Forbearance",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "calm",
+          "inn": 2,
+          "elsewhere": 1
+        },
         "inputs": [
           {
             "commodity": "mead",
@@ -14988,6 +15047,10 @@ window.GAME_DATA = {
         "name": "Long Ration",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "no-food",
+          "rounds": 2
+        },
         "inputs": [
           {
             "commodity": "honey",
@@ -15014,6 +15077,10 @@ window.GAME_DATA = {
         "name": "Dragonsbane Draught",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "battle-halve",
+          "from": 5
+        },
         "inputs": [
           {
             "commodity": "ember-root",
@@ -15042,6 +15109,9 @@ window.GAME_DATA = {
         "name": "Aeronaut's Nerve",
         "class": "potion",
         "madeAt": "alchemist",
+        "play": {
+          "does": "wind-reroll"
+        },
         "inputs": [
           {
             "commodity": "moon-blossom",
@@ -16478,6 +16548,10 @@ window.GAME_DATA = {
       "traded": "Characters in the same hex may pass mana freely between talismans. Mana in a talisman is stolen with the talisman.",
       "spent": "On spells, below. Spells state their element; mana of the wrong element does not cast them."
     },
+    "brewing": {
+      "specialistRounds": 1,
+      "$note": "A potion brewed by an alchemist specialist lasts this many rounds longer than its card says (Law 13, Potions). Only what is counted in rounds grows; a potion for one battle is for one battle."
+    },
     "spells": [
       {
         "id": "kindle",
@@ -16487,6 +16561,11 @@ window.GAME_DATA = {
         "cost": 1,
         "reach": "self",
         "effect": "Light: the caster's party counts as carrying a torch until dawn (nothing to spend), or light any fire without fuel - a furnace so lit runs one batch without paying its fuel.",
+        "play": {
+          "does": "light",
+          "until": "dawn",
+          "or": "fuel"
+        },
         "story": "Every carter learns it before they learn to load, and every carter still packs the tinderbox."
       },
       {
@@ -16497,6 +16576,10 @@ window.GAME_DATA = {
         "cost": 3,
         "reach": "one",
         "effect": "+2 combat dice to one unit or character for one battle.",
+        "play": {
+          "does": "battle-dice",
+          "n": 2
+        },
         "story": "Fine on an edge and ruinous on a temper. The smith will want the blade back afterwards."
       },
       {
@@ -16507,6 +16590,12 @@ window.GAME_DATA = {
         "cost": 2,
         "reach": "one",
         "effect": "Repair 2 damage on one building or vehicle, or restore 4 wear to one tool.",
+        "play": {
+          "does": "mend",
+          "building": 2,
+          "vehicle": 2,
+          "tool": 4
+        },
         "story": "Masons hold that it is not repair but persuasion. The wall stands either way."
       },
       {
@@ -16517,6 +16606,10 @@ window.GAME_DATA = {
         "cost": 4,
         "reach": "one",
         "effect": "One unit or character ignores 2 hits in one battle.",
+        "play": {
+          "does": "battle-ignore",
+          "n": 2
+        },
         "story": "It does not stop the blow. It stops the blow mattering."
       },
       {
@@ -16527,6 +16620,10 @@ window.GAME_DATA = {
         "cost": 2,
         "reach": "one",
         "effect": "Cure one illness marker, or restore 2 health to one character.",
+        "play": {
+          "does": "cure",
+          "health": 2
+        },
         "story": "The sisters at Fen's End teach it to anyone who will sit still long enough to learn."
       },
       {
@@ -16537,6 +16634,14 @@ window.GAME_DATA = {
         "cost": 4,
         "reach": "area",
         "effect": "Treat one monster, bandit or pirate discovery result as Nothing. Cast after the roll.",
+        "play": {
+          "does": "veil",
+          "results": [
+            "monster",
+            "bandits",
+            "pirates"
+          ]
+        },
         "story": "Nothing is hidden. The road simply stops being worth anybody's trouble."
       },
       {
@@ -16547,6 +16652,12 @@ window.GAME_DATA = {
         "cost": 2,
         "reach": "area",
         "effect": "+2 pace for one round, any mode. A ship gets +3.",
+        "play": {
+          "does": "pace",
+          "add": 2,
+          "ship": 3,
+          "rounds": 1
+        },
         "story": "Bargemen buy it by the mile and reckon it cheap at the price."
       },
       {
@@ -16557,6 +16668,9 @@ window.GAME_DATA = {
         "cost": 5,
         "reach": "far",
         "effect": "One party, vehicle or cargo you can see loses its next leg entirely.",
+        "play": {
+          "does": "lose-leg"
+        },
         "story": "Called down on the guilty and the unlucky alike, and the weather cannot tell them apart."
       },
       {
@@ -16567,6 +16681,13 @@ window.GAME_DATA = {
         "cost": 3,
         "reach": "area",
         "effect": "Burn one blockage clear: a route blocked by an event card reopens, or one tile of forest or marsh costs your party nothing to cross this leg. The tile is scorched - nothing may be foraged there for the rest of the game.",
+        "play": {
+          "does": "clear",
+          "terrains": [
+            "forest",
+            "marsh"
+          ]
+        },
         "story": "It opens the road once. Nothing grows back on it for as long as anyone is counting."
       },
       {
@@ -16577,6 +16698,10 @@ window.GAME_DATA = {
         "cost": 3,
         "reach": "area",
         "effect": "Look at the deposit token under your hex and under every hex adjacent to it, then put them back face down. You may tell the truth about them or not.",
+        "play": {
+          "does": "sense",
+          "ring": 1
+        },
         "story": "Lifting the turf is the easy half. Deciding what to say you saw is the rest of it."
       },
       {
@@ -16587,6 +16712,12 @@ window.GAME_DATA = {
         "cost": 3,
         "reach": "one",
         "effect": "One monster, party or figure in your hex or adjacent to it may not move next round. A vehicle instead marks 1 damage tearing itself free.",
+        "play": {
+          "does": "snare",
+          "ring": 1,
+          "rounds": 1,
+          "vehicle": 1
+        },
         "story": "Roads are stone and roots are patient. This only asks them to hurry."
       },
       {
@@ -16597,6 +16728,10 @@ window.GAME_DATA = {
         "cost": 2,
         "reach": "area",
         "effect": "Fill every empty barrel in one town with water, free, wherever it stands - and that town ignores Drought this round.",
+        "play": {
+          "does": "water",
+          "rounds": 1
+        },
         "story": "A village's whole day of fetching, done between one breath and the next."
       },
       {
@@ -16607,6 +16742,10 @@ window.GAME_DATA = {
         "cost": 2,
         "reach": "far",
         "effect": "Speak to any other character on the board, wherever they are. You may agree a trade, a price or an alliance at that distance, and either of you may hold to it or not, exactly as if you had met.",
+        "play": {
+          "does": "speak",
+          "rounds": 1
+        },
         "story": "The distance costs nothing. Keeping your word costs exactly what it always did."
       },
       {
@@ -16617,6 +16756,9 @@ window.GAME_DATA = {
         "cost": 4,
         "reach": "one",
         "effect": "One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full pace.",
+        "play": {
+          "does": "lift"
+        },
         "story": "Over, not across. What was badly roped on does not come over with it."
       }
     ],
@@ -16719,6 +16861,7 @@ window.GAME_DATA = {
           "summary": "On something out of reach, as far off as can be seen, or further."
         }
       ],
+      "$playNote": "Every spell's `play` is its effect again, for the tools: what it does (`does`, one of the verbs docs/js/arcana.js plays) and the numbers its effect prints. A spell's effect and its play say one thing twice on purpose, so neither can be changed and leave the other saying the old thing; validate-data fails a play it cannot read. Potions carry the same block in items.json.",
       "$reachesNote": "Every spell names one reach: what it falls on, read off its effect. It is not a rule - no number in play changes with it - and it is how the 3D world shows the spell (docs/js/magic.js): a self spell rises round the caster, one goes out to a point in front of them, an area spreads wide over the ground and a far one falls from the sky a long way off.",
       "notes": "The spell list is deliberately short and economic, like the potion list: hours, movement, safety, repair. When the list grows, it grows here - and it should probably become a deck."
     }
@@ -24155,7 +24298,12 @@ window.GAME_DATA = {
             "rise": 0.15,
             "swirl": 2.4,
             "flicker": 0.25,
-            "spread": 1.25
+            "spread": 1.25,
+            "screen": {
+              "paler": 0.3,
+              "brighter": 1.6,
+              "$note": "On screen only. Air's ink is soot (palette rules.arcaneSlip, the cards and the rules keep it), and a grey glow on grey ground read as smoke; this lifts its colour towards white by `paler` and its glow and light by `brighter` times. The printed mark does not move."
+            }
           },
           "mana": {
             "rise": 0.6,

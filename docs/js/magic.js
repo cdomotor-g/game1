@@ -219,7 +219,9 @@
       const spread = (isPotion ? M.potion.spread : R.spread) * L.radiusM;
       const g = new THREE.Group(); g.position.set(cx, cy, cz); group.add(g);
       const slip = M.slip, slipCol = lighter(inkHex(D, M.mana), 0.1);
-      const cols = plan.inks.map((h) => lighter(h, 0.28)), glows = plan.inks.map((h) => lighter(h, 0.4)), lamp = lighter(plan.inks[0], 0.2);
+      /* an element's `screen` block lifts a pale ink for the screen only (air: soot reads as smoke) - components.json world.magic.elements */
+      const scr = plan.elements.map((e) => (M.elements[e] && M.elements[e].screen) || { paler: 0, brighter: 1 }), bright = scr[0].brighter || 1;
+      const cols = plan.inks.map((h, k) => lighter(h, 0.28 + (scr[k] || scr[0]).paler)), glows = plan.inks.map((h, k) => lighter(h, 0.4 + (scr[k] || scr[0]).paler)), lamp = lighter(plan.inks[0], 0.2 + scr[0].paler);
 
       /* the ring on the ground, and its slip, a little off to one side */
       const ring = ringMesh(cols[0], 0.7), ringSlip = ringMesh(slipCol, 0.7 * slip.opacity);
@@ -258,7 +260,7 @@
       const bolt = R.fromSkyM && !isPotion ? boltSprite(glows[0]) : null;
       if (bolt) g.add(bolt);
 
-      const fx0 = { plan, g, ring, ringSlip, glow, glowSlip, motes, thread, light, bolt, age: 0, from: { x: from.x - cx, z: from.z - cz }, isPotion, skyM: R.fromSkyM || 0, spread };
+      const fx0 = { plan, g, ring, ringSlip, glow, glowSlip, motes, thread, light, bolt, age: 0, from: { x: from.x - cx, z: from.z - cz }, isPotion, skyM: R.fromSkyM || 0, spread, bright };
       live.push(fx0);
       return fx0;
     }
@@ -275,10 +277,10 @@
       const gs = L.glowM * (0.5 + swell) * (f.isPotion ? 0.6 : f.skyM ? 1.8 : 1);
       f.glow.scale.set(gs, gs, 1); f.glowSlip.scale.set(gs * 0.9, gs * 0.9, 1);
       f.glow.position.y = f.glowSlip.position.y = f.isPotion ? 1.0 : 0.9 + L.riseM * 0.12;
-      f.glow.material.opacity = 0.45 * swell; f.glowSlip.material.opacity = 0.35 * M.slip.opacity * swell;
+      f.glow.material.opacity = Math.min(0.9, 0.45 * swell * (f.bright || 1)); f.glowSlip.material.opacity = 0.35 * M.slip.opacity * swell;
       if (f.bolt) { const b = clamp(1 - k * 1.8, 0, 1); f.bolt.scale.set(0.5 + L.radiusM * 0.25, f.skyM, 1); f.bolt.material.opacity = 0.9 * b * (0.6 + 0.4 * Math.sin(f.age * 43)); }
       /* light */
-      if (f.light.userData.busy === f.g) { f.light.position.set(f.g.position.x, f.g.position.y + 1.2, f.g.position.z); f.light.intensity = L.light * swell; }
+      if (f.light.userData.busy === f.g) { f.light.position.set(f.g.position.x, f.g.position.y + 1.2, f.g.position.z); f.light.intensity = L.light * swell * (f.bright || 1); }
       if (f.thread) f.thread.material.opacity = 0.9 * (1 - k);
       /* motes */
       for (const m of f.motes) {

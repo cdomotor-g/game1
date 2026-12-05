@@ -442,6 +442,8 @@
   function affordableFuel(state, recipe) {
     const options = D.fuelOptions(recipe);
     if (!options.length) return { needed: false, option: null };
+    /* Kindle (docs/js/arcana.js): a fire lit by a spell runs one batch without paying its fuel. */
+    if (state.kindled === state.round) return { needed: false, option: null, kindled: true };
     const option = options.find((o) => o.inputs.every((i) => has(state, i.commodity, i.qty)));
     return { needed: true, option: option || null };
   }
@@ -553,7 +555,8 @@
       // it is not: it puts a crop marker on a field, which the engine does track.
       const producesSomething = recipe.outputs?.length || recipe.buildPointsPerHour ||
         recipe.rollTable || recipe.cropStage || recipe.maturationRounds || recipe.wood || recipe.weeds || recipe.catch || recipe.taming;
-      if (!producesSomething && recipe.effect) {
+      if (recipe.brews) blockers.push(`say which ${recipe.brews} to make ("brew <id>")`);
+      else if (!producesSomething && recipe.effect) {
         blockers.push('no automatic effect — resolve this one at the table');
       }
 
@@ -599,6 +602,7 @@
     if (!job.runnable) return fail(state, `${job.recipe.name}: ${job.blockers[0]}.`);
 
     const { recipe, variant, fuel, hours, bonus } = job;
+    if (state.kindled === state.round && D.fuelOptions(recipe).length) { state.kindled = null; log(state, 'good', `${recipe.name}: the kindled fire runs this batch with no fuel.`); }
 
     /* THE ONE PLACE A PIP GOES ON A DEPLETION GRID. A recipe's inputs and its
        fuel are CONSUMED - they are gone out of the game, not moved across a
@@ -1246,13 +1250,14 @@
     const kit = side.items || [];
     let gear = side.armour ?? 0;
     let extra = side.extraDie ? 1 : 0;
+    const more = side.extraDice || 0;   /* a spell's dice (Ember Lash) on top of whatever the kit brings */
     for (const id of kit) {
       const it = D.byId.item ? D.byId.item.get(id) : null;
       if (!it) continue;
       gear += (it.battle ?? 0) + (it.armour ?? 0);
       if (it.extraDie) extra = 1;
     }
-    return { gear, extra };
+    return { gear, extra: extra + more };
   }
 
   /**
@@ -1325,7 +1330,13 @@
         return fail(state, `The board has ${stock} ${D.name('commodity', commodityId)} left this round — that was the supply roll.`);
       }
     }
+    /* Merchant's Fortune (docs/js/arcana.js): the family's band stands its steps higher for this one sale, then the potion is spent. */
+    const c0 = D.byId.commodity.get(commodityId), luck = side === 'sell' && state.fortune && c0 && c0.category === state.fortune.family ? state.fortune : null;
+    const was = luck ? state.market.bands[commodityId] : null;
+    if (luck) state.market.bands[commodityId] = Math.min(R.market.priceBands.length - 1, (was ?? R.market.startingBandIndex) + luck.steps);
     const total = quote(state, commodityId, qty, side);
+    if (luck) { if (was === undefined) delete state.market.bands[commodityId]; else state.market.bands[commodityId] = was; }
+    if (luck && has(state, commodityId, qty)) { state.fortune = null; log(state, 'good', `Merchant's Fortune: the ${luck.family} band stands ${luck.steps} higher for this sale.`); }
 
     if (side === 'buy') {
       if (state.coin < total) return fail(state, `Not enough coin: ${total} needed.`);
@@ -1396,6 +1407,40 @@
     return true;
   }
 
+  /**
+   * Brew one potion (Law 13, Potions): the job that `brews` it (recipes.json
+   * brew-potion) for its building, tool, specialist and the water it costs, plus
+   * the ingredients the potion lists, for the potion's own hours. The potion goes
+   * into the town's items, and so does the fact that a specialist brewed it,
+   * which is what makes it last a round longer (arcana.json brewing).
+   */
+  function brew(state, itemId) {
+    const it = (D.raw.items.items || []).find((x) => x.id === itemId);
+    const job = it && D.recipes.find((r) => r.brews === it.class);
+    if (!job) return fail(state, `Nothing brews ${itemId}.`);
+    const site = job.site || {};
+    if (site.building && !ownedBuilding(state, site.building)) return fail(state, `There is no ${D.name('building', site.building)} standing in the town to brew ${it.name} at.`);
+    const who = it.specialist || job.specialist;
+    if (who && !hasSpecialist(state, who)) return fail(state, `${it.name} needs a ${D.name('profession', who)}.`);
+    const tool = job.tool ? findTool(state, job.tool) : null;
+    if (job.tool && !tool) return fail(state, `Brewing needs a ${D.name('tool', job.tool)}.`);
+    const cost = [...(job.inputs || []), ...(it.inputs || [])];
+    const missing = cost.filter((c) => !has(state, c.commodity, c.qty));
+    if (missing.length) return fail(state, `Short of ${missing.map((c) => `${c.qty} ${D.name('commodity', c.commodity)}`).join(', ')}.`);
+    const hours = it.effortHours || job.effortHours || 1;
+    if (hours > remainingEffort(state)) return fail(state, `Needs ${hours}h of effort.`);
+    for (const c of cost) { take(state, c.commodity, c.qty); spend(state, c.commodity, c.qty); }
+    state.effortSpent += hours;
+    if (tool) {
+      tool.wear = Math.min(tool.max, tool.wear + R.tools.wearPerJob * wearFactor(state));
+      if (tool.wear >= tool.max) { state.tools = state.tools.filter((x) => x.uid !== tool.uid); log(state, 'bad', `The ${D.name('tool', tool.id)} breaks.`); }
+    }
+    state.items = (state.items || []).concat(itemId);
+    if (hasSpecialist(state, job.specialist || who)) state.brewed = (state.brewed || []).concat(itemId);
+    log(state, 'good', `Brewed ${it.name} (${hours}h): it waits in the town until it is drunk.`);
+    return true;
+  }
+
   function trainSpecialist(state, profId) {
     const prof = D.byId.profession.get(profId);
     if (!ownedBuilding(state, 'guildhall')) return fail(state, 'Training needs a Guildhall.');
@@ -1462,9 +1507,15 @@
        roll: a porter is "gone for the whole journey" and rolls no effort until
        home (Trade and the market, Loading and routes). */
     const home = state.workers - (state.trader ? 1 : 0);
+    /* A potion for ONE worker (data/items.json play: worker-die, worker-reroll, docs/js/arcana.js)
+       is that worker's die and nobody else's: the first worker drank it. */
+    let oneStep = 0, reroll = false;
+    for (const m of state.modifiers) { if (m.roundsLeft > 0 && m.oneStep) oneStep += m.oneStep; if (m.roundsLeft > 0 && m.oneReroll) reroll = true; }
     for (let i = 0; i < home; i++) {
-      const roll = 1 + Math.floor(state.rng() * size);
-      state.dice.push({ value: Math.max(0, roll + flat), die, spent: false });
+      const own = i === 0 && oneStep ? stepDie(die, oneStep) : die, faces = i === 0 && oneStep ? dieSize(own) : size;
+      let roll = 1 + Math.floor(state.rng() * faces);
+      if (i === 0 && reroll) roll = Math.max(roll, 1 + Math.floor(state.rng() * faces));
+      state.dice.push({ value: Math.max(0, roll + flat), die: own, spent: false });
     }
     state.effort = state.dice.reduce((n, d) => n + d.value, 0);
     /* A card that halves the town's effort (Strike) halves the total, the odd hour lost. */
@@ -1913,7 +1964,7 @@
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,
     pen, letGo, pastureRoom, livestockHeld,
-    trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist,
+    trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,

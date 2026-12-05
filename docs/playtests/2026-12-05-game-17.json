@@ -1,0 +1,1507 @@
+{
+ "version": 1,
+ "commit": "a7e2524",
+ "setup": {
+  "seed": 26,
+  "mode": "simultaneous",
+  "heroes": true,
+  "seats": [
+   {
+    "peopleId": "elf",
+    "name": "Ada",
+    "place": "vale",
+    "character": "sylvae-of-the-duskmere"
+   },
+   {
+    "peopleId": "dwarf",
+    "name": "Bo",
+    "place": "harbour",
+    "character": "corin-vale"
+   }
+  ],
+  "grant": [
+   {
+    "seat": 0,
+    "buildings": [
+     "market",
+     "guildhall",
+     "alchemist"
+    ],
+    "coin": 600
+   }
+  ]
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "train",
+    "id": "alchemist"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "alembic",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "buy-tool",
+    "id": "knife",
+    "size": "small"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-herbs"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": 101,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": 101,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-herbs"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "grain",
+    "qty": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "grain",
+    "qty": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "grain",
+    "qty": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "sell",
+    "id": "grain",
+    "qty": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 104,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 104,
+    "hours": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-herbs"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "hunt-game"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "hunt-game"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 106,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 106,
+    "hours": 1
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "gather-deadwood"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": 103,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "harvest-herbs"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "hunt-game"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "hunt-game"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "work",
+    "site": 103,
+    "hours": 1
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 4,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 108,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": 5,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 6,
+    "pick": 1
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 7,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 108,
+    "hours": 1
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": 8,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 9,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "fell-timber"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "found",
+    "id": "farm"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 110,
+    "hours": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": 10,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": 11,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "take",
+    "id": "potion-healing"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "quaff",
+    "id": "potion-healing"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 14,
+    "pick": 1
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 15,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "choose",
+    "id": 16,
+    "pick": 2
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 110,
+    "hours": 3
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 110,
+    "hours": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "choose",
+    "id": 21,
+    "pick": 1
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "found",
+    "id": "hut"
+   },
+   "failed": true
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "brew",
+    "id": "potion-healing"
+   },
+   "failed": true
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "cast",
+    "spell": "fair-wind"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "work",
+    "site": 110,
+    "hours": 2
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "job",
+    "id": "forage"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 1,
+   "text": "PLAYTEST SCENARIO: Ada's town is given a market, a guildhall and an alchemist and 600 so a potion can be brewed at all; Sylvae of the Duskmere, an elf herbalist with room for 3 mana, walks the Vale-Saltmarsh road for the whole game, and Bo is a computer player throughout. Magic: docs/js/arcana.js."
+  },
+  {
+   "round": 1,
+   "text": "The Vale's market seats neither arcane herb nor berries, so the first Healing Draught waits for a knife, Harvest Herbs in the forest and forage; it is brewed in round 11."
+  },
+  {
+   "round": 17,
+   "text": "Healing Draught taken from the town into a kit slot and drunk on the road: health 3 to 6. Brewed by the town's specialist, as every brewed potion is (R-151)."
+  },
+  {
+   "round": 21,
+   "text": "The first and only monster slain: a Dust Devil, for 2 air mana. Twenty rounds of walking to win the first mana of the game (R-150)."
+  },
+  {
+   "round": 23,
+   "text": "Fair Wind cast on the road, 2 air: the one spell of the game."
+  },
+  {
+   "round": 24,
+   "text": "Eleven more games on seeds 17 to 28 played the same way and not kept: two monsters slain in all, one spell cast in all (R-150, P-84)."
+  }
+ ],
+ "digest": "8ea83de541c6"
+}

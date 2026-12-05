@@ -113,6 +113,12 @@ jobs:
       - name: Check the heroes
         run: node tools/check-heroes.mjs
 
+      # Magic played (docs/js/arcana.js, Law 13): mana held by element, every
+      # spell cast and every potion brewed and drunk on a real table, and the
+      # ones the twin cannot play yet refusing and writing their gap down.
+      - name: Check magic
+        run: node tools/check-arcana.mjs
+
       # A hero's ship (docs/js/voyage.js, ADVENTURE.md step 5): bought where a
       # harbour stands, a course set by day and sailed each night on the Atlas's
       # own rule, storms and pirates at sea, a far port's market, a wreck.

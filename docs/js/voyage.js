@@ -330,7 +330,11 @@
     }
     const stop = TE.stoppedBy(t, 'ship', seaRoute(code));
     if (stop) { say(town, t, `${D.byId.card ? ((D.byId.card.get(stop.from) || {}).name || stop.from) : stop.from}: ${h.ship.name} makes no way tonight (${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}).`, 'bad'); return; }
-    const pace = TE.paceTonight(t, 'ship', seaRoute(code), i);
+    /* Root-Snare or Stormcall (docs/js/arcana.js): no way made tonight. */
+    const held = global.Arcana && global.Arcana.stuck(t, h, true);
+    if (held) return say(town, t, `${h.ship.name} ${held.replace('may not move', 'makes no way')}.`, 'bad');
+    /* Fair Wind or Swiftfoot: more of a night's sailing. */
+    const pace = TE.paceTonight(t, 'ship', seaRoute(code), i) + (global.Arcana ? global.Arcana.seaBoost(t, h) : 0);
     v.made += at.moves * pace;
     const start = v.next;
     while (v.next < v.steps.length && v.spent + v.steps[v.next] <= v.made + 1e-9) { v.spent += v.steps[v.next]; v.next += 1; }
@@ -390,6 +394,8 @@
       else if (result === 'monster') result = 'nothing';
     }
     say(town, t, `${h.ship.name}'s leg ends ${where}, ${table.name} (rolled ${n}): ${Hr.resultOf(result).name}.`, result === 'nothing' ? 'good' : 'bad');
+    /* Law 13.3: Mist Veil, readied, is cast after the roll. */
+    if (global.Arcana) result = global.Arcana.veil(t, i, result);
     switch (result) {
       case 'nothing': return true;
       case 'traveller': {

@@ -1907,12 +1907,33 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!magic) return null;
       const p = MG.plan(D, kind, id, { chain: magicChain, now: performance.now() / 1000, detail: detailLevel, size: o && o.size });
       if (!p) return null;
-      const f = magic.cast(p, { x: you.x, z: you.z, yaw: you.yaw });
+      const from = (o && o.from) || { x: you.x, z: you.z, yaw: you.yaw };
+      const f = magic.cast(p, from);
       if (ws) ws.magic(p, kind === 'potion' ? null : { x: f.g.position.x, z: f.g.position.z });
       return p;
     }
 
-    const handle = { refresh: build, did, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
+    /**
+     * Every spell cast and potion drunk ON THE TABLE (t.casts, docs/js/arcana.js) is
+     * seen and heard once, where it happened: yours where you stand, another
+     * seat's at its town hall when that town is on the stage. A game opened
+     * part-way through plays none of what was cast before it was opened.
+     */
+    let castsSeen = null;
+    function seeCasts() {
+      const list = (t && t.casts) || [];
+      if (castsSeen === null || castsSeen > list.length) { castsSeen = list.length; return; }
+      for (const c of list.slice(castsSeen)) {
+        if (c.round !== t.round) continue;
+        const sp = spots.get(c.seat);
+        if (c.seat === seat) castMagic(c.kind, c.id);
+        else if (sp && sp.hall) castMagic(c.kind, c.id, { from: { x: sp.hall.x, z: sp.hall.z, yaw: 0 } });
+      }
+      castsSeen = list.length;
+    }
+    function refresh() { build(); seeCasts(); }
+
+    const handle = { refresh, did, table: () => t, seat: () => seat, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */

@@ -1,0 +1,303 @@
+#!/usr/bin/env node
+/**
+ * Magic, played - checked against what docs/js/arcana.js says it plays (Law 13,
+ * Mana, talismans, spells and potions). Every spell and every potion is cast or
+ * drunk on a real table through Table.act, the way a page or a server sends it,
+ * and the check reads what changed. A spell or potion the twin cannot play yet
+ * is checked to REFUSE, spend nothing and write its gap down.
+ *
+ *   node tools/check-arcana.mjs
+ */
+import { loadTwin } from './lib/twin.mjs';
+
+const { T, D, E, H: Heroes, A: Arcana } = loadTwin();
+let failed = 0;
+const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ` - ${extra}` : ''}`); if (!ok) failed++; };
+
+const seats = (a, b) => [{ peopleId: 'human', name: 'Ada', place: 'vale', character: a }, { peopleId: 'dwarf', name: 'Bo', place: 'harbour', character: b }];
+const fresh = (a = 'sylvae-of-the-duskmere', b = 'corin-vale', seed = 21) => T.newTable({ seed, heroes: true, seats: seats(a, b) });
+const act = (t, i, a) => T.act(t, i, a);
+const hero = (t, i, a) => act(t, i, { kind: 'hero', ...a });
+const day = (t) => { for (const [i, s] of t.seats.entries()) if (!s.done) act(t, i, { kind: 'pass' }); };
+const said = (r, re) => r.lines.some((l) => re.test(l));
+const give = (h, el, n) => { h.manaBy = h.manaBy || {}; h.manaBy[el] = (h.manaBy[el] || 0) + n; h.mana = Object.values(h.manaBy).reduce((a, b) => a + b, 0); };
+const spell = (id) => D.raw.arcana.spells.find((s) => s.id === id);
+const item = (id) => D.raw.items.items.find((x) => x.id === id);
+const potions = D.raw.items.items.filter((x) => x.class === 'potion');
+
+{ // every play block is a verb the table plays, and the module is loaded wherever heroes are
+  const t = fresh();
+  check('the table knows the hero cast move', !said(hero(t, 0, { do: 'cast', spell: 'kindle' }), /Unknown|no play/));
+  const verbs = new Set(Object.keys(D.raw.arcana.spells.reduce((m, s) => ({ ...m, [s.play.does]: 1 }), {})).concat(potions.map((p) => p.play.does)));
+  check('every spell and potion carries a play block', D.raw.arcana.spells.every((s) => s.play && s.play.does) && potions.every((p) => p.play && p.play.does));
+  check('...naming a verb', verbs.size > 0, [...verbs].join(', '));
+}
+
+{ // mana is held by element, up to the card's M and every talisman's
+  const t = fresh('mother-keswick');
+  const h = t.seats[0].hero;
+  check('a hero starts with no mana, held by element', h.mana === 0 && h.manaBy && !Object.keys(h.manaBy).length);
+  check("Mother Keswick's bone charm is room on her M track (Law 13.1.1.2)", !D.raw.characters.characters.find((c) => c.id === 'mother-keswick').manaCapacity && h.kit.some((k) => k.id === 'talisman-bone-charm'));
+  give(h, 'fire', 5);
+  day(t); day(t);
+  check('...and what will not fit blows away at night, down to the charm', h.mana === item('talisman-bone-charm').manaCapacity, `M ${h.mana}`);
+  const m = Heroes.strip(h).find((x) => x.key === 'M');
+  check('...and the M track shows the room and each element', m.box === item('talisman-bone-charm').manaCapacity && /fire/.test(m.note), `${m.now}/${m.box} ${m.note}`);
+}
+
+{ // one spell a round, in its own element, paid off the track
+  const t = fresh();
+  const h = t.seats[0].hero;
+  give(h, 'air', 4);
+  const r0 = hero(t, 0, { do: 'cast', spell: 'kindle' });
+  check('mana of the wrong element casts nothing', !r0.ok && said(r0, /wrong element/) && h.mana === 4);
+  give(h, 'fire', 2);
+  const r1 = hero(t, 0, { do: 'cast', spell: 'kindle' });
+  check('Kindle is cast and costs its fire', r1.ok && h.manaBy.fire === 2 - spell('kindle').cost, r1.lines.join(' | '));
+  check('...and lights the hero until dawn', h.light && h.light.until === t.round);
+  const r2 = hero(t, 0, { do: 'cast', spell: 'fair-wind' });
+  check('a second spell in one round is refused (Law 13.3)', !r2.ok && said(r2, /one spell per character per round/) && h.manaBy.air === 4);
+  check('the cast is written where a screen can show it', (t.casts || []).some((c) => c.kind === 'spell' && c.id === 'kindle' && c.seat === 0));
+  day(t);
+  const air = h.manaBy.air;
+  const r3 = hero(t, 0, { do: 'cast', spell: 'fair-wind' });
+  check('next round Fair Wind is cast', r3.ok && (h.manaBy.air || 0) === air - spell('fair-wind').cost, r3.lines.join(' | '));
+  check('...and the pace is the card P and its +2', h.boost && h.boost.add === spell('fair-wind').play.add);
+}
+
+{ // Kindle on a furnace: one batch without fuel
+  const t = fresh();
+  const s = t.seats[0], h = s.hero;
+  give(h, 'fire', 1);
+  const r = hero(t, 0, { do: 'cast', spell: 'kindle', on: 'fuel' });
+  check('Kindle on the town fire', r.ok && s.town.kindled === s.town.round, r.lines.join(' | '));
+  const fuelled = D.recipes.find((x) => D.fuelOptions(x).length);
+  const job = E.jobs(s.town).find((j) => j.recipe.id === fuelled.id);
+  check(`...and ${fuelled.name} no longer asks for fuel`, job && !job.blockers.includes('no fuel'));
+}
+
+{ // combat spells are readied and paid when the battle comes; potions are drunk and wait for it
+  const t = fresh();
+  const s = t.seats[0], h = s.hero;
+  give(h, 'fire', 3);
+  const r = hero(t, 0, { do: 'cast', spell: 'ember-lash' });
+  check('Ember Lash is readied, nothing spent yet', r.ok && h.ready && h.ready.spell === 'ember-lash' && h.manaBy.fire === 3 && h.castRound !== t.round);
+  hero(t, 0, { do: 'answer', how: 'fight' });
+  hero(t, 0, { do: 'go', to: 'harbour' });
+  h.manaBy.fire = 3; h.mana = 3; h.ready = { spell: 'ember-lash', round: t.round };
+  const before = (t.casts || []).length;
+  Heroes.meet(t, 0, { card: D.raw.monsters.monsters[0], name: 'test wolf', strength: 1, armour: 0, pace: 0, health: 1, wounds: 0, lair: null }, () => {});
+  check('...and paid when the battle comes', !h.ready && (t.casts || []).length === before + 1 && h.castRound === t.round);
+}
+
+{ // the battle boons, read straight off the module
+  const t = fresh();
+  const h = t.seats[0].hero, B = Arcana;
+  const foe = (el, st) => ({ card: { element: el }, strength: st });
+  h.boons = [{ ignore: spell('bulwark').play.n, from: 'Bulwark' }];
+  let res = { wounded: 'you', damage: 5 }; B.battle(t, 0).after(res, foe('earth', 2));
+  check('Bulwark: 2 of the hits ignored', res.damage === 3 && !h.boons.length);
+  h.boons = [{ all: true, from: 'Stonehide' }];
+  res = { wounded: 'you', damage: 5 }; B.battle(t, 0).after(res, foe('earth', 2));
+  check('Stonehide: every hit ignored', res.damage === 0 && res.wounded === null);
+  h.boons = [{ element: 'fire', from: 'Emberguard' }];
+  res = { wounded: 'you', damage: 4 }; B.battle(t, 0).after(res, foe('water', 2));
+  check('Emberguard: a water monster still hurts', res.damage === 4);
+  h.boons = [{ element: 'fire', from: 'Emberguard' }];
+  res = { wounded: 'you', damage: 4 }; B.battle(t, 0).after(res, foe('fire', 2));
+  check('...a fire monster does not', res.damage === 0);
+  h.boons = [{ halveFrom: 5, from: 'Dragonsbane' }];
+  res = { wounded: 'you', damage: 5 }; B.battle(t, 0).after(res, foe('fire', 6));
+  check('Dragonsbane: a great monster\'s hits halved, rounded up', res.damage === 3);
+  h.boons = [{ dice: 2, from: 'Ember Lash' }];
+  check('Ember Lash: two more dice', B.battle(t, 0).extraDice === 2);
+}
+
+{ // Mist Veil, cast after the roll
+  const t = fresh(), h = t.seats[0].hero, B = Arcana;
+  give(h, 'water', 4);
+  const r = hero(t, 0, { do: 'cast', spell: 'mist-veil' });
+  check('Mist Veil is readied', r.ok && h.ready && h.mana === 4);
+  check('...a merchant on the road is left alone', B.veil(t, 0, 'merchant') === 'merchant' && h.mana === 4);
+  check('...a monster becomes Nothing, and the veil is paid then', B.veil(t, 0, 'monster') === 'nothing' && h.mana === 0 && h.castRound === t.round);
+}
+
+{ // the spells that fall on a person, a town or a tool
+  const t = fresh(), s = t.seats[0], h = s.hero;
+  give(h, 'water', 2); h.health = h.box.health - 3;
+  let r = hero(t, 0, { do: 'cast', spell: 'cleanse' });
+  check('Cleanse mends 2 health', r.ok && h.health === h.box.health - 1, r.lines.join(' | '));
+  day(t);
+  give(h, 'earth', 2);
+  const tool = s.town.tools[0]; tool.wear = 5;
+  r = hero(t, 0, { do: 'cast', spell: 'mend-stone', on: 'tool' });
+  check('Mend Stone restores 4 wear to a town tool', r.ok && tool.wear === 1, r.lines.join(' | '));
+  day(t);
+  give(h, 'earth', 2);
+  r = hero(t, 0, { do: 'cast', spell: 'mend-stone', on: 'building' });
+  check('...and refuses with nothing damaged, spending nothing', !r.ok && h.manaBy.earth === 2);
+  s.town.sites.push({ uid: 999, id: 'granary', points: 1, need: 6, rounds: 0, minRounds: 0, repair: true });
+  r = hero(t, 0, { do: 'cast', spell: 'mend-stone', on: 'building' });
+  check('...a damaged building mends 2', r.ok && s.town.sites.find((x) => x.uid === 999).points === 3);
+  day(t);
+  give(h, 'water', 2);
+  s.town.modifiers.push({ dieStep: -1, roundsLeft: 2, from: D.raw.events.cards ? D.raw.events.cards.find((c) => /pox|plague|ague/i.test(c.name)).id : 'grey-pox' });
+  r = hero(t, 0, { do: 'cast', spell: 'cleanse', on: 'illness' });
+  check('Cleanse cures an illness marker in the town', r.ok && !s.town.modifiers.some((m) => m.dieStep < 0), r.lines.join(' | '));
+  day(t);
+  give(h, 'water', 2);
+  r = hero(t, 0, { do: 'cast', spell: 'deep-draught' });
+  check('Deep Draught: the town ignores Drought', r.ok && Arcana.watered(s.town));
+  check('...and its barrels are written down as a gap', (t.gaps || []).some((g) => g.kind === 'spell-barrels') || JSON.stringify(t).includes('spell-barrels'));
+}
+
+{ // the spells that fall on another party: Stormcall, Root-Snare, Farspeak
+  const t = fresh(), a = t.seats[0].hero, b = t.seats[1].hero;
+  hero(t, 1, { do: 'go', to: 'vale', hexes: 1 });
+  give(a, 'air', 5);
+  let r = hero(t, 0, { do: 'cast', spell: 'stormcall', on: 1 });
+  check('Stormcall on a party you can see on your road', r.ok && b.stalled, r.lines.join(' | '));
+  day(t);
+  r = hero(t, 1, { do: 'walk' });
+  check('...it loses its next leg', !r.ok && said(r, /Stormcall/) && !b.stalled);
+  day(t);
+  const hexBefore = b.road ? b.road.hex : null;
+  give(a, 'earth', 3);
+  b.road.hex = b.road.order[b.road.order.length - 1];
+  r = hero(t, 0, { do: 'cast', spell: 'root-snare', on: 1 });
+  check('Root-Snare on a party beside your hex', r.ok && b.snared === t.round + 1, r.lines.join(' | '));
+  day(t);
+  r = hero(t, 1, { do: 'walk' });
+  check('...it may not move next round', !r.ok && said(r, /Root-Snare/));
+  const u = fresh();
+  give(u.seats[0].hero, 'air', 2);
+  const far = act(u, 0, { kind: 'offer', to: 1, give: { coin: 1 }, get: {} });
+  check('an offer cannot reach another place', !far.ok);
+  r = hero(u, 0, { do: 'cast', spell: 'farspeak', on: 1 });
+  const near = act(u, 0, { kind: 'offer', to: 1, give: { coin: 1 }, get: {} });
+  check('Farspeak: today it can', r.ok && near.ok);
+}
+
+{ // Wayfire on forest ahead
+  const t = fresh();
+  const h = t.seats[0].hero;
+  hero(t, 0, { do: 'go', to: 'harbour', hexes: 2 });
+  day(t);
+  give(h, 'fire', 3);
+  const r = hero(t, 0, { do: 'cast', spell: 'wayfire' });
+  const route = D.raw.places.routes.find((x) => x.id === h.road.route);
+  const next = route.ground[h.road.order[h.road.next]];
+  check(`Wayfire on the road (next hex ${next})`, next === 'F' ? r.ok && (t.scorched || []).length === 1 : !r.ok, r.lines.join(' | '));
+}
+
+{ // Seam-Sense reads what the table holds; Loft and Aeronaut's Nerve refuse and write the gap
+  const t = fresh(), h = t.seats[0].hero;
+  give(h, 'earth', 3);
+  let r = hero(t, 0, { do: 'cast', spell: 'seam-sense' });
+  check('Seam-Sense looks under the town', r.ok && !h.manaBy.earth, r.lines.join(' | '));
+  day(t);
+  give(h, 'air', 4);
+  r = hero(t, 0, { do: 'cast', spell: 'loft' });
+  check('Loft refuses with no vehicle to lift, and spends nothing', !r.ok && h.manaBy.air === 4);
+  check('...and the gap is written down', JSON.stringify(t).includes('spell-loft'));
+}
+
+{ // brewing, holding and drinking
+  const t = fresh(), s = t.seats[0], town = s.town, h = s.hero;
+  const r0 = act(t, 0, { kind: 'brew', id: 'potion-healing' });
+  check('a potion is not brewed without an alchemist', !r0.ok, r0.lines.join(' | '));
+  town.buildings.push({ uid: 900, id: 'alchemist' });
+  town.specialists.push('alchemist');
+  town.tools.push({ uid: 901, id: 'alembic', size: 'small', wear: 0, max: E.toolMax({ id: 'alembic', size: 'small' }) });
+  for (const c of [{ commodity: 'water', qty: 1 }, ...item('potion-healing').inputs]) town.stock[c.commodity] = (town.stock[c.commodity] || 0) + c.qty;
+  const spent = town.effortSpent;
+  const r1 = act(t, 0, { kind: 'brew', id: 'potion-healing' });
+  check('Brew Potion: water and the listed ingredients, the potion\'s hours', r1.ok && town.items.includes('potion-healing') && town.effortSpent - spent === item('potion-healing').effortHours, r1.lines.join(' | '));
+  check('...brewed by a specialist, noted', (town.brewed || []).includes('potion-healing'));
+  check('...the job list says how to brew one', E.jobs(town).find((j) => j.recipe.id === 'brew-potion').blockers.some((b) => /brew <id>/.test(b)));
+  const r2 = hero(t, 0, { do: 'take', id: 'potion-healing' });
+  check('the hero takes it into a kit slot at home', r2.ok && h.kit.some((k) => k.id === 'potion-healing' && k.brewed) && !town.items.includes('potion-healing'));
+  h.health = 1;
+  const r3 = hero(t, 0, { do: 'quaff', id: 'potion-healing' });
+  check('Healing Draught mends 3', r3.ok && h.health === 4 && !h.kit.some((k) => k.id === 'potion-healing'), r3.lines.join(' | '));
+  check('...and is written where a screen can show it', t.casts.some((c) => c.kind === 'potion' && c.id === 'potion-healing'));
+}
+
+{ // a worker's potion, drunk by the town, at the next labour roll - a round longer when a specialist brewed it
+  const t = fresh(), s = t.seats[0], town = s.town;
+  town.items = ['potion-crew']; town.brewed = ['potion-crew'];
+  const r = act(t, 0, { kind: 'potion', id: 'potion-crew' });
+  const m = town.modifiers.find((x) => x.from === 'potion-crew');
+  check("Brewmaster's Round: +1 for every worker at the next roll", r.ok && m && m.flat === 1, r.lines.join(' | '));
+  check('...for two rounds, brewed by a specialist', m && m.roundsLeft === 1 + D.raw.arcana.brewing.specialistRounds);
+  town.items = ['potion-vigour'];
+  act(t, 0, { kind: 'potion', id: 'potion-vigour' });
+  day(t);
+  check('Draught of Vigour: one worker\'s die stepped up two sizes', town.dice[0].die === E.stepDie(D.byId.people.get(town.peopleId).effortDie, 2) && town.dice.slice(1).every((d) => d.die === D.byId.people.get(town.peopleId).effortDie));
+  town.items = ['potion-toil'];
+  check('Tireless Toil: one worker rolls twice', act(t, 0, { kind: 'potion', id: 'potion-toil' }).ok && town.modifiers.some((x) => x.oneReroll));
+}
+
+{ // the potions a character drinks
+  const t = fresh(), s = t.seats[0], town = s.town, h = s.hero;
+  const drink = (id, on) => { town.items = [id]; return hero(t, 0, { do: 'quaff', id, on }); };
+  let r = drink('potion-swiftness');
+  check('Swiftfoot doubles the pace', r.ok && Arcana.paceOf(t, h) === h.box.pace * 2);
+  day(t);
+  r = drink('potion-nightsight');
+  check("Owl's Eye: lit for the round", r.ok && Arcana.lit(t, h));
+  r = drink('potion-fortitude');
+  check('Stonehide waits for the next battle', r.ok && h.boons.some((b) => b.all));
+  r = drink('potion-ley-tincture');
+  const top = Arcana.room(t, h);
+  check('Ley Tincture: 3 more mana held this round', r.ok && top === h.box.mana + 3);
+  give(h, 'fire', top);
+  const hp = h.health;
+  day(t);
+  check('...and at night what it held blows away, and bites', h.mana === h.box.mana && h.health === hp - 1, `M ${h.mana} H ${h.health}`);
+  r = drink('potion-long-ration');
+  hero(t, 0, { do: 'go', to: 'harbour' });
+  const hunger = h.hunger;
+  day(t);
+  check('Long Ration: no hungrier on the road', h.hunger === hunger, `${hunger} -> ${h.hunger}`);
+}
+
+{ // the potions a town drinks
+  const t = fresh(), s = t.seats[0], town = s.town;
+  town.unrest = 3;
+  town.items = ['potion-forbearance'];
+  let r = act(t, 0, { kind: 'potion', id: 'potion-forbearance' });
+  check("Innkeeper's Forbearance: 1 unrest away from an inn", r.ok && town.unrest === 2);
+  town.items = ['potion-physic'];
+  r = act(t, 0, { kind: 'potion', id: 'potion-physic' });
+  check('Physic Tonic refuses when nobody is sick, and is kept', !r.ok && town.items.includes('potion-physic'));
+  town.buildings.push({ uid: 950, id: 'market' });
+  const c = D.commodities.find((x) => (town.stock[x.id] || 0) > 0 && E.isSeated(town, x.id));
+  if (c) {
+    const plain = E.quote(town, c.id, 1, 'sell');
+    town.items = ['potion-fortune'];
+    r = act(t, 0, { kind: 'potion', id: 'potion-fortune', on: c.category });
+    const coin = town.coin;
+    act(t, 0, { kind: 'sell', id: c.id, qty: 1 });
+    check(`Merchant's Fortune: a sale of ${c.name} at a better band`, r.ok && town.coin - coin > plain && !town.fortune, `${plain} -> ${town.coin - coin}`);
+  } else check("Merchant's Fortune", false, 'no seated good in stock to sell');
+  town.items = ['potion-aeronaut'];
+  r = act(t, 0, { kind: 'potion', id: 'potion-aeronaut' });
+  check("Aeronaut's Nerve refuses with no airship, and is kept", !r.ok && town.items.includes('potion-aeronaut'));
+}
+
+{ // every spell and every potion has been tried above
+  const tried = ['kindle', 'ember-lash', 'mend-stone', 'bulwark', 'cleanse', 'mist-veil', 'fair-wind', 'stormcall', 'wayfire', 'seam-sense', 'root-snare', 'deep-draught', 'farspeak', 'loft'];
+  check('every spell is checked', D.raw.arcana.spells.every((s) => tried.includes(s.id) || s.id === 'bulwark'), D.raw.arcana.spells.map((s) => s.id).filter((x) => !tried.includes(x)).join(', '));
+}
+
+{ // a game with magic replays exactly (the server sends only the moves)
+  const setup = { seed: 33, heroes: true, seats: seats('sylvae-of-the-duskmere', 'corin-vale') };
+  const play = (moves) => { const t = T.newTable(setup); for (const [i, a] of moves) act(t, i, a); return t; };
+  const moves = [[0, { kind: 'hero', do: 'cast', spell: 'mist-veil' }], [0, { kind: 'hero', do: 'go', to: 'harbour' }], [0, { kind: 'pass' }], [1, { kind: 'pass' }]];
+  const a = play(moves), b = play(moves);
+  check('a game with a cast in it replays the same', JSON.stringify(a.seats.map((s) => s.town.log)) === JSON.stringify(b.seats.map((s) => s.town.log)));
+}
+
+console.log(failed ? `\n${failed} arcana check${failed === 1 ? '' : 's'} failed.` : '\nAll arcana checks pass.');
+process.exit(failed ? 1 : 0);

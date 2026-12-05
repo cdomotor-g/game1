@@ -536,7 +536,8 @@
   const say = (t, k, kind, text) => t.seats[k].town.log.push({ round: t.round, kind, text });
   const d = (t, faces) => 1 + Math.floor(t.rng() * faces);
   const chanceOf = (s) => { const m = /d(\d+)\s*(\d+)(\+)?/.exec(s || ''); return m ? { die: +m[1], at: +m[2], up: !!m[3] } : null; };
-  const freshWater = (town) => town.terrain.includes('marsh') || town.waters.some((w) => w === 'river' || w === 'lake');
+  /* Deep Draught (docs/js/arcana.js) stands in for fresh water while it holds. */
+  const freshWater = (town) => town.terrain.includes('marsh') || town.waters.some((w) => w === 'river' || w === 'lake') || !!(global.Arcana && global.Arcana.watered(town));
   const soldiersOf = (town) => (town.soldiers || []).reduce((n, x) => n + x.n, 0);
   const strengthOf = (town) => soldiersOf(town) * (((D.byId.people.get(town.peopleId) || {}).strength || {}).base || 0);
   const mentions = (card, word) => (card.mitigations || []).some((m) => m.toLowerCase().includes(word));

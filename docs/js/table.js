@@ -603,6 +603,8 @@
 
    *   buy-tool {id, size} / craft-tool {id, size}
    *   train {id}          train a specialist
+   *   brew {id}           brew a potion at an alchemist (Law 13, Potions; Engine.brew)
+   *   potion {id, on}     the town drinks a potion it holds (docs/js/arcana.js); a hero's are "hero quaff"
    *   offer {to, give, get}  propose a deal to another seat (give/get: {commodity: qty, coin: n})
    *   accept {offer} / decline {offer}
    *   withdraw {offer}    take back an offer you made that nobody has answered
@@ -662,6 +664,8 @@
       case 'lay': ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); break;
       case 'buy-tool': ok = E.buyTool(town, action.id, action.size); break;
       case 'craft-tool': ok = E.craftTool(town, action.id, action.size); break;
+      case 'brew': ok = E.brew(town, action.id); break;
+      case 'potion': ok = global.Arcana ? global.Arcana.quaff(t, i, action, (seat, kind, text) => gap(t, seat, kind, text), 'town') : bad(town, t.round, 'No potions at this table.'); break;
       case 'train': ok = E.trainSpecialist(town, action.id); break;
       case 'offer': ok = makeOffer(t, i, action); break;
       case 'accept': ok = settleOffer(t, i, Number(action.offer), true); break;
@@ -703,7 +707,8 @@
    * whom), and it is the one line that will have to learn it.
    */
   function canReach(t, i, j) {
-    return t.seats[i].place === t.seats[j].place;
+    /* Farspeak (docs/js/arcana.js): two seats it joins reach each other today, wherever they stand. */
+    return t.seats[i].place === t.seats[j].place || !!(global.Arcana && global.Arcana.speaking(t, i, j));
   }
 
   /**

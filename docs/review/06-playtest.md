@@ -909,3 +909,75 @@ Step 5 needed every rule a ship sails by. Reading them one against another, and 
 **Severity** wrong (the twin) · **Where** Law 10.3.3, *Events*; Law 9.5A.1.1A, *Port cards* · **Status** Corrected · on the 3D page, 2026-12-05
 
 **In play.** A table plays one board: the dragon a card leaves standing lairs "on a mountain hex that a road crosses" (Law 10.3.3), and every printed settlement on that board keeps a market. The twin's table took every place in its list of places, whatever board it stood on. While the list was the Vale and its harbour that was the same thing. Once every harbour on the Mediterranean board was given a near neighbour and a road (P-51, layer 1), a game at Thermo would have rolled a market in Seville every round and could have put a dragon on the road out of Beirut, where no seat could ever go to kill it. **Corrected:** a table now holds the places its seats start at and every place a road joins to them, however many roads away, and a card picks its road among those alone. Nothing in Book I changes. A game played at the Vale holds the Vale and Saltmarsh Harbour, as every playtest before Thermo did. A game saved yesterday, when the table also held Thermo and Nafpaktos, rolls its markets in a different order if it is replayed.
+
+## Magic, played
+
+The twin had no magic until now: a hero's mana was one number with no element, nobody could cast, and a potion was a card a merchant sold that did nothing. Spells and potions are moves now (`docs/js/arcana.js`), and game 17 (`docs/playtests/2026-12-05-game-17.json`) was played to see the system work: Sylvae of the Duskmere, an elf herbalist, walked the road from the Vale to Saltmarsh Harbour and back for twenty-four rounds, with an alchemist, a guildhall and a market given to her town at the start so a potion could be brewed at all. Eleven more games on other seeds were played the same way and not kept. These are what they found.
+
+### R-147 · Stormcall falls on what "you can see", and nothing says how far that is
+
+**Severity** unclear · **Where** Law 13.3.2, *Spells* (Stormcall); Annex II, *Spells* · **Status** Proposed
+
+**As printed.** Stormcall: "One party, vehicle or cargo you can see loses its next leg entirely." No rule says what a character can see. A hex is a valley on a Region board and a fourteen-hundred-kilometre square on the Atlas.
+
+**In play.** The twin reads it as the same road, a road out of the place you stand in, or a ship within one hex at sea. Any other reading is as good, and a table will argue it every time the spell is cast.
+
+**Fix.** P-82.
+
+### R-148 · A potion for the Labour Roll, and a ward against a card, come too late in the round to be used
+
+**Severity** unclear · **Where** Law 4.3, 4.4, 4.5, *The round*; Law 13.6.1, *Potions*; Law 13.3.2 (Deep Draught) · **Status** Proposed
+
+**As printed.** A potion is "usually spent during the Labour Roll" (Annex II, *Items*, potions). Draught of Vigour steps a worker's die up "for one round"; Brewmaster's Round is "+1 flat effort to every worker in one town this round"; Deep Draught makes a town ignore Drought "this round". But the round is Events, then the Labour Roll, then Actions (Law 4.3 to 4.5), and nothing lets anybody act before the Actions phase.
+
+**In play.** By the time a player may drink or cast, this round's card has been turned and this round's dice rolled. The twin plays every such potion and spell as taken the night before: drunk in the Actions phase, it counts at the next morning's Labour Roll, and Deep Draught's ward holds into the next morning's cards. A table that reads "this round" literally can never use them.
+
+**Fix.** P-83.
+
+### R-149 · Loft and Aeronaut's Nerve fall on vehicles the game does not move yet
+
+**Severity** nit (the twin) · **Where** Law 13.3.2 (Loft); Annex II, *Items* (Aeronaut's Nerve) · **Status** Open
+
+**In play.** Loft lifts a wagon, a sled or an airship over an impassable hex; Aeronaut's Nerve re-rolls an airship's wind roll. The twin's only vehicle is a ship on the Atlas, whose course already keeps to the water, and it plays no wind roll. Both are refused with that reason, nothing is spent, and the gap is written down. They wait for the vehicles (ADVENTURE.md), not for a rule.
+
+### R-150 · Mana is almost never won, so the magic chapter is almost never played
+
+**Severity** wrong · **Where** Law 13.1.1.1, *Mana* (Gained); Law 12, *Monsters and battle* · **Status** Proposed
+
+**As printed.** Mana comes from a slain monster, the lesser of its Y and the purple die, and from "some quests and hoards". There is no other way to get any.
+
+**In play.** Across twelve games of twenty-four rounds, a starting elf with room for {{peoples.peoples[id=elf].manaStorage.innate}} mana met a monster in about one game in two, lost most of those fights, and slew two monsters in all. She won mana twice and cast one spell, a Fair Wind in round 23. Fourteen spells, sixteen potions' worth of ingredients and six talismans hang off a resource a player sees once a game, if at all. A hero strong enough to win fights reliably is a late-game hero, and by then the round count has run out.
+
+**Fix.** P-84.
+
+### R-151 · Every brewed potion is brewed by a specialist, so "one round longer" is every potion's rule
+
+**Severity** unclear · **Where** Law 13.6.1, *Potions*; `recipes.json` Brew Potion · **Status** Proposed
+
+**As printed.** "A potion is brewed at an alchemist by an alchemist specialist with an alembic", and "a potion brewed by an alchemist specialist lasts one round longer than its card says". The Brew Potion job needs the specialist, so there is no other kind of brewed potion; only one bought from a merchant is ever without the extra round.
+
+**In play.** The twin plays it as printed: every brewed potion counted in rounds lasts one more (`arcana.json brewing`), and one bought on the road does not. Either the first sentence should not need the specialist, or the second sentence is a rule about merchants' stock dressed as a rule about alchemists.
+
+**Fix.** P-85.
+
+### R-152 · Brew Potion's hours: the job says one figure, the potions another
+
+**Severity** unclear · **Where** Law 13.6.1, *Potions*; Annex II, *Items* · **Status** Proposed
+
+**As printed.** The chapter says Brew Potion "is a job of {{recipes.recipes[id=brew-potion].effortHours}} hours", and every potion prints its own hours, from {{items.items[id=potion-vigour].effortHours}} for a Draught of Vigour to {{items.items[id=potion-dragonsbane].effortHours}} for Dragonsbane.
+
+**In play.** The twin uses the potion's own hours, because otherwise a Dragonsbane Draught costs the same afternoon as a Draught of Vigour. P-85 says so in the chapter.
+
+### R-153 · The twin did not count a talisman on the M track
+
+**Severity** wrong (the twin) · **Where** Law 13.1.1.2, *Mana* (Held) · **Status** Corrected · in the twin, 2026-12-05
+
+**In play.** "Your M track may climb to the M on your card plus the M of every talisman in your slots." The twin set the top of the track from the card alone, so Mother Keswick, who starts with a bone charm, could hold nothing, and mana she won blew away at once. The top of the track is now the card and every talisman in a kit slot (and is still no higher than the board, R-23), mana won is all held for the round, and what will not fit blows away that night, the largest share first.
+
+### R-154 · Bulwark ignores "2 hits"; a battle has no hits, only a difference
+
+**Severity** nit · **Where** Law 13.3.2 (Bulwark); Law 12, *The battle roll*; Annex II, *Spells* · **Status** Open
+
+**As printed.** The chapter's table says Bulwark ignores "2 of the difference"; the card says "2 hits". A battle roll is one subtraction and the loser loses the difference in health; there is no count of hits. Stonehide ("ignores all hits") and Dragonsbane ("halves its hits") share the word.
+
+**In play.** The twin reads a hit as one point of the difference, which is the chapter's reading. The cards should say "health" or "of the difference".
