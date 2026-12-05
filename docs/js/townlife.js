@@ -292,16 +292,36 @@
     const i = m.skeleton.bones.findIndex((b) => b.name === name);
     return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(m.skeleton.boneInverses[i]).invert());
   };
-  function findMouth(pos, hy, M) {
+  function findMouth(pos, index, hy, M) {
+    /* M.spanM is how far either side the lips reach */
     const C = [];
-    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); if (Math.abs(x) < M.find.bandM && y > hy && y < hy + M.find.heightM && z > 0) C.push([x, y, z]); }
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); if (Math.abs(x) < M.find.bandM && y > hy && y < hy + M.find.heightM && z > 0) C.push([x, y, z, i]); }
     if (!C.length) return null;
     const nose = C.reduce((p, q) => (q[2] > p[2] ? q : p));
     const below = C.filter((q) => q[1] < nose[1] - M.find.belowNoseM);
-    const inner = below.filter((q) => { let f = -Infinity; for (const r of below) if (Math.abs(r[1] - q[1]) < M.find.bandM / 2) f = Math.max(f, r[2]); return q[2] < f - M.find.behindM; });
+    const frontAt = (y) => { let f = -Infinity; for (const r of below) if (Math.abs(r[1] - y) < M.find.bandM / 2) f = Math.max(f, r[2]); return f; };
+    const inner = below.filter((q) => q[2] < frontAt(q[1]) - M.find.behindM);
     if (!inner.length) return null;
-    const y = inner.reduce((s, q) => s + q[1], 0) / inner.length;
-    return { y, front: (x, y0, y1) => { let f = -Infinity; for (let i = 0; i < pos.count; i++) { const py = pos.getY(i); if (py >= y0 && py <= y1 && Math.abs(Math.abs(pos.getX(i)) - x) < 0.004) f = Math.max(f, pos.getZ(i)); } return f; } };
+    const rough = inner.reduce((s, q) => s + q[1], 0) / inner.length;
+    /* where the lips meet the model has two points in one place, one on each lip: that is the line */
+    const near = [];
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); if (Math.abs(x) < M.spanM && Math.abs(y - rough) < M.find.bandM && z > 0) near.push([x, y, z, i]); }
+    const key = (q) => `${q[0].toFixed(5)},${q[1].toFixed(5)},${q[2].toFixed(5)}`, seen = new Map();
+    for (const q of near) seen.set(key(q), (seen.get(key(q)) || 0) + 1);
+    const pairs = near.filter((q) => seen.get(key(q)) > 1), mid = pairs.filter((q) => Math.abs(q[0]) < M.find.bandM && q[2] > frontAt(q[1]) - M.find.behindM / 2);
+    const y = mid.length ? mid.reduce((s, q) => s + q[1], 0) / mid.length : rough;
+    /* which lip a point on that line is on: the lip its triangles hang from */
+    const side = new Map();
+    if (index) {
+      const sum = new Map(), want = new Set(pairs.map((q) => q[3]));
+      const add = (a, b) => { if (!want.has(a)) return; const e = sum.get(a) || [0, 0]; e[0] += pos.getY(b); e[1]++; sum.set(a, e); };
+      for (let t = 0; t < index.count; t += 3) {
+        const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2);
+        add(a, b); add(a, c); add(b, a); add(b, c); add(c, a); add(c, b);
+      }
+      for (const [i, [s0, n]] of sum) side.set(i, s0 / n < pos.getY(i) ? 'lower' : 'upper');
+    }
+    return { y, side, front: (x, y0, y1) => { let f = -Infinity; for (let i = 0; i < pos.count; i++) { const py = pos.getY(i); if (py >= y0 && py <= y1 && Math.abs(Math.abs(pos.getX(i)) - x) < 0.004) f = Math.max(f, pos.getZ(i)); } return f; } };
   }
   function reshape(THREE, root, id, f, Hd) {
     const F = Hd.features, hn = F.headBone || 'Head';
@@ -335,7 +355,7 @@
           }
         }
         if (tusks && !mouth) {
-          const T = F.tusks, M = T.mouth, Th = T.teeth, found = findMouth(pos, hy, M);
+          const T = F.tusks, M = T.mouth, Th = T.teeth, found = findMouth(pos, geo.index, hy, M);
           if (found) {
             /* everything is measured on the face as it was, before the lips move */
             const lipFront = (x) => found.front(Math.abs(x), found.y - M.lipM, found.y);
@@ -351,15 +371,16 @@
             const upperFront = (x) => found.front(Math.abs(x), found.y, found.y + M.lipM);
             for (let i = 0; i < pos.count; i++) {
               const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ax = Math.abs(x), dx = Math.abs(ax - T.rootXM);
-              if (y <= found.y && y > found.y - M.lipM && ax < M.spanM && z > lipFront(x) - M.depthM) {
+              const onLine = found.side.get(i), lower = onLine ? onLine === 'lower' : y < found.y;
+              if (lower && y > found.y - M.lipM && ax < M.spanM && z > lipFront(x) - M.depthM) {
                 /* the lower lip drops - most in the middle - and, where a tusk comes up past it,
                    is pressed further down and pushed out by it */
-                const t = 1 - (found.y - y) / M.lipM, u = 1 - (x / M.spanM) ** 2;
+                const t = Math.min(1, 1 - (found.y - y) / M.lipM), u = 1 - (x / M.spanM) ** 2;
                 const w = dx < M.pushRadiusM ? (1 - dx / M.pushRadiusM) ** 2 : 0;
                 pos.setXYZ(i, x, y - (M.openM * u + M.tuskDropM * w) * t, z + M.pushM * w * t);
-              } else if (y > found.y && y < found.y + M.lipM && dx < M.upperRadiusM && z > upperFront(x) - M.depthM) {
+              } else if (!lower && y < found.y + M.lipM && dx < M.upperRadiusM && z > upperFront(x) - M.depthM) {
                 /* the upper lip gives way where the tusk passes in front of it */
-                const t = 1 - (y - found.y) / M.lipM;
+                const t = Math.min(1, 1 - (y - found.y) / M.lipM);
                 pos.setZ(i, z - M.upperDentM * (1 - (dx / M.upperRadiusM) ** 2) * (0.4 + 0.6 * t));
               }
             }
