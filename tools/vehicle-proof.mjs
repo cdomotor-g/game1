@@ -36,7 +36,7 @@ if (!chromium) { console.log('vehicle-proof: no Playwright here, so nothing was 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
 const OUT = join(DOCS, 'world', 'proofs', 'vehicles');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.gltf': 'model/gltf+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.gltf': 'model/gltf+json', '.glb': 'model/gltf-binary' };
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   let file = join(DOCS, path);
@@ -87,6 +87,36 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   }
 }
 
+{ // 1b. the sculpted horse: in the shafts and under you, as in the pasture; ?sculpt=off keeps the built one
+  const sculpted = async (q) => {
+    await page.goto(`${root}/world/vehicles.html?panel=0&${q}`);
+    await page.waitForFunction(() => window.Showroom, null, { timeout: 30000 });
+    await page.waitForFunction(() => { const t = window.Showroom.thing(), v = t.userData.vehicle; const list = v ? v.team.map((a) => a.userData.animal) : [t.userData.ride.A]; return list.length && list.every((A) => A.hero); }, null, { timeout: 20000 }).catch(() => null);
+    await page.waitForTimeout(1200);
+    return page.evaluate(() => { const t = window.Showroom.thing(), v = t.userData.vehicle; const list = v ? v.team.map((a) => a.userData.animal) : [t.userData.ride.A]; return { n: list.length, hero: list.filter((A) => A.hero).length, ids: list.map((A) => (A.hero ? A.hero.id : 'built')) }; });
+  };
+  const looks = await page.evaluate(() => Object.entries(GameData.raw.components.townLife.traffic.looks).filter(([, s]) => s.shape === 'wagon').map(([id]) => id));
+  const modes = await page.evaluate(() => GameData.raw.transport.modes.map((m) => ({ look: m.look, qty: m.upgrade && m.upgrade.commodity === 'horse' ? m.upgrade.qty : 0 })));
+  let k = 40;
+  for (const look of looks) {
+    const qty = Math.max(1, ...modes.filter((m) => m.look === look).map((m) => m.qty));
+    const st = await sculpted(`look=${look}&team=${qty}&speed=2`);
+    check(`${look}: every horse in its team wears the sculpted body, as in the pasture`, st.n === qty && st.hero === st.n, JSON.stringify(st));
+    await shot(`${k++}-sculpted-${look}-${qty}`);
+  }
+  for (const g of ['walk', 'canter']) {
+    const st = await sculpted(`ride=${g}&view=side`);
+    check(`the horse ridden at a ${g} wears the sculpted body`, st.n === 1 && st.hero === 1, JSON.stringify(st));
+    await shot(`${k++}-sculpted-ride-${g}`);
+  }
+  await page.goto(`${root}/world/vehicles.html?panel=0&sculpt=off&look=${looks[looks.length - 1]}&team=2&speed=2`);
+  await page.waitForFunction(() => window.Showroom, null, { timeout: 30000 });
+  await page.waitForTimeout(2500);
+  const off = await page.evaluate(() => window.Showroom.thing().userData.vehicle.team.map((a) => !!a.userData.animal.hero));
+  check('?sculpt=off keeps the built horses', off.length > 0 && off.every((x) => !x), JSON.stringify(off));
+  await shot(`${k++}-sculpt-off`);
+}
+
 { // 3. the 3D world: a train and a caravan out on the road
   await page.goto(`${root}/world/index.html?seed=7&beside=0&far=1`);
   await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current, null, { timeout: 30000 });
@@ -105,6 +135,21 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   const train = st.list.find((x) => x.look === 'train'), cara = st.list.find((x) => x.look === 'caravan');
   check('a train on the road in view is drawn, on rails laid beside the road', !!train && st.rails > 4, `${st.rails} lengths of rail`);
   check('a caravan is drawn with the one horse its town keeps, not the pair its upgrade could hitch', !!cara && cara.team === 1 && st.want === 1, JSON.stringify(cara));
+  /* between days it creeps: half the day's hours spent puts it half a leg on, and it rolls there at a walking pace */
+  const creep = await page.evaluate(async () => {
+    const v = window.World.current, t = window.WorldPage.table(), me = t.seats[window.WorldPage.me()].town;
+    const car = () => { const b = v.vehicles().find((x) => x.look === 'caravan'); return b ? b.group.position.z : null; };
+    const z0 = car(), spent = me.effortSpent;
+    me.effortSpent = Math.round(me.effort / 2); v.refresh();
+    await new Promise((r) => setTimeout(r, 400));
+    const z1 = car();
+    /* the software-drawn page's clock runs slow, so wait for it to stop rather than for a time */
+    let z2 = z1;
+    for (let k = 0; k < 90; k++) { await new Promise((r) => setTimeout(r, 1000)); const z = car(); if (Math.abs(z - z2) < 0.01) break; z2 = z; }
+    me.effortSpent = spent; v.refresh();
+    return { z0, z1, z2, reach: GameData.raw.components.townLife.traffic.creep };
+  });
+  check('between days a caravan creeps along the road as the hours are spent, at a walking pace', creep.z0 !== null && Math.abs(creep.z2 - creep.z0) > 1 && Math.abs(creep.z1 - creep.z0) < Math.abs(creep.z2 - creep.z0), JSON.stringify(creep));
   for (const [k, look] of [[0, 'train'], [1, 'caravan']]) {
     await page.evaluate(([i]) => { const v = window.World.current, b = v.vehicles()[i]; if (!b) return; const p = new THREE.Vector3(); b.group.getWorldPosition(p); v.you.x = p.x + 12; v.you.z = p.z + 9; v.you.yaw = Math.atan2(p.x - v.you.x, p.z - 5 - v.you.z); v.you.pitch = -0.1; }, [k]);
     await page.waitForTimeout(900);

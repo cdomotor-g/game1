@@ -1284,12 +1284,23 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       actors.add(g);
       return g;
     }
+    /**
+     * How much of today has gone, 0 at dawn and 1 at dusk, for the traffic to creep by:
+     * your own town's hours spent over its hours (the day you see is the day you spend),
+     * and the whole day once dusk has fallen. Looks only; the table moves a trader a leg a night.
+     */
+    let dayPhase = 'day';
+    function dayShare() {
+      if (dayPhase !== 'day') return 1;
+      const tw = me() && me().town;
+      return tw && tw.effort > 0 ? Math.max(0, Math.min(1, tw.effortSpent / tw.effort)) : 0;
+    }
     function placeTraffic() {
       if (!TRF) return;
       const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
       const railX = -(w.road.width / 2 + w.road.width * 0.9);
       const water = () => (spots.has(seat) ? waterNear(spots.get(seat).c, 0.4, 2.4) : waterNear(centreOf(null), 0.4, 2.4));
-      for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null)) {
+      for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
         const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
           : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
@@ -1301,7 +1312,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, sig: `${label}|${team}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming });
+        want.set(`${i}`, { i, label, sig: `${label}|${team}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming, creep: x.where === 'road' });
         if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
@@ -1330,7 +1341,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           f = { group: g, label: x.label, sig: x.sig, look: x.escort ? null : x.look, fast: true, boat: x.boat, rail: x.rail, vehicle: veh && veh.userData.vehicle ? veh : null, still: !!x.still };
           traders.set(k, f);
         }
-        f.back = x.back;
+        f.back = x.back; f.creep = !!x.creep;
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
       }
       /* a railway beside the road, for as long as a train is on it in view (docs/js/vehicleform.js track) */
@@ -1438,7 +1449,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (heroFig) movers.push(heroFig);
       for (const f of movers) {
         if (!f.to) continue;
-        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
+        const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), CR = D.raw.components.townLife.traffic.creep;
+        /* a trader on the road creeps the hours' share of its leg at its own pace (townLife.traffic.creep); a fresh view or a long jump catches up fast */
+        const st = f.creep && CR && d < CR.jumpOverM ? CR.paceMps * dt : w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
         p.y = f.boat ? Math.max(H(p.x, p.z), ground ? ground.seaY : -0.6) : H(p.x, p.z);
         /* a vehicle rolls, walks its team, turns its propellers and smokes at the pace it is going (docs/js/vehicleform.js) */
@@ -1593,7 +1606,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (rideWhy() || !global.Wildlife) return false;
         const st = (D.raw.husbandry.stock || []).find((x) => x.id === RD().needs);
         if (!st) return false;
-        const g = new THREE.Group(), horse = global.Wildlife.form(THREE, { id: st.id, form: st.form }, false, D.raw.components.animalModel, false);
+        /* the town's horse in its sculpted body when the file is in, else built and changed into it when the file comes (?sculpt=off: built) */
+        const kind = { id: st.id, form: st.form, hero: st.hero || null };
+        const wearIt = (h) => {
+          if (!ride.on || !ride.horse || ride.A.hero) return;
+          h.position.copy(ride.horse.position); ride.g.remove(ride.horse); ride.g.add(h);
+          ride.horse = h; ride.A = h.userData.animal;
+        };
+        const g = new THREE.Group(), horse = global.Wildlife.wear ? global.Wildlife.wear(THREE, kind, { male: true, roll: (seat * 0.37) % 1, onArrive: wearIt }) : global.Wildlife.form(THREE, kind, false, D.raw.components.animalModel, false);
         const A = horse.userData.animal, r = RD();
         /* the saddle stands over the group's origin, which is where you are */
         horse.position.z = -A.L * r.seatAheadOfLength;
@@ -1647,6 +1667,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ride.g.position.set(you.x, H(you.x, you.z), you.z);
       ride.g.rotation.y = you.yaw;
       if (ride.rider) ride.rider.visible = aloft.k > 0.35;
+      if (A.hero) {
+        /* a sculpted horse plays its own clip for the gait (world.ride gaits[].clip), one cycle a stride; you still rise and fall in the saddle */
+        global.Wildlife.poseHero(A, { speed: Math.abs(ride.speed), want: gt ? gt.clip : null }, false, dt, D.raw.components.animalModel);
+        if (gt) { ride.phase += (Math.abs(ride.speed) * dt) / Math.max(0.3, G.strideM * A.L * (1 + (gt.speed - 0.5) * 0.4)); ride.bob = Math.abs(Math.sin(ride.phase * Math.PI * 2)) * gt.bobM; }
+        else ride.bob *= 0.9;
+        return;
+      }
       if (gt) {
         ride.phase += (Math.abs(ride.speed) * dt) / Math.max(0.3, G.strideM * A.L * (1 + (gt.speed - 0.5) * 0.4));
         const sw = Math.sin(ride.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * gt.swing;
@@ -1769,7 +1796,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       };
     }
     let placeKey = null, sceneKey = null, seasonKey = null, preview = null;
-    function sky(phase) { dome.sky(phase); if (ws) ws.phase(phase, heardScene); }
+    function sky(phase) { dome.sky(phase); if (ws) ws.phase(phase, heardScene); if (phase !== dayPhase) { dayPhase = phase; if (!inside) placeTraffic(); } }
     /** The reader's weather, or `card:<scene>` to look at an event card's weather until they pick again. */
     function setWeather(v) {
       if (String(v).startsWith('card:')) { preview = v.slice(5); return; }

@@ -30,8 +30,11 @@
    * [{ seat, mode, look, spec, escort, where: 'road' | 'stall' | 'far', d, coming, to, legsLeft }].
    * d is how far down the road from this place's signpost, 0 at the sign and 1
    * where the haze takes it; `coming` says it is heading towards this place.
+   * `dayShare` (0 at dawn, 1 at dusk) is how much of today has gone: a trader is
+   * that share of the way through today's leg, so it creeps along the road as the
+   * hours go and stands at dusk exactly where tomorrow's dawn puts it.
    */
-  function onRoad(D, t, at, routeId) {
+  function onRoad(D, t, at, routeId, dayShare) {
     const out = [];
     t.seats.forEach((s, seat) => {
       const tr = s.town && s.town.trader;
@@ -43,7 +46,8 @@
         return;
       }
       if (tr.route !== routeId) return;
-      const total = Math.max(1, (tr.plan || []).length), done = total - tr.legsLeft, away = tr.to !== home;
+      const total = Math.max(1, (tr.plan || []).length), today = tr.legsLeft > 0 ? Math.max(0, Math.min(1, dayShare || 0)) : 0;
+      const done = Math.min(total, total - tr.legsLeft + today), away = tr.to !== home;
       const fromHome = away ? done / total : 1 - done / total;
       if (at === home) out.push({ ...base, where: 'road', d: fromHome, coming: !away });
       else if (at === tr.to || at === tr.from) out.push({ ...base, where: 'road', d: 1 - fromHome, coming: away });

@@ -48,6 +48,7 @@
 <script src="../js/data.js"></script>
 <script src="../js/surfaces.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="vendor/gltf-loader.js"></script>
 <script src="../js/bodyform.js"></script>
 <script src="../js/wildlife.js"></script>
 <script src="../js/townlife.js"></script>
@@ -128,7 +129,10 @@
     }
     if (cur.ride) {
       const st = raw.husbandry.stock.find((x) => x.id === C.world.ride.needs);
-      const g = new THREE.Group(), horse = Wildlife.form(THREE, { id: st.id, form: st.form }, false, C.animalModel, false);
+      /* the town's horse in its sculpted body (built until the file is in; ?sculpt=off keeps it built) */
+      const g = new THREE.Group();
+      const wearIt = (h) => { const R = g.userData.ride; if (!R || R.A.hero || thing !== g) return; h.position.copy(R.horse.position); g.remove(R.horse); g.add(h); R.horse = h; R.A = h.userData.animal; };
+      const horse = Wildlife.wear(THREE, { id: st.id, form: st.form, hero: st.hero || null }, { male: true, onArrive: wearIt });
       horse.position.z = -horse.userData.animal.L * C.world.ride.seatAheadOfLength; g.add(horse);
       const rider = TownLife.person(THREE, { people: raw.peoples.peoples[0].id, role: 'worker', seed: 2 });
       VehicleForm.rider(THREE, rider); rider.position.y = horse.userData.animal.Hh * C.world.ride.seatOfHeight - rider.userData.person.legH * 0.88; g.add(rider);
@@ -175,8 +179,11 @@
       if (thing.userData.ride) {
         const R = thing.userData.ride, G = C.animalModel.gait, gt = cur.ride, A = R.A;
         R.phase += (s * dt) / Math.max(0.3, G.strideM * A.L * (1 + (gt.speed - 0.5) * 0.4));
+        if (A.hero) Wildlife.poseHero(A, { speed: s, want: gt.clip }, false, dt, C.animalModel);
+        else {
         const sw = Math.sin(R.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * gt.swing * (s > 0.05 ? 1 : 0);
         A.legs.forEach((l, i) => { l.rotation.x = gt.id === 'canter' ? (i < 2 ? sw : Math.sin(R.phase * Math.PI * 2 - 1.2) * (G.swingDeg * Math.PI / 180) * gt.swing * (s > 0.05 ? 1 : 0)) : (i === 0 || i === 3 ? 1 : -1) * sw; });
+        }
         thing.position.y = s > 0.05 ? Math.abs(Math.sin(R.phase * Math.PI * 2)) * gt.bobM : 0;
       }
       if (thing.userData.all) {

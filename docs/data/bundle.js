@@ -22944,7 +22944,7 @@ window.GAME_DATA = {
       "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
     },
     "vehicleModel": {
-      "$comment": "How a way of carrying is BUILT for the 3D world, by docs/js/vehicleform.js: a wagon from a bed, sides, spoked wheels and shafts or a pole; a caravan's wagons under a canvas tilt on bows; a sled on curled runners behind a team of dogs; a train as an engine (boiler, smokebox, chimney, dome, cab, driving wheels joined by a coupling rod), a tender and its wagons, on a track of two rails over sleepers; an airship as a long envelope ringed with seams, four tail fins, a gondola hung on rigging and two propellers. Which look a mode has is data/transport.json `look`, and its size and paint are townLife.traffic.looks; what is here is the kit every look shares. Every figure is a real size in metres or a fraction of one; nothing names one vehicle. The animals in a TEAM are the game's own (docs/js/wildlife.js form): a horse is the horse a town keeps (data/husbandry.json stock), so the one in the shafts is the one in the pasture, and a sled's dogs are the town's dog (data/husbandry.json stock dog), though a sled always has its six. How many pull is never typed on a look: see townLife.traffic.$note. Looks only: nothing here is a rule.",
+      "$comment": "How a way of carrying is BUILT for the 3D world, by docs/js/vehicleform.js: a wagon from a bed, sides, spoked wheels and shafts or a pole; a caravan's wagons under a canvas tilt on bows; a sled on curled runners behind a team of dogs; a train as an engine (boiler, smokebox, chimney, dome, cab, driving wheels joined by a coupling rod), a tender and its wagons, on a track of two rails over sleepers; an airship as a long envelope ringed with seams, four tail fins, a gondola hung on rigging and two propellers. Which look a mode has is data/transport.json `look`, and its size and paint are townLife.traffic.looks; what is here is the kit every look shares. Every figure is a real size in metres or a fraction of one; nothing names one vehicle. The animals in a TEAM are the game's own (docs/js/wildlife.js form): a horse is the horse a town keeps (data/husbandry.json stock), so the one in the shafts is the one in the pasture, and a sled's dogs are the town's dog (data/husbandry.json stock dog), though a sled always has its six. How many pull is never typed on a look: see townLife.traffic.$note. A horse wears its SCULPTED body in the shafts when its stock names one (husbandry.json stock `hero`, animalModel.heroes), the same body as in the pasture, and so does a sled's dog: the harness is laid off the built body first and the sculpted one put on in its place when the file is in, a horse's collar on its own neck bone - `sculptCollar.bone`, `along` that bone, `radius` and `band` thick, all in the horse's shoulder height. ?sculpt=off keeps the built animal. Looks only: nothing here is a rule.",
       "wood": "#8A6A44",
       "darkWood": "#5A4430",
       "iron": "#3A3632",
@@ -22976,7 +22976,13 @@ window.GAME_DATA = {
           "gapM": 0.45,
           "pairM": 0.92,
           "collar": "#4A3426",
-          "leadM": 0.75
+          "leadM": 0.75,
+          "sculptCollar": {
+            "bone": "Neck1",
+            "along": 0.14,
+            "radius": 0.14,
+            "band": 0.045
+          }
         },
         "dog": {
           "stock": "dog",
@@ -23505,6 +23511,11 @@ window.GAME_DATA = {
             "awashM": 0.25
           }
         },
+        "creep": {
+          "paceMps": 1.4,
+          "jumpOverM": 45,
+          "$note": "Between days a trader on the road creeps: it is today's share of the way through today's leg, the share being your own town's hours spent over its hours (all of it once dusk falls), so it stands at dusk exactly where the next dawn puts it. It rolls there at paceMps, a team's walking pace; a step longer than jumpOverM (a fresh view, a day passed while you were away) is made at the figures' fast pace. Looks only: the table moves a trader a whole leg a night."
+        },
         "escortGapM": 1.6,
         "otherSideM": 0.75,
         "moorRing": 1.15,
@@ -23631,7 +23642,8 @@ window.GAME_DATA = {
             "speed": 0.5,
             "beats": 4,
             "swing": 0.7,
-            "bobM": 0.03
+            "bobM": 0.03,
+            "clip": "walk"
           },
           {
             "id": "trot",
@@ -23639,7 +23651,8 @@ window.GAME_DATA = {
             "speed": 1.15,
             "beats": 2,
             "swing": 1,
-            "bobM": 0.07
+            "bobM": 0.07,
+            "clip": "walk"
           },
           {
             "id": "canter",
@@ -23647,7 +23660,8 @@ window.GAME_DATA = {
             "speed": 1.9,
             "beats": 3,
             "swing": 1.25,
-            "bobM": 0.1
+            "bobM": 0.1,
+            "clip": "run"
           }
         ],
         "canterAfterS": 1.4,
@@ -23657,7 +23671,7 @@ window.GAME_DATA = {
         "seatOfHeight": 1,
         "eyeAboveSeatM": 0.92,
         "seatAheadOfLength": -0.02,
-        "$note": "Riding a horse in the 3D world (docs/js/world.js). You may get up only when your town keeps one (`needs`, a livestock good in its stock) and you are out of doors; going through a door gets you down. Holding forward trots and, held canterAfterS seconds, canters; Shift keeps to a walk; back walks the horse backwards at backSpeed; left and right turn it (turnRate radians a second) - a horse does not step sideways. Each gait's speed is a multiple of walkSpeed; it is reached over rampS seconds. You sit seatOfHeight of the horse's height up, seatAheadOfLength of its length ahead of its middle, with your eyes eyeAboveSeatM over the saddle, and the camera rises and falls bobM in its gait. The horse is the one your town keeps (data/husbandry.json stock horse form). Looks and feel only: riding is not a move and changes nothing on the table."
+        "$note": "Riding a horse in the 3D world (docs/js/world.js). You may get up only when your town keeps one (`needs`, a livestock good in its stock) and you are out of doors; going through a door gets you down. Holding forward trots and, held canterAfterS seconds, canters; Shift keeps to a walk; back walks the horse backwards at backSpeed; left and right turn it (turnRate radians a second) - a horse does not step sideways. Each gait's speed is a multiple of walkSpeed; it is reached over rampS seconds. You sit seatOfHeight of the horse's height up, seatAheadOfLength of its length ahead of its middle, with your eyes eyeAboveSeatM over the saddle, and the camera rises and falls bobM in its gait. The horse is the one your town keeps (data/husbandry.json stock horse form), in its sculpted body when its stock names one (`hero`), which plays the clip each gait names in `clip` (animalModel.heroes.clips: a walk and a trot the walk sped to the stride, a canter the gallop); ?sculpt=off keeps the built horse. Looks and feel only: riding is not a move and changes nothing on the table."
       },
       "walkSpeed": 9,
       "reach": 9,
@@ -23717,7 +23731,7 @@ window.GAME_DATA = {
       },
       "trader": {
         "roadReach": 3.2,
-        "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table."
+        "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
       },
       "atlas": {
         "$note": "The Atlas opened in the game (docs/js/atlassheet.js, ADVENTURE.md step 6). The picture is one recipe of the Atlas's own relief layers (docs/map/layers/<main map>/layers.json `recipes`), stacked as relief.py wrote them; a course is drawn over it through the hex centres read off the plate's field. Sizes are plate pixels (the Atlas plate is 4000 wide). The course sailed is solid at sailedOpacity, the course ahead dashed at aheadOpacity, a course being weighed thinner at previewOpacity. frameCourse zooms to a course with padHexes of sea round it and never closer than minHexes across. tweenMs is how long the ship takes on screen to sail what a night made, so a round reads as a move and not a jump. `key` opens and closes the sheet.",

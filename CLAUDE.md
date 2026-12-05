@@ -916,8 +916,13 @@ the file names one vehicle, and nothing is downloaded. **What pulls it is read
 off the table, never typed**: `Traffic.teamOf` gives a cart or a caravan as many
 of the town's own horses as its mode's `upgrade` hitches and its stock holds,
 and none when it has none - then a person walks it between the shafts. A sled
-always has its dogs. A team is the game's own animal (`Wildlife.form`): the horse
-in the shafts is `data/husbandry.json stock horse`. A train runs on a railway
+always has its dogs. A team is the game's own animal: the horse in the shafts is
+`data/husbandry.json stock horse`, in the same sculpted body as in its pasture
+(`Wildlife.wear`: built until the file comes, then swapped; its collar on the
+model's own neck bone; `?sculpt=off` keeps it built), and so is the horse you
+ride. Between days a trader on the road **creeps**: it stands today's share of
+the way through today's leg, the share being your own hours spent
+(`components.json townLife.traffic.creep`), so dusk leaves it where dawn puts it. A train runs on a railway
 laid beside the road while it is in view. Each look has a sound in
 `sound.json vehicles` (or null for silence); `validate-data` fails a look with
 none, and a team or a ride that names an animal the game cannot draw.

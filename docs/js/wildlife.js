@@ -34,6 +34,9 @@
  *     .pens(list)                  the animals in every pasture drawn: new stock in a halter, livestock as itself
  *   Wildlife.form(THREE, kind, young, kit)  one animal's model
  *   Wildlife.hero(THREE, kind, young, kit, look, base)  its sculpted model (glTF), or null until the file has come
+ *   Wildlife.wear(THREE, kind, { male, roll, onArrive })  a grown animal for a team or a saddle: sculpted when the
+ *                                file is in, else built, and onArrive(sculpted) once it comes; ?sculpt=off built
+ *   Wildlife.sculptLook()        the sculpted look the address and the data ask for (null for none)
  *
  * Catching alive keeps data/husbandry.json `code` as the hunt keeps the
  * hunter's: only a kind that can be tamed, never a young animal or a mother
@@ -316,10 +319,42 @@
     return g;
   }
 
-  /** Choose the clip for what the animal is doing, fade to it, and step the mixer. */
+  /** The sculpted look the address asks for (?sculpt=off or built: none; cartoon; fur), else the data's own. */
+  function sculptLook() {
+    const q = global.location && global.location.search ? new URLSearchParams(global.location.search).get('sculpt') : null;
+    if (q === 'off' || q === 'built') return null;
+    if (q === 'cartoon' || q === 'fur') return q;
+    return ((global.GameData.raw.components.animalModel.heroes || {}).look) || null;
+  }
+
+  /**
+   * One grown animal of `kind` ({ id, form, hero }) for something other than the
+   * wild or a pasture - a horse in the shafts, the horse you ride: its sculpted
+   * body when the kind has one and the file is in, else built. When the built one
+   * is given and the file comes later, `o.onArrive(sculpted)` is called once with
+   * the sculpted body for the caller to swap in. o: { male, roll, base, onArrive }.
+   */
+  function wear(THREE, kind, o) {
+    const opt = o || {}, kit = global.GameData.raw.components.animalModel, look = sculptLook(), base = opt.base || 'models/animals/';
+    const male = !!opt.male, roll = opt.roll || 0;
+    if (!kind.hero || !look) return form(THREE, kind, false, kit, male);
+    let built = null;
+    const later = () => {
+      if (!built || !opt.onArrive) return;
+      const h = heroForm(THREE, kind, false, kit, look, base, male, roll);
+      built = null;
+      if (h) opt.onArrive(h);
+    };
+    const h = heroForm(THREE, kind, false, kit, look, base, male, roll, later);
+    if (h) return h;
+    built = form(THREE, kind, false, kit, male);
+    return built;
+  }
+
+  /** Choose the clip for what the animal is doing (or `a.want`, a clip the caller names), fade to it, and step the mixer. */
   function poseHero(A, a, grazing, dt, kit) {
     const h = A.hero, H = kit.heroes, gait = kit.gait;
-    const want = a.state === 'down' ? 'down' : a.speed > 0.05 ? (a.speed > H.runAboveMps ? 'run' : 'walk') : grazing ? 'graze' : 'idle';
+    const want = a.want && a.speed > 0.05 ? a.want : a.state === 'down' ? 'down' : a.speed > 0.05 ? (a.speed > H.runAboveMps ? 'run' : 'walk') : grazing ? 'graze' : 'idle';
     const next = h.act[want] || h.act.idle;
     if (next && h.cur !== next) {
       next.reset().setEffectiveWeight(1).fadeIn(H.fadeS).play();
@@ -851,5 +886,5 @@
     };
   }
 
-  global.Wildlife = { create, form, dieFrom, hero: heroForm, loadHero, poseHero };
+  global.Wildlife = { create, form, dieFrom, hero: heroForm, loadHero, poseHero, wear, sculptLook };
 })(typeof window !== 'undefined' ? window : globalThis);

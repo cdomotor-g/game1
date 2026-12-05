@@ -14,7 +14,11 @@
  * The animals in a team are the game's own animals (docs/js/wildlife.js form,
  * through docs/js/bodyform.js): a horse in the shafts is the horse a town keeps
  * in its pasture (data/husbandry.json stock), and HOW MANY pull is read off the
- * table by docs/js/traffic.js teamOf - never typed on the look.
+ * table by docs/js/traffic.js teamOf - never typed on the look. A horse wears
+ * (and a sled dog) its SCULPTED body, the pasture's own (Wildlife.wear): the harness is laid off
+ * the built body and the sculpted one put on in its place when the file is in,
+ * its collar on its own neck bone (vehicleModel.teams.horse.sculptCollar);
+ * ?sculpt=off keeps the built one.
  *
  *   VehicleForm.build(THREE, spec, { team, kit, animals, stock })
  *       -> a group facing +z. A wagon or a sled has its front at z = 0 and runs
@@ -86,17 +90,52 @@
   function teamForm(kind, kit) {
     const T = kit.teams[kind];
     if (!T) return null;
-    if (T.form) return { id: kind, form: T.form };
+    if (T.form) return { id: kind, form: T.form, hero: T.hero || null };
     const st = (D().husbandry.stock || []).find((x) => x.id === T.stock);
-    return st ? { id: kind, form: st.form } : null;
+    return st ? { id: kind, form: st.form, hero: st.hero || null } : null;
   }
-  /** One animal of a team, facing +z, its middle at the origin. */
+  /**
+   * One animal of a team, facing +z, its middle at the origin: a holder whose
+   * child is the body. The body is the BUILT animal at first - the harness is
+   * laid off its parts - and the sculpted one is put on in its place as soon as
+   * the file is in (Wildlife.wear), exactly as a pasture's horse is; with
+   * ?sculpt=off it stays built. userData.animal is always the body worn now.
+   */
   function animal(THREE, kind, kit, seed) {
     const W = global.Wildlife, k = teamForm(kind, kit);
     if (!W || !k) return null;
-    const g = W.form(THREE, k, false, D().components.animalModel, seed % 2 === 0);
-    g.userData.team = { phase: (seed * 0.37) % 1, nod: (seed * 1.3) % 6.28, swish: (seed * 2.1) % 6.28 };
-    return g;
+    const slot = new THREE.Group(), male = seed % 2 === 0;
+    const built = W.form(THREE, k, false, D().components.animalModel, male);
+    slot.add(built);
+    slot.userData.animal = built.userData.animal;
+    slot.userData.built = built.userData.animal;
+    slot.userData.team = { phase: (seed * 0.37) % 1, nod: (seed * 1.3) % 6.28, swish: (seed * 2.1) % 6.28 };
+    if (k.hero && W.wear) {
+      const put = (h) => {
+        if (slot.userData.animal.hero) return;
+        slot.remove(slot.children.find((c) => c.userData.animal)); slot.add(h);
+        slot.userData.animal = h.userData.animal;
+        collarOn(THREE, slot, kind, kit);
+      };
+      /* asked for with the seed as its die, so each horse in a team keeps the same coat every time it is drawn */
+      const h = W.wear(THREE, k, { male, roll: ((seed * 0.37 + 0.1) % 1), onArrive: put });
+      /* the file is already in: put it on once the harness has been laid off the built body (team) */
+      if (h && h.userData.animal.hero) slot.userData.wearNow = () => put(h);
+    }
+    return slot;
+  }
+  /** A sculpted horse's collar: a ring on its own neck bone (components.json vehicleModel.teams[kind].sculptCollar), so it moves with the neck. */
+  function collarOn(THREE, slot, kind, kit) {
+    const T = kit.teams[kind], A = slot.userData.animal, c = T.sculptCollar;
+    if (!A.hero || !T.collar || !c) return;
+    const body = slot.children.find((x) => x.userData.animal), root = body.children[0];
+    let bone = null;
+    root.traverse((o) => { if (!bone && o.isBone && o.name === c.bone) bone = o; });
+    if (!bone) return;
+    const holder = new THREE.Object3D(); holder.scale.setScalar(1 / root.scale.x); bone.add(holder);
+    const ring = shade(new THREE.Mesh(new THREE.TorusGeometry(A.Hh * c.radius, A.Hh * c.band, 6, 18), mat(THREE, T.collar)));
+    ring.rotation.x = Math.PI / 2; ring.position.y = A.Hh * c.along; ring.rotation.z = c.tiltDeg ? c.tiltDeg * Math.PI / 180 : 0;
+    holder.add(ring);
   }
   /** The span of a built animal along z: { front, back } (nose and tail), from its own parts. */
   function spanOf(g) {
@@ -128,6 +167,7 @@
           const np = A.neck.position, cy = np.y + Math.sin(A.up) * along, cz = a.position.z + np.z + Math.cos(A.up) * along;
           for (const sx of [-1, 1]) group.add(rod(THREE, V(THREE, x + sx * nT * 0.7, cy - nT * 0.3, cz), V(THREE, x + sx * nT * 0.85, cy - nT * 0.6, z + 0.05), 0.014, T.collar));
         }
+        if (a.userData.wearNow) { a.userData.wearNow(); delete a.userData.wearNow; }
       }
       if (!span) break;
       const rowFront = z + T.gapM + span.back + span.front;
@@ -464,6 +504,8 @@
     for (const a of v.team) {
       const A = a.userData.animal, T = a.userData.team;
       if (!A || !T) continue;
+      /* a sculpted body plays its own walk, one cycle a stride, and stands idle */
+      if (A.hero) { global.Wildlife.poseHero(A, { speed: s, want: moving ? 'walk' : null }, false, dt, D().components.animalModel); continue; }
       if (moving) {
         T.phase += (s * dt) / Math.max(0.2, G.strideOfLength * A.L);
         const sw = Math.sin(T.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * Math.min(1, s / 1.5);
