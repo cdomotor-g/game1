@@ -268,15 +268,54 @@
 
   /**
    * What a people has that the human models do not: pointed ears (form.ears), tusks (form.tusks).
-   * Each is a small cone made in the page (personModel.heroes.features: where, how big, which way,
-   * in metres of the model's own body, measured from its head bone with up, forward and out the
-   * figure's own), stood on the model at rest and then handed to the head bone with attach(), which
-   * keeps where it stands - so it turns with the head in every clip without anybody knowing the
-   * bone's own axes.
+   *
+   * An ear is the model's own ear drawn out to a point, so it keeps the painted skin, its shading
+   * and the people's tint, and moves with the head because it is still the head's skin. Nothing
+   * names a vertex: the ear is whatever of the head stands out past the skull
+   * (personModel.heroes.features.ears: the skull's half-width, the band above the head bone where
+   * ears are), and its top is drawn furthest, out, up and back, so a rounded ear becomes a leaf.
+   * The drawn-out copy of a model's skin is made once and shared by everybody wearing it.
+   *
+   * A tusk is made in the page: a tapering horn with a rounded root, curving outward, its root
+   * sunk behind the lip, stood on the model at rest and handed to the head bone with attach(), which
+   * keeps where it stands - so it turns with the head in every clip.
    */
-  function features(THREE, root, f, Hd) {
+  const earCache = new Map();
+  function pointEars(THREE, root, id, E, Hd) {
+    const skinWords = Hd.skin.materials;
+    root.traverse((m) => {
+      if (!m.isSkinnedMesh || !skinWords.some((w) => ((m.material && m.material.name) || '').includes(w))) return;
+      const key = `${id}|${m.name}`;
+      if (!earCache.has(key)) {
+        const bones = m.skeleton.bones, hi = bones.findIndex((b) => b.name === (Hd.features.headBone || 'Head'));
+        if (hi < 0) { earCache.set(key, null); return; }
+        const hy = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(m.skeleton.boneInverses[hi]).invert()).y;
+        const geo = m.geometry.clone(), pos = geo.attributes.position;
+        const inBand = (x, y) => y > hy + E.bandM[0] && y < hy + E.bandM[1] && Math.abs(x) > E.skullHalfWidthM && Math.abs(x) < E.skullHalfWidthM * 2;
+        let y0 = Infinity, y1 = -Infinity, xo = 0;
+        for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); if (inBand(x, y)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); xo = Math.max(xo, Math.abs(x)); } }
+        if (!(y1 > y0) || !(xo > E.skullHalfWidthM)) { earCache.set(key, null); return; }
+        const d = new THREE.Vector3(...E.dir).normalize();
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i);
+          if (!inBand(x, y)) continue;
+          const out = (Math.abs(x) - E.skullHalfWidthM) / (xo - E.skullHalfWidthM), up = (y - y0) / (y1 - y0);
+          const w = E.reachM * Math.pow(out, E.outPow) * Math.pow(up, E.upPow), sx = Math.sign(x);
+          pos.setXYZ(i, x + sx * d.x * w, y + d.y * w, pos.getZ(i) + d.z * w);
+        }
+        pos.needsUpdate = true; geo.computeBoundingSphere();
+        earCache.set(key, geo);
+      }
+      const geo = earCache.get(key);
+      if (geo) m.geometry = geo;
+    });
+  }
+
+  function features(THREE, root, f, Hd, id) {
     const F = Hd.features;
     if (!F) return;
+    if (f.ears === 'pointed' && F.ears) pointEars(THREE, root, id, F.ears, Hd);
+    if (!f.tusks || !F.tusks) return;
     let head = null;
     const hn = F.headBone || 'Head';
     root.traverse((m) => { if (!head && m.isBone && m.name === hn) head = m; });
@@ -285,27 +324,23 @@
     /* the head bone's place in the model's own (unscaled) space */
     const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
     const at = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld).applyMatrix4(inv);
-    const deg = Math.PI / 180;
-    const add = (spec, hex, rough) => {
-      for (const sx of [-1, 1]) {
-        const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0 });
-        const c = new THREE.Mesh(new THREE.ConeGeometry(spec.radiusM, spec.lengthM, 12), mat);
-        c.geometry.translate(0, spec.lengthM / 2, 0);   /* the base at the origin, the point along +y */
-        c.castShadow = true; c.userData.person = true;
-        c.position.set(at.x + sx * spec.at[0], at.y + spec.at[1], at.z + spec.at[2]);
-        c.rotation.set(spec.tiltDeg[0] * deg, sx * spec.tiltDeg[1] * deg, -sx * spec.tiltDeg[2] * deg, 'YXZ');
-        if (spec.flatten) c.scale.z = spec.flatten;
-        root.add(c);
-        head.attach(c);
-      }
-    };
-    if (f.ears === 'pointed' && F.ears) {
-      /* the people's skin as the painting shows it: skin times the painted skin's own middle over base */
-      const c = new THREE.Color(f.skin), S = Hd.skin || {};
-      if (S.painted && S.base) { const p = new THREE.Color(S.painted), b = new THREE.Color(S.base); c.setRGB(c.r * p.r / b.r, c.g * p.g / b.g, c.b * p.b / b.b); }
-      add(F.ears, c, 0.8);
+    const T = F.tusks, deg = Math.PI / 180, r = T.radiusM, L = T.lengthM;
+    /* the profile: a rounded root, then a taper to the point */
+    const prof = [];
+    for (let k = 0; k <= 6; k++) { const a = (k / 6) * Math.PI / 2; prof.push(new THREE.Vector2(r * Math.sin(a) + 1e-5, -r * Math.cos(a))); }
+    for (let k = 1; k <= 10; k++) { const t = k / 10; prof.push(new THREE.Vector2(Math.max(1e-5, r * Math.pow(1 - t, T.taper)), t * L)); }
+    const mat = new THREE.MeshStandardMaterial({ color: paint(T.colour), roughness: 0.4, metalness: 0 });
+    for (const sx of [-1, 1]) {
+      const geo = new THREE.LatheGeometry(prof, 14), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) { const t = Math.max(0, p.getY(i) / L); p.setX(i, p.getX(i) + sx * T.curveM * t * t); }
+      geo.computeVertexNormals();
+      const c = new THREE.Mesh(geo, mat);
+      c.castShadow = true; c.userData.person = true;
+      c.position.set(at.x + sx * T.at[0], at.y + T.at[1], at.z + T.at[2]);
+      c.rotation.set(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ');
+      root.add(c);
+      head.attach(c);
     }
-    if (f.tusks && F.tusks) add(F.tusks, paint(F.tusks.colour), 0.45);
   }
 
   /**
@@ -354,7 +389,7 @@
         grip.scale.set(gs.x / ws.x, gs.y / ws.y, gs.z / ws.z);
       } else g.add(grip);
       if (Hd.holdRotDeg) grip.rotation.set(Hd.holdRotDeg[0] * Math.PI / 180, Hd.holdRotDeg[1] * Math.PI / 180, Hd.holdRotDeg[2] * Math.PI / 180);
-      features(THREE, root, f, Hd);
+      features(THREE, root, f, Hd, id);
       const dummy = () => new THREE.Group();
       const torso = dummy(); torso.position.y = p.legH + (PM().plan.hips * p.H); g.add(torso);
       const armR = dummy(); armR.userData.grip = grip;
