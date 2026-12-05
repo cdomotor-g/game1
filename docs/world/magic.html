@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spells and Potions</title>
+<style>
+  :root { --paper: #F3EBDA; --ink: #2B2620; --faint: #7A6E5E; --rule: #CDBFA5; --key: #1F3A5A; --keyInk: #F3EBDA; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #1C1A17; --ink: #EDE4D2; --faint: #A89C88; --rule: #3B352C; --key: #C9A45A; --keyInk: #1C1A17; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 Georgia, 'Times New Roman', serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 1.7em; }
+  .lede { color: var(--faint); margin: 0 0 12px; max-width: 50em; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 8; min-height: 240px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: #b9c4c9; }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .now { position: absolute; left: 10px; bottom: 8px; color: #F3EBDA; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-size: .95em; pointer-events: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+  .bar label { display: flex; gap: 6px; align-items: center; }
+  h2 { font-size: 1.15em; margin: 20px 0 2px; }
+  h2 + p { color: var(--faint); margin: 0 0 8px; font-size: .95em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  button.v { text-align: left; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; cursor: pointer; min-height: 44px; }
+  button.v:hover, button.v:focus-visible { border-color: var(--key); outline: none; }
+  button.v.on { background: var(--key); color: var(--keyInk); border-color: var(--key); }
+  button.v b { display: block; }
+  button.v span { display: block; font-size: .85em; opacity: .8; }
+  .size { display: block; height: 4px; margin-top: 6px; background: var(--rule); border-radius: 2px; }
+  .size i { display: block; height: 100%; border-radius: 2px; }
+  select, input[type=range], button.plain { font: inherit; }
+  button.plain { color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; min-height: 40px; cursor: pointer; }
+  details { margin-top: 24px; color: var(--faint); font-size: .92em; }
+  details dt { color: var(--ink); font-weight: bold; margin-top: 6px; }
+  details dd { margin: 0 0 0 1em; }
+  .note { color: var(--faint); font-size: .9em; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spells and potions</h1>
+  <p class="lede">Every spell and every potion, seen and heard as big as it is. A spell is as big as its <b title="How much mana casting it spends">mana cost</b>, a potion as big as its <b title="Its base value in coin">worth</b>: the cheapest of each is drawn and heard smallest, the dearest biggest. Nothing here is a recording or a picture file: the sound is made in this page from tones and noise, and the light from soft dots, the same way the 3D world makes them.</p>
+  <div class="stage" id="stage"><canvas id="c"></canvas><div class="now" id="now"></div></div>
+  <div class="bar">
+    <label title="Cast or drink the one you pick three times in a row, a moment apart: magic cast on magic still in the air builds">
+      <input type="checkbox" id="chain"> Cast three in a row
+    </label>
+    <label title="How many motes each spell is drawn with: the 3D world's Detail setting">Detail
+      <select id="detail"><option>low</option><option selected>normal</option><option>high</option></select>
+    </label>
+    <label title="The volume of everything on this page">Volume <input id="vol" type="range" min="0" max="100" value="80"></label>
+    <button class="plain" id="all" title="Every spell, smallest to biggest, one after another">Play every spell, small to big</button>
+  </div>
+  <div id="board"></div>
+  <details>
+    <summary>What the words mean</summary>
+    <dl>
+      <dt>Size</dt><dd>How big a spell or potion is drawn and heard, from the smallest of its kind to the biggest. The bar under each name shows it. Nobody types it: it is read off the cost or the worth.</dd>
+      <dt>Reach</dt><dd>Where a spell falls: on the caster (self), on one thing in front of them, spread over the ground round them (area), or down from the sky a long way off (far).</dd>
+      <dt>Element</dt><dd>Fire, earth, water or air. Each has its own colour, its own way of moving and its own sound. A potion takes the element of its magical ingredients; one with none is raw mana, in purple.</dd>
+      <dt>Building up</dt><dd>Magic cast while other magic is still in the air comes out bigger, a thread of light joins the two, and a chime rings for each one it builds on.</dd>
+      <dt>The slip</dt><dd>Every glow is drawn twice, the second a little off to one side in purple, as if the press could not get magic to sit still. Only magic is drawn this way.</dd>
+    </dl>
+  </details>
+  <p class="note">In the 3D world, the <b>Magic</b> button (or K) opens the same list. It shows and sounds the magic only: casting on the table is in the rules. <a href="sounds.html">Every other sound in the world</a>.</p>
+</main>
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/soundkit.js"></script>
+<script src="../js/worldsound.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="../js/scenelife.js"></script>
+<script src="../js/magic.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const D = window.GameData, A = D.raw.arcana, L = Magic.list(D);
+  const elName = (e) => (e === 'mana' ? 'raw mana' : A.elements.find((x) => x.id === e).name);
+  const reachName = (r) => ((A.casting.reaches || []).find((x) => x.id === r) || { name: r }).name.toLowerCase();
+  const bar = (x) => `<span class="size" title="Size: ${Math.round(x.size * 100)}% of the way from the smallest of its kind to the biggest"><i style="width:${Math.max(4, Math.round(x.size * 100))}%;background:${Magic.inkOf(D, x.kind === 'spell' ? x.element : x.elements[0])}"></i></span>`;
+
+  /* ---- the board of buttons: spells by element, then potions */
+  $('board').innerHTML =
+    A.elements.map((e) => `<h2>${esc(e.name)}</h2><p>${esc(e.summary)}</p><div class="grid">` +
+      L.spells.filter((s) => s.element === e.id).sort((a, b) => a.cost - b.cost).map((s) => `<button class="v" data-cast="spell:${s.id}" title="${esc(s.effect)}"><b>${esc(s.name)}</b><span>${s.cost} mana, falls on ${esc(reachName(s.reach))}</span>${bar(s)}</button>`).join('') + `</div>`).join('') +
+    `<h2>Potions</h2><p>Uncorked and drunk, then their magic rises round the drinker in the colour of what they were brewed from.</p><div class="grid">` +
+      L.potions.slice().sort((a, b) => a.baseValue - b.baseValue).map((p) => `<button class="v" data-cast="potion:${p.id}" title="${esc(p.effect)}"><b>${esc(p.name)}</b><span>${esc(p.elements.map(elName).join(' and '))}, worth ${p.baseValue}${esc(D.raw.rules.currency.symbol)}</span>${bar(p)}</button>`).join('') + `</div>`;
+
+  /* ---- a small stage: flat ground, the caster, a camera behind them */
+  const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), pal = D.raw.palette;
+  const dusk = new THREE.Color(pal.ink.tints['70'].hex).lerp(new THREE.Color(pal.inks.slate.hex), 0.5);
+  scene.background = dusk; scene.fog = new THREE.Fog(dusk, 30, 90);
+  const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 400);
+  scene.add(new THREE.HemisphereLight(0xdfe6ea, 0x5a5040, 0.55));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.35); sun.position.set(10, 20, -5); scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: new THREE.Color(pal.inks.verdigris.hex).lerp(new THREE.Color(pal.paper.tallow.hex), 0.35) }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  /* the caster: a plain figure in soot, facing away from you */
+  const fig = new THREE.Group(), soot = new THREE.MeshLambertMaterial({ color: pal.ink.tints['85'].hex });
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.4, 10), soot); body.position.y = 0.7; fig.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), soot); head.position.y = 1.55; fig.add(head);
+  scene.add(fig);
+  /* posts every five metres, so a spell's reach can be read against the ground */
+  for (let z = 5; z <= 30; z += 5) for (const x of [-3, 3]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 6), soot); p.position.set(x, 0.5, z); scene.add(p); }
+
+  const magic = Magic.create(THREE, D, {}), chain = Magic.Chain(D);
+  scene.add(magic.group);
+  const ws = WorldSound.create();
+  const caster = { x: 0, z: 0, yaw: 0 };
+  function size() { const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+
+  let wantFar = 0, shake = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    shake = magic.update(dt).shake;
+    /* pull back for a spell that falls far off, so it is in view */
+    const back = 7 + wantFar * 10, up = 3.2 + wantFar * 5;
+    camera.position.set(Math.sin(now / 1900) * shake * 3, up + Math.sin(now / 1300) * shake, -back);
+    camera.lookAt(0, 1.4 + wantFar * 2, 6 + wantFar * 16);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function cast(kind, id) {
+    SoundKit.start();
+    const p = Magic.plan(D, kind, id, { chain, now: performance.now() / 1000, detail: $('detail').value });
+    wantFar = p.reach === 'far' ? 1 : 0;
+    const f = magic.cast(p, caster);
+    ws.update(0, { you: { x: 0, z: -7, yaw: 0 } });
+    ws.magic(p, kind === 'potion' ? { x: 0, z: 0 } : { x: f.g.position.x, z: f.g.position.z });
+    $('now').textContent = `${p.name}: size ${Math.round(p.size * 100)}%${p.links ? `, built up to ${Math.round(p.power * 100)}% on ${p.links} still in the air` : ''}`;
+    return p;
+  }
+  document.querySelectorAll('[data-cast]').forEach((b) => {
+    b.onclick = () => {
+      const [kind, id] = b.dataset.cast.split(':'), n = $('chain').checked ? 3 : 1;
+      for (let i = 0; i < n; i++) setTimeout(() => cast(kind, id), i * 700);
+      b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 600 + (n - 1) * 700);
+    };
+  });
+  $('all').onclick = () => {
+    const order = L.spells.slice().sort((a, b) => a.size - b.size);
+    order.forEach((s, i) => setTimeout(() => cast('spell', s.id), i * 3200));
+  };
+  function setVol() { SoundKit.start(); SoundKit.volume('master', $('vol').value / 100); }
+  $('vol').value = Math.round((SoundKit.volumes().master ?? 1) * 100);
+  $('vol').oninput = setVol;
+  /* for tools/magic-proof.mjs */
+  window.MagicPage = { cast, magic, chain, camera, renderer, scene, render: () => renderer.render(scene, camera), step: (dt) => magic.update(dt), setFar: (k) => { wantFar = k; } };
+})();
+</script>
+</body>
+</html>

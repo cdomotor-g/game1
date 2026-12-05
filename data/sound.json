@@ -7,7 +7,8 @@
     { "id": "animals", "name": "Animals", "volume": 0.8, "summary": "The wild animals the table counts here, and the livestock in every town on view." },
     { "id": "places", "name": "Places", "volume": 0.7, "summary": "The place itself: sea, gulls and rigging at a harbour, the market's crowd, birds by day, crickets at night, bells, and the work going on in every building." },
     { "id": "you", "name": "You", "volume": 0.8, "summary": "What you do: footsteps on whatever is underfoot, coins changing hands, doors, the bow, and the work you set going." },
-    { "id": "buttons", "name": "Buttons", "volume": 1, "summary": "The clicks the page's own buttons make (docs/js/worldlooks.js)." }
+    { "id": "buttons", "name": "Buttons", "volume": 1, "summary": "The clicks the page's own buttons make (docs/js/worldlooks.js)." },
+    { "id": "magic", "name": "Magic", "volume": 0.9, "summary": "Spells cast and potions drunk: each element in its own voice, louder, deeper and longer the bigger the magic is (docs/js/magic.js)." }
   ],
   "master": 1,
 
@@ -199,13 +200,28 @@
     { "kind": "trace", "voice": null, "everyS": null }
   ],
 
+  "magic": {
+    "$note": "How a spell or a potion is HEARD (docs/js/worldsound.js magic). Its size is the one docs/js/magic.js works out for the eye - a spell's mana cost, a potion's worth, each laid 0 to 1 over its own kind, with the chain's surge added - so a spell cannot look big and sound small. A spell is heard in its element's voice; a potion is uncorked and drunk, then heard in its element's voice at its own size (raw mana's, `mana`, when it has none). Every [small, big] pair is played at that size along the line between them: louder, lower and longer the bigger it is. From rumbleFrom up the ground answers too, and every cast that chains onto magic still in the air rings the chime once more for every cast it chains onto.",
+    "elements": [
+      { "element": "fire", "voice": "spell-fire" },
+      { "element": "earth", "voice": "spell-earth" },
+      { "element": "water", "voice": "spell-water" },
+      { "element": "air", "voice": "spell-air" }
+    ],
+    "mana": "mana-chime",
+    "drink": "draught",
+    "rumble": "mana-rumble",
+    "chime": "mana-chime",
+    "scale": { "gain": [0.45, 1.0], "pitch": [1.25, 0.72], "rumbleFrom": 0.6 }
+  },
+
   "samples": {
     "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
   },
 
   "voices": [
     { "id": "coin", "name": "Coin", "channel": "you", "summary": "One coin dropping into a purse: a few bright, untuned metal partials." },
-    { "id": "coins", "name": "Coins poured", "channel": "you", "summary": "A purse emptied: a soft thump, then clinks, as many as the sum is worth." },
+    { "id": "coins", "name": "Coins poured", "channel": "you", "summary": "A purse emptied: a soft thump, then clinks, as many as the sum is worth.", "demo": { "n": 8 } },
     { "id": "door", "name": "Door", "channel": "you", "summary": "A wooden door's hinge creaking, then the latch." },
     { "id": "bowshot", "name": "Bow", "channel": "you", "summary": "The string's twang and the arrow's hiss." },
     { "id": "rope", "name": "Lasso", "channel": "you", "summary": "A loop whirled overhead, then let fly and drawn taut." },
@@ -268,6 +284,13 @@
     { "id": "millwheel", "name": "Mill wheel", "channel": "places", "summary": "A wheel turning, creaking, water falling off it." },
     { "id": "bucket", "name": "Well", "channel": "places", "summary": "A chain running and a bucket splashing." },
     { "id": "bees", "name": "Bees", "channel": "places", "summary": "A hive humming." },
-    { "id": "barrel", "name": "Barrel", "channel": "places", "summary": "A cask rolled and set down." }
+    { "id": "barrel", "name": "Barrel", "channel": "places", "summary": "A cask rolled and set down." },
+    { "id": "spell-fire", "name": "Fire spell", "channel": "magic", "summary": "A catch of breath and a whump, then a roar and crackle - a spark for Kindle, a furnace door flung open for the biggest.", "demo": { "size": 0.6 } },
+    { "id": "spell-earth", "name": "Earth spell", "channel": "magic", "summary": "Stone grinding on stone and knocks under your feet, deeper and longer the bigger the spell.", "demo": { "size": 0.6 } },
+    { "id": "spell-water", "name": "Water spell", "channel": "magic", "summary": "Bubbles rising through a glassy shimmer, swelling to a wave for a big one.", "demo": { "size": 0.6 } },
+    { "id": "spell-air", "name": "Air spell", "channel": "magic", "summary": "A whistling gust that sweeps across you; the biggest ends in a crack of thunder.", "demo": { "size": 0.6 } },
+    { "id": "mana-chime", "name": "Mana", "channel": "magic", "summary": "Raw mana: a handful of glassy, untuned bells, more of them the more there is.", "demo": { "size": 0.6 } },
+    { "id": "mana-rumble", "name": "The ground answering", "channel": "magic", "summary": "A deep swell under a big spell, felt more than heard.", "demo": { "size": 0.9 } },
+    { "id": "draught", "name": "Potion drunk", "channel": "magic", "summary": "A cork drawn, three swallows from a small bottle, and a breath out." }
   ]
 }

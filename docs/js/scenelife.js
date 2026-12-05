@@ -288,5 +288,5 @@
     return { group, heat, clear, smokeAt, windowsOf, birds, update, state };
   }
 
-  global.SceneLife = { buildingOf, burns, jobBuildings, birdsHeldBy, workedAt, occupancy, birdsFor, Heat, create };
+  global.SceneLife = { buildingOf, burns, jobBuildings, birdsHeldBy, workedAt, occupancy, birdsFor, Heat, create, puffTexture };
 })(typeof window !== 'undefined' ? window : globalThis);

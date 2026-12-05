@@ -18,6 +18,7 @@
  *   s.coins(sum)                            // a purse poured: as many clinks as the sum is worth
  *   s.deed('work', { x, z })                // a move you made, in its own voice (sound.json deeds)
  *   s.phase('day'|'dusk'|'night')           // what the Actions clock says
+ *   s.magic(Magic.plan(...), { x, z })      // a spell cast or a potion drunk, at its own size (docs/js/magic.js)
  *
  *   WorldSound.VOICES                       // id -> (X, o) => seconds; the sound board plays these
  *   WorldSound.render(ctx, id, o)           // one voice into any context (a proof renders offline)
@@ -626,6 +627,117 @@
       thump(X, t + 0.95, 115, 70, 0.18, 0.6); grain(X, t + 0.95, 400, 2, 0.1, 0.25);
       return 1.3;
     },
+    /* ---- magic: every voice here reads o.size, 0 (the smallest of its kind) to 1 (the biggest), and grows with it (docs/js/magic.js) */
+    'spell-fire'(X, o) {
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.7 + 2.6 * s;
+      /* the catch of breath before it goes */
+      const br = X.n(t, 0.2, true), bf = X.f('bandpass', 1500, 1.2), bg = X.g(0);
+      bf.frequency.setValueAtTime(1600, t); bf.frequency.exponentialRampToValueAtTime(600, t + 0.18);
+      X.env(bg.gain, t, 0.05, 0.1, 0.12); X.chain(br, bf, bg, X.out);
+      /* the whump of it catching */
+      thump(X, t + 0.12, 150 * p, 42, 0.25 + 0.35 * s, 0.3 + 0.3 * s);
+      /* the roar, opening and closing */
+      const r = X.n(t + 0.1, d, false), rf = X.f('lowpass', 300, 0.9), rg = X.g(0), top = (900 + 2200 * s) * p;
+      X.curve(rf.frequency, t + 0.1, d, [300, top, top * 0.8, top * 0.6, 380]);
+      X.env(rg.gain, t + 0.1, 0.15, 0.12 + 0.22 * s, d * 0.4, d * 0.45); X.chain(r, rf, rg, X.out);
+      /* and the crackle in it, more the bigger it is */
+      for (let i = 0, n = Math.round(5 + 40 * s); i < n; i++) grain(X, t + 0.15 + Math.random() * d * 0.9, rnd(2000, 6000), 3, rnd(0.004, 0.012), rnd(0.05, 0.18), 'bandpass', true);
+      return d + 0.35;
+    },
+    'spell-earth'(X, o) {
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.9 + 2.4 * s;
+      /* stone grinding on stone */
+      const n = X.n(t, d, false), f = X.f('lowpass', (180 + 140 * s) * p, 1.4), am = X.g(0.5), g = X.g(0);
+      X.wobble(am.gain, t, d, rnd(7, 11), 0.45, 'square');
+      X.env(g.gain, t, 0.2, 0.22 + 0.22 * s, d * 0.35, d * 0.5); X.chain(n, f, am, g, X.out);
+      /* knocks under your feet */
+      for (let i = 0, k = Math.round(2 + 8 * s); i < k; i++) {
+        const at = t + 0.1 + (i / k) * d * 0.85 + rnd(0, 0.08);
+        thump(X, at, rnd(110, 170) * p, 50, 0.2, 0.22 + 0.18 * s);
+        grain(X, at, rnd(700, 1200), 2, 0.04, 0.12);
+      }
+      /* the deep shove of a big one */
+      if (s > 0.35) thump(X, t, 55 * p, 30, 0.7 + 0.6 * s, 0.45 * s);
+      return d + 0.4;
+    },
+    'spell-water'(X, o) {
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.8 + 2.4 * s;
+      /* bubbles rising */
+      for (let i = 0, k = Math.round(6 + 34 * s); i < k; i++) {
+        const at = t + Math.random() * d * 0.85, f0 = rnd(350, 1100) * p, len = rnd(0.04, 0.09), b = X.o('sine', f0, at, len), g = X.g(0);
+        b.frequency.setValueAtTime(f0, at); b.frequency.exponentialRampToValueAtTime(f0 * 1.8, at + len);
+        X.env(g.gain, at, 0.004, rnd(0.04, 0.11), len); X.chain(b, g, X.out);
+      }
+      /* a glassy shimmer over them */
+      const sh = X.g(0); X.env(sh.gain, t, d * 0.3, 0.05 + 0.05 * s, d * 0.45, d * 0.2); sh.connect(X.out);
+      for (const r of [1, 1.5, 2.25]) { const w = X.o('sine', 660 * p * r, t, d), wg = X.g(0.33); X.wobble(w.frequency, t, d, rnd(4, 6), 4 * r); X.chain(w, wg, sh); }
+      /* a wave swelling under a big one */
+      if (s > 0.3) {
+        const w = X.n(t, d, false), wf = X.f('bandpass', 500, 0.7), wg = X.g(0);
+        X.curve(wf.frequency, t, d, [300, 700, 1100, 600, 300]);
+        X.env(wg.gain, t, d * 0.45, 0.28 * s, d * 0.5); X.chain(w, wf, wg, X.out);
+      }
+      return d + 0.3;
+    },
+    'spell-air'(X, o) {
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 0.7 + 2.6 * s;
+      /* a whistling gust that sweeps across you, left to right */
+      const n = X.n(t, d, true), wf = X.f('bandpass', 600, 5), lf = X.f('lowpass', 900, 0.7), g = X.g(0), g2 = X.g(0), top = (1400 + 1400 * s) * p;
+      X.curve(wf.frequency, t, d, [500 * p, top, top * 0.7, 700 * p]);
+      X.env(g.gain, t, d * 0.3, 0.34 + 0.06 * s, d * 0.55, d * 0.1); X.env(g2.gain, t, d * 0.35, 0.26 + 0.04 * s, d * 0.55);
+      const pan = X.c.createStereoPanner ? X.c.createStereoPanner() : X.g(1);
+      if (pan.pan) X.curve(pan.pan, t, d, [-0.8, -0.3, 0.3, 0.8]);
+      n.connect(wf); wf.connect(g); n.connect(lf); lf.connect(g2); g.connect(pan); g2.connect(pan); pan.connect(X.out);
+      /* the biggest end in a crack of thunder */
+      let len = d + 0.3;
+      if (s > 0.7) {
+        const at = t + d * 0.75;
+        grain(X, at, 2500, 0.6, 0.06, 0.4, 'highpass', true);
+        const r = X.n(at, 2, false), rf = X.f('lowpass', 160, 0.8), rg = X.g(0);
+        X.env(rg.gain, at, 0.02, 0.5 * s, 1.6); X.chain(r, rf, rg, X.out);
+        len = d * 0.75 + 2.1;
+      }
+      return len;
+    },
+    'mana-chime'(X, o) {
+      const s = clamp(o.size === undefined ? 0.5 : o.size, 0, 1), p = o.pitch || 1;
+      const steps = [1, 1.19, 1.5, 1.68, 2, 2.38, 3], n = 2 + Math.round(6 * s);
+      let at = X.t;
+      for (let i = 0; i < n; i++) {
+        const f = 880 * p * pick(steps), dk = 0.6 + 0.9 * s;
+        [[1, 1, dk], [2.76, 0.45, dk * 0.5], [5.4, 0.22, dk * 0.25]].forEach(([r, gv, dd]) => {
+          const w = X.o('sine', f * r, at, dd + 0.05), g = X.g(0);
+          X.env(g.gain, at, 0.003, 0.11 * gv, dd); X.chain(w, g, X.out);
+        });
+        at += rnd(0.05, 0.16);
+      }
+      return at - X.t + 0.6 + 0.9 * s;
+    },
+    'mana-rumble'(X, o) {
+      const s = clamp(o.size === undefined ? 0.8 : o.size, 0, 1), p = o.pitch || 1, t = X.t, d = 1.2 + 2 * s;
+      const w = X.o('sine', 44 * p, t, d), g = X.g(0);
+      w.frequency.setValueAtTime(48 * p, t); w.frequency.exponentialRampToValueAtTime(34 * p, t + d);
+      X.env(g.gain, t, 0.3, 0.35 + 0.25 * s, d * 0.6, d * 0.2); X.chain(w, g, X.out);
+      const n = X.n(t, d, false), f = X.f('lowpass', 120, 0.7), g2 = X.g(0);
+      X.env(g2.gain, t, 0.4, 0.25 * s + 0.1, d * 0.5, d * 0.2); X.chain(n, f, g2, X.out);
+      return d + 0.2;
+    },
+    draught(X) {
+      const t = X.t;
+      /* the cork drawn */
+      thump(X, t, 900, 300, 0.05, 0.35); grain(X, t, 1800, 2, 0.02, 0.18, 'bandpass', true);
+      /* three swallows */
+      for (let i = 0; i < 3; i++) {
+        const at = t + 0.45 + i * rnd(0.3, 0.36), n = X.n(at, 0.14, false), f = X.f('bandpass', 380, 6), g = X.g(0);
+        f.frequency.setValueAtTime(rnd(380, 440), at); f.frequency.exponentialRampToValueAtTime(240, at + 0.12);
+        X.env(g.gain, at, 0.01, 0.3, 0.12); X.chain(n, f, g, X.out);
+        thump(X, at + 0.03, 230, 130, 0.1, 0.22);
+      }
+      /* and a breath out */
+      const at = t + 1.6, b = X.n(at, 0.55, true), bf = X.f('bandpass', 900, 0.8), bg = X.g(0);
+      X.env(bg.gain, at, 0.12, 0.07, 0.4); X.chain(b, bf, bg, X.out);
+      return 2.2;
+    },
   };
 
   /* ------------------------------------------------------------ playing a voice */
@@ -893,7 +1005,29 @@
       if (p === 'dusk' || p === 'night') { const sh = (sc.buildings || []).find((b) => b.id === 'shrine'); if (sh) play('bell', { x: sh.x, z: sh.z, n: 3 }); }
     }
 
-    return { play, update, coins, deed, alarm, phase, voices: () => Object.keys(VOICES) };
+    /**
+     * A spell cast or a potion drunk, from the plan docs/js/magic.js made for
+     * the eye (Magic.plan): drink first if it is a potion, then each element in
+     * its voice at the cast's power - louder, lower and longer the bigger -
+     * the ground answering a big one, and the chime once for every cast it
+     * chained onto. With `at` it is out in the world; without, it is on you.
+     */
+    function magic(plan, at) {
+      const P = plan && plan.sound;
+      if (!P) return 0;
+      const K = kit(); if (!K) return 0;
+      const start = opt.now ? opt.now() : K.ctx.currentTime + 0.02, here = at || {};
+      let when = start, end = start;
+      const go = (id, o, t0) => { const len = play(id, { ...here, ...o, when: t0, channel: 'magic', indoor: !at }); end = Math.max(end, t0 + len); return len; };
+      if (P.drink) when += go(P.drink, { gain: 0.9 }, when) * 0.8;
+      const n = P.voices.length;
+      P.voices.forEach((v, i) => go(v, { size: plan.power, pitch: P.pitch * (1 + 0.06 * i), gain: P.gain / Math.sqrt(n) }, when + i * 0.15));
+      if (P.rumble) go(P.rumble, { size: plan.power, gain: P.gain }, when + 0.05);
+      for (let i = 0; i < P.chimes; i++) go(P.chime, { size: 0.25 + 0.15 * i, pitch: 1 + 0.12 * i, gain: 0.6 }, when + 0.08 + i * 0.12);
+      return end - start;
+    }
+
+    return { play, update, coins, deed, alarm, phase, magic, voices: () => Object.keys(VOICES) };
   }
 
   global.WorldSound = { create, VOICES, render, ringOf, impulse, maker };

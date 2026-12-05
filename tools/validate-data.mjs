@@ -1829,6 +1829,38 @@ console.log(`\n${counts}`);
     /* what a discovery roll leaves on the road (docs/js/hero.js): every kind decided, voiced or silent */
     for (const kind of ['lair', 'trace', 'cave', 'cave-spent']) if (!(snd.finds || []).some((x) => x.kind === kind)) errors.push(`sound: a ${kind} left on the road has no entry in sound.json finds (a voice, or null for silence)`);
     for (const x of snd.finds || []) { if (x.voice !== null && !voices.has(x.voice)) errors.push(`sound: finds ${x.kind} names voice "${x.voice}", which is not a voice`); ranged(`finds ${x.kind}`, x.everyS); }
+    /* every channel a voice plays on is a channel the mixer has a slider for */
+    const chans = new Set(snd.channels.map((c) => c.id));
+    for (const v of snd.voices) if (!chans.has(v.channel)) errors.push(`sound: voice "${v.id}" plays on channel "${v.channel}", which is not in sound.json channels`);
+    /* magic (docs/js/magic.js): every element is heard in a voice, and every voice it names is one */
+    const ar = readJson('arcana.json');
+    if (snd.magic && ar) {
+      const M = snd.magic;
+      for (const e of ar.elements) if (!M.elements.some((x) => x.element === e.id)) errors.push(`sound: element "${e.id}" has no voice in sound.json magic.elements, so a spell of it would be silent`);
+      for (const x of M.elements) { if (!ar.elements.some((e) => e.id === x.element)) errors.push(`sound: magic.elements names "${x.element}", which is not an element in arcana.json`); if (!voices.has(x.voice)) errors.push(`sound: magic.elements ${x.element} names voice "${x.voice}", which is not a voice`); }
+      for (const k of ['mana', 'drink', 'rumble', 'chime']) if (!voices.has(M[k])) errors.push(`sound: magic.${k} names voice "${M[k]}", which is not a voice`);
+      for (const k of ['gain', 'pitch']) if (!(Array.isArray(M.scale[k]) && M.scale[k].length === 2 && M.scale[k].every((v) => v > 0))) errors.push(`sound: magic.scale.${k} must be [small, big], both above 0`);
+    }
+  }
+}
+
+/* ---- magic in the 3D world (docs/js/magic.js): every spell says where it falls, and every element and reach is drawn */
+{
+  const ar = readJson('arcana.json'), comp = readJson('components.json'), com = readJson('commodities.json');
+  const MG = comp?.world?.magic;
+  if (ar && MG) {
+    const reaches = new Set((ar.casting.reaches || []).map((r) => r.id));
+    if (!reaches.size) errors.push('arcana: casting.reaches is empty, so no spell can say where it falls');
+    for (const s of ar.spells) {
+      if (!s.reach) errors.push(`arcana: spell "${s.id}" names no reach (one of ${[...reaches].join(', ')}): the 3D world cannot tell where it falls`);
+      else if (!reaches.has(s.reach)) errors.push(`arcana: spell "${s.id}" names reach "${s.reach}", which is not in casting.reaches`);
+    }
+    for (const r of reaches) if (!MG.reach[r]) errors.push(`components: world.magic.reach has no entry for reach "${r}"`);
+    for (const e of ar.elements) if (!MG.elements[e.id]) errors.push(`components: world.magic.elements has no movement for element "${e.id}"`);
+    if (!MG.elements.mana) errors.push('components: world.magic.elements has no movement for raw mana ("mana"), which a potion with no element is drawn in');
+    for (const c of com?.commodities ?? []) if (c.element && !ar.elements.some((e) => e.id === c.element)) errors.push(`commodities: "${c.id}" is of element "${c.element}", which is not an element in arcana.json`);
+    for (const [k, v] of Object.entries(MG.scale)) if (Array.isArray(v) && !(v.length === 2 && v[1] >= v[0] && v[0] >= 0)) errors.push(`components: world.magic.scale.${k} must be [small, big] with small no bigger than big - magic grows with its size`);
+    for (const [lv, v] of Object.entries(MG.scale.motes.byDetail)) if (!(v.length === 2 && v[1] >= v[0])) errors.push(`components: world.magic.scale.motes.byDetail.${lv} must be [small, big]`);
   }
 }
 

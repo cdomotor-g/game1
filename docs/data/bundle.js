@@ -2544,6 +2544,7 @@ window.GAME_DATA = {
         "id": "moon-blossom",
         "name": "Moon Blossom",
         "category": "arcane",
+        "element": "water",
         "unit": "posy",
         "massKg": 1,
         "baseValue": 14,
@@ -2559,6 +2560,7 @@ window.GAME_DATA = {
         "id": "ember-root",
         "name": "Ember Root",
         "category": "arcane",
+        "element": "fire",
         "unit": "bundle",
         "massKg": 2,
         "baseValue": 16,
@@ -2573,6 +2575,7 @@ window.GAME_DATA = {
         "id": "frost-lichen",
         "name": "Frost Lichen",
         "category": "arcane",
+        "element": "air",
         "unit": "pouch",
         "massKg": 1,
         "baseValue": 12,
@@ -16023,6 +16026,7 @@ window.GAME_DATA = {
         "name": "Kindle",
         "element": "fire",
         "cost": 1,
+        "reach": "self",
         "effect": "Light: the caster's party counts as carrying a torch until dawn (nothing to spend), or light any fire without fuel - a furnace so lit runs one batch without paying its fuel.",
         "story": "Every carter learns it before they learn to load, and every carter still packs the tinderbox."
       },
@@ -16032,6 +16036,7 @@ window.GAME_DATA = {
         "name": "Ember Lash",
         "element": "fire",
         "cost": 3,
+        "reach": "one",
         "effect": "+2 combat dice to one unit or character for one battle.",
         "story": "Fine on an edge and ruinous on a temper. The smith will want the blade back afterwards."
       },
@@ -16041,6 +16046,7 @@ window.GAME_DATA = {
         "name": "Mend Stone",
         "element": "earth",
         "cost": 2,
+        "reach": "one",
         "effect": "Repair 2 damage on one building or vehicle, or restore 4 wear to one tool.",
         "story": "Masons hold that it is not repair but persuasion. The wall stands either way."
       },
@@ -16050,6 +16056,7 @@ window.GAME_DATA = {
         "name": "Bulwark",
         "element": "earth",
         "cost": 4,
+        "reach": "one",
         "effect": "One unit or character ignores 2 hits in one battle.",
         "story": "It does not stop the blow. It stops the blow mattering."
       },
@@ -16059,6 +16066,7 @@ window.GAME_DATA = {
         "name": "Cleanse",
         "element": "water",
         "cost": 2,
+        "reach": "one",
         "effect": "Cure one illness marker, or restore 2 health to one character.",
         "story": "The sisters at Fen's End teach it to anyone who will sit still long enough to learn."
       },
@@ -16068,6 +16076,7 @@ window.GAME_DATA = {
         "name": "Mist Veil",
         "element": "water",
         "cost": 4,
+        "reach": "area",
         "effect": "Treat one monster, bandit or pirate discovery result as Nothing. Cast after the roll.",
         "story": "Nothing is hidden. The road simply stops being worth anybody's trouble."
       },
@@ -16077,6 +16086,7 @@ window.GAME_DATA = {
         "name": "Fair Wind",
         "element": "air",
         "cost": 2,
+        "reach": "area",
         "effect": "+2 pace for one round, any mode. A ship gets +3.",
         "story": "Bargemen buy it by the mile and reckon it cheap at the price."
       },
@@ -16086,6 +16096,7 @@ window.GAME_DATA = {
         "name": "Stormcall",
         "element": "air",
         "cost": 5,
+        "reach": "far",
         "effect": "One party, vehicle or cargo you can see loses its next leg entirely.",
         "story": "Called down on the guilty and the unlucky alike, and the weather cannot tell them apart."
       },
@@ -16095,6 +16106,7 @@ window.GAME_DATA = {
         "name": "Wayfire",
         "element": "fire",
         "cost": 3,
+        "reach": "area",
         "effect": "Burn one blockage clear: a route blocked by an event card reopens, or one tile of forest or marsh costs your party nothing to cross this leg. The tile is scorched - nothing may be foraged there for the rest of the game.",
         "story": "It opens the road once. Nothing grows back on it for as long as anyone is counting."
       },
@@ -16104,6 +16116,7 @@ window.GAME_DATA = {
         "name": "Seam-Sense",
         "element": "earth",
         "cost": 3,
+        "reach": "area",
         "effect": "Look at the deposit token under your hex and under every hex adjacent to it, then put them back face down. You may tell the truth about them or not.",
         "story": "Lifting the turf is the easy half. Deciding what to say you saw is the rest of it."
       },
@@ -16113,6 +16126,7 @@ window.GAME_DATA = {
         "name": "Root-Snare",
         "element": "earth",
         "cost": 3,
+        "reach": "one",
         "effect": "One monster, party or figure in your hex or adjacent to it may not move next round. A vehicle instead marks 1 damage tearing itself free.",
         "story": "Roads are stone and roots are patient. This only asks them to hurry."
       },
@@ -16122,6 +16136,7 @@ window.GAME_DATA = {
         "name": "Deep Draught",
         "element": "water",
         "cost": 2,
+        "reach": "area",
         "effect": "Fill every empty barrel in one town with water, free, wherever it stands - and that town ignores Drought this round.",
         "story": "A village's whole day of fetching, done between one breath and the next."
       },
@@ -16131,6 +16146,7 @@ window.GAME_DATA = {
         "name": "Farspeak",
         "element": "air",
         "cost": 2,
+        "reach": "far",
         "effect": "Speak to any other character on the board, wherever they are. You may agree a trade, a price or an alliance at that distance, and either of you may hold to it or not, exactly as if you had met.",
         "story": "The distance costs nothing. Keeping your word costs exactly what it always did."
       },
@@ -16140,6 +16156,7 @@ window.GAME_DATA = {
         "name": "Loft",
         "element": "air",
         "cost": 4,
+        "reach": "one",
         "effect": "One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full pace.",
         "story": "Over, not across. What was badly roped on does not come over with it."
       }
@@ -16221,6 +16238,29 @@ window.GAME_DATA = {
       "who": "Any character holding the mana - innately or in a carried talisman. Workers and soldiers do not cast.",
       "when": "Any time its effect makes sense; combat spells before hits are applied, Mist Veil after the discovery roll.",
       "limit": "One spell per character per round.",
+      "reaches": [
+        {
+          "id": "self",
+          "name": "Self",
+          "summary": "On the caster, or on what the caster is holding: a light, a voice that carries."
+        },
+        {
+          "id": "one",
+          "name": "One",
+          "summary": "On one thing within reach: a unit, a character, a building, a vehicle, a tool."
+        },
+        {
+          "id": "area",
+          "name": "Area",
+          "summary": "On ground: a hex and its ring, a road, a town, a whole party."
+        },
+        {
+          "id": "far",
+          "name": "Far",
+          "summary": "On something out of reach, as far off as can be seen, or further."
+        }
+      ],
+      "$reachesNote": "Every spell names one reach: what it falls on, read off its effect. It is not a rule - no number in play changes with it - and it is how the 3D world shows the spell (docs/js/magic.js): a self spell rises round the caster, one goes out to a point in front of them, an area spreads wide over the ground and a far one falls from the sky a long way off.",
       "notes": "The spell list is deliberately short and economic, like the potion list: hours, movement, safety, repair. When the list grows, it grows here - and it should probably become a deck."
     }
   },
@@ -23053,6 +23093,128 @@ window.GAME_DATA = {
             }
           }
         }
+      },
+      "magic": {
+        "$note": "How a spell or a potion is SEEN in the 3D world (docs/js/magic.js). Nothing here is a rule. A spell is as big as its mana cost and a potion as big as its worth, each laid on 0 (the cheapest of its kind) to 1 (the dearest): see Magic.sizeOf. Every [small, big] pair below is drawn at that size along the line between them, so nobody types how big Kindle is - Kindle is the cheapest spell, and is drawn at the small end. Colour is the element ink (data/arcana.json elements); a potion takes the element of its elemental ingredients (data/commodities.json element), and raw mana's bruise when it has none. Every glow is laid twice, the second a little off to one side - the slip, the one thing the palette lets the arcane do that nothing else may (docs/art/palette.json rules.arcaneSlip).",
+        "scale": {
+          "radiusM": [
+            0.9,
+            5.5
+          ],
+          "seconds": [
+            1.4,
+            4.2
+          ],
+          "riseM": [
+            1.2,
+            7.5
+          ],
+          "light": [
+            0.4,
+            2.4
+          ],
+          "lightReachM": [
+            6,
+            26
+          ],
+          "moteM": [
+            0.24,
+            0.6
+          ],
+          "glowM": [
+            1.2,
+            4.5
+          ],
+          "$moteNote": "A mote is one spark, drop, chip or gust of the spell; how many is the Detail setting's column, small to big.",
+          "motes": {
+            "byDetail": {
+              "low": [
+                6,
+                26
+              ],
+              "normal": [
+                10,
+                54
+              ],
+              "high": [
+                16,
+                96
+              ]
+            }
+          },
+          "shakeFrom": 0.72,
+          "shake": 0.06
+        },
+        "reach": {
+          "$note": "Where a spell falls, by its reach (data/arcana.json casting.reaches): how far in front of the caster, and how wide it spreads there as a share of its own radius. A far spell comes down out of the sky from fromSkyM up.",
+          "self": {
+            "aheadM": 0,
+            "spread": 0.7
+          },
+          "one": {
+            "aheadM": 5,
+            "spread": 0.55
+          },
+          "area": {
+            "aheadM": 3,
+            "spread": 1.9
+          },
+          "far": {
+            "aheadM": 28,
+            "spread": 1.6,
+            "fromSkyM": 26
+          }
+        },
+        "elements": {
+          "$note": "How each element moves: rise is how hard a mote climbs (1 straight up, below 0 it is thrown up and falls back), swirl how fast it turns round the middle, flicker how much its glow jumps, spread how far out it goes. Nothing here names a spell. `mana` is raw mana, for a potion with no element.",
+          "fire": {
+            "rise": 1,
+            "swirl": 0.4,
+            "flicker": 0.55,
+            "spread": 0.55
+          },
+          "earth": {
+            "rise": -0.6,
+            "swirl": 0.1,
+            "flicker": 0.05,
+            "spread": 1
+          },
+          "water": {
+            "rise": 0.35,
+            "swirl": 1.3,
+            "flicker": 0.1,
+            "spread": 0.8
+          },
+          "air": {
+            "rise": 0.15,
+            "swirl": 2.4,
+            "flicker": 0.25,
+            "spread": 1.25
+          },
+          "mana": {
+            "rise": 0.6,
+            "swirl": 0.9,
+            "flicker": 0.3,
+            "spread": 0.7
+          }
+        },
+        "potion": {
+          "$note": "A potion is drunk, so it is drawn on the drinker: a ring at the feet and its motes spiralling up round them.",
+          "spread": 0.45,
+          "riseShare": 0.55
+        },
+        "chain": {
+          "$note": "Magic cast hard on magic already in the air builds. Each cast leaves a charge of its own size, never less than `least` (even a spark of Kindle leaves something in the air), that halves every halfLifeS; a new cast adds `share` of what is still there to its own size, never past 1, and while the last one is still showing a thread of light runs between the two. The sound reads the same figure (data/sound.json magic).",
+          "least": 0.2,
+          "halfLifeS": 2.5,
+          "share": 0.4,
+          "forgetBelow": 0.04
+        },
+        "slip": {
+          "offsetM": 0.12,
+          "opacity": 0.45
+        },
+        "mana": "bruise"
       },
       "weather": {
         "$note": "A climate is read off the place's latitude (data/places.json earth, or a harbour's own): the first band whose maxLat is not less than its distance from the equator. `cover` is the range of cloud a spell can have, `rain` the chance that a spell is wet, `spell` how many seconds a spell lasts; `snow` the share of wet spells that fall as snow, `thunder` the share that thunder, `mist` and `dust` the chance a dry spell is misty or dusty, `frost` the chance a clear night frosts, `aurora` how often the far-north lights show. A spell is a target the sky eases to, so cloud builds before rain and thins after it. Nothing here is a rule of the game: the weather that IS a rule is an event card, and a card names the scene it shows by `scene` (data/events.json), drawn from `scenes` here.",
@@ -31322,6 +31484,12 @@ window.GAME_DATA = {
         "name": "Buttons",
         "volume": 1,
         "summary": "The clicks the page's own buttons make (docs/js/worldlooks.js)."
+      },
+      {
+        "id": "magic",
+        "name": "Magic",
+        "volume": 0.9,
+        "summary": "Spells cast and potions drunk: each element in its own voice, louder, deeper and longer the bigger the magic is (docs/js/magic.js)."
       }
     ],
     "master": 1,
@@ -32144,6 +32312,42 @@ window.GAME_DATA = {
         "everyS": null
       }
     ],
+    "magic": {
+      "$note": "How a spell or a potion is HEARD (docs/js/worldsound.js magic). Its size is the one docs/js/magic.js works out for the eye - a spell's mana cost, a potion's worth, each laid 0 to 1 over its own kind, with the chain's surge added - so a spell cannot look big and sound small. A spell is heard in its element's voice; a potion is uncorked and drunk, then heard in its element's voice at its own size (raw mana's, `mana`, when it has none). Every [small, big] pair is played at that size along the line between them: louder, lower and longer the bigger it is. From rumbleFrom up the ground answers too, and every cast that chains onto magic still in the air rings the chime once more for every cast it chains onto.",
+      "elements": [
+        {
+          "element": "fire",
+          "voice": "spell-fire"
+        },
+        {
+          "element": "earth",
+          "voice": "spell-earth"
+        },
+        {
+          "element": "water",
+          "voice": "spell-water"
+        },
+        {
+          "element": "air",
+          "voice": "spell-air"
+        }
+      ],
+      "mana": "mana-chime",
+      "drink": "draught",
+      "rumble": "mana-rumble",
+      "chime": "mana-chime",
+      "scale": {
+        "gain": [
+          0.45,
+          1
+        ],
+        "pitch": [
+          1.25,
+          0.72
+        ],
+        "rumbleFrom": 0.6
+      }
+    },
     "samples": {
       "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
     },
@@ -32158,7 +32362,10 @@ window.GAME_DATA = {
         "id": "coins",
         "name": "Coins poured",
         "channel": "you",
-        "summary": "A purse emptied: a soft thump, then clinks, as many as the sum is worth."
+        "summary": "A purse emptied: a soft thump, then clinks, as many as the sum is worth.",
+        "demo": {
+          "n": 8
+        }
       },
       {
         "id": "door",
@@ -32525,6 +32732,66 @@ window.GAME_DATA = {
         "name": "Barrel",
         "channel": "places",
         "summary": "A cask rolled and set down."
+      },
+      {
+        "id": "spell-fire",
+        "name": "Fire spell",
+        "channel": "magic",
+        "summary": "A catch of breath and a whump, then a roar and crackle - a spark for Kindle, a furnace door flung open for the biggest.",
+        "demo": {
+          "size": 0.6
+        }
+      },
+      {
+        "id": "spell-earth",
+        "name": "Earth spell",
+        "channel": "magic",
+        "summary": "Stone grinding on stone and knocks under your feet, deeper and longer the bigger the spell.",
+        "demo": {
+          "size": 0.6
+        }
+      },
+      {
+        "id": "spell-water",
+        "name": "Water spell",
+        "channel": "magic",
+        "summary": "Bubbles rising through a glassy shimmer, swelling to a wave for a big one.",
+        "demo": {
+          "size": 0.6
+        }
+      },
+      {
+        "id": "spell-air",
+        "name": "Air spell",
+        "channel": "magic",
+        "summary": "A whistling gust that sweeps across you; the biggest ends in a crack of thunder.",
+        "demo": {
+          "size": 0.6
+        }
+      },
+      {
+        "id": "mana-chime",
+        "name": "Mana",
+        "channel": "magic",
+        "summary": "Raw mana: a handful of glassy, untuned bells, more of them the more there is.",
+        "demo": {
+          "size": 0.6
+        }
+      },
+      {
+        "id": "mana-rumble",
+        "name": "The ground answering",
+        "channel": "magic",
+        "summary": "A deep swell under a big spell, felt more than heard.",
+        "demo": {
+          "size": 0.9
+        }
+      },
+      {
+        "id": "draught",
+        "name": "Potion drunk",
+        "channel": "magic",
+        "summary": "A cork drawn, three swallows from a small bottle, and a breath out."
       }
     ]
   },

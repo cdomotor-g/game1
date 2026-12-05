@@ -80,7 +80,7 @@ const table = [];
 for (const id of ids) {
   const r = await page.evaluate(async ({ id, RATE }) => {
     const ctx = new OfflineAudioContext(2, RATE * 12, RATE), K = SoundKit.kitFor(ctx, { flat: true });
-    const o = id === 'coins' ? { n: 8 } : {};
+    const o = { ...((window.GAME_DATA.sound.voices.find((v) => v.id === id) || {}).demo || {}) };
     const secs = WorldSound.render(K, id, o, K.bus('places'), 0.05);
     const buf = await ctx.startRendering();
     const L = buf.getChannelData(0), R = buf.getChannelData(1);

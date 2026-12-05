@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/scenelife.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/scenelife.js', 'docs/js/magic.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, SceneLife: SL } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, SceneLife: SL, Magic: MG } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -523,6 +523,31 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('the Detail setting sets how many birds there are, and more detail never shows fewer', most('low') <= most('normal') && most('normal') <= most('high') && most('low') === LK.birds.byDetail.low.most, `${most('low')}/${most('normal')}/${most('high')}`);
   check('the Detail setting sets how many puffs, in all three of its levels', ['low', 'normal', 'high'].every((l) => LK.smoke.byDetail[l] && LK.birds.byDetail[l]));
   check('the work sounds follow the same list: only buildings somebody does a job at are gated', SL.jobBuildings(D).has('smelter') && !SL.jobBuildings(D).has('shrine') && !SL.jobBuildings(D).has('inn'));
+}
+
+{ // magic (docs/js/magic.js): as big as its cost or its worth, building when cast hard on itself, and the eye and the ear read one figure
+  const L = MG.list(D), cheap = L.spells.reduce((a, b) => (a.cost <= b.cost ? a : b)), dear = L.spells.reduce((a, b) => (a.cost >= b.cost ? a : b));
+  check('the cheapest spell is the smallest and the dearest the biggest', MG.sizeOf(D, 'spell', cheap.id) === 0 && MG.sizeOf(D, 'spell', dear.id) === 1, `${cheap.id} ${dear.id}`);
+  check('a dearer spell is never drawn smaller than a cheaper one', L.spells.every((a) => L.spells.every((b) => a.cost <= b.cost ? a.size <= b.size : true)));
+  check('a dearer potion is never drawn smaller than a cheaper one, and every potion sits 0 to 1', L.potions.every((a) => a.size >= 0 && a.size <= 1 && L.potions.every((b) => a.baseValue <= b.baseValue ? a.size <= b.size : true)));
+  const sm = MG.plan(D, 'spell', cheap.id), bg = MG.plan(D, 'spell', dear.id);
+  const grows = ['radiusM', 'seconds', 'riseM', 'light', 'motes', 'glowM'].filter((k) => !(bg.look[k] > sm.look[k]));
+  check('everything about a big spell is bigger: its reach, its length, its light and its motes', !grows.length, grows.join(','));
+  check('a big spell is heard louder and lower, and the ground answers it; a small one it does not', bg.sound.gain > sm.sound.gain && bg.sound.pitch < sm.sound.pitch && bg.sound.rumble && !sm.sound.rumble);
+  check('only a big spell shakes the view', bg.look.shake > 0 && sm.look.shake === 0);
+  check('every element and raw mana is heard in its own voice', ['fire', 'earth', 'water', 'air'].every((e) => D.raw.sound.magic.elements.some((x) => x.element === e)) && !!D.raw.sound.magic.mana);
+  check('a potion is drunk first; a spell is not', MG.plan(D, 'potion', L.potions[0].id).sound.drink && !sm.sound.drink);
+  check('a potion is the element of its elemental ingredients, raw mana without any, and both when two tie', MG.elementsOf(D, 'potion', 'potion-emberguard').join() === 'fire' && MG.elementsOf(D, 'potion', 'potion-vigour').join() === 'mana' && MG.elementsOf(D, 'potion', 'potion-dragonsbane').length === 2);
+  const C = MG.Chain(D), first = MG.plan(D, 'spell', cheap.id, { chain: C, now: 0 }), second = MG.plan(D, 'spell', cheap.id, { chain: C, now: 0.5 }), third = MG.plan(D, 'spell', cheap.id, { chain: C, now: 1 });
+  check('magic cast on magic builds: each cast in quick succession is bigger than the last, and knows what it chained onto', first.power < second.power && second.power < third.power && third.links === 2 && third.sound.chimes === 2, [first, second, third].map((x) => x.power.toFixed(2)).join(' < '));
+  const later = MG.plan(D, 'spell', cheap.id, { chain: C, now: 60 });
+  check('a cast long after the last builds on nothing', later.power === later.size && later.links === 0);
+  const C2 = MG.Chain(D); for (let i = 0; i < 12; i++) MG.plan(D, 'spell', dear.id, { chain: C2, now: i * 0.1 });
+  check('however hard it is cast, magic never grows past the biggest', MG.plan(D, 'spell', dear.id, { chain: C2, now: 1.3 }).power === 1);
+  const lv = (d) => MG.plan(D, 'spell', dear.id, { detail: d }).look.motes;
+  check('the Detail setting sets how many motes, and more detail never shows fewer', lv('low') < lv('normal') && lv('normal') < lv('high'), `${lv('low')}/${lv('normal')}/${lv('high')}`);
+  check('every spell falls somewhere the world can draw', D.raw.arcana.spells.every((s) => D.raw.components.world.magic.reach[s.reach]));
+  check('air is drawn in its own ink, a tint of soot, resolved like the cards resolve it', MG.inkOf(D, 'air') === D.raw.palette.ink.tints['40'].hex && MG.inkOf(D, 'fire') === D.raw.palette.inks.oxide.hex);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');

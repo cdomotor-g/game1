@@ -1066,6 +1066,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       picks = []; spots = new Map(); penned = [];
       heard = { buildings: [], herds: [], towns: 0 };
       if (life) life.clear();
+      if (magic) magic.clear();
       holders = []; atStall = 0;
       groundHeard = null;
       standGround();
@@ -1154,6 +1155,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* the scene's own life: smoke, lit windows, birds - read off what the town does (docs/js/scenelife.js, 7.3) */
     const life = SL && TLF && D.raw.components.townLife.life ? SL.create(THREE, D, { H: (x, z) => H(x, z) }) : null;
     if (life) scene.add(life.group);
+    /* magic: a spell cast or a potion drunk, as big as it is (docs/js/magic.js); its sound is the same plan's (worldsound.js magic) */
+    const MG = global.Magic && D.raw.components.world.magic ? global.Magic : null;
+    const magic = MG ? MG.create(THREE, D, { H: (x, z) => (inside ? inside.floorY : H(x, z)) }) : null;
+    const magicChain = MG ? MG.Chain(D) : null;
+    let magicShake = 0;
+    if (magic) scene.add(magic.group);
     renderer.localClippingEnabled = true;
 
     /* ---- the wild: the animals the table counts at this place (docs/js/wildlife.js, data/wildlife.json) */
@@ -1720,8 +1727,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         life.update(dt, { working, night: 1 - dome.light, wind: { x: windDir.x, z: windDir.y }, now: now / 1000, hidden: !!inside });
       }
       if (tray) tray.update(dt);
+      if (magic) magicShake = magic.update(dt).shake;
       look3();
-      if (dome.shake > 0.001 && !inside) { const q = dome.shake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
+      if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
       stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       renderer.render(scene, camera);
       if (tray) tray.render(renderer, canvas);
@@ -1754,6 +1762,20 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (spots.has(i)) crew.sync(i, t.seats[i].town, placeOf(i));
     }
 
+    /**
+     * Cast a spell or drink a potion where you stand (docs/js/magic.js): seen at
+     * its own size, built on any magic still in the air, and heard through the
+     * same plan. Look and sound only: it is not a Table move. Returns the plan.
+     */
+    function castMagic(kind, id, o) {
+      if (!magic) return null;
+      const p = MG.plan(D, kind, id, { chain: magicChain, now: performance.now() / 1000, detail: detailLevel, size: o && o.size });
+      if (!p) return null;
+      const f = magic.cast(p, { x: you.x, z: you.z, yaw: you.yaw });
+      if (ws) ws.magic(p, kind === 'potion' ? null : { x: f.g.position.x, z: f.g.position.z });
+      return p;
+    }
+
     const handle = { refresh: build, did, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
@@ -1766,6 +1788,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       setWeather, setWeatherSound, sky3: () => dome,
       /** The world's sound (docs/js/worldsound.js): the page plays a move's coins and deeds through it. Null without data/sound.json. */
       sound3: () => ws,
+      /** Magic (docs/js/magic.js): castMagic('spell'|'potion', id) shows and sounds it; magicState() is what is showing, for a proof. */
+      castMagic, magicState: () => (magic ? magic.state() : []),
       /** The scene's life (docs/js/scenelife.js): what smokes, what is lit, which birds fly. For proofs and checks. */
       life: () => (life ? life.state() : null),
       /** What the sound heard last frame: where you stand, what is underfoot, what stands round you (tools/sound-proof.mjs renders it). */

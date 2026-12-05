@@ -103,6 +103,7 @@
 <script src="../js/scenelife.js"></script>
 <script src="../js/traffic.js"></script>
 <script src="../js/unknownground.js"></script>
+<script src="../js/magic.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -423,6 +424,7 @@
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
+        `<button class="act" id="b-magic" title="Magic: cast a spell or drink a potion and see and hear it, as big as it is (K)">${I('magic')}<span>Magic</span>${kb('K')}</button>` +
         `<button class="act" id="b-above" title="${view && view.aloft() ? 'Come down and walk (V)' : 'Bird\'s-eye view: lift up over your town and click what you want to open (V)'}" aria-pressed="${view && view.aloft() ? 'true' : 'false'}">${I('above')}<span>${view && view.aloft() ? 'On foot' : 'From above'}</span>${kb('V')}</button>` +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
       `<button class="act small" id="b-journal" title="The journal: what the maps have taught you about the real places you and your trader have reached (J)">${I('journal')}<span>Journal</span>${kb('J')}</button>` +
@@ -439,6 +441,7 @@
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
+    if ($('b-magic')) $('b-magic').onclick = () => show({ kind: 'magic' });
     if ($('b-above')) $('b-above').onclick = () => view && view.setAloft(!view.aloft());
     if ($('b-markets')) $('b-markets').onclick = () => prices.open(marketsTab());
     $('b-set').onclick = () => menu(!menuOpen);
@@ -681,6 +684,14 @@
         `<h3>Sell at your market</h3>` + o.sell.map((b, k) => `<div class="row"><span>${sel('sell', k, b.id)} down to ${num('sell', k, 'keep', b.keep)} at ${num('sell', k, 'min', b.min)}${R.currency.symbol} or more</span><button data-odel="sell:${k}">×</button></div>`).join('') + `<p><button data-oadd="sell">Add a sell order</button></p>` +
         `<p><button class="go" data-owrite="1">Write these orders</button> <button data-owrite="clear">Clear them</button></p>` +
         `<h3>Leave</h3><p>Go away for <select id="o-days">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> days <button class="go" data-oaway="1">Go away</button></p>`;
+    } else if (what.kind === 'magic') {
+      /* every spell and potion, each as big as its cost or its worth (docs/js/magic.js): look and sound only, never a Table move */
+      const L = Magic.list(D), bar = (k) => `<span class="key" title="How big it is drawn and heard: its mana cost, or its worth, laid on the smallest to the biggest of its kind">${'●'.repeat(1 + Math.round(k * 4))}${'○'.repeat(4 - Math.round(k * 4))}</span>`;
+      const elName = (e) => (e === 'mana' ? 'raw mana' : D.raw.arcana.elements.find((x) => x.id === e).name.toLowerCase());
+      const reachName = (r) => ((D.raw.arcana.casting.reaches || []).find((x) => x.id === r) || { name: r }).name.toLowerCase();
+      html += `<h2>Magic</h2><p class="key">See and hear a spell or a potion as big as it is: a spell by its mana cost, a potion by its worth. Cast several within a few seconds and they build on each other. This shows it only: it casts nothing on the table and spends no mana or potion.</p>` +
+        `<h3>Spells</h3>` + L.spells.map((s) => `<div class="row"><span><b>${esc(s.name)}</b> ${bar(s.size)}<br><span class="key">${esc(elName(s.element))}, ${s.cost} mana, falls on ${esc(reachName(s.reach))}</span></span><button data-cast="spell:${esc(s.id)}">Cast</button></div>`).join('') +
+        `<h3>Potions</h3>` + L.potions.map((x) => `<div class="row"><span><b>${esc(x.name)}</b> ${bar(x.size)}<br><span class="key">${esc(x.elements.map(elName).join(' and '))}, worth ${x.baseValue}${D.raw.rules.currency.symbol}</span></span><button data-cast="potion:${esc(x.id)}">Drink</button></div>`).join('');
     } else if (what.kind === 'fieldbook') {
       const book = fieldBook(), e = view.earth(), reg = e && T.wild.regionOf(e), here = t.wild && t.wild[view.at()];
       const rid = WLD().fairTake.recipes[0], hrs = (D.byId.recipe.get(rid) || {}).effortHours;
@@ -737,6 +748,7 @@
     p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
+    p.querySelectorAll('[data-cast]').forEach((b) => { b.onclick = () => { const [kind, id] = b.dataset.cast.split(':'); hide(); SoundKit.start(); view.castMagic(kind, id); }; });
     p.querySelectorAll('[data-pen]').forEach((b) => { b.onclick = () => act({ kind: 'pen' }); });
     p.querySelectorAll('[data-letgo]').forEach((b) => { b.onclick = () => act({ kind: 'let-go' }); });
     p.querySelectorAll('[data-fell]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: 'fell-timber', wood: what.wood, slot: what.slot }); });
@@ -1049,6 +1061,7 @@
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
+    if (k === 'k' && !game.watch) { if (open && open.kind === 'magic') hide(); else show({ kind: 'magic' }); return; }
     if (k === D.raw.components.townLife.aloft.key && view) { view.setAloft(!view.aloft()); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'y') { heroCard.toggle(); return; }

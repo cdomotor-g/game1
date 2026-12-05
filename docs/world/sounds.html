@@ -29,7 +29,7 @@
 <body>
 <main>
   <h1>The world's sounds</h1>
-  <p class="lede">Every sound the 3D world makes, one button each. None of them is a recording: each is made in this page from tones and filtered noise, a little different every time you press it. Which animal says what, and what each building sounds like, is <code>data/sound.json</code>.</p>
+  <p class="lede">Every sound the 3D world makes, one button each. None of them is a recording: each is made in this page from tones and filtered noise, a little different every time you press it. Which animal says what, and what each building sounds like, is <code>data/sound.json</code>. A spell here is played at a middling size; <a href="magic.html">the magic page</a> casts each spell and potion as big as it really is.</p>
   <div class="bar">
     <label title="Where the sound is, as you hear it in the world">Hear it
       <select id="where">
@@ -63,6 +63,10 @@
     for (const p of S.wildPlans) if (p.voice === id) for (const sp of W.species) if (sp.form.plan === p.plan && !S.wild.some((x) => x.species === sp.id)) out.push(sp.name);
     for (const w of S.work) if (w.voices.includes(id)) out.push(nm(B, w.building));
     for (const c of S.steps.covers) if (c.voice === id) out.push(nm(G, c.cover));
+    /* magic: the spells of the element a voice is (data/sound.json magic), and the potions drunk */
+    const A = window.GAME_DATA.arcana;
+    for (const m of (S.magic ? S.magic.elements : [])) if (m.voice === id) for (const sp of A.spells) if (sp.element === m.element) out.push(sp.name);
+    if (S.magic && id === S.magic.drink) out.push('every potion');
     return [...new Set(out)];
   }
   const ws = WorldSound.create();
@@ -80,8 +84,8 @@
       const where = $('where').value, wantRoom = where === 'room';
       if (wantRoom !== roomOn) { ws.update(0, { you: { x: 0, z: 0, yaw: 0 }, inside: wantRoom ? { inner: [8, 12], h: 5 } : null }); roomOn = wantRoom; }
       const at = { left: { x: 10, z: 0 }, right: { x: -10, z: 0 }, far: { x: 0, z: 80 } }[where] || {};
-      const id = b.dataset.v, o = { ...at, channel: 'places' };
-      if (id === 'coins') o.n = 8;
+      /* a voice that wants something to show itself by (how many coins, how big a spell) says so in its own entry: data/sound.json voices[].demo */
+      const id = b.dataset.v, o = { ...((S.voices.find((v) => v.id === id) || {}).demo || {}), ...at, channel: 'places' };
       const secs = ws.play(id, o);
       b.classList.add('on'); setTimeout(() => b.classList.remove('on'), Math.max(250, secs * 1000));
     };

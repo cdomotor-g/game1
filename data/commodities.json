@@ -79,8 +79,8 @@
     { "id": "jewellery", "name": "Jewellery", "category": "luxury", "unit": "case", "massKg": 2, "baseValue": 110, "pricing": "hype", "tags": ["trade-good", "theft-target", "tier3"] },
     { "id": "arcane-herb", "name": "Arcane Herb", "category": "arcane", "unit": "bundle", "massKg": 2, "baseValue": 20, "pricing": "staple", "tags": ["foraged", "potion-ingredient"] },
     { "id": "mana-crystal", "name": "Mana Crystal", "category": "arcane", "unit": "shard", "massKg": 1, "baseValue": 55, "pricing": "deplete", "tags": ["potion-ingredient", "theft-target"] },
-    { "id": "moon-blossom", "name": "Moon Blossom", "category": "arcane", "unit": "posy", "massKg": 1, "baseValue": 14, "pricing": "perish", "perishRounds": 2, "tags": ["foraged", "potion-ingredient"], "notes": "Opens only after dark. Picked on a night leg - see travel.json." },
-    { "id": "ember-root", "name": "Ember Root", "category": "arcane", "unit": "bundle", "massKg": 2, "baseValue": 16, "pricing": "staple", "tags": ["foraged", "potion-ingredient"], "notes": "Dug from dry ground. Warm to the touch." },
-    { "id": "frost-lichen", "name": "Frost Lichen", "category": "arcane", "unit": "pouch", "massKg": 1, "baseValue": 12, "pricing": "staple", "tags": ["foraged", "potion-ingredient"], "notes": "Scraped off cold stone. The base of every physician's tonic." }
+    { "id": "moon-blossom", "name": "Moon Blossom", "category": "arcane", "element": "water", "unit": "posy", "massKg": 1, "baseValue": 14, "pricing": "perish", "perishRounds": 2, "tags": ["foraged", "potion-ingredient"], "notes": "Opens only after dark. Picked on a night leg - see travel.json." },
+    { "id": "ember-root", "name": "Ember Root", "category": "arcane", "element": "fire", "unit": "bundle", "massKg": 2, "baseValue": 16, "pricing": "staple", "tags": ["foraged", "potion-ingredient"], "notes": "Dug from dry ground. Warm to the touch." },
+    { "id": "frost-lichen", "name": "Frost Lichen", "category": "arcane", "element": "air", "unit": "pouch", "massKg": 1, "baseValue": 12, "pricing": "staple", "tags": ["foraged", "potion-ingredient"], "notes": "Scraped off cold stone. The base of every physician's tonic." }
   ]
 }
