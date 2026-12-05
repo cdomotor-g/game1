@@ -53,7 +53,21 @@ The first server is about two hundred lines of plain Node with nothing to instal
 
 The 3D page joins a game on a server with `?server=<url>&game=<id>&seat=<n>&code=<c>`. It plays the seat in its link, not seat 0; joining swaps the code for a token kept in the browser; every move its player makes is sent to the server first and played on the page only when the server's list of moves comes back with it, so two pages can never disagree about the order. The page waits on the server for everybody else's moves and plays each through the same table code, and a night that the server turns (when the last seat has passed, or the day's time has run out) shows its sheet on every page. The page moves no computer player: those are played on the server. The start sheet's *Play with another person* makes a game on a server and gives a link for each person. Going away sends one move, `away`, which passes today; the server plays the days. `tools/server-proof.mjs` opens two browsers on one server and checks that both pages stand where the server stands after a day.
 
-What is left of step 7 is two things, in order. The server needs a home that is always on. The same code would run on a small paid host as it is, or could be moved onto a Cloudflare Worker, which keeps one game in one place that never sleeps for long and has a free tier; the choice, and the sign-in, are the designer's. Then two people play a whole game on it, and what they find goes into the review like every other game.
+What is left of step 7 is two things, in order: a home that is always on, then a game played by two people.
+
+**The home: a Cloudflare Worker with one Durable Object per game** (the designer's pick, kept). A Durable Object is a small always-available box that holds one game and runs one thing at a time, so two people's moves can never arrive in the same instant and the order of moves is the order they reached the box. What changes from `tools/server.mjs` is how it is kept and woken, never what it decides:
+
+- *Keeping.* The seed, the moves, the join codes and the tokens go into the object's own storage instead of a file, and every move is saved before it is answered.
+- *The clock.* The object sets an alarm for the day's end instead of a ten-second timer, and sleeps between.
+- *Waiting for the next move.* A page's long wait is capped at about twenty-five seconds so a sleeping object is not held awake; the page asks again. (A web socket that lets the object sleep is the later upgrade and is not needed for two people.)
+- *The rules code.* The server now loads the twin by running the page's files with `new Function`, which a Worker refuses. The files run fine as ordinary strict code (checked), so the Worker is given them as one bundle made at build time, the same files the pages load.
+- *The site.* Pages stays where it is, free; the Worker serves only `/api/games`, and the start sheet is given its address.
+
+Cost, at list price and to be confirmed when signing in: the free plan covers games for a handful of friends (it has a daily allowance of requests and of box-time, and a game of two people uses a small part of it); the paid plan is about US$5 a month if it is ever outgrown. The alternatives were a small paid always-on machine running `tools/server.mjs` as it is (about US$4 to 6 a month, no code to change, but a machine to look after) and Supabase (already connected, but its stateless functions would need the referee rewritten around a table, and a free project pauses when idle). The Worker costs the most to build and the least to keep.
+
+**How two people join.** The first person opens *Play with another person* on the start sheet, picks a seat and the day length, and gets two links, one for each seat. They keep theirs and send the other by any message. Opening a link swaps its code for a token kept in that browser (it moves that seat and no other), and the page waits for the other seat to arrive. Nobody makes an account. Losing the browser's storage loses the seat until the link is opened again, which is why a link can be opened again. A lobby of open games is a separate later idea (Good to great 5.3).
+
+**Then the game.** Two people play a whole game on it, and what they find goes into the review like every other game.
 
 ## The order of work
 

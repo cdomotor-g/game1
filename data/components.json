@@ -971,7 +971,7 @@
     "gutterMm": 6,
     "head": {
       "$comment": "THE ROLL, across the top of the sheet in one band: the dice on the left, the volatility strip in the middle, the swing ruler on the right. The three of them are the round in the order it happens, so the head reads left to right as an instruction.\n\nIts columns are proportions of the working width rather than of anything else, because there is no longer a set of strips underneath for them to line up with. They are the widths the three things need: the dice block is a count of pieces, the volatility strip is three cells, and the ruler is seven - so the ruler takes the most and gets it.",
-      "heightMm": 34,
+      "heightMm": 33,
       "titleMm": 6,
       "columns": {
         "dice": 0.3,

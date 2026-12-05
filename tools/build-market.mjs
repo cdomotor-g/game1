@@ -584,8 +584,10 @@ function panelFor(model, i) {
   if (model.id === 'perish') out.push(spoilStrip(x + PANEL_PAD, cursor, inner, Math.min(room, PANEL_EXTRA_H)));
   if (model.id === 'deplete') {
     const bottom = cursor + mm(1.6) + GRID_ROWS * CELL;
-    if (bottom > PANELS_TOP + PANELS_H) {
-      throw new Error(`the finite panel's example grid ends ${num((bottom - PANELS_TOP - PANELS_H) / U)}mm below the panels - into the bank's ladder or the foot. Shorten a panel's prose or the head, never the grid.`);
+    /* the grid must clear the bank ladder's top rule by the ladder's own gap, not merely stop short of it */
+    const clearance = LADDER.length ? mm(BK.gapMm) : 0;
+    if (bottom + clearance > PANELS_TOP + PANELS_H) {
+      throw new Error(`the finite panel's example grid ends ${num((bottom + clearance - PANELS_TOP - PANELS_H) / U)}mm into the clearance it owes the panels' foot - into the bank's ladder or the foot. Shorten a panel's prose or the head, never the grid.`);
     }
     out.push(caption(x + PANEL_PAD, cursor, 'ONE GRID, ON THE OTHER SHEET', { fill: T70, size: mm(1.9) }));
     out.push(depletionGrid(x + PANEL_PAD, cursor + mm(1.6), { seat: false }));

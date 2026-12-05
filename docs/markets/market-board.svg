@@ -15,12 +15,12 @@
     <rect x="376" y="179.2" width="49.6" height="49.6" rx="9.6" fill="#4C7A61" opacity="0.55"/>
     <rect x="518.56" y="179.2" width="49.6" height="49.6" rx="9.6" fill="#C4882B" opacity="0.55"/>
     <rect x="606.64" y="179.2" width="49.6" height="49.6" rx="9.6" fill="#6B4C7D" opacity="0.4"/>
-    <rect x="1303.04" y="172.8" width="147.57" height="155.2" fill="#4C7A61" opacity="0.26"/>
-    <rect x="1450.61" y="172.8" width="147.57" height="155.2" fill="#4C7A61" opacity="0.2"/>
-    <rect x="1598.17" y="172.8" width="147.57" height="155.2" fill="#4C7A61" opacity="0.14"/>
-    <rect x="1893.3" y="172.8" width="147.57" height="155.2" fill="#C4882B" opacity="0.14"/>
-    <rect x="2040.87" y="172.8" width="147.57" height="155.2" fill="#C4882B" opacity="0.2"/>
-    <rect x="2188.43" y="172.8" width="147.57" height="155.2" fill="#C4882B" opacity="0.26"/>
+    <rect x="1303.04" y="172.8" width="147.57" height="147.2" fill="#4C7A61" opacity="0.26"/>
+    <rect x="1450.61" y="172.8" width="147.57" height="147.2" fill="#4C7A61" opacity="0.2"/>
+    <rect x="1598.17" y="172.8" width="147.57" height="147.2" fill="#4C7A61" opacity="0.14"/>
+    <rect x="1893.3" y="172.8" width="147.57" height="147.2" fill="#C4882B" opacity="0.14"/>
+    <rect x="2040.87" y="172.8" width="147.57" height="147.2" fill="#C4882B" opacity="0.2"/>
+    <rect x="2188.43" y="172.8" width="147.57" height="147.2" fill="#C4882B" opacity="0.26"/>
 </g>
 
 <!-- ============================================================ INK -->
@@ -93,205 +93,205 @@
     <rect x="606.64" y="179.2" width="49.6" height="49.6" rx="9.6" fill="none" stroke="#1A1714" stroke-width="0.9" stroke-dasharray="2 1.6"/><text x="631.44" y="214.91" font-size="27.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">M</text>
     <text x="606.64" y="252.8" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">MANA</text>
     <text x="781.6" y="156.8" font-size="17.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">VOLATILITY — THE GREEN DIE</text>
-    <rect x="781.6" y="172.8" width="157.81" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <rect x="781.6" y="172.8" width="157.81" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="860.51" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1–2</text>
     <text x="860.51" y="236.8" font-size="35.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">−2</text>
-    <text x="860.51" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SLACK</text>
-    <rect x="939.41" y="172.8" width="157.81" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="860.51" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SLACK</text>
+    <rect x="939.41" y="172.8" width="157.81" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1018.32" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3–4</text>
     <text x="1018.32" y="236.8" font-size="35.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">0</text>
-    <text x="1018.32" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">EVEN</text>
-    <rect x="1097.23" y="172.8" width="157.81" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="1018.32" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">EVEN</text>
+    <rect x="1097.23" y="172.8" width="157.81" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1176.13" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5–6</text>
     <text x="1176.13" y="236.8" font-size="35.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">+2</text>
-    <text x="1176.13" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">ROUGH</text>
+    <text x="1176.13" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">ROUGH</text>
     <text x="1303.04" y="156.8" font-size="17.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE SWING</text>
     <text x="2336" y="156.8" font-size="19.2" text-anchor="end" font-style="italic" fill="#3D3630">Demand − Supply + Volatility + Modifier</text>
-    <rect x="1303.04" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <rect x="1303.04" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1376.82" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">≤ −9</text>
     <text x="1376.82" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">−3</text>
-    <text x="1376.82" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">CRASH</text>
-    <rect x="1450.61" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="1376.82" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">CRASH</text>
+    <rect x="1450.61" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1524.39" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">−8 … −5</text>
     <text x="1524.39" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">−2</text>
-    <text x="1524.39" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SLUMP</text>
-    <rect x="1598.17" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="1524.39" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SLUMP</text>
+    <rect x="1598.17" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1671.95" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">−4 … −2</text>
     <text x="1671.95" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">−1</text>
-    <text x="1671.95" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SOFTEN</text>
-    <rect x="1745.74" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="1671.95" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SOFTEN</text>
+    <rect x="1745.74" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1819.52" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">−1 … +1</text>
     <text x="1819.52" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">—</text>
-    <text x="1819.52" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">HOLD</text>
-    <rect x="1893.3" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="1819.52" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">HOLD</text>
+    <rect x="1893.3" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="1967.09" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">+2 … +4</text>
     <text x="1967.09" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">+1</text>
-    <text x="1967.09" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">FIRM</text>
-    <rect x="2040.87" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="1967.09" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">FIRM</text>
+    <rect x="2040.87" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="2114.65" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">+5 … +8</text>
     <text x="2114.65" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">+2</text>
-    <text x="2114.65" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">RALLY</text>
-    <rect x="2188.43" y="172.8" width="147.57" height="155.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
+    <text x="2114.65" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">RALLY</text>
+    <rect x="2188.43" y="172.8" width="147.57" height="147.2" rx="8" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.7"/>
     <text x="2262.22" y="198.4" font-size="19.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">≥ +9</text>
     <text x="2262.22" y="240" font-size="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">+3</text>
-    <text x="2262.22" y="316.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SPIKE</text>
-    <path d="M 88,344 H 2336" stroke="#1A1714" stroke-width="1.2"/>
+    <text x="2262.22" y="308.8" font-size="15.2" text-anchor="middle" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">SPIKE</text>
+    <path d="M 88,336 H 2336" stroke="#1A1714" stroke-width="1.2"/>
 
   <!-- the four kinds of good, which are what this sheet is about -->
-  <g transform="translate(120 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 12 4 V 8 M 4 8 H 20 M 6 8 V 12 M 18 8 V 12 M 3 12 H 9 M 3 12 Q 6 16.5 9 12 M 15 12 H 21 M 15 12 Q 18 16.5 21 12"/></g>
-    <text x="243.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">STAPLE</text>
-    <text x="243.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">It is worth what it is worth.</text>
-    <path d="M 120,505.6 H 582" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
-    <text x="120" y="531.2" font-size="23.2" font-weight="bold">Adds nothing to the swing.</text>
-    <text x="120" y="574.4" font-size="23.2" fill="#3D3630">The dice are the whole story. 36 of the 68</text>
-    <text x="120" y="600" font-size="23.2" fill="#3D3630">commodities are one of these, which is</text>
-    <text x="120" y="625.6" font-size="23.2" fill="#3D3630">what makes the other three mean something.</text>
-    <text x="120" y="687.2" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
-    <text x="120" y="732" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
-    <text x="152" y="732" font-size="18.8" fill="#3D3630">Stone. Blue 4 and 3, red 6 and 2.</text>
-    <text x="120" y="763.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
-    <text x="152" y="763.2" font-size="18.8" fill="#3D3630">Demand 7 - supply 8 = −1. Green rolls</text>
-    <text x="152" y="786.4" font-size="18.8" fill="#3D3630">5: rough, +2.</text>
-    <text x="120" y="817.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
-    <text x="152" y="817.6" font-size="18.8" fill="#3D3630">Net +1. Nothing to add: a staple adds</text>
-    <text x="152" y="840.8" font-size="18.8" fill="#3D3630">nothing.</text>
-    <text x="120" y="872" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
-    <text x="152" y="872" font-size="18.8" fill="#3D3630">+1 is HOLD. The price does not move,</text>
-    <text x="152" y="895.2" font-size="18.8" fill="#3D3630">and the move box gets a dash.</text>
-    <path d="M 638,376 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
-    <g transform="translate(694 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 12 H 18 M 3 12 L 6 9 M 3 12 L 6 15 M 18 12 L 21.5 8.5 M 18 12 L 21.5 15.5 M 8.5 12 L 7.6 8.7 M 8.5 12 L 7.6 15.3 M 11.5 12 L 11 8.3 M 11.5 12 L 11 15.7 M 14.5 12 L 14.3 8.3 M 14.5 12 L 14.3 15.7"/></g>
-    <text x="817.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">PERISHABLE</text>
-    <text x="817.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">What you do not shift, you lose.</text>
-    <path d="M 694,505.6 H 1156" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
-    <text x="694" y="531.2" font-size="23.2" font-weight="bold">Adds nothing to the swing.</text>
-    <text x="694" y="574.4" font-size="23.2" fill="#3D3630">Every stack you still hold at the end of a</text>
-    <text x="694" y="600" font-size="23.2" fill="#3D3630">round faces the ochre die. What it says,</text>
-    <text x="694" y="625.6" font-size="23.2" fill="#3D3630">you discard.</text>
-    <text x="694" y="687.2" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
-    <text x="694" y="732" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
-    <text x="726" y="732" font-size="18.8" fill="#3D3630">Fish. Blue 6 and 5, red 3 and 2.</text>
-    <text x="694" y="763.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
-    <text x="726" y="763.2" font-size="18.8" fill="#3D3630">Demand 11 - supply 5 = +6. Green rolls</text>
-    <text x="726" y="786.4" font-size="18.8" fill="#3D3630">2: slack, −2.</text>
-    <text x="694" y="817.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
-    <text x="726" y="817.6" font-size="18.8" fill="#3D3630">Net +4. A perishable adds nothing to</text>
-    <text x="726" y="840.8" font-size="18.8" fill="#3D3630">the swing.</text>
-    <text x="694" y="872" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
-    <text x="726" y="872" font-size="18.8" fill="#3D3630">+4 is FIRM: one step up. Then, at the</text>
-    <text x="726" y="895.2" font-size="18.8" fill="#3D3630">end of the round, every fish anybody</text>
-    <text x="726" y="918.4" font-size="18.8" fill="#3D3630">still holds faces the ochre die - and</text>
-    <text x="726" y="941.6" font-size="18.8" fill="#3D3630">fish keeps badly, so it reads the</text>
-    <text x="726" y="964.8" font-size="18.8" fill="#3D3630">right-hand column.</text>
-    <text x="694" y="1021.6" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE SPOIL DIE</text>
-    <text x="766" y="1052" font-size="13.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">KEEPS</text>
-    <text x="961" y="1052" font-size="13.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">DOES NOT</text>
-    <text x="694" y="1092.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1–2</text>
-    <text x="824.5" y="1092.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">0</text>
-    <text x="1019.5" y="1092.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1</text>
-    <text x="694" y="1140.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3–4</text>
-    <text x="824.5" y="1140.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1</text>
-    <text x="1019.5" y="1140.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2</text>
-    <text x="694" y="1188.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5–6</text>
-    <text x="824.5" y="1188.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2</text>
-    <text x="1019.5" y="1188.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">3</text>
-    <path d="M 1212,376 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
-    <g transform="translate(1268 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 5.5 3 H 18.5 M 5.5 21 H 18.5 M 6.5 3 L 12 12 L 6.5 21 M 17.5 3 L 12 12 L 17.5 21 M 8.8 19.4 Q 12 16 15.2 19.4"/></g>
-    <text x="1391.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">FINITE</text>
-    <text x="1391.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">The easy ore came out first.</text>
-    <path d="M 1268,505.6 H 1730" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
-    <text x="1268" y="531.2" font-size="23.2" font-weight="bold">Adds the lowest number still visible on</text>
-    <text x="1268" y="558.4" font-size="23.2" font-weight="bold">its own grid.</text>
-    <text x="1268" y="601.6" font-size="23.2" fill="#3D3630">A pip goes on the grid for every unit</text>
-    <text x="1268" y="627.2" font-size="23.2" fill="#3D3630">BURNT - never for one traded - and no pip</text>
-    <text x="1268" y="652.8" font-size="23.2" fill="#3D3630">ever comes off. 21 of them works a seam</text>
-    <text x="1268" y="678.4" font-size="23.2" fill="#3D3630">out for good.</text>
-    <text x="1268" y="740" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
-    <text x="1268" y="784.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
-    <text x="1300" y="784.8" font-size="18.8" fill="#3D3630">Coal, twelve burnt. Blue 4 and 4, red</text>
-    <text x="1300" y="808" font-size="18.8" fill="#3D3630">5 and 3.</text>
-    <text x="1268" y="839.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
-    <text x="1300" y="839.2" font-size="18.8" fill="#3D3630">Demand 8 - supply 8 = 0. Green 3:</text>
-    <text x="1300" y="862.4" font-size="18.8" fill="#3D3630">even, nothing.</text>
-    <text x="1268" y="893.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
-    <text x="1300" y="893.6" font-size="18.8" fill="#3D3630">Twelve pips is four full rows, so the</text>
-    <text x="1300" y="916.8" font-size="18.8" fill="#3D3630">lowest number still visible is 4.</text>
-    <text x="1268" y="948" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
-    <text x="1300" y="948" font-size="18.8" fill="#3D3630">Net +4 - FIRM, one step up, on a roll</text>
-    <text x="1300" y="971.2" font-size="18.8" fill="#3D3630">that came to nothing. That is what a</text>
-    <text x="1300" y="994.4" font-size="18.8" fill="#3D3630">worked-out seam does.</text>
-    <text x="1268" y="1032" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">ONE GRID, ON THE OTHER SHEET</text>
-    <rect x="1282.19" y="1044.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1083.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">0</text>
-    <rect x="1337.39" y="1044.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1083.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">0</text>
-    <rect x="1392.59" y="1044.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1083.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">0</text>
-    <rect x="1282.19" y="1100" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1138.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1</text>
-    <rect x="1337.39" y="1100" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1138.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1</text>
-    <rect x="1392.59" y="1100" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1138.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1</text>
-    <rect x="1282.19" y="1155.2" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1193.84" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">2</text>
-    <rect x="1337.39" y="1155.2" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1193.84" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">2</text>
-    <rect x="1392.59" y="1155.2" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1193.84" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">2</text>
-    <rect x="1282.19" y="1210.4" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1249.04" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3</text>
-    <rect x="1337.39" y="1210.4" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1249.04" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3</text>
-    <rect x="1392.59" y="1210.4" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1249.04" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3</text>
-    <rect x="1282.19" y="1265.6" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1304.24" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">4</text>
-    <rect x="1337.39" y="1265.6" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1304.24" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">4</text>
-    <rect x="1392.59" y="1265.6" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1304.24" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">4</text>
-    <rect x="1282.19" y="1320.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1359.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5</text>
-    <rect x="1337.39" y="1320.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1359.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5</text>
-    <rect x="1392.59" y="1320.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1359.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5</text>
-    <rect x="1282.19" y="1376" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1309.79" y="1414.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
-    <rect x="1337.39" y="1376" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1364.99" y="1414.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
-    <rect x="1392.59" y="1376" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
-    <text x="1420.19" y="1414.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
-    <path d="M 1786,376 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
-    <g transform="translate(1842 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 19 L 8.5 13.5 L 12.5 16.5 L 20 7 M 20 7 L 14.5 7 M 20 7 L 20 12.5"/></g>
-    <text x="1965.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">SOUGHT</text>
-    <text x="1965.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">It is bought because it is going up.</text>
-    <path d="M 1842,505.6 H 2304" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
-    <text x="1842" y="531.2" font-size="23.2" font-weight="bold">Adds the move it made last round, from the</text>
-    <text x="1842" y="558.4" font-size="23.2" font-weight="bold">box on the ledger row above.</text>
-    <text x="1842" y="601.6" font-size="23.2" fill="#3D3630">A rise makes buyers and buyers make a</text>
-    <text x="1842" y="627.2" font-size="23.2" fill="#3D3630">rise, until a bad roll turns it and the</text>
-    <text x="1842" y="652.8" font-size="23.2" fill="#3D3630">same machinery runs the other way just as</text>
-    <text x="1842" y="678.4" font-size="23.2" fill="#3D3630">fast.</text>
-    <text x="1842" y="740" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
-    <text x="1842" y="784.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
-    <text x="1874" y="784.8" font-size="18.8" fill="#3D3630">Wine, which rose two places last</text>
-    <text x="1874" y="808" font-size="18.8" fill="#3D3630">round.</text>
-    <text x="1842" y="839.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
-    <text x="1874" y="839.2" font-size="18.8" fill="#3D3630">Blue 5 and 4, red 4 and 4. Demand 9 -</text>
-    <text x="1874" y="862.4" font-size="18.8" fill="#3D3630">supply 8 = +1. Green rolls 1: slack,</text>
-    <text x="1874" y="885.6" font-size="18.8" fill="#3D3630">−2.</text>
-    <text x="1842" y="916.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
-    <text x="1874" y="916.8" font-size="18.8" fill="#3D3630">The move box on the row above says +2.</text>
-    <text x="1874" y="940" font-size="18.8" fill="#3D3630">Add it.</text>
-    <text x="1842" y="971.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
-    <text x="1874" y="971.2" font-size="18.8" fill="#3D3630">Net +1 - HOLD. The rise ran out, the</text>
-    <text x="1874" y="994.4" font-size="18.8" fill="#3D3630">box gets a dash, and next round wine</text>
-    <text x="1874" y="1017.6" font-size="18.8" fill="#3D3630">adds nothing at all.</text>
-    <text x="1842" y="1055.2" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE MOVE BOX</text>
-    <text x="1842" y="1111.2" font-size="48" font-family="Helvetica, Arial, sans-serif" font-weight="bold">−3 … +3</text>
-    <text x="1842" y="1143.2" font-size="18.4" fill="#3D3630">The previous move, in bands. Never this</text>
-    <text x="1842" y="1166.4" font-size="18.4" fill="#3D3630">one - that is what you are working out.</text>
+  <g transform="translate(120 384) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 12 4 V 8 M 4 8 H 20 M 6 8 V 12 M 18 8 V 12 M 3 12 H 9 M 3 12 Q 6 16.5 9 12 M 15 12 H 21 M 15 12 Q 18 16.5 21 12"/></g>
+    <text x="243.2" y="428.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">STAPLE</text>
+    <text x="243.2" y="467.2" font-size="28.8" font-style="italic" fill="#3D3630">It is worth what it is worth.</text>
+    <path d="M 120,497.6 H 582" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
+    <text x="120" y="523.2" font-size="23.2" font-weight="bold">Adds nothing to the swing.</text>
+    <text x="120" y="566.4" font-size="23.2" fill="#3D3630">The dice are the whole story. 36 of the 68</text>
+    <text x="120" y="592" font-size="23.2" fill="#3D3630">commodities are one of these, which is</text>
+    <text x="120" y="617.6" font-size="23.2" fill="#3D3630">what makes the other three mean something.</text>
+    <text x="120" y="679.2" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
+    <text x="120" y="724" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
+    <text x="152" y="724" font-size="18.8" fill="#3D3630">Stone. Blue 4 and 3, red 6 and 2.</text>
+    <text x="120" y="755.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
+    <text x="152" y="755.2" font-size="18.8" fill="#3D3630">Demand 7 - supply 8 = −1. Green rolls</text>
+    <text x="152" y="778.4" font-size="18.8" fill="#3D3630">5: rough, +2.</text>
+    <text x="120" y="809.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
+    <text x="152" y="809.6" font-size="18.8" fill="#3D3630">Net +1. Nothing to add: a staple adds</text>
+    <text x="152" y="832.8" font-size="18.8" fill="#3D3630">nothing.</text>
+    <text x="120" y="864" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
+    <text x="152" y="864" font-size="18.8" fill="#3D3630">+1 is HOLD. The price does not move,</text>
+    <text x="152" y="887.2" font-size="18.8" fill="#3D3630">and the move box gets a dash.</text>
+    <path d="M 638,368 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
+    <g transform="translate(694 384) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 12 H 18 M 3 12 L 6 9 M 3 12 L 6 15 M 18 12 L 21.5 8.5 M 18 12 L 21.5 15.5 M 8.5 12 L 7.6 8.7 M 8.5 12 L 7.6 15.3 M 11.5 12 L 11 8.3 M 11.5 12 L 11 15.7 M 14.5 12 L 14.3 8.3 M 14.5 12 L 14.3 15.7"/></g>
+    <text x="817.2" y="428.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">PERISHABLE</text>
+    <text x="817.2" y="467.2" font-size="28.8" font-style="italic" fill="#3D3630">What you do not shift, you lose.</text>
+    <path d="M 694,497.6 H 1156" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
+    <text x="694" y="523.2" font-size="23.2" font-weight="bold">Adds nothing to the swing.</text>
+    <text x="694" y="566.4" font-size="23.2" fill="#3D3630">Every stack you still hold at the end of a</text>
+    <text x="694" y="592" font-size="23.2" fill="#3D3630">round faces the ochre die. What it says,</text>
+    <text x="694" y="617.6" font-size="23.2" fill="#3D3630">you discard.</text>
+    <text x="694" y="679.2" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
+    <text x="694" y="724" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
+    <text x="726" y="724" font-size="18.8" fill="#3D3630">Fish. Blue 6 and 5, red 3 and 2.</text>
+    <text x="694" y="755.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
+    <text x="726" y="755.2" font-size="18.8" fill="#3D3630">Demand 11 - supply 5 = +6. Green rolls</text>
+    <text x="726" y="778.4" font-size="18.8" fill="#3D3630">2: slack, −2.</text>
+    <text x="694" y="809.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
+    <text x="726" y="809.6" font-size="18.8" fill="#3D3630">Net +4. A perishable adds nothing to</text>
+    <text x="726" y="832.8" font-size="18.8" fill="#3D3630">the swing.</text>
+    <text x="694" y="864" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
+    <text x="726" y="864" font-size="18.8" fill="#3D3630">+4 is FIRM: one step up. Then, at the</text>
+    <text x="726" y="887.2" font-size="18.8" fill="#3D3630">end of the round, every fish anybody</text>
+    <text x="726" y="910.4" font-size="18.8" fill="#3D3630">still holds faces the ochre die - and</text>
+    <text x="726" y="933.6" font-size="18.8" fill="#3D3630">fish keeps badly, so it reads the</text>
+    <text x="726" y="956.8" font-size="18.8" fill="#3D3630">right-hand column.</text>
+    <text x="694" y="1013.6" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE SPOIL DIE</text>
+    <text x="766" y="1044" font-size="13.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">KEEPS</text>
+    <text x="961" y="1044" font-size="13.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">DOES NOT</text>
+    <text x="694" y="1084.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1–2</text>
+    <text x="824.5" y="1084.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">0</text>
+    <text x="1019.5" y="1084.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1</text>
+    <text x="694" y="1132.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3–4</text>
+    <text x="824.5" y="1132.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1</text>
+    <text x="1019.5" y="1132.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2</text>
+    <text x="694" y="1180.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5–6</text>
+    <text x="824.5" y="1180.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2</text>
+    <text x="1019.5" y="1180.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">3</text>
+    <path d="M 1212,368 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
+    <g transform="translate(1268 384) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 5.5 3 H 18.5 M 5.5 21 H 18.5 M 6.5 3 L 12 12 L 6.5 21 M 17.5 3 L 12 12 L 17.5 21 M 8.8 19.4 Q 12 16 15.2 19.4"/></g>
+    <text x="1391.2" y="428.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">FINITE</text>
+    <text x="1391.2" y="467.2" font-size="28.8" font-style="italic" fill="#3D3630">The easy ore came out first.</text>
+    <path d="M 1268,497.6 H 1730" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
+    <text x="1268" y="523.2" font-size="23.2" font-weight="bold">Adds the lowest number still visible on</text>
+    <text x="1268" y="550.4" font-size="23.2" font-weight="bold">its own grid.</text>
+    <text x="1268" y="593.6" font-size="23.2" fill="#3D3630">A pip goes on the grid for every unit</text>
+    <text x="1268" y="619.2" font-size="23.2" fill="#3D3630">BURNT - never for one traded - and no pip</text>
+    <text x="1268" y="644.8" font-size="23.2" fill="#3D3630">ever comes off. 21 of them works a seam</text>
+    <text x="1268" y="670.4" font-size="23.2" fill="#3D3630">out for good.</text>
+    <text x="1268" y="732" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
+    <text x="1268" y="776.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
+    <text x="1300" y="776.8" font-size="18.8" fill="#3D3630">Coal, twelve burnt. Blue 4 and 4, red</text>
+    <text x="1300" y="800" font-size="18.8" fill="#3D3630">5 and 3.</text>
+    <text x="1268" y="831.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
+    <text x="1300" y="831.2" font-size="18.8" fill="#3D3630">Demand 8 - supply 8 = 0. Green 3:</text>
+    <text x="1300" y="854.4" font-size="18.8" fill="#3D3630">even, nothing.</text>
+    <text x="1268" y="885.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
+    <text x="1300" y="885.6" font-size="18.8" fill="#3D3630">Twelve pips is four full rows, so the</text>
+    <text x="1300" y="908.8" font-size="18.8" fill="#3D3630">lowest number still visible is 4.</text>
+    <text x="1268" y="940" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
+    <text x="1300" y="940" font-size="18.8" fill="#3D3630">Net +4 - FIRM, one step up, on a roll</text>
+    <text x="1300" y="963.2" font-size="18.8" fill="#3D3630">that came to nothing. That is what a</text>
+    <text x="1300" y="986.4" font-size="18.8" fill="#3D3630">worked-out seam does.</text>
+    <text x="1268" y="1024" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">ONE GRID, ON THE OTHER SHEET</text>
+    <rect x="1282.19" y="1036.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1075.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">0</text>
+    <rect x="1337.39" y="1036.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1075.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">0</text>
+    <rect x="1392.59" y="1036.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1075.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">0</text>
+    <rect x="1282.19" y="1092" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1130.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1</text>
+    <rect x="1337.39" y="1092" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1130.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1</text>
+    <rect x="1392.59" y="1092" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1130.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">1</text>
+    <rect x="1282.19" y="1147.2" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1185.84" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">2</text>
+    <rect x="1337.39" y="1147.2" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1185.84" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">2</text>
+    <rect x="1392.59" y="1147.2" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1185.84" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">2</text>
+    <rect x="1282.19" y="1202.4" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1241.04" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3</text>
+    <rect x="1337.39" y="1202.4" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1241.04" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3</text>
+    <rect x="1392.59" y="1202.4" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1241.04" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">3</text>
+    <rect x="1282.19" y="1257.6" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1296.24" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">4</text>
+    <rect x="1337.39" y="1257.6" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1296.24" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">4</text>
+    <rect x="1392.59" y="1257.6" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1296.24" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">4</text>
+    <rect x="1282.19" y="1312.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1351.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5</text>
+    <rect x="1337.39" y="1312.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1351.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5</text>
+    <rect x="1392.59" y="1312.8" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1351.44" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5</text>
+    <rect x="1282.19" y="1368" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1309.79" y="1406.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
+    <rect x="1337.39" y="1368" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1364.99" y="1406.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
+    <rect x="1392.59" y="1368" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
+    <text x="1420.19" y="1406.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
+    <path d="M 1786,368 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
+    <g transform="translate(1842 384) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 19 L 8.5 13.5 L 12.5 16.5 L 20 7 M 20 7 L 14.5 7 M 20 7 L 20 12.5"/></g>
+    <text x="1965.2" y="428.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">SOUGHT</text>
+    <text x="1965.2" y="467.2" font-size="28.8" font-style="italic" fill="#3D3630">It is bought because it is going up.</text>
+    <path d="M 1842,497.6 H 2304" stroke="#1A1714" stroke-width="0.7" opacity="0.5"/>
+    <text x="1842" y="523.2" font-size="23.2" font-weight="bold">Adds the move it made last round, from the</text>
+    <text x="1842" y="550.4" font-size="23.2" font-weight="bold">box on the ledger row above.</text>
+    <text x="1842" y="593.6" font-size="23.2" fill="#3D3630">A rise makes buyers and buyers make a</text>
+    <text x="1842" y="619.2" font-size="23.2" fill="#3D3630">rise, until a bad roll turns it and the</text>
+    <text x="1842" y="644.8" font-size="23.2" fill="#3D3630">same machinery runs the other way just as</text>
+    <text x="1842" y="670.4" font-size="23.2" fill="#3D3630">fast.</text>
+    <text x="1842" y="732" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
+    <text x="1842" y="776.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
+    <text x="1874" y="776.8" font-size="18.8" fill="#3D3630">Wine, which rose two places last</text>
+    <text x="1874" y="800" font-size="18.8" fill="#3D3630">round.</text>
+    <text x="1842" y="831.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
+    <text x="1874" y="831.2" font-size="18.8" fill="#3D3630">Blue 5 and 4, red 4 and 4. Demand 9 -</text>
+    <text x="1874" y="854.4" font-size="18.8" fill="#3D3630">supply 8 = +1. Green rolls 1: slack,</text>
+    <text x="1874" y="877.6" font-size="18.8" fill="#3D3630">−2.</text>
+    <text x="1842" y="908.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
+    <text x="1874" y="908.8" font-size="18.8" fill="#3D3630">The move box on the row above says +2.</text>
+    <text x="1874" y="932" font-size="18.8" fill="#3D3630">Add it.</text>
+    <text x="1842" y="963.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
+    <text x="1874" y="963.2" font-size="18.8" fill="#3D3630">Net +1 - HOLD. The rise ran out, the</text>
+    <text x="1874" y="986.4" font-size="18.8" fill="#3D3630">box gets a dash, and next round wine</text>
+    <text x="1874" y="1009.6" font-size="18.8" fill="#3D3630">adds nothing at all.</text>
+    <text x="1842" y="1047.2" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE MOVE BOX</text>
+    <text x="1842" y="1103.2" font-size="48" font-family="Helvetica, Arial, sans-serif" font-weight="bold">−3 … +3</text>
+    <text x="1842" y="1135.2" font-size="18.4" fill="#3D3630">The previous move, in bands. Never this</text>
+    <text x="1842" y="1158.4" font-size="18.4" fill="#3D3630">one - that is what you are working out.</text>
 
   <!-- the bank's ladder: a loan climbs one figure a Market phase -->
   <path d="M 88,1432 H 2336" stroke="#1A1714" stroke-width="1.2"/>
