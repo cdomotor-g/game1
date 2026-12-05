@@ -18,6 +18,7 @@
   li a:hover, li a:focus { background: #D9CBAF; }
   li b { display: block; }
   li span { color: #5a524a; font-size: 13px; }
+  button { font: inherit; padding: 8px 14px; border: 1.5px solid #1A1714; background: #D9CBAF; cursor: pointer; }
   .dl { float: right; font-size: 13px; text-decoration: underline; }
 </style>
 </head>
@@ -25,6 +26,7 @@
 <main>
 <h1>Building models to print</h1>
 <p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a></p>
+<p><button id="zip" type="button">Download all as one zip</button> <span id="zipnote"></span></p>
 <input type="search" id="q" placeholder="Find a building…" aria-label="Find a building">
 <p id="count"></p>
 <ul id="list"></ul>
@@ -49,6 +51,32 @@
       `<b>${esc(r.name)}</b><span>${esc(r.i.shape)}, ${r.i.heightMm} mm tall · ${esc(r.id)}.stl</span></a></li>`).join('');
     count.textContent = `${shown.length} of ${rows.length} buildings`;
   }
+
+  /* one zip of every file, made here (stored, not squeezed: an STL is already compact enough) */
+  const crcT = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = (u) => { let c = ~0; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  async function makeZip() {
+    const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
+    for (const r of rows) {
+      const res = await fetch(`buildings/${r.id}.stl`); if (!res.ok) throw new Error(r.id);
+      const data = new Uint8Array(await res.arrayBuffer()), name = enc.encode(`${r.id}.stl`), c = crc(data);
+      const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint32(14, c, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
+      const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+      ch.setUint32(16, c, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, at, true);
+      parts.push(lh.buffer, name, data); dir.push(ch.buffer, name); at += 30 + name.length + data.length;
+    }
+    const size = dir.reduce((n, b) => n + (b.byteLength || b.length), 0);
+    const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, rows.length, true); end.setUint16(10, rows.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+    return new Blob([...parts, ...dir, end.buffer], { type: 'application/zip' });
+  }
+  document.getElementById('zip').addEventListener('click', async () => {
+    const note = document.getElementById('zipnote'); note.textContent = 'Gathering the files…';
+    try {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await makeZip()); a.download = 'building-models-stl.zip'; a.click();
+      note.textContent = `Done: ${rows.length} files.`;
+    } catch (e) { note.textContent = 'Could not fetch every file (open this page from the website, not from a saved copy).'; }
+  });
   q.addEventListener('input', draw); draw();
 })();
 </script>
