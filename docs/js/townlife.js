@@ -634,7 +634,7 @@
         took.forEach(({ k, h: hh }, n) => {
           const w = s.workers[k]; if (!w) return;
           const at = place.stand(spot, n, took.length);
-          w.queue.push({ kind: 'walk', to: at }, { kind: 'work', motion, seconds: Math.max(1.2, hh * secPerHour()), face: spot });
+          w.queue.push({ kind: 'walk', to: at }, { kind: 'work', motion, seconds: Math.max(1.2, hh * secPerHour()), face: spot, action });
           if (carry && n === 0) { const ps = place.pileOf(carry.id); w.queue.push({ kind: 'carry', to: ps, hex: paint(`categories.${carry.category}`) }); }
           w.queue.push({ kind: 'walk', to: w.idle });
           hoursTag(w);
@@ -652,6 +652,12 @@
           const text = ch.coin > 0 ? `+${ch.coin}${D().rules.currency.symbol}` : ch.goods.length ? ch.goods.join(', ') : ch.coin < 0 ? `${ch.coin}${D().rules.currency.symbol}` : ch.spent[0];
           pop(THREE, pops, text, { x: spot.x, y: H(spot.x, spot.z), z: spot.z }, true);
           if (seat === o.mine) sound(ch.coin > 0 ? 'coin' : 'job');
+          /* whoever traded stands at the stall a while (townLife.life.stall), so the stall shows who is really trading */
+          const L = TL().life, w0 = s.workers[0];
+          if (L && w0 && spot === place.stall) {
+            const at = place.stand(spot, 0, 1);
+            w0.queue.push({ kind: 'walk', to: at }, { kind: 'work', motion: 'trade', seconds: L.stall.lingerS, face: spot, action: s.pending }, { kind: 'walk', to: w0.idle });
+          }
           s.pending = null;
         }
       }
@@ -709,6 +715,19 @@
       stepPops(pops, dt);
     }
 
+    /**
+     * Who is working right now, for the scene's smoke and sound (docs/js/scenelife.js):
+     * [{ action, face }] for every worker of a seat in the middle of a task of work,
+     * `face` the spot they are working at. Nothing is invented: it is the queue the
+     * moves above made.
+     */
+    function busy(seat) {
+      const s = seats.get(seat), out = [];
+      if (!s) return out;
+      for (const w of s.workers) if (w.g.visible && w.task && w.task.kind === 'work' && w.task.action) out.push({ action: w.task.action, face: w.task.face });
+      return out;
+    }
+
     /** For a proof or a check: every worker's hours, what they are doing and where. */
     function state(seat) {
       const s = seats.get(seat);
@@ -736,7 +755,7 @@
       }
     }
 
-    return { group, pops, sync, did, hide, clear, update, state, settle, hurry, pop: (text, at, good) => pop(THREE, pops, text, at, good) };
+    return { group, pops, sync, did, hide, clear, update, state, busy, settle, hurry, pop: (text, at, good) => pop(THREE, pops, text, at, good) };
   }
 
   /* ------------------------------------------------------------ the dice tray */

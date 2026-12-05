@@ -794,7 +794,7 @@
       if ((G.wood || 0) > 0.08 && night > 0.6) every('owl', B.owl, () => play('owl', { ...around([25, 70]), gain: 0.9 }));
 
       /* the market's crowd by day, and the work going on in every building */
-      if (sc.market && day > 0.5) {
+      if (sc.market && day > 0.5 && sc.crowd !== false) {
         const ck = B.crowd * lean(sc.site, 'crowd') * (0.7 + 0.3 * Math.min(3, sc.towns || 1)) * (1 - clamp(rain, 0, 0.7));
         every('crowd', [2.4, 2.8], () => play('crowd', { x: sc.market.x + rnd(-4, 4), z: sc.market.z + rnd(-4, 4), gain: ck * 4 }));
       }
@@ -803,6 +803,9 @@
         if (!w) continue;
         const on = w.night ? night > 0.5 : day > 0.5;
         if (!on) continue;
+        /* a building that is worked is heard only while it is (the scene's own list, docs/js/scenelife.js): no anvil from an idle smithy; the market's crowd is heard only with somebody at it */
+        if (b.worked && b.working === false) continue;
+        if (!w.night && w.voices.includes('crowd') && sc.crowd === false) continue;
         if (Math.hypot(b.x - view.x, b.z - view.z) > D.hearing.maxM) continue;
         every(`work:${b.id}@${b.x.toFixed(1)},${b.z.toFixed(1)}`, w.everyS, () => play(pick(w.voices), { x: b.x, z: b.z, gain: 0.8 }));
       }

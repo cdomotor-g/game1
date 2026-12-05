@@ -247,6 +247,67 @@ const camera = (x, z, yaw, pitch, lift) => page.evaluate(([x, z, yaw, pitch, lif
   }
 }
 
+{ // 10. life in the scene (docs/js/scenelife.js, 7.3): smoke while a fuel job is worked, windows lit at dusk where somebody lives, gulls at a dock, rooks on a ripe field
+  await page.evaluate(() => { if (World.current.diceActive()) { World.current.skipDice(); World.current.skipDice(); } });
+  const set = await page.evaluate(() => {
+    const t = WorldPage.table(), tw = t.seats[0].town;
+    /* for the photograph only: a smelter, a dock, houses, a ship at its mooring, a ripe field, hours and ore to work with */
+    let uid = 900;
+    for (const id of ['smelter', 'dock', 'timber-house', 'blacksmith']) if (!tw.buildings.some((b) => b.id === id)) tw.buildings.push({ uid: ++uid, id });
+    tw.vehicles = ['ship'];
+    tw.pending.push({ kind: 'crop', crop: 'grain', roundsLeft: 0, rounds: 3, label: 'Grain ripe' });
+    tw.workers = Math.max(tw.workers, 4);
+    tw.effort = 24; tw.stock['iron-ore'] = 6; tw.stock.coal = 6;
+    World.current.refresh();
+    return tw.buildings.map((b) => b.id).join(',');
+  });
+  await page.waitForTimeout(800);
+  const cold = await page.evaluate(() => World.current.life());
+  check('before any work, a smelter stands with no smoke - and the town has its lit-able houses and its birds', cold.smokers.includes('smelter') && cold.smoking.length === 0 && cold.windows.length >= 1 && cold.birds.some((b) => b.kind === 'gulls') && cold.birds.some((b) => b.kind === 'rooks'), JSON.stringify(cold));
+  const sound0 = await page.evaluate(() => World.current.heard().buildings.filter((b) => b.worked && b.working === false).map((b) => b.id));
+  check('and an idle smelter is not heard at work (no anvil from an idle smithy)', sound0.includes('smelter') && !sound0.includes('inn'), sound0.join(','));
+  /* smelt iron through the page, as a player would */
+  const did = await page.evaluate(() => { const r = WorldPage.act ? WorldPage.act({ kind: 'job', id: 'smelt-iron' }) : null; return r && r.ok !== undefined ? r.ok : r; });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => World.current.hurryCrew(0));
+  await page.waitForFunction(() => World.current.life().smoking.length > 0, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const hot = await page.evaluate(() => World.current.life());
+  check('smelting iron through the page sets the smelter smoking, and nothing else', did !== null && hot.smoking.length >= 1 && hot.smoking.every((x) => x.id === 'smelter'), `${did} ${JSON.stringify(hot.smoking)}`);
+  /* stand back from the smelter's chimney and look up at what rises from it */
+  const ch = await page.evaluate(() => World.current.life().chimneys.find((c) => c.id === 'smelter'));
+  await page.evaluate(() => World.current.skipDice());
+  await camera(ch.x, ch.z + 20, Math.PI, 0.3, 0); await page.waitForTimeout(150); await shot('10a-smelter-smoking');
+  const heardNow = await page.evaluate(() => World.current.heard().buildings.filter((b) => b.worked).map((b) => `${b.id}:${b.working}`));
+  check('a smelter that is being worked is heard at work', heardNow.includes('smelter:true'), heardNow.join(','));
+  /* dusk, and the houses' windows */
+  await page.evaluate(() => { World.current.sky('dusk'); });
+  /* the sky eases into dusk over a few seconds */
+  await page.waitForFunction(() => World.current.life().windows.some((w) => w.glow > 0.3), null, { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const dusk = await page.evaluate(() => World.current.life());
+  check('at dusk the windows of a house with somebody in it glow, and day left them dark', dusk.windows.some((w) => w.glow > 0.3) && cold.windows.every((w) => w.glow === 0), JSON.stringify([cold.windows, dusk.windows]));
+  const hs = await page.evaluate(() => { const b = World.current.picks().find((m) => m.userData && m.userData.kind === 'building' && m.userData.id === 'timber-house'); const v = new window.THREE.Vector3(); if (b) b.getWorldPosition(v); return b ? { x: v.x, z: v.z } : null; });
+  if (hs) { await aim(hs.x - 1, hs.z + 11, hs.x, hs.z, 0.12, 2.2); await page.waitForTimeout(500); await shot('10b-windows-at-dusk'); }
+  await page.evaluate(() => { World.current.sky('night'); });
+  await page.waitForFunction(() => World.current.life().windows.some((w) => w.glow > 1.2), null, { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  if (hs) await shot('10c-windows-at-night');
+  const dk = await page.evaluate(() => { const L = World.current.life(); return L.windows.filter((w) => w.glow > 0.3).length; });
+  check('at night they are lit', dk >= 1);
+  await page.evaluate(() => { World.current.sky('day'); });
+  /* the birds: gulls by the dock, rooks on the ripe field */
+  const dk2 = await page.evaluate(() => { const b = World.current.picks().find((m) => m.userData && m.userData.kind === 'building' && m.userData.id === 'dock'); const v = new window.THREE.Vector3(); if (b) b.getWorldPosition(v); return b ? { x: v.x, z: v.z } : null; });
+  await page.waitForTimeout(1200);
+  if (dk2) { await aim(dk2.x, dk2.z + 16, dk2.x, dk2.z, 0.45, 4); await page.waitForTimeout(500); await shot('10d-gulls-over-the-dock'); }
+  await page.evaluate(() => { World.current.setAloft(true); World.current.settleAloft(); });
+  await page.waitForTimeout(700); await shot('10e-the-town-from-above');
+  await page.evaluate(() => { World.current.setAloft(false); World.current.settleAloft(); });
+  /* the Detail setting: low shows no more birds than high */
+  const n = await page.evaluate(() => { const c = () => World.current.life().birds.reduce((a, b) => a + b.n, 0); World.current.setDetail('high'); const hi = c(); World.current.setDetail('low'); const lo = c(); return { hi, lo }; });
+  check('the Detail setting sets how many birds fly', n.lo <= n.hi && n.lo >= 1, JSON.stringify(n));
+}
+
 { // 5. a slumped town: unrest set for the photograph only, then put back
   const back = await page.evaluate(() => { const tw = WorldPage.table().seats[0].town, u = tw.unrest; tw.unrest = 2; World.current.refresh(); return u; });
   await page.waitForTimeout(2500);

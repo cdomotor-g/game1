@@ -907,7 +907,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
+    const SL = global.SceneLife || null;
     let spots = new Map();
+    /* what holds the scene's birds (docs/js/scenelife.js): docks, harbours, moored ships, ripe fields; and visiting traders at the stall */
+    let holders = [], atStall = 0;
+    /* the buildings a smoke could rise from: a recipe that burns fuel is done there, or it is a kiln */
+    const canSmoke = (id) => !!SL && (D.raw.recipes.recipes || []).some((r) => (r.site && (r.site.building === id || r.site.orBuilding === id)) && SL.burns(D, r.id));
     /* Every pasture standing, with its model, filled by build(): what each holds is drawn in it (standPens). */
     let penned = [];
     const penBuilding = () => (D.raw.husbandry && D.raw.husbandry.room.building) || 'pasture';
@@ -925,15 +930,26 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       };
       const owner = i === seat ? '' : `${t.seats[i].name}: `;
       /* the buildings, round the middle, each given the room its model takes */
-      const bs = tw.buildings;
+      const bs = tw.buildings, lives = SL ? SL.occupancy(D, tw) : {};
       const spotsOf = layout(c, bs.map((b) => look({ kind: 'building', id: b.id, label: '' })));
       bs.forEach((b, n) => {
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
         if (b.id === 'town-hall') mine.hall = at;
         mine.taken.push({ ...at, r: widthOf(look({ kind: 'building', id: b.id, label: '' })) / 2 + 2 });
-        heard.buildings.push({ id: b.id, x: at.x, z: at.z });
+        const first = mine.building[b.id] === at, key = first ? `${i}:${b.id}` : null;
+        heard.buildings.push({ id: b.id, x: at.x, z: at.z, key, worked: !!(SL && SL.jobBuildings(D).has(b.id)) });
         const cut = place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
+        if (life) {
+          /* smoke from the chimney of a building that burns fuel while it works; lit windows where somebody lives */
+          if (first && canSmoke(b.id)) {
+            const bo = modelOf(b.id).bounds, ca = D.raw.components.townLife.life.smoke.chimneyAt;
+            cut.group.updateMatrixWorld(true);
+            life.smokeAt(key, cut.group.localToWorld(new THREE.Vector3(bo.x0 + (bo.x1 - bo.x0) * ca[0], bo.top * ca[1], (bo.z0 + bo.z1) / 2)), b.id, detailLevel);
+          }
+          if (lives[b.uid]) life.windowsOf(`${i}:${b.uid}`, cut.group);
+          if (SL.birdsHeldBy(D, b.id)) holders.push({ kind: 'building', id: b.id, x: at.x, z: at.z });
+        }
         if (b.id === penBuilding()) penned.push({ seat: i, uid: b.uid, group: cut.group });
       });
       /* the sites, further out, faint until finished */
@@ -944,7 +960,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       });
       /* the crops, close in */
       const crops = tw.pending.filter((p) => p.kind === 'crop');
-      crops.forEach((x, n) => { const at = ringAt(c, w.ring.crops, n, crops.length, 0.6); mine.crop.push({ id: x.crop, ...at }); mine.taken.push({ ...at, r: 4 }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
+      crops.forEach((x, n) => { const at = ringAt(c, w.ring.crops, n, crops.length, 0.6); if (life && x.roundsLeft <= 0) holders.push({ kind: 'ripe', ...at }); mine.crop.push({ id: x.crop, ...at }); mine.taken.push({ ...at, r: 4 }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
       /* the town's own wood and weeds, as the rules count them */
       townPlants(i, c, usable);
       /* the things its jobs on the land are done to (docs/js/groundwork.js, 2.2) */
@@ -969,7 +985,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const back = at === sp.hall || at === stallAt ? 4.5 : 2.6, side = (k - ((n || 1) - 1) / 2) * 1.1;
         return { x: at.x + (dx / d) * back + (-dz / d) * side, z: at.z + (dz / d) * back + (dx / d) * side };
       };
-      return { hall: sp.hall, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
+      return { hall: sp.hall, stall: stallAt, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
     }
 
     /**
@@ -1049,6 +1065,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       while (stage.children.length) stage.remove(stage.children[0]);
       picks = []; spots = new Map(); penned = [];
       heard = { buildings: [], herds: [], towns: 0 };
+      if (life) life.clear();
+      holders = []; atStall = 0;
       groundHeard = null;
       standGround();
       const tw = town();
@@ -1101,6 +1119,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (ft) { heard.towns++; freeTownAt(ft); }
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
       placeTraffic();
+      if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);
       placeHero();
       standWild();
       standPens();
@@ -1132,6 +1151,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const TLF = global.TownLife || null;
     const crew = TLF ? TLF.crew(THREE, scene, { H: (x, z) => H(x, z), mine: seat }) : null;
     const tray = TLF ? TLF.tray(THREE) : null;
+    /* the scene's own life: smoke, lit windows, birds - read off what the town does (docs/js/scenelife.js, 7.3) */
+    const life = SL && TLF && D.raw.components.townLife.life ? SL.create(THREE, D, { H: (x, z) => H(x, z) }) : null;
+    if (life) scene.add(life.group);
     renderer.localClippingEnabled = true;
 
     /* ---- the wild: the animals the table counts at this place (docs/js/wildlife.js, data/wildlife.json) */
@@ -1264,6 +1286,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
           : x.coming ? `${whose(i)} ${mode}, coming in: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}` : `${whose(i)} ${mode}, to ${placeName(x.to)}: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`;
         let pos, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship';
+        if (x.where === 'stall') atStall++;
         if (x.where === 'stall') pos = { x: stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
         else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
@@ -1274,6 +1297,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const x of TRF.moored(D, t, at)) {
         const sp = spots.get(x.seat); if (!sp) continue;
         const wt = waterNear(sp.c, 0.4, K.moorRing); if (!wt) continue;
+        if (life) holders.push({ kind: 'moored', x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 });
         want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, boat: true, still: true });
       }
       for (const [k, f] of traders) if (!want.has(k) || want.get(k).label !== f.label) { actors.remove(f.group); traders.delete(k); }
@@ -1596,7 +1620,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         night: Math.max(0, Math.min(1, 1 - dome.light)), season: season ? season.id : null, lat: e ? e.lat : null,
         site: at, port: at === 'harbour' || !!(ix && ix.kind === 'port'),
         ground: groundHeard, market: stallAt, towns: Math.max(1, heard.towns),
-        buildings: heard.buildings,
+        buildings: heard.buildings.map((b) => (life && b.worked ? { ...b, working: !!b.key && life.heat.worked(b.key, D.raw.sound.heardFor) } : b)),
+        crowd: life ? !!(atStall || life.heat.worked('stall', D.raw.sound.heardFor)) : true,
         herds: heard.herds.map((h) => ({ x: h.x, z: h.z, stock: (t.seats[h.seat] && t.seats[h.seat].town.stock) || {} })),
         animals: wild && !inside ? wild.animals() : [],
         weather: dome.state || {}, shake: dome.shake || 0,
@@ -1687,6 +1712,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       sun.color.copy(dome.sunColour).lerp(white, 0.35);
       hemi.color.copy(white).lerp(hemiSky.copy(dome.horizon), 0.4);
       if (crew) { crew.group.visible = crew.pops.visible = !inside; crew.update(dt, you); }
+      if (life) {
+        /* who is working now, from the crews' own queues: smoke and the work sounds read the same list */
+        const working = []; let trading = 0;
+        if (crew) for (const i of spots.keys()) { const r = SL.workedAt(D, crew.busy(i), stallAt); trading += r.stall; for (const x of r.working) working.push({ key: `${i}:${x.id}`, burns: x.burns }); }
+        if (trading || atStall) working.push({ key: 'stall', burns: false });
+        life.update(dt, { working, night: 1 - dome.light, wind: { x: windDir.x, z: windDir.y }, now: now / 1000, hidden: !!inside });
+      }
       if (tray) tray.update(dt);
       look3();
       if (dome.shake > 0.001 && !inside) { const q = dome.shake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
@@ -1734,6 +1766,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       setWeather, setWeatherSound, sky3: () => dome,
       /** The world's sound (docs/js/worldsound.js): the page plays a move's coins and deeds through it. Null without data/sound.json. */
       sound3: () => ws,
+      /** The scene's life (docs/js/scenelife.js): what smokes, what is lit, which birds fly. For proofs and checks. */
+      life: () => (life ? life.state() : null),
       /** What the sound heard last frame: where you stand, what is underfoot, what stands round you (tools/sound-proof.mjs renders it). */
       heard: () => heardScene,
       wild, onWild: null, earth: () => earthOf(at) };

@@ -137,6 +137,8 @@
     { "building": "tannery", "voices": ["shovel"], "everyS": [10, 25] },
     { "building": "barracks", "voices": ["hammer"], "everyS": [15, 35] }
   ],
+  "heardFor": 20,
+  "$heardForNote": "How many seconds after it was last worked a building is still heard (and the market's crowd, after somebody last traded at the stall). The town's work is read off the crews (docs/js/scenelife.js), so an idle smithy is silent; a building nobody does a job at (the inn, the shrine, the harbour) is heard as before.",
   "$workNote": "A building in use is heard at its door by day: one of its voices every so often. A building with `night` is heard after dark instead (the inn fills up when work stops). A building not listed works quietly.",
 
   "beds": {

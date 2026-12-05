@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/scenelife.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, SceneLife: SL } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -487,5 +487,43 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   /* seed 4, as at the Vale above: a trader CAN go and road CAN be laid on a read road, not that it always is */
   check('a computer player at Thermo sends a trader and lays road on the read road', (kinds.trip || 0) > 0 && (t.roads['thermo-nafpaktos'] || []).some((o) => o !== null), `${kinds.trip || 0} trips, ${kinds.lay || 0} hexes`);
 }
+{ // life in the scene (docs/js/scenelife.js, Good to great 7.3): only what the town holds and does
+  const LK = D.raw.components.townLife.life;
+  const fuelJobs = D.raw.recipes.recipes.filter((r) => SL.burns(D, r.id)), calm = D.raw.recipes.recipes.filter((r) => r.site && r.site.building && !SL.burns(D, r.id));
+  check('every job that burns fuel smokes at a building, and the charcoal kiln burns', fuelJobs.length >= 8 && fuelJobs.every((r) => SL.buildingOf(D, r.id)) && SL.burns(D, 'burn-charcoal'), fuelJobs.map((r) => r.id).join(','));
+  check('a job that burns nothing never smokes (no smoke from the quarry or the bakery\'s idle oven)', ['quarry-stone', 'weave-cloth'].filter((id) => D.byId.recipe.get(id)).every((id) => !SL.burns(D, id)) && calm.length > 10);
+  const spot = { x: 1, z: 2 };
+  const w1 = SL.workedAt(D, [{ action: { kind: 'job', id: 'smelt-iron' }, face: {} }, { action: { kind: 'sell' }, face: spot }, { action: { kind: 'job', id: 'gather-stone' }, face: {} }], spot);
+  check('what a crew is doing is read off its own work: the smelter, one at the stall, and a job on the land that is no building', w1.working.length === 1 && w1.working[0].id === 'smelter' && w1.working[0].burns && w1.stall === 1, JSON.stringify(w1));
+  check('nobody working means nothing worked and nobody at the stall', SL.workedAt(D, [], spot).working.length === 0 && SL.workedAt(D, [], spot).stall === 0);
+  const H = SL.Heat(D);
+  H.step(0.1, []); check('a building that has not been worked is cold and not heard', H.heat('a') === 0 && !H.worked('a', 20));
+  for (let k = 0; k < 40; k++) H.step(0.1, [{ key: 'a', burns: true }, { key: 'b', burns: false }]);
+  check('worked, a burning building heats to full and one that burns nothing stays cold', H.heat('a') === 1 && H.heat('b') === 0 && H.worked('b', 20));
+  for (let k = 0; k < 100; k++) H.step(0.1, []);
+  check('when the work stops the smoke dies away, over heatDownS, and the sound outlasts it only for heardFor', H.heat('a') < 1 && H.heat('a') > 0 && H.worked('a', D.raw.sound.heardFor));
+  for (let k = 0; k < 200; k++) H.step(0.1, []);
+  check('and an idle smithy has no smoke and is not heard', H.heat('a') === 0 && !H.worked('a', D.raw.sound.heardFor));
+  const t = T.newTable({ seed: 3, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }] }), tw = t.seats[0].town;
+  tw.buildings = [{ id: 'hut', uid: 'h1' }, { id: 'timber-house', uid: 'h2' }, { id: 'smelter', uid: 's1' }, { id: 'brick-house', uid: 'h3' }];
+  tw.workers = 3; tw.trader = null;
+  let live = SL.occupancy(D, tw);
+  check('workers are put into houses in the order built: the hut\'s one, then the timber house\'s two; the smelter and the empty brick house stay dark', live.h1 === 1 && live.h2 === 2 && !live.s1 && !live.h3, JSON.stringify(live));
+  tw.workers = 1; live = SL.occupancy(D, tw);
+  check('one worker lights one house only', Object.keys(live).length === 1 && live.h1 === 1);
+  tw.workers = 2; tw.trader = { at: null }; live = SL.occupancy(D, tw);
+  check('a worker away on the road is not at home to light a window', live.h1 === 1 && !live.h2);
+  tw.buildings = [{ id: 'smelter', uid: 's1' }]; tw.workers = 3; tw.trader = null;
+  check('workers with no house light nothing', Object.keys(SL.occupancy(D, tw)).length === 0);
+  const holders = [{ kind: 'building', id: 'dock', x: 1, z: 1 }, { kind: 'moored', x: 2, z: 2 }, { kind: 'ripe', x: 3, z: 3 }, { kind: 'building', id: 'smelter', x: 4, z: 4 }];
+  const fl = SL.birdsFor(D, holders, 'normal');
+  check('gulls come for a dock and a moored ship, rooks for a ripe field, and nothing for a smelter', fl.filter((f) => f.kind === 'gulls').length === 2 && fl.filter((f) => f.kind === 'rooks').length === 1 && fl.length === 3, JSON.stringify(fl));
+  check('no dock, no ship, no ripe crop: no birds', SL.birdsFor(D, [{ kind: 'building', id: 'smelter', x: 0, z: 0 }], 'normal').length === 0);
+  const most = (lv) => Math.max(...['gulls', 'rooks'].map((k) => SL.birdsFor(D, Array.from({ length: 30 }, () => ({ kind: k === 'gulls' ? 'moored' : 'ripe', x: 0, z: 0 })), lv).filter((f) => f.kind === k).reduce((n, f) => n + f.n, 0)));
+  check('the Detail setting sets how many birds there are, and more detail never shows fewer', most('low') <= most('normal') && most('normal') <= most('high') && most('low') === LK.birds.byDetail.low.most, `${most('low')}/${most('normal')}/${most('high')}`);
+  check('the Detail setting sets how many puffs, in all three of its levels', ['low', 'normal', 'high'].every((l) => LK.smoke.byDetail[l] && LK.birds.byDetail[l]));
+  check('the work sounds follow the same list: only buildings somebody does a job at are gated', SL.jobBuildings(D).has('smelter') && !SL.jobBuildings(D).has('shrine') && !SL.jobBuildings(D).has('inn'));
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

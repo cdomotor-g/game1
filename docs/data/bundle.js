@@ -22127,6 +22127,102 @@ window.GAME_DATA = {
         "fogScale": 2.2,
         "key": "v",
         "$note": "The bird's-eye view (GOOD-TO-GREAT 2.4): the camera lifts straight up over where you stand to heightR hex radii, looking down at pitchDeg, in a flight of `seconds`; walking keys move it about at panSpeed times walking pace. A click or a tap opens what it lands on, at any distance. The reader's choice is kept in the browser."
+      },
+      "life": {
+        "$note": "Life in the scene (GOOD-TO-GREAT 7.3, docs/js/scenelife.js). Nothing here is a rule or a count, and nothing is drawn that the town does not hold or do (Q2.1). SMOKE rises from a building only while a worker is working a job there whose recipe burns fuel (data/recipes.json `fuel`, or a building named in `kilns`); it warms up over heatUpS and dies away over heatDownS once the work stops. WINDOWS glow at dusk and after, only in a house where somebody lives: the town's workers are put into its housing in the order it was built, and a house with nobody in it stays dark. BIRDS are gulls over a dock, a harbour or a moored ship, and rooks on a field whose crop is ripe and not yet cut: a bird for each of what holds them, up to `most`. Every figure here is how a thing is DRAWN; the Detail setting picks the column of every `byDetail` figure.",
+        "busyLingerS": 20,
+        "smoke": {
+          "byDetail": {
+            "low": {
+              "puffs": 3
+            },
+            "normal": {
+              "puffs": 6
+            },
+            "high": {
+              "puffs": 10
+            }
+          },
+          "riseM": 6,
+          "lifeS": 4.5,
+          "sizeM": [
+            0.9,
+            2.6
+          ],
+          "driftM": 2.2,
+          "opacity": 0.85,
+          "colour": "ink.tints.70",
+          "night": "ink.tints.85",
+          "heatUpS": 0.8,
+          "heatDownS": 12,
+          "chimneyAt": [
+            0.18,
+            0.9
+          ],
+          "kilns": [
+            "charcoal-kiln"
+          ]
+        },
+        "windows": {
+          "lamp": "inks.ochre",
+          "from": 0.15,
+          "full": 0.55,
+          "$note": "`from` and `full` are how dark the sky is (1 minus its light) where the windows begin to glow and where they are at full strength."
+        },
+        "birds": {
+          "byDetail": {
+            "low": {
+              "most": 3
+            },
+            "normal": {
+              "most": 6
+            },
+            "high": {
+              "most": 10
+            }
+          },
+          "kinds": [
+            {
+              "id": "gulls",
+              "name": "Gulls",
+              "holds": {
+                "buildings": [
+                  "dock",
+                  "harbour"
+                ],
+                "moored": true
+              },
+              "perHolder": 2,
+              "colour": "paper.tallow",
+              "wing": "ink.tints.55",
+              "spanM": 1.5,
+              "circleM": 9,
+              "heightM": [
+                7,
+                12
+              ],
+              "speed": 0.35,
+              "flap": 7
+            },
+            {
+              "id": "rooks",
+              "name": "Rooks",
+              "holds": {
+                "ripeCrop": true
+              },
+              "perHolder": 3,
+              "colour": "ink.soot",
+              "wing": "ink.soot",
+              "spanM": 1,
+              "settleM": 1.4,
+              "flap": 9
+            }
+          ]
+        },
+        "stall": {
+          "lingerS": 6,
+          "$note": "A person who has traded at the stall stays by it this many seconds before walking back, so the stall shows who is really trading. The market crowd is heard only while somebody is at it (data/sound.json `heardFor`)."
+        }
       }
     },
     "world": {
@@ -31632,6 +31728,8 @@ window.GAME_DATA = {
         ]
       }
     ],
+    "heardFor": 20,
+    "$heardForNote": "How many seconds after it was last worked a building is still heard (and the market's crowd, after somebody last traded at the stall). The town's work is read off the crews (docs/js/scenelife.js), so an idle smithy is silent; a building nobody does a job at (the inn, the shrine, the harbour) is heard as before.",
     "$workNote": "A building in use is heard at its door by day: one of its voices every so often. A building with `night` is heard after dark instead (the inn fills up when work stops). A building not listed works quietly.",
     "beds": {
       "$note": "The place itself, read off what is round you: how much of the ground within reachM is water (the sea), wood, grass or marsh; whether the place is a port; the hour; and the season. Each gain is that bed at full share.",
