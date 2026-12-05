@@ -48,7 +48,8 @@
   }
 
   function replay(g) {
-    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g), heroes: !!g.heroes });
+    /* A game kept with `campaign` is a story (docs/js/campaign.js, Law 15.2.1); `from` is a playtest scenario's first chapter. A game kept without one replays as it was. */
+    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g), heroes: !!g.heroes, ...(g.campaign ? { campaign: g.campaign, ...(g.from ? { from: g.from } : {}) } : {}) });
     for (const m of g.moves) apply(table, m);
     return table;
   }

@@ -738,59 +738,102 @@
     return Object.values(ca.figures).find((f) => f.seat === i && !f.out) || null;
   }
 
-  function act(t, i, a, gap) {
+  /**
+   * Why seat `i` may not make story move `a` now, in the words the table is told,
+   * or null when it may. The one statement of every story move's conditions:
+   * act refuses with it, and view offers a screen's buttons with it, so a button
+   * and the move behind it cannot disagree.
+   */
+  function refusal(t, i, a) {
     const ca = t.campaign;
-    if (!ca) return bad(t, i, 'This table is not playing a campaign.');
-    if (ca.won || ca.lost) return bad(t, i, ca.won ? 'The campaign is won.' : 'The story was not brought home.');
+    if (!ca) return 'This table is not playing a campaign.';
+    if (ca.won || ca.lost) return ca.won ? 'The campaign is won.' : 'The story was not brought home.';
     const what = a.do || '';
-    if (!VERBS.includes(what)) return bad(t, i, `A story move is one of: story, turn, roll, fight, choose, say.`);
-    if (what === '' || what === 'look') return show(t, i);
-    if (what === 'turn') {
-      if (!ca.ready) return bad(t, i, ca.open.length ? `The story is still in chapter ${ca.open.map((o) => o.chapter).join(' and ')}.` : 'The story has not reached the next card yet.');
-      return turn(t, ca.ready, gap);
+    if (!VERBS.includes(what)) return 'A story move is one of: story, turn, roll, fight, choose, say.';
+    if (what === '' || what === 'look') return null;
+    if (what === 'turn') return ca.ready ? null : ca.open.length ? `The story is still in chapter ${ca.open.map((o) => o.chapter).join(' and ')}.` : 'The story has not reached the next card yet.';
+    const each = ca.open.find((x) => x.wait && x.wait.kind === 'say' && x.wait.who === 'each');
+    if (what === 'say' && each) {
+      const o = ca.open.find((x) => x.wait && x.wait.kind === 'say');
+      return o.wait.who !== 'each' || o.wait.left.includes(i) ? null : `${t.seats[i].name} has spoken.`;
     }
+    const f = mover(t, i, a);
+    if (!f) return a.as ? `${a.as} is not a figure this seat runs.` : `${t.seats[i].name} holds no figure in the story now.`;
+    if (what === 'fight') {
+      const b = ca.foe;
+      if (!b) return 'There is no battle in the story now.';
+      if (!able(t, f)) return `${f.name} cannot fight now${f.pig ? ': a pig' : f.held > 0 ? ': held' : ''}.`;
+      if (b.who && b.who !== f.id) return `This battle is ${ca.figures[b.who].name}'s.`;
+      if (b.fought[f.id] === t.round) return `${f.name} has had this round's exchange (Law 12.2.1).`;
+      const next = turnOf(t);
+      if (b.inTurn && next !== f.id) return next ? `They fight in turn: it is ${ca.figures[next].name}'s.` : `${f.name} is not in the turn.`;
+      if (b.inTurn && !b.inTurn.includes(f.id)) return `${f.name} is not one who fights here.`;
+      return null;
+    }
+    if (what === 'roll') {
+      if (ca.foe && ca.foe.loseDie && ca.foe.extraDie) {
+        if (!able(t, f)) return `${f.name} cannot act now.`;
+        if (ca.foe.fought[f.id] === t.round) return `${f.name} has acted in this round's battle.`;
+        return null;
+      }
+      const o = rollFor(ca, f);
+      if (!o) return `The story asks no roll of ${f.name} now.`;
+      if (f.held > 0 && o.wait.step.kind !== 'cling') return `${f.name} is held, and cannot roll.`;
+      if (o.wait.step.kind !== 'ashore' && o.wait.tried === t.round) return `${f.name} has made this roll today; again tomorrow.`;
+      return null;
+    }
+    if (what === 'choose') {
+      const o = ca.open.find((x) => x.wait && x.wait.kind === 'choose');
+      if (!o) return 'The story offers no choice now.';
+      if (f.id !== odysseus(t).id && !(f.seat == null)) return `The choice is ${odysseus(t).name}'s.`;
+      const s = o.wait.step;
+      if (!s.options[a.pick || s.story]) return `The choice is ${Object.keys(s.options).join(' or ')}.`;
+      return null;
+    }
+    if (what === 'say') {
+      const o = ca.open.find((x) => x.wait && x.wait.kind === 'say');
+      if (!o) return 'The story asks nobody to speak now.';
+      if (o.wait.who === 'each') return o.wait.left.includes(i) ? null : `${t.seats[i].name} has spoken.`;
+      if (f.id !== o.wait.who) return `${who(t, o.wait.who)} is to speak.`;
+      return null;
+    }
+    return null;
+  }
+  /** The open card whose roll waits on figure f. */
+  const rollFor = (ca, f) => ca.open.find((x) => x.wait && x.wait.kind === 'roll' && (Array.isArray(x.wait.who) ? x.wait.left.includes(f.id) : x.wait.who === f.id));
+
+  function act(t, i, a, gap) {
+    const no = refusal(t, i, a);
+    if (no) return bad(t, i, no);
+    const ca = t.campaign, what = a.do || '';
+    if (what === '' || what === 'look') return show(t, i);
+    if (what === 'turn') return turn(t, ca.ready, gap);
     const each = ca.open.find((x) => x.wait && x.wait.kind === 'say' && x.wait.who === 'each');
     if (what === 'say' && each) return sayIt(t, i, null, a.text, gap);
     const f = mover(t, i, a);
-    if (!f) return bad(t, i, a.as ? `${a.as} is not a figure this seat runs.` : `${t.seats[i].name} holds no figure in the story now.`);
-    if (what === 'fight') return fight(t, i, f, gap);
+    if (what === 'fight') return exchange(t, i, f, gap, false);
     if (what === 'roll') return roll(t, i, f, gap);
     if (what === 'choose') return choose(t, i, f, a.pick, gap);
     if (what === 'say') return sayIt(t, i, f, a.text, gap);
     return false;
   }
 
-  function fight(t, i, f, gap) {
-    const ca = t.campaign, b = ca.foe;
-    if (!b) return bad(t, i, 'There is no battle in the story now.');
-    if (!able(t, f)) return bad(t, i, `${f.name} cannot fight now${f.pig ? ': a pig' : f.held > 0 ? ': held' : ''}.`);
-    if (b.who && b.who !== f.id) return bad(t, i, `This battle is ${ca.figures[b.who].name}'s.`);
-    if (b.fought[f.id] === t.round) return bad(t, i, `${f.name} has had this round's exchange (Law 12.2.1).`);
-    const next = turnOf(t);
-    if (b.inTurn && next !== f.id) return bad(t, i, next ? `They fight in turn: it is ${ca.figures[next].name}'s.` : `${f.name} is not in the turn.`);
-    if (b.inTurn && !b.inTurn.includes(f.id)) return bad(t, i, `${f.name} is not one who fights here.`);
-    return exchange(t, i, f, gap, false);
-  }
-
   function dice(t, n) { return Array.from({ length: n }, () => H().roll(t, faces())); }
 
+  /** A roll the story asks of figure f, the move already allowed (refusal). */
   function roll(t, i, f, gap) {
     const ca = t.campaign;
     /* Melanthius, in a battle that names a roll to take a die away */
     if (ca.foe && ca.foe.loseDie && ca.foe.extraDie) {
       const r = ca.foe.loseDie;
-      if (!able(t, f)) return bad(t, i, `${f.name} cannot act now.`);
-      if (ca.foe.fought[f.id] === t.round) return bad(t, i, `${f.name} has acted in this round's battle.`);
       ca.foe.fought[f.id] = t.round;
       const d = dice(t, r.dice), sum = d.reduce((x, y) => x + y, 0);
       if (sum >= r.atLeast) { ca.foe.extraDie = false; return tell(t, `${f.name} rolls ${d.join(' + ')} = ${sum} on the blue: ${r.text}, and ${ca.foe.name} roll two red dice from now.`, 'good'); }
       gap(null, 'campaign-melanthius', 'The hall keeps its third die "until Melanthius is caught by a blue roll of 7 or more from any character", and the card does not say when the roll is made; the twin lets a figure make it in place of its exchange, once a round (R-184).');
       return tell(t, `${f.name} rolls ${d.join(' + ')} = ${sum} on the blue, short of ${r.atLeast}: Melanthius is not caught.`, 'bad');
     }
-    const o = ca.open.find((x) => x.wait && x.wait.kind === 'roll' && (Array.isArray(x.wait.who) ? x.wait.left.includes(f.id) : x.wait.who === f.id));
-    if (!o) return bad(t, i, `The story asks no roll of ${f.name} now.`);
+    const o = rollFor(ca, f);
     const s = o.wait.step;
-    if (f.held > 0 && s.kind !== 'cling') return bad(t, i, `${f.name} is held, and cannot roll.`);
     if (s.kind === 'ashore') {
       const v = H().roll(t, faces());
       o.wait.left = o.wait.left.filter((x) => x !== f.id);
@@ -799,7 +842,6 @@
       if (!o.wait.left.length) { o.wait = null; o.at += 1; run(t, gap); }
       return true;
     }
-    if (o.wait.tried === t.round) return bad(t, i, `${f.name} has made this roll today; again tomorrow.`);
     const m = s.monster ? monsterOf(s.monster) : null;
     const r = s.kind === 'blind' ? m.specialDoes.blind : s.kind === 'cling' ? { ...m.specialDoes.cling, ...s } : s;
     const d = dice(t, r.dice), sum = d.reduce((x, y) => x + y, 0), hit = sum >= r.atLeast;
@@ -818,10 +860,7 @@
 
   function choose(t, i, f, pick, gap) {
     const ca = t.campaign, o = ca.open.find((x) => x.wait && x.wait.kind === 'choose');
-    if (!o) return bad(t, i, 'The story offers no choice now.');
-    if (f.id !== odysseus(t).id && !(f.seat == null)) return bad(t, i, `The choice is ${odysseus(t).name}'s.`);
     const s = o.wait.step, opt = pick || s.story;
-    if (!s.options[opt]) return bad(t, i, `The choice is ${Object.keys(s.options).join(' or ')}.`);
     o.forked = true;
     tell(t, `${f.name} chooses ${opt}${opt === s.story ? ', as the poem did' : `; the poem took ${s.story}`}.`);
     o.steps.splice(o.at + 1, 0, ...s.options[opt]);
@@ -831,15 +870,12 @@
 
   function sayIt(t, i, f, text, gap) {
     const ca = t.campaign, o = ca.open.find((x) => x.wait && x.wait.kind === 'say');
-    if (!o) return bad(t, i, 'The story asks nobody to speak now.');
     const s = o.wait.step;
     if (o.wait.who === 'each') {
-      if (!o.wait.left.includes(i)) return bad(t, i, `${t.seats[i].name} has spoken.`);
       o.wait.left = o.wait.left.filter((x) => x !== i);
       tell(t, `${t.seats[i].name} names ${text || 'a card of Act I'}.`);
       if (o.wait.left.length) return true;
     } else {
-      if (f.id !== o.wait.who) return bad(t, i, `${who(t, o.wait.who)} is to speak.`);
       tell(t, `${f.name} says ${text || s.what}.`);
     }
     o.wait = null; o.at += 1;
@@ -989,20 +1025,91 @@
       return w.kind;
     };
     const k = (n) => cardAt(t, n);
+    const seatName = (f) => (f.seat != null ? t.seats[f.seat].name : `the one voice, ${t.seats[voice(t)].name}`);
     return {
       campaign: c.name, map: c.map, act: (c.acts.find((a) => a.id === ca.act) || {}).name, rounds: R.victory.gameLengthRounds,
       at: ca.at.slice(), where: whereText(t, i ?? voice(t)),
       fleet: { ...ca.fleet }, raft: ca.raft ? { ...ca.raft } : null,
       hold: Object.entries(ca.hold).map(([id, qty]) => ({ id, qty, name: D.name('commodity', id) })),
       stores: { ...ca.stores }, marks: Object.keys(ca.marks),
-      open: ca.open.map((o) => ({ chapter: o.chapter, name: k(o.chapter).name, cardCode: k(o.chapter).cardCode, plate: `campaign-${k(o.chapter).id}`, step: o.at, of: o.steps.length, waiting: waiting(o), wait: o.wait ? o.wait.kind : null })),
-      ready: ca.ready ? { chapter: ca.ready, name: k(ca.ready).name, cardCode: k(ca.ready).cardCode } : null,
+      open: ca.open.map((o) => ({ chapter: o.chapter, name: k(o.chapter).name, cardCode: k(o.chapter).cardCode, plate: `campaign-${k(o.chapter).id}`, books: k(o.chapter).books, told: k(o.chapter).told, play: k(o.chapter).play, site: siteName(map, k(o.chapter).site), step: o.at, of: o.steps.length, waiting: waiting(o), wait: o.wait ? o.wait.kind : null, asks: asks(t, o), replayed: o.replayed || 0,
+        course: o.wait && o.wait.kind === 'sail' ? o.wait.path.map(([c, r]) => [c, r]) : null, goal: o.wait && o.wait.goal ? o.wait.goal.slice() : null })),
+      ready: ca.ready ? { chapter: ca.ready, name: k(ca.ready).name, cardCode: k(ca.ready).cardCode, site: siteName(map, k(ca.ready).site) } : null,
       told: ca.told.slice(), left: ca.deck.length,
       board: ca.board.map((b) => ({ ...b, plate: b.kind === 'monster' ? `monster-${b.id}` : charOf(b.id) ? `character-${charOf(b.id).cardCode.toLowerCase()}` : null })),
-      foe: ca.foe ? { name: ca.foe.name, id: ca.foe.id, health: ca.foe.health, healthBox: ca.foe.healthBox, strength: ca.foe.strength, armour: ca.foe.armour, extraDie: ca.foe.extraDie, exchanges: ca.foe.exchanges, roll: ca.foe.roll, runBy: t.seats[ca.foe.runBy].name, next: turnOf(t) } : null,
-      figures: Object.values(ca.figures).filter((f) => !f.out).map((f) => ({ id: f.id, name: f.name, seat: f.seat, health: f.hero.health, healthBox: f.hero.box.health, strength: f.hero.strength, pig: f.pig, held: f.held > 0, with: f.with, plate: f.hero.plate || null })),
+      foe: ca.foe ? { name: ca.foe.name, id: ca.foe.id, plate: ca.foe.monster ? `monster-${ca.foe.monster}` : charOf(ca.foe.id) ? `character-${charOf(ca.foe.id).cardCode.toLowerCase()}` : null, health: ca.foe.health, healthBox: ca.foe.healthBox, strength: ca.foe.strength, armour: ca.foe.armour, extraDie: ca.foe.extraDie, exchanges: ca.foe.exchanges, roll: ca.foe.roll, rollBy: ca.foe.roll ? who(t, ca.foe.roll.figure) : null, runBy: t.seats[ca.foe.runBy].name, next: turnOf(t), who: ca.foe.who ? who(t, ca.foe.who) : null, inTurn: ca.foe.inTurn ? ca.foe.inTurn.map((w) => who(t, w)) : null, limit: ca.foe.limit, mustWin: ca.foe.mustWin } : null,
+      figures: Object.values(ca.figures).filter((f) => !f.out).map((f) => ({ id: f.id, name: f.name, seat: f.seat, heldBy: seatName(f), mine: i != null && runs(t, i, f), health: f.hero.health, healthBox: f.hero.box.health, strength: f.hero.strength, pig: f.pig, held: f.held > 0, with: f.with, plate: f.hero.plate || null })),
+      moves: i == null ? [] : movesFor(t, i),
       won: ca.won, lost: ca.lost, replays: ca.replays,
     };
+  }
+
+  /** What an open card waits for, in words a screen prints: the kind of move, who is asked, and what. */
+  function asks(t, o) {
+    const ca = t.campaign, w = o.wait;
+    if (!w) return null;
+    const names = (ids) => ids.map((x) => who(t, x));
+    if (w.kind === 'roll') {
+      const s = w.step, ids = Array.isArray(w.who) ? w.left : [w.who];
+      const text = s.kind === 'ashore' ? `${s.roll.dice} ${s.roll.colour} die each: on ${s.roll.failOn.join(' or ')} he has eaten the lotus` : `${rollText(s)}${s.then ? `: ${s.then}` : ''}`;
+      return { move: 'roll', who: names(ids), text };
+    }
+    if (w.kind === 'fight') {
+      const b = ca.foe;
+      if (!b) return { move: 'fight', who: [], text: 'a battle' };
+      const base = b.who ? `${who(t, b.who)} fights ${b.name}` : b.inTurn ? `they fight ${b.name} in turn` : `the party fights ${b.name}, one exchange a round for each who fights`;
+      return { move: 'fight', who: b.who ? [who(t, b.who)] : b.inTurn ? names(b.inTurn.filter((x) => !(ca.figures[x] || {}).out)) : [],
+        text: b.loseDie && b.extraDie ? `${base}; or, in place of an exchange, ${b.loseDie.dice} blue dice for ${b.loseDie.atLeast} or more: ${b.loseDie.text}` : base };
+    }
+    if (w.kind === 'choose') return { move: 'choose', who: [odysseus(t).name], options: w.options.slice(), story: w.step.story, text: `a choice: ${w.options.join(' or ')}; the poem took ${w.step.story}` };
+    if (w.kind === 'say') return w.who === 'each'
+      ? { move: 'say', who: w.left.map((s) => t.seats[s].name), text: `each player names ${w.step.what}, in order` }
+      : { move: 'say', who: [who(t, w.who)], text: `${who(t, w.who)} says ${w.step.what}` };
+    return { move: null, who: [], text: waitWords(t, o) };
+  }
+  /** A card waiting on the night, in words. */
+  function waitWords(t, o) {
+    const ca = t.campaign, map = boardOf(campaignOf(ca.id)), w = o.wait;
+    if (w.kind === 'sail') return `the party sails for ${siteName(map, w.site)} at nightfall, a leg a night`;
+    if (w.kind === 'nights') return `${waitText(t, w.step) || 'The party waits.'} ${w.left} round${w.left === 1 ? '' : 's'} to go, at nightfall`;
+    if (w.kind === 'event') return `the story waits until the ${w.event}`;
+    return w.kind;
+  }
+
+  /**
+   * The story moves seat i could make now, each with its move (a Table.act
+   * action) and, where the rules refuse it, the reason in the table's words
+   * (refusal: the same words act answers with).
+   */
+  function movesFor(t, i) {
+    const ca = t.campaign, out = [], seen = new Set();
+    if (ca.won || ca.lost) return out;
+    const add = (a, label, figure) => {
+      const key = JSON.stringify(a);
+      if (seen.has(key)) return;
+      seen.add(key);
+      const why = refusal(t, i, a);
+      out.push({ act: { kind: 'story', ...a }, do: a.do, as: a.as || null, pick: a.pick || null, figure: figure ? figure.name : null, label, can: !why, why: why || '' });
+    };
+    add({ do: 'turn' }, ca.ready ? `Turn chapter ${ca.ready}` : 'Turn the next card');
+    const mine = (f) => f && !f.out && runs(t, i, f);
+    const name = (f) => (f.seat === i ? f.name : `${f.name} (${f.seat == null ? 'held by nobody' : t.seats[f.seat].name})`);
+    for (const o of ca.open) {
+      const w = o.wait;
+      if (!w) continue;
+      if (w.kind === 'roll') for (const id of Array.isArray(w.who) ? w.left : [w.who]) { const f = ca.figures[id]; if (mine(f)) add({ do: 'roll', as: f.id }, `Roll for ${name(f)}`, f); }
+      if (w.kind === 'fight' && ca.foe) {
+        const b = ca.foe, ids = b.who ? [b.who] : b.inTurn ? b.inTurn : live(ca).filter((f) => f.with === 'party' || f.with === 'household').map((f) => f.id);
+        for (const id of ids) { const f = ca.figures[id]; if (mine(f)) add({ do: 'fight', as: f.id }, `${name(f)} fights`, f); }
+        if (b.loseDie && b.extraDie) for (const f of live(ca)) if (mine(f) && (f.with === 'party' || f.with === 'household')) add({ do: 'roll', as: f.id }, `${name(f)} rolls for Melanthius`, f);
+      }
+      if (w.kind === 'choose') { const f = odysseus(t); for (const pick of w.options) add({ do: 'choose', pick, ...(mine(f) ? { as: f.id } : {}) }, `Choose ${pick}${pick === w.step.story ? ', as the poem did' : ''}`, mine(f) ? f : null); }
+      if (w.kind === 'say') {
+        if (w.who === 'each') add({ do: 'say' }, `Name ${w.step.what}`);
+        else { const f = ca.figures[w.who]; if (mine(f)) add({ do: 'say', as: f.id }, `${f.name} says ${w.step.what}`, f); }
+      }
+    }
+    return out;
   }
 
   global.Campaigns = { seatList, setUp, act, dawn, night, heroAct, heroNight, groundOf, whereText, view, course, siteHex, around, dist };

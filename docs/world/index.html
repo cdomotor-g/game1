@@ -46,6 +46,7 @@
   <label>Your people <select id="s-people"></select></label>
   <label>Your place <select id="s-place"></select></label>
   <label title="Your hero is the character card in your board's recess: your figure, with its own tracks (Law 3.2.3). Dealt from the deck, or picked">Your hero <select id="s-hero"></select></label>
+  <label title="A campaign is a story read in order, one chapter card at a time, which the table plays and wins together (Law 15.2). It deals its own cast, so your hero is the one it names, and it is played alone: you are the one voice, and move every figure nobody holds">A story <select id="s-story"></select></label>
   <label>How long a day lasts <select id="s-day"></select></label>
   <label title="Computer players play the simulator's strategy, each in its own character's way, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
@@ -96,6 +97,7 @@
 <script src="ground/index.js"></script>
 <script src="../js/atlas.js"></script>
 <script src="../js/voyage.js"></script>
+<script src="../js/campaign.js"></script>
 <script src="../js/learn.js"></script>
 <script src="../js/journal.js"></script>
 <script src="../js/lessonlink.js"></script>
@@ -115,6 +117,7 @@
 <script src="../js/herocard.js"></script>
 <script src="../js/atlassheet.js"></script>
 <script src="../js/battlescene.js"></script>
+<script src="../js/storyscreen.js"></script>
 <script src="../js/words.js"></script>
 <script src="../js/scorenotes.js"></script>
 <script src="../js/paper.js"></script>
@@ -149,6 +152,8 @@
   const atlasSheet = AtlasSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), placeName, busy: () => dayOver || $('night').style.display === 'flex', onOpen: () => { hide(); heroCard.close(); }, onArrive: (id) => toast(`Your ship makes ${(Voyages.portOf(id) || {}).name || id}: the quay's market is open.`) });
   /* ---- a battle (docs/js/battlescene.js, ADVENTURE.md step 8): the monster's plate, both boards, the dice and the sum; every move a hero move through act() */
   const battleScene = BattleScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); } });
+  /* ---- a campaign (docs/js/storyscreen.js, ADVENTURE.md step 10): each chapter card, what it asks, the party on the campaign's own board; every button a story move through act() */
+  const storyScreen = StoryScreen.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
@@ -191,6 +196,11 @@
     for (const g of groups.values()) $('s-place').append(g);
   }
   $('s-hero').append(new Option('Dealt from the deck', ''));
+  /* a campaign (Law 15.2.1, data/campaigns.json): chosen at setup; it deals its own cast and plays alone here, the one voice moving every figure nobody holds */
+  $('s-story').append(new Option('None: free play', ''));
+  for (const c of D.raw.campaigns.campaigns) $('s-story').append(new Option(`${c.name}: ${c.subtitle}`, c.id));
+  /** What a game kept with a campaign carries: its id, and `from`, a playtest scenario's first chapter (no rule prints it). */
+  function campaignOf(id, from) { return id && D.raw.campaigns.campaigns.some((c) => c.id === id) ? { campaign: id, heroes: true, ...(from > 1 ? { from } : {}) } : {}; }
   for (const c of D.raw.characters.characters) $('s-hero').append(new Option(`${c.name}, ${c.calling}`, c.id));
   const day = D.raw.clock.dayMinutes;
   /* Play's day is the 15-minute one (the designer's pick for the front door, Q1.1); the table's own hourglass is still a choice */
@@ -210,10 +220,10 @@
   const whatPlay = () => {
     const opt = $('s-place').selectedOptions[0], n = Number($('s-beside').value), far = $('s-far').checked, dm = Number($('s-day').value);
     const diff = (D.raw.temperaments.difficulties.find((x) => x.id === $('s-diff').value) || {}).name;
-    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.`;
+    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${$('s-story').value ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ''}`;
     BotCharacter.roster(D, rosterEl, theBots().map((b) => ({ ...b, far: b.place !== $('s-place').value })));
   };
-  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff']) $(id).addEventListener('change', whatPlay);
+  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff', 's-story']) $(id).addEventListener('change', whatPlay);
   /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
   const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0, difficulty: 'difficulty' in g ? g.difficulty : $('s-diff').value }); };
   for (const p of D.peoples) $('s-people2').append(new Option(p.name, p.id));
@@ -236,7 +246,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: $('s-story').value ? [] : theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...campaignOf($('s-story').value, 0), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -244,7 +254,8 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), moves: [] };
+    if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
 
@@ -449,6 +460,7 @@
       `</div>` +
       (view && !view.home() ? `<div class="hud-visit"><span>Looking round <b>${esc(placeName(view.at()))}</b></span> <button id="b-home">Come home</button></div>` : '') +
       `<div class="hud-acts">` + (game.watch ? '' :
+        (t.campaign ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
@@ -470,6 +482,7 @@
     if ($('b-home')) $('b-home').onclick = () => visit(null);
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
+    if ($('b-story')) $('b-story').onclick = () => storyScreen.toggle();
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     if ($('b-magic')) $('b-magic').onclick = () => show({ kind: 'magic' });
     if ($('b-above')) $('b-above').onclick = () => view && view.setAloft(!view.aloft());
@@ -484,6 +497,7 @@
     heroCard.render();
     atlasSheet.render();
     battleScene.render();
+    storyScreen.render();
     /* the others' scores, each with the last reason it moved (1.3) */
     const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
     scoreTick();
@@ -982,7 +996,7 @@
     }, pace().nightMs);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { story: () => storyScreen, battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -1141,7 +1155,7 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
+    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
@@ -1149,6 +1163,7 @@
     if (k === D.raw.components.townLife.aloft.key && view) { view.setAloft(!view.aloft()); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'y') { heroCard.toggle(); return; }
+    if (k === storyScreen.key && t && t.campaign) { storyScreen.toggle(); return; }
     if (k === atlasSheet.key) { atlasSheet.toggle(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
     if (k === 'r' && !dayOver) { lasso('one'); e.preventDefault(); return; }

@@ -24266,6 +24266,18 @@ window.GAME_DATA = {
         "dieMs": 700,
         "ring": 3
       },
+      "story": {
+        "$note": "A campaign on the 3D page (docs/js/storyscreen.js, ADVENTURE.md step 10): each open chapter card with its plate (its JPEG copy in docs/book/art/, or a ruled window with the campaign's mark while it is not drawn), the story read aloud, what the card plays and what it asks now, every button a story move; beside it the campaign's own board with the party on it, the battle with its dice, and the party. It opens by itself when the story asks this seat something new, and on the ending; `key` opens and closes it. plateWidth is the card plate's width in pixels on a wide screen; the dice are the battle scene's (dieSize, dieMs). On the board, sizes are in hexes (`party`, the ring round the party's hex) and plate pixels (`ring`, `courseWidth`).",
+        "key": "p",
+        "plateWidth": 220,
+        "dieSize": 32,
+        "dieMs": 700,
+        "board": {
+          "party": 0.95,
+          "ring": 14,
+          "courseWidth": 16
+        }
+      },
       "unknown": {
         "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
         "lift": 0.3,

@@ -185,6 +185,72 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
   check('a table with no campaign has no story view', C.view(T.newTable({ seed: 1, seats: seats(1) }), 0) === null);
 }
 
+/* The story screen (docs/js/storyscreen.js, ADVENTURE.md step 10): what the view offers is what Table.act does. */
+{
+  const t = fresh(1, 19, 20);
+  let v = C.view(t, 0);
+  check('the story view offers a seat its moves: Turn, while the story has reached a card', v.moves.length === 1 && v.moves[0].do === 'turn' && v.moves[0].can && v.moves[0].act.kind === 'story');
+  T.act(t, 0, v.moves[0].act);
+  v = C.view(t, 0);
+  const card = v.open[0], k20 = cards.find((k) => k.chapter === 20);
+  check('...an open card carries its plate, its words read aloud and played, and its site', card.plate === `campaign-${k20.id}` && card.told === k20.told && card.play === k20.play && !!card.site);
+  check('...what it asks, and of whom: a battle fought in turn (the slaughter, chapter 20)', card.asks.move === 'fight' && card.asks.who[0] === 'Odysseus' && /in turn/.test(card.asks.text));
+  const greyed = v.moves.filter((m) => !m.can);
+  check('...a move the rules refuse is offered greyed, with the reason in words', greyed.some((m) => /it is Odysseus's/.test(m.why)) && v.moves.some((m) => m.can && m.do === 'fight' && m.as === odyssey.cast.odysseus));
+  for (const m of greyed.slice(0, 3)) {
+    const before = t.seats[0].town.log.length, r = T.act(t, 0, m.act);
+    check(`...and Table.act refuses "${m.label}" in the same words`, !r.ok && t.seats[0].town.log.slice(before).some((l) => l.text === m.why), m.why);
+  }
+  check('...every figure says who runs it; at one player the one voice runs them all', v.figures.every((f) => f.mine && !!f.heldBy));
+}
+{
+  /* the whole story played through the view alone: every offered move is accepted, every greyed one refused, and it is won.
+     Seed 29 is one whose hall falls: on some seeds the slaughter is replayed until the rounds run out (R-186, P-101), screen or no screen. */
+  const saved = R.victory.gameLengthRounds; R.victory.gameLengthRounds = 120;
+  for (const n of [2, 4]) {
+    const t = fresh(n, 29);
+    let offered = 0, guard = 0;
+    const wrong = [];
+    while (t.phase === 'actions' && guard++ < 20000) {
+      let moved = false;
+      for (let i = 0; i < n && !moved; i++) {
+        for (const m of C.view(t, i).moves) {
+          const before = t.seats[i].town.log.length;
+          if (!m.can) { if (T.act(t, i, m.act).ok || !t.seats[i].town.log.slice(before).some((l) => l.text === m.why)) wrong.push(`greyed ${m.label}`); continue; }
+          offered++;
+          if (!T.act(t, i, m.act).ok) wrong.push(`refused ${m.label}`);
+          moved = true; break;
+        }
+      }
+      if (!moved) for (const [i, s] of t.seats.entries()) if (!s.done && t.phase === 'actions') T.act(t, i, { kind: 'pass' });
+    }
+    check(`${n} players, the story played through the screen's moves alone: ${offered} moves, each one Table.act took, each greyed one it refused in the same words`, !wrong.length && offered > 0, wrong.slice(0, 3).join('; '));
+    check(`${n}: ...and the story is brought home (given 120 rounds; R-177)`, !!t.campaign.won, t.campaign.won ? `round ${t.campaign.won}` : `lost in round ${t.campaign.lost}`);
+  }
+  R.victory.gameLengthRounds = saved;
+}
+{
+  /* the board the screen draws: the campaign's own, and every hex the view names is on it */
+  const t = fresh(1);
+  story(t, 0, 'turn');
+  const v = C.view(t, 0), m = D.raw.maps.find((x) => x.id === v.map);
+  const on = ([c, r]) => r >= 0 && r < m.grid.rows && c >= 0 && c < m.grid.cols;
+  check('the screen\'s board is the campaign\'s own (Law 15.2.2.1), with a plate to draw', v.map === odyssey.map && !!m.plate && !!m.plate.file && m.grid.offset === 'odd-r');
+  check('...the party and its course are on it', on(v.at) && !!v.open[0].course && v.open[0].course.every(on) && on(v.open[0].goal));
+}
+{
+  /* the screen holds no rule: it reads Campaigns.view and sends its moves, and names no other board */
+  const raw = readFileSync(join(ROOT, 'docs/js/storyscreen.js'), 'utf8');
+  const src = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const rules = ['Engine', 'Table.', 'Heroes.', 'Battles.', 'refusal', '.campaign.', 'Math.random', 'gameLengthRounds'].filter((x) => src.includes(x));
+  check('docs/js/storyscreen.js decides nothing: no engine, no table, no campaign state read but the view', !rules.length && /C\.view\(/.test(src), rules.join(', '));
+  check('...every move it makes is one the view offered, through the page\'s act()', (src.match(/ctx\.act\(/g) || []).length === 1 && /ctx\.act\(m\.act\)/.test(src));
+  check('...and it names no Korvane Reach and no main map', !/korvane|maps\.main|manifest/i.test(raw));
+  const page = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8');
+  const order = ['../js/voyage.js', '../js/campaign.js', '../js/storyscreen.js'].map((f) => page.indexOf(`<script src="${f}">`));
+  check('the 3D page loads campaign.js after voyage.js, as the twin does, and the story screen', order.every((x) => x > 0) && order[0] < order[1] && order[1] < order[2]);
+}
+
 /* Every gap the twin writes names its finding. */
 {
   const t = fresh(3, 19);
