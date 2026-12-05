@@ -148,6 +148,11 @@
           html += shop.cards.length ? shop.cards.map((id) => { const it = H.itemOf(id), p = H.priceOfItem(it); return `<div class="row"><span>${esc(it.name)} <span class="key">${it.class} · ${it.massKg} kg · ${(it.effects || [])[0] ? esc(it.effects[0]) : ''}</span></span><button data-hbuy="${esc(id)}">${money(p)}</button></div>`; }).join('') : '<p class="key">The merchant has sold out today.</p>';
         }
       }
+      /* the sea (docs/js/atlassheet.js): the ship, and the Atlas to sail her on */
+      if (global.Voyages && ctx.openAtlas) {
+        const vo = global.Voyages.voyageOf(tb, i);
+        html += `<h3>The sea</h3><p>${vo ? `${esc(vo.ship.name)}, ${vo.sea ? `bound for ${esc(vo.sea.to.name)}, about ${vo.sea.left} round${vo.sea.left === 1 ? '' : 's'} to go` : `lying at ${esc(vo.lies ? vo.lies.name : 'sea')}`}.` : 'No ship: one is bought where a harbour stands (Law 14.5.2).'} <button data-hatlas title="The whole Earth as the board: buy a ship, set a course, watch her sail (${esc((D.raw.components.world.atlas || {}).key || '').toUpperCase()})">Open the Atlas</button></p>`;
+      }
       /* the career (Law 16) */
       const next = (h.level + 1) * R.level.perLevel;
       html += `<h3>Career</h3><p>Level <b>${h.level}</b>; ${h.deeds} of ${next} deeds toward level ${h.level + 1}. Every ${R.level.milestones.every}th level is a rise that this hero keeps in every game after.</p>`;
@@ -159,6 +164,7 @@
       for (const b of sheet.querySelectorAll('[data-hgo]')) b.onclick = () => { const c = sheet.querySelector(`[data-hcoin="${b.dataset.hgo}"]`); act({ do: 'go', to: b.dataset.hgo, coin: c ? Number(c.value) || 0 : 0 }); };
       for (const b of sheet.querySelectorAll('[data-hbuy]')) b.onclick = () => act({ do: 'buy-item', id: b.dataset.hbuy });
       for (const b of sheet.querySelectorAll('[data-hdrop]')) b.onclick = () => act({ do: 'drop', id: b.dataset.hdrop });
+      for (const b of sheet.querySelectorAll('[data-hatlas]')) b.onclick = () => { close(); ctx.openAtlas(); };
       for (const b of sheet.querySelectorAll('[data-hrise]')) b.onclick = () => act({ do: 'rise', stat: b.dataset.hrise });
     }
 

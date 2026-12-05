@@ -23487,6 +23487,42 @@ window.GAME_DATA = {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table."
       },
+      "atlas": {
+        "$note": "The Atlas opened in the game (docs/js/atlassheet.js, ADVENTURE.md step 6). The picture is one recipe of the Atlas's own relief layers (docs/map/layers/<main map>/layers.json `recipes`), stacked as relief.py wrote them; a course is drawn over it through the hex centres read off the plate's field. Sizes are plate pixels (the Atlas plate is 4000 wide). The course sailed is solid at sailedOpacity, the course ahead dashed at aheadOpacity, a course being weighed thinner at previewOpacity. frameCourse zooms to a course with padHexes of sea round it and never closer than minHexes across. tweenMs is how long the ship takes on screen to sail what a night made, so a round reads as a move and not a jump. `key` opens and closes the sheet.",
+        "key": "o",
+        "recipe": "sailing-board",
+        "courseWidth": 14,
+        "courseDash": [
+          34,
+          22
+        ],
+        "sailedOpacity": 0.95,
+        "aheadOpacity": 0.85,
+        "previewWidth": 9,
+        "previewOpacity": 0.75,
+        "ship": {
+          "radius": 34,
+          "ring": 8
+        },
+        "otherShip": {
+          "radius": 24,
+          "ring": 6,
+          "opacity": 0.7
+        },
+        "port": {
+          "radius": 15,
+          "pickRadius": 46,
+          "labelPx": 46
+        },
+        "home": {
+          "radius": 22
+        },
+        "frameCourse": {
+          "padHexes": 1.4,
+          "minHexes": 5
+        },
+        "tweenMs": 1600
+      },
       "unknown": {
         "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
         "lift": 0.3,

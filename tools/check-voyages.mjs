@@ -148,5 +148,24 @@ const atlasMap = D.raw.maps.find((m) => m.id === D.raw.manifest.maps.main);
   check('a planned course costs, step by step, what docs/js/atlas.js says', p && Math.abs(p.steps.reduce((x, y) => x + y, 0) - q.cost) < 0.02);
 }
 
+{ // what a screen reads (docs/js/atlassheet.js, ADVENTURE.md step 6): readers only, nothing in them a rule
+  const t = fresh();
+  check('no ship: nothing for the Atlas sheet to show', V.voyageOf(t, 0) === null);
+  harbour(t);
+  hero(t, 0, { do: 'buy-ship' });
+  const v0 = V.voyageOf(t, 0);
+  check('a ship lying at home: aboard, and goods can be stowed', v0.aboard && v0.stow && !v0.sea && v0.lies.id === 'harbour');
+  const d = V.destinations(v0.lies), london = d.find((x) => x.id === 'london');
+  check('the courses offered are Voyages.plan\'s, nearest first, never the hex she is in', london && london.rounds === V.plan(v0.lies, V.destOf('london')).rounds && d.every((x, k) => !k || d[k - 1].rounds <= x.rounds) && d.every((x) => x.col !== v0.lies.col || x.row !== v0.lies.row));
+  hero(t, 0, { do: 'sail', to: 'london' });
+  const v1 = V.voyageOf(t, 0);
+  check('at sea: the course, and the rounds left as the night\'s log counts them', v1.sea && v1.sea.left === v1.sea.rounds && v1.sea.to.id === 'london' && !v1.aboard);
+  let nights = 0;
+  while (t.seats[0].hero.sea && nights < 40) { day(t); nights += 1; if (t.seats[0].hero.sea) check(`...night ${nights}: the rounds left never rise`, V.voyageOf(t, 0).sea.left <= v1.sea.rounds); }
+  const mk = V.portMarket(t, 0);
+  check('ashore at London: the quay lists every good at the engine\'s quote', mk && mk.id === 'london' && mk.rows.length === D.commodities.length && mk.rows.every((r) => r.buy >= r.sell && r.sell > 0));
+  check('...trading from the hold while she lies there', mk.from === 'hold');
+}
+
 console.log(failed ? `\n${failed} voyage check${failed === 1 ? '' : 's'} failed.` : '\nAll voyage checks pass.');
 process.exit(failed ? 1 : 0);

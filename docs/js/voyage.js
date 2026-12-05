@@ -242,18 +242,33 @@
     return { hexes: v.hexes, steps, cost: v.cost, rounds: v.rounds };
   }
 
+  /**
+   * Where a ship could sail from a spot, nearest first: every port of the Atlas,
+   * and the table's own places, each with its course (plan()). The spot's own hex
+   * is left out - a ship goes there by road. `from` is a destination record or a
+   * bare { col, row }.
+   */
+  function destinations(from) {
+    const at = atlas();
+    if (!at || !from) return [];
+    const out = [], seen = new Set();
+    const spots = [...(at.map.settlements || []).map((p) => destOf(p.id)), ...D.raw.places.places.map((p) => destOf(p.id))].filter(Boolean);
+    for (const d of spots) {
+      if (seen.has(`${d.kind}:${d.id}`) || (d.col === from.col && d.row === from.row)) continue;
+      seen.add(`${d.kind}:${d.id}`);
+      const p = plan(from, d);
+      if (p && p.hexes.length > 1) out.push({ ...d, rounds: p.rounds, cost: p.cost, hexes: p.hexes });
+    }
+    return out.sort((a, b) => a.rounds - b.rounds || a.cost - b.cost);
+  }
+
   /** "hero ports": where the ship could sail from here, nearest first. */
   function ports(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town;
     const from = h.sea ? { col: h.sea.at[0], row: h.sea.at[1] } : hereOf(h);
     if (!from) return bad(town, t, `${h.name} is on the road.`);
-    const at = atlas();
-    const out = [];
-    for (const st of at.map.settlements || []) {
-      const p = plan(from, { col: st.col, row: st.row });
-      if (p && p.hexes.length > 1) out.push(`${st.id} ${p.rounds}`);
-    }
-    return say(town, t, `From here, in rounds on the example wind (P-66): ${out.sort((a, b) => Number(a.split(' ')[1]) - Number(b.split(' ')[1])).join(', ')}.`);
+    const out = destinations(from).filter((d) => d.kind === 'port').map((d) => `${d.id} ${d.rounds}`);
+    return say(town, t, `From here, in rounds on the example wind (P-66): ${out.join(', ')}.`);
   }
 
   /**
@@ -324,10 +339,14 @@
     const w = at.A.windAt(v.at[0], v.at[1]);
     const wind = w ? `the wind ${compass(w.bearing)}-going at ${Math.round(w.speed)} m/s${w.belt ? `, ${w.belt}` : ''}` : 'a calm';
     if (v.next >= v.steps.length) return arrive(t, i, gap, went);
-    const left = Math.max(1, Math.ceil((v.cost - v.made) / at.moves - 1e-9));
+    const left = roundsLeft(v);
     say(town, t, `${h.ship.name} ${went ? `sails ${went} hex${went === 1 ? '' : 'es'} of the Atlas` : 'beats against the wind and makes no new hex'}${pace < 1 ? ', slowed' : ''} - ${wind} - ${v.steps.length - v.next} to go to ${v.to.name}, about ${left} round${left === 1 ? '' : 's'} (example wind rule, P-66).`, 'good');
     /* Law 14.5.4.3, 11.1.1: a roll where the leg ends. A ship that made no new hex made no leg's end. */
     if (went) discoverAtSea(t, i, gap);
+  }
+  /** Rounds still to sail on a course: what is left of its cost, at the Atlas's move a round (example wind rule, P-66). */
+  function roundsLeft(v) {
+    return Math.max(1, Math.ceil((v.cost - v.made) / atlas().moves - 1e-9));
   }
   const compass = (b) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round((((b % 360) + 360) % 360) / 45) % 8];
 
@@ -547,5 +566,56 @@
     return `${sh.name} (${sh.cardCode}) H${sh.hull}/${sh.hullBox} P${sh.pace} hold ${list(sh.hold)} (${Math.round(holdKg(sh))}/${sh.cargoKg} kg), ${sh.lies ? `lying at ${spotName(t, sh.lies)}` : 'at sea'}`;
   }
 
-  global.Voyages = { act, night, groundOf, cargo, whereText, shipText, fallAboard, plan, destOf, hexOfPlace, portOf, atlas, VERBS };
+  /**
+   * The voyage as a screen shows it, for seat `i`: nothing here decides anything,
+   * it reads what the moves above left on the hero. Returns null with no ship.
+   *   ship     the ship record (h.ship), and `kg` in her hold
+   *   lies     where she lies, as a destination record (null at sea)
+   *   aboard   the hero stands where she lies, so a course can be set
+   *   stow     goods can go between the town's stockpile and her hold here
+   *   sea      at sea: { from, to, hexes, next, at, rounds, left, made, set }
+   *   port     ashore at a far port: { id, name, rank, buildings }
+   *   wind     the Atlas's wind in her hex { bearing, speed, belt, compass }
+   */
+  function voyageOf(t, i) {
+    const s = t.seats[i], h = s && s.hero;
+    if (!h || !h.ship || !atlas()) return null;
+    const sh = h.ship, here = hereOf(h);
+    const lies = sh.lies ? destOf(sh.lies.id) : null;
+    const aboard = !h.sea && !h.road && !!here && sameSpot(here, sh.lies);
+    const v = h.sea;
+    const hex = v ? v.at : lies ? [lies.col, lies.row] : null;
+    const w = hex ? atlas().A.windAt(hex[0], hex[1]) : null;
+    return {
+      ship: sh, kg: Math.round(holdKg(sh)), lies, aboard,
+      stow: aboard && H().home(t, i) && sameSpot(sh.lies, { kind: 'place', id: s.place }),
+      sea: v ? { from: v.from, to: v.to, hexes: v.hexes, next: v.next, at: v.at, rounds: v.rounds, left: roundsLeft(v), made: v.next, set: v.set } : null,
+      port: h.port ? (({ id, name, rank, buildings }) => ({ id, name, rank, buildings }))(portTown(t, h.port)) : null,
+      wind: w ? { ...w, compass: compass(w.bearing) } : null,
+    };
+  }
+
+  /**
+   * The quay's market at the far port a hero is ashore at, as a screen lists it:
+   * one row a good, with the engine's own quote (Engine.quote - the price on the
+   * ledger and the spread), whether it is seated on the ledger yet, the board's
+   * stock and what the hold (or the pack) carries.
+   */
+  function portMarket(t, i) {
+    const h = t.seats[i].hero;
+    if (!h || !h.port) return null;
+    const p = portTown(t, h.port);
+    const aboard = !!h.ship && sameSpot(h.ship.lies, { kind: 'port', id: h.port });
+    const carry = aboard ? h.ship.hold : h.pack;
+    const state = { market: p.market, buildings: [{ id: 'market' }], specialists: [] };
+    /* every good: a good not yet on this ledger is seated by its first trade, which rolls its stock (Engine.trade) */
+    const seated = (id) => !p.market.seated || p.market.seated.includes(id);
+    const rows = D.commodities.map((c) => c.id).map((id) => ({
+      id, name: D.name('commodity', id), stock: p.market.stock[id] || 0, carried: carry[id] || 0, seated: seated(id),
+      buy: E.quote(state, id, 1, 'buy'), sell: E.quote(state, id, 1, 'sell'), kg: D.byId.commodity.get(id).massKg,
+    })).sort((a, b) => a.name.localeCompare(b.name));
+    return { id: p.id, name: p.name, from: aboard ? 'hold' : 'pack', rows, purse: h.purse };
+  }
+
+  global.Voyages = { act, night, groundOf, cargo, whereText, shipText, fallAboard, plan, destOf, hexOfPlace, portOf, atlas, destinations, voyageOf, portMarket, roundsLeft, VERBS };
 })(typeof window !== 'undefined' ? window : globalThis);
