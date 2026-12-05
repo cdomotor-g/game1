@@ -1969,6 +1969,20 @@ console.log(`\n${counts}`);
     if (!(hb?.stock ?? []).some((x) => x.id === R.needs && x.form)) errors.push(`vehicles: world.ride needs "${R.needs}", which data/husbandry.json stock draws no form for`);
     if (!(R.gaits ?? []).length || R.gaits.some((g, i) => !(g.speed > 0) || !(g.beats >= 1) || (i && g.speed <= R.gaits[i - 1].speed))) errors.push('vehicles: world.ride.gaits must each have a speed and beats, slowest first');
     for (const id of ['walk', 'trot', 'canter']) if (!(R.gaits ?? []).some((g) => g.id === id)) errors.push(`vehicles: world.ride.gaits has no ${id}, which docs/js/world.js asks for`);
+    /* real recordings (data/recordings.json): every clip there on disk, every one CC0, every weather bed one the weather plays */
+    const rec = existsSync(join(ROOT, 'data/recordings.json')) ? readJson('recordings.json') : null;
+    if (rec) {
+      const BEDS = new Set(['rain', 'wind', 'fire', 'flood', 'thunder']);
+      for (const r of rec.recordings) {
+        if (!existsSync(join(ROOT, 'docs/world/sounds', `${r.id}.mp3`))) errors.push(`sound: recording ${r.id} has no file docs/world/sounds/${r.id}.mp3 - run python3 tools/sound-fetch.py --cut`);
+        if (r.source?.licence !== 'CC0') errors.push(`sound: recording ${r.id} is ${r.source?.licence ?? 'of no stated licence'}, and only CC0 is taken`);
+        if (r.weather && !BEDS.has(r.weather)) errors.push(`sound: recording ${r.id} is for weather "${r.weather}", which docs/js/weathersound.js does not play`);
+        if (r.kind === 'loop' && !(Array.isArray(r.loopS) && r.loopS[1] > r.loopS[0])) errors.push(`sound: loop ${r.id} has no loopS`);
+      }
+      const got = new Set(rec.recordings.map((r) => r.voice || r.weather));
+      const none = rec.wanted.map((w) => w.voice || w.weather).filter((k) => !got.has(k));
+      if (none.length) warnings.push(`sound: no recording yet for ${none.join(', ')} - made in the page instead`);
+    }
   }
 }
 

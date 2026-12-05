@@ -20,6 +20,8 @@
     let master, muffle, noise, rainHiss, rainBody, windG, windF, fireG, fireF, floodG, floodF, quakeG, quakeOsc;
     let pending = [];            // thunder waiting for its distance to cover
     let patterAcc = 0, crackAcc = 0;
+    let kit = null;              // the page's sound system, when it has one
+    const recorded = {};         // which beds are real recordings now (data/recordings.json)
 
     function loop(filterType, freq, q) {
       const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
@@ -28,13 +30,31 @@
       const g = ctx.createGain(); g.gain.value = 0;
       src.connect(f); f.connect(g); g.connect(muffle);
       src.start(ctx.currentTime, Math.random() * noise.duration);
-      return { f, g };
+      return { f, g, src };
+    }
+
+    /**
+     * A bed's noise swapped for the real thing: the recording looped (its file is
+     * padded so the loop has no seam) into the same filter and the same gain, so
+     * everything that rides the weather's numbers rides it unchanged.
+     */
+    function realBed(key, bed) {
+      const R = kit && kit.recording && kit.recording(key);
+      if (!R) return false;
+      const src = ctx.createBufferSource(); src.buffer = R.buf; src.loop = true;
+      const [a, b] = R.rec.loopS || [0, R.buf.duration];
+      src.loopStart = a; src.loopEnd = b;
+      src.connect(bed.f); src.start(ctx.currentTime, a + Math.random() * (b - a));
+      try { bed.src.stop(); bed.src.disconnect(); } catch (e) { /* already gone */ }
+      bed.src = src;
+      recorded[key] = true;
+      return true;
     }
 
     function start() {
       if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
       /* the page's one sound system (docs/js/soundkit.js), when it has one: its weather channel and its noise */
-      const kit = global.SoundKit && global.SoundKit.start();
+      kit = global.SoundKit && global.SoundKit.start();
       if (kit) { ctx = kit.ctx; noise = kit.noise; }
       else {
         const AC = global.AudioContext || global.webkitAudioContext;
@@ -58,6 +78,14 @@
       const w = loop('lowpass', 400, 0.7); windG = w.g; windF = w.f;
       const fi = loop('lowpass', 220); fireG = fi.g; fireF = fi.f;
       const fl = loop('bandpass', 500, 0.6); floodG = fl.g; floodF = fl.f;
+      /* the real weather, once it has loaded: until then, and wherever there is none, the noise plays */
+      if (kit && kit.preload) kit.preload(['rain', 'wind', 'fire', 'flood', 'thunder']).then(() => {
+        if (realBed('rain', rainHiss)) { rainHiss.f.type = 'allpass'; try { rainBody.src.stop(); } catch (e) { /* gone */ } }
+        realBed('wind', w);
+        if (realBed('fire', fi)) fireF.frequency.value = 14000;
+        if (realBed('flood', fl)) { floodF.type = 'lowpass'; floodF.frequency.value = 14000; }
+        recorded.thunder = kit.hasRecordings('thunder');
+      });
       quakeG = ctx.createGain(); quakeG.gain.value = 0; quakeG.connect(muffle);
       quakeOsc = ctx.createOscillator(); quakeOsc.type = 'sine'; quakeOsc.frequency.value = 34; quakeOsc.connect(quakeG); quakeOsc.start();
       const qn = loop('lowpass', 90); quakeG._noise = qn.g;
@@ -83,6 +111,15 @@
     /** Thunder: a crack if it is near, then a long low roll with swells in it. */
     function thunder(km) {
       const t = ctx.currentTime, near = Math.max(0, 1 - km / 4), power = S.thunder * (0.35 + 0.65 * Math.max(0.15, 1 - km / 10));
+      const R = recorded.thunder && kit.recording('thunder');
+      if (R) {
+        /* a real roll, duller the further off it is */
+        const src = ctx.createBufferSource(); src.buffer = R.buf; src.playbackRate.value = 0.92 + Math.random() * 0.16;
+        const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500 + near * 9000;
+        const g = ctx.createGain(); g.gain.value = power * 1.2;
+        src.connect(f); f.connect(g); g.connect(muffle); src.start(t);
+        return;
+      }
       const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
       const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 160 + near * 900;
       f.frequency.setTargetAtTime(110 + near * 120, t + 0.3, 0.8);
@@ -106,20 +143,20 @@
         if (!ready || !sky || !sky.state) return;
         const st = sky.state, windy = Math.min(1.5, st.wind + st.gust);
         to(muffle.frequency, inside ? S.insideCutHz : 18000, 0.3);
-        to(rainHiss.g.gain, (st.rain * S.rain * 0.5 + st.snow * 0.02) * (inside ? 0.6 : 1));
+        to(rainHiss.g.gain, (st.rain * S.rain * (recorded.rain ? 0.9 : 0.5) + st.snow * 0.02) * (inside ? 0.6 : 1));
         to(rainBody.g.gain, st.rain * S.rain * 0.7);
         to(windG.gain, S.wind * (0.15 + windy * 0.8) * (0.4 + 0.6 * Math.max(st.cover, st.dust, st.snow, 0.3)) * (inside ? 0.4 : 1), 0.6);
-        to(windF.frequency, 260 + windy * 700, 0.8);
+        to(windF.frequency, recorded.wind ? 1500 + windy * 6000 : 260 + windy * 700, 0.8);
         to(fireG.gain, st.fire * S.fire);
-        to(fireF.frequency, 180 + st.fire * 120);
+        if (!recorded.fire) to(fireF.frequency, 180 + st.fire * 120);
         to(floodG.gain, st.flood * S.flood * (0.7 + 0.3 * Math.sin(performance.now() / 2300)));
         to(quakeG.gain, sky.shake ? Math.min(1, sky.shake / spec.quake.shakeM) * S.quake : 0, 0.15);
         to(quakeG._noise.gain, sky.shake ? Math.min(1, sky.shake / spec.quake.shakeM) * S.quake * 0.9 : 0, 0.15);
 
         /* drops close by, and the fire's cracks */
-        patterAcc += dt * st.rain * S.patterPerSecond;
+        patterAcc += dt * st.rain * S.patterPerSecond * (recorded.rain ? 0 : 1);
         while (patterAcc > 1) { patterAcc -= Math.random() * 2; burst(2200 + Math.random() * 4500, 0.05 * S.rain * (0.3 + Math.random()), 0.04 + Math.random() * 0.05); }
-        crackAcc += dt * st.fire * 6;
+        crackAcc += dt * st.fire * 6 * (recorded.fire ? 0 : 1);
         while (crackAcc > 1) { crackAcc -= Math.random() * 2; burst(700 + Math.random() * 2500, 0.12 * S.fire * Math.random(), 0.03 + Math.random() * 0.08); }
 
         /* thunder comes as long after the flash as the sound takes to cover the distance */

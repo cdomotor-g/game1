@@ -20,6 +20,11 @@
   'use strict';
 
   const KEEP = 'game1.world.mix';
+  /* real recordings (data/recordings.json): docs/world/sounds/<id>.mp3, found beside this script */
+  const RECS = () => (global.GameData && global.GameData.raw && global.GameData.raw.recordings) || (global.GAME_DATA && global.GAME_DATA.recordings) || null;
+  const SCRIPT = global.document && global.document.currentScript && global.document.currentScript.src;
+  const BASE = SCRIPT ? new URL('../world/sounds/', SCRIPT).href : 'sounds/';
+  const keyOf = (r) => r.voice || r.weather;
   const spec = () => (global.GameData && global.GameData.raw && global.GameData.raw.sound) || (global.GAME_DATA && global.GAME_DATA.sound) || null;
   let K = null;
   const waiting = [];
@@ -71,8 +76,41 @@
       if (buses[id]) continue;
       const g = ctx.createGain(); g.gain.value = o.flat ? 1 : (vols[id] !== undefined ? vols[id] : 0.8); g.connect(master); buses[id] = g;
     }
+    /*
+     * Recordings, loaded the first time each is asked for, never before: the page
+     * does not download a sound it never plays. Until one has arrived, or if it
+     * will not load, the asker gets null and makes its own.
+     */
+    const bufs = new Map(), last = new Map();
+    function load(r) {
+      if (bufs.has(r.id)) return Promise.resolve(bufs.get(r.id));
+      const p = fetch(BASE + r.id + '.mp3')
+        .then((res) => { if (!res.ok) throw new Error(res.status); return res.arrayBuffer(); })
+        .then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
+        .then((b) => { bufs.set(r.id, b); return b; })
+        .catch(() => { bufs.set(r.id, null); return null; });
+      bufs.set(r.id, p);
+      return p;
+    }
+    const recsOf = (key) => { const R = RECS(); return R ? (R.recordings || []).filter((r) => keyOf(r) === key) : []; };
+    function recording(key) {
+      const list = recsOf(key);
+      if (!list.length) return null;
+      list.forEach(load);
+      const ready = list.filter((r) => bufs.get(r.id) instanceof AudioBuffer);
+      if (!ready.length) return null;
+      const fresh = ready.length > 1 ? ready.filter((r) => r.id !== last.get(key)) : ready;
+      const r = fresh[Math.floor(Math.random() * fresh.length)];
+      last.set(key, r.id);
+      return { rec: r, buf: bufs.get(r.id) };
+    }
     return {
       ctx, master, buses,
+      /** A real recording of this voice or weather, picked afresh each time; null if there is none, or none loaded yet. */
+      recording,
+      /** Load these keys' recordings now (a proof, or the weather, which must not start on noise and swap). */
+      preload: (keys) => Promise.all(keys.flatMap((k) => recsOf(k).map(load))),
+      hasRecordings: (key) => recsOf(key).length > 0,
       noise: pinkNoise(ctx, 4),
       white: whiteNoise(ctx, 2),
       bus: (id) => buses[id] || buses.places,

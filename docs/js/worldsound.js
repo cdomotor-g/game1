@@ -65,7 +65,7 @@
       /** Wire a chain, last into out (or into `to`). Returns the first. */
       chain(...nodes) { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[0]; },
       /** A wobble on a parameter: an LFO of rate Hz and depth, from `at` for `dur`. */
-      wobble(p, at, dur, rate, depth, type) { const l = X.o(type || 'sine', rate, at, dur), g = X.g(depth); l.connect(g); g.connect(p); return l; },
+      wobble(p, at, dur, rate, depth, type) { const l = X.o(type || 'sine', rate, at, dur), g = X.g(depth); l.connect(g); g.connect(p); l.__depth = g; return l; },
     };
     return X;
   }
@@ -875,11 +875,83 @@
 
   /* ------------------------------------------------------------ playing a voice */
 
-  /** One voice into any context: used by the page and by a proof rendering offline. */
+  /* ------------------------------------------------------------ a voice made from a real animal's numbers */
+
+  /** data/soundprints.json prints: what tools/sound-measure.py measured in open-licence recordings of the real animal. */
+  const PRINTS = () => (global.GameData && global.GameData.raw && global.GameData.raw.soundprints) || (global.GAME_DATA && global.GAME_DATA.soundprints);
+  const printOf = (id) => { const P = PRINTS(); return P && (P.prints || []).find((p) => p.voice === id) || null; };
+
+  /**
+   * Say a call off its print: so many syllables, so far apart, each of one
+   * measured kind - a buzzing throat at the measured pitch, walked along the
+   * measured curve, trembling at the measured rate, with the measured share of
+   * breath, through the measured resonances, rising and dying in the measured
+   * times. Every number is the print's; this only knows how to play one.
+   */
+  function said(X, pr, o) {
+    const p = o.pitch || 1, ks = pr.kinds, names = Object.keys(ks);
+    const span = (r) => rnd(r[0], r[1]);
+    const n = Math.max(1, Math.round(span(pr.syllablesPerCall || [1, 1])));
+    const longShare = ks.long ? Math.max(pr.endsLong || 0, ks.long.count / names.reduce((a, k) => a + ks[k].count, 0)) : 0;
+    const f0call = {}; for (const k of names) f0call[k] = span(ks[k].f0Hz) * p;
+    let at = X.t;
+    for (let i = 0; i < n; i++) {
+      const name = names.length === 1 ? names[0] : (i === n - 1 && Math.random() < longShare * (n > 1 ? 1.5 : 1) ? 'long' : 'short');
+      const k = ks[name] || ks[names[0]];
+      const d = span(k.durS), f0 = f0call[name] * rnd(0.97, 1.03), vel = o.vel || 1;
+      const atk = clamp(k.attackS, 0.003, d * 0.6), dec = clamp(k.decayS, 0.01, d), hold = Math.max(0, d - atk - dec * 0.7);
+      const out = X.g(0);
+      X.env(out.gain, at, atk, 0.55 * vel, dec, hold);
+      let dest = out;
+      if (k.tremolo && k.tremolo.depth > 0.05 && k.tremolo.hz) { const am = X.g(1 - k.tremolo.depth / 2); X.wobble(am.gain, at, d, k.tremolo.hz, k.tremolo.depth / 2); am.connect(out); dest = am; }
+      out.connect(X.out);
+      /* the throat's own range, read off its resonances: nothing below half the lowest, breath nothing above the highest's shoulder */
+      const fs = k.formants.map((r) => r[0]), lo = fs.length ? Math.min(...fs) : 200, hi = fs.length ? Math.max(...fs) : 3000;
+      const floor = X.f('highpass', lo * 0.6, 0.7), floor2 = X.f('highpass', lo * 0.6, 0.7), air = X.f('lowpass', hi * 1.3, 0.7);
+      const voice = X.g(1 - k.breath * 0.7), breath = X.g(k.breath * 0.8), into = X.g(1);
+      voice.connect(into); breath.connect(air); air.connect(into); into.connect(floor); floor.connect(floor2);
+      mouth(X, floor2, k.formants.map(([f, q, g]) => [f, q, g]), dest);
+      const src = X.o('sawtooth', f0, at, d + 0.02);
+      X.curve(src.frequency, at, d, k.contour.map((c) => f0 * c));
+      if (k.vibrato && k.vibrato.depth > 0.01 && k.vibrato.hz) {
+        /* the tremble as measured in each half of a syllable: a whinny holds its note, then breaks into a trill */
+        const vb = k.vibrato, lfo = X.wobble(src.frequency, at, d, vb.hz, 1), dg = lfo.__depth;
+        const halves = (vb.from || 0) + (vb.to || 0) > 0;
+        if (dg) { dg.gain.setValueAtTime(f0 * (halves ? vb.from : vb.depth), at); dg.gain.linearRampToValueAtTime(f0 * (halves ? vb.to : vb.depth), at + d); }
+      }
+      src.connect(voice);
+      const nz = X.n(at, d + 0.02, true); nz.connect(breath);
+      if (k.attackS < 0.02) grain(X, at, k.formants.length ? k.formants[k.formants.length - 1][0] : 2000, 1.5, 0.008, 0.25 * vel, 'bandpass', true);
+      at += d + (i < n - 1 ? span(pr.gapS) : 0);
+    }
+    return at - X.t + 0.1;
+  }
+
+  /**
+   * A real recording (data/recordings.json, through docs/js/soundkit.js), played
+   * a shade faster or slower each time so no two are quite the same. Every clip
+   * was evened out to one peak, so one level each for a sound you make and a
+   * place's own sound puts them where the made voices sat.
+   */
+  const HEARD = { shot: 0.75, bed: 0.55, loop: 0.5 };
+  function heard(X, R, o) {
+    const src = X.c.createBufferSource(), g = X.g((HEARD[R.rec.kind] || 0.7) * (R.rec.gain || 1) * (o.vel || 1));
+    const rate = (o.pitch || 1) * rnd(0.95, 1.05);
+    src.buffer = R.buf; src.playbackRate.value = rate;
+    src.connect(g); g.connect(X.out);
+    src.start(X.t);
+    return R.buf.duration / rate;
+  }
+
+  /** One voice into any context: used by the page and by a proof rendering offline. A real recording if there is one loaded; else a voice with a print is said off it; else it is made by hand. */
   function render(K, id, o, dest, when) {
     const v = VOICES[id];
     if (!v) return 0;
-    return v(maker(K, dest, when === undefined ? K.ctx.currentTime + 0.02 : when), o || {});
+    const X = maker(K, dest, when === undefined ? K.ctx.currentTime + 0.02 : when);
+    const R = K.recording && K.recording(id);
+    if (R) return heard(X, R, o || {});
+    const pr = printOf(id);
+    return pr ? said(X, pr, o || {}) : v(X, o || {});
   }
 
   /** A room's ring time by Sabine's sum, off its own size. */
@@ -1189,5 +1261,5 @@
     return { play, update, coins, deed, alarm, phase, magic, voices: () => Object.keys(VOICES) };
   }
 
-  global.WorldSound = { create, VOICES, render, ringOf, impulse, maker };
+  global.WorldSound = { create, VOICES, render, ringOf, impulse, maker, said, printOf };
 })(typeof window !== 'undefined' ? window : globalThis);

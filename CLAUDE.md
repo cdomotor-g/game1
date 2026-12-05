@@ -867,12 +867,11 @@ A place nobody claims at the start is a **free town** (Law 9.5A.1.1A): buildings
 by its rank from `data/ports.json start.buildingsByRank`, belonging to nobody, with
 a market. `Table.freeTown` and `Table.marketAt` hold that once.
 
-## The world's sound is made, never recorded
+## The world's sound is recorded where it can be, and made where it cannot
 
-Every sound in the 3D world is made in the page from oscillators, noise and
-filters: the weather in `docs/js/weathersound.js`, everything else in
-`docs/js/worldsound.js`, all through one mixer, `docs/js/soundkit.js` (one
-AudioContext, a channel per kind, the reader's slider per channel). **Which
+Every sound in the 3D world plays through one mixer, `docs/js/soundkit.js` (one
+AudioContext, a channel per kind, the reader's slider per channel): the weather in
+`docs/js/weathersound.js`, everything else in `docs/js/worldsound.js`. **Which
 thing says what is `data/sound.json`**: a wild animal's voice by its body plan
 unless it has its own, a kind of livestock's, a ground cover's footstep, a
 building's work, a move's deed. A new animal, good, cover or building that
@@ -881,10 +880,38 @@ fails an animal, a kind of livestock or a ground cover with no voice, and a
 voice named in the data that the page does not make (or the other way round).
 Where a sound is placed, how far it carries and how long a room rings are
 worked out (distance, side, Sabine's sum off the room's own size), never typed
-per sound. `samples` exists for recordings and is empty on purpose. Listen
-before shipping: `node tools/sound-proof.mjs [voice...]` writes every voice and
-four scenes as WAV files to `docs/world/proofs/sound/`, git-ignored;
-`docs/world/sounds.html` plays each voice on its own.
+per sound.
+
+**A voice is a real recording where there is a free one.** The designer chose
+this after the made voices were judged not good enough. `data/recordings.json`
+`wanted` says, per voice and per weather bed, what to search for, whether it is a
+one-off sound (`shot`), a place's sound played again and again (`bed`) or the
+weather's endless `loop`, and how long a clip should be; `python3
+tools/sound-fetch.py` (a person runs it: it needs the network, and CI never does)
+searches Freesound for **CC0 sounds only**, cuts the cleanest piece of each,
+evens its loudness, crossfades a loop onto itself so it has no seam, writes
+`docs/world/sounds/<id>.mp3`, and records in `recordings` the sound it came from,
+its author, its page and where the clip starts and ends. Never hand-edit
+`recordings` or a clip: change the query, or put a Freesound number in
+`rejected`, and run the tool for that voice. `validate-data` fails a clip that is
+missing or not CC0. A recording loads the first time it is asked for, never
+before, and is played a shade faster or slower each time; until it has loaded, or
+if it will not, the made voice plays.
+
+**A voice with no recording is made in the page**, from oscillators, noise and
+filters - off a **print** where it has one. `data/soundprints.json` lists
+open-licence recordings of the real animal, and `python3 tools/sound-measure.py`
+measures them (syllables per call and the gaps between them, pitch and its curve,
+the tremble in pitch and in loudness, the share of breath, the throat's
+resonances, the rise and the fall) into that file's `prints`, which `said` in
+`worldsound.js` plays; the hand-made function stays as the last fallback. Those
+recordings are read and never shipped. If a print sounds wrong, change what is
+listened to (`listen`) or add a cleaner source, never a number in `prints`.
+
+Listen before shipping: `node tools/sound-proof.mjs [voice...]` writes every voice
+(the recording, where there is one) and four scenes as WAV files to
+`docs/world/proofs/sound/`, git-ignored; `docs/world/sounds.html` plays each
+voice, and every recording on its own with its credit.
 
 **The music is the one exception, and it is recorded.** A symphony cannot be
 made from oscillators, so `data/music.json` lists real recordings in

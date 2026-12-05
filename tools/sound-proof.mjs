@@ -36,7 +36,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
 const OUT = join(DOCS, 'world', 'proofs', 'sound');
 const only = process.argv.slice(2);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   let file = join(DOCS, path);
@@ -81,6 +81,7 @@ for (const id of ids) {
   const r = await page.evaluate(async ({ id, RATE }) => {
     const ctx = new OfflineAudioContext(2, RATE * 12, RATE), K = SoundKit.kitFor(ctx, { flat: true });
     const o = { ...((window.GAME_DATA.sound.voices.find((v) => v.id === id) || {}).demo || {}) };
+    await K.preload([id]); /* a real recording, where there is one, is what is heard */
     const secs = WorldSound.render(K, id, o, K.bus('places'), 0.05);
     const buf = await ctx.startRendering();
     const L = buf.getChannelData(0), R = buf.getChannelData(1);
@@ -105,6 +106,7 @@ if (!only.length) {
     const r = await page.evaluate(async ({ seconds, RATE, name }) => {
       const view = window.World.current, live = view.heard();
       const ctx = new OfflineAudioContext(2, RATE * (seconds + 4), RATE), K = SoundKit.kitFor(ctx, { flat: false });
+      await K.preload(((window.GAME_DATA.recordings || {}).recordings || []).map((r) => r.voice).filter(Boolean));
       let clock = 0;
       const s = WorldSound.create({ kit: K, now: () => clock + 0.05 });
       /* walk forward for the first third, so the footsteps are heard on whatever is underfoot */

@@ -243,7 +243,7 @@
   "$vehiclesNote": "What a way of carrying on land or in the air sounds like when it is in view (components.json townLife.traffic.looks, one or more entries a look, a null voice for silence); a look on the water is heard through `vessels` instead. `moving` voices are heard only while it is under way; the rest also while it stands. Placed and faded like every other sound.",
 
   "samples": {
-    "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
+    "$note": "Not used: real recordings are data/recordings.json (each voice that has one plays it, through docs/js/soundkit.js) and the voices that have none are made in the page, off a measured print (data/soundprints.json) where there is one."
   },
 
   "voices": [

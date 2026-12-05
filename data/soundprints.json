@@ -1,0 +1,600 @@
+{
+  "$comment": "What a real animal sounds like, as numbers. `sources` are open-licence recordings on Wikimedia Commons (CC0, public domain, CC BY, CC BY-SA), each with its licence and its page, chosen by hand. `listen` says, per voice, where in the spectrum to listen and what to count as one syllable. `prints` is WRITTEN by python3 tools/sound-measure.py measure and never by hand: it is what the tool measured. docs/js/worldsound.js makes a voice that has a print from the print (said), and only the numbers are kept - the recordings are fetched into docs/world/proofs/sound/clips/, which git ignores, and are never played or shipped (data/sound.json samples stays empty).",
+  "version": 1,
+  "listen": [
+    {
+      "voice": "cluck",
+      "band": [
+        700,
+        4800
+      ],
+      "f0": [
+        200,
+        900
+      ],
+      "durS": [
+        0.04,
+        0.8
+      ],
+      "callGapS": 0.6,
+      "kinds": 2,
+      "longOver": 1.8,
+      "minVoiced": 0.15,
+      "ab": "cluck-hen-announcing-shes-lain-an-egg"
+    },
+    {
+      "voice": "moo",
+      "band": [
+        80,
+        2000
+      ],
+      "f0": [
+        60,
+        350
+      ],
+      "durS": [
+        0.3,
+        4.0
+      ],
+      "callGapS": 1.2,
+      "kinds": 1,
+      "minVoiced": 0.3,
+      "ab": "moo-single-cow-moo"
+    },
+    {
+      "voice": "neigh",
+      "band": [
+        250,
+        5000
+      ],
+      "f0": [
+        150,
+        1400
+      ],
+      "durS": [
+        0.3,
+        3.0
+      ],
+      "callGapS": 1.0,
+      "kinds": 1,
+      "minVoiced": 0.2,
+      "ab": "neigh-stallion-1"
+    },
+    {
+      "voice": "bleat",
+      "band": [
+        150,
+        4000
+      ],
+      "f0": [
+        100,
+        800
+      ],
+      "durS": [
+        0.2,
+        2.0
+      ],
+      "callGapS": 1.0,
+      "kinds": 1,
+      "minVoiced": 0.3,
+      "ab": "bleat-sheep-bleating"
+    }
+  ],
+  "sources": [
+    {
+      "id": "cluck-chicken-01",
+      "voice": "cluck",
+      "title": "Chicken 01.wav",
+      "page": "https://commons.wikimedia.org/wiki/File:Chicken_01.wav",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Chicken_01.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "author": "see the page"
+    },
+    {
+      "id": "cluck-chickens-demanding-food",
+      "voice": "cluck",
+      "title": "Chickens demanding food.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Chickens_demanding_food.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Chickens_demanding_food.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "Public domain",
+      "author": "alys"
+    },
+    {
+      "id": "cluck-hen-announcing-shes-lain-an-egg",
+      "voice": "cluck",
+      "title": "Hen announcing shes lain an egg.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Hen_announcing_shes_lain_an_egg.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Hen_announcing_shes_lain_an_egg.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "Public domain",
+      "author": "alys"
+    },
+    {
+      "id": "cluck-hens-leaving-coop",
+      "voice": "cluck",
+      "title": "Hens leaving coop.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Hens_leaving_coop.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Hens_leaving_coop.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "Public domain",
+      "author": "alys"
+    },
+    {
+      "id": "moo-cow-in-antefasy",
+      "voice": "moo",
+      "title": "Cow in Antefasy.wav",
+      "page": "https://commons.wikimedia.org/wiki/File:Cow_in_Antefasy.wav",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Cow_in_Antefasy.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC0",
+      "author": "see the page"
+    },
+    {
+      "id": "moo-cow-in-vezo",
+      "voice": "moo",
+      "title": "Cow in Vezo.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Cow_in_Vezo.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Cow_in_Vezo.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC0",
+      "author": "see the page"
+    },
+    {
+      "id": "moo-mudchute-cow-1",
+      "voice": "moo",
+      "title": "Mudchute cow 1.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Mudchute_cow_1.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 3.0",
+      "author": "see the page"
+    },
+    {
+      "id": "moo-single-cow-moo",
+      "voice": "moo",
+      "title": "Single Cow Moo.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Single_Cow_Moo.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "author": "see the page"
+    },
+    {
+      "id": "neigh-stallion-1",
+      "voice": "neigh",
+      "title": "Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s001.oga",
+      "page": "https://commons.wikimedia.org/wiki/File:Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s001.oga",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s001.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY 4.0",
+      "author": "Lemasson, Remeuf, Trabalon, Cuir and others (PLOS ONE 2015)"
+    },
+    {
+      "id": "neigh-stallion-2",
+      "voice": "neigh",
+      "title": "Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s002.oga",
+      "page": "https://commons.wikimedia.org/wiki/File:Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s002.oga",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s002.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY 4.0",
+      "author": "Lemasson, Remeuf, Trabalon, Cuir and others (PLOS ONE 2015)"
+    },
+    {
+      "id": "neigh-stallion-3",
+      "voice": "neigh",
+      "title": "Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s003.oga",
+      "page": "https://commons.wikimedia.org/wiki/File:Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s003.oga",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s003.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY 4.0",
+      "author": "Lemasson, Remeuf, Trabalon, Cuir and others (PLOS ONE 2015)"
+    },
+    {
+      "id": "neigh-stallion-4",
+      "voice": "neigh",
+      "title": "Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s004.oga",
+      "page": "https://commons.wikimedia.org/wiki/File:Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s004.oga",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s004.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY 4.0",
+      "author": "Lemasson, Remeuf, Trabalon, Cuir and others (PLOS ONE 2015)"
+    },
+    {
+      "id": "neigh-wiehern",
+      "voice": "neigh",
+      "title": "Wiehern.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Wiehern.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Wiehern.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "Public domain",
+      "author": "see the page"
+    },
+    {
+      "id": "bleat-corner-of-a-sheep-field-in-summer",
+      "voice": "bleat",
+      "title": "Corner of a sheep field in summer.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Corner_of_a_sheep_field_in_summer.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Corner_of_a_sheep_field_in_summer.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "Public domain",
+      "author": "earthcalling"
+    },
+    {
+      "id": "bleat-lamb-bleating-and-its-mother-s-response",
+      "voice": "bleat",
+      "title": "Lamb bleating and its mother's response.flac",
+      "page": "https://commons.wikimedia.org/wiki/File:Lamb_bleating_and_its_mother%27s_response.flac",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Lamb_bleating_and_its_mother%27s_response.flac?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "author": "see the page"
+    },
+    {
+      "id": "bleat-mudchute-sheep-1",
+      "voice": "bleat",
+      "title": "Mudchute sheep 1.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mudchute_sheep_1.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Mudchute_sheep_1.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 3.0",
+      "author": "see the page"
+    },
+    {
+      "id": "bleat-sheep-bleat",
+      "voice": "bleat",
+      "title": "Sheep bleat.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Sheep_bleat.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC0",
+      "author": "see the page"
+    },
+    {
+      "id": "bleat-sheep-bleating",
+      "voice": "bleat",
+      "title": "Sheep bleating.ogg",
+      "page": "https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Sheep_bleating.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "Public domain",
+      "author": "earthcalling"
+    }
+  ],
+  "prints": [
+    {
+      "id": "bleat",
+      "name": "Sheep or goat, measured",
+      "voice": "bleat",
+      "from": [
+        "bleat-corner-of-a-sheep-field-in-summer",
+        "bleat-mudchute-sheep-1",
+        "bleat-sheep-bleat",
+        "bleat-sheep-bleating"
+      ],
+      "syllablesPerCall": [
+        1,
+        1
+      ],
+      "gapS": [
+        0.1,
+        0.2
+      ],
+      "endsLong": null,
+      "kinds": {
+        "main": {
+          "count": 8,
+          "durS": [
+            1.057,
+            1.441
+          ],
+          "f0Hz": [
+            213,
+            219
+          ],
+          "contour": [
+            0.864,
+            1.01,
+            1.006,
+            0.988,
+            0.956
+          ],
+          "vibrato": {
+            "hz": 0,
+            "depth": 0.006,
+            "from": 0.002,
+            "to": 0
+          },
+          "tremolo": {
+            "hz": 9.625,
+            "depth": 0.058
+          },
+          "breath": 0.045,
+          "attackS": 0.115,
+          "decayS": 0.357,
+          "formants": [
+            [
+              636,
+              3.9,
+              0.33
+            ],
+            [
+              1557,
+              1.3,
+              0.35
+            ],
+            [
+              2078,
+              5.6,
+              1.0
+            ],
+            [
+              3025,
+              1.4,
+              0.21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "cluck",
+      "name": "Hens, measured",
+      "voice": "cluck",
+      "from": [
+        "cluck-chickens-demanding-food",
+        "cluck-hen-announcing-shes-lain-an-egg",
+        "cluck-hens-leaving-coop"
+      ],
+      "syllablesPerCall": [
+        1,
+        11
+      ],
+      "gapS": [
+        0.06,
+        0.331
+      ],
+      "endsLong": 0.0,
+      "kinds": {
+        "short": {
+          "count": 48,
+          "durS": [
+            0.069,
+            0.095
+          ],
+          "f0Hz": [
+            302,
+            360
+          ],
+          "contour": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.998
+          ],
+          "vibrato": {
+            "hz": 0,
+            "depth": 0,
+            "from": 0,
+            "to": 0
+          },
+          "tremolo": {
+            "hz": 0,
+            "depth": 0
+          },
+          "breath": 0.381,
+          "attackS": 0.005,
+          "decayS": 0.03,
+          "formants": [
+            [
+              791,
+              3.0,
+              0.71
+            ],
+            [
+              1026,
+              3.5,
+              1.0
+            ],
+            [
+              1330,
+              3.2,
+              0.64
+            ],
+            [
+              2173,
+              5.3,
+              0.36
+            ]
+          ]
+        },
+        "long": {
+          "count": 9,
+          "durS": [
+            0.175,
+            0.275
+          ],
+          "f0Hz": [
+            616,
+            719
+          ],
+          "contour": [
+            1.0,
+            0.995,
+            1.002,
+            1.009,
+            1.01
+          ],
+          "vibrato": {
+            "hz": 11.0,
+            "depth": 0,
+            "from": 0,
+            "to": 0
+          },
+          "tremolo": {
+            "hz": 6.5,
+            "depth": 0
+          },
+          "breath": 0.32,
+          "attackS": 0.01,
+          "decayS": 0.05,
+          "formants": [
+            [
+              849,
+              2.4,
+              1.0
+            ],
+            [
+              1310,
+              4.0,
+              0.41
+            ],
+            [
+              1748,
+              4.7,
+              0.39
+            ],
+            [
+              2940,
+              2.9,
+              0.38
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "moo",
+      "name": "Cow, measured",
+      "voice": "moo",
+      "from": [
+        "moo-cow-in-antefasy",
+        "moo-cow-in-vezo",
+        "moo-mudchute-cow-1",
+        "moo-single-cow-moo"
+      ],
+      "syllablesPerCall": [
+        1,
+        1
+      ],
+      "gapS": [
+        0.1,
+        0.2
+      ],
+      "endsLong": null,
+      "kinds": {
+        "main": {
+          "count": 4,
+          "durS": [
+            0.672,
+            1.411
+          ],
+          "f0Hz": [
+            151,
+            168
+          ],
+          "contour": [
+            0.932,
+            0.966,
+            1.09,
+            1.008,
+            1.077
+          ],
+          "vibrato": {
+            "hz": 8.25,
+            "depth": 0.027,
+            "from": 0.015,
+            "to": 0.009
+          },
+          "tremolo": {
+            "hz": 5.0,
+            "depth": 0.086
+          },
+          "breath": 0.041,
+          "attackS": 0.29,
+          "decayS": 0.062,
+          "formants": [
+            [
+              195,
+              2.2,
+              0.51
+            ],
+            [
+              358,
+              2.4,
+              0.51
+            ],
+            [
+              902,
+              3.0,
+              1.0
+            ],
+            [
+              1204,
+              2.9,
+              0.78
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "neigh",
+      "name": "Horse, measured",
+      "voice": "neigh",
+      "from": [
+        "neigh-stallion-1",
+        "neigh-stallion-2",
+        "neigh-wiehern"
+      ],
+      "syllablesPerCall": [
+        1,
+        1
+      ],
+      "gapS": [
+        0.1,
+        0.2
+      ],
+      "endsLong": null,
+      "kinds": {
+        "main": {
+          "count": 3,
+          "durS": [
+            1.357,
+            1.778
+          ],
+          "f0Hz": [
+            409,
+            455
+          ],
+          "contour": [
+            1.055,
+            1.002,
+            1.155,
+            1.085,
+            0.777
+          ],
+          "vibrato": {
+            "hz": 9.75,
+            "depth": 0.059,
+            "from": 0.049,
+            "to": 0
+          },
+          "tremolo": {
+            "hz": 6.5,
+            "depth": 0.104
+          },
+          "breath": 0.287,
+          "attackS": 0.19,
+          "decayS": 0.405,
+          "formants": [
+            [
+              455,
+              2.5,
+              0.55
+            ],
+            [
+              1286,
+              3.9,
+              0.53
+            ],
+            [
+              1818,
+              2.7,
+              1.0
+            ],
+            [
+              3240,
+              4.9,
+              0.5
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

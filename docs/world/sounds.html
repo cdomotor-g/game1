@@ -29,12 +29,18 @@
   .tune span { display: block; font-size: .85em; color: var(--faint); }
   .tune audio { width: 100%; margin-top: 6px; }
   .tune a { color: inherit; }
+  .rec { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .rec b { font-variant-numeric: tabular-nums; }
+  .rec audio { width: 100%; max-width: 340px; height: 36px; }
+  .rec small { grid-column: 2; color: var(--faint); overflow-wrap: anywhere; }
+  .rec small a { color: inherit; }
+  @media (max-width: 520px) { .rec { grid-template-columns: 1fr; } .rec small { grid-column: 1; } }
 </style>
 </head>
 <body>
 <main>
   <h1>The world's sounds</h1>
-  <p class="lede">Every sound the 3D world makes, one button each. None of them is a recording: each is made in this page from tones and filtered noise, a little different every time you press it. The music, at the bottom, is the one exception: public-domain recordings. Which animal says what, and what each building sounds like, is <code>data/sound.json</code>. A spell here is played at a middling size; <a href="magic.html">the magic page</a> casts each spell and potion as big as it really is.</p>
+  <p class="lede">Every sound the 3D world makes, one button each. Where there is a free recording of the real thing the button plays one of them, picked afresh and a shade faster or slower each time; where there is none the sound is made in this page from tones and filtered noise. Which animal says what, and what each building sounds like, is <code>data/sound.json</code>; the recordings, and where each came from, are under <a href="#recordings">Every recording</a> below, and the music, public-domain recordings too, is at the bottom. A spell here is played at a middling size; <a href="magic.html">the magic page</a> casts each spell and potion as big as it really is.</p>
   <div class="bar">
     <label title="Where the sound is, as you hear it in the world">Hear it
       <select id="where">
@@ -48,6 +54,9 @@
     <label title="The volume of everything on this page">Volume <input id="vol" type="range" min="0" max="100" value="80"></label>
   </div>
   <div id="board"></div>
+  <h2 id="recordings">Every recording</h2>
+  <p>Each clip on its own, with the sound it was cut from. All are CC0 (no rights reserved: anyone may use them for anything, without asking or crediting), from <a href="https://freesound.org/">Freesound</a>. To drop one, give its name (like <b>moo-2</b>).</p>
+  <div id="recs"></div>
   <div id="music"></div>
   <p class="note">The weather's own sounds (rain, wind, thunder, fire, floodwater and an earthquake) are made by the sky as it changes; turn them on in the world's Settings and pick a weather there to hear them.</p>
 </main>
@@ -89,6 +98,11 @@
     `<h2>${esc(c.name)}</h2><p>${esc(c.summary)}</p><div class="grid">` +
     S.voices.filter((v) => v.channel === c.id).map((v) => { const w = who(v.id); return `<button class="v" data-v="${v.id}" title="${esc(v.summary)}"><b>${esc(v.name)}</b><span>${esc(w.length ? w.slice(0, 4).join(', ') + (w.length > 4 ? `, +${w.length - 4}` : '') : v.summary)}</span></button>`; }).join('') +
     `</div>`).join('');
+  /* every recording, each on its own, with its credit */
+  const R = (window.GAME_DATA.recordings || {}).recordings || [];
+  const vname = (k) => ((S.voices.find((v) => v.id === k) || {}).name || k);
+  $('recs').innerHTML = R.length ? R.map((r) => `<div class="rec"><b title="${esc(r.voice ? vname(r.voice) : r.weather)}">${esc(r.id)}</b><audio controls preload="none" src="sounds/${esc(r.id)}.mp3"></audio>` +
+    `<small>${esc(r.voice ? vname(r.voice) : 'weather: ' + r.weather)} - from <a href="${esc(r.source.page)}" target="_blank" rel="noopener">${esc(r.source.title)}</a> by ${esc(r.source.author)}, ${esc(r.source.licence)}, ${r.fromS}-${r.toS} s${r.kind === 'loop' ? ' (loops)' : ''}</small></div>`).join('') : '<p>None yet.</p>';
   function setVol() { SoundKit.start(); SoundKit.volume('master', $('vol').value / 100); }
   $('vol').value = Math.round((SoundKit.volumes().master ?? 1) * 100);
   $('vol').oninput = setVol;
@@ -101,8 +115,12 @@
       const at = { left: { x: 10, z: 0 }, right: { x: -10, z: 0 }, far: { x: 0, z: 80 } }[where] || {};
       /* a voice that wants something to show itself by (how many coins, how big a spell) says so in its own entry: data/sound.json voices[].demo */
       const id = b.dataset.v, o = { ...((S.voices.find((v) => v.id === id) || {}).demo || {}), ...at, channel: 'places' };
-      const secs = ws.play(id, o);
-      b.classList.add('on'); setTimeout(() => b.classList.remove('on'), Math.max(250, secs * 1000));
+      /* a recording loads the first time it is asked for, so wait for it rather than play the made sound once */
+      const K = SoundKit.get();
+      Promise.resolve(K && K.preload ? K.preload([id]) : null).then(() => {
+        const secs = ws.play(id, o);
+        b.classList.add('on'); setTimeout(() => b.classList.remove('on'), Math.max(250, secs * 1000));
+      });
     };
   });
 })();
