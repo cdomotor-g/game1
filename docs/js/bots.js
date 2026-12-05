@@ -107,9 +107,13 @@
     /* Aim for a round of slack, not break-even: spoilage and a bad forage roll eat any thinner margin. */
     const hungry = foodHeld(s) < foodNeeded(s) * w.foodRounds;
 
-    /* 1. sow before eating the seed: one grain in the ground returns six. */
+    /* 1. sow before eating the seed: one grain in the ground returns six - but
+          only seed the larder can spare. Grain is food too and a crop is rounds
+          from harvest, so a sowing that would leave the town with less than its
+          own foodRounds of eating waits: step 2 feeds the town first. */
     const sow = jobs.find((j) => j.recipe.id === 'sow-grain');
-    if (sow && (s.stock.grain || 0) >= 1) { yield { a: { kind: 'job', id: sow.recipe.id }, always: true }; return; }
+    const spareSeed = foodHeld(s) - 1 >= foodNeeded(s) * w.foodRounds;
+    if (sow && (s.stock.grain || 0) >= 1 && spareSeed) { yield { a: { kind: 'job', id: sow.recipe.id }, always: true }; return; }
 
     /* 1b. weeds before they seed themselves (data/flora.json weeds spreadFrom) */
     const pull = jobs.find((j) => j.recipe.weeds === 'pull');
