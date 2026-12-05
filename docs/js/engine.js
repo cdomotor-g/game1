@@ -1524,6 +1524,11 @@
       if (i === 0 && reroll) roll = Math.max(roll, 1 + Math.floor(state.rng() * faces));
       state.dice.push({ value: Math.max(0, roll + flat), die: own, spent: false });
     }
+    /* An enslaved monster (Law 12.1.3, docs/js/battle.js) works on a die of its own, whatever the town's people roll. */
+    for (const th of state.thralls || []) {
+      const roll = 1 + Math.floor(state.rng() * dieSize(th.die));
+      state.dice.push({ value: Math.max(0, roll + flat), die: th.die, spent: false, thrall: th.monster });
+    }
     state.effort = state.dice.reduce((n, d) => n + d.value, 0);
     /* A card that halves the town's effort (Strike) halves the total, the odd hour lost. */
     if (mult !== 1) state.effort = Math.floor(state.effort * mult);
@@ -1783,6 +1788,7 @@
     return (state.workers - (state.trader ? 1 : 0)) * R.population.foodPerWorkerPerRound +
       state.specialists.length * R.population.specialistUpkeep +
       (state.heroAtHome && R.upkeep && R.upkeep.food ? R.upkeep.food.perRound : 0) +
+      (state.thralls || []).reduce((n, th) => n + th.food, 0) +
       (state.peopleId === 'halfling' ? 2 : 0); // Second Breakfast: a flat town surcharge
   }
 
@@ -1831,7 +1837,9 @@
         state.modifiers.push({ flat: 1, roundsLeft: 1, from: 'variety' });
         line += ' A varied table — +1 effort each next round.';
       }
-      if (state.unrest > 0) {
+      /* An enslaved monster adds its unrest "while it lives there" (Law 12.1.3): it does not ease below what they hold up (R-160). */
+      const held = (state.thralls || []).reduce((n, th) => n + th.unrest, 0);
+      if (state.unrest > held) {
         state.unrest -= 1;
         line += ` Unrest eases to ${state.unrest}.`;
       }
@@ -1853,6 +1861,14 @@
   function raiseUnrest(state, n) {
     state.unrest = Math.min(R.population.starvation.unrestCeiling, state.unrest + n);
     return state.unrest;
+  }
+
+  /** An enslaved monster comes to live in the town (Law 12.1.3): its unrest goes on now, and holds while it stays. */
+  function takeThrall(state, thrall) {
+    (state.thralls = state.thralls || []).push(thrall);
+    raiseUnrest(state, thrall.unrest);
+    log(state, 'bad', `The ${thrall.name} is chained in the town: unrest ${state.unrest}.`);
+    return true;
   }
 
   /** The score as the V columns read it, by condition, and the total. It is
@@ -1973,7 +1989,7 @@
     pen, letGo, pastureRoom, livestockHeld,
     trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
-    score, addPoints, raiseUnrest, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
+    score, addPoints, raiseUnrest, takeThrall, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,
     zoneAt, spareTrees, forester, woodsOf: (state) => state.woods || [], grownIn, saplingsIn, tokensIn,
     deedsToReach, addDeeds, questDeeds, canAccept,

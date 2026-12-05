@@ -16,7 +16,7 @@
  *   Law 8.7.2  Settlements and inns: a bed, a cup, meals for the ration card
  *   Law 9.6    Shopping: a merchant's cards dealt face up, base value + a tenth
  *   Law 11     Discovery: a roll where every leg ends on the road, and what it leaves on the hex
- *   Law 12     A monster met: run if the hero can outpace it, else one exchange (ADVENTURE.md step 3)
+ *   Law 12     A monster met: run if the hero can outpace it, else a battle (docs/js/battle.js, ADVENTURE.md step 7)
  *   Law 14     Heroes, vehicles and gear: burden, kit, health at nothing
  *   (A ship and a voyage on the Atlas are docs/js/voyage.js, ADVENTURE.md step 5:
  *   every hero move is offered to it first, and the night sails before it eats.)
@@ -161,6 +161,7 @@
    *   rest             a day under medical aid, where there is any (Law 8.6.1.4)
    *   rise {stat}      take a milestone rise that is owed (Law 16.4.5)
    *   answer {how}     flee or fight: how the hero meets a monster it could outrun (Law 12)
+   *   fight {enslave} / flee / befriend / battle   in a battle (docs/js/battle.js, Law 12)
    *   cave             go into a cave tile where the hero stands, with a torch or a lantern (Law 11.2.7)
    *   cast {spell, on} / quaff {id, on} / take {id}   magic (Law 13): docs/js/arcana.js
    */
@@ -171,6 +172,9 @@
     /* Casting, drinking and taking a potion (docs/js/arcana.js, Law 13) go wherever the hero is, at sea too. */
     const m = global.Arcana ? global.Arcana.act(t, i, a, gap) : undefined;
     if (m !== undefined) return m;
+    /* A battle (docs/js/battle.js, Law 12): while one stands the hero fights, flees or befriends, and nothing else. */
+    const b = global.Battles ? global.Battles.act(t, i, a, gap) : undefined;
+    if (b !== undefined) return b;
     /* A ship, a voyage, or a hero at a far port: docs/js/voyage.js plays it, or hands it back. */
     const v = global.Voyages ? global.Voyages.act(t, i, a, gap) : undefined;
     if (v !== undefined) return v;
@@ -189,7 +193,7 @@
       case 'rise': return rise(t, i, a);
       case 'answer': return answer(t, i, a);
       case 'cave': return enterCave(t, i, gap);
-      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave.`);
+      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave; in a battle, fight, flee, befriend.`);
     }
   }
 
@@ -559,7 +563,10 @@
     const route = routeOf(r.route), hex = r.hex;
     /* Law 11.3.2: a lair attacks any party that ends a leg there, and no roll is made. */
     const lair = lairAt(t, route.id, hex);
-    if (lair) { say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, on a lair: ${lair.name}.`, 'bad'); return meet(t, i, foeOfLair(lair), gap); }
+    /* Law 12.1.3: a befriended monster guards its hex for its friend, and lets them by. */
+    if (lair && lair.friend === i) return say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, where the ${lair.name} ${h.name} befriended keeps guard and lets them by.`, 'good');
+    if (lair && lair.battle !== undefined) return say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, where the ${lair.name} is already in a fight with ${t.seats[lair.battle].hero.name}; no roll is made.`, 'bad');
+    if (lair) { say(town, t, `${h.name}'s leg ends on hex ${hex + 1}, on a lair: ${lair.name}${lair.friend !== undefined ? `, which guards the hex for ${t.seats[lair.friend].hero.name}` : ''}.`, 'bad'); return meet(t, i, foeOfLair(lair), gap); }
     const table = tableFor(t, route, hex);
     if (!table) return gap(i, 'hero-discovery-table', `No discovery table is read by ${route.ground[hex]} ground.`);
     const n = roll(t, dieFaces());
@@ -640,16 +647,17 @@
   /** The foe a lair holds: its card at its full S and H again (Law 11.3.1.5), or an event's beast, which has only a strength. */
   function foeOfLair(lair) {
     const m = lair.monster ? D.raw.monsters.monsters.find((x) => x.id === lair.monster) : null;
-    return { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : lair.armour || 0, pace: m ? m.pace : lair.pace, health: m ? m.health : null, wounds: 0, lair };
+    /* Law 12.2.7: a monster left standing waits at the health it has (R-158). */
+    return { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : lair.armour || 0, pace: m ? m.pace : lair.pace, health: m ? (lair.health ?? m.health) : null, wounds: 0, lair };
   }
 
   /**
    * A monster met where a leg ends (Law 11.3, 12). The hero's standing answer
    * ("hero answer flee|fight") says whether to run when it can: a party runs only
    * if its running pace beats the monster's P (Law 12, Running away). One who
-   * cannot, or will not, fights one exchange today. What is left standing when
-   * the hero goes is a lair (11.3.1.5, 11.3.2). The rest of a battle - the next
-   * exchange, befriending, enslaving, taming - is ADVENTURE.md step 7.
+   * cannot, or will not, stands, and the battle begins with today's exchange
+   * (docs/js/battle.js): one more each round while both sides stay. What is left
+   * standing when the hero goes is a lair (11.3.1.5, 11.3.2).
    */
   function meet(t, i, foe, gap, inCave = false, sea = null) {
     if (sea) return meetAtSea(t, i, foe, gap, sea);
@@ -661,9 +669,7 @@
       say(town, t, `${who} (${stats}), and under the blood moon ${h.name}'s lantern shows it in time to withdraw.`);
       return true;
     }
-    const roads = global.TableEvents.roadsOf(t, route.id), foot = onFoot();
-    const laid = roads[hex] !== null && roads[hex] !== undefined;
-    const running = E.runningPace(h.box.pace, laid ? foot.road : foot.hexCost[route.ground[hex]]);
+    const running = runningAt(t, i, route.id, hex);
     const can = E.canFlee(running, foe);
     if (h.answer !== 'fight' && can) {
       say(town, t, `${who} (${stats})! ${h.name} runs at ${running} against its ${foe.pace ?? 0} and gets away, ${inCave ? 'out of the cave' : 'back the way they came'}; it stays on hex ${hex + 1}, a lair.`, 'bad');
@@ -674,8 +680,15 @@
       return true;
     }
     say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
-    exchange(t, i, foe, route, hex, gap);
-    return true;
+    return global.Battles.begin(t, i, foe, { kind: 'road', route: route.id, hex, cave: inCave }, gap);
+  }
+
+  /** A walker's running pace on a hex of the road (Law 12.1.5.1): the card's P, less what the hex costs above 1. */
+  function runningAt(t, i, routeId, hex) {
+    const h = t.seats[i].hero, route = routeOf(routeId), foot = onFoot();
+    const roads = global.TableEvents.roadsOf(t, route.id);
+    const laid = roads[hex] !== null && roads[hex] !== undefined;
+    return E.runningPace(h.box.pace, laid ? foot.road : foot.hexCost[route.ground[hex]]);
   }
 
   /**
@@ -696,8 +709,7 @@
       return true;
     }
     say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `The ship runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights from the deck.`}`, 'bad');
-    exchange(t, i, foe, null, null, gap, sea);
-    return true;
+    return global.Battles.begin(t, i, foe, { kind: 'sea', atlas: h.sea.at.slice() }, gap);
   }
 
   /**
@@ -717,45 +729,12 @@
   }
 
   function leaveLair(t, i, foe, route, hex) {
-    if (foe.lair) return;
+    if (foe.lair) return foe.lair;
     /* One lair to a hex: a second monster left standing where one already lairs (met in a cave under it) goes back into the deck. */
-    if (lairAt(t, route.id, hex)) return say(t.seats[i].town, t, `A ${foe.name} already has its lair here; this one goes back into the dark.`);
-    (t.lairs = t.lairs || []).push({ id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: route.id, hex, place: null, from: t.seats[i].hero.name });
-  }
-
-  /** One round of battle (Law 12, The battle roll): blue against red, the lower loses the difference; weapon and armour take their wear. */
-  function exchange(t, i, foe, route, hex, gap, sea = null) {
-    const s = t.seats[i], h = s.hero, town = s.town;
-    /* Law 13.3: a combat spell readied, and a battle potion drunk, come in before the dice (docs/js/arcana.js). */
-    const magic = global.Arcana ? global.Arcana.battle(t, i) : null;
-    const res = E.battle({ rng: () => unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: foe.strength, armour: foe.armour });
-    if (magic) magic.after(res, foe);
-    for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((itemOf(card.id) || {}).class)) wearDown(t, i, card);
-    /* At sea a wound walks the hull down (Law 14.5.4.4); the voyage says what that does. */
-    if (res.wounded === 'you' && sea) { foe.wounds += 1; say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: the ship takes ${res.damage}.`, 'bad'); sea.wound(res.damage); }
-    else if (res.wounded === 'you') { h.health -= res.damage; foe.wounds += 1; }
-    if (res.wounded === 'them' && foe.health !== null) foe.health -= res.damage;
-    const slain = res.wounded === 'them' && (foe.health === null || foe.health <= 0);
-    if (!(sea && res.wounded === 'you')) say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: ${res.wounded === 'you' ? `${h.name} takes ${res.damage}, health ${h.health}` : res.wounded === 'them' ? `the ${foe.name} takes ${res.damage}${slain ? ' and falls' : `, ${foe.health} left`}` : 'nobody is hurt'}.`, res.wounded === 'you' ? 'bad' : 'good');
-    if (slain) {
-      if (foe.lair) t.lairs = t.lairs.filter((x) => x !== foe.lair);
-      /* score.json monster: the V columns, its S plus its H and every wound it dealt; a beast with no card is worth its strength twice over. */
-      const sc = D.raw.score.monster;
-      const pts = foe.card ? (foe.card.strength + foe.card.health) * sc.per + foe.wounds * sc.perWound : sc.eventBeastPerStrength * (foe.strength || 0);
-      E.addPoints(town, pts, 'renown', `the ${foe.name} slain by ${h.name}`);
-      let mana = '';
-      if (foe.card) {
-        /* Mana keeps the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
-        const got = E.manaFrom({ rng: () => unit(t) }, foe.card), Ar = global.Arcana;
-        if (Ar) Ar.gain(t, h, foe.card.element, got); else h.mana = Math.min(h.box.mana, h.mana + got);
-        const top = Ar ? Ar.room(t, h) : h.box.mana;
-        mana = got ? `; ${got} ${foe.card.element} mana${h.mana > top ? `, and only ${top} can be held: the rest blows away tonight` : ''}` : '';
-      }
-      return say(town, t, `${h.name} slays the ${foe.name}: ${pts} renown${mana}.`, 'good');
-    }
-    if (sea) sea.lair(foe); else leaveLair(t, i, foe, route, hex);
-    gap(i, 'hero-battle', `${h.name} and the ${foe.name} have had one exchange. A battle goes on "one exchange in each round of the game while both sides stay" (Law 12), and befriending, enslaving and taming are offered there; the twin plays one exchange and leaves the monster in its lair until battle is played in text (ADVENTURE.md step 7).`);
-    return true;
+    if (lairAt(t, route.id, hex)) { say(t.seats[i].town, t, `A ${foe.name} already has its lair here; this one will go back into the dark when the fight is done.`); return null; }
+    const lair = { id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: route.id, hex, place: null, from: t.seats[i].hero.name, health: foe.health };
+    (t.lairs = t.lairs || []).push(lair);
+    return lair;
   }
 
   /** "hero answer flee|fight": how the hero meets a monster it could outrun. */
@@ -810,7 +789,8 @@
    * the town's score earned becomes deeds.
    */
   function night(t, gap) {
-    /* Ships sail first (docs/js/voyage.js): the hero eats where the ship has brought them. */
+    /* A battle with no blow struck by day is fought at nightfall (docs/js/battle.js); then ships sail (docs/js/voyage.js), and the hero eats where the ship has brought them. */
+    if (global.Battles) global.Battles.night(t, gap);
     if (global.Voyages) global.Voyages.night(t, gap);
     t.seats.forEach((s, i) => {
       const h = s.hero;
@@ -862,6 +842,7 @@
   /** At 0 health a hero falls (Law 14.3.1): carried to the nearest settlement, losing everything carried but a dirk. */
   function fall(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
+    if (h.battle && global.Battles) global.Battles.end(t, i, gap, `${h.name} falls in the fight`);
     if ((h.sea || h.port) && global.Voyages) return global.Voyages.fallAboard(t, i, gap);
     if (h.road) {
       const r = h.road, back = r.next, ahead = r.order.length - r.next;
@@ -920,5 +901,7 @@
 
   global.Heroes = { deal, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
-    unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText };
+    unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
+    /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */
+    wearDown, leaveLair, flee, runningAt };
 })(typeof window !== 'undefined' ? window : globalThis);

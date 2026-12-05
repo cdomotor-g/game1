@@ -89,22 +89,26 @@ function collect(root, path, label) {
   const parts = path.split('.');
   let cursor = [{ value: root, where: label }];
   for (const part of parts) {
-    const fanOut = part.endsWith('[]');
-    const key = fanOut ? part.slice(0, -2) : part;
-    const next = [];
+    /* `[]` fans out over a list; `[][]` over a list of lists (a gift given one of several ways). */
+    const depth = (part.match(/(\[\])+$/) || [''])[0].length / 2;
+    const key = depth ? part.slice(0, -2 * depth) : part;
+    let next = [];
     for (const node of cursor) {
       if (node.value == null || typeof node.value !== 'object') continue;
       const child = node.value[key];
       if (child == null) continue;
-      if (fanOut) {
-        if (!Array.isArray(child)) continue;
-        child.forEach((v, i) => {
+      next.push({ value: child, where: `${node.where}.${key}` });
+    }
+    for (let d = 0; d < depth; d++) {
+      const fanned = [];
+      for (const node of next) {
+        if (!Array.isArray(node.value)) continue;
+        node.value.forEach((v, i) => {
           const name = v && typeof v === 'object' && v.id ? v.id : i;
-          next.push({ value: v, where: `${node.where}.${key}[${name}]` });
+          fanned.push({ value: v, where: `${node.where}[${name}]` });
         });
-      } else {
-        next.push({ value: child, where: `${node.where}.${key}` });
       }
+      next = fanned;
     }
     cursor = next;
   }

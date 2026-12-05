@@ -46,7 +46,7 @@
   const H = () => global.Heroes;
   const sym = () => R.currency.symbol;
 
-  const VERBS = ['buy-ship', 'sail', 'load', 'unload', 'ports'];
+  const VERBS = ['buy-ship', 'sail', 'load', 'unload', 'ports', 'passage'];
 
   /* ------------------------------------------------------------ the board */
 
@@ -144,6 +144,7 @@
     }
     switch (a.do) {
       case 'buy-ship': return buyShip(t, i, gap);
+      case 'passage': return passage(t, i, a, gap);
       case 'sail': return setCourse(t, i, a, gap);
       case 'load': case 'unload': return stow(t, i, a);
       case 'ports': return ports(t, i);
@@ -158,7 +159,7 @@
         gap(i, 'voyage-port-shop', `A merchant deals "in any settlement" (Law 9.6.1); a port of the Atlas has no place on the table's list of places, so the twin deals no merchant there yet.`);
         return bad(town, t, `No merchant deals at ${portTown(t, h.port).name} yet.`);
       default:
-        return bad(town, t, `${h.name} is ashore at ${portTown(t, h.port).name}. Here: buy, sell, fill, drink, sail, buy-ship, ports.`);
+        return bad(town, t, `${h.name} is ashore at ${portTown(t, h.port).name}. Here: buy, sell, fill, drink, sail, buy-ship, passage, ports.`);
     }
   }
 
@@ -181,8 +182,8 @@
         : (t.seats.some((x) => x.place === h.at && E.ownedBuilding(x.town, mode.requires)) || !!(t.free && t.free[h.at] && t.free[h.at].buildings.some((b) => b.id === mode.requires)));
     const where = h.port ? portTown(t, h.port).name : placeOf(h.at).name;
     if (!harbour) {
-      gap(i, 'voyage-no-harbour', `A ship is bought "at a settlement that could build it" (Law 14.5.2), which is one with a harbour. ${where} has none, and no village or town the table starts with does (data/ports.json start.waterside) - R-133.`);
-      return bad(town, t, `There is no ${mode.requires} at ${where}; a ship is bought where one stands (Law 14.5.2).`);
+      gap(i, 'voyage-no-harbour', `A ship is bought "at a settlement that could build it" (Law 14.5.2), which is one with a harbour. ${where} has none; a free town of town rank by the water has one standing, and passage needs only a dock (Law 14.5.2A, P-69).`);
+      return bad(town, t, `There is no ${mode.requires} at ${where}; a ship is bought where one stands (Law 14.5.2), or passage taken from a dock ("hero passage").`);
     }
     const price = mode.buyCost;
     if (H().coinOf(t, i) < price) return bad(town, t, `A ship costs ${price}${sym()} and ${atHome ? 'the town holds' : 'the purse holds'} ${H().coinOf(t, i)}${sym()}.`);
@@ -199,6 +200,43 @@
     say(town, t, `${h.name} buys a ship at ${where} for ${price}${sym()}: ${card.name} (${card.cardCode}), H${card.hull} P${card.start.pace}, a hold of ${Math.round(card.cargoCapacity / 1000)} t. ${card.quirk || ''}`.trim(), 'good');
     gap(i, 'voyage-card', `Which vehicle card a bought ship is is Open (Law 14.5.3); the twin followed its interim and drew until a ship turned up.`);
     return true;
+  }
+
+  /** A building standing where the hero is: their own town, another seat's at the same place, the free town there, or a far port. */
+  function standsHere(t, i, id) {
+    const s = t.seats[i], h = s.hero;
+    if (h.port) return portHas(t, h.port, id);
+    if (!h.at || h.road) return false;
+    return t.seats.some((x) => x.place === h.at && E.ownedBuilding(x.town, id)) || !!(t.free && t.free[h.at] && t.free[h.at].buildings.some((b) => b.id === id));
+  }
+
+  /**
+   * Law 14.5.2A, Passage (P-69): at a settlement with a harbour, or a dock on the
+   * sea, a hero buys passage on a merchantman to any harbour a ship could sail
+   * to, at the mode's passage fare a round of the voyage, paid before she sails.
+   * She sails as a ship with no card, at the mode's pace, carries the hero and
+   * their pack, and is gone when she arrives. "On the sea" is read off the Atlas:
+   * a dock that no course by sea leaves from is on a river or a lake.
+   */
+  function passage(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, mode = shipMode();
+    if (h.ship) return bad(town, t, `${h.name} has ${h.ship.name}; sail her ("hero sail").`);
+    if (h.road) return bad(town, t, 'Passage is bought at a harbour or a dock, not on the road.');
+    const here = hereOf(h);
+    if (!here) return bad(town, t, `${h.name} is not at a settlement.`);
+    if (!standsHere(t, i, mode.requires) && !standsHere(t, i, 'dock')) return bad(town, t, `There is no ${mode.requires} and no dock at ${here.name}; passage is bought where one stands (Law 14.5.2A).`);
+    if (h.walked === t.round) return bad(town, t, `${h.name} has made today's leg already (Law 8.4.1).`);
+    const to = destOf(a.to);
+    if (!to) return bad(town, t, `Passage where? An Atlas port (${atlas().map.settlements.map((p) => p.id).join(', ')}) or a place (${D.raw.places.places.map((p) => p.id).join(', ')}).`);
+    const p = (to.col === here.col && to.row === here.row) ? null : plan(here, to);
+    if (!p) return bad(town, t, `No merchantman sails from ${here.name} to ${to.name}: no course by sea joins them on the Atlas.`);
+    const fare = mode.passagePerRound * p.rounds;
+    if (H().coinOf(t, i) < fare) return bad(town, t, `Passage to ${to.name} is ${mode.passagePerRound}${sym()} a round for ${p.rounds} rounds, ${fare}${sym()}, and ${H().home(t, i) ? 'the town holds' : 'the purse holds'} ${H().coinOf(t, i)}${sym()}.`);
+    H().pay(t, i, fare);
+    const sea = D.raw.travel.modes.list.find((m) => m.id === 'ship');
+    h.ship = { passage: true, id: null, name: 'a merchantman', cardCode: null, hull: null, hullBox: null, pace: sea.pace, cargoKg: 0, quirk: '', hold: {}, lies: { kind: here.kind, id: here.id } };
+    say(town, t, `${h.name} buys passage at ${here.name} on a merchantman for ${to.name}: ${fare}${sym()}, paid before she sails (Law 14.5.2A).`, 'good');
+    return setCourse(t, i, a, gap);
   }
 
   /** Kilograms in the hold. */
@@ -322,12 +360,14 @@
     const s = t.seats[i], h = s.hero, town = s.town, v = h.sea, at = atlas(), TE = global.TableEvents;
     const code = groundOf(h).code;
     /* Law 9.7.3: upkeep, each round the vehicle is in use. */
-    const up = shipMode().upkeep || 0;
+    const up = h.ship.passage ? 0 : shipMode().upkeep || 0;   // a passage was paid before she sailed (Law 14.5.2A)
     if (up) {
       const paid = Math.min(up, h.purse);
       h.purse -= paid;
       if (paid < up) gap(i, 'voyage-upkeep', `${h.ship.name}'s upkeep is ${up}${sym()} a round (Law 9.7.3) and the purse held ${paid}${sym()}; Book I does not say what an unpaid crew does, so she sails on (R-137).`);
     }
+    /* A ship whose hero is in a battle lies where it is fought (docs/js/battle.js): she makes no way until it is over. */
+    if (h.battle) return say(town, t, `${h.ship.name} lies to while ${h.name} fights the ${h.battle.name}, and makes no way tonight.`, 'bad');
     const stop = TE.stoppedBy(t, 'ship', seaRoute(code));
     if (stop) { say(town, t, `${D.byId.card ? ((D.byId.card.get(stop.from) || {}).name || stop.from) : stop.from}: ${h.ship.name} makes no way tonight (${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}).`, 'bad'); return; }
     /* Root-Snare or Stormcall (docs/js/arcana.js): no way made tonight. */
@@ -357,6 +397,14 @@
   function arrive(t, i, gap, went) {
     const s = t.seats[i], h = s.hero, town = s.town, v = h.sea;
     h.sea = null;
+    /* Law 14.5.2A: the merchantman carries the hero there and is gone. */
+    if (h.ship.passage) {
+      say(town, t, `The merchantman makes ${v.to.name}${went ? ` after ${went} more hex${went === 1 ? '' : 'es'}` : ''}, sets ${h.name} ashore, and is gone.`, 'good');
+      h.ship = null;
+      if (v.to.kind === 'port') { portTown(t, v.to.id); h.port = v.to.id; return true; }
+      h.at = v.to.id;
+      return H().landed(t, i);
+    }
     if (v.to.kind === 'port') {
       const p = portTown(t, v.to.id);
       h.port = v.to.id; h.ship.lies = { kind: 'port', id: v.to.id };
@@ -378,10 +426,14 @@
     const s = t.seats[i], h = s.hero, town = s.town, v = h.sea, [c, r] = v.at, g = groundOf(h), Hr = H();
     const where = `at sea in Atlas hex ${c},${r}`;
     const lair = lairAtSea(t, c, r);
+    /* Law 12.1.3: a befriended monster guards its water for its friend; one already in a fight is busy. */
+    if (lair && lair.friend === i) return say(town, t, `${h.ship.name}'s leg ends ${where}, where the ${lair.name} ${h.name} befriended keeps guard and lets her by.`, 'good');
+    if (lair && lair.battle !== undefined) return say(town, t, `${h.ship.name}'s leg ends ${where}, where the ${lair.name} is already in a fight.`, 'bad');
     if (lair) {
       say(town, t, `${h.ship.name}'s leg ends ${where}, on a lair: ${lair.name}.`, 'bad');
       const m = lair.monster ? D.raw.monsters.monsters.find((x) => x.id === lair.monster) : null;
-      return Hr.meet(t, i, { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : 0, pace: m ? m.pace : lair.pace, health: m ? m.health : null, wounds: 0, lair }, gap, false, seaSite(t, i, gap));
+      /* Law 12.2.7: it waits at the health it has (R-158). */
+      return Hr.meet(t, i, { card: m, name: lair.name, strength: lair.strength, armour: m ? m.armour || 0 : 0, pace: m ? m.pace : lair.pace, health: m ? (lair.health ?? m.health) : null, wounds: 0, lair }, gap, false, seaSite(t, i, gap));
     }
     const table = (D.raw.discovery.tables || []).find((x) => x.code === g.code);
     if (!table) return gap(i, 'voyage-discovery-table', `No discovery table is read by ${g.terrain} on the Atlas.`);
@@ -429,11 +481,20 @@
       /* Law 12.1.5.2: withdraw the way you came - one hex back along the course. */
       flee() { if (v.next > 0) { v.next -= 1; v.spent -= v.steps[v.next]; v.made = Math.min(v.made, v.spent); v.at = v.hexes[v.next]; } },
       lair(foe) {
-        if (foe.lair || !foe.card) return;
-        if (lairAtSea(t, c, r)) return;
-        (t.lairs = t.lairs || []).push({ id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: null, hex: null, atlas: [c, r], place: null, from: h.name });
+        if (foe.lair) return foe.lair;
+        if (!foe.card || lairAtSea(t, c, r)) return null;
+        const lair = { id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: null, hex: null, atlas: [c, r], place: null, from: h.name, health: foe.health };
+        (t.lairs = t.lairs || []).push(lair);
+        return lair;
       },
       wound(n) {
+        /* A merchantman has no card and so no hull track (Law 14.5.2A): the wound is the hero's (R-163). */
+        if (h.ship.passage) {
+          gap(i, 'voyage-passage-fight', 'A merchantman "sails as a ship with no card" (Law 14.5.2A), so she has no H track for a wound to walk down; the twin gives the wound to the hero aboard (R-163).');
+          h.health -= n;
+          say(t.seats[i].town, t, `${h.name} takes ${n} on the merchantman's deck, health ${h.health}.`, 'bad');
+          return;
+        }
         gap(i, 'voyage-fight', `A wound in a fight at sea walks the hull down (Law 14.5.4.4); Book I does not say whether the hero aboard is hurt too, or what strength a ship fights at, so the hero fights and the hull takes the wound (R-136).`);
         h.ship.hull = Math.max(0, h.ship.hull - n);
         say(t.seats[i].town, t, `${h.ship.name}'s hull: ${h.ship.hull} of ${h.ship.hullBox}.`, 'bad');
@@ -569,6 +630,7 @@
   function shipText(t, i) {
     const h = t.seats[i].hero, sh = h && h.ship;
     if (!sh) return '';
+    if (sh.passage) return `a passenger aboard a merchantman (Law 14.5.2A), ${sh.lies ? `lying at ${spotName(t, sh.lies)}` : 'at sea'}`;
     return `${sh.name} (${sh.cardCode}) H${sh.hull}/${sh.hullBox} P${sh.pace} hold ${list(sh.hold)} (${Math.round(holdKg(sh))}/${sh.cargoKg} kg), ${sh.lies ? `lying at ${spotName(t, sh.lies)}` : 'at sea'}`;
   }
 
@@ -623,5 +685,5 @@
     return { id: p.id, name: p.name, from: aboard ? 'hold' : 'pack', rows, purse: h.purse };
   }
 
-  global.Voyages = { act, night, groundOf, cargo, whereText, shipText, fallAboard, plan, destOf, hexOfPlace, portOf, atlas, destinations, voyageOf, portMarket, roundsLeft, VERBS };
+  global.Voyages = { act, night, seaSite, groundOf, cargo, whereText, shipText, fallAboard, plan, destOf, hexOfPlace, portOf, atlas, destinations, voyageOf, portMarket, roundsLeft, VERBS };
 })(typeof window !== 'undefined' ? window : globalThis);

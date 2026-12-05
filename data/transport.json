@@ -37,6 +37,7 @@
       "packaging": [{ "commodity": "crate", "qty": 12 }],
       "craft": { "building": "harbour", "inputs": [{ "commodity": "lumber", "qty": 12 }, { "commodity": "rope", "qty": 4 }, { "commodity": "cloth", "qty": 3 }, { "commodity": "ironware", "qty": 2 }], "effortHours": 14 },
       "upkeep": 3, "theftRisk": 3, "waterCapable": true, "waters": ["shallow-water", "deep-water"],
+      "passagePerRound": 3, "$passageNote": "Law 14.5.2A (P-69, adopted): a hero with no ship buys passage on a merchantman at a harbour or a dock on the sea, this many coin a round of the voyage, paid before she sails. Set at the mode's own upkeep - what a crew costs a round - so passage is the crew's wage and no more.",
       "notes": "Storm events can sink a ship outright. Insure it by splitting cargo across two." },
     { "id": "train", "name": "Train", "look": "train", "tier": 3,
       "summary": "Rail freight between depots. Fast, huge, and it only runs where you laid the track.",

@@ -139,6 +139,8 @@
       { "from": "arcana", "path": "enchantments.cards[].element", "to": "arcana.elements" },
       { "from": "monsters", "path": "monsters[].element", "to": "arcana.elements" },
       { "from": "monsters", "path": "monsters[].terrains[]", "to": "terrain" },
+      { "from": "monsters", "path": "monsters[].giftTakes[][].commodity", "to": "commodities" },
+      { "from": "monsters", "path": "monsters[].giftTakes[][].category", "to": "commodities.categories" },
       { "from": "vehicles", "path": "vehicles[].mode", "to": "transport", "allow": ["mounted"] },
       { "from": "characters", "path": "characters[].people", "to": "peoples", "allow": ["immortal"], "$allowNote": "An immortal is not a people: no worker type, no profession, no town. Circe, Calypso and Athena are characters and nothing else, so the word is allowed here the way `mounted` is allowed as a vehicle mode - a value the check knows and no file owns." },
       { "from": "characters", "path": "characters[].campaign", "to": "campaigns" },

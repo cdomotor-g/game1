@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
 const { GameData: D, Table: T, Heroes: H, Voyages: V, Atlas: A } = shim;
@@ -37,7 +37,7 @@ const atlasMap = D.raw.maps.find((m) => m.id === D.raw.manifest.maps.main);
 { // Law 14.5.2: a ship is bought where a harbour stands
   const t = fresh();
   check('the Atlas is the main map, and it carries its winds', atlasMap && atlasMap.id === 'earth-atlas' && atlasMap.atlas.winds.hexes.length > 0);
-  check('no harbour at home: no ship (R-133)', !hero(t, 0, { do: 'buy-ship' }) && !t.seats[0].hero.ship && t.gaps.some((g) => g.kind === 'voyage-no-harbour'));
+  check('no harbour at home: no ship (Law 14.5.2)', !hero(t, 0, { do: 'buy-ship' }) && !t.seats[0].hero.ship && t.gaps.some((g) => g.kind === 'voyage-no-harbour'));
   harbour(t);
   const before = t.seats[0].town.coin;
   check('with a harbour, a ship is bought for the mode\'s price out of the town\'s purse', hero(t, 0, { do: 'buy-ship' }) && t.seats[0].town.coin === before - mode.buyCost);

@@ -1,0 +1,331 @@
+/*
+ * game1 battle - a monster met and fought over as many rounds as both sides
+ * stay (ADVENTURE.md step 7, GOOD-TO-GREAT 3.4).
+ *
+ * Step 3 fought one exchange where a leg ended and left whatever stood as a
+ * lair. This file is the rest of Book I's battle, played in text:
+ *
+ *   Law 11.3.1.2  the monster on the encounter board: H, S, P and M set from
+ *                 its strip, A printed; its V columns its bounty
+ *   Law 11.3.1.3  run by the player to the left of whoever met it
+ *   Law 11.3.1.4  every wound it deals puts its bounty up
+ *   Law 12.1.3    slay, enslave, befriend - and domesticate, written down
+ *   Law 12.1.5    run, only on a running pace greater than its P
+ *   Law 12.2.1    one exchange in each round of the game while both sides stay:
+ *                 blue against red (Engine.battle, rules.json conflict.battle)
+ *   Law 12.2.4    wear on every weapon swung and piece worn
+ *   Law 12.2.6    either side may withdraw after an exchange
+ *   Law 12.2.7    what is left waits on its hex at the health it has
+ *   Law 12.3.1    a hero at 0 falls (hero.js fall, at night)
+ *   Law 12.4      bounty and mana for whoever slays it
+ *
+ * A battle is held on the hero (`h.battle`), as plain data, so a table kept
+ * and replayed, or sent to the server, carries it. Every move is a hero move
+ * through Table.act: `fight` (with `enslave` declared before the dice),
+ * `flee`, `befriend`, and `battle` to read where it stands. A round in which
+ * the hero makes none of them is a round both sides stayed, so the exchange is
+ * fought at nightfall.
+ *
+ * The monster is the lair record (`t.lairs`), the one list the event cards,
+ * the trader and the screen already read: its health and the wounds it has
+ * dealt are kept there, so a hero who leaves it leaves it as it stands.
+ *
+ * What Book I leaves to the player running the monster, or leaves unsaid, the
+ * twin does the least it can and writes the gap down (R-157 to R-164).
+ */
+(function (global) {
+  'use strict';
+
+  const D = global.GameData;
+  const R = D.rules;
+  const E = global.Engine;
+  const H = () => global.Heroes;
+  const V = () => global.Voyages;
+
+  const monsterOf = (id) => (id ? D.raw.monsters.monsters.find((m) => m.id === id) || null : null);
+  const options = () => D.raw.monsters.encounterOptions;
+  const sym = () => R.currency.symbol;
+  const VERBS = ['fight', 'flee', 'befriend', 'battle'];
+
+  const bad = (town, t, text) => { town.log.push({ round: t.round, kind: 'bad', text }); return false; };
+  const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text }); return true; };
+
+  /** The seat that runs the monster: the player to the left of whoever met it (Law 11.3.1.3). */
+  const runner = (t, i) => (i + 1) % t.seats.length;
+
+  /** The lair a battle stands on, if it has one (an event card may have moved it away). */
+  const lairOf = (t, b) => (b.lair ? (t.lairs || []).find((l) => l.id === b.lair) || null : null);
+
+  /**
+   * The encounter board (Law 11.3.1.2): the monster's tracks set from its strip,
+   * as a player sets their own - H, S, P and M; A is printed and does not move.
+   * Its V columns are its bounty, its S plus its H times score.monster.per.
+   */
+  function boardOf(foe) {
+    const m = foe.card;
+    const sc = D.raw.score.monster;
+    return {
+      health: foe.health, healthBox: m ? m.health : null,
+      strength: foe.strength, pace: foe.pace ?? null,
+      mana: m && m.start ? m.start.mana || 0 : 0,
+      armour: foe.armour || 0,
+      bounty: m ? (m.strength + m.health) * sc.per : sc.eventBeastPerStrength * (foe.strength || 0),
+      wounds: 0,
+    };
+  }
+
+  /**
+   * A monster the hero stands against (Heroes.meet, after the footrace). The
+   * board is dealt, the player to the left takes it, and today's exchange is
+   * fought: the meeting is the first round of the battle.
+   * `site` is { kind: 'road', route, hex, cave } or { kind: 'sea', atlas: [c, r] }.
+   */
+  function begin(t, i, foe, site, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const board = boardOf(foe);
+    /* The monster stands on its hex as a lair from the moment it is met: the one record every reader of the wild already reads. */
+    let lair = foe.lair || null;
+    if (!lair && foe.card) {
+      lair = site.kind === 'sea' ? V().seaSite(t, i, gap).lair(foe) : H().leaveLair(t, i, foe, { id: site.route }, site.hex);
+    }
+    if (lair) { lair.health = board.health; lair.battle = i; }
+    h.battle = {
+      monster: foe.card ? foe.card.id : null, name: foe.name, ...board,
+      lair: lair ? lair.id : null, runBy: runner(t, i), site,
+      began: t.round, last: null, exchanges: 0, tried: null,
+    };
+    const m = foe.card;
+    say(town, t, `${h.name} and the ${foe.name} face each other: its board reads H${board.health ?? '-'} S${board.strength} A${board.armour} P${board.pace ?? '-'}, bounty ${board.bounty}, run by ${t.seats[h.battle.runBy].name || `seat ${h.battle.runBy + 1}`} (Law 11.3.1.3).`, 'bad');
+    if (m && m.special) gap(i, 'battle-special', `The ${m.name} carries a special rule on its card, in words (Law 12.1.4: "the card is the rule"); the twin cannot read words and fights it as a plain monster (R-162).`);
+    return exchange(t, i, gap, {});
+  }
+
+  /** Which of slay, enslave, befriend and domesticate the card allows (Law 12.1.2). */
+  function allows(b, what) {
+    const m = monsterOf(b.monster);
+    return !!(m && m.options && m.options[what]);
+  }
+
+  /**
+   * One round of battle (Law 12.2.1): blue against red, the lower loses the
+   * difference; weapon and armour take their wear (12.2.4). `enslave`, declared
+   * before the dice (12.1.3), turns a win by 2 or more that leaves the monster
+   * standing into a thrall.
+   */
+  function exchange(t, i, gap, opts) {
+    const s = t.seats[i], h = s.hero, town = s.town, b = h.battle;
+    const m = monsterOf(b.monster), lair = lairOf(t, b);
+    if (b.lair && !lair) {
+      h.battle = null;
+      return say(town, t, `The ${b.name} is gone from the hex; the battle is over.`);
+    }
+    /* Wrecked by a storm, or carried off, between exchanges: the fight is over and the monster keeps its water. */
+    if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is no longer at sea, and the ${b.name} keeps the water`, gap);
+    const foe = { card: m, name: b.name, strength: b.strength, armour: b.armour, pace: b.pace, health: b.health };
+    /* Law 13.3: a combat spell readied, and a battle potion drunk, come in before the dice (docs/js/arcana.js). */
+    const magic = global.Arcana ? global.Arcana.battle(t, i) : null;
+    const res = E.battle({ rng: () => H().unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: b.strength, armour: b.armour });
+    if (magic) magic.after(res, foe);
+    for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((H().itemOf(card.id) || {}).class)) H().wearDown(t, i, card);
+    b.last = t.round; b.exchanges += 1;
+    const sea = b.site.kind === 'sea' ? V().seaSite(t, i, gap) : null;
+    const declared = !!opts.enslave;
+    const said = `${declared ? `${h.name} means to enslave it. ` : ''}${h.name} ${res.yours} on the blue against the ${b.name}'s ${res.theirs} on the red`;
+    if (res.wounded === 'you') {
+      /* Law 11.3.1.4: every wound it deals puts its V columns up. */
+      b.wounds += 1; b.bounty += D.raw.score.monster.perWound;
+      if (sea) { say(town, t, `${said}: the ship takes ${res.damage}.`, 'bad'); sea.wound(res.damage); }
+      else { h.health -= res.damage; say(town, t, `${said}: ${h.name} takes ${res.damage}, health ${h.health}.`, 'bad'); }
+    } else if (res.wounded === 'them') {
+      const standing = b.health === null ? 0 : b.health - res.damage;
+      if (declared && res.damage >= options().thrall.beatBy && standing > 0) {
+        say(town, t, `${said}: beaten by ${res.damage}, and still standing at ${standing}.`, 'good');
+        return enslave(t, i, gap);
+      }
+      if (declared && res.damage >= options().thrall.beatBy) gap(i, 'battle-enslave-kill', `${h.name} declared an enslaving and won by ${res.damage}, which takes the ${b.name} to 0. Law 12.1.3 enslaves "without taking it to 0" and does not say whether the blow can be held back; the twin lets it land (R-159).`);
+      b.health = b.health === null ? null : standing;
+      say(town, t, `${said}: the ${b.name} takes ${res.damage}${b.health === null || b.health <= 0 ? ' and falls' : `, ${b.health} left`}.`, 'good');
+    } else say(town, t, `${said}: nobody is hurt (Law 12.2.1.3).`);
+    if (lair) { lair.health = b.health; lair.wounds = b.wounds; }
+    if (res.wounded === 'them' && (b.health === null || b.health <= 0)) return slay(t, i);
+    /* Wrecked under the hero (the hull walked to 0), or the hero at nothing: the battle is over, and the monster waits where it stands (Law 12.2.7). */
+    if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is carried off the sea, and the ${b.name} keeps the water`, gap);
+    if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing on its hex`, gap);
+    /* Law 12.2.6: after an exchange either side may withdraw. The monster's side is the runner's to choose, and the data gives it no way to choose (R-157). */
+    if (b.exchanges === 1) gap(i, 'battle-monster-stays', `After an exchange "either side may withdraw if it can" (Law 12.2.6), and the monster's side is the choice of the player running it (11.3.1.3). Book I says nothing of how it chooses, so the ${b.name} stays every round (R-157, P-87).`);
+    return true;
+  }
+
+  /** The battle ends with the monster on its hex as it stands: a lair, at the health it has (Law 12.2.7). */
+  function leave(t, i, text, gap) {
+    const s = t.seats[i], h = s.hero, b = h.battle, lair = lairOf(t, b);
+    if (lair) { lair.health = b.health; lair.wounds = 0; delete lair.battle; }
+    h.battle = null;
+    say(s.town, t, `${text}${b.health !== null ? `, at ${b.health} health` : ''}.`, 'bad');
+    gap(i, 'battle-lair-health', 'A monster left standing waits "at the health it has" (Law 12.2.7), but a lair met again "starts again at its S plus its H" (11.3.1.5): the twin keeps the health it has and starts the bounty again (R-158).');
+    return true;
+  }
+
+  /** Law 12.4: bounty onto the slayer's V columns, then the lesser of its Y and the purple die in its element. */
+  function slay(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster);
+    if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
+    h.battle = null;
+    E.addPoints(town, b.bounty, 'renown', `the ${b.name} slain by ${h.name}`);
+    let mana = '';
+    if (m) {
+      /* Mana keeps the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
+      const got = E.manaFrom({ rng: () => H().unit(t) }, m), Ar = global.Arcana;
+      if (Ar) Ar.gain(t, h, m.element, got); else h.mana = Math.min(h.box.mana, h.mana + got);
+      const top = Ar ? Ar.room(t, h) : h.box.mana;
+      mana = got ? `; ${got} ${m.element} mana${h.mana > top ? `, and only ${top} can be held: the rest blows away tonight` : ''}` : '';
+    }
+    return say(town, t, `${h.name} slays the ${b.name}: ${b.bounty} renown${mana}.`, 'good');
+  }
+
+  /**
+   * Law 12.1.3, Enslave: beaten by 2 or more without being taken to 0. It goes
+   * home with the hero to work as a d4 worker, eats 1 food a round and adds 1
+   * unrest while it lives there (monsters.json encounterOptions.thrall).
+   */
+  function enslave(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster), th = options().thrall;
+    if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
+    h.battle = null;
+    E.takeThrall(town, { monster: m.id, name: m.name, die: th.die, food: th.foodPerRound, unrest: th.unrest });
+    say(town, t, `The ${m.name} is enslaved and goes to ${(D.raw.places.places.find((p) => p.id === s.place) || { name: s.place }).name}: a ${th.die} worker that eats ${th.foodPerRound} food a round, and ${th.unrest} unrest while it lives there. No mana.`, 'good');
+    if (m.enslaved) gap(i, 'battle-thrall-card', `The ${m.name}'s card says what it does enslaved, in words ("${m.enslaved}"); the twin cannot read words, so it works as the plain ${th.die} worker (R-162).`);
+    gap(i, 'battle-thrall-walk', `Book I sends an enslaved monster to "one of your towns" (Law 12.1.3) and does not say how it gets there; the twin has it there at once, the way a befriended one guards at once (R-160).`);
+    return true;
+  }
+
+  /** The hero's running pace where the battle stands (Law 12.1.5.1). */
+  function runningPace(t, i, gap) {
+    const h = t.seats[i].hero, b = h.battle;
+    if (b.site.kind === 'sea') { const sea = V().seaSite(t, i, gap); return E.runningPace(sea.pace, sea.cost); }
+    return H().runningAt(t, i, b.site.route, b.site.hex);
+  }
+
+  /** "hero flee": withdraw the way you came, if your running pace beats its P (Law 12.1.5, 12.2.6). */
+  function flee(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, b = h.battle;
+    const running = runningPace(t, i, gap);
+    if (!E.canFlee(running, { pace: b.pace ?? 0 })) return bad(town, t, `${h.name} runs at ${running}, no faster than the ${b.name}'s ${b.pace ?? 0}, and may not run (Law 12.1.5.1).`);
+    const site = b.site;
+    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays on its hex, a lair`, gap);
+    if (site.kind === 'sea') V().seaSite(t, i, gap).flee();
+    else if (!site.cave) H().flee(t, i);
+    return true;
+  }
+
+  /** The gift a card names, as data (monsters.json giftTakes): the first way of giving it the hero can pay from what they carry. */
+  function giftFrom(t, i, m) {
+    const h = t.seats[i].hero;
+    const held = { ...h.pack };
+    if (h.ship && h.battle && h.battle.site.kind === 'sea') for (const [k, q] of Object.entries(h.ship.hold)) held[k] = (held[k] || 0) + q;
+    for (const way of m.giftTakes || []) {
+      const take = [];
+      let ok = true;
+      for (const g of way) {
+        const ids = g.commodity ? [g.commodity] : D.commodities.filter((c) => c.category === g.category).map((c) => c.id);
+        const id = ids.find((x) => (held[x] || 0) >= g.qty);
+        if (!id) { ok = false; break; }
+        take.push({ id, qty: g.qty });
+        held[id] -= g.qty;
+      }
+      if (ok) return take;
+    }
+    return null;
+  }
+
+  /** Take the gift out of the pack, and from the hold at sea. */
+  function spend(t, i, take) {
+    const h = t.seats[i].hero;
+    for (const { id, qty } of take) {
+      let left = qty;
+      const fromPack = Math.min(left, h.pack[id] || 0);
+      h.pack[id] = (h.pack[id] || 0) - fromPack; if (!h.pack[id]) delete h.pack[id];
+      left -= fromPack;
+      if (left && h.ship) { h.ship.hold[id] -= left; if (!h.ship.hold[id]) delete h.ship.hold[id]; }
+    }
+  }
+
+  /**
+   * "hero befriend" (Law 12.1.3): give the gift its card names, then a d6 and the
+   * hero's Charisma against rules.json charisma.befriend.threshold. Befriended,
+   * it guards its hex for the hero's seat. Once a round.
+   */
+  function befriend(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster);
+    if (!allows(b, 'befriend')) return bad(town, t, `The ${b.name}'s card does not allow befriending (Law 12.1.2).`);
+    if (b.tried === t.round) return bad(town, t, `${h.name} has made the ${b.name} an offer today already.`);
+    if (!m.giftTakes) return bad(town, t, `The ${b.name}'s gift is not written as data, and the twin cannot read the card's words.`);
+    const take = giftFrom(t, i, m);
+    if (!take) return bad(town, t, `${h.name} has nothing to give the ${b.name}: its card asks ${m.gift} (Law 12.1.3).`);
+    b.tried = t.round;
+    spend(t, i, take);
+    const die = H().roll(t, 6), total = die + h.charisma, need = R.charisma.befriend.threshold;
+    const gift = take.map((x) => `${x.qty} ${D.name('commodity', x.id)}`).join(' and ');
+    if (total < need) {
+      say(town, t, `${h.name} gives the ${b.name} ${gift} and rolls ${die} + Charisma ${h.charisma} = ${total}, short of ${need}: the gift is taken and the fight goes on.`, 'bad');
+      gap(i, 'battle-befriend-fails', `Book I does not say what an offer that fails costs (Law 12.1.3): the twin has the gift taken, and the round's exchange still fought at nightfall if no blow is struck by day (R-161).`);
+      return true;
+    }
+    const lair = lairOf(t, b);
+    if (lair) { lair.friend = i; lair.by = h.name; lair.health = b.health; lair.wounds = 0; delete lair.battle; }
+    h.battle = null;
+    say(town, t, `${h.name} gives the ${b.name} ${gift} and rolls ${die} + Charisma ${h.charisma} = ${total}: befriended. It guards its hex for ${s.name || h.name}. No mana.`, 'good');
+    gap(i, 'battle-friend-food', `A befriended monster "leaves the first round you cannot feed it" (Law 12.1.3), and Book I does not say how much it eats or from where; the twin does not feed it, and it stays (R-160).`);
+    if (allows(b, 'domesticate')) gap(i, 'battle-domesticate', `The ${b.name} may now be domesticated: "two rounds in a row with it at a pasture" (Law 12.1.3), and Book I does not say how a guard on a hex of the road is brought to one; the twin leaves it guarding (R-160).`);
+    return true;
+  }
+
+  /** "hero battle": where the battle stands. */
+  function show(t, i) {
+    const s = t.seats[i], h = s.hero, b = h.battle;
+    const can = ['fight', allows(b, 'enslave') ? 'fight enslave' : '', allows(b, 'befriend') ? 'befriend' : '', 'flee (if faster)'].filter(Boolean);
+    return say(s.town, t, `${h.name} against the ${b.name}: H${b.health ?? '-'} S${b.strength} A${b.armour} P${b.pace ?? '-'}, bounty ${b.bounty}, ${b.exchanges} exchange${b.exchanges === 1 ? '' : 's'} since round ${b.began}. Moves: ${can.join(', ')}.`);
+  }
+
+  /**
+   * Offered every hero move first (Heroes.act). A hero in a battle may fight,
+   * flee, befriend, read the battle, and do what can be done in the middle of
+   * one (cast and drink are offered before this, take a rise, drop a card,
+   * change the standing answer); nothing else. Returns undefined for a move it
+   * does not play.
+   */
+  function act(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (!h.battle) return VERBS.includes(a.do) ? bad(town, t, `${h.name} is not in a battle.`) : undefined;
+    switch (a.do) {
+      case 'fight':
+        if (h.battle.last === t.round) return bad(town, t, `${h.name} and the ${h.battle.name} have had this round's exchange (Law 12.2.1).`);
+        if (a.enslave && !allows(h.battle, 'enslave')) return bad(town, t, `The ${h.battle.name}'s card does not allow enslaving (Law 12.1.2).`);
+        return exchange(t, i, gap, { enslave: !!a.enslave });
+      case 'flee': return flee(t, i, gap);
+      case 'befriend': return befriend(t, i, gap);
+      case 'battle': return show(t, i);
+      case 'answer': case 'rise': case 'drop': return undefined;
+      default: return bad(town, t, `${h.name} is in a battle with the ${h.battle.name}. Moves: fight (enslave), flee, befriend, battle; cast and quaff too.`);
+    }
+  }
+
+  /** Nightfall: a battle in which neither side withdrew and no blow was struck by day has its exchange now (Law 12.2.1). */
+  function night(t, gap) {
+    t.seats.forEach((s, i) => {
+      const h = s.hero;
+      if (!h || !h.battle || h.fallen || h.battle.last === t.round) return;
+      say(s.town, t, `Neither ${h.name} nor the ${h.battle.name} withdraws, and they fight as the light goes.`, 'bad');
+      exchange(t, i, gap, {});
+    });
+  }
+
+  /** A battle broken off from outside it - the hero falls, or is carried away: the monster waits where it stands. */
+  function end(t, i, gap, why) {
+    const h = t.seats[i].hero;
+    if (!h || !h.battle) return false;
+    return leave(t, i, `${why}, and the ${h.battle.name} is left on its hex`, gap);
+  }
+
+  global.Battles = { begin, act, night, end, boardOf, runner };
+})(typeof window !== 'undefined' ? window : globalThis);

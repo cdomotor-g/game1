@@ -1020,6 +1020,8 @@
     const town = t.seats[i].town, route = routeOf(tr.route);
     if (hex === undefined || hex === null || !route) return;
     const lair = (t.lairs || []).find((x) => x.route === route.id && x.hex === hex);
+    /* A monster this seat's hero befriended guards its hex for them (Law 12.1.3, docs/js/battle.js): their trader goes by. */
+    if (lair && lair.friend === i) return;
     let foe = null;
     if (lair) foe = { name: lair.name, strength: lair.strength, lair };
     else {

@@ -786,7 +786,7 @@ Game 16 was the first played with a ship (ADVENTURE.md, step 5). The text engine
 
 {{fig:plate:vehicle-veh-05|margin|A ship: bought where a harbour stands, for a price no opening comes near.}}
 
-**Severity** breaks play · **Where** Law 14.5.2, *Vehicles*; Law 9.7.2, *Vehicles and cargo*; Law 9.5A.1.1A, *Port cards* · **Status** Proposed · P-69
+**Severity** breaks play · **Where** Law 14.5.2, *Vehicles*; Law 9.7.2, *Vehicles and cargo*; Law 9.5A.1.1A, *Port cards* · **Status** Corrected · P-69 adopted: passage on a merchantman from a harbour or a dock on the sea, and a harbour standing in a free town of town rank by the water
 
 **As printed.** A ship is built at a harbour or bought "at a settlement that could build it" (Law 14.5.2), for {{transport.modes[id=ship].buyCost}} coin (Law 9.7.2). A harbour needs a dock first, stone, lumber and rope, and 22 build points. No village or town a table starts with has one: what already stands in a free town (Law 9.5A.1.1A, `ports.json start.waterside`) gives a harbour only from city rank, and the table's four places are towns and a village. A character's coin box is 10 to 90. Five games of the computer players at Saltmarsh Harbour, the one seaside start, ended at round {{rules.victory.gameLengthRounds}} with 34 to 65 coin and nothing built but huts, because the place has no wood to fell and no stone to quarry. Even a game handed a harbour spends fourteen rounds on one trip to Lisbon.
 
@@ -996,3 +996,95 @@ The twin had no magic until now: a hero's mana was one number with no element, n
 
 **In play.** A computer player brews a Wellspring Draught when its town has an alchemist, an alembic and two arcane herbs, and drinks it when its hero has room. In the same forty games no town built an alchemist, so none was brewed, and no computer player buys arcane herbs at the market to brew with. The rule is checked in `tools/check-arcana.mjs`; the computer players do not play it yet. They wait for a reason to build an alchemist, not for a rule.
 
+
+## Battle, played
+
+The twin fought a monster once and walked on: one exchange where a leg ended, and whatever was left standing became a lair. A battle is a thing that lasts now (`docs/js/battle.js`, ADVENTURE.md step 7). The monster goes on the encounter board with its tracks set from its strip and its bounty in its V columns, the player to the left runs it, and one exchange is fought each round while both sides stay: by day if the hero fights, at nightfall if nobody moves. A hero may run in the middle of a fight if their running pace beats its P, slay it for its bounty and its mana, declare an enslaving before the dice, or give the gift its card names and roll to befriend it. A fight at sea holds the ship where it is fought. Game 18 (`docs/playtests/2026-12-05-game-18.json`) walked two heroes up and down the road between the Vale and Saltmarsh Harbour: Corin Vale fought a Dust Devil for four rounds and slew it, and Berga Understone met Vhalrik on her seventh day on the road and fell in two rounds. The checks in `tools/check-battle.mjs` play what one game could not: running, enslaving, befriending, a guard on a hex, a fight at sea and a passage. These are what they found.
+
+{{fig:plate:monster-dust-devil|margin|The Dust Devil: four rounds of exchanges on the road, and slain for a bounty that grew with every wound it dealt.}}
+
+### R-157 · A monster never leaves a fight, because nothing says when it would
+
+**Severity** unclear · **Where** Law 12.2.6, *The battle roll*; Law 11.3.1.3, *Running an encounter* · **Status** Proposed · P-87
+
+**As printed.** "After an exchange either side may withdraw if it can — for you, the flee rule above; for a monster, its own pace — or stay for the next round." The monster is run by the player to the left, "as a player who is not a person. It now has everything a player has." Nothing says how that player chooses for it.
+
+**Why it matters.** The player running the monster is a rival. A choice in their hands is a lever on another player's hero: keep the beast on the leader, pull it off a friend. A table will argue it every fight, and a computer player has nothing to choose by.
+
+**In play.** The twin keeps every monster in the fight every round. Only the Great Squid's card says otherwise, and it says so in words (R-162).
+
+**Fix.** P-87.
+
+### R-158 · A lair met again: at the health it was left with, or whole?
+
+**Severity** wrong · **Where** Law 12.2.7, *The battle roll* (Open); Law 11.3.1.5, *Running an encounter* · **Status** Proposed · P-88
+
+**As printed.** The Open note under the battle roll waits a monster nobody finished "on its hex at the health it has". The encounter's last step says: "Clear the board, its V columns back to 0. Nothing is written down; a lair met again starts again at its S plus its H." A cleared board has no health on it, and a table that writes nothing down cannot remember the health.
+
+**In play.** The twin follows the Open note, because it is the one that names this case: the lair keeps the health it was left at, and its bounty starts again at its S plus its H. In game 18 Vhalrik was left at full health, so it made no difference there; a wolf run from at 1 health would be met again at 1.
+
+**Fix.** P-88.
+
+### R-159 · An enslaving the blow would kill
+
+**Severity** unclear · **Where** Law 12.1.3, *Meeting a monster* (Enslave) · **Status** Proposed · P-89
+
+**As printed.** Enslave: "Beat it by {{monsters.encounterOptions.thrall.beatBy}} or more without taking it to 0 — say so before you roll." The winner of an exchange takes nothing off the difference; the loser loses all of it (Law 12.2.1.3). So a player who declares, and then rolls well, kills the very thing they meant to keep.
+
+**In play.** The twin lets the blow land: a declared enslaving that would take the monster to 0 slays it, and the gap is written down. That punishes the stronger fighter for being strong, and makes enslaving a weak monster a matter of rolling badly enough.
+
+**Fix.** P-89.
+
+### R-160 · A befriended or enslaved monster: how it gets home, what it eats, when it is tamed
+
+**Severity** unclear · **Where** Law 12.1.3, *Meeting a monster* (Enslave, Befriend, Domesticate); Law 7.3.2, *Unrest* · **Status** Proposed · P-90
+
+**As printed.** An enslaved monster works "in one of your towns", and nothing says how it gets there from a hex of the road. It "adds {{monsters.encounterOptions.thrall.unrest}} unrest while it lives there", and unrest clears by one every round the town is fed (Law 7.3.2), so the unrest is either gone in a round or held up for as long as it stays. A befriended one "leaves the first round you cannot feed it", and nothing says how much it eats or from where. A monster is domesticated by spending "two rounds in a row with it at a pasture"; a befriended monster guards a hex of the road, and nothing brings it to one.
+
+**In play.** The twin puts a thrall in the home town at once, holds the town's unrest from clearing below the thrall's figure for as long as it lives there, does not feed a friend, and leaves a monster that could be domesticated guarding its hex.
+
+**Fix.** P-90.
+
+### R-161 · An offer that fails
+
+**Severity** unclear · **Where** Law 12.1.3, *Meeting a monster* (Befriend) · **Status** Proposed · P-91
+
+**As printed.** "Give the gift its card names, then roll a d6 and add your Charisma (the C track): {{rules.charisma.befriend.threshold}} or more." Nothing says whether a gift that fails is lost, or whether making an offer is instead of fighting that round.
+
+**In play.** The twin takes the gift either way, allows one offer a round, and still fights the round's exchange at nightfall if no blow was struck by day. A player can offer and swing in the same round.
+
+**Fix.** P-91.
+
+### R-162 · The cards a monster carries in words
+
+**Severity** nit (the twin) · **Where** Law 12.1.4, *Meeting a monster*; Annex II, *Monsters* · **Status** Proposed · P-92
+
+**As printed.** "Some monsters carry a special rule on their card in place of a fight, and the card is the rule." Six cards carry one (the Great Squid in the base game, and the five of the Odyssey), two say what they do enslaved and four what they do befriended. All of it is prose.
+
+**In play.** The gift is now data beside the prose (`monsters.json giftTakes`), so befriending is played. The rest is not: the twin fights a Great Squid to a finish instead of losing it in ink, works an enslaved Barrow Troll on a d4 instead of a d8 at a mine, and writes each one down. The Odyssey's monsters (ADVENTURE.md step 9) are almost all special rules.
+
+**Fix.** P-92.
+
+### R-163 · A merchantman has no hull
+
+**Severity** unclear · **Where** Law 14.5.2A, *Passage*; Law 14.5.4.4, *Running one* · **Status** Proposed · P-93
+
+**As printed.** A merchantman "sails as a ship with no card". A wound in a fight at sea walks a vehicle's hull down, and a hull is the H box of its card.
+
+**In play.** A sea monster met by a passenger has nothing to wound but the passenger. The twin gives the wound to the hero, and the merchantman is never wrecked by a fight.
+
+**Fix.** P-93.
+
+### R-164 · A dragon on the road out of town
+
+**Severity** breaks play · **Where** Law 11.2.5, *The results* (Monster); Law 12.1.5.1, *Running away*; Annex II, *Monsters* · **Status** Proposed · P-94
+
+{{fig:plate:monster-vhalrik-the-cinder-crowned|margin|Vhalrik: dealt to a starting hero off an ordinary roll on the hills.}}
+
+**As printed.** A monster result draws from the monster deck until one walks the hex's ground (Law 11.2.5). The deck holds every card that is not a campaign's, Vhalrik and the Deepwater Maw among them, both printed unique. Nobody may run unless their running pace beats the monster's P (Law 12.1.5.1).
+
+**In play.** In game 18, Berga Understone, a dwarf prospector of pace 3 and strength 4, rolled a monster on the hills on the first day out of Saltmarsh Harbour on her third trip, and drew Vhalrik: strength 7, armour 3, health 14, pace 5. She could not run. She could not pay his gift of a gem and a gold. She lost 8 and then 8, fell in the second round, and was carried home without her boots. Strength 4 and two blue dice against 10 and two red wins about one exchange in thirty-seven, and takes one or two points of his fourteen when it does. Nothing she or her player could have done would have changed it.
+
+**Why it matters.** A unique dragon is the end of a campaign, not a hazard of the road out of town, and a fight nobody can leave or win is a dice roll that takes a hero out of the game.
+
+**Fix.** P-94.

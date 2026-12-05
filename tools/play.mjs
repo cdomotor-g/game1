@@ -50,10 +50,15 @@
  *   1 hero cast <spell> [on]  a spell, on a seat (numbered from 1) or a thing: fuel, tool, building, ship, illness
  *   1 hero quaff <potion> [on]   drink one from a kit slot, or from the town's at home     1 hero take <potion>   into a kit slot
  *   1 brew <potion>           brew one at an alchemist (Law 13, Potions)     1 potion <potion> [on]   the town drinks one it holds
+ * A battle (docs/js/battle.js, Law 12, ADVENTURE.md step 7): a monster not run from holds the hero, one exchange a round
+ *   1 hero fight [enslave]    today's exchange; "enslave" is declared before the dice (a round with no move is fought at nightfall)
+ *   1 hero flee               run, if the hero's running pace beats its P     1 hero befriend   give the gift its card names, a d6 + Charisma
+ *   1 hero battle             where the battle stands
  * The hero's ship (docs/js/voyage.js, ADVENTURE.md step 5):
  *   1 hero buy-ship           a ship where a harbour stands (Law 14.5.2)
  *   1 hero ports              where she could sail from here, and how many rounds
  *   1 hero sail <port|place>  set the course by day; she sails each night on the Atlas's winds
+ *   1 hero passage <port|place>   no ship of your own: passage on a merchantman from a harbour or a dock (Law 14.5.2A)
  *   1 hero load <good> <n> / 1 hero unload <good> <n>   at home, between the stockpile and the hold
  *   (at a far port: hero buy / sell trade the hold, hero fill / drink at its inn)
  *
@@ -71,7 +76,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
   new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents',
     `with (this) { ${src} }`
@@ -260,7 +265,8 @@ function parseAction(w) {
       if (d === 'carry' || d === 'leave') return { kind: 'hero', do: d, coin: Number(x) || 0 };
       if (d === 'buy-item' || d === 'drop') return { kind: 'hero', do: d, id: x };
       if (d === 'buy' || d === 'sell' || d === 'load' || d === 'unload') return { kind: 'hero', do: d, id: x, qty: Number(y) || 1 };
-      if (d === 'sail') return { kind: 'hero', do: 'sail', to: x };
+      if (d === 'sail' || d === 'passage') return { kind: 'hero', do: d, to: x };
+      if (d === 'fight') return { kind: 'hero', do: 'fight', ...(x === 'enslave' ? { enslave: true } : {}) };
       if (d === 'fill') return { kind: 'hero', do: 'fill', meals: Number(x) || 0 };
       if (d === 'rise') return { kind: 'hero', do: 'rise', stat: x };
       /* magic (docs/js/arcana.js): "on" is a seat (numbered from 1, like every seat here) or what the spell falls on */
@@ -322,7 +328,8 @@ function printHero(table, i) {
   const strip = H.strip(h).map((x) => `${x.key}${x.now}${x.key === 'F' || x.key === 'T' || x.key === 'L' ? '' : `/${x.box}`}`).join(' ');
   console.log(`    hero: ${h.name}, ${h.calling} (${h.people}) — ${H.whereText(table, i)}${h.fallen ? ', DOWN' : ''}${h.drunk ? ', drunk' : ''}`);
   console.log(`      ${strip}  purse ${h.purse}${R.currency.symbol}${Object.keys(h.pack).length ? ` · pack ${list(h.pack)}` : ''}${h.owed.length ? ` · RISE OWED (${h.owed.join(', ')})` : ''}`);
-  if (h.ship) console.log(`      ship: ${shim.Voyages.shipText(table, i)}`);
+  if (h.ship) console.log(`      ship: ${h.ship.passage ? 'a passenger aboard a merchantman' : shim.Voyages.shipText(table, i)}`);
+  if (h.battle) { const b = h.battle; console.log(`      BATTLE: the ${b.name} H${b.health ?? '-'} S${b.strength} A${b.armour} P${b.pace ?? '-'}, bounty ${b.bounty}, ${b.exchanges} exchange(s) since round ${b.began}, run by seat ${b.runBy + 1}`); }
   if (shim.Arcana && (h.mana || h.ready || (table.seats[i].town.items || []).length)) console.log(`      mana: ${shim.Arcana.manaText(h) || 'none'}${h.ready ? ` · readied: ${h.ready.spell}` : ''}${(table.seats[i].town.items || []).length ? ` · the town holds ${table.seats[i].town.items.join(', ')}` : ''}`);
   console.log(`      kit: ${h.kit.map((k) => `${H.itemOf(k.id).name}${k.wear !== null ? ` W${k.wear}` : ''}${k.uses !== null ? ` K${k.uses}` : ''}`).join(', ') || '—'}  (${h.kit.length}/${H.kitSlots()} slots)`);
 }
@@ -332,7 +339,7 @@ function printNight(table, round) {
   for (const l of table.log.filter((x) => x.round === round)) if (/^Market/.test(l.text)) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => {
     const lines = s.town.log.filter((l) => l.round === round && (l.kind === 'good' || l.kind === 'bad') && !/^(Bought|Sold|Seated|Deal|Offer)/.test(l.text));
-    const night = lines.filter((l) => /Fed|unfed|riot|Spoiled|No room|Ready|ripe|finished|Game over|meal|nothing to eat|starving|parched|mends|falls|deed|feet again|of the Atlas|no new hex|makes no way|makes [A-Z]|leg ends|hull|wreck|lost over|taken from|ashore|runs at|stands and/.test(l.text));
+    const night = lines.filter((l) => /Fed|unfed|riot|Spoiled|No room|Ready|ripe|finished|Game over|meal|nothing to eat|starving|parched|mends|falls|deed|feet again|of the Atlas|no new hex|makes no way|makes [A-Z]|leg ends|hull|wreck|lost over|taken from|ashore|runs at|stands and|on the blue|slays|enslaved|befriended|fight as the light/.test(l.text));
     console.log(`   [${i + 1}] ${night.map((l) => l.text).join(' | ') || 'quiet'}`);
   });
   if (table.phase !== 'over') {

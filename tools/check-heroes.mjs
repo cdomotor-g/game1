@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
 const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G, UnknownGround: U } = shim;
@@ -158,12 +158,14 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   const lair = (t.lairs || []).find((l) => l.route === route.id && l.hex === hex && l.monster);
   const slain = (t.seats[0].town.points || {}).renown > 0;
   check('a monster met is drawn for this hex\'s ground (Law 11.2.5)', slain || (lair && D.raw.monsters.monsters.find((m) => m.id === lair.monster).terrains.includes(D.raw.terrain.terrains.find((x) => x.code === route.ground[hex]).id)));
-  check('...fought one exchange, and either slain or left on the hex as a lair (Law 11.3.1.5)', slain ? t.lairs.length === before : t.lairs.length === before + 1);
+  check('...fought one exchange, and either slain or standing on the hex as a lair (Law 11.3.1.5, 12.2.1)', slain ? t.lairs.length === before : t.lairs.length === before + 1);
   if (lair) {
     const m = D.raw.monsters.monsters.find((x) => x.id === lair.monster);
     const more = []; for (let k = 0; k < 40; k++) { const u = T.newTable({ seed: 21, heroes: true, seats: seats('corin-vale', 'berga-understone') }); u.lairs = [{ ...lair, route: 'elsewhere' }]; u.heroRolls = k * 7; hero(u, 0, { do: 'go', to: 'harbour' }); u.seats[0].hero.health = 99; hero(u, 0, { do: 'answer', how: 'fight' }); H.outcome(u, 0, 'monster', { route, hex: u.seats[0].hero.road.hex, gap: () => {} }); more.push(...u.lairs.filter((l) => l.route === route.id).map((l) => l.monster)); }
     check('...and a card standing in a lair is not drawn again (Law 11.3.1.5)', !more.includes(m.id), m.id);
-    /* walk off and back onto the lair's hex: no roll, the lair attacks */
+    /* walk off and back onto the lair's hex: no roll, the lair attacks. The hero first leaves the battle the meeting began (how a battle is left is tools/check-battle.mjs). */
+    check('...and a monster that is not slain holds the hero in a battle (Law 12.2.1)', !!h.battle && h.battle.lair === lair.id);
+    delete lair.battle; h.battle = null;
     const k = t.seats[0].town.log.length;
     h.road.next -= 1; h.walked = 0;
     hero(t, 0, { do: 'walk', hexes: 1 });

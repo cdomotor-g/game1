@@ -1384,7 +1384,7 @@
       "city": ["trading-house", "warehouse", "guildhall", "brick-house", "brick-house", "carpenter", "shrine", "weaver"],
       "seat": ["manor", "watchtower", "barracks", "infirmary"]
     },
-    "waterside": { "village": ["dock"], "town": [], "city": ["harbour"], "seat": [] },
+    "waterside": { "village": ["dock"], "town": ["harbour"], "city": [], "seat": [] },
     "$buildingsNote": "The FREE TOWN: what a printed settlement - or a place on data/places.json - already has standing when no player claims it at the start, so a player can go there to look round and trade from the first round. The ladder adds up: a town has the village's buildings and its own, a city a town's and its own, a seat all four. A waterside settlement (a harbour on its board, or a place whose ground has water) adds `waterside` the same way. A free town belongs to nobody: it is never scored, never works a job and never builds, and the one thing the rules take from it is its market - Book I says every printed settlement keeps one - which is the board a trader trades with there.",
     "$note": "The sizes are a ladder that doubles each rank from the village, and every one sits well inside what a mini-map's three digit tracks read. A player's own town is not on this ladder - it starts with its people's starting workers (peoples.json), and homeTown below is the card for it."
   },

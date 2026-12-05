@@ -98,19 +98,23 @@
 
       let cursor = [{ value: DATA[check.from], owner: null }];
       for (const part of check.path.split('.')) {
-        const fanOut = part.endsWith('[]');
-        const key = fanOut ? part.slice(0, -2) : part;
-        const next = [];
+        /* `[]` fans out over a list, `[][]` over a list of lists - the same walk as tools/validate-data.mjs. */
+        const depth = (part.match(/(\[\])+$/) || [''])[0].length / 2;
+        const key = depth ? part.slice(0, -2 * depth) : part;
+        let next = [];
         for (const node of cursor) {
           if (node.value == null || typeof node.value !== 'object') continue;
           const child = node.value[key];
           if (child == null) continue;
-          if (fanOut) {
-            if (!Array.isArray(child)) continue;
-            for (const v of child) next.push({ value: v, owner: node.owner ?? (v && typeof v === 'object' && v.id ? v.id : null) });
-          } else {
-            next.push({ value: child, owner: node.owner });
+          next.push({ value: child, owner: node.owner });
+        }
+        for (let d = 0; d < depth; d++) {
+          const fanned = [];
+          for (const node of next) {
+            if (!Array.isArray(node.value)) continue;
+            for (const v of node.value) fanned.push({ value: v, owner: node.owner ?? (v && typeof v === 'object' && v.id ? v.id : null) });
           }
+          next = fanned;
         }
         cursor = next;
       }

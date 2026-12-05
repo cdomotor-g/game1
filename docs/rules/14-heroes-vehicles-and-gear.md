@@ -72,6 +72,8 @@ A vehicle card is a specific machine — a named engine, a ship with a history, 
 
 A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a barge, a fishing boat or a galley at a dock, a ship or a submarine at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
 
+**Passage.** At any settlement with a harbour, or a dock on the sea, a hero with no ship of their own may buy **passage** on a merchantman to any harbour a ship could sail to. It costs {{transport.modes[id=ship].passagePerRound}} coin a round of the voyage, paid before she sails. The merchantman sails as a ship with no card, at the mode's pace, carries the hero and their pack, and is gone when she arrives.
+
 > **Open.** How a particular vehicle card is dealt when one is built or bought is not settled. Until it is, draw from the vehicle deck until a card of the right mode turns up, and shuffle the rest back.
 
 ### Running one

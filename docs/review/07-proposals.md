@@ -714,7 +714,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `commission.straits` on `data/maps/earth-mediterranean.json`: a list of `{ id, name, lat, lon, toLat, toLon }`, as real places, never hexes. `tools/draw-map.mjs` lays the strait's hexes and draws a channel mark, and `docs/js/atlas.js` counts a strait hex as water. The Atlas already says which port opens onto which board (`atlas.ports[].board`).
 
-### P-69 · A ship within reach (R-133) — new clause after Law 14.5.2, and amends the waterside ladder · proposed
+### P-69 · A ship within reach (R-133) — new clause after Law 14.5.2, and amends the waterside ladder · adopted
+
+**Adopted.** This proposal is now the rule, in *Heroes, vehicles and gear* (Vehicles, *Passage*) and *Trade and the market* (Port cards: a harbour from town rank by the water), and R-133 is marked Corrected. The fare is its own figure, `transport.json ship passagePerRound`, set at the mode's upkeep. A merchantman has no card and so no hull: what a fight at sea does to one is R-163. The proposal is kept below as it was made.
 
 **The rule.** Law 14.5.2A, *Passage.* At any settlement with a harbour, or a dock on the sea, a hero may buy **passage** on a merchantman to any harbour a ship could sail to. It costs {{transport.modes[id=ship].upkeep}} coin a round of the voyage, paid before she sails. The merchantman sails as a ship with no card, at the mode's pace, carries the hero and their pack, and is gone when she arrives. Separately, a free town of town rank by the sea has a harbour standing.
 
@@ -870,3 +872,71 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `rules.json heroes.startTalisman: "talisman-bone-charm"`; `docs/js/hero.js` deals it with the card.
 
+
+### P-87 · A monster stays (R-157) — amends Law 12.2.6 · proposed
+
+**The rule.** A monster stays in a battle until it is slain, enslaved or befriended, or the party leaves it, unless its card says otherwise. The player running it rolls its dice and makes no other choice for it.
+
+**Why.** R-157: the player to the left is a rival, and a choice in their hands is a lever on somebody else's hero. A beast that always stays is honest, needs no judgement from anyone, and is what the twin already plays. Running away stays the hero's choice, and a card that wants a monster to flee (the Great Squid's ink) says so.
+
+**The data.** None. The chapter sentence is all; `docs/js/battle.js` already plays it.
+
+### P-88 · A lair heals (R-158) — settles the Open note under Law 12.2.7 · proposed
+
+**The rule.** A monster left standing goes back to its full H when its board is cleared. Nothing is written down; a lair met again starts again at its S plus its H, and at its H.
+
+**Why.** R-158: the two clauses disagree, and only one of them can be kept without writing a number down. Nothing on any board here remembers anything, and a party that runs from a wounded beast and comes back for it the next day is doing something the rules should not reward with a cheap kill.
+
+**Other ways the designer may prefer.** Keep the Open note's reading, and print a damage marker that stays on the lair; that is a new token.
+
+**The data.** None. `docs/js/hero.js foeOfLair` and `voyage.js` stop reading the lair's health.
+
+### P-89 · An enslaving pulls the blow (R-159) — amends Law 12.1.3 · proposed
+
+**The rule.** If you said you would enslave it and win by {{monsters.encounterOptions.thrall.beatBy}} or more, it is enslaved, whatever the difference, and loses no health.
+
+**Why.** R-159: as printed, a declared enslaving that rolls too well kills the monster, so the better the fighter the harder it is to enslave anything. Saying so before you roll is already the price; the dice decide whether you beat it, not whether you beat it too much.
+
+**The data.** None. `docs/js/battle.js exchange` drops its health check.
+
+### P-90 · What a won monster eats, and how it comes home (R-160) — amends Law 12.1.3 · proposed
+
+**The rule.** An enslaved or befriended monster that is to go to one of your towns walks there with the party that won it, at its own P. A thrall's unrest is held while it lives there: the town's unrest does not clear below {{monsters.encounterOptions.thrall.unrest}} for each one. A befriended monster eats {{monsters.encounterOptions.thrall.foodPerRound}} food a round, from the town of the hero who befriended it, wherever it is; it leaves the first round that town cannot feed it. To domesticate one, bring it home and keep it at a pasture in your town for two rounds in a row.
+
+**Why.** R-160: each of these is a gap a table will fill differently. These are the least new numbers: a friend eats what a thrall eats, a thrall's unrest means what "while it lives there" says, and taming happens where the pastures are.
+
+**The data.** `monsters.json encounterOptions.friend.foodPerRound`; `docs/js/battle.js` and `docs/js/engine.js` (a friend's food in `foodNeed`).
+
+### P-91 · An offer is instead of a blow (R-161) — amends Law 12.1.3 · proposed
+
+**The rule.** Befriending is your round's exchange: lay down the gift and roll instead of fighting. The gift is gone whether or not it works. One offer a round.
+
+**Why.** R-161: as the twin reads it a player can offer and swing in the same round, which makes an offer free. Making it the round's action gives it a price, and a failed offer is a round in which nobody was hurt.
+
+**The data.** None. `docs/js/battle.js befriend` marks the round's exchange as spent.
+
+### P-92 · A monster's card rules as data (R-162) — no change to any rule · proposed
+
+**The rule.** None changes. Each special, enslaved and befriended rule on a monster card is written as data beside its prose, the way its gift now is: an escape roll (`flees: { die, atLeast, after: "loss" }`), a worker die and the sites it works (`thrall: { die, at }`), a range that strips gear, a no-fight, and so on.
+
+**Why.** R-162: a rule the twin cannot read is a rule the online game cannot play. The base game has three such cards; the Odyssey (ADVENTURE.md step 9) is mostly made of them.
+
+**The data.** `monsters.json`, one field per rule, checked by `validate-data` the way `giftTakes` is.
+
+### P-93 · A passenger takes the wound (R-163) — amends Law 14.5.2A · proposed
+
+**The rule.** A fight at sea aboard a merchantman is fought by the passengers. A wound is theirs, and a merchantman is never wrecked by a fight.
+
+**Why.** R-163: she has no card and so no hull track. This is what the twin plays, and it keeps passage the cheap and dangerous way to cross the sea, where owning a ship is the dear and safer one.
+
+**The data.** None.
+
+### P-94 · A unique monster is not met on the road (R-164) — amends Law 11.2.5 · proposed
+
+**The rule.** A monster card marked unique is not in the deck a discovery roll draws from. It is met only where a quest, a campaign card or an event card names it.
+
+**Why.** R-164: Vhalrik took a starting hero out of game 18 on an ordinary roll in the hills, in a fight she could neither run from nor win. A unique monster is a story's last chapter and should be found on purpose.
+
+**Other ways the designer may prefer.** Keep uniques in the deck but let a hero of level below 2 run from anything; that changes the flee rule instead.
+
+**The data.** None: `unique` is already on the cards. `docs/js/hero.js outcome` and `voyage.js` leave them out of the draw.

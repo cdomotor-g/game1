@@ -1,0 +1,366 @@
+{
+ "version": 1,
+ "commit": "3201472",
+ "setup": {
+  "seed": 18,
+  "mode": "simultaneous",
+  "seats": [
+   {
+    "peopleId": "human",
+    "name": "Ada",
+    "place": "vale",
+    "character": "corin-vale"
+   },
+   {
+    "peopleId": "dwarf",
+    "name": "Bo",
+    "place": "harbour",
+    "character": "berga-understone"
+   }
+  ],
+  "heroes": true
+ },
+ "moves": [
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "answer",
+    "how": "fight"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "answer",
+    "how": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "carry",
+    "coin": 10
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "harbour",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "go",
+    "to": "vale",
+    "coin": 0
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "hero",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "fight"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "hero",
+    "do": "walk"
+   }
+  },
+  {
+   "seat": 0,
+   "action": {
+    "kind": "pass"
+   }
+  },
+  {
+   "seat": 1,
+   "action": {
+    "kind": "pass"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "round": 13,
+   "text": "Battle in text (ADVENTURE.md step 7): both heroes answer fight and walk the Vale-Saltmarsh road until the road turns something up."
+  },
+  {
+   "round": 13,
+   "text": "Round 7: Corin Vale meets a Dust Devil (P7, no running from it) and fights it four rounds, one exchange a round, until it falls: 800 renown, its 600 bounty and two wounds it dealt, and 2 air mana for the Bone Charm (P-86)."
+  },
+  {
+   "round": 13,
+   "text": "Round 7: Berga Understone, pace 3, draws Vhalrik on the hills: cannot run (P5), cannot pay a gem and a gold, falls in the second round and is carried home without her boots. R-164 / P-94: a unique dragon should not come off an ordinary roll."
+  },
+  {
+   "round": 13,
+   "text": "The runner (the player to the left) made no choice in either fight: a monster stays every round (R-157 / P-87)."
+  }
+ ],
+ "digest": "5566072a587e"
+}

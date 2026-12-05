@@ -737,6 +737,16 @@ window.GAME_DATA = {
           "to": "terrain"
         },
         {
+          "from": "monsters",
+          "path": "monsters[].giftTakes[][].commodity",
+          "to": "commodities"
+        },
+        {
+          "from": "monsters",
+          "path": "monsters[].giftTakes[][].category",
+          "to": "commodities.categories"
+        },
+        {
           "from": "vehicles",
           "path": "vehicles[].mode",
           "to": "transport",
@@ -11302,6 +11312,8 @@ window.GAME_DATA = {
           "shallow-water",
           "deep-water"
         ],
+        "passagePerRound": 3,
+        "$passageNote": "Law 14.5.2A (P-69, adopted): a hero with no ship buys passage on a merchantman at a harbour or a dock on the sea, this many coin a round of the voyage, paid before she sails. Set at the mode's own upkeep - what a crew costs a round - so passage is the crew's wage and no more.",
         "notes": "Storm events can sink a ship outright. Insure it by splitting cargo across two."
       },
       {
@@ -17021,6 +17033,13 @@ window.GAME_DATA = {
       "$comment": "Meeting a monster is a choice, and the choice is the player's unless the card says otherwise. The card lists which of the four options it allows; slay is always allowed. Running away is not on the card, because whether you can run away is not the monster's decision - it is a footrace, and the card only prints one side of it.",
       "slay": "Fight it, per rules.json conflict.battle: total strength, gear and dice on both sides, and the lower total loses health equal to the difference. Slaying yields mana of the monster's element - the LESSER of the number in its Y box and a roll of the purple mana die (arcana.json manaDie), split among the characters who fought. The yield is a ceiling, never a payment.",
       "enslave": "Beat it by 2 or more on the battle roll WITHOUT taking it to 0 health (declare before rolling). An enslaved monster works as a d4 worker in one of your towns, eats 1 food per round, and adds 1 unrest to that town while it lives there. It yields no mana.",
+      "thrall": {
+        "$comment": "The enslave line above, as the numbers the tools read: beaten by beatBy or more without being taken to 0, it works on its own die in one of your towns, eats foodPerRound, and holds its unrest on the town while it lives there. Said twice on purpose - the prose for the rulebook, these for docs/js/battle.js and docs/js/engine.js - so the chapter prints the tokens and cannot say the old thing.",
+        "beatBy": 2,
+        "die": "d4",
+        "foodPerRound": 1,
+        "unrest": 1
+      },
       "befriend": "Offer the gift named on its card and roll d6 and add your Charisma (rules.json charisma): on 4+ it is befriended - it guards its hex for you, or travels with your party as a strength-equal escort. It leaves the first round you cannot feed it. No mana.",
       "domesticate": "Befriend it first, or win without killing, then spend 2 consecutive rounds with it at a pasture. A domesticated monster is livestock with the benefit on its card. No mana.",
       "flee": "Run, and you have to be faster than it: your party's pace must be GREATER than the P on its card. Succeed and you withdraw the way you came, ending your movement, with no discovery roll this leg and nothing looted. Fail the comparison and you may not run at all - the option is not offered. Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle whatever its pace. See rules.json conflict.flee.",
@@ -17056,6 +17075,14 @@ window.GAME_DATA = {
           "domesticate": true
         },
         "gift": "2 meat, laid down and stepped away from",
+        "giftTakes": [
+          [
+            {
+              "commodity": "meat",
+              "qty": 2
+            }
+          ]
+        ],
         "domesticated": "Runs with one travelling party: +1 hex on day legs, and bandits demand no toll.",
         "story": "A lean grey wolf with coals banked behind its ribs. Where the pack sleeps, the grass wears away in rings of ash, and shepherds learn to count their flock twice."
       },
@@ -17117,6 +17144,14 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "gift": "1 coal, freely given - it can tell coal that was stolen",
+        "giftTakes": [
+          [
+            {
+              "commodity": "coal",
+              "qty": 1
+            }
+          ]
+        ],
         "story": "The shape of a smith, in iron nobody forged, warm as a banked fire. It haunts old workings and finished tunnels, mending what it finds there. Befriended, it mends for you; enslaved, it hates you carefully and forever.",
         "befriended": "While it guards a hex of yours, tools in that town take half wear."
       },
@@ -17178,6 +17213,20 @@ window.GAME_DATA = {
           "domesticate": true
         },
         "gift": "2 vegetables, or any 1 mushroom",
+        "giftTakes": [
+          [
+            {
+              "commodity": "vegetables",
+              "qty": 2
+            }
+          ],
+          [
+            {
+              "commodity": "mushrooms",
+              "qty": 1
+            }
+          ]
+        ],
         "domesticated": "Kept at a pasture it ploughs like two oxen: sowing recipes in that town cost half hours, and it never needs a plough.",
         "story": "A boar the colour and apparent hardness of a river boulder. It is placid until it is not, and what it was rooting for turns out, more often than chance allows, to be worth surveying."
       },
@@ -17266,6 +17315,14 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "gift": "2 fish, tipped over the gunwale at dusk",
+        "giftTakes": [
+          [
+            {
+              "commodity": "fish",
+              "qty": 2
+            }
+          ]
+        ],
         "befriended": "While it patrols an inshore hex of yours, pirates never trouble barges or ships that start or end there.",
         "story": "Fishing villages paint its coils on their boats and spill it a share of every catch. Skippers who call the custom superstition are welcome to sail without it."
       },
@@ -17326,6 +17383,14 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "gift": "any 1 luxury commodity - it likes what glitters",
+        "giftTakes": [
+          [
+            {
+              "category": "luxury",
+              "qty": 1
+            }
+          ]
+        ],
         "story": "It nests in the wind-hollowed ice and collects what shines: coins, gems, buckles, once famously an entire surveyor's kit. Its voice is a dead friend's, badly rehearsed.",
         "befriended": "Once per round it flies a message or 10 kg between any two of your towns, instantly."
       },
@@ -17418,6 +17483,18 @@ window.GAME_DATA = {
           "domesticate": false
         },
         "gift": "1 gems and 1 gold, laid out and named aloud as tribute - he counts, and he remembers who was short",
+        "giftTakes": [
+          [
+            {
+              "commodity": "gems",
+              "qty": 1
+            },
+            {
+              "commodity": "gold",
+              "qty": 1
+            }
+          ]
+        ],
         "befriended": "He does not guard, escort or carry. Once per game, name a settlement: he burns it, and everything in it, whoever owns it. Then he goes back to the mountain and will not speak to you again.",
         "story": "This is the dragon the sighting cards are about. Four hundred years on one hoard under the Kholvar peaks, old enough to be bored and rich enough to be patient. He talks, which is the frightening part, and he negotiates, which is worse: everyone who has bargained with Vhalrik got exactly what they asked for."
       },
@@ -20510,10 +20587,10 @@ window.GAME_DATA = {
         "village": [
           "dock"
         ],
-        "town": [],
-        "city": [
+        "town": [
           "harbour"
         ],
+        "city": [],
         "seat": []
       },
       "$buildingsNote": "The FREE TOWN: what a printed settlement - or a place on data/places.json - already has standing when no player claims it at the start, so a player can go there to look round and trade from the first round. The ladder adds up: a town has the village's buildings and its own, a city a town's and its own, a seat all four. A waterside settlement (a harbour on its board, or a place whose ground has water) adds `waterside` the same way. A free town belongs to nobody: it is never scored, never works a job and never builds, and the one thing the rules take from it is its market - Book I says every printed settlement keeps one - which is the board a trader trades with there.",

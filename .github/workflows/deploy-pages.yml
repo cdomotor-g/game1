@@ -125,6 +125,13 @@ jobs:
       - name: Check the voyages
         run: node tools/check-voyages.mjs
 
+      # Battle in text (docs/js/battle.js, ADVENTURE.md step 7): a monster on its
+      # own board run by the player to the left, one exchange a round while both
+      # stay, running, slaying, enslaving and befriending, a fight at sea that
+      # holds the ship, and passage on a merchantman (P-69).
+      - name: Check battle
+        run: node tools/check-battle.mjs
+
       # What grows (data/flora.json): woods grow back from the trees left
       # standing and never from bare ground, weeds come up on a town left alone,
       # and every corner of the Earth a town can stand on has plants of its own.
