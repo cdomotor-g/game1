@@ -24096,6 +24096,13 @@ window.GAME_DATA = {
         },
         "tweenMs": 1600
       },
+      "battle": {
+        "$note": "A battle as a short scene (docs/js/battlescene.js, ADVENTURE.md step 8): the monster's plate (its JPEG copy in docs/book/art/), its board and yours side by side, the last exchange's dice and the sum, and the four moves. It opens by itself when your hero meets a monster that stays, and again when the fight ends. dieMs is how long a fresh roll tumbles on screen (none under 'less motion'); the dice are the table's own colours (townLife.dice.colours), the kept ones solid and a third die rolled and not counted shown faded. plateWidth is the plate's width in pixels on a wide screen.",
+        "plateWidth": 300,
+        "dieSize": 38,
+        "dieMs": 700,
+        "ring": 3
+      },
       "unknown": {
         "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
         "lift": 0.3,

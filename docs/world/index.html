@@ -114,6 +114,7 @@
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
 <script src="../js/atlassheet.js"></script>
+<script src="../js/battlescene.js"></script>
 <script src="../js/words.js"></script>
 <script src="../js/scorenotes.js"></script>
 <script src="../js/paper.js"></script>
@@ -143,9 +144,11 @@
   /* ---- the Trader's Eye sheets (docs/js/priceviews.js): the price board, where it is dearer, a trade planned. They read the table and play through act(). */
   const prices = PriceViews.mount({ table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: () => hide(), computer: (j) => bots().includes(j) || (net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   /* ---- your hero (docs/js/herocard.js): the character card on screen, its moves sent through act() like any other */
-  const heroCard = HeroCard.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => hide(), openAtlas: () => atlasSheet.open() });
+  const heroCard = HeroCard.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => hide(), openAtlas: () => atlasSheet.open(), openBattle: () => battleScene.open() });
   /* ---- the Atlas (docs/js/atlassheet.js, ADVENTURE.md step 6): THE map as the game's board, your ship on it; every order a hero move through act() */
   const atlasSheet = AtlasSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), placeName, busy: () => dayOver || $('night').style.display === 'flex', onOpen: () => { hide(); heroCard.close(); }, onArrive: (id) => toast(`Your ship makes ${(Voyages.portOf(id) || {}).name || id}: the quay's market is open.`) });
+  /* ---- a battle (docs/js/battlescene.js, ADVENTURE.md step 8): the monster's plate, both boards, the dice and the sum; every move a hero move through act() */
+  const battleScene = BattleScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); } });
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
@@ -480,6 +483,7 @@
     $('awaybar').style.display = s.away ? 'block' : 'none';
     heroCard.render();
     atlasSheet.render();
+    battleScene.render();
     /* the others' scores, each with the last reason it moved (1.3) */
     const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
     scoreTick();
@@ -978,7 +982,7 @@
     }, pace().nightMs);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -1137,7 +1141,7 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
+    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }

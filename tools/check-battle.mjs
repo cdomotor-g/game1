@@ -140,6 +140,39 @@ function meet(t, id, i = 0) {
   check('not in a battle: fight, flee and befriend are refused', !hero(fresh(), 0, { do: 'fight' }) && !hero(fresh(), 0, { do: 'flee' }) && !hero(fresh(), 0, { do: 'befriend' }));
 }
 
+{ // what a screen reads (docs/js/battlescene.js, ADVENTURE.md step 8): readers only, the rules stay here
+  const t = fresh();
+  const h = onRoad(t);
+  h.health = 99; h.strength = 0;
+  meet(t, 'cinder-wolf');
+  const b = h.battle, r = b.roll;
+  check('every exchange keeps its dice as plain data: blue and red, best first, two counted', r && r.blue.dice.length >= 2 && r.red.dice.length >= 2 && r.blue.kept === R.conflict.battleDice.count && r.blue.dice.every((d, k, a) => k === 0 || a[k - 1] >= d));
+  const sum = (p) => p.strength + p.gear + p.dice.slice(0, p.kept).reduce((n, d) => n + d, 0);
+  check('...and the sum on each side is strength + gear + the dice kept (Law 12.2.1)', sum(r.blue) === r.yours && sum(r.red) === r.theirs, `${r.yours} vs ${r.theirs}`);
+  const v = B.view(t, 0);
+  check('Battles.view gives the board, the card\'s plate and the moves', v && v.board.bounty === b.bounty && v.monster.plate === 'monster-cinder-wolf' && v.runBy === t.seats[1].name);
+  check('...fight refused today, with the reason (Law 12.2.1)', !v.can.fight && /fought/.test(v.why.fight));
+  check('...enslave refused by the card (Law 12.1.2)', !v.can.enslave && /does not allow enslaving/.test(v.why.enslave));
+  check('...flee refused: the wolf is faster (Law 12.1.5.1)', !v.can.flee && /equal is not greater/.test(v.why.flee));
+  check('...befriend refused without the gift, and offered with it', !v.can.befriend && (h.pack.meat = 2, B.view(t, 0).can.befriend));
+  check('...and the reader moved nothing', JSON.stringify(B.view(t, 0).board) === JSON.stringify(B.view(t, 0).board) && h.pack.meat === 2 && h.battle === b);
+  check('what the reader allows, Table.act allows: flee refused there too', !hero(t, 0, { do: 'flee' }));
+  day(t); h.strength = 60;
+  hero(t, 0, { do: 'fight' });
+  check('when it ends, how it ended is kept on the hero for the screen', !h.battle && h.fought && h.fought.how === 'slain' && h.fought.name === 'Cinder Wolf' && !!h.fought.roll);
+  check('...and Battles.view reads nothing once it is over', B.view(t, 0) === null);
+  /* passage as the Atlas sheet offers it */
+  const u = fresh(), uh = u.seats[0].hero, ut = u.seats[0].town;
+  check('Voyages.passageFrom: no harbour and no dock, no fares', V.passageFrom(u, 0) && V.passageFrom(u, 0).where === null && !V.passageFrom(u, 0).dests.length);
+  ut.buildings.push({ id: 'dock', uid: 'c1' }); ut.coin = 400;
+  const p = V.passageFrom(u, 0), lis = p.dests.find((d) => d.id === 'lisbon');
+  const mode = D.raw.transport.modes.find((m) => m.id === 'ship');
+  check('...at a dock, every port with its fare: the passage fare a round of the voyage (Law 14.5.2A)', p.where === 'dock' && lis && lis.fare === mode.passagePerRound * lis.rounds);
+  const coin = ut.coin;
+  check('...and the fare it shows is the fare Table.act takes', hero(u, 0, { do: 'passage', to: 'lisbon' }) && coin - ut.coin === lis.fare && uh.ship.passage);
+  check('...and once aboard it offers nothing', V.passageFrom(u, 0) === null);
+}
+
 { // Law 11.2.5 (P-94 adopted): a unique monster is not in the deck a discovery roll draws from
   const uniques = D.raw.monsters.monsters.filter((m) => m.unique);
   const ground = new Set(uniques.flatMap((m) => m.terrains || []));
@@ -274,6 +307,15 @@ function meet(t, id, i = 0) {
   const u = fresh(); const ut = u.seats[0].town; ut.buildings.push({ id: 'dock', uid: 'c1' }, { id: 'harbour', uid: 'c2' }); ut.coin = 900;
   hero(u, 0, { do: 'buy-ship' });
   check('a hero with a ship of their own sails her and buys no passage', !hero(u, 0, { do: 'passage', to: 'lisbon' }));
+}
+
+{ // the screen holds no rule (ADVENTURE.md: every move goes through Table.act), and reads THE map
+  const src = readFileSync(join(ROOT, 'docs/js/battlescene.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const rules = ['Engine', 'Table.', 'Heroes.', 'canFlee', 'runningPace', '.battle(', 'conflict', 'Math.random', 'threshold'].filter((x) => src.includes(x));
+  check('docs/js/battlescene.js decides nothing: no engine, no table, no rule numbers read', !rules.length, rules.join(', '));
+  check('...every move it makes is a hero move through the page\'s act()', /ctx\.act\(\{ kind: 'hero'/.test(src) && (src.match(/ctx\.act\(/g) || []).length === 1);
+  const map = ['docs/js/battlescene.js', 'docs/js/atlassheet.js'].filter((f) => /korvane/i.test(readFileSync(join(ROOT, f), 'utf8')));
+  check('...and neither battle nor Atlas screen names Korvane Reach (maps.main is the map)', !map.length, map.join(', '));
 }
 
 console.log(failed ? `\n${failed} check(s) failed.` : '\nAll battle checks pass.');

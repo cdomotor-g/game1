@@ -5,6 +5,8 @@
  * buys a ship where a harbour stands, puts goods aboard and ashore at home,
  * weighs a course to any port (the rounds it would take), sets it, and watches
  * her sail it round by round; ashore at a far port the quay's market is open.
+ * With no ship, a hero at a harbour or a dock on the sea buys passage on a
+ * merchantman (Law 14.5.2A): every port with its fare, `Voyages.passageFrom`.
  *
  * THE RULES EXIST ONCE. Every move is a hero move (`{ kind: 'hero', do }`) sent
  * through the page's own act(), so Table.act says yes or no; what a course
@@ -238,10 +240,11 @@
         html += `<h3>A ship</h3><p>A ship is bought where a harbour stands (Law 14.5.2), for <b>${money(mode.buyCost)}</b>, and costs ${money(mode.upkeep)} a round at sea (Law 9.7.3). Which card you get is drawn from the ship deck (Law 14.5.3).</p>` +
           `<p><button class="go" data-ado="buy-ship" ${h.road || h.sea ? 'disabled' : ''}>Buy a ship here</button></p>`;
         if (!h.port && !global.Heroes.home(tb, i)) html += '<p class="key">Away from home, a ship is bought where somebody\'s harbour stands.</p>';
-        return html;
+        return html + passageSide(tb, i);
       }
       const sh = vo.ship;
-      html += `<h3>${esc(sh.name)} <span class="key">${esc(sh.cardCode)}</span></h3>` +
+      if (sh.passage) html += `<h3>Passage on ${esc(sh.name)}</h3><p class="key" title="A merchantman sails as a ship with no card: no hull track, and you buy no goods aboard her">A passenger: she carries your hero and their pack, and is gone when she makes her port (Law 14.5.2A).</p>`;
+      else html += `<h3>${esc(sh.name)} <span class="key">${esc(sh.cardCode)}</span></h3>` +
         `<p>Hull <b>${sh.hull}</b> of ${sh.hullBox} · pace ${sh.pace} · hold ${vo.kg} of ${Math.round(sh.cargoKg)} kg</p>` +
         `<p class="key">${esc(sh.quirk || '')}</p>` +
         `<p>Aboard: ${Object.keys(sh.hold).length ? Object.entries(sh.hold).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ') : 'nothing'}</p>`;
@@ -273,6 +276,27 @@
       return html;
     }
 
+    /**
+     * Passage on a merchantman (Law 14.5.2A): from a harbour or a dock on the sea,
+     * to any port a ship could sail to, the fare a round of the voyage paid before
+     * she sails. The fares are Voyages.passageFrom's; "Passage" is a hero move.
+     */
+    function passageSide(tb, i) {
+      const p = V.passageFrom(tb, i), h = hero();
+      if (!p) return '';
+      const fare = `<span class="key" title="What a merchantman's master asks for each round of the voyage, paid before she sails">${money(p.perRound)} a round</span>`;
+      let html = `<h3>Passage <span class="key">on a merchantman, no ship of your own</span></h3>`;
+      if (!p.where) return `${html}<p class="key">Passage is bought where a harbour or a dock stands on the sea (Law 14.5.2A), and ${esc(p.here.name)} has neither.</p>`;
+      html += `<p>From the ${esc(p.where)} at ${esc(p.here.name)}, ${fare}. ${global.Heroes.home(tb, i) ? 'The town' : 'Your purse'} holds <b>${money(p.coin)}</b>.</p>` +
+        `<p class="key">She sails tonight, carries your hero and their pack, and is gone when she makes her port. A fight at sea is fought on her deck (R-163). Rounds are on the example wind rule (P-66).</p>`;
+      if (!p.dests.length) return `${html}<p class="key">No course by sea leaves from here: this ${esc(p.where)} is on a river or a lake.</p>`;
+      html += '<div class="as-dest">' + p.dests.map((d) => {
+        const no = h.fallen ? 'Your hero is down' : p.walked ? 'Today\'s leg is made already (Law 8.4.1)' : p.coin < d.fare ? `The fare is ${money(d.fare)}, and you hold ${money(p.coin)}` : '';
+        return `<div class="row${picked === d.id ? ' on' : ''}"><span><a href="#" data-apick="${esc(d.id)}">${esc(d.name)}</a> <span class="key">${d.rounds} round${d.rounds === 1 ? '' : 's'}, ${money(d.fare)}</span></span><button class="go" data-apass="${esc(d.id)}" ${no ? `disabled title="${esc(no)}"` : `title="Buy passage to ${esc(d.name)} for ${money(d.fare)}"`}>Passage</button></div>`;
+      }).join('') + '</div>';
+      return html;
+    }
+
     /** A wind belt's id in words: westerlies-n is the westerlies of the north. */
     const belt = (id) => String(id).replace(/^trades/, 'trade winds').replace(/-ne$/, ' of the north-east').replace(/-se$/, ' of the south-east').replace(/-n$/, ' of the north').replace(/-s$/, ' of the south').replace(/-/g, ' ');
 
@@ -293,7 +317,7 @@
       return html;
     }
 
-    function act(a) { const ok = ctx.act({ kind: 'hero', ...a }); if (ok) { picked = a.do === 'sail' ? null : picked; view = null; } draw(); return ok; }
+    function act(a) { const ok = ctx.act({ kind: 'hero', ...a }); if (ok) { picked = a.do === 'sail' || a.do === 'passage' ? null : picked; view = null; } draw(); return ok; }
 
     function draw() {
       if (!isOpen) return;
@@ -307,6 +331,7 @@
       for (const b of q('[data-acarry]')) b.onclick = () => { const n = sheet.querySelector('#as-coin'); act({ do: 'carry', coin: Number(n && n.value) || 0 }); };
       for (const b of q('[data-ado]')) b.onclick = () => act({ do: b.dataset.ado });
       for (const b of q('[data-asail]')) b.onclick = () => act({ do: 'sail', to: b.dataset.asail });
+      for (const b of q('[data-apass]')) b.onclick = () => act({ do: 'passage', to: b.dataset.apass });
       for (const b of q('[data-apick]')) b.onclick = (e) => { e.preventDefault(); picked = b.dataset.apick; view = null; framing = 'course'; draw(); };
       for (const b of q('[data-aload]')) b.onclick = () => { const n = sheet.querySelector(`[data-aqty="${b.dataset.aload}"]`); act({ do: 'load', id: b.dataset.aload, qty: Number(n && n.value) || 1 }); };
       for (const b of q('[data-aunload]')) b.onclick = () => act({ do: 'unload', id: b.dataset.aunload, qty: Number(b.dataset.n) });

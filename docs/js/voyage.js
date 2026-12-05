@@ -685,5 +685,22 @@
     return { id: p.id, name: p.name, from: aboard ? 'hold' : 'pack', rows, purse: h.purse };
   }
 
-  global.Voyages = { act, night, seaSite, groundOf, cargo, whereText, shipText, fallAboard, plan, destOf, hexOfPlace, portOf, atlas, destinations, voyageOf, portMarket, roundsLeft, VERBS };
+  /**
+   * Passage as a screen offers it (docs/js/atlassheet.js): where the hero stands,
+   * whether a harbour or a dock stands there, and every port a merchantman could
+   * carry them to with its fare - the mode's passage fare a round of the voyage
+   * (Law 14.5.2A). A reader only: "hero passage" is still Table.act's to allow.
+   */
+  function passageFrom(t, i) {
+    const h = t.seats[i] && t.seats[i].hero;
+    if (!h || h.ship || h.road || h.sea || !atlas()) return null;
+    const here = hereOf(h);
+    if (!here) return null;
+    const mode = shipMode();
+    const where = standsHere(t, i, mode.requires) ? mode.requires : standsHere(t, i, 'dock') ? 'dock' : null;
+    const dests = where ? destinations(here).map((d) => ({ ...d, fare: mode.passagePerRound * d.rounds })) : [];
+    return { here, where, perRound: mode.passagePerRound, coin: H().coinOf(t, i), dests, walked: h.walked === t.round };
+  }
+
+  global.Voyages = { passageFrom, act, night, seaSite, groundOf, cargo, whereText, shipText, fallAboard, plan, destOf, hexOfPlace, portOf, atlas, destinations, voyageOf, portMarket, roundsLeft, VERBS };
 })(typeof window !== 'undefined' ? window : globalThis);

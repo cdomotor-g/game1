@@ -14,8 +14,8 @@
  *   Law 12.2.1    one exchange in each round of the game while both sides stay:
  *                 blue against red (Engine.battle, rules.json conflict.battle)
  *   Law 12.2.4    wear on every weapon swung and piece worn
- *   Law 12.2.6    either side may withdraw after an exchange
- *   Law 12.2.7    what is left waits on its hex at the health it has
+ *   Law 12.2.6    you may withdraw after an exchange; a monster stays (P-87)
+ *   Law 12.2.7    what is left waits on its hex, healed when its board is cleared (P-88)
  *   Law 12.3.1    a hero at 0 falls (hero.js fall, at night)
  *   Law 12.4      bounty and mana for whoever slays it
  *
@@ -32,6 +32,10 @@
  *
  * What Book I leaves to the player running the monster, or leaves unsaid, the
  * twin does the least it can and writes the gap down (R-157 to R-164).
+ *
+ * A screen reads a battle through `view` and the plain data each exchange keeps
+ * (`h.battle.roll`, the dice and the sum; `h.fought`, how the last one ended):
+ * readers and records only, so the screen holds no rule (ADVENTURE.md step 8).
  */
 (function (global) {
   'use strict';
@@ -125,7 +129,10 @@
     /* Law 13.3: a combat spell readied, and a battle potion drunk, come in before the dice (docs/js/arcana.js). */
     const magic = global.Arcana ? global.Arcana.battle(t, i) : null;
     const res = E.battle({ rng: () => H().unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: b.strength, armour: b.armour });
+    const was = res.damage;
     if (magic) magic.after(res, foe);
+    /* The roll as plain data, for a screen to show the dice and the sum (docs/js/battlescene.js); no rule reads it. */
+    b.roll = { round: t.round, by: opts.night ? 'night' : 'day', enslave: !!opts.enslave, blue: res.blue, red: res.red, yours: res.yours, theirs: res.theirs, wounded: res.wounded, damage: res.damage, turned: was - res.damage, atSea: b.site.kind === 'sea', passenger: !!(h.ship && h.ship.passage) };
     for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((H().itemOf(card.id) || {}).class)) H().wearDown(t, i, card);
     b.last = t.round; b.exchanges += 1;
     const sea = b.site.kind === 'sea' ? V().seaSite(t, i, gap) : null;
@@ -149,16 +156,26 @@
     if (lair) { lair.health = b.health; lair.wounds = b.wounds; }
     if (res.wounded === 'them' && (b.health === null || b.health <= 0)) return slay(t, i);
     /* Wrecked under the hero (the hull walked to 0), or the hero at nothing: the battle is over, and the monster waits where it stands (Law 12.2.7). */
-    if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is carried off the sea, and the ${b.name} keeps the water`, gap);
-    if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing on its hex`, gap);
+    if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is carried off the sea, and the ${b.name} keeps the water`, gap, 'wrecked');
+    if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing on its hex`, gap, 'down');
     /* Law 12.2.6 (P-87, adopted): a monster stays until it is slain, enslaved or befriended, or the party leaves it; its runner only rolls its dice. */
     return true;
   }
 
+  /**
+   * How the last battle ended, kept on the hero as plain data for a screen to show
+   * once the board is cleared (docs/js/battlescene.js). No rule reads it.
+   */
+  function ended(t, i, how) {
+    const h = t.seats[i].hero, b = h.battle;
+    h.fought = { monster: b.monster, name: b.name, how, round: t.round, exchanges: b.exchanges, bounty: b.bounty, wounds: b.wounds, health: b.health, healthBox: b.healthBox, roll: b.roll || null, site: b.site.kind };
+  }
+
   /** The battle ends with the monster on its hex: a lair, back at its full H once its board is cleared (Law 12.2.7, P-88 adopted). */
-  function leave(t, i, text, gap) {
+  function leave(t, i, text, gap, how = 'left') {
     const s = t.seats[i], h = s.hero, b = h.battle, lair = lairOf(t, b);
     if (lair) { lair.health = fullHealth(b); lair.wounds = 0; delete lair.battle; }
+    ended(t, i, how);
     h.battle = null;
     say(s.town, t, `${text}${b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
     return true;
@@ -174,6 +191,7 @@
   function slay(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster);
     if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
+    ended(t, i, 'slain');
     h.battle = null;
     E.addPoints(town, b.bounty, 'renown', `the ${b.name} slain by ${h.name}`);
     let mana = '';
@@ -195,6 +213,7 @@
   function enslave(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster), th = options().thrall;
     if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
+    ended(t, i, 'enslaved');
     h.battle = null;
     E.takeThrall(town, { monster: m.id, name: m.name, die: th.die, food: th.foodPerRound, unrest: th.unrest });
     say(town, t, `The ${m.name} is enslaved and goes to ${(D.raw.places.places.find((p) => p.id === s.place) || { name: s.place }).name}: a ${th.die} worker that eats ${th.foodPerRound} food a round, and ${th.unrest} unrest while it lives there. No mana.`, 'good');
@@ -216,7 +235,7 @@
     const running = runningPace(t, i, gap);
     if (!E.canFlee(running, { pace: b.pace ?? 0 })) return bad(town, t, `${h.name} runs at ${running}, no faster than the ${b.name}'s ${b.pace ?? 0}, and may not run (Law 12.1.5.1).`);
     const site = b.site;
-    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays on its hex, a lair`, gap);
+    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays on its hex, a lair`, gap, 'fled');
     if (site.kind === 'sea') V().seaSite(t, i, gap).flee();
     else if (!site.cave) H().flee(t, i);
     return true;
@@ -277,6 +296,7 @@
     }
     const lair = lairOf(t, b);
     if (lair) { lair.friend = i; lair.by = h.name; lair.health = fullHealth(b); lair.wounds = 0; delete lair.battle; }
+    ended(t, i, 'befriended');
     h.battle = null;
     say(town, t, `${h.name} gives the ${b.name} ${gift} and rolls ${die} + Charisma ${h.charisma} = ${total}: befriended. It guards its hex for ${s.name || h.name}. No mana.`, 'good');
     gap(i, 'battle-friend-food', `A befriended monster "leaves the first round you cannot feed it" (Law 12.1.3), and Book I does not say how much it eats or from where; the twin does not feed it, and it stays (R-160).`);
@@ -320,7 +340,7 @@
       const h = s.hero;
       if (!h || !h.battle || h.fallen || h.battle.last === t.round) return;
       say(s.town, t, `Neither ${h.name} nor the ${h.battle.name} withdraws, and they fight as the light goes.`, 'bad');
-      exchange(t, i, gap, {});
+      exchange(t, i, gap, { night: true });
     });
   }
 
@@ -331,5 +351,37 @@
     return leave(t, i, `${why}, and the ${h.battle.name} is left on its hex`, gap);
   }
 
-  global.Battles = { begin, act, night, end, boardOf, runner };
+  /**
+   * Where a battle stands, as a screen shows it (docs/js/battlescene.js): the
+   * board, the card, the last roll, and which moves the rules allow now, with the
+   * reason for any that they do not. A reader only: it changes nothing, and the
+   * moves themselves are still Table.act's to allow or refuse.
+   */
+  function view(t, i) {
+    const s = t.seats[i], h = s && s.hero;
+    if (!h || !h.battle) return null;
+    const b = h.battle, m = monsterOf(b.monster), quiet = () => {};
+    const running = b.site.kind === 'sea' && !h.sea ? 0 : runningPace(t, i, quiet), pace = b.pace ?? 0;
+    const fought = b.last === t.round, offered = b.tried === t.round;
+    const gift = m && m.giftTakes ? giftFrom(t, i, m) : null;
+    const runBy = t.seats[b.runBy];
+    const why = {
+      fight: h.fallen ? 'Your hero is down.' : fought ? 'This round\'s exchange has been fought (Law 12.2.1).' : '',
+      enslave: !allows(b, 'enslave') ? 'The card does not allow enslaving (Law 12.1.2).' : fought ? 'This round\'s exchange has been fought (Law 12.2.1).' : '',
+      flee: E.canFlee(running, { pace }) ? '' : `You run at ${running}, no faster than its ${pace}: equal is not greater (Law 12.1.5.1).`,
+      befriend: !allows(b, 'befriend') ? 'The card does not allow befriending (Law 12.1.2).' : !m.giftTakes ? 'Its gift is not written as data yet (R-162).' : offered ? 'One offer a round.' : !gift ? `You do not carry its gift: ${m.gift}.` : '',
+    };
+    return {
+      board: { health: b.health, healthBox: b.healthBox, strength: b.strength, armour: b.armour, pace: b.pace, mana: b.mana, bounty: b.bounty, wounds: b.wounds },
+      monster: m ? { id: m.id, name: m.name, cardCode: m.cardCode, element: m.element, plate: `monster-${m.id}`, gift: m.gift || '', special: m.special || '', unique: !!m.unique } : { id: null, name: b.name, plate: null },
+      name: b.name, runBy: runBy ? (runBy.name || `seat ${b.runBy + 1}`) : '', began: b.began, exchanges: b.exchanges, roll: b.roll || null, site: b.site.kind,
+      running, fought, offered,
+      gift: gift ? gift.map((x) => ({ id: x.id, qty: x.qty, name: D.name('commodity', x.id) })) : null,
+      befriendNeed: R.charisma.befriend.threshold, beatBy: options().thrall.beatBy,
+      can: { fight: !why.fight, enslave: !why.fight && !why.enslave, flee: !why.flee, befriend: !why.befriend },
+      why,
+    };
+  }
+
+  global.Battles = { begin, act, night, end, boardOf, runner, view };
 })(typeof window !== 'undefined' ? window : globalThis);

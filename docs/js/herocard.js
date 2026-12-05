@@ -91,6 +91,7 @@
       const where = H.whereText(t(), ctx.me());
       const html = `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div><div class="hc-name">${esc(h.name)}</div><div class="hc-where">${esc(h.calling)} · ${esc(where)}${h.fallen ? ' · <b>down</b>' : ''}${h.drunk ? ' · drunk' : ''}</div></div></div>` +
         `<div class="hc-strip">${H.strip(h).map((x) => chip(x)).join('')}</div>` +
+        (h.battle ? `<div class="hc-note"><b>In a battle</b> with the ${esc(h.battle.name)}: open the sheet to see it.</div>` : '') +
         (h.owed.length ? '<div class="hc-note"><b>A rise is owed:</b> open the sheet to take it.</div>' : '');
       if (html !== last) { card.innerHTML = html; last = html; }
       if (isOpen) draw();
@@ -119,6 +120,8 @@
         (h.kit.length ? h.kit.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}${k.uses !== null ? ` · ${k.uses} of ${it.uses} left` : ''}</span></span><button data-hdrop="${esc(k.id)}" title="Put it down${home ? '' : ' and leave it where it lies'}">Put down</button></div>`; }).join('') : '<p class="key">Nothing in the kit slots.</p>') +
         `<p>Purse: <b>${money(h.purse)}</b>${Object.keys(h.pack).length ? ` · pack: ${Object.entries(h.pack).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ')}` : ''}${home ? ' <span class="key">(at home the town\'s coin is the purse)</span>' : ''}</p>`;
 
+      /* a battle (docs/js/battlescene.js): the scene holds its moves */
+      if (h.battle && ctx.openBattle) html += `<h3>A battle</h3><p>Against the <b>${esc(h.battle.name)}</b>, ${h.battle.exchanges} exchange${h.battle.exchanges === 1 ? '' : 's'} so far. <button class="go" data-hbattle title="The monster's plate, both boards, the dice and your moves">To the battle</button></p>`;
       /* moving: one day leg a round on the card's pace (Law 8.4) */
       html += '<h3>The road</h3>';
       if (h.fallen) html += '<p class="key">A hero who is down does not walk.</p>';
@@ -164,6 +167,7 @@
       for (const b of sheet.querySelectorAll('[data-hgo]')) b.onclick = () => { const c = sheet.querySelector(`[data-hcoin="${b.dataset.hgo}"]`); act({ do: 'go', to: b.dataset.hgo, coin: c ? Number(c.value) || 0 : 0 }); };
       for (const b of sheet.querySelectorAll('[data-hbuy]')) b.onclick = () => act({ do: 'buy-item', id: b.dataset.hbuy });
       for (const b of sheet.querySelectorAll('[data-hdrop]')) b.onclick = () => act({ do: 'drop', id: b.dataset.hdrop });
+      for (const b of sheet.querySelectorAll('[data-hbattle]')) b.onclick = () => { close(); ctx.openBattle(); };
       for (const b of sheet.querySelectorAll('[data-hatlas]')) b.onclick = () => { close(); ctx.openAtlas(); };
       for (const b of sheet.querySelectorAll('[data-hrise]')) b.onclick = () => act({ do: 'rise', stat: b.dataset.hrise });
     }

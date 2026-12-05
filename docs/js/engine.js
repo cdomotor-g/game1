@@ -1241,13 +1241,16 @@
    * about a point and a half, and it belongs to the premium tier of weapon and to
    * the hired blade.
    */
-  function battleRoll(state, dice) {
+  function battleRoll(state, dice) { return battleDice(state, dice).sum; }
+
+  /** The dice themselves, best first, and how many count: what a screen shows of a roll (the sum is battleRoll's). */
+  function battleDice(state, dice) {
     const faces = R.conflict.battleDice.faces;
     const count = R.conflict.battleDice.count;
     const rolls = [];
     for (let i = 0; i < dice; i++) rolls.push(1 + Math.floor(state.rng() * faces));
     rolls.sort((a, b) => b - a);
-    return rolls.slice(0, count).reduce((n, r) => n + r, 0);
+    return { rolls, kept: Math.min(count, rolls.length), sum: rolls.slice(0, count).reduce((n, r) => n + r, 0) };
   }
 
   /** What a side brings besides its dice: strength, plus a weapon, plus armour. */
@@ -1274,11 +1277,16 @@
     const base = R.conflict.battleDice.count;
     const mine = battleGear(you);
     const theirs = battleGear(them);
-    const yours = (you.strength ?? 0) + mine.gear + battleRoll(state, base + mine.extra);
-    const its = (them.strength ?? 0) + theirs.gear + battleRoll(state, base + theirs.extra);
+    const blue = battleDice(state, base + mine.extra);
+    const red = battleDice(state, base + theirs.extra);
+    const yours = (you.strength ?? 0) + mine.gear + blue.sum;
+    const its = (them.strength ?? 0) + theirs.gear + red.sum;
     const diff = Math.abs(yours - its);
     return {
       yours, theirs: its,
+      /* the parts of each total, for a screen to show (nothing reads them as a rule) */
+      blue: { strength: you.strength ?? 0, gear: mine.gear, dice: blue.rolls, kept: blue.kept },
+      red: { strength: them.strength ?? 0, gear: theirs.gear, dice: red.rolls, kept: red.kept },
       wounded: yours === its ? null : (yours > its ? 'them' : 'you'),
       damage: yours === its ? 0 : diff,
     };

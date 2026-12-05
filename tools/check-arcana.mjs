@@ -300,6 +300,8 @@ D.raw.arcana.mana.dawn.n = 0;
   const t = fresh('corin-vale', 'mother-keswick'), a = t.seats[0].hero, b = t.seats[1].hero;
   const elA = D.raw.characters.characters.find((c) => c.id === 'corin-vale').manaElement;
   check(`at dawn of round 1 every hero gains ${DAWN} of their own element (Law 13.1.1.1)`, a.manaBy[elA] === DAWN && b.mana === DAWN, `${Arcana.manaText(a)} / ${Arcana.manaText(b)}`);
+  check('every hero is dealt a bone charm to keep the dawn\'s mana in (Law 3, Law 13.1.1.2, P-86 adopted)', a.kit.some((k) => k.id === D.rules.heroes.startTalisman) && Arcana.room(t, a) === item(D.rules.heroes.startTalisman).manaCapacity);
+  a.kit = a.kit.filter((k) => k.id !== D.rules.heroes.startTalisman);   // put down, to see a hero with none
   check('...with no talisman it is still the hero\'s for the round', a.mana === DAWN && Arcana.room(t, a) === 0);
   day(t);
   check('...and blows away that night, and the next dawn brings more', a.mana === DAWN, `M ${a.mana}`);
