@@ -23608,16 +23608,16 @@ window.GAME_DATA = {
           },
           "tusks": {
             "rootXM": 0.02,
-            "rootDropM": -0.0072,
-            "insideLipM": 0.002,
-            "lengthM": 0.036,
-            "radiusM": 0.0072,
+            "rootAboveLipM": -0.0015,
+            "insideLipM": 0,
+            "lengthM": 0.027,
+            "radiusM": 0.0056,
             "taper": 0.85,
             "curveM": 0.005,
             "tiltDeg": [
-              14,
+              8,
               0,
-              10
+              12
             ],
             "colour": "paper.foxing",
             "mouth": {
@@ -23627,38 +23627,52 @@ window.GAME_DATA = {
                 "belowNoseM": 0.012,
                 "behindM": 0.012
               },
-              "openM": 0.011,
               "spanM": 0.027,
               "lipM": 0.012,
-              "depthM": 0.03,
-              "tuskDropM": 0,
-              "pushM": 0,
-              "pushRadiusM": 0.009,
-              "upperDentM": 0,
-              "upperRadiusM": 0.008,
+              "stepM": 0.004
+            },
+            "mask": {
+              "spanM": 0.025,
+              "segments": 15,
+              "overlap": 3.6,
+              "proudM": 0.0005,
+              "sinkOfDepth": 0.45,
+              "gapM": 0.005,
+              "upper": {
+                "halfM": 0.0048,
+                "depthM": 0.006
+              },
+              "lower": {
+                "halfM": 0.0055,
+                "depthM": 0.007
+              },
+              "lip": {
+                "colour": "inks.oxide",
+                "shade": 0.42
+              },
               "inside": {
-                "backM": 0.018,
-                "widthOfSpan": 0.75,
-                "heightOfOpen": 2.2,
-                "depthM": 0.012,
+                "backM": 0.004,
+                "widthOfSpan": 0.8,
+                "heightOfGap": 1.6,
+                "depthM": 0.005,
                 "colour": "inks.oxide",
                 "shade": 0.18
+              },
+              "teeth": {
+                "widthM": 0.0046,
+                "heightM": 0.0055,
+                "depthM": 0.003,
+                "overTopM": 0.0026,
+                "frontOfBackM": 0.001,
+                "colour": "paper.tallow"
               }
-            },
-            "teeth": {
-              "widthM": 0.0052,
-              "heightM": 0.009,
-              "depthM": 0.004,
-              "insideM": 0.0075,
-              "belowLineM": 0.003,
-              "colour": "paper.tallow"
             },
             "beard": {
               "radiusM": 0.012,
               "partM": 0.012
             }
           },
-          "$note": "What a people has that the human models do not (peoples.json form.ears, form.tusks), made in the page by townlife.js `features`. An ear is the model's OWN ear drawn out to a point, so it keeps the painted skin: whatever of the head stands out past `skullHalfWidthM` from the middle, between `bandM` above the head bone, is moved along `dir` (out, up, forward; mirrored) by up to `reachM`, most at the ear's top and outer edge (`upPow`, `outPow`). A tusk comes out of the mouth, which is found on the face (`mouth.find`: in the middle `bandM` of the face, below the nose tip by `belowNoseM`, where the inside of the mouth sits `behindM` behind the face; the line where the lips meet is where the model has two points in one place, one on each lip, and each is told to its lip by the triangles it hangs from, so only the lower lip's moves and the mouth truly opens). The lips part by `openM` (the lower lip drops across `spanM` either side, over `lipM` of its height, only the front `depthM` of the face), and a row of bottom teeth (`teeth`: each `widthM` wide, set `insideM` behind the lower lip, its top `belowLineM` under the line where the lips met) fills the gap between the tusks, and the inside of the mouth is a dark hollow (`mouth.inside`: `backM` behind the lips, `colour` darkened by `shade`) so the opening reads as one. Everything made is put where the head's own skin carries the face in the pose the model stands in, so it sits on the face it was found on. Each tusk roots `rootXM` out from the middle, `rootDropM` below where the lips meet (negative: the bottom of the tusk is level with the top of the lower lip, never below it) and `insideLipM` behind the face, so it rises along the face from the lip line (tilted `tiltDeg` to follow it); the lips can be pressed aside by a tusk (`tuskDropM`, `pushM`, `upperDentM`) but are left alone now, and a beard within `beard.radiusM` is pressed back `beard.partM`. The tusk is a tapering horn with a rounded root (`taper`, bent outward by `curveM`), pointed along tiltDeg (forward, round, out) from straight up; teeth and tusks are handed to the head bone so they move with the head."
+          "$note": "What a people has that the human models do not (peoples.json form.ears, form.tusks), made in the page by townlife.js `features`. An ear is the model's OWN ear drawn out to a point, so it keeps the painted skin: whatever of the head stands out past `skullHalfWidthM` from the middle, between `bandM` above the head bone, is moved along `dir` (out, up, forward; mirrored) by up to `reachM`, most at the ear's top and outer edge (`upPow`, `outPow`). A tusk comes out of the mouth, which is found on the face (`mouth.find`: in the middle `bandM` of the face, below the nose tip by `belowNoseM`, where the inside of the mouth sits `behindM` behind the face; the line where the lips meet is where the model has two points in one place, one on each lip, and each is told to its lip by the triangles it hangs from, so only the lower lip's moves and the mouth truly opens). The lips part by `openM` (the lower lip drops across `spanM` either side, over `lipM` of its height, only the front `depthM` of the face), and a row of bottom teeth (`teeth`: each `widthM` wide, set `insideM` behind the lower lip, its top `belowLineM` under the line where the lips met) fills the gap between the tusks, and the inside of the mouth is a dark hollow (`mouth.inside`: `backM` behind the lips, `colour` darkened by `shade`) so the opening reads as one. Everything made is put where the head's own skin carries the face in the pose the model stands in, so it sits on the face it was found on. Each tusk roots `rootXM` out from the middle, Each tusk begins on the TOP EDGE of the lower lip (`rootAboveLipM`, negative: tucked into it a little) at `rootXM` out from the middle, and rises along the face (tilted `tiltDeg`). The mouth is a MASK made in the page and stood over the model's own lips, which are left untouched: two lips (`mask.upper`, `mask.lower`, each a row of `segments` rounded pieces following how far forward the face stands at that step across, `proudM` proud of it), the upper lip's bottom edge on the line where the lips meet and the lower lip's top edge `gapM` under it, the dark of the mouth between (`mask.inside`), and a row of bottom teeth (`mask.teeth`) behind the lower lip that rise `overTopM` over its top edge and are never seen under it; and a beard within `beard.radiusM` is pressed back `beard.partM`. The tusk is a tapering horn with a rounded root (`taper`, bent outward by `curveM`), pointed along tiltDeg (forward, round, out) from straight up; teeth and tusks are handed to the head bone so they move with the head."
         },
         "holdRotDeg": [
           -80,

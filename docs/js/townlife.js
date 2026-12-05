@@ -276,13 +276,13 @@
    * An ear is whatever of the head stands out past the skull, in the band above the head bone where
    * ears are; its top is drawn furthest, out, up and back, so a rounded ear becomes a leaf.
    *
-   * A tusk comes out of the mouth, so the mouth is found first: the lips meet below the nose tip
-   * where the inside of the mouth sits behind the face around it. The lips are parted a touch (the
-   * lower lip drops, most in the middle) and a row of bottom teeth stands behind the lower lip,
-   * showing over it. Each tusk starts level with the top of the lower lip, at the mouth corner,
-   * and rises past it: the lower lip is pressed down and out where the tusk comes up, the upper lip
-   * gives way where it passes in front, and a beard is parted there (pressed back to the skin), so a
-   * tusk is never behind a moustache. Teeth and tusks are made in the page and handed to the head
+   * The mouth of a people with tusks is a MASK. The model's own lips are never changed: the page
+   * finds where they meet, and how far forward each lip stands across, then makes its own lips, the
+   * dark of the mouth, a row of bottom teeth and the two tusks as one design and stands it over the
+   * face (`mask` in components.json). The upper lip's bottom edge is on the line, the lower lip's top
+   * edge is a gap under it, the teeth rise over the lower lip's top edge and are never seen under it,
+   * and each tusk begins on that top edge at the corner. A beard is parted where a tusk passes in
+   * front of it. Everything made is handed to the head
    * bone with attach(), which keeps where they stand, so they turn with the head in every clip.
    *
    * The reshaped copy of a model's mesh is made once and shared by everybody wearing it.
@@ -355,36 +355,14 @@
           }
         }
         if (tusks && !mouth) {
-          const T = F.tusks, M = T.mouth, Th = T.teeth, found = findMouth(pos, geo.index, hy, M);
+          /* the model's own lips are left exactly as they are: the mouth is a piece made in the page and
+             stood over them (see `features`). All that is taken from the face is where the lips meet and
+             how far forward the lips stand at each step across. */
+          const T = F.tusks, M = T.mouth, found = findMouth(pos, geo.index, hy, M);
           if (found) {
-            /* everything is measured on the face as it was, before the lips move */
-            const lipFront = (x) => found.front(Math.abs(x), found.y - M.lipM, found.y);
-            const lipTop = found.y - M.openM, rootLip = lipFront(T.rootXM);
-            mouth = { mesh: m.name, root: new THREE.Vector3(T.rootXM, lipTop - T.rootDropM, rootLip - T.insideLipM), teeth: [],
-              inside: new THREE.Vector3(0, found.y - M.openM / 2, lipFront(0) - M.inside.backM), insideSize: [M.spanM * 2 * M.inside.widthOfSpan, M.openM * M.inside.heightOfOpen, M.inside.depthM] };
-            /* the bottom teeth: a row between the tusks, behind the lower lip, showing over it */
-            const n = Math.max(1, Math.floor((2 * T.rootXM - T.radiusM * 2) / Th.widthM));
-            for (let k = 0; k < n; k++) {
-              const x = (k - (n - 1) / 2) * Th.widthM, x2 = x + Th.widthM / 2;
-              const z = lipFront(x) - Th.insideM - Th.depthM / 2, slope = (lipFront(x2) - lipFront(x - Th.widthM / 2)) / Th.widthM;
-              mouth.teeth.push({ x, y: found.y - Th.belowLineM - Th.heightM / 2, z, turn: Math.atan(slope) });
-            }
-            const upperFront = (x) => found.front(Math.abs(x), found.y, found.y + M.lipM);
-            for (let i = 0; i < pos.count; i++) {
-              const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ax = Math.abs(x), dx = Math.abs(ax - T.rootXM);
-              const onLine = found.side.get(i), lower = onLine ? onLine === 'lower' : y < found.y;
-              if (lower && y > found.y - M.lipM && ax < M.spanM && z > lipFront(x) - M.depthM) {
-                /* the lower lip drops - most in the middle - and, where a tusk comes up past it,
-                   is pressed further down and pushed out by it */
-                const t = Math.min(1, 1 - (found.y - y) / M.lipM), u = 1 - (x / M.spanM) ** 2;
-                const w = dx < M.pushRadiusM ? (1 - dx / M.pushRadiusM) ** 2 : 0;
-                pos.setXYZ(i, x, y - (M.openM * u + M.tuskDropM * w) * t, z + M.pushM * w * t);
-              } else if (!lower && y < found.y + M.lipM && dx < M.upperRadiusM && z > upperFront(x) - M.depthM) {
-                /* the upper lip gives way where the tusk passes in front of it */
-                const t = Math.min(1, 1 - (y - found.y) / M.lipM);
-                pos.setZ(i, z - M.upperDentM * (1 - (dx / M.upperRadiusM) ** 2) * (0.4 + 0.6 * t));
-              }
-            }
+            const zs = [];
+            for (let x = 0; x <= M.spanM + 1e-9; x += M.stepM) zs.push({ x, lo: found.front(x, found.y - M.lipM, found.y), up: found.front(x, found.y, found.y + M.lipM) });
+            mouth = { mesh: m.name, y: found.y, zs, root: new THREE.Vector3(T.rootXM, found.y, found.front(T.rootXM, found.y - M.lipM, found.y)) };
           }
         }
         pos.needsUpdate = true; geo.computeBoundingSphere();
@@ -436,17 +414,46 @@
     };
     const T = F.tusks, deg = Math.PI / 180, r = T.radiusM, L = T.lengthM;
     const keep = (c) => { c.castShadow = true; c.userData.person = true; root.add(c); head.attach(c); };
-    /* the inside of the mouth, dark, seen through the parted lips */
-    const In = T.mouth.inside, dark = new THREE.Color(paint(In.colour)).multiplyScalar(In.shade);
-    const back = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 10), new THREE.MeshStandardMaterial({ color: dark, roughness: 0.9, metalness: 0 }));
-    set(back, S.mouth.inside); back.scale.multiply(new THREE.Vector3(...S.mouth.insideSize));
+    /* THE MOUTH IS A MASK: lips, the dark of the mouth, a row of teeth and the tusks are all made here, as
+       one design, and stood over the face where the model's own lips are. Everything is measured from the
+       line where the lips meet (L): the upper lip's bottom edge is on it, the lower lip's top edge is
+       gapM under it, the teeth show over the lower lip and never under it, and each tusk begins on the
+       lower lip's top edge, at its corner. */
+    const K = T.mask, LL = S.mouth.y, zAt = (x, which) => {
+      const ax = Math.abs(x), zs = S.mouth.zs, key = which || 'lo';
+      for (let i = 1; i < zs.length; i++) if (ax <= zs[i].x) { const t = (ax - zs[i - 1].x) / (zs[i].x - zs[i - 1].x); return zs[i - 1][key] + (zs[i][key] - zs[i - 1][key]) * t; }
+      return zs[zs.length - 1][key];
+    };
+    const lipMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(paint(K.lip.colour)).multiplyScalar(K.lip.shade), roughness: 0.7, metalness: 0 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(paint(K.inside.colour)).multiplyScalar(K.inside.shade), roughness: 0.9, metalness: 0 });
+    const ball = new THREE.SphereGeometry(0.5, 14, 10);
+    const lowerTop = LL - K.gapM, span = K.spanM, n = K.segments;
+    /* a lip: n overlapping rounded pieces across, each as deep as the face is there, thinner towards the corners */
+    const lip = (centreY, half, depth, which) => {
+      for (let k = 0; k < n; k++) {
+        const x = ((k + 0.5) / n * 2 - 1) * span, u = 1 - (x / span) ** 2, w = span * 2 / n * K.overlap;
+        const z = zAt(x, which) + K.proudM - depth * (1 - K.sinkOfDepth) / 2, dz = (zAt(x + 0.002, which) - zAt(x - 0.002, which)) / 0.004;
+        const c = new THREE.Mesh(ball, lipMat);
+        set(c, { x, y: centreY, z }, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan(dz)));
+        c.scale.set(w, half * 2 * Math.sqrt(Math.max(0.05, u)), depth);
+        keep(c);
+      }
+    };
+    lip(LL + K.upper.halfM, K.upper.halfM, K.upper.depthM, 'up');
+    lip(lowerTop - K.lower.halfM, K.lower.halfM, K.lower.depthM, 'lo');
+    /* the dark of the mouth, between the lips */
+    const back = new THREE.Mesh(ball, darkMat);
+    set(back, { x: 0, y: LL - K.gapM / 2, z: zAt(0) + K.proudM - K.inside.backM });
+    back.scale.set(span * 2 * K.inside.widthOfSpan, K.gapM * K.inside.heightOfGap, K.inside.depthM);
     keep(back);
-    /* the bottom teeth */
-    const Th = T.teeth, toothMat = new THREE.MeshStandardMaterial({ color: paint(Th.colour), roughness: 0.5, metalness: 0 });
+    /* the bottom teeth, standing behind the lower lip and rising over its top edge */
+    const Th = K.teeth, toothMat = new THREE.MeshStandardMaterial({ color: paint(Th.colour), roughness: 0.5, metalness: 0 });
     const tooth = new THREE.BoxGeometry(Th.widthM * 0.88, Th.heightM, Th.depthM);
-    for (const t of S.mouth.teeth) {
+    const nt = Math.max(1, Math.floor((2 * T.rootXM - T.radiusM * 2) / Th.widthM));
+    for (let k = 0; k < nt; k++) {
+      const x = (k - (nt - 1) / 2) * Th.widthM, dz = (zAt(x + Th.widthM / 2) - zAt(x - Th.widthM / 2)) / Th.widthM;
       const c = new THREE.Mesh(tooth, toothMat);
-      set(c, t, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.turn));
+      set(c, { x, y: lowerTop + Th.overTopM - Th.heightM / 2, z: zAt(x) + K.proudM - K.inside.backM + Th.depthM / 2 + Th.frontOfBackM }, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan(dz)));
       keep(c);
     }
     /* the tusks: a rounded root, then a taper to the point */
@@ -459,8 +466,7 @@
       for (let i = 0; i < p.count; i++) { const t = Math.max(0, p.getY(i) / L); p.setX(i, p.getX(i) + sx * T.curveM * t * t); }
       geo.computeVertexNormals();
       const c = new THREE.Mesh(geo, mat);
-      const rp = S.mouth.root;
-      set(c, { x: sx * rp.x, y: rp.y, z: rp.z }, new THREE.Quaternion().setFromEuler(new THREE.Euler(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ')));
+      set(c, { x: sx * T.rootXM, y: lowerTop + T.rootAboveLipM, z: zAt(T.rootXM) + K.proudM - T.insideLipM }, new THREE.Quaternion().setFromEuler(new THREE.Euler(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ')));
       keep(c);
     }
   }
