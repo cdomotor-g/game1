@@ -23632,12 +23632,13 @@ window.GAME_DATA = {
               "stepM": 0.004
             },
             "mask": {
+              "liftM": 0.012,
               "spanM": 0.025,
               "segments": 15,
               "overlap": 3.6,
               "proudM": 0.0005,
               "sinkOfDepth": 0.45,
-              "gapM": 0.005,
+              "gapM": 0.006,
               "upper": {
                 "halfM": 0.0048,
                 "depthM": 0.006
@@ -23660,9 +23661,9 @@ window.GAME_DATA = {
               },
               "teeth": {
                 "widthM": 0.0046,
-                "heightM": 0.0055,
+                "heightM": 0.0065,
                 "depthM": 0.003,
-                "overTopM": 0.0026,
+                "overTopM": 0.0042,
                 "frontOfBackM": 0.001,
                 "colour": "paper.tallow"
               }

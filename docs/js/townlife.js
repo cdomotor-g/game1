@@ -419,7 +419,7 @@
        line where the lips meet (L): the upper lip's bottom edge is on it, the lower lip's top edge is
        gapM under it, the teeth show over the lower lip and never under it, and each tusk begins on the
        lower lip's top edge, at its corner. */
-    const K = T.mask, LL = S.mouth.y, zAt = (x, which) => {
+    const K0 = T.mask, K = K0, LL = S.mouth.y + K0.liftM, zAt = (x, which) => {
       const ax = Math.abs(x), zs = S.mouth.zs, key = which || 'lo';
       for (let i = 1; i < zs.length; i++) if (ax <= zs[i].x) { const t = (ax - zs[i - 1].x) / (zs[i].x - zs[i - 1].x); return zs[i - 1][key] + (zs[i][key] - zs[i - 1][key]) * t; }
       return zs[zs.length - 1][key];
