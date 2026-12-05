@@ -36876,7 +36876,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "coins",
-        "query": "coins",
+        "query": "coins drop",
         "kind": "shot",
         "lenS": [
           0.6,
@@ -36904,7 +36904,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "bowshot",
-        "query": "bow arrow shot",
+        "query": "arrow shot",
         "kind": "shot",
         "lenS": [
           0.3,
@@ -36974,7 +36974,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "treefall",
-        "query": "tree falling crash",
+        "query": "tree fall",
         "kind": "shot",
         "lenS": [
           2,
@@ -37002,7 +37002,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "step-dry",
-        "query": "footsteps dry grass",
+        "query": "footsteps dry leaves",
         "kind": "shot",
         "lenS": [
           0.15,
@@ -37268,7 +37268,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "yowl",
-        "query": "cat meow",
+        "query": "cat meowing",
         "kind": "shot",
         "lenS": [
           0.6,
@@ -37352,7 +37352,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "clatter",
-        "query": "stork",
+        "query": "woodpecker drumming",
         "kind": "shot",
         "lenS": [
           1,
@@ -37548,7 +37548,7 @@ window.GAME_DATA = {
       },
       {
         "voice": "handbell",
-        "query": "hand bell ringing",
+        "query": "handbell",
         "kind": "shot",
         "lenS": [
           1,
@@ -38072,204 +38072,6 @@ window.GAME_DATA = {
         "seconds": 15.1
       },
       {
-        "id": "coin-1",
-        "name": "coin 1: coin falling on floor.wav",
-        "kind": "shot",
-        "voice": "coin",
-        "source": {
-          "soundId": 265011,
-          "title": "coin falling on floor.wav",
-          "author": "sethlind",
-          "page": "https://freesound.org/people/sethlind/sounds/265011/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/265/265011_4101863-hq.mp3"
-        },
-        "fromS": 0.41,
-        "toS": 1.06,
-        "gain": 1,
-        "seconds": 0.65
-      },
-      {
-        "id": "coin-2",
-        "name": "coin 2: Dropping Single Coin On Floor 5.wav",
-        "kind": "shot",
-        "voice": "coin",
-        "source": {
-          "soundId": 533777,
-          "title": "Dropping Single Coin On Floor 5.wav",
-          "author": "keatonmarek",
-          "page": "https://freesound.org/people/keatonmarek/sounds/533777/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/533/533777_11840679-hq.mp3"
-        },
-        "fromS": 0.2,
-        "toS": 1.18,
-        "gain": 1,
-        "seconds": 0.98
-      },
-      {
-        "id": "coin-3",
-        "name": "coin 3: CoinDrop8.wav",
-        "kind": "shot",
-        "voice": "coin",
-        "source": {
-          "soundId": 184744,
-          "title": "CoinDrop8.wav",
-          "author": "NickMorris",
-          "page": "https://freesound.org/people/NickMorris/sounds/184744/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/184/184744_2220752-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 0.72,
-        "gain": 1,
-        "seconds": 0.72
-      },
-      {
-        "id": "door-1",
-        "name": "door 1: A wooden door being opened and closed",
-        "kind": "shot",
-        "voice": "door",
-        "source": {
-          "soundId": 725396,
-          "title": "A wooden door being opened and closed",
-          "author": "serøutōnin--deprivəd",
-          "page": "https://freesound.org/people/serøutōnin--deprivəd/sounds/725396/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/725/725396_7157894-hq.mp3"
-        },
-        "fromS": 4.15,
-        "toS": 4.99,
-        "gain": 1,
-        "seconds": 0.84
-      },
-      {
-        "id": "door-2",
-        "name": "door 2: Open then close squeaky door.wav",
-        "kind": "shot",
-        "voice": "door",
-        "source": {
-          "soundId": 216874,
-          "title": "Open then close squeaky door.wav",
-          "author": "CastIronCarousel",
-          "page": "https://freesound.org/people/CastIronCarousel/sounds/216874/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/216/216874_4049088-hq.mp3"
-        },
-        "fromS": 3.62,
-        "toS": 5.88,
-        "gain": 1,
-        "seconds": 2.26
-      },
-      {
-        "id": "door-3",
-        "name": "door 3: Door Open Close Heavy Wooden Medium Creak Seal Theatre",
-        "kind": "shot",
-        "voice": "door",
-        "source": {
-          "soundId": 402464,
-          "title": "Door Open Close Heavy Wooden Medium Creak Seal Theatre",
-          "author": "LampEight",
-          "page": "https://freesound.org/people/LampEight/sounds/402464/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/402/402464_706234-hq.mp3"
-        },
-        "fromS": 4.4,
-        "toS": 5.23,
-        "gain": 1,
-        "seconds": 0.83
-      },
-      {
-        "id": "treefall-1",
-        "name": "treefall 1: Big Tree Fall in Forest",
-        "kind": "shot",
-        "voice": "treefall",
-        "source": {
-          "soundId": 494071,
-          "title": "Big Tree Fall in Forest",
-          "author": "Kinoton",
-          "page": "https://freesound.org/people/Kinoton/sounds/494071/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/494/494071_2247456-hq.mp3"
-        },
-        "fromS": 0.27,
-        "toS": 5.85,
-        "gain": 1,
-        "seconds": 5.58
-      },
-      {
-        "id": "treefall-2",
-        "name": "treefall 2: A Tree Falling Down.wav",
-        "kind": "shot",
-        "voice": "treefall",
-        "source": {
-          "soundId": 139952,
-          "title": "A Tree Falling Down.wav",
-          "author": "ecfike",
-          "page": "https://freesound.org/people/ecfike/sounds/139952/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/139/139952_2337290-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 3.52,
-        "gain": 1,
-        "seconds": 3.52
-      },
-      {
-        "id": "step-grass-1",
-        "name": "step-grass 1: Hiking Boot Footsteps on Grass",
-        "kind": "shot",
-        "voice": "step-grass",
-        "source": {
-          "soundId": 521587,
-          "title": "Hiking Boot Footsteps on Grass",
-          "author": "Fission9",
-          "page": "https://freesound.org/people/Fission9/sounds/521587/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/521/521587_9395330-hq.mp3"
-        },
-        "fromS": 3.03,
-        "toS": 3.22,
-        "gain": 1,
-        "seconds": 0.19
-      },
-      {
-        "id": "step-grass-2",
-        "name": "step-grass 2: Hiking Boot Footsteps on Grass",
-        "kind": "shot",
-        "voice": "step-grass",
-        "source": {
-          "soundId": 521587,
-          "title": "Hiking Boot Footsteps on Grass",
-          "author": "Fission9",
-          "page": "https://freesound.org/people/Fission9/sounds/521587/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/521/521587_9395330-hq.mp3"
-        },
-        "fromS": 2.25,
-        "toS": 2.46,
-        "gain": 1,
-        "seconds": 0.21
-      },
-      {
-        "id": "step-grass-3",
-        "name": "step-grass 3: Hiking Boot Footsteps on Grass",
-        "kind": "shot",
-        "voice": "step-grass",
-        "source": {
-          "soundId": 521587,
-          "title": "Hiking Boot Footsteps on Grass",
-          "author": "Fission9",
-          "page": "https://freesound.org/people/Fission9/sounds/521587/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/521/521587_9395330-hq.mp3"
-        },
-        "fromS": 3.77,
-        "toS": 3.93,
-        "gain": 1,
-        "seconds": 0.16
-      },
-      {
         "id": "step-leaves-1",
         "name": "step-leaves 1: Forest_footsteps_6x",
         "kind": "shot",
@@ -38324,114 +38126,6 @@ window.GAME_DATA = {
         "seconds": 0.42
       },
       {
-        "id": "step-sand-1",
-        "name": "step-sand 1: sand_footsteps",
-        "kind": "shot",
-        "voice": "step-sand",
-        "source": {
-          "soundId": 725875,
-          "title": "sand_footsteps",
-          "author": "RNAn_SoundDesign",
-          "page": "https://freesound.org/people/RNAn_SoundDesign/sounds/725875/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/725/725875_10261562-hq.mp3"
-        },
-        "fromS": 0.18,
-        "toS": 0.78,
-        "gain": 1,
-        "seconds": 0.6
-      },
-      {
-        "id": "step-sand-2",
-        "name": "step-sand 2: sandwalking_step1.wav",
-        "kind": "shot",
-        "voice": "step-sand",
-        "source": {
-          "soundId": 464699,
-          "title": "sandwalking_step1.wav",
-          "author": "BranndyBottle",
-          "page": "https://freesound.org/people/BranndyBottle/sounds/464699/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/464/464699_7358035-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 0.51,
-        "gain": 1,
-        "seconds": 0.51
-      },
-      {
-        "id": "step-sand-3",
-        "name": "step-sand 3: sand_footsteps",
-        "kind": "shot",
-        "voice": "step-sand",
-        "source": {
-          "soundId": 725875,
-          "title": "sand_footsteps",
-          "author": "RNAn_SoundDesign",
-          "page": "https://freesound.org/people/RNAn_SoundDesign/sounds/725875/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/725/725875_10261562-hq.mp3"
-        },
-        "fromS": 7.39,
-        "toS": 7.84,
-        "gain": 1,
-        "seconds": 0.45
-      },
-      {
-        "id": "step-snow-1",
-        "name": "step-snow 1: Footstep in the snow_01 [RAW]",
-        "kind": "shot",
-        "voice": "step-snow",
-        "source": {
-          "soundId": 384423,
-          "title": "Footstep in the snow_01 [RAW]",
-          "author": "cabled_mess",
-          "page": "https://freesound.org/people/cabled_mess/sounds/384423/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/384/384423_5450487-hq.mp3"
-        },
-        "fromS": 0.06,
-        "toS": 0.66,
-        "gain": 1,
-        "seconds": 0.6
-      },
-      {
-        "id": "step-snow-2",
-        "name": "step-snow 2: Footsteps in snow.wav",
-        "kind": "shot",
-        "voice": "step-snow",
-        "source": {
-          "soundId": 382275,
-          "title": "Footsteps in snow.wav",
-          "author": "XiiiSamples",
-          "page": "https://freesound.org/people/XiiiSamples/sounds/382275/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/382/382275_7109435-hq.mp3"
-        },
-        "fromS": 7.29,
-        "toS": 7.89,
-        "gain": 1,
-        "seconds": 0.6
-      },
-      {
-        "id": "step-snow-3",
-        "name": "step-snow 3: Walk Snow",
-        "kind": "shot",
-        "voice": "step-snow",
-        "source": {
-          "soundId": 231852,
-          "title": "Walk Snow",
-          "author": "alegemaate",
-          "page": "https://freesound.org/people/alegemaate/sounds/231852/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/231/231852_2531187-hq.mp3"
-        },
-        "fromS": 5.29,
-        "toS": 5.69,
-        "gain": 1,
-        "seconds": 0.4
-      },
-      {
         "id": "step-mud-1",
         "name": "step-mud 1: Squishy Foot Steps.wav",
         "kind": "shot",
@@ -38484,60 +38178,6 @@ window.GAME_DATA = {
         "toS": 0.28,
         "gain": 1,
         "seconds": 0.21
-      },
-      {
-        "id": "step-splash-1",
-        "name": "step-splash 1: Slosh A.wav",
-        "kind": "shot",
-        "voice": "step-splash",
-        "source": {
-          "soundId": 393494,
-          "title": "Slosh A.wav",
-          "author": "samuelcable",
-          "page": "https://freesound.org/people/samuelcable/sounds/393494/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/393/393494_6074985-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 0.41,
-        "gain": 1,
-        "seconds": 0.41
-      },
-      {
-        "id": "step-splash-2",
-        "name": "step-splash 2: running through a puddle",
-        "kind": "shot",
-        "voice": "step-splash",
-        "source": {
-          "soundId": 249930,
-          "title": "running through a puddle",
-          "author": "launemax",
-          "page": "https://freesound.org/people/launemax/sounds/249930/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/249/249930_389377-hq.mp3"
-        },
-        "fromS": 1.98,
-        "toS": 2.78,
-        "gain": 1,
-        "seconds": 0.8
-      },
-      {
-        "id": "step-splash-3",
-        "name": "step-splash 3: running through a puddle",
-        "kind": "shot",
-        "voice": "step-splash",
-        "source": {
-          "soundId": 249930,
-          "title": "running through a puddle",
-          "author": "launemax",
-          "page": "https://freesound.org/people/launemax/sounds/249930/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/249/249930_389377-hq.mp3"
-        },
-        "fromS": 1.3,
-        "toS": 2.1,
-        "gain": 1,
-        "seconds": 0.8
       },
       {
         "id": "step-boards-1",
@@ -38918,42 +38558,6 @@ window.GAME_DATA = {
         "seconds": 1.73
       },
       {
-        "id": "lapping-1",
-        "name": "lapping 1: Small Boat Wake on River lapping under Wooden Boardwalk",
-        "kind": "bed",
-        "voice": "lapping",
-        "source": {
-          "soundId": 758858,
-          "title": "Small Boat Wake on River lapping under Wooden Boardwalk",
-          "author": "Alex_hears_things",
-          "page": "https://freesound.org/people/Alex_hears_things/sounds/758858/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/758/758858_2309965-hq.mp3"
-        },
-        "fromS": 70,
-        "toS": 78,
-        "gain": 1,
-        "seconds": 8
-      },
-      {
-        "id": "lapping-2",
-        "name": "lapping 2: Venise_small_Boat_Lapping_water",
-        "kind": "bed",
-        "voice": "lapping",
-        "source": {
-          "soundId": 843246,
-          "title": "Venise_small_Boat_Lapping_water",
-          "author": "nicotep",
-          "page": "https://freesound.org/people/nicotep/sounds/843246/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/843/843246_7529214-hq.mp3"
-        },
-        "fromS": 140,
-        "toS": 148,
-        "gain": 1,
-        "seconds": 8
-      },
-      {
         "id": "gull-1",
         "name": "gull 1: R01-71-Close up Seagull.wav",
         "kind": "shot",
@@ -39094,42 +38698,6 @@ window.GAME_DATA = {
         },
         "fromS": 9,
         "toS": 17,
-        "gain": 1,
-        "seconds": 8
-      },
-      {
-        "id": "frogs-1",
-        "name": "frogs 1: Frogs Croaking.wav",
-        "kind": "bed",
-        "voice": "frogs",
-        "source": {
-          "soundId": 467958,
-          "title": "Frogs Croaking.wav",
-          "author": "JPBILLINGSLEYJR",
-          "page": "https://freesound.org/people/JPBILLINGSLEYJR/sounds/467958/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/467/467958_9786444-hq.mp3"
-        },
-        "fromS": 68,
-        "toS": 76,
-        "gain": 1,
-        "seconds": 8
-      },
-      {
-        "id": "frogs-2",
-        "name": "frogs 2: Excessive frog croaking",
-        "kind": "bed",
-        "voice": "frogs",
-        "source": {
-          "soundId": 552694,
-          "title": "Excessive frog croaking",
-          "author": "nickcase",
-          "page": "https://freesound.org/people/nickcase/sounds/552694/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/552/552694_6613710-hq.mp3"
-        },
-        "fromS": 1,
-        "toS": 9,
         "gain": 1,
         "seconds": 8
       },
@@ -39350,60 +38918,6 @@ window.GAME_DATA = {
         "seconds": 3
       },
       {
-        "id": "axe-1",
-        "name": "axe 1: Small_wooden_piece_chop-021.wav",
-        "kind": "shot",
-        "voice": "axe",
-        "source": {
-          "soundId": 521452,
-          "title": "Small_wooden_piece_chop-021.wav",
-          "author": "Matislav",
-          "page": "https://freesound.org/people/Matislav/sounds/521452/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/521/521452_5715251-hq.mp3"
-        },
-        "fromS": 0.02,
-        "toS": 0.91,
-        "gain": 1,
-        "seconds": 0.89
-      },
-      {
-        "id": "axe-2",
-        "name": "axe 2: Wood Chop 8.wav",
-        "kind": "shot",
-        "voice": "axe",
-        "source": {
-          "soundId": 537435,
-          "title": "Wood Chop 8.wav",
-          "author": "wavecal22",
-          "page": "https://freesound.org/people/wavecal22/sounds/537435/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/537/537435_1068206-hq.mp3"
-        },
-        "fromS": 0.26,
-        "toS": 1.22,
-        "gain": 1,
-        "seconds": 0.96
-      },
-      {
-        "id": "axe-3",
-        "name": "axe 3: axe chop into old upside down wood rowboat hollow nice blade",
-        "kind": "shot",
-        "voice": "axe",
-        "source": {
-          "soundId": 452553,
-          "title": "axe chop into old upside down wood rowboat hollow nice blade pull out detail.wav",
-          "author": "kyles",
-          "page": "https://freesound.org/people/kyles/sounds/452553/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/452/452553_612689-hq.mp3"
-        },
-        "fromS": 5.07,
-        "toS": 5.57,
-        "gain": 1,
-        "seconds": 0.5
-      },
-      {
         "id": "shovel-1",
         "name": "shovel 1: Shovel_dirt.wav",
         "kind": "shot",
@@ -39582,60 +39096,6 @@ window.GAME_DATA = {
         "seconds": 15.1
       },
       {
-        "id": "coins-1",
-        "name": "coins 1: coins - in paper bowl 05.wav",
-        "kind": "shot",
-        "voice": "coins",
-        "source": {
-          "soundId": 336585,
-          "title": "coins - in paper bowl 05.wav",
-          "author": "Anthousai",
-          "page": "https://freesound.org/people/Anthousai/sounds/336585/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/336/336585_5923045-hq.mp3"
-        },
-        "fromS": 0.06,
-        "toS": 1.56,
-        "gain": 1,
-        "seconds": 1.5
-      },
-      {
-        "id": "coins-2",
-        "name": "coins 2: CoinsSlide_04.wav",
-        "kind": "shot",
-        "voice": "coins",
-        "source": {
-          "soundId": 336480,
-          "title": "CoinsSlide_04.wav",
-          "author": "Faulkin",
-          "page": "https://freesound.org/people/Faulkin/sounds/336480/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/336/336480_5866833-hq.mp3"
-        },
-        "fromS": 0.16,
-        "toS": 0.93,
-        "gain": 1,
-        "seconds": 0.77
-      },
-      {
-        "id": "coins-3",
-        "name": "coins 3: Coins in the machine.wav",
-        "kind": "shot",
-        "voice": "coins",
-        "source": {
-          "soundId": 232557,
-          "title": "Coins in the machine.wav",
-          "author": "ArnyDnD",
-          "page": "https://freesound.org/people/ArnyDnD/sounds/232557/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/232/232557_4200720-hq.mp3"
-        },
-        "fromS": 0.34,
-        "toS": 1.16,
-        "gain": 1,
-        "seconds": 0.82
-      },
-      {
         "id": "rustle-1",
         "name": "rustle 1: Rustling Grass",
         "kind": "shot",
@@ -39726,42 +39186,6 @@ window.GAME_DATA = {
         "seconds": 2.83
       },
       {
-        "id": "yowl-1",
-        "name": "yowl 1: meow9.wav",
-        "kind": "shot",
-        "voice": "yowl",
-        "source": {
-          "soundId": 66518,
-          "title": "meow9.wav",
-          "author": "freemaster2",
-          "page": "https://freesound.org/people/freemaster2/sounds/66518/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/66/66518_334103-hq.mp3"
-        },
-        "fromS": 0.02,
-        "toS": 1.06,
-        "gain": 1,
-        "seconds": 1.04
-      },
-      {
-        "id": "yowl-2",
-        "name": "yowl 2: cat meow",
-        "kind": "shot",
-        "voice": "yowl",
-        "source": {
-          "soundId": 110011,
-          "title": "cat meow",
-          "author": "tuberatanka",
-          "page": "https://freesound.org/people/tuberatanka/sounds/110011/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/110/110011_1537422-hq.mp3"
-        },
-        "fromS": 0.18,
-        "toS": 1.26,
-        "gain": 1,
-        "seconds": 1.08
-      },
-      {
         "id": "whistle-1",
         "name": "whistle 1: Hoary marmot whistles",
         "kind": "shot",
@@ -39778,24 +39202,6 @@ window.GAME_DATA = {
         "toS": 0.91,
         "gain": 1,
         "seconds": 0.91
-      },
-      {
-        "id": "clatter-1",
-        "name": "clatter 1: Storks bill-clapping",
-        "kind": "shot",
-        "voice": "clatter",
-        "source": {
-          "soundId": 705861,
-          "title": "Storks bill-clapping",
-          "author": "Breviceps",
-          "page": "https://freesound.org/people/Breviceps/sounds/705861/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/705/705861_9159316-hq.mp3"
-        },
-        "fromS": 0.03,
-        "toS": 4.03,
-        "gain": 1,
-        "seconds": 4
       },
       {
         "id": "scurry-1",
@@ -40050,42 +39456,6 @@ window.GAME_DATA = {
         "seconds": 4.64
       },
       {
-        "id": "bowshot-1",
-        "name": "bowshot 1: Crossbow Firing and Hitting Target",
-        "kind": "shot",
-        "voice": "bowshot",
-        "source": {
-          "soundId": 384919,
-          "title": "Crossbow Firing and Hitting Target",
-          "author": "Ali_6868",
-          "page": "https://freesound.org/people/Ali_6868/sounds/384919/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/384/384919_984733-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 0.38,
-        "gain": 1,
-        "seconds": 0.38
-      },
-      {
-        "id": "bowshot-2",
-        "name": "bowshot 2: volley of arrows01.wav",
-        "kind": "shot",
-        "voice": "bowshot",
-        "source": {
-          "soundId": 474121,
-          "title": "volley of arrows01.wav",
-          "author": "mcaseydesign",
-          "page": "https://freesound.org/people/mcaseydesign/sounds/474121/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/474/474121_9264063-hq.mp3"
-        },
-        "fromS": 0.68,
-        "toS": 2.18,
-        "gain": 1,
-        "seconds": 1.5
-      },
-      {
         "id": "rope-1",
         "name": "rope 1: Rope - Quick snatch",
         "kind": "shot",
@@ -40120,60 +39490,6 @@ window.GAME_DATA = {
         "toS": 1.51,
         "gain": 1,
         "seconds": 1.5
-      },
-      {
-        "id": "step-dry-1",
-        "name": "step-dry 1: Dry Grass Steps",
-        "kind": "shot",
-        "voice": "step-dry",
-        "source": {
-          "soundId": 442826,
-          "title": "Dry Grass Steps",
-          "author": "qubodup",
-          "page": "https://freesound.org/people/qubodup/sounds/442826/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/442/442826_71257-hq.mp3"
-        },
-        "fromS": 0.1,
-        "toS": 0.7,
-        "gain": 1,
-        "seconds": 0.6
-      },
-      {
-        "id": "step-dry-2",
-        "name": "step-dry 2: Dry Grass Steps",
-        "kind": "shot",
-        "voice": "step-dry",
-        "source": {
-          "soundId": 442826,
-          "title": "Dry Grass Steps",
-          "author": "qubodup",
-          "page": "https://freesound.org/people/qubodup/sounds/442826/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/442/442826_71257-hq.mp3"
-        },
-        "fromS": 1.19,
-        "toS": 1.65,
-        "gain": 1,
-        "seconds": 0.46
-      },
-      {
-        "id": "step-dry-3",
-        "name": "step-dry 3: Right Grass/Grassy Footstep 4",
-        "kind": "shot",
-        "voice": "step-dry",
-        "source": {
-          "soundId": 384869,
-          "title": "Right Grass/Grassy Footstep 4",
-          "author": "Ali_6868",
-          "page": "https://freesound.org/people/Ali_6868/sounds/384869/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/384/384869_984733-hq.mp3"
-        },
-        "fromS": 0,
-        "toS": 0.6,
-        "gain": 1,
-        "seconds": 0.6
       },
       {
         "id": "moo-1",
@@ -40284,60 +39600,6 @@ window.GAME_DATA = {
         "seconds": 0.79
       },
       {
-        "id": "growl-1",
-        "name": "growl 1: Animal Dog Bark And Growl 01.wav",
-        "kind": "shot",
-        "voice": "growl",
-        "source": {
-          "soundId": 625501,
-          "title": "Animal Dog Bark And Growl 01.wav",
-          "author": "abhisheky948",
-          "page": "https://freesound.org/people/abhisheky948/sounds/625501/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/625/625501_13366994-hq.mp3"
-        },
-        "fromS": 0.05,
-        "toS": 1.1,
-        "gain": 1,
-        "seconds": 1.05
-      },
-      {
-        "id": "growl-2",
-        "name": "growl 2: growl 9.wav",
-        "kind": "shot",
-        "voice": "growl",
-        "source": {
-          "soundId": 389653,
-          "title": "growl 9.wav",
-          "author": "_stubb",
-          "page": "https://freesound.org/people/_stubb/sounds/389653/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/389/389653_6068748-hq.mp3"
-        },
-        "fromS": 0.12,
-        "toS": 0.96,
-        "gain": 1,
-        "seconds": 0.84
-      },
-      {
-        "id": "growl-3",
-        "name": "growl 3: Growl.ogg",
-        "kind": "shot",
-        "voice": "growl",
-        "source": {
-          "soundId": 536761,
-          "title": "Growl.ogg",
-          "author": "egomassive",
-          "page": "https://freesound.org/people/egomassive/sounds/536761/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/536/536761_1415754-hq.mp3"
-        },
-        "fromS": 0.42,
-        "toS": 2.92,
-        "gain": 1,
-        "seconds": 2.5
-      },
-      {
         "id": "chitter-1",
         "name": "chitter 1: squirrelly",
         "kind": "shot",
@@ -40392,60 +39654,6 @@ window.GAME_DATA = {
         "seconds": 2.38
       },
       {
-        "id": "quack-1",
-        "name": "quack 1: desperate duck quack",
-        "kind": "shot",
-        "voice": "quack",
-        "source": {
-          "soundId": 749445,
-          "title": "desperate duck quack",
-          "author": "dumnezilla",
-          "page": "https://freesound.org/people/dumnezilla/sounds/749445/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/749/749445_16215340-hq.mp3"
-        },
-        "fromS": 0.55,
-        "toS": 2.55,
-        "gain": 1,
-        "seconds": 2
-      },
-      {
-        "id": "quack-2",
-        "name": "quack 2: Duck quacking.mp3",
-        "kind": "shot",
-        "voice": "quack",
-        "source": {
-          "soundId": 558858,
-          "title": "Duck quacking.mp3",
-          "author": "DigPro120",
-          "page": "https://freesound.org/people/DigPro120/sounds/558858/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/558/558858_7414526-hq.mp3"
-        },
-        "fromS": 0.21,
-        "toS": 1.16,
-        "gain": 1,
-        "seconds": 0.95
-      },
-      {
-        "id": "quack-3",
-        "name": "quack 3: Ducks Quacking To Each Other",
-        "kind": "shot",
-        "voice": "quack",
-        "source": {
-          "soundId": 719115,
-          "title": "Ducks Quacking To Each Other",
-          "author": "OwennewO",
-          "page": "https://freesound.org/people/OwennewO/sounds/719115/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/719/719115_11244040-hq.mp3"
-        },
-        "fromS": 0.02,
-        "toS": 1.02,
-        "gain": 1,
-        "seconds": 1
-      },
-      {
         "id": "crickets-1",
         "name": "crickets 1: Crickets At Night - Raw sound",
         "kind": "bed",
@@ -40480,42 +39688,6 @@ window.GAME_DATA = {
         "toS": 10,
         "gain": 1,
         "seconds": 8
-      },
-      {
-        "id": "handbell-1",
-        "name": "handbell 1: Hand Bell.wav",
-        "kind": "shot",
-        "voice": "handbell",
-        "source": {
-          "soundId": 200318,
-          "title": "Hand Bell.wav",
-          "author": "WebbFilmsUK",
-          "page": "https://freesound.org/people/WebbFilmsUK/sounds/200318/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/200/200318_2641534-hq.mp3"
-        },
-        "fromS": 0.1,
-        "toS": 3.1,
-        "gain": 1,
-        "seconds": 3
-      },
-      {
-        "id": "handbell-2",
-        "name": "handbell 2: Small Bell Ringing.wav",
-        "kind": "shot",
-        "voice": "handbell",
-        "source": {
-          "soundId": 503134,
-          "title": "Small Bell Ringing.wav",
-          "author": "se2001",
-          "page": "https://freesound.org/people/se2001/sounds/503134/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/503/503134_8472935-hq.mp3"
-        },
-        "fromS": 3.9,
-        "toS": 6.9,
-        "gain": 1,
-        "seconds": 3
       },
       {
         "id": "anvil-1",
@@ -40724,60 +39896,6 @@ window.GAME_DATA = {
         "seconds": 1.38
       },
       {
-        "id": "howl-1",
-        "name": "howl 1: Howling wolves",
-        "kind": "shot",
-        "voice": "howl",
-        "source": {
-          "soundId": 378334,
-          "title": "Howling wolves",
-          "author": "Kingcornz",
-          "page": "https://freesound.org/people/Kingcornz/sounds/378334/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/378/378334_4804147-hq.mp3"
-        },
-        "fromS": 0.34,
-        "toS": 6.34,
-        "gain": 1,
-        "seconds": 6
-      },
-      {
-        "id": "howl-2",
-        "name": "howl 2: Wolf howl",
-        "kind": "shot",
-        "voice": "howl",
-        "source": {
-          "soundId": 398430,
-          "title": "Wolf howl",
-          "author": "NaturesTemper",
-          "page": "https://freesound.org/people/NaturesTemper/sounds/398430/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/398/398430_3862281-hq.mp3"
-        },
-        "fromS": 0.93,
-        "toS": 6.93,
-        "gain": 1,
-        "seconds": 6
-      },
-      {
-        "id": "howl-3",
-        "name": "howl 3: Howl of the night",
-        "kind": "shot",
-        "voice": "howl",
-        "source": {
-          "soundId": 203342,
-          "title": "Howl of the night",
-          "author": "kiwisarecool",
-          "page": "https://freesound.org/people/kiwisarecool/sounds/203342/",
-          "licence": "CC0",
-          "preview": "https://cdn.freesound.org/previews/203/203342_3798145-hq.mp3"
-        },
-        "fromS": 0.39,
-        "toS": 4.21,
-        "gain": 1,
-        "seconds": 3.82
-      },
-      {
         "id": "rigging-1",
         "name": "rigging 1: ship_creak.mp3",
         "kind": "bed",
@@ -40848,6 +39966,1172 @@ window.GAME_DATA = {
         "toS": 4.22,
         "gain": 1,
         "seconds": 4
+      },
+      {
+        "id": "coin-1",
+        "name": "coin 1: coin falling on floor.wav",
+        "kind": "shot",
+        "voice": "coin",
+        "source": {
+          "soundId": 265011,
+          "title": "coin falling on floor.wav",
+          "author": "sethlind",
+          "page": "https://freesound.org/people/sethlind/sounds/265011/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/265/265011_4101863-hq.mp3"
+        },
+        "fromS": 0.41,
+        "toS": 1.06,
+        "gain": 1,
+        "seconds": 0.65
+      },
+      {
+        "id": "coin-2",
+        "name": "coin 2: coin drop on concrete",
+        "kind": "shot",
+        "voice": "coin",
+        "source": {
+          "soundId": 324760,
+          "title": "coin drop on concrete",
+          "author": "PetervH",
+          "page": "https://freesound.org/people/PetervH/sounds/324760/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/324/324760_5497409-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 1,
+        "gain": 1,
+        "seconds": 1
+      },
+      {
+        "id": "coin-3",
+        "name": "coin 3: Single Gold Coin Drop on Others.wav",
+        "kind": "shot",
+        "voice": "coin",
+        "source": {
+          "soundId": 575577,
+          "title": "Single Gold Coin Drop on Others.wav",
+          "author": "The_Frisbee_of_Peace",
+          "page": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/575577/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/575/575577_6614920-hq.mp3"
+        },
+        "fromS": 0.45,
+        "toS": 0.66,
+        "gain": 1,
+        "seconds": 0.21
+      },
+      {
+        "id": "door-1",
+        "name": "door 1: A wooden door being opened and closed",
+        "kind": "shot",
+        "voice": "door",
+        "source": {
+          "soundId": 725396,
+          "title": "A wooden door being opened and closed",
+          "author": "serøutōnin--deprivəd",
+          "page": "https://freesound.org/people/serøutōnin--deprivəd/sounds/725396/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/725/725396_7157894-hq.mp3"
+        },
+        "fromS": 4.15,
+        "toS": 4.99,
+        "gain": 1,
+        "seconds": 0.84
+      },
+      {
+        "id": "door-2",
+        "name": "door 2: Open then close squeaky door.wav",
+        "kind": "shot",
+        "voice": "door",
+        "source": {
+          "soundId": 216874,
+          "title": "Open then close squeaky door.wav",
+          "author": "CastIronCarousel",
+          "page": "https://freesound.org/people/CastIronCarousel/sounds/216874/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/216/216874_4049088-hq.mp3"
+        },
+        "fromS": 3.62,
+        "toS": 5.88,
+        "gain": 1,
+        "seconds": 2.26
+      },
+      {
+        "id": "door-3",
+        "name": "door 3: Gate door drawbridge wooden creaky opens closes hinge.wav",
+        "kind": "shot",
+        "voice": "door",
+        "source": {
+          "soundId": 456763,
+          "title": "Gate door drawbridge wooden creaky opens closes hinge.wav",
+          "author": "WavJunction.com",
+          "page": "https://freesound.org/people/WavJunction.com/sounds/456763/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/456/456763_9514571-hq.mp3"
+        },
+        "fromS": 2.76,
+        "toS": 5.07,
+        "gain": 1,
+        "seconds": 2.31
+      },
+      {
+        "id": "step-grass-1",
+        "name": "step-grass 1: Hiking Boot Footsteps on Grass",
+        "kind": "shot",
+        "voice": "step-grass",
+        "source": {
+          "soundId": 521587,
+          "title": "Hiking Boot Footsteps on Grass",
+          "author": "Fission9",
+          "page": "https://freesound.org/people/Fission9/sounds/521587/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/521/521587_9395330-hq.mp3"
+        },
+        "fromS": 3.03,
+        "toS": 3.22,
+        "gain": 1,
+        "seconds": 0.19
+      },
+      {
+        "id": "step-grass-2",
+        "name": "step grass 2: walk grass night 1",
+        "kind": "shot",
+        "voice": "step-grass",
+        "source": {
+          "soundId": 740145,
+          "title": "walk grass night 1",
+          "author": "FOSSarts",
+          "page": "https://freesound.org/people/FOSSarts/sounds/740145/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/740/740145_14631530-hq.mp3"
+        },
+        "fromS": 1.96,
+        "toS": 2.24,
+        "gain": 1,
+        "seconds": 0.28
+      },
+      {
+        "id": "step-grass-3",
+        "name": "step grass 3: walk grass night 1",
+        "kind": "shot",
+        "voice": "step-grass",
+        "source": {
+          "soundId": 740145,
+          "title": "walk grass night 1",
+          "author": "FOSSarts",
+          "page": "https://freesound.org/people/FOSSarts/sounds/740145/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/740/740145_14631530-hq.mp3"
+        },
+        "fromS": 0.51,
+        "toS": 1.09,
+        "gain": 1,
+        "seconds": 0.58
+      },
+      {
+        "id": "step-sand-1",
+        "name": "step-sand 1: sand_footsteps",
+        "kind": "shot",
+        "voice": "step-sand",
+        "source": {
+          "soundId": 725875,
+          "title": "sand_footsteps",
+          "author": "RNAn_SoundDesign",
+          "page": "https://freesound.org/people/RNAn_SoundDesign/sounds/725875/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/725/725875_10261562-hq.mp3"
+        },
+        "fromS": 0.18,
+        "toS": 0.78,
+        "gain": 1,
+        "seconds": 0.6
+      },
+      {
+        "id": "step-sand-2",
+        "name": "step sand 2: sand_footsteps",
+        "kind": "shot",
+        "voice": "step-sand",
+        "source": {
+          "soundId": 725875,
+          "title": "sand_footsteps",
+          "author": "RNAn_SoundDesign",
+          "page": "https://freesound.org/people/RNAn_SoundDesign/sounds/725875/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/725/725875_10261562-hq.mp3"
+        },
+        "fromS": 6.78,
+        "toS": 7.38,
+        "gain": 1,
+        "seconds": 0.6
+      },
+      {
+        "id": "step-sand-3",
+        "name": "step-sand 3: sand_footsteps",
+        "kind": "shot",
+        "voice": "step-sand",
+        "source": {
+          "soundId": 725875,
+          "title": "sand_footsteps",
+          "author": "RNAn_SoundDesign",
+          "page": "https://freesound.org/people/RNAn_SoundDesign/sounds/725875/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/725/725875_10261562-hq.mp3"
+        },
+        "fromS": 7.39,
+        "toS": 7.84,
+        "gain": 1,
+        "seconds": 0.45
+      },
+      {
+        "id": "step-snow-1",
+        "name": "step-snow 1: Footstep in the snow_01 [RAW]",
+        "kind": "shot",
+        "voice": "step-snow",
+        "source": {
+          "soundId": 384423,
+          "title": "Footstep in the snow_01 [RAW]",
+          "author": "cabled_mess",
+          "page": "https://freesound.org/people/cabled_mess/sounds/384423/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/384/384423_5450487-hq.mp3"
+        },
+        "fromS": 0.06,
+        "toS": 0.66,
+        "gain": 1,
+        "seconds": 0.6
+      },
+      {
+        "id": "step-snow-2",
+        "name": "step snow 2: SnowWalkLight.wav",
+        "kind": "shot",
+        "voice": "step-snow",
+        "source": {
+          "soundId": 456149,
+          "title": "SnowWalkLight.wav",
+          "author": "Splashdust",
+          "page": "https://freesound.org/people/Splashdust/sounds/456149/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/456/456149_754949-hq.mp3"
+        },
+        "fromS": 7.39,
+        "toS": 7.99,
+        "gain": 1,
+        "seconds": 0.6
+      },
+      {
+        "id": "step-snow-3",
+        "name": "step-snow 3: Walk Snow",
+        "kind": "shot",
+        "voice": "step-snow",
+        "source": {
+          "soundId": 231852,
+          "title": "Walk Snow",
+          "author": "alegemaate",
+          "page": "https://freesound.org/people/alegemaate/sounds/231852/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/231/231852_2531187-hq.mp3"
+        },
+        "fromS": 5.29,
+        "toS": 5.69,
+        "gain": 1,
+        "seconds": 0.4
+      },
+      {
+        "id": "step-splash-1",
+        "name": "step-splash 1: Slosh A.wav",
+        "kind": "shot",
+        "voice": "step-splash",
+        "source": {
+          "soundId": 393494,
+          "title": "Slosh A.wav",
+          "author": "samuelcable",
+          "page": "https://freesound.org/people/samuelcable/sounds/393494/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/393/393494_6074985-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 0.41,
+        "gain": 1,
+        "seconds": 0.41
+      },
+      {
+        "id": "step-splash-2",
+        "name": "step splash 2: step_water",
+        "kind": "shot",
+        "voice": "step-splash",
+        "source": {
+          "soundId": 849638,
+          "title": "step_water",
+          "author": "coffeemakessounds",
+          "page": "https://freesound.org/people/coffeemakessounds/sounds/849638/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/849/849638_18040462-hq.mp3"
+        },
+        "fromS": 0.09,
+        "toS": 0.35,
+        "gain": 1,
+        "seconds": 0.26
+      },
+      {
+        "id": "step-splash-3",
+        "name": "step-splash 3: running through a puddle",
+        "kind": "shot",
+        "voice": "step-splash",
+        "source": {
+          "soundId": 249930,
+          "title": "running through a puddle",
+          "author": "launemax",
+          "page": "https://freesound.org/people/launemax/sounds/249930/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/249/249930_389377-hq.mp3"
+        },
+        "fromS": 1.3,
+        "toS": 2.1,
+        "gain": 1,
+        "seconds": 0.8
+      },
+      {
+        "id": "howl-1",
+        "name": "howl 1: THE CLASSIC WOLF TV HOWL.wav",
+        "kind": "shot",
+        "voice": "howl",
+        "source": {
+          "soundId": 640986,
+          "title": "THE CLASSIC WOLF TV HOWL.wav",
+          "author": "beautifuldaymonster1968",
+          "page": "https://freesound.org/people/beautifuldaymonster1968/sounds/640986/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/640/640986_340588-hq.mp3"
+        },
+        "fromS": 3.34,
+        "toS": 9.34,
+        "gain": 1,
+        "seconds": 6
+      },
+      {
+        "id": "howl-2",
+        "name": "howl 2: Wolf howl",
+        "kind": "shot",
+        "voice": "howl",
+        "source": {
+          "soundId": 398430,
+          "title": "Wolf howl",
+          "author": "NaturesTemper",
+          "page": "https://freesound.org/people/NaturesTemper/sounds/398430/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/398/398430_3862281-hq.mp3"
+        },
+        "fromS": 0.93,
+        "toS": 6.93,
+        "gain": 1,
+        "seconds": 6
+      },
+      {
+        "id": "howl-3",
+        "name": "howl 3: 2022-12-14-luca-pre-walk-zoom-h5-mic-012.wav",
+        "kind": "shot",
+        "voice": "howl",
+        "source": {
+          "soundId": 664639,
+          "title": "2022-12-14-luca-pre-walk-zoom-h5-mic-012.wav",
+          "author": "ilmari_freesound",
+          "page": "https://freesound.org/people/ilmari_freesound/sounds/664639/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/664/664639_12458758-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 2.99,
+        "gain": 1,
+        "seconds": 2.99
+      },
+      {
+        "id": "growl-1",
+        "name": "growl 1: large_animal_groan_growl.wav",
+        "kind": "shot",
+        "voice": "growl",
+        "source": {
+          "soundId": 571386,
+          "title": "large_animal_groan_growl.wav",
+          "author": "Vaporpup",
+          "page": "https://freesound.org/people/Vaporpup/sounds/571386/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/571/571386_11058236-hq.mp3"
+        },
+        "fromS": 0.2,
+        "toS": 2.7,
+        "gain": 1,
+        "seconds": 2.5
+      },
+      {
+        "id": "growl-2",
+        "name": "growl 2: growl 9.wav",
+        "kind": "shot",
+        "voice": "growl",
+        "source": {
+          "soundId": 389653,
+          "title": "growl 9.wav",
+          "author": "_stubb",
+          "page": "https://freesound.org/people/_stubb/sounds/389653/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/389/389653_6068748-hq.mp3"
+        },
+        "fromS": 0.12,
+        "toS": 0.96,
+        "gain": 1,
+        "seconds": 0.84
+      },
+      {
+        "id": "growl-3",
+        "name": "growl 3: Growl.ogg",
+        "kind": "shot",
+        "voice": "growl",
+        "source": {
+          "soundId": 536761,
+          "title": "Growl.ogg",
+          "author": "egomassive",
+          "page": "https://freesound.org/people/egomassive/sounds/536761/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/536/536761_1415754-hq.mp3"
+        },
+        "fromS": 0.42,
+        "toS": 2.92,
+        "gain": 1,
+        "seconds": 2.5
+      },
+      {
+        "id": "quack-1",
+        "name": "quack 1: Sound of a Duck",
+        "kind": "shot",
+        "voice": "quack",
+        "source": {
+          "soundId": 448208,
+          "title": "Sound of a Duck",
+          "author": "florianreichelt",
+          "page": "https://freesound.org/people/florianreichelt/sounds/448208/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/448/448208_6253486-hq.mp3"
+        },
+        "fromS": 1.58,
+        "toS": 3.1,
+        "gain": 1,
+        "seconds": 1.52
+      },
+      {
+        "id": "quack-2",
+        "name": "quack 2: Duck quacking.mp3",
+        "kind": "shot",
+        "voice": "quack",
+        "source": {
+          "soundId": 558858,
+          "title": "Duck quacking.mp3",
+          "author": "DigPro120",
+          "page": "https://freesound.org/people/DigPro120/sounds/558858/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/558/558858_7414526-hq.mp3"
+        },
+        "fromS": 0.21,
+        "toS": 1.16,
+        "gain": 1,
+        "seconds": 0.95
+      },
+      {
+        "id": "quack-3",
+        "name": "quack 3: Ducks Quacking To Each Other",
+        "kind": "shot",
+        "voice": "quack",
+        "source": {
+          "soundId": 719115,
+          "title": "Ducks Quacking To Each Other",
+          "author": "OwennewO",
+          "page": "https://freesound.org/people/OwennewO/sounds/719115/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/719/719115_11244040-hq.mp3"
+        },
+        "fromS": 0.02,
+        "toS": 1.02,
+        "gain": 1,
+        "seconds": 1
+      },
+      {
+        "id": "lapping-1",
+        "name": "lapping 1: Venise_Gondola_Lapping_water",
+        "kind": "bed",
+        "voice": "lapping",
+        "source": {
+          "soundId": 843242,
+          "title": "Venise_Gondola_Lapping_water",
+          "author": "nicotep",
+          "page": "https://freesound.org/people/nicotep/sounds/843242/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/843/843242_7529214-hq.mp3"
+        },
+        "fromS": 35,
+        "toS": 43,
+        "gain": 1,
+        "seconds": 8
+      },
+      {
+        "id": "lapping-2",
+        "name": "lapping 2: Venise_small_Boat_Lapping_water",
+        "kind": "bed",
+        "voice": "lapping",
+        "source": {
+          "soundId": 843246,
+          "title": "Venise_small_Boat_Lapping_water",
+          "author": "nicotep",
+          "page": "https://freesound.org/people/nicotep/sounds/843246/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/843/843246_7529214-hq.mp3"
+        },
+        "fromS": 140,
+        "toS": 148,
+        "gain": 1,
+        "seconds": 8
+      },
+      {
+        "id": "frogs-1",
+        "name": "frogs 1: frogs croaking - calling back and forth",
+        "kind": "bed",
+        "voice": "frogs",
+        "source": {
+          "soundId": 743685,
+          "title": "frogs croaking - calling back and forth",
+          "author": "mycompasstv",
+          "page": "https://freesound.org/people/mycompasstv/sounds/743685/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/743/743685_3902754-hq.mp3"
+        },
+        "fromS": 203,
+        "toS": 211,
+        "gain": 1,
+        "seconds": 8
+      },
+      {
+        "id": "frogs-2",
+        "name": "frogs 2: Excessive frog croaking",
+        "kind": "bed",
+        "voice": "frogs",
+        "source": {
+          "soundId": 552694,
+          "title": "Excessive frog croaking",
+          "author": "nickcase",
+          "page": "https://freesound.org/people/nickcase/sounds/552694/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/552/552694_6613710-hq.mp3"
+        },
+        "fromS": 1,
+        "toS": 9,
+        "gain": 1,
+        "seconds": 8
+      },
+      {
+        "id": "axe-1",
+        "name": "axe 1: Wood - Chopping 1 snappy",
+        "kind": "shot",
+        "voice": "axe",
+        "source": {
+          "soundId": 386224,
+          "title": "Wood - Chopping 1 snappy",
+          "author": "ldezem",
+          "page": "https://freesound.org/people/ldezem/sounds/386224/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/386/386224_1655965-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 1,
+        "gain": 1,
+        "seconds": 1
+      },
+      {
+        "id": "axe-2",
+        "name": "axe 2: Wood Chop 8.wav",
+        "kind": "shot",
+        "voice": "axe",
+        "source": {
+          "soundId": 537435,
+          "title": "Wood Chop 8.wav",
+          "author": "wavecal22",
+          "page": "https://freesound.org/people/wavecal22/sounds/537435/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/537/537435_1068206-hq.mp3"
+        },
+        "fromS": 0.26,
+        "toS": 1.22,
+        "gain": 1,
+        "seconds": 0.96
+      },
+      {
+        "id": "axe-3",
+        "name": "axe 3: axe chop into old upside down wood rowboat hollow nice blade",
+        "kind": "shot",
+        "voice": "axe",
+        "source": {
+          "soundId": 452553,
+          "title": "axe chop into old upside down wood rowboat hollow nice blade pull out detail.wav",
+          "author": "kyles",
+          "page": "https://freesound.org/people/kyles/sounds/452553/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/452/452553_612689-hq.mp3"
+        },
+        "fromS": 5.07,
+        "toS": 5.57,
+        "gain": 1,
+        "seconds": 0.5
+      },
+      {
+        "id": "handbell-1",
+        "name": "handbell 1: Lift Bell.wav",
+        "kind": "shot",
+        "voice": "handbell",
+        "source": {
+          "soundId": 118633,
+          "title": "Lift Bell.wav",
+          "author": "smowens",
+          "page": "https://freesound.org/people/smowens/sounds/118633/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/118/118633_1350789-hq.mp3"
+        },
+        "fromS": 0.01,
+        "toS": 1.54,
+        "gain": 1,
+        "seconds": 1.53
+      },
+      {
+        "id": "handbell-2",
+        "name": "handbell 2: handbell_g.flac",
+        "kind": "shot",
+        "voice": "handbell",
+        "source": {
+          "soundId": 448510,
+          "title": "handbell_g.flac",
+          "author": "Faranta",
+          "page": "https://freesound.org/people/Faranta/sounds/448510/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/448/448510_7667897-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 1.1,
+        "gain": 1,
+        "seconds": 1.1
+      },
+      {
+        "id": "handbell-3",
+        "name": "handbell 3: handbell.wav",
+        "kind": "shot",
+        "voice": "handbell",
+        "source": {
+          "soundId": 352242,
+          "title": "handbell.wav",
+          "author": "dikt",
+          "page": "https://freesound.org/people/dikt/sounds/352242/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/352/352242_6498196-hq.mp3"
+        },
+        "fromS": 0.05,
+        "toS": 3.05,
+        "gain": 1,
+        "seconds": 3
+      },
+      {
+        "id": "clatter-1",
+        "name": "clatter 1: CourtshipDrummingOfWoodpecker.wav",
+        "kind": "shot",
+        "voice": "clatter",
+        "source": {
+          "soundId": 620236,
+          "title": "CourtshipDrummingOfWoodpecker.wav",
+          "author": "JKata",
+          "page": "https://freesound.org/people/JKata/sounds/620236/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/620/620236_966329-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 3.38,
+        "gain": 1,
+        "seconds": 3.38
+      },
+      {
+        "id": "clatter-2",
+        "name": "clatter 2: Woodpecker drumming in a pine forest",
+        "kind": "shot",
+        "voice": "clatter",
+        "source": {
+          "soundId": 867542,
+          "title": "Woodpecker drumming in a pine forest",
+          "author": "zachrau",
+          "page": "https://freesound.org/people/zachrau/sounds/867542/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/867/867542_676927-hq.mp3"
+        },
+        "fromS": 1.48,
+        "toS": 2.65,
+        "gain": 1,
+        "seconds": 1.17
+      },
+      {
+        "id": "bowshot-1",
+        "name": "bowshot 1: Crossbow Firing and Hitting Target",
+        "kind": "shot",
+        "voice": "bowshot",
+        "source": {
+          "soundId": 384919,
+          "title": "Crossbow Firing and Hitting Target",
+          "author": "Ali_6868",
+          "page": "https://freesound.org/people/Ali_6868/sounds/384919/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/384/384919_984733-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 0.38,
+        "gain": 1,
+        "seconds": 0.38
+      },
+      {
+        "id": "bowshot-2",
+        "name": "bowshot 2: Dart/Arrow Trap.",
+        "kind": "shot",
+        "voice": "bowshot",
+        "source": {
+          "soundId": 866990,
+          "title": "Dart/Arrow Trap.",
+          "author": "jacobo1304",
+          "page": "https://freesound.org/people/jacobo1304/sounds/866990/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/866/866990_16369328-hq.mp3"
+        },
+        "fromS": 0.01,
+        "toS": 0.76,
+        "gain": 1,
+        "seconds": 0.75
+      },
+      {
+        "id": "bowshot-3",
+        "name": "bowshot 3: Burning arrow 05.wav",
+        "kind": "shot",
+        "voice": "bowshot",
+        "source": {
+          "soundId": 262478,
+          "title": "Burning arrow 05.wav",
+          "author": "Introspectral",
+          "page": "https://freesound.org/people/Introspectral/sounds/262478/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/262/262478_4910845-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 0.61,
+        "gain": 1,
+        "seconds": 0.61
+      },
+      {
+        "id": "treefall-1",
+        "name": "treefall 1: Big Tree Fall in Forest",
+        "kind": "shot",
+        "voice": "treefall",
+        "source": {
+          "soundId": 494071,
+          "title": "Big Tree Fall in Forest",
+          "author": "Kinoton",
+          "page": "https://freesound.org/people/Kinoton/sounds/494071/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/494/494071_2247456-hq.mp3"
+        },
+        "fromS": 0.27,
+        "toS": 5.85,
+        "gain": 1,
+        "seconds": 5.58
+      },
+      {
+        "id": "treefall-2",
+        "name": "treefall 2: tree cut down.wav",
+        "kind": "shot",
+        "voice": "treefall",
+        "source": {
+          "soundId": 670300,
+          "title": "tree cut down.wav",
+          "author": "bruno.auzet",
+          "page": "https://freesound.org/people/bruno.auzet/sounds/670300/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/670/670300_11519060-hq.mp3"
+        },
+        "fromS": 0.66,
+        "toS": 6.66,
+        "gain": 1,
+        "seconds": 6
+      },
+      {
+        "id": "treefall-3",
+        "name": "treefall 3: tree cut crack and fall in forest3 movement not thud.flac",
+        "kind": "shot",
+        "voice": "treefall",
+        "source": {
+          "soundId": 637912,
+          "title": "tree cut crack and fall in forest3 movement not thud.flac",
+          "author": "kyles",
+          "page": "https://freesound.org/people/kyles/sounds/637912/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/637/637912_612689-hq.mp3"
+        },
+        "fromS": 1.72,
+        "toS": 6.03,
+        "gain": 1,
+        "seconds": 4.31
+      },
+      {
+        "id": "coins-1",
+        "name": "coins 1: coins - in paper bowl 05.wav",
+        "kind": "shot",
+        "voice": "coins",
+        "source": {
+          "soundId": 336585,
+          "title": "coins - in paper bowl 05.wav",
+          "author": "Anthousai",
+          "page": "https://freesound.org/people/Anthousai/sounds/336585/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/336/336585_5923045-hq.mp3"
+        },
+        "fromS": 0.06,
+        "toS": 1.56,
+        "gain": 1,
+        "seconds": 1.5
+      },
+      {
+        "id": "coins-2",
+        "name": "coins 2: Natural Metal Coin Sound 5.wav",
+        "kind": "shot",
+        "voice": "coins",
+        "source": {
+          "soundId": 400116,
+          "title": "Natural Metal Coin Sound 5.wav",
+          "author": "The-Sacha-Rush",
+          "page": "https://freesound.org/people/The-Sacha-Rush/sounds/400116/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/400/400116_685248-hq.mp3"
+        },
+        "fromS": 0.01,
+        "toS": 1.19,
+        "gain": 1,
+        "seconds": 1.18
+      },
+      {
+        "id": "coins-3",
+        "name": "coins 3: Coin dropped on table 5",
+        "kind": "shot",
+        "voice": "coins",
+        "source": {
+          "soundId": 510735,
+          "title": "Coin dropped on table 5",
+          "author": "HoseNoseSounds",
+          "page": "https://freesound.org/people/HoseNoseSounds/sounds/510735/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/510/510735_11159163-hq.mp3"
+        },
+        "fromS": 0.27,
+        "toS": 2.1,
+        "gain": 1,
+        "seconds": 1.83
+      },
+      {
+        "id": "yowl-1",
+        "name": "yowl 1: Cat_Meow",
+        "kind": "shot",
+        "voice": "yowl",
+        "source": {
+          "soundId": 763906,
+          "title": "Cat_Meow",
+          "author": "Countrygirls13",
+          "page": "https://freesound.org/people/Countrygirls13/sounds/763906/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/763/763906_13111422-hq.mp3"
+        },
+        "fromS": 0.83,
+        "toS": 1.57,
+        "gain": 1,
+        "seconds": 0.74
+      },
+      {
+        "id": "yowl-2",
+        "name": "yowl 2: cat meow",
+        "kind": "shot",
+        "voice": "yowl",
+        "source": {
+          "soundId": 110011,
+          "title": "cat meow",
+          "author": "tuberatanka",
+          "page": "https://freesound.org/people/tuberatanka/sounds/110011/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/110/110011_1537422-hq.mp3"
+        },
+        "fromS": 0.18,
+        "toS": 1.26,
+        "gain": 1,
+        "seconds": 1.08
+      },
+      {
+        "id": "yowl-3",
+        "name": "yowl 3: Cat_Meow.mp3",
+        "kind": "shot",
+        "voice": "yowl",
+        "source": {
+          "soundId": 328843,
+          "title": "Cat_Meow.mp3",
+          "author": "deleted_user_958643",
+          "page": "https://freesound.org/people/deleted_user_958643/sounds/328843/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/328/328843_958643-hq.mp3"
+        },
+        "fromS": 0.45,
+        "toS": 1.66,
+        "gain": 1,
+        "seconds": 1.21
+      },
+      {
+        "id": "step-dry-1",
+        "name": "step-dry 1: Dry Grass Steps",
+        "kind": "shot",
+        "voice": "step-dry",
+        "source": {
+          "soundId": 442826,
+          "title": "Dry Grass Steps",
+          "author": "qubodup",
+          "page": "https://freesound.org/people/qubodup/sounds/442826/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/442/442826_71257-hq.mp3"
+        },
+        "fromS": 0.1,
+        "toS": 0.7,
+        "gain": 1,
+        "seconds": 0.6
+      },
+      {
+        "id": "step-dry-2",
+        "name": "step dry 2: steps on dry leaves",
+        "kind": "shot",
+        "voice": "step-dry",
+        "source": {
+          "soundId": 540949,
+          "title": "steps on dry leaves",
+          "author": "buojira",
+          "page": "https://freesound.org/people/buojira/sounds/540949/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/540/540949_12022820-hq.mp3"
+        },
+        "fromS": 2.76,
+        "toS": 3.36,
+        "gain": 1,
+        "seconds": 0.6
+      },
+      {
+        "id": "step-dry-3",
+        "name": "step-dry 3: Right Grass/Grassy Footstep 4",
+        "kind": "shot",
+        "voice": "step-dry",
+        "source": {
+          "soundId": 384869,
+          "title": "Right Grass/Grassy Footstep 4",
+          "author": "Ali_6868",
+          "page": "https://freesound.org/people/Ali_6868/sounds/384869/",
+          "licence": "CC0",
+          "preview": "https://cdn.freesound.org/previews/384/384869_984733-hq.mp3"
+        },
+        "fromS": 0,
+        "toS": 0.6,
+        "gain": 1,
+        "seconds": 0.6
+      }
+    ],
+    "dropped": [
+      {
+        "key": "coin",
+        "clip": "coin-2",
+        "soundId": 533777,
+        "fromS": 0.2,
+        "toS": 1.18,
+        "title": "Dropping Single Coin On Floor 5.wav"
+      },
+      {
+        "key": "coin",
+        "clip": "coin-3",
+        "soundId": 184744,
+        "fromS": 0,
+        "toS": 0.72,
+        "title": "CoinDrop8.wav"
+      },
+      {
+        "key": "door",
+        "clip": "door-3",
+        "soundId": 402464,
+        "fromS": 4.4,
+        "toS": 5.23,
+        "title": "Door Open Close Heavy Wooden Medium Creak Seal Theatre"
+      },
+      {
+        "key": "treefall",
+        "clip": "treefall-2",
+        "soundId": 139952,
+        "fromS": 0,
+        "toS": 3.52,
+        "title": "A Tree Falling Down.wav"
+      },
+      {
+        "key": "step-grass",
+        "clip": "step-grass-2",
+        "soundId": 521587,
+        "fromS": 2.25,
+        "toS": 2.46,
+        "title": "Hiking Boot Footsteps on Grass"
+      },
+      {
+        "key": "step-grass",
+        "clip": "step-grass-3",
+        "soundId": 521587,
+        "fromS": 3.77,
+        "toS": 3.93,
+        "title": "Hiking Boot Footsteps on Grass"
+      },
+      {
+        "key": "step-sand",
+        "clip": "step-sand-2",
+        "soundId": 464699,
+        "fromS": 0,
+        "toS": 0.51,
+        "title": "sandwalking_step1.wav"
+      },
+      {
+        "key": "step-snow",
+        "clip": "step-snow-2",
+        "soundId": 382275,
+        "fromS": 7.29,
+        "toS": 7.89,
+        "title": "Footsteps in snow.wav"
+      },
+      {
+        "key": "step-splash",
+        "clip": "step-splash-2",
+        "soundId": 249930,
+        "fromS": 1.98,
+        "toS": 2.78,
+        "title": "running through a puddle"
+      },
+      {
+        "key": "lapping",
+        "clip": "lapping-1",
+        "soundId": 758858,
+        "fromS": 70,
+        "toS": 78,
+        "title": "Small Boat Wake on River lapping under Wooden Boardwalk"
+      },
+      {
+        "key": "frogs",
+        "clip": "frogs-1",
+        "soundId": 467958,
+        "fromS": 68,
+        "toS": 76,
+        "title": "Frogs Croaking.wav"
+      },
+      {
+        "key": "axe",
+        "clip": "axe-1",
+        "soundId": 521452,
+        "fromS": 0.02,
+        "toS": 0.91,
+        "title": "Small_wooden_piece_chop-021.wav"
+      },
+      {
+        "key": "coins",
+        "clip": "coins-2",
+        "soundId": 336480,
+        "fromS": 0.16,
+        "toS": 0.93,
+        "title": "CoinsSlide_04.wav"
+      },
+      {
+        "key": "coins",
+        "clip": "coins-3",
+        "soundId": 232557,
+        "fromS": 0.34,
+        "toS": 1.16,
+        "title": "Coins in the machine.wav"
+      },
+      {
+        "key": "yowl",
+        "clip": "yowl-1",
+        "soundId": 66518,
+        "fromS": 0.02,
+        "toS": 1.06,
+        "title": "meow9.wav"
+      },
+      {
+        "key": "clatter",
+        "clip": "clatter-1",
+        "soundId": 705861,
+        "fromS": 0.03,
+        "toS": 4.03,
+        "title": "Storks bill-clapping"
+      },
+      {
+        "key": "bowshot",
+        "clip": "bowshot-2",
+        "soundId": 474121,
+        "fromS": 0.68,
+        "toS": 2.18,
+        "title": "volley of arrows01.wav"
+      },
+      {
+        "key": "step-dry",
+        "clip": "step-dry-2",
+        "soundId": 442826,
+        "fromS": 1.19,
+        "toS": 1.65,
+        "title": "Dry Grass Steps"
+      },
+      {
+        "key": "growl",
+        "clip": "growl-1",
+        "soundId": 625501,
+        "fromS": 0.05,
+        "toS": 1.1,
+        "title": "Animal Dog Bark And Growl 01.wav"
+      },
+      {
+        "key": "quack",
+        "clip": "quack-1",
+        "soundId": 749445,
+        "fromS": 0.55,
+        "toS": 2.55,
+        "title": "desperate duck quack"
+      },
+      {
+        "key": "handbell",
+        "clip": "handbell-1",
+        "soundId": 200318,
+        "fromS": 0.1,
+        "toS": 3.1,
+        "title": "Hand Bell.wav"
+      },
+      {
+        "key": "handbell",
+        "clip": "handbell-2",
+        "soundId": 503134,
+        "fromS": 3.9,
+        "toS": 6.9,
+        "title": "Small Bell Ringing.wav"
+      },
+      {
+        "key": "howl",
+        "clip": "howl-1",
+        "soundId": 378334,
+        "fromS": 0.34,
+        "toS": 6.34,
+        "title": "Howling wolves"
+      },
+      {
+        "key": "howl",
+        "clip": "howl-3",
+        "soundId": 203342,
+        "fromS": 0.39,
+        "toS": 4.21,
+        "title": "Howl of the night"
       }
     ]
   },

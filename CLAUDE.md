@@ -892,8 +892,11 @@ searches Freesound for **CC0 sounds only**, cuts the cleanest piece of each,
 evens its loudness, crossfades a loop onto itself so it has no seam, writes
 `docs/world/sounds/<id>.mp3`, and records in `recordings` the sound it came from,
 its author, its page and where the clip starts and ends. Never hand-edit
-`recordings` or a clip: change the query, or put a Freesound number in
-`rejected`, and run the tool for that voice. `validate-data` fails a clip that is
+`recordings` or a clip. **The designer approves clips by ear**: a clip they drop
+goes through `sound-fetch.py --drop <clip>...`, which records it in `dropped` and
+refills only that slot - a clip nobody dropped is never re-picked by a search.
+Change a query, or put a whole Freesound number in `rejected`, and run the tool
+for that voice. `validate-data` fails a clip that is
 missing or not CC0. A recording loads the first time it is asked for, never
 before, and is played a shade faster or slower each time; until it has loaded, or
 if it will not, the made voice plays.

@@ -17,10 +17,16 @@ Downloads are cached in docs/world/proofs/sound/src/ (git-ignored). A person run
 this, like tools/earth/ground.py: it needs the network, and CI never runs it.
 
   python3 tools/sound-fetch.py                 # every wanted sound not yet recorded
-  python3 tools/sound-fetch.py moo rain        # just these (again, from scratch)
+  python3 tools/sound-fetch.py --drop moo-2 axe-1   # the designer dropped these by ear: refill their slots
+  python3 tools/sound-fetch.py moo rain        # fill these voices' empty slots, keeping the clips they have
+  python3 tools/sound-fetch.py --fresh moo     # throw this voice's clips away and pick again
   python3 tools/sound-fetch.py --cut           # re-cut and re-encode from the cache, no network
 
-Drop a clip: put its Freesound number in `rejected` and run it again for that voice.
+A dropped clip goes in `dropped` (its source and the stretch of it), so that
+stretch is never cut again while the rest of the same source still may be - a
+footstep recording gives three clips and one bad step is not three. A whole
+source no clip should come from goes in `rejected`. Clips nobody dropped are
+kept as they are: approval is never undone by a search.
 """
 import html, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, wave
 import numpy as np
@@ -231,9 +237,20 @@ def cut(rec, d):
     rec['seconds'] = round(len(y) / SR, 3)
 
 
-def gather(w, d):
+def overlaps(sid, s0, s1, spans):
+    return any(x['soundId'] == sid and s0 < x['toS'] and x['fromS'] < s1 for x in spans)
+
+
+def gather(w, d, have=()):
+    """Fill this voice's empty slots; `have` are the clips it keeps."""
     k = key_of(w)
     rej = set(d.get('rejected', []))
+    spans = [x for x in d.get('dropped', []) if x.get('key') == k] + [dict(soundId=r['source']['soundId'], fromS=r['fromS'], toS=r['toS']) for r in have]
+    want = w['keep'] - len(have)
+    if want <= 0:
+        return []
+    if not k.startswith('step-'):
+        rej |= {x['soundId'] for x in d.get('dropped', []) if x.get('key') == k}  # one clip a source: a dropped one is the source dropped
     avoid = [a.lower() for a in d.get('avoidWords', [])]
     cands = [c for c in search(w) if c['soundId'] not in rej and not any(a in c['title'].lower() for a in avoid)]
     print(f'{k}: {len(cands)} CC0 results for "{w["query"]}"')
@@ -250,25 +267,32 @@ def gather(w, d):
             pieces.append((sc - rank * 1.5, c, s0, s1))
     pieces.sort(key=lambda p: -p[0])
     keep, per = [], {}
+    for r in have:
+        per[r['source']['soundId']] = per.get(r['source']['soundId'], 0) + 1
     for sc, c, s0, s1 in pieces:
         lim = 3 if (w.get('voice') or '').startswith('step-') else 1
-        if per.get(c['soundId'], 0) >= lim or sc < 20:
+        if per.get(c['soundId'], 0) >= lim or sc < 20 or overlaps(c['soundId'], s0, s1, spans):
             continue
         per[c['soundId']] = per.get(c['soundId'], 0) + 1
         keep.append((c, s0, s1, sc))
-        if len(keep) >= w['keep']:
+        if len(keep) >= want:
             break
+    taken = {r['id'] for r in have}
+    free = (f'{k}-{n}' for n in range(1, 99) if f'{k}-{n}' not in taken)
     recs = []
-    for i, (c, s0, s1, sc) in enumerate(keep):
+    for c, s0, s1, sc in keep:
         src = {x: c[x] for x in ('soundId', 'title', 'author', 'page', 'licence', 'preview')}
-        rec = {'id': f'{k}-{i + 1}', 'name': f'{k} {i + 1}: {c["title"][:60]}', 'kind': w['kind'],
+        num = next(free)
+        rec = {'id': num, 'name': f'{num.replace("-", " ")}: {c["title"][:60]}', 'kind': w['kind'],
                ('voice' if w.get('voice') else 'weather'): k, 'source': src,
                'fromS': round(s0, 3), 'toS': round(s1, 3), 'gain': 1}
         cut(rec, d)
         print(f'   kept {rec["id"]}: #{c["soundId"]} by {c["author"]}, {s0:.2f}-{s1:.2f} s, clear by {sc:.0f} dB')
         recs.append(rec)
-    if not recs:
+    if not recs and not have:
         print(f'   NOTHING usable for {k} - try another query')
+    elif len(recs) < want:
+        print(f'   only {len(have) + len(recs)} of {w["keep"]} for {k} - try another query for the rest')
     return recs
 
 
@@ -281,23 +305,40 @@ def main(args):
                 cut(rec, d)
         save(d)
         return
-    have = {r.get('voice') or r.get('weather') for r in d['recordings']}
+    if '--drop' in args:
+        ids = set(only)
+        gone = [r for r in d['recordings'] if r['id'] in ids]
+        if len(gone) != len(ids):
+            sys.exit(f'no such clip: {", ".join(sorted(ids - {r["id"] for r in gone}))}')
+        for r in gone:
+            d.setdefault('dropped', []).append({'key': key_of(r), 'clip': r['id'], 'soundId': r['source']['soundId'],
+                                                'fromS': r['fromS'], 'toS': r['toS'], 'title': r['source']['title']})
+            p = os.path.join(OUT, r['id'] + '.mp3')
+            if os.path.exists(p):
+                os.remove(p)
+        d['recordings'] = [r for r in d['recordings'] if r['id'] not in ids]
+        save(d)
+        only = sorted({key_of(r) for r in gone})
+    mine = lambda k: [r for r in d['recordings'] if key_of(r) == k]
     for w in d['wanted']:
         k = key_of(w)
         if only and k not in only:
             continue
-        if not only and k in have:
+        if not only and mine(k):
             continue
-        for old in [r for r in d['recordings'] if (r.get('voice') or r.get('weather')) == k]:
-            p = os.path.join(OUT, old['id'] + '.mp3')
-            if os.path.exists(p):
-                os.remove(p)
+        if '--fresh' in args:
+            for old in mine(k):
+                p = os.path.join(OUT, old['id'] + '.mp3')
+                if os.path.exists(p):
+                    os.remove(p)
+            d['recordings'] = [r for r in d['recordings'] if key_of(r) != k]
+        have = mine(k)
         try:
-            recs = gather(w, d)
+            recs = gather(w, d, have)
         except Exception as e:
             print(f'{k}: FAILED {e}')
             continue
-        d['recordings'] = [r for r in d['recordings'] if (r.get('voice') or r.get('weather')) != k] + recs
+        d['recordings'] = [r for r in d['recordings'] if key_of(r) != k] + sorted(have + recs, key=lambda r: r['id'])
         save(d)
 
 
