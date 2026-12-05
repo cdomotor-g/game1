@@ -22,6 +22,7 @@
 <div class="panel" id="panel" role="dialog" aria-label="What is here"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="away" id="awaybar">You are away: your next move brings you back.</div>
+<div class="hud-visit" id="visit" style="display:none"></div>
 <div class="pad" id="pad" aria-label="Walk" data-tip="pad">
   <i class="knob" aria-hidden="true"></i>
   <span></span><button data-m="fwd" title="Walk forward">▲</button><span></span>
@@ -70,6 +71,8 @@
 
 <script src="../data/bundle.js"></script>
 <script src="../js/ui.js"></script>
+<!-- where every floating card stands, so none sits on another or on the bar (docs/js/hud.js) -->
+<script src="../js/hud.js"></script>
 <script src="../js/framing.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/engine.js"></script>
@@ -180,6 +183,13 @@
   Goals.mount(D, { table: () => t, game: () => game, me: () => me,
     hidden: () => !t || !game || game.watch || dayOver || $('start').style.display !== 'none' || (tut.isOn() && tut.step() !== null) || (innerWidth <= 700 && $('panel').style.display === 'block'),
     done: (g) => toast(`Goal done: ${g.name}.`) });
+  /* ---- the HUD (docs/js/hud.js): the page's own floating cards, each in a corner or a middle, none on another, none on the bar or the pad.
+     The goal, your hero, the tutorial and the computer players' words place themselves the same way. */
+  Hud.place($('stock'), { id: 'stock', docks: ['bottom-left', 'bottom-right'], order: 0, priority: 1, fold: true });
+  Hud.place($('scorenotes'), { id: 'scorenotes', docks: ['top-right', 'top-left'], order: 1, priority: 0, touch: false });
+  Hud.place($('toast'), { id: 'toast', docks: ['bottom-centre'], order: 0, priority: 6, insist: true, touch: false });
+  Hud.place($('awaybar'), { id: 'away', docks: ['top-centre'], order: 1, priority: 5, insist: true });
+  Hud.place($('visit'), { id: 'visit', docks: ['top-centre'], order: 2, priority: 5, insist: true });
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
@@ -458,7 +468,6 @@
       stat('data-tip="score"', 'score', Words.points(sc.total), 'Your score: click to see where every point came from') +
       (glass !== null ? `<span class="glass" data-tip="glass" title="The hourglass: when the sand runs out the day ends">${I('hours')}<i></i></span>` : '') +
       `</div>` +
-      (view && !view.home() ? `<div class="hud-visit"><span>Looking round <b>${esc(placeName(view.at()))}</b></span> <button id="b-home">Come home</button></div>` : '') +
       `<div class="hud-acts">` + (game.watch ? '' :
         (t.campaign ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
@@ -479,7 +488,6 @@
     if (bar === lastBar) sand(); else {
     lastBar = bar; $('bar').innerHTML = bar; sand();
     if ($('b-end')) $('b-end').onclick = () => endDay(false);
-    if ($('b-home')) $('b-home').onclick = () => visit(null);
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-story')) $('b-story').onclick = () => storyScreen.toggle();
@@ -494,6 +502,12 @@
     $('b-help').onclick = () => tut.openHelp();
     }
     $('awaybar').style.display = s.away ? 'block' : 'none';
+    /* looking round another place: a card of its own, which the HUD stands over the middle of the screen, off the bar */
+    {
+      const v = view && !view.home() ? `<span>Looking round <b>${esc(placeName(view.at()))}</b></span> <button id="b-home">Come home</button>` : '';
+      if ($('visit').dataset.was !== v) { $('visit').dataset.was = v; $('visit').innerHTML = v; if ($('b-home')) $('b-home').onclick = () => visit(null); }
+      $('visit').style.display = v ? 'flex' : 'none';
+    }
     heroCard.render();
     atlasSheet.render();
     battleScene.render();
@@ -1179,8 +1193,8 @@
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
   });
   $('use').onclick = use;
-  /* on a phone the stockpile folds to its first lines: a tap opens it */
-  $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } $('stock').classList.toggle('open'); };
+  /* the stockpile folds to its first lines (its fold button, or a press on it); the HUD folds it for you when there is no room */
+  $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
   const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };

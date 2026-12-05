@@ -1,10 +1,14 @@
 /*
  * game1 hero card - your hero on the 3D page (GOOD-TO-GREAT 3.1, ADVENTURE.md step 2).
  *
- * The character card is your figure: its drawn plate, its name and calling, and
- * the strip of tracks the player board keeps - H S B C F T P M I L - standing as
- * they stand now against the box the card prints. Pressing it (or Y) opens the
- * hero's sheet: where they are, their kit and purse, and the moves a hero has.
+ * On screen your hero is a badge: the portrait off their drawn plate in a small
+ * box, and nothing else, so it keeps out of the way of the world (the name,
+ * calling and where they are are on its hover text). A mark on its corner says
+ * when the sheet wants you: a battle, a rise owed, or the hero down. Pressing it
+ * (or Y) opens the hero's sheet: the name and calling, the strip of tracks the
+ * player board keeps - H S B C F T P M I L - standing as they stand now against
+ * the box the card prints, where they are, their kit and purse, and the moves a
+ * hero has.
  * Every move is a Table move (`{ kind: 'hero', do }`, docs/js/hero.js) sent
  * through the page's own act(), so the table says yes or no and nothing here
  * is a rule. The track letters are the player board's own (playerboard.json),
@@ -18,32 +22,27 @@
   'use strict';
 
   const STYLE = `
-  #herocard.stock { right: auto; bottom: auto; left: 12px; top: 178px; width: 312px; padding: 10px 12px; cursor: pointer; display: none; transform: none; }
-  .look-table #herocard.stock { left: 14px; top: 14px; }
-  .look-pop #herocard.stock { left: 16px; top: 150px; }
+  #herocard.stock { right: auto; bottom: auto; left: 12px; top: 178px; width: auto; padding: 5px; cursor: pointer; display: none; transform: none; line-height: 0; }
   #herocard.stock::before, #herocard.stock::after { content: none; display: none; }
-  #herocard .hc-top { display: flex; gap: 10px; align-items: center; }
-  #herocard .hc-face, #herosheet .hc-face { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
-  #herocard .hc-name { font-weight: 700; font-size: 15px; line-height: 1.15; }
-  #herocard .hc-where { font-size: 12px; opacity: .85; }
-  #herocard .hc-strip, #herosheet .hc-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px 6px; margin-top: 8px; }
+  #herocard .hc-face { position: relative; display: block; width: 52px; height: 52px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
+  #herocard .hc-flag { position: absolute; right: -4px; top: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #c0472c; color: #fff; font: 700 12px/18px sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--paper, #f3ead6); }
+  #herocard:focus-visible { outline: 2px solid var(--ochre, #c4882b); outline-offset: 2px; }
+  #herosheet .hc-face { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
+  #herosheet .hc-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px 6px; margin-top: 8px; }
   .hc-chip { display: flex; align-items: baseline; gap: 3px; font-size: 12px; white-space: nowrap; }
   .hc-chip i { font: 600 11px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .06em; opacity: .75; }
   .hc-chip b { font-weight: 700; }
   .hc-chip small { opacity: .6; }
   .hc-chip.low b { color: #c0472c; }
   .hc-chip.high b { color: #c0472c; }
-  #herocard .hc-note { font-size: 11px; margin-top: 4px; }
   #herosheet .hc-top { display: flex; gap: 12px; align-items: center; margin: 0 34px 6px 0; }
   #herosheet .hc-face { width: 92px; height: 92px; }
   #herosheet .hc-strip { grid-template-columns: repeat(2, 1fr); }
   #herosheet .hc-chip { font-size: 13px; }
   #herosheet .hc-chip span { opacity: .75; }
   #herosheet ul { margin: 4px 0; padding-left: 18px; }
-  @media (max-width: 760px) {
-    #herocard.stock, .look-table #herocard.stock, .look-pop #herocard.stock { width: auto; max-width: calc(100vw - 24px); top: 162px; left: 12px; bottom: auto; right: auto; }
-    #herocard .hc-strip, #herocard .hc-note { display: none; }
-    #herocard .hc-face { width: 44px; height: 44px; }
+  @media (max-width: 760px), (max-height: 480px) {
+    #herocard .hc-face { width: 42px; height: 42px; }
   }`;
 
   function mount(D, ctx) {
@@ -53,9 +52,11 @@
     const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || {}).name || id;
     const doc = global.document;
     const css = doc.createElement('style'); css.textContent = STYLE; doc.head.appendChild(css);
-    const card = doc.createElement('div'); card.id = 'herocard'; card.className = 'stock'; card.setAttribute('role', 'button');
+    const card = doc.createElement('div'); card.id = 'herocard'; card.className = 'stock'; card.setAttribute('role', 'button'); card.tabIndex = 0;
     card.title = 'Your hero: the character card is your figure. Press for their sheet (Y)';
     doc.body.appendChild(card);
+    /* where it stands is the HUD's (docs/js/hud.js): the top left, under the bar */
+    if (global.Hud) global.Hud.place(card, { id: 'hero', docks: ['top-left', 'top-right'], order: 0, priority: 9 });
     const sheet = doc.createElement('div'); sheet.id = 'herosheet'; sheet.className = 'panel'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Your hero');
     doc.body.appendChild(sheet);
     let isOpen = false, merchant = false, last = '';
@@ -89,11 +90,12 @@
       if (!h) { card.style.display = 'none'; if (isOpen) close(); return; }
       card.style.display = isOpen ? 'none' : 'block';
       const where = H.whereText(t(), ctx.me());
-      const html = `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div><div class="hc-name">${esc(h.name)}</div><div class="hc-where">${esc(h.calling)} · ${esc(where)}${h.fallen ? ' · <b>down</b>' : ''}${h.drunk ? ' · drunk' : ''}</div></div></div>` +
-        `<div class="hc-strip">${H.strip(h).map((x) => chip(x)).join('')}</div>` +
-        (h.battle ? `<div class="hc-note"><b>In a battle</b> with the ${esc(h.battle.name)}: open the sheet to see it.</div>` : '') +
-        (h.owed.length ? '<div class="hc-note"><b>A rise is owed:</b> open the sheet to take it.</div>' : '');
+      /* the badge is the face; what the sheet wants of you is a mark on its corner, said in full on the hover text */
+      const wants = [h.battle ? `in a battle with the ${h.battle.name}` : '', h.owed.length ? 'a rise is owed' : '', h.fallen ? 'down' : ''].filter(Boolean);
+      const words = `${h.name}, ${h.calling} · ${where}${h.drunk ? ' · drunk' : ''}${wants.length ? `. ${wants.join('; ').replace(/^./, (c) => c.toUpperCase())}: open the sheet` : ''}. Press for their sheet (Y)`;
+      const html = `<div class="hc-face" style="${face(h)}">${wants.length ? `<span class="hc-flag" aria-hidden="true">!</span>` : ''}</div>`;
       if (html !== last) { card.innerHTML = html; last = html; }
+      if (card.title !== words) { card.title = words; card.setAttribute('aria-label', words); }
       if (isOpen) draw();
     }
 
@@ -101,6 +103,7 @@
     function open() { if (!hero()) return; if (ctx.onOpen) ctx.onOpen(); isOpen = true; draw(); sheet.style.display = 'block'; card.style.display = 'none'; }
     function toggle() { if (isOpen) close(); else open(); }
     card.onclick = toggle;
+    card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
 
     function act(a) { const ok = ctx.act({ kind: 'hero', ...a }); render(); return ok; }
 

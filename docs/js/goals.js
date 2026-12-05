@@ -88,16 +88,17 @@
   /* ---------------------------------------------------------------- page */
 
   const CSS = `
-  .goal { position: fixed; left: 12px; top: 64px; width: min(300px, calc(100vw - 24px)); padding: 8px 12px 8px; background: var(--paper, #f3ead6); color: var(--ink, #1a1714); border: 2px solid var(--ink, #1a1714); border-left: 8px solid var(--moss, #5d6b3a); box-shadow: 0 3px 0 rgba(26,23,20,.3); z-index: 25; display: none; font-size: 13px; cursor: pointer; }
-  .goal .g-kick { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; display: flex; justify-content: space-between; gap: 8px; }
+  .goal { position: fixed; right: 12px; top: 64px; width: min(300px, calc(100vw - 24px)); padding: 8px 12px 8px; background: var(--paper, #f3ead6); color: var(--ink, #1a1714); border: 2px solid var(--ink, #1a1714); border-left: 8px solid var(--moss, #5d6b3a); box-shadow: 0 3px 0 rgba(26,23,20,.3); z-index: 25; display: none; font-size: 13px; cursor: pointer; }
+  .goal .g-kick { padding-right: 14px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; display: flex; justify-content: space-between; gap: 8px; }
   .goal h3 { margin: 2px 0 3px; font-size: 16px; line-height: 1.15; }
   .goal p { margin: 0; }
   .goal .g-law { font-size: 11px; opacity: .8; margin-top: 4px; }
-  .goal.folded p { display: none; }
+  .goal.hud-folded p { display: none; }
+  .goal.hud-folded h3 { margin-bottom: 0; }
   .goal.ticked { animation: goal-tick .9s ease-out; }
   .goal .g-dots { letter-spacing: 2px; }
   @keyframes goal-tick { 0% { transform: scale(1.06); background: #e8f0c8; } 100% { transform: none; } }
-  @media (max-width: 700px) { .goal { top: auto; bottom: 150px; width: min(260px, calc(100vw - 24px)); } }
+  @media (max-width: 700px) { .goal { width: min(280px, calc(100vw - 24px)); font-size: 12.5px; } .goal h3 { font-size: 15px; } }
   `;
 
   /**
@@ -109,11 +110,13 @@
   function mount(D, hooks) {
     const doc = global.document;
     const st = doc.createElement('style'); st.textContent = CSS; doc.head.appendChild(st);
-    const el = doc.createElement('div'); el.className = 'goal'; el.id = 'goal'; el.setAttribute('role', 'status'); el.title = 'Your goal: the next useful thing to do. Click to fold the reason away.';
+    const el = doc.createElement('div'); el.className = 'goal'; el.id = 'goal'; el.setAttribute('role', 'status'); el.title = 'Your goal: the next useful thing to do. Press it (or its \u2212 button) to fold it small.';
     doc.body.appendChild(el);
-    let folded = false, was = null, said = '';
-    try { folded = global.localStorage.getItem('game1.world.goalFolded') === '1'; } catch (e) { /* none kept */ }
-    el.addEventListener('click', (e) => { if (e.target.closest('a')) return; folded = !folded; try { global.localStorage.setItem('game1.world.goalFolded', folded ? '1' : '0'); } catch (x) { /* */ } draw(true); });
+    let was = null, said = '';
+    /* where it stands, and whether it is folded, is the HUD's (docs/js/hud.js): the top right, clear of the bar; the top left if the right has no room */
+    const hud = global.Hud ? global.Hud.place(el, { id: 'goal', docks: ['top-right', 'top-left', 'bottom-right'], order: 0, priority: 3, fold: true }) : null;
+    if (hud) { try { const old = global.localStorage.getItem('game1.world.goalFolded'); if (old !== null) { global.Hud.setFolded('goal', old === '1'); global.localStorage.removeItem('game1.world.goalFolded'); } } catch (e) { /* none kept */ } }
+    el.addEventListener('click', (e) => { if (e.target.closest('a')) return; if (hud) global.Hud.toggle('goal'); });
     const law = (D.raw.tutorial.links || {}).law || '../book/law.html#s';
     function ctx() { const t = hooks.table(), me = hooks.me(); return { D, E: global.Engine, t, me, tw: t.seats[me].town, moves: (hooks.game() || {}).moves }; }
     function draw(force) {
@@ -126,17 +129,8 @@
       const html = `<div class="g-kick"><span>${p.chain ? `Goal ${p.step + 1} of ${p.of}` : p.goal.urgent ? 'Now' : 'Next'}</span><span class="g-dots" title="${ids.length} of ${p.of} first goals done">${dots}</span></div>` +
         `<h3>${esc(fill(p.goal.name, c))}</h3><p>${esc(fill(p.goal.text, c))}</p>` +
         `<p class="g-law">${(p.goal.law || []).map((n) => `<a href="${esc(law + n)}" target="_blank" rel="noopener">Law ${esc(n)}</a>`).join(' · ')}</p>`;
-      el.classList.toggle('folded', folded);
       if (force || html !== said) { said = html; el.innerHTML = html; }
       el.style.display = 'block';
-      /* under the bar, whatever height the look gives it (a phone keeps it low, from the CSS) */
-      const bar = doc.getElementById('bar');
-      if (bar && global.innerWidth > 700) {
-        /* below every part of the bar that stands over the card's column - the bar wraps onto a second row when it fills */
-        const right = el.getBoundingClientRect().right || 320;
-        const low = [...bar.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width && r.left < right).reduce((m, r) => Math.max(m, r.bottom), 56);
-        el.style.top = `${Math.round(low + 8)}px`;
-      } else el.style.top = '';
     }
     global.setInterval(() => draw(false), 700);
     return { draw, pick: () => pick(ctx()), done: () => doneIds(ctx()) };

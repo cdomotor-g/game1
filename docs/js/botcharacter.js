@@ -116,6 +116,8 @@
     style(doc);
     const el = doc.createElement('div'); el.className = 'bc-say'; el.setAttribute('aria-live', 'polite');
     doc.body.appendChild(el);
+    /* where it stands is the HUD's (docs/js/hud.js): over the foot of the screen, clear of the pad and the cards */
+    if (global.Hud) global.Hud.place(el, { id: 'say', docks: ['bottom-centre'], order: 1, priority: 2, touch: false, insist: true });
     const spoke = new Map();
     let last = null;
     const perDay = (TM(D).talk && TM(D).talk.perDay) || 1;

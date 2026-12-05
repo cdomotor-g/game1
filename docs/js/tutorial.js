@@ -119,9 +119,10 @@
   .tut-coach p { margin: 0 0 6px; }
   .tut-coach .tut-of { float: right; font-size: 12px; opacity: .75; }
   .tut-coach .tut-mini { display: none; align-items: center; gap: 8px; }
-  .tut-coach.mini { padding: 5px 8px; width: auto; max-width: calc(100vw - 24px); }
-  .tut-coach.mini .tut-full { display: none; }
-  .tut-coach.mini .tut-mini { display: flex; }
+  .tut-coach.mini, .tut-coach.hud-folded { padding: 5px 30px 5px 8px; width: auto; max-width: calc(100vw - 24px); }
+  .tut-coach.mini .tut-full, .tut-coach.hud-folded .tut-full { display: none; }
+  .tut-coach.mini .tut-mini, .tut-coach.hud-folded .tut-mini { display: flex; }
+  .tut-coach .tut-full > .tut-of { margin-right: 14px; }
   .tut-coach .tut-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .tut-coach .tut-row .sp { flex: 1; }
   .tut-coach button, .tut-call button, .tut-help button { padding: 3px 9px; font-size: 14px; }
@@ -186,6 +187,14 @@
     const ring = el('tut-ring'), ringCall = el('tut-ring call');
     const mark = el('tut-mark', '<b></b><i></i>'), markCall = el('tut-mark call', '<b></b><i></i>');
     const call = el('tut-call'); call.setAttribute('role', 'status');
+    /* where the coach and a call-out stand is the HUD's (docs/js/hud.js): the coach under your hero at the top left, never on
+       the bar, the pad, the stockpile or a sheet - so never on a box it points at - and folded to one line when there is no room
+       for it open; a call-out over the middle of the screen */
+    const hud = global.Hud ? global.Hud : null;
+    if (hud) {
+      hud.place(coach, { id: 'coach', docks: ['top-left', 'bottom-left'], order: 1, priority: 4, fold: true });
+      hud.place(call, { id: 'call', docks: ['top-centre'], order: 0, priority: 4, insist: true });
+    }
     const tip = el('tut-tip'); tip.setAttribute('role', 'tooltip');
     const help = el('tut-help', '<div class="sheet" role="dialog" aria-label="Handbook"><header><h2>Handbook</h2><button data-th="close" title="Close">×</button></header><nav></nav><div class="body"></div></div>');
 
@@ -219,7 +228,7 @@
       if (b.dataset.tc === 'next') note('next', true);
       else if (b.dataset.tc === 'back') goStep(prefs.step - 1);
       else if (b.dataset.tc === 'off') setOn(false);
-      else if (b.dataset.tc === 'show') { shownAnyway = prefs.step; }
+      else if (b.dataset.tc === 'show') { shownAnyway = prefs.step; if (hud) hud.setFolded('coach', false); }
     });
 
     /** The page says what happened. `force` passes the step whatever it waits for (the Next/Skip button). */
@@ -274,7 +283,7 @@
      * (above the pad on a phone), else folded to one line the reader can open.
      */
     function placeCoach(sel) {
-      if (coach.style.display === 'none') return;
+      if (coach.style.display === 'none' || hud) return;
       const W = global.innerWidth, H = global.innerHeight;
       /* a look may stand the bar along the foot of the screen (docs/world/looks.css): then the coach starts at the top, and the foot is above the bar */
       const bar = doc.getElementById('bar'), br = bar ? bar.getBoundingClientRect() : null, low = br && br.height && br.top > H / 2;

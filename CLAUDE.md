@@ -940,6 +940,25 @@ Every wild animal (`docs/js/wildlife.js`, `animalModel`) and every person (`docs
 
 Every worker, and every player's figure, wears an animated, realistically proportioned adult from three CC0 Quaternius packs - Universal Base Characters, Modular Character Outfits - Fantasy and Universal Animation Library - put together once by `tools/prep/prep-people.mjs` (a person runs it, like `fetch-earth`; needs `npm install` in `tools/prep/`) into `assets/models/quaternius-universal-people/` (README there says where each pack came from and what the prep does). Workers are a peasant man or woman by their seed; a leader (a player, or their trader) is a hooded ranger by their seat (`components.json personModel.heroes`, `worker` and `leader`). `node tools/build-people.mjs` makes `docs/world/models/people/<id>.glb` from them, keeping only the clips the world plays; CI fails a stale one. `docs/js/townlife.js` `wearHero` swaps the model in place of the built figure when its file arrives, so whoever holds the figure never notices: it is sized to the people's own `form.height` and build, **its skin and hair are the people's own `form.skin` and `form.hair`** (the painted human skin is multiplied by the ratio of the two, so an orc comes out green-brown and an elf paler; a people with a `beard` is given the bearded model), it plays its idle, walk and run, a kneel for the jobs that stoop, a swing for the ones that strike and a standing work clip, a worker holds the town's own tool in its right hand (`handBone`, turned by `holdRotDeg`), and a ring on the ground in the town's colour stands where the built figure's tunic was. `?sculpt=off` keeps the built figure (the same switch as the animals), and the built figure stays under a rider, whose legs are posed by `vehicleform.js` (`built: true`). Never copy a source file into `docs/` by hand, and never give a model a texture file of your own. `node tools/people-proof.mjs` photographs the line-up, every motion with a tool in the hand, and the built figures for comparison - look at it before shipping a change. A people's **pointed ears** (elves) are the model's own ears drawn out to a point in the page, so they keep the painted skin (whatever of the head stands out past the skull is moved, most at the top: `personModel.heroes.features.ears`, `townlife.js pointEars`); never a separate shape, which the designer turned down because it never matched the face. **Tusks** (orcs) come out of the mouth, which is found on the face (`features.tusks.mouth.find`: the lips meet where the model has two points in one place, one on each lip, so the mouth opens by moving only the lower lip's copy - these models have no jaw bone); the lips are parted a touch, the lower lip pressed down and out where each tusk rises past it, the upper lip and a beard pressed back where it passes in front, all by reshaping the model's own face (`townlife.js reshape`); each tusk roots inside the mouth behind the lower lip, at the end of a row of bottom teeth (`features.tusks.teeth`), and teeth, tusks and a dark inside of the mouth are made in the page, put where the head's own skin carries the face in the pose the model stands in (the same sum the skinning does - placing them by the head bone at rest set them under the lip), and handed to the head bone. **The figures are kept at full detail on purpose** (19,000 to 32,000 triangles): the designer chose the look over lightness, so simplify only if the page truly struggles, and then lightly, or with a lower-detail copy for figures far off. Not done yet: the paid packs' other outfits, a riding pose, and the outfit's own neck showing as a pale patch under an orc's or elf's collar.
 
+## A card that floats over the 3D page asks the HUD where to stand
+
+The 3D page has **furniture** that each look places in its own CSS (the bar, the
+walking pad, an open sheet) and **cards** that float over the world (your hero's
+badge, the goal, the tutorial's coach and call-outs, the stockpile, score notes, a
+toast, a computer player's word, "Looking round..."). A card never positions
+itself: it calls `Hud.place(el, { docks, order, priority, fold, insist })`
+(`docs/js/hud.js`), which stands six docks (the four corners and two middles) in
+the room the furniture leaves, stacks the cards in them, folds the least wanted
+and then puts it away when a dock runs short, and gives every foldable card a
+fold button whose choice is kept in the browser. Nothing in it names a look or a
+card. A new floating card is one `Hud.place` call, never a `position: fixed`
+with a `top` typed in; that is how the goal came to sit on the hero card, the
+coach and the stockpile. The hero card on the page is a **badge** (the portrait
+only, a mark when the sheet wants you); the words are on its sheet.
+`node tools/hud-proof.mjs` photographs every look at a desk's, a phone's and a
+sideways phone's size and fails on any card sitting on another or on the
+furniture: run it after any change to `looks.css` or to a floating card.
+
 ## A vehicle is built from parts, and pulled by the town's own animals
 
 Every way of carrying in the 3D world - a cart, a caravan's wagons, a sled, a
