@@ -23384,77 +23384,82 @@ window.GAME_DATA = {
       "onScreenSecondsPerHour": 2.5,
       "$onScreenNote": "How long a worker is seen at a job, for each hour the table spent on it - a picture of the hours, never the hours: the table has already settled the move when the worker sets out.",
       "heroes": {
-        "$comment": "Sculpted people: the figure on screen is an animated model (a binary glTF, docs/world/models/people/<model id>.glb, made by tools/build-people.mjs from the CC0 Quaternius RPG Character Pack kept unchanged in assets/models/quaternius-rpg-characters/) worn in place of the built one (docs/js/townlife.js, `wearHero`), the way the animals wear theirs (animalModel.heroes). Nothing here is a rule or a person's name: which model a worker or a leader wears is a pick from a list by their own seed, how tall it stands is the people's own form.height, and how wide is the people's build. On unless the address says ?sculpt=off; until the file comes, and on a page without the loader, the built figure is drawn.",
+        "$comment": "Sculpted people: the figure on screen is an animated model (a binary glTF, docs/world/models/people/<model id>.glb, made by tools/build-people.mjs from the CC0 Quaternius Universal Base Characters, Modular Character Outfits - Fantasy and Universal Animation Library kept in assets/models/quaternius-universal-people/, which tools/prep/prep-people.mjs puts together) worn in place of the built one (docs/js/townlife.js, `wearHero`), the way the animals wear theirs (animalModel.heroes). Nothing here is a rule or a person's name: which model a worker or a leader wears is a pick from a list by their own seed, how tall it stands is the people's own form.height, how wide is their build, and the skin and hair are the people's own colours. On unless the address says ?sculpt=off; until the file comes, and on a page without the loader, the built figure is drawn.",
         "look": "painted",
-        "weaponHolder": "Weapon.R",
-        "$weaponNote": "The model's own bone for the right hand. Every model carries a weapon on it (a sword, a staff, a bow); build-people drops the weapon, and what a worker holds is the town's own tool (motions[].held), hung from this same bone so it sits where the weapon was.",
+        "sourceDir": "quaternius-universal-people",
+        "handBone": "hand_r",
+        "$handNote": "The model's own bone for the right hand. A worker holds the town's own tool (motions[].held), hung from this bone.",
         "models": {
-          "monk": {
-            "source": "Monk.gltf",
-            "clips": {
-              "swing": "Attack"
-            }
+          "peasant-man": {
+            "source": "peasant-man.glb",
+            "hair": "man"
           },
-          "rogue": {
-            "source": "Rogue.gltf",
-            "clips": {
-              "swing": "Dagger_Attack"
-            }
+          "peasant-man-bearded": {
+            "source": "peasant-man-bearded.glb",
+            "hair": "man"
           },
-          "ranger": {
-            "source": "Ranger.gltf",
-            "clips": {
-              "swing": "Punch"
-            }
+          "peasant-woman": {
+            "source": "peasant-woman.glb",
+            "hair": "woman"
           },
-          "warrior": {
-            "source": "Warrior.gltf",
-            "clips": {
-              "swing": "Sword_Attack"
-            }
+          "ranger-man": {
+            "source": "ranger-man.glb",
+            "hair": "man"
           },
-          "wizard": {
-            "source": "Wizard.gltf",
-            "clips": {
-              "swing": "Staff_Attack"
-            }
-          },
-          "cleric": {
-            "source": "Cleric.gltf",
-            "clips": {
-              "swing": "Staff_Attack"
-            }
+          "ranger-woman": {
+            "source": "ranger-woman.glb",
+            "hair": "woman"
           }
         },
         "clips": {
-          "idle": "Idle",
-          "walk": "Walk",
-          "run": "Run",
-          "bend": "PickUp"
+          "idle": "Idle_Loop",
+          "walk": "Walk_Loop",
+          "run": "Jog_Fwd_Loop",
+          "bend": "Fixing_Kneeling",
+          "swing": "Sword_Attack",
+          "work": "Interact",
+          "pick": "PickUp_Table"
         },
-        "$clipsNote": "What each thing a person does is played from: idle and walk and run by what they are doing, `bend` for the jobs that stoop (a motion with `stoop`), `swing` (set per model above) for the ones that strike. A model's own `clips` win.",
+        "$clipsNote": "What each thing a person does is played from, by the Universal Animation Library's own clip names: idle and walk and run by what they are doing, `bend` for the jobs that stoop (a motion with `stoop`), `swing` for the ones that strike, `work` for the ones done standing at a bench. A model's own `clips` win.",
         "worker": [
-          "monk",
-          "rogue",
-          "ranger"
+          "peasant-man",
+          "peasant-woman",
+          "peasant-man-bearded",
+          "peasant-woman"
         ],
         "leader": [
-          "warrior",
-          "wizard",
-          "cleric"
+          "ranger-man",
+          "ranger-woman"
         ],
-        "$pickNote": "A worker's model is the list's entry for their seed; a leader (a player, or their trader) is picked from the grander list by their seat, so a town's leader is never mistaken for one of its hands.",
+        "$pickNote": "A worker's model is the list's entry for their seed (a people with a `beard` is given the bearded model whenever the list has one: heroes.bearded); a leader (a player, or their trader) wears the hooded ranger's outfit, picked by seat, so a town's leader is never mistaken for one of its hands.",
+        "bearded": {
+          "peasant-man": "peasant-man-bearded",
+          "ranger-man": "ranger-man"
+        },
         "height": {
-          "fit": "body",
           "of": 1
         },
-        "$heightNote": "The model is sized so its body (weapon and all gone) stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall.",
+        "$heightNote": "The model is sized so its body stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall.",
+        "skin": {
+          "base": "#C9A27E",
+          "materials": [
+            "Regular",
+            "Superhero"
+          ],
+          "$note": "The painted skin is one human tone, and `base` is the colour a human people's form.skin has: a people's own skin (peoples.json form.skin) is laid on it as the ratio of the two, so a human is the painting as it is, a darker people darkens it, an orc tints it green and an elf lightens it. `materials` names the models' skin materials, by a word in their name."
+        },
+        "hair": {
+          "materials": [
+            "Hair"
+          ],
+          "$note": "A people's hair colour (form.hair) multiplies the model's hair and eyebrow material, which is painted light grey for the purpose."
+        },
         "holdRotDeg": [
           -80,
           0,
           0
         ],
-        "$holdNote": "A tool in the hand is turned this much (degrees about x, y, z) from the way townlife.js draws it, because the model's hand bone has its own axes: -80 about x hangs it blade-down and a little forward, the way a worker carries one between jobs.",
+        "$holdNote": "A tool in the hand is turned this much (degrees about x, y, z) from the way townlife.js draws it, because the model's hand bone has its own axes.",
         "fadeS": 0.2,
         "runAboveMps": 4,
         "walkClipAtMps": 1.4,

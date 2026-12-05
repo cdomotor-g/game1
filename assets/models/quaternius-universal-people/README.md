@@ -1,0 +1,32 @@
+# Universal People, put together from three Quaternius packs
+
+Four outfitted adults with heads, hair and a human skeleton, each with the
+animations the 3D world plays. They are made from the free "Standard" downloads
+of three packs by Quaternius, all **CC0 1.0, public domain** (the maker's licence
+files are here, one per pack). No credit is required; credit is given here anyway.
+
+| Pack | Page | What is used |
+| --- | --- | --- |
+| Universal Base Characters | <https://quaternius.itch.io/universal-base-characters> | the head (cut from the body mesh), eyes, eyebrows and two hairstyles and a beard |
+| Modular Character Outfits - Fantasy | <https://quaternius.itch.io/modular-character-outfits-fantasy> | the peasant and ranger outfits, man and woman |
+| Universal Animation Library | <https://quaternius.itch.io/universal-animation-library> | the clips the world plays (`personModel.heroes.clips`) |
+
+**Where they came from.** Each pack's page offers a free "Download Now" button
+for its Standard zip (122 MB, 280 MB and 15 MB). They were taken on 2026-12-05.
+The paid Source and Pro editions hold the rest of the outfits (a knight, a mage,
+a merchant) and could be added the same way.
+
+**These files are not the packs' own: they are put together by a person.**
+`tools/prep/prep-people.mjs` (`cd tools/prep && npm install`, then give it the
+folder the three zips were unpacked into) writes `<model id>.glb` here:
+the outfit's meshes, the base character's head cut out by skin weight, the hair,
+all rebound to the outfit's one 65-bone skeleton by bone name, the clips moved
+onto it by name, the vertex colours dropped (they are masks for the packs' own
+shaders and paint a figure black in a viewer that multiplies by them), and the
+colour textures cut to 1024 pixels (the packs ship 2K and 4K colour, normal and
+roughness maps of 5 to 14 MB each). The meshes, bones, weights and clips are the
+maker's, unchanged. CI never runs the prep; `tools/build-people.mjs` takes these
+files and writes `docs/world/models/people/`, and CI checks that.
+
+The packs' earlier stand-ins, six chunky RPG characters, stay in
+`../quaternius-rpg-characters/`, kept and unused.

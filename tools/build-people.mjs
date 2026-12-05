@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * The sculpted people the 3D world wears (components.json personModel.heroes),
- * made from the CC0 Quaternius RPG Character Pack kept unchanged in
- * assets/models/quaternius-rpg-characters/.
+ * made from the CC0 Quaternius models kept in assets/models/quaternius-universal-people/
+ * (outfit, head, hair and clips put together once by tools/prep/prep-people.mjs).
  *
  * Each model the data names is read from its source file there. What the world
- * never shows is dropped: the weapon in the right hand (a worker holds the town's
- * own tools, townlife.js), every animation the world never plays
+ * never shows is dropped: a weapon in the hand if the data names a holder (a worker holds
+ * the town's own tools, townlife.js), every animation the world never plays
  * (heroes.clips, and a model's own `clips`), and then the meshes, materials,
  * textures and data nothing points at any more. What is left is written as one
  * binary glTF (.glb) to docs/world/models/people/<model id>.glb. The mesh, the
@@ -20,16 +20,23 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(ROOT, 'assets', 'models', 'quaternius-rpg-characters', 'glTF');
+const H = JSON.parse(readFileSync(join(ROOT, 'data', 'components.json'), 'utf8')).personModel.heroes;
+const SRC = join(ROOT, 'assets', 'models', H.sourceDir);
 const OUT = join(ROOT, 'docs', 'world', 'models', 'people');
 const check = process.argv.includes('--check');
-const H = JSON.parse(readFileSync(join(ROOT, 'data', 'components.json'), 'utf8')).personModel.heroes;
 
 function trim(src, keepClips, weaponHolder) {
-  const j = JSON.parse(readFileSync(src, 'utf8'));
-  const bin = Buffer.from(j.buffers[0].uri.split(',')[1], 'base64');
+  let j, bin;
+  if (src.endsWith('.glb')) {
+    const d = readFileSync(src), jl = d.readUInt32LE(12);
+    j = JSON.parse(d.subarray(20, 20 + jl).toString('utf8'));
+    const bl = d.readUInt32LE(20 + jl); bin = d.subarray(28 + jl, 28 + jl + bl);
+  } else {
+    j = JSON.parse(readFileSync(src, 'utf8'));
+    bin = Buffer.from(j.buffers[0].uri.split(',')[1], 'base64');
+  }
   /* the weapon: a meshed node hung from the right-hand holder */
-  const holder = j.nodes.findIndex((n) => n.name === weaponHolder);
+  const holder = weaponHolder ? j.nodes.findIndex((n) => n.name === weaponHolder) : -1;
   const dropped = [];
   if (holder >= 0) {
     const kids = j.nodes[holder].children || [];
@@ -83,7 +90,7 @@ function trim(src, keepClips, weaponHolder) {
   const body = Buffer.concat(chunks);
   const binChunk = Buffer.concat([body, Buffer.alloc((4 - (body.length % 4)) % 4)]);
   j.buffers = [{ byteLength: binChunk.length }];
-  j.asset = { ...j.asset, extras: { source: 'Quaternius, RPG Character Pack (CC0 1.0); weapon and unused clips removed by tools/build-people.mjs' } };
+  j.asset = { ...j.asset, extras: { source: 'Quaternius, Universal Base Characters, Modular Character Outfits and Universal Animation Library (CC0 1.0), put together by tools/prep/prep-people.mjs; unused clips removed by tools/build-people.mjs' } };
   let json = Buffer.from(JSON.stringify(j), 'utf8');
   json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 0x20)]);
   const head = Buffer.alloc(12); head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(12 + 8 + json.length + 8 + binChunk.length, 8);

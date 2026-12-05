@@ -1,0 +1,11 @@
+{
+  "name": "game1-prep",
+  "private": true,
+  "description": "Dependencies of the one-off asset prep tools (run by a person, like tools/fetch-earth.mjs). CI never runs them.",
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "sharp": "^0.33.0"
+  }
+}

@@ -13,11 +13,10 @@ credit is required; credit is given here anyway.
 Google Drive folder; the six files in its `glTF` folder were taken unchanged on
 2026-12-05.
 
-**All six are in the game.** `tools/build-people.mjs` makes each into
-`docs/world/models/people/<id>.glb` (the weapon dropped, only the clips the world
-plays kept), and the 3D world dresses its workers (monk, rogue, ranger) and its
-players' figures (warrior, wizard, cleric) in them (CLAUDE.md, *A person is a
-sculpted body*). These source files are never edited.
+**Kept, no longer used.** For one run these six dressed the game's workers and
+players' figures; they were replaced by the more realistic, adult-proportioned
+people in `../quaternius-universal-people/` (CLAUDE.md, *A person is a sculpted
+body*). These source files are never edited.
 
 Not used: the pack's `Humanoid Rig Versions`, `FBX`, `OBJ`, `Blends` and `Textures`
 folders (the same characters in other formats).

@@ -247,6 +247,26 @@
   }
 
   /**
+   * The model's own materials, laid with a people's colours: the painted skin is one human tone, so
+   * the people's own skin, set against the human tone, multiplies it (a darker people darkens it, an
+   * orc tints it green, an elf lightens it); the hair and the eyebrows take the people's hair colour. One material per look, shared by
+   * everybody who looks that way.
+   */
+  const tintCache = new Map();
+  function tinted(THREE, mat, f, Hd) {
+    const nm = (mat && mat.name) || '';
+    const isSkin = Hd.skin.materials.some((w) => nm.includes(w)), isHair = Hd.hair.materials.some((w) => nm.includes(w));
+    if (!isSkin && !isHair) return mat;
+    const hex = isSkin ? f.skin : f.hair, key = `${mat.uuid}|${isSkin ? 's' : 'h'}|${hex}`;
+    if (tintCache.has(key)) return tintCache.get(key);
+    const m = mat.clone(), c = new THREE.Color(hex);
+    if (isSkin) { const b = new THREE.Color(Hd.skin.base); c.setRGB(c.r / b.r, c.g / b.g, c.b / b.b); }
+    m.color.copy(c);
+    tintCache.set(key, m);
+    return m;
+  }
+
+  /**
    * Put a person in their sculpted body (components.json personModel.heroes): the
    * built figure is hidden the moment the model's file is in and the model takes its
    * place in the same group, so whoever holds the group never notices. The model
@@ -259,7 +279,8 @@
     const Hd = PM().heroes, look = heroLook();
     if (!Hd || !look || !THREE.GLTFLoader || !THREE.SkeletonUtils) return;
     const list = (leader ? Hd.leader : Hd.worker) || [];
-    const id = list.length ? list[Math.abs(Math.floor(o.seed || 0)) % list.length] : null;
+    let id = list.length ? list[Math.abs(Math.floor(o.seed || 0)) % list.length] : null;
+    if (id && f.beard && Hd.bearded && Hd.bearded[id]) id = Hd.bearded[id];
     if (!id || !Hd.models[id]) return;
     const base = o.base || 'models/people/';
     const arrive = () => {
@@ -269,7 +290,7 @@
       const scale = (f.height * Hd.height.of) / slot.size.y, bw = Math.sqrt(b);
       const root = THREE.SkeletonUtils.clone(slot.root);
       root.scale.set(scale * bw, scale, scale * bw);
-      root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; } });
+      root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; m.material = tinted(THREE, m.material, f, Hd); } });
       for (const c of [...g.children]) g.remove(c);
       g.add(root);
       /* the team's colour, flat on the ground under the feet */
@@ -279,8 +300,8 @@
       const mixer = new THREE.AnimationMixer(root), act = {};
       for (const [name, clip] of Object.entries(clips)) { const c = THREE.AnimationClip.findByName(slot.clips, clip); if (c) act[name] = mixer.clipAction(c); }
       let hand = null;
-      const holderName = Hd.weaponHolder.replace(/[.]/g, ''); /* the loader drops a dot from a node's name */
-      root.traverse((m) => { if (!hand && m.isBone && (m.name === Hd.weaponHolder || m.name === holderName)) hand = m; });
+      const handName = Hd.handBone.replace(/[.]/g, ''); /* the loader drops a dot from a node's name */
+      root.traverse((m) => { if (!hand && m.isBone && (m.name === Hd.handBone || m.name === handName)) hand = m; });
       /* the grip is metres whatever the bone's own scale is: undo the bone's world scale */
       const grip = new THREE.Object3D();
       if (hand) {
@@ -443,7 +464,7 @@
     } else if (st.carry || (m && st.motion === 'carry')) { want = 'idle'; lean = -0.06; }
     else if (st.mood === 'slump' && !m) { want = 'idle'; rate = 0.45; lean = pm.mood.slumpDeg * Math.PI / 180 * 0.6; }
     else if (st.mood === 'riot' && !m) { want = 'swing'; rate = 2.4; }
-    else if (m) { want = m.stoop ? 'bend' : m.lift >= 100 ? 'swing' : 'idle'; if (m.beatS) rate = Math.max(0.4, Math.min(2.5, 1.2 / m.beatS)); }
+    else if (m) { want = m.stoop ? 'bend' : m.lift >= 100 ? 'swing' : st.motion === 'trade' ? 'idle' : 'work'; if (m.beatS) rate = Math.max(0.4, Math.min(2.5, 1.2 / m.beatS)); }
     const next = h.act[want] || h.act.idle;
     if (next && h.cur !== next) {
       next.reset().setEffectiveWeight(1).fadeIn(Hd.fadeS).play();
