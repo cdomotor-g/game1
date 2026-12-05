@@ -125,12 +125,21 @@ check('a computer player answers your offer in its own words, by its temperament
 /* ---- a computer player's own offer: made through the table, said in its own words, waiting in your Deals tab */
 const own = await game.evaluate(() => {
   const W = window.WorldPage, t = W.table(), me = W.me();
-  const from = t.seats.findIndex((s, i) => i !== me && s.place === t.seats[me].place);
+  /* a neighbour whose temperament offers spare food, since it is spare food the proof gives it */
+  const here = (i) => i !== me && t.seats[i].place === t.seats[me].place;
+  const from = t.seats.findIndex((s, i) => here(i) && window.Bots.mindOf(t, i).w.offersFood);
   const town = t.seats[from].town; town.stock = { ...town.stock, grain: 400 };
   t.offers = t.offers.filter((o) => o.from !== from);
+  t.deals = []; /* a bot that has been refused by you before leaves you alone (it learns): stage a fresh table */
   const kept = [];
-  const made = window.Bots.makeOffers(window.Table, t, from, (a) => kept.push(a), { computer: (j) => j !== me });
-  const offer = t.offers.find((o) => o.from === from && o.to === me);
+  /* it asks one neighbour a day, in turn from a place that changes with the day: take the days until it is you */
+  const round = t.round; let made = 0, offer;
+  for (let d = 0; d < t.seats.length && !offer; d++) {
+    t.round = round + d; t.offers = t.offers.filter((o) => o.from !== from);
+    made = window.Bots.makeOffers(window.Table, t, from, (a) => kept.push(a), { computer: (j) => j !== me });
+    offer = t.offers.find((o) => o.from === from && o.to === me);
+  }
+  t.round = round;
   const mine = W.talk.said(from, 'offer', true);
   return { from, name: town && t.seats[from].name, made, offer: !!offer, said: mine, line: W.talk.line(from, 'offer') };
 });
