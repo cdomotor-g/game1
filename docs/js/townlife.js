@@ -279,7 +279,7 @@
    * A tusk comes out of the mouth, so the mouth is found first: the lips meet below the nose tip
    * where the inside of the mouth sits behind the face around it. The lips are parted a touch (the
    * lower lip drops, most in the middle) and a row of bottom teeth stands behind the lower lip,
-   * showing over it. Each tusk roots inside the mouth at the end of that row, behind the lower lip,
+   * showing over it. Each tusk roots in the jaw below the lower lip, behind the face by a hair,
    * and rises past it: the lower lip is pressed down and out where the tusk comes up, the upper lip
    * gives way where it passes in front, and a beard is parted there (pressed back to the skin), so a
    * tusk is never behind a moustache. Teeth and tusks are made in the page and handed to the head
@@ -360,7 +360,7 @@
             /* everything is measured on the face as it was, before the lips move */
             const lipFront = (x) => found.front(Math.abs(x), found.y - M.lipM, found.y);
             const lipTop = found.y - M.openM, rootLip = lipFront(T.rootXM);
-            mouth = { mesh: m.name, root: new THREE.Vector3(T.rootXM, lipTop - M.tuskDropM - T.radiusM * T.rootDepth, rootLip - T.insideLipM), teeth: [],
+            mouth = { mesh: m.name, root: new THREE.Vector3(T.rootXM, lipTop - T.rootDropM, rootLip - T.insideLipM), teeth: [],
               inside: new THREE.Vector3(0, found.y - M.openM / 2, lipFront(0) - M.inside.backM), insideSize: [M.spanM * 2 * M.inside.widthOfSpan, M.openM * M.inside.heightOfOpen, M.inside.depthM] };
             /* the bottom teeth: a row between the tusks, behind the lower lip, showing over it */
             const n = Math.max(1, Math.floor((2 * T.rootXM - T.radiusM * 2) / Th.widthM));
