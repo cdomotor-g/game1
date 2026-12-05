@@ -216,6 +216,13 @@ jobs:
       - name: Fail if the committed item plates are stale
         run: node tools/draw-item.mjs --check
 
+      # The sculpted animal bodies the 3D world wears are made from the CC0 set in
+      # assets/ by dropping the clips the world never plays. A model added, removed
+      # or given another clip in components.json animalModel.heroes without the
+      # .glb being remade is a body the page cannot find or a clip it cannot play.
+      - name: Fail if the sculpted animal bodies are stale
+        run: node tools/build-animals.mjs --check
+
       # The card fronts and their print sheet are generated from data/*.json, the
       # accepted plates and docs/art/framing.json, and committed for the same reason
       # the bundle is: Pages serves the files in the branch. A card whose numbers,

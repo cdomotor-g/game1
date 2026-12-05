@@ -18,15 +18,7 @@ copy of the pack, the Git LFS store of `francisb1996/brave-chicken-assets`
 fingerprint that copy's LFS pointer names exactly:
 `222cc0873c5cc69f6c04ba0bafd1b30de0426e2bdc3891b33efdbc9b7275702a`.
 
-**One of them is in the game as a trial.** `Stag.gltf` is copied to `docs/world/models/animals/` and shown for the red deer's stags only when the address says `?sculpt=fur` or `?sculpt=cartoon` (CLAUDE.md, *An animal or a person is rounded, lit and drawn*). The other eleven stay here.
-
-**The rest are not in the game.** These sit outside `docs/`, so the website does not publish
-them and the 3D world does not load them: every animal there is still built by
-`docs/js/bodyform.js` (CLAUDE.md, *An animal or a person is rounded, lit and
-drawn*). They are here as the candidate for a "hero" animal - a sculpted,
-animated model shown in place of the built one for one kind - which is a
-decision for the designer. Using one needs three.js's glTF loader added to
-`docs/world/vendor/` and the file copied under `docs/`.
+**Eight of them are in the game.** `tools/build-animals.mjs` makes the stag, deer, horse, white horse, bull, cow, fox and wolf into `docs/world/models/animals/<id>.glb` (only the clips the world plays), and the 3D world puts them on the deer, horses, cattle, foxes, wolves and jackals (CLAUDE.md, *An animal or a person is rounded, lit and drawn*). The donkey, alpaca, husky and Shiba Inu stay here only: the game has no animal for them to be. These source files are never edited.
 
 | File | Triangles | Animations |
 | --- | --- | --- |

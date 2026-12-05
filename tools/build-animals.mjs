@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+/**
+ * The sculpted animal bodies the 3D world wears (components.json animalModel.heroes),
+ * made from the CC0 Quaternius set kept unchanged in assets/models/quaternius-animals/.
+ *
+ * Each model the data names is read from its source file there, every animation the
+ * world never plays is dropped (heroes.clips, and a model's own `clips`), the data
+ * nothing then points at is dropped with it, and what is left is written as one
+ * binary glTF (.glb) to docs/world/models/animals/<model id>.glb - about a third of
+ * the source's size, because the source carries thirteen clips in base64 text and
+ * the world plays five. Nothing about the mesh, the skeleton or a kept clip changes.
+ *
+ *   node tools/build-animals.mjs          write them
+ *   node tools/build-animals.mjs --check  fail if a written one is stale or missing
+ */
+import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(ROOT, 'assets', 'models', 'quaternius-animals', 'glTF');
+const OUT = join(ROOT, 'docs', 'world', 'models', 'animals');
+const check = process.argv.includes('--check');
+const H = JSON.parse(readFileSync(join(ROOT, 'data', 'components.json'), 'utf8')).animalModel.heroes;
+
+function trim(src, keepClips) {
+  const j = JSON.parse(readFileSync(src, 'utf8'));
+  const bin = Buffer.from(j.buffers[0].uri.split(',')[1], 'base64');
+  j.animations = (j.animations || []).filter((a) => keepClips.has(a.name));
+  /* every accessor still pointed at, in the order first met, so the output is the same every run */
+  const used = [];
+  const use = (i) => { if (i !== undefined && !used.includes(i)) used.push(i); };
+  for (const m of j.meshes) for (const p of m.primitives) { for (const v of Object.values(p.attributes)) use(v); use(p.indices); for (const t of p.targets || []) for (const v of Object.values(t)) use(v); }
+  for (const s of j.skins || []) use(s.inverseBindMatrices);
+  for (const a of j.animations) for (const s of a.samplers) { use(s.input); use(s.output); }
+  const accMap = new Map(), viewMap = new Map(), accessors = [], views = [], chunks = [];
+  let off = 0;
+  for (const i of used) {
+    const A = j.accessors[i];
+    if (!viewMap.has(A.bufferView)) {
+      const v = j.bufferViews[A.bufferView], start = v.byteOffset || 0, bytes = bin.subarray(start, start + v.byteLength);
+      const pad = (4 - (off % 4)) % 4; if (pad) { chunks.push(Buffer.alloc(pad)); off += pad; }
+      const nv = { ...v, buffer: 0, byteOffset: off }; delete nv.name;
+      viewMap.set(A.bufferView, views.length); views.push(nv); chunks.push(bytes); off += bytes.length;
+    }
+    accMap.set(i, accessors.length); accessors.push({ ...A, bufferView: viewMap.get(A.bufferView) });
+  }
+  const re = (i) => (i === undefined ? undefined : accMap.get(i));
+  for (const m of j.meshes) for (const p of m.primitives) { for (const k of Object.keys(p.attributes)) p.attributes[k] = re(p.attributes[k]); if (p.indices !== undefined) p.indices = re(p.indices); for (const t of p.targets || []) for (const k of Object.keys(t)) t[k] = re(t[k]); }
+  for (const s of j.skins || []) if (s.inverseBindMatrices !== undefined) s.inverseBindMatrices = re(s.inverseBindMatrices);
+  for (const a of j.animations) for (const s of a.samplers) { s.input = re(s.input); s.output = re(s.output); }
+  j.accessors = accessors; j.bufferViews = views;
+  const body = Buffer.concat(chunks);
+  const binChunk = Buffer.concat([body, Buffer.alloc((4 - (body.length % 4)) % 4)]);
+  j.buffers = [{ byteLength: binChunk.length }];
+  j.asset = { ...j.asset, extras: { source: 'Quaternius, Ultimate Animated Animals (CC0 1.0); unused clips removed by tools/build-animals.mjs' } };
+  let json = Buffer.from(JSON.stringify(j), 'utf8');
+  json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 0x20)]);
+  const head = Buffer.alloc(12); head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(12 + 8 + json.length + 8 + binChunk.length, 8);
+  const ch = (len, type) => { const b = Buffer.alloc(8); b.writeUInt32LE(len, 0); b.writeUInt32LE(type, 4); return b; };
+  return { glb: Buffer.concat([head, ch(json.length, 0x4e4f534a), json, ch(binChunk.length, 0x004e4942), binChunk]), clips: j.animations.map((a) => a.name) };
+}
+
+if (!check) mkdirSync(OUT, { recursive: true });
+let bad = 0;
+const wanted = new Set();
+for (const [id, m] of Object.entries(H.models)) {
+  const src = join(SRC, m.source);
+  if (!existsSync(src)) { console.log(`FAIL ${id}: no source ${m.source} in assets/models/quaternius-animals/glTF/`); bad++; continue; }
+  const clips = new Set(Object.values({ ...H.clips, ...(m.clips || {}) }));
+  const { glb, clips: kept } = trim(src, clips);
+  const missing = [...clips].filter((c) => !kept.includes(c));
+  if (missing.length) { console.log(`FAIL ${id}: ${m.source} has no clip ${missing.join(', ')}`); bad++; }
+  const out = join(OUT, `${id}.glb`); wanted.add(`${id}.glb`);
+  if (check) {
+    if (!existsSync(out) || !readFileSync(out).equals(glb)) { console.log(`FAIL ${id}.glb is stale or missing: run node tools/build-animals.mjs`); bad++; }
+  } else {
+    writeFileSync(out, glb);
+    const was = readFileSync(src).length;
+    console.log(`wrote ${id}.glb  ${(glb.length / 1e6).toFixed(2)} MB from ${m.source} ${(was / 1e6).toFixed(2)} MB  (${kept.join(', ')})`);
+  }
+}
+for (const f of existsSync(OUT) ? readdirSync(OUT) : []) {
+  if (!/\.(glb|gltf)$/.test(f) || wanted.has(f)) continue;
+  if (check) { console.log(`FAIL ${f} is in docs/world/models/animals/ but no model names it`); bad++; } else { unlinkSync(join(OUT, f)); console.log(`removed ${f}: no model names it`); }
+}
+if (bad) process.exit(1);
+if (check) console.log(`build-animals: all ${wanted.size} sculpted bodies current`);

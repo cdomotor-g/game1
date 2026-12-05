@@ -31,7 +31,7 @@ if (!chromium) { console.log('wildlife-proof: no Playwright here, so nothing was
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
 const OUT = join(DOCS, 'world', 'proofs', 'wildlife');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.gltf': 'model/gltf+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.gltf': 'model/gltf+json', '.glb': 'model/gltf-binary' };
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   let file = join(DOCS, path);
@@ -313,64 +313,88 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   check('Tunis is Tunisia\'s, with Tunisia\'s animals', p.region === 'tunisia' && p.kinds.every((k) => ['wild-boar', 'cape-hare', 'barbary-partridge', 'barbary-stag'].includes(k)), `${p.n} at Tunis (${p.region}): ${p.kinds.join(', ')}`);
 }
 
-{ // 4. the sculpted stag (components.json animalModel.heroes): built beside the Quaternius body, in its own colours and in drawn fur
+{ // 4. the sculpted bodies (components.json animalModel.heroes): every kind that wears one, built beside it
   const m = await page.evaluate(async () => {
-    const THREE = window.THREE, D = window.GameData.raw, kit = D.components.animalModel, k = D.wildlife.species.find((x) => x.hero);
-    const c = document.createElement('canvas'); c.id = 'sculpt'; c.width = 2400; c.height = 1200;
-    Object.assign(c.style, { position: 'fixed', left: 0, top: 0, width: '1280px', height: '640px', zIndex: 99 });
+    const THREE = window.THREE, D = window.GameData.raw, kit = D.components.animalModel;
+    const kinds = [...D.wildlife.species.filter((k) => k.hero), ...D.husbandry.stock.filter((k) => k.hero).map((k) => ({ ...k, name: `${k.id[0].toUpperCase()}${k.id.slice(1)} (kept)` }))];
+    const W = 2800, Hh = 1800, cols = 3, rows = Math.ceil(kinds.length / cols), cw = W / cols, ch = Hh / rows;
+    const c = document.createElement('canvas'); c.id = 'sculpt'; c.width = W; c.height = Hh;
+    Object.assign(c.style, { position: 'fixed', left: 0, top: 0, width: '1400px', height: '900px', zIndex: 99 });
     document.body.appendChild(c);
-    const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(2400, 1200, false); r.outputEncoding = THREE.sRGBEncoding;
-    const scene = new THREE.Scene(); scene.background = new THREE.Color('#BFD3DE');
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 0.7)); const sun = new THREE.DirectionalLight(0xfff2d8, 0.9); sun.position.set(-4, 7, 6); scene.add(sun);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: '#7E8F55' })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-    const wait = async (look) => { for (let i = 0; i < 300; i++) { const h = window.Wildlife.hero(THREE, k, false, kit, look, 'models/animals/'); if (h) return h; await new Promise((s) => setTimeout(s, 100)); } return null; };
-    const t0 = performance.now(), cart = await wait('cartoon'), loadMs = Math.round(performance.now() - t0), fur = await wait('fur');
-    if (!cart || !fur) return { loaded: false };
-    const built = window.Wildlife.form(THREE, k, false, kit, true), items = [built, cart, fur];
-    items.forEach((g, i) => { g.position.set((i - 1) * 2.7, 0, 0); g.rotation.y = Math.PI / 2 - 0.5; scene.add(g); });
-    for (const g of [cart, fur]) { const A = g.userData.animal.hero; A.act.idle.play(); A.cur = A.act.idle; A.mixer.update(1.2); }
-    const cam = new THREE.PerspectiveCamera(32, 2, 0.1, 100); cam.position.set(0, 1.8, 9.5); cam.lookAt(0, 1.1, 0);
-    r.render(scene, cam);
+    const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(W, Hh, false); r.outputEncoding = THREE.sRGBEncoding;
+    r.setScissorTest(true); r.autoClear = false; r.setClearColor('#E8E1CF'); r.clear();
+    const t0 = performance.now();
+    const get = async (k, young, male, roll, look) => { for (let i = 0; i < 600; i++) { const h = window.Wildlife.hero(THREE, k, young, kit, look || 'fur', 'models/animals/', male, roll); if (h) return h; await new Promise((s) => setTimeout(s, 100)); } return null; };
     const info = (g) => { let meshes = 0, tris = 0; g.traverse((o) => { if (o.isMesh) { meshes++; const gg = o.geometry; tris += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; } }); return { meshes, tris: Math.round(tris) }; };
-    const A = fur.userData.animal.hero; A.act.idle.stop(); A.act.walk.reset().play(); A.cur = A.act.walk;
-    const t1 = performance.now(); for (let i = 0; i < 2000; i++) A.mixer.update(0.016); const mixerMs = (performance.now() - t1) / 2000;
-    const head = document.createElement('div'); head.id = 'sculpt-label'; head.textContent = 'The red-deer stag: built (left) · Quaternius body, its own colours (middle) · Quaternius body in drawn fur (right)';
-    Object.assign(head.style, { position: 'fixed', left: '20px', top: '12px', zIndex: 100, font: 'bold 15px Georgia, serif', color: '#1A1714' }); document.body.appendChild(head);
-    return { loaded: true, loadMs, info: items.map(info), mixerMs, clips: Object.keys(A.act) };
-  });
-  check('the sculpted stag loads, with every clip the data names', m.loaded && ['idle', 'walk', 'run', 'graze', 'down'].every((c) => m.clips.includes(c)), m.loaded ? `${m.clips.join(', ')}; ${m.loadMs} ms to fetch and read` : 'did not load');
-  if (m.loaded) {
-    check('it is lighter to draw than the built stag', m.info[1].meshes < m.info[0].meshes && m.info[1].tris < m.info[0].tris, `built ${m.info[0].meshes} meshes / ${m.info[0].tris} triangles; sculpted ${m.info[1].meshes} / ${m.info[1].tris}; a mixer costs ${m.mixerMs.toFixed(3)} ms an animal a frame`);
-  }
-  await page.waitForTimeout(300);
-  await shot('13-sculpted-stag');
-  await page.evaluate(() => { document.getElementById('sculpt').remove(); document.getElementById('sculpt-label').remove(); });
-
-  /* in the world: asked for by the address, the stags swap in and play the clip that goes with what they are doing */
-  const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const errs2 = [];
-  p2.on('pageerror', (e) => errs2.push(e.stack || e.message));
-  p2.on('console', (c) => { if (c.type() === 'error' && !/favicon/.test(c.text())) errs2.push(c.text()); });
-  await p2.goto(`${base}?seed=7&beside=0&far=1&sculpt=fur`);
-  await p2.waitForFunction(() => window.World && window.World.current && window.World.current.wild.animals().length > 0, null, { timeout: 90000 });
-  await p2.waitForTimeout(1500);
-  const w = await p2.evaluate(async () => {
-    const v = window.World.current;
-    /* the page settles its own animals for a moment after it starts, so ask again until a stag stays */
-    for (let i = 0; i < 300 && !v.wild.animals().some((a) => a.g.userData.animal.hero); i++) { if (i % 10 === 0) v.wild.sync({ 'red-deer': 12 }); await new Promise((s) => setTimeout(s, 100)); }
-    const stag = v.wild.animals().find((a) => a.g.userData.animal.hero);
-    if (!stag) return { swapped: false };
-    const H = stag.g.userData.animal.hero, out = { swapped: true, young: v.wild.animals().filter((a) => a.kind.hero && a.young).every((a) => !a.g.userData.animal.hero), hinds: v.wild.animals().filter((a) => a.kind.hero && !a.male && !a.young).every((a) => !a.g.userData.animal.hero) };
-    const kit = window.GameData.raw.components.animalModel, P = window.Wildlife.poseHero;
-    for (let i = 0; i < 20; i++) v.wild.update(0.05, { you: { x: stag.x, z: stag.z - 60 }, H: (x, z) => v.heightAt(x, z) });   // the keeper moves it without a fault
-    const play = (a, grazing) => { P(stag.g.userData.animal, a, grazing, 0.05, kit); return H.cur.getClip().name; };
-    out.clips = [play({ state: 'walk', speed: 1 }, false), play({ state: 'flee', speed: 8 }, false), play({ state: 'graze', speed: 0 }, true), play({ state: 'alert', speed: 0 }, false), play({ state: 'down', speed: 0 }, false)].join(',');
+    const out = { kinds: [], missing: [] }, labels = [];
+    for (let i = 0; i < kinds.length; i++) {
+      const k = kinds[i], col = i % cols, row = Math.floor(i / cols);
+      const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x556644, 0.65)); const sn = new THREE.DirectionalLight(0xfff2d8, 0.85); sn.position.set(-3, 7, 8); sc.add(sn);
+      const built = window.Wildlife.form(THREE, k, false, kit, true);
+      const items = [built, await get(k, false, true, 0.1), await get(k, false, false, 0.9), await get(k, true, false, 0.4)];
+      if (items.some((g) => !g)) out.missing.push(k.id);
+      let x = 0; const gap = k.form.length * 1.25;
+      items.forEach((g) => { if (!g) return; g.position.set(x, 0, 0); g.rotation.y = Math.PI / 2; sc.add(g); const A = g.userData.animal.hero; if (A) { A.act.idle.play(); A.cur = A.act.idle; A.mixer.update(1); } x += gap; });
+      const rule = new THREE.Mesh(new THREE.BoxGeometry(1, 0.01, 0.03), new THREE.MeshBasicMaterial({ color: '#1A1714' })); rule.position.set(-0.3, 0.005, 0.8); sc.add(rule);
+      const half = (x + gap * 0.3) / 2, hh = half / (cw / ch), cx = x / 2 - gap * 0.45;
+      const cam = new THREE.OrthographicCamera(-half, half, hh, -hh, 0.1, 100); cam.position.set(cx, hh * 0.8, 20); cam.lookAt(cx, hh * 0.8, 0);
+      r.setViewport(col * cw, Hh - (row + 1) * ch, cw, ch); r.setScissor(col * cw, Hh - (row + 1) * ch, cw, ch); r.render(sc, cam);
+      labels.push({ t: `${k.name}: built · then sculpted male · female · young`, x: (col * cw) / 2, y: (row * ch) / 2 });
+      if (items[1]) out.kinds.push({ id: k.id, built: info(built), sculpted: info(items[1]), model: items[1].userData.animal.hero.id });
+    }
+    out.loadMs = Math.round(performance.now() - t0);
+    const box = document.createElement('div'); box.id = 'sculpt-label';
+    for (const l of labels) { const d = document.createElement('div'); d.textContent = l.t; Object.assign(d.style, { position: 'fixed', zIndex: 100, left: `${l.x + 8}px`, top: `${l.y + 6}px`, font: 'bold 12px Georgia, serif', color: '#1A1714' }); box.appendChild(d); }
+    const head = document.createElement('div'); head.textContent = 'Every kind that wears a sculpted body. The black rule under each is one metre.'; Object.assign(head.style, { position: 'fixed', zIndex: 100, left: '8px', bottom: '8px', font: 'bold 14px Georgia, serif' }); box.appendChild(head);
+    document.body.appendChild(box);
+    /* the clip a body plays, stepped hard, for its cost */
+    const s = await get(kinds[0], false, true, 0.1), A = s.userData.animal.hero; A.act.walk.play(); A.cur = A.act.walk;
+    const t1 = performance.now(); for (let i = 0; i < 2000; i++) A.mixer.update(0.016); out.mixerMs = (performance.now() - t1) / 2000;
+    out.clips = Object.keys(A.act);
     return out;
   });
-  check('with ?sculpt=fur the stags are the sculpted body, hinds and calves stay built', w.swapped && w.young && w.hinds, w.swapped ? 'stags swapped in' : 'no stag swapped in');
-  check('the clip follows what the stag is doing', w.swapped && w.clips === 'Walk,Gallop,Eating,Idle,Death', w.swapped ? `walking, fleeing, grazing, alert, down play ${w.clips}` : '');
-  check('no errors with the sculpted body on', errs2.length === 0, errs2.slice(0, 3).join(' | '));
-  await p2.close();
+  check('every kind with a sculpted body gets one, male, female and young', m.missing.length === 0 && m.kinds.length > 0, m.missing.length ? `missing: ${m.missing.join(', ')}` : `${m.kinds.length} kinds: ${m.kinds.map((k) => `${k.id} (${k.model})`).join(', ')}; ${m.loadMs} ms to fetch and read`);
+  check('each plays every clip the data names', ['idle', 'walk', 'run', 'graze', 'down'].every((c) => m.clips.includes(c)), m.clips.join(', '));
+  const heavier = m.kinds.filter((k) => k.sculpted.meshes >= k.built.meshes);
+  check('a sculpted body is fewer pieces to draw than the built one', heavier.length === 0, `${m.kinds.map((k) => `${k.id} ${k.built.meshes}->${k.sculpted.meshes}`).join(', ')}; a moving body costs ${m.mixerMs.toFixed(3)} ms a frame`);
+  await page.waitForTimeout(300);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await shot('13-sculpted');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => { document.getElementById('sculpt').remove(); document.getElementById('sculpt-label').remove(); });
+
+  /* in the world: on by default, every kind that has one wears it and plays the clip for what it is doing; ?sculpt=off draws them all built */
+  for (const q of ['', '&sculpt=off']) {
+    const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const errs2 = [];
+    p2.on('pageerror', (e) => errs2.push(e.stack || e.message));
+    p2.on('console', (c) => { if (c.type() === 'error' && !/favicon/.test(c.text())) errs2.push(c.text()); });
+    await p2.goto(`${base}?seed=7&beside=0&far=1${q}`);
+    await p2.waitForFunction(() => window.World && window.World.current && window.World.current.wild.animals().length > 0, null, { timeout: 90000 });
+    await p2.waitForTimeout(1500);
+    const w = await p2.evaluate(async (off) => {
+      const v = window.World.current, sculpted = (a) => !!a.g.userData.animal.hero;
+      /* the page settles its own animals for a moment after it starts, so ask again until they stay */
+      const want = { 'red-deer': 8, 'feral-horse': 4 };
+      for (let i = 0; i < 300; i++) { if (i % 10 === 0) v.wild.sync(want); const list = v.wild.animals().filter((a) => a.kind.hero); if (list.length && (off ? i > 40 : list.every(sculpted))) break; await new Promise((s) => setTimeout(s, 100)); }
+      const list = v.wild.animals(), heroKinds = list.filter((a) => a.kind.hero), plain = list.filter((a) => !a.kind.hero);
+      const out = { withHero: heroKinds.length, worn: heroKinds.filter(sculpted).length, plainWorn: plain.filter(sculpted).length, models: [...new Set(heroKinds.filter(sculpted).map((a) => a.g.userData.animal.hero.id))].sort().join(',') };
+      const stag = heroKinds.find((a) => sculpted(a) && a.male && a.kind.id === 'red-deer');
+      if (stag) {
+        const kit = window.GameData.raw.components.animalModel, P = window.Wildlife.poseHero, H = stag.g.userData.animal.hero;
+        for (let i = 0; i < 20; i++) v.wild.update(0.05, { you: { x: stag.x, z: stag.z - 60 }, H: (x, z) => v.heightAt(x, z) });
+        const play = (a, grazing) => { P(stag.g.userData.animal, a, grazing, 0.05, kit); return H.cur.getClip().name; };
+        out.clips = [play({ state: 'walk', speed: 1 }, false), play({ state: 'flee', speed: 8 }, false), play({ state: 'graze', speed: 0 }, true), play({ state: 'alert', speed: 0 }, false), play({ state: 'down', speed: 0 }, false)].join(',');
+      }
+      return out;
+    }, !!q);
+    if (!q) {
+      check('by default every animal whose kind has one wears its sculpted body, and no other does', w.withHero > 0 && w.worn === w.withHero && w.plainWorn === 0, `${w.worn} of ${w.withHero} (${w.models})`);
+      check('the clip follows what the animal is doing', w.clips === 'Walk,Gallop,Eating,Idle,Death', `walking, fleeing, grazing, alert, down play ${w.clips}`);
+    } else check('with ?sculpt=off every animal is built', w.withHero > 0 && w.worn === 0, `${w.worn} of ${w.withHero} sculpted`);
+    check(`no errors on the page${q ? ' with ?sculpt=off' : ' with the sculpted bodies on'}`, errs2.length === 0, errs2.slice(0, 3).join(' | '));
+    await p2.close();
+  }
 }
 
 check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));

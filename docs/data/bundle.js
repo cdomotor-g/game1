@@ -22550,34 +22550,98 @@ window.GAME_DATA = {
         "keepOffM": 0.8,
         "rope": "#8C6A3E",
         "halter": "#5A3A22",
-        "$note": "How animals in a pasture are drawn (docs/js/wildlife.js pens): each one picks a spot inside the pasture's own fence (its model's `fence` path, data/buildings.json), keepOffM clear of the rails and of the pasture's shed, grazes for a span of seconds between the two `graze` numbers (as fractions of ten), and walks to the next at walkM a second. An animal still being tamed wears a halter in `halter`; one led on a rope is tied to you with a line in `rope`. Nothing here is a rule: what a pasture holds is data/husbandry.json."
+        "sculptHalter": {
+          "along": 0.19,
+          "radius": 0.06,
+          "band": 0.012
+        },
+        "$note": "How animals in a pasture are drawn (docs/js/wildlife.js pens): each one picks a spot inside the pasture's own fence (its model's `fence` path, data/buildings.json), keepOffM clear of the rails and of the pasture's shed, grazes for a span of seconds between the two `graze` numbers (as fractions of ten), and walks to the next at walkM a second. An animal still being tamed wears a halter in `halter` (on a sculpted body, a noseband `sculptHalter.along` of its shoulder height down the head bone, `radius` and `band` thick in the same measure); one led on a rope is tied to you with a line in `rope`. Nothing here is a rule: what a pasture holds is data/husbandry.json."
       },
       "$plansNote": "Each part is [length, thickness] as fractions: lengths of the species' length, thicknesses of its shoulder height; legs are [height, thickness] of the shoulder height. A neck's third number is how far it rises, in degrees above level. `snout` draws a cone for a muzzle, `hunch` raises the haunches above the shoulders by that much of the body's depth.",
       "heroes": {
-        "$comment": "A hero is a sculpted, animated body (a glTF file under docs/world/models/animals/, the CC0 Quaternius set kept in assets/models/quaternius-animals/) shown for one kind of animal in place of the built one, when the page asks (?sculpt=cartoon keeps the file's own colours, ?sculpt=fur lays the body's drawn fur on them). Which kind has one is `hero` on the species in data/wildlife.json; this says how to size it, which clip is which, and how to dress it. Nothing here is a rule, and a page without the loader or the file draws the built animal.",
+        "$comment": "A sculpted body is an animated model (a glTF file, made from `source` in the CC0 Quaternius set kept in assets/models/quaternius-animals/ by tools/build-animals.mjs, which drops the clips the world never plays and writes docs/world/models/animals/<model id>.glb) worn in place of the built one. Which kind wears which is `hero` on the species (data/wildlife.json) or the kind of livestock (data/husbandry.json stock): one model id, a list each animal's own die picks from, or { male, female, young }. This says how to size, paint, dress and animate each file. `look` is what the 3D world shows unless its address says otherwise: ?sculpt=off draws every animal built, ?sculpt=cartoon the file's own colours, ?sculpt=fur (the default) the animal's own colours with the drawn fur (bodySurfaces) laid on. Nothing here is a rule.",
+        "look": "fur",
         "lengthFactor": 1.1,
-        "$lengthNote": "The sculpted model's nose-to-tail length is the species' form.length times this, so the same number sizes every hero against the built animals beside it.",
+        "$lengthNote": "A sculpted body is sized so its nose-to-rump (the file's length times its bodyShare, which leaves a long tail out) is the species' form.length times this; a young one is youngScale of that, as a built young one is.",
         "runAboveMps": 3,
         "strideRun": 2.2,
         "fadeS": 0.25,
         "animateWithinM": 70,
-        "$animNote": "A clip plays one cycle per stride the plain gait takes (gait.strideM of the animal's length; strideRun times as long at a run) so its feet keep to the ground; beyond animateWithinM metres from you it holds its pose, because the difference cannot be seen and a mixer costs every frame.",
+        "$animNote": "A clip plays one cycle per stride the plain gait takes (gait.strideM of the animal's length; strideRun times as long at a run) so its feet keep to the ground; beyond animateWithinM metres from you it holds its pose, because the difference cannot be seen and every moving body costs a little each frame.",
+        "clips": {
+          "idle": "Idle",
+          "walk": "Walk",
+          "run": "Gallop",
+          "graze": "Eating",
+          "down": "Death"
+        },
+        "plain": [
+          "Eye",
+          "Hooves",
+          "Horns",
+          "Nose",
+          "Muzzle"
+        ],
+        "$paintNote": "`paint` names, for each of a file's colours, which of the animal's form colours (coat, belly, mane, face, legs) it is painted in the fur look; a colour the form does not have, or the file does not name, keeps the file's own. `plain` (here for every file, and on a model for its own colours by name) is left smooth, without fur: eyes, hooves, horns, noses.",
         "models": {
           "stag": {
-            "file": "Stag.gltf",
-            "surface": "fur",
+            "source": "Stag.gltf",
             "plain": [
+              "Material.001",
               "Material.011"
             ],
-            "clips": {
-              "idle": "Idle",
-              "walk": "Walk",
-              "run": "Gallop",
-              "graze": "Eating",
-              "down": "Death"
+            "paint": {
+              "Material": "coat",
+              "Material.003": "belly"
+            }
+          },
+          "deer": {
+            "source": "Deer.gltf",
+            "paint": {
+              "Main": "coat",
+              "Main_Light": "belly"
+            }
+          },
+          "horse": {
+            "source": "Horse.gltf",
+            "paint": {
+              "Main": "coat",
+              "Hair": "mane"
+            }
+          },
+          "horse-white": {
+            "source": "Horse_White.gltf"
+          },
+          "bull": {
+            "source": "Bull.gltf",
+            "paint": {
+              "Main": "coat"
+            }
+          },
+          "cow": {
+            "source": "Cow.gltf",
+            "paint": {
+              "Main": "coat"
+            }
+          },
+          "fox": {
+            "source": "Fox.gltf",
+            "bodyShare": 0.68,
+            "paint": {
+              "Main": "coat",
+              "Main_Light": "belly"
+            }
+          },
+          "wolf": {
+            "source": "Wolf.gltf",
+            "bodyShare": 0.72,
+            "paint": {
+              "Main": "coat",
+              "Main_Light": "belly"
             }
           }
-        }
+        },
+        "$modelsNote": "Eight of the set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal. The donkey, the alpaca, the husky and the Shiba Inu are kept in assets/ and not copied: the game has no donkey, alpaca or dog for them to be (the Shiba was tried as the jackal and read as a pet)."
       },
       "antlers": {
         "spike": [
@@ -27018,6 +27082,7 @@ window.GAME_DATA = {
           "rump": "#EFE6D6",
           "antlers": "spike"
         },
+        "hero": "deer",
         "note": "Small and quick, the deer of wood edges and young plantations. Barks like a dog when it scents you."
       },
       {
@@ -27048,7 +27113,11 @@ window.GAME_DATA = {
           "rump": "#D8C2A0",
           "antlers": "branched"
         },
-        "hero": "stag",
+        "hero": {
+          "male": "stag",
+          "female": "deer",
+          "young": "deer"
+        },
         "note": "The great deer of the hills. Hinds keep together with the year's calves; the stags keep apart until the rut."
       },
       {
@@ -27077,6 +27146,11 @@ window.GAME_DATA = {
           "belly": "#8E6E4E",
           "rump": "#B89A78",
           "antlers": "branched"
+        },
+        "hero": {
+          "male": "stag",
+          "female": "deer",
+          "young": "deer"
         },
         "note": "Africa's only deer, smaller and darker than the red deer of Europe, left in the cork-oak hills along the Tunisian border. It came close to going altogether and is still counted head by head."
       },
@@ -27108,6 +27182,11 @@ window.GAME_DATA = {
           "rump": "#F2EADB",
           "antlers": "palmate",
           "spots": "#EFE2C6"
+        },
+        "hero": {
+          "male": "stag",
+          "female": "deer",
+          "young": "deer"
         },
         "note": "Spotted in summer, the deer of Anatolia and the Levant long before anyone carried it west."
       },
@@ -27612,6 +27691,7 @@ window.GAME_DATA = {
           "legs": "#3A2A20",
           "tail": 0.42
         },
+        "hero": "fox",
         "note": "Kept wild: it keeps the rabbits and the voles in their place."
       },
       {
@@ -27642,6 +27722,7 @@ window.GAME_DATA = {
           "belly": "#D8C6A6",
           "tail": 0.3
         },
+        "hero": "wolf",
         "note": "Kept wild: the reedbeds' scavenger, heard at dusk more often than seen."
       },
       {
@@ -27672,6 +27753,7 @@ window.GAME_DATA = {
           "belly": "#C4BEB2",
           "tail": 0.45
         },
+        "hero": "wolf",
         "note": "Kept wild, and rare as the real one: most games at a place never see it. It keeps the deer moving and the hills healthy, and it is not quarry."
       },
       {
@@ -27788,6 +27870,7 @@ window.GAME_DATA = {
           "tail": 0.25,
           "bigEars": true
         },
+        "hero": "fox",
         "note": "Kept wild: the desert's smallest fox, all ears."
       },
       {
@@ -28062,6 +28145,10 @@ window.GAME_DATA = {
           "legs": "#3A2A20",
           "tail": 0.42
         },
+        "hero": [
+          "horse",
+          "horse-white"
+        ],
         "note": "A herd gone back to the wild that nobody owns: the white horses of the Camargue, the Giara ponies of Sardinia, the little horses of Skyros and the Pindos, the Yilki horses of Anatolia, the herds of the Danube delta. Never hunted; caught alive, and brought back to the fold."
       },
       {
@@ -28092,6 +28179,11 @@ window.GAME_DATA = {
           "belly": "#4A3C30",
           "face": "#2A221C",
           "horns": "lyre"
+        },
+        "hero": {
+          "male": "bull",
+          "female": "cow",
+          "young": "cow"
         },
         "note": "Cattle that live out all year and belong to nobody: the black bulls of the Camargue, the grey Maremmana of the Tuscan marshes, the small cattle of the Prespa lakes and the hill cattle of Corsica. A cow with a calf at foot will come at you, so muster the herd whole or leave her be."
       }
@@ -28508,6 +28600,11 @@ window.GAME_DATA = {
           "belly": "#A57452",
           "face": "#EFE6D6",
           "horns": "lyre"
+        },
+        "hero": {
+          "male": "bull",
+          "female": "cow",
+          "young": "cow"
         }
       },
       {
@@ -28522,7 +28619,11 @@ window.GAME_DATA = {
           "mane": "#2A1F18",
           "legs": "#2A1F18",
           "tail": 0.42
-        }
+        },
+        "hero": [
+          "horse",
+          "horse-white"
+        ]
       },
       {
         "id": "chickens",

@@ -1164,7 +1164,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     renderer.localClippingEnabled = true;
 
     /* ---- the wild: the animals the table counts at this place (docs/js/wildlife.js, data/wildlife.json) */
-    const wild = global.Wildlife ? global.Wildlife.create(THREE, scene, { hero: (new URLSearchParams(global.location ? global.location.search : '').get('sculpt') || '').replace(/^(?!cartoon$|fur$).*/, '') || null, heroBase: 'models/animals/', onEvent: (e, a) => {
+    const wild = global.Wildlife ? global.Wildlife.create(THREE, scene, { hero: ((q) => (q === 'off' || q === 'built' ? null : q === 'cartoon' || q === 'fur' ? q : undefined))(new URLSearchParams(global.location ? global.location.search : '').get('sculpt')), heroBase: 'models/animals/', onEvent: (e, a) => {
       /* heard: an animal that has seen you goes with its alarm; one that turns on you roars */
       if (ws && e === 'fled') ws.alarm(a);
       if (ws && (e === 'charge' || e === 'bluff')) ws.play(a.kind.form.plan === 'boar' ? 'grunt' : a.kind.form.plan === 'deer' ? 'roar' : 'growl', { x: a.x, z: a.z, gain: 1.2 });
@@ -1217,10 +1217,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const p of penned) { if (!bySeat.has(p.seat)) bySeat.set(p.seat, []); bySeat.get(p.seat).push(p); }
       for (const [seat, ps] of bySeat) {
         const tw = t.seats[seat].town, heads = [];
-        for (const h of tw.taming || []) { const k = D.byId.wildlife.get(h.kind); if (k) heads.push([{ id: k.id, form: k.form, halter: true }]); }
+        for (const h of tw.taming || []) { const k = D.byId.wildlife.get(h.kind); if (k) heads.push([{ id: k.id, form: k.form, hero: k.hero, halter: true }]); }
         for (const [id, n] of Object.entries(tw.stock)) {
           const st = stockForm.get(id); if (!st || !(n > 0)) continue;
-          for (let u = 0; u < n; u++) heads.push(Array.from({ length: st.perUnit || 1 }, () => ({ id, form: st.form, halter: false })));
+          for (let u = 0; u < n; u++) heads.push(Array.from({ length: st.perUnit || 1 }, () => ({ id, form: st.form, hero: st.hero, halter: false })));
         }
         ps.forEach((p, k) => {
           p.group.updateWorldMatrix(true, false);
