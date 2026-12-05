@@ -224,6 +224,22 @@
     "scale": { "gain": [0.45, 1.0], "pitch": [1.25, 0.72], "rumbleFrom": 0.6 }
   },
 
+  "ride": {
+    "$note": "Your horse under you (components.json world.ride): a stride every strideM metres ridden, each stride as many hoof beats as the gait has (walk four, trot two, canter three). On a track, rock or a built place the hooves are `hard`; in water `wet`; anywhere else `soft`. Getting up is `mount`, getting down `dismount`.",
+    "strideM": 2.6, "hard": "hoof-hard", "soft": "hoof-soft", "wet": "step-splash", "hardCovers": ["road", "rock", "built"], "mount": "neigh", "dismount": "snort"
+  },
+
+  "vehicles": [
+    { "look": "pack", "voice": null, "everyS": null },
+    { "look": "cart", "voice": "wheels", "everyS": [1.4, 1.8], "moving": true },
+    { "look": "caravan", "voice": "wheels", "everyS": [0.9, 1.3], "moving": true },
+    { "look": "sled", "voice": null, "everyS": null },
+    { "look": "train", "voice": "engine", "everyS": [1.0, 1.0] },
+    { "look": "train", "voice": "steam-whistle", "everyS": [30, 60] },
+    { "look": "airship", "voice": "airscrew", "everyS": [1.8, 1.8] }
+  ],
+  "$vehiclesNote": "What a way of carrying on land or in the air sounds like when it is in view (components.json townLife.traffic.looks, one or more entries a look, a null voice for silence); a look on the water is heard through `vessels` instead. `moving` voices are heard only while it is under way; the rest also while it stands. Placed and faded like every other sound.",
+
   "samples": {
     "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
   },
@@ -303,6 +319,13 @@
     { "id": "spell-air", "name": "Air spell", "channel": "magic", "summary": "A whistling gust that sweeps across you; the biggest ends in a crack of thunder.", "demo": { "size": 0.6 } },
     { "id": "mana-chime", "name": "Mana", "channel": "magic", "summary": "Raw mana: a handful of glassy, untuned bells, more of them the more there is.", "demo": { "size": 0.6 } },
     { "id": "mana-rumble", "name": "The ground answering", "channel": "magic", "summary": "A deep swell under a big spell, felt more than heard.", "demo": { "size": 0.9 } },
-    { "id": "draught", "name": "Potion drunk", "channel": "magic", "summary": "A cork drawn, three swallows from a small bottle, and a breath out." }
+    { "id": "draught", "name": "Potion drunk", "channel": "magic", "summary": "A cork drawn, three swallows from a small bottle, and a breath out." },
+    { "id": "hoof-hard", "name": "Hooves on stone", "channel": "you", "summary": "Your horse's hooves on a track or on rock: a clop for every foot, as many to a stride as its gait has beats." },
+    { "id": "hoof-soft", "name": "Hooves on grass", "channel": "you", "summary": "Your horse's hooves on soft ground: a dull thud for every foot, and the turf torn a little at a canter." },
+    { "id": "snort", "name": "Snort", "channel": "you", "summary": "A horse blowing out through its nose." },
+    { "id": "wheels", "name": "Wheels", "channel": "places", "summary": "Iron tyres grinding on a track, the bed knocking, and an axle creaking." },
+    { "id": "engine", "name": "Steam engine", "channel": "places", "summary": "An engine's chuff: steam let out of the cylinders through the chimney, four to a turn of the wheels." },
+    { "id": "steam-whistle", "name": "Engine whistle", "channel": "places", "summary": "A steam whistle: two notes a third apart, breathy, rising in and dying away." },
+    { "id": "airscrew", "name": "Airship", "channel": "places", "summary": "An airship's propellers beating the air, and the hum of the engine that turns them." }
   ]
 }

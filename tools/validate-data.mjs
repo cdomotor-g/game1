@@ -1846,6 +1846,15 @@ console.log(`\n${counts}`);
       for (const k of ['mana', 'drink', 'rumble', 'chime']) if (!voices.has(M[k])) errors.push(`sound: magic.${k} names voice "${M[k]}", which is not a voice`);
       for (const k of ['gain', 'pitch']) if (!(Array.isArray(M.scale[k]) && M.scale[k].length === 2 && M.scale[k].every((v) => v > 0))) errors.push(`sound: magic.scale.${k} must be [small, big], both above 0`);
     }
+    /* your horse under you, and every way of carrying on land or in the air: each look decided, voiced or silent (a boat is heard through vessels, above) */
+    if (snd.ride) for (const k of ['hard', 'soft', 'wet', 'mount', 'dismount']) if (!voices.has(snd.ride[k])) errors.push(`sound: ride.${k} names voice "${snd.ride[k]}", which is not a voice`);
+    const landLooks = Object.keys(looks).filter((k) => !['hull', 'submarine'].includes(looks[k].shape));
+    for (const l of landLooks) if (!(snd.vehicles || []).some((x) => x.look === l)) errors.push(`sound: the ${l} look (components.json townLife.traffic.looks) has no entry in sound.json vehicles (a voice, or null for silence)`);
+    for (const x of snd.vehicles || []) {
+      if (!landLooks.includes(x.look)) errors.push(`sound: vehicles names look "${x.look}", which is not a land or air look in components.json townLife.traffic.looks (a boat belongs in vessels)`);
+      if (x.voice !== null && !voices.has(x.voice)) errors.push(`sound: vehicles ${x.look} names voice "${x.voice}", which is not a voice`);
+      ranged(`vehicles ${x.look}`, x.everyS);
+    }
   }
 }
 
@@ -1898,6 +1907,34 @@ console.log(`\n${counts}`);
     for (const id of tracks) if (!used.has(id)) errors.push(`music: track "${id}" belongs to no mood, so it would never play`);
     const files = existsSync(join(ROOT, mu.dir)) ? readdirSync(join(ROOT, mu.dir)).filter((f) => f.endsWith('.webm')) : [];
     for (const f of files) if (!tracks.has(f.replace(/\.webm$/, ''))) errors.push(`music: ${mu.dir}/${f} is not a track in music.json - every recording on the site must say where it came from and why it is free`);
+  }
+}
+
+/* ---- vehicles: every way of carrying has a look, a built look has what it is built from, and a team is an animal the game has (docs/js/vehicleform.js) */
+{
+  const cmp = readJson('components.json'), tr = readJson('transport.json'), hb = readJson('husbandry.json'), com = readJson('commodities.json');
+  const looks = cmp?.townLife?.traffic?.looks ?? {}, kit = cmp?.vehicleModel;
+  for (const m of tr?.modes ?? []) if (!looks[m.look]) errors.push(`vehicles: transport mode "${m.id}" has look "${m.look}", which components.json townLife.traffic.looks does not draw`);
+  const built = ['wagon', 'sled', 'train', 'airship'];
+  if (!kit) errors.push('vehicles: components.json has no vehicleModel, so no way of carrying can be built');
+  for (const [id, L] of Object.entries(looks)) {
+    if (!['pack', 'hull', 'submarine', ...built].includes(L.shape)) errors.push(`vehicles: look "${id}" has shape "${L.shape}", which docs/js/vehicleform.js and docs/js/traffic.js do not draw`);
+    if (built.includes(L.shape) && !(L.lengthM > 0)) errors.push(`vehicles: look "${id}" is built, so it needs a lengthM in metres`);
+    if (L.team) {
+      const T = kit?.teams?.[L.team];
+      if (!T) { errors.push(`vehicles: look "${id}" is pulled by "${L.team}", which vehicleModel.teams does not have`); continue; }
+      if (T.form) { if (!cmp.animalModel?.plans?.[T.form.plan]) errors.push(`vehicles: team ${L.team}'s form has plan "${T.form.plan}", which animalModel.plans does not have`); }
+      else if (!(hb?.stock ?? []).some((x) => x.id === T.stock && x.form)) errors.push(`vehicles: team ${L.team} is the town's own "${T.stock}", which data/husbandry.json stock draws no form for`);
+      /* a team the town supplies is hitched by the mode's upgrade: the number drawn is read off it, never typed */
+      if (!T.count) for (const m of (tr?.modes ?? []).filter((x) => x.look === id)) if (!m.upgrade || m.upgrade.commodity !== T.stock) errors.push(`vehicles: mode "${m.id}" is drawn pulled by ${L.team}, but its upgrade does not hitch "${T.stock}" - say how many in data/transport.json upgrade, or give the team a count`);
+    }
+  }
+  const R = cmp?.world?.ride;
+  if (R) {
+    if (!(com?.commodities ?? []).some((c) => c.id === R.needs && c.category === 'livestock')) errors.push(`vehicles: world.ride needs "${R.needs}", which is not a livestock good in data/commodities.json`);
+    if (!(hb?.stock ?? []).some((x) => x.id === R.needs && x.form)) errors.push(`vehicles: world.ride needs "${R.needs}", which data/husbandry.json stock draws no form for`);
+    if (!(R.gaits ?? []).length || R.gaits.some((g, i) => !(g.speed > 0) || !(g.beats >= 1) || (i && g.speed <= R.gaits[i - 1].speed))) errors.push('vehicles: world.ride.gaits must each have a speed and beats, slowest first');
+    for (const id of ['walk', 'trot', 'canter']) if (!(R.gaits ?? []).some((g) => g.id === id)) errors.push(`vehicles: world.ride.gaits has no ${id}, which docs/js/world.js asks for`);
   }
 }
 

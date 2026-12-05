@@ -49,6 +49,7 @@
     mute: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     above: '<path d="M3 14.5l9 5 9-5M3 10l9-5 9 5-9 5z"/><path d="M12 2v3"/>',
+    ride: '<path d="M7 20V12a5 5 0 0 1 10 0v8"/><path d="M5 20h4M15 20h4"/><path d="M9.5 9h.01M14.5 9h.01M12 9.5h.01"/>',
   };
   const icon = (k) => `<svg class="ic ic-${k}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[k] || ''}</svg>`;
 

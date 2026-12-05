@@ -22693,6 +22693,114 @@ window.GAME_DATA = {
       },
       "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
     },
+    "vehicleModel": {
+      "$comment": "How a way of carrying is BUILT for the 3D world, by docs/js/vehicleform.js: a wagon from a bed, sides, spoked wheels and shafts or a pole; a caravan's wagons under a canvas tilt on bows; a sled on curled runners behind a team of dogs; a train as an engine (boiler, smokebox, chimney, dome, cab, driving wheels joined by a coupling rod), a tender and its wagons, on a track of two rails over sleepers; an airship as a long envelope ringed with seams, four tail fins, a gondola hung on rigging and two propellers. Which look a mode has is data/transport.json `look`, and its size and paint are townLife.traffic.looks; what is here is the kit every look shares. Every figure is a real size in metres or a fraction of one; nothing names one vehicle. The animals in a TEAM are the game's own (docs/js/wildlife.js form): a horse is the horse a town keeps (data/husbandry.json stock), so the one in the shafts is the one in the pasture, and a dog is the form below. How many pull is never typed on a look: see townLife.traffic.$note. Looks only: nothing here is a rule.",
+      "wood": "#8A6A44",
+      "darkWood": "#5A4430",
+      "iron": "#3A3632",
+      "rope": "#7A6A52",
+      "leather": "#4A3426",
+      "wheel": {
+        "frontM": 0.36,
+        "rearM": 0.48,
+        "cartM": 0.55,
+        "spokes": 10,
+        "rimM": 0.035,
+        "hubM": 0.09,
+        "widthM": 0.07
+      },
+      "wagon": {
+        "widthOfLength": 0.48,
+        "bedAboveAxleM": 0.18,
+        "sideM": 0.34,
+        "bows": 4,
+        "tiltRiseOfWidth": 0.62,
+        "shaftM": 2.4,
+        "poleM": 2.6,
+        "towM": 0.9,
+        "benchM": 0.45
+      },
+      "teams": {
+        "horse": {
+          "stock": "horse",
+          "gapM": 0.45,
+          "pairM": 0.92,
+          "collar": "#4A3426",
+          "leadM": 0.75
+        },
+        "dog": {
+          "count": 6,
+          "gapM": 0.25,
+          "pairM": 0.55,
+          "lineM": 0.9,
+          "form": {
+            "plan": "canid",
+            "length": 1,
+            "height": 0.58,
+            "coat": "#6E6658",
+            "belly": "#D8D0C0",
+            "legs": "#5E574C",
+            "face": "#3A342C",
+            "tail": 0.34
+          }
+        }
+      },
+      "sled": {
+        "widthM": 0.7,
+        "runnerCurlM": 0.35,
+        "handleM": 0.95
+      },
+      "train": {
+        "gaugeM": 1.435,
+        "railM": 0.07,
+        "sleeperGapM": 0.7,
+        "sleeperM": [
+          2.4,
+          0.12,
+          0.24
+        ],
+        "segmentM": 2,
+        "rail": "#6A645E",
+        "sleeper": "#5E4A36",
+        "ballast": "#8E877C",
+        "boilerM": 0.62,
+        "driveM": 0.72,
+        "pilotM": 0.38,
+        "smallM": 0.4,
+        "driving": 3,
+        "tenderOfLength": 0.6,
+        "wagonOfLength": 0.85,
+        "gapM": 0.55,
+        "smoke": {
+          "colour": "#D6D0C6",
+          "everyS": 0.32,
+          "idleEveryS": 1.4,
+          "riseMps": 1.5,
+          "lifeS": 3.2,
+          "growTo": 3.2,
+          "most": 14
+        }
+      },
+      "airship": {
+        "fatness": 0.17,
+        "seams": 9,
+        "seam": "#B8AC90",
+        "gondolaOfLength": 0.26,
+        "hangOfLength": 0.22,
+        "propM": 1.1,
+        "flyRps": 5,
+        "idleRps": 1.2,
+        "bobM": 0.5,
+        "bobS": 7
+      },
+      "gait": {
+        "swingDeg": 26,
+        "strideOfLength": 0.75,
+        "nodDeg": 5,
+        "tailDeg": 14
+      },
+      "$gaitNote": "A team walks the way the wild animals do (animalModel.gait): one stride every strideOfLength of the animal's length, the legs swung swingDeg about the hip, the head nodding nodDeg in time and the tail flicking tailDeg when it stands. A wheel turns one radian for every radius it rolls; a propeller turns flyRps a second under way and idleRps standing; an engine puffs every smoke.everyS seconds under way and every idleEveryS standing."
+    },
     "personModel": {
       "$comment": "How a PERSON is drawn in the 3D world (docs/js/townlife.js): your workers, your trader and the other players, built the way an animal is (animalModel) - rounded, lit parts in cloth, leather and skin (bodySurfaces, docs/js/bodyform.js), every size a fraction of the person's own height, so no person is named here and no size is typed for one. A people's body (its height, build, skin, hair, and whether it is bearded, pointed-eared or tusked) is data on the people (data/peoples.json form); their clothes are their people's own wash (docs/art/palette.json peoples), so a town's workers are its player's colour. Nothing here is a rule: a figure only shows what the table already decided.",
       "plan": {
@@ -23075,25 +23183,32 @@ window.GAME_DATA = {
             "shape": "pack"
           },
           "cart": {
-            "shape": "cart",
+            "shape": "wagon",
             "lengthM": 2.6,
             "wheels": 2,
+            "count": 1,
             "colour": "#8A6A44",
-            "load": "#C9B48A"
+            "load": "#C9B48A",
+            "team": "horse",
+            "hitch": "shafts"
           },
           "caravan": {
-            "shape": "cart",
-            "lengthM": 2.6,
-            "wheels": 2,
+            "shape": "wagon",
+            "lengthM": 3.4,
+            "wheels": 4,
             "count": 3,
             "colour": "#7E6040",
-            "load": "#C9B48A"
+            "load": "#C9B48A",
+            "tilt": "#E6DCC4",
+            "team": "horse",
+            "hitch": "pole"
           },
           "sled": {
             "shape": "sled",
             "lengthM": 2.4,
             "colour": "#8A6A44",
-            "load": "#C9B48A"
+            "load": "#C9B48A",
+            "team": "dog"
           },
           "barge": {
             "shape": "hull",
@@ -23108,19 +23223,23 @@ window.GAME_DATA = {
             "sail": "#E6DCC4"
           },
           "train": {
-            "shape": "cart",
-            "lengthM": 4,
-            "wheels": 4,
-            "count": 4,
-            "colour": "#3A3A3A",
+            "shape": "train",
+            "lengthM": 7,
+            "count": 3,
+            "colour": "#2E2C2A",
+            "trim": "#8A2A1E",
+            "brass": "#B8913A",
+            "wagon": "#6E5236",
             "load": "#8E8A80"
           },
           "airship": {
             "shape": "airship",
-            "lengthM": 12,
+            "lengthM": 18,
             "colour": "#D8CDB0",
+            "fins": "#8A2A1E",
             "load": "#6E5236",
-            "altitudeM": 22
+            "altitudeM": 22,
+            "props": 2
           },
           "smack": {
             "shape": "hull",
@@ -23148,7 +23267,7 @@ window.GAME_DATA = {
         "escortGapM": 1.6,
         "otherSideM": 0.75,
         "moorRing": 1.15,
-        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns."
+        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns. A `wagon`, `sled`, `train` or `airship` is BUILT from parts by docs/js/vehicleform.js with the kit in vehicleModel below; `team` names what pulls it (vehicleModel.teams), and how many are drawn is read off the table: a cart or a caravan is drawn with as many horses as its mode's upgrade hitches (data/transport.json upgrade) and the town has in stock, and none when it has none."
       },
       "aloft": {
         "heightR": 1.35,
@@ -23261,6 +23380,44 @@ window.GAME_DATA = {
       "hexRadius": 42,
       "neighbourRing": true,
       "eyeHeight": 1.7,
+      "ride": {
+        "key": "q",
+        "needs": "horse",
+        "gaits": [
+          {
+            "id": "walk",
+            "name": "walk",
+            "speed": 0.5,
+            "beats": 4,
+            "swing": 0.7,
+            "bobM": 0.03
+          },
+          {
+            "id": "trot",
+            "name": "trot",
+            "speed": 1.15,
+            "beats": 2,
+            "swing": 1,
+            "bobM": 0.07
+          },
+          {
+            "id": "canter",
+            "name": "canter",
+            "speed": 1.9,
+            "beats": 3,
+            "swing": 1.25,
+            "bobM": 0.1
+          }
+        ],
+        "canterAfterS": 1.4,
+        "rampS": 0.9,
+        "turnRate": 1.7,
+        "backSpeed": 0.3,
+        "seatOfHeight": 1,
+        "eyeAboveSeatM": 0.92,
+        "seatAheadOfLength": -0.02,
+        "$note": "Riding a horse in the 3D world (docs/js/world.js). You may get up only when your town keeps one (`needs`, a livestock good in its stock) and you are out of doors; going through a door gets you down. Holding forward trots and, held canterAfterS seconds, canters; Shift keeps to a walk; back walks the horse backwards at backSpeed; left and right turn it (turnRate radians a second) - a horse does not step sideways. Each gait's speed is a multiple of walkSpeed; it is reached over rampS seconds. You sit seatOfHeight of the horse's height up, seatAheadOfLength of its length ahead of its middle, with your eyes eyeAboveSeatM over the saddle, and the camera rises and falls bobM in its gait. The horse is the one your town keeps (data/husbandry.json stock horse form). Looks and feel only: riding is not a move and changes nothing on the table."
+      },
       "walkSpeed": 9,
       "reach": 9,
       "shadows": {
@@ -33004,6 +33161,7 @@ window.GAME_DATA = {
           "The ring in the middle of the screen is your hand. When it rests on something within reach a line under it names it: press E, Enter or Use to open it.",
           "Your town hall, or Your town on the bar, opens the work on the ground and the list of buildings to found. A building opens its jobs, a faint site takes your hours, a crop is harvested when it is ripe, the stall is the market, and the signpost on the road sends a trader.",
           "Walk through a finished building's door to go inside it, and back out through the door to leave.",
+          "If your town keeps a horse, press Q to get up on it and Q again to get down. Forward trots, and held a moment canters; Shift keeps to a walk; A and D turn the horse. Riding is for getting about: it is not a move and costs nothing.",
           "Escape closes a sheet. The Help button, or H, opens this handbook. Settings, beside it, changes how the screen looks."
         ]
       },
@@ -34370,6 +34528,75 @@ window.GAME_DATA = {
         "rumbleFrom": 0.6
       }
     },
+    "ride": {
+      "$note": "Your horse under you (components.json world.ride): a stride every strideM metres ridden, each stride as many hoof beats as the gait has (walk four, trot two, canter three). On a track, rock or a built place the hooves are `hard`; in water `wet`; anywhere else `soft`. Getting up is `mount`, getting down `dismount`.",
+      "strideM": 2.6,
+      "hard": "hoof-hard",
+      "soft": "hoof-soft",
+      "wet": "step-splash",
+      "hardCovers": [
+        "road",
+        "rock",
+        "built"
+      ],
+      "mount": "neigh",
+      "dismount": "snort"
+    },
+    "vehicles": [
+      {
+        "look": "pack",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "look": "cart",
+        "voice": "wheels",
+        "everyS": [
+          1.4,
+          1.8
+        ],
+        "moving": true
+      },
+      {
+        "look": "caravan",
+        "voice": "wheels",
+        "everyS": [
+          0.9,
+          1.3
+        ],
+        "moving": true
+      },
+      {
+        "look": "sled",
+        "voice": null,
+        "everyS": null
+      },
+      {
+        "look": "train",
+        "voice": "engine",
+        "everyS": [
+          1,
+          1
+        ]
+      },
+      {
+        "look": "train",
+        "voice": "steam-whistle",
+        "everyS": [
+          30,
+          60
+        ]
+      },
+      {
+        "look": "airship",
+        "voice": "airscrew",
+        "everyS": [
+          1.8,
+          1.8
+        ]
+      }
+    ],
+    "$vehiclesNote": "What a way of carrying on land or in the air sounds like when it is in view (components.json townLife.traffic.looks, one or more entries a look, a null voice for silence); a look on the water is heard through `vessels` instead. `moving` voices are heard only while it is under way; the rest also while it stands. Placed and faded like every other sound.",
     "samples": {
       "$note": "Recordings, if any are ever wanted: voice id to a file under docs/world/sounds/. A voice listed here plays the file and falls back to being made in the page if it will not load. Empty: every sound is made in the page."
     },
@@ -34832,6 +35059,48 @@ window.GAME_DATA = {
         "name": "Potion drunk",
         "channel": "magic",
         "summary": "A cork drawn, three swallows from a small bottle, and a breath out."
+      },
+      {
+        "id": "hoof-hard",
+        "name": "Hooves on stone",
+        "channel": "you",
+        "summary": "Your horse's hooves on a track or on rock: a clop for every foot, as many to a stride as its gait has beats."
+      },
+      {
+        "id": "hoof-soft",
+        "name": "Hooves on grass",
+        "channel": "you",
+        "summary": "Your horse's hooves on soft ground: a dull thud for every foot, and the turf torn a little at a canter."
+      },
+      {
+        "id": "snort",
+        "name": "Snort",
+        "channel": "you",
+        "summary": "A horse blowing out through its nose."
+      },
+      {
+        "id": "wheels",
+        "name": "Wheels",
+        "channel": "places",
+        "summary": "Iron tyres grinding on a track, the bed knocking, and an axle creaking."
+      },
+      {
+        "id": "engine",
+        "name": "Steam engine",
+        "channel": "places",
+        "summary": "An engine's chuff: steam let out of the cylinders through the chimney, four to a turn of the wheels."
+      },
+      {
+        "id": "steam-whistle",
+        "name": "Engine whistle",
+        "channel": "places",
+        "summary": "A steam whistle: two notes a third apart, breathy, rising in and dying away."
+      },
+      {
+        "id": "airscrew",
+        "name": "Airship",
+        "channel": "places",
+        "summary": "An airship's propellers beating the air, and the hum of the engine that turns them."
       }
     ]
   },

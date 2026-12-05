@@ -10,8 +10,9 @@
  * comes off `town.trader` (its route, its legs left, where it stands), and a
  * moored ship off `town.vehicles`. How each way of carrying LOOKS is the
  * mode's own `look` (data/transport.json) drawn by components.json
- * townLife.traffic. The logic half (onRoad, moored) needs no THREE, so
- * tools/check-world.mjs reads it; vehicle() draws.
+ * townLife.traffic, built from parts by docs/js/vehicleform.js. The logic half
+ * (onRoad, moored, teamOf) needs no THREE, so tools/check-world.mjs reads it;
+ * vehicle() draws.
  */
 (function (global) {
   'use strict';
@@ -67,6 +68,22 @@
     return out;
   }
 
+  /**
+   * How many animals pull a way of carrying, read off the table (Q2.1): a team
+   * the look always has (a sled's dogs, vehicleModel.teams[].count), or as many
+   * of the town's own animals as the mode's upgrade hitches and its stock holds
+   * (a cart's horse, a caravan's pair: data/transport.json upgrade). None when
+   * the town has none - and then a person walks it between the shafts.
+   */
+  function teamOf(D, modeId, town) {
+    const L = lookOf(D, modeId), kit = D.raw.components.vehicleModel, T = kit && L.spec.team && kit.teams[L.spec.team];
+    if (!T) return 0;
+    if (T.count) return T.count;
+    const up = L.mode.upgrade;
+    if (!up || up.commodity !== T.stock) return 0;
+    return Math.max(0, Math.min(up.qty, (town && town.stock && town.stock[T.stock]) || 0));
+  }
+
   /* ---- drawing */
   const mats = new Map();
   function mat(THREE, hex) { if (!mats.has(hex)) mats.set(hex, new THREE.MeshLambertMaterial({ color: hex, flatShading: true })); return mats.get(hex); }
@@ -93,9 +110,15 @@
    * to stand in front of (pack: nothing more - the person carries it on their
    * back). spec is components.json townLife.traffic.looks[look].
    */
-  function vehicle(THREE, spec) {
+  function vehicle(THREE, spec, opts) {
+    /* built from parts (docs/js/vehicleform.js) wherever the kit is on the page; the boxes below are what it was first drawn as */
+    const VF = global.VehicleForm;
+    if (VF && global.GameData && global.GameData.raw.components.vehicleModel && ['wagon', 'sled', 'train', 'airship'].includes(spec.shape)) {
+      const built = VF.build(THREE, spec, opts || {});
+      if (built) return built;
+    }
     const g = new THREE.Group();
-    if (spec.shape === 'cart') {
+    if (spec.shape === 'cart' || spec.shape === 'wagon' || spec.shape === 'train') {
       const n = spec.count || 1, L = spec.lengthM || 2.4;
       for (let k = 0; k < n; k++) { const c = cart(THREE, spec); c.position.z = -0.9 - k * (L + 0.9); g.add(c); }
     } else if (spec.shape === 'sled') {
@@ -144,5 +167,8 @@
     return g;
   }
 
-  global.Traffic = { onRoad, moored, vehicle, lookOf, onWater };
+  /** A way of carrying that runs on rails, and so is drawn on a track beside the road rather than walked along it. */
+  const onRails = (spec) => spec.shape === 'train';
+
+  global.Traffic = { onRoad, moored, vehicle, lookOf, onWater, onRails, teamOf };
 })(typeof window !== 'undefined' ? window : globalThis);

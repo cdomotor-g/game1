@@ -1139,6 +1139,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const f of walkers.values()) f.placed = false;
       you.x = 0; you.z = R * 0.25; you.yaw = Math.PI;
       for (const f of traders.values()) actors.remove(f.group); traders.clear();
+      if (railway) { actors.remove(railway); railway = null; }
       if (heroFig) { actors.remove(heroFig.group); heroFig = null; }
       loadGround(at, () => build());
       build();
@@ -1273,11 +1274,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const traderPlate = (i) => (t.seats[i].hero ? (art()[`people-${t.seats[i].peopleId}`] ? `people-${t.seats[i].peopleId}` : null) : undefined);
     const whose = (i) => (i === seat ? 'Your' : `${t.seats[i].name}'s`);
     /** A boat or an airship on the stage with its name over it: { group } facing +z. */
-    function craft(i, spec, label) {
-      const g = new THREE.Group();
-      g.add(TRF.vehicle(THREE, spec));
+    function craft(i, spec, label, opts) {
+      const g = new THREE.Group(), v = TRF.vehicle(THREE, spec, opts);
+      g.add(v); g.userData.vehicle = v;
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), new THREE.MeshBasicMaterial({ map: labelTexture(label, true), side: THREE.DoubleSide }));
-      tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : spec.shape === 'submarine' ? 3 : (spec.lengthM || 8) * 0.85;
+      tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : TRF.onRails && TRF.onRails(spec) ? 4.6 : spec.shape === 'submarine' ? 3 : (spec.lengthM || 8) * 0.85;
       tag.userData = { kind: 'figure', seat: i, faceCamera: true };
       g.add(tag);
       actors.add(g);
@@ -1286,41 +1287,63 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function placeTraffic() {
       if (!TRF) return;
       const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
+      const railX = -(w.road.width / 2 + w.road.width * 0.9);
       const water = () => (spots.has(seat) ? waterNear(spots.get(seat).c, 0.4, 2.4) : waterNear(centreOf(null), 0.4, 2.4));
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null)) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
         const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
           : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
           : x.coming ? `${whose(i)} ${mode}, coming in: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}` : `${whose(i)} ${mode}, to ${placeName(x.to)}: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`;
-        let pos, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship';
+        let pos, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
+        const team = TRF.teamOf ? TRF.teamOf(D, x.mode.id, t.seats[i].town) : 0;
         if (x.where === 'stall') atStall++;
         if (x.where === 'stall') pos = { x: stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
         else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
+        else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, pos, spec: x.spec, look: x.look, boat: boat || air, back: x.coming });
-        if (x.escort && !boat && !air) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
+        want.set(`${i}`, { i, label, sig: `${label}|${team}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming });
+        if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
       for (const x of TRF.moored(D, t, at)) {
         const sp = spots.get(x.seat); if (!sp) continue;
         const wt = waterNear(sp.c, 0.4, K.moorRing); if (!wt) continue;
         if (life) holders.push({ kind: 'moored', x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 });
-        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, look: x.look, boat: true, still: true });
+        const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
+        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, boat: true, craft: true, still: true });
       }
-      for (const [k, f] of traders) if (!want.has(k) || want.get(k).label !== f.label) { actors.remove(f.group); traders.delete(k); }
+      for (const [k, f] of traders) if (!want.has(k) || want.get(k).sig !== f.sig) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
         let f = traders.get(k);
         if (!f) {
-          const g = x.boat ? craft(x.i, x.spec, x.label) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
-          if (!x.boat && x.spec && x.spec.shape !== 'pack' && g.userData.body) g.add(TRF.vehicle(THREE, x.spec));
-          if (!x.boat && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
+          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
+          let veh = x.craft ? g.userData.vehicle : null;
+          if (!x.craft && x.spec && x.spec.shape !== 'pack' && g.userData.body) {
+            /* the cart, the wagons or the sled behind the person who walks it - or, with a team, the person at the lead animal's head */
+            veh = TRF.vehicle(THREE, x.spec, { team: x.team });
+            g.add(veh);
+            const lead = veh.userData.vehicle && veh.userData.vehicle.lead;
+            if (lead) g.userData.body.position.set(lead.x, 0, lead.z);
+          }
+          if (!x.craft && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
           g.position.set(x.pos.x, 0, x.pos.z);
-          f = { group: g, label: x.label, fast: true, boat: x.boat, look: x.look, still: !!x.still };
+          f = { group: g, label: x.label, sig: x.sig, look: x.escort ? null : x.look, fast: true, boat: x.boat, rail: x.rail, vehicle: veh && veh.userData.vehicle ? veh : null, still: !!x.still };
           traders.set(k, f);
         }
+        f.back = x.back;
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
       }
+      /* a railway beside the road, for as long as a train is on it in view (docs/js/vehicleform.js track) */
+      const trainNear = [...want.values()].some((x) => x.rail);
+      if (!trainNear && railway) { actors.remove(railway); railway = null; }
+      if (trainNear && !railway && global.VehicleForm) {
+        const kit = D.raw.components.vehicleModel, step = kit.train.segmentM, pts = [];
+        for (let z = signAt.z - w.road.width * 2; z >= signAt.z - reach - R * 0.3; z -= step) pts.push({ x: railX, y: H(railX, z), z });
+        railway = global.VehicleForm.track(THREE, kit, pts);
+        actors.add(railway);
+      }
     }
+    let railway = null;
 
     /*
      * The road out of the place on view as your seat knows it (docs/js/unknownground.js,
@@ -1418,9 +1441,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), st = w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
         p.y = f.boat ? Math.max(H(p.x, p.z), ground ? ground.seaY : -0.6) : H(p.x, p.z);
+        /* a vehicle rolls, walks its team, turns its propellers and smokes at the pace it is going (docs/js/vehicleform.js) */
+        if (f.vehicle && global.VehicleForm) global.VehicleForm.animate(f.vehicle, dt, d > 0.01 ? Math.min(st, d) / Math.max(dt, 1e-3) : 0);
         if (f.boat) { if (d > 0.3) f.group.lookAt(f.to.x, p.y, f.to.z); continue; }
-        /* a figure turns to face the way it walks, and when it stops, faces you */
-        const look = d > 0.3 ? f.to : new THREE.Vector3(you.x, 0, you.z);
+        if (f.rail) { f.group.lookAt(p.x, p.y, p.z + (d > 0.3 ? Math.sign(f.to.z - p.z) || 1 : f.back ? 1 : -1)); continue; }
+        /* a figure turns to face the way it walks, and when it stops, faces you - unless it walks a cart, wagons or a sled, which stand along the road */
+        const look = d > 0.3 ? f.to : f.vehicle ? new THREE.Vector3(p.x, 0, p.z + (f.back ? 1 : -1)) : new THREE.Vector3(you.x, 0, you.z);
         f.group.lookAt(look.x, p.y, look.z);
         if (TLF && f.group.userData.body) TLF.animate(f.group.userData.body, { walking: d > 0.3, speed: st / Math.max(dt, 1e-3) }, dt);
       }
@@ -1438,6 +1464,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return { toWorld, toRoom: toWorld.clone().invert() };
     }
     function enter(g, at) {
+      if (ride.on) setRide(false);
       const id = g.userData.doorway.id, R0 = roomOf(id), fr = frameOf(g), r = R0.I.room;
       const room = R0.group.clone(true);
       room.matrixAutoUpdate = false; room.matrix.copy(g.matrixWorld); room.updateMatrixWorld(true);
@@ -1503,7 +1530,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
     function look3() {
-      camera.position.set(you.x, (inside ? inside.floorY : H(you.x, you.z)) + w.eyeHeight + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : H(you.x, you.z)) + (ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -1537,7 +1564,109 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const hit = ray.intersectObjects(picks, false)[0];
       return hit ? hit.object.userData : null;
     }
+    /*
+     * ---- riding (components.json world.ride): up on your town's own horse and
+     * down again. Holding forward trots and, held long enough, canters; Shift
+     * walks; left and right turn the horse, which does not step sideways. Looks
+     * and feel only: riding is not a move and the table never hears of it.
+     */
+    const RD = () => w.ride;
+    const ride = { on: false, g: null, horse: null, rider: null, A: null, speed: 0, held: 0, phase: 0, bob: 0, gait: null };
+    /** Why you cannot get up now, or null when you can. */
+    function rideWhy() {
+      const r = RD();
+      if (!r) return 'There is no riding here.';
+      if (inside) return 'Not indoors: go out first.';
+      const town = me() && me().town, n = (town && town.stock && town.stock[r.needs]) || 0;
+      if (n < 1) {
+        const c = (D.raw.commodities.commodities || []).find((x) => x.id === r.needs);
+        return `Your town keeps no ${(c ? c.name : r.needs).toLowerCase()} to ride. Catch a feral one with the lasso, or buy one at a market.`;
+      }
+      return null;
+    }
+    function rideEye() { return ride.A.Hh * RD().seatOfHeight + RD().eyeAboveSeatM + ride.bob; }
+    /** Up (true) or down (false). Returns whether you are riding now. */
+    function setRide(on) {
+      on = !!on;
+      if (on === ride.on) return on;
+      if (on) {
+        if (rideWhy() || !global.Wildlife) return false;
+        const st = (D.raw.husbandry.stock || []).find((x) => x.id === RD().needs);
+        if (!st) return false;
+        const g = new THREE.Group(), horse = global.Wildlife.form(THREE, { id: st.id, form: st.form }, false, D.raw.components.animalModel, false);
+        const A = horse.userData.animal, r = RD();
+        /* the saddle stands over the group's origin, which is where you are */
+        horse.position.z = -A.L * r.seatAheadOfLength;
+        g.add(horse);
+        let rider = null;
+        if (TLF && TLF.person) {
+          rider = TLF.person(THREE, { people: me().peopleId, role: 'worker', seed: seat + 3 });
+          if (global.VehicleForm) global.VehicleForm.rider(THREE, rider);
+          rider.position.y = A.Hh * r.seatOfHeight - rider.userData.person.legH * 0.88;
+          rider.visible = false;
+          g.add(rider);
+        }
+        Object.assign(ride, { g, horse, rider, A, speed: 0, held: 0, phase: 0, bob: 0, gait: null });
+        scene.add(g);
+        ride.on = true;
+        if (ws && D.raw.sound.ride) ws.play(D.raw.sound.ride.mount, { gain: 0.8 });
+      } else {
+        if (ride.g) scene.remove(ride.g);
+        if (ws && D.raw.sound.ride) ws.play(D.raw.sound.ride.dismount, { gain: 0.7 });
+        Object.assign(ride, { on: false, g: null, horse: null, rider: null, speed: 0, gait: null, bob: 0 });
+      }
+      if (handle && handle.onRide) handle.onRide(ride.on);
+      return ride.on;
+    }
+    /** One frame in the saddle: the gait you ask for, the speed it reaches, the turn, the ground covered. */
+    function rideStep(dt) {
+      const r = RD(), k = you.keys, p = you.pad;
+      const fwd = (k.has('w') || k.has('arrowup') || p.has('fwd') ? 1 : 0) - (k.has('s') || k.has('arrowdown') || p.has('back') ? 1 : 0);
+      const side = (k.has('d') || k.has('arrowright') || p.has('right') ? 1 : 0) - (k.has('a') || k.has('arrowleft') || p.has('left') ? 1 : 0);
+      you.yaw -= side * r.turnRate * dt * (ride.speed < 0 ? -1 : 1);
+      ride.held = fwd > 0 ? ride.held + dt : 0;
+      const g = (id) => r.gaits.find((x) => x.id === id);
+      const want = fwd > 0 ? (k.has('shift') ? g('walk') : ride.held > r.canterAfterS ? g('canter') : g('trot')) : null;
+      const target = fwd > 0 ? want.speed * w.walkSpeed : fwd < 0 ? -r.backSpeed * w.walkSpeed : 0;
+      ride.speed += (target - ride.speed) * Math.min(1, (dt * 3) / r.rampS);
+      if (Math.abs(ride.speed) < 0.05 && !fwd) ride.speed = 0;
+      /* the gait you are in is the one whose pace is nearest what the horse is doing */
+      const pace = Math.abs(ride.speed) / w.walkSpeed;
+      ride.gait = pace < 0.08 ? null : r.gaits.reduce((a, b) => (Math.abs(b.speed - pace) < Math.abs(a.speed - pace) ? b : a));
+      const s = ride.speed * dt * (aloft.k > 0.5 ? AK().panSpeed * 0.5 : 1), px = you.x, pz = you.z;
+      you.x += Math.sin(you.yaw) * s; you.z += Math.cos(you.yaw) * s;
+      if (s && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
+      const rr = Math.hypot(you.x, you.z), max = R * w.walkRadii;
+      if (rr > max) { you.x *= max / rr; you.z *= max / rr; }
+    }
+    /** Stand the horse under you and move its legs in the gait it is in. */
+    function poseRide(dt) {
+      if (!ride.on) return;
+      const A = ride.A, G = D.raw.components.animalModel.gait, gt = ride.gait;
+      ride.g.visible = !inside;
+      ride.g.position.set(you.x, H(you.x, you.z), you.z);
+      ride.g.rotation.y = you.yaw;
+      if (ride.rider) ride.rider.visible = aloft.k > 0.35;
+      if (gt) {
+        ride.phase += (Math.abs(ride.speed) * dt) / Math.max(0.3, G.strideM * A.L * (1 + (gt.speed - 0.5) * 0.4));
+        const sw = Math.sin(ride.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * gt.swing;
+        /* a walk and a trot move the diagonal pairs together; a canter leads with the front pair */
+        A.legs.forEach((l, i) => { l.rotation.x = gt.id === 'canter' ? (i < 2 ? sw : Math.sin(ride.phase * Math.PI * 2 - 1.2) * (G.swingDeg * Math.PI / 180) * gt.swing) : (i === 0 || i === 3 ? 1 : -1) * sw; });
+        ride.bob = Math.abs(Math.sin(ride.phase * Math.PI * (gt.beats === 3 ? 2 : 2))) * gt.bobM;
+        ride.horse.rotation.x = gt.id === 'canter' ? Math.sin(ride.phase * Math.PI * 2) * 0.035 : 0;
+        A.neck.rotation.x = -A.up + Math.sin(ride.phase * Math.PI * 4) * 0.06;
+      } else {
+        A.legs.forEach((l) => { l.rotation.x *= 0.85; });
+        ride.bob *= 0.9; ride.horse.rotation.x = 0;
+        A.neck.rotation.x = -A.up;
+      }
+    }
     function walk(dt) {
+      if (ride.on && !inside) {
+        aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
+        rideStep(dt);
+        return;
+      }
       const k = you.keys, p = you.pad;
       const fwd = (k.has('w') || k.has('arrowup') || p.has('fwd') ? 1 : 0) - (k.has('s') || k.has('arrowdown') || p.has('back') ? 1 : 0);
       const side = (k.has('d') || p.has('right') ? 1 : 0) - (k.has('a') || p.has('left') ? 1 : 0);
@@ -1619,9 +1748,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
       const creep = k.has('shift'), onRoad = Math.abs(you.x) < w.road.width / 2 + 0.3 && you.z < R * 0.1;
       const ix = (global.GroundIndex || []).find((x) => x.site === at), e = earthOf(at), season = FLR && FLR.seasonOf ? FLR.seasonOf(t.round, e ? e.lat : null) : null;
+      const riding = ride.on && !inside;
       return {
-        you: { x: you.x, z: you.z, yaw: you.yaw }, moving, creeping: creep,
-        speed: w.walkSpeed * (inside ? 0.5 : 1) * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
+        you: { x: you.x, z: you.z, yaw: you.yaw }, moving: riding ? Math.abs(ride.speed) > 0.3 : moving, creeping: creep && !riding,
+        speed: riding ? Math.abs(ride.speed) : w.walkSpeed * (inside ? 0.5 : 1) * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
+        riding: riding && ride.gait ? { gait: ride.gait.id, beats: ride.gait.beats } : null,
+        vehicles: inside ? [] : [...traders.values()].filter((f) => f.look).map((f, n) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!(f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
         underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),
         inside: inside ? inside.I.room : null,
         night: Math.max(0, Math.min(1, 1 - dome.light)), season: season ? season.id : null, lat: e ? e.lat : null,
@@ -1690,6 +1822,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       watchFrames(now - last, now);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       walk(dt);
+      poseRide(dt);
       stepActors(dt);
       if (wild) {
         const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
@@ -1797,7 +1930,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       life: () => (life ? life.state() : null),
       /** What the sound heard last frame: where you stand, what is underfoot, what stands round you (tools/sound-proof.mjs renders it). */
       heard: () => heardScene,
-      wild, onWild: null, earth: () => earthOf(at) };
+      wild, onWild: null, earth: () => earthOf(at),
+      /** Riding your town's horse (components.json world.ride): riding() says whether you are up, setRide(on) gets you up or down, rideWhy() why you cannot get up, onRide(on) hears a change. */
+      riding: () => ride.on, setRide, rideWhy, rideState: () => ({ on: ride.on, speed: ride.speed, gait: ride.gait ? ride.gait.id : null, eye: ride.on ? rideEye() : w.eyeHeight }), onRide: null,
+      /** Every trader's vehicle in view, built (docs/js/vehicleform.js): for proofs. */
+      vehicles: () => [...traders.values()].filter((f) => f.vehicle).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })) };
     global.World.current = handle;
     return handle;
   }

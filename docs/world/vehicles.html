@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wagons, Trains and Airships</title>
+<style>
+  :root { --paper: #F3EBDA; --ink: #2B2620; --faint: #7A6E5E; --rule: #CDBFA5; --key: #1F3A5A; --keyInk: #F3EBDA; --panel: rgba(243, 235, 218, 0.94); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #1C1A17; --ink: #EDE4D2; --faint: #A89C88; --rule: #3B352C; --key: #C9A45A; --keyInk: #1C1A17; --panel: rgba(28, 26, 23, 0.92); } }
+  :root[data-theme="dark"] { --paper: #1C1A17; --ink: #EDE4D2; --faint: #A89C88; --rule: #3B352C; --key: #C9A45A; --keyInk: #1C1A17; --panel: rgba(28, 26, 23, 0.92); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 15px/1.45 Georgia, 'Times New Roman', serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  #panel { position: fixed; left: 16px; top: 16px; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+  #panel.hidden { display: none; }
+  h1 { margin: 0 0 2px; font-size: 1.25em; }
+  .lede { color: var(--faint); margin: 0 0 10px; font-size: .9em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; cursor: pointer; min-height: 40px; text-align: left; }
+  button:hover, button:focus-visible { border-color: var(--key); outline: none; }
+  button.on { background: var(--key); color: var(--keyInk); border-color: var(--key); }
+  label { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  input[type=range] { flex: 1; }
+  #about { margin-top: 10px; font-size: .9em; border-top: 1px solid var(--rule); padding-top: 8px; }
+  #about b { display: block; }
+  .faint { color: var(--faint); font-size: .85em; }
+  details { margin-top: 8px; font-size: .85em; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The vehicle you picked, in 3D"></canvas>
+<div id="panel">
+  <h1>Wagons, trains and airships</h1>
+  <p class="lede">Every way of carrying in the 3D world, built from parts in this page. Drag to look round it; pinch or scroll to come closer.</p>
+  <div class="grid" id="picks"></div>
+  <label title="How fast it goes, in metres a second">Speed <input id="speed" type="range" min="0" max="12" step="0.5" value="3"> <span id="speedV">3</span></label>
+  <div id="about"></div>
+  <details><summary>What the words mean</summary>
+    <p><b>Team</b>: the animals that pull. A cart's horse and a caravan's pair are the town's own horses, drawn only when the town keeps them; with none, a person walks it between the shafts.</p>
+    <p><b>Tilt</b>: the canvas cover over a wagon, on hoops called bows.</p>
+    <p><b>Gait</b>: how a horse moves its legs: a walk, a trot or a canter.</p>
+  </details>
+  <p class="faint"><a href="index.html">Back to the 3D world</a> · <a href="../index.html">The explorer</a></p>
+</div>
+
+<script src="../data/bundle.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/surfaces.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="../js/bodyform.js"></script>
+<script src="../js/wildlife.js"></script>
+<script src="../js/townlife.js"></script>
+<script src="../js/traffic.js"></script>
+<script src="../js/vehicleform.js"></script>
+<script>
+(function () {
+  'use strict';
+  /*
+   * The showroom: one way of carrying at a time, on a ruled floor, going at the
+   * speed you set, built by docs/js/vehicleform.js from data/components.json
+   * (townLife.traffic.looks, vehicleModel) exactly as the 3D world builds it.
+   * Address: ?look=<id>&team=<n>&speed=<m/s>&view=side|front|above|chase&panel=0
+   * (tools/vehicle-proof.mjs photographs it that way).
+   */
+  const D = GameData, raw = D.raw, C = raw.components, looks = C.townLife.traffic.looks, modes = raw.transport.modes;
+  const q = new URLSearchParams(location.search);
+  if (q.get('panel') === '0') document.getElementById('panel').classList.add('hidden');
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene();
+  const sky = '#D9D2C2';
+  scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 220);
+  scene.add(new THREE.HemisphereLight(0xfff6e6, 0x5a5040, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(-18, 30, 14); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 120 });
+  scene.add(sun); scene.add(sun.target);
+  /* the floor: a metre grid on tallow, so a size can be read off it */
+  const gc = document.createElement('canvas'); gc.width = gc.height = 256;
+  const gx = gc.getContext('2d'); gx.fillStyle = '#CFC4AA'; gx.fillRect(0, 0, 256, 256); gx.strokeStyle = 'rgba(60,50,35,0.28)'; gx.lineWidth = 3; gx.strokeRect(0, 0, 256, 256); gx.lineWidth = 1; gx.strokeStyle = 'rgba(60,50,35,0.12)'; for (let k = 64; k < 256; k += 64) { gx.beginPath(); gx.moveTo(k, 0); gx.lineTo(k, 256); gx.moveTo(0, k); gx.lineTo(256, k); gx.stroke(); }
+  const gt = new THREE.CanvasTexture(gc); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(100, 100); gt.encoding = THREE.sRGBEncoding; gt.anisotropy = 8;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: gt, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 800);
+
+  /* what can be shown: every look the data draws, a cart and a caravan both with and without their horses, and the horse ridden */
+  const modeOf = (look) => modes.find((m) => m.look === look);
+  const choices = [];
+  for (const [id, spec] of Object.entries(looks)) {
+    if (!['wagon', 'sled', 'train', 'airship'].includes(spec.shape)) continue;
+    const m = modeOf(id), hitch = m && m.upgrade && m.upgrade.commodity === 'horse' ? m.upgrade.qty : 0;
+    const name = m ? m.name : id;
+    if (hitch) { choices.push({ id: `${id}:${hitch}`, look: id, team: hitch, name: `${name}`, sub: `${hitch} horse${hitch > 1 ? 's' : ''}` }); choices.push({ id: `${id}:0`, look: id, team: 0, name, sub: 'no horse: pulled by hand' }); }
+    else choices.push({ id, look: id, team: undefined, name, sub: spec.team ? `${(C.vehicleModel.teams[spec.team] || {}).count || ''} ${spec.team}s` : spec.shape === 'train' ? `engine, tender and ${spec.count} wagons` : '' });
+  }
+  choices.push({ id: 'all', all: true, name: 'All of them', sub: 'side by side, standing' });
+  for (const g of C.world.ride.gaits) choices.push({ id: `ride:${g.id}`, ride: g, name: 'Your horse, ridden', sub: `at a ${g.name}` });
+  const picks = document.getElementById('picks');
+  for (const c of choices) { const b = document.createElement('button'); b.dataset.id = c.id; b.innerHTML = `<b>${c.name}</b><span class="faint">${c.sub}</span>`; b.onclick = () => show(c.id); picks.appendChild(b); }
+
+  let thing = null, track = null, cur = null, dist = 0, yaw = -0.9, pitch = 0.32, zoom = 1, view = q.get('view') || 'chase';
+  const speedIn = document.getElementById('speed'), speedV = document.getElementById('speedV');
+  if (q.get('speed') !== null) speedIn.value = q.get('speed');
+  speedV.textContent = speedIn.value; speedIn.oninput = () => { speedV.textContent = speedIn.value; };
+
+  function show(id) {
+    cur = choices.find((c) => c.id === id) || choices[0];
+    for (const b of picks.children) b.classList.toggle('on', b.dataset.id === cur.id);
+    if (thing) scene.remove(thing); if (track) { scene.remove(track); track = null; }
+    dist = 0;
+    if (cur.all) {
+      /* every built look with the most its mode can have pulling, side by side 9 m apart, the airship brought low behind */
+      thing = new THREE.Group(); let x = 0; const list = [];
+      for (const [id, spec] of Object.entries(looks)) {
+        if (!['wagon', 'sled', 'train', 'airship'].includes(spec.shape)) continue;
+        const m = modeOf(id), v = Traffic.vehicle(THREE, spec, { team: m && m.upgrade && m.upgrade.commodity === 'horse' ? m.upgrade.qty : undefined });
+        if (spec.shape === 'airship') { v.position.set(x / 2 - 4, -(spec.altitudeM || 20) + 9, -38); thing.add(v); continue; }
+        v.position.set(x, 0, 6); thing.add(v); list.push(v); x -= 9;
+        if (spec.shape === 'train') { const pts = []; for (let z = 10; z >= -45; z -= 2) pts.push({ x: x + 9, y: 0, z }); const tr = VehicleForm.track(THREE, C.vehicleModel, pts); thing.add(tr); }
+      }
+      thing.userData.all = { width: -x };
+      speedIn.value = 0; speedV.textContent = '0';
+      scene.add(thing);
+      document.getElementById('about').innerHTML = '<b>All of them</b>Every way of carrying the 3D world builds, standing, each with the most its mode can have pulling. The airship is brought down low behind them.';
+      return;
+    }
+    if (cur.ride) {
+      const st = raw.husbandry.stock.find((x) => x.id === C.world.ride.needs);
+      const g = new THREE.Group(), horse = Wildlife.form(THREE, { id: st.id, form: st.form }, false, C.animalModel, false);
+      horse.position.z = -horse.userData.animal.L * C.world.ride.seatAheadOfLength; g.add(horse);
+      const rider = TownLife.person(THREE, { people: raw.peoples.peoples[0].id, role: 'worker', seed: 2 });
+      VehicleForm.rider(THREE, rider); rider.position.y = horse.userData.animal.Hh * C.world.ride.seatOfHeight - rider.userData.person.legH * 0.88; g.add(rider);
+      g.userData.ride = { horse, A: horse.userData.animal, phase: 0 };
+      thing = g;
+      speedIn.value = (cur.ride.speed * C.world.walkSpeed * 0.5).toFixed(1); speedV.textContent = speedIn.value;
+    } else {
+      const spec = looks[cur.look], team = cur.team === undefined ? undefined : Number(q.get('team') !== null && q.get('look') === cur.look ? q.get('team') : cur.team);
+      thing = Traffic.vehicle(THREE, spec, { team });
+      if (spec.shape === 'airship') thing.position.y = -(spec.altitudeM || 20) + 6;   /* brought down to look at */
+      if (spec.shape === 'train') { const pts = []; for (let z = 140; z >= -180; z -= 2) pts.push({ x: 0, y: 0, z }); track = VehicleForm.track(THREE, C.vehicleModel, pts); scene.add(track); }
+    }
+    scene.add(thing);
+    const m = cur.look && modeOf(cur.look), v = thing.userData.vehicle;
+    document.getElementById('about').innerHTML = cur.ride
+      ? `<b>Your horse, ridden at a ${cur.ride.name}</b>The horse your town keeps, with you on it: ${cur.ride.beats} hoof beats a stride. In the 3D world, press Q by your town when it keeps a horse.`
+      : `<b>${m ? m.name : cur.look}</b>${m ? m.summary : ''}<br><span class="faint">${v ? `${v.team.length ? `${v.team.length} animal${v.team.length > 1 ? 's' : ''} pulling. ` : ''}${Math.round(v.length * 10) / 10} m long.` : ''} Carries ${m ? m.capacity.toLocaleString() : '?'} kg.</span>`;
+  }
+
+  /* looking round: drag, pinch, scroll */
+  let drag = null; const touches = new Map(); let pinch = null;
+  canvas.addEventListener('pointerdown', (e) => { touches.set(e.pointerId, e); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: zoom }; } else drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, e);
+    if (pinch && touches.size === 2) { const [a, b] = [...touches.values()]; zoom = Math.max(0.3, Math.min(3, pinch.z * pinch.d / Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)))); return; }
+    if (!drag) return; view = 'chase'; yaw -= (e.clientX - drag.x) * 0.006; pitch = Math.max(-0.1, Math.min(1.4, pitch + (e.clientY - drag.y) * 0.004)); drag = { x: e.clientX, y: e.clientY };
+  });
+  const up = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; drag = null; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', (e) => { zoom = Math.max(0.3, Math.min(3, zoom * (e.deltaY > 0 ? 1.1 : 0.9))); e.preventDefault(); }, { passive: false });
+
+  function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const s = Number(speedIn.value) || 0;
+    if (thing) {
+      /* it goes forward along +z; the floor's grid slides under it so the camera can stay with it */
+      /* it goes forward along +z and comes round again: 240 m is a whole number of grid squares and sleepers, so the jump back cannot be seen */
+      dist += s * dt; if (dist > 120) dist -= 240; thing.position.z = dist;
+      if (thing.userData.vehicle) VehicleForm.animate(thing, dt, s);
+      if (thing.userData.ride) {
+        const R = thing.userData.ride, G = C.animalModel.gait, gt = cur.ride, A = R.A;
+        R.phase += (s * dt) / Math.max(0.3, G.strideM * A.L * (1 + (gt.speed - 0.5) * 0.4));
+        const sw = Math.sin(R.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * gt.swing * (s > 0.05 ? 1 : 0);
+        A.legs.forEach((l, i) => { l.rotation.x = gt.id === 'canter' ? (i < 2 ? sw : Math.sin(R.phase * Math.PI * 2 - 1.2) * (G.swingDeg * Math.PI / 180) * gt.swing * (s > 0.05 ? 1 : 0)) : (i === 0 || i === 3 ? 1 : -1) * sw; });
+        thing.position.y = s > 0.05 ? Math.abs(Math.sin(R.phase * Math.PI * 2)) * gt.bobM : 0;
+      }
+      if (thing.userData.all) {
+        const w = thing.userData.all.width, mid = new THREE.Vector3(-w / 2 + 4.5, 2, -8), r = 52 * zoom;
+        camera.position.set(mid.x + Math.sin(yaw) * Math.cos(pitch) * r, mid.y + Math.sin(pitch) * r, mid.z + Math.cos(yaw) * Math.cos(pitch) * r); camera.lookAt(mid);
+        for (const c of thing.children) if (c.userData.vehicle) VehicleForm.animate(c, dt, 0);
+        sun.position.set(mid.x - 18, 30, mid.z + 14); sun.target.position.copy(mid); sun.shadow.camera.left = -60; sun.shadow.camera.right = 60; sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60; sun.shadow.camera.updateProjectionMatrix();
+        renderer.render(scene, camera); requestAnimationFrame(frame); return;
+      }
+      const len = thing.userData.vehicle ? thing.userData.vehicle.length : 3, alt = thing.userData.vehicle && thing.userData.vehicle.ship ? thing.userData.vehicle.alt + thing.position.y : 0;
+      const mid = new THREE.Vector3(0, alt + (thing.userData.vehicle && thing.userData.vehicle.ship ? 0 : 1), dist - (thing.userData.vehicle && thing.userData.vehicle.kind !== 'airship' ? len / 2 : 0));
+      const r = Math.max(7, len * 1.15) * zoom;
+      let pos;
+      if (view === 'side') pos = new THREE.Vector3(r, mid.y + r * 0.12, mid.z);
+      else if (view === 'front') pos = new THREE.Vector3(r * 0.35, mid.y + r * 0.2, mid.z + r);
+      else if (view === 'above') pos = new THREE.Vector3(r * 0.2, mid.y + r * 1.1, mid.z + 0.01);
+      else pos = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch) * r, mid.y + Math.sin(pitch) * r, mid.z + Math.cos(yaw) * Math.cos(pitch) * r);
+      camera.position.copy(pos); camera.lookAt(mid);
+      sun.position.set(mid.x - 18, 30, mid.z + 14); sun.target.position.copy(mid);
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  show(q.get('all') ? 'all' : q.get('look') ? (choices.find((c) => c.look === q.get('look') && (q.get('team') === null || String(c.team) === q.get('team'))) || choices.find((c) => c.look === q.get('look')) || choices[0]).id : q.get('ride') ? `ride:${q.get('ride')}` : choices[0].id);
+  requestAnimationFrame(frame);
+  window.Showroom = { show, choices: () => choices.map((c) => c.id), current: () => cur && cur.id, thing: () => thing };
+})();
+</script>
+</body>
+</html>

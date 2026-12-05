@@ -1,0 +1,518 @@
+/*
+ * game1 vehicle form - every way of carrying in the 3D world, BUILT from parts:
+ * a wagon from its bed, sides, spoked wheels and shafts, with the town's own
+ * horses in front of it; a caravan's wagons under canvas; a sled behind its
+ * dogs; a train - engine, tender and wagons - on a track of rails and sleepers,
+ * smoking; and an airship's long envelope, fins, gondola and turning propellers.
+ *
+ * What look a mode has is data/transport.json `look`; its size and paint are
+ * components.json townLife.traffic.looks; the kit every look shares (wheels,
+ * teams, track, smoke, the airship's seams) is components.json vehicleModel.
+ * Nothing here names one vehicle, and no coordinate belongs to one: every
+ * figure is a fraction of the look's own length or a size from the kit.
+ *
+ * The animals in a team are the game's own animals (docs/js/wildlife.js form,
+ * through docs/js/bodyform.js): a horse in the shafts is the horse a town keeps
+ * in its pasture (data/husbandry.json stock), and HOW MANY pull is read off the
+ * table by docs/js/traffic.js teamOf - never typed on the look.
+ *
+ *   VehicleForm.build(THREE, spec, { team, kit, animals, stock })
+ *       -> a group facing +z. A wagon or a sled has its front at z = 0 and runs
+ *          back from it; a train's engine front is at z = 0; an airship is
+ *          centred on its own middle, altitudeM up. userData.vehicle holds the
+ *          parts that move, and `lead`: where a person walking it stands.
+ *   VehicleForm.animate(group, dt, speed)   roll the wheels, walk the team, turn the
+ *          propellers, puff the smoke; speed in metres a second, 0 standing
+ *   VehicleForm.track(THREE, kit, points)   rails over sleepers along a list of {x, y, z}
+ *   VehicleForm.rider(THREE, person)        sit a person (docs/js/townlife.js) astride
+ *
+ * Looks only: nothing here is a rule, and nothing is drawn the table does not hold.
+ */
+(function (global) {
+  'use strict';
+
+  const D = () => global.GameData && global.GameData.raw;
+  const KIT = () => D().components.vehicleModel;
+  const mats = new Map();
+  /** Plain painted wood, iron or canvas: flat-lit like the buildings' cut parts, shared. */
+  function mat(THREE, hex, opts) {
+    const key = `${hex}|${opts ? JSON.stringify(opts) : ''}`;
+    if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial(Object.assign({ color: hex, roughness: 0.85, metalness: 0 }, opts || {})));
+    return mats.get(key);
+  }
+  const shade = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+  const darker = (THREE, hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+  function box(THREE, w, h, d, hex, opts) { return shade(new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.005, w), Math.max(0.005, h), Math.max(0.005, d)), mat(THREE, hex, opts))); }
+  /** A cylinder lying along z (axis = 'z'), along x ('x'), or standing ('y'). */
+  function cyl(THREE, r1, r2, len, hex, axis, segs, opts) {
+    const m = shade(new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.003, r1), Math.max(0.003, r2), Math.max(0.005, len), segs || 14), mat(THREE, hex, opts)));
+    if (axis === 'z') m.rotation.x = Math.PI / 2;
+    if (axis === 'x') m.rotation.z = Math.PI / 2;
+    return m;
+  }
+  /** A thin rod between two points. */
+  function rod(THREE, a, b, r, hex) {
+    const d = new THREE.Vector3().subVectors(b, a), len = Math.max(0.005, d.length());
+    const m = shade(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), mat(THREE, hex)));
+    m.position.copy(a).addScaledVector(d, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    return m;
+  }
+  const V = (THREE, x, y, z) => new THREE.Vector3(x, y, z);
+  /** How high the top of the sleepers stands over the ground under a track; a train's wheels run on the rails above it. */
+  const RAIL_BED = 0.21;
+
+  /* ------------------------------------------------------------ wheels */
+
+  /** A spoked wheel of radius r standing in the y-z plane, turning about x. */
+  function wheel(THREE, r, kit, hex, spokes) {
+    const W = kit.wheel, g = new THREE.Group(), iron = kit.iron, n = spokes || W.spokes;
+    const rim = shade(new THREE.Mesh(new THREE.TorusGeometry(r - W.rimM / 2, W.rimM / 2 + 0.01, 6, 28), mat(THREE, iron, { metalness: 0.4, roughness: 0.6 })));
+    rim.rotation.y = Math.PI / 2; g.add(rim);
+    const felloe = shade(new THREE.Mesh(new THREE.TorusGeometry(r - W.rimM * 1.6, W.rimM * 0.8, 5, 24), mat(THREE, hex)));
+    felloe.rotation.y = Math.PI / 2; g.add(felloe);
+    const hub = cyl(THREE, W.hubM, W.hubM, W.widthM * 2.2, darker(THREE, hex, 0.8), 'x', 10); g.add(hub);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2, sp = rod(THREE, V(THREE, 0, 0, 0), V(THREE, 0, Math.cos(a) * (r - W.rimM * 1.5), Math.sin(a) * (r - W.rimM * 1.5)), Math.max(0.012, r * 0.035), hex);
+      g.add(sp);
+    }
+    g.userData.r = r;
+    return g;
+  }
+
+  /* ------------------------------------------------------------ the team */
+
+  /** The form of an animal that pulls: a horse is the town's own (husbandry stock); a dog is the kit's. */
+  function teamForm(kind, kit) {
+    const T = kit.teams[kind];
+    if (!T) return null;
+    if (T.form) return { id: kind, form: T.form };
+    const st = (D().husbandry.stock || []).find((x) => x.id === T.stock);
+    return st ? { id: kind, form: st.form } : null;
+  }
+  /** One animal of a team, facing +z, its middle at the origin. */
+  function animal(THREE, kind, kit, seed) {
+    const W = global.Wildlife, k = teamForm(kind, kit);
+    if (!W || !k) return null;
+    const g = W.form(THREE, k, false, D().components.animalModel, seed % 2 === 0);
+    g.userData.team = { phase: (seed * 0.37) % 1, nod: (seed * 1.3) % 6.28, swish: (seed * 2.1) % 6.28 };
+    return g;
+  }
+  /** The span of a built animal along z: { front, back } (nose and tail), from its own parts. */
+  function spanOf(g) {
+    const A = g.userData.animal;
+    return { front: A.L * 0.75, back: A.L * 0.42, Hh: A.Hh, L: A.L };
+  }
+
+  /** Lay a team of `n` animals in front of z = front, in pairs if `pair`. Returns { front, lead, list }. */
+  function team(THREE, group, kind, n, pair, front, kit, harness) {
+    const T = kit.teams[kind], list = [];
+    if (!n || !T) return { front, lead: null, list };
+    let z = front, lead = null, rows = pair ? Math.ceil(n / 2) : n, made = 0;
+    for (let row = 0; row < rows; row++) {
+      const inRow = pair ? Math.min(2, n - made) : 1;
+      let span = null;
+      for (let c = 0; c < inRow; c++) {
+        const a = animal(THREE, kind, kit, made + row * 3 + c);
+        if (!a) continue;
+        span = span || spanOf(a);
+        const x = inRow === 2 ? (c ? 1 : -1) * T.pairM / 2 : 0;
+        a.position.set(x, 0, z + T.gapM + span.back);
+        group.add(a); list.push(a); made++;
+        if (harness && T.collar) {
+          /* a collar round the foot of the neck, carried on the neck so it nods with it, and a trace down each flank to the wagon */
+          const A = a.userData.animal, P = D().components.animalModel.plans[teamForm(kind, kit).form.plan];
+          const nL = P.neck[0] * A.L, nT = P.neck[1] * A.Hh, along = nL * 0.14;
+          const collar = shade(new THREE.Mesh(new THREE.TorusGeometry(nT * 0.62, nT * 0.17, 6, 16), mat(THREE, T.collar)));
+          collar.position.z = along; A.neck.add(collar);
+          const np = A.neck.position, cy = np.y + Math.sin(A.up) * along, cz = a.position.z + np.z + Math.cos(A.up) * along;
+          for (const sx of [-1, 1]) group.add(rod(THREE, V(THREE, x + sx * nT * 0.7, cy - nT * 0.3, cz), V(THREE, x + sx * nT * 0.85, cy - nT * 0.6, z + 0.05), 0.014, T.collar));
+        }
+      }
+      if (!span) break;
+      const rowFront = z + T.gapM + span.back + span.front;
+      if (!lead) lead = { x: (inRow === 2 ? T.pairM / 2 : 0) + span.Hh * 0.5, z: z + T.gapM + span.back + span.L * 0.45 };
+      else lead.z = z + T.gapM + span.back + span.L * 0.45;
+      z = rowFront;
+    }
+    return { front: z, lead, list };
+  }
+
+  /* ------------------------------------------------------------ a wagon */
+
+  /** One wagon, its front at z = 0, running back to z = -L; returns { g, wheels }. */
+  function wagonBody(THREE, spec, kit) {
+    const K = kit.wagon, W = kit.wheel, g = new THREE.Group(), L = spec.lengthM, B = L * K.widthOfLength, wood = spec.colour, dark = darker(THREE, wood, 0.65);
+    const four = (spec.wheels || 2) === 4, rF = four ? W.frontM : W.cartM, rR = four ? W.rearM : W.cartM;
+    const bedY = Math.max(rF, rR) + K.bedAboveAxleM, wheels = [];
+    /* the bed: planks along its length, on two runners */
+    const planks = Math.max(3, Math.round(B / 0.16));
+    for (let k = 0; k < planks; k++) { const p = box(THREE, B / planks - 0.008, 0.05, L, k % 2 ? wood : darker(THREE, wood, 0.92)); p.position.set(-B / 2 + (k + 0.5) * (B / planks), bedY, -L / 2); g.add(p); }
+    for (const sx of [-1, 1]) { const r = box(THREE, 0.08, 0.1, L * 1.02, dark); r.position.set(sx * B * 0.32, bedY - 0.08, -L / 2); g.add(r); }
+    /* the sides: two boards and a rail each side, the ends boarded, standing a little out */
+    for (const sx of [-1, 1]) {
+      for (let b = 0; b < 2; b++) { const s = box(THREE, 0.035, K.sideM / 2 - 0.01, L, b ? wood : darker(THREE, wood, 0.9)); s.position.set(sx * (B / 2 + 0.02 * b), bedY + 0.03 + K.sideM * (0.25 + 0.5 * b), -L / 2); s.rotation.z = sx * 0.06; g.add(s); }
+      const rail = box(THREE, 0.05, 0.05, L * 1.02, dark); rail.position.set(sx * (B / 2 + 0.04), bedY + K.sideM + 0.03, -L / 2); g.add(rail);
+      for (let k = 0; k <= 3; k++) { const st = box(THREE, 0.05, K.sideM + 0.06, 0.05, dark); st.position.set(sx * (B / 2 + 0.03), bedY + K.sideM / 2, -0.04 - k * (L - 0.08) / 3); g.add(st); }
+    }
+    for (const ez of [-0.02, -L + 0.02]) { const e = box(THREE, B, K.sideM, 0.035, wood); e.position.set(0, bedY + K.sideM / 2 + 0.02, ez); g.add(e); }
+    /* the load: crates and sacks, under the tilt if it has one */
+    const crate = (w, h, d, x, z) => { const c = box(THREE, w, h, d, spec.load); c.position.set(x, bedY + 0.03 + h / 2, z); g.add(c); const band = box(THREE, w + 0.01, 0.03, 0.03, dark); band.position.set(x, bedY + 0.03 + h * 0.7, z); g.add(band); };
+    crate(B * 0.42, 0.34, L * 0.26, -B * 0.22, -L * 0.3); crate(B * 0.4, 0.28, L * 0.22, B * 0.22, -L * 0.62);
+    const BF = global.BodyForm;
+    for (const [x, z] of [[B * 0.22, -L * 0.3], [-B * 0.2, -L * 0.66], [-B * 0.05, -L * 0.82]]) {
+      const s = BF ? BF.blob(THREE, B * 0.32, 0.26, L * 0.18, darker(THREE, spec.load, 0.9), 'cloth') : box(THREE, B * 0.3, 0.24, L * 0.18, spec.load);
+      s.position.set(x, bedY + 0.16, z); g.add(s);
+    }
+    /* a canvas tilt on bows */
+    if (spec.tilt) {
+      const rise = B * K.tiltRiseOfWidth, cy = bedY + K.sideM;
+      for (let k = 0; k < K.bows; k++) {
+        const bow = shade(new THREE.Mesh(new THREE.TorusGeometry(B / 2 + 0.03, 0.022, 5, 16, Math.PI), mat(THREE, dark)));
+        bow.position.set(0, cy, -0.12 - k * (L - 0.24) / (K.bows - 1)); bow.scale.set(1, rise / (B / 2), 1); g.add(bow);
+      }
+      const cover = new THREE.Mesh(new THREE.CylinderGeometry(B / 2 + 0.05, B / 2 + 0.05, L - 0.1, 18, 1, true, -Math.PI / 2, Math.PI), BF ? BF.mat(THREE, spec.tilt, 'cloth') : mat(THREE, spec.tilt));
+      cover.material.side = THREE.DoubleSide; shade(cover);
+      cover.rotation.x = -Math.PI / 2; cover.scale.set(1, 1, rise / (B / 2 + 0.05)); cover.position.set(0, cy, -L / 2); g.add(cover);
+    }
+    /* the axles and the wheels */
+    const axle = (z, r) => {
+      const a = cyl(THREE, 0.04, 0.04, B + 0.3, kit.iron, 'x', 6); a.position.set(0, r, z); g.add(a);
+      for (const sx of [-1, 1]) { const w = wheel(THREE, r, kit, wood); w.position.set(sx * (B / 2 + W.widthM + 0.05), r, z); g.add(w); wheels.push(w); }
+    };
+    if (four) { axle(-L * 0.2, rF); axle(-L * 0.8, rR); } else axle(-L * 0.55, rR);
+    return { g, wheels, bedY, B };
+  }
+
+  /** A wagon or a string of them, with what pulls them in front. */
+  function wagon(THREE, spec, kit, opts) {
+    const K = kit.wagon, out = new THREE.Group(), n = Math.max(1, spec.count || 1), L = spec.lengthM, wheels = [], animals = [];
+    let horses = opts.team || 0, z = 0, lead = null;
+    const paired = spec.hitch === 'pole';
+    /* lay them front to back: each wagon its team before it, the rest towed */
+    const units = [];
+    for (let k = 0; k < n; k++) {
+      const pull = paired ? Math.min(2, horses) : Math.min(1, horses);
+      horses -= pull;
+      units.push(pull);
+    }
+    const parts = units.map(() => wagonBody(THREE, spec, kit));
+    /* work the length out front-first so z = 0 is the front of the rig */
+    let at = 0;
+    units.forEach((pull, k) => {
+      /* a pair goes either side of a pole; a horse on its own goes between shafts */
+      const w = parts[k], T = kit.teams[spec.team], pole = pull >= 2 && spec.hitch === 'pole';
+      let front = at;
+      const hitchM = pull ? (pole ? K.poleM : K.shaftM) : k === 0 ? K.shaftM * 0.6 : K.towM;
+      const tm = new THREE.Group(); out.add(tm);
+      if (pull) {
+        const tr = team(THREE, tm, spec.team, pull, pole, 0, kit, true);
+        animals.push(...tr.list);
+        /* the team stands from 0 forward; shift it so its front is at `at` */
+        tm.position.z = at - tr.front;
+        if (!lead && tr.lead) lead = { x: tr.lead.x, z: tr.lead.z + tm.position.z };
+        front = at - tr.front;
+      }
+      const wz = front - (pull ? T.gapM * 0.6 : hitchM);
+      w.g.position.z = wz; out.add(w.g); wheels.push(...w.wheels);
+      /* shafts to a single horse's sides, a pole between a pair, a tow bar to the wagon in front - or, with nothing to pull, shafts for a person */
+      const y0 = w.bedY - 0.05;
+      const shoulder = pull ? Math.min(...animals.slice(-pull).map((a) => tm.position.z + a.position.z + a.userData.animal.L * 0.18)) : front;
+      if (pull && !pole) for (const sx of [-1, 1]) out.add(rod(THREE, V(THREE, sx * w.B * 0.35, y0, wz), V(THREE, sx * 0.36, y0 + 0.3, shoulder), 0.03, kit.darkWood));
+      else if (pull) out.add(rod(THREE, V(THREE, 0, y0, wz), V(THREE, 0, y0 + 0.25, front + 1.2), 0.045, kit.darkWood));
+      else if (k > 0) out.add(rod(THREE, V(THREE, 0, y0 - 0.1, wz), V(THREE, 0, y0 - 0.1, at), 0.04, kit.iron));
+      else for (const sx of [-1, 1]) out.add(rod(THREE, V(THREE, sx * w.B * 0.32, y0, wz), V(THREE, sx * 0.3, 0.95, at), 0.03, kit.darkWood));
+      /* a driver's bench across the front of a wagon a team pulls */
+      if (pull && (spec.wheels || 2) === 4) { const b = box(THREE, w.B * 0.9, 0.06, K.benchM * 0.6, kit.darkWood); b.position.set(0, w.bedY + K.sideM + 0.12, wz - 0.18); out.add(b); }
+      at = wz - L;
+    });
+    /* nothing pulls: whoever walks it stands at the front, between the shafts */
+    if (!lead) lead = { x: 0, z: 0.15 };
+    /* shift so the front of the rig is z = 0 */
+    const front = Math.max(0, ...animals.map((a) => a.parent.position.z + a.position.z + spanOf(a).front));
+    if (front) for (const c of out.children) c.position.z -= front;
+    if (lead) lead.z -= front;
+    out.userData.vehicle = { kind: 'wagon', wheels, team: animals, lead, props: [], smoke: null, length: -at + front };
+    return out;
+  }
+
+  /* ------------------------------------------------------------ a sled and its dogs */
+
+  function sled(THREE, spec, kit, opts) {
+    const S = kit.sled, out = new THREE.Group(), L = spec.lengthM, wood = spec.colour, dark = darker(THREE, wood, 0.6), BF = global.BodyForm;
+    const tm = new THREE.Group(); out.add(tm);
+    const n = opts.team || 0, tr = team(THREE, tm, spec.team || 'dog', n, true, 0, kit, false), T = kit.teams[spec.team || 'dog'] || { lineM: 0.8 };
+    tm.position.z = -tr.front;
+    const back = -tr.front - (tr.list.length ? T.lineM : 0.3);
+    const body = new THREE.Group(); body.position.z = back; out.add(body);
+    /* two runners curling up at the front */
+    for (const sx of [-1, 1]) {
+      const pts = [V(THREE, sx * S.widthM / 2, 0.04, -L - 0.25), V(THREE, sx * S.widthM / 2, 0.04, -L * 0.5), V(THREE, sx * S.widthM / 2, 0.05, -0.15), V(THREE, sx * S.widthM / 2, S.runnerCurlM * 0.6, 0.12), V(THREE, sx * S.widthM / 2, S.runnerCurlM, 0.02)];
+      body.add(BF ? BF.tube(THREE, pts, 0.03, 0.022, dark, null) : rod(THREE, pts[0], pts[2], 0.03, dark));
+      for (let k = 0; k < 4; k++) body.add(rod(THREE, V(THREE, sx * S.widthM / 2, 0.05, -0.2 - k * (L - 0.3) / 3), V(THREE, sx * S.widthM / 2, 0.24, -0.2 - k * (L - 0.3) / 3), 0.02, dark));
+    }
+    for (let k = 0; k < 7; k++) { const sl = box(THREE, S.widthM + 0.06, 0.03, L / 8, k % 2 ? wood : darker(THREE, wood, 0.9)); sl.position.set(0, 0.26, -0.15 - (k + 0.5) * (L - 0.3) / 7); body.add(sl); }
+    const load = BF ? BF.blob(THREE, S.widthM * 0.85, 0.42, L * 0.6, spec.load, 'cloth') : box(THREE, S.widthM * 0.8, 0.4, L * 0.6, spec.load);
+    load.position.set(0, 0.5, -L * 0.45); body.add(load);
+    for (let k = 0; k < 3; k++) { const lash = shade(new THREE.Mesh(new THREE.TorusGeometry(S.widthM * 0.45, 0.012, 4, 14, Math.PI), mat(THREE, kit.rope))); lash.position.set(0, 0.3, -L * (0.25 + k * 0.2)); lash.scale.set(1, 0.95, 1); body.add(lash); }
+    /* the handlebar at the back, where the driver stands on the runners */
+    for (const sx of [-1, 1]) body.add(rod(THREE, V(THREE, sx * S.widthM / 2, 0.26, -L + 0.05), V(THREE, sx * S.widthM / 2, S.handleM, -L - 0.1), 0.02, dark));
+    body.add(rod(THREE, V(THREE, -S.widthM / 2, S.handleM, -L - 0.1), V(THREE, S.widthM / 2, S.handleM, -L - 0.1), 0.02, dark));
+    /* the gangline from the sled to the lead pair */
+    if (tr.list.length) out.add(rod(THREE, V(THREE, 0, 0.3, back), V(THREE, 0, 0.3, -0.2), 0.008, kit.rope));
+    out.userData.vehicle = { kind: 'sled', wheels: [], team: tr.list, lead: { x: 0, z: back - L - 0.35 }, props: [], smoke: null, length: -back + L };
+    return out;
+  }
+
+  /* ------------------------------------------------------------ a train */
+
+  function smokePool(THREE, kit, at) {
+    const S = kit.train.smoke, g = new THREE.Group(), puffs = [];
+    for (let k = 0; k < S.most; k++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), new THREE.MeshLambertMaterial({ color: S.colour, transparent: true, opacity: 0, depthWrite: false }));
+      m.visible = false; g.add(m); puffs.push({ m, age: Infinity });
+    }
+    return { g, puffs, at, t: 0, spec: S };
+  }
+
+  function train(THREE, spec, kit, opts) {
+    const T = kit.train, out = new THREE.Group(), L = spec.lengthM, black = spec.colour, trim = spec.trim, brass = spec.brass;
+    const wheels = [], rods = [], gauge = T.gaugeM, halfG = gauge / 2;
+    const railTop = RAIL_BED + T.railM;
+    /* ---- the engine */
+    const eng = new THREE.Group(); out.add(eng);
+    const frameY = railTop + T.smallM + 0.1, bR = T.boilerM, bY = frameY + 0.25 + bR, bL = L * 0.62;
+    const frame = box(THREE, gauge + 0.1, 0.22, L * 0.96, darker(THREE, black, 1.3)); frame.position.set(0, frameY + 0.05, -L * 0.48); eng.add(frame);
+    const beam = box(THREE, gauge + 0.9, 0.32, 0.12, trim); beam.position.set(0, frameY + 0.05, -0.02); eng.add(beam);
+    for (const sx of [-1, 1]) { const buf = cyl(THREE, 0.09, 0.11, 0.28, black, 'z', 10); buf.position.set(sx * (gauge / 2 + 0.25), frameY + 0.05, 0.12); eng.add(buf); const head = cyl(THREE, 0.16, 0.16, 0.04, darker(THREE, black, 1.6), 'z', 12); head.position.set(sx * (gauge / 2 + 0.25), frameY + 0.05, 0.27); eng.add(head); }
+    /* a cow-catcher under the beam */
+    for (let k = -3; k <= 3; k++) eng.add(rod(THREE, V(THREE, k * 0.2, frameY - 0.1, 0.02), V(THREE, k * 0.12, railTop + 0.06, 0.45), 0.02, trim));
+    /* boiler, its bands, the smokebox before it, the chimney, the dome and a whistle */
+    const boiler = cyl(THREE, bR, bR, bL, black, 'z', 20, { metalness: 0.3, roughness: 0.55 }); boiler.position.set(0, bY, -0.45 - bL / 2); eng.add(boiler);
+    for (let k = 1; k < 4; k++) { const band = cyl(THREE, bR + 0.012, bR + 0.012, 0.05, brass, 'z', 20, { metalness: 0.7, roughness: 0.35 }); band.position.set(0, bY, -0.45 - (k * bL) / 4); eng.add(band); }
+    const sbox = cyl(THREE, bR * 1.04, bR * 1.04, 0.5, darker(THREE, black, 0.8), 'z', 20); sbox.position.set(0, bY, -0.2); eng.add(sbox);
+    const door = cyl(THREE, bR * 0.8, bR * 0.85, 0.06, darker(THREE, black, 1.4), 'z', 20); door.position.set(0, bY, 0.06); eng.add(door);
+    const lamp = cyl(THREE, 0.09, 0.09, 0.14, brass, 'z', 10, { emissive: '#5A4410' }); lamp.position.set(0, bY + bR + 0.05, 0.02); eng.add(lamp);
+    const chimneyY = bY + bR * 0.85;
+    const chim = cyl(THREE, 0.15, 0.12, 0.55, black, 'y', 12); chim.position.set(0, chimneyY + 0.25, -0.22); eng.add(chim);
+    const lip = cyl(THREE, 0.22, 0.15, 0.14, black, 'y', 12); lip.position.set(0, chimneyY + 0.56, -0.22); eng.add(lip);
+    const domeB = cyl(THREE, 0.24, 0.27, 0.32, brass, 'y', 14, { metalness: 0.7, roughness: 0.35 }); domeB.position.set(0, bY + bR + 0.05, -0.45 - bL * 0.5); eng.add(domeB);
+    const domeT = shade(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(THREE, brass, { metalness: 0.7, roughness: 0.35 }))); domeT.position.set(0, bY + bR + 0.21, -0.45 - bL * 0.5); eng.add(domeT);
+    const whistle = cyl(THREE, 0.035, 0.035, 0.3, brass, 'y', 8, { metalness: 0.7 }); whistle.position.set(0, bY + bR + 0.2, -0.45 - bL * 0.92); eng.add(whistle);
+    /* running boards and the cylinders */
+    for (const sx of [-1, 1]) {
+      const rb = box(THREE, 0.32, 0.04, bL + 0.4, black); rb.position.set(sx * (bR + 0.2), frameY + 0.32, -0.45 - bL / 2); eng.add(rb);
+      const c = cyl(THREE, 0.2, 0.2, 0.7, darker(THREE, black, 1.2), 'z', 12); c.position.set(sx * (gauge / 2 + 0.22), frameY + 0.12, -0.55); eng.add(c);
+    }
+    /* the cab */
+    const cabL = L - 0.45 - bL, cabZ = -0.45 - bL - cabL / 2, cabH = 1.4, cabW = gauge + 0.75;
+    for (const sx of [-1, 1]) {
+      const side = box(THREE, 0.05, cabH, cabL, black); side.position.set(sx * cabW / 2, frameY + 0.3 + cabH / 2, cabZ); eng.add(side);
+      const win = box(THREE, 0.06, 0.42, cabL * 0.45, '#1A1A1E', { metalness: 0.5, roughness: 0.2 }); win.position.set(sx * (cabW / 2 + 0.005), frameY + 0.3 + cabH * 0.68, cabZ + cabL * 0.12); eng.add(win);
+      const line = box(THREE, 0.06, 0.05, cabL, trim); line.position.set(sx * (cabW / 2 + 0.006), frameY + 0.3 + cabH * 0.32, cabZ); eng.add(line);
+    }
+    const front = box(THREE, cabW, cabH, 0.05, black); front.position.set(0, frameY + 0.3 + cabH / 2, cabZ + cabL / 2); eng.add(front);
+    const roof = box(THREE, cabW + 0.2, 0.08, cabL + 0.3, darker(THREE, black, 1.25)); roof.position.set(0, frameY + 0.3 + cabH + 0.04, cabZ); eng.add(roof);
+    const ridge = box(THREE, cabW * 0.6, 0.08, cabL + 0.3, darker(THREE, black, 1.25)); ridge.position.set(0, frameY + 0.3 + cabH + 0.11, cabZ); eng.add(ridge);
+    /* wheels: a small pair under the smokebox, the driving wheels coupled under the boiler, a pair under the cab */
+    const axleAt = (z, r, coupled, spokes) => {
+      for (const sx of [-1, 1]) {
+        const w = wheel(THREE, r, kit, darker(THREE, black, 1.15), spokes || 12); w.position.set(sx * halfG, railTop + r, z); eng.add(w); wheels.push(w);
+        if (coupled) { const cw = box(THREE, 0.08, r * 0.55, r * 0.4, darker(THREE, black, 1.1)); cw.position.set(sx * 0.02, -r * 0.45, 0); w.add(cw); }
+      }
+    };
+    axleAt(-0.45, T.pilotM, false, 8);
+    const dZ = [], dGap = T.driveM * 2.15;
+    for (let k = 0; k < T.driving; k++) { const z = -1.15 - T.driveM - k * dGap; dZ.push(z); axleAt(z, T.driveM, true); }
+    axleAt(cabZ, T.smallM, false, 8);
+    /* coupling rods: one bar each side through the crank pins, kept level as the wheels turn */
+    for (const sx of [-1, 1]) {
+      const len = dZ[0] - dZ[dZ.length - 1];
+      const bar = box(THREE, 0.05, 0.08, len + 0.2, '#9C968E', { metalness: 0.7, roughness: 0.35 });
+      bar.position.set(sx * (halfG + 0.1), railTop + T.driveM, (dZ[0] + dZ[dZ.length - 1]) / 2); eng.add(bar);
+      rods.push({ m: bar, y: railTop + T.driveM, z: (dZ[0] + dZ[dZ.length - 1]) / 2, r: T.driveM * 0.45, phase: sx > 0 ? 0 : Math.PI / 2 });
+    }
+    const smoke = smokePool(THREE, kit, V(THREE, 0, chimneyY + 0.65, -0.22));
+    out.add(smoke.g);
+    /* ---- the tender: coal heaped in a tank on two pairs of wheels */
+    let z = -L - T.gapM;
+    const car = (len, h, hex, what) => {
+      const g = new THREE.Group(); g.position.z = z; out.add(g);
+      const deck = box(THREE, gauge + 0.6, 0.12, len, darker(THREE, black, 1.3)); deck.position.set(0, frameY + 0.05, -len / 2); g.add(deck);
+      const body = box(THREE, gauge + 0.6, h, len - 0.1, hex); body.position.set(0, frameY + 0.12 + h / 2, -len / 2); g.add(body);
+      const lip2 = box(THREE, gauge + 0.66, 0.05, len - 0.05, darker(THREE, hex, 0.7)); lip2.position.set(0, frameY + 0.12 + h, -len / 2); g.add(lip2);
+      if (what === 'coal') { const heap = global.BodyForm ? global.BodyForm.blob(THREE, gauge + 0.3, 0.5, len * 0.8, '#1C1A18', null) : box(THREE, gauge + 0.3, 0.3, len * 0.8, '#1C1A18'); heap.position.set(0, frameY + 0.12 + h, -len / 2); g.add(heap); }
+      else if (what === 'load') { for (let k = 0; k < 3; k++) { const c = box(THREE, gauge * 0.8, 0.45, len * 0.25, spec.load); c.position.set(0, frameY + 0.12 + h + 0.2, -len * (0.2 + k * 0.3)); g.add(c); } }
+      for (const wz of [-len * 0.2, -len * 0.8]) for (const sx of [-1, 1]) { const w = wheel(THREE, T.smallM, kit, darker(THREE, black, 1.15), 8); w.position.set(sx * halfG, railTop + T.smallM, wz); g.add(w); wheels.push(w); }
+      for (const sx of [-1, 1]) { const b = cyl(THREE, 0.08, 0.1, 0.25, black, 'z', 8); b.position.set(sx * (gauge / 2 + 0.25), frameY + 0.05, 0.1); g.add(b); }
+      z -= len + T.gapM;
+    };
+    car(L * T.tenderOfLength, 0.8, black, 'coal');
+    for (let k = 0; k < (spec.count || 0); k++) car(L * T.wagonOfLength, k % 2 ? 0.5 : 1.3, spec.wagon, k % 2 ? 'load' : null);
+    out.userData.vehicle = { kind: 'train', wheels, rods, team: [], lead: null, props: [], smoke, length: -z };
+    return out;
+  }
+
+  /** Rails over sleepers on ballast, along `points` ({x, y, z}, the ground under the track's middle). */
+  function track(THREE, kit, points) {
+    const T = kit.train, g = new THREE.Group(), half = T.gaugeM / 2;
+    const ballast = mat(THREE, T.ballast), sleeperM = mat(THREE, T.sleeper), railM = mat(THREE, T.rail, { metalness: 0.6, roughness: 0.4 });
+    let carry = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i], b = points[i + 1], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, len = Math.hypot(dx, dy, dz);
+      if (len < 1e-3) continue;
+      const mid = new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), dir = new THREE.Vector3(dx, dy, dz).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(T.sleeperM[0] + 0.8, 0.14, len + 0.05), ballast); bed.position.copy(mid); bed.position.y += 0.02; bed.quaternion.copy(q); bed.receiveShadow = true; g.add(bed);
+      for (const sx of [-1, 1]) {
+        const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, T.railM, len + 0.01), railM);
+        const th = Math.atan2(dx, dz);
+        r.position.set(mid.x + sx * half * Math.cos(th), mid.y + RAIL_BED + T.railM / 2, mid.z - sx * half * Math.sin(th));
+        r.quaternion.copy(q); r.castShadow = true; g.add(r);
+      }
+      for (let s = T.sleeperGapM - carry; s < len; s += T.sleeperGapM) {
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(...T.sleeperM), sleeperM);
+        sl.position.set(a.x + (dx * s) / len, a.y + (dy * s) / len + 0.15, a.z + (dz * s) / len); sl.quaternion.copy(q); sl.receiveShadow = true; g.add(sl);
+        carry = len - s;
+      }
+    }
+    return g;
+  }
+
+  /* ------------------------------------------------------------ an airship */
+
+  function airship(THREE, spec, kit) {
+    const A = kit.airship, out = new THREE.Group(), L = spec.lengthM, R = L * A.fatness, alt = spec.altitudeM || 20, BF = global.BodyForm;
+    const ship = new THREE.Group(); ship.position.y = alt; out.add(ship);
+    /* the envelope: a long body of revolution, blunt at the nose and drawn out to a point behind */
+    /* u runs 0 at the tail to 1 at the nose: a round, blunt nose (a quarter ellipse) and a long taper behind it to a point */
+    const radiusAt = (z) => {
+      const u = Math.min(1, Math.max(0, (z + L / 2) / L)), widest = 0.62;
+      return u > widest ? R * Math.sqrt(Math.max(0, 1 - Math.pow((u - widest) / (1 - widest), 2))) : R * Math.pow(Math.max(0, 1 - Math.pow((widest - u) / widest, 2.2)), 0.75);
+    };
+    const prof = [];
+    for (let k = 0; k <= 40; k++) { const z = -L / 2 + (k / 40) * L; prof.push(new THREE.Vector2(Math.max(0.001, radiusAt(z)), z)); }
+    const env = new THREE.Mesh(new THREE.LatheGeometry(prof, 32), BF ? BF.mat(THREE, spec.colour, 'cloth') : mat(THREE, spec.colour));
+    shade(env); env.rotation.x = Math.PI / 2; ship.add(env);
+    /* seams: rings round it */
+    for (let k = 1; k <= A.seams; k++) {
+      const z = -L / 2 + (k / (A.seams + 1)) * L, r = radiusAt(z);
+      const ring = shade(new THREE.Mesh(new THREE.TorusGeometry(r + 0.01, 0.035, 4, 32), mat(THREE, A.seam))); ring.position.z = z; ship.add(ring);
+    }
+    /* four fins at the tail, cruciform, each with a stripe */
+    const finShape = new THREE.Shape();
+    const fL = L * 0.2, fH = R * 0.9;
+    finShape.moveTo(0, 0); finShape.lineTo(fL, 0); finShape.lineTo(fL * 0.4, fH); finShape.lineTo(0, fH * 0.92); finShape.lineTo(0, 0);
+    const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.08, bevelEnabled: false });
+    for (let k = 0; k < 4; k++) {
+      const f = shade(new THREE.Mesh(finGeo, mat(THREE, spec.fins)));
+      const holder = new THREE.Group(); holder.rotation.z = (k * Math.PI) / 2; ship.add(holder);
+      f.rotation.y = -Math.PI / 2; f.position.set(-0.04, radiusAt(-L / 2 + 0.3 + fL * 0.5) * 0.8, -L / 2 + 0.3);
+      holder.add(f);
+    }
+    /* the gondola: a boat-shaped car hung under the middle, with windows and a rail */
+    const gL = L * A.gondolaOfLength, hang = L * A.hangOfLength * 0.5, gy = -R - hang, gW = gL * 0.28;
+    const car = new THREE.Group(); car.position.set(0, gy, -L * 0.04); ship.add(car);
+    const hull = BF ? BF.blob(THREE, gW, gW * 0.62, gL, spec.load, null) : box(THREE, gW, gW * 0.5, gL, spec.load);
+    hull.position.y = -gW * 0.05; car.add(hull);
+    const cabin = box(THREE, gW * 0.9, gW * 0.55, gL * 0.6, darker(THREE, spec.load, 1.25)); cabin.position.set(0, gW * 0.28, 0); car.add(cabin);
+    for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const w = box(THREE, 0.03, gW * 0.2, gL * 0.09, '#1A1A1E', { metalness: 0.5, roughness: 0.2 }); w.position.set(sx * gW * 0.455, gW * 0.34, -gL * 0.22 + k * gL * 0.15); car.add(w); }
+    const roofC = box(THREE, gW * 1.0, 0.06, gL * 0.66, darker(THREE, spec.load, 0.8)); roofC.position.set(0, gW * 0.57, 0); car.add(roofC);
+    /* rigging from the envelope's belly to the car */
+    for (const sx of [-1, 1]) for (const k of [-0.42, -0.14, 0.14, 0.42]) {
+      const top = V(THREE, sx * R * 0.55, -R * 0.82, -L * 0.04 + k * L * 0.42), bot = V(THREE, sx * gW * 0.45, gy + gW * 0.57, -L * 0.04 + k * gL * 0.9);
+      ship.add(rod(THREE, top, bot, 0.015, '#3A3632'));
+    }
+    /* two propellers on outriggers behind the car */
+    const props = [];
+    for (let k = 0; k < (spec.props || 2); k++) {
+      const sx = k % 2 ? 1 : -1, px = sx * (gW / 2 + A.propM * 1.05), pz = -L * 0.04 - gL * 0.55;
+      ship.add(rod(THREE, V(THREE, sx * gW * 0.45, gy + gW * 0.3, pz + 0.4), V(THREE, px, gy + gW * 0.3, pz), 0.04, '#3A3632'));
+      const nac = cyl(THREE, 0.16, 0.12, 0.7, '#3A3632', 'z', 10); nac.position.set(px, gy + gW * 0.3, pz + 0.25); ship.add(nac);
+      const hubG = new THREE.Group(); hubG.position.set(px, gy + gW * 0.3, pz - 0.15); ship.add(hubG);
+      for (let b = 0; b < 3; b++) { const blade = box(THREE, 0.14, A.propM, 0.03, darker(THREE, spec.load, 0.8)); blade.position.y = A.propM / 2; const holder = new THREE.Group(); holder.rotation.z = (b * Math.PI * 2) / 3; blade.rotation.y = 0.35; holder.add(blade); hubG.add(holder); }
+      props.push(hubG);
+    }
+    /* the rudder line: a small flag-staff of a pennant on the nose */
+    out.userData.vehicle = { kind: 'airship', wheels: [], team: [], lead: null, props, smoke: null, ship, alt, length: L, bob: { t: 0 } };
+    return out;
+  }
+
+  /* ------------------------------------------------------------ the one door */
+
+  function build(THREE, spec, opts) {
+    const kit = (opts && opts.kit) || KIT(), o = opts || {};
+    if (!kit) return new THREE.Group();
+    if (spec.shape === 'wagon') return wagon(THREE, spec, kit, o);
+    if (spec.shape === 'sled') return sled(THREE, spec, kit, { team: o.team === undefined ? (kit.teams[spec.team || 'dog'] || {}).count || 0 : o.team });
+    if (spec.shape === 'train') return train(THREE, spec, kit, o);
+    if (spec.shape === 'airship') return airship(THREE, spec, kit, o);
+    return null;
+  }
+
+  /** Move one frame: wheels roll, the team walks, propellers turn, the engine smokes. speed in metres a second. */
+  function animate(g, dt, speed) {
+    const v = g && g.userData.vehicle;
+    if (!v) return;
+    const kit = KIT(), G = kit.gait, s = Math.max(0, speed || 0), moving = s > 0.05;
+    v.time = (v.time || 0) + dt;
+    for (const w of v.wheels) w.rotation.x += (s * dt) / (w.userData.r || 0.5);
+    if (v.rods && v.wheels.length) {
+      const drive = v.wheels.find((w) => Math.abs(w.userData.r - kit.train.driveM) < 1e-6) || v.wheels[0], a = drive.rotation.x;
+      for (const r of v.rods) { r.m.position.y = r.y + Math.cos(a + r.phase) * r.r; r.m.position.z = r.z + Math.sin(a + r.phase) * r.r; }
+    }
+    for (const a of v.team) {
+      const A = a.userData.animal, T = a.userData.team;
+      if (!A || !T) continue;
+      if (moving) {
+        T.phase += (s * dt) / Math.max(0.2, G.strideOfLength * A.L);
+        const sw = Math.sin(T.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * Math.min(1, s / 1.5);
+        A.legs.forEach((l, i) => { l.rotation.x = (i === 0 || i === 3 ? 1 : -1) * sw; });
+        A.neck.rotation.x = -A.up + Math.sin(T.phase * Math.PI * 4) * (G.nodDeg * Math.PI / 180);
+      } else {
+        A.legs.forEach((l) => { l.rotation.x *= 0.85; });
+        T.nod += dt * 0.6; T.swish += dt * 2.2;
+        A.neck.rotation.x = -A.up + Math.max(0, Math.sin(T.nod)) * 0.12;
+        A.tail.rotation.y = Math.sin(T.swish) * (G.tailDeg * Math.PI / 180) * (Math.sin(T.swish * 0.23) > 0.4 ? 1 : 0.15);
+      }
+    }
+    if (v.props.length) {
+      const A = kit.airship, rps = moving ? A.flyRps : A.idleRps;
+      for (const p of v.props) p.rotation.z += rps * Math.PI * 2 * dt;
+    }
+    if (v.ship) { const A = kit.airship; v.ship.position.y = v.alt + Math.sin((v.time / A.bobS) * Math.PI * 2) * A.bobM; v.ship.rotation.x = Math.sin((v.time / A.bobS) * Math.PI * 2 + 1) * 0.012; }
+    if (v.smoke) {
+      const S = v.smoke.spec;
+      v.smoke.t += dt;
+      const every = moving ? S.everyS : S.idleEveryS;
+      if (v.smoke.t >= every) {
+        v.smoke.t = 0;
+        const p = v.smoke.puffs.find((x) => x.age === Infinity || x.age > S.lifeS);
+        if (p) { p.age = 0; p.m.visible = true; p.m.position.copy(v.smoke.at); p.m.scale.setScalar(0.6); p.drift = (Math.random() - 0.5) * 0.4; }
+      }
+      for (const p of v.smoke.puffs) {
+        if (p.age === Infinity) continue;
+        p.age += dt;
+        if (p.age > S.lifeS) { p.m.visible = false; p.age = Infinity; continue; }
+        const k = p.age / S.lifeS;
+        /* rises, swells and thins; under way it is left behind as the engine runs on */
+        p.m.position.y += S.riseMps * dt * (1 - k * 0.6);
+        p.m.position.z -= s * dt;
+        p.m.position.x += p.drift * dt;
+        p.m.scale.setScalar(0.6 + (S.growTo - 0.6) * Math.sqrt(k));
+        p.m.material.opacity = 0.75 * (1 - k) * Math.min(1, p.age * 6);
+      }
+    }
+  }
+
+  /** Sit a person (TownLife.person) astride: thighs forward and apart, shins hanging. */
+  function rider(THREE, person) {
+    const p = person.userData.person;
+    if (!p) return person;
+    p.legs.forEach((l, i) => { l.rotation.x = -0.55; l.rotation.z = (i ? -1 : 1) * 0.5; });
+    p.seated = true;
+    return person;
+  }
+
+  global.VehicleForm = { build, animate, track, rider, teamForm };
+})(typeof window !== 'undefined' ? window : globalThis);

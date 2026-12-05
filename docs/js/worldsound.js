@@ -773,6 +773,86 @@
       X.env(bg.gain, at, 0.12, 0.07, 0.4); X.chain(b, bf, bg, X.out);
       return 2.2;
     },
+
+    /* ---- your horse under you (sound.json ride): one stride, as many beats as the gait has */
+    'hoof-hard'(X, o) {
+      const n = Math.max(1, o.beats || 4), dur = Math.max(0.25, o.dur || 0.7), v = o.vel || 1;
+      for (let i = 0; i < n; i++) {
+        /* a canter's three beats come close together, then the suspension */
+        const at = X.t + (n === 3 ? [0, 0.18, 0.36][i] * dur * 1.3 : (i / n) * dur) + rnd(-0.01, 0.01);
+        grain(X, at, rnd(1700, 2500), 4, 0.035, 0.32 * v, 'bandpass', true);
+        thump(X, at, rnd(380, 460), 200, 0.06, 0.4 * v);
+        grain(X, at + 0.01, 700, 2, 0.05, 0.18 * v);
+      }
+      return dur + 0.1;
+    },
+    'hoof-soft'(X, o) {
+      const n = Math.max(1, o.beats || 4), dur = Math.max(0.25, o.dur || 0.7), v = o.vel || 1;
+      for (let i = 0; i < n; i++) {
+        const at = X.t + (n === 3 ? [0, 0.18, 0.36][i] * dur * 1.3 : (i / n) * dur) + rnd(-0.01, 0.01);
+        thump(X, at, rnd(150, 180), 70, 0.09, 0.5 * v);
+        grain(X, at, 420, 0.8, 0.08, 0.22 * v, 'lowpass');
+        if (n === 3) grain(X, at + 0.03, rnd(2000, 3200), 1, 0.07, 0.1 * v, 'bandpass', true);
+      }
+      return dur + 0.12;
+    },
+    snort(X) {
+      const t = X.t, d = 0.55, s = X.n(t, d, true), f = X.f('bandpass', 900, 0.9), am = X.g(0.6), g = X.g(0);
+      X.wobble(am.gain, t, d, 28, 0.4);
+      f.frequency.setValueAtTime(1300, t); f.frequency.exponentialRampToValueAtTime(500, t + d);
+      X.env(g.gain, t, 0.02, 0.5, 0.35, 0.12); X.chain(s, f, am, g, X.out);
+      return d + 0.1;
+    },
+
+    /* ---- what carries goods along the road (sound.json vehicles) */
+    wheels(X, o) {
+      const t = X.t, d = 1.7, v = o.vel || 1;
+      /* iron tyres grinding on the track, low; grit; the bed knocking; now and then the axle */
+      const s = X.n(t, d), f = X.f('lowpass', 180, 0.8), am = X.g(0.6), g = X.g(0);
+      X.wobble(am.gain, t, d, rnd(2.5, 3.5), 0.35);
+      X.env(g.gain, t, 0.35, 0.55 * v, 0.4, d - 0.75); X.chain(s, f, am, g, X.out);
+      for (let i = 0; i < 10; i++) grain(X, t + rnd(0, d), rnd(1500, 4200), 3, 0.015, rnd(0.04, 0.12) * v, 'bandpass', true);
+      for (let i = 0; i < 3; i++) thump(X, t + rnd(0.1, d - 0.2), rnd(140, 220), 90, 0.07, 0.22 * v);
+      if (Math.random() < 0.45) creak(X, t + rnd(0.1, 0.6), 0.6, [12, 18, 14, 9], rnd(380, 520), 0.07 * v);
+      return d;
+    },
+    engine(X, o) {
+      const t = X.t, v = o.vel || 1;
+      if (o.moving === false) {
+        /* standing: steam simmering at the safety valve, and the pump's tick */
+        const s = X.n(t, 1.05, true), f = X.f('bandpass', 3400, 1.2), g = X.g(0);
+        X.env(g.gain, t, 0.2, 0.08 * v, 0.3, 0.5); X.chain(s, f, g, X.out);
+        if (Math.random() < 0.5) grain(X, t + rnd(0.2, 0.8), 900, 6, 0.02, 0.15 * v);
+        return 1.0;
+      }
+      /* under way: four chuffs to a turn of the wheels, the first of each pair a little heavier */
+      for (let i = 0; i < 4; i++) {
+        const at = t + i * 0.25 + rnd(-0.01, 0.01), k = i % 2 ? 0.8 : 1;
+        const s = X.n(at, 0.22, true), f = X.f('bandpass', rnd(520, 640), 0.9), g = X.g(0);
+        f.frequency.setValueAtTime(900, at); f.frequency.exponentialRampToValueAtTime(380, at + 0.2);
+        X.env(g.gain, at, 0.008, 0.55 * k * v, 0.19); X.chain(s, f, g, X.out);
+        thump(X, at, 90, 50, 0.12, 0.25 * k * v);
+      }
+      grain(X, t + 0.5, 2600, 5, 0.02, 0.06 * v);
+      return 1.0;
+    },
+    'steam-whistle'(X, o) {
+      const t = X.t, d = rnd(1.1, 1.6), v = o.vel || 1, bus = X.g(0);
+      X.env(bus.gain, t, 0.12, 0.28 * v, 0.45, d - 0.55); bus.connect(X.out);
+      for (const [fq, gv] of [[523, 1], [659, 0.85], [1046, 0.25], [1318, 0.15]]) { const os = X.o('sine', fq * rnd(0.995, 1.005), t, d), gg = X.g(gv); os.frequency.setValueAtTime(fq * 0.94, t); os.frequency.exponentialRampToValueAtTime(fq, t + 0.15); X.chain(os, gg, bus); }
+      const s = X.n(t, d, true), f = X.f('bandpass', 1800, 1.5), gb = X.g(0.35); X.chain(s, f, gb, bus);
+      return d + 0.1;
+    },
+    airscrew(X, o) {
+      const t = X.t, d = 1.9, v = o.vel || 1, bus = X.g(0);
+      X.env(bus.gain, t, 0.3, 0.4 * v, 0.4, d - 0.7); bus.connect(X.out);
+      /* the blades: air chopped a dozen times a second */
+      const s = X.n(t, d), f = X.f('lowpass', 520, 0.7), am = X.g(0.5);
+      X.wobble(am.gain, t, d, o.moving === false ? 4 : 14, 0.45); X.chain(s, f, am, bus);
+      /* the engine that turns them: a low hum with its harmonics */
+      for (const [fq, gv] of [[78, 0.35], [156, 0.18], [234, 0.08]]) { const os = X.o('triangle', fq * rnd(0.98, 1.02), t, d), gg = X.g(gv); X.chain(os, gg, bus); }
+      return d - 0.1;
+    },
   };
 
   /* ------------------------------------------------------------ playing a voice */
@@ -897,6 +977,8 @@
      *   animals: wild.animals(), weather: the sky's state { rain, fire, ... }, shake,
      *   finds: [{ kind: 'lair' | 'cave' | 'cave-spent' | 'trace', x, z }]  - what a roll left on ground your hero walked
      *   vessels: [{ key, look, x, z, still }]  - the boats in view, under way or moored (still)
+     *   riding: null or { gait, beats }  - up on your horse: hooves instead of footsteps
+     *   vehicles: [{ key, look, x, z, moving }]  - every trader's cart, wagon, train or airship in view
      * }
      */
     function update(dt, sc) {
@@ -907,8 +989,16 @@
       if (was !== !!view.inside) { setInside(!!view.inside); play('door', { gain: 0.8 }); }
       const D = S(), B = D.beds, night = clamp(sc.night || 0, 0, 1), day = 1 - night, wx = sc.weather || {}, rain = wx.rain || 0;
 
-      /* footsteps */
-      if (sc.moving) {
+      /* footsteps - or, in the saddle, your horse's hooves: a stride every ride.strideM, each as many beats as its gait has */
+      if (sc.riding && sc.moving && D.ride) {
+        const Rd = D.ride;
+        walked += dt * (sc.speed || 0);
+        if (walked >= Rd.strideM) {
+          walked = 0;
+          const v = sc.underfoot === 'water' ? Rd.wet : Rd.hardCovers.includes(sc.underfoot) ? Rd.hard : Rd.soft;
+          play(v, { beats: sc.riding.beats, dur: Rd.strideM / Math.max(0.5, sc.speed || 1), vel: rnd(0.85, 1.05) });
+        }
+      } else if (sc.moving) {
         walked += dt * (sc.speed || 0);
         if (walked >= D.steps.strideM) {
           walked = 0;
@@ -962,6 +1052,15 @@
         if (!w.night && w.voices.includes('crowd') && sc.crowd === false) continue;
         if (Math.hypot(b.x - view.x, b.z - view.z) > D.hearing.maxM) continue;
         every(`work:${b.id}@${b.x.toFixed(1)},${b.z.toFixed(1)}`, w.everyS, () => play(pick(w.voices), { x: b.x, z: b.z, gain: 0.8 }));
+      }
+
+      /* every cart, wagon, train and airship in view, in its own voice (sound.json vehicles); some only while under way */
+      for (const v of sc.vehicles || []) {
+        if (Math.hypot(v.x - view.x, v.z - view.z) > D.hearing.maxM) continue;
+        for (const e of D.vehicles || []) {
+          if (e.look !== v.look || !e.voice || !e.everyS || (e.moving && !v.moving)) continue;
+          every(`veh:${v.key}:${e.voice}`, e.everyS, () => play(e.voice, { x: v.x, z: v.z, moving: !!v.moving, gain: 0.9 }));
+        }
       }
 
       /* livestock: a few voices of each kind a town keeps, at its pasture */

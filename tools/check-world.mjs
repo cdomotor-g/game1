@@ -470,6 +470,13 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const moor = TF.moored(D, t, 'vale');
   check('a ship a town owns and is not sailing lies moored; a cart is not a boat', moor.length === 1 && moor[0].seat === 0 && moor[0].mode.id === 'ship');
   check('no ship is moored that nobody owns', TF.moored(D, T.newTable({ seed: 2, seats: [{ peopleId: 'human', name: 'A', place: 'harbour' }] }), 'harbour').length === 0);
+  /* what pulls it is read off the table (docs/js/vehicleform.js, components.json vehicleModel): the town's own horses, as many as the mode's upgrade hitches */
+  const tw = { stock: {} }, cart = D.raw.transport.modes.find((m) => m.id === 'cart'), cara = D.raw.transport.modes.find((m) => m.id === 'caravan');
+  check('a cart with no horse in the town is drawn with none: a person walks it', TF.teamOf(D, 'cart', tw) === 0);
+  tw.stock.horse = 5;
+  check('a cart is drawn with as many horses as its upgrade hitches, and no more than the town keeps', TF.teamOf(D, 'cart', tw) === cart.upgrade.qty && TF.teamOf(D, 'caravan', tw) === cara.upgrade.qty && TF.teamOf(D, 'caravan', { stock: { horse: 1 } }) === 1, `cart ${TF.teamOf(D, 'cart', tw)}, caravan ${TF.teamOf(D, 'caravan', tw)}`);
+  check('a sled always has its dogs, and a train, an airship and a porter pull with nothing', TF.teamOf(D, 'sled', {}) === D.raw.components.vehicleModel.teams.dog.count && ['train', 'airship', 'porter', 'ship'].every((m) => TF.teamOf(D, m, tw) === 0));
+  check('a train runs on rails, beside the road; nothing else does', TF.onRails(K.looks.train) && Object.entries(K.looks).filter(([, L]) => TF.onRails(L)).length === 1);
 }
 
 { // a real place given its town by the rule (P-51 layer 1): Thermo plays, its trader takes the road that was READ to Nafpaktos

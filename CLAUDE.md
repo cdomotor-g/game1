@@ -906,6 +906,29 @@ Every wild animal (`docs/js/wildlife.js`, `animalModel`) and every person (`docs
 
 **Sculpted bodies are the exception, and they are on.** Most animals the game has wear an animated model from the CC0 Quaternius set kept in `assets/models/quaternius-animals/`: the stag, the deer, two horses, the bull, the cow, the fox and the wolf. Each is worn by every kind it suits, painted that kind's own colours, with the drawn fur laid on (`bodySurfaces`), so one deer body is the roe, the hinds and calves of the red, Barbary and fallow deer, and the stag body their stags. Which kind wears which is `hero` on the species (`data/wildlife.json`) or the kind of livestock (`data/husbandry.json stock`): one model id, a list each animal's own die picks from, or `{ male, female, young }`. How to size, paint, dress and animate a file is `components.json animalModel.heroes`; `docs/js/wildlife.js` (`heroForm`, `poseHero`) plays the clip for what the animal is doing, in the wild and in a pasture, and the noseband of new stock goes on the model's own head bone. `node tools/build-animals.mjs` makes `docs/world/models/animals/<id>.glb` from the source files by dropping the clips the world never plays (a third of the size; CI fails a stale one); never copy a source file into `docs/` by hand. The page fetches only the bodies the place on view needs, draws the built animal until one comes, and `?sculpt=off` draws every animal built (`?sculpt=cartoon` shows the files' own colours). The donkey, alpaca, husky and Shiba stay in `assets/`: the game has no animal for them to be. A kind with no `hero` is built exactly as above. `tools/wildlife-proof.mjs` section 4 shows every kind built beside its sculpted male, female and young, and checks the default, the clips and `?sculpt=off`. Never give a model texture files: a sculpted body has no texture coordinates, so `dressHero` lays the drawn fur on by the axis each face looks along.
 
+## A vehicle is built from parts, and pulled by the town's own animals
+
+Every way of carrying in the 3D world - a cart, a caravan's wagons, a sled, a
+train, an airship - is built in the page by `docs/js/vehicleform.js` from its
+look in `components.json townLife.traffic.looks` (size and paint) and the kit in
+`components.json vehicleModel` (wheels, teams, track, smoke, seams). Nothing in
+the file names one vehicle, and nothing is downloaded. **What pulls it is read
+off the table, never typed**: `Traffic.teamOf` gives a cart or a caravan as many
+of the town's own horses as its mode's `upgrade` hitches and its stock holds,
+and none when it has none - then a person walks it between the shafts. A sled
+always has its dogs. A team is the game's own animal (`Wildlife.form`): the horse
+in the shafts is `data/husbandry.json stock horse`. A train runs on a railway
+laid beside the road while it is in view. Each look has a sound in
+`sound.json vehicles` (or null for silence); `validate-data` fails a look with
+none, and a team or a ride that names an animal the game cannot draw.
+
+**Riding** is `components.json world.ride`: Q (or the bar's *Ride*) gets you up
+on your town's horse when it keeps one, and down again; going through a door
+gets you down. It is looks and feel only - not a move, and the table never hears
+of it. `docs/world/vehicles.html` shows every one on its own, moving;
+`node tools/vehicle-proof.mjs` photographs them and plays riding through the
+page. Look at it before shipping a change to either.
+
 ## A building is a solid, and it prints with no supports
 
 A building's look on screen and its 3D print are one model: parts on the building
