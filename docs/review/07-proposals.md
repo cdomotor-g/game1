@@ -429,9 +429,9 @@ Recommended: three pairs. It is quick, and it fools a town often enough that eve
 
 **The data.** `studies.json`: each study's `effect`, which the Almanac prints only in the sealed answer table and the digital game never shows; `rules.json`: `trial.pairs` and `trial.toWin`. The twin plays the trial in `docs/js/table.js` and hides the effect. On adoption, a paragraph after the University's in Part 6.
 
-### P-44 · The Bank: deposit, letter of credit and a loan that climbs (design note 18) — new section after Law 9.6 · proposed
+### P-44 · The Bank: deposit, letter of credit and a loan that climbs (design note 18) — new section after Law 9.6; amends the tie in Part 1 · adopted
 
-**Waiting on R-127.** As written, an unpaid loan takes points off the V columns, which Law 1.6.1.1 rules out, and the ladder's points are never printed. Adopt it once R-127 says what an unpaid debt costs instead.
+**Adopted** by the designer on 2026-12-05, with R-127's answer in place of the last sentence of *Borrow* below: the bank lends only before round {{events.deck.lateGame.round}}, and in the last Market phase every debt is called in, paid off the deposit, then the purse, then goods sold to the board; a debt still unpaid bars its owner from winning a tie. No point is taken off, so the ladder prints no points. This proposal is now the rule in *Trade and the market* (*The bank*, after *Shopping*), with the tie in *The game*, and R-127 is marked Corrected. As adopted it also gives each player {{rules.bank.chitsEach}} debt chits, and no more loans at once, so a tie lost is not the whole price of a fortune borrowed in the last round the bank lends; makes the letter of credit a job, *Write a Letter of Credit*, one hour at the bank; and lets a banker write one for nothing. The ladder runs across the foot of the market rules sheet. The proposal is kept below as it was made.
 
 {{fig:plate:tile-trading-house|margin|The trading house deals in goods; the bank deals in coin and time.}}
 

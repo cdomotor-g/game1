@@ -15,7 +15,7 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/264 · maps 1/1 · building tiles 44/54**
+**cards 208/264 · maps 1/1 · building tiles 44/55**
 
 > **Note.** cards: 46 of 264 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
@@ -123,7 +123,7 @@ Declared, numbered, backed — and simply not being illustrated this round. Set 
 
 | Deck | Cards in the data | Plate format |
 | --- | --: | --- |
-| Buildings | 49 | the tile's own, derived from its footprint |
+| Buildings | 50 | the tile's own, derived from its footprint |
 
 ---
 
@@ -169,13 +169,13 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**44 of 54 minted.** 0 waiting on a brief, 10 waiting on art, 0 waiting on frame.
+**44 of 55 minted.** 0 waiting on a brief, 11 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 10 tiles
+### 2 · DRAW — the artist — 11 tiles
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 626–1095 px on the long side depending on the subject's own footprint (1252–2191 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -188,6 +188,7 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `weaver` | Weaver's Shed | Production | `tile-weaver` | ✓ | · | · |
 | `tannery` | Tannery | Production | `tile-tannery` | ✓ | · | · |
 | `guildhall` | Guildhall | Civic | `tile-guildhall` | ✓ | · | · |
+| `bank` | Bank | Civic | `tile-bank` | ✓ | · | · |
 | `inn` | Inn | Civic | `tile-inn` | ✓ | · | · |
 | `infirmary` | Infirmary | Civic | `tile-infirmary` | ✓ | · | · |
 | `watchtower` | Watchtower | Military | `tile-watchtower` | ✓ | · | · |

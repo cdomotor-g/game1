@@ -2024,6 +2024,51 @@ the business of it fall to the right anyway - this is asking you to keep
 them there.
 ```
 
+## tile-bank — two cells, 3:2 landscape
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **1084 px on the long side** (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2169 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-bank.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A small stone bank of two storeys, dressed ashlar with a plain pediment over
+a single heavy oak door studded with iron and barred by a hinged iron grille
+folded back against the wall. Narrow windows with iron bars on the ground
+floor, taller ones above. Built on at the right-hand end, a squat one-storey
+strongroom of rough stone with no window at all and a thick low door with a
+great lock plate. On the step by the main door a stout iron-bound coin chest
+with its lid shut, a set of hand scales on a small table, and a folded letter
+weighted by a stone. Wash: cold slate blue on the stone, the roof and the
+ironwork, ochre on the oak door, the chest and the table, flat.
+
+FRAMING. Landscape 3:2, ground to all four edges. The bank across the centre
+and left with its door and pediment the clear subject; the windowless
+strongroom at the right-hand end so the piece reads across. Chest, scales and
+table on the step below the door. Paving at the lower left, which is ground
+the band may cover. No market stalls, no bales and no beam scale - those are
+the market's and the trading house's, and this must not borrow them.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps the full width
+of the page but only the middle 87% of its height - everything that matters
+must sit between 7% and 93% down the page. Outside that band nothing can be
+relied on, whatever else this brief says. (Worked out from this tile's own
+pair footprint, 2 cells, on the 2112 x 1408 page it is drawn at. It is not
+a rule of thumb.) The cut piece reads ACROSS rather than up - the mass
+belongs in a wide band with ground running out to left and right; where the
+composition above says otherwise, this wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 23% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
 ## tile-town-hall — two cells, 3:2 landscape
 
 > ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-town-hall.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.

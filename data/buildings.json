@@ -342,6 +342,16 @@
       "model": {"parts":[{"part":"hall","at":[-0.85,-0.17],"size":[7.03,3.83],"storeys":2,"mat":"timber","roofMat":"tile","doors":2},{"part":"tower","at":[5.8,-0.4],"size":[2.6],"storeys":3,"roof":"pyramid","roofMat":"tile","mat":"timber"}]}
     },
     {
+      "id": "bank", "name": "Bank", "cardCode": "BLD-50", "category": "civic", "tier": 3,
+      "summary": "Keep coin on deposit where no card can take it, write a letter of credit another bank will pay, and borrow a loan that climbs the printed ladder every round until it is repaid.",
+      "story": "A counter, a ledger and a strongroom with a door thicker than the walls. It makes nothing at all, and the whole coast pays it for the privilege - which is either the cleverest trade in the world or the oldest trick in it.",
+      "cost": [{ "commodity": "stone", "qty": 6 }, { "commodity": "lumber", "qty": 2 }, { "commodity": "ironware", "qty": 2 }, { "commodity": "parchment", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
+      "workerSlots": 1,
+      "specialist": "banker",
+      "requiresBuilding": "market",
+      "model": {"parts":[{"part":"hall","at":[-0.9,-0.1],"size":[7.2,3.8],"storeys":2,"mat":"stone","roofMat":"tile","doors":1},{"part":"hall","at":[5.2,-0.1],"size":[3,3.2],"mat":"stone","roofMat":"tile"}]}
+    },
+    {
       "id": "inn", "name": "Inn", "cardCode": "BLD-41", "category": "civic", "tier": 2,
       "summary": "Rest, rumour and hired muscle. Serve drink to clear unrest; travellers rest here to heal; escorts are hired here; quests are heard here. The one building in the game that may stand outside a town.",
       "story": "A fire, a bench, and beds upstairs that are not quite long enough. Rumour, hired muscle and a night that mends a person - and the one building here that will stand alone on an empty road.",

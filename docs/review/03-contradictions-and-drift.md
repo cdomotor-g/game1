@@ -121,7 +121,7 @@ The chapters were written from the data, and the data was found in a few places 
 
 ### R-127 · An unpaid loan cannot take points off
 
-**Severity** wrong · **Where** P-44, *The Bank*; Law 1.6.1.1, *In free play* · **Status** Open · P-44
+**Severity** wrong · **Where** P-44, *The Bank*; Law 1.6.1.1, *In free play* · **Status** Corrected · P-44
 
 **As proposed.** P-44 says a debt chit "still on the ladder at the end of the game takes the points printed beside its figure off its owner's V columns". Law 1.6.1.1 says every point is scored the moment it is earned and nothing is counted at the end, and the score's own note says a point once scored is never taken off: a column only ever moves up or turns over. The proposal also never prints the points beside each figure, so the ladder cannot be printed as written.
 
@@ -134,3 +134,5 @@ The chapters were written from the data, and the data was found in a few places 
 - **No loan late.** The bank lends only while at least half the game is left, read off the same half-way round as the late-game event cards, so every loan has time to be repaid. Pair this with *Called in*.
 
 The first and third together are the smallest change: one sentence each, no new piece, and no subtraction anywhere.
+
+**Corrected.** The designer chose the first and third together, and P-44 was adopted with them: the bank lends only before round {{events.deck.lateGame.round}}, and in round {{rules.victory.gameLengthRounds}}'s Market phase every debt is called in; one still unpaid bars its owner from winning a tie. No point moves, and the ladder prints none.

@@ -158,7 +158,7 @@
     <text x="120" y="872" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">4</text>
     <text x="152" y="872" font-size="18.8" fill="#3D3630">+1 is HOLD. The price does not move,</text>
     <text x="152" y="895.2" font-size="18.8" fill="#3D3630">and the move box gets a dash.</text>
-    <path d="M 638,376 V 1504" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
+    <path d="M 638,376 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
     <g transform="translate(694 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 12 H 18 M 3 12 L 6 9 M 3 12 L 6 15 M 18 12 L 21.5 8.5 M 18 12 L 21.5 15.5 M 8.5 12 L 7.6 8.7 M 8.5 12 L 7.6 15.3 M 11.5 12 L 11 8.3 M 11.5 12 L 11 15.7 M 14.5 12 L 14.3 8.3 M 14.5 12 L 14.3 15.7"/></g>
     <text x="817.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">PERISHABLE</text>
     <text x="817.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">What you do not shift, you lose.</text>
@@ -194,7 +194,7 @@
     <text x="694" y="1188.96" font-size="18.4" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">5–6</text>
     <text x="824.5" y="1188.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2</text>
     <text x="1019.5" y="1188.96" font-size="22.4" font-family="Helvetica, Arial, sans-serif" font-weight="bold">3</text>
-    <path d="M 1212,376 V 1504" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
+    <path d="M 1212,376 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
     <g transform="translate(1268 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 5.5 3 H 18.5 M 5.5 21 H 18.5 M 6.5 3 L 12 12 L 6.5 21 M 17.5 3 L 12 12 L 17.5 21 M 8.8 19.4 Q 12 16 15.2 19.4"/></g>
     <text x="1391.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">FINITE</text>
     <text x="1391.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">The easy ore came out first.</text>
@@ -207,11 +207,11 @@
     <text x="1268" y="678.4" font-size="23.2" fill="#3D3630">out for good.</text>
     <text x="1268" y="740" font-size="15.2" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">WORKED</text>
     <text x="1268" y="784.8" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">1</text>
-    <text x="1300" y="784.8" font-size="18.8" fill="#3D3630">Coal, twelve units burnt this game.</text>
-    <text x="1268" y="816" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
-    <text x="1300" y="816" font-size="18.8" fill="#3D3630">Blue 4 and 4, red 5 and 3. Demand 8 -</text>
-    <text x="1300" y="839.2" font-size="18.8" fill="#3D3630">supply 8 = 0. Green rolls 3: even,</text>
-    <text x="1300" y="862.4" font-size="18.8" fill="#3D3630">nothing.</text>
+    <text x="1300" y="784.8" font-size="18.8" fill="#3D3630">Coal, twelve burnt. Blue 4 and 4, red</text>
+    <text x="1300" y="808" font-size="18.8" fill="#3D3630">5 and 3.</text>
+    <text x="1268" y="839.2" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">2</text>
+    <text x="1300" y="839.2" font-size="18.8" fill="#3D3630">Demand 8 - supply 8 = 0. Green 3:</text>
+    <text x="1300" y="862.4" font-size="18.8" fill="#3D3630">even, nothing.</text>
     <text x="1268" y="893.6" font-size="16.8" font-family="Helvetica, Arial, sans-serif" fill="#7F7568">3</text>
     <text x="1300" y="893.6" font-size="18.8" fill="#3D3630">Twelve pips is four full rows, so the</text>
     <text x="1300" y="916.8" font-size="18.8" fill="#3D3630">lowest number still visible is 4.</text>
@@ -262,7 +262,7 @@
     <text x="1364.99" y="1414.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
     <rect x="1392.59" y="1376" width="55.2" height="55.2" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.7" opacity="0.72"/>
     <text x="1420.19" y="1414.64" font-size="25.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">6</text>
-    <path d="M 1786,376 V 1504" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
+    <path d="M 1786,376 V 1416" stroke="#A0968A" stroke-width="1.2" opacity="0.6"/>
     <g transform="translate(1842 392) scale(4.33)" fill="none" stroke="#1A1714" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 19 L 8.5 13.5 L 12.5 16.5 L 20 7 M 20 7 L 14.5 7 M 20 7 L 20 12.5"/></g>
     <text x="1965.2" y="436.8" font-size="41.6" font-family="Helvetica, Arial, sans-serif" font-weight="bold" letter-spacing="2.4">SOUGHT</text>
     <text x="1965.2" y="475.2" font-size="28.8" font-style="italic" fill="#3D3630">It is bought because it is going up.</text>
@@ -293,13 +293,97 @@
     <text x="1842" y="1143.2" font-size="18.4" fill="#3D3630">The previous move, in bands. Never this</text>
     <text x="1842" y="1166.4" font-size="18.4" fill="#3D3630">one - that is what you are working out.</text>
 
+  <!-- the bank's ladder: a loan climbs one figure a Market phase -->
+  <path d="M 88,1432 H 2336" stroke="#1A1714" stroke-width="1.2"/>
+    <rect x="90.4" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 165.29,1472.8 L 149.13,1500.8 L 116.79,1500.8 L 100.63,1472.8 L 116.79,1444.8 L 149.13,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="132.96" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#1A1714" font-weight="bold">20</text>
+    <rect x="180.32" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 255.21,1472.8 L 239.05,1500.8 L 206.71,1500.8 L 190.55,1472.8 L 206.71,1444.8 L 239.05,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="222.88" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">21</text>
+    <rect x="270.24" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 345.13,1472.8 L 328.97,1500.8 L 296.63,1500.8 L 280.47,1472.8 L 296.63,1444.8 L 328.97,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="312.8" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">22</text>
+    <rect x="360.16" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 435.05,1472.8 L 418.89,1500.8 L 386.55,1500.8 L 370.39,1472.8 L 386.55,1444.8 L 418.89,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="402.72" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">23</text>
+    <rect x="450.08" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 524.97,1472.8 L 508.81,1500.8 L 476.47,1500.8 L 460.31,1472.8 L 476.47,1444.8 L 508.81,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="492.64" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">24</text>
+    <rect x="540" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 614.89,1472.8 L 598.73,1500.8 L 566.39,1500.8 L 550.23,1472.8 L 566.39,1444.8 L 598.73,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="582.56" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#1A1714" font-weight="bold">26</text>
+    <rect x="629.92" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 704.81,1472.8 L 688.65,1500.8 L 656.31,1500.8 L 640.15,1472.8 L 656.31,1444.8 L 688.65,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="672.48" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">27</text>
+    <rect x="719.84" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 794.73,1472.8 L 778.57,1500.8 L 746.23,1500.8 L 730.07,1472.8 L 746.23,1444.8 L 778.57,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="762.4" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">28</text>
+    <rect x="809.76" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 884.65,1472.8 L 868.49,1500.8 L 836.15,1500.8 L 819.99,1472.8 L 836.15,1444.8 L 868.49,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="852.32" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">30</text>
+    <rect x="899.68" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 974.57,1472.8 L 958.41,1500.8 L 926.07,1500.8 L 909.91,1472.8 L 926.07,1444.8 L 958.41,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="942.24" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">31</text>
+    <rect x="989.6" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1064.49,1472.8 L 1048.33,1500.8 L 1015.99,1500.8 L 999.83,1472.8 L 1015.99,1444.8 L 1048.33,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1032.16" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#1A1714" font-weight="bold">33</text>
+    <rect x="1079.52" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1154.41,1472.8 L 1138.25,1500.8 L 1105.91,1500.8 L 1089.75,1472.8 L 1105.91,1444.8 L 1138.25,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1122.08" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">34</text>
+    <rect x="1169.44" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1244.33,1472.8 L 1228.17,1500.8 L 1195.83,1500.8 L 1179.67,1472.8 L 1195.83,1444.8 L 1228.17,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1212" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">36</text>
+    <rect x="1259.36" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1334.25,1472.8 L 1318.09,1500.8 L 1285.75,1500.8 L 1269.59,1472.8 L 1285.75,1444.8 L 1318.09,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1301.92" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">38</text>
+    <rect x="1349.28" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1424.17,1472.8 L 1408.01,1500.8 L 1375.67,1500.8 L 1359.51,1472.8 L 1375.67,1444.8 L 1408.01,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1391.84" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">40</text>
+    <rect x="1439.2" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1514.09,1472.8 L 1497.93,1500.8 L 1465.59,1500.8 L 1449.43,1472.8 L 1465.59,1444.8 L 1497.93,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1481.76" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#1A1714" font-weight="bold">42</text>
+    <rect x="1529.12" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1604.01,1472.8 L 1587.85,1500.8 L 1555.51,1500.8 L 1539.35,1472.8 L 1555.51,1444.8 L 1587.85,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1571.68" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">44</text>
+    <rect x="1619.04" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1693.93,1472.8 L 1677.77,1500.8 L 1645.43,1500.8 L 1629.27,1472.8 L 1645.43,1444.8 L 1677.77,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1661.6" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">46</text>
+    <rect x="1708.96" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1783.85,1472.8 L 1767.69,1500.8 L 1735.35,1500.8 L 1719.19,1472.8 L 1735.35,1444.8 L 1767.69,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1751.52" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">48</text>
+    <rect x="1798.88" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1873.77,1472.8 L 1857.61,1500.8 L 1825.27,1500.8 L 1809.11,1472.8 L 1825.27,1444.8 L 1857.61,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1841.44" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">51</text>
+    <rect x="1888.8" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 1963.69,1472.8 L 1947.53,1500.8 L 1915.19,1500.8 L 1899.03,1472.8 L 1915.19,1444.8 L 1947.53,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="1931.36" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#1A1714" font-weight="bold">53</text>
+    <rect x="1978.72" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 2053.61,1472.8 L 2037.45,1500.8 L 2005.11,1500.8 L 1988.95,1472.8 L 2005.11,1444.8 L 2037.45,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="2021.28" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">56</text>
+    <rect x="2068.64" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 2143.53,1472.8 L 2127.37,1500.8 L 2095.03,1500.8 L 2078.87,1472.8 L 2095.03,1444.8 L 2127.37,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="2111.2" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">59</text>
+    <rect x="2158.56" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 2233.45,1472.8 L 2217.29,1500.8 L 2184.95,1500.8 L 2168.79,1472.8 L 2184.95,1444.8 L 2217.29,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="2201.12" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">61</text>
+    <rect x="2248.48" y="1438.4" width="85.12" height="68.8" rx="6.4" fill="none" stroke="#1A1714" stroke-width="0.8" opacity="0.72"/>
+    <path d="M 2323.37,1472.8 L 2307.21,1500.8 L 2274.87,1500.8 L 2258.71,1472.8 L 2274.87,1444.8 L 2307.21,1444.8 Z" fill="none" stroke="#C0B7A9" stroke-width="0.7" opacity="0.8"/>
+    <text x="2291.04" y="1525.57" font-size="17.47" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">65</text>
+
   <!-- the prose -->
-  <path d="M 88,1520 H 2336" stroke="#1A1714" stroke-width="1.2"/>
-    <text x="88" y="1548.8" font-size="21.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE MARKET</text>
-    <text x="328" y="1545.6" font-size="19.2" >The price is written on the ledger. This sheet says how it moves; it never says what it is.</text>
-    <text x="328" y="1568.8" font-size="19.2" >Buying from the board costs the spread on top; selling to it takes the spread off.</text>
-    <text x="328" y="1592" font-size="19.2" >The board sells no more of a commodity in a round than that round's supply roll. It will buy any quantity.</text>
-    <text x="2336" y="1548.8" font-size="19.2" text-anchor="end" font-style="italic" fill="#3D3630">Roll the market once per column on the ledger, every Market phase.</text>
+  <path d="M 88,1534.4 H 2336" stroke="#1A1714" stroke-width="1.2"/>
+    <text x="88" y="1563.2" font-size="21.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE MARKET</text>
+    <text x="328" y="1560" font-size="19.2" >The price is written on the ledger. This sheet says how it moves; it never says what it is.</text>
+    <text x="328" y="1583.2" font-size="19.2" >Buying from the board costs the spread on top; selling to it takes the spread off.</text>
+    <text x="328" y="1606.4" font-size="19.2" >The board sells no more of a commodity in a round than that round's supply roll. It will buy any quantity.</text>
+    <text x="328" y="1629.6" font-size="19.2" font-style="italic" fill="#3D3630">Roll the market once per column on the ledger, every Market phase.</text>
+    <text x="1324.4" y="1563.2" font-size="21.6" text-anchor="start" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#5F564C">THE BANK</text>
+    <text x="1676.4" y="1560" font-size="18.4" >Borrow: put your debt chit on the first figure. Every Market phase, step</text>
+    <text x="1676.4" y="1583.2" font-size="18.4" >every chit up one. Repay: pay the figure it stands on and take it off. The</text>
+    <text x="1676.4" y="1606.4" font-size="18.4" >last Market phase calls every debt in.</text>
+    <text x="1324.4" y="1587.2" font-size="16.8" font-style="italic" fill="#3D3630">Five in a hundred a round, worked out for you:</text>
+    <text x="1324.4" y="1609.6" font-size="16.8" font-style="italic" fill="#3D3630">interest on interest, and nothing to multiply.</text>
     <text x="2336" y="1635.2" font-size="17.6" text-anchor="end" letter-spacing="2.08" font-family="Helvetica, Arial, sans-serif" fill="#A0968A">game1 · MARKET BOARD</text>
 </g>
 

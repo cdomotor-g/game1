@@ -93,6 +93,8 @@
       "unlocks": [], "bonus": "+1 barrel of output on Brew Ale, Brew Mead and Make Wine." },
     { "id": "merchant", "name": "Merchant", "building": "trading-house", "trainCost": { "coin": 60, "effortHours": 2 },
       "unlocks": [], "bonus": "Removes the market spread in this town, and may broker a trade between two other players for a 10% cut." },
+    { "id": "banker", "name": "Banker", "building": "bank", "trainCost": { "coin": 60, "effortHours": 2 },
+      "unlocks": [], "bonus": "Writes a letter of credit at this town's bank for nothing." },
     { "id": "alchemist", "name": "Alchemist", "building": "alchemist", "trainCost": { "coin": 70, "effortHours": 4 },
       "unlocks": ["brew-potion"], "bonus": "Potions brewed here last one extra round." },
     { "id": "healer", "name": "Healer", "building": "infirmary", "trainCost": { "coin": 50, "effortHours": 3 },

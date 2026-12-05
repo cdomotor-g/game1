@@ -140,6 +140,22 @@
     "notes": "Base values live on each commodity. Town price = baseValue at the band its bar stands on, and every commodity's six prices are printed out in full in the annex so that lookup is never a multiplication. The spread is the house cut when trading with the board rather than another player. What moves a band is not here: it is data/pricing.json, because a die roll and four kinds of goods are a system rather than a constant."
   },
 
+  "bank": {
+    "$comment": "THE BANK (P-44, adopted with R-127's answer). A civic building whose specialist is a banker, and three things a player may do at it: put coin on deposit, write a letter of credit, and borrow.\n\nINTEREST ON INTEREST IS MULTIPLICATION, AND NOTHING AT THIS TABLE MULTIPLIES. So the answer is printed: `ladder` is the loan at `ratePerRound` a round, worked out once and rounded to the coin, and a debt chit steps up it one figure every Market phase. The table reads a figure; it never works one out. `ratePerRound` is here for tools/validate-data.mjs, which recomputes the ladder from it and fails if a figure has drifted, and for the rulebook, which says what the ladder is. No rule reads it.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF (score.json, Law 1.6.1.1). P-44 first had an unpaid chit take points off at the end, and R-127 ruled that out. What an unpaid debt costs instead is the designer's pick of R-127's ways: the bank lends only while at least half the game is left (`lendsBefore`, the same round the late-game event cards start), and in the last Market phase every debt is CALLED IN - paid off the deposit, then the purse, then by selling goods to the board. A debt still unpaid after that bars its owner from winning a tie. No points move, anywhere.\n\nWith `lendsBefore` at round 13 of 24, a chit taken in round 1 climbs at most 24 steps by the last Market phase, so the ladder needs 25 figures and has exactly that: validate-data fails if a loan could ever step off the top.",
+    "loan": 20,
+    "letterFee": 1,
+    "ratePerRound": 0.05,
+    "ladder": [20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 33, 34, 36, 38, 40, 42, 44, 46, 48, 51, 53, 56, 59, 61, 65],
+    "lendsBefore": "events.deck.lateGame.round",
+    "$lendsBeforeNote": "A path, not a number: the bank stops lending in the round the late-game event cards start, so the two halves of the game are one line on the table and not two that could drift.",
+    "chitsEach": 3,
+    "$chitsEachNote": "Debt chits in the box for each player. A player may owe as many loans at once as they have chits, and no more - which is what keeps 'unpaid bars a tie' from being free coin in round 12.",
+    "deposit": "Coin on deposit is safe from any card that takes coin, a heist, a robbery or a raid: it is not in your purse. Drawn out at your bank in the Actions phase, as much as you like.",
+    "letter": "A letter of credit is written at your bank for coin on deposit, for letterFee. It is paid out at any other bank, and nothing on the road can take it.",
+    "calledIn": "In the last Market phase, after the chits have stepped, every debt is called in: its owner pays the figure its chit stands on, first off the deposit, then from the purse, then by selling goods to the board at its buy price until it is paid. Nothing is scored for those sales. A debt still unpaid after that bars its owner from winning a tie.",
+    "banker": "A banker writes a letter of credit for nothing."
+  },
+
   "infrastructure": {
     "$comment": "What a player gets for laying road and rail, beyond the fact that their own carts go faster on it. Roads were the one thing in the game you built for everybody and were paid for by nobody: the network victory condition scored them at the very end and nothing scored them in the twenty rounds before that, so a road only ever got built where its builder happened to want to walk.\n\nThree returns, in the order a player feels them: a toll every time somebody else uses it, a better price for cargo that moves on your own network, and the network points that were already there. The toll is small on purpose - it is a reason to build, not a business - and it is collected from the table rather than paid into a bank, so every coin of it comes out of a rival.",
     "ownership": "A road, rail line or bridge belongs to the player who paid for it, for the rest of the game. Mark it with that player's route tokens (components.json tokens.route) as it is laid - the token IS the record, and an unmarked road belongs to nobody.",

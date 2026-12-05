@@ -546,13 +546,15 @@
   }
 
   /** The leader: the seat whose V columns read highest now (score.json, Book I
-      The game); a tie goes to the fuller purse, then the earlier seat in turn order. */
+      The game); a tie goes to a town with no debt left unpaid (Law 9.6A), then the fuller purse, deposit and all, then the earlier seat in turn order. */
   function leader(t) {
     let best = null;
     for (const i of turnOrder(t)) {
       if (t.seats[i].quiet) continue;
-      const sc = E.score(t.seats[i].town).total, coin = t.seats[i].town.coin;
-      if (best === null || sc > best.sc || (sc === best.sc && coin > best.coin)) best = { i, sc, coin };
+      const town = t.seats[i].town, sc = E.score(town).total, coin = town.coin + ((town.bank && town.bank.deposit) || 0);
+      /* Law 9.6A: a debt the bank called in and could not collect bars a tie. */
+      const clear = !(town.bank && town.bank.unpaid);
+      if (best === null || sc > best.sc || (sc === best.sc && (clear && !best.clear || clear === best.clear && coin > best.coin))) best = { i, sc, coin, clear };
     }
     return best ? best.i : t.first;
   }
@@ -596,6 +598,8 @@
    *   muster {animal}     muster the herd of that kind (Muster a Herd), led home on the rope
    *   pen                 put what is on the rope into the pasture as new stock
    *   let-go              let what is on the rope go back to the wild
+   *   deposit / draw-out  {coin}: coin onto or off deposit at your own bank (Law 9.6A)
+   *   borrow / repay      a loan of rules.bank.loan; repay {debt} pays the figure its chit stands on
    *   pass                done for this round
    */
   function act(t, i, action) {
@@ -637,6 +641,7 @@
           : E.trade(town, action.id, Number(action.qty) || 1, action.kind);
         break;
       case 'trip': ok = setOut(t, i, action); break;
+      case 'deposit': case 'draw-out': case 'borrow': case 'repay': ok = banking(t, i, action); break;
       case 'return': ok = setHome(t, i); break;
       case 'lay': ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); break;
       case 'buy-tool': ok = E.buyTool(town, action.id, action.size); break;
@@ -1096,6 +1101,98 @@
     town.tollDebts = [];
   }
 
+  /* ------------------------------------------------------------ the bank */
+
+  /*
+   * P-44, with R-127's answer (Law 9.6A). A town's account is `town.bank`:
+   * `deposit`, coin no card can take because it is not in the purse, and
+   * `debts`, one { step, round } per debt chit on the ladder. Depositing,
+   * drawing out, borrowing and repaying are done at your own bank in the
+   * Actions phase and cost no hours. The ladder is read, never worked out:
+   * rules.json bank.ladder[step] is what a chit owes.
+   */
+  const BK = R.bank;
+  const account = (town) => (town.bank = town.bank || { deposit: 0, debts: [] });
+  const owes = (d) => BK.ladder[Math.min(d.step, BK.ladder.length - 1)];
+  function lendsBefore() {
+    const [file, ...path] = String(BK.lendsBefore).split('.');
+    return path.reduce((o, k) => (o == null ? o : o[k]), D.raw[file]);
+  }
+  function banking(t, i, a) {
+    const town = t.seats[i].town, sym = R.currency.symbol;
+    if (!BK) return bad(town, t.round, 'This game has no bank.');
+    if (!E.ownedBuilding(town, 'bank')) return bad(town, t.round, 'You need a finished Bank.');
+    const acc = account(town), n = Math.floor(Number(a.coin));
+    switch (a.kind) {
+      case 'deposit':
+        if (!(n > 0)) return bad(town, t.round, 'Say how much coin to put on deposit.');
+        if (town.coin < n) return bad(town, t.round, `You have ${town.coin}${sym} in the purse.`);
+        town.coin -= n; acc.deposit += n;
+        town.log.push({ round: t.round, kind: '', text: `${n}${sym} put on deposit at the bank (${acc.deposit}${sym} there now). No card can take it.` });
+        return true;
+      case 'draw-out':
+        if (!(n > 0)) return bad(town, t.round, 'Say how much coin to draw out.');
+        if (acc.deposit < n) return bad(town, t.round, `You have ${acc.deposit}${sym} on deposit.`);
+        acc.deposit -= n; town.coin += n;
+        town.log.push({ round: t.round, kind: '', text: `${n}${sym} drawn out of the bank (${acc.deposit}${sym} left on deposit).` });
+        return true;
+      case 'borrow': {
+        const stop = lendsBefore();
+        if (t.round >= stop) return bad(town, t.round, `The bank lends only before round ${stop}: every loan needs time to be repaid.`);
+        if (acc.debts.length >= BK.chitsEach) return bad(town, t.round, `All ${BK.chitsEach} of your debt chits are on the ladder.`);
+        acc.debts.push({ step: 0, round: t.round });
+        town.coin += BK.loan;
+        town.log.push({ round: t.round, kind: '', text: `Borrowed ${BK.loan}${sym}: a debt chit goes on the foot of the ladder, at ${BK.ladder[0]}${sym}. It climbs one figure every Market phase.` });
+        return true;
+      }
+      case 'repay': {
+        if (!acc.debts.length) return bad(town, t.round, 'You owe the bank nothing.');
+        const k = a.debt === undefined ? 0 : Number(a.debt);
+        const d = acc.debts[k];
+        if (!d) return bad(town, t.round, 'No such debt chit.');
+        const fig = owes(d);
+        if (town.coin < fig) return bad(town, t.round, `The chit stands on ${fig}${sym} and you have ${town.coin}${sym}.`);
+        town.coin -= fig; acc.debts.splice(k, 1);
+        town.log.push({ round: t.round, kind: 'good', text: `Repaid ${fig}${sym} for a loan of ${BK.loan}${sym} taken in round ${d.round}; the chit comes off the ladder.` });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The Market phase: every chit steps up one figure. In the last one, after
+   * the step, every debt is called in - off the deposit, then the purse, then
+   * goods sold to the board at its buy price, the dearest unit first. Nothing
+   * is scored for those sales; a debt still unpaid bars a tie (leader()).
+   */
+  function bankNight(t) {
+    if (!BK) return;
+    const last = t.round >= R.victory.gameLengthRounds, sym = R.currency.symbol;
+    for (const s of t.seats) {
+      const town = s.town, acc = town.bank;
+      if (!acc || !acc.debts.length) continue;
+      for (const d of acc.debts) d.step = Math.min(d.step + 1, BK.ladder.length - 1);
+      if (!last) continue;
+      let due = acc.debts.reduce((n, d) => n + owes(d), 0);
+      const fromDeposit = Math.min(due, acc.deposit); acc.deposit -= fromDeposit; due -= fromDeposit;
+      const fromPurse = Math.min(due, Math.max(0, town.coin)); town.coin -= fromPurse; due -= fromPurse;
+      let sold = 0;
+      while (due > 0) {
+        const goods = Object.keys(town.stock).filter((k) => town.stock[k] > 0 && D.byId.commodity.get(k));
+        if (!goods.length) break;
+        const best = goods.map((k) => ({ k, p: E.quote(town, k, 1, 'sell') })).sort((x, y) => y.p - x.p)[0];
+        if (!(best.p > 0)) break;
+        town.stock[best.k] -= 1; if (!town.stock[best.k]) delete town.stock[best.k];
+        sold += best.p; due -= best.p;
+      }
+      if (due < 0) { town.coin += -due; due = 0; }
+      town.log.push({ round: t.round, kind: due ? 'bad' : '', text: `The bank calls its loans in: ${fromDeposit}${sym} off the deposit, ${fromPurse}${sym} from the purse${sold ? `, ${sold}${sym} of goods sold to the board` : ''}${due ? `. ${due}${sym} is still unpaid: this town cannot win a tie` : '. Every debt is paid'}.` });
+      acc.debts = [];
+      acc.unpaid = due;
+    }
+  }
+
   /* ------------------------------------------------------------ the night */
 
   /**
@@ -1125,6 +1222,7 @@
       t.marketRolls[place] = { round: t.round, lines: roller.rolls || [] };
       for (const l of roller.log) note(t, l.text);
     }
+    bankNight(t);
     /* Weeds come up on a town nobody tended today (data/flora.json weeds): away with no move made, or quiet. */
     for (const s of t.seats) { s.town.untended = !!(s.quiet || (s.away && !s.live)); E.closeRound(s.town); }
     for (const place of Object.keys(t.markets)) {
@@ -1146,8 +1244,8 @@
   /* ------------------------------------------------------------ reading it */
 
   function scores(t) {
-    return t.seats.map((s) => ({ name: s.name, ...E.score(s.town) }));
+    return t.seats.map((s) => ({ name: s.name, ...E.score(s.town), ...(s.town.bank && s.town.bank.unpaid ? { unpaid: s.town.bank.unpaid } : {}) }));
   }
 
-  global.Table = { wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

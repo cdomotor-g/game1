@@ -124,6 +124,23 @@ Items are bought from **merchants**, met on the road or visited in any settlemen
 
 Weapons, armour and talismans are dealt from their own decks the same way. Tools are bought at any settlement of town rank or better with a blacksmith: deal from the tools deck instead. A vehicle is bought where its kind is built — [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
+## The bank
+
+{{fig:board:market|wide|The interest ladder runs across the foot of the market sheet: a debt chit climbs one figure every Market phase.}}
+
+A **bank** is a civic building, and its specialist is a **banker**. While your bank stands, you may do four things at it in the Actions phase, and none of them costs an hour:
+
+- **Deposit** coin. Coin on deposit is not in your purse, so a card that takes coin, a heist, a robbery or a raid cannot touch it.
+- **Draw out** any of it, back into your purse.
+- **Borrow** a loan of {{rules.bank.loan}} coin. Take it from the bank, and put one of your **debt chits** on the first figure of the interest ladder. You have {{rules.bank.chitsEach}} debt chits, so you may owe that many loans at once and no more. The bank lends only before round {{events.deck.lateGame.round}}, the round the second event card starts, so every loan has time to be repaid.
+- **Repay** a loan: pay the figure its chit stands on, and take the chit off the ladder.
+
+**Write a Letter of Credit** is a job at the bank, one hour: a letter for coin on deposit, for a fee of {{rules.bank.letterFee}} coin, or nothing with a banker. Any other bank pays it out, and nothing on the road can take it.
+
+**The ladder climbs.** In every Market phase, after the market is rolled, step every debt chit up one figure. The ladder is a loan at {{pct:rules.bank.ratePerRound}} a round, with the interest on the interest already worked out, so you read a figure and never work one out: {{rules.bank.ladder}}.
+
+**The last Market phase calls every debt in.** In round {{rules.victory.gameLengthRounds}}'s Market phase, after the chits have stepped, every debt is called in. Pay the figure each chit stands on: first off your deposit, then from your purse, then by selling goods to the board at its buy price until it is paid. Nothing is scored for those sales, and no point is taken off. A debt still unpaid after that bars you from winning a tie.
+
 ## Moving goods
 
 {{fig:plate:vehicle-veh-09,plate:vehicle-veh-14,plate:vehicle-veh-02,plate:vehicle-veh-16|Caravan, ship, train and airship; capacity is kilograms and reach is pace.}}

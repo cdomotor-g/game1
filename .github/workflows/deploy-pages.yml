@@ -156,6 +156,11 @@ jobs:
       - name: Check trade between players
         run: node tools/check-trade.mjs
 
+      # Law 9.6A: the bank - deposits, a loan up the printed ladder, the last
+      # Market phase calling every debt in, and no point ever taken off.
+      - name: Check the bank
+        run: node tools/check-bank.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current

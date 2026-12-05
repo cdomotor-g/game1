@@ -1602,6 +1602,30 @@ console.log(`\n${counts}`);
 }
 
 
+/* ---------------------------------------------------------------- the bank
+   P-44. The ladder is the loan at ratePerRound a round, compounded and rounded
+   to the coin, worked out once so the table never multiplies: recompute it and
+   fail on a figure that has drifted. The bank stops lending in the round a path
+   names (the late-game cards), so the longest a chit can climb is every Market
+   phase of the game, and the ladder must have a figure for every step of it. */
+{
+  const B = datasets.rules.bank;
+  if (B) {
+    const want = B.ladder.map((_, n) => Math.round(B.loan * Math.pow(1 + B.ratePerRound, n)));
+    B.ladder.forEach((f, n) => { if (f !== want[n]) errors.push(`rules.bank.ladder[${n}] is ${f}; ${B.loan} at ${B.ratePerRound * 100} in 100 a round for ${n} rounds is ${want[n]}`); });
+    if (B.ladder[0] !== B.loan) errors.push(`rules.bank.ladder starts at ${B.ladder[0]}, and a loan is ${B.loan}`);
+    const [file, ...path] = String(B.lendsBefore).split('.');
+    const stop = path.reduce((o, k) => (o == null ? o : o[k]), datasets[file]);
+    const rounds = datasets.rules.victory.gameLengthRounds;
+    if (!Number.isInteger(stop)) errors.push(`rules.bank.lendsBefore "${B.lendsBefore}" names no round`);
+    else if (stop < 2 || stop > rounds) errors.push(`rules.bank.lendsBefore is round ${stop}, outside a ${rounds}-round game`);
+    /* A loan taken in round 1 steps in every Market phase, round 1 to the last. */
+    if (B.ladder.length < rounds + 1) errors.push(`rules.bank.ladder has ${B.ladder.length} figures and a loan taken in round 1 climbs ${rounds} steps: a chit would step off the top`);
+    if (!datasets.buildings.buildings.some((b) => b.id === 'bank')) errors.push('rules.bank is declared and there is no bank in buildings.json');
+    if (!datasets.peoples.professions.some((p) => p.id === 'banker' && p.building === 'bank')) errors.push('rules.bank: no banker profession trained for the bank');
+  }
+}
+
 /* ---------------------------------------------------------------- ports
    A port card is a reference card for a real harbour, and every figure on it is
    a STEP along a row somebody else owns. So the checks are the ones that stop a

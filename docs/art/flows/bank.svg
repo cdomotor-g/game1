@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 129" font-family="Georgia, 'Times New Roman', serif">
+<defs><marker id="f-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5F564C"/></marker></defs>
+<rect width="780" height="129" fill="#EDE4D1"/>
+<text x="16" y="24" font-size="15" font-weight="bold" fill="#1A1714" class="f-token" data-kind="buildings" data-id="bank">Bank</text><text x="16" y="40" font-size="8.5" fill="#3D3630">Build it from 6 Stone + 2 Lumber + 2 Ironware + 2 Parchment — 18 build points</text><text x="16" y="52" font-size="8.5" fill="#3D3630">needs a Market first · run by a Banker</text>
+<g><rect x="16" y="81.5" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="94" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="recipes" data-id="write-letter"><rect x="300" y="72" width="220" height="37" rx="5" fill="#e2cbb7" stroke="#A33B26" stroke-width="1.3"/><text x="410" y="86" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Write a Letter of Credit</text><text x="410" y="98" text-anchor="middle" font-size="8" fill="#3D3630">1h effort</text></g>
+<text x="552" y="75" font-size="7.5" font-style="italic" fill="#5F564C">Write a letter of credit for coin on</text>
+<text x="552" y="84" font-size="7.5" font-style="italic" fill="#5F564C">deposit here, for the fee in rules.json</text>
+<text x="552" y="93" font-size="7.5" font-style="italic" fill="#5F564C">bank.letterFee (nothing with a banker).</text>
+<text x="552" y="102" font-size="7.5" font-style="italic" fill="#5F564C">Any other bank pays it out, and nothing on</text>
+<text x="552" y="111" font-size="7.5" font-style="italic" fill="#5F564C">the road can take it.</text>
+</svg>

@@ -62,8 +62,8 @@
         "+4 is FIRM: one step up. Then, at the end of the round, every fish anybody still holds faces the ochre die - and fish keeps badly, so it reads the right-hand column."
       ],
       "deplete": [
-        "Coal, twelve units burnt this game.",
-        "Blue 4 and 4, red 5 and 3. Demand 8 - supply 8 = 0. Green rolls 3: even, nothing.",
+        "Coal, twelve burnt. Blue 4 and 4, red 5 and 3.",
+        "Demand 8 - supply 8 = 0. Green 3: even, nothing.",
         "Twelve pips is four full rows, so the lowest number still visible is 4.",
         "Net +4 - FIRM, one step up, on a roll that came to nothing. That is what a worked-out seam does."
       ],
@@ -95,6 +95,14 @@
     "pip": "A 4.5 mm disc (components.json tokens.pip), one per unit of that commodity burnt, laid on the lowest uncovered cell. It is not recycled, it is not lifted, and running out of them is running out of seam.",
     "bar": "None. The bars went with the strips, back to the player board where the tracks are.",
     "note": "A player short of commodity tokens may stand anything in a grid's seat and remember what it is. They will not remember what it is."
+  },
+
+  "bank": {
+    "$comment": "The bank's interest ladder (P-44), printed across the foot of the rules sheet because the market phase is when it moves. The figures are rules.json bank.ladder and nothing here restates them; this is only what the band says out loud.",
+    "title": "THE BANK",
+    "source": "rules.bank",
+    "line": "Borrow: put your debt chit on the first figure. Every Market phase, step every chit up one. Repay: pay the figure it stands on and take it off. The last Market phase calls every debt in.",
+    "foot": "Five in a hundred a round, worked out for you: interest on interest, and nothing to multiply."
   },
 
   "panel": {

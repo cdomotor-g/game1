@@ -130,6 +130,7 @@
     { "building": "inn", "voices": ["crowd"], "everyS": [10, 20], "night": true },
     { "building": "market", "voices": ["crowd"], "everyS": [8, 16] },
     { "building": "trading-house", "voices": ["crowd", "coin"], "everyS": [10, 20] },
+    { "building": "bank", "voices": ["coins", "door"], "everyS": [12, 24] },
     { "building": "shrine", "voices": ["bell"], "everyS": [120, 240] },
     { "building": "brickworks", "voices": ["shovel", "bellows"], "everyS": [6, 14] },
     { "building": "glassworks", "voices": ["bellows"], "everyS": [6, 14] },

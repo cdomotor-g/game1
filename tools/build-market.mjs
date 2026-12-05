@@ -157,10 +157,28 @@ const HEAD_X = {
   ruler: CONTENT.x + HEAD_W.dice + HEAD_W.volatility + 2 * GUT,
 };
 
+/* The bank's ladder (P-44): rules.json bank.ladder across the sheet between the
+   panels and the foot. A cell is the debt chit across its corners plus its
+   clearance; the figure goes UNDER the cell, where the chit standing on it
+   cannot hide it, because this is a number a player has to read while the piece
+   is on it - the opposite of a depletion cell. The row wraps only if the width
+   will not take every figure, and the band's height comes off the rows. */
+const BK = M.bank;
+const LADDER = (rules.bank && rules.bank.ladder) || [];
+const CHIT_FLATS = mm(components.tokens.debt.acrossFlatsMm);
+const CHIT_CORNERS = CHIT_FLATS * 2 / Math.sqrt(3);
+const BANK_CELL_W_MIN = CHIT_CORNERS + 2 * mm(BK.clearanceMm);
+const BANK_CELL_H = CHIT_FLATS + 2 * mm(BK.clearanceMm);
+const BANK_PER_ROW = Math.max(1, Math.min(LADDER.length, Math.floor(CONTENT.w / BANK_CELL_W_MIN)));
+const BANK_ROWS = LADDER.length ? Math.ceil(LADDER.length / BANK_PER_ROW) : 0;
+const BANK_CELL_W = CONTENT.w / BANK_PER_ROW;
+const BANK_ROW_H = BANK_CELL_H + mm(BK.figureMm);
+const BANK_H = LADDER.length ? mm(BK.gapMm) + BANK_ROWS * BANK_ROW_H + mm(0.6) : 0;
+
 /* The body: one panel per kind of good, and the foot's prose under them. */
 const PANEL_FOOT_H = mm(M.panelFoot.heightMm);
 const PANELS_TOP = CONTENT.y + HEAD_H;
-const PANELS_H = CONTENT.h - HEAD_H - PANEL_FOOT_H;
+const PANELS_H = CONTENT.h - HEAD_H - PANEL_FOOT_H - BANK_H;
 const PANEL_W = (CONTENT.w - (MODELS.length - 1) * GUT) / MODELS.length;
 const PANEL_PAD = mm(M.panels.padMm);
 const PANEL_EXTRA_H = mm(M.panels.extraMm);
@@ -565,6 +583,10 @@ function panelFor(model, i) {
   const room = PANELS_TOP + PANELS_H - cursor;
   if (model.id === 'perish') out.push(spoilStrip(x + PANEL_PAD, cursor, inner, Math.min(room, PANEL_EXTRA_H)));
   if (model.id === 'deplete') {
+    const bottom = cursor + mm(1.6) + GRID_ROWS * CELL;
+    if (bottom > PANELS_TOP + PANELS_H) {
+      throw new Error(`the finite panel's example grid ends ${num((bottom - PANELS_TOP - PANELS_H) / U)}mm below the panels - into the bank's ladder or the foot. Shorten a panel's prose or the head, never the grid.`);
+    }
     out.push(caption(x + PANEL_PAD, cursor, 'ONE GRID, ON THE OTHER SHEET', { fill: T70, size: mm(1.9) }));
     out.push(depletionGrid(x + PANEL_PAD, cursor + mm(1.6), { seat: false }));
   }
@@ -584,6 +606,32 @@ function panels() {
 }
 
 /**
+ * The bank's interest ladder: a title line, then one cell per figure of
+ * rules.json bank.ladder, a debt chit's seat drawn faintly in each, and the
+ * figure under it. Every fifth figure is set bolder so a chit's step can be
+ * counted by eye.
+ */
+function bankLadder() {
+  if (!LADDER.length) return '';
+  const y0 = CONTENT.y + CONTENT.h - PANEL_FOOT_H - BANK_H;
+  const out = [];
+  out.push(`<path d="M ${num(CONTENT.x)},${num(y0)} H ${num(CONTENT.x + CONTENT.w)}" stroke="${SOOT}" stroke-width="${BK.ruleStrokeWidth}"/>`);
+  const top = y0 + mm(BK.gapMm);
+  LADDER.forEach((fig, n) => {
+    const r = Math.floor(n / BANK_PER_ROW), c = n % BANK_PER_ROW;
+    const bx = CONTENT.x + c * BANK_CELL_W, by = top + r * BANK_ROW_H;
+    out.push(
+      `<rect x="${num(bx + mm(0.3))}" y="${num(by)}" width="${num(BANK_CELL_W - mm(0.6))}" height="${num(BANK_CELL_H)}" rx="${num(mm(0.8))}" ` +
+      `fill="none" stroke="${SOOT}" stroke-width="${BK.cellStrokeWidth}" opacity="0.72"/>`,
+      `<path d="${hexPath(bx + BANK_CELL_W / 2, by + BANK_CELL_H / 2, CHIT_FLATS)}" fill="none" stroke="${T25}" stroke-width="0.7" opacity="0.8"/>`,
+      text(bx + BANK_CELL_W / 2, by + BANK_CELL_H + mm(BK.figureMm) * 0.82, mm(BK.figureMm * 0.78), String(fig),
+        `text-anchor="middle" font-family="${SANS}" fill="${n % 5 === 0 ? SOOT : T70}"${n % 5 === 0 ? ' font-weight="bold"' : ''}`)
+    );
+  });
+  return out.join('\n    ');
+}
+
+/**
  * The prose. The only sentences on the sheet that are not about one particular
  * kind of good, printed from data rather than written here.
  */
@@ -595,7 +643,18 @@ function panelFoot() {
   spec.panel.lines.forEach((l, i) => {
     out.push(text(CONTENT.x + mm(30), y + mm(3.2) + i * mm(2.9), mm(2.4), esc(l)));
   });
-  out.push(text(CONTENT.x + CONTENT.w, y + mm(3.6), mm(2.4), esc(spec.panel.foot), `text-anchor="end" font-style="italic" fill="${T85}"`));
+  out.push(text(CONTENT.x + mm(30), y + mm(3.2) + spec.panel.lines.length * mm(2.9), mm(2.4), esc(spec.panel.foot), `font-style="italic" fill="${T85}"`));
+  /* The bank's words, in the foot's right half, under the ladder they explain. */
+  if (LADDER.length) {
+    const bx = CONTENT.x + CONTENT.w * 0.55;
+    out.push(caption(bx, y + mm(3.6), spec.bank.title, { fill: T70, size: mm(2.7) }));
+    const chars = Math.floor((CONTENT.x + CONTENT.w - bx - mm(44)) / (mm(2.3) * 0.47));
+    wrap(spec.bank.line, chars).forEach((l, i) => {
+      out.push(text(bx + mm(44), y + mm(3.2) + i * mm(2.9), mm(2.3), esc(l)));
+    });
+    out.push(text(bx, y + mm(6.6), mm(2.1), esc(spec.bank.foot.split(':')[0] + ':'), `font-style="italic" fill="${T85}"`));
+    out.push(text(bx, y + mm(9.4), mm(2.1), esc(spec.bank.foot.split(':').slice(1).join(':').trim()), `font-style="italic" fill="${T85}"`));
+  }
   out.push(caption(CONTENT.x + CONTENT.w, y + PANEL_FOOT_H - mm(0.6), `game1 · ${spec.board.name.toUpperCase()}`, { anchor: 'end', size: mm(2.2), fill: T40 }));
   return out.join('\n    ');
 }
@@ -658,6 +717,9 @@ function board() {
 
   <!-- the four kinds of good, which are what this sheet is about -->
   ${panels()}
+
+  <!-- the bank's ladder: a loan climbs one figure a Market phase -->
+  ${bankLadder()}
 
   <!-- the prose -->
   ${panelFoot()}

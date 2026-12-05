@@ -789,6 +789,16 @@
       "carries": "nothing - it is the marker that walks a column track on the player board, the band ladder at the head of a column on the price ledger, or a track on a town's mini-map",
       "$note": "Four of these per player board, one per column track, plus one per commodity column in play on the ledger, plus one per track on every mini-map a town stands on. It was six, and then five: the vehicle column went when a wagon was dealt a board of its own, and the defence column went when a battle became one opposed total."
     },
+    "debt": {
+      "shape": "hex",
+      "orientation": "flat-top",
+      "acrossFlatsMm": 7,
+      "engravable": true,
+      "carries": "the currency mark struck through on its face - coin owed - and a seat number on its back, so a chit on the shared ladder says whose it is when it is turned over",
+      "howMany": "rules.json bank.chitsEach to a player, and a player may owe as many loans at once as they have chits",
+      "does": "Stands on the interest ladder at the foot of the market rules sheet (marketBoard.bank). Put on the foot figure when a loan is taken, stepped up one figure every Market phase, taken off when the figure it stands on is paid.",
+      "$note": "CUT, so a hexagon, like every cut piece - and well under half the size of a commodity token, so the two are never mistaken in a heap. It is a chit, not a coin: it is what the bank holds of yours, not money."
+    },
     "pip": {
       "shape": "round",
       "diameterMm": 4.5,
@@ -989,9 +999,17 @@
       "extraMm": 22,
       "$extraNote": "The height reserved at the foot of a panel for the one strip or grid it needs - the spoil strip for a perishable, an example grid for a finite resource. A staple needs nothing and its panel simply has more air, which is the correct thing for the panel about the goods that do nothing special to look like."
     },
+    "bank": {
+      "$comment": "THE BANK'S LADDER, a band across the sheet between the panels and the foot: rules.json bank.ladder, one cell a figure, a debt chit (tokens.debt) standing on the figure it owes. Every number is derived: a cell is the chit across its corners plus its clearance, the figure is printed under the cell, the band's words are in the foot's right half beside the market's own where the chit cannot hide it, and the row wraps to a second only if the working width will not take every figure at once. The band's height comes off the rows, and the panels take what is left - so a longer ladder shortens the panels, never runs off the paper.",
+      "gapMm": 0.8,
+      "clearanceMm": 0.8,
+      "figureMm": 2.8,
+      "ruleStrokeWidth": 1.2,
+      "cellStrokeWidth": 0.8
+    },
     "panelFoot": {
       "$comment": "The prose. marketboard.json panel, and the only sentences on the sheet that are not about one particular kind of good.",
-      "heightMm": 15,
+      "heightMm": 13.2,
       "ruleStrokeWidth": 1.2
     },
     "timber": {

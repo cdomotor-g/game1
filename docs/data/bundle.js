@@ -1257,6 +1257,47 @@ window.GAME_DATA = {
       },
       "notes": "Base values live on each commodity. Town price = baseValue at the band its bar stands on, and every commodity's six prices are printed out in full in the annex so that lookup is never a multiplication. The spread is the house cut when trading with the board rather than another player. What moves a band is not here: it is data/pricing.json, because a die roll and four kinds of goods are a system rather than a constant."
     },
+    "bank": {
+      "$comment": "THE BANK (P-44, adopted with R-127's answer). A civic building whose specialist is a banker, and three things a player may do at it: put coin on deposit, write a letter of credit, and borrow.\n\nINTEREST ON INTEREST IS MULTIPLICATION, AND NOTHING AT THIS TABLE MULTIPLIES. So the answer is printed: `ladder` is the loan at `ratePerRound` a round, worked out once and rounded to the coin, and a debt chit steps up it one figure every Market phase. The table reads a figure; it never works one out. `ratePerRound` is here for tools/validate-data.mjs, which recomputes the ladder from it and fails if a figure has drifted, and for the rulebook, which says what the ladder is. No rule reads it.\n\nA POINT ONCE SCORED IS NEVER TAKEN OFF (score.json, Law 1.6.1.1). P-44 first had an unpaid chit take points off at the end, and R-127 ruled that out. What an unpaid debt costs instead is the designer's pick of R-127's ways: the bank lends only while at least half the game is left (`lendsBefore`, the same round the late-game event cards start), and in the last Market phase every debt is CALLED IN - paid off the deposit, then the purse, then by selling goods to the board. A debt still unpaid after that bars its owner from winning a tie. No points move, anywhere.\n\nWith `lendsBefore` at round 13 of 24, a chit taken in round 1 climbs at most 24 steps by the last Market phase, so the ladder needs 25 figures and has exactly that: validate-data fails if a loan could ever step off the top.",
+      "loan": 20,
+      "letterFee": 1,
+      "ratePerRound": 0.05,
+      "ladder": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        26,
+        27,
+        28,
+        30,
+        31,
+        33,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        51,
+        53,
+        56,
+        59,
+        61,
+        65
+      ],
+      "lendsBefore": "events.deck.lateGame.round",
+      "$lendsBeforeNote": "A path, not a number: the bank stops lending in the round the late-game event cards start, so the two halves of the game are one line on the table and not two that could drift.",
+      "chitsEach": 3,
+      "$chitsEachNote": "Debt chits in the box for each player. A player may owe as many loans at once as they have chits, and no more - which is what keeps 'unpaid bars a tie' from being free coin in round 12.",
+      "deposit": "Coin on deposit is safe from any card that takes coin, a heist, a robbery or a raid: it is not in your purse. Drawn out at your bank in the Actions phase, as much as you like.",
+      "letter": "A letter of credit is written at your bank for coin on deposit, for letterFee. It is paid out at any other bank, and nothing on the road can take it.",
+      "calledIn": "In the last Market phase, after the chits have stepped, every debt is called in: its owner pays the figure its chit stands on, first off the deposit, then from the purse, then by selling goods to the board at its buy price until it is paid. Nothing is scored for those sales. A debt still unpaid after that bars its owner from winning a tie.",
+      "banker": "A banker writes a letter of credit for nothing."
+    },
     "infrastructure": {
       "$comment": "What a player gets for laying road and rail, beyond the fact that their own carts go faster on it. Roads were the one thing in the game you built for everybody and were paid for by nobody: the network victory condition scored them at the very end and nothing scored them in the twenty rounds before that, so a road only ever got built where its builder happened to want to walk.\n\nThree returns, in the order a player feels them: a toll every time somebody else uses it, a better price for cargo that moves on your own network, and the network points that were already there. The toll is small on purpose - it is a reason to build, not a business - and it is collected from the table rather than paid into a bank, so every coin of it comes out of a rival.",
       "ownership": "A road, rail line or bridge belongs to the player who paid for it, for the rest of the game. Mark it with that player's route tokens (components.json tokens.route) as it is laid - the token IS the record, and an unmarked road belongs to nobody.",
@@ -6969,6 +7010,71 @@ window.GAME_DATA = {
         }
       },
       {
+        "id": "bank",
+        "name": "Bank",
+        "cardCode": "BLD-50",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Keep coin on deposit where no card can take it, write a letter of credit another bank will pay, and borrow a loan that climbs the printed ladder every round until it is repaid.",
+        "story": "A counter, a ledger and a strongroom with a door thicker than the walls. It makes nothing at all, and the whole coast pays it for the privilege - which is either the cleverest trade in the world or the oldest trick in it.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 6
+          },
+          {
+            "commodity": "lumber",
+            "qty": 2
+          },
+          {
+            "commodity": "ironware",
+            "qty": 2
+          },
+          {
+            "commodity": "parchment",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 18,
+        "minRounds": 3,
+        "yard": "walls",
+        "workerSlots": 1,
+        "specialist": "banker",
+        "requiresBuilding": "market",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -0.9,
+                -0.1
+              ],
+              "size": [
+                7.2,
+                3.8
+              ],
+              "storeys": 2,
+              "mat": "stone",
+              "roofMat": "tile",
+              "doors": 1
+            },
+            {
+              "part": "hall",
+              "at": [
+                5.2,
+                -0.1
+              ],
+              "size": [
+                3,
+                3.2
+              ],
+              "mat": "stone",
+              "roofMat": "tile"
+            }
+          ]
+        }
+      },
+      {
         "id": "inn",
         "name": "Inn",
         "cardCode": "BLD-41",
@@ -9806,6 +9912,18 @@ window.GAME_DATA = {
         "effect": "Turn one worker in this town into a specialist, paying the profession's coin cost from peoples.json. One training per guildhall per round."
       },
       {
+        "id": "write-letter",
+        "name": "Write a Letter of Credit",
+        "category": "civic",
+        "site": {
+          "building": "bank"
+        },
+        "effortHours": 1,
+        "inputs": [],
+        "outputs": [],
+        "effect": "Write a letter of credit for coin on deposit here, for the fee in rules.json bank.letterFee (nothing with a banker). Any other bank pays it out, and nothing on the road can take it."
+      },
+      {
         "id": "serve-drinks",
         "name": "Serve Drinks",
         "category": "civic",
@@ -11449,6 +11567,17 @@ window.GAME_DATA = {
         },
         "unlocks": [],
         "bonus": "Removes the market spread in this town, and may broker a trade between two other players for a 10% cut."
+      },
+      {
+        "id": "banker",
+        "name": "Banker",
+        "building": "bank",
+        "trainCost": {
+          "coin": 60,
+          "effortHours": 2
+        },
+        "unlocks": [],
+        "bonus": "Writes a letter of credit at this town's bank for nothing."
       },
       {
         "id": "alchemist",
@@ -20469,6 +20598,16 @@ window.GAME_DATA = {
         "carries": "nothing - it is the marker that walks a column track on the player board, the band ladder at the head of a column on the price ledger, or a track on a town's mini-map",
         "$note": "Four of these per player board, one per column track, plus one per commodity column in play on the ledger, plus one per track on every mini-map a town stands on. It was six, and then five: the vehicle column went when a wagon was dealt a board of its own, and the defence column went when a battle became one opposed total."
       },
+      "debt": {
+        "shape": "hex",
+        "orientation": "flat-top",
+        "acrossFlatsMm": 7,
+        "engravable": true,
+        "carries": "the currency mark struck through on its face - coin owed - and a seat number on its back, so a chit on the shared ladder says whose it is when it is turned over",
+        "howMany": "rules.json bank.chitsEach to a player, and a player may owe as many loans at once as they have chits",
+        "does": "Stands on the interest ladder at the foot of the market rules sheet (marketBoard.bank). Put on the foot figure when a loan is taken, stepped up one figure every Market phase, taken off when the figure it stands on is paid.",
+        "$note": "CUT, so a hexagon, like every cut piece - and well under half the size of a commodity token, so the two are never mistaken in a heap. It is a chit, not a coin: it is what the bank holds of yours, not money."
+      },
       "pip": {
         "shape": "round",
         "diameterMm": 4.5,
@@ -20669,9 +20808,17 @@ window.GAME_DATA = {
         "extraMm": 22,
         "$extraNote": "The height reserved at the foot of a panel for the one strip or grid it needs - the spoil strip for a perishable, an example grid for a finite resource. A staple needs nothing and its panel simply has more air, which is the correct thing for the panel about the goods that do nothing special to look like."
       },
+      "bank": {
+        "$comment": "THE BANK'S LADDER, a band across the sheet between the panels and the foot: rules.json bank.ladder, one cell a figure, a debt chit (tokens.debt) standing on the figure it owes. Every number is derived: a cell is the chit across its corners plus its clearance, the figure is printed under the cell, the band's words are in the foot's right half beside the market's own where the chit cannot hide it, and the row wraps to a second only if the working width will not take every figure at once. The band's height comes off the rows, and the panels take what is left - so a longer ladder shortens the panels, never runs off the paper.",
+        "gapMm": 0.8,
+        "clearanceMm": 0.8,
+        "figureMm": 2.8,
+        "ruleStrokeWidth": 1.2,
+        "cellStrokeWidth": 0.8
+      },
       "panelFoot": {
         "$comment": "The prose. marketboard.json panel, and the only sentences on the sheet that are not about one particular kind of good.",
-        "heightMm": 15,
+        "heightMm": 13.2,
         "ruleStrokeWidth": 1.2
       },
       "timber": {
@@ -24904,8 +25051,8 @@ window.GAME_DATA = {
           "+4 is FIRM: one step up. Then, at the end of the round, every fish anybody still holds faces the ochre die - and fish keeps badly, so it reads the right-hand column."
         ],
         "deplete": [
-          "Coal, twelve units burnt this game.",
-          "Blue 4 and 4, red 5 and 3. Demand 8 - supply 8 = 0. Green rolls 3: even, nothing.",
+          "Coal, twelve burnt. Blue 4 and 4, red 5 and 3.",
+          "Demand 8 - supply 8 = 0. Green 3: even, nothing.",
           "Twelve pips is four full rows, so the lowest number still visible is 4.",
           "Net +4 - FIRM, one step up, on a roll that came to nothing. That is what a worked-out seam does."
         ],
@@ -24935,6 +25082,13 @@ window.GAME_DATA = {
       "pip": "A 4.5 mm disc (components.json tokens.pip), one per unit of that commodity burnt, laid on the lowest uncovered cell. It is not recycled, it is not lifted, and running out of them is running out of seam.",
       "bar": "None. The bars went with the strips, back to the player board where the tracks are.",
       "note": "A player short of commodity tokens may stand anything in a grid's seat and remember what it is. They will not remember what it is."
+    },
+    "bank": {
+      "$comment": "The bank's interest ladder (P-44), printed across the foot of the rules sheet because the market phase is when it moves. The figures are rules.json bank.ladder and nothing here restates them; this is only what the band says out loud.",
+      "title": "THE BANK",
+      "source": "rules.bank",
+      "line": "Borrow: put your debt chit on the first figure. Every Market phase, step every chit up one. Repay: pay the figure it stands on and take it off. The last Market phase calls every debt in.",
+      "foot": "Five in a hundred a round, worked out for you: interest on interest, and nothing to multiply."
     },
     "panel": {
       "$comment": "The one thing the market board has to say out loud that is not one of the four panels, printed from rules.json rather than restated here so the sheet and the rulebook cannot drift.",
@@ -31664,6 +31818,17 @@ window.GAME_DATA = {
         "everyS": [
           10,
           20
+        ]
+      },
+      {
+        "building": "bank",
+        "voices": [
+          "coins",
+          "door"
+        ],
+        "everyS": [
+          12,
+          24
         ]
       },
       {

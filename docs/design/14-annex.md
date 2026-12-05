@@ -98,6 +98,8 @@ every box clickable.
 
 ![Guildhall — what goes in and what comes out](../art/flows/guildhall.svg)
 
+![Bank — what goes in and what comes out](../art/flows/bank.svg)
+
 ![Inn — what goes in and what comes out](../art/flows/inn.svg)
 
 ![Infirmary — what goes in and what comes out](../art/flows/infirmary.svg)
@@ -763,6 +765,7 @@ A size used to multiply durability as well, and it does not any more. A bigger l
 | Trading House | civic | 3 | 5 brick + 3 lumber + 2 parchment | 20 | — |
 | Town Hall | civic | 2 | 4 logs + 2 stone | 10 | — |
 | Guildhall | civic | 3 | 4 brick + 4 lumber + 1 parchment | 18 | — |
+| Bank | civic | 3 | 6 stone + 2 lumber + 2 ironware + 2 parchment | 18 | — |
 | Inn | civic | 2 | 4 lumber + 2 stone | 12 | — |
 | Infirmary | civic | 2 | 3 lumber + 2 stone + 1 parchment | 12 | — |
 | Barracks | military | 2 | 5 lumber + 3 stone | 16 | — |
@@ -830,6 +833,7 @@ what is between it and the blow is the armour it is wearing.
 | Tailor | tailor | 50 | 3 | Garments cost 1 less cloth. |
 | Brewer | brewery | 45 | 3 | +1 barrel of output on Brew Ale, Brew Mead and Make Wine. |
 | Merchant | trading-house | 60 | 2 | Removes the market spread in this town, and may broker a trade between two other players for a 10% cut. |
+| Banker | bank | 60 | 2 | Writes a letter of credit at this town's bank for nothing. |
 | Alchemist | alchemist | 70 | 4 | Potions brewed here last one extra round. |
 | Healer | infirmary | 50 | 3 | Illness event cards cost this healer's town one worker fewer, and characters resting at this town's inn heal +1 per round. |
 | Miner | mine | 45 | 3 | +1 output on any mining recipe, and picks wear half as fast in this worker's hands. |
