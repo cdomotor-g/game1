@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
 const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G, UnknownGround: U } = shim;

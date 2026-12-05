@@ -743,3 +743,163 @@ Step 4 of the adventure's own plan put discovery on the 3D page. The road out of
 
 **As printed.** A result that persists stays on its hex (Law 11.1.3): a lair, a trace tile, a cave tile. They are pieces on a board everybody is looking at, so every player knows where every lair is. A lair "attacks any party that ends a leg there" (Law 11.3.2), and a player who can see it can stop a hex short of it (Law 8.4.3). The online game hides the ground a seat's own hero has not walked, and with it whatever stands there, so a hero walking into a lair another hero left meets it with no warning a player at the table would have had. Nothing in Book I says ground is ever hidden; it is a choice the screen made, and it changes what a player knows before they choose where to stop.
 
+
+## Voyages in text
+
+Game 16 was the first played with a ship (ADVENTURE.md, step 5). The text engine sells a hero a ship where a harbour stands, takes a course by day to any port on the Atlas, and sails it each night on the Atlas's own winds (`docs/js/atlas.js`, the same copy the printed lanes are sailed with). It rolls the discovery die where each night's leg ends, and opens the far port's market when she arrives. No opening reaches a ship (R-133), so the game gave Saltmarsh Harbour a dock, a harbour and 400 coin before round 1 (`--grant`, written into the file). Berga Understone bought *The Carrion Queen* for {{transport.modes[id=ship].buyCost}} coin and sailed 7 grain to Lisbon and back. That took fourteen of the game's {{rules.victory.gameLengthRounds}} rounds: seven out and seven home, on the example wind. Black Sails took a grain at sea. Twelve rolls on shallow water turned up nothing, and at Lisbon the grain fetched what it fetches at home. She paid {{transport.modes[id=ship].upkeep}} coin a round to a crew who carried no food she could eat. She starved from round 10 and came home with 8 health of 12. The checks in `tools/check-voyages.mjs` sail what one game could not: a storm, a lair at sea, a wound to the hull and a wreck.
+
+{{fig:plate:vehicle-veh-05,plate:event-storms,plate:item-lantern,plate:vehicle-veh-08|frieze}}
+
+### R-130 · The Law prints how a ship crosses a Region board, and nothing for the Atlas
+
+{{fig:map:earth-atlas|margin|The Atlas: one hex is about 1,400 km, and its winds are grown, not typed.}}
+
+**Severity** unclear (the twin) · **Where** Law 2.1.1, *The board*; Law 8.4.1, 8.4.4, *Legs*; Law 8.4.8.1, *Wind* · **Status** Proposed · P-66
+
+**As printed.** Every Region board "opens out of" the Atlas (Law 2.1.1), and a voyage between real ports has to cross it. Book I prints a ship's leg only by ground: its pace off the card, a hex of shallow water costing {{travel.modes.list[id=ship].hexCost.S}} and of deep water {{travel.modes.list[id=ship].hexCost.O}} (Law 8.4.4). That is a Region board's rule, at 140 km a hex. The Atlas board says a ship moves one of its hexes a round, and its own wind rule is marked "an example, not a rule" (`data/earth/winds.json exampleRule`). The only wind in Book I is the airship's d6 (Law 8.4.8.1). So the twin sails the Atlas on numbers no chapter prints, and says so every time a course is set. The two scales also disagree with each other. A pace-5 ship covers about 700 km a round on the Mediterranean board and 1,400 km on the Atlas. An airship covers 700 km on the one and 2,800 km on the other. The Atlas's note says there is "one clock", and these numbers do not keep it.
+
+**Why it matters.** The voyage is what the Atlas is for, and the table has no rule to sail it with. The airship rule shows a wind can be a die roll a table can make. The example rule is a sum a table cannot make: an angle and a cosine for every hex.
+
+**Fix.** P-66.
+
+### R-131 · A long voyage starves the hero aboard, with food in the hold
+
+**Severity** breaks play · **Where** Law 8.6.1.1, 8.6.1.1A, 8.6.1.2, 8.6.1.2A, 8.6.1.3, 8.6.1.6, *Food and sleep on the road*; Law 14.5.4.2, *Running one* · **Status** Proposed · P-67
+
+**As printed.** A figure away from town eats one meal a round off a ration card, and fills it at an inn or a market (Law 8.6.1.1A, 8.6.1.6). A voyage to Lisbon is seven rounds without either. Every Atlas lane in the board's own list is longer, nine to eighteen rounds. The hold carries grain by the tonne, and nothing lets anyone aboard eat it: the hold is cargo (Law 14.5.4.2), and a meal comes only off a ration card. Water is the same. "Sea water is not drink" (Law 8.6.1.2), so Thirst climbs every round at sea, and only a waterskin eases it. Sleep gives strength back only in "a camp on open ground, a spent cave or a bed" (Law 8.6.1.3), and a ship is none of the three. So every night at sea costs a strength under Law 8.6.1.2A. In game 16 Berga reached the top of Hunger in round 10, three rounds out from home, and lost a health every round after it. On the longer lanes a crew is dead before it lands.
+
+**Why it matters.** A ship is the cheapest heavy haulage in the game, and its voyages are measured in rounds. A rule that kills everybody aboard before a long crossing ends makes the Atlas a board nobody can use.
+
+**Fix.** P-67.
+
+### R-132 · From the Mediterranean, a ship cannot reach the Atlas's sea
+
+**Severity** breaks play · **Where** Law 2.1.1, *The board*; Law 8.1.2, *Waterside*; Law 8.4.4A, *Legs* · **Status** Proposed · P-68
+
+**As printed.** On the Mediterranean board, at 140 km a hex, the Strait of Gibraltar and the Bosphorus "vanish, though a fleet has to pass through each one". The board's own lesson says so (`earth-mediterranean.json lessons[id=strait]`). The inland sea is sealed: of its harbours, eighteen can reach one another by water and none can reach Lisbon, the port where the Atlas says the board opens. On the Atlas, at 1,400 km, there is no Mediterranean at all. The table's own towns stand in one Atlas hex of hills, and the nearest water lies north over Central Europe. That is the way game 16's ship had to leave for Lisbon. The Atlas's rule that "a port stands in its true hex" made that voyage possible. Nothing printed makes it true to the Earth.
+
+**Why it matters.** The first Region board is a sea, and its ships cannot leave it. A voyage from Greece round the Cape, which is the trade the Atlas lanes teach, cannot be sailed on either board.
+
+**Fix.** P-68. (P-63, the Mediterranean's own sea trade, needs the same thing.)
+
+### R-133 · No game reaches a ship
+
+{{fig:plate:vehicle-veh-05|margin|A ship: bought where a harbour stands, for a price no opening comes near.}}
+
+**Severity** breaks play · **Where** Law 14.5.2, *Vehicles*; Law 9.7.2, *Vehicles and cargo*; Law 9.5A.1.1A, *Port cards* · **Status** Proposed · P-69
+
+**As printed.** A ship is built at a harbour or bought "at a settlement that could build it" (Law 14.5.2), for {{transport.modes[id=ship].buyCost}} coin (Law 9.7.2). A harbour needs a dock first, stone, lumber and rope, and 22 build points. No village or town a table starts with has one: what already stands in a free town (Law 9.5A.1.1A, `ports.json start.waterside`) gives a harbour only from city rank, and the table's four places are towns and a village. A character's coin box is 10 to 90. Five games of the computer players at Saltmarsh Harbour, the one seaside start, ended at round {{rules.victory.gameLengthRounds}} with 34 to 65 coin and nothing built but huts, because the place has no wood to fell and no stone to quarry. Even a game handed a harbour spends fourteen rounds on one trip to Lisbon.
+
+**Why it matters.** Ships, the sea events, the ship cards and their fittings, the galleys and submarines of Part 17, and the whole Atlas are out of reach of a game as printed.
+
+**Fix.** P-69.
+
+### R-134 · Every port on the Atlas opens its market at the same prices as home
+
+**Severity** wrong · **Where** Law 9.5A.1, 9.5A.1.2, 9.5A.1.3, 9.5A.2, *Port cards* · **Status** Proposed · P-70
+
+**As printed.** A port card says what a quay charges a ship and what is cheap and dear there (Law 9.5A.1.2, 9.5A.1.3). The berth is paid once when a ship arrives (Law 9.5A.2). Only the Mediterranean board has port cards. London, Lisbon, Mumbai and the thirty-six other ports of the Atlas have none. So a ship arrives at a market that starts every good on the same step as the market she left, and it charges her nothing. In game 16 the grain sold at Lisbon for what it fetched at Saltmarsh Harbour, after seven rounds at sea.
+
+**Why it matters.** Arbitrage across distance is what the Atlas exists to teach: spices dear in London, cheap in Mumbai. With no card to say so, a voyage is a cost with no reason.
+
+**Fix.** P-70.
+
+### R-135 · A wreck at sea says what happens to the cargo and not to the people aboard
+
+**Severity** unclear · **Where** Law 14.5.4.5, 14.5.4.6, *Running one*; Law 14.3.1, *Health and strength at nothing* · **Status** Proposed · P-71
+
+**As printed.** "At 0 hull it is wrecked. It spills its cargo on the hex, and salvage belongs to whoever reaches it first" (Law 14.5.4.5). A vehicle needs no character aboard (Law 14.5.4.6), and so the rule never says what becomes of one who is. The twin carries the hero ashore the way a fallen figure is carried (Law 14.3.1): to the nearest settlement, losing everything but a dirk. It lands on the nearest port by hexes, which may be on another continent.
+
+**Why it matters.** A storm or a sea monster that wrecks a ship ends a hero's voyage, and the table has to invent what follows.
+
+**Fix.** P-71.
+
+### R-136 · A fight at sea walks the hull down, and says nothing of the hero or the ship's strength
+
+**Severity** unclear · **Where** Law 14.5.4.4, *Running one*; Law 12.2.1.1, *The battle roll*; Law 11.2.10, *The results* · **Status** Proposed · P-72
+
+**As printed.** "Damage from a fight, a hazard or an event walks the hull down" (Law 14.5.4.4). A side's battle total is strength, gear and two blue dice (Law 12.2.1.1). A ship's card has strength 0, and its kit slots hold cargo and fittings, not weapons. So it is unclear who rolls when a sea monster or pirates meet a ship with a hero aboard. Is it the hero, who carries a strength and a sword, or the ship, with 0? And does a loss come off the hull, the hero or both? The twin lets the hero fight and puts the wound on the hull. Pirates turn up on 15% of deep-water legs, and a ship that fought them at strength 0 would lose about three hull a meeting. Gullwing would sink on her third.
+
+**Fix.** P-72.
+
+### R-137 · Upkeep: paid from which purse, in which phase, and what if it is not
+
+**Severity** unclear · **Where** Law 9.7.2, 9.7.3, *Vehicles and cargo* · **Status** Proposed · P-73
+
+**As printed.** "Upkeep is coin, paid each round the vehicle is in use" (Law 9.7.3). It names no phase and no purse, and the column it is printed in is headed "Eats a round". A hero at sea has only the purse, and a town at home has the whole pool. Nothing says what an unpaid crew does: lies to, mutinies, or sails on in debt. R-28 already asks what "in use" means. The twin pays at night out of the purse and sails on when the purse runs dry.
+
+**Fix.** P-73.
+
+## The ship rules, read against the data
+
+Step 5 needed every rule a ship sails by. Reading them one against another, and against `travel.json`, `transport.json`, `vehicles.json`, `modifications.json` and `events.json`, turned up eight more findings that no game reached yet. Each is written from the clause numbers in the register. None is played differently by the twin, which sails only what step 5 needed.
+
+### R-138 · A ship's four kit slots cannot hold her cargo and her fittings
+
+**Severity** breaks play · **Where** Law 14.5.4.2, 14.6.1.1, 14.6.2, *Heroes, vehicles and gear*; Law 9.7.4.2, *Vehicles and cargo* · **Status** Proposed · P-74
+
+**As printed.** A vehicle's cargo and its modifications both lie in the four kit slots of its items board (Law 14.5.4.2). A ship is tier 3 and carries three modifications (Law 14.6.1.1, `modifications.json slots.byTier`), which leaves one slot for a hold of 30 to 80 tonnes. Packaging goes with the cargo too (Law 9.7.4.2). Two clauses later the Law contradicts itself: a modification is "tucked under" the card and has no numbers of its own (Law 14.6.2). Nothing says how much one slot holds, so "the cargo is what is in the slots" cannot be counted.
+
+**Fix.** P-74.
+
+### R-139 · A ship's hold is thirty to eighty times any stockpile
+
+**Severity** wrong · **Where** Law 9.7.4.1, 9.7.4.5, *Vehicles and cargo* · **Status** Proposed · P-75
+
+**As printed.** Load Cargo takes goods out of the stockpile (Law 9.7.4.1). Arriving cargo goes into the destination's stockpile, and what does not fit spoils (Law 9.7.4.5). A town holds 1,000 kg free and 1,200 kg a warehouse (`rules.json storage`); a harbour adds nothing. Ship cards carry 30,000 to 80,000 kg. No town can fill one, and a full one landing at home loses most of it on the quay.
+
+**Fix.** P-75.
+
+### R-140 · Storms are promised to hurt a hull, and the Storms card never does
+
+{{fig:plate:event-storms|margin|Storms at Sea: a round in harbour, half the cargo, and no damage at all.}}
+
+**Severity** wrong · **Where** Law 14.5.4.4, *Running one*; Law 10.2.10, *Events* · **Status** Proposed · P-76
+
+**As printed.** Law 14.5.4.4 says an event walks a hull down, and its figure shows storms. Storms at Sea stops ships for a round and takes half the cargo (`events.json storms`); no card hurts a ship's hull (a Gale hurts airships). Yet three vehicle cards and two fittings guard against storm damage: Saltreach Pride's oak sides, the Red Lantern's sails and the Storm Shutters. The ship mode's own note says a storm "can sink a ship outright". As printed, weather never sinks a ship.
+
+**Fix.** P-76.
+
+### R-141 · A ship with a card has no cargo tokens for the cards to take
+
+**Severity** wrong · **Where** Law 10.2.10, *Events*; Law 9.7.4.1, *Vehicles and cargo*; Law 14.5.4.2, *Running one* · **Status** Proposed · P-77
+
+**As printed.** Goods go on cargo tokens only for a mode with no card; a vehicle with a card carries them on its board (Law 9.7.4.1, 14.5.4.2). Storms at Sea, Piracy, Black Sails and the Carrion Queen all take "cargo tokens" from a ship. Law 10.2.10 counts "a fraction of the tokens, rounded up, highest value first". A carded ship, which is every ship a hero owns, has nothing to count. The twin counts a unit of a good in the hold as one token, which is what it already does for a trader's pack.
+
+**Fix.** P-77.
+
+### R-142 · No ship card lets anybody aboard
+
+**Severity** breaks play · **Where** Law 8.3.3, 8.4.2, *Figures* and *Legs*; Law 14.5.4.3, 14.5.4.6, *Running one* · **Status** Proposed · P-78
+
+**As printed.** A vehicle "carries figures as passengers where its card says so" (Law 8.3.3). Of the vehicle cards, only one train's says so. No ship or airship says so. A figure aboard spends none of its own pace (Law 8.4.2), and nothing says how it gets aboard, where it gets off, or whether boarding costs a leg. As printed, a hero cannot sail, and the Atlas and every stage of the Odyssey are sailed. The twin puts the hero aboard where the ship lies and ashore where she arrives.
+
+**Fix.** P-78.
+
+### R-143 · A ship at night: three answers, and Gullwing's quirk adds nothing
+
+{{fig:plate:item-lantern|margin|A lantern: half pace at night, says one line; full pace with a compass, says the table above it.}}
+
+**Severity** wrong · **Where** Law 8.4.6.2, 8.4.6.3, *Night legs* · **Status** Proposed · P-79
+
+**As printed.** The night-leg table lets any party push on 1 hex on a torch "whatever the mode", and gives a lantern and a compass the full pace (Law 8.4.6.2). The line under it says a ship sails at night only with a lantern rigged, and then at half pace (Law 8.4.6.3, `travel.json night.ships`). Gullwing's quirk is that "she carries a rigged lantern: she may sail night legs at half pace", which is what every ship with a lantern already gets. A rigged lantern also has no card, so it cannot wear.
+
+**Fix.** P-79.
+
+### R-144 · Three ship quirks cannot be played
+
+**Severity** wrong · **Where** Law 14.5.1, *Vehicles*; Law 9.1.1, *Trade and the market*; Law 8.4.8.1, *Wind* · **Status** Proposed · P-80
+
+**As printed.** A card's quirk wins over its mode (Law 14.5.1), and three ship quirks name rules that do not exist. The Ember Coast Trader "sells at +10%", in a price system where nothing multiplies (`pricing.json`), "on the southern coast", which no board marks. The Carrion Queen "catches" ships (no rule), takes "one cargo token" (R-141), may not use a harbour she does not own (so she cannot sell, mend or be fitted anywhere), and "pays double at any market that takes her coin". The Red Lantern makes "no wind roll" (only an airship rolls one, Law 8.4.8.1) and "burns 1 coal per leg" (a ship has no fuel in `transport.json`). The Compound Boiler and Salamander Grate fit ships and cut a fuel no ship burns, and the Spinnaker's "+2 pace with the wind" has no wind to read.
+
+**Fix.** P-80.
+
+### R-145 · Hard Frost on the water: the card does not freeze it, and a ship caught in it has no way out
+
+{{fig:plate:event-hard-frost|margin|Hard Frost: crops wait and work slows; the card itself says nothing of ice.}}
+
+**Severity** unclear · **Where** Law 8.4.9.1, *Winter* · **Status** Proposed · P-81
+
+**As printed.** "While a Hard Frost card is in play, and on tundra and mountain at any time, marsh, river, lake and shallow water are frozen" (Law 8.4.9.1). Water is never tundra or mountain, so the second half could mean water on those hexes, water beside them, or nothing. The Hard Frost card says nothing of freezing (`events.json hard-frost`). A ship in shallow water when it is turned cannot enter any frozen hex round it, and the rule says only what a thaw does to a sled.
+
+**Fix.** P-81.

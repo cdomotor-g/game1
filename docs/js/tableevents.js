@@ -119,6 +119,8 @@
    * fraction rounds up (a thief takes the odd token). Highest value first.
    */
   function cargo(t, card, fx, ctx) {
+    /* a hero's ship at sea is afloat too (docs/js/voyage.js) */
+    if (global.Voyages) global.Voyages.cargo(t, card, fx);
     const targets = card.scope === 'global' || fx.target === 'all-players' ? t.seats.map((_, k) => k) : ctx.hit;
     for (const k of targets) {
       const town = t.seats[k].town, tr = town.trader;

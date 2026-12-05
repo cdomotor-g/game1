@@ -688,3 +688,131 @@ Three ways to go on, for the designer to choose:
 - **P-65.3 Adopt it into the base game** as a new Part of the Law after *Trade and the market*, with the chits in the box.
 
 **The data.** `data/diplomacy.json` (new, a manifest entry, reference checks and validator checks that the Parley job's own words carry the data's numbers); the Embassy in `data/buildings.json` and Parley in `data/recipes.json`, both tagged `expansion: embassies`; the expansion in `data/expansions.json`; six lessons, L-57 to L-62, in `data/lessons.json`; the model in `docs/js/diplomacy.js`, checked by `tools/check-diplomacy.mjs` in CI. On adoption as P-65.3: a chapter in `docs/rules/`, the stance chits in `components.json tokens` with their two marks drawn by `build-icons`, and `docs/js/table.js` calling the model where it now charges the spread and the toll.
+
+### P-66 · Sailing the Atlas (R-130) — new subsection after Law 8.4.8, *Wind* · proposed
+
+**The rule.** Law 8.4.8A, *On the Atlas.* A ship on the Atlas moves one Atlas hex a leg. Every Atlas hex prints its wind as an arrow. Before a ship leaves a hex, read the arrow against the side she leaves by. **With the wind** (the arrow points out through that side or either side next to it), the step costs one leg. **Across it**, also one leg. **Into the wind** (the arrow points in through that side or either side next to it), two legs. In a **calm** hex (no arrow), roll a d6: on 1 or 2 she makes no way this round. A ship's card pace does not count on the Atlas. It counts on a Region board, where Law 8.4.4 prints the ground.
+
+**Why.** R-130: the Atlas's own wind rule is a cosine a table cannot work out, and it is marked an example. This keeps what it teaches, that the trade winds make one way round the world quick and the other slow, in a reading a table can make off a printed arrow. It also keeps the d6 the airship already uses for weather. The two scales still disagree, and that is the second decision. **P-66.1** accepts it: the Atlas is a board of its own, and its rounds are its own. **P-66.2** brings the Atlas's move down to one hex every two legs, which matches the Region board's 700 km a round and doubles every voyage: Lisbon would take fourteen rounds out of a game of {{rules.victory.gameLengthRounds}}.
+
+**The data.** `data/earth/winds.json exampleRule` becomes `rule`, with `withWind 1`, `across 1`, `againstWind 2` and `calm` read as a d6 face list, and `status: adopted`. `docs/js/atlas.js stepCost` reads whole numbers, and `build-atlas` prints the arrow on every hex (it already draws `winds.svg`). The lanes re-sail on the new costs.
+
+### P-67 · Eating, drinking and sleeping aboard (R-131) — amends Law 8.6.1.1A, 8.6.1.2 and 8.6.1.3 · proposed
+
+**The rule.** Law 8.6.1.1A adds: *aboard a vehicle, a meal may be eaten from food in its hold, one unit a meal.* Law 8.6.1.2 adds: *water carried in a hold is drink: one unit puts every figure aboard back to Thirst 0.* Law 8.6.1.3 adds: *a ship's deck is a camp for whoever is aboard, unless the ship fought that round.*
+
+**Why.** R-131: on a voyage of seven rounds or more, the rule as printed starves and parches every figure aboard while the hold carries tonnes of grain and water. Ships carried their stores, and that is what the hold is for.
+
+**The data.** `data/rules.json upkeep.aboard`: `{ "mealPerUnitOf": "food", "drinkFrom": "water", "camp": true }`. The chapter prints it, and `docs/js/hero.js night` reads it.
+
+### P-68 · Straits, and where a Region board meets the Atlas (R-132) — amends Law 8.4.4A, new clause after Law 2.1.1 · proposed
+
+**The rule.** Law 8.4.4A adds: *a **strait** printed on a board is water to a ship or a barge, whatever the hex beneath it, at the cost of shallow water.* Law 2.1.1A: *a ship on a Region board reaches the Atlas at the harbour the Atlas names for that board, and goes on from there on the Atlas; a ship on the Atlas comes onto the board the same way.*
+
+**Why.** R-132: the Mediterranean board shuts the Strait of Gibraltar and the Bosphorus because each is narrower than a hex, and its own lesson says a fleet has to pass both. A strait marked on the board is the smallest change that lets a voyage from Greece go west, past Lisbon and onto the Atlas, instead of over Europe. P-63 needs it too.
+
+**The data.** `commission.straits` on `data/maps/earth-mediterranean.json`: a list of `{ id, name, lat, lon, toLat, toLon }`, as real places, never hexes. `tools/draw-map.mjs` lays the strait's hexes and draws a channel mark, and `docs/js/atlas.js` counts a strait hex as water. The Atlas already says which port opens onto which board (`atlas.ports[].board`).
+
+### P-69 · A ship within reach (R-133) — new clause after Law 14.5.2, and amends the waterside ladder · proposed
+
+**The rule.** Law 14.5.2A, *Passage.* At any settlement with a harbour, or a dock on the sea, a hero may buy **passage** on a merchantman to any harbour a ship could sail to. It costs {{transport.modes[id=ship].upkeep}} coin a round of the voyage, paid before she sails. The merchantman sails as a ship with no card, at the mode's pace, carries the hero and their pack, and is gone when she arrives. Separately, a free town of town rank by the sea has a harbour standing.
+
+**Why.** R-133: no opening reaches a ship, and every seaside start is a village or a town. Passage is what a person without a ship did, and it puts the Atlas, the sea results and the Odyssey's voyages within reach of any hero who can pay. Owning a ship stays the bigger step and the one with a hold.
+
+**The data.** `data/transport.json` ship `passagePerRound` (the mode's upkeep figure, or its own). `data/ports.json start.waterside.town` gains `harbour`.
+
+### P-70 · Port cards for the Atlas (R-134) — amends Law 9.5A.1 · proposed
+
+**The rule.** Law 9.5A.1 reads: *every board with harbours on it has a port card for each*, the Atlas included. A port card of the Atlas prints its berth, two goods cheap and two dear, and a line about the place, as the Mediterranean's do.
+
+**Why.** R-134: with no card, every far market starts where home does, and a voyage costs rounds and coin for nothing. Cheap and dear on the card are what make a voyage worth taking: spices cheap in Mumbai and dear in London, furs the other way. The card is the one place a far port's character can be printed without a rule of its own.
+
+**The data.** `data/ports.json ports[]` gains a card for each port in `earth-atlas.json settlements`, with `map: "earth-atlas"`, a `trait`, and `cheap` and `dear` steps, exactly as the Mediterranean's. `docs/js/voyage.js` opens a far port's market on the card's steps and charges its berth.
+
+### P-71 · Who comes ashore from a wreck (R-135) — amends Law 14.5.4.5 · proposed
+
+**The rule.** Law 14.5.4.5 adds: *Every figure aboard is carried to the nearest settlement, as a fallen figure is (Law 14.3.1), and loses its pack and purse to the sea; its kit stays with it. Each takes 1 damage, and one brought to 0 falls.*
+
+**Why.** R-135: the rule says what happens to the cargo and not to the people. Keeping the kit and losing the coin is the story of every shipwreck worth telling. Odysseus came ashore naked and alive, and a hero who loses the ship should lose a voyage and not the game.
+
+**The data.** `data/rules.json wreck.aboard`: `{ "damage": 1, "keeps": "kit", "loses": ["purse", "pack"] }`. Law 14.5.4.5 prints it.
+
+### P-72 · A fight at sea (R-136) — amends Law 14.5.4.4 and 12.2.1.1 · proposed
+
+**The rule.** Law 14.5.4.4 adds: *In a fight at sea, the party aboard fights as on land; the side's losses come off the hull until it is at 0, then off the figures.* Law 12.2.1.1 adds: *a ship with nobody aboard fights at the S on its card.*
+
+**Why.** R-136: who fights and who bleeds at sea is not said, and a ship at strength 0 loses to every pirate. A crew fighting from its deck while the hull takes the blows is what a sea fight is. The ship's own strength is for the ship that sails with nobody aboard (Law 14.5.4.6), which the rules already allow.
+
+**The data.** `data/vehicles.json`: each ship card's `start.strength` is given a figure (all are 0 now). `data/rules.json conflict.atSea.woundsHullFirst: true`.
+
+### P-73 · Upkeep (R-137, R-28) — amends Law 9.7.3 · proposed
+
+**The rule.** Law 9.7.3 reads: *Upkeep is coin, paid in the Night phase for each round the vehicle made a leg or lay loaded, out of the purse of the figure aboard, or the town's if nobody is. A vehicle whose upkeep is not paid makes no leg the next round.* The column in Law 9.7.2 is headed "Upkeep, coin a round".
+
+**Why.** R-137: the clause names no phase, no purse, and no cost for not paying. A crew that is not paid does not sail. That is a cost a table can feel and play.
+
+**The data.** None beyond the column's heading. `docs/js/voyage.js` already pays at night from the purse, and stops instead of sailing on.
+
+### P-74 · A ship's slots are her hold (R-138) — amends Law 14.5.4.2 · proposed
+
+**The rule.** Law 14.5.4.2 reads: *Its modifications are tucked under its card (Law 14.6.2). Its cargo lies in the four kit slots of an items board beside it, each slot one **lot** of a quarter of its CG, one good to a lot.*
+
+**Why.** R-138: the clause puts both fittings and cargo in four slots and the clause after says fittings take none. Fittings under the card and lots in the slots is what Law 14.6.2 already says, and a lot gives the event cards something to count (R-141).
+
+**The data.** None typed. A lot is derived from the card's CG over the slot count (`itemboard.json slots[id=kit].count`), the same way a building tile's size is derived.
+
+### P-75 · The quay (R-139) — amends Law 9.7.4.5 · proposed
+
+**The rule.** Law 9.7.4.5 adds: *Cargo landed at a harbour may lie on its quay, up to one ship's hold, until it is sold or carried inland; it does not spoil there for want of room.*
+
+**Why.** R-139: a hold of 30 to 80 tonnes against a stockpile of one or two cannot be loaded or landed. A quay is what a harbour is for, and the clause keeps the stockpile rule whole for every other mode.
+
+**The data.** `data/buildings.json` harbour `quayKg`, read off the largest ship hold in `vehicles.json`, never typed.
+
+### P-76 · Storms hurt a hull (R-140) — amends the Storms at Sea card · proposed
+
+**The rule.** Storms at Sea adds: *Every ship at sea takes 1 damage on its hull.* Law 14.5.4.4 already says an event walks the hull down.
+
+**Why.** R-140: three cards and two fittings guard against storm damage that no card deals. One point of hull a storm makes them mean something, and makes a ship's hull a number a player watches.
+
+**The data.** `data/events.json storms.effects` gains `{ "type": "hull", "op": "damage", "value": 1, "modes": ["ship"] }`. `docs/js/tableevents.js` plays it through the voyage.
+
+### P-77 · Cargo tokens on a carded vehicle (R-141) — amends Law 10.2.10 · proposed
+
+**The rule.** Law 10.2.10 adds: *on a vehicle's own board a token is one unit of a good, counted from the most valuable down.* (With P-74 adopted, a token is one lot.)
+
+**Why.** R-141: the cards that take cargo from a ship have nothing to count on the ship a hero owns. A unit is what the twin already counts for a trader's pack.
+
+**The data.** None.
+
+### P-78 · Going aboard (R-142) — amends Law 8.3.3 · proposed
+
+**The rule.** Law 8.3.3 adds: *A ship or an airship carries any figures whose burden its hold has room for. A figure goes aboard or ashore at a settlement where the vehicle lies, at no cost of pace, before the vehicle's leg.*
+
+**Why.** R-142: as printed only one train card carries a passenger, and a hero cannot sail. The Atlas and the Odyssey both need a hero aboard.
+
+**The data.** None. `transport.json` modes may carry a `passengers` count where a card means to limit it.
+
+### P-79 · A ship at night (R-143) — amends Law 8.4.6.3 and Gullwing's quirk · proposed
+
+**The rule.** Law 8.4.6.3 reads: *A ship makes no night leg on a torch. With a lantern rigged, she sails half her pace; with a lantern and a compass, her full pace.* Gullwing's quirk reads: *Full pace at night, and her lantern never wears.*
+
+**Why.** R-143: three lines give a ship three different nights, and Gullwing's quirk gives her nothing every other ship lacks.
+
+**The data.** `data/travel.json night.ships` rewritten to say the three cases. `data/vehicles.json` VEH-04 `quirk`.
+
+### P-80 · Three quirks in the game's own terms (R-144) — amends VEH-06, VEH-14 and VEH-15 · proposed
+
+**The rule.** *Ember Coast Trader:* she sells one place better on the ledger row, and pays no berth, at a harbour on the African shore of the Mediterranean. *The Red Lantern:* she may burn 1 coal a round for +2 pace, and a storm does not slow her. *The Carrion Queen:* at a harbour she does not own she pays twice the berth; at the end of her leg, a ship in her hex hands her one token or fights her.
+
+**Why.** R-144: as printed the three quirks multiply a price, name a coast no board marks, read a wind roll ships do not make, and burn a fuel ships do not have. Each rewording keeps the card's character and uses only a rule that exists. The Compound Boiler, the Salamander Grate and the Spinnaker wait on P-66 and a ship fuel.
+
+**The data.** `data/vehicles.json` three `quirk` lines. The "African shore" is the board's own `regions`, read and never listed.
+
+### P-81 · Hard Frost on the water (R-145) — amends Law 8.4.9.1 and the Hard Frost card · proposed
+
+**The rule.** Law 8.4.9.1 reads: *While a Hard Frost card is in play, marsh, river, lake and shallow water are frozen everywhere; on a tundra or mountain hex, and any water beside one, at any time.* It adds: *a ship or barge on a hex that freezes is held there until it thaws.* The card prints the freeze.
+
+**Why.** R-145: the card says nothing of ice, the clause's second half has no reading, and a ship caught in a frost has no rule at all.
+
+**The data.** `data/events.json hard-frost.effects` gains `{ "type": "movement", "op": "freeze", "terrain": ["marsh", "river", "lake", "shallow-water"] }`. `docs/js/tableevents.js` plays it.

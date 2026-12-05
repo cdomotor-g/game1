@@ -16,6 +16,7 @@
  *   node tools/play.mjs new <game.json> [--seats human,dwarf] [--names Ada,Bo]
  *                         [--places vale,harbour] [--seed 7] [--mode simultaneous|turns]
  *                         [--minutes 5] [--heroes] [--chars corin-vale,berga-understone]
+ *                         [--grant "1:dock,harbour,coin=400"]   a playtest scenario: no rule prints this start
  *   (--heroes deals every seat a hero, docs/js/hero.js; --chars picks them instead of dealing)
  *   node tools/play.mjs <game.json> "<command>" ["<command>" ...]
  *
@@ -45,6 +46,12 @@
  *   1 hero buy <good> <n> / 1 hero sell <good> <n>   the pack, at the market where the hero stands
  *   1 hero fill [meals]       meals onto a provision card            1 hero drink     a cup at an inn
  *   1 hero rest               a day under medical aid               1 hero rise <stat>   a milestone rise
+ * The hero's ship (docs/js/voyage.js, ADVENTURE.md step 5):
+ *   1 hero buy-ship           a ship where a harbour stands (Law 14.5.2)
+ *   1 hero ports              where she could sail from here, and how many rounds
+ *   1 hero sail <port|place>  set the course by day; she sails each night on the Atlas's winds
+ *   1 hero load <good> <n> / 1 hero unload <good> <n>   at home, between the stockpile and the hold
+ *   (at a far port: hero buy / sell trade the hold, hero fill / drink at its inn)
  *
  * Commands that only look (never recorded):
  *   show [seat]   jobs <seat> [all]   builds <seat>   prices   gaps   log <seat> [n]
@@ -60,7 +67,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/atlas.js', 'docs/js/voyage.js']) {
   const src = readFileSync(join(ROOT, file), 'utf8');
   new Function('window', 'document', 'UI', 'Engine', 'GameData', 'Table', 'TableEvents',
     `with (this) { ${src} }`
@@ -97,6 +104,7 @@ if (argv[0] === 'new') {
       seats: peoples.map((p, i) => ({ peopleId: p, name: names[i] || `Seat ${i + 1}`, place: places[i] || places[0] || undefined, ...(flag('chars', '').split(',')[i] ? { character: flag('chars', '').split(',')[i] } : {}) })),
       ...(flag('minutes', '') ? { dayMinutes: Number(flag('minutes', '')) } : {}),
       ...(argv.includes('--heroes') || flag('chars', '') ? { heroes: true } : {}),
+      ...(flag('grant', '') ? { grant: parseGrant(flag('grant', '')) } : {}),
     },
     moves: [],
     notes: [],
@@ -167,8 +175,32 @@ function digest(table) {
   return createHash('sha1').update(JSON.stringify({ round: table.round, phase: table.phase, towns, markets: table.markets })).digest('hex').slice(0, 12);
 }
 
+/**
+ * A playtest scenario: `--grant 1:dock,harbour,coin=400` stands buildings in a seat's
+ * town and adds coin before round 1, so a game can test something the opening never
+ * reaches (a ship needs a harbour and its price: R-132). No rule prints such a start;
+ * the file keeps it in its setup, and every line of the game says what it was given.
+ */
+function parseGrant(s) {
+  return s.split(';').filter(Boolean).map((part) => {
+    const [seat, list] = part.split(':');
+    const g = { seat: Number(seat) - 1, buildings: [], coin: 0 };
+    for (const x of (list || '').split(',').filter(Boolean)) { const [k, n] = x.split('='); if (k === 'coin') g.coin = Number(n) || 0; else g.buildings.push(k); }
+    return g;
+  });
+}
+function grant(table, list) {
+  for (const g of list || []) {
+    const town = table.seats[g.seat].town;
+    g.buildings.forEach((id, n) => town.buildings.push({ id, uid: `grant-${n}` }));
+    town.coin += g.coin;
+    town.log.push({ round: table.round, kind: 'good', text: `PLAYTEST SCENARIO, not a start any rule prints: given ${[...g.buildings, g.coin ? `${g.coin}${R.currency.symbol}` : ''].filter(Boolean).join(', ')}.` });
+  }
+}
+
 function build(g) {
   const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes });
+  grant(table, g.setup.grant);
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }
     if (m.wait) { T.wait(table, m.wait); continue; }
@@ -222,7 +254,8 @@ function parseAction(w) {
       if (d === 'answer') return { kind: 'hero', do: 'answer', how: x };
       if (d === 'carry' || d === 'leave') return { kind: 'hero', do: d, coin: Number(x) || 0 };
       if (d === 'buy-item' || d === 'drop') return { kind: 'hero', do: d, id: x };
-      if (d === 'buy' || d === 'sell') return { kind: 'hero', do: d, id: x, qty: Number(y) || 1 };
+      if (d === 'buy' || d === 'sell' || d === 'load' || d === 'unload') return { kind: 'hero', do: d, id: x, qty: Number(y) || 1 };
+      if (d === 'sail') return { kind: 'hero', do: 'sail', to: x };
       if (d === 'fill') return { kind: 'hero', do: 'fill', meals: Number(x) || 0 };
       if (d === 'rise') return { kind: 'hero', do: 'rise', stat: x };
       return d ? { kind: 'hero', do: d } : null;
@@ -243,7 +276,7 @@ function printTable(table) {
   if (table.phase !== 'over') for (const l of table.log.filter((x) => x.round === table.round && !/^Market/.test(x.text))) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => printSeat(table, i));
   for (const h of table.holds) console.log(`  in force: ${h.from} ${h.kind === 'slow' ? `slows ${(h.modes || []).join('/')} to ${h.value}` : h.kind === 'band' ? `${h.value > 0 ? 'widens' : 'shrinks'} the monster band by ${Math.abs(h.value)}` : `blocks ${[...(h.modes || []), ...(h.terrain || [])].join('/')}`}${h.places ? ` at ${h.places.join('/')}` : ''}, ${h.rounds} more round${h.rounds === 1 ? '' : 's'}`);
-  for (const l of table.lairs || []) console.log(`  lair: a ${l.name}, strength ${l.strength}, ${l.route ? `on hex ${l.hex + 1} of ${l.route}` : 'beyond the roads'} (${l.from})`);
+  for (const l of table.lairs || []) console.log(`  lair: a ${l.name}, strength ${l.strength}, ${l.route ? `on hex ${l.hex + 1} of ${l.route}` : l.atlas ? `at sea in Atlas hex ${l.atlas.join(',')}` : 'beyond the roads'} (${l.from})`);
   for (const f of table.finds || []) console.log(`  ${f.kind === 'cave' ? 'cave mouth' : 'trace'}${f.spent ? ' (spent)' : ''}: on hex ${f.hex + 1} of ${f.route}, found by ${f.by} in round ${f.round}`);
   for (const x of table.threats || []) console.log(`  coming: ${x.monster} to ${table.seats[x.seat].name}'s town in round ${x.round}`);
   for (const x of table.tolls) console.log(`  in force: ${x.from} toll ${x.value}${R.currency.symbol} a token at ${x.place}, ${x.rounds} more round${x.rounds === 1 ? '' : 's'}`);
@@ -279,6 +312,7 @@ function printHero(table, i) {
   const strip = H.strip(h).map((x) => `${x.key}${x.now}${x.key === 'F' || x.key === 'T' || x.key === 'L' ? '' : `/${x.box}`}`).join(' ');
   console.log(`    hero: ${h.name}, ${h.calling} (${h.people}) — ${H.whereText(table, i)}${h.fallen ? ', DOWN' : ''}${h.drunk ? ', drunk' : ''}`);
   console.log(`      ${strip}  purse ${h.purse}${R.currency.symbol}${Object.keys(h.pack).length ? ` · pack ${list(h.pack)}` : ''}${h.owed.length ? ` · RISE OWED (${h.owed.join(', ')})` : ''}`);
+  if (h.ship) console.log(`      ship: ${shim.Voyages.shipText(table, i)}`);
   console.log(`      kit: ${h.kit.map((k) => `${H.itemOf(k.id).name}${k.wear !== null ? ` W${k.wear}` : ''}${k.uses !== null ? ` K${k.uses}` : ''}`).join(', ') || '—'}  (${h.kit.length}/${H.kitSlots()} slots)`);
 }
 
@@ -287,7 +321,7 @@ function printNight(table, round) {
   for (const l of table.log.filter((x) => x.round === round)) if (/^Market/.test(l.text)) console.log(`   ${l.text}`);
   table.seats.forEach((s, i) => {
     const lines = s.town.log.filter((l) => l.round === round && (l.kind === 'good' || l.kind === 'bad') && !/^(Bought|Sold|Seated|Deal|Offer)/.test(l.text));
-    const night = lines.filter((l) => /Fed|unfed|riot|Spoiled|No room|Ready|ripe|finished|Game over|meal|nothing to eat|starving|parched|mends|falls|deed|feet again/.test(l.text));
+    const night = lines.filter((l) => /Fed|unfed|riot|Spoiled|No room|Ready|ripe|finished|Game over|meal|nothing to eat|starving|parched|mends|falls|deed|feet again|of the Atlas|no new hex|makes no way|makes [A-Z]|leg ends|hull|wreck|lost over|taken from|ashore|runs at|stands and/.test(l.text));
     console.log(`   [${i + 1}] ${night.map((l) => l.text).join(' | ') || 'quiet'}`);
   });
   if (table.phase !== 'over') {

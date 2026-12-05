@@ -18,6 +18,8 @@
  *   Law 11     Discovery: a roll where every leg ends on the road, and what it leaves on the hex
  *   Law 12     A monster met: run if the hero can outpace it, else one exchange (ADVENTURE.md step 3)
  *   Law 14     Heroes, vehicles and gear: burden, kit, health at nothing
+ *   (A ship and a voyage on the Atlas are docs/js/voyage.js, ADVENTURE.md step 5:
+ *   every hero move is offered to it first, and the night sails before it eats.)
  *   Law 16     A hero's career: deeds, levels, milestone rises (16.4), drink (16.6)
  *
  * Where Book I is silent, or says a thing only in words the data does not
@@ -129,6 +131,7 @@
 
   /** The ground the hero ends the round on: a hex of the road, or the place it stands in. */
   function groundHere(h) {
+    if (h.sea && global.Voyages) return global.Voyages.groundOf(h);
     if (!h.road) return { settlement: true, terrain: null };
     const route = routeOf(h.road.route), code = route.ground[h.road.hex];
     const ter = terrainByCode(code);
@@ -161,6 +164,9 @@
     const s = t.seats[i], h = s.hero, town = s.town;
     if (!h) return bad(town, t, 'This game has no heroes.');
     if (h.fallen && a.do !== 'rise') return bad(town, t, `${h.name} is down, and lies where they were carried until healed to half their health.`);
+    /* A ship, a voyage, or a hero at a far port: docs/js/voyage.js plays it, or hands it back. */
+    const v = global.Voyages ? global.Voyages.act(t, i, a, gap) : undefined;
+    if (v !== undefined) return v;
     switch (a.do) {
       case 'go': return go(t, i, a, gap);
       case 'walk': return walk(t, i, gap, a.hexes);
@@ -276,9 +282,15 @@
   const trodden = (t, i, route) => (((t.seats[i] || {}).hero || {}).trod || {})[route] || [];
 
   function arrive(t, i, gap) {
-    const s = t.seats[i], h = s.hero, town = s.town;
+    const h = t.seats[i].hero;
     h.at = h.road.to; h.road = null;
     if (gap) gap(i, 'hero-discovery-settlement', `${h.name}'s leg ends in ${placeOf(h.at).name}. Law 11.1.1 rolls where every leg ends, and no discovery table is read by a settlement, so the twin rolls nothing there (R-124).`);
+    return landed(t, i);
+  }
+
+  /** The hero has reached `h.at`, by road or by sea. */
+  function landed(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town;
     if (h.at === s.place) {
       /* Home: the purse goes back into the one pool, the pack into the stockpile (Law 3.2.4.1). */
       town.coin += h.purse;
@@ -626,7 +638,8 @@
    * the hero goes is a lair (11.3.1.5, 11.3.2). The rest of a battle - the next
    * exchange, befriending, enslaving, taming - is ADVENTURE.md step 7.
    */
-  function meet(t, i, foe, gap, inCave = false) {
+  function meet(t, i, foe, gap, inCave = false, sea = null) {
+    if (sea) return meetAtSea(t, i, foe, gap, sea);
     const s = t.seats[i], h = s.hero, town = s.town, r = h.road, route = routeOf(r.route), hex = r.hex;
     const who = `${foe.card ? 'A' : 'The'} ${foe.name}`;
     const stats = `S${foe.strength} A${foe.armour}${foe.pace !== undefined ? ` P${foe.pace}` : ''}${foe.health !== null ? ` H${foe.health}` : ''}`;
@@ -649,6 +662,28 @@
     }
     say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
     exchange(t, i, foe, route, hex, gap);
+    return true;
+  }
+
+  /**
+   * A monster met where a ship's leg ends (ADVENTURE.md step 5). The same meeting
+   * as on the road, with the ship in place of the walker: the party runs on the
+   * ship's pace (Law 12.1.5.1, 8.4.4), and what the voyage says is its own -
+   * `sea` = { where, pace, cost, flee(), lair(foe), wound(n) } from docs/js/voyage.js.
+   */
+  function meetAtSea(t, i, foe, gap, sea) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    const who = `${foe.card ? 'A' : 'The'} ${foe.name}`;
+    const stats = `S${foe.strength} A${foe.armour}${foe.pace !== undefined ? ` P${foe.pace}` : ''}${foe.health !== null ? ` H${foe.health}` : ''}`;
+    const running = E.runningPace(sea.pace, sea.cost), can = E.canFlee(running, foe);
+    if (h.answer !== 'fight' && can) {
+      say(town, t, `${who} (${stats})! The ship runs at ${running} against its ${foe.pace ?? 0} and gets away, back the way she came; it stays ${sea.where}, a lair.`, 'bad');
+      sea.lair(foe);
+      sea.flee();
+      return true;
+    }
+    say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `The ship runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights from the deck.`}`, 'bad');
+    exchange(t, i, foe, null, null, gap, sea);
     return true;
   }
 
@@ -676,14 +711,16 @@
   }
 
   /** One round of battle (Law 12, The battle roll): blue against red, the lower loses the difference; weapon and armour take their wear. */
-  function exchange(t, i, foe, route, hex, gap) {
+  function exchange(t, i, foe, route, hex, gap, sea = null) {
     const s = t.seats[i], h = s.hero, town = s.town;
     const res = E.battle({ rng: () => unit(t) }, { strength: h.strength, items: h.kit.map((k) => k.id) }, { strength: foe.strength, armour: foe.armour });
     for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((itemOf(card.id) || {}).class)) wearDown(t, i, card);
-    if (res.wounded === 'you') { h.health -= res.damage; foe.wounds += 1; }
+    /* At sea a wound walks the hull down (Law 14.5.4.4); the voyage says what that does. */
+    if (res.wounded === 'you' && sea) { foe.wounds += 1; say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: the ship takes ${res.damage}.`, 'bad'); sea.wound(res.damage); }
+    else if (res.wounded === 'you') { h.health -= res.damage; foe.wounds += 1; }
     if (res.wounded === 'them' && foe.health !== null) foe.health -= res.damage;
     const slain = res.wounded === 'them' && (foe.health === null || foe.health <= 0);
-    say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: ${res.wounded === 'you' ? `${h.name} takes ${res.damage}, health ${h.health}` : res.wounded === 'them' ? `the ${foe.name} takes ${res.damage}${slain ? ' and falls' : `, ${foe.health} left`}` : 'nobody is hurt'}.`, res.wounded === 'you' ? 'bad' : 'good');
+    if (!(sea && res.wounded === 'you')) say(town, t, `${h.name} ${res.yours} against the ${foe.name}'s ${res.theirs}: ${res.wounded === 'you' ? `${h.name} takes ${res.damage}, health ${h.health}` : res.wounded === 'them' ? `the ${foe.name} takes ${res.damage}${slain ? ' and falls' : `, ${foe.health} left`}` : 'nobody is hurt'}.`, res.wounded === 'you' ? 'bad' : 'good');
     if (slain) {
       if (foe.lair) t.lairs = t.lairs.filter((x) => x !== foe.lair);
       /* score.json monster: the V columns, its S plus its H and every wound it dealt; a beast with no card is worth its strength twice over. */
@@ -698,7 +735,7 @@
       }
       return say(town, t, `${h.name} slays the ${foe.name}: ${pts} renown${mana}.`, 'good');
     }
-    leaveLair(t, i, foe, route, hex);
+    if (sea) sea.lair(foe); else leaveLair(t, i, foe, route, hex);
     gap(i, 'hero-battle', `${h.name} and the ${foe.name} have had one exchange. A battle goes on "one exchange in each round of the game while both sides stay" (Law 12), and befriending, enslaving and taming are offered there; the twin plays one exchange and leaves the monster in its lair until battle is played in text (ADVENTURE.md step 7).`);
     return true;
   }
@@ -753,6 +790,8 @@
    * the town's score earned becomes deeds.
    */
   function night(t, gap) {
+    /* Ships sail first (docs/js/voyage.js): the hero eats where the ship has brought them. */
+    if (global.Voyages) global.Voyages.night(t, gap);
     t.seats.forEach((s, i) => {
       const h = s.hero;
       if (!h || s.quiet) return;
@@ -766,7 +805,7 @@
         const meals = card ? 1 : 0;
         if (card) card.uses -= 1;
         h.hunger = E.hungerAfterRound(h.hunger, ground.terrain, meals);
-        const water = ground.settlement || ['B', 'R', 'L'].includes(ground.code);
+        const water = ground.settlement || ['B', 'R', 'L'].includes(ground.code);   // and at sea: "Sea water is not drink" (Law 8.6.1.2)
         h.thirst = water ? 0 : E.thirstAfterRound(h.thirst, ground.terrain);
         if (card) say(town, t, `${h.name} eats a meal off ${itemOf(card.id).name} (${card.uses} left).`);
         else say(town, t, `${h.name} has nothing to eat tonight: hunger ${h.hunger} of ${R.upkeep.hunger.limit}.`, 'bad');
@@ -800,6 +839,7 @@
   /** At 0 health a hero falls (Law 14.3.1): carried to the nearest settlement, losing everything carried but a dirk. */
   function fall(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
+    if ((h.sea || h.port) && global.Voyages) return global.Voyages.fallAboard(t, i, gap);
     if (h.road) {
       const r = h.road, back = r.next, ahead = r.order.length - r.next;
       h.at = ahead < back ? r.to : r.from; h.road = null;
@@ -848,11 +888,14 @@
     const s = t.seats[i], h = s.hero;
     if (!h) return '';
     if (h.road) return `on the road to ${placeOf(h.road.to).name}, ${h.road.order.length - h.road.next} hex${h.road.order.length - h.road.next === 1 ? '' : 'es'} to go`;
+    if ((h.sea || h.port) && global.Voyages) return global.Voyages.whereText(t, i);
     return h.at === s.place ? 'at home' : `at ${placeOf(h.at).name}`;
   }
 
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem };
+  global.Heroes = { deal, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem,
+    /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
+    unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText };
 })(typeof window !== 'undefined' ? window : globalThis);
