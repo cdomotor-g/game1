@@ -23608,14 +23608,14 @@ window.GAME_DATA = {
           },
           "tusks": {
             "rootXM": 0.02,
-            "rootDropM": 0.016,
-            "insideLipM": 0.009,
-            "lengthM": 0.044,
+            "rootDropM": -0.0072,
+            "insideLipM": 0.002,
+            "lengthM": 0.036,
             "radiusM": 0.0072,
             "taper": 0.85,
             "curveM": 0.005,
             "tiltDeg": [
-              18,
+              14,
               0,
               10
             ],
@@ -23658,7 +23658,7 @@ window.GAME_DATA = {
               "partM": 0.012
             }
           },
-          "$note": "What a people has that the human models do not (peoples.json form.ears, form.tusks), made in the page by townlife.js `features`. An ear is the model's OWN ear drawn out to a point, so it keeps the painted skin: whatever of the head stands out past `skullHalfWidthM` from the middle, between `bandM` above the head bone, is moved along `dir` (out, up, forward; mirrored) by up to `reachM`, most at the ear's top and outer edge (`upPow`, `outPow`). A tusk comes out of the mouth, which is found on the face (`mouth.find`: in the middle `bandM` of the face, below the nose tip by `belowNoseM`, where the inside of the mouth sits `behindM` behind the face; the line where the lips meet is where the model has two points in one place, one on each lip, and each is told to its lip by the triangles it hangs from, so only the lower lip's moves and the mouth truly opens). The lips part by `openM` (the lower lip drops across `spanM` either side, over `lipM` of its height, only the front `depthM` of the face), and a row of bottom teeth (`teeth`: each `widthM` wide, set `insideM` behind the lower lip, its top `belowLineM` under the line where the lips met) fills the gap between the tusks, and the inside of the mouth is a dark hollow (`mouth.inside`: `backM` behind the lips, `colour` darkened by `shade`) so the opening reads as one. Everything made is put where the head's own skin carries the face in the pose the model stands in, so it sits on the face it was found on. Each tusk roots `rootXM` out from the middle, `rootDropM` below where the lips meet and `insideLipM` behind the face, so it grows from the jaw outside the lower lip and rises along the face past the lip (tilted `tiltDeg` to follow it); the lips can be pressed aside by a tusk (`tuskDropM`, `pushM`, `upperDentM`) but are left alone now, and a beard within `beard.radiusM` is pressed back `beard.partM`. The tusk is a tapering horn with a rounded root (`taper`, bent outward by `curveM`), pointed along tiltDeg (forward, round, out) from straight up; teeth and tusks are handed to the head bone so they move with the head."
+          "$note": "What a people has that the human models do not (peoples.json form.ears, form.tusks), made in the page by townlife.js `features`. An ear is the model's OWN ear drawn out to a point, so it keeps the painted skin: whatever of the head stands out past `skullHalfWidthM` from the middle, between `bandM` above the head bone, is moved along `dir` (out, up, forward; mirrored) by up to `reachM`, most at the ear's top and outer edge (`upPow`, `outPow`). A tusk comes out of the mouth, which is found on the face (`mouth.find`: in the middle `bandM` of the face, below the nose tip by `belowNoseM`, where the inside of the mouth sits `behindM` behind the face; the line where the lips meet is where the model has two points in one place, one on each lip, and each is told to its lip by the triangles it hangs from, so only the lower lip's moves and the mouth truly opens). The lips part by `openM` (the lower lip drops across `spanM` either side, over `lipM` of its height, only the front `depthM` of the face), and a row of bottom teeth (`teeth`: each `widthM` wide, set `insideM` behind the lower lip, its top `belowLineM` under the line where the lips met) fills the gap between the tusks, and the inside of the mouth is a dark hollow (`mouth.inside`: `backM` behind the lips, `colour` darkened by `shade`) so the opening reads as one. Everything made is put where the head's own skin carries the face in the pose the model stands in, so it sits on the face it was found on. Each tusk roots `rootXM` out from the middle, `rootDropM` below where the lips meet (negative: the bottom of the tusk is level with the top of the lower lip, never below it) and `insideLipM` behind the face, so it rises along the face from the lip line (tilted `tiltDeg` to follow it); the lips can be pressed aside by a tusk (`tuskDropM`, `pushM`, `upperDentM`) but are left alone now, and a beard within `beard.radiusM` is pressed back `beard.partM`. The tusk is a tapering horn with a rounded root (`taper`, bent outward by `curveM`), pointed along tiltDeg (forward, round, out) from straight up; teeth and tusks are handed to the head bone so they move with the head."
         },
         "holdRotDeg": [
           -80,

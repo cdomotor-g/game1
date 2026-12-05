@@ -279,7 +279,7 @@
    * A tusk comes out of the mouth, so the mouth is found first: the lips meet below the nose tip
    * where the inside of the mouth sits behind the face around it. The lips are parted a touch (the
    * lower lip drops, most in the middle) and a row of bottom teeth stands behind the lower lip,
-   * showing over it. Each tusk roots in the jaw below the lower lip, behind the face by a hair,
+   * showing over it. Each tusk starts level with the top of the lower lip, at the mouth corner,
    * and rises past it: the lower lip is pressed down and out where the tusk comes up, the upper lip
    * gives way where it passes in front, and a beard is parted there (pressed back to the skin), so a
    * tusk is never behind a moustache. Teeth and tusks are made in the page and handed to the head
