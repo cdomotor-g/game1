@@ -24,7 +24,7 @@ Three, because the designer asked for friendly, neutral and hostile, and because
 
 ## Seizing a pack
 
-A town may take up to {{diplomacy.seizure.units}} units of goods from the pack of an enemy's trader or merchant standing on its road or at its place, once a figure, and may turn a neighbour hostile and seize in the same turn. The figure then goes home empty-handed. That is the whole rule (P-65.2), and it is what makes the expansion the prisoner's dilemma its lesson names. In one round between two neighbours whose traders are on each other's roads: both keeping faith is worth 2 each (the round as friends); betraying a friend is worth 3 to the betrayer (the pack) and costs the betrayed 3; both hostile is worth nothing. Temptation beats reward beats punishment beats the sucker's loss, and keeping faith twice beats taking turns to betray. Those four numbers are checked.
+A town may take up to {{diplomacy.seizure.units}} units of goods from the pack of an enemy's trader or merchant standing on its road or at its place, once a figure, and may turn a neighbour hostile and seize in the same turn. The figure then goes home empty-handed. That is the whole rule (P-65.2, kept by the designer as part of the expansion), and it is what makes the expansion the prisoner's dilemma its lesson names. In one round between two neighbours whose traders are on each other's roads: both keeping faith is worth 2 each (the round as friends); betraying a friend is worth 3 to the betrayer (the pack) and costs the betrayed 3; both hostile is worth nothing. Temptation beats reward beats punishment beats the sucker's loss, and keeping faith twice beats taking turns to betray. Those four numbers are checked.
 
 It is a fixed count, not a share of the pack worked out, because nothing in this game halves. It needs no battle, because the road is the town's own and so are the people who keep it: a raid by soldiers with dice is a bigger expansion. And the answer to it is built in. The betrayer's own trader is still on its victim's road until its owner's next turn, so a victim that hits back at once takes as much as it lost. That is exactly what the computer players do.
 
@@ -67,6 +67,5 @@ Each names the Australian Curriculum v9.0 outcomes it touches, read off the curr
 
 ## Open
 
-- Whether seizing a pack stays (P-65.2): it makes the Parley a true prisoner's dilemma and gives the free rider something to fear, at the price of a rule that a gentle table might never want to use.
 - Whether a stance should be one-sided after all, for the Atlas, where an empire and a city-state are not equals.
 - What the chits look like: the olive branch and the crossed spears are named in the data and drawn nowhere yet.
