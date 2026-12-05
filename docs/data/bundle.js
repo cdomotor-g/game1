@@ -33064,7 +33064,10 @@ window.GAME_DATA = {
         "text": "The sky over the place you are looking round. Auto follows its climate, and an event card's weather shows by itself on the day it is drawn. What you see changes nothing in the game: the card does."
       },
       "fieldbook": {
-        "text": "The field book: the four kinds of animal of this place's region, how much game (wild animals) the ground here carries and how much may be taken, every kind you have watched, and the hunter's code. B opens it."
+        "text": "The field book: the four kinds of animal of this place's region, how much game (wild animals) the ground here carries and how much may be taken, every kind you have watched, the hunter's code, and every lesson you have met. B opens it."
+      },
+      "commonplace": {
+        "text": "Lessons met: the real history or science behind a building or an event card, written down the first time you meet it - open a building you have walked up to, or draw the card. Each has three depths: See it, Name it, Go deeper."
       },
       "choices": {
         "text": "An event card waits for your answer. A card nobody answers lapses at nightfall.",

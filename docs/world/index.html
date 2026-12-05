@@ -96,6 +96,7 @@
 <script src="../js/voyage.js"></script>
 <script src="../js/learn.js"></script>
 <script src="../js/journal.js"></script>
+<script src="../js/lessonlink.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gltf-loader.js"></script>
 <script src="../js/bodyform.js"></script>
@@ -443,7 +444,7 @@
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
-        `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, and the hunter's code (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
+        `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, the hunter's code, and every lesson you have met (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
         `<button class="act" id="b-magic" title="Magic: cast a spell or drink a potion and see and hear it, as big as it is (K)">${I('magic')}<span>Magic</span>${kb('K')}</button>` +
         `<button class="act" id="b-above" title="${view && view.aloft() ? 'Come down and walk (V)' : 'Bird\'s-eye view: lift up over your town and click what you want to open (V)'}" aria-pressed="${view && view.aloft() ? 'true' : 'false'}">${I('above')}<span>${view && view.aloft() ? 'On foot' : 'From above'}</span>${kb('V')}</button>` +
         (rideKey() && view && (view.riding() || (tw.stock[D.raw.components.world.ride.needs] || 0) > 0) ? `<button class="act" id="b-ride" title="${view.riding() ? 'Get down off your horse (Q)' : 'Get up on your town\'s horse: forward trots, held it canters, Shift walks, left and right turn (Q)'}" aria-pressed="${view.riding() ? 'true' : 'false'}">${I('ride')}<span>${view.riding() ? 'Get down' : 'Ride'}</span>${kb('Q')}</button>` : '') +
@@ -584,7 +585,8 @@
   let open = null;
   function show(what) {
     heroCard.close();
-    open = what;
+    const opening = open !== what; open = what;
+    if (opening && what.kind === 'building') meetLessons('building', what.id);
     tut.note(`open:${what.kind}`); if (what.id) tut.note(`open:${what.kind}:${what.id}`);
     const tw = t.seats[me].town, p = $('panel');
     const jobRow = (j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span>${j.runnable ? '' : `<br><span class="why">${esc(j.blockers[0])}</span>`}</span><button data-job="${esc(j.recipe.id)}" ${j.runnable ? '' : 'disabled'}>Do it</button></div>`;
@@ -737,6 +739,12 @@
         `<p class="key">With a lasso and a pasture: R throws the loop at a still animal of a kind that can be tamed, ${HBD().code.lassoCloseM} to ${HBD().code.lassoRangeM} m off; U musters its whole herd if you keep a horse. Two blue dice against two red and the animal's wildness. Lead what you catch home and press E at your pasture; L lets it go. New stock eats ${esc(HBfeed())} a night until tame.</p>`;
       const all = Object.keys(book).map((id) => D.byId.wildlife.get(id)).filter(Boolean);
       html += `<p class="key">Watched so far, everywhere: ${all.length} of ${WLD().species.length} kinds${all.length ? `: ${all.map((k) => esc(k.name)).join(', ')}` : ''}.</p>`;
+      /* the commonplace book (#172): every lesson met, at its three depths (data/lessons.json, docs/js/lessonlink.js) */
+      const lb = lessonBook(), LS = (D.raw.lessons && D.raw.lessons.lessons) || [], metL = LS.filter((l) => lb[l.id]);
+      html += `<h3 data-tip="commonplace">Lessons met</h3>` + (metL.length ? metL.map((l) => `<details class="fb-lesson"><summary><b>${esc(l.name)}</b> <span class="key">met at ${esc(lb[l.id].at || 'home')}${lb[l.id].round ? `, round ${lb[l.id].round}` : ''}</span></summary>` +
+        `<p><b title="What a child can see happen at the table">See it.</b> ${esc(l.see)}</p><p><b title="The word for it, and what the word means">Name it.</b> ${esc(l.term)}</p><p><b title="The real history or science behind it, with its source">Go deeper.</b> ${esc(l.deeper)}</p>` +
+        (l.legend ? `<p class="key"><b>A legend.</b> ${esc(l.legendNote || '')}</p>` : '') + `<p class="key">Source: ${esc(l.source)}${l.credit ? ` (${esc(l.credit)})` : ''}</p></details>`).join('') : '') +
+        `<p class="key">Met so far: ${metL.length} of ${LS.length} lessons. A lesson is met at the thing it is about: walk up to a building and open it, or draw an event card.</p>`;
       html += `<p class="key">Hold Shift to creep, and an animal lets you nearer. F looses an arrow at a still animal in the middle of the view; E at one that is down gives thanks and carries it home. A hunt is ${esc(D.name('recipe', rid))}: a knife, ${hrs}h, and its own ground.</p>`;
     } else if (what.kind === 'road') {
       const tr = tw.trader, rt = D.raw.places.routes.find((r) => r.between.includes(t.seats[me].place));
@@ -964,6 +972,20 @@
   /* ---- the wild: watching, and the hunt by hand (docs/js/wildlife.js; the count and the fair take are data/wildlife.json, P-40) */
   const WLD = () => D.raw.wildlife;
   const BOOK = 'game1.world.fieldbook';
+  /* the commonplace book: lessons met here, kept apart from the animals (#172). Lessons.met queues each for the learning record when a pass is stored. */
+  const LBOOK = 'game1.world.commonplace';
+  let lastCardMet = null;
+  function lessonBook() { try { return JSON.parse(localStorage.getItem(LBOOK) || '{}'); } catch (e) { return {}; } }
+  function meetLessons(atKind, id) {
+    if (game.watch || !window.Lessons) return;
+    const list = Lessons.worldLessons(atKind, id); if (!list.length) return;
+    const got = Lessons.writeDown(lessonBook(), list, { at: placeName(view.at()), round: t.round });
+    if (got.fresh.length) {
+      try { localStorage.setItem(LBOOK, JSON.stringify(got.book)); } catch (e) { /* the book lasts as long as the tab */ }
+      toast(`Field book: a lesson, ${got.fresh.map((l) => l.name).join('; ')}. Read it in the field book (B).`); Looks.sound('open');
+    }
+    list.forEach((l) => Lessons.met(l));
+  }
   function fieldBook() { try { return JSON.parse(localStorage.getItem(BOOK) || '{}'); } catch (e) { return {}; } }
   function noteInBook(kind) {
     const b = fieldBook(); if (b[kind.id]) return false;
@@ -1130,6 +1152,8 @@
     }
     const seenNow = view.wild && !view.inside() && view.wild.watched(view.camera, 0.25);
     if (seenNow && noteInBook(seenNow)) { toast(`Field book: you watched a ${seenNow.name.toLowerCase()}. ${seenNow.note}`); Looks.sound('open'); }
+    const card = t.seats[me].town.event;
+    if (card && card.id !== lastCardMet) { lastCardMet = card.id; meetLessons('event', card.id); }
     botsTick();
     musicTick();
     /* your trader reaching a place is news for the journal the first time (only read: the table moved it) */

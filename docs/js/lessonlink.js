@@ -23,6 +23,10 @@
       401 means the pass was cancelled, so recording stops. Never a name, a place
       or anything typed.
 
+   4. The field book (#172). The 3D world meets a lesson at the building or the
+      event card it is attached to (WORLD_MEETS), writes it in its field book the
+      first time, at all three depths, and queues it through met() like a fold.
+
    The core (parsing, the queue, what is sent) touches no page and no network,
    so tools/check-lessons.mjs runs it in node. */
 (function (global) {
@@ -189,6 +193,25 @@
     return all.filter((l) => Object.entries(l.at || {}).some(([k, v]) => KIND_OF_AT[k] === kind && v === id));
   }
 
+  /* Where the 3D world meets a lesson (#172): opening a building you have
+     walked up to, and the event card your town draws. The world's field book
+     writes a lesson down the first time it is met; met() queues it for the
+     learning record every time, and the queue keeps one a day. A lesson on a
+     thing the world never shows (a tool, a recipe) is met in the explorer. */
+  const WORLD_MEETS = { building: 'building', event: 'card' };
+
+  /** The lessons the 3D world meets at one thing, named in data words (building, event). */
+  function worldLessons(atKind, id) {
+    return WORLD_MEETS[atKind] ? lessonsAt(WORLD_MEETS[atKind], id) : [];
+  }
+
+  /** Write lessons into a field book the first time: { book, fresh }. Touches nothing. */
+  function writeDown(book, lessons, where) {
+    const next = Object.assign({}, book || {}), fresh = [];
+    for (const l of lessons) if (!next[l.id]) { next[l.id] = where; fresh.push(l); }
+    return { book: next, fresh };
+  }
+
   /** The *What this teaches* fold for one lesson. */
   function fold(lesson) {
     const { el } = global.UI;
@@ -248,7 +271,7 @@
     }
   }
 
-  const Lessons = { parsePassHash, recordFor, enqueue, outcomeOf, localDate, body, lessonsAt, KIND_OF_AT, KEEP_DAYS, takePassFromAddress, met, send, stop, pass, queue, addFolds, fold, onChange: (f) => listeners.push(f) };
+  const Lessons = { parsePassHash, recordFor, enqueue, outcomeOf, localDate, body, lessonsAt, KIND_OF_AT, KEEP_DAYS, WORLD_MEETS, worldLessons, writeDown, takePassFromAddress, met, send, stop, pass, queue, addFolds, fold, onChange: (f) => listeners.push(f) };
   global.Lessons = Lessons;
 
   /* Run at load, before app.js reads the address: a pass link must never be

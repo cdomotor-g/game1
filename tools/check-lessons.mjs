@@ -136,5 +136,23 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('nothing about the learner is stored but the pass', [...mem.keys()].every((k) => k.startsWith('game1-learning-')));
 }
 
+{ // the 3D world's field book (#172)
+  const page = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8');
+  const metIn = (l) => Object.entries(l.at || {}).some(([k, v]) => L.worldLessons(k, v).includes(l));
+  const worldKinds = LESSONS.filter((l) => Object.keys(l.at || {}).some((k) => k in L.WORLD_MEETS));
+  check(`the world meets each of the ${worldKinds.length} lessons on a building or an event card`, worldKinds.every(metIn),
+    worldKinds.filter((l) => !metIn(l)).map((l) => l.id).join(', '));
+  const elsewhere = LESSONS.filter((l) => !metIn(l)).map((l) => l.id);
+  if (elsewhere.length) console.log(`     (met only in the explorer: ${elsewhere.join(', ')})`);
+  check('the world page loads the lesson link and meets lessons through it',
+    page.includes('src="../js/lessonlink.js"') && page.includes("meetLessons('building'") && page.includes("meetLessons('event'") && /Lessons\.met\(/.test(page));
+  const one = L.writeDown({}, [LESSONS[0], LESSONS[1]], { at: 'Ithaca', round: 3 });
+  const two = L.writeDown(one.book, [LESSONS[1], LESSONS[2]], { at: 'Pylos', round: 4 });
+  check('the field book writes a lesson down once, where it was first met',
+    one.fresh.length === 2 && two.fresh.length === 1 && two.fresh[0] === LESSONS[2] && two.book[LESSONS[1].id].at === 'Ithaca');
+  check('the field book keeps the lesson id and where, nothing about the learner',
+    Object.values(two.book).every((w) => Object.keys(w).every((k) => k === 'at' || k === 'round')));
+}
+
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
-console.log('\nLessons in play: the folds, the pass and the record queue hold.');
+console.log('\nLessons in play: the folds, the field book, the pass and the record queue hold.');

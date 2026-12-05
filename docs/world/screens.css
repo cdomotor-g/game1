@@ -84,3 +84,14 @@
 
 /* ---- settings: the pace of a solo day (9.4) */
 .menu .pace { border-top: 1px solid rgba(0,0,0,.18); margin-top: 8px; padding-top: 4px; }
+
+/* Lessons met, in the field book (#172), and the learning-record badge (docs/js/lessonlink.js) */
+.fb-lesson { margin: 6px 0 0; border-left: 3px solid currentColor; padding: 2px 0 2px 10px; }
+.fb-lesson > summary { cursor: pointer; }
+.fb-lesson p { margin: 6px 0 0; }
+#learning-badge {
+  position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 40; max-width: calc(100% - 24px);
+  display: flex; align-items: center; gap: 10px; padding: 5px 8px 5px 12px; border-radius: 999px;
+  background: rgba(20, 24, 30, .82); color: #f3ead7; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+#learning-badge button { appearance: none; border: 1px solid rgba(243,234,215,.5); background: none; color: inherit; border-radius: 999px; padding: 2px 10px; cursor: pointer; font: inherit; }
