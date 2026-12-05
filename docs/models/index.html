@@ -19,14 +19,18 @@
   li b { display: block; }
   li span { color: #5a524a; font-size: 13px; }
   button { font: inherit; padding: 8px 14px; border: 1.5px solid #1A1714; background: #D9CBAF; cursor: pointer; }
+  .back { font-weight: bold; }
+  button.big { font-size: 18px; padding: 12px 20px; font-weight: bold; }
   .dl { float: right; font-size: 13px; text-decoration: underline; }
 </style>
 </head>
 <body>
 <main>
+<p><a class="back" href="../index.html">← Back to the explorer</a></p>
 <h1>Building models to print</h1>
+<p><button class="big" id="zip" type="button">Download all as one zip</button> <span id="zipnote"></span></p>
+
 <p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a></p>
-<p><button id="zip" type="button">Download all as one zip</button> <span id="zipnote"></span></p>
 <input type="search" id="q" placeholder="Find a building…" aria-label="Find a building">
 <p id="count"></p>
 <ul id="list"></ul>
