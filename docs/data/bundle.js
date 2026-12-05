@@ -299,6 +299,13 @@ window.GAME_DATA = {
         "summary": "The 3D world's sound, apart from the weather: every voice it is made in (from oscillators, noise and filters in docs/js/worldsound.js - none is a recording), which animal, building, ground cover and move makes which, the mixer's channels, and how a sound is heard - by distance, by side, and inside a room that rings for as long as its size says. Nothing here is a rule."
       },
       {
+        "key": "music",
+        "file": "music.json",
+        "collection": "tracks",
+        "idField": "id",
+        "summary": "The 3D world's music: public-domain recordings (each with its licence, source and measured loudness), the moods they belong to in the order they win, and the named signals that put the game in each mood. The one part of the world's sound that is recorded rather than made in the page. Nothing here is a rule."
+      },
+      {
         "key": "temperaments",
         "file": "temperaments.json",
         "collection": "temperaments",
@@ -990,6 +997,11 @@ window.GAME_DATA = {
           "from": "sound",
           "path": "voices[].channel",
           "to": "sound.channels"
+        },
+        {
+          "from": "music",
+          "path": "moods[].tracks[]",
+          "to": "music"
         },
         {
           "from": "flora",
@@ -32107,7 +32119,7 @@ window.GAME_DATA = {
     ]
   },
   "sound": {
-    "$comment": "The 3D world's sound: what makes a noise, which voice it makes it in, and how loud each kind of sound is by default. Every voice is made in the page from oscillators, noise and filters by docs/js/worldsound.js - none is a recording - and the shared mixer is docs/js/soundkit.js. Nothing here is a rule: the table never hears any of it. The weather's own numbers stay in components.json world.weather.sound, beside the weather they belong to.",
+    "$comment": "The 3D world's sound: what makes a noise, which voice it makes it in, and how loud each kind of sound is by default. Every voice is made in the page from oscillators, noise and filters by docs/js/worldsound.js - none is a recording - and the shared mixer is docs/js/soundkit.js. The music is the one recorded thing, and it is data/music.json, played on this file's 'music' channel. Nothing here is a rule: the table never hears any of it. The weather's own numbers stay in components.json world.weather.sound, beside the weather they belong to.",
     "version": 1,
     "channels": [
       {
@@ -32145,6 +32157,12 @@ window.GAME_DATA = {
         "name": "Magic",
         "volume": 0.9,
         "summary": "Spells cast and potions drunk: each element in its own voice, louder, deeper and longer the bigger the magic is (docs/js/magic.js)."
+      },
+      {
+        "id": "music",
+        "name": "Music",
+        "volume": 0.5,
+        "summary": "Public-domain recordings that follow the mood: calm by day, quiet at night, the sea at a harbour, the road when you travel, and darker when danger comes (data/music.json, docs/js/music.js). Set it to nothing and no music is fetched."
       }
     ],
     "master": 1,
@@ -33505,6 +33523,407 @@ window.GAME_DATA = {
         "summary": "A cork drawn, three swallows from a small bottle, and a breath out."
       }
     ]
+  },
+  "music": {
+    "$comment": "The 3D world's music: which recordings there are, where each came from and why it is free to use, which MOOD each belongs to, and when the game is in each mood. docs/js/music.js plays it through the 'music' channel of the one mixer (docs/js/soundkit.js, data/sound.json channels). Every recording is in the public domain (a Public Domain Mark or CC0) - nothing here needs a credit, and every one is credited anyway. Nothing here is a rule: the table never hears any of it.",
+    "version": 1,
+    "dir": "docs/world/music",
+    "licences": {
+      "$note": "The only licences a recording may carry. Anything else - CC-BY, CC-BY-SA, 'royalty free' - is not public domain and is refused by validate-data. A public-domain piece is not enough on its own: the RECORDING must be free too, which is what these two say.",
+      "pdm": {
+        "name": "Public Domain Mark 1.0",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/"
+      },
+      "cc0": {
+        "name": "CC0 1.0 (public domain dedication)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    "tracks": [
+      {
+        "id": "grieg-morning",
+        "name": "Morning Mood (Peer Gynt Suite No. 1, I)",
+        "composer": "Edvard Grieg",
+        "year": 1875,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 229,
+        "lufs": -19.1,
+        "summary": "A flute and an oboe passing the sunrise back and forth."
+      },
+      {
+        "id": "grieg-aase",
+        "name": "The Death of Åse (Peer Gynt Suite No. 1, II)",
+        "composer": "Edvard Grieg",
+        "year": 1875,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 274,
+        "lufs": -25.3,
+        "summary": "Muted strings, slow and grieving."
+      },
+      {
+        "id": "grieg-anitra",
+        "name": "Anitra's Dance (Peer Gynt Suite No. 1, III)",
+        "composer": "Edvard Grieg",
+        "year": 1875,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 240,
+        "lufs": -31.8,
+        "summary": "A light, sly mazurka for strings and triangle: something is afoot."
+      },
+      {
+        "id": "grieg-mountain-king",
+        "name": "In the Hall of the Mountain King (Peer Gynt Suite No. 1, IV)",
+        "composer": "Edvard Grieg",
+        "year": 1875,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 154,
+        "lufs": -12.4,
+        "summary": "Creeping bassoons that build to a stampede."
+      },
+      {
+        "id": "bach-goldberg-aria",
+        "name": "Aria (Goldberg Variations, BWV 988)",
+        "composer": "Johann Sebastian Bach",
+        "year": 1741,
+        "performer": "Musopen's 2012 recordings (the archive's copy names no pianist)",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 292,
+        "lufs": -26.7,
+        "summary": "One piano, slow and quiet."
+      },
+      {
+        "id": "bach-goldberg-13",
+        "name": "Variation 13 (Goldberg Variations, BWV 988)",
+        "composer": "Johann Sebastian Bach",
+        "year": 1741,
+        "performer": "Musopen's 2012 recordings (the archive's copy names no pianist)",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 339,
+        "lufs": -30.5,
+        "summary": "One piano, a long singing line over a walking bass."
+      },
+      {
+        "id": "mendelssohn-italian-1",
+        "name": "Allegro vivace (Symphony No. 4 'Italian', I)",
+        "composer": "Felix Mendelssohn",
+        "year": 1833,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 463,
+        "lufs": -17.5,
+        "summary": "Bright, quick and sunlit: Mendelssohn's journey south."
+      },
+      {
+        "id": "mendelssohn-italian-2",
+        "name": "Andante con moto (Symphony No. 4 'Italian', II)",
+        "composer": "Felix Mendelssohn",
+        "year": 1833,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 348,
+        "lufs": -22.5,
+        "summary": "A walking tune, like a procession through a town."
+      },
+      {
+        "id": "mendelssohn-italian-4",
+        "name": "Saltarello (Symphony No. 4 'Italian', IV)",
+        "composer": "Felix Mendelssohn",
+        "year": 1833,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 368,
+        "lufs": -17.2,
+        "summary": "A whirling Roman street dance."
+      },
+      {
+        "id": "brahms-2-3",
+        "name": "Allegretto grazioso (Symphony No. 2, III)",
+        "composer": "Johannes Brahms",
+        "year": 1877,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 303,
+        "lufs": -22.2,
+        "summary": "An oboe's country tune over plucked cellos."
+      },
+      {
+        "id": "mozart-40-1",
+        "name": "Molto allegro (Symphony No. 40 in G minor, I)",
+        "composer": "Wolfgang Amadeus Mozart",
+        "year": 1788,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 359,
+        "lufs": -16.8,
+        "summary": "Restless strings in a minor key: something needs you."
+      },
+      {
+        "id": "borodin-steppes",
+        "name": "In the Steppes of Central Asia",
+        "composer": "Alexander Borodin",
+        "year": 1880,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 458,
+        "lufs": -20.9,
+        "summary": "A caravan coming over the horizon and going on past: the road."
+      },
+      {
+        "id": "mendelssohn-hebrides",
+        "name": "The Hebrides (Fingal's Cave)",
+        "composer": "Felix Mendelssohn",
+        "year": 1830,
+        "performer": "Musopen's 2012 orchestral recordings",
+        "licence": "pdm",
+        "source": "https://archive.org/details/musopen-dvd-in-lossless-flac-format",
+        "seconds": 683,
+        "lufs": -20.3,
+        "summary": "Swell and spray: the sea."
+      }
+    ],
+    "moods": [
+      {
+        "id": "danger",
+        "name": "Danger",
+        "when": [
+          "dangerScene",
+          "lairNear",
+          "riot"
+        ],
+        "cuts": true,
+        "tracks": [
+          "grieg-mountain-king",
+          "mozart-40-1"
+        ],
+        "tone": {
+          "gain": 1,
+          "lowpassHz": 16000
+        },
+        "restS": [
+          4,
+          8
+        ],
+        "summary": "A wildfire, a quake, a storm, a flood, a gale or a blood moon on the town today, a lair heard on the road, or a riot."
+      },
+      {
+        "id": "sorrow",
+        "name": "Sorrow",
+        "when": [
+          "hallDown",
+          "hungry"
+        ],
+        "cuts": true,
+        "tracks": [
+          "grieg-aase"
+        ],
+        "tone": {
+          "gain": 0.8,
+          "lowpassHz": 6000
+        },
+        "restS": [
+          20,
+          40
+        ],
+        "summary": "The town hall is down, or the larder holds less than the town eats tonight."
+      },
+      {
+        "id": "tension",
+        "name": "Something needs you",
+        "when": [
+          "cardAsks",
+          "unrestHigh",
+          "sandLow",
+          "lastRound"
+        ],
+        "cuts": true,
+        "tracks": [
+          "mozart-40-1",
+          "grieg-anitra"
+        ],
+        "tone": {
+          "gain": 0.85,
+          "lowpassHz": 12000
+        },
+        "restS": [
+          10,
+          20
+        ],
+        "summary": "A card is waiting for your answer, unrest is one short of a riot, the hourglass is nearly out, or it is the last round."
+      },
+      {
+        "id": "dawn",
+        "name": "Dawn",
+        "when": [
+          "dawn"
+        ],
+        "cuts": false,
+        "tracks": [
+          "grieg-morning"
+        ],
+        "tone": {
+          "gain": 0.9,
+          "lowpassHz": 14000
+        },
+        "restS": [
+          10,
+          20
+        ],
+        "summary": "The first minute of a new day."
+      },
+      {
+        "id": "road",
+        "name": "The road",
+        "when": [
+          "away",
+          "onTheRoad"
+        ],
+        "cuts": false,
+        "tracks": [
+          "borodin-steppes"
+        ],
+        "tone": {
+          "gain": 0.85,
+          "lowpassHz": 12000
+        },
+        "restS": [
+          30,
+          60
+        ],
+        "summary": "You have gone away for days, or you are walking the road out of town."
+      },
+      {
+        "id": "sea",
+        "name": "The sea",
+        "when": [
+          "harbour"
+        ],
+        "cuts": false,
+        "tracks": [
+          "mendelssohn-hebrides"
+        ],
+        "tone": {
+          "gain": 0.8,
+          "lowpassHz": 12000
+        },
+        "restS": [
+          30,
+          60
+        ],
+        "summary": "You are at a harbour."
+      },
+      {
+        "id": "night",
+        "name": "Night",
+        "when": [
+          "night"
+        ],
+        "cuts": false,
+        "tracks": [
+          "bach-goldberg-aria",
+          "bach-goldberg-13",
+          "grieg-anitra"
+        ],
+        "tone": {
+          "gain": 0.65,
+          "lowpassHz": 5000
+        },
+        "restS": [
+          40,
+          90
+        ],
+        "summary": "Dusk and night."
+      },
+      {
+        "id": "market",
+        "name": "Market day",
+        "when": [
+          "market"
+        ],
+        "cuts": false,
+        "tracks": [
+          "mendelssohn-italian-4",
+          "mendelssohn-italian-1"
+        ],
+        "tone": {
+          "gain": 0.8,
+          "lowpassHz": 14000
+        },
+        "restS": [
+          20,
+          40
+        ],
+        "summary": "You are at the stall, or close by it while it is trading."
+      },
+      {
+        "id": "day",
+        "name": "Day",
+        "when": [
+          "always"
+        ],
+        "cuts": false,
+        "tracks": [
+          "mendelssohn-italian-2",
+          "brahms-2-3",
+          "mendelssohn-italian-1"
+        ],
+        "tone": {
+          "gain": 0.75,
+          "lowpassHz": 14000
+        },
+        "restS": [
+          45,
+          120
+        ],
+        "summary": "Anything else: an ordinary day's work."
+      }
+    ],
+    "shaping": {
+      "$note": "How the music moves. The game is in the FIRST mood (in the order above) one of whose 'when' signals holds. A mood that cuts fades in over fadeS once it has held for cutAfterS; any other waits for the track playing to end, or for waitAtMostS, so a calm change of scene never chops a tune in half. Between two tracks of one mood there is a rest of silence, restS seconds - silence is half of what makes music in a game bearable after an hour. Every recording is first brought to targetLufs (its own measured loudness, lufs, from ffmpeg's ebur128 - so a lone piano and a full orchestra arrive at the same level; never boosted more than maxBoostDb). The tone is then the mood's own loudness and brightness (a low-pass filter, so night and grief are darker), glided over glideS, then darkened and quietened by what is round you.",
+      "targetLufs": -20,
+      "maxBoostDb": 10,
+      "fadeS": 4,
+      "cutAfterS": 1.5,
+      "settleS": 6,
+      "waitAtMostS": 90,
+      "glideS": 2.5,
+      "rain": {
+        "atLeast": 0.4,
+        "gain": 0.8,
+        "lowpassHz": 7000
+      },
+      "inside": {
+        "gain": 0.85,
+        "lowpassHz": 9000
+      },
+      "dawnS": 60,
+      "roadFromM": 30,
+      "marketWithinM": 25,
+      "lairWithinM": 60,
+      "dangerScenes": [
+        "wildfire",
+        "quake",
+        "storm",
+        "flood",
+        "gale",
+        "bloodmoon"
+      ]
+    }
   },
   "temperaments": {
     "$comment": "Computer players with character (Good to great 5.6). A computer player is a PLAYER, not a rule: there is one strategy, docs/js/bots.js, and it reads these numbers. A temperament is a set of weights on that one strategy and nothing else - it never lets a computer player do a thing a person could not, and it never reads a die ahead. A character names its temperament (characters.json characters[].temperament), the way a commodity names its pricing model. A difficulty is how much of each day a computer player spends, and whether it sends a trader at all: a gentle one plays the same game less hard, never a different one. The lines are what a computer player says now and then; words for the screen, never a rule, and never a number. tools/simulate.mjs plays every temperament at every difficulty and fails if one of them is broken.",

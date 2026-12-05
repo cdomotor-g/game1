@@ -60,7 +60,7 @@ Every stream pulls before it pushes (`git pull --rebase origin main`), puts a ne
 | Stream | Ideas, in order | Start | Waits on |
 |---|---|---|---|
 | **Front Door** | [7.4](#74-tidy-the-words-on-screen), [2.7](#27-the-night-summary-as-a-morning-paper), [1.3](#13-say-why-the-score-moved), [7.1](#71-show-the-drawn-art-on-screen), [1.1](#11-a-front-door-a-title-screen-and-one-play-button), [9.4](#94-speed-controls-in-solo), [2.3](#23-rebuild-the-job-sheet), [1.2](#12-always-one-goal-on-screen), [1.4](#14-a-short-taster-game) | Now | Nothing. |
-| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Under way: 2.5, 2.6, 2.1, 2.2, 2.4 and 6.4 and 7.3 are done (docs/js/townlife.js, groundwork.js, traffic.js, scenelife.js); the town sounds half of 7.2 is done and only music is left | Your say on where music comes from (7.2 only). |
+| **Living Town** | [2.5](#25-dice-you-can-see-rolling), [2.6](#26-every-action-leaves-a-mark), [2.1](#21-workers-shown-as-people), [2.2](#22-do-a-job-where-it-happens), [2.4](#24-a-birds-eye-view), [6.4](#64-see-trade-moving), [7.3](#73-life-in-the-scene), [7.2](#72-music-and-town-sounds) | Done: 2.5, 2.6, 2.1, 2.2, 2.4, 6.4, 7.3 and 7.2 (docs/js/townlife.js, groundwork.js, traffic.js, scenelife.js, music.js) | Nothing. |
 | **Together** | [5.1](#51-put-the-server-online), [5.2](#52-slow-games-with-nudges), [5.3](#53-a-lobby), [11.3](#113-error-reports), [9.2](#92-accounts-and-saves-kept-online), [11.2](#112-anonymous-counts), [5.5](#55-talk-safely) | Now (5.1 is roadmap step 7) | Your Cloudflare sign-in to put the server online (5.1); your say on how people sign in (9.2). |
 | **Come Back** | [4.2](#42-share-a-game-as-a-link), [4.3](#43-a-proper-ending-and-a-chronicle), [4.1](#41-a-daily-game-with-a-leaderboard), [11.4](#114-feed-online-games-into-the-review), [4.6](#46-seasons-and-special-weeks) | Now (the parts that live in the browser); the shared leaderboard after 5.1 | 5.1 for anything kept on the server. |
 | **Trader's Eye** | [6.1](#61-a-price-board-you-can-read), [6.2](#62-where-is-it-dearer-a-price-map), [6.3](#63-a-route-planner), [5.4](#54-trade-between-players), [5.6](#56-computer-players-with-character) | Now | Nothing for the views; 5.4 is engine work and is played in text first. |
@@ -704,7 +704,7 @@ The drawn art and some music on screen, and a scene that moves. Woods, weeds and
 | # | Idea | Impact | Size | Stream | Status | Issue |
 |---|---|---|---|---|---|---|
 | [7.1](#71-show-the-drawn-art-on-screen) | Show the drawn art on screen | ★★★★☆ | S | Front Door | done | [#78](https://github.com/cdomotor-g/game1/issues/78) |
-| [7.2](#72-music-and-town-sounds) | Music and town sounds 🙋 | ★★★★☆ | M | Living Town | open (sounds done; music waits) | [#79](https://github.com/cdomotor-g/game1/issues/79) |
+| [7.2](#72-music-and-town-sounds) | Music and town sounds 🙋 | ★★★★☆ | M | Living Town | done | [#79](https://github.com/cdomotor-g/game1/issues/79) |
 | [7.3](#73-life-in-the-scene) | Life in the scene | ★★★☆☆ | M | Living Town | done | [#80](https://github.com/cdomotor-g/game1/issues/80) |
 | [7.4](#74-tidy-the-words-on-screen) | Tidy the words on screen | ★★★☆☆ | S | Front Door | done | [#81](https://github.com/cdomotor-g/game1/issues/81) |
 
@@ -738,9 +738,9 @@ Impact ★★★★☆ · size M (a solid session, 1–3% of a week) · stream *
 - Sounds are made in the page where they can be, the way the weather sound is.
 - One volume for music and one for sounds, kept in the browser.
 
-**Done so far (sounds):** the work sounds, the stall's crowd, the animals and the volumes already existed (data/sound.json); this run made them honest - a building is heard only while a worker is working a job there, and the market's crowd only while somebody is trading at the stall (docs/js/scenelife.js, `heardFor`). Each channel has its own volume slider, kept in the browser. **Left:** music, which waits on your say (Q1).
+**Done so far (sounds):** the work sounds, the stall's crowd, the animals and the volumes already existed (data/sound.json); this run made them honest - a building is heard only while a worker is working a job there, and the market's crowd only while somebody is trading at the stall (docs/js/scenelife.js, `heardFor`). Each channel has its own volume slider, kept in the browser. **Done (music):** you chose public-domain recordings. Thirteen of Musopen's 2012 recordings (Grieg, Mendelssohn, Bach, Brahms, Mozart, Borodin), each with a Public Domain Mark, play on a Music slider of their own ([data/music.json](data/music.json), [docs/js/music.js](docs/js/music.js), [docs/world/music/](docs/world/music/README.md)). The music follows the game through nine moods: dawn, day, market day, the sea, the road, night, and, cutting in within seconds, something needs you (a card waiting, unrest near a riot, the sand nearly out, the last round), sorrow (the hall down, an empty larder) and danger (a storm, wildfire, quake, flood, gale or blood moon on the town, a lair close by, a riot). A calm change waits for the tune to end, tunes are separated by silence, every tune is brought to one loudness, and night, grief, rain and walls make it softer and darker. Settings names what is playing and its licence; the sound board plays every tune. Checked by [tools/check-music.mjs](tools/check-music.mjs) in CI and heard in a browser by [tools/music-proof.mjs](tools/music-proof.mjs).
 
-**Starts after:** Your say on the music.
+**Starts after:** Nothing.
 
 ### 7.3 Life in the scene
 

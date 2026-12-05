@@ -24,12 +24,17 @@
   button.v span { display: block; font-size: .85em; opacity: .8; }
   select, input[type=range] { font: inherit; }
   .note { color: var(--faint); font-size: .9em; margin-top: 24px; }
+  .tune { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; }
+  .tune b { display: block; }
+  .tune span { display: block; font-size: .85em; color: var(--faint); }
+  .tune audio { width: 100%; margin-top: 6px; }
+  .tune a { color: inherit; }
 </style>
 </head>
 <body>
 <main>
   <h1>The world's sounds</h1>
-  <p class="lede">Every sound the 3D world makes, one button each. None of them is a recording: each is made in this page from tones and filtered noise, a little different every time you press it. Which animal says what, and what each building sounds like, is <code>data/sound.json</code>. A spell here is played at a middling size; <a href="magic.html">the magic page</a> casts each spell and potion as big as it really is.</p>
+  <p class="lede">Every sound the 3D world makes, one button each. None of them is a recording: each is made in this page from tones and filtered noise, a little different every time you press it. The music, at the bottom, is the one exception: public-domain recordings. Which animal says what, and what each building sounds like, is <code>data/sound.json</code>. A spell here is played at a middling size; <a href="magic.html">the magic page</a> casts each spell and potion as big as it really is.</p>
   <div class="bar">
     <label title="Where the sound is, as you hear it in the world">Hear it
       <select id="where">
@@ -43,6 +48,7 @@
     <label title="The volume of everything on this page">Volume <input id="vol" type="range" min="0" max="100" value="80"></label>
   </div>
   <div id="board"></div>
+  <div id="music"></div>
   <p class="note">The weather's own sounds (rain, wind, thunder, fire, floodwater and an earthquake) are made by the sky as it changes; turn them on in the world's Settings and pick a weather there to hear them.</p>
 </main>
 <script src="../data/bundle.js"></script>
@@ -68,6 +74,15 @@
     for (const m of (S.magic ? S.magic.elements : [])) if (m.voice === id) for (const sp of A.spells) if (sp.element === m.element) out.push(sp.name);
     if (S.magic && id === S.magic.drink) out.push('every potion');
     return [...new Set(out)];
+  }
+  /* the music (data/music.json): the one part of the world's sound that is recorded, each tune in the mood it plays in */
+  const MU = window.GAME_DATA.music;
+  if (MU) {
+    const byId = new Map(MU.tracks.map((x) => [x.id, x]));
+    $('music').innerHTML = `<h2>Music</h2><p>Recordings in the public domain, free for anybody to use. The world plays one mood at a time: the first of these, in this order, that holds. A mood marked <i>cuts in</i> comes in within seconds; any other waits for the tune playing to end.</p>` +
+      MU.moods.map((m) => `<h3 title="${esc(m.summary)}">${esc(m.name)}${m.cuts ? ' <small>(cuts in)</small>' : ''}</h3><p class="lede">${esc(m.summary)}</p><div class="grid">` +
+        m.tracks.map((id) => byId.get(id)).map((tr) => `<div class="tune"><b>${esc(tr.name)}</b><span>${esc(tr.composer)}, ${tr.year}. ${esc(tr.summary)}</span><span>${esc(tr.performer)}. <a href="${esc(MU.licences[tr.licence].url)}" target="_blank" rel="noopener">${esc(MU.licences[tr.licence].name)}</a> · <a href="${esc(tr.source)}" target="_blank" rel="noopener">source</a></span><audio controls preload="none" src="music/${tr.id}.webm"></audio></div>`).join('') +
+        `</div>`).join('');
   }
   const ws = WorldSound.create();
   $('board').innerHTML = S.channels.filter((c) => S.voices.some((v) => v.channel === c.id)).map((c) =>

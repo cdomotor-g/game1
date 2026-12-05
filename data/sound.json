@@ -1,5 +1,5 @@
 {
-  "$comment": "The 3D world's sound: what makes a noise, which voice it makes it in, and how loud each kind of sound is by default. Every voice is made in the page from oscillators, noise and filters by docs/js/worldsound.js - none is a recording - and the shared mixer is docs/js/soundkit.js. Nothing here is a rule: the table never hears any of it. The weather's own numbers stay in components.json world.weather.sound, beside the weather they belong to.",
+  "$comment": "The 3D world's sound: what makes a noise, which voice it makes it in, and how loud each kind of sound is by default. Every voice is made in the page from oscillators, noise and filters by docs/js/worldsound.js - none is a recording - and the shared mixer is docs/js/soundkit.js. The music is the one recorded thing, and it is data/music.json, played on this file's 'music' channel. Nothing here is a rule: the table never hears any of it. The weather's own numbers stay in components.json world.weather.sound, beside the weather they belong to.",
   "version": 1,
 
   "channels": [
@@ -8,7 +8,8 @@
     { "id": "places", "name": "Places", "volume": 0.7, "summary": "The place itself: sea, gulls and rigging at a harbour, the market's crowd, birds by day, crickets at night, bells, and the work going on in every building." },
     { "id": "you", "name": "You", "volume": 0.8, "summary": "What you do: footsteps on whatever is underfoot, coins changing hands, doors, the bow, and the work you set going." },
     { "id": "buttons", "name": "Buttons", "volume": 1, "summary": "The clicks the page's own buttons make (docs/js/worldlooks.js)." },
-    { "id": "magic", "name": "Magic", "volume": 0.9, "summary": "Spells cast and potions drunk: each element in its own voice, louder, deeper and longer the bigger the magic is (docs/js/magic.js)." }
+    { "id": "magic", "name": "Magic", "volume": 0.9, "summary": "Spells cast and potions drunk: each element in its own voice, louder, deeper and longer the bigger the magic is (docs/js/magic.js)." },
+    { "id": "music", "name": "Music", "volume": 0.5, "summary": "Public-domain recordings that follow the mood: calm by day, quiet at night, the sea at a harbour, the road when you travel, and darker when danger comes (data/music.json, docs/js/music.js). Set it to nothing and no music is fetched." }
   ],
   "master": 1,
 

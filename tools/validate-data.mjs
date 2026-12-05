@@ -8,7 +8,7 @@
  *
  * Usage: node tools/validate-data.mjs [--quiet]
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -1865,6 +1865,38 @@ console.log(`\n${counts}`);
     for (const c of com?.commodities ?? []) if (c.element && !ar.elements.some((e) => e.id === c.element)) errors.push(`commodities: "${c.id}" is of element "${c.element}", which is not an element in arcana.json`);
     for (const [k, v] of Object.entries(MG.scale)) if (Array.isArray(v) && !(v.length === 2 && v[1] >= v[0] && v[0] >= 0)) errors.push(`components: world.magic.scale.${k} must be [small, big] with small no bigger than big - magic grows with its size`);
     for (const [lv, v] of Object.entries(MG.scale.motes.byDetail)) if (!(v.length === 2 && v[1] >= v[0])) errors.push(`components: world.magic.scale.motes.byDetail.${lv} must be [small, big]`);
+  }
+}
+
+/* ---- music: every recording is public domain, is on disk, is used, and every mood asks only questions docs/js/music.js can answer */
+{
+  const mu = readJson('music.json'), snd = readJson('sound.json');
+  if (mu) {
+    if (snd && !snd.channels.some((c) => c.id === 'music')) errors.push('music: sound.json has no "music" channel for the music to play through');
+    const signals = new Set();
+    try {
+      const sandbox = {}; sandbox.globalThis = sandbox;
+      runInNewContext(readFileSync(join(ROOT, 'docs/js/music.js'), 'utf8'), sandbox);
+      for (const id of Object.keys(sandbox.Music.SIGNALS)) signals.add(id);
+    } catch (e) { errors.push(`music: docs/js/music.js would not load to list its signals (${e.message})`); }
+    const tracks = new Set(mu.tracks.map((x) => x.id)), used = new Set();
+    for (const tr of mu.tracks) {
+      if (!mu.licences[tr.licence]) errors.push(`music: track "${tr.id}" carries licence "${tr.licence}", which is not one of the public-domain licences in music.json licences - a recording that is not public domain does not go in`);
+      if (!existsSync(join(ROOT, mu.dir, `${tr.id}.webm`))) errors.push(`music: track "${tr.id}" has no file ${mu.dir}/${tr.id}.webm`);
+      if (!/^https:\/\//.test(tr.source || '')) errors.push(`music: track "${tr.id}" must say where it came from (source, an https link)`);
+      if (!Number.isFinite(tr.lufs)) errors.push(`music: track "${tr.id}" has no measured loudness (lufs) - measure it with ffmpeg's ebur128`);
+    }
+    for (const l of Object.keys(mu.licences).filter((k) => !k.startsWith('$'))) if (!/creativecommons\.org\/publicdomain\//.test(mu.licences[l].url)) errors.push(`music: licence "${l}" is not a Creative Commons public-domain tool`);
+    for (const m of mu.moods) {
+      for (const id of m.tracks) { used.add(id); if (!tracks.has(id)) errors.push(`music: mood "${m.id}" names track "${id}", which is not a track`); }
+      if (!m.tracks.length) errors.push(`music: mood "${m.id}" has no tracks`);
+      if (signals.size) for (const w of m.when) if (!signals.has(w)) errors.push(`music: mood "${m.id}" asks "${w}", which docs/js/music.js SIGNALS cannot answer`);
+      if (!(Array.isArray(m.restS) && m.restS.length === 2 && m.restS[0] >= 0 && m.restS[1] >= m.restS[0])) errors.push(`music: mood "${m.id}" restS must be [shortest, longest] seconds`);
+    }
+    if (!mu.moods.length || !mu.moods[mu.moods.length - 1].when.includes('always')) errors.push('music: the last mood must hold "always", so the game is always in one');
+    for (const id of tracks) if (!used.has(id)) errors.push(`music: track "${id}" belongs to no mood, so it would never play`);
+    const files = existsSync(join(ROOT, mu.dir)) ? readdirSync(join(ROOT, mu.dir)).filter((f) => f.endsWith('.webm')) : [];
+    for (const f of files) if (!tracks.has(f.replace(/\.webm$/, ''))) errors.push(`music: ${mu.dir}/${f} is not a track in music.json - every recording on the site must say where it came from and why it is free`);
   }
 }
 

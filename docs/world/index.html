@@ -89,6 +89,7 @@
 <script src="../js/soundkit.js"></script>
 <script src="../js/weathersound.js"></script>
 <script src="../js/worldsound.js"></script>
+<script src="../js/music.js"></script>
 <script src="../js/flora.js"></script>
 <script src="ground/index.js"></script>
 <script src="../js/atlas.js"></script>
@@ -140,6 +141,22 @@
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
+  /* ---- the music (docs/js/music.js, data/music.json): public-domain recordings on the mixer's Music channel, the mood read off the table and the scene */
+  const music = window.Music && D.raw.music ? Music.create() : null;
+  let musicAt = performance.now();
+  function musicTick() {
+    if (!music || !view || !t) return;
+    const now = performance.now(), dt = Math.min(1, (now - musicAt) / 1000); musicAt = now;
+    const s = t.seats[me], wx = view.weather ? view.weather() : null;
+    music.update(dt, { me, D, E, t, s, tw: s.town, game, dayOver, glass: glassLeft(), mem: {}, heard: view.heard ? view.heard() : null, scene: wx ? wx.scene : null, dayAge: dayOver ? null : (Date.now() - dayStart) / 1000 });
+  }
+  /** What is playing, for the Settings sheet: the tune, its composer and why it is free to use. */
+  function nowPlaying() {
+    const st = music && music.state(), tr = st && st.track && D.raw.music.tracks.find((x) => x.id === st.track);
+    if (!tr) return '';
+    const lic = D.raw.music.licences[tr.licence], mood = D.raw.music.moods.find((m) => m.id === st.mood);
+    return `<p class="playing" title="${esc(mood ? `${mood.name}: ${mood.summary}` : '')}">${st.playing ? 'Playing' : 'Last played'}: ${esc(tr.name)}, ${esc(tr.composer)} (${tr.year}). ${esc(tr.performer)}; <a href="${esc(lic.url)}" target="_blank" rel="noopener">${esc(lic.name)}</a>, <a href="${esc(tr.source)}" target="_blank" rel="noopener">source</a>.</p>`;
+  }
   /* ---- the journal (docs/js/journal.js, notes read off the Earth boards by docs/js/learn.js): it reads the page and never moves the game */
   const shown = (id) => getComputedStyle($(id)).display !== 'none';
   const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
@@ -533,6 +550,7 @@
       /* the mixer: one slider a channel (data/sound.json channels, docs/js/soundkit.js), kept in this browser */
       (window.SoundKit && D.raw.sound ? `<details class="mix"><summary>Volume</summary>` +
         [{ id: 'master', name: 'All sound', summary: 'Everything at once' }, ...D.raw.sound.channels].map((c) => `<label title="${esc(c.summary)}">${esc(c.name)} <input type="range" min="0" max="100" step="5" data-mix="${c.id}" value="${Math.round((SoundKit.volumes()[c.id] ?? 1) * 100)}" aria-label="${esc(c.name)} volume"></label>`).join('') +
+        nowPlaying() +
         `<p><button id="m-mixreset" title="Every slider back to where it starts">Reset</button> <a href="sounds.html" target="_blank" rel="noopener" title="Every sound the world makes, one button each">Hear every sound</a></p></details>` : '') +
       (view && view.detail ? `<label>Detail <select id="b-detail" data-tip="detail" title="How much detail the screen draws: brick, stone and wood grain, and how sharp. Auto starts at Normal and steps down by itself if this machine is slow">${['auto', ...view.detail().levels].map((v) => `<option value="${v}" ${v === view.detail().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.detail().level})` : v}</option>`).join('')}</select></label>` : '') +
       (view && view.diceMode ? `<label>Dice <select id="b-dice" data-tip="dice" title="The labour dice each morning and the market dice each night, tumbling in a tray and landing on what the table rolled. Fast hurries them; off hides them. With less motion set on this machine they land without tumbling">${[['on', 'roll'], ['fast', 'roll fast'], ['off', 'off']].map(([v, l]) => `<option value="${v}" ${v === view.diceMode() ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : '') +
@@ -922,7 +940,7 @@
     }, pace().nightMs);
   }
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -1096,6 +1114,7 @@
     const seenNow = view.wild && !view.inside() && view.wild.watched(view.camera, 0.25);
     if (seenNow && noteInBook(seenNow)) { toast(`Field book: you watched a ${seenNow.name.toLowerCase()}. ${seenNow.note}`); Looks.sound('open'); }
     botsTick();
+    musicTick();
     /* your trader reaching a place is news for the journal the first time (only read: the table moved it) */
     const trader = t.seats[me].town.trader;
     if (trader && trader.at) journal.reach(trader.at, 'trader');

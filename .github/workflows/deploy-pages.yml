@@ -146,6 +146,11 @@ jobs:
       - name: Check the 3D world's goals
         run: node tools/check-goals.mjs
 
+      # The 3D world's music (GOOD-TO-GREAT 7.2): every recording public domain and
+      # on disk, each mood picked when the game is in it, and the player following it.
+      - name: Check the 3D world's music
+        run: node tools/check-music.mjs
+
       # Lessons in play (#171, #174, #175): every lesson opens as a fold on its own
       # thing, every record fits the learning-record inbox and carries nothing but the
       # lesson, and the pass and the queue behave.

@@ -886,6 +886,20 @@ before shipping: `node tools/sound-proof.mjs [voice...]` writes every voice and
 four scenes as WAV files to `docs/world/proofs/sound/`, git-ignored;
 `docs/world/sounds.html` plays each voice on its own.
 
+**The music is the one exception, and it is recorded.** A symphony cannot be
+made from oscillators, so `data/music.json` lists real recordings in
+`docs/world/music/` (Opus in WebM, about 2 MB each), and `docs/js/music.js`
+plays them on the mixer's Music channel. **Every recording must be in the public
+domain as a recording, not just as a tune**: a Public Domain Mark or CC0, with
+its source link, in `music.json licences`. A CC-BY or "royalty-free" file does
+not go in, and `validate-data` fails a file on the site that `music.json` does
+not account for. Which mood plays is the first in `moods` whose named signal
+holds (`Music.SIGNALS`, most of them the tutorial's own call-out tests); a new
+situation is a signal there and a word in a mood's `when`, never a branch in the
+page. Each track's loudness (`lufs`, measured with ffmpeg's `ebur128`) brings
+every tune to one level. `node tools/check-music.mjs` checks the moods and the
+player; `node tools/music-proof.mjs` plays it in a browser.
+
 ## An animal or a person is rounded, lit and drawn - never downloaded
 
 Every wild animal (`docs/js/wildlife.js`, `animalModel`) and every person (`docs/js/townlife.js`, `personModel`) is built from the one kit in `docs/js/bodyform.js`: rounded parts, a surface from `components.json bodySurfaces` drawn by `docs/js/surfaces.js` (fur, feathers, leather, skin, cloth - no pen line, because a body is shaded by the sun), and a shadow. A surface is drawn once in grey and a part's colour tints it, so adding a kind of animal costs no texture. Change a body plan's fractions, never type a size for one animal, and never add an image or a model file for a body.
