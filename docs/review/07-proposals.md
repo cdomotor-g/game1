@@ -950,7 +950,10 @@ Three ways to go on, for the designer to choose:
 
 **The data.** None: `unique` is already on the cards. `docs/js/hero.js outcome` and `voyage.js` leave them out of the draw.
 
-### P-95 · The Odyssey sails in the legs its cards print (R-176, R-177, R-178) — amends Law 15.2.3.1; changes the Odyssey's cards · proposed
+### P-95 · The Odyssey sails in the legs its cards print (R-176, R-177, R-178) — amends Law 15.2.3.1; changes the Odyssey's cards · adopted
+
+**Adopted.** This proposal is now the rule, in *Playing one* (Law 15.2.3.1): on a campaign board the card before says how many legs the next takes, and no leg rolls for discovery unless a card says so. Every Odyssey card that sails on now prints its legs in its words and its `does` (`campaigns.json`): one leg a crossing, two from Ismarus to Cape Malea as the proposal printed it; Circe's card turns the Land of the Dead at once, because that card makes its own crossing. `docs/js/campaign.js sail` plays them, and `tools/check-odyssey.mjs` checks every crossing is counted and none rolls. The owner chose it, with the legs the proposal prints. R-176 and R-178 are marked Corrected. R-177 is not: the cards' own costs still come to about twice 24 rounds, and that is P-104. The proposal is kept below as it was made.
+
 
 **The rule.** On a campaign board, the party moves from card to card in the legs the card prints, not at its pace across the hexes: "Sail for Cape Malea: 2 legs." A campaign leg rolls no discovery unless its card says it does. The board shows where the story is; it does not measure the journey. Law 15.2.3.1 gains one sentence: "On a campaign board, the card before says how many legs the next takes, and no leg rolls for discovery unless a card says so."
 
@@ -1012,7 +1015,10 @@ Three ways to go on, for the designer to choose:
 
 **The data.** Each foe with no health gets `exchanges` or `mustWin` on its card's `does` step (the Cicones, the suitors' hall, Irus).
 
-### P-101 · A chapter replayed twice is passed (R-183, R-186) — amends Law 15.2.3.4 · proposed
+### P-101 · A chapter replayed twice is passed (R-183, R-186) — amends Law 15.2.3.4 · adopted
+
+**Adopted.** This proposal is now the rule, in *Playing one* (Law 15.2.3.4), in the words below. `docs/js/campaign.js falls` replays a chapter once and passes it the second time, with Odysseus at 1 health and the foe gone from the board; Charybdis's own replay keeps the ship and crew as they stood. The owner chose it. R-183 and R-186 are marked Corrected. The proposal is kept below as it was made.
+
 
 **The rule.** "A chapter that goes wrong is replayed from its first line, keeping the figures the party has lost; the hero stands again at half health, and the foes stand again whole. A chapter that goes wrong a second time is passed at the price it has cost: the hero stands at 1 health and the story goes on." Where a card's own replay (Charybdis) would leave nothing to replay with, it is replayed with the ship and crew as they stood when it began.
 
@@ -1042,4 +1048,18 @@ Three ways to go on, for the designer to choose:
 
 **Why.** Each one is a question a table has to stop and settle, and each answer here is the poem's.
 
-**The data.** The cards' `play` and `does` in `campaigns.json`; Thrinacia's `labelAt` in `data/maps/wine-dark-sea.json`.
+**The data.** The cards' `play` and `does` in `campaigns.json`; Thrinacia's region in `commission.earth.regions` of `data/maps/earth-wine-dark-sea.json`, where the board is now drawn on the real sea.
+
+
+### P-104 · The Odyssey's length (R-177) — changes the Odyssey's length, or its cards; no change to any rule · proposed
+
+**The rule.** None changes. One of these, or both:
+
+- **A. The Odyssey is played over 60 rounds.** The campaign's own `length` already says how many rounds it is meant to take; make it 60, and Law 15.2.4.1's "within the game's rounds" reads the campaign's. The twin brings it home in rounds 39 to 55 across 200 games, so 60 leaves room for a bad night at Charybdis without making the end a formality.
+- **B. The cards cost fewer rounds.** Every card's fixed price is shortened as far as the poem allows: no round lost at the Lotus Shore beyond the roll, Aeolus sends the fleet on at once, Circe hosts one round not two, the cattle are killed after one round of storm, the raft sails 2 legs not 5 and Odysseus swims 1 round not 3, and Odysseus walks from the Phaeacians' ship to the steading and from the steading to the hall in the same round. Measured, this brings the story to about 33 rounds: still not 24.
+
+**Why.** R-177. P-95 took the hexes out of the voyage and halved its length, from about 90 rounds to about 45, but the cards' own costs - rests, waits, rolls, the raft and the swims - are about 41 rounds before a leg is sailed. Only a longer game (A) brings it inside the printed rounds without rewriting chapters; B alone does not, and it shortens the poem's beats that the length note keeps on purpose.
+
+**Other ways the designer may prefer.** Both: B for a brisker story and A at about 40 rounds. Or keep 24 and rewrite the Odyssey's chapters so each costs one round, which is a new campaign rather than an edit.
+
+**The data.** A: `campaigns.json` `length.rounds` and a reading of it in `docs/js/campaign.js` where the game's own `gameLengthRounds` is read now, and the length note rewritten. B: the `rounds` and `legs` on the named steps and the words of those cards. `tools/check-odyssey.mjs` then checks a win inside the campaign's rounds.

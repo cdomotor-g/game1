@@ -9,9 +9,12 @@
  * card finished inside the game's rounds.
  *
  * Every move here is a Table.act move ("story" moves, then "pass"), at every
- * table size the campaign allows. Nothing here is a balanced game: where a check
- * needs the story to reach its end, it lengthens the game on the table it plays,
- * and says so - the Odyssey as printed is not finished in 24 rounds (R-174, P-95).
+ * table size the campaign allows. On the campaign board the party crosses from
+ * card to card in the legs the card prints (Law 15.2.3.1, P-95), and a chapter
+ * gone wrong twice is passed at its price (Law 15.2.3.4, P-101). Nothing here is
+ * a balanced game: the Odyssey's chapters still cost more rounds than the game's
+ * 24 (R-177, P-104), so where a check needs the story to reach its end it
+ * lengthens the game on the table it plays, and says so.
  *
  *   node tools/check-odyssey.mjs
  */
@@ -28,6 +31,8 @@ for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js'
 const { GameData: D, Table: T, Campaigns: C } = shim;
 const R = D.rules;
 const PRINTED = R.victory.gameLengthRounds;
+/* How long a table the checks that need the ending give the story: the twin finishes it in rounds 39 to 55 with the legs printed (P-95, R-177). */
+const LONG = 60;
 const odyssey = D.raw.campaigns.campaigns.find((c) => c.id === 'homers-odyssey');
 const cards = D.raw.campaigns.cards.filter((k) => k.campaign === odyssey.id).sort((a, b) => a.chapter - b.chapter);
 
@@ -93,11 +98,29 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
   const ca = t.campaign;
   check('the card is read aloud first, then played (Law 15.2.3.2)', said(t, /Read aloud:/) && said(t, /^Play:/) && t.log.findIndex((l) => /Read aloud:/.test(l.text)) < t.log.findIndex((l) => /^Play:/.test(l.text)));
   check('chapter 1 sets the fleet: H 12 ships, P 6 rowers, the party at Troy', ca.fleet.ships === 12 && ca.fleet.rowers === 6 && said(t, /stands at Troy/));
-  check('...and the party sails for Ismarus at the rowers\' pace', ca.open[0] && ca.open[0].wait && ca.open[0].wait.kind === 'sail' && said(t, /sails for Ismarus/));
+  check('...and the party sets out for Ismarus in the 1 leg the card prints, no discovery roll (Law 15.2.3.1)', ca.open[0] && ca.open[0].wait && ca.open[0].wait.kind === 'nights' && ca.open[0].wait.left === 1 && said(t, /sets out for Ismarus: 1 leg, no discovery roll/));
   const at = ca.at.join();
   for (const [i] of t.seats.entries()) T.act(t, i, { kind: 'pass' });
-  check('the fleet sails a leg at night, the towns holding still', t.round === 2 && ca.at.join() !== at);
+  check('the fleet sails its leg at night, the towns holding still, and makes Ismarus', t.round === 2 && ca.at.join() !== at && ca.ready === 2);
   check('a story move on a table with no campaign is refused', !T.act(T.newTable({ seed: 1, seats: seats(1) }), 0, { kind: 'story', do: 'turn' }).ok);
+}
+
+/* The card before says how many legs the next takes (Law 15.2.3.1, P-95). */
+{
+  const crossings = cards.flatMap((k) => k.does.filter((s) => s.kind === 'sail').map((s) => ({ k, s })));
+  const bare = crossings.filter(({ s }) => !s.legs).map(({ k }) => k.chapter);
+  check('every crossing on the campaign board is counted in legs on its card', !bare.length, bare.join(', '));
+  const quiet = crossings.filter(({ s }) => s.discovery !== false).map(({ k }) => k.chapter);
+  check('...and none rolls for discovery, for no card says one does', !quiet.length, quiet.join(', '));
+  const unsaid = cards.filter((k) => k.does.some((s) => s.kind === 'sail' && s.to === 'next') && !/\d+ legs?\b/.test(k.play)).map((k) => k.chapter);
+  check('...and every card that sails on prints its legs in its words', !unsaid.length, unsaid.join(', '));
+  const t = fresh(1, 19, 2);
+  story(t, 0, 'turn');
+  const ca = t.campaign;
+  for (let k = 0; k < 12 && !(ca.open[0] && ca.open[0].wait && ca.open[0].wait.kind === 'nights' && ca.open[0].wait.step.kind === 'sail'); k++) { if (ca.foe) story(t, 0, 'fight'); for (const [i] of t.seats.entries()) if (!t.seats[i].done) T.act(t, i, { kind: 'pass' }); }
+  for (let k = 0; k < 6 && ca.ready !== 3; k++) for (const [i] of t.seats.entries()) if (!t.seats[i].done && ca.ready !== 3) T.act(t, i, { kind: 'pass' });
+  const from = (t.log.find((l) => /sets out for Cape Malea: 2 legs/.test(l.text)) || {}).round;
+  check('Ismarus to Cape Malea takes the 2 legs the Cicones\' card prints, whatever the hexes between: two nights, the card turned on the third day', ca.ready === 3 && t.round - from === 2, `set out in round ${from}, Malea in round ${t.round}`);
 }
 
 /* A card never offers a fork the story did not take (Law 15.2.3.3). */
@@ -142,9 +165,18 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
   ody.hero.health = 1; ody.hero.strength = 0;
   let replayed = false;
   for (let k = 0; k < 10 && !replayed; k++) { if (ca.foe) story(t, 0, 'fight'); replayed = ca.replays > 0; if (!replayed) for (const [i] of t.seats.entries()) if (!t.seats[i].done) T.act(t, i, { kind: 'pass' }); }
-  check('Odysseus at 0 with the story unfinished: the chapter is replayed from its first line', replayed && said(t, /is replayed from its first line \(Law 15\.2\.3\.4\)/));
+  check('Odysseus at 0 with the story unfinished: the chapter is replayed from its first line', replayed && said(t, /is replayed from its first line, keeping the figures the party has lost \(Law 15\.2\.3\.4\)/));
   check('...he stands again, at half his health', ody.hero.health === Math.ceil(ody.hero.box.health / 2));
   check('...and the chapter is the same chapter', ca.open.some((o) => o.chapter === 2));
+  /* the second time it goes wrong it is passed at its price (P-101) */
+  let passed = false;
+  for (let k = 0; k < 16 && !passed; k++) {
+    if (ca.foe) { ody.hero.health = 1; ody.hero.strength = 0; story(t, 0, 'fight'); }
+    passed = said(t, /has gone wrong twice: it is passed at the price it has cost \(Law 15\.2\.3\.4\)/);
+    if (!passed) for (const [i] of t.seats.entries()) if (!t.seats[i].done) T.act(t, i, { kind: 'pass' });
+  }
+  check('a chapter gone wrong a second time is passed at the price it has cost (Law 15.2.3.4)', passed && ca.replays === 1);
+  check('...Odysseus stands at 1 health and the story goes on to the next card', ody.hero.health === 1 && !ca.foe && (ca.ready === 3 || ca.open.some((o) => o.chapter === 2 && o.at > 0)));
 }
 
 /* The whole story, every move a Table.act move, at every table size. */
@@ -155,11 +187,11 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
     const t = fresh(n);
     const moves = play(t, PRINTED + 1);
     check(`${n} player${n === 1 ? '' : 's'}, the printed ${PRINTED} rounds: the story is not brought home with cards unturned (Law 15.2.4.1)`, t.campaign.lost === PRINTED && !t.campaign.won && t.phase === 'over', `${moves} moves, ${turned(t).length} of ${cards.length} cards turned`);
-    R.victory.gameLengthRounds = 120;   // the check only: a table long enough for the story to finish
+    R.victory.gameLengthRounds = LONG;   // the check only: a table long enough for the story to finish (R-177, P-104)
     const u = fresh(n);
-    play(u, 120);
+    play(u, LONG);
     const order = turned(u);
-    check(`${n}: given 120 rounds, every card is turned in order and the table wins together (Law 15.2.4.1)`, !!u.campaign.won && order.join() === cards.map((k) => k.chapter).join(), `won in round ${u.campaign.won}`);
+    check(`${n}: given ${LONG} rounds, every card is turned in order and the table wins together (Law 15.2.4.1)`, !!u.campaign.won && order.join() === cards.map((k) => k.chapter).join(), `won in round ${u.campaign.won}`);
     check(`${n}: nobody scores against anybody (Law 15.2.4.1)`, u.phase === 'over' && !u.log.some((l) => /wins with|victory points/i.test(l.text)));
   }
   R.victory.gameLengthRounds = saved;
@@ -205,10 +237,10 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
 }
 {
   /* the whole story played through the view alone: every offered move is accepted, every greyed one refused, and it is won.
-     Seed 29 is one whose hall falls: on some seeds the slaughter is replayed until the rounds run out (R-186, P-101), screen or no screen. */
-  const saved = R.victory.gameLengthRounds; R.victory.gameLengthRounds = 120;
+     Seed 23 is one whose hall used to be replayed until the rounds ran out (R-186); the second loss now passes it (P-101). */
+  const saved = R.victory.gameLengthRounds; R.victory.gameLengthRounds = LONG;
   for (const n of [2, 4]) {
-    const t = fresh(n, 29);
+    const t = fresh(n, 23);
     let offered = 0, guard = 0;
     const wrong = [];
     while (t.phase === 'actions' && guard++ < 20000) {
@@ -225,7 +257,7 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
       if (!moved) for (const [i, s] of t.seats.entries()) if (!s.done && t.phase === 'actions') T.act(t, i, { kind: 'pass' });
     }
     check(`${n} players, the story played through the screen's moves alone: ${offered} moves, each one Table.act took, each greyed one it refused in the same words`, !wrong.length && offered > 0, wrong.slice(0, 3).join('; '));
-    check(`${n}: ...and the story is brought home (given 120 rounds; R-177)`, !!t.campaign.won, t.campaign.won ? `round ${t.campaign.won}` : `lost in round ${t.campaign.lost}`);
+    check(`${n}: ...and the story is brought home (given ${LONG} rounds; R-177)`, !!t.campaign.won, t.campaign.won ? `round ${t.campaign.won}` : `lost in round ${t.campaign.lost}`);
   }
   R.victory.gameLengthRounds = saved;
 }
@@ -236,7 +268,8 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
   const v = C.view(t, 0), m = D.raw.maps.find((x) => x.id === v.map);
   const on = ([c, r]) => r >= 0 && r < m.grid.rows && c >= 0 && c < m.grid.cols;
   check('the screen\'s board is the campaign\'s own (Law 15.2.2.1), with a plate to draw', v.map === odyssey.map && !!m.plate && !!m.plate.file && m.grid.offset === 'odd-r');
-  check('...the party and its course are on it', on(v.at) && !!v.open[0].course && v.open[0].course.every(on) && on(v.open[0].goal));
+  check('...the party and where it is bound are on it; a crossing counted in legs has no course to row (Law 15.2.3.1)', on(v.at) && !v.open[0].course && v.open[0].wait === 'nights' && on(v.open[0].goal));
+  check('...and the board is the real Earth, drawn in relief with the hex frame over it', !!m.commission.earth && !!m.plate.relief && !!m.plate.geo);
 }
 {
   /* the screen holds no rule: it reads Campaigns.view and sends its moves, and names no other board */
@@ -251,11 +284,20 @@ const turned = (t) => t.log.filter((l) => /^Chapter \d+, /.test(l.text)).map((l)
   check('the 3D page loads campaign.js after voyage.js, as the twin does, and the story screen', order.every((x) => x > 0) && order[0] < order[1] && order[1] < order[2]);
 }
 
+/* The seeds on which the slaughter was replayed for ever (R-186) now bring the story home (P-101). */
+{
+  const saved = R.victory.gameLengthRounds; R.victory.gameLengthRounds = LONG;
+  const out = [];
+  for (const seed of [19, 23, 31]) for (const n of [2, 3, 4]) { const t = fresh(n, seed); play(t, LONG); out.push(`${seed}/${n}:${t.campaign.won || 'lost'}`); }
+  R.victory.gameLengthRounds = saved;
+  check('seeds 19, 23 and 31 at 2 to 4 players: every one won, none looping (R-186, Law 15.2.3.4)', out.every((x) => !/lost/.test(x)), out.join(' '));
+}
+
 /* Every gap the twin writes names its finding. */
 {
   const t = fresh(3, 19);
-  const saved = R.victory.gameLengthRounds; R.victory.gameLengthRounds = 120;
-  play(t, 120);
+  const saved = R.victory.gameLengthRounds; R.victory.gameLengthRounds = LONG;
+  play(t, LONG);
   R.victory.gameLengthRounds = saved;
   const bare = t.gaps.filter((g) => /^campaign-/.test(g.kind) && !/\(R-\d+\)/.test(g.text));
   check('every campaign gap names the finding it belongs to (docs/review/06-playtest.md)', bare.length === 0, bare.map((g) => g.kind).join(', '));

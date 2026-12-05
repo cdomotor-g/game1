@@ -59,7 +59,7 @@ const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
 const errors = [], boards = [], missing = [];
 page.on('pageerror', (e) => errors.push(e.stack || e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text()); });
-page.on('response', (r) => { if (/\/map\//.test(r.url())) boards.push(r.url().split('/').pop()); if (r.status() >= 400 && /book\/art|map\/|icons\/|cards\//.test(r.url())) missing.push(`${r.status()} ${r.url().split('/').slice(-2).join('/')}`); });
+page.on('response', (r) => { if (/\/map\//.test(r.url())) boards.push(r.url().split('/map/').pop()); if (r.status() >= 400 && /book\/art|map\/|icons\/|cards\//.test(r.url())) missing.push(`${r.status()} ${r.url().split('/').slice(-2).join('/')}`); });
 await page.addInitScript(() => { try { localStorage.setItem('game1.world.tutorial', JSON.stringify({ on: false, steps: false, tips: false, callouts: false, step: 99, seen: {} })); localStorage.setItem('game1.world.detail', 'low'); localStorage.setItem('game1.world.dice', 'off'); } catch (e) { /* none */ } });
 
 const main = async () => {
@@ -103,7 +103,7 @@ const main = async () => {
     let s = await screen();
     check('a new game of the Odyssey: the story screen opens by itself', s.open);
     check('...on chapter 1, the card the story has reached, with Turn offered (Law 15.2.3.1)', /Twelve Ships from Troy/i.test(s.text) && s.buttons.some((b) => b.can && /Turn chapter 1/.test(b.label)));
-    check('...the campaign\'s own board, the Wine-Dark Sea, never the main map or Korvane Reach (Law 15.2.2.1)', /wine-dark-sea\.svg$/.test(s.board) && korvane(s), s.board);
+    check('...the campaign\'s own board, the Wine-Dark Sea, never the main map or Korvane Reach (Law 15.2.2.1)', /earth-wine-dark-sea\/ground\.jpg$/.test(s.board) && korvane(s), s.board);
     await page.waitForFunction(() => { const i = document.querySelector('#storyscreen .st-board img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
     s = await screen();
     check('...and the board\'s picture loads, the party ringed on it', s.boardLoaded && !!s.ring, s.ring);
@@ -114,7 +114,7 @@ const main = async () => {
     check('...the card open with the story read aloud and what it plays', /Read aloud/.test(s.text) && /Play\./.test(s.text) && v.open.some((o) => o.chapter === 1));
     check('...the fleet board set: H 12 ships, P 6 rowers', /12 ships/.test(s.text) && /6 rowers/.test(s.text));
     check('...the companions dealt, the one voice moving every one nobody holds', v.figures.length > 1 && v.figures.every((f) => f.mine));
-    check('...and the card says the party sails at nightfall, the course dashed on the board', /At nightfall/i.test(s.text) && /sails for Ismarus/i.test(s.text) && /dashed line/.test(s.text));
+    check('...and the card says the party sails at nightfall in the legs it prints, where it is bound dashed on the board (Law 15.2.3.1)', /At nightfall/i.test(s.text) && /sails for Ismarus/i.test(s.text) && /dashed line/.test(s.text));
     await shot('1b-chapter-1-turned');
     const ring = s.ring;
     await night(); await night();
@@ -198,7 +198,7 @@ const main = async () => {
     await shot('6-story-brought-home');
   }
 
-  check('the campaign\'s board was the only map the screen loaded', boards.length > 0 && boards.every((b) => b === 'wine-dark-sea.svg'), [...new Set(boards)].join(', '));
+  check('the campaign\'s board was the only map the screen loaded', boards.length > 0 && boards.every((b) => /^layers\/earth-wine-dark-sea\//.test(b)), [...new Set(boards)].join(', '));
   check('every picture the screen asked for was there (plates, the board, the mark, the card back)', missing.length === 0, missing.slice(0, 4).join(', '));
   check('the page raised no error', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

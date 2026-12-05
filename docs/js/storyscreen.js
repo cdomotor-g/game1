@@ -49,7 +49,7 @@
   #storyscreen .st-why { font-size: 11px; opacity: .8; margin-top: 2px; line-height: 1.25; }
   #storyscreen .st-board { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: #c9d6d8; }
   #storyscreen .st-board img, #storyscreen .st-board svg { display: block; width: 100%; height: auto; }
-  #storyscreen .st-board svg { position: absolute; inset: 0; height: 100%; }
+  #storyscreen .st-board svg, #storyscreen .st-board img + img { position: absolute; inset: 0; height: 100%; }
   #storyscreen .st-party { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
   #storyscreen .st-fig { border-radius: 6px; padding: 6px 8px; border: 1px solid rgba(0,0,0,.25); font-size: 13px; }
   #storyscreen .st-fig.mine { border: 2px solid var(--st-ask); }
@@ -121,21 +121,34 @@
       return { W: m.plate.width, H: m.plate.height, r, centre: (c, row) => [ox + w * (c + 0.5 * (row & 1)) + w / 2, oy + pitch * row + r] };
     }
 
+    /**
+     * What the board is drawn from: a real-Earth board's relief picture with its hex
+     * frame and its places stacked on it (docs/map/layers/<id>/, all on the plate's
+     * own pixels), else the generated plate.
+     */
+    function pictureOf(m) {
+      if (!m.plate.relief) return [m.plate.file];
+      const dir = m.plate.relief.file.replace(/[^/]+$/, '');
+      return [m.plate.relief.file, `${dir}hexes.svg`, `${dir}places.svg`];
+    }
+
     function boardHtml(v) {
       const m = boardOf(v);
       if (!m || !m.plate) return '';
       const g = geometry(m), [px, py] = g.centre(...v.at);
+      /* A crossing the card counts in legs has no course to row: the board shows where the story is bound, not how far (Law 15.2.3.1). */
       const sail = v.open.find((o) => o.course && o.course.length);
-      const pts = sail ? [[px, py], ...sail.course.map(([c, r]) => g.centre(c, r))] : [];
-      const goal = sail && sail.goal ? g.centre(...sail.goal) : null;
+      const bound = sail || v.open.find((o) => o.goal && o.wait === 'nights');
+      const pts = sail ? [[px, py], ...sail.course.map(([c, r]) => g.centre(c, r))] : bound ? [[px, py], g.centre(...bound.goal)] : [];
+      const goal = bound && bound.goal ? g.centre(...bound.goal) : null;
       const s = spec.board;
-      return `<div class="st-board" title="${esc(`${m.name}: the board the campaign names (Law 15.2.2.1). The ring is the party.`)}"><img src="${base}map/${m.plate.file}" alt="${esc(m.name)}" draggable="false">` +
+      return `<div class="st-board" title="${esc(`${m.name}: the board the campaign names (Law 15.2.2.1). The ring is the party.`)}">${pictureOf(m).map((f, k) => `<img src="${base}map/${f}" alt="${k ? '' : esc(m.name)}" draggable="false">`).join('')}` +
         `<svg viewBox="0 0 ${g.W} ${g.H}" preserveAspectRatio="none" aria-hidden="true">` +
         (pts.length > 1 ? `<polyline points="${pts.map((p) => p.map((n) => n.toFixed(0)).join(',')).join(' ')}" fill="none" stroke="${ink.blue}" stroke-width="${s.courseWidth}" stroke-dasharray="${s.courseWidth * 2} ${s.courseWidth * 1.4}" stroke-linecap="round" opacity=".85"/>` : '') +
         (goal ? `<circle cx="${goal[0].toFixed(0)}" cy="${goal[1].toFixed(0)}" r="${(g.r * 0.8).toFixed(0)}" fill="none" stroke="${ink.blue}" stroke-width="${s.courseWidth}" opacity=".85"/>` : '') +
         `<circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="${(g.r * s.party).toFixed(0)}" fill="${ink.red}" fill-opacity=".35" stroke="${ink.red}" stroke-width="${s.ring}"/>` +
         `<circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="${(g.r * 0.22).toFixed(0)}" fill="${ink.red}"/></svg></div>` +
-        `<p class="key" style="margin:4px 0 0">${esc(m.name)}, the campaign's own board. Your figure is ${esc(v.where)}; the red ring is the party${sail ? `; the dashed line is the course still to row, ${sail.course.length} hex${sail.course.length === 1 ? '' : 'es'}` : ''}.</p>`;
+        `<p class="key" style="margin:4px 0 0">${esc(m.name)}, the campaign's own board. Your figure is ${esc(v.where)}; the red ring is the party${sail ? `; the dashed line is the course still to row, ${sail.course.length} hex${sail.course.length === 1 ? '' : 'es'}` : bound ? `; the dashed line points where the party is bound, ${bound.waiting.replace(/ \(\w+\)$/, '')} (the card counts the legs; the board does not measure them)` : ''}.</p>`;
     }
 
     /** A card's picture: its drawn plate, or - not drawn yet - a ruled window with the campaign's mark, as the book prints one. */

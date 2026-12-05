@@ -146,7 +146,7 @@
       "blend": "normal",
       "default": true,
       "by": "tools/build-atlas.mjs",
-      "bytes": 842
+      "bytes": 1376
     },
     {
       "id": "winds",

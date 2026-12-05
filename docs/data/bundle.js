@@ -42776,7 +42776,7 @@ window.GAME_DATA = {
           "note": "A black ship under a square sail - the one thing every chapter of the poem has in it. Stroked on the 24-grid like the element marks, and built to survive at the size of a card code: a hull, a mast and a sail, three strokes, nothing finer."
         },
         "$markNote": "The campaign's MARK. It is printed beside the card code, in the top right corner, of every card that belongs to this campaign - its own cards, and every character and monster tagged with it - so a table setting the campaign out can pull its cast and its monsters out of the free-play decks by the corner alone, and a free-play table can see at a glance which cards a story brought. The path is data on the campaign, the way an element's mark is data on the element; how to draw it is components.json marks.campaign; tools/build-icons.mjs draws it into docs/art/icons/.",
-        "map": "wine-dark-sea",
+        "map": "earth-wine-dark-sea",
         "players": {
           "min": 1,
           "max": 5,
@@ -42863,7 +42863,7 @@ window.GAME_DATA = {
           "atSea": "The party moves as one figure on the fleet's pace, by ship over any water hex (travel.json ship). It may not land on a hex the current card does not name unless the card says the sea is open."
         },
         "setup": [
-          "Set out the Wine-Dark Sea board (data/maps/wine-dark-sea.json). The party's figure stands at Troy.",
+          "Set out the Wine-Dark Sea board (data/maps/earth-wine-dark-sea.json): the real sea, with Homer's places where tradition puts them. The party's figure stands at Troy.",
           "Deal the Act I cast as `cast.companions` says. Set each player board from the card's strip.",
           "Set the fleet board: H 12, P 6.",
           "Sort the campaign cards by chapter, face down, chapter 1 on top. Every other deck is shuffled as in free play; the event deck is drawn only when a card says so.",
@@ -42883,7 +42883,7 @@ window.GAME_DATA = {
       "deal-cast": "Deal the cast: `act` deals that act's heroes as `cast.companions` says; `who` deals those characters `to` the seats with no figure with Odysseus (`not-with-odysseus`) or with no card at all (`no-card`).",
       "stand": "Stand the party's figure `at` a place.",
       "fleet": "The fleet board: `set` or `add` to `ships` (H) and `rowers` (P). `aboard: lost` puts away every companion aboard a ship lost.",
-      "sail": "The party sails: `to` a place or region (`next` is the next card's site) or `toward` one for `hexes`; in exactly `legs` legs where the card counts them, else at the fleet's pace on its board. `discovery` false: no roll where a leg ends. `vessel` the raft instead of the fleet.",
+      "sail": "The party sails: `to` a place or region (`next` is the next card's site) or `toward` one for `hexes`; in exactly `legs` legs: on a campaign board the card before says how many legs the next takes, and the board shows where the story is without measuring the journey (Law 15.2.3.1). A step with no `legs` sails at the fleet's pace on its board. `discovery` false: no roll where a leg ends. `vessel` the raft instead of the fleet.",
       "blown": "Blown off course: the `die` plus `add` hexes towards `heading` in one leg, ending where it lands.",
       "carried": "The party is carried `to` a place or region at once, by the story.",
       "battle": "A battle against a `foe` (a monster card, or a name with strength, armour, health and a third red die): fought by `who`, or by the party, or `inTurn`; for `exchanges` exchanges where the card counts them, until the foe is at 0, or until the party has won one where it `mustWin`. `loseDie` takes the foe's third die away on a roll; `once` is a figure's one-time power.",
@@ -42942,7 +42942,7 @@ window.GAME_DATA = {
           "place": "troy"
         },
         "told": "Troy has fallen after ten years of siege, and Odysseus sails for Ithaca with twelve ships and the men of the islands. It is the first year of a voyage that will take ten. Homer does not begin here: the poem opens on Ithaca in the tenth year, and everything from Troy to Calypso is told by Odysseus himself, in one night, at the court of the Phaeacians - Books IX to XII.",
-        "play": "Setup. Deal Odysseus and a companion to each player. Stand the party at Troy. On a spare board set the FLEET: H 12 for the ships, P 6 for the rowers. Sail north for Ismarus.",
+        "play": "Setup. Deal Odysseus and a companion to each player. Stand the party at Troy. On a spare board set the FLEET: H 12 for the ships, P 6 for the rowers. Sail north for Ismarus: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "deal-cast",
@@ -42963,7 +42963,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "None yet.",
@@ -42987,7 +42989,7 @@ window.GAME_DATA = {
           "place": "ismarus"
         },
         "told": "The fleet's first landfall is Ismarus in Thrace, city of the Cicones, allies of Troy. Odysseus sacks it and shares out the spoil; the crews will not leave when he tells them to, and feast on the beach while the Cicones fetch their inland kin, who come at dawn 'thick as leaves and flowers in spring'. The Greeks are driven to the ships and lose six men from every ship. One thing is saved from Ismarus: Maron, priest of Apollo, whom Odysseus spared, gives him twelve jars of a red wine so strong it takes twenty parts of water to one.",
-        "play": "Fight the Cicones on the beach: strength 4, armour 1, and a third red die kept best two - they came in numbers. Win or lose, the fleet loses six men a ship: FLEET P -1. Take 2 wine aboard, Maron's gift, and keep it - the Cyclops card wants it.",
+        "play": "Fight the Cicones on the beach: strength 4, armour 1, and a third red die kept best two - they came in numbers. Win or lose, the fleet loses six men a ship: FLEET P -1. Take 2 wine aboard, Maron's gift, and keep it - the Cyclops card wants it. Sail for Cape Malea: 2 legs, no discovery roll.",
         "does": [
           {
             "kind": "battle",
@@ -43013,7 +43015,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 2,
+            "discovery": false
           }
         ],
         "cost": "Fleet P -1. Whatever the battle takes.",
@@ -43040,7 +43044,7 @@ window.GAME_DATA = {
           "place": "malea"
         },
         "told": "Rounding Cape Malea at the southern tip of the Peloponnese - the last corner before home - the fleet is caught by a north wind that splits the sails to rags. For nine days it is driven south across the open sea, and on the tenth it makes a coast that is on no Greek chart. This is the moment the voyage stops being a journey and becomes the Wanderings.",
-        "play": "No landing at Malea. Roll the green die and add 4: the fleet is blown that many hexes south-west from the cape in one leg, with no discovery roll, and ends where it lands. Ithaca is two days off, and you will not see it again for nine years.",
+        "play": "No landing at Malea. Roll the green die and add 4: the fleet is blown that many hexes south-west from the cape in one leg, with no discovery roll, and ends where it lands. Ithaca is two days off, and you will not see it again for nine years. From where you land, sail for the Lotus Shore: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "blown",
@@ -43051,7 +43055,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "The way home.",
@@ -43075,7 +43081,7 @@ window.GAME_DATA = {
           "place": "lotus-shore"
         },
         "told": "Odysseus sends three men inland to learn who lives here. The Lotus-Eaters mean no harm: they give the scouts the honey-sweet fruit of the lotus, and whoever eats it forgets his home and wants only to stay and feed on lotus. Odysseus drags the three back to the ships weeping, ties them under the rowing benches, and orders everyone else aboard at once before another man tastes it.",
-        "play": "Three companions go ashore, Odysseus last. Each rolls one blue die: on 1-3 he has eaten and does nothing this round or next until bound and carried aboard. The market here will give lotus for nothing and take anything for it. None may be carried away: Odysseus throws it over the side.",
+        "play": "Three companions go ashore, Odysseus last. Each rolls one blue die: on 1-3 he has eaten and does nothing this round or next until bound and carried aboard. The market here will give lotus for nothing and take anything for it. None may be carried away: Odysseus throws it over the side. Sail for the Cyclops's island: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "ashore",
@@ -43101,7 +43107,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "A round, and three men's wits.",
@@ -43128,7 +43136,7 @@ window.GAME_DATA = {
           "place": "goat-island"
         },
         "told": "From the goat island where the fleet waits, Odysseus crosses with twelve men and a skin of Maron's wine to the cave of Polyphemus, son of Poseidon, to see whether the giant keeps guest-friendship. The Cyclops rolls a boulder across the door and eats two men at supper, two at breakfast and two more the next night. Odysseus gives him the wine, names himself 'Nobody', and when the giant sleeps drives a heated olive stake into his one eye. Polyphemus roars for the other Cyclopes, who ask who is hurting him - 'Nobody!' - and go away. At dawn the men escape slung under the bellies of his rams. Sailing off, Odysseus cannot resist shouting his true name, and Polyphemus prays to his father Poseidon that Odysseus come home late, alone, on a stranger's ship, to find trouble in his house. Every word of it is granted.",
-        "play": "Deal Polyphemus onto the encounter board. He eats before the fight: Antiphus is put away, and one other companion of the Cyclops's choosing - Homer counts six. The wine puts him to sleep; then one blue roll of 8 or more by Odysseus blinds him. He is not slain, and the party leaves at any pace under the rams. Then Odysseus shouts his name from the ship - the poem allows no other reading - and Poseidon hears: the storms of Act II are his.",
+        "play": "Deal Polyphemus onto the encounter board. He eats before the fight: Antiphus is put away, and one other companion of the Cyclops's choosing - Homer counts six. The wine puts him to sleep; then one blue roll of 8 or more by Odysseus blinds him. He is not slain, and the party leaves at any pace under the rams. Then Odysseus shouts his name from the ship - the poem allows no other reading - and Poseidon hears: the storms of Act II are his. Sail for Aeolia: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "deal",
@@ -43171,7 +43179,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "Antiphus and five men: FLEET P -1. Poseidon's curse.",
@@ -43202,7 +43212,7 @@ window.GAME_DATA = {
           "place": "aeolia"
         },
         "told": "Aeolus, keeper of the winds, hosts the fleet a month on his floating island walled in bronze, and sends Odysseus off with an oxhide bag holding every wind but the west, which blows the fleet nine days to within sight of Ithaca - close enough to see the fires on the shore. Odysseus, who has held the sheet the whole way, sleeps. The crew, sure the bag is gold and silver, open it; the winds burst out and blow the fleet all the way back to Aeolia, where Aeolus refuses to help a man the gods so plainly hate.",
-        "play": "Rest a full round at Aeolus's table, free, all strength back. Then the bag: the fleet moves nine hexes towards Ithaca in one leg and stops in sight of it. Odysseus sleeps; the crew opens the bag; the winds carry the fleet back to this hex. Aeolus will not host you twice: leave next round, unrested.",
+        "play": "Rest a full round at Aeolus's table, free, all strength back. Then the bag: the fleet moves nine hexes towards Ithaca in one leg and stops in sight of it. Odysseus sleeps; the crew opens the bag; the winds carry the fleet back to this hex. Aeolus will not host you twice: leave next round, unrested, for the Laestrygonians: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "rest",
@@ -43233,7 +43243,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "Two rounds, and the sight of home.",
@@ -43260,7 +43272,7 @@ window.GAME_DATA = {
           "place": "telepylus"
         },
         "told": "Six days' rowing brings the fleet to Telepylus, the Laestrygonians' city, where the harbour is a cliff-walled basin with a narrow mouth. Eleven captains moor inside; Odysseus alone ties up outside on the rocks. The scouts meet the king's daughter at a spring and are taken to the king, Antiphates, who snatches one of them up and eats him. The Laestrygonians - giants, not men - line the cliffs and smash the ships in the basin with boulders, spearing the crews like fish. Odysseus cuts his cable with his sword and rows for it. Of twelve ships, one is left.",
-        "play": "The fleet moors in the basin; Odysseus's ship outside. Deal a Laestrygonian onto the encounter board: the first exchange is thrown stones, and nobody's gear counts. Then FLEET H falls to 1 - eleven ships are lost in the harbour with every companion aboard them. From here the campaign is one ship: set FLEET P to 4.",
+        "play": "The fleet moors in the basin; Odysseus's ship outside. Deal a Laestrygonian onto the encounter board: the first exchange is thrown stones, and nobody's gear counts. Then FLEET H falls to 1 - eleven ships are lost in the harbour with every companion aboard them. From here the campaign is one ship: set FLEET P to 4. Sail for Aeaea: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "deal",
@@ -43283,7 +43295,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "Eleven ships. Fleet H 1, P 4.",
@@ -43312,7 +43326,7 @@ window.GAME_DATA = {
           "place": "aeaea"
         },
         "told": "On Aeaea, Eurylochus leads half the crew to a house in a clearing where wolves and lions fawn like dogs. Circe, daughter of Helios, gives them a drink of cheese, barley, honey and wine, strikes them with her wand, and turns them into pigs. Eurylochus, who waited outside, runs back. Odysseus goes alone; on the way Hermes gives him the herb moly - black root, milk-white flower - so her drug cannot take him. He makes Circe swear an oath, she restores the men younger and handsomer than before, and the crew stays a year in her hall. When at last they ask to go, she says the way home runs through the house of Hades. That night Elpenor, drunk on the roof, falls and breaks his neck, and nobody notices he is gone.",
-        "play": "Eurylochus's half of the party is turned to pigs: those companions cannot act until Odysseus, holding moly (this card gives it), beats Circe's red total. Deal Circe onto the encounter board. Won, she hosts the crew a year: rest two rounds, all health back, free, and take 2 sheep for the dead. Leaving, Elpenor is put away, fallen from the roof, and Circe tells you the next card.",
+        "play": "Eurylochus's half of the party is turned to pigs: those companions cannot act until Odysseus, holding moly (this card gives it), beats Circe's red total. Deal Circe onto the encounter board. Won, she hosts the crew a year: rest two rounds, all health back, free, and take 2 sheep for the dead. Leaving, Elpenor is put away, fallen from the roof, and Circe tells you the next card: turn it now, for it makes its own crossing.",
         "does": [
           {
             "kind": "pigs",
@@ -43356,8 +43370,7 @@ window.GAME_DATA = {
             ]
           },
           {
-            "kind": "sail",
-            "to": "next"
+            "kind": "turn"
           }
         ],
         "cost": "Two rounds. Elpenor.",
@@ -43388,7 +43401,7 @@ window.GAME_DATA = {
           "place": "grove-of-persephone"
         },
         "told": "Circe's north wind carries the ship in a single day to the edge of Ocean and the land of the Cimmerians, on whom the sun never shines. At the place she named, Odysseus digs a pit, pours libations, and cuts the throats of a ram and a black ewe; the dead crowd to the blood and he holds them off with his sword until the prophet Tiresias has drunk and spoken: you may come home, if you leave the cattle of the Sun untouched - and if you do not, late, alone, on a stranger's ship, to trouble in your house. Then Elpenor asks for burial and his oar on the grave; Odysseus's mother Anticleia, dead of grief, tells him of Penelope's waiting and Laertes' misery; Agamemnon warns him against wives; Achilles would rather be a living farmhand than king of the dead; Ajax will not speak to him at all.",
-        "play": "One leg west from Aeaea with no discovery roll: Circe's wind. At the grove, sacrifice the 2 sheep. Tiresias speaks: read the Cattle of the Sun card aloud now, before its turn. Nobody mends here. Next leg the ship returns to Aeaea to bury Elpenor, oar and all.",
+        "play": "One leg west from Aeaea with no discovery roll: Circe's wind. At the grove, sacrifice the 2 sheep. Tiresias speaks: read the Cattle of the Sun card aloud now, before its turn. Nobody mends here. Next leg, with no discovery roll, the ship returns to Aeaea to bury Elpenor, oar and all. Then sail for the Sirens' meadow: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "sail",
@@ -43419,11 +43432,14 @@ window.GAME_DATA = {
               "place": "aeaea"
             },
             "legs": 1,
+            "discovery": false,
             "text": "to bury Elpenor, oar and all"
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "Two legs and the sheep.",
@@ -43448,7 +43464,7 @@ window.GAME_DATA = {
           "region": "sirens-meadow"
         },
         "told": "Circe warns of the Sirens, who sit in a meadow among the bones of the men their song has held, and whose song promises each man all that has happened on the earth. Odysseus stops the crew's ears with beeswax and has himself bound to the mast, ordering that if he begs to be freed they bind him tighter. The Sirens sing to him by name; he strains at the ropes; Perimedes and Eurylochus add more. The ship passes, and the wind drops as if nothing had happened.",
-        "play": "Deal the Sirens. Spend 1 honey for the wax: every companion but Odysseus is deaf and rows on, fleet pace unchanged. Odysseus is bound and hears everything, and does nothing this round. A companion with no wax and no rope goes over the side to them and is put away. Nobody fights the Sirens; passing them is the win.",
+        "play": "Deal the Sirens. Spend 1 honey for the wax: every companion but Odysseus is deaf and rows on, fleet pace unchanged. Odysseus is bound and hears everything, and does nothing this round. A companion with no wax and no rope goes over the side to them and is put away. Nobody fights the Sirens; passing them is the win. Row on for the strait: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "deal",
@@ -43465,7 +43481,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "1 honey. A round of Odysseus.",
@@ -43493,7 +43511,7 @@ window.GAME_DATA = {
           "region": "scylla-rock"
         },
         "told": "Circe offered the choice: the Wandering Rocks, which no ship but the Argo has passed, or the strait between Scylla - six heads on six long necks in a cave high in the cliff, each with three rows of teeth - and Charybdis, who three times a day sucks down the sea and spews it back. Her counsel: hug Scylla's rock and lose six men rather than the whole ship to Charybdis. Odysseus arms himself anyway, against her advice, and while every eye is on the whirlpool Scylla takes six of his best men off the deck, still calling his name.",
-        "play": "Deal Scylla and Charybdis both. Choose a side of the strait. Scylla's side: she takes six men - FLEET P -1 - with no roll offered, and the ship passes. Charybdis's side: roll two red dice; 7 or more and the ship is lost with all hands, and the chapter is replayed from Scylla's side. Homer's Odysseus rowed under Scylla.",
+        "play": "Deal Scylla and Charybdis both. Choose a side of the strait. Scylla's side: she takes six men - FLEET P -1 - with no roll offered, and the ship passes. Charybdis's side: roll two red dice; 7 or more and the ship is lost with all hands, and the chapter is replayed from Scylla's side. Homer's Odysseus rowed under Scylla. Row on for Thrinacia: 1 leg, no discovery roll.",
         "does": [
           {
             "kind": "deal",
@@ -43525,7 +43543,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "Six men: Fleet P -1.",
@@ -43814,7 +43834,7 @@ window.GAME_DATA = {
           "place": "phaeacia"
         },
         "told": "Athena sends Nausicaa, the king's daughter, to wash clothes at the river mouth; the girls' ball wakes the sleeper, and Odysseus, naked and holding a branch, speaks to her so carefully that she gives him clothes and shows him the road to the palace of Alcinous and Arete. The Phaeacians are the poem's perfect hosts: a feast, the games, the bard Demodocus, who sings of Troy until Odysseus weeps and is asked his name - and then, in Books IX to XII, he tells them everything on the cards before this one. They load him with gifts and carry him to Ithaca in a night, asleep on the deck. Poseidon turns their ship to stone in sight of its own harbour.",
-        "play": "Deal Nausicaa: she brings Odysseus to Phaeacia, where he is fed, clothed and rested free - full health. He tells the tale: every player names one card of Act I aloud, in order. The Phaeacians give 100 coin in gifts and a ship: Odysseus lands on Ithaca next leg, asleep, with no discovery roll.",
+        "play": "Deal Nausicaa: she brings Odysseus to Phaeacia, where he is fed, clothed and rested free - full health. He tells the tale: every player names one card of Act I aloud, in order. The Phaeacians give 100 coin in gifts and a ship: Odysseus lands on Ithaca next leg, asleep, with no discovery roll, and walks up to Eumaeus's steading: 1 leg.",
         "does": [
           {
             "kind": "deal",
@@ -43854,7 +43874,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "None. This is what a host is for.",
@@ -43883,7 +43905,7 @@ window.GAME_DATA = {
           "place": "eumaeus-steading"
         },
         "told": "Odysseus wakes on a shore he does not know. Athena, disguised as a shepherd, tells him it is Ithaca, hides his treasure in a cave, and turns him into an old beggar. She sends him to Eumaeus, the swineherd, loyal for twenty years, who feeds him without asking his name. Telemachus comes to the hut on his way home from Sparta; Athena restores Odysseus's looks for a moment, and father and son, alone, weep and plan: he will go to the hall as a beggar, and Telemachus must hide the weapons.",
-        "play": "Odysseus is disguised: until the Bow card nobody but Athena may name him, and he takes no gift. Eumaeus hosts him: mend 2 health a round, free. Telemachus arrives - the Telemachy players join here, and Eumaeus is dealt to whoever has no card. The plan: Telemachus empties the hall's kit slots of every weapon, and the party goes down to the town.",
+        "play": "Odysseus is disguised: until the Bow card nobody but Athena may name him, and he takes no gift. Eumaeus hosts him: mend 2 health a round, free. Telemachus arrives - the Telemachy players join here, and Eumaeus is dealt to whoever has no card. The plan: Telemachus empties the hall's kit slots of every weapon, and the party goes down to the town: 1 leg.",
         "does": [
           {
             "kind": "mark",
@@ -43911,7 +43933,9 @@ window.GAME_DATA = {
           },
           {
             "kind": "sail",
-            "to": "next"
+            "to": "next",
+            "legs": 1,
+            "discovery": false
           }
         ],
         "cost": "None.",
@@ -44900,7 +44924,7 @@ window.GAME_DATA = {
         "id": "heroic",
         "name": "The age of heroes",
         "when": "about 1200 BC",
-        "board": "wine-dark-sea",
+        "board": "earth-wine-dark-sea",
         "rule": "There is no coin. Everything is bartered, and a price is reckoned in oxen.",
         "note": "Homer's people have no money: in the Iliad (6.234-236) Glaucus trades his gold armour, worth a hundred oxen, for Diomedes' bronze, worth nine. The first coins were struck in Lydia some five hundred years later (Herodotus 1.94).",
         "source": "Homer, Iliad 6.234-236; Herodotus, Histories 1.94"
@@ -47426,6 +47450,16 @@ window.GAME_DATA = {
               "east": 43.4,
               "north": 50.6,
               "south": 21.4
+            }
+          },
+          {
+            "id": "earth-wine-dark-sea",
+            "name": "The Wine-Dark Sea",
+            "bounds": {
+              "west": 7.5,
+              "east": 27.7,
+              "north": 42.8,
+              "south": 32.4
             }
           }
         ],
@@ -53212,6 +53246,1644 @@ window.GAME_DATA = {
       }
     },
     {
+      "$comment": "A GENERATED board of the REAL Earth: the sea of Homer's Odyssey, from Corsica to Troy. Like every generated map, `commission` is the only thing anybody writes by hand; `rows`, `settlements`, `regions`, `routes`, `lessons` and the `plate` block are grown from it by `node tools/draw-map.mjs earth-wine-dark-sea`. Its land is not invented: `commission.earth` points at sampled real data (data/earth/wine-dark-sea.samples.json, from tools/fetch-earth.mjs), classified by data/earth/classify.json, and its relief picture is drawn by tools/earth/relief.py. This is the board of the Odyssey campaign (data/campaigns.json homers-odyssey) and a board like any other in free play. It replaces the invented Wine-Dark Sea, which was retired with the old generated-island maps.",
+      "version": "0.2.0",
+      "id": "earth-wine-dark-sea",
+      "name": "The Wine-Dark Sea",
+      "subtitle": "the real sea of the Odyssey, from Corsica to Troy, with Homer's places where tradition puts them",
+      "summary": "The board of Homer's Odyssey on the real Earth: the Aegean, the Ionian and the Tyrrhenian seas, with Greece in the east, Sicily and southern Italy in the middle and Corsica and Sardinia in the west. Troy, Ithaca, Pylos, Sparta and Cape Malea are where they are; the islands of the wanderings are placed where ancient and modern tradition puts them - the lotus on Djerba, the Cyclops under Etna, Aeolus on Lipari, Circe at Monte Circeo, Scylla in the Strait of Messina, Calypso on Gozo, the Phaeacians on Corfu.",
+      "commission": {
+        "$comment": "The input contract for a real-Earth region. Nothing here is invented: where the land is comes from sampled data; what is typed is the window, the names and the lessons.",
+        "why": "The Odyssey's board, moved onto the real planet: a campaign that teaches where Homer's sea is should be played on that sea. The old board invented its islands; this one shows the real coast, shaded by its real heights, with a hex frame over it, and puts each of the poem's places where tradition puts it.",
+        "landmass": "The central and eastern Mediterranean: Greece and the Aegean islands in the east with the coast of Asia beyond, southern Italy and Sicily in the middle, Corsica and Sardinia in the west, and the coast of Africa from Tunisia to Libya along the south.",
+        "terrainBudget": [],
+        "$terrainBudgetNote": "Left empty on purpose: a real place has no budget.",
+        "settlements": {
+          "count": 16,
+          "seat": 1,
+          "city": 3,
+          "town": 4,
+          "village": 8
+        },
+        "$settlementNote": "The poem's sixteen places. Ithaca is the seat, because the campaign is the story of getting back to it; Troy, Telepylus and Phaeacia are cities because Homer gives each a king and walls.",
+        "routes": {
+          "rail": false,
+          "shipping": true,
+          "road": true
+        },
+        "earth": {
+          "$comment": "The Earth block: what makes this board a real place. Every place here is where tradition puts Homer's - an ancient writer's or a modern guess, and the note says which - written as a latitude and a longitude and placed by tools/lib/earth.mjs. Nothing about the poem moves a coast: the land is the real land, the map's job is to show where the story is, and the cards print how long each crossing takes (Law 15.2.3.1).",
+          "region": "wine-dark-sea",
+          "samplesFile": "earth/wine-dark-sea.samples.json",
+          "tileZoom": 7,
+          "sampleAcross": 9,
+          "riverMinLandPct": 40,
+          "grid": {
+            "kind": "rows-on-parallels",
+            "hexLon": 0.63,
+            "stdParallel": 38,
+            "centre": {
+              "lat": 37.6,
+              "lon": 17.6
+            }
+          },
+          "$gridNote": "Rows follow the parallels and columns the meridians, as on the Mediterranean board. One hex is 0.63 degrees of longitude wide, about 55 km at 38N, and one row 0.43 degrees of latitude: from Corsica to Troy and from Thrace to Djerba, the sea the Odyssey sails.",
+          "rivers": [
+            {
+              "name": "The Hebrus",
+              "match": [
+                "Evros"
+              ]
+            },
+            {
+              "name": "The Tiber",
+              "match": [
+                "Tevere"
+              ]
+            }
+          ],
+          "$riversNote": "Two rivers: the Hebrus, at whose mouth the Cicones lived, and the Tiber.",
+          "forceLand": [
+            {
+              "name": "Ithaca",
+              "lat": 38.4,
+              "lon": 20.68,
+              "terrain": "hills"
+            },
+            {
+              "name": "Lipari",
+              "lat": 38.48,
+              "lon": 14.95,
+              "terrain": "hills"
+            },
+            {
+              "name": "Gozo",
+              "lat": 36.05,
+              "lon": 14.25,
+              "terrain": "grassland"
+            },
+            {
+              "name": "Corfu",
+              "lat": 39.6,
+              "lon": 19.88,
+              "terrain": "hills"
+            },
+            {
+              "name": "Monte Circeo",
+              "lat": 41.23,
+              "lon": 13.05,
+              "terrain": "hills"
+            },
+            {
+              "name": "Cape Malea",
+              "lat": 36.48,
+              "lon": 23.12,
+              "terrain": "hills"
+            }
+          ],
+          "regions": [
+            {
+              "id": "troad",
+              "name": "The Troad",
+              "lat": 39.7,
+              "lon": 26.6,
+              "learn": "The corner of Asia beside the Dardanelles, the strait that joins the Aegean to the Black Sea; whoever held Troy held the way through."
+            },
+            {
+              "id": "thrace",
+              "name": "Thrace",
+              "lat": 41.1,
+              "lon": 25.3,
+              "learn": "A coast of plains and low hills under the Rhodope mountains. The river Hebrus, now the Evros, reaches the sea here."
+            },
+            {
+              "id": "hellas",
+              "name": "Hellas",
+              "lat": 37.9,
+              "lon": 22.3,
+              "learn": "Mountains cover most of Greece and the sea reaches into it everywhere, so its towns faced the water and travelled by ship."
+            },
+            {
+              "id": "epirus",
+              "name": "Epirus",
+              "lat": 39.6,
+              "lon": 21,
+              "learn": "The mountains of the north-west, the Pindus, run down to a coast of steep bays opposite Corfu."
+            },
+            {
+              "id": "ithaca",
+              "name": "Ithaca",
+              "lat": 38.4,
+              "lon": 20.68,
+              "learn": "A small rocky island beside the larger Kefalonia: Homer calls it good for goats, not horses.",
+              "reachKm": 45
+            },
+            {
+              "id": "scheria",
+              "name": "Scheria",
+              "lat": 39.62,
+              "lon": 19.92,
+              "learn": "Corfu: the greenest of the Ionian islands, because the west wind brings it the rain the mainland behind it does not get.",
+              "reachKm": 45
+            },
+            {
+              "id": "italy",
+              "name": "Italy",
+              "lat": 40.4,
+              "lon": 16.4,
+              "learn": "The Apennines run the length of the peninsula as its spine; the south ends in Calabria, a toe of mountains with the sea on three sides."
+            },
+            {
+              "id": "cimmeria",
+              "name": "The Cimmerian Shore",
+              "lat": 40.84,
+              "lon": 14.07,
+              "learn": "The Phlegraean Fields round Cumae: a volcanic plain of craters, hot springs and lakes in old craters, beside Vesuvius.",
+              "reachKm": 50
+            },
+            {
+              "id": "aeaea",
+              "name": "Aeaea",
+              "lat": 41.23,
+              "lon": 13.05,
+              "learn": "Monte Circeo was an island once; the sea fell back and a plain of marsh joined it to Italy.",
+              "reachKm": 50
+            },
+            {
+              "id": "aeolia",
+              "name": "Aeolia",
+              "lat": 38.47,
+              "lon": 14.95,
+              "learn": "The Aeolian islands are volcanoes standing out of the sea; Stromboli, the furthest, has been erupting for over two thousand years.",
+              "reachKm": 35
+            },
+            {
+              "id": "thrinacia",
+              "name": "Thrinacia",
+              "lat": 37.6,
+              "lon": 14,
+              "learn": "Sicily, the three-cornered island its old name means; the largest island in the Mediterranean."
+            },
+            {
+              "id": "cyclops-isle",
+              "name": "The Cyclops's Island",
+              "lat": 37.6,
+              "lon": 15.1,
+              "learn": "Etna, Europe's tallest active volcano, built up from the sea floor by its own eruptions.",
+              "reachKm": 60
+            },
+            {
+              "id": "ogygia",
+              "name": "Ogygia",
+              "lat": 36.05,
+              "lon": 14.3,
+              "learn": "Malta and Gozo, limestone islands in the middle of the sea, almost halfway from Sicily to Africa.",
+              "reachKm": 50
+            },
+            {
+              "id": "corsica",
+              "name": "Corsica",
+              "lat": 42.2,
+              "lon": 9.1,
+              "learn": "A mountain range standing out of the sea: the highest island in the Mediterranean for its size."
+            },
+            {
+              "id": "laestrygonia",
+              "name": "Laestrygonia",
+              "lat": 41.4,
+              "lon": 9.2,
+              "learn": "The strait of Bonifacio, between Corsica and Sardinia: white cliffs and a harbour reached through one narrow gap.",
+              "reachKm": 40
+            },
+            {
+              "id": "sardinia",
+              "name": "Sardinia",
+              "lat": 40,
+              "lon": 9,
+              "learn": "An old, worn block of granite and limestone, older than the Alps and the Apennines."
+            },
+            {
+              "id": "lotus-land",
+              "name": "The Lotus Shore",
+              "lat": 33.81,
+              "lon": 10.85,
+              "learn": "Djerba is low, dry and sandy; its date palms and wild jujube grow on water from wells, because hardly any rain falls.",
+              "reachKm": 60
+            },
+            {
+              "id": "libya",
+              "name": "Libya",
+              "lat": 35,
+              "lon": 10,
+              "learn": "Homer's word for Africa. The coast is green under the Atlas hills in the west and turns to desert towards the east."
+            },
+            {
+              "id": "asia",
+              "name": "Asia",
+              "lat": 38.4,
+              "lon": 27.2,
+              "learn": "The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland."
+            }
+          ],
+          "seas": [
+            {
+              "id": "sirens-meadow",
+              "name": "The Sirens' Meadow",
+              "lat": 40.45,
+              "lon": 14.55,
+              "learn": "The Gulf of Salerno, off the three Li Galli islets the Romans called the Sirenuse."
+            },
+            {
+              "id": "scylla-rock",
+              "name": "Scylla's Rock",
+              "lat": 38.5,
+              "lon": 15.35,
+              "learn": "The northern mouth of the Strait of Messina: the tide pours through a gap three kilometres wide and turns into whirlpools, Charybdis's real origin."
+            },
+            {
+              "id": "aegean",
+              "name": "The Aegean Sea",
+              "lat": 37.6,
+              "lon": 25
+            },
+            {
+              "id": "ionian",
+              "name": "The Ionian Sea",
+              "lat": 37,
+              "lon": 18.5
+            },
+            {
+              "id": "tyrrhenian",
+              "name": "The Tyrrhenian Sea",
+              "lat": 39.6,
+              "lon": 12
+            },
+            {
+              "id": "libyan-sea",
+              "name": "The Libyan Sea",
+              "lat": 34,
+              "lon": 20
+            }
+          ],
+          "lessons": [
+            {
+              "id": "strait-current",
+              "title": "A tide through a strait",
+              "lat": 38.25,
+              "lon": 15.6,
+              "text": "The two seas either side of the Strait of Messina rise and fall at different times, so water races through the gap and swirls into eddies. Sailors feared it long before Homer named it Charybdis."
+            },
+            {
+              "id": "volcanic-arc",
+              "title": "A row of volcanoes",
+              "lat": 38.6,
+              "lon": 15,
+              "text": "Etna, Vesuvius and the Aeolian islands stand where the sea floor of Africa is pushed down under Italy. Melting rock rises from that edge, so the volcanoes lie in a line."
+            },
+            {
+              "id": "cape-wind",
+              "title": "The wind at a cape",
+              "lat": 36.3,
+              "lon": 23.4,
+              "text": "Cape Malea juts out where the Aegean meets the open sea, and the wind speeds up as it is squeezed round it. Ships waited days to round it, and Homer's fleet was blown off course here."
+            },
+            {
+              "id": "dry-island",
+              "title": "An island with no river",
+              "lat": 33.7,
+              "lon": 11,
+              "text": "Djerba gets very little rain and has no river. Everything that grows on it drinks from wells and cisterns."
+            },
+            {
+              "id": "green-west",
+              "title": "The wet side of a mountain range",
+              "lat": 39.4,
+              "lon": 20.3,
+              "text": "Wind from the west drops its rain on Corfu and the coast of Epirus before it crosses the Pindus, so the west of Greece is green and the east is dry."
+            }
+          ],
+          "places": [
+            {
+              "id": "ithaca",
+              "name": "Ithaca",
+              "rank": "seat",
+              "lat": 38.37,
+              "lon": 20.72,
+              "note": "The hall of Odysseus, above the harbour at Vathy. The whole poem is the road here."
+            },
+            {
+              "id": "eumaeus-steading",
+              "name": "Eumaeus's Steading",
+              "rank": "village",
+              "lat": 38.31,
+              "lon": 20.72,
+              "note": "The swineherd's yard by the spring of Arethusa in the south of the island: twelve sties and six hundred pigs."
+            },
+            {
+              "id": "laertes-farm",
+              "name": "Laertes' Orchard",
+              "rank": "village",
+              "lat": 38.45,
+              "lon": 20.66,
+              "note": "The old king's farm, where the last book ends: thirteen pear trees, ten apple, forty fig and fifty rows of vines."
+            },
+            {
+              "id": "troy",
+              "name": "Troy",
+              "rank": "city",
+              "lat": 39.957,
+              "lon": 26.239,
+              "note": "Hisarlik, where the excavated city stands four kilometres from the shore. Just fallen: the fleet sails from its beach with the spoil of ten years."
+            },
+            {
+              "id": "ismarus",
+              "name": "Ismarus",
+              "rank": "town",
+              "lat": 40.87,
+              "lon": 25.52,
+              "note": "Maroneia on the Thracian coast, city of the Cicones, allies of Troy, and the first landfall. Maron's wine comes from here."
+            },
+            {
+              "id": "malea",
+              "name": "Cape Malea",
+              "rank": "village",
+              "lat": 36.44,
+              "lon": 23.2,
+              "note": "The south-east corner of the Peloponnese, still the windiest corner of the Greek sea. The last cape before home, and the wind that took the fleet away."
+            },
+            {
+              "id": "pylos",
+              "name": "Pylos",
+              "rank": "town",
+              "lat": 37.03,
+              "lon": 21.7,
+              "note": "Sandy Pylos, old Nestor's town; the Palace of Nestor stands on the hill above the bay. Telemachus first asks after his father here."
+            },
+            {
+              "id": "sparta",
+              "name": "Sparta",
+              "rank": "town",
+              "lat": 37.07,
+              "lon": 22.43,
+              "note": "Menelaus and Helen, in the valley of the Eurotas under Mount Taygetus, who tell Telemachus his father is alive."
+            },
+            {
+              "id": "phaeacia",
+              "name": "Phaeacia",
+              "rank": "city",
+              "lat": 39.62,
+              "lon": 19.92,
+              "note": "Alcinous's city, the poem's perfect host, set where Corfu has been called Scheria since antiquity. Its ship was turned to stone in sight of this harbour."
+            },
+            {
+              "id": "lotus-shore",
+              "name": "The Lotus Shore",
+              "rank": "village",
+              "lat": 33.81,
+              "lon": 10.85,
+              "note": "Djerba, the island ancient writers called the Land of the Lotus-Eaters. Three men ate the fruit and forgot the way home."
+            },
+            {
+              "id": "goat-island",
+              "name": "Goat Island",
+              "rank": "village",
+              "lat": 37.56,
+              "lon": 15.16,
+              "note": "The shore under Etna, where the rocks off Aci Trezza are still called the Cyclops's stones. The fleet waits here while Odysseus crosses to the cave."
+            },
+            {
+              "id": "aeolia",
+              "name": "Aeolia",
+              "rank": "town",
+              "lat": 38.47,
+              "lon": 14.95,
+              "note": "Lipari, in the islands still called Aeolian, where Aeolus keeps the winds in a bag."
+            },
+            {
+              "id": "telepylus",
+              "name": "Telepylus",
+              "rank": "city",
+              "lat": 41.39,
+              "lon": 9.16,
+              "note": "Bonifacio's cliff-walled harbour, the oldest guess for the Laestrygonians' city: eleven ships went in and none came out."
+            },
+            {
+              "id": "aeaea",
+              "name": "Aeaea",
+              "rank": "village",
+              "lat": 41.23,
+              "lon": 13.05,
+              "note": "Monte Circeo, the headland named for Circe, with the wolves and lions at her door."
+            },
+            {
+              "id": "grove-of-persephone",
+              "name": "The Grove of Persephone",
+              "rank": "village",
+              "lat": 40.84,
+              "lon": 14.07,
+              "note": "Lake Avernus by Cumae, which the ancients took for the mouth of the underworld: where the rivers of the dead meet and the pit is dug."
+            },
+            {
+              "id": "calypsos-cave",
+              "name": "Calypso's Cave",
+              "rank": "village",
+              "lat": 36.05,
+              "lon": 14.25,
+              "note": "Gozo, beside Malta, where a cave above Ramla Bay is shown as Calypso's. Alders, poplars and cypresses, four springs, and seven years."
+            }
+          ],
+          "oceanSeeds": [
+            {
+              "lat": 35,
+              "lon": 18
+            },
+            {
+              "lat": 37,
+              "lon": 25
+            },
+            {
+              "lat": 39.5,
+              "lon": 12
+            },
+            {
+              "lat": 34,
+              "lon": 23
+            },
+            {
+              "lat": 39,
+              "lon": 8.3
+            },
+            {
+              "lat": 40.5,
+              "lon": 24.8
+            },
+            {
+              "lat": 41.5,
+              "lon": 18
+            },
+            {
+              "lat": 36.5,
+              "lon": 13
+            }
+          ],
+          "$oceanSeedsNote": "Points known to be open sea, from which the sea is flood-filled, so a lake or a low plain is not taken for it.",
+          "relief": true,
+          "riverRank": 8,
+          "$riverRankNote": "Natural Earth scale rank drawn on the relief picture: 8 here, finer than the Mediterranean's 5, because a hex here is a third the size."
+        },
+        "plate": {
+          "minWidthPx": 4000,
+          "wantWidthPx": 7000,
+          "aspect": "root-two landscape",
+          "$note": "Vector, so no long side to fall short of."
+        }
+      },
+      "plate": {
+        "kind": "generated",
+        "$kindNote": "Drawn by tools/draw-map.mjs from rows, not painted and traced. It is a build output: never hand-edited, regenerated by its tool, and safe to delete. A \"drawn\" plate is the opposite and the rules in docs/map/README.md are for that one.",
+        "file": "earth-wine-dark-sea.svg",
+        "width": 4000,
+        "height": 2686,
+        "field": {
+          "x": 75,
+          "y": 75,
+          "width": 3850,
+          "height": 2536
+        },
+        "$fieldNote": "Exact, because the tool chose it. On a drawn plate this is measured off the inner frame rule by eye and is the fiddliest step in the whole line.",
+        "geo": {
+          "kind": "rows-on-parallels",
+          "lon0": 7.677500000000002,
+          "lat0": 42.54425846366548,
+          "hexLon": 0.63,
+          "rowLat": 0.42993551857960693,
+          "stdParallel": 38
+        },
+        "relief": {
+          "file": "layers/earth-wine-dark-sea/ground.jpg",
+          "manifest": "layers/earth-wine-dark-sea/layers.json",
+          "$note": "A raster relief picture of the real ground, on the same pixels as this plate, with its layers beside it. The viewer and print page prefer it to the flat plate; tools/validate-map.mjs checks the files are there and the same size."
+        }
+      },
+      "grid": {
+        "shape": "hex",
+        "orientation": "pointy",
+        "offset": "odd-r",
+        "cols": 32,
+        "rows": 24,
+        "fit": "field-width",
+        "$fitNote": "The same 32 x 24 as every other board so a hex prints the same size. One hex is about 55 km across here."
+      },
+      "print": {
+        "$comment": "Sheet layouts in the same three sizes as every other board. mapWidthMm, mapHeightMm and hexAcrossFlatsMm are derived and written in by tools/build-map.mjs.",
+        "default": "four-sheet",
+        "presets": [
+          {
+            "id": "four-sheet",
+            "name": "Four sheets, A2",
+            "sheet": "A4",
+            "orientation": "landscape",
+            "sheetCols": 2,
+            "sheetRows": 2,
+            "marginMm": 8,
+            "overlapMm": 0,
+            "note": "Two by two, printed landscape. The working size for a table.",
+            "mapWidthMm": 562,
+            "mapHeightMm": 377.4,
+            "hexAcrossFlatsMm": 16.9
+          },
+          {
+            "id": "nine-sheet",
+            "name": "Nine sheets, A1",
+            "sheet": "A4",
+            "orientation": "landscape",
+            "sheetCols": 3,
+            "sheetRows": 3,
+            "marginMm": 8,
+            "overlapMm": 0,
+            "note": "Three by three. A vector plate prints at this size without asking.",
+            "mapWidthMm": 843,
+            "mapHeightMm": 566.1,
+            "hexAcrossFlatsMm": 25.4
+          },
+          {
+            "id": "one-sheet",
+            "name": "One sheet, reference",
+            "sheet": "A4",
+            "orientation": "landscape",
+            "sheetCols": 1,
+            "sheetRows": 1,
+            "marginMm": 8,
+            "overlapMm": 0,
+            "note": "The whole board on one page, for reading rather than playing.",
+            "mapWidthMm": 281,
+            "mapHeightMm": 188.7,
+            "hexAcrossFlatsMm": 8.6
+          }
+        ]
+      },
+      "legend": {
+        "$comment": "Character to terrain id, identical to the other two boards so a board from any map reads the same in a text editor.",
+        "~": "deep-water",
+        "-": "shallow-water",
+        "r": "river",
+        "l": "lake",
+        ".": "grassland",
+        "f": "forest",
+        "h": "hills",
+        "^": "mountain",
+        "m": "marsh",
+        "t": "tundra",
+        "d": "desert"
+      },
+      "rows": [
+        "~-h---..rhf----~-hh^^hhhhhhhhfff",
+        "-.h-~-.rhhh---~~--fh^hhhh^rrrff.",
+        "~-h-~~--rhhh..-~~~-.h^h.h^^^hrr.",
+        "--.-~~~-h.hh..--~~-hhhhhhhhh..r.",
+        "-...-~~~---.hh.f---.h^hh..ff-...",
+        "-.h-~~~~~~-.hh...--h^hhf..----..",
+        "~-.h-~~~~~~--hh--.--h^hh---~--..",
+        "-..-~~~~~~~~-hh----hhh..-~~--.h.",
+        "~-.-~~~~~~~---h.-~~--.h.h--~~-..",
+        "~--~~~~~~~-h-h--~~~~-.hh..-~~-..",
+        "~~~~~~~~----.h-~~~~~-h.h...-~-..",
+        "~~~~~~~-.hhh--~~~~~~--hh..-~~--.",
+        "~----~~--...-~~~~~~~~~-hh----~--",
+        "-...--~---..-~~~~~~~~-.h--~--~-.",
+        ".h....-~~~---~~~~~~~~~---h-~~~~-",
+        "hhh..--~~-.-~~~~~~~~~~~~--~~~~~~",
+        "hhhhd.--~~---~~~~~~~~~~~~-----~~",
+        "^hhd.----~~~~~~~~~~~~~~~-hhhh-~~",
+        "hhhddd---~~~~~~~~~~~~~~~~-----~~",
+        "dddd-----~~~~~~~~~~~~~~~~~~~~~~~",
+        "dddd-----~~~~~~~~~~~~~~~~~~~~~~~",
+        "ddddd---~~~~~~~~~~~~~~~~~~~~~~~~",
+        "ddddddd-----~~~~~~~~~----~~~~~~~",
+        "ddddddd....-~~~~~~~~-.hd-~~~~~~~"
+      ],
+      "$rowsNote": "GENERATED by tools/draw-map.mjs from commission.landform. Do not hand-edit: run the tool. On a drawn map this block is traced off the artwork instead, and hand-correcting it is expected.",
+      "$riversNote": "GENERATED. Each course is the chain of hexes the water runs through, spring first, and every one of those hexes is terrain `river` in rows. Run downhill by tools/draw-map.mjs from the terrain bands and the distance inland - never hand-placed, because a hand-placed river is how you get one that starts nowhere.",
+      "lessons": [
+        {
+          "id": "strait-current",
+          "title": "A tide through a strait",
+          "at": [
+            13,
+            10
+          ],
+          "hex": "c13r10",
+          "terrain": "hills",
+          "text": "The two seas either side of the Strait of Messina rise and fall at different times, so water races through the gap and swirls into eddies. Sailors feared it long before Homer named it Charybdis."
+        },
+        {
+          "id": "volcanic-arc",
+          "title": "A row of volcanoes",
+          "at": [
+            11,
+            9
+          ],
+          "hex": "c11r09",
+          "terrain": "hills",
+          "text": "Etna, Vesuvius and the Aeolian islands stand where the sea floor of Africa is pushed down under Italy. Melting rock rises from that edge, so the volcanoes lie in a line."
+        },
+        {
+          "id": "cape-wind",
+          "title": "The wind at a cape",
+          "at": [
+            25,
+            14
+          ],
+          "hex": "c25r14",
+          "terrain": "hills",
+          "text": "Cape Malea juts out where the Aegean meets the open sea, and the wind speeds up as it is squeezed round it. Ships waited days to round it, and Homer's fleet was blown off course here."
+        },
+        {
+          "id": "dry-island",
+          "title": "An island with no river",
+          "at": [
+            5,
+            21
+          ],
+          "hex": "c05r21",
+          "terrain": "shallow-water",
+          "text": "Djerba gets very little rain and has no river. Everything that grows on it drinks from wells and cisterns."
+        },
+        {
+          "id": "green-west",
+          "title": "The wet side of a mountain range",
+          "at": [
+            20,
+            7
+          ],
+          "hex": "c20r07",
+          "terrain": "hills",
+          "text": "Wind from the west drops its rain on Corfu and the coast of Epirus before it crosses the Pindus, so the west of Greece is green and the east is dry."
+        }
+      ],
+      "$lessonsNote": "GENERATED from commission.earth.lessons. A lesson is a fact about a real place: the tool says which hex it fell in and what that hex came out as, so a note about a desert is never printed on a sea.",
+      "regions": [
+        {
+          "id": "troad",
+          "name": "The Troad",
+          "terrain": "grassland",
+          "labelAt": [
+            30,
+            8
+          ],
+          "summary": "10 hexes, mostly grassland. The corner of Asia beside the Dardanelles, the strait that joins the Aegean to the Black Sea; whoever held Troy held the way through.",
+          "learn": "The corner of Asia beside the Dardanelles, the strait that joins the Aegean to the Black Sea; whoever held Troy held the way through."
+        },
+        {
+          "id": "thrace",
+          "name": "Thrace",
+          "terrain": "hills",
+          "labelAt": [
+            27,
+            3
+          ],
+          "summary": "39 hexes, mostly hills. A coast of plains and low hills under the Rhodope mountains. The river Hebrus, now the Evros, reaches the sea here.",
+          "learn": "A coast of plains and low hills under the Rhodope mountains. The river Hebrus, now the Evros, reaches the sea here."
+        },
+        {
+          "id": "hellas",
+          "name": "Hellas",
+          "terrain": "hills",
+          "labelAt": [
+            23,
+            11
+          ],
+          "summary": "25 hexes, mostly hills. Mountains cover most of Greece and the sea reaches into it everywhere, so its towns faced the water and travelled by ship.",
+          "learn": "Mountains cover most of Greece and the sea reaches into it everywhere, so its towns faced the water and travelled by ship."
+        },
+        {
+          "id": "epirus",
+          "name": "Epirus",
+          "terrain": "hills",
+          "labelAt": [
+            21,
+            6
+          ],
+          "summary": "43 hexes, mostly hills. The mountains of the north-west, the Pindus, run down to a coast of steep bays opposite Corfu.",
+          "learn": "The mountains of the north-west, the Pindus, run down to a coast of steep bays opposite Corfu."
+        },
+        {
+          "id": "ithaca",
+          "name": "Ithaca",
+          "terrain": "hills",
+          "labelAt": [
+            21,
+            10
+          ],
+          "summary": "1 hexes, mostly hills. A small rocky island beside the larger Kefalonia: Homer calls it good for goats, not horses.",
+          "learn": "A small rocky island beside the larger Kefalonia: Homer calls it good for goats, not horses."
+        },
+        {
+          "id": "scheria",
+          "name": "Scheria",
+          "terrain": "hills",
+          "labelAt": [
+            19,
+            7
+          ],
+          "summary": "1 hexes, mostly hills. Corfu: the greenest of the Ionian islands, because the west wind brings it the rain the mainland behind it does not get.",
+          "learn": "Corfu: the greenest of the Ionian islands, because the west wind brings it the rain the mainland behind it does not get."
+        },
+        {
+          "id": "italy",
+          "name": "Italy",
+          "terrain": "hills",
+          "labelAt": [
+            13,
+            5
+          ],
+          "summary": "34 hexes, mostly hills. The Apennines run the length of the peninsula as its spine; the south ends in Calabria, a toe of mountains with the sea on three sides.",
+          "learn": "The Apennines run the length of the peninsula as its spine; the south ends in Calabria, a toe of mountains with the sea on three sides."
+        },
+        {
+          "id": "cimmeria",
+          "name": "The Cimmerian Shore",
+          "terrain": "grassland",
+          "labelAt": [
+            11,
+            4
+          ],
+          "summary": "1 hexes, mostly grassland. The Phlegraean Fields round Cumae: a volcanic plain of craters, hot springs and lakes in old craters, beside Vesuvius.",
+          "learn": "The Phlegraean Fields round Cumae: a volcanic plain of craters, hot springs and lakes in old craters, beside Vesuvius."
+        },
+        {
+          "id": "aeaea",
+          "name": "Aeaea",
+          "terrain": "hills",
+          "labelAt": [
+            8,
+            3
+          ],
+          "summary": "1 hexes, mostly hills. Monte Circeo was an island once; the sea fell back and a plain of marsh joined it to Italy.",
+          "learn": "Monte Circeo was an island once; the sea fell back and a plain of marsh joined it to Italy."
+        },
+        {
+          "id": "aeolia",
+          "name": "Aeolia",
+          "terrain": "hills",
+          "labelAt": [
+            11,
+            9
+          ],
+          "summary": "1 hexes, mostly hills. The Aeolian islands are volcanoes standing out of the sea; Stromboli, the furthest, has been erupting for over two thousand years.",
+          "learn": "The Aeolian islands are volcanoes standing out of the sea; Stromboli, the furthest, has been erupting for over two thousand years."
+        },
+        {
+          "id": "thrinacia",
+          "name": "Thrinacia",
+          "terrain": "grassland",
+          "labelAt": [
+            10,
+            12
+          ],
+          "summary": "9 hexes, mostly grassland. Sicily, the three-cornered island its old name means; the largest island in the Mediterranean.",
+          "learn": "Sicily, the three-cornered island its old name means; the largest island in the Mediterranean."
+        },
+        {
+          "id": "cyclops-isle",
+          "name": "The Cyclops's Island",
+          "terrain": "hills",
+          "labelAt": [
+            11,
+            12
+          ],
+          "summary": "2 hexes, mostly hills. Etna, Europe's tallest active volcano, built up from the sea floor by its own eruptions.",
+          "learn": "Etna, Europe's tallest active volcano, built up from the sea floor by its own eruptions."
+        },
+        {
+          "id": "ogygia",
+          "name": "Ogygia",
+          "terrain": "grassland",
+          "labelAt": [
+            10,
+            15
+          ],
+          "summary": "1 hexes, mostly grassland. Malta and Gozo, limestone islands in the middle of the sea, almost halfway from Sicily to Africa.",
+          "learn": "Malta and Gozo, limestone islands in the middle of the sea, almost halfway from Sicily to Africa."
+        },
+        {
+          "id": "corsica",
+          "name": "Corsica",
+          "terrain": "grassland",
+          "labelAt": [
+            2,
+            1
+          ],
+          "summary": "10 hexes, mostly grassland. A mountain range standing out of the sea: the highest island in the Mediterranean for its size.",
+          "learn": "A mountain range standing out of the sea: the highest island in the Mediterranean for its size."
+        },
+        {
+          "id": "laestrygonia",
+          "name": "Laestrygonia",
+          "terrain": "hills",
+          "labelAt": [
+            2,
+            2
+          ],
+          "summary": "2 hexes, mostly hills. The strait of Bonifacio, between Corsica and Sardinia: white cliffs and a harbour reached through one narrow gap.",
+          "learn": "The strait of Bonifacio, between Corsica and Sardinia: white cliffs and a harbour reached through one narrow gap."
+        },
+        {
+          "id": "sardinia",
+          "name": "Sardinia",
+          "terrain": "grassland",
+          "labelAt": [
+            2,
+            6
+          ],
+          "summary": "10 hexes, mostly grassland. An old, worn block of granite and limestone, older than the Alps and the Apennines.",
+          "learn": "An old, worn block of granite and limestone, older than the Alps and the Apennines."
+        },
+        {
+          "id": "lotus-land",
+          "name": "The Lotus Shore",
+          "terrain": "desert",
+          "labelAt": [
+            4,
+            21
+          ],
+          "summary": "1 hexes, mostly desert. Djerba is low, dry and sandy; its date palms and wild jujube grow on water from wells, because hardly any rain falls.",
+          "learn": "Djerba is low, dry and sandy; its date palms and wild jujube grow on water from wells, because hardly any rain falls."
+        },
+        {
+          "id": "libya",
+          "name": "Libya",
+          "terrain": "desert",
+          "labelAt": [
+            4,
+            18
+          ],
+          "summary": "61 hexes, mostly desert. Homer's word for Africa. The coast is green under the Atlas hills in the west and turns to desert towards the east.",
+          "learn": "Homer's word for Africa. The coast is green under the Atlas hills in the west and turns to desert towards the east."
+        },
+        {
+          "id": "asia",
+          "name": "Asia",
+          "terrain": "grassland",
+          "labelAt": [
+            31,
+            10
+          ],
+          "summary": "8 hexes, mostly grassland. The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland.",
+          "learn": "The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland."
+        },
+        {
+          "id": "sirens-meadow",
+          "name": "The Sirens' Meadow",
+          "terrain": "shallow-water",
+          "labelAt": [
+            10,
+            5
+          ],
+          "summary": "Open water. The Gulf of Salerno, off the three Li Galli islets the Romans called the Sirenuse."
+        },
+        {
+          "id": "scylla-rock",
+          "name": "Scylla's Rock",
+          "terrain": "shallow-water",
+          "labelAt": [
+            12,
+            9
+          ],
+          "summary": "Open water. The northern mouth of the Strait of Messina: the tide pours through a gap three kilometres wide and turns into whirlpools, Charybdis's real origin."
+        },
+        {
+          "id": "aegean",
+          "name": "The Aegean Sea",
+          "terrain": "deep-water",
+          "labelAt": [
+            27,
+            11
+          ],
+          "summary": "Open water."
+        },
+        {
+          "id": "ionian",
+          "name": "The Ionian Sea",
+          "terrain": "deep-water",
+          "labelAt": [
+            17,
+            13
+          ],
+          "summary": "Open water."
+        },
+        {
+          "id": "tyrrhenian",
+          "name": "The Tyrrhenian Sea",
+          "terrain": "deep-water",
+          "labelAt": [
+            6,
+            7
+          ],
+          "summary": "Open water."
+        },
+        {
+          "id": "libyan-sea",
+          "name": "The Libyan Sea",
+          "terrain": "deep-water",
+          "labelAt": [
+            20,
+            20
+          ],
+          "summary": "Open water."
+        }
+      ],
+      "settlements": [
+        {
+          "id": "ithaca",
+          "name": "Ithaca",
+          "col": 21,
+          "row": 10,
+          "rank": "seat",
+          "harbour": true,
+          "note": "The hall of Odysseus, above the harbour at Vathy. The whole poem is the road here."
+        },
+        {
+          "id": "eumaeus-steading",
+          "name": "Eumaeus's Steading",
+          "col": 21,
+          "row": 9,
+          "rank": "village",
+          "harbour": true,
+          "note": "The swineherd's yard by the spring of Arethusa in the south of the island: twelve sties and six hundred pigs. Stands 1 hex from where it really is: the hex it falls in is hills."
+        },
+        {
+          "id": "laertes-farm",
+          "name": "Laertes' Orchard",
+          "col": 21,
+          "row": 8,
+          "rank": "village",
+          "harbour": true,
+          "note": "The old king's farm, where the last book ends: thirteen pear trees, ten apple, forty fig and fifty rows of vines. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+        },
+        {
+          "id": "troy",
+          "name": "Troy",
+          "col": 30,
+          "row": 6,
+          "rank": "city",
+          "harbour": true,
+          "note": "Hisarlik, where the excavated city stands four kilometres from the shore. Just fallen: the fleet sails from its beach with the spoil of ten years. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+        },
+        {
+          "id": "ismarus",
+          "name": "Ismarus",
+          "col": 29,
+          "row": 4,
+          "rank": "town",
+          "harbour": true,
+          "note": "Maroneia on the Thracian coast, city of the Cicones, allies of Troy, and the first landfall. Maron's wine comes from here. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+        },
+        {
+          "id": "malea",
+          "name": "Cape Malea",
+          "col": 25,
+          "row": 14,
+          "rank": "village",
+          "harbour": true,
+          "note": "The south-east corner of the Peloponnese, still the windiest corner of the Greek sea. The last cape before home, and the wind that took the fleet away."
+        },
+        {
+          "id": "pylos",
+          "name": "Pylos",
+          "col": 22,
+          "row": 13,
+          "rank": "town",
+          "harbour": true,
+          "note": "Sandy Pylos, old Nestor's town; the Palace of Nestor stands on the hill above the bay. Telemachus first asks after his father here."
+        },
+        {
+          "id": "sparta",
+          "name": "Sparta",
+          "col": 23,
+          "row": 13,
+          "rank": "town",
+          "harbour": true,
+          "note": "Menelaus and Helen, in the valley of the Eurotas under Mount Taygetus, who tell Telemachus his father is alive."
+        },
+        {
+          "id": "phaeacia",
+          "name": "Phaeacia",
+          "col": 19,
+          "row": 7,
+          "rank": "city",
+          "harbour": true,
+          "note": "Alcinous's city, the poem's perfect host, set where Corfu has been called Scheria since antiquity. Its ship was turned to stone in sight of this harbour."
+        },
+        {
+          "id": "lotus-shore",
+          "name": "The Lotus Shore",
+          "col": 4,
+          "row": 21,
+          "rank": "village",
+          "harbour": true,
+          "note": "Djerba, the island ancient writers called the Land of the Lotus-Eaters. Three men ate the fruit and forgot the way home. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+        },
+        {
+          "id": "goat-island",
+          "name": "Goat Island",
+          "col": 11,
+          "row": 11,
+          "rank": "village",
+          "harbour": true,
+          "note": "The shore under Etna, where the rocks off Aci Trezza are still called the Cyclops's stones. The fleet waits here while Odysseus crosses to the cave. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+        },
+        {
+          "id": "aeolia",
+          "name": "Aeolia",
+          "col": 11,
+          "row": 9,
+          "rank": "town",
+          "harbour": true,
+          "note": "Lipari, in the islands still called Aeolian, where Aeolus keeps the winds in a bag."
+        },
+        {
+          "id": "telepylus",
+          "name": "Telepylus",
+          "col": 2,
+          "row": 3,
+          "rank": "city",
+          "harbour": true,
+          "note": "Bonifacio's cliff-walled harbour, the oldest guess for the Laestrygonians' city: eleven ships went in and none came out."
+        },
+        {
+          "id": "aeaea",
+          "name": "Aeaea",
+          "col": 8,
+          "row": 3,
+          "rank": "village",
+          "harbour": true,
+          "note": "Monte Circeo, the headland named for Circe, with the wolves and lions at her door."
+        },
+        {
+          "id": "grove-of-persephone",
+          "name": "The Grove of Persephone",
+          "col": 11,
+          "row": 4,
+          "rank": "village",
+          "harbour": true,
+          "note": "Lake Avernus by Cumae, which the ancients took for the mouth of the underworld: where the rivers of the dead meet and the pit is dug. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+        },
+        {
+          "id": "calypsos-cave",
+          "name": "Calypso's Cave",
+          "col": 10,
+          "row": 15,
+          "rank": "village",
+          "harbour": true,
+          "note": "Gozo, beside Malta, where a cave above Ramla Bay is shown as Calypso's. Alders, poplars and cypresses, four springs, and seven years."
+        }
+      ],
+      "rivers": [
+        {
+          "id": "river-1",
+          "name": "The Hebrus",
+          "from": "c26r01",
+          "to": "c30r03",
+          "hexes": [
+            [
+              26,
+              1
+            ],
+            [
+              27,
+              1
+            ],
+            [
+              28,
+              1
+            ],
+            [
+              29,
+              2
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              30,
+              3
+            ]
+          ]
+        },
+        {
+          "id": "river-2",
+          "name": "The Tiber",
+          "from": "c08r00",
+          "to": "c07r02",
+          "hexes": [
+            [
+              8,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              8,
+              2
+            ]
+          ]
+        }
+      ],
+      "routes": {
+        "$comment": "Generated by tools/draw-map.mjs from the settlements and the water between them. A lane is the shortest walk a hull can make; a road only exists where two settlements share an island.",
+        "shipping": [
+          {
+            "id": "ithaca-eumaeus-steading",
+            "name": "Ithaca to Eumaeus's Steading",
+            "hexes": [
+              [
+                20,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "ithaca-laertes-farm",
+            "name": "Ithaca to Laertes' Orchard",
+            "hexes": [
+              [
+                20,
+                9
+              ],
+              [
+                20,
+                8
+              ]
+            ]
+          },
+          {
+            "id": "laertes-farm-phaeacia",
+            "name": "Laertes' Orchard to Phaeacia",
+            "hexes": [
+              [
+                20,
+                8
+              ],
+              [
+                19,
+                8
+              ],
+              [
+                18,
+                7
+              ],
+              [
+                19,
+                6
+              ]
+            ]
+          },
+          {
+            "id": "ithaca-pylos",
+            "name": "Ithaca to Pylos",
+            "hexes": [
+              [
+                20,
+                9
+              ],
+              [
+                20,
+                10
+              ],
+              [
+                20,
+                11
+              ],
+              [
+                21,
+                11
+              ],
+              [
+                22,
+                12
+              ]
+            ]
+          },
+          {
+            "id": "pylos-sparta",
+            "name": "Pylos to Sparta",
+            "hexes": [
+              [
+                22,
+                12
+              ],
+              [
+                21,
+                13
+              ],
+              [
+                22,
+                14
+              ],
+              [
+                23,
+                14
+              ],
+              [
+                24,
+                14
+              ],
+              [
+                24,
+                13
+              ]
+            ]
+          },
+          {
+            "id": "sparta-malea",
+            "name": "Sparta to Cape Malea",
+            "hexes": [
+              [
+                24,
+                13
+              ],
+              [
+                25,
+                13
+              ],
+              [
+                26,
+                14
+              ]
+            ]
+          },
+          {
+            "id": "ithaca-goat-island",
+            "name": "Ithaca to Goat Island",
+            "hexes": [
+              [
+                20,
+                9
+              ],
+              [
+                19,
+                9
+              ],
+              [
+                18,
+                9
+              ],
+              [
+                17,
+                9
+              ],
+              [
+                16,
+                9
+              ],
+              [
+                15,
+                9
+              ],
+              [
+                14,
+                9
+              ],
+              [
+                14,
+                10
+              ],
+              [
+                13,
+                11
+              ],
+              [
+                12,
+                11
+              ]
+            ]
+          },
+          {
+            "id": "goat-island-calypsos-cave",
+            "name": "Goat Island to Calypso's Cave",
+            "hexes": [
+              [
+                12,
+                11
+              ],
+              [
+                12,
+                12
+              ],
+              [
+                12,
+                13
+              ],
+              [
+                12,
+                14
+              ],
+              [
+                11,
+                15
+              ]
+            ]
+          },
+          {
+            "id": "sparta-troy",
+            "name": "Sparta to Troy",
+            "hexes": [
+              [
+                24,
+                13
+              ],
+              [
+                25,
+                13
+              ],
+              [
+                26,
+                12
+              ],
+              [
+                26,
+                11
+              ],
+              [
+                27,
+                10
+              ],
+              [
+                27,
+                9
+              ],
+              [
+                28,
+                8
+              ],
+              [
+                28,
+                7
+              ],
+              [
+                29,
+                6
+              ],
+              [
+                29,
+                5
+              ]
+            ]
+          },
+          {
+            "id": "troy-ismarus",
+            "name": "Troy to Ismarus",
+            "hexes": [
+              [
+                29,
+                5
+              ],
+              [
+                28,
+                5
+              ],
+              [
+                28,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "calypsos-cave-lotus-shore",
+            "name": "Calypso's Cave to The Lotus Shore",
+            "hexes": [
+              [
+                11,
+                15
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                8,
+                16
+              ],
+              [
+                7,
+                17
+              ],
+              [
+                7,
+                18
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                6,
+                20
+              ],
+              [
+                5,
+                21
+              ]
+            ]
+          },
+          {
+            "id": "calypsos-cave-aeolia",
+            "name": "Calypso's Cave to Aeolia",
+            "hexes": [
+              [
+                11,
+                15
+              ],
+              [
+                11,
+                14
+              ],
+              [
+                10,
+                14
+              ],
+              [
+                9,
+                13
+              ],
+              [
+                8,
+                13
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                7,
+                11
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "aeolia-grove-of-persephone",
+            "name": "Aeolia to The Grove of Persephone",
+            "hexes": [
+              [
+                12,
+                9
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                11,
+                7
+              ],
+              [
+                11,
+                6
+              ],
+              [
+                10,
+                5
+              ],
+              [
+                10,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "grove-of-persephone-aeaea",
+            "name": "The Grove of Persephone to Aeaea",
+            "hexes": [
+              [
+                10,
+                4
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                7,
+                3
+              ]
+            ]
+          },
+          {
+            "id": "aeaea-telepylus",
+            "name": "Aeaea to Telepylus",
+            "hexes": [
+              [
+                7,
+                3
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                3
+              ]
+            ]
+          }
+        ],
+        "road": [
+          {
+            "from": "ithaca",
+            "to": "eumaeus-steading"
+          },
+          {
+            "from": "eumaeus-steading",
+            "to": "laertes-farm"
+          },
+          {
+            "from": "laertes-farm",
+            "to": "phaeacia"
+          },
+          {
+            "from": "ithaca",
+            "to": "pylos"
+          },
+          {
+            "from": "pylos",
+            "to": "sparta"
+          },
+          {
+            "from": "eumaeus-steading",
+            "to": "troy"
+          },
+          {
+            "from": "troy",
+            "to": "ismarus"
+          },
+          {
+            "from": "goat-island",
+            "to": "aeolia"
+          },
+          {
+            "from": "aeolia",
+            "to": "grove-of-persephone"
+          },
+          {
+            "from": "grove-of-persephone",
+            "to": "aeaea"
+          }
+        ]
+      }
+    },
+    {
       "$comment": "A GENERATED map: the board is the source and the plate is an output, so `rows`, `regions`, `settlements`, `rivers`, `routes` and `plate` below are all written by tools/draw-map.mjs and must never be hand-edited. Change the commission and run the tool. See docs/map/README.md.",
       "version": "0.1.0",
       "id": "kelder-vale",
@@ -55819,1919 +57491,6 @@ window.GAME_DATA = {
           {
             "from": "saltrow",
             "to": "coldkeel"
-          }
-        ]
-      }
-    },
-    {
-      "$comment": "A GENERATED board, like the Sundering Isles: the `commission` is the only thing anybody writes by hand and `rows`, `settlements`, `regions`, `routes` and the `plate` block are grown from it by `node tools/draw-map.mjs wine-dark-sea`. Do not hand-edit them - change the commission and run the tool.\n\nThis is the board of the Odyssey campaign (data/campaigns.json homers-odyssey), and it is a board like any other: free play may be set out on it, and a discovery roll on its deep water may turn up Scylla. Its country is Homer's, not a chart's. Troy is real and so are Ithaca, Pylos, Sparta and Cape Malea, and they are placed where they are; everything west of Malea is where the poem puts it, which is nowhere a sailor could find - so the islands of the wanderings are laid out in the ORDER the ship reaches them, sweeping south and west and back, so that a fleet following the cards traces the voyage across the table. The Cimmerians, where the sun never shines, are at the western edge of the world, which on this board is the western edge of the paper.",
-      "version": "0.1.0",
-      "id": "wine-dark-sea",
-      "name": "The Wine-Dark Sea",
-      "subtitle": "the isles of the wanderings, from Troy to Ithaca, as the poem has them",
-      "summary": "The board of Homer's Odyssey: the Aegean and the sea west of Greece, with the real coast on the east and the poem's islands scattered west of it in the order Odysseus reached them. Everything moves by hull. Commissioned as the third board and the first for a campaign; in free play it is a sea board with a mainland along one side, which neither of the other two is.",
-      "commission": {
-        "$comment": "The input contract: everything decided before the tool runs. docs/art/prompts/maps.md § wine-dark-sea is written from this block; if the two disagree, this file is right.",
-        "why": "A campaign wants a board its cards can point at - a region for every chapter, a place for every hall - and the game wanted a third board that is neither the Reach's continent nor the Isles' scatter: a coast with a sea beside it. The mainland gives a free-play table a rail-and-road half; the islands give it the shipping half; and the campaign gives it a reason to cross from one to the other.",
-        "landmass": "One mainland, Hellas, filling the north-east quarter and running south to a cape, with the Troad as a separate coast off its eastern edge across a narrow strait and Thrace along the top edge. Ithaca is a small island close under the mainland's west coast, and Scheria a larger one north-west of it. Everything else is small and scattered west and south across open sea: the Lotus shore far to the south-east, the Cyclops's island south, Aeolia and the Laestrygonians' harbour in the west, Aeaea and the Sirens' meadow, the strait of Scylla under Thrinacia, Ogygia alone in the south-west, and the Cimmerian shore against the western edge of the paper, where the world ends. Open deep water on the south edge; the west edge is a shelf of mist.",
-        "terrainBudget": [
-          {
-            "terrain": "deep-water",
-            "share": 0.3
-          },
-          {
-            "terrain": "shallow-water",
-            "share": 0.16
-          },
-          {
-            "terrain": "lake",
-            "share": 0.01
-          },
-          {
-            "terrain": "grassland",
-            "share": 0.2
-          },
-          {
-            "terrain": "forest",
-            "share": 0.1
-          },
-          {
-            "terrain": "hills",
-            "share": 0.13
-          },
-          {
-            "terrain": "mountain",
-            "share": 0.06
-          },
-          {
-            "terrain": "marsh",
-            "share": 0.02
-          },
-          {
-            "terrain": "desert",
-            "share": 0.02
-          }
-        ],
-        "$terrainBudgetNote": "Shares of the whole grid, water included. Just over half the board is land, most of it the mainland, and the mainland is hilly on purpose: Greece is. The mountain share is the largest on any board here and there is no volcanic island, so the generator puts the peaks where the land is deepest, which is the middle of Hellas - Taygetus above Sparta, the mountains behind Pylos. The desert is the Lotus shore (Libya, by the oldest reading) and whatever else the generator hands it; the marsh is meant for the Cimmerian shore and lands where it lands. Tundra is absent: this is a warm sea.",
-        "settlements": {
-          "count": 16,
-          "seat": 1,
-          "city": 3,
-          "town": 4,
-          "village": 8,
-          "harbours": 13
-        },
-        "$settlementNote": "Ithaca is the seat, because the campaign is the story of getting back to it. Three cities: Troy, which has just fallen; Telepylus of the Laestrygonians, which Homer calls a city and gives a king; and Phaeacia, the poem's perfect town. Sparta is the one inland town, as it really is, and the two Ithacan farms are inland because a swineherd's steading and an old man's orchard are not on the quay.",
-        "routes": {
-          "rail": false,
-          "shipping": true,
-          "road": true
-        },
-        "$routeNote": "No rail: the poem is Bronze Age and the campaign moves by ship. Free play on this board may lay rail on the mainland as on any other; the commission does not draw any. Roads join the places that share an island, so Pylos, Sparta and Malea are walkable and the three Ithacan places are.",
-        "mustHave": [
-          "a mainland along the north-east with a cape running south, and a separate coast east of it across a strait for Troy",
-          "Ithaca as a small island close under the mainland's west coast, and Scheria a larger island north-west of it",
-          "the islands of the wanderings scattered west and south in the order the cards visit them, none touching",
-          "a strait between a small rock and a larger island for Scylla and Charybdis",
-          "a shelf of shallows along the whole western edge - the mist of Ocean - with the Cimmerian shore against it"
-        ],
-        "mustNotHave": [
-          "a hex grid, a square grid, or any ruled lines over the field",
-          "hillshading, relief shading, contour lines or depth soundings",
-          "a temple, a column, a statue or any Classical furniture drawn on the land - the poem is older than all of it",
-          "map furniture over land: cartouche, legend and compass sit over open water",
-          "modern Greek place names - the names are the poem's"
-        ],
-        "landform": {
-          "$comment": "The only positional thing anybody types: an anchor per island and a weight. Columns run 0-31 west to east, rows 0-23 north to south. Hellas is anchored inland of its own centre so it grows a cape southward; Troy's coast is a separate island so the strait stays water; Scylla's rock is the smallest anchor on the board and is meant to come out as a hex or two beside the water it names.",
-          "seed": 20260904,
-          "shareIsRelative": true,
-          "edges": {
-            "west": "shelf"
-          },
-          "shelfWidth": 1,
-          "islands": [
-            {
-              "id": "hellas",
-              "name": "Hellas",
-              "chain": "mainland",
-              "at": [
-                22,
-                7
-              ],
-              "share": 0.3
-            },
-            {
-              "id": "troad",
-              "name": "The Troad",
-              "chain": "mainland",
-              "at": [
-                30,
-                4
-              ],
-              "share": 0.05
-            },
-            {
-              "id": "thrace",
-              "name": "Thrace",
-              "chain": "mainland",
-              "at": [
-                26,
-                1
-              ],
-              "share": 0.05
-            },
-            {
-              "id": "ithaca",
-              "name": "Ithaca",
-              "chain": "home",
-              "at": [
-                15,
-                9
-              ],
-              "share": 0.05
-            },
-            {
-              "id": "scheria",
-              "name": "Scheria",
-              "chain": "home",
-              "at": [
-                12,
-                4
-              ],
-              "share": 0.06
-            },
-            {
-              "id": "lotus-land",
-              "name": "The Lotus Shore",
-              "chain": "wanderings",
-              "at": [
-                25,
-                21
-              ],
-              "share": 0.05
-            },
-            {
-              "id": "cyclops-isle",
-              "name": "The Cyclops's Island",
-              "chain": "wanderings",
-              "at": [
-                17,
-                19
-              ],
-              "share": 0.05
-            },
-            {
-              "id": "aeolia",
-              "name": "Aeolia",
-              "chain": "wanderings",
-              "at": [
-                7,
-                18
-              ],
-              "share": 0.02
-            },
-            {
-              "id": "laestrygonia",
-              "name": "Laestrygonia",
-              "chain": "wanderings",
-              "at": [
-                3,
-                3
-              ],
-              "share": 0.06
-            },
-            {
-              "id": "aeaea",
-              "name": "Aeaea",
-              "chain": "wanderings",
-              "at": [
-                4,
-                11
-              ],
-              "share": 0.04
-            },
-            {
-              "id": "cimmeria",
-              "name": "The Cimmerian Shore",
-              "chain": "wanderings",
-              "at": [
-                1,
-                16
-              ],
-              "share": 0.03
-            },
-            {
-              "id": "sirens-meadow",
-              "name": "The Sirens' Meadow",
-              "chain": "wanderings",
-              "at": [
-                12,
-                14
-              ],
-              "share": 0.01
-            },
-            {
-              "id": "scylla-rock",
-              "name": "Scylla's Rock",
-              "chain": "wanderings",
-              "at": [
-                9,
-                8
-              ],
-              "share": 0.008
-            },
-            {
-              "id": "thrinacia",
-              "name": "Thrinacia",
-              "chain": "wanderings",
-              "at": [
-                9,
-                12
-              ],
-              "share": 0.05
-            },
-            {
-              "id": "ogygia",
-              "name": "Ogygia",
-              "chain": "wanderings",
-              "at": [
-                5,
-                22
-              ],
-              "share": 0.03
-            }
-          ],
-          "$islandNote": "Shares are weights normalised onto the land total the budget asks for. Hellas is the only large one; the Troad and Thrace are its coasts made separate so the straits between them stay water. `chain` is a label the regions carry and nothing else reads.",
-          "links": []
-        },
-        "places": [
-          {
-            "id": "ithaca",
-            "name": "Ithaca",
-            "rank": "seat",
-            "harbour": true,
-            "island": "ithaca",
-            "note": "The hall of Odysseus, above the harbour. The whole poem is the road here."
-          },
-          {
-            "id": "eumaeus-steading",
-            "name": "Eumaeus's Steading",
-            "rank": "village",
-            "harbour": false,
-            "island": "ithaca",
-            "note": "The swineherd's yard on the hill: twelve sties and six hundred pigs, and the one door in Ithaca that opens to a beggar."
-          },
-          {
-            "id": "laertes-farm",
-            "name": "Laertes' Orchard",
-            "rank": "village",
-            "harbour": false,
-            "island": "ithaca",
-            "note": "The old king's farm, where the last book ends: thirteen pear trees, ten apple, forty fig, fifty rows of vines."
-          },
-          {
-            "id": "troy",
-            "name": "Troy",
-            "rank": "city",
-            "harbour": true,
-            "island": "troad",
-            "note": "Just fallen. The fleet sails from its beach with the spoil of ten years."
-          },
-          {
-            "id": "ismarus",
-            "name": "Ismarus",
-            "rank": "town",
-            "harbour": true,
-            "island": "thrace",
-            "note": "City of the Cicones, allies of Troy, and the first landfall. Maron's wine comes from here."
-          },
-          {
-            "id": "malea",
-            "name": "Cape Malea",
-            "rank": "village",
-            "harbour": true,
-            "island": "hellas",
-            "note": "The last corner before home, and the wind that takes it away."
-          },
-          {
-            "id": "pylos",
-            "name": "Pylos",
-            "rank": "town",
-            "harbour": true,
-            "island": "hellas",
-            "note": "Sandy Pylos, old Nestor's town, where Telemachus first asks after his father."
-          },
-          {
-            "id": "sparta",
-            "name": "Sparta",
-            "rank": "town",
-            "harbour": false,
-            "island": "hellas",
-            "note": "Menelaus and Helen, in the hollow of the mountains, who tell Telemachus his father is alive."
-          },
-          {
-            "id": "phaeacia",
-            "name": "Phaeacia",
-            "rank": "city",
-            "harbour": true,
-            "island": "scheria",
-            "note": "Alcinous's city, the poem's perfect host. Its ship was turned to stone in sight of this harbour."
-          },
-          {
-            "id": "lotus-shore",
-            "name": "The Lotus Shore",
-            "rank": "village",
-            "harbour": true,
-            "island": "lotus-land",
-            "note": "Where three men ate the fruit and forgot the way home."
-          },
-          {
-            "id": "goat-island",
-            "name": "Goat Island",
-            "rank": "village",
-            "harbour": true,
-            "island": "cyclops-isle",
-            "note": "The wooded islet where the fleet waits while Odysseus crosses to the Cyclops's cave."
-          },
-          {
-            "id": "aeolia",
-            "name": "Aeolia",
-            "rank": "town",
-            "harbour": true,
-            "island": "aeolia",
-            "note": "The floating island walled in bronze, where Aeolus keeps the winds in a bag."
-          },
-          {
-            "id": "telepylus",
-            "name": "Telepylus",
-            "rank": "city",
-            "harbour": true,
-            "island": "laestrygonia",
-            "note": "The Laestrygonians' city on its cliff-walled harbour: eleven ships went in and none came out."
-          },
-          {
-            "id": "aeaea",
-            "name": "Aeaea",
-            "rank": "village",
-            "harbour": true,
-            "island": "aeaea",
-            "note": "Circe's house in the clearing, with the wolves and lions at the door."
-          },
-          {
-            "id": "grove-of-persephone",
-            "name": "The Grove of Persephone",
-            "rank": "village",
-            "harbour": true,
-            "island": "cimmeria",
-            "note": "Poplars and willows at the edge of Ocean, where the rivers of the dead meet and the pit is dug."
-          },
-          {
-            "id": "calypsos-cave",
-            "name": "Calypso's Cave",
-            "rank": "village",
-            "harbour": true,
-            "island": "ogygia",
-            "note": "Alders, poplars and cypresses, four springs, and seven years."
-          }
-        ],
-        "$placesNote": "Names and ranks are content and are decided here; where each stands is computed by tools/draw-map.mjs. Thrinacia, the Sirens' meadow and Scylla's rock have no settlement on purpose: the poem puts nobody there but cattle, bones and a monster, and a campaign card points at the REGION.",
-        "plate": {
-          "minWidthPx": 4000,
-          "wantWidthPx": 7000,
-          "aspect": "root-two landscape",
-          "$note": "Kept for the contract the mint checks. A generated plate is vector and has no long side; the figures say what a drawn replacement would owe."
-        }
-      },
-      "plate": {
-        "kind": "generated",
-        "$kindNote": "Drawn by tools/draw-map.mjs from rows, not painted and traced. It is a build output: never hand-edited, regenerated by its tool, and safe to delete. A \"drawn\" plate is the opposite and the rules in docs/map/README.md are for that one.",
-        "file": "wine-dark-sea.svg",
-        "width": 4000,
-        "height": 2686,
-        "field": {
-          "x": 75,
-          "y": 75,
-          "width": 3850,
-          "height": 2536
-        },
-        "$fieldNote": "Exact, because the tool chose it. On a drawn plate this is measured off the inner frame rule by eye and is the fiddliest step in the whole line."
-      },
-      "grid": {
-        "shape": "hex",
-        "orientation": "pointy",
-        "offset": "odd-r",
-        "cols": 32,
-        "rows": 24,
-        "fit": "field-width",
-        "$fitNote": "The Reach's 32 columns on a root-two landscape field, which puts the rows at 24: the mainland wants the room the Isles did not, and a one-hex island is still a place."
-      },
-      "print": {
-        "$comment": "Sheet layouts in the same three sizes as every other board. mapWidthMm, mapHeightMm and hexAcrossFlatsMm are derived and written in by tools/build-map.mjs.",
-        "default": "four-sheet",
-        "presets": [
-          {
-            "id": "four-sheet",
-            "name": "Four sheets, A2",
-            "sheet": "A4",
-            "orientation": "landscape",
-            "sheetCols": 2,
-            "sheetRows": 2,
-            "marginMm": 8,
-            "overlapMm": 0,
-            "note": "Two by two, printed landscape. The working size for a table.",
-            "mapWidthMm": 562,
-            "mapHeightMm": 377.4,
-            "hexAcrossFlatsMm": 16.9
-          },
-          {
-            "id": "nine-sheet",
-            "name": "Nine sheets, A1",
-            "sheet": "A4",
-            "orientation": "landscape",
-            "sheetCols": 3,
-            "sheetRows": 3,
-            "marginMm": 8,
-            "overlapMm": 0,
-            "note": "Three by three. A vector plate prints at this size without asking.",
-            "mapWidthMm": 843,
-            "mapHeightMm": 566.1,
-            "hexAcrossFlatsMm": 25.4
-          },
-          {
-            "id": "one-sheet",
-            "name": "One sheet, reference",
-            "sheet": "A4",
-            "orientation": "landscape",
-            "sheetCols": 1,
-            "sheetRows": 1,
-            "marginMm": 8,
-            "overlapMm": 0,
-            "note": "The whole board on one page, for reading rather than playing.",
-            "mapWidthMm": 281,
-            "mapHeightMm": 188.7,
-            "hexAcrossFlatsMm": 8.6
-          }
-        ]
-      },
-      "legend": {
-        "$comment": "Character to terrain id, identical to the other two boards so a board from any map reads the same in a text editor.",
-        "~": "deep-water",
-        "-": "shallow-water",
-        "r": "river",
-        "l": "lake",
-        ".": "grassland",
-        "f": "forest",
-        "h": "hills",
-        "^": "mountain",
-        "m": "marsh",
-        "t": "tundra",
-        "d": "desert"
-      },
-      "rows": [
-        "-~-.-.-~~~-----~--....-.ff..m.--",
-        "--.f.-~~~-.-m.--f.hhhf-dhhhhf-md",
-        "-m.hhm--~~-.f.---.f^^hf-.hh.f-ff",
-        "-fhhhfd---.hh..-.h^^hf-dfh.--.h.",
-        "-.hhh.---..h^h.m-.h^^hd--df-f.h.",
-        "-d.h.m-~-m.hh.--..hhhhff---dhhh.",
-        "---.m--~---mh.----fhhhhh...-.hh.",
-        "-~---~--..-..-f..-f.hh^hhhf-dm..",
-        "-~~----f-..---.hhm--.h^^^^hf----",
-        "-~-.-.-.----.fh^hf.-dh^^^^h..f.-",
-        "-~-...f-ffff--.hhf--.h^^^^^hh.--",
-        "--fhhh.-.h..-m...-ffh^^^^^^f.m-~",
-        "--..hh.-.h.-----d.-.h^^^^^^f.--~",
-        "---.f.-.h.-.-~~---.h^^^^^^hff-~~",
-        "-f.----.ff-..-~~~-.ff^^^^hf..-~~",
-        ".hf-~-.--d-..-~~~--.hffffh.--~~~",
-        ".hhf----f-.---~~--m-.ff..ff-~~~~",
-        "...--...-..-~~~-..f---------~~~~",
-        "f-f-~-.h.---~~~-.hh.--~----d-~~~",
-        "------..-~~~~~-.h^hf.--.ff.-~~~~",
-        "-~~-..---~~~~~-ffhhd---.hhh.-~~~",
-        "-~-.h.f-~~~~~~--.ff.-~-.h^hf-~~~",
-        "-~-.hh.-~~~~~~~~-.---~~-fhhf.-~~",
-        "-~-f...-~~~~~~~~--~~~~-d.ff--~~~"
-      ],
-      "$rowsNote": "GENERATED by tools/draw-map.mjs from commission.landform. Do not hand-edit: run the tool. On a drawn map this block is traced off the artwork instead, and hand-correcting it is expected.",
-      "$riversNote": "GENERATED. Each course is the chain of hexes the water runs through, spring first, and every one of those hexes is terrain `river` in rows. Run downhill by tools/draw-map.mjs from the terrain bands and the distance inland - never hand-placed, because a hand-placed river is how you get one that starts nowhere.",
-      "regions": [
-        {
-          "id": "hellas",
-          "name": "Hellas",
-          "terrain": "mountain",
-          "labelAt": [
-            22,
-            7
-          ],
-          "summary": "142 hexes of the mainland chain, mostly mountain. Cape Malea, Pylos, Sparta."
-        },
-        {
-          "id": "troad",
-          "name": "The Troad",
-          "terrain": "grassland",
-          "labelAt": [
-            30,
-            4
-          ],
-          "summary": "24 hexes of the mainland chain, mostly grassland. Troy."
-        },
-        {
-          "id": "thrace",
-          "name": "Thrace",
-          "terrain": "hills",
-          "labelAt": [
-            26,
-            1
-          ],
-          "summary": "24 hexes of the mainland chain, mostly hills. Ismarus."
-        },
-        {
-          "id": "ithaca",
-          "name": "Ithaca",
-          "terrain": "grassland",
-          "labelAt": [
-            15,
-            9
-          ],
-          "summary": "24 hexes of the home chain, mostly grassland. Ithaca, Eumaeus's Steading, Laertes' Orchard."
-        },
-        {
-          "id": "scheria",
-          "name": "Scheria",
-          "terrain": "grassland",
-          "labelAt": [
-            12,
-            4
-          ],
-          "summary": "28 hexes of the home chain, mostly grassland. Phaeacia."
-        },
-        {
-          "id": "lotus-land",
-          "name": "The Lotus Shore",
-          "terrain": "hills",
-          "labelAt": [
-            25,
-            21
-          ],
-          "summary": "24 hexes of the wanderings chain, mostly hills. The Lotus Shore."
-        },
-        {
-          "id": "cyclops-isle",
-          "name": "The Cyclops's Island",
-          "terrain": "grassland",
-          "labelAt": [
-            17,
-            19
-          ],
-          "summary": "24 hexes of the wanderings chain, mostly grassland. Goat Island."
-        },
-        {
-          "id": "aeolia",
-          "name": "Aeolia",
-          "terrain": "grassland",
-          "labelAt": [
-            7,
-            18
-          ],
-          "summary": "9 hexes of the wanderings chain, mostly grassland. Aeolia."
-        },
-        {
-          "id": "laestrygonia",
-          "name": "Laestrygonia",
-          "terrain": "grassland",
-          "labelAt": [
-            3,
-            3
-          ],
-          "summary": "28 hexes of the wanderings chain, mostly grassland. Telepylus."
-        },
-        {
-          "id": "aeaea",
-          "name": "Aeaea",
-          "terrain": "grassland",
-          "labelAt": [
-            4,
-            11
-          ],
-          "summary": "19 hexes of the wanderings chain, mostly grassland. Aeaea."
-        },
-        {
-          "id": "cimmeria",
-          "name": "The Cimmerian Shore",
-          "terrain": "grassland",
-          "labelAt": [
-            1,
-            16
-          ],
-          "summary": "14 hexes of the wanderings chain, mostly grassland. The Grove of Persephone."
-        },
-        {
-          "id": "sirens-meadow",
-          "name": "The Sirens' Meadow",
-          "terrain": "grassland",
-          "labelAt": [
-            12,
-            14
-          ],
-          "summary": "5 hexes of the wanderings chain, mostly grassland. Nobody lives here."
-        },
-        {
-          "id": "scylla-rock",
-          "name": "Scylla's Rock",
-          "terrain": "grassland",
-          "labelAt": [
-            9,
-            8
-          ],
-          "summary": "4 hexes of the wanderings chain, mostly grassland. Nobody lives here."
-        },
-        {
-          "id": "thrinacia",
-          "name": "Thrinacia",
-          "terrain": "grassland",
-          "labelAt": [
-            9,
-            12
-          ],
-          "summary": "24 hexes of the wanderings chain, mostly grassland. Nobody lives here."
-        },
-        {
-          "id": "ogygia",
-          "name": "Ogygia",
-          "terrain": "grassland",
-          "labelAt": [
-            5,
-            22
-          ],
-          "summary": "14 hexes of the wanderings chain, mostly grassland. Calypso's Cave."
-        }
-      ],
-      "settlements": [
-        {
-          "id": "ithaca",
-          "name": "Ithaca",
-          "col": 14,
-          "row": 10,
-          "rank": "seat",
-          "harbour": true,
-          "note": "The hall of Odysseus, above the harbour. The whole poem is the road here."
-        },
-        {
-          "id": "eumaeus-steading",
-          "name": "Eumaeus's Steading",
-          "col": 16,
-          "row": 9,
-          "rank": "village",
-          "note": "The swineherd's yard on the hill: twelve sties and six hundred pigs, and the one door in Ithaca that opens to a beggar."
-        },
-        {
-          "id": "laertes-farm",
-          "name": "Laertes' Orchard",
-          "col": 15,
-          "row": 8,
-          "rank": "village",
-          "note": "The old king's farm, where the last book ends: thirteen pear trees, ten apple, forty fig, fifty rows of vines."
-        },
-        {
-          "id": "troy",
-          "name": "Troy",
-          "col": 31,
-          "row": 1,
-          "rank": "city",
-          "harbour": true,
-          "note": "Just fallen. The fleet sails from its beach with the spoil of ten years."
-        },
-        {
-          "id": "ismarus",
-          "name": "Ismarus",
-          "col": 23,
-          "row": 0,
-          "rank": "town",
-          "harbour": true,
-          "note": "City of the Cicones, allies of Troy, and the first landfall. Maron's wine comes from here."
-        },
-        {
-          "id": "malea",
-          "name": "Cape Malea",
-          "col": 26,
-          "row": 16,
-          "rank": "village",
-          "harbour": true,
-          "note": "The last corner before home, and the wind that takes it away."
-        },
-        {
-          "id": "pylos",
-          "name": "Pylos",
-          "col": 30,
-          "row": 9,
-          "rank": "town",
-          "harbour": true,
-          "note": "Sandy Pylos, old Nestor's town, where Telemachus first asks after his father."
-        },
-        {
-          "id": "sparta",
-          "name": "Sparta",
-          "col": 21,
-          "row": 7,
-          "rank": "town",
-          "note": "Menelaus and Helen, in the hollow of the mountains, who tell Telemachus his father is alive."
-        },
-        {
-          "id": "phaeacia",
-          "name": "Phaeacia",
-          "col": 10,
-          "row": 1,
-          "rank": "city",
-          "harbour": true,
-          "note": "Alcinous's city, the poem's perfect host. Its ship was turned to stone in sight of this harbour."
-        },
-        {
-          "id": "lotus-shore",
-          "name": "The Lotus Shore",
-          "col": 26,
-          "row": 23,
-          "rank": "village",
-          "harbour": true,
-          "note": "Where three men ate the fruit and forgot the way home."
-        },
-        {
-          "id": "goat-island",
-          "name": "Goat Island",
-          "col": 16,
-          "row": 21,
-          "rank": "village",
-          "harbour": true,
-          "note": "The wooded islet where the fleet waits while Odysseus crosses to the Cyclops's cave."
-        },
-        {
-          "id": "aeolia",
-          "name": "Aeolia",
-          "col": 6,
-          "row": 18,
-          "rank": "town",
-          "harbour": true,
-          "note": "The floating island walled in bronze, where Aeolus keeps the winds in a bag."
-        },
-        {
-          "id": "telepylus",
-          "name": "Telepylus",
-          "col": 1,
-          "row": 5,
-          "rank": "city",
-          "harbour": true,
-          "note": "The Laestrygonians' city on its cliff-walled harbour: eleven ships went in and none came out."
-        },
-        {
-          "id": "aeaea",
-          "name": "Aeaea",
-          "col": 6,
-          "row": 10,
-          "rank": "village",
-          "harbour": true,
-          "note": "Circe's house in the clearing, with the wolves and lions at the door."
-        },
-        {
-          "id": "grove-of-persephone",
-          "name": "The Grove of Persephone",
-          "col": 1,
-          "row": 14,
-          "rank": "village",
-          "harbour": true,
-          "note": "Poplars and willows at the edge of Ocean, where the rivers of the dead meet and the pit is dug."
-        },
-        {
-          "id": "calypsos-cave",
-          "name": "Calypso's Cave",
-          "col": 6,
-          "row": 23,
-          "rank": "village",
-          "harbour": true,
-          "note": "Alders, poplars and cypresses, four springs, and seven years."
-        }
-      ],
-      "rivers": [],
-      "routes": {
-        "$comment": "Generated by tools/draw-map.mjs from the settlements and the water between them. A lane is the shortest walk a hull can make; a road only exists where two settlements share an island.",
-        "shipping": [
-          {
-            "id": "ithaca-troy",
-            "name": "Ithaca to Troy",
-            "hexes": [
-              [
-                13,
-                10
-              ],
-              [
-                12,
-                11
-              ],
-              [
-                13,
-                12
-              ],
-              [
-                14,
-                12
-              ],
-              [
-                15,
-                12
-              ],
-              [
-                15,
-                13
-              ],
-              [
-                16,
-                13
-              ],
-              [
-                17,
-                14
-              ],
-              [
-                17,
-                15
-              ],
-              [
-                18,
-                15
-              ],
-              [
-                19,
-                16
-              ],
-              [
-                19,
-                17
-              ],
-              [
-                20,
-                17
-              ],
-              [
-                21,
-                17
-              ],
-              [
-                22,
-                17
-              ],
-              [
-                23,
-                17
-              ],
-              [
-                24,
-                17
-              ],
-              [
-                25,
-                17
-              ],
-              [
-                26,
-                17
-              ],
-              [
-                27,
-                17
-              ],
-              [
-                28,
-                16
-              ],
-              [
-                28,
-                15
-              ],
-              [
-                29,
-                14
-              ],
-              [
-                29,
-                13
-              ],
-              [
-                30,
-                12
-              ],
-              [
-                30,
-                11
-              ],
-              [
-                31,
-                10
-              ],
-              [
-                31,
-                9
-              ],
-              [
-                31,
-                8
-              ],
-              [
-                30,
-                8
-              ],
-              [
-                29,
-                8
-              ],
-              [
-                28,
-                8
-              ],
-              [
-                27,
-                7
-              ],
-              [
-                27,
-                6
-              ],
-              [
-                26,
-                5
-              ],
-              [
-                27,
-                4
-              ],
-              [
-                27,
-                3
-              ],
-              [
-                28,
-                3
-              ],
-              [
-                29,
-                2
-              ],
-              [
-                29,
-                1
-              ],
-              [
-                30,
-                0
-              ],
-              [
-                31,
-                0
-              ]
-            ]
-          },
-          {
-            "id": "troy-ismarus",
-            "name": "Troy to Ismarus",
-            "hexes": [
-              [
-                31,
-                0
-              ],
-              [
-                30,
-                0
-              ],
-              [
-                29,
-                1
-              ],
-              [
-                29,
-                2
-              ],
-              [
-                28,
-                3
-              ],
-              [
-                27,
-                3
-              ],
-              [
-                27,
-                4
-              ],
-              [
-                26,
-                5
-              ],
-              [
-                25,
-                5
-              ],
-              [
-                24,
-                5
-              ],
-              [
-                24,
-                4
-              ],
-              [
-                23,
-                4
-              ],
-              [
-                22,
-                3
-              ],
-              [
-                23,
-                2
-              ],
-              [
-                22,
-                1
-              ],
-              [
-                22,
-                0
-              ]
-            ]
-          },
-          {
-            "id": "ismarus-malea",
-            "name": "Ismarus to Cape Malea",
-            "hexes": [
-              [
-                22,
-                0
-              ],
-              [
-                22,
-                1
-              ],
-              [
-                23,
-                2
-              ],
-              [
-                22,
-                3
-              ],
-              [
-                23,
-                4
-              ],
-              [
-                24,
-                4
-              ],
-              [
-                24,
-                5
-              ],
-              [
-                25,
-                5
-              ],
-              [
-                26,
-                5
-              ],
-              [
-                27,
-                6
-              ],
-              [
-                27,
-                7
-              ],
-              [
-                28,
-                8
-              ],
-              [
-                29,
-                8
-              ],
-              [
-                30,
-                8
-              ],
-              [
-                31,
-                8
-              ],
-              [
-                31,
-                9
-              ],
-              [
-                31,
-                10
-              ],
-              [
-                30,
-                11
-              ],
-              [
-                30,
-                12
-              ],
-              [
-                29,
-                13
-              ],
-              [
-                29,
-                14
-              ],
-              [
-                28,
-                15
-              ],
-              [
-                27,
-                15
-              ],
-              [
-                27,
-                16
-              ]
-            ]
-          },
-          {
-            "id": "malea-pylos",
-            "name": "Cape Malea to Pylos",
-            "hexes": [
-              [
-                27,
-                16
-              ],
-              [
-                28,
-                16
-              ],
-              [
-                28,
-                15
-              ],
-              [
-                29,
-                14
-              ],
-              [
-                29,
-                13
-              ],
-              [
-                30,
-                12
-              ],
-              [
-                30,
-                11
-              ],
-              [
-                31,
-                10
-              ],
-              [
-                31,
-                9
-              ]
-            ]
-          },
-          {
-            "id": "pylos-phaeacia",
-            "name": "Pylos to Phaeacia",
-            "hexes": [
-              [
-                31,
-                9
-              ],
-              [
-                31,
-                10
-              ],
-              [
-                30,
-                11
-              ],
-              [
-                30,
-                12
-              ],
-              [
-                29,
-                13
-              ],
-              [
-                29,
-                14
-              ],
-              [
-                28,
-                15
-              ],
-              [
-                27,
-                15
-              ],
-              [
-                27,
-                16
-              ],
-              [
-                26,
-                17
-              ],
-              [
-                25,
-                17
-              ],
-              [
-                24,
-                17
-              ],
-              [
-                23,
-                17
-              ],
-              [
-                22,
-                17
-              ],
-              [
-                21,
-                17
-              ],
-              [
-                20,
-                17
-              ],
-              [
-                19,
-                17
-              ],
-              [
-                19,
-                16
-              ],
-              [
-                18,
-                15
-              ],
-              [
-                17,
-                15
-              ],
-              [
-                17,
-                14
-              ],
-              [
-                17,
-                13
-              ],
-              [
-                18,
-                12
-              ],
-              [
-                17,
-                11
-              ],
-              [
-                18,
-                10
-              ],
-              [
-                19,
-                10
-              ],
-              [
-                19,
-                9
-              ],
-              [
-                19,
-                8
-              ],
-              [
-                18,
-                8
-              ],
-              [
-                17,
-                7
-              ],
-              [
-                17,
-                6
-              ],
-              [
-                16,
-                6
-              ],
-              [
-                15,
-                5
-              ],
-              [
-                16,
-                4
-              ],
-              [
-                15,
-                3
-              ],
-              [
-                15,
-                2
-              ],
-              [
-                14,
-                1
-              ],
-              [
-                14,
-                0
-              ],
-              [
-                13,
-                0
-              ],
-              [
-                12,
-                0
-              ],
-              [
-                11,
-                1
-              ]
-            ]
-          },
-          {
-            "id": "phaeacia-lotus-shore",
-            "name": "Phaeacia to The Lotus Shore",
-            "hexes": [
-              [
-                11,
-                1
-              ],
-              [
-                12,
-                0
-              ],
-              [
-                13,
-                0
-              ],
-              [
-                14,
-                0
-              ],
-              [
-                14,
-                1
-              ],
-              [
-                15,
-                2
-              ],
-              [
-                15,
-                3
-              ],
-              [
-                16,
-                4
-              ],
-              [
-                15,
-                5
-              ],
-              [
-                16,
-                6
-              ],
-              [
-                17,
-                6
-              ],
-              [
-                17,
-                7
-              ],
-              [
-                18,
-                8
-              ],
-              [
-                19,
-                8
-              ],
-              [
-                19,
-                9
-              ],
-              [
-                19,
-                10
-              ],
-              [
-                18,
-                10
-              ],
-              [
-                17,
-                11
-              ],
-              [
-                18,
-                12
-              ],
-              [
-                17,
-                13
-              ],
-              [
-                17,
-                14
-              ],
-              [
-                17,
-                15
-              ],
-              [
-                18,
-                15
-              ],
-              [
-                19,
-                16
-              ],
-              [
-                19,
-                17
-              ],
-              [
-                20,
-                17
-              ],
-              [
-                21,
-                17
-              ],
-              [
-                22,
-                17
-              ],
-              [
-                23,
-                17
-              ],
-              [
-                24,
-                17
-              ],
-              [
-                25,
-                17
-              ],
-              [
-                26,
-                17
-              ],
-              [
-                27,
-                17
-              ],
-              [
-                28,
-                18
-              ],
-              [
-                27,
-                19
-              ],
-              [
-                28,
-                20
-              ],
-              [
-                28,
-                21
-              ],
-              [
-                29,
-                22
-              ],
-              [
-                28,
-                23
-              ],
-              [
-                27,
-                23
-              ]
-            ]
-          },
-          {
-            "id": "lotus-shore-goat-island",
-            "name": "The Lotus Shore to Goat Island",
-            "hexes": [
-              [
-                27,
-                23
-              ],
-              [
-                28,
-                23
-              ],
-              [
-                29,
-                22
-              ],
-              [
-                29,
-                21
-              ],
-              [
-                29,
-                20
-              ],
-              [
-                28,
-                19
-              ],
-              [
-                28,
-                18
-              ],
-              [
-                27,
-                17
-              ],
-              [
-                26,
-                17
-              ],
-              [
-                25,
-                17
-              ],
-              [
-                24,
-                17
-              ],
-              [
-                23,
-                17
-              ],
-              [
-                22,
-                17
-              ],
-              [
-                22,
-                18
-              ],
-              [
-                21,
-                19
-              ],
-              [
-                21,
-                20
-              ],
-              [
-                20,
-                21
-              ],
-              [
-                20,
-                22
-              ],
-              [
-                19,
-                22
-              ],
-              [
-                18,
-                22
-              ],
-              [
-                17,
-                23
-              ],
-              [
-                16,
-                23
-              ],
-              [
-                16,
-                22
-              ],
-              [
-                15,
-                21
-              ]
-            ]
-          },
-          {
-            "id": "goat-island-aeolia",
-            "name": "Goat Island to Aeolia",
-            "hexes": [
-              [
-                15,
-                21
-              ],
-              [
-                14,
-                21
-              ],
-              [
-                14,
-                20
-              ],
-              [
-                13,
-                20
-              ],
-              [
-                12,
-                20
-              ],
-              [
-                11,
-                20
-              ],
-              [
-                10,
-                20
-              ],
-              [
-                9,
-                20
-              ],
-              [
-                8,
-                20
-              ],
-              [
-                7,
-                20
-              ],
-              [
-                6,
-                20
-              ],
-              [
-                5,
-                19
-              ],
-              [
-                5,
-                18
-              ]
-            ]
-          },
-          {
-            "id": "aeolia-telepylus",
-            "name": "Aeolia to Telepylus",
-            "hexes": [
-              [
-                5,
-                18
-              ],
-              [
-                4,
-                17
-              ],
-              [
-                4,
-                16
-              ],
-              [
-                3,
-                15
-              ],
-              [
-                3,
-                14
-              ],
-              [
-                2,
-                13
-              ],
-              [
-                1,
-                13
-              ],
-              [
-                1,
-                12
-              ],
-              [
-                1,
-                11
-              ],
-              [
-                2,
-                10
-              ],
-              [
-                2,
-                9
-              ],
-              [
-                2,
-                8
-              ],
-              [
-                1,
-                7
-              ],
-              [
-                1,
-                6
-              ],
-              [
-                0,
-                5
-              ]
-            ]
-          },
-          {
-            "id": "telepylus-aeaea",
-            "name": "Telepylus to Aeaea",
-            "hexes": [
-              [
-                0,
-                5
-              ],
-              [
-                1,
-                6
-              ],
-              [
-                2,
-                6
-              ],
-              [
-                2,
-                7
-              ],
-              [
-                3,
-                7
-              ],
-              [
-                4,
-                7
-              ],
-              [
-                5,
-                7
-              ],
-              [
-                6,
-                8
-              ],
-              [
-                6,
-                9
-              ],
-              [
-                7,
-                10
-              ]
-            ]
-          },
-          {
-            "id": "aeaea-grove-of-persephone",
-            "name": "Aeaea to The Grove of Persephone",
-            "hexes": [
-              [
-                7,
-                10
-              ],
-              [
-                7,
-                11
-              ],
-              [
-                7,
-                12
-              ],
-              [
-                6,
-                13
-              ],
-              [
-                6,
-                14
-              ],
-              [
-                5,
-                14
-              ],
-              [
-                4,
-                14
-              ],
-              [
-                3,
-                14
-              ],
-              [
-                2,
-                13
-              ],
-              [
-                1,
-                13
-              ]
-            ]
-          },
-          {
-            "id": "grove-of-persephone-calypsos-cave",
-            "name": "The Grove of Persephone to Calypso's Cave",
-            "hexes": [
-              [
-                1,
-                13
-              ],
-              [
-                2,
-                13
-              ],
-              [
-                3,
-                14
-              ],
-              [
-                3,
-                15
-              ],
-              [
-                4,
-                16
-              ],
-              [
-                4,
-                17
-              ],
-              [
-                5,
-                18
-              ],
-              [
-                5,
-                19
-              ],
-              [
-                6,
-                20
-              ],
-              [
-                7,
-                20
-              ],
-              [
-                7,
-                21
-              ],
-              [
-                7,
-                22
-              ],
-              [
-                7,
-                23
-              ]
-            ]
-          }
-        ],
-        "road": [
-          {
-            "from": "ithaca",
-            "to": "eumaeus-steading"
-          },
-          {
-            "from": "eumaeus-steading",
-            "to": "laertes-farm"
-          },
-          {
-            "from": "malea",
-            "to": "pylos"
-          },
-          {
-            "from": "pylos",
-            "to": "sparta"
           }
         ]
       }

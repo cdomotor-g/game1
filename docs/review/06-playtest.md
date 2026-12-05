@@ -1211,17 +1211,17 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-176 · How the party reaches the next card
 
-**Severity** unclear · **Where** Law 15.2.3.1, *Playing one* · **Status** Proposed · P-95
+**Severity** unclear · **Where** Law 15.2.3.1, *Playing one* · **Status** Corrected · P-95 adopted: the card before says how many legs the next takes
 
 **As printed.** "Turn a card when the story reaches it. The card before it says when." Five cards say how many legs a journey takes. The rest end without saying how the party reaches the next card: the Cicones' card ends with Maron's wine in the hold, and the next card is at Cape Malea, 24 hexes off.
 
 **In play.** The twin rows from each card's place to the next card's at the fleet's pace on the Wine-Dark Sea, along the cheapest water, and turns the card when the party arrives.
 
-**Fix.** P-95.
+**Fix.** P-95, adopted: every card that sails on prints its legs, and the twin sails in exactly those (Law 15.2.3.1).
 
 ### R-177 · The Odyssey does not fit in 24 rounds
 
-**Severity** breaks play · **Where** Law 15.2.4.1, *Winning a campaign*; Law 8.4.1, *Pace*; Annex III, the Odyssey's length · **Status** Proposed · P-95
+**Severity** breaks play · **Where** Law 15.2.4.1, *Winning a campaign*; Law 8.4.1, *Pace*; Annex III, the Odyssey's length · **Status** Proposed · P-95 adopted shortens it; P-104 for the rest
 
 **As printed.** The campaign is won when the last card is turned and finished "within the game's {{rules.victory.gameLengthRounds}} rounds". The Odyssey's own length note says Act I "is meant to take about fourteen of them and Act II the rest". The fleet rows at its P, 6 at the start and less with every loss, on a board of 32 by 24 hexes where shallow water costs 2.
 
@@ -1229,17 +1229,19 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 **In play.** Troy to Ismarus is 15 hexes, five rounds. Ismarus to Cape Malea is 24 hexes, nine rounds. Game 19, one player as printed, turned chapter 4 in round 20 and lost in round 24 with eighteen cards unturned. Played to the end on a table given 120 rounds, the story is finished in round 85 to 99 depending on the dice, at every table size: Act I takes about 73 rounds and Act II about 18. Even Act II on its own, in game 23, was won only in round 21. The cards' own fixed costs (rests, swims, nights) add up to more than ten rounds before anybody sails anywhere.
 
-**Fix.** P-95.
+**Since P-95.** With every crossing printed in legs, the voyage no longer costs rounds by the hex: the twin brings the story home in rounds 39 to 55 across 200 games (40 seeds, 1 to 5 players), every one of them won on a table given 60 rounds. That is half what it was and still about twice 24. What is left is the cards' own costs - the rests, the waits, the rolls, the raft's five legs and the three swims - which come to about 23 rounds for Act I and 18 for Act II before a leg is sailed. Trimming the rests and swims as far as the poem allows still leaves about 33 rounds.
+
+**Fix.** P-95, adopted, for the sailing; P-104 for the length.
 
 ### R-178 · A leg at sea on the campaign board rolls no discovery
 
-**Severity** nit · **Where** Law 11.1.1, *Discovery*; Annex III · **Status** Proposed · P-95
+**Severity** nit · **Where** Law 11.1.1, *Discovery*; Annex III · **Status** Corrected · P-95 adopted: a campaign leg rolls no discovery unless a card says so
 
 **As printed.** "When a leg ends — a day leg or a night leg — roll a d20 on the discovery table for the hex you stopped in." Some Odyssey cards say "no discovery roll", which says the others do. The Wine-Dark Sea prints no discovery table, and an ordinary roll would deal a monster into the middle of Homer's story.
 
 **In play.** The twin rolls none.
 
-**Fix.** P-95.
+**Fix.** P-95, adopted: no leg on a campaign board rolls for discovery unless a card says so, and every crossing card says "no discovery roll" (Law 15.2.3.1).
 
 ### R-179 · How a card's dice are read
 
@@ -1283,13 +1285,13 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-183 · A replay keeps what was lost, and Charybdis takes everything
 
-**Severity** unclear · **Where** Law 15.2.3.4, *Playing one*; Annex III, *Scylla and Charybdis* · **Status** Proposed · P-101
+**Severity** unclear · **Where** Law 15.2.3.4, *Playing one*; Annex III, *Scylla and Charybdis* · **Status** Corrected · P-101 adopted: a replay keeps the figures lost, and Charybdis replays with the ship and crew as they stood
 
 **As printed.** A chapter that goes wrong "is replayed from its first line, keeping whatever the party has already lost". On Charybdis's side "the ship is lost with all hands, and the chapter is replayed from Scylla's side". If the last ship and every companion are what was lost, the replay has no ship to row past Scylla, and the next card lands that ship on Thrinacia with Eurylochus aboard.
 
 **In play.** On Charybdis the twin replays with the ship and its crew as they stood. When Odysseus falls, the twin stands him again at half his health.
 
-**Fix.** P-101.
+**Fix.** P-101, adopted (Law 15.2.3.4).
 
 ### R-184 · A party against one board
 
@@ -1309,11 +1311,13 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 **In play.** The twin lands at the shore of Thrinacia nearest its mark. Before that fix, its course found no water to Thrinacia at all.
 
+**Since the board moved.** The Wine-Dark Sea is now drawn on the real Earth, with Thrinacia as Sicily; its mark stands near the coast with water beside it. The card still says only that the ship lands, so the finding stands for P-103.
+
 **Fix.** P-103.
 
 ### R-186 · The slaughter can be replayed for ever
 
-**Severity** breaks play · **Where** Law 15.2.3.4, *Playing one*; Annex III, *The Slaughter of the Suitors* · **Status** Proposed · P-101
+**Severity** breaks play · **Where** Law 15.2.3.4, *Playing one*; Annex III, *The Slaughter of the Suitors* · **Status** Corrected · P-101 adopted: a chapter that goes wrong twice is passed at its price
 
 **As printed.** A chapter that goes wrong is replayed from its first line, "keeping whatever the party has already lost". The story "has one ending".
 
@@ -1321,4 +1325,4 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 **In play.** With the table given 120 rounds, three dice seeds in eight lost the hall: Telemachus, Eumaeus and Athena fell in the first try, and Odysseus fought it alone six to nine times until the rounds ran out.
 
-**Fix.** P-101.
+**Fix.** P-101, adopted: the second loss passes the chapter with Odysseus at 1 health (Law 15.2.3.4). Seeds 19, 23 and 31 at 2 to 4 players now all finish, in rounds 43 to 51 on a 60-round table.

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 2686" width="4000" height="2686" >
+<title>Lines of latitude and longitude every 5 degrees, heavier every 10; the Tropic of Cancer dashed</title>
+<g stroke="#182C54" fill="none">
+<line x1="548.6" y1="75" x2="548.6" y2="2611" stroke-opacity="0.6" stroke-width="3.61"/>
+<line x1="1503.5" y1="75" x2="1503.5" y2="2611" stroke-opacity="0.34" stroke-width="2.01"/>
+<line x1="2458.3" y1="75" x2="2458.3" y2="2611" stroke-opacity="0.6" stroke-width="3.61"/>
+<line x1="3413.2" y1="75" x2="3413.2" y2="2611" stroke-opacity="0.34" stroke-width="2.01"/>
+<line x1="75" y1="1973.1" x2="3925" y2="1973.1" stroke-opacity="0.34" stroke-width="2.01"/>
+<line x1="75" y1="761.4" x2="3925" y2="761.4" stroke-opacity="0.6" stroke-width="3.61"/>
+</g>
+</svg>

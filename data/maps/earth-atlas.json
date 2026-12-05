@@ -1728,6 +1728,16 @@
           "north": 50.6,
           "south": 21.4
         }
+      },
+      {
+        "id": "earth-wine-dark-sea",
+        "name": "The Wine-Dark Sea",
+        "bounds": {
+          "west": 7.5,
+          "east": 27.7,
+          "north": 42.8,
+          "south": 32.4
+        }
       }
     ],
     "ports": [

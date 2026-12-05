@@ -46,10 +46,10 @@ The game has two ways to be played, chosen at setup ([The game](01-the-game.md))
 
 {{fig:plate:monster-sirens|third|The Sirens; the dice decide the price of a chapter, never its outcome}}
 
-- **Turn a card when the story reaches it.** The card before it says when.
+- **Turn a card when the story reaches it.** The card before it says when. On a campaign board, the card before says how many legs the next takes, and no leg rolls for discovery unless a card says so. The board shows where the story is; it does not measure the journey.
 - **Read the passage marked *read aloud* first**, then do what the card says under *play*. What the card costs is printed beside it.
 - **A card never offers a fork the story did not take.** Where the story chose, the card says what was chosen and the table does the same. What the dice decide is the price — figures lost, health lost, rounds spent — never the outcome.
-- **A chapter that goes wrong** — the hero at 0 health with the story unfinished, a ship lost that the story does not lose — is replayed from its first line, keeping whatever the party has already lost. The story has one ending.
+- **A chapter that goes wrong** — the hero at 0 health with the story unfinished, a ship lost that the story does not lose — is replayed from its first line, keeping the figures the party has lost; the hero stands again at half health, and the foes stand again whole. A chapter that goes wrong a second time is passed at the price it has cost: the hero stands at 1 health and the story goes on. Where a card's own replay would leave nothing to replay with, it is replayed with the ship and crew as they stood when it began. The story has one ending.
 - **When the chapter is done, turn the next.**
 
 ### Winning a campaign

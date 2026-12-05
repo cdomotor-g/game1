@@ -167,9 +167,9 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 | --- | --- | --- |
 | The Atlas | 24 × 14 | `earth-atlas.svg` |
 | The Mediterranean | 32 × 24 | `earth-mediterranean.svg` |
+| The Wine-Dark Sea | 32 × 24 | `earth-wine-dark-sea.svg` |
 | The Kelder Vale | 11 × 12 | `kelder-vale.svg` |
 | The Sundering Isles | 30 × 24 | `sundering-isles.svg` |
-| The Wine-Dark Sea | 32 × 24 | `wine-dark-sea.svg` |
 
 ---
 

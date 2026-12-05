@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 2686" width="4000" height="2686" >
+<title>Region and sea names</title>
+<g font-family="Merriweather, 'Liberation Serif', Georgia, serif" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-opacity="0.75" stroke-linejoin="round">
+<text x="3714.5" y="990.4" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="troad">THE TROAD</text>
+<text x="3413.7" y="469.4" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="thrace">THRACE</text>
+<text x="2932.4" y="1302.9" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="hellas">HELLAS</text>
+<text x="2631.6" y="782.0" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="epirus">EPIRUS</text>
+<text x="1729.3" y="677.8" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="italy">ITALY</text>
+<text x="1308.2" y="1407.1" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="thrinacia">THRINACIA</text>
+<text x="405.9" y="261.0" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="corsica">CORSICA</text>
+<text x="345.7" y="365.2" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="laestrygonia">LAESTRYGONIA</text>
+<text x="345.7" y="782.0" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="sardinia">SARDINIA</text>
+<text x="586.3" y="2032.3" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="libya">LIBYA</text>
+<text x="3834.8" y="1198.7" font-size="38.1" font-style="normal" font-weight="700" letter-spacing="6.4" stroke-width="4.0" fill="#241F1B" data-id="asia">ASIA</text>
+<text x="1368.4" y="677.8" font-size="34.1" font-style="italic" font-weight="400" letter-spacing="9.0" stroke-width="4.0" fill="#163454" data-id="sirens-meadow">THE SIRENS' MEADOW</text>
+<text x="3413.7" y="1302.9" font-size="34.1" font-style="italic" font-weight="400" letter-spacing="9.0" stroke-width="4.0" fill="#163454" data-id="aegean">THE AEGEAN SEA</text>
+<text x="2210.5" y="1511.3" font-size="34.1" font-style="italic" font-weight="400" letter-spacing="9.0" stroke-width="4.0" fill="#163454" data-id="ionian">THE IONIAN SEA</text>
+<text x="887.1" y="886.2" font-size="34.1" font-style="italic" font-weight="400" letter-spacing="9.0" stroke-width="4.0" fill="#163454" data-id="tyrrhenian">THE TYRRHENIAN SEA</text>
+<text x="2511.3" y="2240.7" font-size="34.1" font-style="italic" font-weight="400" letter-spacing="9.0" stroke-width="4.0" fill="#163454" data-id="libyan-sea">THE LIBYAN SEA</text>
+</g></svg>

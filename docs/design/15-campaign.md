@@ -122,14 +122,21 @@ Ithaca watching the suitors eat the herds.
 
 {{fig:plate:character-chr-15,plate:character-chr-17,plate:character-chr-22|The household of Act II: the son, the swineherd and the suitor eating the herds.}}
 
-**The Wine-Dark Sea** (`data/maps/wine-dark-sea.json`) is a generated board.
-The real coast — Troy, Ismarus, Cape Malea, Pylos, Sparta, Ithaca — is placed
-where it is; everything west of Malea is where the poem puts it, which is
-nowhere a sailor could find, so the islands of the wanderings are laid out in
-the order the ship reaches them, sweeping south and west and back, and a fleet
-following the cards traces the voyage across the table. The Cimmerians, on whom
-the sun never shines, are at the western edge of the paper. In free play it is
-a sea board with a mainland down one side, which neither of the other two is.
+**The Wine-Dark Sea** (`data/maps/earth-wine-dark-sea.json`) is a board of the
+real Earth, like the Mediterranean and the Atlas: the real coast from Corsica to
+Troy, shaded by its real heights, with the hex frame laid over it. Troy, Ismarus,
+Cape Malea, Pylos, Sparta and Ithaca are where they are. The islands of the
+wanderings are where tradition puts them - ancient writers for most, a modern
+guess for a few, and each place's note says which: the lotus on Djerba, the
+Cyclops under Etna, Aeolus on Lipari, the Laestrygonians at Bonifacio, Circe at
+Monte Circeo, the dead at Lake Avernus, the Sirens off Sorrento, Scylla and
+Charybdis in the Strait of Messina, the cattle of the Sun on Sicily, Calypso on
+Gozo and the Phaeacians on Corfu. The board shows where the story is; the cards
+say how long each crossing takes (Law 15.2.3.1), so a crossing that tradition
+puts close by is not made shorter by it. It replaces an invented board that laid
+the poem's islands out in the order the ship reached them; that board was
+retired with the old way of growing maps from invented islands. In free play it
+is a sea board with real coasts on every side.
 
 {{fig:plate:monster-sirens|margin|The Sirens, passed by wit: the crew's ears stopped, the captain bound.}}
 

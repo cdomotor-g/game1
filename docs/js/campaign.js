@@ -8,7 +8,7 @@
  *   Law 15.2.3.1  a card is turned when the story reaches it
  *   Law 15.2.3.2  read aloud first (`told`), then what the card says under play
  *   Law 15.2.3.3  the dice decide the price, never the outcome
- *   Law 15.2.3.4  a chapter that goes wrong is replayed from its first line
+ *   Law 15.2.3.4  a chapter that goes wrong is replayed from its first line, and passed the second time
  *   Law 15.2.4.1  won by the table together, inside the game's rounds
  *
  * A card's play is in words for the table and, beside the words, as data: its
@@ -712,20 +712,39 @@
 
   /**
    * A figure at 0 (Law 12.3.1). Odysseus: the chapter goes wrong and is replayed
-   * from its first line, keeping what is lost (Law 15.2.3.4). Anybody else is put away.
+   * from its first line, keeping the figures the party has lost, the hero at half
+   * health and the foes whole; the second time it goes wrong it is passed at the
+   * price it has cost, the hero at 1 health (Law 15.2.3.4, P-101). Anybody else is put away.
    */
   function falls(t, f, gap, o) {
     if (f.hero.health > 0) return false;
     const ca = t.campaign;
     if (f.id !== odysseus(t).id) { tell(t, `${f.name} falls.`, 'bad'); putAway(t, [f.id], gap); gap(null, 'campaign-fall', 'A companion at 0 health is not "the hero" whose fall replays a chapter (Law 15.2.3.4), and Book I carries a fallen hero to a settlement (14.3.1); the twin puts him away, as the poem does its dead (R-174).'); return false; }
     if (!o) return false;
-    ca.replays += 1;
     o.replayed = (o.replayed || 0) + 1;
-    if (o.replayed === 2) gap(null, 'campaign-replay-loop', `Chapter ${o.chapter} goes wrong a second time. A replay keeps "whatever the party has already lost" (Law 15.2.3.4) and the foe stands again whole, so each replay is harder than the last and nothing in Book I ends the loop but the rounds (R-186).`);
+    if (o.replayed >= 2) return pass(t, o, f, gap);
+    ca.replays += 1;
     f.hero.health = Math.ceil(f.hero.box.health / 2);
     ca.foe = null; o.wait = null; o.at = 0; o.steps = cardAt(t, o.chapter).does.slice();
-    gap(null, 'campaign-replay', 'Odysseus at 0 health replays the chapter "keeping whatever the party has already lost" (Law 15.2.3.4) and the card does not say what health he replays at; the twin stands him up at half his health, as a hero carried to care does (Law 14.3.1), and the chapter\'s prices are paid again (R-183).');
-    tell(t, `${f.name} is at 0 health with the story unfinished: chapter ${o.chapter} is replayed from its first line (Law 15.2.3.4). He stands again at ${f.hero.health}.`, 'bad');
+    tell(t, `${f.name} is at 0 health with the story unfinished: chapter ${o.chapter} is replayed from its first line, keeping the figures the party has lost (Law 15.2.3.4). He stands again at half his health, ${f.hero.health}, and the foes stand again whole.`, 'bad');
+    return true;
+  }
+
+  /**
+   * A chapter gone wrong a second time is passed at the price it has cost (Law
+   * 15.2.3.4): the hero stands at 1 health, the foe leaves the board, and the
+   * card's remaining steps are played from the one after the battle he lost -
+   * the story goes on, as the poem's one ending needs it to.
+   */
+  function pass(t, o, f, gap) {
+    const ca = t.campaign;
+    f.hero.health = 1;
+    const foe = ca.foe, fighting = !!(o.wait && o.wait.kind === 'fight');
+    ca.foe = null; o.wait = null;
+    if (foe) ca.board = ca.board.filter((b) => b.id !== foe.id || b.kind === 'host' || b.kind === 'adversary');
+    tell(t, `Chapter ${o.chapter} has gone wrong twice: it is passed at the price it has cost (Law 15.2.3.4). ${f.name} stands at 1 health${foe ? `, ${foe.name} is behind him` : ''}, and the story goes on.`, 'bad');
+    /* a battle step is passed here, as a battle won is; any other step is passed by the walk that played it */
+    if (fighting) { o.at += 1; run(t, gap); }
     return true;
   }
 
@@ -1071,6 +1090,7 @@
   function waitWords(t, o) {
     const ca = t.campaign, map = boardOf(campaignOf(ca.id)), w = o.wait;
     if (w.kind === 'sail') return `the party sails for ${siteName(map, w.site)} at nightfall, a leg a night`;
+    if (w.kind === 'nights' && w.step.kind === 'sail' && w.site) return `the party sails for ${siteName(map, w.site)}: ${w.left} leg${w.left === 1 ? '' : 's'} to go, as the card counts them (Law 15.2.3.1)`;
     if (w.kind === 'nights') return `${waitText(t, w.step) || 'The party waits.'} ${w.left} round${w.left === 1 ? '' : 's'} to go, at nightfall`;
     if (w.kind === 'event') return `the story waits until the ${w.event}`;
     return w.kind;
