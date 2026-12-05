@@ -16,8 +16,8 @@
     "dice": { "blue": 2, "red": 2, "faces": 6 },
     "lasso": "lasso-animal",
     "muster": "muster-herd",
-    "headPerNet": 1,
-    "$note": "A CATCH is one roll and it is the market's and the battle's: two BLUE dice for you, two RED dice and the kind's `wildness` against you; take the red total from the blue, the same subtraction a market roll and a battle make (pricing.json, rules.json conflict.battle). Nought or better and the animal is held; worse and it is away, the hours spent, the rope worn. LASSO (`lasso`, a lasso, at a town with a pasture) ropes ONE animal. MUSTER (`muster`, a lasso and a horse to ride, at a town with a pasture) drives a whole herd: it brings in 1 + the net head, `headPerNet` a point - never more than the kind's largest herd (wildlife.json species[].herd), than stands above the breeding stock, or than the pasture has room for. A worker who catches brings the animal straight home and pens it. One caught by hand in the 3D world is led home on the rope and penned at the pasture (Table move `pen`); one still on the rope at nightfall slips it and goes back to the wild, and the count gets it back."
+    "headPerNet": 1, "dog": { "commodity": "dog", "adds": 1 },
+    "$note": "A CATCH is one roll and it is the market's and the battle's: two BLUE dice for you, two RED dice and the kind's `wildness` against you; take the red total from the blue, the same subtraction a market roll and a battle make (pricing.json, rules.json conflict.battle). Nought or better and the animal is held; worse and it is away, the hours spent, the rope worn. LASSO (`lasso`, a lasso, at a town with a pasture) ropes ONE animal. MUSTER (`muster`, a lasso and a horse to ride, at a town with a pasture) drives a whole herd: it brings in 1 + the net head, `headPerNet` a point - never more than the kind's largest herd (wildlife.json species[].herd), than stands above the breeding stock, or than the pasture has room for. A DOG (`dog`): a town that keeps at least one head of the dog commodity adds `adds` to the blue total of every catch, lasso or muster - the herder's dog works the animal toward the rope. A worker who catches brings the animal straight home and pens it. One caught by hand in the 3D world is led home on the rope and penned at the pasture (Table move `pen`); one still on the rope at nightfall slips it and goes back to the wild, and the count gets it back."
   },
   "tame": {
     "fodder": [{ "commodity": "grain", "qty": 1 }],
@@ -50,7 +50,9 @@
     { "id": "pig", "perUnit": 1, "form": { "plan": "boar", "length": 1.3, "height": 0.72, "coat": "#D9A894", "belly": "#C99582", "face": "#C99582" } },
     { "id": "cattle", "perUnit": 1, "form": { "plan": "cattle", "length": 2.1, "height": 1.3, "coat": "#8A5A3A", "belly": "#A57452", "face": "#EFE6D6", "horns": "lyre" }, "hero": { "male": "bull", "female": "cow", "young": "cow" } },
     { "id": "horse", "perUnit": 1, "form": { "plan": "horse", "length": 2.1, "height": 1.45, "coat": "#7A5236", "belly": "#7A5236", "mane": "#2A1F18", "legs": "#2A1F18", "tail": 0.42 }, "hero": ["horse", "horse-white"] },
-    { "id": "chickens", "perUnit": 3, "form": { "plan": "bird", "length": 0.36, "height": 0.32, "coat": "#B5582A", "belly": "#8C3E1E", "beak": "#D9A84A" } }
+    { "id": "chickens", "perUnit": 3, "form": { "plan": "bird", "length": 0.36, "height": 0.32, "coat": "#B5582A", "belly": "#8C3E1E", "beak": "#D9A84A" } },
+    { "id": "donkey", "perUnit": 1, "form": { "plan": "horse", "length": 1.6, "height": 1.15, "coat": "#7C756C", "belly": "#C9C2B6", "mane": "#2E2A26", "legs": "#5A544C", "face": "#CFC8BC", "tail": 0.36 }, "hero": "donkey" },
+    { "id": "dog", "perUnit": 1, "form": { "plan": "canid", "length": 1.0, "height": 0.58, "coat": "#6E6658", "belly": "#D8D0C0", "legs": "#5E574C", "face": "#3A342C", "tail": 0.34 }, "hero": ["husky", "shiba"] }
   ],
   "$stockNote": "How a head of LIVESTOCK looks standing in a pasture in the 3D world, through the same body plans the wild animals are drawn on (components.json animalModel). `perUnit` is how many animals one unit of the good is: a coop of chickens is three birds. New stock is drawn as the wild kind it was caught as, in a halter, until it is tame."
 }

@@ -255,7 +255,7 @@ somebody else's homework.
 **Not the change in coin.** 180 to 240 is +60, and no table wants a lookup that turns +60
 into a number between −3 and +3. It would also have to be a *different* lookup for every
 commodity, because +60 on jewellery is a shrug and +60 on grain is not a thing that can
-happen — so the one table would become sixty-six of them, or one table of ratios, which is a
+happen — so the one table would become sixty-eight of them, or one table of ratios, which is a
 multiplication, which is what this whole redesign was for getting rid of.
 
 The move in bands is already that number. The swing ruler produced it last round, it is

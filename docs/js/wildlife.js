@@ -296,7 +296,8 @@
     const slot = loadHero(THREE, id, base, H, cb);
     if (!slot || !slot.ready) return null;
     const f = kind.form, P = kit.plans[f.plan], s = young ? kit.youngScale : 1;
-    const scale = (f.length * s * H.lengthFactor) / (slot.size.z * (m.bodyShare || 1));
+    /* sized off the form's length (less a long tail, bodyShare), or off its height for a file whose build is stockier than the plan's (`fit: height`) */
+    const scale = m.fit === 'height' ? (f.height * s) / slot.size.y : (f.length * s * H.lengthFactor) / (slot.size.z * (m.bodyShare || 1));
     const root = THREE.SkeletonUtils.clone(slot.root);
     root.scale.setScalar(scale);
     dressHero(THREE, root, id, m, H, f, look, scale);

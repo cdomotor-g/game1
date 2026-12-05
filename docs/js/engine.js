@@ -770,8 +770,10 @@
   function catchAlive(state, recipe) {
     const H = HB().catch, kind = state.wild.catchPick(state.catchTarget || null, recipe.catch), t = tameOf(kind.id);
     const blue = d6(state, H.dice.blue, H.dice.faces), red = d6(state, H.dice.red, H.dice.faces);
-    const sb = blue.reduce((a, b) => a + b, 0), sr = red.reduce((a, b) => a + b, 0), net = sb - sr - t.wildness;
-    const nm = kind.name.toLowerCase(), roll = `blue ${blue.join('+')} against red ${red.join('+')} and ${t.wildness} for its wildness`;
+    /* the herder's dog (husbandry.json catch.dog): a town that keeps one adds to the blue */
+    const dog = H.dog && (state.stock[H.dog.commodity] || 0) > 0 ? H.dog.adds : 0;
+    const sb = blue.reduce((a, b) => a + b, 0) + dog, sr = red.reduce((a, b) => a + b, 0), net = sb - sr - t.wildness;
+    const nm = kind.name.toLowerCase(), roll = `blue ${blue.join('+')}${dog ? ` and ${dog} for the dog` : ''} against red ${red.join('+')} and ${t.wildness} for its wildness`;
     if (net < 0) {
       state.lastCatch = { ok: false, kind: kind.id, n: 0, net };
       state.catches = (state.catches || 0) + 1;

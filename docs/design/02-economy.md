@@ -23,13 +23,13 @@
 {{fig:icon:pricing-staple,icon:pricing-perish,icon:pricing-deplete,icon:pricing-hype|The four marks; the staple's level balance is the only one that does not lean.}}
 
 **The largest of the four is the one where nothing special happens**, and that is worth a
-name and worth a mark. Thirty-four of the sixty-six are staples — stone, lumber, cloth,
+name and worth a mark. Thirty-six of the sixty-eight are staples — stone, lumber, cloth,
 rope, ale — and their price is the crowd wanting them against the amount that turned up,
 with no story underneath it at all.
 
 Naming an absence looks like bookkeeping until you try leaving it out. A blank corner on a
 token is ambiguous in exactly the wrong way: it reads as *this good has no special rule* and
-as *nobody has drawn this good's mark yet*, and over sixty-six pieces one of those gets
+as *nobody has drawn this good's mark yet*, and over sixty-eight pieces one of those gets
 mistaken for the other, every time, by whoever picked the piece up. A mark that says
 *nothing happens here* is unambiguous, and it costs one engraving. The other reason is that
 the three interesting models only mean anything against a majority that behaves ordinarily

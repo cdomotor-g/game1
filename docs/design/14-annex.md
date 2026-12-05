@@ -360,7 +360,7 @@ anyway. That is what let the board stop tracking anything.
 
 | Mark | Kind | Adds to the swing | What it does instead | Goods |
 | --- | --- | --- | --- | --- |
-| ![](../art/icons/pricing-staple.svg) | **Staple** | **nothing** | — | 34 |
+| ![](../art/icons/pricing-staple.svg) | **Staple** | **nothing** | — | 36 |
 | ![](../art/icons/pricing-perish.svg) | **Perishable** | **nothing** | The ochre spoil die, at the end of the Feeding phase, before the market is rolled, against every stack of it a player is still holding. | 11 |
 | ![](../art/icons/pricing-deplete.svg) | **Finite** | the lowest number still visible on its own depletion grid, **0 to +6** | One token per unit consumed. Cover the lowest uncovered cell. Trading does none of it: buying and selling move a commodity; they do not spend it. | 14 |
 | ![](../art/icons/pricing-hype.svg) | **Sought** | the move it made **last** round, **−3 to +3**, read off the move box on the ledger row above | — | 7 |
@@ -429,7 +429,7 @@ remember, no token to walk and nothing to multiply — which is exactly what let
 ladder come off the market board with nothing replacing it (`rules.json market.$bandNote`,
 `data/ledger.json`).
 
-That is 66 commodities by 6 bands — 396 multiplications, all of them the same ones every
+That is 68 commodities by 6 bands — 408 multiplications, all of them the same ones every
 game, and every one of them formerly done at a table, because a token standing on a cell
 tells you a band index and not a price. They are done here instead, once, at the press, by
 a tool that cannot get one wrong. The dearest figure below is **220**, which is why the ledger
@@ -492,6 +492,8 @@ prints three hollow figures per cell and not four.
 | Pig | Staple | 10 | 15 | 20 | 25 | 30 | 40 |
 | Chickens | Staple | 5 | 7 | 9 | 11 | 14 | 18 |
 | Horse | Sought | 23 | 34 | 45 | 56 | 68 | 90 |
+| Donkey | Staple | 8 | 12 | 16 | 20 | 24 | 32 |
+| Dog | Staple | 5 | 8 | 10 | 13 | 15 | 20 |
 | Barrel | Staple | 4 | 6 | 8 | 10 | 12 | 16 |
 | Crate | Staple | 3 | 5 | 6 | 8 | 9 | 12 |
 | Sack | Staple | 2 | 2 | 3 | 4 | 5 | 6 |
@@ -654,6 +656,8 @@ only a perishable has one.
 | Pig | livestock | 100 kg a head | 20 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
 | Chickens | livestock | 15 kg a coop | 9 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
 | Horse | livestock | 450 kg a head | 45 | ![](../art/icons/pricing-hype.svg) Sought | — | breeds, eats, draught |
+| Donkey | livestock | 250 kg a head | 16 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats, draught |
+| Dog | livestock | 30 kg a head | 10 | ![](../art/icons/pricing-staple.svg) Staple | — | breeds, eats |
 | Barrel | container | 20 kg a each | 8 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
 | Crate | container | 10 kg a each | 6 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |
 | Sack | container | 1 kg a each | 3 | ![](../art/icons/pricing-staple.svg) Staple | — | reusable |

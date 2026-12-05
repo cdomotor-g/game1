@@ -82,7 +82,7 @@
 
   /* ------------------------------------------------------------ the team */
 
-  /** The form of an animal that pulls: a horse is the town's own (husbandry stock); a dog is the kit's. */
+  /** The form of an animal that pulls: the town's own kind (husbandry stock) - a horse, or a sled's dogs. */
   function teamForm(kind, kit) {
     const T = kit.teams[kind];
     if (!T) return null;

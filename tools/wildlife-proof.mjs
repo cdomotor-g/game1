@@ -379,7 +379,8 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
       for (let i = 0; i < 300; i++) { if (i % 10 === 0) v.wild.sync(want); const list = v.wild.animals().filter((a) => a.kind.hero); if (list.length && (off ? i > 40 : list.every(sculpted))) break; await new Promise((s) => setTimeout(s, 100)); }
       const list = v.wild.animals(), heroKinds = list.filter((a) => a.kind.hero), plain = list.filter((a) => !a.kind.hero);
       const out = { withHero: heroKinds.length, worn: heroKinds.filter(sculpted).length, plainWorn: plain.filter(sculpted).length, models: [...new Set(heroKinds.filter(sculpted).map((a) => a.g.userData.animal.hero.id))].sort().join(',') };
-      const stag = heroKinds.find((a) => sculpted(a) && a.male && a.kind.id === 'red-deer');
+      /* the stag if one stands here, else any sculpted body: every model plays the same clips (heroes.clips) */
+      const stag = heroKinds.find((a) => sculpted(a) && a.male && a.kind.id === 'red-deer') || heroKinds.find(sculpted);
       if (stag) {
         const kit = window.GameData.raw.components.animalModel, P = window.Wildlife.poseHero, H = stag.g.userData.animal.hero;
         for (let i = 0; i < 20; i++) v.wild.update(0.05, { you: { x: stag.x, z: stag.z - 60 }, H: (x, z) => v.heightAt(x, z) });

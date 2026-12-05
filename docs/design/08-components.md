@@ -72,7 +72,7 @@ how big each one is comes out of `data/buildingtiles.json` and is never typed on
 {{fig:card:CHR-01,card:MON-13,card:VEH-01,card:BLD-36,card:WPN-01,card:ARM-03|Six decks, one geometry: the lettered strip across the top prints every number once, as a maximum.}}
 
 - **69 event cards** — the deck in `data/events.json`
-- **66 commodity reference cards** — one per commodity, showing value, weight, and what
+- **68 commodity reference cards** — one per commodity, showing value, weight, and what
   makes it. These double as the market price reference.
 - **87 recipe cards** — or, more likely, 8 double-sided player reference sheets grouped
   by category. 87 cards is a lot of shuffling for something nobody shuffles.
@@ -454,8 +454,8 @@ this sheet **the colour is the interface**.
 The four panels are the sheet's whole subject, and they exist because a player who has
 picked up a commodity token and does not know what the fish skeleton in its corner means
 has to be able to find out without asking. **STAPLE** is the new one of the four, and it is
-not a new rule — it is the absence of one, given a face and a panel, and thirty-four of the
-sixty-six commodities run under it. A game where every good has a special rule is a game
+not a new rule — it is the absence of one, given a face and a panel, and thirty-six of the
+sixty-eight commodities run under it. A game where every good has a special rule is a game
 where no good does.
 
 **Sheet two, the depletion sheet.** Eighteen identical grids, nine across and two down, each
@@ -587,7 +587,7 @@ the ledger carries no chromatic ink at all — a pencil is the only colour it is
   mark of **which of the four kinds of good it is** — staple, perishable, finite or sought —
   engraved small in the corner (`data/pricing.json`, drawn by `tools/build-icons.mjs`). It
   used to be one of three, and STAPLE joined them as the mark for the goods that do nothing
-  special, which is thirty-four of the sixty-six: a balance hanging level, the only
+  special, which is thirty-six of the sixty-eight: a balance hanging level, the only
   symmetrical mark in the set, because the other three all lean one way.
 
   The second mark is there because no sheet in the game can carry it. A ledger column is not

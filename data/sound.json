@@ -100,7 +100,9 @@
     { "commodity": "sheep", "voice": "bleat", "everyS": [8, 25], "pitch": 1.15 },
     { "commodity": "pig", "voice": "grunt", "everyS": [6, 18] },
     { "commodity": "chickens", "voice": "cluck", "everyS": [4, 12] },
-    { "commodity": "horse", "voice": "neigh", "everyS": [25, 70] }
+    { "commodity": "horse", "voice": "neigh", "everyS": [25, 70] },
+    { "commodity": "donkey", "voice": "bray", "everyS": [30, 90] },
+    { "commodity": "dog", "voice": "bark", "everyS": [12, 40], "pitch": 0.9 }
   ],
   "$livestockNote": "A town's livestock is heard at its pasture (or its farm, or its hall if it has neither), up to `herdVoices` animals of a kind, each calling on its own time. At night they are quieter: every gap is `nightSlower` times as long. At dawn a town with chickens has a cock that crows.",
   "herdVoices": 3,
@@ -269,6 +271,7 @@
     { "id": "cluck", "name": "Hens", "channel": "animals", "summary": "Hens clucking, now and then a louder bawk." },
     { "id": "crow", "name": "Cockerel", "channel": "animals", "summary": "Cock-a-doodle-doo, at dawn." },
     { "id": "neigh", "name": "Horse", "channel": "animals", "summary": "A whinny falling away, and a snort." },
+    { "id": "bray", "name": "Donkey", "channel": "animals", "summary": "A donkey's hee-haw: a whistled breath in and a rasping honk out, three or four times over." },
     { "id": "grunt", "name": "Pig or boar", "channel": "animals", "summary": "A run of low grunts." },
     { "id": "bark", "name": "Bark", "channel": "animals", "summary": "A short hoarse bark: a roe deer, a fox, a dog." },
     { "id": "roar", "name": "Stag", "channel": "animals", "summary": "A red stag's roar in the rut." },

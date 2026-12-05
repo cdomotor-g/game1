@@ -2486,6 +2486,35 @@ window.GAME_DATA = {
         "notes": "Also a transport upgrade: a horse assigned to a cart raises its speed by 1."
       },
       {
+        "id": "donkey",
+        "name": "Donkey",
+        "category": "livestock",
+        "unit": "head",
+        "massKg": 250,
+        "baseValue": 16,
+        "pricing": "staple",
+        "tags": [
+          "breeds",
+          "eats",
+          "draught"
+        ],
+        "notes": "The pack animal: a donkey led beside a porter carries a load of its own (data/transport.json porter upgrade). A third of a horse's price, and it eats half a horse's grain to breed."
+      },
+      {
+        "id": "dog",
+        "name": "Dog",
+        "category": "livestock",
+        "unit": "head",
+        "massKg": 30,
+        "baseValue": 10,
+        "pricing": "staple",
+        "tags": [
+          "breeds",
+          "eats"
+        ],
+        "notes": "The herder's dog: a town that keeps one adds to every catch it makes alive (data/husbandry.json catch.dog). Bred on meat, not grain."
+      },
+      {
         "id": "barrel",
         "name": "Barrel",
         "category": "container",
@@ -2638,7 +2667,7 @@ window.GAME_DATA = {
     ]
   },
   "pricing": {
-    "$comment": "How a price is arrived at, and what a good's own nature does to it.\n\nPrices used to drift: one random family, one band, every round, and nothing anybody did to a market had any bearing on it. Then they were ROLLED and BENT - two red dice against two blue, a green die that multiplied the result, and a memory strip on the board that the commodity's model walked. That version was answerable and it was also the only sum in the game a player could get wrong: a swing halved and rounded toward zero, or doubled, with a modifier that had to go in BEFORE the multiplication.\n\nSo the multiplication is gone. THE WHOLE SUM IS ADDITION NOW, and it is one line:\n\n    net = Demand - Supply + Volatility + Modifier\n\nTwo BLUE dice are demand, two RED are supply, and one GREEN die says how rough the season is - minus two, nothing, or plus two, read off a strip of three cells. Whatever a good's own nature adds is the modifier, and it is added like everything else. Find the net on the swing ruler and walk the price that many bands. There is nothing to multiply, nothing to halve and nothing to round.\n\nThe colours changed with the sum, and for a reason that reaches past this file: BLUE IS WHAT YOU WANT AND RED IS WHAT STANDS IN THE WAY, everywhere in the game. In a market that is demand against supply. In a fight it is your dice against the thing you are fighting (rules.json conflict.battle) - the same two colours, the same subtraction, the same direction. A player who has rolled one market has already learned how a battle is scored.\n\nWHAT A GOOD IS decides what it adds, and every commodity is exactly one of four things. Most are STAPLE and add nothing - the dice are the whole story. A PERISHABLE adds nothing either and pays in a different currency: whatever is left at the end of the round faces the spoil die. A FINITE resource adds the lowest number still visible on its own depletion board, which only ever goes up, because every unit BURNED puts a token on that board and no token ever comes off. A SOUGHT good adds the move it made last round - it is bought because it is going up, and it is dumped for the same reason in reverse.\n\nFour models, sixty-six commodities, and not one of them needs a strip on a board any more. The price itself is written down, in ink, on the ledger (data/ledger.json), because a price is the one thing in this game worth having a record of.\n\nThis file is the SYSTEM. Which model a commodity runs under is on the commodity (data/commodities.json `pricing`); the bands the price walks are rules.json market.priceBands; the sheet that explains all of it is data/marketboard.json and data/components.json marketBoard; the sheet that records it is data/ledger.json. No commodity is named below, and no sheet dimension is either.",
+    "$comment": "How a price is arrived at, and what a good's own nature does to it.\n\nPrices used to drift: one random family, one band, every round, and nothing anybody did to a market had any bearing on it. Then they were ROLLED and BENT - two red dice against two blue, a green die that multiplied the result, and a memory strip on the board that the commodity's model walked. That version was answerable and it was also the only sum in the game a player could get wrong: a swing halved and rounded toward zero, or doubled, with a modifier that had to go in BEFORE the multiplication.\n\nSo the multiplication is gone. THE WHOLE SUM IS ADDITION NOW, and it is one line:\n\n    net = Demand - Supply + Volatility + Modifier\n\nTwo BLUE dice are demand, two RED are supply, and one GREEN die says how rough the season is - minus two, nothing, or plus two, read off a strip of three cells. Whatever a good's own nature adds is the modifier, and it is added like everything else. Find the net on the swing ruler and walk the price that many bands. There is nothing to multiply, nothing to halve and nothing to round.\n\nThe colours changed with the sum, and for a reason that reaches past this file: BLUE IS WHAT YOU WANT AND RED IS WHAT STANDS IN THE WAY, everywhere in the game. In a market that is demand against supply. In a fight it is your dice against the thing you are fighting (rules.json conflict.battle) - the same two colours, the same subtraction, the same direction. A player who has rolled one market has already learned how a battle is scored.\n\nWHAT A GOOD IS decides what it adds, and every commodity is exactly one of four things. Most are STAPLE and add nothing - the dice are the whole story. A PERISHABLE adds nothing either and pays in a different currency: whatever is left at the end of the round faces the spoil die. A FINITE resource adds the lowest number still visible on its own depletion board, which only ever goes up, because every unit BURNED puts a token on that board and no token ever comes off. A SOUGHT good adds the move it made last round - it is bought because it is going up, and it is dumped for the same reason in reverse.\n\nFour models, sixty-eight commodities, and not one of them needs a strip on a board any more. The price itself is written down, in ink, on the ledger (data/ledger.json), because a price is the one thing in this game worth having a record of.\n\nThis file is the SYSTEM. Which model a commodity runs under is on the commodity (data/commodities.json `pricing`); the bands the price walks are rules.json market.priceBands; the sheet that explains all of it is data/marketboard.json and data/components.json marketBoard; the sheet that records it is data/ledger.json. No commodity is named below, and no sheet dimension is either.",
     "version": "0.3.0",
     "dice": {
       "$comment": "Four colours, six dice, and the colour is the whole interface. BLUE is what you want; RED is what stands in your way; GREEN is how rough the weather is; OCHRE is what the season takes back. Nobody has to remember which pair is which, because the same two colours are subtracted the same way in a fight.\n\nThe fifth ink is BRUISE and it is the mana die (arcana.json manaDie), which is not a market die and is listed there. Between them the five dice are the palette's five inks, one each, and there is no sixth ink to make a seventh die out of.",
@@ -8997,6 +9026,42 @@ window.GAME_DATA = {
                 "qty": 1
               },
               {
+                "commodity": "donkey",
+                "qty": 1
+              }
+            ],
+            "outputs": [
+              {
+                "commodity": "donkey",
+                "qty": 2
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "commodity": "meat",
+                "qty": 1
+              },
+              {
+                "commodity": "dog",
+                "qty": 1
+              }
+            ],
+            "outputs": [
+              {
+                "commodity": "dog",
+                "qty": 2
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "commodity": "grain",
+                "qty": 1
+              },
+              {
                 "commodity": "chickens",
                 "qty": 1
               }
@@ -11021,10 +11086,16 @@ window.GAME_DATA = {
             "qty": 2
           }
         ],
+        "upgrade": {
+          "commodity": "donkey",
+          "qty": 1,
+          "addsKg": 90,
+          "effect": "+90 kg carried while the donkey is led"
+        },
         "upkeep": 0,
         "theftRisk": 1,
         "waterCapable": false,
-        "notes": "Costs one worker for the whole journey - they are not available for allocation until they return."
+        "notes": "Lead a donkey beside the porter and it carries a load of its own. Costs one worker for the whole journey - they are not available for allocation until they return."
       },
       {
         "id": "cart",
@@ -22734,7 +22805,7 @@ window.GAME_DATA = {
           "Nose",
           "Muzzle"
         ],
-        "$paintNote": "`paint` names, for each of a file's colours, which of the animal's form colours (coat, belly, mane, face, legs) it is painted in the fur look; a colour the form does not have, or the file does not name, keeps the file's own. `plain` (here for every file, and on a model for its own colours by name) is left smooth, without fur: eyes, hooves, horns, noses.",
+        "$paintNote": "`paint` names, for each of a file's colours, which of the animal's form colours (coat, belly, mane, face, legs) it is painted in the fur look; a model is sized off the form's length (less its tail, `bodyShare`) unless it says `fit: height`, for a file built stockier than its plan (the dogs); a colour the form does not have, or the file does not name, keeps the file's own. `plain` (here for every file, and on a model for its own colours by name) is left smooth, without fur: eyes, hooves, horns, noses.",
         "models": {
           "stag": {
             "source": "Stag.gltf",
@@ -22791,9 +22862,36 @@ window.GAME_DATA = {
               "Main": "coat",
               "Main_Light": "belly"
             }
+          },
+          "donkey": {
+            "source": "Donkey.gltf",
+            "paint": {
+              "Main": "coat",
+              "Main_Light": "belly",
+              "Hair": "mane"
+            }
+          },
+          "husky": {
+            "source": "Husky.gltf",
+            "fit": "height",
+            "plain": [
+              "Material.002",
+              "Material.006"
+            ],
+            "paint": {
+              "Material": "coat",
+              "Material.003": "belly"
+            }
+          },
+          "shiba": {
+            "source": "ShibaInu.gltf",
+            "fit": "height",
+            "plain": [
+              "Black"
+            ]
           }
         },
-        "$modelsNote": "Eight of the set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal. The donkey, the alpaca, the husky and the Shiba Inu are kept in assets/ and not copied: the game has no donkey, alpaca or dog for them to be (the Shiba was tried as the jackal and read as a pet)."
+        "$modelsNote": "Eleven of the set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, the donkey by the town's donkeys, and the husky and the Shiba Inu by the town's dogs (the Shiba in its own colours; it was tried as the jackal and read as a pet, which a town's dog may). The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be."
       },
       "antlers": {
         "spike": [
@@ -22846,7 +22944,7 @@ window.GAME_DATA = {
       "$gaitNote": "A walking animal swings its legs swingDeg either way every strideM of its own length's ground, and bobs bobM; grazing, it dips its neck grazeDipDeg."
     },
     "vehicleModel": {
-      "$comment": "How a way of carrying is BUILT for the 3D world, by docs/js/vehicleform.js: a wagon from a bed, sides, spoked wheels and shafts or a pole; a caravan's wagons under a canvas tilt on bows; a sled on curled runners behind a team of dogs; a train as an engine (boiler, smokebox, chimney, dome, cab, driving wheels joined by a coupling rod), a tender and its wagons, on a track of two rails over sleepers; an airship as a long envelope ringed with seams, four tail fins, a gondola hung on rigging and two propellers. Which look a mode has is data/transport.json `look`, and its size and paint are townLife.traffic.looks; what is here is the kit every look shares. Every figure is a real size in metres or a fraction of one; nothing names one vehicle. The animals in a TEAM are the game's own (docs/js/wildlife.js form): a horse is the horse a town keeps (data/husbandry.json stock), so the one in the shafts is the one in the pasture, and a dog is the form below. How many pull is never typed on a look: see townLife.traffic.$note. Looks only: nothing here is a rule.",
+      "$comment": "How a way of carrying is BUILT for the 3D world, by docs/js/vehicleform.js: a wagon from a bed, sides, spoked wheels and shafts or a pole; a caravan's wagons under a canvas tilt on bows; a sled on curled runners behind a team of dogs; a train as an engine (boiler, smokebox, chimney, dome, cab, driving wheels joined by a coupling rod), a tender and its wagons, on a track of two rails over sleepers; an airship as a long envelope ringed with seams, four tail fins, a gondola hung on rigging and two propellers. Which look a mode has is data/transport.json `look`, and its size and paint are townLife.traffic.looks; what is here is the kit every look shares. Every figure is a real size in metres or a fraction of one; nothing names one vehicle. The animals in a TEAM are the game's own (docs/js/wildlife.js form): a horse is the horse a town keeps (data/husbandry.json stock), so the one in the shafts is the one in the pasture, and a sled's dogs are the town's dog (data/husbandry.json stock dog), though a sled always has its six. How many pull is never typed on a look: see townLife.traffic.$note. Looks only: nothing here is a rule.",
       "wood": "#8A6A44",
       "darkWood": "#5A4430",
       "iron": "#3A3632",
@@ -22881,20 +22979,11 @@ window.GAME_DATA = {
           "leadM": 0.75
         },
         "dog": {
+          "stock": "dog",
           "count": 6,
           "gapM": 0.25,
           "pairM": 0.55,
-          "lineM": 0.9,
-          "form": {
-            "plan": "canid",
-            "length": 1,
-            "height": 0.58,
-            "coat": "#6E6658",
-            "belly": "#D8D0C0",
-            "legs": "#5E574C",
-            "face": "#3A342C",
-            "tail": 0.34
-          }
+          "lineM": 0.9
         }
       },
       "sled": {
@@ -30130,7 +30219,11 @@ window.GAME_DATA = {
       "lasso": "lasso-animal",
       "muster": "muster-herd",
       "headPerNet": 1,
-      "$note": "A CATCH is one roll and it is the market's and the battle's: two BLUE dice for you, two RED dice and the kind's `wildness` against you; take the red total from the blue, the same subtraction a market roll and a battle make (pricing.json, rules.json conflict.battle). Nought or better and the animal is held; worse and it is away, the hours spent, the rope worn. LASSO (`lasso`, a lasso, at a town with a pasture) ropes ONE animal. MUSTER (`muster`, a lasso and a horse to ride, at a town with a pasture) drives a whole herd: it brings in 1 + the net head, `headPerNet` a point - never more than the kind's largest herd (wildlife.json species[].herd), than stands above the breeding stock, or than the pasture has room for. A worker who catches brings the animal straight home and pens it. One caught by hand in the 3D world is led home on the rope and penned at the pasture (Table move `pen`); one still on the rope at nightfall slips it and goes back to the wild, and the count gets it back."
+      "dog": {
+        "commodity": "dog",
+        "adds": 1
+      },
+      "$note": "A CATCH is one roll and it is the market's and the battle's: two BLUE dice for you, two RED dice and the kind's `wildness` against you; take the red total from the blue, the same subtraction a market roll and a battle make (pricing.json, rules.json conflict.battle). Nought or better and the animal is held; worse and it is away, the hours spent, the rope worn. LASSO (`lasso`, a lasso, at a town with a pasture) ropes ONE animal. MUSTER (`muster`, a lasso and a horse to ride, at a town with a pasture) drives a whole herd: it brings in 1 + the net head, `headPerNet` a point - never more than the kind's largest herd (wildlife.json species[].herd), than stands above the breeding stock, or than the pasture has room for. A DOG (`dog`): a town that keeps at least one head of the dog commodity adds `adds` to the blue total of every catch, lasso or muster - the herder's dog works the animal toward the rope. A worker who catches brings the animal straight home and pens it. One caught by hand in the 3D world is led home on the rope and penned at the pasture (Table move `pen`); one still on the rope at nightfall slips it and goes back to the wild, and the count gets it back."
     },
     "tame": {
       "fodder": [
@@ -30257,6 +30350,40 @@ window.GAME_DATA = {
           "belly": "#8C3E1E",
           "beak": "#D9A84A"
         }
+      },
+      {
+        "id": "donkey",
+        "perUnit": 1,
+        "form": {
+          "plan": "horse",
+          "length": 1.6,
+          "height": 1.15,
+          "coat": "#7C756C",
+          "belly": "#C9C2B6",
+          "mane": "#2E2A26",
+          "legs": "#5A544C",
+          "face": "#CFC8BC",
+          "tail": 0.36
+        },
+        "hero": "donkey"
+      },
+      {
+        "id": "dog",
+        "perUnit": 1,
+        "form": {
+          "plan": "canid",
+          "length": 1,
+          "height": 0.58,
+          "coat": "#6E6658",
+          "belly": "#D8D0C0",
+          "legs": "#5E574C",
+          "face": "#3A342C",
+          "tail": 0.34
+        },
+        "hero": [
+          "husky",
+          "shiba"
+        ]
       }
     ],
     "$stockNote": "How a head of LIVESTOCK looks standing in a pasture in the 3D world, through the same body plans the wild animals are drawn on (components.json animalModel). `perUnit` is how many animals one unit of the good is: a coop of chickens is three birds. New stock is drawn as the wild kind it was caught as, in a halter, until it is tame."
@@ -34244,6 +34371,23 @@ window.GAME_DATA = {
           25,
           70
         ]
+      },
+      {
+        "commodity": "donkey",
+        "voice": "bray",
+        "everyS": [
+          30,
+          90
+        ]
+      },
+      {
+        "commodity": "dog",
+        "voice": "bark",
+        "everyS": [
+          12,
+          40
+        ],
+        "pitch": 0.9
       }
     ],
     "$livestockNote": "A town's livestock is heard at its pasture (or its farm, or its hall if it has neither), up to `herdVoices` animals of a kind, each calling on its own time. At night they are quieter: every gap is `nightSlower` times as long. At dawn a town with chickens has a cock that crows.",
@@ -34998,6 +35142,12 @@ window.GAME_DATA = {
         "name": "Horse",
         "channel": "animals",
         "summary": "A whinny falling away, and a snort."
+      },
+      {
+        "id": "bray",
+        "name": "Donkey",
+        "channel": "animals",
+        "summary": "A donkey's hee-haw: a whistled breath in and a rasping honk out, three or four times over."
       },
       {
         "id": "grunt",

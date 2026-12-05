@@ -269,6 +269,24 @@
       grain(X, t + d + 0.1, 600, 1, 0.25, 0.35, 'bandpass');
       return d + 0.4;
     },
+    /* a donkey: a whistled breath in (high, thin) and a honk out (low, rasping), three or four times */
+    bray(X, o) {
+      const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(3, 5));
+      for (let i = 0; i < n; i++) {
+        const di = rnd(0.28, 0.36), hi = X.o('sawtooth', 820 * p, at, di), gi = X.g(0);
+        hi.frequency.setValueAtTime(700 * p, at); hi.frequency.linearRampToValueAtTime(900 * p, at + di);
+        mouth(X, hi, [[1400 * p, 6, 1], [2600 * p, 8, 0.4]], gi);
+        X.env(gi.gain, at, 0.04, 0.22, 0.08, di - 0.12); gi.connect(X.out);
+        at += di + 0.03;
+        const dx = rnd(0.42, 0.55), lo = X.o('sawtooth', 260 * p, at, dx), am = X.g(0.6), gx = X.g(0);
+        lo.frequency.setValueAtTime(300 * p, at); lo.frequency.exponentialRampToValueAtTime(210 * p, at + dx);
+        X.wobble(am.gain, at, dx, 38, 0.4, 'square');
+        mouth(X, lo, [[650 * p, 4, 1], [1300 * p, 5, 0.6]], am); am.connect(gx);
+        X.env(gx.gain, at, 0.02, 0.5, 0.12, dx - 0.14); gx.connect(X.out);
+        at += dx + 0.05;
+      }
+      return at - X.t;
+    },
     grunt(X, o) {
       const p = o.pitch || 1; let at = X.t; const n = Math.floor(rnd(2, 6));
       for (let i = 0; i < n; i++) {

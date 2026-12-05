@@ -157,6 +157,8 @@
         { "inputs": [{ "commodity": "grain", "qty": 1 }, { "commodity": "cattle", "qty": 1 }], "outputs": [{ "commodity": "cattle", "qty": 2 }] },
         { "inputs": [{ "commodity": "grain", "qty": 1 }, { "commodity": "pig", "qty": 1 }], "outputs": [{ "commodity": "pig", "qty": 2 }] },
         { "inputs": [{ "commodity": "grain", "qty": 2 }, { "commodity": "horse", "qty": 1 }], "outputs": [{ "commodity": "horse", "qty": 2 }] },
+        { "inputs": [{ "commodity": "grain", "qty": 1 }, { "commodity": "donkey", "qty": 1 }], "outputs": [{ "commodity": "donkey", "qty": 2 }] },
+        { "inputs": [{ "commodity": "meat", "qty": 1 }, { "commodity": "dog", "qty": 1 }], "outputs": [{ "commodity": "dog", "qty": 2 }] },
         { "inputs": [{ "commodity": "grain", "qty": 1 }, { "commodity": "chickens", "qty": 1 }], "outputs": [{ "commodity": "chickens", "qty": 3 }] }
       ],
       "effect": "Breeding. Put one head in, take two out after 2 rounds, up to the pasture's livestock slots. Buy your first animal at a market." },

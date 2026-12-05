@@ -149,7 +149,7 @@ A commodity moves between towns as cargo, on a route, by one of eight modes. Cap
 
 | Mode | Carries | Needs | Costs to buy | Eats a round |
 | --- | --- | --- | --- | --- |
-| Porter | {{kg:transport.modes[id=porter].capacity}} | a worker, gone for the whole journey | nothing | — |
+| Porter | {{kg:transport.modes[id=porter].capacity}} | a worker, gone for the whole journey; a donkey led carries {{kg:transport.modes[id=porter].upgrade.addsKg}} more | nothing | — |
 | Cart | {{kg:transport.modes[id=cart].capacity}} | nothing; a horse hitched adds 1 pace | {{transport.modes[id=cart].buyCost}} | — |
 | Caravan | {{kg:transport.modes[id=caravan].capacity}} | a road; two horses add 1 pace | {{transport.modes[id=caravan].buyCost}} | {{transport.modes[id=caravan].upkeep}} |
 | Barge | {{kg:transport.modes[id=barge].capacity}} | a dock | {{transport.modes[id=barge].buyCost}} | {{transport.modes[id=barge].upkeep}} |
