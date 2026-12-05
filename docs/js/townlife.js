@@ -360,13 +360,14 @@
             /* everything is measured on the face as it was, before the lips move */
             const lipFront = (x) => found.front(Math.abs(x), found.y - M.lipM, found.y);
             const lipTop = found.y - M.openM, rootLip = lipFront(T.rootXM);
-            mouth = { head: h.clone(), root: new THREE.Vector3(T.rootXM, lipTop - M.tuskDropM - T.radiusM * T.rootDepth, rootLip - T.insideLipM), teeth: [] };
+            mouth = { mesh: m.name, root: new THREE.Vector3(T.rootXM, lipTop - M.tuskDropM - T.radiusM * T.rootDepth, rootLip - T.insideLipM), teeth: [],
+              inside: new THREE.Vector3(0, found.y - M.openM / 2, lipFront(0) - M.inside.backM), insideSize: [M.spanM * 2 * M.inside.widthOfSpan, M.openM * M.inside.heightOfOpen, M.inside.depthM] };
             /* the bottom teeth: a row between the tusks, behind the lower lip, showing over it */
             const n = Math.max(1, Math.floor((2 * T.rootXM - T.radiusM * 2) / Th.widthM));
             for (let k = 0; k < n; k++) {
               const x = (k - (n - 1) / 2) * Th.widthM, x2 = x + Th.widthM / 2;
               const z = lipFront(x) - Th.insideM - Th.depthM / 2, slope = (lipFront(x2) - lipFront(x - Th.widthM / 2)) / Th.widthM;
-              mouth.teeth.push({ x, y: lipTop + Th.showM - Th.heightM / 2, z, turn: Math.atan(slope) });
+              mouth.teeth.push({ x, y: found.y - Th.belowLineM - Th.heightM / 2, z, turn: Math.atan(slope) });
             }
             const upperFront = (x) => found.front(Math.abs(x), found.y, found.y + M.lipM);
             for (let i = 0; i < pos.count; i++) {
@@ -419,20 +420,33 @@
     const hn = F.headBone || 'Head';
     root.traverse((m) => { if (!head && m.isBone && m.name === hn) head = m; });
     if (!head) return;
+    /* a point found on the face in bind space is put where the head's own skin carries it in the pose
+       the model stands in now - the same sum the skinning does - so it sits on the face it was found on */
+    let skinMesh = null;
+    root.traverse((m) => { if (!skinMesh && m.isSkinnedMesh && m.name === S.mouth.mesh) skinMesh = m; });
+    if (!skinMesh) return;
     root.updateMatrixWorld(true);
-    /* the head bone's place in the model's own (unscaled) space; the root is found on the face, from the head bone at rest */
-    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
-    const at = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld).applyMatrix4(inv);
-    /* a point found on the face at rest, in bind space, put on the model in its own space */
-    const place = (v) => new THREE.Vector3(v.x, at.y + v.y - S.mouth.head.y, at.z + v.z - S.mouth.head.z);
+    const hi = skinMesh.skeleton.bones.findIndex((b) => b.name === hn);
+    const carry = new THREE.Matrix4().copy(root.matrixWorld).invert()
+      .multiply(skinMesh.matrixWorld).multiply(skinMesh.bindMatrixInverse)
+      .multiply(skinMesh.skeleton.bones[hi].matrixWorld).multiply(skinMesh.skeleton.boneInverses[hi]).multiply(skinMesh.bindMatrix);
+    const set = (c, p, q) => {
+      new THREE.Matrix4().multiplyMatrices(carry, new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), q || new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)))
+        .decompose(c.position, c.quaternion, c.scale);
+    };
     const T = F.tusks, deg = Math.PI / 180, r = T.radiusM, L = T.lengthM;
     const keep = (c) => { c.castShadow = true; c.userData.person = true; root.add(c); head.attach(c); };
+    /* the inside of the mouth, dark, seen through the parted lips */
+    const In = T.mouth.inside, dark = new THREE.Color(paint(In.colour)).multiplyScalar(In.shade);
+    const back = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 10), new THREE.MeshStandardMaterial({ color: dark, roughness: 0.9, metalness: 0 }));
+    set(back, S.mouth.inside); back.scale.multiply(new THREE.Vector3(...S.mouth.insideSize));
+    keep(back);
     /* the bottom teeth */
     const Th = T.teeth, toothMat = new THREE.MeshStandardMaterial({ color: paint(Th.colour), roughness: 0.5, metalness: 0 });
     const tooth = new THREE.BoxGeometry(Th.widthM * 0.88, Th.heightM, Th.depthM);
     for (const t of S.mouth.teeth) {
       const c = new THREE.Mesh(tooth, toothMat);
-      c.position.copy(place(t)); c.rotation.y = -t.turn;
+      set(c, t, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.turn));
       keep(c);
     }
     /* the tusks: a rounded root, then a taper to the point */
@@ -446,8 +460,7 @@
       geo.computeVertexNormals();
       const c = new THREE.Mesh(geo, mat);
       const rp = S.mouth.root;
-      c.position.copy(place({ x: sx * rp.x, y: rp.y, z: rp.z }));
-      c.rotation.set(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ');
+      set(c, { x: sx * rp.x, y: rp.y, z: rp.z }, new THREE.Quaternion().setFromEuler(new THREE.Euler(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ')));
       keep(c);
     }
   }
