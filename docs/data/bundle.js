@@ -23607,11 +23607,9 @@ window.GAME_DATA = {
             ]
           },
           "tusks": {
-            "at": [
-              0.022,
-              0.018,
-              0.088
-            ],
+            "rootXM": 0.016,
+            "belowMouthM": 0.007,
+            "sinkM": 0.006,
             "lengthM": 0.05,
             "radiusM": 0.0095,
             "taper": 0.85,
@@ -23619,11 +23617,29 @@ window.GAME_DATA = {
             "tiltDeg": [
               25,
               0,
-              8
+              10
             ],
-            "colour": "paper.foxing"
+            "colour": "paper.foxing",
+            "mouth": {
+              "find": {
+                "bandM": 0.012,
+                "heightM": 0.08,
+                "belowNoseM": 0.012,
+                "behindM": 0.012
+              },
+              "openM": 0.006,
+              "spanM": 0.026,
+              "lipM": 0.012,
+              "depthM": 0.02,
+              "pushM": 0.005,
+              "pushRadiusM": 0.014
+            },
+            "beard": {
+              "radiusM": 0.012,
+              "partM": 0.012
+            }
           },
-          "$note": "What a people has that the human models do not (peoples.json form.ears, form.tusks), made in the page by townlife.js `features`. An ear is the model's OWN ear drawn out to a point, so it keeps the painted skin: whatever of the head stands out past `skullHalfWidthM` from the middle, between `bandM` above the head bone, is moved along `dir` (out, up, forward; mirrored) by up to `reachM`, most at the ear's top and outer edge (`upPow`, `outPow`). A tusk is a tapering horn with a rounded root (`taper`, bent outward by `curveM`), its root at `at` metres from the head bone (out, up, forward; mirrored), sunk behind the lip and pointed along tiltDeg (back, round, out) from straight up, then handed to the head bone so it moves with the head."
+          "$note": "What a people has that the human models do not (peoples.json form.ears, form.tusks), made in the page by townlife.js `features`. An ear is the model's OWN ear drawn out to a point, so it keeps the painted skin: whatever of the head stands out past `skullHalfWidthM` from the middle, between `bandM` above the head bone, is moved along `dir` (out, up, forward; mirrored) by up to `reachM`, most at the ear's top and outer edge (`upPow`, `outPow`). A tusk comes out of the mouth, which is found on the face (`mouth.find`: in the middle `bandM` of the face, below the nose tip by `belowNoseM`, where the inside of the mouth sits `behindM` behind the face). Its root is `rootXM` out from the middle and `belowMouthM` under the lips, sunk `sinkM` into the lower lip; the lips part by `openM` (the lower lip drops across `spanM` either side, over `lipM` of its height, only the front `depthM` of the face), the lower lip is pushed out `pushM` within `pushRadiusM` of each root, and a beard within `beard.radiusM` of a tusk is pressed back `beard.partM`, so the tusk stands in front of it. The tusk is a tapering horn with a rounded root (`taper`, bent outward by `curveM`), pointed along tiltDeg (forward, round, out) from straight up, and handed to the head bone so it moves with the head."
         },
         "holdRotDeg": [
           -80,

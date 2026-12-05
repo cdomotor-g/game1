@@ -269,61 +269,127 @@
   /**
    * What a people has that the human models do not: pointed ears (form.ears), tusks (form.tusks).
    *
-   * An ear is the model's own ear drawn out to a point, so it keeps the painted skin, its shading
+   * Both are the model's own face reshaped, so what changes keeps the painted skin, its shading
    * and the people's tint, and moves with the head because it is still the head's skin. Nothing
-   * names a vertex: the ear is whatever of the head stands out past the skull
-   * (personModel.heroes.features.ears: the skull's half-width, the band above the head bone where
-   * ears are), and its top is drawn furthest, out, up and back, so a rounded ear becomes a leaf.
-   * The drawn-out copy of a model's skin is made once and shared by everybody wearing it.
+   * names a vertex: everything is found on the face (personModel.heroes.features).
    *
-   * A tusk is made in the page: a tapering horn with a rounded root, curving outward, its root
-   * sunk behind the lip, stood on the model at rest and handed to the head bone with attach(), which
-   * keeps where it stands - so it turns with the head in every clip.
+   * An ear is whatever of the head stands out past the skull, in the band above the head bone where
+   * ears are; its top is drawn furthest, out, up and back, so a rounded ear becomes a leaf.
+   *
+   * A tusk comes out of the mouth, so the mouth is found first: the lips meet below the nose tip
+   * where the inside of the mouth sits behind the face around it. The lips are parted a touch (the
+   * lower lip drops, most in the middle), the lower lip is pushed out round each tusk's root, and a
+   * beard is parted where a tusk passes (pressed back to the skin), so a tusk is never behind a
+   * moustache. The tusk itself is made in the page - a tapering horn with a rounded root, curving
+   * outward - set at the lip it pushes out, sunk into it, and handed to the head bone with attach(),
+   * which keeps where it stands, so it turns with the head in every clip.
+   *
+   * The reshaped copy of a model's mesh is made once and shared by everybody wearing it.
    */
-  const earCache = new Map();
-  function pointEars(THREE, root, id, E, Hd) {
-    const skinWords = Hd.skin.materials;
-    root.traverse((m) => {
-      if (!m.isSkinnedMesh || !skinWords.some((w) => ((m.material && m.material.name) || '').includes(w))) return;
-      const key = `${id}|${m.name}`;
-      if (!earCache.has(key)) {
-        const bones = m.skeleton.bones, hi = bones.findIndex((b) => b.name === (Hd.features.headBone || 'Head'));
-        if (hi < 0) { earCache.set(key, null); return; }
-        const hy = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(m.skeleton.boneInverses[hi]).invert()).y;
-        const geo = m.geometry.clone(), pos = geo.attributes.position;
-        const inBand = (x, y) => y > hy + E.bandM[0] && y < hy + E.bandM[1] && Math.abs(x) > E.skullHalfWidthM && Math.abs(x) < E.skullHalfWidthM * 2;
-        let y0 = Infinity, y1 = -Infinity, xo = 0;
-        for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); if (inBand(x, y)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); xo = Math.max(xo, Math.abs(x)); } }
-        if (!(y1 > y0) || !(xo > E.skullHalfWidthM)) { earCache.set(key, null); return; }
-        const d = new THREE.Vector3(...E.dir).normalize();
-        for (let i = 0; i < pos.count; i++) {
-          const x = pos.getX(i), y = pos.getY(i);
-          if (!inBand(x, y)) continue;
-          const out = (Math.abs(x) - E.skullHalfWidthM) / (xo - E.skullHalfWidthM), up = (y - y0) / (y1 - y0);
-          const w = E.reachM * Math.pow(out, E.outPow) * Math.pow(up, E.upPow), sx = Math.sign(x);
-          pos.setXYZ(i, x + sx * d.x * w, y + d.y * w, pos.getZ(i) + d.z * w);
+  const shapeCache = new Map();
+  const boneAt = (THREE, m, name) => {
+    const i = m.skeleton.bones.findIndex((b) => b.name === name);
+    return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(m.skeleton.boneInverses[i]).invert());
+  };
+  function findMouth(pos, hy, M) {
+    const C = [];
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); if (Math.abs(x) < M.find.bandM && y > hy && y < hy + M.find.heightM && z > 0) C.push([x, y, z]); }
+    if (!C.length) return null;
+    const nose = C.reduce((p, q) => (q[2] > p[2] ? q : p));
+    const below = C.filter((q) => q[1] < nose[1] - M.find.belowNoseM);
+    const inner = below.filter((q) => { let f = -Infinity; for (const r of below) if (Math.abs(r[1] - q[1]) < M.find.bandM / 2) f = Math.max(f, r[2]); return q[2] < f - M.find.behindM; });
+    if (!inner.length) return null;
+    const y = inner.reduce((s, q) => s + q[1], 0) / inner.length;
+    return { y, front: (x, y0, y1) => { let f = -Infinity; for (let i = 0; i < pos.count; i++) { const py = pos.getY(i); if (py >= y0 && py <= y1 && Math.abs(Math.abs(pos.getX(i)) - x) < 0.004) f = Math.max(f, pos.getZ(i)); } return f; } };
+  }
+  function reshape(THREE, root, id, f, Hd) {
+    const F = Hd.features, hn = F.headBone || 'Head';
+    const ears = f.ears === 'pointed' && F.ears, tusks = !!(f.tusks && F.tusks);
+    if (!ears && !tusks) return null;
+    const isWord = (m, words) => words.some((w) => ((m.material && m.material.name) || '').includes(w));
+    const meshes = [];
+    root.traverse((m) => { if (m.isSkinnedMesh) meshes.push(m); });
+    const skin = meshes.filter((m) => isWord(m, Hd.skin.materials)), hair = meshes.filter((m) => isWord(m, Hd.hair.materials));
+    const key = `${id}|${ears ? 'e' : ''}${tusks ? 't' : ''}`;
+    if (!shapeCache.has(key)) {
+      const geos = new Map();
+      let mouth = null;
+      for (const m of skin) {
+        const h = boneAt(THREE, m, hn);
+        if (!h) continue;
+        const geo = m.geometry.clone(), pos = geo.attributes.position, hy = h.y;
+        if (ears) {
+          const E = F.ears;
+          const inBand = (x, y) => y > hy + E.bandM[0] && y < hy + E.bandM[1] && Math.abs(x) > E.skullHalfWidthM && Math.abs(x) < E.skullHalfWidthM * 2;
+          let y0 = Infinity, y1 = -Infinity, xo = 0;
+          for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); if (inBand(x, y)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); xo = Math.max(xo, Math.abs(x)); } }
+          if (y1 > y0 && xo > E.skullHalfWidthM) {
+            const d = new THREE.Vector3(...E.dir).normalize();
+            for (let i = 0; i < pos.count; i++) {
+              const x = pos.getX(i), y = pos.getY(i);
+              if (!inBand(x, y)) continue;
+              const w = E.reachM * Math.pow((Math.abs(x) - E.skullHalfWidthM) / (xo - E.skullHalfWidthM), E.outPow) * Math.pow((y - y0) / (y1 - y0), E.upPow), sx = Math.sign(x);
+              pos.setXYZ(i, x + sx * d.x * w, y + d.y * w, pos.getZ(i) + d.z * w);
+            }
+          }
+        }
+        if (tusks && !mouth) {
+          const T = F.tusks, M = T.mouth, found = findMouth(pos, hy, M);
+          if (found) {
+            const rootY = found.y - T.belowMouthM, lipZ = found.front(T.rootXM, rootY - M.lipM / 2, found.y);
+            mouth = { head: h.clone(), root: new THREE.Vector3(T.rootXM, rootY, lipZ - T.sinkM) };
+            for (let i = 0; i < pos.count; i++) {
+              const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+              if (z < lipZ - M.depthM) continue;
+              /* the lower lip drops: most in the middle, nothing past the corners or below the lip */
+              if (y <= found.y && y > found.y - M.lipM && Math.abs(x) < M.spanM) {
+                const t = 1 - (found.y - y) / M.lipM, u = 1 - (x / M.spanM) ** 2;
+                pos.setY(i, y - M.openM * t * u);
+              }
+              /* and is pushed out round each root */
+              const d = Math.hypot(Math.abs(x) - T.rootXM, y - rootY);
+              if (d < M.pushRadiusM) { const w = (1 - d / M.pushRadiusM) ** 2; pos.setZ(i, pos.getZ(i) + M.pushM * w); pos.setX(i, x + Math.sign(x) * M.pushM * 0.4 * w); }
+            }
+          }
         }
         pos.needsUpdate = true; geo.computeBoundingSphere();
-        earCache.set(key, geo);
+        geos.set(m.name, geo);
       }
-      const geo = earCache.get(key);
-      if (geo) m.geometry = geo;
-    });
+      if (tusks && mouth) {
+        const T = F.tusks, B = T.beard, top = mouth.root.y + T.lengthM;
+        for (const m of hair) {
+          const geo = m.geometry.clone(), pos = geo.attributes.position;
+          let moved = 0;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+            if (y < mouth.root.y - B.radiusM || y > top || z < mouth.root.z - B.radiusM) continue;
+            const d = Math.abs(Math.abs(x) - T.rootXM - T.curveM * ((y - mouth.root.y) / T.lengthM) ** 2);
+            if (d < B.radiusM) { pos.setZ(i, z - B.partM * (1 - (d / B.radiusM) ** 2)); moved++; }
+          }
+          if (moved) { pos.needsUpdate = true; geo.computeBoundingSphere(); geos.set(m.name, geo); }
+        }
+      }
+      shapeCache.set(key, { geos, mouth });
+    }
+    const S = shapeCache.get(key);
+    for (const m of meshes) if (S.geos.has(m.name)) m.geometry = S.geos.get(m.name);
+    return S;
   }
 
   function features(THREE, root, f, Hd, id) {
     const F = Hd.features;
     if (!F) return;
-    if (f.ears === 'pointed' && F.ears) pointEars(THREE, root, id, F.ears, Hd);
-    if (!f.tusks || !F.tusks) return;
+    const S = reshape(THREE, root, id, f, Hd);
+    if (!f.tusks || !F.tusks || !S || !S.mouth) return;
     let head = null;
     const hn = F.headBone || 'Head';
     root.traverse((m) => { if (!head && m.isBone && m.name === hn) head = m; });
     if (!head) return;
     root.updateMatrixWorld(true);
-    /* the head bone's place in the model's own (unscaled) space */
+    /* the head bone's place in the model's own (unscaled) space; the root is found on the face, from the head bone at rest */
     const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
     const at = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld).applyMatrix4(inv);
+    const off = S.mouth.root.clone().sub(new THREE.Vector3(0, S.mouth.head.y, S.mouth.head.z));
     const T = F.tusks, deg = Math.PI / 180, r = T.radiusM, L = T.lengthM;
     /* the profile: a rounded root, then a taper to the point */
     const prof = [];
@@ -336,7 +402,7 @@
       geo.computeVertexNormals();
       const c = new THREE.Mesh(geo, mat);
       c.castShadow = true; c.userData.person = true;
-      c.position.set(at.x + sx * T.at[0], at.y + T.at[1], at.z + T.at[2]);
+      c.position.set(sx * off.x, at.y + off.y, at.z + off.z);
       c.rotation.set(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ');
       root.add(c);
       head.attach(c);
