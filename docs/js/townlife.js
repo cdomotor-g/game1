@@ -278,11 +278,12 @@
    *
    * A tusk comes out of the mouth, so the mouth is found first: the lips meet below the nose tip
    * where the inside of the mouth sits behind the face around it. The lips are parted a touch (the
-   * lower lip drops, most in the middle), the lower lip is pushed out round each tusk's root, and a
-   * beard is parted where a tusk passes (pressed back to the skin), so a tusk is never behind a
-   * moustache. The tusk itself is made in the page - a tapering horn with a rounded root, curving
-   * outward - set at the lip it pushes out, sunk into it, and handed to the head bone with attach(),
-   * which keeps where it stands, so it turns with the head in every clip.
+   * lower lip drops, most in the middle) and a row of bottom teeth stands behind the lower lip,
+   * showing over it. Each tusk roots inside the mouth at the end of that row, behind the lower lip,
+   * and rises past it: the lower lip is pressed down and out where the tusk comes up, the upper lip
+   * gives way where it passes in front, and a beard is parted there (pressed back to the skin), so a
+   * tusk is never behind a moustache. Teeth and tusks are made in the page and handed to the head
+   * bone with attach(), which keeps where they stand, so they turn with the head in every clip.
    *
    * The reshaped copy of a model's mesh is made once and shared by everybody wearing it.
    */
@@ -334,21 +335,33 @@
           }
         }
         if (tusks && !mouth) {
-          const T = F.tusks, M = T.mouth, found = findMouth(pos, hy, M);
+          const T = F.tusks, M = T.mouth, Th = T.teeth, found = findMouth(pos, hy, M);
           if (found) {
-            const rootY = found.y - T.belowMouthM, lipZ = found.front(T.rootXM, rootY - M.lipM / 2, found.y);
-            mouth = { head: h.clone(), root: new THREE.Vector3(T.rootXM, rootY, lipZ - T.sinkM) };
+            /* everything is measured on the face as it was, before the lips move */
+            const lipFront = (x) => found.front(Math.abs(x), found.y - M.lipM, found.y);
+            const lipTop = found.y - M.openM, rootLip = lipFront(T.rootXM);
+            mouth = { head: h.clone(), root: new THREE.Vector3(T.rootXM, lipTop - M.tuskDropM - T.radiusM * T.rootDepth, rootLip - T.insideLipM), teeth: [] };
+            /* the bottom teeth: a row between the tusks, behind the lower lip, showing over it */
+            const n = Math.max(1, Math.floor((2 * T.rootXM - T.radiusM * 2) / Th.widthM));
+            for (let k = 0; k < n; k++) {
+              const x = (k - (n - 1) / 2) * Th.widthM, x2 = x + Th.widthM / 2;
+              const z = lipFront(x) - Th.insideM - Th.depthM / 2, slope = (lipFront(x2) - lipFront(x - Th.widthM / 2)) / Th.widthM;
+              mouth.teeth.push({ x, y: lipTop + Th.showM - Th.heightM / 2, z, turn: Math.atan(slope) });
+            }
+            const upperFront = (x) => found.front(Math.abs(x), found.y, found.y + M.lipM);
             for (let i = 0; i < pos.count; i++) {
-              const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-              if (z < lipZ - M.depthM) continue;
-              /* the lower lip drops: most in the middle, nothing past the corners or below the lip */
-              if (y <= found.y && y > found.y - M.lipM && Math.abs(x) < M.spanM) {
+              const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ax = Math.abs(x), dx = Math.abs(ax - T.rootXM);
+              if (y <= found.y && y > found.y - M.lipM && ax < M.spanM && z > lipFront(x) - M.depthM) {
+                /* the lower lip drops - most in the middle - and, where a tusk comes up past it,
+                   is pressed further down and pushed out by it */
                 const t = 1 - (found.y - y) / M.lipM, u = 1 - (x / M.spanM) ** 2;
-                pos.setY(i, y - M.openM * t * u);
+                const w = dx < M.pushRadiusM ? (1 - dx / M.pushRadiusM) ** 2 : 0;
+                pos.setXYZ(i, x, y - (M.openM * u + M.tuskDropM * w) * t, z + M.pushM * w * t);
+              } else if (y > found.y && y < found.y + M.lipM && dx < M.upperRadiusM && z > upperFront(x) - M.depthM) {
+                /* the upper lip gives way where the tusk passes in front of it */
+                const t = 1 - (y - found.y) / M.lipM;
+                pos.setZ(i, z - M.upperDentM * (1 - (dx / M.upperRadiusM) ** 2) * (0.4 + 0.6 * t));
               }
-              /* and is pushed out round each root */
-              const d = Math.hypot(Math.abs(x) - T.rootXM, y - rootY);
-              if (d < M.pushRadiusM) { const w = (1 - d / M.pushRadiusM) ** 2; pos.setZ(i, pos.getZ(i) + M.pushM * w); pos.setX(i, x + Math.sign(x) * M.pushM * 0.4 * w); }
             }
           }
         }
@@ -389,9 +402,19 @@
     /* the head bone's place in the model's own (unscaled) space; the root is found on the face, from the head bone at rest */
     const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
     const at = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld).applyMatrix4(inv);
-    const off = S.mouth.root.clone().sub(new THREE.Vector3(0, S.mouth.head.y, S.mouth.head.z));
+    /* a point found on the face at rest, in bind space, put on the model in its own space */
+    const place = (v) => new THREE.Vector3(v.x, at.y + v.y - S.mouth.head.y, at.z + v.z - S.mouth.head.z);
     const T = F.tusks, deg = Math.PI / 180, r = T.radiusM, L = T.lengthM;
-    /* the profile: a rounded root, then a taper to the point */
+    const keep = (c) => { c.castShadow = true; c.userData.person = true; root.add(c); head.attach(c); };
+    /* the bottom teeth */
+    const Th = T.teeth, toothMat = new THREE.MeshStandardMaterial({ color: paint(Th.colour), roughness: 0.5, metalness: 0 });
+    const tooth = new THREE.BoxGeometry(Th.widthM * 0.88, Th.heightM, Th.depthM);
+    for (const t of S.mouth.teeth) {
+      const c = new THREE.Mesh(tooth, toothMat);
+      c.position.copy(place(t)); c.rotation.y = -t.turn;
+      keep(c);
+    }
+    /* the tusks: a rounded root, then a taper to the point */
     const prof = [];
     for (let k = 0; k <= 6; k++) { const a = (k / 6) * Math.PI / 2; prof.push(new THREE.Vector2(r * Math.sin(a) + 1e-5, -r * Math.cos(a))); }
     for (let k = 1; k <= 10; k++) { const t = k / 10; prof.push(new THREE.Vector2(Math.max(1e-5, r * Math.pow(1 - t, T.taper)), t * L)); }
@@ -401,11 +424,10 @@
       for (let i = 0; i < p.count; i++) { const t = Math.max(0, p.getY(i) / L); p.setX(i, p.getX(i) + sx * T.curveM * t * t); }
       geo.computeVertexNormals();
       const c = new THREE.Mesh(geo, mat);
-      c.castShadow = true; c.userData.person = true;
-      c.position.set(sx * off.x, at.y + off.y, at.z + off.z);
+      const rp = S.mouth.root;
+      c.position.copy(place({ x: sx * rp.x, y: rp.y, z: rp.z }));
       c.rotation.set(T.tiltDeg[0] * deg, sx * T.tiltDeg[1] * deg, -sx * T.tiltDeg[2] * deg, 'YXZ');
-      root.add(c);
-      head.attach(c);
+      keep(c);
     }
   }
 
