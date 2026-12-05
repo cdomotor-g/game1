@@ -26828,6 +26828,46 @@ window.GAME_DATA = {
         }
       },
       {
+        "id": "cape-town",
+        "name": "Cape Town",
+        "rank": "seat",
+        "earth": {
+          "lat": -33.925,
+          "lon": 18.424
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "The Cape of Good Hope: the first southern place in the game, under Table Mountain. Its seasons run half a year behind the north's (GOOD-TO-GREAT 8.3).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "stellenbosch",
+        "name": "Stellenbosch",
+        "rank": "town",
+        "earth": {
+          "lat": -33.935,
+          "lon": 18.86
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "Cape Town's near neighbour inland, in the winelands, over the sand flats.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
         "id": "tivoli",
         "name": "Tivoli",
         "rank": "town",
@@ -27649,6 +27689,27 @@ window.GAME_DATA = {
           "F"
         ],
         "note": "Read off the real ground, never typed: the straight line over the mountains cut into stretches, each named by the cover most of it crosses."
+      },
+      {
+        "id": "cape-town-stellenbosch",
+        "between": [
+          "cape-town",
+          "stellenbosch"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
       },
       {
         "id": "rome-tivoli",

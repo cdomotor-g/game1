@@ -109,6 +109,15 @@ window.GroundIndex = [
   "cleared": 26
  },
  {
+  "site": "cape-town",
+  "name": "Cape Town",
+  "lat": -33.925,
+  "lon": 18.424,
+  "kind": "place",
+  "from": "places",
+  "cleared": 8.6
+ },
+ {
   "site": "carmona",
   "name": "Carmona",
   "lat": 37.47,
@@ -341,6 +350,15 @@ window.GroundIndex = [
   "kind": "place",
   "from": "places",
   "cleared": 15.7
+ },
+ {
+  "site": "stellenbosch",
+  "name": "Stellenbosch",
+  "lat": -33.935,
+  "lon": 18.86,
+  "kind": "place",
+  "from": "places",
+  "cleared": 9.3
  },
  {
   "site": "thermo",
