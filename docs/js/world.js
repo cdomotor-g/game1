@@ -1618,7 +1618,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!groundHeard || Math.hypot(you.x - groundHeard.x, you.z - groundHeard.z) > 12) groundHeard = groundRound(you.x, you.z);
       const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
       const creep = k.has('shift'), onRoad = Math.abs(you.x) < w.road.width / 2 + 0.3 && you.z < R * 0.1;
-      const ix = (global.GroundIndex || []).find((x) => x.site === at), e = earthOf(at), season = FLR && FLR.seasonOf ? FLR.seasonOf(t.round) : null;
+      const ix = (global.GroundIndex || []).find((x) => x.site === at), e = earthOf(at), season = FLR && FLR.seasonOf ? FLR.seasonOf(t.round, e ? e.lat : null) : null;
       return {
         you: { x: you.x, z: you.z, yaw: you.yaw }, moving, creeping: creep,
         speed: w.walkSpeed * (inside ? 0.5 : 1) * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
@@ -1636,7 +1636,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         vessels: inside ? [] : [...traders].filter(([, f]) => f.boat && f.look).map(([k, f]) => ({ key: k, look: f.look, x: f.group.position.x, z: f.group.position.z, still: f.still })),
       };
     }
-    let placeKey = null, sceneKey = null, preview = null;
+    let placeKey = null, sceneKey = null, seasonKey = null, preview = null;
     function sky(phase) { dome.sky(phase); if (ws) ws.phase(phase, heardScene); }
     /** The reader's weather, or `card:<scene>` to look at an event card's weather until they pick again. */
     function setWeather(v) {
@@ -1699,6 +1699,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       const key = `${at}|${!!ground}`;
       if (key !== placeKey) { placeKey = key; const e = earthOf(at); dome.setPlace(at, e ? e.lat : 45); floodHere(); }
+      /* the season's light, by the round and the latitude (looks only; the weather cards keep the weather) */
+      if (dome.setSeason) { const e = earthOf(at), sn = FLR && FLR.seasonOf ? FLR.seasonOf(t.round, e ? e.lat : null) : null, sk = sn ? sn.id : ''; if (sk !== seasonKey) { seasonKey = sk; dome.setSeason(sk); } }
       const sc = sceneNow();
       if (sc !== sceneKey) { sceneKey = sc; dome.setScene(sc); }
       dome.update(dt, { camera, ground: H, inside: !!inside, fog: scene.fog });

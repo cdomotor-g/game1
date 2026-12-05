@@ -763,8 +763,10 @@
   /* ---- monsters a card puts on the board: a lair, until it is killed */
 
   /** Every route hex next to a place, and every hex of a ground code. */
+  /* only the roads the table holds: both ends have a market on it (Table.newTable, inPlay) */
+  const held = (t) => D.raw.places.routes.filter((r) => r.between.every((x) => t.markets[x]));
   const hexNear = (place) => { for (const r of D.raw.places.routes) { const k = r.between.indexOf(place); if (k >= 0) return { route: r.id, hex: k === 0 ? 0 : r.ground.length - 1 }; } return null; };
-  const hexesOf = (code) => D.raw.places.routes.flatMap((r) => r.ground.map((g, h) => (g === code ? { route: r.id, hex: h } : null)).filter(Boolean));
+  const hexesOf = (t, code) => held(t).flatMap((r) => r.ground.map((g, h) => (g === code ? { route: r.id, hex: h } : null)).filter(Boolean));
 
   /**
    * Wolf Pack: every pasture in the region loses its sheep unless soldiers there
@@ -800,7 +802,7 @@
     if (fx.monster) return true; /* Vhalrik comes with the tithe, below */
     if (ctx.scratch.killed) { ctx.note(`${card.name}: the pack is dead.`); return true; }
     let at = null;
-    if (fx.target === 'random-mountain') { const all = hexesOf(terrainCode('mountain')); at = all.length ? all[Math.floor(t.rng() * all.length)] : null; }
+    if (fx.target === 'random-mountain') { const all = hexesOf(t, terrainCode('mountain')); at = all.length ? all[Math.floor(t.rng() * all.length)] : null; }
     else at = hexNear((ctx.reach || [])[0]);
     t.lairs.push({ id: `${card.id}-${t.round}`, name: fx.enemy, strength: fx.strength, route: at && at.route, hex: at ? at.hex : null, place: fx.target === 'region' ? (ctx.reach || [])[0] : null, from: card.name });
     ctx.note(`${card.name}: a ${fx.enemy}, strength ${fx.strength}, ${at ? `lairs on hex ${at.hex + 1} of the road ${at.route}` : 'settles beyond the roads, where no trader goes'}. It stays until it is killed.`);
@@ -941,7 +943,7 @@
    * far as it can.
    */
   function handOver(t, lose, win) {
-    for (const r of D.raw.places.routes) {
+    for (const r of held(t)) {
       const roads = roadsOf(t, r.id), h = roads.indexOf(lose);
       if (h >= 0) { roads[h] = win; return `hex ${h + 1} of the road ${r.id}`; }
     }

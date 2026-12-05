@@ -23408,6 +23408,39 @@ window.GAME_DATA = {
           "night": "#FFF3D6"
         },
         "moonColour": "#DCE6F5",
+        "seasonLight": {
+          "$note": "How the season (components.json world.flora.seasons, by round and latitude, docs/js/flora.js seasonOf) tints the sky's daylight a little: the sun's colour eased `by` toward `toward`, and the light scaled by `light`. A look only - the weather cards decide the weather and nothing here touches a rule. A season not listed keeps the plain sun.",
+          "spring": {
+            "toward": "#F4F8E6",
+            "by": 0.12,
+            "light": 1
+          },
+          "summer": {
+            "toward": "#FFE7B0",
+            "by": 0.22,
+            "light": 1.06
+          },
+          "autumn": {
+            "toward": "#FFC98A",
+            "by": 0.2,
+            "light": 0.97
+          },
+          "winter": {
+            "toward": "#DCE6F5",
+            "by": 0.25,
+            "light": 0.9
+          },
+          "wet": {
+            "toward": "#E8EEE6",
+            "by": 0.12,
+            "light": 0.96
+          },
+          "dry": {
+            "toward": "#FFE2A8",
+            "by": 0.18,
+            "light": 1.05
+          }
+        },
         "sunAzimuthDeg": 56,
         "grey": "#8C969C",
         "greyAmount": 0.8,
@@ -26608,6 +26641,813 @@ window.GAME_DATA = {
           ]
         },
         "note": "A walled harbour on the narrows of the Gulf of Corinth, off which the galleys fought at Lepanto in 1571. Thermo's near neighbour, over the mountains to the south."
+      },
+      {
+        "id": "rome",
+        "name": "Rome",
+        "rank": "seat",
+        "earth": {
+          "lat": 41.9,
+          "lon": 12.5
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "tivoli",
+        "name": "Tivoli",
+        "rank": "town",
+        "earth": {
+          "lat": 41.963,
+          "lon": 12.798
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "Tibur, up the Aniene in the hills east of Rome, where Hadrian built his villa and Romans went for the cool air.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "forest",
+            "hills"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "athens",
+        "name": "Athens",
+        "rank": "city",
+        "earth": {
+          "lat": 37.98,
+          "lon": 23.73
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "marathon",
+        "name": "Marathon",
+        "rank": "village",
+        "earth": {
+          "lat": 38.155,
+          "lon": 23.963
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "The plain where the Athenians beat the Persians in 490 BC; the runner who brought the news gave the race its name.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "istanbul",
+        "name": "Istanbul",
+        "rank": "city",
+        "earth": {
+          "lat": 41.01,
+          "lon": 28.98
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "kemerburgaz",
+        "name": "Kemerburgaz",
+        "rank": "village",
+        "earth": {
+          "lat": 41.16,
+          "lon": 28.92
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A village in the Belgrade Forest north of the city, under the arches of the aqueducts Sinan built to carry the forest's water in.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "forest",
+            "hills"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "cairo",
+        "name": "Cairo",
+        "rank": "city",
+        "earth": {
+          "lat": 30.04,
+          "lon": 31.24
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "memphis",
+        "name": "Memphis",
+        "rank": "village",
+        "earth": {
+          "lat": 29.845,
+          "lon": 31.25
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "Mit Rahina, where Memphis stood: capital of the first kings of Egypt, under the pyramids of Saqqara.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "alexandria",
+        "name": "Alexandria",
+        "rank": "city",
+        "earth": {
+          "lat": 31.2,
+          "lon": 29.92
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "desert"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "abu-qir",
+        "name": "Abu Qir",
+        "rank": "village",
+        "earth": {
+          "lat": 31.32,
+          "lon": 30.06
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A fishing village on the point east of Alexandria, off which Nelson burnt the French fleet in the Battle of the Nile, 1798.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "desert"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "barcelona",
+        "name": "Barcelona",
+        "rank": "city",
+        "earth": {
+          "lat": 41.39,
+          "lon": 2.17
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "sabadell",
+        "name": "Sabadell",
+        "rank": "town",
+        "earth": {
+          "lat": 41.548,
+          "lon": 2.107
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A wool town on the plain behind the coast hills, which made cloth for half of Spain in the 1800s.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "marseille",
+        "name": "Marseille",
+        "rank": "city",
+        "earth": {
+          "lat": 43.3,
+          "lon": 5.37
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "aix",
+        "name": "Aix-en-Provence",
+        "rank": "town",
+        "earth": {
+          "lat": 43.53,
+          "lon": 5.447
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "Aquae Sextiae, the first Roman town in Gaul, built round its hot springs in 122 BC.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "tunis",
+        "name": "Tunis",
+        "rank": "city",
+        "earth": {
+          "lat": 36.8,
+          "lon": 10.18
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "desert",
+            "mountain"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "zaghouan",
+        "name": "Zaghouan",
+        "rank": "village",
+        "earth": {
+          "lat": 36.4,
+          "lon": 10.14
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "Under the mountain whose spring the Romans carried 90 kilometres to Carthage in an aqueduct.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "algiers",
+        "name": "Algiers",
+        "rank": "city",
+        "earth": {
+          "lat": 36.75,
+          "lon": 3.06
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "blida",
+        "name": "Blida",
+        "rank": "town",
+        "earth": {
+          "lat": 36.47,
+          "lon": 2.83
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "The town of roses at the foot of the Atlas, across the flat farmland of the Mitidja.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "lisbon",
+        "name": "Lisbon",
+        "rank": "city",
+        "earth": {
+          "lat": 38.72,
+          "lon": -9.14
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "sintra",
+        "name": "Sintra",
+        "rank": "town",
+        "earth": {
+          "lat": 38.8,
+          "lon": -9.38
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A cool green hill of palaces above the coast, where Lisbon's kings spent the summer.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "forest",
+            "hills"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "naples",
+        "name": "Naples",
+        "rank": "city",
+        "earth": {
+          "lat": 40.85,
+          "lon": 14.27
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "pompeii",
+        "name": "Pompeii",
+        "rank": "village",
+        "earth": {
+          "lat": 40.75,
+          "lon": 14.49
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "The Roman town Vesuvius buried in AD 79 and kept, street by street, under its ash.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "venice",
+        "name": "Venice",
+        "rank": "city",
+        "earth": {
+          "lat": 45.44,
+          "lon": 12.33
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "marsh",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "padua",
+        "name": "Padua",
+        "rank": "town",
+        "earth": {
+          "lat": 45.41,
+          "lon": 11.88
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A university town since 1222, on the mainland across the lagoon from Venice.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "tripoli",
+        "name": "Tripoli",
+        "rank": "city",
+        "earth": {
+          "lat": 32.89,
+          "lon": 13.19
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "desert"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "aziziya",
+        "name": "Al Aziziyah",
+        "rank": "village",
+        "earth": {
+          "lat": 32.53,
+          "lon": 13.02
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A market town on the plain south of Tripoli, at the foot of the Nafusa hills.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "beirut",
+        "name": "Beirut",
+        "rank": "city",
+        "earth": {
+          "lat": 33.89,
+          "lon": 35.5
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "deir-el-qamar",
+        "name": "Deir el Qamar",
+        "rank": "village",
+        "earth": {
+          "lat": 33.7,
+          "lon": 35.56
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A stone town in the Chouf hills, the seat of the emirs of Mount Lebanon.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "seville",
+        "name": "Seville",
+        "rank": "city",
+        "earth": {
+          "lat": 37.39,
+          "lon": -5.99
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "carmona",
+        "name": "Carmona",
+        "rank": "town",
+        "earth": {
+          "lat": 37.47,
+          "lon": -5.64
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A walled town on a ridge over the Guadalquivir plain, held in turn by Romans, Moors and Castile.",
+        "ground": {
+          "terrain": [
+            "grassland"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "milan",
+        "name": "Milan",
+        "rank": "town",
+        "earth": {
+          "lat": 45.46,
+          "lon": 9.19
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "pavia",
+        "name": "Pavia",
+        "rank": "town",
+        "earth": {
+          "lat": 45.185,
+          "lon": 9.155
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "The old capital of the Lombard kings, on the Ticino south of Milan.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "forest",
+            "hills"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "thessaloniki",
+        "name": "Thessaloniki",
+        "rank": "town",
+        "earth": {
+          "lat": 40.64,
+          "lon": 22.94
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "pella",
+        "name": "Pella",
+        "rank": "village",
+        "earth": {
+          "lat": 40.76,
+          "lon": 22.52
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "The capital of Macedon, where Alexander the Great was born in 356 BC.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest",
+            "marsh"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "benghazi",
+        "name": "Benghazi",
+        "rank": "town",
+        "earth": {
+          "lat": 32.12,
+          "lon": 20.07
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "desert"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "abyar",
+        "name": "Al Abyar",
+        "rank": "village",
+        "earth": {
+          "lat": 32.19,
+          "lon": 20.59
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A farm town on the rise behind the coast plain, the edge of the green Jebel Akhdar.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "fez",
+        "name": "Fez",
+        "rank": "town",
+        "earth": {
+          "lat": 34.03,
+          "lon": -5
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "sefrou",
+        "name": "Sefrou",
+        "rank": "village",
+        "earth": {
+          "lat": 33.83,
+          "lon": -4.83
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A cherry town in the foothills of the Middle Atlas, a day south of Fez.",
+        "ground": {
+          "terrain": [
+            "grassland"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "palermo",
+        "name": "Palermo",
+        "rank": "town",
+        "earth": {
+          "lat": 38.12,
+          "lon": 13.36
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills"
+          ],
+          "waters": [
+            "shallow-water"
+          ]
+        }
+      },
+      {
+        "id": "monreale",
+        "name": "Monreale",
+        "rank": "village",
+        "earth": {
+          "lat": 38.08,
+          "lon": 13.29
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "On the hill over Palermo, whose cathedral is lined with Norman gold mosaics.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "nicosia",
+        "name": "Nicosia",
+        "rank": "town",
+        "earth": {
+          "lat": 35.17,
+          "lon": 33.36
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A harbour on the Mediterranean board, given a near neighbour by the rule (P-51 layer 1).",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "mountain"
+          ],
+          "waters": []
+        }
+      },
+      {
+        "id": "lefkara",
+        "name": "Lefkara",
+        "rank": "village",
+        "earth": {
+          "lat": 34.87,
+          "lon": 33.31
+        },
+        "read": "tools/build-ground.mjs",
+        "note": "A stone village in the Troodos foothills, famous for its lace and its silver.",
+        "ground": {
+          "terrain": [
+            "grassland",
+            "hills",
+            "forest",
+            "mountain"
+          ],
+          "waters": []
+        }
       }
     ],
     "routes": [
@@ -26643,6 +27483,376 @@ window.GAME_DATA = {
           "F"
         ],
         "note": "Read off the real ground, never typed: the straight line over the mountains cut into stretches, each named by the cover most of it crosses."
+      },
+      {
+        "id": "rome-tivoli",
+        "between": [
+          "rome",
+          "tivoli"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "H",
+          "H",
+          "H",
+          "H",
+          "F"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "athens-marathon",
+        "between": [
+          "athens",
+          "marathon"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "G",
+          "H",
+          "H",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "istanbul-kemerburgaz",
+        "between": [
+          "istanbul",
+          "kemerburgaz"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "H",
+          "F",
+          "F"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "cairo-memphis",
+        "between": [
+          "cairo",
+          "memphis"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "H",
+          "H",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "alexandria-abu-qir",
+        "between": [
+          "alexandria",
+          "abu-qir"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "barcelona-sabadell",
+        "between": [
+          "barcelona",
+          "sabadell"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "F",
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "marseille-aix",
+        "between": [
+          "marseille",
+          "aix"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "F",
+          "F",
+          "H",
+          "F",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "tunis-zaghouan",
+        "between": [
+          "tunis",
+          "zaghouan"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "D",
+          "H",
+          "G",
+          "G",
+          "G",
+          "G",
+          "H",
+          "G",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "algiers-blida",
+        "between": [
+          "algiers",
+          "blida"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "G",
+          "H",
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "lisbon-sintra",
+        "between": [
+          "lisbon",
+          "sintra"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "F",
+          "G",
+          "G",
+          "G",
+          "F"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "naples-pompeii",
+        "between": [
+          "naples",
+          "pompeii"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "H",
+          "F",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "venice-padua",
+        "between": [
+          "venice",
+          "padua"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "tripoli-aziziya",
+        "between": [
+          "tripoli",
+          "aziziya"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "D",
+          "H",
+          "H",
+          "G",
+          "G",
+          "G",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "beirut-deir-el-qamar",
+        "between": [
+          "beirut",
+          "deir-el-qamar"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "H",
+          "H",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "seville-carmona",
+        "between": [
+          "seville",
+          "carmona"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "milan-pavia",
+        "between": [
+          "milan",
+          "pavia"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "H",
+          "F",
+          "F",
+          "F",
+          "F",
+          "F",
+          "F",
+          "F"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "thessaloniki-pella",
+        "between": [
+          "thessaloniki",
+          "pella"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "H",
+          "B",
+          "F",
+          "F",
+          "H",
+          "H",
+          "H"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "benghazi-abyar",
+        "between": [
+          "benghazi",
+          "abyar"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "D",
+          "D",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "fez-sefrou",
+        "between": [
+          "fez",
+          "sefrou"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "palermo-monreale",
+        "between": [
+          "palermo",
+          "monreale"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
+      },
+      {
+        "id": "nicosia-lefkara",
+        "between": [
+          "nicosia",
+          "lefkara"
+        ],
+        "read": "tools/build-ground.mjs",
+        "ground": [
+          "G",
+          "G",
+          "G",
+          "H",
+          "G",
+          "G",
+          "H",
+          "G"
+        ],
+        "note": "Read off the real ground, never typed (P-51 layer 1)."
       }
     ]
   },

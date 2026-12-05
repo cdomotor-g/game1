@@ -73,6 +73,22 @@
    * 'turns'. `dayMinutes` overrides the hourglass setting in data/clock.json:
    * how long a day lasts is a setting and no rule reads it.
    */
+  /**
+   * The places a table holds: every place its seats start at, and every place a
+   * road joins to one of those, however many roads away. data/places.json lists
+   * real places all round the Mediterranean (P-51); a game at Thermo has no
+   * business rolling a market in Seville, and a card's dragon no business on a
+   * road in Lebanon. The order is the file's, so a table without far places
+   * plays exactly as it did.
+   */
+  function inPlay(starts) {
+    const all = D.raw.places.places, roads = D.raw.places.routes || [], seen = new Set(starts.filter((id) => all.some((p) => p.id === id)));
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const r of roads) if (r.between.some((x) => seen.has(x)) && !r.between.every((x) => seen.has(x))) { r.between.forEach((x) => seen.add(x)); grew = true; }
+    }
+    return all.filter((p) => seen.has(p.id));
+  }
   function newTable(options) {
     const o = options || {};
     const seed = o.seed || Math.floor(Math.random() * 1e9);
@@ -80,7 +96,8 @@
     if (!MODES.includes(mode)) throw new Error(`mode must be one of ${MODES.join(', ')}`);
     const rng = mulberry32(seed);
     const depletion = {};
-    const places = D.raw.places.places;
+    const list = o.seats && o.seats.length ? o.seats : [{ peopleId: 'human' }, { peopleId: 'human' }];
+    const places = inPlay(list.map((s) => s.place || D.raw.places.places[0].id));
     const clock = D.raw.clock;
     const t = {
       seed, rng, mode,
@@ -104,7 +121,6 @@
     };
     for (const pl of places) t.markets[pl.id] = E.newMarket(pl.id, rng, { depletion, seated: true });
 
-    const list = o.seats && o.seats.length ? o.seats : [{ peopleId: 'human' }, { peopleId: 'human' }];
     list.forEach((s, i) => {
       const place = s.place || places[0].id;
       if (!t.markets[place]) throw new Error(`no such place: ${place}`);
@@ -297,7 +313,7 @@
     t.wild = {};
     if (!WL()) return;
     for (const pl of D.raw.places.places) {
-      if (!pl.earth) continue;
+      if (!pl.earth || !t.markets[pl.id]) continue;
       const g = pl.ground || {};
       t.wild[pl.id] = wildCount(pl.earth, [...(g.terrain || E.startingGround.terrain), ...(g.waters || E.startingGround.waters)], t.seed, pl.id);
     }

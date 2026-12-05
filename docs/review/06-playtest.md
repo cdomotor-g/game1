@@ -903,3 +903,9 @@ Step 5 needed every rule a ship sails by. Reading them one against another, and 
 **As printed.** "While a Hard Frost card is in play, and on tundra and mountain at any time, marsh, river, lake and shallow water are frozen" (Law 8.4.9.1). Water is never tundra or mountain, so the second half could mean water on those hexes, water beside them, or nothing. The Hard Frost card says nothing of freezing (`events.json hard-frost`). A ship in shallow water when it is turned cannot enter any frozen hex round it, and the rule says only what a thaw does to a sled.
 
 **Fix.** P-81.
+
+### R-146 · The twin's table held every real place, so a card could put a dragon on a road nobody at the table could reach
+
+**Severity** wrong (the twin) · **Where** Law 10.3.3, *Events*; Law 9.5A.1.1A, *Port cards* · **Status** Corrected · on the 3D page, 2026-12-05
+
+**In play.** A table plays one board: the dragon a card leaves standing lairs "on a mountain hex that a road crosses" (Law 10.3.3), and every printed settlement on that board keeps a market. The twin's table took every place in its list of places, whatever board it stood on. While the list was the Vale and its harbour that was the same thing. Once every harbour on the Mediterranean board was given a near neighbour and a road (P-51, layer 1), a game at Thermo would have rolled a market in Seville every round and could have put a dragon on the road out of Beirut, where no seat could ever go to kill it. **Corrected:** a table now holds the places its seats start at and every place a road joins to them, however many roads away, and a card picks its road among those alone. Nothing in Book I changes. A game played at the Vale holds the Vale and Saltmarsh Harbour, as every playtest before Thermo did. A game saved yesterday, when the table also held Thermo and Nafpaktos, rolls its markets in a different order if it is replayed.

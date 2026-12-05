@@ -486,6 +486,26 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('the town at Thermo can sow: it stands on the plot it clears (ground.json stage.plotCover)', home.town.terrain[0] === 'grassland');
   /* seed 4, as at the Vale above: a trader CAN go and road CAN be laid on a read road, not that it always is */
   check('a computer player at Thermo sends a trader and lays road on the read road', (kinds.trip || 0) > 0 && (t.roads['thermo-nafpaktos'] || []).some((o) => o !== null), `${kinds.trip || 0} trips, ${kinds.lay || 0} hexes`);
+  /* a table holds the places its seats can reach by road, never the whole list (R-146) */
+  check('the table at Thermo holds Thermo and Nafpaktos and no market further off', Object.keys(t.markets).sort().join(',') === 'nafpaktos,thermo', Object.keys(t.markets).join(','));
+  check('a table at the Vale holds the Vale and its harbour, as every playtest before Thermo did', Object.keys(T.newTable({ seed: 1 }).markets).join(',') === 'vale,harbour');
+}
+{ // every harbour on the Mediterranean board with a near neighbour whose road was read (P-51 layer 1)
+  const harbours = D.raw.places.places.filter((p) => p.read && D.raw.places.routes.some((r) => r.between[0] === p.id && r.read));
+  const walked = harbours.filter((p) => D.raw.places.routes.some((r) => r.between.includes(p.id) && r.ground.length));
+  check('at least twenty harbours have a near neighbour and a road read off the real ground', walked.length >= 20, `${walked.length} of ${harbours.length}`);
+  check('Venice\'s road to Padua crosses the lagoon and is refused, so Venice is not a start', !D.raw.places.routes.find((r) => r.id === 'venice-padua').ground.length);
+  const bots = G.botsFor('athens', 2, true);
+  check('a computer player at Athens has one down the road at Marathon', bots.some((b) => b.place === 'marathon'), bots.map((b) => b.place).join(','));
+  const t = T.newTable({ seed: 6, seats: bots.map((b) => ({ peopleId: b.people, name: b.name, place: b.place })) });
+  for (let day = 0; day < LENGTH + 2 && t.phase === 'actions'; day++) for (let i = 0; i < t.seats.length; i++) B.playDay(T, t, i, () => {});
+  check(`a game started at Athens plays all ${LENGTH} rounds`, t.phase === 'over' && t.round === LENGTH, `round ${t.round}, ${t.phase}`);
+}
+{ // the season's light (components.json world.dome.seasonLight): looks only, one entry for every season a place can have
+  const S = D.raw.components.world.flora.seasons, L = D.raw.components.world.dome.seasonLight || {};
+  const ids = [...S.list, ...((S.tropics || {}).list || [])].map((s) => s.id);
+  check('every season, the tropics\' two as well, has its light', ids.every((id) => L[id] && /^#[0-9A-Fa-f]{6}$/.test(L[id].toward)), ids.filter((id) => !L[id]).join(','));
+  check('a season only eases the light a little (by under a third, light within 15%)', ids.every((id) => L[id].by > 0 && L[id].by < 0.34 && Math.abs(L[id].light - 1) <= 0.15));
 }
 { // life in the scene (docs/js/scenelife.js, Good to great 7.3): only what the town holds and does
   const LK = D.raw.components.townLife.life;

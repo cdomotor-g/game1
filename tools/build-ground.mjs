@@ -61,7 +61,8 @@ function build(file) {
   const { cover, cleared, seeds } = G.clear(read0, g.cn, spec, fallbackOf(samples));
   const place = places.find((p) => p.id === g.site);
   const packed = G.pack(g, cover, {
-    from: samples.from, kind: place ? 'place' : 'port',
+    /* a harbour on a region board stays a port even once places.json gives it a near neighbour (P-51) */
+    from: samples.from, kind: place && (!samples.from || samples.from === 'places') ? 'place' : 'port',
     waterBearing: G.waterBearing(cover, g.cn, spec),
     cleared: Math.round((cleared / (g.cn * g.cn)) * 1000) / 10,
     credits: samples.credits, fetched: samples.fetched,

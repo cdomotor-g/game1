@@ -1506,6 +1506,15 @@
       },
       "sunColour": { "day": "#FFF3D6", "dusk": "#FFB45A", "night": "#FFF3D6" },
       "moonColour": "#DCE6F5",
+      "seasonLight": {
+        "$note": "How the season (components.json world.flora.seasons, by round and latitude, docs/js/flora.js seasonOf) tints the sky's daylight a little: the sun's colour eased `by` toward `toward`, and the light scaled by `light`. A look only - the weather cards decide the weather and nothing here touches a rule. A season not listed keeps the plain sun.",
+        "spring": { "toward": "#F4F8E6", "by": 0.12, "light": 1.0 },
+        "summer": { "toward": "#FFE7B0", "by": 0.22, "light": 1.06 },
+        "autumn": { "toward": "#FFC98A", "by": 0.2, "light": 0.97 },
+        "winter": { "toward": "#DCE6F5", "by": 0.25, "light": 0.9 },
+        "wet": { "toward": "#E8EEE6", "by": 0.12, "light": 0.96 },
+        "dry": { "toward": "#FFE2A8", "by": 0.18, "light": 1.05 }
+      },
       "sunAzimuthDeg": 56,
       "grey": "#8C969C", "greyAmount": 0.8, "stormDarken": 0.3,
       "clouds": { "scale": 1.6, "heightScale": 0.1, "softness": 0.2, "windSpeed": 0.012, "cirrus": 0.35, "$note": "scale is how big a cloud is (smaller is bigger clouds); heightScale flattens the layer toward the horizon; windSpeed is in layer units a second and grows with rain." }

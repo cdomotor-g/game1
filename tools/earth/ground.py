@@ -56,6 +56,8 @@ def sites():
         for s in m['settlements']:
             if s.get('harbour') and s['id'] in real:
                 p = real[s['id']]
+                # a harbour also given a near neighbour in places.json is one site: the board's record wins (it knows the hex)
+                out = [x for x in out if x['id'] != s['id']]
                 out.append({'id': s['id'], 'name': s['name'], 'lat': p['lat'], 'lon': p['lon'], 'from': m['id'], 'col': s.get('col'), 'row': s.get('row')})
     return out
 

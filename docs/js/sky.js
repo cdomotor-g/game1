@@ -483,6 +483,7 @@
    * Build the sky into a THREE scene. Returns the handle the world drives:
    *   sky(phase)              day, dusk or night - what the Actions clock says
    *   setPlace(id, lat)       which climate to follow
+   *   setSeason(id)           the season's light (world.dome.seasonLight), looks only
    *   setMode(m)              the reader's: 'auto' or a name in weather.modes
    *   setScene(id)            an event card's scene, or null
    *   setFlood(level)         where the water lies, in stage metres (Sky.floodLevel)
@@ -656,6 +657,7 @@
     let clock = 0;
     const windPos = new THREE.Vector2(), drift = new THREE.Vector2();
     const white = new THREE.Color(1, 1, 1), snowGrey = col('#C9CDD2');
+    let seasonC = null, seasonBy = 0, seasonLight = 1;
 
     const handle = {
       horizon: cur.horizonC.clone(), light: 1, sunDir: dirOf(1, az), sunColour: cur.sunC.clone(), rain: 0, cover: 0, overcast: 0, fogScale: 1, lightScale: 1,
@@ -667,6 +669,8 @@
         wx.setScene(sceneId);
         handle.climate = wx.climate.id;
       },
+      /** The season's light (components.json world.dome.seasonLight): a little warmer in summer, cooler and dimmer in winter. Looks only. */
+      setSeason(id) { const s = (D.seasonLight || {})[id]; seasonC = s && s.toward ? col(s.toward) : null; seasonBy = s ? s.by || 0 : 0; seasonLight = s && Number.isFinite(s.light) ? s.light : 1; handle.season = s ? id : null; },
       setMode(m) { mode = Wx.modes[m] ? m : 'auto'; wx.setMode(mode); },
       setScene(id) { sceneId = id && Wx.scenes[id] ? id : null; wx.setScene(sceneId); },
       setFlood(level, below) { floodTo = level; if (Number.isFinite(below)) floodBelow = below; },
@@ -736,10 +740,12 @@
         handle.horizon.copy(hz); handle.light = cur.light; handle.cover = st.cover; handle.rain = st.rain; handle.overcast = overcast;
         handle.sunDir.copy(cur.sunAmount > 0.3 || cur.moonAmount < 0.3 ? sunDir : moonDir).normalize();
         handle.sunColour.copy(cur.sunAmount > 0.3 ? cur.sunC : moonNow);
+        /* the season eases the daylight, never the moonlight, and fades with the sun */
+        if (seasonC && cur.sunAmount > 0.3) handle.sunColour.lerp(seasonC, seasonBy * clamp(cur.light, 0, 1));
         const W2 = Wx.wind;
         handle.fogScale = lerp(1, W2.overcastFogScale, overcast) * lerp(1, W2.rainFogScale / W2.overcastFogScale, st.rain) *
           lerp(1, MI.fogScale, st.mist) * lerp(1, Wx.dust.fogScale, st.dust) * lerp(1, 0.75, st.snow) * lerp(1, 0.7, st.fire);
-        handle.lightScale = lerp(1, 0.78, overcast) * lerp(1, W2.rainLightScale / 0.78, st.rain) * lerp(1, 0.85, st.mist);
+        handle.lightScale = lerp(1, seasonLight, clamp(cur.light, 0, 1)) * lerp(1, 0.78, overcast) * lerp(1, W2.rainLightScale / 0.78, st.rain) * lerp(1, 0.85, st.mist);
         handle.shake = st.shake * Wx.quake.shakeM;
 
         /* the ground under it all, outdoors only */
