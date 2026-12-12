@@ -1217,7 +1217,7 @@
       const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 3);
       opts.map = tex;
     }
-    if (THREE.MeshPhysicalMaterial) return new THREE.MeshPhysicalMaterial(Object.assign(opts, { sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(paint(f.sheen || f.colour || 'inks.oxide')) }));
+    if (THREE.MeshPhysicalMaterial) return new THREE.MeshPhysicalMaterial(Object.assign(opts, { sheen: f.sheenStrength === undefined ? 1 : f.sheenStrength, sheenRoughness: 0.45, sheenColor: new THREE.Color(paint(f.sheen || f.colour || 'inks.oxide')) }));
     return new THREE.MeshStandardMaterial(opts);
   }
 

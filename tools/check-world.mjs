@@ -386,12 +386,12 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const shapes = ['heap', 'logs', 'blocks', 'sacks', 'barrels', 'bundles', 'bars', 'crates', 'coils', 'rolls', 'baskets', 'wheels', 'jars', 'pen'];
   check('every good\'s stock has a pile shape townlife.js draws', D.commodities.every((c) => shapes.includes(TL.pileShape(c))), D.commodities.filter((c) => !shapes.includes(TL.pileShape(c))).map((c) => `${c.id} (${c.unit})`).join(', '));
   check('every die colour the tray names is in the palette', Object.values(tl.dice.colours).every((p) => TL.paint(p) !== '#888888') && D.raw.pricing.dice.sets.filter((x) => ['demand', 'supply', 'volatility'].includes(x.id)).every((x) => tl.dice.colours[x.colour]));
-  /* the tray's bed is red velvet (the designer's choice): red, darker than every die thrown on it so each still stands out, with a sheen from the palette */
+  /* the tray's bed is burgundy velvet (the designer's choice; the first, brighter red read as pink): a wine red (blue at least equal to green, so it never turns orange or pink-brown), darker than every die thrown on it so each still stands out, with a sheen no stronger than full */
   {
     const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
     const f = tl.dice.felt || {}, bed = TL.paint(f.colour), rgb = [1, 3, 5].map((i) => parseInt(bed.slice(i, i + 2), 16));
     const dice = Object.values(tl.dice.colours).map((x) => TL.paint(x));
-    check('the dice tray\'s bed is red velvet, darker than every die thrown on it', /^#[0-9a-f]{6}$/i.test(bed) && bed !== '#888888' && rgb[0] > 2 * rgb[1] && rgb[0] > 2 * rgb[2] && dice.every((d) => (lum(d) + 0.05) / (lum(bed) + 0.05) >= 1.5) && TL.paint(f.sheen) !== '#888888' && f.nap >= 0 && f.nap < 0.3,
+    check('the dice tray\'s bed is burgundy velvet (a wine red, not pink), darker than every die thrown on it', /^#[0-9a-f]{6}$/i.test(bed) && bed !== '#888888' && rgb[0] > 2 * rgb[1] && rgb[0] > 2 * rgb[2] && dice.every((d) => (lum(d) + 0.05) / (lum(bed) + 0.05) >= 1.5) && TL.paint(f.sheen) !== '#888888' && f.nap >= 0 && f.nap < 0.3 && (f.sheenStrength === undefined || (f.sheenStrength >= 0 && f.sheenStrength <= 1)) && rgb[2] >= rgb[1],
       `${bed}; dice ${dice.map((d) => `${d} ${((lum(d) + 0.05) / (lum(bed) + 0.05)).toFixed(2)}:1`).join(', ')}`);
   }
   /* a sown crop remembers how many rounds it was sown for, so its field can show how far it has grown */
