@@ -1643,7 +1643,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function rideStep(dt) {
       const r = RD(), k = you.keys, p = you.pad;
       const fwd = (k.has('w') || k.has('arrowup') || p.has('fwd') ? 1 : 0) - (k.has('s') || k.has('arrowdown') || p.has('back') ? 1 : 0);
-      const side = (k.has('d') || k.has('arrowright') || p.has('right') ? 1 : 0) - (k.has('a') || k.has('arrowleft') || p.has('left') ? 1 : 0);
+      const side = (k.has('d') || k.has('arrowright') || p.has('right') ? 1 : 0) - (k.has('a') || k.has('arrowleft') || p.has('left') ? 1 : 0)
+        + ((p.has('turnR') ? 1 : 0) - (p.has('turnL') ? 1 : 0)) * (you.padTurn || 1);
       you.yaw -= side * r.turnRate * dt * (ride.speed < 0 ? -1 : 1);
       ride.held = fwd > 0 ? ride.held + dt : 0;
       const g = (id) => r.gaits.find((x) => x.id === id);
@@ -1698,7 +1699,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const k = you.keys, p = you.pad;
       const fwd = (k.has('w') || k.has('arrowup') || p.has('fwd') ? 1 : 0) - (k.has('s') || k.has('arrowdown') || p.has('back') ? 1 : 0);
       const side = (k.has('d') || p.has('right') ? 1 : 0) - (k.has('a') || p.has('left') ? 1 : 0);
-      const turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0);
+      /* the arrow keys turn, and so does the pad when it is a steering stick (turnL, turnR, as hard as you.padTurn) */
+      const turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0) + ((p.has('turnR') ? 1 : 0) - (p.has('turnL') ? 1 : 0)) * (you.padTurn || 1);
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;

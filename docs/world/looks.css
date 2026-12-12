@@ -497,3 +497,21 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-pop .pad .use { left: calc(100% + 10px); }
   .look-pop .toast { top: auto; bottom: 222px; left: 8px; }
 }
+
+/* ---- one-handed walking (Settings: Walking, Pad on the; docs/js/worldlooks.js).
+   .steer: the pad is one thumb's steering stick, in every look; a dot follows the thumb while it is held.
+   .pad-left / .pad-right: the corner the reader chose; with neither, each look keeps its own. */
+.pad-left.look-brass .pad, .pad-left.look-table .pad { left: 16px; right: auto; }
+.pad-right.look-pop .pad { left: auto; right: 24px; }
+.pad-right.look-pop .pad .use { left: auto; right: calc(100% + 14px); }
+.look-brass.steer .pad .knob, .look-table.steer .pad .knob { left: calc(50% - 14px); top: calc(50% - 14px); width: 28px; height: 28px; border-radius: 50%; z-index: 2; }
+.look-brass.steer .pad.held .knob { display: block; background: radial-gradient(circle at 35% 30%, #fff6d8, var(--brass)); opacity: .85; }
+.look-table.steer .pad.held .knob { display: block; background: var(--ochre-ink); border: 2px solid var(--wood-dk); opacity: .9; }
+@media (max-width: 640px) {
+  /* a steering pad sits under the thumb, in a bottom corner, not in the middle of the screen */
+  .look-brass.steer .pad, .look-brass.pad-right .pad { left: auto; right: 12px; margin-left: 0; bottom: 12px; width: 150px; height: 150px; }
+  .look-brass.pad-left .pad { left: 12px; right: auto; margin-left: 0; bottom: 12px; width: 150px; height: 150px; }
+  .look-table.pad-left .pad { left: 10px; right: auto; }
+  .look-pop.pad-right .pad { left: auto; right: 16px; }
+  .look-pop.pad-right .pad .use { left: auto; right: calc(100% + 10px); }
+}

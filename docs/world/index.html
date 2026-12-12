@@ -605,6 +605,9 @@
     m.innerHTML = `<h3>Settings</h3>` +
       `<label>How the screen looks <select id="b-look">${Looks.options()}</select></label>` +
       `<label><input type="checkbox" id="b-sound" ${Looks.soundOn() ? 'checked' : ''}> Sounds when you press things</label>` +
+      /* one-handed walking: the pad as a steering stick, and the corner it stands in (docs/js/worldlooks.js) */
+      `<label>Walking <select id="b-steer" title="Steer: drag on the pad with one thumb, up to walk and sideways to turn. Arrows: the arrows step, and you turn by dragging on the picture"><option value="steer" ${Looks.steering() ? 'selected' : ''}>Steer with one thumb</option><option value="step" ${Looks.steering() ? '' : 'selected'}>Arrows, turn by dragging</option></select></label>` +
+      `<label>Pad on the <select id="b-side" title="Which bottom corner the walking pad stands in"><option value="right" ${Looks.side() === 'left' ? '' : 'selected'}>right</option><option value="left" ${Looks.side() === 'left' ? 'selected' : ''}>left</option></select></label>` +
       (view && view.weather ? `<label>Weather <select id="b-weather" data-tip="weather" title="The sky: auto follows the climate of the place you are looking round - clouds, showers, mist, snow in the cold, dust in the dry - or hold it as you like. An event card's weather shows by itself on the day it is drawn; pick one here to see it now">${view.weather().modes.map((v) => `<option value="${v}" ${v === view.weather().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.weather().climate})` : v}</option>`).join('')}<optgroup label="See a card's weather">${view.weather().cards.map((c) => `<option value="card:${c.scene}" ${`card:${c.scene}` === view.weather().pick ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></label>` +
         `<label><input type="checkbox" id="b-wsound" ${view.weather().sound ? 'checked' : ''}> Weather sounds: rain, wind, thunder</label>` : '') +
       /* the mixer: one slider a channel (data/sound.json channels, docs/js/soundkit.js), kept in this browser */
@@ -622,6 +625,8 @@
     m.style.display = 'block';
     $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
     $('b-sound').onchange = () => Looks.setSound($('b-sound').checked);
+    $('b-steer').onchange = () => { Looks.setSteer($('b-steer').value); hud(); };
+    $('b-side').onchange = () => { Looks.setSide($('b-side').value); hud(); };
     if ($('b-weather')) $('b-weather').onchange = () => { view.setWeather($('b-weather').value); };
     if ($('b-wsound')) $('b-wsound').onchange = () => { view.setWeatherSound($('b-wsound').checked); };
     m.querySelectorAll('[data-mix]').forEach((r) => { r.oninput = () => { SoundKit.start(); SoundKit.volume(r.dataset.mix, r.value / 100); }; });
@@ -1222,13 +1227,14 @@
   });
   addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); });
   document.querySelectorAll('#pad [data-m]').forEach((b) => {
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); view && view.you.pad.add(b.dataset.m); });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => view && view.you.pad.delete(b.dataset.m));
+    /* steering, the whole pad is one thumb's stick (Looks.stick), so an arrow pressed is a push that way, not a step */
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (Looks.steering()) return; view && view.you.pad.add(b.dataset.m); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (!Looks.steering() && view) view.you.pad.delete(b.dataset.m); });
   });
   $('use').onclick = use;
   /* the stockpile folds to its first lines (its fold button, or a press on it); the HUD folds it for you when there is no room */
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
-  Looks.stick($('pad'), () => view && view.you.pad);
+  Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
   const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   setInterval(() => {

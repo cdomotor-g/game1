@@ -386,6 +386,20 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const shapes = ['heap', 'logs', 'blocks', 'sacks', 'barrels', 'bundles', 'bars', 'crates', 'coils', 'rolls', 'baskets', 'wheels', 'jars', 'pen'];
   check('every good\'s stock has a pile shape townlife.js draws', D.commodities.every((c) => shapes.includes(TL.pileShape(c))), D.commodities.filter((c) => !shapes.includes(TL.pileShape(c))).map((c) => `${c.id} (${c.unit})`).join(', '));
   check('every die colour the tray names is in the palette', Object.values(tl.dice.colours).every((p) => TL.paint(p) !== '#888888') && D.raw.pricing.dice.sets.filter((x) => ['demand', 'supply', 'volatility'].includes(x.id)).every((x) => tl.dice.colours[x.colour]));
+  /* one-handed walking (the designer, on a phone): the pad's steering stick walks on a push up, backs on a push down
+     and turns, never steps sideways, on a push to the side, harder the further it goes; a touch in the middle does nothing */
+  {
+    const lk = { localStorage: shim.localStorage };
+    new Function('window', `${readFileSync(join(ROOT, 'docs/js/worldlooks.js'), 'utf8')}`)(lk);
+    const st = lk.Looks.steerFrom, max = 55, has = (r, ...k) => k.every((x) => r.keys.includes(x)) && r.keys.length === k.length;
+    const up = st(0, -40, max), back = st(0, 40, max), left = st(-30, 0, max), rightFar = st(55, 0, max), rightNear = st(20, 0, max), upLeft = st(-35, -35, max), still = st(5, -5, max);
+    check('the steering stick walks up, backs down and turns to the side, never stepping sideways',
+      has(up, 'fwd') && has(back, 'back') && has(left, 'turnL') && has(rightFar, 'turnR') && has(upLeft, 'fwd', 'turnL') && has(still) && !Object.values({ up, back, left, rightFar, upLeft }).some((r) => r.keys.includes('left') || r.keys.includes('right')) && rightFar.hard === 1 && rightNear.hard > 0 && rightNear.hard < rightFar.hard,
+      `turn ${rightNear.hard.toFixed(2)} near, ${rightFar.hard} at the rim`);
+    check('the stick is a choice kept in Settings, beside the corner the pad stands in', typeof lk.Looks.setSteer === 'function' && typeof lk.Looks.setSide === 'function' && /id="b-steer"/.test(readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8')) && /id="b-side"/.test(readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8')));
+    const wsrc = readFileSync(join(ROOT, 'docs/js/world.js'), 'utf8');
+    check('walking and riding both turn on the steering stick', (wsrc.match(/p\.has\('turnR'\)/g) || []).length >= 2);
+  }
   /* the tray's bed is burgundy velvet (the designer's choice; the first, brighter red read as pink): a wine red (blue at least equal to green, so it never turns orange or pink-brown), darker than every die thrown on it so each still stands out, with a sheen no stronger than full */
   {
     const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };

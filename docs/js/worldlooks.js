@@ -19,7 +19,11 @@
   ];
   const DEFAULT = 'brass';
 
-  let prefs = { look: DEFAULT, sound: true };
+  /* steer: how the pad walks. 'steer' is the one-thumb steering stick (drag up to walk, sideways to turn);
+     'step' is the four arrows (sideways steps), with a drag on the picture to turn. Unset, a touch screen steers.
+     side: which bottom corner the pad stands in, so a left- or right-handed thumb reaches it; unset, each look's own
+     corner, and a steering pad the right one. */
+  let prefs = { look: DEFAULT, sound: true, steer: null, side: null };
   try { prefs = Object.assign(prefs, JSON.parse(global.localStorage.getItem(KEY) || '{}')); } catch (e) { /* private window: the defaults */ }
   if (!LOOKS.some((l) => l.id === prefs.look)) prefs.look = DEFAULT;
   const keep = () => { try { global.localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* lasts as long as the tab */ } };
@@ -75,23 +79,46 @@
   };
   function sound(kind) { const v = (VOICE[prefs.look] || VOICE.brass)[kind]; if (v) tone(...v); }
 
-  /* ---- the thumb-stick (Cosy Pop): dragging inside the pad walks, as the arrows do */
-  function stick(pad, padSet) {
+  const touchScreen = () => !!(global.matchMedia && global.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  /** true when the pad is the one-thumb steering stick: the reader's choice, or a touch screen when they have not chosen */
+  const steering = () => (prefs.steer ? prefs.steer === 'steer' : touchScreen());
+
+  /**
+   * What a push on the steering stick asks for: the thumb dx, dy pixels from the pad's middle (down is +dy),
+   * max the pixels to the rim. Up past a third of the way walks, down backs; sideways past a fifth turns,
+   * harder the further it goes (hard 0.25 to 1). Pure, so tools/check-world.mjs can check it without a screen.
+   */
+  function steerFrom(dx, dy, max) {
+    const keys = [], len = Math.hypot(dx, dy);
+    if (len < 14) return { keys, hard: 0 };
+    const nx = Math.max(-1, Math.min(1, dx / max)), ny = Math.max(-1, Math.min(1, dy / max));
+    if (ny < -0.3) keys.push('fwd'); if (ny > 0.3) keys.push('back');
+    let hard = 0;
+    if (Math.abs(nx) > 0.2) { keys.push(nx < 0 ? 'turnL' : 'turnR'); hard = Math.min(1, 0.25 + (Math.abs(nx) - 0.2) * 1.2); }
+    return { keys, hard };
+  }
+
+  /* ---- the thumb-stick: dragging inside the pad walks. In Cosy Pop it walks as the arrows do (sideways steps);
+     steering, in every look, it is one thumb's stick: up walks, down backs, sideways turns, harder the further you push.
+     you.padTurn is how hard (0 to 1), read by the view as it turns you. */
+  function stick(pad, padSet, you) {
     const knob = pad.querySelector('.knob');
     let id = null;
     const set = (dx, dy) => {
-      const r = pad.getBoundingClientRect(), max = r.width / 2 - 20, len = Math.hypot(dx, dy), k = len > max ? max / len : 1;
+      const r = pad.getBoundingClientRect(), max = Math.max(20, r.width / 2 - 20), len = Math.hypot(dx, dy), k = len > max ? max / len : 1;
       if (knob) knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
       const s = padSet(); if (!s) return;
-      for (const m of ['fwd', 'back', 'left', 'right']) s.delete(m);
+      for (const m of ['fwd', 'back', 'left', 'right', 'turnL', 'turnR']) s.delete(m);
+      const y = you(); if (y) y.padTurn = 0;
       if (len < 14) return;
+      if (steering()) { const st = steerFrom(dx, dy, max); for (const m of st.keys) s.add(m); if (y) y.padTurn = st.hard; return; }
       const a = Math.atan2(dy, dx);
       if (Math.sin(a) < -0.38) s.add('fwd'); if (Math.sin(a) > 0.38) s.add('back');
       if (Math.cos(a) < -0.38) s.add('left'); if (Math.cos(a) > 0.38) s.add('right');
     };
     const centre = () => { const r = pad.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     pad.addEventListener('pointerdown', (e) => {
-      if (prefs.look !== 'pop' || e.target.closest('#use')) return;
+      if ((prefs.look !== 'pop' && !steering()) || e.target.closest('#use')) return;
       e.preventDefault(); id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('held');
       const [cx, cy] = centre(); set(e.clientX - cx, e.clientY - cy);
     });
@@ -104,13 +131,22 @@
     if (look) { prefs.look = LOOKS.some((l) => l.id === look) ? look : DEFAULT; keep(); }
     const b = global.document.body;
     for (const l of LOOKS) b.classList.toggle(`look-${l.id}`, l.id === prefs.look);
+    b.classList.toggle('steer', steering());
+    const side = prefs.side || (steering() ? 'right' : null);
+    b.classList.toggle('pad-left', side === 'left');
+    b.classList.toggle('pad-right', side === 'right');
   }
 
   global.Looks = {
-    LOOKS, DEFAULT, icon, sound, stick, apply,
+    LOOKS, DEFAULT, icon, sound, stick, steerFrom, apply,
     look: () => prefs.look,
     soundOn: () => prefs.sound,
     setSound: (on) => { prefs.sound = !!on; keep(); },
+    steering,
+    /** 'steer' or 'step', and which corner: kept in this browser, and the page dressed for them at once */
+    setSteer: (how) => { prefs.steer = how === 'steer' || how === 'step' ? how : null; keep(); apply(); },
+    side: () => prefs.side || (steering() || prefs.look !== 'pop' ? 'right' : 'left'),
+    setSide: (side) => { prefs.side = side === 'left' ? 'left' : 'right'; keep(); apply(); },
     /** <option>s for a select, the current look chosen */
     options: () => LOOKS.map((l) => `<option value="${l.id}" ${l.id === prefs.look ? 'selected' : ''} title="${l.note}">${l.name}</option>`).join(''),
   };

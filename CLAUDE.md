@@ -963,6 +963,12 @@ changed, because moving a node starts its animations again - that was the
 top-right corner flickering on an iPhone. A card that should start folded on a
 small screen says `startFolded` (the stockpile does on a phone); folded, the
 stockpile is a tab with its name and nothing else.
+The walking pad is **one thumb's steering stick** on a touch screen (in every
+look; drag up to walk, sideways to turn, `turnL`/`turnR` in `you.pad` with
+`you.padTurn` for how hard), and the four arrows with sideways steps on a
+desk; Settings changes it and stands the pad in either bottom corner (body
+classes `steer`, `pad-left`, `pad-right`, kept by `docs/js/worldlooks.js`).
+Keep the pad's corners in `looks.css` for every look when you move it.
 `node tools/hud-proof.mjs` photographs every look at a desk's, a phone's and a
 sideways phone's size and fails on any card sitting on another or on the
 furniture, on a card taken out and put back with nothing moved, and on a card

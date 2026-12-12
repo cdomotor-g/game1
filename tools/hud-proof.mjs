@@ -121,6 +121,13 @@ for (const [size, opts] of Object.entries(SIZES)) for (const look of LOOKS) {
   check(`${tag}: the goal is on screen`, await page.evaluate(() => window.Hud.report().some((c) => c.id === 'goal' && c.shown)));
   check(`${tag}: the badge names the hero on its hover text`, /Press for their sheet/.test(badge.title), badge.title);
   if (size === 'phone') check(`${tag}: on a phone the stockpile starts put away to its tab`, await page.evaluate(() => window.Hud.isFolded('stock')));
+  /* one-handed walking: on a touch screen the pad is a steering stick in a bottom corner, under one thumb, and Settings can move it */
+  if (size === 'phone') {
+    const corner = await page.evaluate(() => { const r = document.getElementById('pad').getBoundingClientRect(); return { steer: document.body.classList.contains('steer'), right: innerWidth - r.right, bottom: innerHeight - r.bottom, left: r.left }; });
+    check(`${tag}: on a phone the pad steers with one thumb from the bottom right corner`, corner.steer && corner.right <= 30 && corner.bottom <= 30, JSON.stringify(corner));
+    const moved = await page.evaluate(() => { window.Looks.setSide('left'); const r = document.getElementById('pad').getBoundingClientRect(); const x = r.left; window.Looks.setSide('right'); return x; });
+    check(`${tag}: Settings can stand the pad in the bottom left corner instead`, moved <= 30, `${Math.round(moved)}px from the left`);
+  }
   await unsay(page);
   /* the HUD lays the cards out several times a second; when nothing moved, nothing may be taken out of the page and put back */
   const churn = await page.evaluate(() => new Promise((done) => {
