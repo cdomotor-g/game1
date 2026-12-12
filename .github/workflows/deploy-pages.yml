@@ -198,6 +198,12 @@ jobs:
       - name: Check the bank
         run: node tools/check-bank.mjs
 
+      # P-105 and P-109 (proposed): dig and discover, and the resident's start -
+      # finds fixed by the seed, no dice moved, the council running the town,
+      # standing for mayor, and a replay that comes out the same.
+      - name: Check the digs and the resident's start
+        run: node tools/check-digs.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current

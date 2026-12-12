@@ -369,6 +369,19 @@ window.GAME_DATA = {
         "summary": "Foreign exchange (P-61, PROPOSED - no chapter prints it yet): a coin per currency area, each area a set of regions on one board in one period; a rate row stepped by the market's own sum; and the four pulls on a rate, each read off something already on the table. Nothing multiplies: coin is changed in lots of ten through silver."
       },
       {
+        "key": "digs",
+        "file": "digs.json",
+        "collection": "finds",
+        "idField": "id",
+        "summary": "Dig and discover (P-105, PROPOSED - no chapter prints it yet): dig spots at every place, five layers under each, newest on top, dug one layer at a time (the law of superposition), and the finds each layer holds, each paying the coin and the standing printed on it. What a spot holds is fixed by the seed. Nothing multiplies."
+      },
+      {
+        "key": "residency",
+        "file": "residency.json",
+        "idField": "id",
+        "summary": "A resident's start (P-109, PROPOSED - no chapter prints it yet): a player may start as a resident of an established town the game owns and its council runs, with a purse of their own and nothing to manage, and stand for mayor once their standing reaches the mark."
+      },
+      {
         "key": "graph",
         "file": "graph.json",
         "collection": "nodes",
@@ -45113,6 +45126,338 @@ window.GAME_DATA = {
         "note": "No coin at this board's scale. North-east America's colonists spent wampum, shell beads they had from the peoples there; Siberia paid its tribute in furs. A market here takes any currency at par, or goods."
       }
     ]
+  },
+  "digs": {
+    "$comment": "Dig and discover (P-105, design note 21). PROPOSED, not a rule of the base game: no chapter of Book I prints any of this until the designer adopts P-105. The online game plays it first (P-105.3), the way P-61's foreign exchange was offered. Every place has a few DIG SPOTS on its ground, and under each spot lie the same five LAYERS, newest on top. A dig takes the next layer of one spot, never a lower one first (the law of superposition: what lies deeper was laid down earlier), and turns up what that layer holds there - often nothing but soil. What a spot holds is fixed by the game's seed, so the same game replays to the same finds, and nobody can dig the same layer twice. A find is handed in to the antiquary at your own town hall for its coin and its standing. Nothing multiplies: a find pays the coin printed on it and the standing printed on it. Each rule is stated twice on purpose: prose for the book, and the fields beside it for docs/js/digs.js, which plays it off these same numbers.",
+    "version": "0.1.0",
+    "status": "proposed",
+    "proposal": "P-105",
+    "spotsPerPlace": 6,
+    "$spotsNote": "Six spots a place, the same six for every player there: a spot dug by one is dug for all. Six is the number of faces on a die, so the printed version rolls a d6 for where a find is rumoured (P-105).",
+    "digsPerDay": 3,
+    "$digsNote": "A figure's own spade-work, apart from the town's hours: three layers a day, whatever the town is doing. A resident (P-109) has nothing else to spend a day on, which is the point of digging being the first thing a resident does.",
+    "pointsPerStanding": 100,
+    "$pointsNote": "A player who owns their town scores renown for standing handed in, a deed's worth (score.json deed) for every point of standing. A resident (P-109) has no town to score into yet: their standing counts towards the mayoralty instead.",
+    "rule": "Dig, at one of your place's dig spots: take the next layer down, never a lower one first, and turn up what that layer holds there. Three digs a day. Hand what you find to the antiquary at your own town hall: you are paid the coin printed on it and gain the standing printed on it.",
+    "layers": [
+      {
+        "id": "topsoil",
+        "name": "Topsoil",
+        "era": "the last few hundred years",
+        "depthM": 0.3,
+        "finds": [
+          [
+            "soil",
+            6
+          ],
+          [
+            "iron-nail",
+            3
+          ],
+          [
+            "clay-pipe",
+            2
+          ],
+          [
+            "copper-coin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "medieval",
+        "name": "Medieval layer",
+        "era": "about 500 to 1500 AD",
+        "depthM": 1,
+        "finds": [
+          [
+            "soil",
+            5
+          ],
+          [
+            "glazed-shard",
+            3
+          ],
+          [
+            "pilgrim-badge",
+            1
+          ],
+          [
+            "map-piece",
+            1
+          ],
+          [
+            "iron-nail",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "classical",
+        "name": "Greek and Roman layer",
+        "era": "about 800 BC to 500 AD",
+        "depthM": 2,
+        "finds": [
+          [
+            "soil",
+            4
+          ],
+          [
+            "amphora-shard",
+            3
+          ],
+          [
+            "oil-lamp",
+            2
+          ],
+          [
+            "denarius",
+            2
+          ],
+          [
+            "ostrakon",
+            1
+          ],
+          [
+            "tunnel-mouth",
+            1
+          ],
+          [
+            "hoard",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "bronze",
+        "name": "Bronze Age layer",
+        "era": "about 3000 to 1200 BC",
+        "depthM": 3,
+        "finds": [
+          [
+            "soil",
+            5
+          ],
+          [
+            "bronze-axe",
+            2
+          ],
+          [
+            "obsidian",
+            2
+          ],
+          [
+            "map-piece",
+            1
+          ],
+          [
+            "seal-stone",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "stone",
+        "name": "Stone Age layer",
+        "era": "before about 3000 BC",
+        "depthM": 4,
+        "finds": [
+          [
+            "soil",
+            6
+          ],
+          [
+            "flint-blade",
+            3
+          ],
+          [
+            "shell-bead",
+            2
+          ],
+          [
+            "hand-axe",
+            1
+          ]
+        ]
+      }
+    ],
+    "bedrock": "Bedrock: nothing more to dig here.",
+    "$layersNote": "A layer's finds are [find, weight] pairs: out of the weights added, so many chances of each. The printed version is a bag of tokens per layer in those numbers, drawn blind; the online game picks the same way off a number fixed by the seed, the spot and the layer, so no other die in the game moves for it. Deeper layers hold fewer things and better ones.",
+    "finds": [
+      {
+        "id": "soil",
+        "name": "Nothing but soil",
+        "coin": 0,
+        "standing": 0,
+        "note": "Most of a dig is moving earth. An archaeologist writes down the empty layers too: knowing where nothing is tells you where people were not."
+      },
+      {
+        "id": "iron-nail",
+        "name": "Iron nail",
+        "coin": 1,
+        "standing": 0,
+        "note": "A hand-forged nail, square in section. Before machines made round wire nails, a smith hammered every one."
+      },
+      {
+        "id": "clay-pipe",
+        "name": "Clay pipe stem",
+        "coin": 1,
+        "standing": 1,
+        "note": "Smoking pipes were made of white clay and thrown away when they broke, so their stems date a layer to within a few decades."
+      },
+      {
+        "id": "copper-coin",
+        "name": "Copper coin",
+        "coin": 3,
+        "standing": 1,
+        "note": "A worn small coin. A coin tells you the earliest a layer can be: it cannot have been dropped before it was struck."
+      },
+      {
+        "id": "glazed-shard",
+        "name": "Glazed pottery shard",
+        "coin": 2,
+        "standing": 1,
+        "note": "Glaze is glass melted onto clay. Its colour and style change from century to century, which is how a broken pot dates a layer."
+      },
+      {
+        "id": "pilgrim-badge",
+        "name": "Pilgrim's badge",
+        "coin": 4,
+        "standing": 2,
+        "note": "Pilgrims bought cheap lead badges at the shrine they walked to and wore them home: a badge shows where its owner had been."
+      },
+      {
+        "id": "amphora-shard",
+        "name": "Amphora shard",
+        "coin": 2,
+        "standing": 1,
+        "note": "Amphorae were the shipping crates of the ancient world, for oil and wine. A stamp on the handle can name the farm that filled it."
+      },
+      {
+        "id": "oil-lamp",
+        "name": "Oil lamp",
+        "coin": 4,
+        "standing": 2,
+        "note": "A little clay lamp that burned olive oil through a wick. Ancient homes were lit by thousands of them."
+      },
+      {
+        "id": "denarius",
+        "name": "Silver denarius",
+        "coin": 8,
+        "standing": 2,
+        "note": "The silver coin of Rome. Over the centuries emperors put less and less silver in it, which is the oldest lesson in what debasing a coin does."
+      },
+      {
+        "id": "ostrakon",
+        "name": "Ostrakon",
+        "coin": 3,
+        "standing": 3,
+        "note": "A potsherd with a name scratched on it. Athenians voted to exile a man by writing his name on one: our word ostracise comes from it."
+      },
+      {
+        "id": "hoard",
+        "name": "Buried hoard",
+        "coin": 30,
+        "standing": 5,
+        "note": "A pot of coins hidden in troubled times by someone who never came back for it. Hoards cluster in years of war."
+      },
+      {
+        "id": "tunnel-mouth",
+        "name": "Mouth of an old tunnel",
+        "coin": 0,
+        "standing": 4,
+        "note": "An ancient water tunnel. The Tunnel of Eupalinos on Samos, about 530 BC, was dug from both ends at once and the two crews met in the middle, off by less than a metre (P-106)."
+      },
+      {
+        "id": "map-piece",
+        "name": "Piece of an old map",
+        "coin": 0,
+        "standing": 2,
+        "note": "A torn corner of a map with a mark on it. Three pieces make a treasure map (P-107)."
+      },
+      {
+        "id": "bronze-axe",
+        "name": "Bronze axe head",
+        "coin": 6,
+        "standing": 3,
+        "note": "Bronze is copper with a little tin. Tin was rare round the Mediterranean, so a bronze axe means someone traded a very long way for it."
+      },
+      {
+        "id": "obsidian",
+        "name": "Obsidian blade",
+        "coin": 4,
+        "standing": 2,
+        "note": "Volcanic glass, sharper than steel. Most obsidian round the Aegean came from the island of Melos, so every piece found elsewhere is a trade route."
+      },
+      {
+        "id": "seal-stone",
+        "name": "Seal stone",
+        "coin": 10,
+        "standing": 4,
+        "note": "A carved stone pressed into clay to mark a jar or a door as someone's own: a signature before writing was common."
+      },
+      {
+        "id": "flint-blade",
+        "name": "Flint blade",
+        "coin": 1,
+        "standing": 1,
+        "note": "Struck from a flint core with a hammerstone. The marks on its face show the order the flakes came off."
+      },
+      {
+        "id": "shell-bead",
+        "name": "Shell bead",
+        "coin": 2,
+        "standing": 2,
+        "note": "People wore shell beads far inland long before farming: some of the oldest jewellery in the world is beads like these."
+      },
+      {
+        "id": "hand-axe",
+        "name": "Hand axe",
+        "coin": 5,
+        "standing": 5,
+        "note": "A teardrop of stone shaped on both faces. People made the same shape for over a million years."
+      }
+    ],
+    "lesson": {
+      "seeIt": "Every dig goes one layer down, and the deeper layers hold older things.",
+      "nameIt": "The law of superposition: in undisturbed ground, a lower layer was laid down before the layer above it. Nicolas Steno wrote it down in 1669.",
+      "goDeeper": "A find is worth more with its layer written beside it. Archaeologists call that its context: a coin in the Roman layer dates the layer; the same coin in a pocket dates nothing."
+    }
+  },
+  "residency": {
+    "$comment": "A resident's start (P-109, design note 21). PROPOSED, not a rule of the base game: no chapter of Book I prints any of this until the designer adopts P-109, and the online game plays it only when a game is set up with it, so every game kept before it replays as it was. A player who starts as a RESIDENT does not start with a town of their own to run. They live in an established town that the game itself owns - a free town (Law 9.5A.1.1A) with its buildings already standing - and its COUNCIL runs it: in the online game, the same strategy a computer player plays (docs/js/bots.js); in the printed game, a council card that names the jobs it does in order. The resident has their hero, a purse of their own and nothing to manage. They dig, look round, learn the place and earn STANDING. Once their standing reaches the mark, they may STAND FOR MAYOR: the council hands the town over, the resident's purse goes into its chest, and from that day the game plays as it always has. Each rule is stated twice on purpose: prose for the book, and the fields beside it for docs/js/residency.js.",
+    "version": "0.1.0",
+    "status": "proposed",
+    "proposal": "P-109",
+    "purse": 20,
+    "$purseNote": "A resident's own coin, apart from the town's chest. A third of a town's starting coin (rules.json currency.startingAmount): enough to feel like savings, too little to buy the town.",
+    "established": "village",
+    "$establishedNote": "The town a resident lives in starts with a free town's buildings of this rank standing (data/ports.json start.buildingsByRank), and the people to fill their beds. Nobody built them, so nobody scored them.",
+    "mayor": {
+      "standing": 20,
+      "rule": "Stand for mayor, once your standing has reached 20: the council hands you the town, with its buildings, its people and its stock, and your purse goes into its chest. From then on the town is yours and you run it.",
+      "$note": "Twenty standing is about six days of digging (tools/check-digs.mjs measures it), which is long enough to learn the town by watching it run and short enough that the game is still young when it is yours."
+    },
+    "council": {
+      "rule": "While you are a resident, the council runs the town: it feeds it, builds, sets its people to work and answers the cards put to it. You cannot found a building, run a job or trade from its stores until you are mayor.",
+      "allowed": [
+        "dig",
+        "hand-in",
+        "mayor",
+        "pass",
+        "hero",
+        "hunt",
+        "potion",
+        "let-go",
+        "pen",
+        "story"
+      ],
+      "$allowedNote": "The moves a resident may make on the online page: their own spade-work, handing finds in, standing for mayor, ending the day, their hero, hunting by hand, a potion, letting a led animal go or penning it, and the story. Writing standing orders and going away are the council's while it runs the town. Every other move is the council's until the town is theirs."
+    },
+    "crown": {
+      "rule": "Proposed and not yet played: a mayor whose town is joined by road to two more towns they own may claim the seat of the region and is crowned (P-109.2).",
+      "status": "proposed"
+    }
   },
   "graph": {
     "$comment": "The dependency graph: which collections are THINGS in the web of the game, as opposed to vocabularies that classify their own file. This file declares the NODES only. The arrows are never declared anywhere - docs/js/graph.js computes them from manifest.json references.checks, the same declarations tools/validate-data.mjs enforces, so the graph cannot drift from what the validator guarantees and redraws itself the moment the data moves. A node's id is the collection spec exactly as the checks name it: a dataset key, or dataset.subcollection for a collection that lives inside another file. 'name' is the legend label, singular, because it captions one dot. 'wash' is one of the five chromatic inks in docs/art/palette.json - the graph has no colours of its own - and kinds sharing an ink are a family on purpose: the land is verdigris, goods and folk are ochre, work and danger are oxide, structure and movement are slate, the arcane and the adventure are bruise. Within a family, docs/js/graph.js steps the ink toward soot or paper by declaration order, so the order of this list is meaningful. Drawn by the explorer's Graph tab live from the bundle, and by tools/build-graph.mjs into docs/art/graph/dependencies.svg for the printed rulebook.",

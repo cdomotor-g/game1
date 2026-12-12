@@ -51,6 +51,7 @@
   <label>How long a day lasts <select id="s-day"></select></label>
   <label title="Computer players play the simulator's strategy, each in its own character's way, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
   <label title="Without one, the place at the other end of the road is a free town that belongs to nobody - it keeps a market all the same"><input type="checkbox" id="s-far" checked> A computer player at the other end of the road</label>
+  <label title="Proposed (P-109): you live in a town the game owns and its council runs, so there is nothing to manage at first. Dig for finds (X), earn standing, and stand for mayor when you have earned it: then the town is yours"><input type="checkbox" id="s-resident"> Start as a resident of a town the game runs (easier)</label>
   <label title="Your town is played by a computer player too, and the days run on by themselves; walk about and watch"><input type="checkbox" id="s-watch"> Only computer players: watch them play</label>
   <label title="How the controls on the screen are drawn. Change it any time from the settings button on the bar">How the screen looks <select id="s-look"></select></label>
   <label title="A guided first day, tips on the bar, call-outs when something needs you, and a handbook. The Help button on the bar switches it off and on at any time"><input type="checkbox" id="s-tut"> Show me how to play (the tutorial)</label>
@@ -79,6 +80,8 @@
 <script src="../js/tableevents.js"></script>
 <script src="../js/clock.js"></script>
 <script src="../js/table.js"></script>
+<script src="../js/digs.js"></script>
+<script src="../js/residency.js"></script>
 <script src="../js/hero.js"></script>
 <script src="../js/battle.js"></script>
 <script src="../js/arcana.js"></script>
@@ -230,10 +233,10 @@
   const whatPlay = () => {
     const opt = $('s-place').selectedOptions[0], n = Number($('s-beside').value), far = $('s-far').checked, dm = Number($('s-day').value);
     const diff = (D.raw.temperaments.difficulties.find((x) => x.id === $('s-diff').value) || {}).name;
-    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${$('s-story').value ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ''}`;
+    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-resident').checked ? ', you as a resident of a town the council runs until you stand for mayor' : ''}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${$('s-story').value ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ''}`;
     BotCharacter.roster(D, rosterEl, theBots().map((b) => ({ ...b, far: b.place !== $('s-place').value })));
   };
-  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff', 's-story']) $(id).addEventListener('change', whatPlay);
+  for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff', 's-story', 's-resident']) $(id).addEventListener('change', whatPlay);
   /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
   const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0, difficulty: 'difficulty' in g ? g.difficulty : $('s-diff').value }); };
   for (const p of D.peoples) $('s-people2').append(new Option(p.name, p.id));
@@ -256,7 +259,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: $('s-story').value ? [] : theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...campaignOf($('s-story').value, 0), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: $('s-story').value ? [] : theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...campaignOf($('s-story').value, 0), ...($('s-resident').checked && !$('s-story').value && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -264,7 +267,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
@@ -348,9 +351,11 @@
   }
 
   /* ---- the computer players: every move a Table move, kept with yours */
-  const bots = () => (net ? [] : t.seats.map((s, i) => i).filter((i) => i !== me || game.watch));
-  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); if (r.ok && view.did) view.did(i, a); if (r.ok) talk.said(i, a.kind); return r.ok; }
-  const record = (i) => (a) => { game.moves.push({ s: i, a }); if (a.kind === 'trip' && t.seats[i].town.trader) talk.said(i, 'trip'); if (a.kind === 'offer') talk.said(i, 'offer'); };
+  /* A resident's start (P-109, docs/js/residency.js): the council plays your town with the computer players' strategy, holding its pass until you end your day, until you stand for mayor. */
+  const council = () => !net && !game.watch && !!t && Residency.councilRuns(t, me);
+  const bots = () => (net ? [] : t.seats.map((s, i) => i).filter((i) => i !== me || game.watch || council()));
+  function botMove(i, a) { const r = T.act(t, i, a); game.moves.push({ s: i, a }); if (r.ok && view.did) view.did(i, a); if (r.ok && i !== me) talk.said(i, a.kind); return r.ok; }
+  const record = (i) => (a) => { game.moves.push({ s: i, a }); if (i === me) return; if (a.kind === 'trip' && t.seats[i].town.trader) talk.said(i, 'trip'); if (a.kind === 'offer') talk.said(i, 'offer'); };
   /* Each morning, before its work: the cards put to it answered and its trader seen to (docs/js/bots.js). */
   const choresDone = new Map();
   /** A computer player's morning: the cards put to it answered and its trader seen to. True if it did anything. */
@@ -382,6 +387,8 @@
       if (s.done) continue;
       /* cards first, wherever it stands: one it passes on comes round to you while you can still answer it */
       if (chores(i)) { moved = true; continue; }
+      /* the council does its work where it is done, out of your way: your figure is yours */
+      if (i === me && !game.watch) { if (botStep(i, true)) moved = true; continue; }
       if (!view.arrived(i)) continue;
       const want = Bots.intent(s.town, Bots.mindOf(t, i));
       /* a town drawn beside yours walks to where its next move is made; one out of sight just makes it */
@@ -399,6 +406,7 @@
   /* ---- moves: every one is a Table move, and the engine says yes or no */
   function act(a) {
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
+    if (council() && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
     if (net) { netMove(a); return true; }
     const c0 = t.seats[me].town.coin;
     const r = T.act(t, me, a);
@@ -459,7 +467,9 @@
     /* each stat names its tip literally, data-tip="…", so tools/check-tutorial.mjs can read the tips off the page */
     const stat = (tip, label, value, title, f, hot) => { const k = /"([\w-]+)"/.exec(tip)[1]; return `<span class="stat s-${k}${hot ? ' hot' : ''}" ${tip}${title ? ` title="${title}"` : ''}${f !== undefined ? ` style="--f:${Math.max(0, Math.min(1, f)).toFixed(3)}"` : ''}>${I(k)}<b>${value}</b><em>${label}</em></span>`; };
     const left = E.remainingEffort(tw);
-    const bar = `<div class="hud-stats">` + (game.watch ? `<span class="stat s-watch" title="Every town is a computer player's; walk about and watch"><b>Watching</b><em>${esc(s.name)}'s town</em></span>` : '') +
+    /* a resident's start (P-109): the council runs the town, so the bar says so, with your standing towards mayor and your own purse */
+    const res = council() ? `<span class="stat s-resident" title="You live here as a resident: the council runs this town. Dig for finds and hand them in to earn standing; at ${D.raw.residency.mayor.standing} you can stand for mayor (X)"><b>${Residency.standing(s)}<small>/${D.raw.residency.mayor.standing}</small></b><em>resident · ${money(s.resident.purse)} purse</em></span>` : '';
+    const bar = `<div class="hud-stats">` + (game.watch ? `<span class="stat s-watch" title="Every town is a computer player's; walk about and watch"><b>Watching</b><em>${esc(s.name)}'s town</em></span>` : '') + res +
       stat('data-tip="round"', t.phase === 'actions' ? 'day' : 'night', `${t.round}<small>/${R.victory.gameLengthRounds}</small>`, `Round ${t.round} of ${R.victory.gameLengthRounds}`) +
       stat('data-tip="hours"', 'hours', `${left}<small>/${tw.effort}</small>`, 'Hours of effort left today, of what the labour roll gave', tw.effort ? left / tw.effort : 0) +
       stat('data-tip="coin"', 'coin', money(tw.coin)) +
@@ -470,6 +480,7 @@
       `</div>` +
       `<div class="hud-acts">` + (game.watch ? '' :
         (t.campaign ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
+        `<button class="act${council() && !Residency.whyNot(t, me) ? ' ask' : ''}" id="b-dig" title="Dig and discover: the dig spots at your place, what you have found, and handing finds in to the antiquary (X)">${I('town')}<span>${council() && !Residency.whyNot(t, me) ? 'Stand for mayor' : 'Dig'}</span>${kb('X')}</button>` +
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
@@ -490,6 +501,7 @@
     if ($('b-end')) $('b-end').onclick = () => endDay(false);
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
+    if ($('b-dig')) $('b-dig').onclick = () => show({ kind: 'dig' });
     if ($('b-story')) $('b-story').onclick = () => storyScreen.toggle();
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     if ($('b-magic')) $('b-magic').onclick = () => show({ kind: 'magic' });
@@ -730,6 +742,17 @@
       html += `<h2>${esc(what.species || 'Weeds')}</h2>` + (what.learn ? `<p class="key">${esc(what.learn)}</p>` : '') +
         `<p data-tip="weeds"><b>${UI.plural(tw.weeds || 0, 'weed')}</b> on your ground, at most ${W.max}. Every harvest gives ${W.harvestLossPerWeed} less for each weed. One comes up on any day the town is left alone; once there are ${W.spreadFrom} they seed themselves, one more a night whoever is here. A pasture grazes ${W.grazedPerPasture} a night, and Pull Weeds can go in your standing orders.</p>` +
         jobRow(pull);
+    } else if (what.kind === 'dig') {
+      /* Dig and discover (P-105, docs/js/digs.js, data/digs.json): each spot is dug a layer at a time, the top layer the newest */
+      const G = D.raw.digs, s0 = t.seats[me], b = Digs.bag(s0, t.round), why = Residency.whyNot(t, me), lsn = G.lesson;
+      html += `<h2>Dig and discover</h2><p class="key">${esc(G.rule)}</p>` +
+        (council() ? `<p><b>You are a resident.</b> ${esc(D.raw.residency.council.rule)} Standing <b>${Residency.standing(s0)}/${D.raw.residency.mayor.standing}</b> · your purse ${money(s0.resident.purse)}.</p>` : '') +
+        `<p><b>${Digs.left(t, me)}</b> of ${G.digsPerDay} layers left to dig today.</p>` +
+        `<h3>Dig spots at ${esc(placeName(s0.place))}</h3>` +
+        Digs.spots(t, me).map((x) => `<div class="row"><span>Spot ${x.spot + 1} <span class="key">${x.bedrock ? 'down to bedrock' : `${x.depth ? `${x.depth} layer${x.depth === 1 ? '' : 's'} down; ` : ''}next: ${esc(x.next.name)} (${esc(x.next.era)}, about ${x.next.depthM} m)`}</span></span><button data-dig="${x.spot}" ${x.bedrock || !Digs.left(t, me) ? 'disabled' : ''}>Dig</button></div>`).join('') +
+        `<h3>Finds you carry</h3>` + (b.finds.length ? b.finds.map((x) => { const f = Digs.findDef(x.id); return `<div class="row"><span><b>${esc(f.name)}</b> <span class="key">${esc(f.note)} Worth ${money(f.coin)} and ${f.standing} standing.</span></span></div>`; }).join('') + `<p><button class="go" data-handin="1">Hand them in to the antiquary</button></p>` : `<p class="key">Nothing yet. ${b.handed.length ? `You have handed in ${UI.plural(b.handed.length, 'find')}.` : ''}</p>`) +
+        (s0.resident && !s0.mayor ? `<h3>Stand for mayor</h3><p>${why ? esc(why) : esc(D.raw.residency.mayor.rule)}</p><p><button class="go" data-mayor="1" ${why ? 'disabled' : ''}>Stand for mayor</button></p>` : '') +
+        `<h3>See it, name it, go deeper</h3><p>${esc(lsn.seeIt)}</p><p><b>${esc(lsn.nameIt)}</b></p><p class="key">${esc(lsn.goDeeper)}</p>`;
     } else if (what.kind === 'theirs') {
       const o = t.seats[what.seat], ot = o.town;
       html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's strategy (feed everyone, then build, then produce), through the same table you do. ${esc(BotCharacter.about(D, t, what.seat))}</p>` +
@@ -836,6 +859,9 @@
       else if (h) act({ kind: 'hero', do: 'quaff', id });
       else act({ kind: 'potion', id });
     }; });
+    p.querySelectorAll('[data-dig]').forEach((b) => { b.onclick = () => act({ kind: 'dig', spot: Number(b.dataset.dig) }); });
+    p.querySelectorAll('[data-handin]').forEach((b) => { b.onclick = () => act({ kind: 'hand-in' }); });
+    p.querySelectorAll('[data-mayor]').forEach((b) => { b.onclick = () => { if (act({ kind: 'mayor' })) { lastBar = ''; hud(); } }; });
     p.querySelectorAll('[data-brew]').forEach((b) => { b.onclick = () => act({ kind: 'brew', id: b.dataset.brew }); });
     p.querySelectorAll('[data-pen]').forEach((b) => { b.onclick = () => act({ kind: 'pen' }); });
     p.querySelectorAll('[data-letgo]').forEach((b) => { b.onclick = () => act({ kind: 'let-go' }); });
@@ -962,6 +988,8 @@
       if (n) { game.round = t.round; save(); }
       if (n && (t.choices || []).some((c) => c.seat === me)) { hud(); show({ kind: 'choices' }); toast('A card came round to you before nightfall: answer it, then end the day.', true); return; }
     }
+    /* the council finishes the town's day before you pass, so nothing it meant to do is left undone */
+    if (!timeUp && council()) { let g = 0; while (t.phase === 'actions' && !t.seats[me].done && g++ < 80 && botStep(me, true)); game.round = t.round; save(); }
     loseWounded('Night falls on the trail. The wounded animal is lost, and the count takes it all the same.');
     dayOver = true; hide();
     sky('dusk');
@@ -987,6 +1015,7 @@
    */
   function goAway(days) {
     if (!t || t.phase !== 'actions' || dayOver) return;
+    if (council()) { toast(D.raw.residency.council.rule, true); return; }
     dayOver = true; hide();
     sky('dusk');
     duskSnap = Paper.snap(E, t, me);
@@ -1184,7 +1213,7 @@
     if (k === 'u' && !dayOver) { lasso('herd'); e.preventDefault(); return; }
     if (k === 'l' && !dayOver && (t.seats[me].town.led || []).length) { act({ kind: 'let-go' }); return; }
     if (rideKey() && k === rideKey()) { rideToggle(); return; }
-    if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away' }[k]); if (b && !b.hidden) b.click(); return; }
+    if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g' || k === 'x')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away', x: 'b-dig' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
   });
   addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); });
@@ -1197,7 +1226,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town` };
+  const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();

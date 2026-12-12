@@ -1,0 +1,25 @@
+{
+  "$comment": "A resident's start (P-109, design note 21). PROPOSED, not a rule of the base game: no chapter of Book I prints any of this until the designer adopts P-109, and the online game plays it only when a game is set up with it, so every game kept before it replays as it was. A player who starts as a RESIDENT does not start with a town of their own to run. They live in an established town that the game itself owns - a free town (Law 9.5A.1.1A) with its buildings already standing - and its COUNCIL runs it: in the online game, the same strategy a computer player plays (docs/js/bots.js); in the printed game, a council card that names the jobs it does in order. The resident has their hero, a purse of their own and nothing to manage. They dig, look round, learn the place and earn STANDING. Once their standing reaches the mark, they may STAND FOR MAYOR: the council hands the town over, the resident's purse goes into its chest, and from that day the game plays as it always has. Each rule is stated twice on purpose: prose for the book, and the fields beside it for docs/js/residency.js.",
+  "version": "0.1.0",
+  "status": "proposed",
+  "proposal": "P-109",
+
+  "purse": 20,
+  "$purseNote": "A resident's own coin, apart from the town's chest. A third of a town's starting coin (rules.json currency.startingAmount): enough to feel like savings, too little to buy the town.",
+  "established": "village",
+  "$establishedNote": "The town a resident lives in starts with a free town's buildings of this rank standing (data/ports.json start.buildingsByRank), and the people to fill their beds. Nobody built them, so nobody scored them.",
+  "mayor": {
+    "standing": 20,
+    "rule": "Stand for mayor, once your standing has reached 20: the council hands you the town, with its buildings, its people and its stock, and your purse goes into its chest. From then on the town is yours and you run it.",
+    "$note": "Twenty standing is about six days of digging (tools/check-digs.mjs measures it), which is long enough to learn the town by watching it run and short enough that the game is still young when it is yours."
+  },
+  "council": {
+    "rule": "While you are a resident, the council runs the town: it feeds it, builds, sets its people to work and answers the cards put to it. You cannot found a building, run a job or trade from its stores until you are mayor.",
+    "allowed": ["dig", "hand-in", "mayor", "pass", "hero", "hunt", "potion", "let-go", "pen", "story"],
+    "$allowedNote": "The moves a resident may make on the online page: their own spade-work, handing finds in, standing for mayor, ending the day, their hero, hunting by hand, a potion, letting a led animal go or penning it, and the story. Writing standing orders and going away are the council's while it runs the town. Every other move is the council's until the town is theirs."
+  },
+  "crown": {
+    "rule": "Proposed and not yet played: a mayor whose town is joined by road to two more towns they own may claim the seat of the region and is crowned (P-109.2).",
+    "status": "proposed"
+  }
+}

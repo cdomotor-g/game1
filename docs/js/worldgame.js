@@ -25,8 +25,8 @@
      `seats`, people and computer players alike; one kept by the page names its
      player and its `bots`. Either way the moves are the same moves. */
   function seatsOf(g) {
-    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...heroOf(g, x), ...(x.difficulty ? { difficulty: x.difficulty } : {}) }));
-    return [{ peopleId: g.people, name: g.name, place: g.place, ...heroOf(g, { character: g.character }), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...(b.difficulty ? { difficulty: b.difficulty } : {}) })));
+    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...(x.resident ? { resident: true } : {}), ...heroOf(g, x), ...(x.difficulty ? { difficulty: x.difficulty } : {}) }));
+    return [{ peopleId: g.people, name: g.name, place: g.place, ...(g.resident ? { resident: true } : {}), ...heroOf(g, { character: g.character }), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...(b.difficulty ? { difficulty: b.difficulty } : {}) })));
   }
 
   /* A game kept with `heroes` deals one to every seat (docs/js/hero.js): the

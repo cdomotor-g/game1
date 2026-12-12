@@ -143,6 +143,8 @@
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
     if (o.campaign) global.Campaigns.setUp(t, o.campaign, (seat, kind, text) => gap(t, seat, kind, text), o.from);
     newWild(t);
+    /* A resident's start (P-109, docs/js/residency.js): the seat's town is established and run by its council. A game kept before it sets no resident. */
+    list.forEach((s, i) => { if (s.resident && global.Residency) global.Residency.setUp(t, i); });
     /* A place nobody claims is a free town (data/ports.json start.buildingsByRank). */
     t.free = {};
     for (const pl of places) if (!t.seats.some((x) => x.place === pl.id)) t.free[pl.id] = freeTown(pl.rank || 'village', !!(pl.ground && pl.ground.waters && pl.ground.waters.length));
@@ -623,6 +625,9 @@
    *   let-go              let what is on the rope go back to the wild
    *   deposit / draw-out  {coin}: coin onto or off deposit at your own bank (Law 9.6A)
    *   borrow / repay      a loan of rules.bank.loan; repay {debt} pays the figure its chit stands on
+   *   dig {spot}          dig the next layer of a dig spot at your place (P-105, docs/js/digs.js)
+   *   hand-in             hand your finds to the antiquary at home (P-105)
+   *   mayor               a resident stands for mayor (P-109, docs/js/residency.js)
    *   pass                done for this round
    */
   function act(t, i, action) {
@@ -681,6 +686,10 @@
       case 'orders': ok = C.setOrders(t, i, action); break;
       case 'away': ok = goAway(t, i); break;
       case 'pass': ok = pass(t, i); break;
+      /* dig and discover (P-105, docs/js/digs.js) and a resident's mayoralty (P-109, docs/js/residency.js): proposed, played by the online game first */
+      case 'dig': ok = global.Digs ? global.Digs.dig(t, i, action) : bad(town, t.round, 'No digging at this table.'); break;
+      case 'hand-in': ok = global.Digs ? global.Digs.handIn(t, i) : bad(town, t.round, 'No digging at this table.'); break;
+      case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;
       default: town.log.push({ round: t.round, kind: 'bad', text: `Unknown action "${action.kind}".` });
     }
     return { ok, lines: town.log.slice(before).map((l) => l.text) };

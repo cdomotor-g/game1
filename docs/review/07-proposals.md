@@ -1063,3 +1063,47 @@ Three ways to go on, for the designer to choose:
 **Other ways the designer may prefer.** Both: B for a brisker story and A at about 40 rounds. Or keep 24 and rewrite the Odyssey's chapters so each costs one round, which is a new campaign rather than an edit.
 
 **The data.** A: `campaigns.json` `length.rounds` and a reading of it in `docs/js/campaign.js` where the game's own `gameLengthRounds` is read now, and the length note rewritten. B: the `rounds` and `legs` on the named steps and the words of those cards. `tools/check-odyssey.mjs` then checks a win inside the campaign's rounds.
+### P-105 · Dig and discover (design note 21) — new section after Law 9.5A on adoption · proposed
+
+**The rule.** Every place has {{digs.spotsPerPlace}} **dig spots**. In the Actions phase a player may **Dig** one of the spots at their own place: they take its next layer down, never a lower one first, and turn up what that layer holds there. The layers, from the top, are topsoil, a medieval layer, a Greek and Roman layer, a Bronze Age layer and a Stone Age layer; under them is bedrock, which cannot be dug. A player digs at most {{digs.digsPerDay}} layers a day, and a dig costs no hours. What each layer holds at each spot is fixed by the game's seed, so a dig rolls no die. A **find** is handed in to the antiquary at the player's own town hall, as one move for everything carried: it pays the coin printed on it and gains the standing printed on it, and a town that is its own scores each standing as {{digs.pointsPerStanding}} points of renown.
+
+**Why.** The designer's idea, *archeology, dig and discover*. It teaches the law of superposition (the deeper, the older) and why where a thing was found matters; it gives the 3D world something to find on foot; and a dig that moves no dice cannot change anyone else's night.
+
+**The data.** `data/digs.json` (proposed): spots, digs a day, points a standing, the layers with their finds and weights, the finds with coin, standing and a note, and the lesson. Played by `docs/js/digs.js` as the Table moves `dig` and `hand-in`; checked by `tools/check-digs.mjs`; on the 3D page as the Dig sheet (key X).
+
+### P-106 · Tunnels, boring machines and trains (design note 21) — amends Law 11 (roads and rail) on adoption · proposed
+
+**The rule.** A **tunnel** is a site laid on a hill or mountain hex that a road or rail crosses. Hours are put into it from either end, and it opens when the hours from both ends together reach its cost; a tunnel worked from both ends in the same round counts each end's hours. A **boring machine** is a late building (needs iron and a workshop) that puts a fixed number of hours into one tunnel each night. A **train** is a way of carrying on rail only, the largest load and the fewest days, burning coal for each leg. A *Mouth of an old tunnel* find (P-105) puts a printed number of hours into a tunnel at that place for nothing.
+
+**Why.** The designer's idea, *tunnels and boring machines, trains*. Rail is already built (the Railroad, the rail depot, rail in the Network score); what it lacks is ground in the way and a reason to beat a road. Eupalinos's tunnel on Samos (about 530 BC) and Brunel's tunnelling shield (1818) are the lesson.
+
+**The data.** A `tunnel` recipe with `bothEnds: true` in `data/recipes.json`, a `boring-machine` building, and a `train` mode in `data/transport.json` with `requires: "rail"` and a fuel cost.
+
+### P-107 · Treasure maps and discovery missions (design note 21) — new section after P-105 on adoption · proposed
+
+**The rule.** A *Piece of a map* is a find (P-105). Three pieces make a whole map, which names one hex fixed by the seed; a trader of yours who stands there may dig it once for a hoard of printed coin and standing. A **discovery mission** is a card dealt at dawn to a player who asks for one: it names something to find (a Bronze Age layer, three coins from three eras, a place never reached, bedrock) and a reward, paid when it is done; the next is dealt then.
+
+**Why.** The designer's idea, *treasure hunts and other discovery missions*. It gives walking about the board a goal, and each mission is a lesson in disguise.
+
+**The data.** A `maps` block in `data/digs.json` (pieces, hoard) and a new `data/missions.json` deck, each card with `does` and `reward`, checked as the goals deck is.
+
+### P-108 · Savings that grow (design note 21) — amends Law 9.6A (the bank) · proposed
+
+**The rule.** At a bank a player may buy a **savings bond** for 20 coin. It steps up its own printed ladder every Market phase, as a debt chit does, at 3% a round: 20, 21, 21, 22, 23, 23, 24, 25, 25, 26, 27, 28, 29, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41. It is cashed at the bank for the figure it stands on, and it is safe from every card that takes coin.
+
+**Why.** The designer's idea, *compound interest is good, debt is bad, banks*. The bank already prints the debt ladder at 5% a round (20 to 65 over the game); a deposit earns nothing. Savings growing slower than debt is how it is in life, and the two printed ladders side by side are the lesson, with the rule of 72 to read either.
+
+**The data.** A `savings` block beside `loan` in `rules.json`'s `bank`: `bond`, `ratePerRound` and `ladder`, which `tools/validate-data.mjs` recomputes from the rate as it does the debt ladder.
+
+### P-109 · Start as a resident of a town the game runs (design note 21) — amends Law 9.5A.1.1A (the free town) on adoption · proposed
+
+**The rule.** A player may begin as a **resident**. Their town is founded already at the size of a {{residency.established}} (the free town's buildings for that rank) and belongs to the game: its **council** plays it with the computer players' strategy. The resident keeps a purse of their own ({{residency.purse}} coin to begin with) and may dig and hand in finds (P-105), hunt, play their hero and pass; finds they hand in pay into their purse. When their standing reaches {{residency.mayor.standing}} they may **stand for mayor**: the town is theirs from then on, their purse goes into its chest, and every rule applies.
+
+- **P-109.1** The council's moves are made at the player's seat and kept with theirs, so a game replays exactly.
+- **P-109.2** A mayor may later be crowned: a royal level with powers of its own, to be written when the designer wants it.
+
+**Why.** The designer's idea: *start in an established town that does not belong to you, a bot town owned by the game itself; remove the burden of town management; easier to start; later a mayor or royal level up.*
+
+**Open question.** The free town's buildings are given, not built, so as the rules stand they score nothing, and the council does not rebuild them. In one measured game the council's town ended with 9 buildings and 1,000 points; the same seed from the ordinary start ended with 7 buildings and 5,000 points. Either a resident's game is scored apart, or a mayor's inherited buildings score from the day the mayor takes office.
+
+**The data.** `data/residency.json` (proposed). Played by `docs/js/residency.js` and the page's council; checked by `tools/check-digs.mjs`; on the 3D page as *Start as a resident* on the start sheet, or `&resident=1`.
