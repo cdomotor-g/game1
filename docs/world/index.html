@@ -188,7 +188,8 @@
     done: (g) => toast(`Goal done: ${g.name}.`) });
   /* ---- the HUD (docs/js/hud.js): the page's own floating cards, each in a corner or a middle, none on another, none on the bar or the pad.
      The goal, your hero, the tutorial and the computer players' words place themselves the same way. */
-  Hud.place($('stock'), { id: 'stock', docks: ['bottom-left', 'bottom-right'], order: 0, priority: 1, fold: true });
+  /* on a phone the stockpile starts put away to a small tab (its fold button, or a press on the tab, opens it): open, it covered the dice */
+  Hud.place($('stock'), { id: 'stock', docks: ['bottom-left', 'bottom-right'], order: 0, priority: 1, fold: true, startFolded: () => innerWidth <= 700 });
   Hud.place($('scorenotes'), { id: 'scorenotes', docks: ['top-right', 'top-left'], order: 1, priority: 0, touch: false });
   Hud.place($('toast'), { id: 'toast', docks: ['bottom-centre'], order: 0, priority: 6, insist: true, touch: false });
   Hud.place($('awaybar'), { id: 'away', docks: ['top-centre'], order: 1, priority: 5, insist: true });
@@ -450,7 +451,7 @@
 
   /** The Markets sheet opens on Deals while an offer waits for your answer, on the price board otherwise. */
   const marketsTab = () => ((t.offers || []).some((o) => o.to === me) ? 'deals' : 'board');
-  let toastTimer = 0, lastBar = '';
+  let toastTimer = 0, lastBar = '', lastStock = '';
   function toast(text, bad) {
     const el = $('toast'); el.innerHTML = `<span class="t-ic">${Looks.icon(bad ? 'bad' : 'ok')}</span><span>${esc(Words.tidy(text) || text)}</span>`; el.className = `toast${bad ? ' bad' : ''}`;
     el.style.display = 'none'; void el.offsetWidth; el.style.display = 'flex'; Looks.sound(bad ? 'bad' : 'good');
@@ -537,7 +538,9 @@
     if (E.ownedBuilding(tw, 'farm') && !E.jobs(tw).some((j) => /^sow-/.test(j.recipe.id) && j.blockers.includes('no free field slot'))) crops.push('a field lies empty');
     const tr = tw.trader;
     const trText = !tr ? '' : tr.at !== null ? `at ${esc(placeName(tr.at))}, waiting for you at the signpost` : `on the road to ${esc(placeName(tr.to))}, ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go`;
-    $('stock').innerHTML = `<b data-tip="stock">Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
+    /* written only when it changed, like the bar: rewriting it four times a second swapped its button out from under a finger
+       and set the HUD laying every card out again (docs/js/hud.js) */
+    const stockHtml = `<b data-tip="stock">Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
       ` <button class="pv-dearer" data-pvstock="1" title="Where is what you hold dearer? One good's price at every market you know">Where is it dearer?</button>` +
       `<br><b${held < need ? ' class="bad"' : ''}>Food</b> ${held}, the town eats ${need} tonight${need ? ` (${nights === 0 ? 'not enough' : `enough for ${nights} night${nights === 1 ? '' : 's'}`})` : ''}` +
       (crops.length ? `<br><b>Fields:</b> ${crops.join('; ')}` : '') +
@@ -552,6 +555,7 @@
       (tr ? `<br><b>Your trader:</b> ${trText}` : '') +
       (s.orders ? `<br><b>Standing orders:</b> ${esc(Clock.describe(s.orders))}` : '') +
       (others.length ? `<br><b>The others:</b> ${others.join('; ')}` : '');
+    if (stockHtml !== lastStock) { lastStock = stockHtml; $('stock').innerHTML = stockHtml; }
   }
 
   /* ---- the score notes (1.3): every seat's score that moves says why at once, read off its town's log (docs/js/scorenotes.js) */

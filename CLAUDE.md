@@ -955,9 +955,18 @@ card. A new floating card is one `Hud.place` call, never a `position: fixed`
 with a `top` typed in; that is how the goal came to sit on the hero card, the
 coach and the stockpile. The hero card on the page is a **badge** (the portrait
 only, a mark when the sheet wants you); the words are on its sheet.
+The dice tray is furniture while it is up (an empty box, `.dice-tray-room`,
+laid where `townlife.js` draws it), so no card covers the dice. The HUD lays
+its cards out several times a second, so **a layout that changes nothing must
+touch nothing**: a card is moved in the page only when its place really
+changed, because moving a node starts its animations again - that was the
+top-right corner flickering on an iPhone. A card that should start folded on a
+small screen says `startFolded` (the stockpile does on a phone); folded, the
+stockpile is a tab with its name and nothing else.
 `node tools/hud-proof.mjs` photographs every look at a desk's, a phone's and a
 sideways phone's size and fails on any card sitting on another or on the
-furniture: run it after any change to `looks.css` or to a floating card.
+furniture, on a card taken out and put back with nothing moved, and on a card
+over the dice: run it after any change to `looks.css` or to a floating card.
 
 ## A vehicle is built from parts, and pulled by the town's own animals
 

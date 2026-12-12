@@ -60,9 +60,12 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .toast { position: fixed; left: 50%; transform: translateX(-50%); max-width: min(60ch, 90vw); display: none; align-items: center; gap: 10px; z-index: 25; animation: pop-in .3s cubic-bezier(.2,.9,.3,1.4); }
 .toast .t-ic { flex: none; display: flex; align-items: center; justify-content: center; }
 .stock { position: fixed; z-index: 8; cursor: pointer; }
-/* a folded stockpile (docs/js/hud.js) keeps its first two lines; the fold button or a press opens it */
-#stock.hud-folded { max-height: calc(3.1em + 20px); overflow: hidden; }
 #stock { max-height: 60vh; overflow: auto; }
+/* a folded stockpile (docs/js/hud.js) is put away to a small tab: its name and the fold button, nothing else, so it covers
+   neither the dice tray nor the pad. Folded, it used to keep its first two lines across the whole width of a phone */
+#stock.hud-folded { width: auto; max-height: none; overflow: hidden; font-size: 0; line-height: 0; padding: 9px 22px 9px 14px; }
+#stock.hud-folded > :not(:first-child) { display: none; }
+#stock.hud-folded > :first-child { display: inline-block; font-size: 11px; line-height: 1.2; margin: 0; }
 .away { position: fixed; left: 50%; transform: translateX(-50%); display: none; z-index: 12; }
 .menu { position: fixed; z-index: 35; display: none; width: min(320px, calc(100vw - 24px)); animation: rise .2s ease-out; }
 .menu h3 { margin: 0 0 8px; }

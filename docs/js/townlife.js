@@ -1199,6 +1199,29 @@
   const lessMotion = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /**
+   * The tray's bed: velvet, from components.json townLife.dice.felt. A deep
+   * colour, its sheen (the bright edge velvet takes where the light grazes it)
+   * and a fine nap - a grain drawn once from a fixed seed, so it is the same
+   * cloth every time.
+   */
+  function velvet(THREE, f) {
+    const colour = paint(f.colour || 'inks.oxide'), nap = f.nap === undefined ? 0.08 : f.nap;
+    const opts = { color: colour, roughness: 1, metalness: 0 };
+    if (typeof document !== 'undefined' && nap > 0) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'), img = g.createImageData(128, 128);
+      let seed = 0x9e3779b9;
+      const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) % 10000) / 10000; };
+      for (let i = 0; i < 128 * 128; i++) { const v = Math.round(255 * (1 - nap + nap * 2 * rnd()) / (1 + nap)); img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+      g.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 3);
+      opts.map = tex;
+    }
+    if (THREE.MeshPhysicalMaterial) return new THREE.MeshPhysicalMaterial(Object.assign(opts, { sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(paint(f.sheen || f.colour || 'inks.oxide')) }));
+    return new THREE.MeshStandardMaterial(opts);
+  }
+
+  /**
    * The dice tray: its own little scene, drawn over the world at the foot of
    * the view. .morning(town) rolls the labour dice the table rolled;
    * .night(roll, name, place) the blue, red and green of one market line, with
@@ -1213,11 +1236,25 @@
     const camera = new THREE.PerspectiveCamera(30, 2.4, 0.1, 50);
     camera.position.set(0, 5.6, 4.9); camera.lookAt(0, 0, 0.1);
     const [tw, td] = K.trayM;
-    const wood = paint('ink.tints.70'), felt = paint('inks.verdigris');
+    const wood = paint('ink.tints.70');
     const trayG = new THREE.Group(); scene.add(trayG);
-    const base = box(THREE, tw, 0.08, td, felt); base.position.y = -0.04; trayG.add(base);
+    const base = new THREE.Mesh(boxGeo(THREE, tw, 0.08, td), velvet(THREE, K.felt || {})); base.position.y = -0.04; trayG.add(base);
     for (const [w, d, x, z] of [[tw + 0.16, 0.08, 0, td / 2 + 0.04], [tw + 0.16, 0.08, 0, -td / 2 - 0.04], [0.08, td, tw / 2 + 0.04, 0], [0.08, td, -tw / 2 - 0.04, 0]]) { const r = box(THREE, w, 0.18, d, wood); r.position.set(x, 0.05, z); trayG.add(r); }
-    let dice = [], caption = null, ruler = null, life = null;
+    let dice = [], caption = null, ruler = null, life = null, room = null;
+
+    /* the room the tray takes on the screen, as furniture the HUD keeps its cards off (docs/js/hud.js): an empty box laid
+       where the tray is drawn, while it is up. A card that floated over the tray hid the dice. */
+    function roomAt(left, top, w, h) {
+      if (typeof document === 'undefined' || !document.body) return;
+      if (!room) {
+        room = document.createElement('div'); room.className = 'dice-tray-room'; room.setAttribute('data-hud-furniture', ''); room.setAttribute('aria-hidden', 'true');
+        room.style.cssText = 'position:fixed;pointer-events:none;z-index:0;display:none;'; document.body.appendChild(room);
+      }
+      const at = `${Math.round(left)},${Math.round(top)},${Math.round(w)},${Math.round(h)}`;
+      if (room.dataset.at === at && room.style.display === 'block') return;
+      room.dataset.at = at;
+      Object.assign(room.style, { left: `${Math.round(left)}px`, top: `${Math.round(top)}px`, width: `${Math.round(w)}px`, height: `${Math.round(h)}px`, display: 'block' });
+    }
 
     function plate(text, wM, hM, opts) {
       const o = opts || {}, c = document.createElement('canvas');
@@ -1240,6 +1277,7 @@
       if (caption) { scene.remove(caption); caption.material.map.dispose(); }
       if (ruler) { scene.remove(ruler); ruler.material.map.dispose(); }
       dice = []; caption = null; ruler = null; life = null;
+      if (room) room.style.display = 'none';
     }
     /** Throw `list` = [{ faces: 6, value, colour }] into the tray; they land in a row on the values given. */
     function throwDice(list, captionText, rulerOf) {
@@ -1294,6 +1332,8 @@
       if (!life) return;
       const r = canvas.getBoundingClientRect(), w = Math.min(r.width - 16, 760), h = Math.min(r.height * 0.4, w / 2.1);
       const x = (r.width - w) / 2, y = r.height * 0.16;
+      /* the viewport counts up from the canvas's foot; the page counts down from its head */
+      roomAt(r.left + x, r.top + r.height - y - h, w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
       const ac = renderer.autoClear;
       renderer.autoClear = false;

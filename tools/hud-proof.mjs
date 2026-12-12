@@ -9,7 +9,11 @@
  * FAILS if any floating card sits on another card or on the bar, the pad or an
  * open sheet; if the hero badge is more than a portrait; if the goal's fold
  * button does not fold it; if pressing the badge does not open the hero's
- * sheet; or if the page throws.
+ * sheet; if laying out the same cards again takes any of them out of the page
+ * and puts it back (that restarts its animations - the flicker an iPhone
+ * showed); if the stockpile folded is more than a small tab, or does not start
+ * folded on a phone; if a card sits on the dice tray while it is up; or if the
+ * page throws.
  *
  *   node tools/hud-proof.mjs                 # every look, every size, into docs/world/proofs/hud/ (git-ignored)
  *   node tools/hud-proof.mjs phone brass     # only what matches every word given (desk, phone, side; brass, table, pop)
@@ -85,6 +89,8 @@ async function start(page, look, coach) {
   await page.goto(`${base}?seed=5&beside=1&far=1&heroes=1`);
   await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current, null, { timeout: 30000 });
   await page.waitForTimeout(1500);
+  /* the morning's dice are put away first: while the tray is up it is furniture, and the cards stand aside for it (checked on its own below) */
+  await page.evaluate(() => { const w = window.World.current; if (w && w.skipDice) { w.skipDice(); w.skipDice(); } });
   for (let i = 0; i < 4; i++) { const b = await page.$('.jr-dim [data-jr=close]'); if (!b || !(await b.isVisible())) break; await b.click(); await page.waitForTimeout(250); }
 }
 /* a toast, said over whatever is up; the HUD lays it out within a frame */
@@ -114,7 +120,16 @@ for (const [size, opts] of Object.entries(SIZES)) for (const look of LOOKS) {
   check(`${tag}: the hero badge is on screen, a portrait in a box, no words`, badge.w > 20 && badge.w <= 80 && badge.h <= 80 && !badge.words, `${Math.round(badge.w)}x${Math.round(badge.h)} "${badge.words}"`);
   check(`${tag}: the goal is on screen`, await page.evaluate(() => window.Hud.report().some((c) => c.id === 'goal' && c.shown)));
   check(`${tag}: the badge names the hero on its hover text`, /Press for their sheet/.test(badge.title), badge.title);
+  if (size === 'phone') check(`${tag}: on a phone the stockpile starts put away to its tab`, await page.evaluate(() => window.Hud.isFolded('stock')));
   await unsay(page);
+  /* the HUD lays the cards out several times a second; when nothing moved, nothing may be taken out of the page and put back */
+  const churn = await page.evaluate(() => new Promise((done) => {
+    let n = 0;
+    const mo = new MutationObserver((ms) => { for (const m of ms) for (const a of m.addedNodes) if (ms.some((x) => x.target === m.target && Array.prototype.includes.call(x.removedNodes, a))) n++; });
+    for (const d of document.querySelectorAll('.hud-dock')) mo.observe(d, { childList: true });
+    setTimeout(() => { mo.disconnect(); done(n); }, 2000);
+  }));
+  check(`${tag}: laying the same cards out again moves none of them in the page (no flicker)`, churn === 0, `${churn} card(s) taken out and put back in 2 s`);
 
   /* ---- the goal's own fold button: it folds an open goal, and opens one folded for want of room (moving it if it must) */
   const goal = () => page.evaluate(() => ({ h: document.getElementById('goal').getBoundingClientRect().height, folded: window.Hud.isFolded('goal') }));
@@ -142,11 +157,40 @@ for (const [size, opts] of Object.entries(SIZES)) for (const look of LOOKS) {
   await shot('4-hero-sheet');
   await page.evaluate(() => { const b = document.getElementById('hc-close'); if (b) b.click(); });
 
+  /* ---- the stockpile folded is a tab: its name and its fold button, covering nothing */
+  await page.evaluate(() => window.Hud.setFolded('stock', true));
+  await page.waitForTimeout(500);
+  const tab = await page.evaluate(() => { const r = document.getElementById('stock').getBoundingClientRect(); return { w: r.width, h: r.height, shown: window.Hud.report().some((c) => c.id === 'stock' && c.shown) }; });
+  check(`${tag}: the stockpile folded is a small tab, not lines across the screen`, !tab.shown || (tab.h <= 48 && tab.w <= 180), `${Math.round(tab.w)}x${Math.round(tab.h)}`);
+  await shot('5-stock-tab');
+  await page.evaluate(() => window.Hud.setFolded('stock', false));
+  await page.waitForTimeout(400);
+
+  /* ---- the dice tray is furniture while it is up: no card sits on it, the open stockpile least of all */
+  if (await page.evaluate(() => !!(window.World.current && window.World.current.diceMorning()))) {
+    let onTray = null;
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(i ? 300 : 600);
+      onTray = await page.evaluate(() => {
+        const room = document.querySelector('.dice-tray-room');
+        if (!room || getComputedStyle(room).display === 'none') return { up: false, on: [] };
+        const t = room.getBoundingClientRect();
+        const on = window.Hud.report().filter((c) => c.shown && !['toast', 'say', 'away', 'visit'].includes(c.id))
+          .filter((c) => Math.min(c.rect.x + c.rect.w, t.right) - Math.max(c.rect.x, t.left) > 2 && Math.min(c.rect.y + c.rect.h, t.bottom) - Math.max(c.rect.y, t.top) > 2).map((c) => c.id);
+        return { up: true, on };
+      });
+      if (!onTray.up || !onTray.on.length) break;
+    }
+    await shot('6-dice');
+    check(`${tag}: while the dice are up no card sits on the tray`, onTray.up && !onTray.on.length, onTray.up ? onTray.on.join(', ') : 'the tray was thrown but never laid out as room the cards keep off');
+    await page.evaluate(() => window.World.current.skipDice() && window.World.current.skipDice());
+  } else console.log(`note ${tag}: no morning dice to throw here, so the tray was not checked`);
+
   /* ---- the tutorial's coach, with a toast said over it */
   await start(page, look, true);
   await say(page);
   await clear('the coach up, a toast said');
-  await shot('5-coach');
+  await shot('7-coach');
   check(`${tag}: the page threw nothing`, !errors.length, errors.slice(0, 2).join(' | '));
   await page.close();
 }

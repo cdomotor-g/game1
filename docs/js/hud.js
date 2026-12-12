@@ -23,8 +23,15 @@
  *   no room for it open. What "folded" shows is the card's own business: it is
  *   the class `hud-folded` on the element, and the card's CSS says what hides.
  * - touch: false for a card that is only read, so a press goes through it.
+ * - startFolded: true, or a function that answers it, for a card that starts
+ *   folded until the reader opens it (the stockpile on a phone). The reader's
+ *   own choice, once made, wins.
  * - insist: a card that says something now (a toast, a call-out) is never put
  *   away for room. It dodges the furniture and is laid over the other cards.
+ *
+ * A card is only moved in the page when its place really changed: moving a
+ * node starts its animations again, so laying out the same cards the same way
+ * (which happens several times a second) must touch nothing.
  *
  * The docks are laid out in a fixed order - the corners top-left, top-right,
  * bottom-left, bottom-right, then the two centres - and each one dodges the
@@ -163,13 +170,20 @@
   }
 
   function fold(it, on) {
-    it.el.classList.toggle('hud-folded', on);
-    if (it.btn) {
+    if (it.el.classList.contains('hud-folded') !== on) it.el.classList.toggle('hud-folded', on);
+    if (it.btn && it.btn.textContent !== (on ? '+' : '−')) {
       it.btn.textContent = on ? '+' : '−';
       it.btn.title = on ? 'Open this card out' : 'Fold this card small';
       it.btn.setAttribute('aria-label', it.btn.title);
       it.btn.setAttribute('aria-expanded', on ? 'false' : 'true');
     }
+  }
+
+  /** Folded or open, before room is thought of: the reader's own choice where they made one, else the card's start (startFolded). */
+  function choice(it) {
+    if (user[it.id] !== undefined) return !!user[it.id];
+    const s = it.o.startFolded;
+    return !!(it.o.fold && (typeof s === 'function' ? s() : s));
   }
 
   const overlapsX = (r, a, b) => r.right > a + 1 && r.left < b - 1;
@@ -199,11 +213,13 @@
     if (vert === 'top') d.style.top = '0px'; else d.style.bottom = '0px';
 
     const sorted = lay.slice().sort((a, b) => a.o.order - b.o.order);
-    for (const it of sorted) { if (it.wrap.parentElement !== d) d.appendChild(it.wrap); }
-    /* keep the stack in its order (appendChild moves a node, so re-append in order) */
-    for (const it of sorted) d.appendChild(it.wrap);
+    /* keep the stack in its order - but only touch it when it is out of order. Moving a node takes it out of the page
+       and puts it back, which starts every animation in it again: a score note rose afresh three times a second,
+       which on a phone was the top-right corner flickering as if it were stuck in a loop */
+    const here = Array.prototype.filter.call(d.children, (n) => sorted.some((it) => it.wrap === n));
+    if (here.length !== sorted.length || sorted.some((it, i) => here[i] !== it.wrap)) for (const it of sorted) d.appendChild(it.wrap);
     /* squeezed: a card that insists had no room, so every card that can fold and was not opened by the reader starts folded */
-    for (const it of sorted) { it.wrap.classList.remove('hud-out'); fold(it, !!user[it.id] || (squeeze && it.o.fold && !it.o.insist && user[it.id] !== false && it.o.priority < 5)); }
+    for (const it of sorted) { it.wrap.classList.remove('hud-out'); fold(it, choice(it) || (squeeze && it.o.fold && !it.o.insist && user[it.id] !== false && it.o.priority < 5)); }
     if (!sorted.length) { d.style.display = 'none'; return { left: [] }; }
     d.style.display = '';
 
@@ -272,7 +288,7 @@
       away(it);
     }
     if (vert === 'top') d.style.top = `${Math.round(at.top)}px`; else { d.style.top = ''; d.style.bottom = `${Math.round(H - at.bottom)}px`; }
-    for (const it of sorted) it.auto = folded(it) && !user[it.id];
+    for (const it of sorted) it.auto = folded(it) && !choice(it);
     if (left.length === sorted.length) d.style.display = 'none';
     return { left, crowded };
   }
