@@ -171,6 +171,12 @@ jobs:
       - name: Check the price board, the price map and the route planner
         run: node tools/check-prices.mjs
 
+      # The boards on screen: the player and items boards' markers stand on the
+      # notches the printed boards have, the ledger is pencilled in the way the
+      # printed one is filled, and every building's model fits the mini-map.
+      - name: Check the boards, the ledger and the mini-map on screen
+        run: node tools/check-tableboards.mjs
+
       # The 3D world's tutorial: every Law clause it cites is standing, every
       # number in it is read off the data, every step waits for something the
       # page can send, and the guided day is moves the table accepts.
