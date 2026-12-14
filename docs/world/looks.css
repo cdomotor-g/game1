@@ -445,6 +445,9 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-brass .act.end span { display: inline; }
   .look-brass .panel, .look-brass .menu { top: auto; left: 6px; right: 6px; bottom: 6px; width: auto; height: 62vh; }
   .look-brass .panel .close { right: 12px; }
+  /* on a phone the close button keeps the corner, so the compass rose steps left of it, a size smaller, and the title makes room */
+  .look-brass .panel { background-position: right 54px top 10px, 0 0, 0 0, 0 0; background-size: 58px, 28px 28px, 28px 28px, auto; }
+  .look-brass .panel h2 { margin-right: 104px !important; }
   .look-brass .stock { left: 6px; bottom: 196px; width: calc(100vw - 12px); font-size: 12px; padding: 10px 14px; }
   .look-brass .pad { left: 50%; right: auto; margin-left: -80px; bottom: 10px; width: 160px; height: 160px; }
   .look-brass .toast, .look-brass .away, .look-brass .hud-visit { top: auto; bottom: 182px; }
