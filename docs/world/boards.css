@@ -56,3 +56,5 @@ body .panel.tboards { width: min(860px, calc(100vw - 24px)); }
 .tboards .tb-3dname { position: absolute; left: 10px; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(255,250,238,.85); color: #2a2420; font-size: .9em; pointer-events: none; }
 .tboards .tb-3dname:empty { display: none; }
 .tboards .tb-3dreset { position: absolute; right: 8px; bottom: 8px; border: 1px solid #2a2420; background: rgba(255,250,238,.9); color: #2a2420; border-radius: 6px; padding: 3px 10px; }
+
+.tb-no3d { margin: 0; padding: 24px 18px; text-align: center; opacity: .85; }

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The boards on screen</title>
+<!-- The Boards panel of the 3D page (docs/js/tableboards.js) on its own, over a sample game the computer plays, so it can be looked at
+     and photographed on a machine that cannot draw the 3D world. The panel is the very one index.html opens with I; nothing here is a second copy of it. -->
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="boards.css">
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  body { background: #1d1b18; }
+  #top { position: fixed; left: 12px; bottom: 12px; z-index: 30; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; max-width: calc(100vw - 24px);
+    background: rgba(28, 26, 23, .92); color: #EDE4D2; border: 1px solid #3B352C; border-radius: 8px; padding: 6px 10px; font: 14px/1.4 Georgia, serif; }
+  #top button { font: inherit; color: #1C1A17; background: #C9A45A; border: 0; border-radius: 6px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+  #top a { color: inherit; }
+</style>
+</head>
+<body>
+<script src="../js/worldlooks.js"></script>
+<script>Looks.apply();</script>
+<div id="top"><span id="day">Setting up a sample game…</span> <button id="next" title="Let the computer play one more day, and watch the markers move">Play a day</button> <button id="show">Open the boards</button> <a href="./">Play the game</a></div>
+
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/framing.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/decks.js"></script>
+<script src="../js/catalogue.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/tableevents.js"></script>
+<script src="../js/clock.js"></script>
+<script src="../js/table.js"></script>
+<script src="../js/digs.js"></script>
+<script src="../js/residency.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/battle.js"></script>
+<script src="../js/arcana.js"></script>
+<script src="../js/atlas.js"></script>
+<script src="../js/voyage.js"></script>
+<script src="../js/unknownground.js"></script>
+<script src="../js/bots.js"></script>
+<script src="../js/worldgame.js"></script>
+<script src="../js/botcharacter.js"></script>
+<script src="../js/prices.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="../boards/geometry.js"></script>
+<script src="../ledger/geometry.js"></script>
+<script src="../models/buildings/index.js"></script>
+<script src="../js/tableboards.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  /* two seats, both played by the computer; the boards are read from the first */
+  const t = Table.newTable({ seed: 21, heroes: true, seats: [
+    { peopleId: 'human', name: 'Ada', place: 'vale', character: 'corin-vale' },
+    { peopleId: 'dwarf', name: 'Bo', place: 'harbour', character: 'berga-understone' }] });
+  const day = () => { for (let i = 0; i < t.seats.length; i++) Bots.playDay(Table, t, i, () => {}); };
+  for (let d = 0; d < 6; d++) day();
+  const boards = TableBoards.mount({ table: () => t, me: () => 0 });
+  const say = () => { $('day').textContent = `A sample game the computer is playing: round ${t.round}.`; };
+  say();
+  const tab = new URLSearchParams(location.search).get('tab') || 'player';
+  boards.open(tab);
+  $('next').onclick = () => { day(); say(); if (!boards.isOpen()) boards.open(); boards.refresh(); };
+  $('show').onclick = () => { if (!boards.isOpen()) boards.open(); };
+})();
+</script>
+</body>
+</html>

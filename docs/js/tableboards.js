@@ -495,7 +495,10 @@
       const terr = (tw.terrain && tw.terrain[0]) || 'grassland';
       const tdef = (D.raw.terrain.terrains || []).find((x) => x.id === terr);
       const pk = state.pack || packTown(tw, 4);
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      /* a browser with 3D drawing switched off (some work machines, some test browsers) gets a sentence, not a blank box */
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+      catch (e) { const box = canvas.parentNode; if (box) box.innerHTML = '<p class="tb-no3d">This browser has 3D drawing switched off, so the mini-map cannot be shown here. The other three boards work without it.</p>'; return; }
       renderer.setPixelRatio(Math.min(2, global.devicePixelRatio || 1));
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, 1, 4000);
