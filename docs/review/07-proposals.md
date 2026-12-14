@@ -69,7 +69,7 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 {{fig:plate:event-piracy|third|Pirates, henceforth H 8, S 3, A 1, dealt onto the encounter board.}}
 
-**The rule.** Bandits: H 6, S 2 (+1 for every full 20 bulk the party carries), A 0, P 4, no mana. Pirates: H 8, S 3, A 1, P 5, no mana. Both are dealt onto the encounter board like a monster. The toll stands as printed and is paid at base value.
+**The rule.** Bandits: H 6, S 2 (+1 for every full 500 kg of cargo the party carries), A 0, P 4, no mana. Pirates: H 8, S 3, A 1, P 5, no mana. Both are dealt onto the encounter board like a monster. The toll stands as printed and is paid at base value.
 
 **The data.** Five numbers on each of the two discovery results, and a ceiling check that reads them.
 
@@ -146,7 +146,7 @@ Seven edits to card and job text, none of them a decision:
 - **In use.** A vehicle pays upkeep in any round it moves or holds cargo.
 - **Two weapons.** One weapon is swung in an exchange and one weapon wears. A dagger in the slot beside a sword is the weapon you swing when the sword is at 0.
 - **The manor.** Lodges five, and one of the five must be a specialist.
-- **Carries.** A figure may shoulder as much bulk of goods as its *carries* number, beside its kit and its coin; the goods are cargo and are robbed as cargo.
+- **Carries.** A figure may shoulder goods only within its Burden, in kilograms, beside its kit and its coin; the goods are robbed as cargo. Anything more goes on a vehicle. (Amended 2026-12-14, when the designer ruled that everything carried has a mass in kilograms: the figure table's unitless *carries* number is gone.)
 - **A fifth soldier.** A soldier beyond a barracks' garrison keeps the bed it had as a worker.
 - **Trade at a distance.** Coin changes hands at once; goods change owner where they lie, and the buyer hauls them.
 - **Tolls.** A bandits' or pirates' toll is reckoned at base value.
@@ -215,17 +215,17 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 ### P-24 · A place keeps one market, and a trader carries their own food (R-49, R-50, R-53, R-54, R-55) — amends Law 9.5.1, 9.5.2, 9.7.4, 10.2.8
 
-**Adopted,** except the weight of coin in a trader's pack (R-55), which stays Open: no chapter yet gives a rate. A trader packs one meal of grain per road-day out and holds the same again to start home.
+**Adopted** in full, 2026-12-14: the designer confirmed that coin has its real weight and that everything carried has a mass in kilograms, with no other unit anywhere. A trader packs one grain for every {{transport.trader.daysPerMeal}} days of the road there and back.
 
 {{fig:plate:tile-harbour|margin|A harbour town: a second market, a few days over the hill}}
 
-**The rule.** Every place has one market, one board and one ledger, whoever built it, and the ledger lies open on the table for everyone to read. A good that has no column on it yet is read at the middle figure of its row. A trader is one worker, who leaves with cargo for another place and eats nothing at home until home again; they carry one meal of grain for each day of the road, packed with the cargo and counted in its bulk. At a place that is not their own a trader buys and sells at the board with the spread, and a merchant specialist or a trading house of their own does without it. Coin in a trader's pack is bulk at the rate the carrying rules give it. A local event card hits one place, chosen by a die among the places where somebody has a town; global cards hit every place once.
+**The rule.** Every place has one market, one board and one ledger, whoever built it, and the ledger lies open on the table for everyone to read. A good that has no column on it yet is read at the middle figure of its row. A trader is one worker, who leaves with cargo for another place and eats nothing at home until home again; they carry one meal of grain for each day of the road, packed with the cargo and counted in its kilograms. At a place that is not their own a trader buys and sells at the board with the spread, and a merchant specialist or a trading house of their own does without it. Coin in a trader's pack weighs what coin weighs everywhere, {{rules.currency.massKgEach}} kg a piece, and counts against the hold with the cargo. A local event card hits one place, chosen by a die among the places where somebody has a town; global cards hit every place once.
 
-**The data.** `places.json` already holds the places and their routes; a `meals per day` figure beside the porter's entry in `transport.json` and a `coinBulk` rate in the carrying rules would let the chapter print both.
+**The data.** `places.json` already holds the places and their routes; `transport.json trader.daysPerMeal` gives the meals and `rules.json currency.massKgEach` the weight of a coin, and the chapter prints both.
 
 ### P-25 · A day is a setting, and the table may end it early (R-56) — amends Law 4.5.1
 
-**Adopted.** The scale below stays a thing to try and is not a rule.
+**Adopted,** and a pass is final: the designer ruled 2026-12-14 that a pass cannot be taken back. The scale below stays a thing to try and is not a rule.
 
 **The rule.** How long the sand runs is a setting, announced when the game begins, and it is {{clock.dayMinutes}} minutes unless the table agrees otherwise. When every player has passed, the Actions phase ends at once. A table playing in turns, or playing slowly over days, uses the same rules with a different clock.
 
@@ -233,7 +233,7 @@ This one comes from the designer, not from a defect: the Actions phase is to be 
 
 **The data.** `clock.json` holds the base length and whether the day ends early; a `perHour` figure joins it only if play shows the scale is wanted.
 
-> **Open.** Whether a pass can be taken back while the sand still runs. Game 2 never wanted to; a table with a slow player and a quick one may.
+**Settled.** A pass cannot be taken back while the sand still runs. Book I, *The round*, says so.
 
 ### P-26 · A card that lasts says how long, and says it where the table can see it (R-46, R-61, R-62) — amends Law 10.2.5, 10.3.1, 10.3.2
 
@@ -1121,3 +1121,31 @@ Three ways to go on, for the designer to choose:
 **Open question.** The Odyssey's chapters cost more rounds than a free-play game has (R-177, P-104): played beside a town, the twin finishes about half of it in 24 rounds. That is why a story quest pays by the chapter.
 
 **The data.** `rules.json quests`, `quests.json goal` on every card and the seven new cards. Played by `docs/js/quests.js`, checked by `tools/check-quests.mjs`, on the 3D page as the *Quests* button (N) and the start sheet's *Free play, with Homer's Odyssey as your first quest*.
+
+### P-111 · Food from the land, and the table it makes (R-188, R-189) — amends Book I, *People, food and unrest* (Feeding) and *The economy* (Forage) on adoption · proposed
+
+**The rule.** Anyone may feed the town from the land. Forage, Hunt Game, Net Fish and Angle need no building; a resident may forage by hand like anyone else. The forage table plays its own modifiers: a forest or a marsh by the town adds 1 and tundra or desert takes 2 off. In the Feeding phase the town eats one of each kind of food it holds before it eats more of any one, so a mixed larder earns the variety bonus. A **feast** is called during the day, while the larder holds {{rules.population.starvation.feastFoodPerWorker}} food a mouth; it is eaten that night and clears {{rules.population.starvation.clearedByFeast}} unrest instead of {{rules.population.starvation.clearedByFullFeeding}}.
+
+- **P-111.1 (recommended, built)** As above: the workers feed the town through the ordinary jobs, a resident may forage by hand, and when the larder is short the hours nobody gave a job go foraging and hunting first (P-112).
+- **P-111.2** P-111.1, and a hero may forage at a bramble mark from their own hours, so the walk in the woods feeds the town without spending the workers' day.
+- **P-111.3** P-111.1, and a **gatherer's hut**, a small building that sends one worker out every day for a steady meal or two, for a town that wants food from the land without asking each morning.
+
+**Why.** The designer: *we should definitely make sure players can hunt and gather to feed their people or send workers to do such*, and *I thought we already had some rule about multiple food types and/or feasts*. The rules were there (R-188); the online game had walled them off, and a resident could not forage at all (R-189).
+
+**Open question.** Whether one of each kind first is the right way for a table to eat. It is what a cook does, and it is the only way the bonus is ever earned, but a player short of a dear food may want to keep it back. The online game could ask; a table simply chooses.
+
+**The data.** Nothing new in the rules: `rules.json population` already holds the feast and the variety bonus, and `recipes.json rollTables.forage` the modifiers. Played on tables set with the household rules (`household`, every new online game) by `docs/js/engine.js` (`feed`, `feastTonight`) and `docs/js/table.js` (the `feast` and `forage` moves); checked by `tools/check-household.mjs`.
+
+### P-112 · The morning assembly, and idle hands (R-90) — amends Book I, *The round* (Actions) and *People, food and unrest* (Unrest) on adoption · proposed
+
+**The rule.** At the start of the Actions phase the town's workers gather in one place and the player sets every one of them at once: a list of jobs, each run as many times as the player says or as the hours last. *Same as yesterday* repeats the last list. Hours nobody gave a job do not simply vanish at nightfall. The town's unrest decides what they do: at {{clock.assembly.shares[0].upTo}} unrest or less every idle hour finds its own work; at {{clock.assembly.shares[1].upTo}} only half of them bother; at the riot line, {{rules.population.starvation.unrestToRiot}}, nobody does, and the hours are lost. Idle hands feed the town first, by foraging, hunting and fishing, while the larder holds less than the next Feeding wants; otherwise they do the chores, pulling weeds and gathering deadwood.
+
+- **P-112.1 (recommended, built)** As above.
+- **P-112.2** The assembly only: hours nobody gave a job are lost, whatever the unrest. Simplest, and harsh on a player who forgets.
+- **P-112.3** The assembly, and every idle hour always finds work, whatever the unrest. Gentlest, but it takes away the one thing that makes a calm town worth more than a rioting one in a player's absence.
+
+**Why.** The designer: *please make some kind of worker assembly mechanism such that a player need not search for their workers to assign tasks at the start of a day. If no task is assigned then the workers should progressively find their own work, or wander off doing nothing depending on the level of unrest in the town.* A board player sets their workers on the board in one go already; the online player had to find each building in the 3D world first.
+
+**Open question.** Whether the board game wants idle hands at all, or only the online game. At the table it is one more sum at nightfall; online it costs nothing.
+
+**The data.** `clock.json assembly` (proposed): the unrest bands and their shares, and the food and chore lists in the order they are tried. Played by `docs/js/clock.js` (`assemble`, `idleHands`) on tables set with the household rules; checked by `tools/check-household.mjs`; on the 3D page as the *Assembly* button, which opens by itself each morning.

@@ -15,8 +15,8 @@
   },
   "council": {
     "rule": "While you are a resident, the council runs the town: it feeds it, builds, sets its people to work and answers the cards put to it. You cannot found a building, run a job or trade from its stores until you are mayor.",
-    "allowed": ["dig", "hand-in", "mayor", "pass", "hero", "hunt", "potion", "let-go", "pen", "story"],
-    "$allowedNote": "The moves a resident may make on the online page: their own spade-work, handing finds in, standing for mayor, ending the day, their hero, hunting by hand, a potion, letting a led animal go or penning it, and the story. Writing standing orders and going away are the council's while it runs the town. Every other move is the council's until the town is theirs."
+    "allowed": ["dig", "hand-in", "mayor", "pass", "hero", "hunt", "forage", "potion", "let-go", "pen", "story"],
+    "$allowedNote": "The moves a resident may make on the online page: their own spade-work, handing finds in, standing for mayor, ending the day, their hero, hunting and foraging by hand, a potion, letting a led animal go or penning it, and the story. Writing standing orders and going away are the council's while it runs the town. Every other move is the council's until the town is theirs."
   },
   "crown": {
     "rule": "Proposed and not yet played: a mayor whose town is joined by road to two more towns they own may claim the seat of the region and is crowned (P-109.2).",

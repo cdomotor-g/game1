@@ -114,11 +114,13 @@ Places where two careful tables would rule two ways. None of these stops a game;
 
 ### R-31 · What a figure carries
 
-**Severity** unclear · **Where** Law 14.2, 14.2.1: Heroes, vehicles and gear, *Burden: what a figure carries* · **Status** Proposed
+**Severity** unclear · **Where** Law 14.2, 14.2.1: Heroes, vehicles and gear, *Burden: what a figure carries* · **Status** Corrected · the designer ruled that everything carried has a mass in kilograms and no other unit, 2026-12-14
 
-**As printed.** A figure's Burden, printed on its card, is the kilograms of items and coin it can take on. The figure table also gives every figure a *carries* number — a hero {{transport.figures[id=hero].carries}}, a merchant {{transport.figures[id=merchant].carries}} — in units of nothing the chapter names. It is bulk, the measure of cargo, but no rule says a figure may carry cargo at all.
+**As printed.** A figure's Burden, printed on its card, is the kilograms of items and coin it can take on. The figure table also gave every figure a *carries* number — a hero 3, a merchant 4 — in units of nothing the chapter names. It is bulk, the measure of cargo, but no rule says a figure may carry cargo at all.
 
 **Fix.** A figure may shoulder that much bulk of goods as cargo, beside its kit — P-16.
+
+**Corrected.** The *carries* number is gone. What a figure carries is its Burden and nothing else: kilograms, off its card, or off its people for a figure with no card. Goods past that are cargo on a vehicle, weighed in the same kilograms — P-16 as amended.
 
 ### R-32 · A fifth soldier
 

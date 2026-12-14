@@ -11188,6 +11188,8 @@ window.GAME_DATA = {
     "trader": {
       "daysPerMeal": 4,
       "meal": "grain",
+      "keepHome": 2,
+      "$keepHomeNote": "R-90, agreed by the designer 2026-12-14: a town sends its trader only if this many workers stay at home, so a trader is never the town's last spare hand.",
       "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. A unit of grain feeds a household for a round, and one traveller for four days of the road, so a trader packs one grain for every four days of the round trip, rounded up, and it counts against the hold like the cargo (P-24, amended when weights became kilograms)."
     },
     "modes": [
@@ -11683,31 +11685,27 @@ window.GAME_DATA = {
         "name": "Prospector",
         "pace": 4,
         "cost": 40,
-        "summary": "Flips face-down tiles and surveys deposits. Carries a surveyor's kit.",
-        "carries": 1
+        "summary": "Flips face-down tiles and surveys deposits. Carries a surveyor's kit."
       },
       {
         "id": "merchant",
         "name": "Merchant",
         "pace": 4,
         "cost": 60,
-        "summary": "Trades with any player whose merchant or trading house is in or adjacent to the same town. Removes the market spread wherever it stands.",
-        "carries": 4
+        "summary": "Trades with any player whose merchant or trading house is in or adjacent to the same town. Removes the market spread wherever it stands."
       },
       {
         "id": "soldier",
         "name": "Soldier",
         "pace": 3,
         "cost": 30,
-        "summary": "Fights, escorts caravans, garrisons towns. Eats 1 food per round whether it fights or not.",
-        "carries": 2
+        "summary": "Fights, escorts caravans, garrisons towns. Eats 1 food per round whether it fights or not."
       },
       {
         "id": "hero",
         "name": "Hero",
         "cost": 0,
         "summary": "One per player, free at setup. Carries potions and equipment, rolls an extra combat die, and never starves. A character card from data/characters.json gives the hero a name, a face, and the summary strip every other number is read off - its pace among them.",
-        "carries": 3,
         "unique": true
       }
     ]
@@ -42962,6 +42960,31 @@ window.GAME_DATA = {
     "safetyNet": {
       "quietAfterDays": 7,
       "$note": "A town whose player has made no move for this many days running goes QUIET: it turns no card, rolls no labour, ticks no crop, eats nothing, spoils nothing and pays nothing, so a holiday cannot wipe it out. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. About a week, in a game of a day a calendar day; the length is a setting, like dayMinutes. If every town is quiet, no day turns at all."
+    },
+    "assembly": {
+      "status": "proposed",
+      "$note": "THE MORNING ASSEMBLY (Addendum I, P-112, proposed; played at a household table only, docs/js/clock.js). Each morning the town's workers stand in one place and the player gives the day's jobs in one go, a list of recipes each run up to so many times, kept for the next morning so 'the same as yesterday' is one tap. Any hours still unspent at nightfall find work by themselves, or are lost, by the town's unrest: `shares` says what part of the idle hours goes to work at each unrest, the first entry whose `upTo` the unrest does not pass, and none at all past the last (the riot line: a rioting town downs tools). Idle hands go to `food` while the larder holds less than the next Feeding needs, otherwise to `chores`, each list taken in order, the first job that can run.",
+      "shares": [
+        {
+          "upTo": 1,
+          "share": 1
+        },
+        {
+          "upTo": 2,
+          "share": 0.5
+        }
+      ],
+      "food": [
+        "hunt-game",
+        "net-fish",
+        "angle-fish",
+        "forage"
+      ],
+      "chores": [
+        "pull-weeds",
+        "gather-deadwood",
+        "forage"
+      ]
     }
   },
   "campaigns": {
@@ -45669,12 +45692,13 @@ window.GAME_DATA = {
         "pass",
         "hero",
         "hunt",
+        "forage",
         "potion",
         "let-go",
         "pen",
         "story"
       ],
-      "$allowedNote": "The moves a resident may make on the online page: their own spade-work, handing finds in, standing for mayor, ending the day, their hero, hunting by hand, a potion, letting a led animal go or penning it, and the story. Writing standing orders and going away are the council's while it runs the town. Every other move is the council's until the town is theirs."
+      "$allowedNote": "The moves a resident may make on the online page: their own spade-work, handing finds in, standing for mayor, ending the day, their hero, hunting and foraging by hand, a potion, letting a led animal go or penning it, and the story. Writing standing orders and going away are the council's while it runs the town. Every other move is the council's until the town is theirs."
     },
     "crown": {
       "rule": "Proposed and not yet played: a mayor whose town is joined by road to two more towns they own may claim the seat of the region and is crowned (P-109.2).",

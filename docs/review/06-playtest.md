@@ -176,7 +176,7 @@ The prices did what the dice do. The two ledgers began on the same band for ever
 
 **In play.** A porter's 3 bulk was never used up by coin, because the table does not count coin's weight against a vehicle's bulk. Coin weighs {{rules.currency.massKgEach}} kg a piece in the carrying rules, and a vehicle's capacity is bulk, not kilograms; no chapter says how the two meet. A trader taking 36 coin to buy herbs is the case that asks.
 
-**Still open after P-24:** the rate at which coin counts as bulk. Whether coin in a strongbox on a vehicle counts as bulk (the chapter says it does on a wagon) and at what rate. Nothing was settled; the table let it ride.
+**Was still open after P-24:** the rate at which coin counted as bulk. Settled by the change to kilograms below, which the designer confirmed on 2026-12-14.
 
 **Corrected.** Bulk is gone. Every unit of every commodity now has a weight in kilograms, and a stockpile, a hold and every way of moving goods are measured in kilograms too: a porter carries {{kg:transport.modes[id=porter].capacity}}, a cart {{kg:transport.modes[id=cart].capacity}}. Coin is weighed on the same scale, {{rules.currency.massKgEach}} kg a piece, and counts against the load of whatever carries it, a back or a hold. There is nothing left to convert.
 
@@ -210,7 +210,7 @@ The road took five rounds of both towns' spare hours. Each hex costs a stone and
 
 **In play.** The six hexes cost 6 stone and 14 hours of laying, and the stone is 18 more hours: 32 hours, about four town-rounds of effort between two towns that each had 6 to 11 hours a round. The ground sets what it saves. A porter crosses in two days with or without the road, because his pace is 4 and the road costs 1 a hex. A cart goes from five days to one. The toll paid for it: the first trip, dwarf to Vale, paid the Vale town 4 coin for the four hexes it owned, and the trip home 1 of the 4 it owed, because the pack had run out of coin. Five coin against 32 hours is not a return, and the book says it is small on purpose; but the haulage bonus ("sells a tenth more") that is meant to be the real money is not played by the table yet, and nothing in this game could say whether it is.
 
-**Open.** Whether a single road between two places earns its cost on any cargo this small. This game cannot answer it: the margin per token between the ledgers was about two coin, and a cart carries eight bulk.
+**Open.** Whether a single road between two places earns its cost on any cargo this small. This game cannot answer it: the margin per token between the ledgers was about two coin, and a cart carries {{kg:transport.modes[id=cart].capacity}}.
 
 ### R-59 · A cart is only the start of what a trip costs
 
@@ -453,15 +453,19 @@ The trip that paid was the one the earlier games found: five arcane herbs, forag
 
 ### R-89 · A porter carries one sack of grain
 
-**Severity** balance · **Where** Law 9.7.2, the modes; Law 9.7.4.6A, *A trader eats on the road*; Law 6.1.4.1.2, weights · **Status** Open
+**Severity** balance · **Where** Law 9.7.2, the modes; Law 9.7.4.6A, *A trader eats on the road*; Law 6.1.4.1.2, weights · **Status** Corrected · the designer kept the porter as it is and asked for the chapter to say so, 2026-12-14: Book I, *Trade and the market*
 
 **In play.** A porter carries {{kg:transport.modes[id=porter].capacity}} and a sack of grain weighs {{kg:commodities.commodities[id=grain].massKg}}. The trader's own food for two days there and two back is one more sack, and the packaging two kilos, so the most grain a porter can bring home is two sacks, and the third was refused at the harbour board for want of eight kilos of room. The only cargo a porter is for is something light and dear: herbs, cloth, tools. That is a good lesson and probably the right one, but it means grain, the one good a hungry town needs, never travels on foot. Worth saying in the chapter's table, beside "barely worth it", so a player is not surprised by it at the far end of a road.
 
+**Corrected.** The porter stays as it is, and the chapter now says beside the modes table that a porter is for light, dear goods and that grain needs a cart.
+
 ### R-90 · The trader was the town's only spare worker, and then there was nobody
 
-**Severity** balance · **Where** Law 9.7.4.6A, *A trader eats on the road*; Law 7.3.1.2, *the leaving line* · **Status** Open
+**Severity** balance · **Where** Law 9.7.4.6A, *A trader eats on the road*; Law 7.3.1.2, *the leaving line* · **Status** Corrected · the designer chose the second fix, 2026-12-14: Book I, *Trade and the market*
 
 **In play.** A trader can leave only a town of two workers or more, so a two-worker town sends half its people. In round 15 unrest reached the leaving line while the trader was on the road and the other worker left for good. For three days the town had one worker, and that worker was in Saltmarsh Harbour: three labour rolls of nothing, while the town still ate and rioted. Nothing in the rules is wrong here, but a rule that lets a town send its last worker away by accident is worth a sentence: either the trader counts towards the worker who leaves at the line (the trader is the one who does not come back), or a town may not send its trader below two workers at home.
+
+**Corrected.** A town sends its trader only if {{transport.trader.keepHome}} workers stay at home. The online game plays it on every table set with the household rules (P-111, P-112).
 
 ### R-91 · A standing order's price is the board's, and the town pays more
 
@@ -1338,3 +1342,21 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 **In play.** A player reported meeting no quest at all in free play on the 3D page. The twin dealt no quest deck: an omen was written down and passed by. Even dealt, an omen is one face of the discovery die, rolled only where a hero's leg ends on the road; an inn stands in few starting towns; and a card naming a place the table does not hold could be drawn but never done. A town that never sends its hero out never sees a card, and the Odyssey was a separate game chosen at setup rather than something a free-play table could meet.
 
 **Fix.** P-110, adopted: a notice is turned on every town hall at dawn while its hero holds no quest; six errands that name "the nearest settlement that is not yours" or a road out of your town, so they can be done from any start; a lapse for a task with a limit; and a **story quest**, *The Long Way Home*, that plays Homer's Odyssey beside your town. The twin deals the deck in every new free-play game (`docs/js/quests.js`), and leaves out of it, saying so, the cards whose places are not in play and the campaign quests whose stages carry no goal yet.
+
+### R-188 · The feast and the variety bonus never happened online
+
+**Severity** wrong · **Where** Law 7.2, *Feeding*: the variety bonus and the feast · **Status** Corrected in the online game, on tables set with the household rules · P-111
+
+**As printed.** Feed a town from {{rules.population.foodVarietyBonus.threshold}} or more kinds of food in one Feeding phase and every worker rolls 1 extra hour next round. A feast is {{rules.population.starvation.feastFoodPerWorker}} food a mouth and clears {{rules.population.starvation.clearedByFeast}} unrest.
+
+**In play.** The designer asked where the rule about several kinds of food and feasts had gone. Book I never lost it. The online game did: it ate the cheapest food first, so a town with grain in the larder ate grain and nothing else and the variety bonus almost never came; and no button anywhere called a feast. The rules were there, but a player could not reach them.
+
+**Fix.** P-111: the town eats one of each kind it holds before it eats the cheapest, so a mixed larder earns the bonus, and a feast is called during the day, by a button on the morning assembly or the `feast` move, and eaten that night.
+
+### R-189 · A resident could not forage to feed the town
+
+**Severity** wrong · **Where** Book I, *The economy*, *Recipes* (Forage); the resident's moves (P-109) · **Status** Corrected in the online game · P-111
+
+**In play.** A play-tester said they could not forage for mushrooms and the like and feed them to their people. Forage is a job that needs no tool and no building, and the 3D page has bramble marks to walk up to. But a resident's moves were a short list, and *job* was not on it, so a resident's forage button was refused. The online game also left out the forage table's own modifiers for the ground: a forest or a marsh adds 1, tundra or desert takes 2 off.
+
+**Fix.** P-111: foraging by hand is a move of its own, which a resident may make, and the table's ground modifiers are played. When nobody sets the workers to work and the larder is short, idle hands go foraging, hunting and fishing first (P-112).

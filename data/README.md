@@ -40,15 +40,15 @@ new wing on an existing file; that is what keeps any single change reviewable an
 single file readable without loading the rest. Decks that are meant to grow (events,
 monsters, quests, vehicles, characters) grow by appending entries.
 
-### Mass and bulk are different measures
+### Everything carried is weighed in kilograms
 
-**Bulk** is a commodity's storage-slot and shipping cost, and it belongs to
-`commodities.json` and `transport.json`. **Mass** is what one item weighs in
-kilograms — `items.json` `massKg` — and it belongs to whoever is carrying it. The
-mass scale tops out at what the player board's burden track can hold: 14 kg, one
-kilogram a rung. See `playerboard.json` `ceiling`.
-Cargo in a cart is bulk; the axe on your shoulder is mass. The two never convert
-into each other, and no entry should ever carry both.
+There is one measure of weight and it is the kilogram, everywhere: a commodity's
+`massKg`, an item's `massKg`, a coin's `rules.json currency.massKgEach`, a
+stockpile's room, a vehicle's `capacity` and a figure's Burden. They add together
+with no conversion. **Bulk** is retired, and so is every other count of carrying
+that is not a weight: the designer confirmed on 2026-12-14 that nothing carried has
+an arbitrary unit, anywhere. A new entry that carries something says how many
+kilograms it holds or weighs, never "how many".
 
 ## Rules of the road
 

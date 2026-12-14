@@ -197,7 +197,7 @@
     return collectionPage({
       key: 'commodities', query,
       title: 'Commodities',
-      blurb: 'Storable, tradeable goods. Bulk is the storage slot cost; value is what one unit fetches at price band 1.0 before the market takes its cut. '
+      blurb: 'Storable, tradeable goods. Each unit has a weight in kilograms, which counts against a stockpile, a hold or a back; value is what one unit fetches at price band 1.0 before the market takes its cut. '
         + 'Every one of them is one of four kinds of good — staple, perishable, finite or sought — and that is what its price does between rounds, and what happens to it in your hands at the end of one.',
       items: D.commodities,
       categories: D.categories.commodity,
@@ -514,7 +514,7 @@
         el('div.panel', [
           el('h3', 'Figures'),
           el('div.linklist', D.figures.map((f) =>
-            el('div.linkrow', { style: 'cursor:default' }, [el('strong', f.name), f.pace ? ` — pace ${f.pace}, carries ${f.carries}` : ` — pace off the character card, carries ${f.carries}`, el('div.lr-sub', f.summary)])
+            el('div.linkrow', { style: 'cursor:default' }, [el('strong', f.name), f.pace ? ` — pace ${f.pace}; carries its people's Burden, in kilograms` : ` — pace and Burden off the character card`, el('div.lr-sub', f.summary)])
           )),
         ]),
       ]),

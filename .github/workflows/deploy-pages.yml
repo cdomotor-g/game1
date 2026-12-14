@@ -101,6 +101,12 @@ jobs:
       - name: Check the clock
         run: node tools/check-clock.mjs
 
+      # A household table (Addendum I, P-111, P-112 and R-90): the morning
+      # assembly, idle hands by unrest, a feast, a varied larder, forage by hand
+      # and a trader who leaves two workers at home.
+      - name: Check a household table
+        run: node tools/check-household.mjs
+
       # Diplomacy (P-65, proposed: Expansion I, Embassies): the Parley's odds
       # worked out from the dice, the three stances' effects, and the computer
       # players' tit for tat winning a tournament against three other ways.

@@ -1,7 +1,7 @@
 {
   "$comment": "Moving commodities between towns. Capacity is kilograms: what the hold carries, cargo, coin, the trader's food and the packaging together, on the same scale as a commodity's massKg. How far a mode goes is not here: its pace and what each hex costs it are travel.json modes, under the same id, the one home of movement - a porter walks, so it moves as on-foot. Cargo in transit sits on the board as a token and can be robbed.",
   "version": "0.1.0",
-  "trader": { "daysPerMeal": 4, "meal": "grain", "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. A unit of grain feeds a household for a round, and one traveller for four days of the road, so a trader packs one grain for every four days of the round trip, rounded up, and it counts against the hold like the cargo (P-24, amended when weights became kilograms)." },
+  "trader": { "daysPerMeal": 4, "meal": "grain", "keepHome": 2, "$keepHomeNote": "R-90, agreed by the designer 2026-12-14: a town sends its trader only if this many workers stay at home, so a trader is never the town's last spare hand.", "note": "A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. A unit of grain feeds a household for a round, and one traveller for four days of the road, so a trader packs one grain for every four days of the round trip, rounded up, and it counts against the hold like the cargo (P-24, amended when weights became kilograms)." },
   "modes": [
     { "id": "porter", "name": "Porter", "look": "pack", "tier": 1,
       "summary": "A worker with a sack. Free, slow, and barely worth it - but it is what you have in round one.",
@@ -103,12 +103,12 @@
   },
   "figures": [
     { "id": "prospector", "name": "Prospector", "pace": 4, "cost": 40,
-      "summary": "Flips face-down tiles and surveys deposits. Carries a surveyor's kit.", "carries": 1 },
+      "summary": "Flips face-down tiles and surveys deposits. Carries a surveyor's kit." },
     { "id": "merchant", "name": "Merchant", "pace": 4, "cost": 60,
-      "summary": "Trades with any player whose merchant or trading house is in or adjacent to the same town. Removes the market spread wherever it stands.", "carries": 4 },
+      "summary": "Trades with any player whose merchant or trading house is in or adjacent to the same town. Removes the market spread wherever it stands." },
     { "id": "soldier", "name": "Soldier", "pace": 3, "cost": 30,
-      "summary": "Fights, escorts caravans, garrisons towns. Eats 1 food per round whether it fights or not.", "carries": 2 },
+      "summary": "Fights, escorts caravans, garrisons towns. Eats 1 food per round whether it fights or not." },
     { "id": "hero", "name": "Hero", "cost": 0,
-      "summary": "One per player, free at setup. Carries potions and equipment, rolls an extra combat die, and never starves. A character card from data/characters.json gives the hero a name, a face, and the summary strip every other number is read off - its pace among them.", "carries": 3, "unique": true }
+      "summary": "One per player, free at setup. Carries potions and equipment, rolls an extra combat die, and never starves. A character card from data/characters.json gives the hero a name, a face, and the summary strip every other number is read off - its pace among them.", "unique": true }
   ]
 }

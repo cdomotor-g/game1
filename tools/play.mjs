@@ -15,7 +15,7 @@
  * Usage:
  *   node tools/play.mjs new <game.json> [--seats human,dwarf] [--names Ada,Bo]
  *                         [--places vale,harbour] [--seed 7] [--mode simultaneous|turns]
- *                         [--minutes 5] [--heroes] [--chars corin-vale,berga-understone]
+ *                         [--minutes 5] [--heroes] [--household] [--chars corin-vale,berga-understone]
  *                         [--grant "1:dock,harbour,coin=400"]   a playtest scenario: no rule prints this start
  *                         [--campaign homers-odyssey] [--from 13]   a campaign (Law 15.2); --from starts at a chapter, a playtest scenario
  *   (--heroes deals every seat a hero, docs/js/hero.js; --chars picks them instead of dealing)
@@ -36,6 +36,10 @@
  *   1 away                    gone from tomorrow: the town plays its standing orders each morning
  *   wait <days>               days go by with nobody at the table (the catch-up)
  *   1 pass                    time    (the hourglass runs out: everyone passes)
+ * A household table (--household; Addendum I, P-111 and P-112):
+ *   1 assembly forage:2 pull-weeds   the morning assembly: the day's jobs in one move, each n times (or while hours last)
+ *   1 assembly same           the same assembly as yesterday
+ *   1 feast                   tonight's Feeding is a feast (Law 7.2)     1 forage   forage by hand
  *   note <text>               a playtest note, kept in the file with its round
  *
  * The seat's hero (a game made with --heroes):
@@ -120,6 +124,7 @@ if (argv[0] === 'new') {
       seats: peoples.map((p, i) => ({ peopleId: p, name: names[i] || `Seat ${i + 1}`, place: places[i] || places[0] || undefined, ...(flag('chars', '').split(',')[i] ? { character: flag('chars', '').split(',')[i] } : {}) })),
       ...(flag('minutes', '') ? { dayMinutes: Number(flag('minutes', '')) } : {}),
       ...(argv.includes('--heroes') || flag('chars', '') ? { heroes: true } : {}),
+      ...(argv.includes('--household') ? { household: true } : {}),
       ...(flag('grant', '') ? { grant: parseGrant(flag('grant', '')) } : {}),
       ...(flag('campaign', '') ? { campaign: flag('campaign', '') } : {}),
       ...(flag('from', '') ? { from: Number(flag('from', '')) } : {}),
@@ -219,7 +224,7 @@ function grant(table, list) {
 }
 
 function build(g) {
-  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, campaign: g.setup.campaign, from: g.setup.from });
+  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, household: g.setup.household, campaign: g.setup.campaign, from: g.setup.from });
   grant(table, g.setup.grant);
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }
@@ -268,6 +273,9 @@ function parseAction(w) {
     case 'away': return { kind: 'away' };
     case 'orders': return parseOrders(w.slice(1));
     case 'pass': return { kind: 'pass' };
+    case 'feast': return { kind: 'feast' };
+    case 'forage': return { kind: 'forage' };
+    case 'assembly': return a === 'same' ? { kind: 'assembly', same: true } : { kind: 'assembly', jobs: w.slice(1).map((x) => { const [id, n] = x.split(':'); return n ? { id, n: Number(n) } : { id }; }) };
     case 'story': {
       const as = w.indexOf('as') > 0 ? w[w.indexOf('as') + 1] : null;
       const rest = (as ? w.slice(0, w.indexOf('as')) : w).slice(2);

@@ -679,7 +679,17 @@
 
     if (recipe.rollTable) {
       const table = D.raw.recipes.rollTables[recipe.rollTable];
-      const roll = 1 + Math.floor(state.rng() * dieSize(table.die));
+      let roll = 1 + Math.floor(state.rng() * dieSize(table.die));
+      /* A household table (P-111) plays the forage table's own modifiers for the
+         ground (Book I, The economy): a forest or a marsh by the town adds 1, and
+         tundra or desert takes 2 off. An elf's +1 stays played as the doubled find
+         (peopleBonus). */
+      if (state.household && recipe.rollTable === 'forage') {
+        const ground = state.terrain || [];
+        if (['forest', 'marsh'].some((x) => ground.includes(x))) roll += 1;
+        else if (['tundra', 'desert'].some((x) => ground.includes(x))) roll -= 2;
+        roll = Math.max(1, Math.min(dieSize(table.die), roll));
+      }
       const result = table.results[String(roll)] || {};
       const gained = (result.outputs || []).map((o) => {
         const qty = Math.max(1, Math.floor(o.qty * multiplier));
@@ -1800,9 +1810,36 @@
       (state.peopleId === 'halfling' ? 2 : 0); // Second Breakfast: a flat town surcharge
   }
 
+  /** How many mouths the town's larder could feed tonight: bread feeds two, anything else one. */
+  function larderFeeds(state) {
+    return Object.entries(state.stock).reduce((n, [id, q]) => {
+      const c = D.byId.commodity.get(id);
+      return c && (c.category === 'food' || c.category === 'drink') && q > 0 ? n + q * (id === 'bread' ? 2 : 1) : n;
+    }, 0);
+  }
+
+  /**
+   * A feast (Law 7.2, *A feast*; P-111): the player says so during the day, and
+   * that night the town eats feastFoodPerWorker for every mouth where it would
+   * eat foodPerWorkerPerRound, and a feast eaten in full clears clearedByFeast.
+   * A larder that cannot hold a feast feeds the town as on any other night.
+   */
+  function feastTonight(state) {
+    const S = R.population.starvation, per = R.population.foodPerWorkerPerRound;
+    const need = Math.ceil(foodNeed(state) * S.feastFoodPerWorker / per);
+    return { need, can: larderFeeds(state) >= need };
+  }
+
   function feed(state) {
     let need = foodNeed(state);
     const eaten = [];
+    let feast = false;
+    if (state.feast === state.round) {
+      const f = feastTonight(state);
+      if (f.can) { need = f.need; feast = true; }
+      else log(state, 'bad', `Not enough in the larder for a feast (${f.need} wanted): the town eats as on any night.`);
+      state.feast = null;
+    }
 
     // Eat what will spoil first, then whatever is cheapest per unit fed.
     const larder = Object.keys(state.stock)
@@ -1810,15 +1847,26 @@
       .filter((c) => c && (c.category === 'food' || c.category === 'drink'))
       .sort((a, b) => (a.perishRounds ? 0 : 1) - (b.perishRounds ? 0 : 1) || a.baseValue - b.baseValue);
 
+    /* A household table (P-111) sets the table from as many kinds as the larder
+       holds, one of each first, so the variety bonus (Law 7.2) comes whenever
+       the stores allow it; the rest is eaten in the usual order. */
+    const kinds = {};
+    if (state.household) for (const c of larder) {
+      if (need <= 0) break;
+      if (!(state.stock[c.id] > 0)) continue;
+      take(state, c.id, 1);
+      need -= c.id === 'bread' ? 2 : 1;
+      kinds[c.id] = 1;
+    }
     for (const c of larder) {
       if (need <= 0) break;
       const feeds = c.id === 'bread' ? 2 : 1;
-      const wanted = Math.min(state.stock[c.id], Math.ceil(need / feeds));
-      if (wanted <= 0) continue;
-      take(state, c.id, wanted);
-      need -= wanted * feeds;
-      eaten.push(`${wanted} ${c.name}`);
+      const wanted = Math.min(state.stock[c.id] || 0, Math.ceil(need / feeds));
+      if (wanted > 0) { take(state, c.id, wanted); need -= wanted * feeds; }
+      const ate = wanted + (kinds[c.id] || 0);
+      if (ate > 0) eaten.push(`${ate} ${c.name}`);
     }
+    for (const c of larder) if (kinds[c.id] && !eaten.some((e) => e.endsWith(` ${c.name}`))) eaten.push(`1 ${c.name}`);
 
     const unrestBefore = state.unrest;
     state.fedInFull = need <= 0;
@@ -1840,15 +1888,16 @@
       }
     } else {
       const variety = new Set(eaten.map((e) => e.split(' ').slice(1).join(' '))).size;
-      let line = `Fed the town: ${eaten.join(', ') || 'nothing needed'}.`;
+      let line = `${feast ? 'A feast' : 'Fed the town'}: ${eaten.join(', ') || 'nothing needed'}.`;
       if (variety >= R.population.foodVarietyBonus.threshold) {
         state.modifiers.push({ flat: 1, roundsLeft: 1, from: 'variety' });
         line += ' A varied table — +1 effort each next round.';
       }
       /* An enslaved monster adds its unrest "while it lives there" (Law 12.1.3): it does not ease below what they hold up (R-160). */
       const held = (state.thralls || []).reduce((n, th) => n + th.unrest, 0);
+      const S = R.population.starvation, eases = feast ? S.clearedByFeast : 1;
       if (state.unrest > held) {
-        state.unrest -= 1;
+        state.unrest = Math.max(held, state.unrest - eases);
         line += ` Unrest eases to ${state.unrest}.`;
       }
       log(state, 'good', line);
@@ -1993,7 +2042,7 @@
     startingGround: { terrain: STARTING_TERRAIN, waters: STARTING_WATERS },
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
-    jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed,
+    jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed, feastTonight, larderFeeds,
     pen, letGo, pastureRoom, livestockHeld,
     trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
     battle, canFlee, runningPace, manaFrom, depletionModifier,

@@ -158,6 +158,8 @@ A commodity moves between towns as cargo, on a route, by one of eight modes. Cap
 | Sled | {{kg:transport.modes[id=sled].capacity}} | nothing; the team eats 2 meat a round on the road | {{transport.modes[id=sled].buyCost}} | {{transport.modes[id=sled].upkeep}} |
 | Airship | {{kg:transport.modes[id=airship].capacity}} | nothing; {{transport.modes[id=airship].fuelPerTile[0].qty}} charcoal a hex | {{transport.modes[id=airship].buyCost}} | {{transport.modes[id=airship].upkeep}} |
 
+**A porter is for light, dear goods.** A sack of grain is {{kg:commodities.commodities[id=grain].massKg}}, so once a trader's own food and sacks are packed a porter brings home a sack or two at most. Grain, the food a hungry town most wants, needs a cart.
+
 Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs as its mode with its own hull and hold: [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
 ### Loading and routes
@@ -174,6 +176,6 @@ Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs
 
 An escort — a soldier, or a hireling from an inn — drops a cargo's theft risk to nothing, and eats every round of the journey. A porter is a worker, and it rolls no effort until it is home.
 
-**A trader eats on the road.** A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. They pack one grain for every {{transport.trader.daysPerMeal}} days of the road there and back, rounded up, and it counts against the hold like the cargo. Nothing more is needed to start home. At a place that is not their own, a trader buys and sells at the board with the spread; a merchant specialist, or a trading house of their own, does without it.
+**A trader eats on the road.** A trader is one worker who leaves with cargo for another place. They eat nothing at home while away. They pack one grain for every {{transport.trader.daysPerMeal}} days of the road there and back, rounded up, and it counts against the hold like the cargo. Nothing more is needed to start home. A town sends its trader only if {{transport.trader.keepHome}} workers stay at home. At a place that is not their own, a trader buys and sells at the board with the spread; a merchant specialist, or a trading house of their own, does without it.
 
 Coin is cargo too, and weighs the same everywhere: {{rules.carrying.coin.perKg}} to the kilogram, on a figure's back, in a trader's pack or in a strongbox on a wagon ([Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md)). It counts against the hold with everything else, and it is stolen like anything else on the road.

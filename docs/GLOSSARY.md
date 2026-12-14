@@ -46,10 +46,11 @@ verb of a player's turn.
 **Batch** — one execution of a recipe: its full effort cost, its full inputs, its full
 outputs. You cannot run half a batch.
 
-**Burden** — gone. It was a number, and then a bar, and then a track, for what a
-character was carrying; **strength** does that job now. What a figure can shoulder is
-`strength × 3` kilograms, printed in the KG box of their card's summary strip, and
-nothing walks a token for it: a load either fits under the printed limit or it does
+**Burden** — the kilograms a figure can still take on, printed in the B box of its card
+and counted down on the B track as it picks things up; a figure with no card uses its
+people's. Strength is for battle only. (It was gone for a while, swallowed by strength,
+and came back as a track: `rules.json carrying`.) Whatever a figure carries, coin
+included, comes off its Burden at its own weight; goods past it go on a vehicle. A load either fits or it does
 not. See `rules.json → carrying`.
 
 **Armour** — what is between you and the blow, added straight to your side of the

@@ -138,6 +138,11 @@
       t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false, ...(s.difficulty ? { difficulty: String(s.difficulty) } : {}), ...(s.computer ? { computer: true } : {}) });
     });
 
+    /* A household table (Addendum I, P-111 and P-112, and R-90): the morning assembly, idle
+       hands, a larder set for variety, the forage table's ground modifier and a trader who
+       leaves two workers at home. A game kept before it replays as it was. */
+    t.household = !!o.household;
+    if (t.household) for (const s of t.seats) s.town.household = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
@@ -631,6 +636,9 @@
    *   dig {spot}          dig the next layer of a dig spot at your place (P-105, docs/js/digs.js)
    *   hand-in             hand your finds to the antiquary at home (P-105)
    *   mayor               a resident stands for mayor (P-109, docs/js/residency.js)
+   *   assembly {jobs, same}  the morning assembly (P-112, docs/js/clock.js): the day's jobs in one move
+   *   feast               tonight's Feeding is a feast (Law 7.2, *A feast*; P-111)
+   *   forage              forage by hand (P-111): Forage, which a resident may do too
    *   pass                done for this round
    */
   function act(t, i, action) {
@@ -694,11 +702,23 @@
       case 'dig': ok = global.Digs ? global.Digs.dig(t, i, action) : bad(town, t.round, 'No digging at this table.'); break;
       case 'hand-in': ok = global.Digs ? global.Digs.handIn(t, i) : bad(town, t.round, 'No digging at this table.'); break;
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;
+      case 'assembly': ok = C.assemble(t, i, action); break;
+      case 'feast': ok = feastCall(t, i); break;
+      case 'forage': ok = E.runJob(town, 'forage'); break;
       default: town.log.push({ round: t.round, kind: 'bad', text: `Unknown action "${action.kind}".` });
     }
     /* a delivery is done when the goods change hands where it is due (Law 15.1): any move may have brought them there */
     if (ok && t.quests) global.Quests.check(t);
     return { ok, lines: town.log.slice(before).map((l) => l.text) };
+  }
+
+  /** Tonight's Feeding is a feast (Law 7.2): said in the day, eaten at night if the larder holds it. */
+  function feastCall(t, i) {
+    const town = t.seats[i].town, f = E.feastTonight(town);
+    if (!f.can) return bad(town, t.round, `A feast for this town wants ${f.need} food, and the larder holds ${E.larderFeeds(town)}.`);
+    town.feast = town.round;
+    town.log.push({ round: t.round, kind: 'good', text: `Tonight is a feast: ${f.need} food on the tables, and unrest clears by ${R.population.starvation.clearedByFeast} if the town eats it all.` });
+    return true;
   }
 
   /* A deal is answered by the seat it was offered to. In turn play that may be
@@ -975,6 +995,8 @@
     if (plan === null) return bad(town, r, `A ${mode.name} cannot cross that ground.`);
     const legs = plan.length;
     if (town.workers < 2) return bad(town, r, 'You cannot spare the worker.');
+    /* R-90 (the designer agreed, 2026-12-14): a trader leaves only a town that keeps two workers at home. */
+    if (t.household && town.workers - 1 < D.raw.transport.trader.keepHome) return bad(town, r, `A trader leaves only a town that keeps ${D.raw.transport.trader.keepHome} workers at home, and yours would keep ${town.workers - 1}.`);
 
     const load = Object.fromEntries(bundle(a.load).filter(([k]) => k !== 'coin'));
     const coin = Number((a.load || {}).coin) || 0;
@@ -1249,6 +1271,8 @@
     t.phase = 'night';
     if (t.campaign) return storyNight(t);
     travelNight(t);
+    /* Idle hands (P-112): at a household table, hours nobody set to work find a job, or are lost, by unrest. */
+    if (t.household) t.seats.forEach((s, i) => C.idleHands(t, i));
     /* A quiet town ticks nothing, eats nothing, spoils nothing and pays nothing (the safety net). */
     const awake = t.seats.filter((s) => !s.quiet);
     for (const s of awake) E.productionTick(s.town);

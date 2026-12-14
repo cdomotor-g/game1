@@ -315,7 +315,7 @@
     const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kit: kitOfPage() } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
@@ -327,7 +327,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -335,7 +335,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
@@ -473,6 +473,8 @@
 
   /* ---- moves: every one is a Table move, and the engine says yes or no */
   function act(a) {
+    /* foraging by hand is its own move on a household table, so a resident may do it too (P-111, R-189) */
+    if (t.household && a.kind === 'job' && a.id === 'forage') a = { kind: 'forage' };
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
     if (council() && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
     if (net) { netMove(a); return true; }
@@ -549,6 +551,7 @@
       `<div class="hud-acts">` + (game.watch ? '' :
         (t.quests ? `<button class="act${questSheet.count() ? ' ask' : ''}" id="b-quests" title="Quests: the cards offered to you, the ones you hold and how far each has got (N)">${I('quest')}<span>Quests</span>${kb('N')}${questSheet.count() ? `<i class="badge" title="A quest card is waiting for your answer">${questSheet.count()}</i>` : ''}</button>` : '') +
         (t.campaign || storyMine() ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
+        (t.household && !council() ? `<button class="act" id="b-assembly" title="The morning assembly: set every worker to a job at once, or call a feast for tonight">${I('workers')}<span>Assembly</span></button>` : '') +
         `<button class="act${council() && !Residency.whyNot(t, me) ? ' ask' : ''}" id="b-dig" title="Dig and discover: the dig spots at your place, what you have found, and handing finds in to the antiquary (X)">${I('town')}<span>${council() && !Residency.whyNot(t, me) ? 'Stand for mayor' : 'Dig'}</span>${kb('X')}</button>` +
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
@@ -571,6 +574,7 @@
     if ($('b-away')) $('b-away').onclick = () => show({ kind: 'orders' });
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-dig')) $('b-dig').onclick = () => show({ kind: 'dig' });
+    if ($('b-assembly')) $('b-assembly').onclick = () => show({ kind: 'assembly' });
     if ($('b-story')) $('b-story').onclick = () => storyScreen.toggle();
     if ($('b-quests')) $('b-quests').onclick = () => questSheet.open();
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
@@ -833,6 +837,19 @@
         `<h3>Finds you carry</h3>` + (b.finds.length ? b.finds.map((x) => { const f = Digs.findDef(x.id); return `<div class="row"><span><b>${esc(f.name)}</b> <span class="key">${esc(f.note)} Worth ${money(f.coin)} and ${f.standing} standing.</span></span></div>`; }).join('') + `<p><button class="go" data-handin="1">Hand them in to the antiquary</button></p>` : `<p class="key">Nothing yet. ${b.handed.length ? `You have handed in ${UI.plural(b.handed.length, 'find')}.` : ''}</p>`) +
         (s0.resident && !s0.mayor ? `<h3>Stand for mayor</h3><p>${why ? esc(why) : esc(D.raw.residency.mayor.rule)}</p><p><button class="go" data-mayor="1" ${why ? 'disabled' : ''}>Stand for mayor</button></p>` : '') +
         `<h3>See it, name it, go deeper</h3><p>${esc(lsn.seeIt)}</p><p><b>${esc(lsn.nameIt)}</b></p><p class="key">${esc(lsn.goDeeper)}</p>`;
+    } else if (what.kind === 'assembly') {
+      /* The morning assembly (P-112, data/clock.json assembly): every worker set to a job in one go, and a feast called (P-111) */
+      const s0 = t.seats[me], AS = D.raw.clock.assembly, left = E.remainingEffort(tw), share = Clock.idleShare(tw.unrest), last = s0.assembly || [];
+      const cnt = (id) => { const x = last.find((y) => y.id === id); return x ? (x.n || 1) : 0; };
+      const can = E.jobs(tw).filter((j) => j.runnable && !(j.recipe.site && j.recipe.site.constructionSite));
+      const fe = E.feastTonight(tw);
+      html += `<h2>The morning assembly</h2><p class="key">${esc(AS.$note)}</p>` +
+        `<p><b>${left}h</b> of work left today, from ${UI.plural(tw.workers, 'worker')}. Unrest ${tw.unrest}: hours you leave unset ${share >= 1 ? 'all find their own work tonight' : share > 0 ? 'find their own work, but only half of them' : 'are lost, as nobody bothers'}.</p>` +
+        `<h3>Jobs, and how many times</h3>` +
+        (can.length ? can.map((j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span></span><input type="number" min="0" step="1" data-asm="${esc(j.recipe.id)}" value="${cnt(j.recipe.id)}" aria-label="${esc(j.recipe.name)}: times"></div>`).join('') : `<p class="key">No job can run with the hours and goods you have.</p>`) +
+        `<p><button class="go" data-asmgo="1" ${can.length ? '' : 'disabled'}>Send them to work</button>${last.length ? ` <button data-asmgo="same">Same as yesterday</button>` : ''}</p>` +
+        `<h3>A feast tonight</h3><p>A feast feeds everyone ${R.population.starvation.feastFoodPerWorker} food a worker instead of ${R.population.foodPerWorkerPerRound}, and eases unrest by ${R.population.starvation.clearedByFeast} instead of 1. It eats <b>${fe.need}</b> food tonight; the larder holds ${E.larderFeeds(tw)}.</p>` +
+        `<p><button data-feast="1" ${fe.can && tw.feast !== t.round ? '' : 'disabled'}>${tw.feast === t.round ? 'A feast is called for tonight' : 'Hold a feast tonight'}</button></p>`;
     } else if (what.kind === 'theirs') {
       const o = t.seats[what.seat], ot = o.town;
       html += `<h2>${esc(o.name)}'s town</h2><p class="key">A computer player: it plays the simulator's strategy (feed everyone, then build, then produce), through the same table you do. ${esc(BotCharacter.about(D, t, what.seat))}</p>` +
@@ -939,6 +956,13 @@
       else if (h) act({ kind: 'hero', do: 'quaff', id });
       else act({ kind: 'potion', id });
     }; });
+    p.querySelectorAll('[data-asmgo]').forEach((b) => { b.onclick = () => {
+      if (b.dataset.asmgo === 'same') { act({ kind: 'assembly', same: true }); return; }
+      const jobs = [...p.querySelectorAll('[data-asm]')].map((x) => ({ id: x.dataset.asm, n: Math.floor(Number(x.value)) })).filter((x) => x.n >= 1);
+      if (!jobs.length) { toast('Give at least one job a number first.', true); return; }
+      act({ kind: 'assembly', jobs });
+    }; });
+    p.querySelectorAll('[data-feast]').forEach((b) => { b.onclick = () => act({ kind: 'feast' }); });
     p.querySelectorAll('[data-dig]').forEach((b) => { b.onclick = () => act({ kind: 'dig', spot: Number(b.dataset.dig) }); });
     p.querySelectorAll('[data-handin]').forEach((b) => { b.onclick = () => act({ kind: 'hand-in' }); });
     p.querySelectorAll('[data-mayor]').forEach((b) => { b.onclick = () => { if (act({ kind: 'mayor' })) { lastBar = ''; hud(); } }; });
@@ -1132,6 +1156,8 @@
     tut.note('morning');
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
     if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });
+    /* the morning assembly opens by itself (P-112), unless the tutorial is walking the player through the day step by step */
+    else if (!game.watch && t.household && !council() && !(tut.isOn() && tut.step() !== null)) show({ kind: 'assembly' });
   }
 
   /* ---- the wild: watching, and the hunt by hand (docs/js/wildlife.js; the count and the fair take are data/wildlife.json, P-40) */
