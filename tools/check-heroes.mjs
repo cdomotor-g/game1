@@ -55,15 +55,15 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
 { // Law 3.2 Choose your starting kit (rules.json heroes.startingKit)
   const K = R.heroes.startingKit, offer = H.kitOffer();
   check('the kit offers a card from every deck it names, and only cards', K.decks.every((d) => offer[d] && offer[d].length && offer[d].every((r) => r.cardCode)));
-  const pick = { items: 'lantern', weapons: 'sword', armour: 'leather-jerkin', tools: 'pick' };
-  const t = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: pick }, { ...seats('berga-understone')[1], kit: { weapons: 'sword', tools: 'saw' } }] });
+  const pick = { items: 'lantern', weapons: 'dagger', armour: 'shield', tools: 'hammer' };
+  const t = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: pick }, { ...seats('berga-understone')[1], kit: { weapons: 'dagger', tools: 'saw' } }] });
   const h = t.seats[0].hero, town = t.seats[0].town;
   const has = (id) => h.kit.some((k) => k.id === id) || (town.kept || []).some((k) => k.id === id);
-  check('every card chosen is the hero\'s, in a kit slot or kept at home', has('lantern') && has('sword') && has('leather-jerkin'));
+  check('every card chosen is the hero\'s, in a kit slot or kept at home', has('lantern') && has('dagger') && has('shield'));
   check('...never more than the kit slots hold', h.kit.length <= H.kitSlots());
   check('...and what did not fit is kept at home', h.kit.length + (town.kept || []).length === 5);
-  check('the tool chosen is the town\'s, at the kit\'s size', town.tools.some((x) => x.id === 'pick' && x.size === K.toolSize && x.max > 0));
-  check('a card one seat took is gone for the next (turn order)', !t.seats[1].hero.kit.some((k) => k.id === 'sword') && !(t.seats[1].town.kept || []).some((k) => k.id === 'sword') && t.seats[1].town.tools.some((x) => x.id === 'saw'));
+  check('the tool chosen is the town\'s, at the kit\'s size', town.tools.some((x) => x.id === 'hammer' && x.size === K.toolSize && x.max > 0));
+  check('a card one seat took is gone for the next (turn order)', !t.seats[1].hero.kit.some((k) => k.id === 'dagger') && !(t.seats[1].town.kept || []).some((k) => k.id === 'dagger') && t.seats[1].town.tools.some((x) => x.id === 'saw'));
   const left = (town.kept || [])[0];
   if (left) {
     const put = h.kit.find((k) => k.id !== left.id).id;
@@ -73,6 +73,15 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   const auto = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: { weapons: 'sword' } }, { ...seats('berga-understone')[1], autoKit: true }] });
   const bot = auto.seats[1], botHas = (id) => bot.hero.kit.some((k) => k.id === id) || (bot.town.kept || []).some((k) => k.id === id);
   check('a computer player takes the first card it prefers that nobody took', botHas(K.botPrefers.items[0]) && !botHas('sword') && botHas(K.botPrefers.weapons.find((x) => x !== 'sword')));
+  const worth = (x) => x.reduce((n, [d, id]) => n + H.kitWorth(d, id), 0);
+  const botPicks = Object.entries(H.botKit(new Set()));
+  check('a computer player\'s kit comes in under the cap', worth(botPicks) <= K.valueCap && botPicks.length === K.decks.length, `${worth(botPicks)} of ${K.valueCap}`);
+  const rich = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: { armour: 'plate-harness' } }, seats('berga-understone')[1]] });
+  check('a card worth more than the cap is not taken (Law 3.2.3A)', !rich.seats[0].hero.kit.some((k) => k.id === 'plate-harness') && !(rich.seats[0].town.kept || []).some((k) => k.id === 'plate-harness'));
+  const two = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: { items: 'binoculars', weapons: 'sword' } }, seats('berga-understone')[1]] });
+  const twoHas = (id) => two.seats[0].hero.kit.some((k) => k.id === id) || (two.seats[0].town.kept || []).some((k) => k.id === id);
+  check('...and a pick that would go past it is the one left, in deck order', twoHas('binoculars') && !twoHas('sword'));
+  check('"choose for me" fills in round a person\'s own pick, under the cap', (() => { const k = H.botKit(new Set(['weapons:sword']), { weapons: 'sword' }); return !k.weapons && worth([...Object.entries(k), ['weapons', 'sword']]) <= K.valueCap; })());
   const plain = fresh();
   check('a table with no kit chosen deals as it always did', plain.seats.every((x) => !x.town.kept) && plain.seats[0].town.tools.length === 2);
 }

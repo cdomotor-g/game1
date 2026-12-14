@@ -242,7 +242,8 @@
     $('s-kits').closest('label').style.display = story ? 'none' : '';
     const on = $('s-kits').checked && !story;
     $('s-kitpick').style.display = on ? '' : 'none';
-    $('s-kitpick').innerHTML = KIT.decks.map((d) => slotHtml(d, kitPick[d], KIT_WORD[d] || d, 'Choose for me')).join('');
+    $('s-kitpick').innerHTML = KIT.decks.map((d) => slotHtml(d, kitPick[d], KIT_WORD[d] || d, 'Choose for me')).join('') +
+      (KIT.valueCap ? `<p class="key pick-cap">Worth together ${Object.entries(kitOfPage()).reduce((n, [d, id]) => n + Heroes.kitWorth(d, id), 0)} of ${KIT.valueCap}${esc(D.raw.rules.currency.symbol)}: the four cards may be worth no more than that (Law 3.2.3A). "Choose for me" fills in round what you pick.</p>` : '');
     $('s-heropick').style.opacity = story ? .5 : 1;
     for (const b of document.querySelectorAll('[data-pdeck]')) b.onclick = () => {
       const deck = b.dataset.pdeck;
@@ -251,14 +252,17 @@
         Catalogue.open(D, { tab: 'characters', choose: true, chosen: $('s-hero').value, nones: [{ id: '', label: 'Dealt from the deck', short: '?', says: 'Shuffle the character deck and take the top card (Law 3.2.3.1).' }], onChoose: (id) => { $('s-hero').value = id; drawPicks(); whatPlay(); } });
         return;
       }
-      Catalogue.open(D, { tab: deck, choose: true, chosen: kitPick[deck], nones: [{ id: '', label: 'Choose for me', short: '?', says: 'The game takes a good card for you, the way a computer player chooses.' }, { id: '-', label: 'Go without', short: '–', says: 'Start without a card from this deck.' }], onChoose: (id) => { kitPick[deck] = id; drawPicks(); whatPlay(); } });
+      /* what is left under the cap once the other decks' own picks are counted: a card worth more is shown and not offered */
+      const left = Heroes.kitCap() - KIT.decks.filter((d) => d !== deck && kitPick[d] && kitPick[d] !== '-').reduce((n, d) => n + Heroes.kitWorth(d, kitPick[d]), 0);
+      const over = Object.fromEntries(Catalogue.cardsOf(D, deck).filter((r) => Heroes.kitWorth(deck, r.id) > left).map((r) => [r.id, `Worth ${Heroes.kitWorth(deck, r.id)}${D.raw.rules.currency.symbol}, and ${left}${D.raw.rules.currency.symbol} is left under the kit's cap of ${KIT.valueCap}${D.raw.rules.currency.symbol} once your other picks are counted.`]));
+      Catalogue.open(D, { tab: deck, choose: true, chosen: kitPick[deck], taken: over, nones: [{ id: '', label: 'Choose for me', short: '?', says: 'The game takes a good card for you, the way a computer player chooses.' }, { id: '-', label: 'Go without', short: '–', says: 'Start without a card from this deck.' }], onChoose: (id) => { kitPick[deck] = id; drawPicks(); whatPlay(); } });
     };
   }
   /** What the person's kit choice keeps in a game: their own picks, and "choose for me" worked out as a computer player would, round what they picked. */
   function kitOfPage() {
     const mine = {};
     for (const d of KIT.decks) if (kitPick[d] && kitPick[d] !== '-') mine[d] = kitPick[d];
-    const auto = Heroes.botKit(new Set(Object.entries(mine).map(([d, id]) => `${d}:${id}`)));
+    const auto = Heroes.botKit(new Set(Object.entries(mine).map(([d, id]) => `${d}:${id}`)), mine);
     for (const d of KIT.decks) if (!kitPick[d]) mine[d] = auto[d];
     for (const d of Object.keys(mine)) if (!mine[d]) delete mine[d];
     return mine;

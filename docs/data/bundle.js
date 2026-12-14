@@ -1388,28 +1388,28 @@ window.GAME_DATA = {
         ],
         "each": 1,
         "toolSize": "small",
+        "valueCap": 150,
+        "$valueCapNote": "The cards a player chooses may be worth no more than this together, by each card's worth (its baseValue, the figure the starting-kit sheet prints). The designer's pick (Q1.1): without it a free plate harness was worth five times a hero's starting purse. Choosing nothing costs nothing, and coin left under the cap is not paid out.",
         "$comment": "THE STARTING KIT (the designer's ask, Law 3.2 Choose your starting kit). At setup each player MAY take one card of their own choosing from each deck named in `decks` - an item, a weapon, a piece of armour and a tool - on top of what their character card deals and the starting talisman. Any card in the deck will do; a player may leave any of the four untaken. Players choose in turn order, and a card somebody has already taken is gone (the box holds one of each card). The decks are components.json deck ids, so the cards on offer are exactly the cards those decks deal (docs/js/decks.js): nothing here lists a card. A chosen card goes in a kit slot while there is a free one and the figure can take it on (B track); the rest waits in the town's stockpile and is taken up at home. A tool is the town's, at `toolSize`, like the axe and the shovel every town starts with.",
         "botPrefers": {
           "items": [
+            "waterskin",
+            "bag",
             "satchel",
             "lantern",
-            "waterskin",
-            "map",
-            "bag",
-            "rations-3-day"
+            "map"
           ],
           "weapons": [
-            "sword",
-            "war-axe",
             "staff",
             "dagger",
+            "war-axe",
+            "sword",
             "bow"
           ],
           "armour": [
             "leather-jerkin",
-            "helm",
             "shield",
-            "chain-mail"
+            "helm"
           ],
           "tools": [
             "pick",
@@ -1420,7 +1420,7 @@ window.GAME_DATA = {
             "axe"
           ]
         },
-        "$botPrefersNote": "How a computer player chooses: the first card in each list that nobody has taken yet. A list is in order of preference, lightest useful kit first, because a computer player carries its kit on the road and a heavy coat of mail is weight it cannot spend on goods. validate-data fails a name here that is not a card in that deck."
+        "$botPrefersNote": "How a computer player chooses: deck by deck, the first card in each list that nobody has taken yet and that still fits under valueCap. A list is in order of preference, light and cheap useful kit first, so the four together come in under the cap; a heavy coat of mail is weight a computer player cannot spend on goods. validate-data fails a name here that is not a card in that deck."
       }
     },
     "market": {

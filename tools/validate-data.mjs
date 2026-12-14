@@ -2107,6 +2107,7 @@ console.log(`\n${counts}`);
       for (const pick of (kit.botPrefers || {})[id] || []) if (!cards.has(pick)) errors.push(`rules: heroes.startingKit.botPrefers.${id} names "${pick}", which is not a card in the ${id} deck`);
     }
     for (const id of Object.keys(kit.botPrefers || {})) if (!(kit.decks || []).includes(id)) errors.push(`rules: heroes.startingKit.botPrefers.${id} is for a deck the kit does not offer`);
+    if (kit.valueCap !== undefined && !(Number.isFinite(kit.valueCap) && kit.valueCap > 0)) errors.push(`rules: heroes.startingKit.valueCap must be a positive number of coin`);
     if (kit.toolSize && !(datasets.rules?.tools?.sizes || []).some((x) => x.id === kit.toolSize)) errors.push(`rules: heroes.startingKit.toolSize "${kit.toolSize}" is not a tool size`);
   }
 }

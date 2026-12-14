@@ -72,7 +72,7 @@ const sections = kit.decks.map((id) => {
       `<p class="fig">${figures(id, r).map(([k, v, t]) => `<span title="${esc(t)}"><b>${esc(k)}</b>${esc(v)}</span>`).join('')}</p>` +
       `<ul>${says(id, r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><span class="tick" title="Tick the one you take"></span></article>`;
   });
-  return `<section><header><h2>${esc(deck.name)}</h2><p>Choose one, or none. ${cards.length} cards; a card somebody has taken is gone.</p></header><div class="grid">${entries.join('')}</div></section>`;
+  return `<section><header><h2>${esc(deck.name)}</h2><p>Choose one, or none. ${cards.length} cards; a card somebody has taken is gone.${kit.valueCap ? ` All four picks: ${kit.valueCap} ${esc(sym)} at most.` : ''}</p></header><div class="grid">${entries.join('')}</div></section>`;
 });
 
 const html = `<!doctype html>
@@ -110,7 +110,7 @@ section + section { break-before: page; }
 </style>
 </head><body><main>
 <h1>Starting kit</h1>
-<p class="lede">At setup each player may take one card from each of these ${kit.decks.length} decks, on top of what their character card deals. Choose in turn order from the first seat; a card somebody has taken is gone. An item, a weapon or a piece of armour goes in a kit slot (the rest waits in your town's stockpile); a tool is your town's. Print it A4 portrait, one page per deck, and tick what you take.</p>
+<p class="lede">At setup each player may take one card from each of these ${kit.decks.length} decks, on top of what their character card deals${kit.valueCap ? `, worth no more than <b>${kit.valueCap} ${esc(sym)}</b> together (the ${esc(sym)} figure on each card)` : ''}. Choose in turn order from the first seat; a card somebody has taken is gone. An item, a weapon or a piece of armour goes in a kit slot (the rest waits in your town's stockpile); a tool is your town's. Print it A4 portrait, one page per deck, and tick what you take.</p>
 ${sections.join('\n')}
 </main></body></html>
 `;

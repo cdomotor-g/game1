@@ -138,30 +138,43 @@
     }
     return out;
   }
-  /** What a computer player takes: the first card it prefers that nobody has taken (rules.json heroes.startingKit.botPrefers). */
-  function botKit(taken) {
+  /** A kit card's worth, the figure the value cap counts (rules.json heroes.startingKit.valueCap). */
+  const kitWorth = (deck, id) => { const r = deck === 'tools' ? toolOf(id) : itemOf(id); return (r && r.baseValue) || 0; };
+  const kitCap = () => { const r = kitRule(); return r && r.valueCap ? r.valueCap : Infinity; };
+  /**
+   * What a computer player takes: deck by deck, the first card it prefers that nobody has taken and that still fits
+   * under the cap (rules.json heroes.startingKit.botPrefers). `keep` is cards already chosen, { deck: id }, whose worth
+   * counts against the cap and whose decks are left alone - "choose for me" round what a person picked.
+   */
+  function botKit(taken, keep) {
     const rule = kitRule(), out = {};
     if (!rule) return out;
+    let left = kitCap() - Object.entries(keep || {}).reduce((n, [d, id]) => n + kitWorth(d, id), 0);
     for (const deck of rule.decks) {
-      const id = ((rule.botPrefers || {})[deck] || []).find((x) => !taken.has(`${deck}:${x}`));
-      if (id) out[deck] = id;
+      if (keep && keep[deck]) continue;
+      const id = ((rule.botPrefers || {})[deck] || []).find((x) => !taken.has(`${deck}:${x}`) && kitWorth(deck, x) <= left);
+      if (id) { out[deck] = id; left -= kitWorth(deck, id); }
     }
     return out;
   }
   /**
    * Lay a seat's chosen kit (Law 3.2): one card from each deck it names. An item goes in a kit slot while one is free
    * and the hero can take it on, else into the town's stockpile (`town.kept`), to be taken up at home; a tool is the
-   * town's, at the rule's size. A card somebody has already taken is gone, and the seat is told.
+   * town's, at the rule's size. A card somebody has already taken is gone, and one that would take the kit past the
+   * value cap is not taken; either way the seat is told.
    */
   function giveKit(t, s, pick, taken) {
     const rule = kitRule(), offer = kitOffer(), h = s.hero, town = s.town;
     if (!rule || !h) return;
     const got = [];
+    let left = kitCap();
     for (const deck of rule.decks) {
       const id = pick && pick[deck];
       if (!id) continue;
       if (!(offer[deck] || []).some((r) => r.id === id)) { town.log.push({ round: t.round, kind: 'bad', text: `There is no ${id} in the ${deck} deck to choose.` }); continue; }
       if (taken.has(`${deck}:${id}`)) { town.log.push({ round: t.round, kind: 'bad', text: `Somebody chose the ${deck === 'tools' ? D.name('tool', id) : itemOf(id).name} before you; the card is gone.` }); continue; }
+      if (kitWorth(deck, id) > left) { town.log.push({ round: t.round, kind: 'bad', text: `${deck === 'tools' ? D.name('tool', id) : itemOf(id).name} would take the kit past ${kitCap()}${sym()}; it is not taken.` }); continue; }
+      left -= kitWorth(deck, id);
       taken.add(`${deck}:${id}`);
       if (deck === 'tools') {
         const tool = { uid: (town.uid = (town.uid || 100) + 1), id, size: rule.toolSize || 'small', wear: 0 };
@@ -989,7 +1002,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, newHero, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, innAt, priceOfItem,
+  global.Heroes = { deal, newHero, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

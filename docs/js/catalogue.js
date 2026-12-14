@@ -64,11 +64,12 @@
   /** One line under a tile's name: what a card is in a few words. */
   function line(D, id, r) {
     if (id === 'characters') return `${r.calling} · ${people(D, r.people)}`;
-    if (id === 'weapons') return `+${r.battle || 0} in battle · ${r.massKg} kg`;
-    if (id === 'armour') return `+${r.armour || 0} armour · ${r.massKg} kg`;
-    if (id === 'tools') return r.summary || '';
-    if (id === 'talismans') return `holds ${r.manaCapacity || 0} mana`;
-    return `${((D.raw.items.classes || []).find((c) => c.id === r.class) || {}).name || r.class} · ${r.massKg} kg`;
+    const worth = ` · ${r.baseValue}${sym(D)}`;
+    if (id === 'weapons') return `+${r.battle || 0} in battle · ${r.massKg} kg${worth}`;
+    if (id === 'armour') return `+${r.armour || 0} armour · ${r.massKg} kg${worth}`;
+    if (id === 'tools') return `${r.summary || ''}${worth}`;
+    if (id === 'talismans') return `holds ${r.manaCapacity || 0} mana${worth}`;
+    return `${((D.raw.items.classes || []).find((c) => c.id === r.class) || {}).name || r.class} · ${r.massKg} kg${worth}`;
   }
 
   /** The particulars of one card, as HTML: what the card prints, read off the data. */

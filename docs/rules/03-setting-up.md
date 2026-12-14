@@ -55,8 +55,9 @@ You may also start with **a kit of your choosing**: one card from each of {{coun
 
 1. **Choose in turn order,** from the first seat clockwise. Each player takes all their picks before the next player begins.
 2. **A card somebody has taken is gone.** The box holds one of each card, so a player after them chooses another.
-3. **An item, a weapon or a piece of armour** goes in a kit slot when you set your player board, below. A hero has {{itemboard.slots[id=kit].count}} kit slots and its B track counts what is in them; what does not fit stays in your town's stockpile, and your hero takes it up whenever they are home.
-4. **A tool** is your town's, like the axe and shovel it starts with: lay it in a kit slot on your items board if one is free, else keep it beside the board, and put its pip on the ladder at its **W**.
+3. **Your picks may be worth no more than {{rules.heroes.startingKit.valueCap}} coin together,** counting the worth the starting-kit sheet prints for each card. Coin left under that figure is not paid out.
+4. **An item, a weapon or a piece of armour** goes in a kit slot when you set your player board, below. A hero has {{itemboard.slots[id=kit].count}} kit slots and its B track counts what is in them; what does not fit stays in your town's stockpile, and your hero takes it up whenever they are home.
+5. **A tool** is your town's, like the axe and shovel it starts with: lay it in a kit slot on your items board if one is free, else keep it beside the board, and put its pip on the ladder at its **W**.
 
 ### Take your coin
 
