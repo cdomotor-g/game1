@@ -1345,7 +1345,7 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-188 · The feast and the variety bonus never happened online
 
-**Severity** wrong · **Where** Law 7.2, *Feeding*: the variety bonus and the feast · **Status** Corrected in the online game, on tables set with the household rules · P-111
+**Severity** wrong · **Where** Law 7.2, *Feeding*: the variety bonus and the feast · **Status** Corrected · P-111 adopted 2026-12-14: Book I, *People, food and unrest*
 
 **As printed.** Feed a town from {{rules.population.foodVarietyBonus.threshold}} or more kinds of food in one Feeding phase and every worker rolls 1 extra hour next round. A feast is {{rules.population.starvation.feastFoodPerWorker}} food a mouth and clears {{rules.population.starvation.clearedByFeast}} unrest.
 
@@ -1355,7 +1355,7 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-189 · A resident could not forage to feed the town
 
-**Severity** wrong · **Where** Book I, *The economy*, *Recipes* (Forage); the resident's moves (P-109) · **Status** Corrected in the online game · P-111
+**Severity** wrong · **Where** Book I, *The economy*, *Recipes* (Forage); the resident's moves (P-109) · **Status** Corrected · P-111 adopted 2026-12-14
 
 **In play.** A play-tester said they could not forage for mushrooms and the like and feed them to their people. Forage is a job that needs no tool and no building, and the 3D page has bramble marks to walk up to. But a resident's moves were a short list, and *job* was not on it, so a resident's forage button was refused. The online game also left out the forage table's own modifiers for the ground: a forest or a marsh adds 1, tundra or desert takes 2 off.
 

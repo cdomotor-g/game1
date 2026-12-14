@@ -57,13 +57,13 @@ Every worker rolls {{rules.effort.dicePerWorker}} die. The pips are hours of **e
 
 ## 3. Actions
 
-When the Labour Roll is done, turn the hourglass. Every player spends their hours, their coin and their commodities in their own town **at the same time**, in whatever order they like. A player who has finished says so. The phase ends when every player has finished or the sand runs out, and any hours not spent are gone. A deal between two players can be struck at any moment in the phase. Anything can be done in it:
+When the Labour Roll is done, turn the hourglass. Every player spends their hours, their coin and their commodities in their own town **at the same time**, in whatever order they like. A player who has finished says so. The phase ends when every player has finished or the sand runs out, and any hours not spent find their own work or are gone (*Idle hands*, below). A deal between two players can be struck at any moment in the phase. Anything can be done in it:
 
 - **Allocate** hours to jobs — a recipe run at a site, with the tool, the inputs and the worker it needs. [Effort and jobs](05-effort-and-jobs.md)
 - **Build** — found a site, paying its materials in full, and put hours into it as build points. [Effort and jobs](05-effort-and-jobs.md)
 - **Move** a figure, a party, a vehicle or a cargo: one day leg on the pace its card set on the P track when the round began, and a night leg after it if you carry a lit torch or lantern. A discovery roll is made where every leg ends. [The map and travel](08-the-map-and-travel.md), [Discovery and encounters](11-discovery.md)
 - **Trade** — with the board, at the price the ledger shows, or with another player at whatever the two of you agree. [Trade and the market](09-trade-and-the-market.md)
-- **Forage**, hunt, survey and prospect — jobs done on the ground rather than in a building. [Effort and jobs](05-effort-and-jobs.md), [Discovery and encounters](11-discovery.md)
+- **Forage**, hunt, survey and prospect — jobs done on the ground rather than in a building. Anyone may forage or hunt to feed the town; it needs no building and, to forage, no tool. [Effort and jobs](05-effort-and-jobs.md), [Discovery and encounters](11-discovery.md)
 - **Fight**, or refuse to — the monster the road turned up, a town somebody else owns, or in defence of your own. [Monsters and battle](12-battle.md)
 
 {{fig:plate:item-lantern|margin|A lit lantern buys a night leg after the day's, and wears a point for it.}}
@@ -73,6 +73,18 @@ When the Labour Roll is done, turn the hourglass. Every player spends their hour
 **How long the sand runs is a setting.** Announce it when the game begins; it is {{clock.dayMinutes}} minutes unless the table agrees otherwise. When every player has passed, the Actions phase ends at once without waiting out the sand. A table playing in turns, or playing slowly over days, uses the same rules with a different clock.
 
 **A pass is final.** Once you have passed, you make no more moves that day, however much sand is left.
+
+**The morning assembly.** When the phase opens, your workers stand together in your town, and you may set the whole day in one go: a list of jobs, each to run so many times, or for as long as the hours last. Running yesterday's list again is the same move.
+
+**Idle hands.** When the phase ends, the hours you left unspent look for work by themselves, as far as your town's unrest lets them:
+
+| Unrest | Idle hours that find work |
+| --- | --- |
+| {{clock.assembly.shares[0].upTo}} or less | all of them |
+| {{clock.assembly.shares[1].upTo}} | half, rounded down |
+| {{rules.population.starvation.unrestToRiot}} or more | none: nobody bothers, and the hours are gone |
+
+While your larder holds less than the coming Feeding phase needs, idle hands feed the town: Hunt Game, Net Fish, Angle for Fish, then Forage, the first that can run, again and again. Otherwise they do the chores: Pull Weeds, Gather Deadwood, then Forage. Hours that find no work, or too few for any job, are gone.
 
 Three things to hold onto while you play:
 

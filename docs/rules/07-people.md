@@ -34,14 +34,14 @@ Three kinds of piece live in a town:
 The Feeding phase is the fifth phase of the round ([The round](04-the-round.md)). In it every town pays {{rules.population.foodPerWorkerPerRound}} food for every worker, specialist and soldier living in it, out of the stock held in that town. Food lying in another town does not count, and neither does food on a cart between the two.
 
 1. Count the mouths in the town: the number on its POPULATION tracks.
-2. Pay that much food and drink out of the town's stockpile. Any food commodity feeds one mouth per unit; bread feeds two; any drink feeds one, and a drink may lift a worker as well — ale gives one worker 1 extra hour next round, and a dwarf fed mead rolls one die size up.
+2. Pay that much food and drink out of the town's stockpile, one of each kind you hold before more of any one, so a mixed larder earns the variety bonus below. Any food commodity feeds one mouth per unit; bread feeds two; any drink feeds one, and a drink may lift a worker as well — ale gives one worker 1 extra hour next round, and a dwarf fed mead rolls one die size up.
 3. A halfling town pays 2 extra food, whatever else lives in it.
 4. Every mouth you could not feed adds {{rules.population.starvation.unrestPerUnfedWorker}} unrest to the town.
 5. Then, still in this phase, goods above the town's storage spoil ([Effort and jobs](05-effort-and-jobs.md)) and every perishable stack you hold anywhere rolls the spoil die ([Trade and the market](09-trade-and-the-market.md)).
 
 **The variety bonus.** Feed a town from {{rules.population.foodVarietyBonus.threshold}} or more different food or drink commodities in one Feeding phase, and every worker in it rolls 1 extra hour next round. A town fed on nothing but grain gets no bonus, however much grain it has.
 
-**A feast** is {{rules.population.starvation.feastFoodPerWorker}} food per mouth. It clears more unrest, below, and nothing else.
+**A feast** is {{rules.population.starvation.feastFoodPerWorker}} food per mouth. Call one during the Actions phase, while your larder holds that much; it is eaten in that night's Feeding phase in place of the ordinary meal. It clears more unrest, below, and nothing else. A larder that no longer holds enough by then feeds the town as usual and the feast is off.
 
 A specialist that is not fed cannot work its profession: a town whose only smith went hungry cannot forge anything this round, even if the smith is still there.
 

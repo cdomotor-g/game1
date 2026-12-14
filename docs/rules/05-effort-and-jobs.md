@@ -38,7 +38,7 @@ The modifiers a table meets most rounds:
 
 ### Hours do not keep
 
-Whatever you have not spent by the end of your turn is lost. There is no saving a quiet round to fund a loud one.
+Whatever you have not spent by the end of your turn is not yours to spend later. There is no saving a quiet round to fund a loud one. A calm town's idle hours find work of their own, and a restless town's are lost: *Idle hands* in [The round](04-the-round.md).
 
 ## Allocating workers
 

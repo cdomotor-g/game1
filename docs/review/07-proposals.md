@@ -1122,7 +1122,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `rules.json quests`, `quests.json goal` on every card and the seven new cards. Played by `docs/js/quests.js`, checked by `tools/check-quests.mjs`, on the 3D page as the *Quests* button (N) and the start sheet's *Free play, with Homer's Odyssey as your first quest*.
 
-### P-111 · Food from the land, and the table it makes (R-188, R-189) — amends Book I, *People, food and unrest* (Feeding) and *The economy* (Forage) on adoption · proposed
+### P-111 · Food from the land, and the table it makes (R-188, R-189) — amends Book I, *People, food and unrest* (Feeding) and *The economy* (Forage) · adopted
+
+**Adopted** as built (P-111.1), 2026-12-14. Book I, *People, food and unrest* and *The round*, now print it.
 
 **The rule.** Anyone may feed the town from the land. Forage, Hunt Game, Net Fish and Angle need no building; a resident may forage by hand like anyone else. The forage table plays its own modifiers: a forest or a marsh by the town adds 1 and tundra or desert takes 2 off. In the Feeding phase the town eats one of each kind of food it holds before it eats more of any one, so a mixed larder earns the variety bonus. A **feast** is called during the day, while the larder holds {{rules.population.starvation.feastFoodPerWorker}} food a mouth; it is eaten that night and clears {{rules.population.starvation.clearedByFeast}} unrest instead of {{rules.population.starvation.clearedByFullFeeding}}.
 
@@ -1136,7 +1138,9 @@ Three ways to go on, for the designer to choose:
 
 **The data.** Nothing new in the rules: `rules.json population` already holds the feast and the variety bonus, and `recipes.json rollTables.forage` the modifiers. Played on tables set with the household rules (`household`, every new online game) by `docs/js/engine.js` (`feed`, `feastTonight`) and `docs/js/table.js` (the `feast` and `forage` moves); checked by `tools/check-household.mjs`.
 
-### P-112 · The morning assembly, and idle hands (R-90) — amends Book I, *The round* (Actions) and *People, food and unrest* (Unrest) on adoption · proposed
+### P-112 · The morning assembly, and idle hands (R-90) — amends Book I, *The round* (Actions) and *People, food and unrest* (Unrest) · adopted
+
+**Adopted** as built (P-112.1), 2026-12-14. Book I, *The round*, now prints the morning assembly and idle hands.
 
 **The rule.** At the start of the Actions phase the town's workers gather in one place and the player sets every one of them at once: a list of jobs, each run as many times as the player says or as the hours last. *Same as yesterday* repeats the last list. Hours nobody gave a job do not simply vanish at nightfall. The town's unrest decides what they do: at {{clock.assembly.shares[0].upTo}} unrest or less every idle hour finds its own work; at {{clock.assembly.shares[1].upTo}} only half of them bother; at the riot line, {{rules.population.starvation.unrestToRiot}}, nobody does, and the hours are lost. Idle hands feed the town first, by foraging, hunting and fishing, while the larder holds less than the next Feeding wants; otherwise they do the chores, pulling weeds and gathering deadwood.
 
@@ -1148,4 +1152,4 @@ Three ways to go on, for the designer to choose:
 
 **Open question.** Whether the board game wants idle hands at all, or only the online game. At the table it is one more sum at nightfall; online it costs nothing.
 
-**The data.** `clock.json assembly` (proposed): the unrest bands and their shares, and the food and chore lists in the order they are tried. Played by `docs/js/clock.js` (`assemble`, `idleHands`) on tables set with the household rules; checked by `tools/check-household.mjs`; on the 3D page as the *Assembly* button, which opens by itself each morning.
+**The data.** `clock.json assembly`: the unrest bands and their shares, and the food and chore lists in the order they are tried. Played by `docs/js/clock.js` (`assemble`, `idleHands`) on tables set with the household rules; checked by `tools/check-household.mjs`; on the 3D page as the *Assembly* button, which opens by itself each morning.
