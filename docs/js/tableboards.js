@@ -245,7 +245,9 @@
     const x = (r) => L + ((r - 1) / Math.max(1, Math.min(rounds, maxR) - 1)) * (W - L - Rr);
     const y = (p) => T + (1 - (p - lo) / Math.max(1, hi - lo)) * (Hh - T - B);
     const ticks = [];
-    const stepY = Math.max(1, Math.ceil((hi - lo) / 5));
+    /* a round step for the price lines (1, 2, 5, 10, 20 ...), so prices that move in fives read 15, 20, 25 and not 15, 18, 21 */
+    const rawY = Math.max(1, (hi - lo) / 5), magY = 10 ** Math.floor(Math.log10(rawY));
+    const stepY = [1, 2, 5, 10].map((m) => m * magY).find((v) => v >= rawY);
     for (let v = Math.ceil(lo / stepY) * stepY; v <= hi; v += stepY) ticks.push(v);
     const grid = ticks.map((v) => `<line class="grid" x1="${L}" x2="${W - Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join('');
     const xt = [];
@@ -496,9 +498,13 @@
       const tdef = (D.raw.terrain.terrains || []).find((x) => x.id === terr);
       const pk = state.pack || packTown(tw, 4);
       /* a browser with 3D drawing switched off (some work machines, some test browsers) gets a sentence, not a blank box */
+      const no3d = () => { const box = canvas.parentNode; if (box) box.innerHTML = '<p class="tb-no3d">This browser has 3D drawing switched off, so the mini-map cannot be shown here. The other three boards work without it.</p>'; };
+      let gl = null;
+      try { const c = global.document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) { gl = null; }
+      if (!gl) { no3d(); return; }
       let renderer;
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
-      catch (e) { const box = canvas.parentNode; if (box) box.innerHTML = '<p class="tb-no3d">This browser has 3D drawing switched off, so the mini-map cannot be shown here. The other three boards work without it.</p>'; return; }
+      catch (e) { no3d(); return; }
       renderer.setPixelRatio(Math.min(2, global.devicePixelRatio || 1));
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, 1, 4000);
