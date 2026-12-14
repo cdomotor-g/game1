@@ -292,6 +292,11 @@ jobs:
       - name: Fail if the committed character record sheet is stale
         run: node tools/build-record.mjs --check
 
+      # The starting-kit sheet lists every card the kit decks deal (rules.json
+      # heroes.startingKit), so a card added to one of those decks reprints it.
+      - name: Fail if the committed starting-kit sheet is stale
+        run: node tools/build-kit.mjs --check
+
       # The mini-map sheets are a flat terrain colour and a hex grid whose cells are
       # world-map hexes, generated from data/minimap.json, data/terrain.json and the
       # map's own print preset. No art is involved, so nothing here waits on a plate -

@@ -13,6 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
+import { cardsOfDeck } from './lib/decks.mjs';
 import { readTiles, tileSubjects, cellsOf, connected, bandOf, groundOf, bandFor, worldHexMm, plateIdOf, platesOf } from './lib/tiles.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -2089,6 +2090,24 @@ console.log(`\n${counts}`);
     if (!card.does || !card.does.length) { errors.push(`campaigns: ${card.id} prints its play in words and has no does beside it`); continue; }
     walk(card, card.does, '');
     for (const id of (card.meets && card.meets.monsters) || []) if (!JSON.stringify(card.does).includes(`"${id}"`)) errors.push(`campaigns: ${card.id} meets ${id}, and no step of its does names it`);
+  }
+}
+
+/* --- the starting kit (rules.json heroes.startingKit, Law 3.2): every deck it offers is a real deck, and every card a computer player prefers is a card in that deck --- */
+{
+  const kit = datasets.rules?.heroes?.startingKit;
+  if (kit) {
+    const decks = datasets.components?.decks || [];
+    const rowsOf = (deck) => { const ds = manifest.datasets.find((d) => d.file === deck.source); return (ds && ds.collection && datasets[ds.key]?.[ds.collection]) || []; };
+    for (const id of kit.decks || []) {
+      const deck = decks.find((d) => d.id === id);
+      if (!deck) { errors.push(`rules: heroes.startingKit.decks names "${id}", which is not a deck in components.json`); continue; }
+      const cards = new Set(cardsOfDeck(deck, rowsOf(deck)).filter((r) => r.cardCode).map((r) => r.id));
+      if (!cards.size) errors.push(`rules: heroes.startingKit offers the ${id} deck, which deals no card`);
+      for (const pick of (kit.botPrefers || {})[id] || []) if (!cards.has(pick)) errors.push(`rules: heroes.startingKit.botPrefers.${id} names "${pick}", which is not a card in the ${id} deck`);
+    }
+    for (const id of Object.keys(kit.botPrefers || {})) if (!(kit.decks || []).includes(id)) errors.push(`rules: heroes.startingKit.botPrefers.${id} is for a deck the kit does not offer`);
+    if (kit.toolSize && !(datasets.rules?.tools?.sizes || []).some((x) => x.id === kit.toolSize)) errors.push(`rules: heroes.startingKit.toolSize "${kit.toolSize}" is not a tool size`);
   }
 }
 

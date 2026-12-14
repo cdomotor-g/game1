@@ -106,6 +106,8 @@
     card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
 
     function act(a) { const ok = ctx.act({ kind: 'hero', ...a }); render(); return ok; }
+    /** A kit card's picture, small, beside its name (docs/js/catalogue.js), when the plate is drawn. */
+    const kitPic = (it) => { const C = global.Catalogue, deck = C && C.deckFor(D, it.id); const r = deck && C.cardsOf(D, deck).find((x) => x.id === it.id); const src = r && C.src(D, deck, r); return src ? `<img class="hc-kitpic" src="${esc(src)}" alt="">` : ''; };
 
     function draw() {
       const h = hero(), tb = t(), i = ctx.me();
@@ -114,13 +116,15 @@
       const places = D.raw.places.places.filter((p) => p.id !== here && D.raw.places.routes.some((r) => r.between.includes(p.id) && r.between.includes(here)));
       const shop = (tb.shops || {})[here];
       const carry = H.burdenLeft(h);
+      const kept = tb.seats[i].town.kept || [];
       let html = `<button class="close" id="hc-close" title="Close (Esc)" aria-label="Close">${global.Looks ? global.Looks.icon('close') : '×'}</button><div class="pbody">` +
         `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div><h2 style="margin:0">${esc(h.name)}</h2><div>${esc(h.calling)}, ${esc((D.peoples.find((p) => p.id === h.people) || {}).name || h.people)} · <span class="key">${esc(h.cardCode)}</span></div><div class="key">${esc(H.whereText(tb, i))}${h.fallen ? ' · down: lies where they were carried until healed to half their health (Law 14.3.1)' : ''}</div></div></div>` +
         `<h3>The tracks</h3><div class="hc-strip">${H.strip(h).map((x) => chip(x, true)).join('')}</div>` +
         `<p class="key">Hunger climbs ${R.upkeep.hunger.risePerRound} a round off your own town unless a meal is eaten; thirst climbs where there is no water. At ${R.upkeep.hunger.limit} either one costs health every round (Law 8.6.1.5, 8.6.1.8).</p>` +
         `<h3>Traits</h3><ul>${h.traits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="key">The traits are printed on the card; the online game does not apply them yet (R-110).</p>` +
         `<h3>Kit <span class="key">${h.kit.length} of ${H.kitSlots()} slots · ${Math.round(H.carried(h) * 10) / 10} kg carried, ${Math.round(carry * 10) / 10} kg more</span></h3>` +
-        (h.kit.length ? h.kit.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}${k.uses !== null ? ` · ${k.uses} of ${it.uses} left` : ''}</span></span><button data-hdrop="${esc(k.id)}" title="Put it down${home ? '' : ' and leave it where it lies'}">Put down</button></div>`; }).join('') : '<p class="key">Nothing in the kit slots.</p>') +
+        (h.kit.length ? h.kit.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${kitPic(it)}${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}${k.uses !== null ? ` · ${k.uses} of ${it.uses} left` : ''}</span></span><button data-hdrop="${esc(k.id)}" title="Put it down${home ? '' : ' and leave it where it lies'}">Put down</button></div>`; }).join('') : '<p class="key">Nothing in the kit slots.</p>') +
+        (kept.length ? `<h3>Left at home <span class="key">in your town's stockpile (Law 14.4.1)</span></h3>` + kept.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${kitPic(it)}${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}</span></span><button data-htake="${esc(k.id)}" ${home ? '' : 'disabled'} title="${home ? 'Take it up into a free kit slot' : 'Only at home'}">Take up</button></div>`; }).join('') : '') +
         `<p>Purse: <b>${money(h.purse)}</b>${Object.keys(h.pack).length ? ` · pack: ${Object.entries(h.pack).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ')}` : ''}${home ? ' <span class="key">(at home the town\'s coin is the purse)</span>' : ''}</p>`;
 
       /* a battle (docs/js/battlescene.js): the scene holds its moves */
@@ -170,6 +174,7 @@
       for (const b of sheet.querySelectorAll('[data-hgo]')) b.onclick = () => { const c = sheet.querySelector(`[data-hcoin="${b.dataset.hgo}"]`); act({ do: 'go', to: b.dataset.hgo, coin: c ? Number(c.value) || 0 : 0 }); };
       for (const b of sheet.querySelectorAll('[data-hbuy]')) b.onclick = () => act({ do: 'buy-item', id: b.dataset.hbuy });
       for (const b of sheet.querySelectorAll('[data-hdrop]')) b.onclick = () => act({ do: 'drop', id: b.dataset.hdrop });
+      for (const b of sheet.querySelectorAll('[data-htake]')) b.onclick = () => act({ do: 'take-up', id: b.dataset.htake });
       for (const b of sheet.querySelectorAll('[data-hbattle]')) b.onclick = () => { close(); ctx.openBattle(); };
       for (const b of sheet.querySelectorAll('[data-hatlas]')) b.onclick = () => { close(); ctx.openAtlas(); };
       for (const b of sheet.querySelectorAll('[data-hrise]')) b.onclick = () => act({ do: 'rise', stat: b.dataset.hrise });

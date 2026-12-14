@@ -25,8 +25,17 @@
      `seats`, people and computer players alike; one kept by the page names its
      player and its `bots`. Either way the moves are the same moves. */
   function seatsOf(g) {
-    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...(x.resident ? { resident: true } : {}), ...heroOf(g, x), ...(x.difficulty ? { difficulty: x.difficulty } : {}) }));
-    return [{ peopleId: g.people, name: g.name, place: g.place, ...(g.resident ? { resident: true } : {}), ...heroOf(g, { character: g.character }), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...(b.difficulty ? { difficulty: b.difficulty } : {}) })));
+    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...(x.resident ? { resident: true } : {}), ...heroOf(g, x), ...kitOf(g, x, x.who === 'computer'), ...(x.difficulty ? { difficulty: x.difficulty } : {}) }));
+    return [{ peopleId: g.people, name: g.name, place: g.place, ...(g.resident ? { resident: true } : {}), ...heroOf(g, { character: g.character }), ...kitOf(g, { kit: g.kit }, !!g.watch), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...kitOf(g, b, true), ...(b.difficulty ? { difficulty: b.difficulty } : {}) })));
+  }
+
+  /* The starting kit (Law 3.2, rules.json heroes.startingKit): a game kept with `kits` lets every seat choose one.
+     A person's choice is kept on the seat as `kit`; a computer player chooses at the deal (docs/js/hero.js botKit).
+     A game kept before it has no `kits` and deals as it always did. */
+  function kitOf(g, x, computer) {
+    if (!g.heroes || !g.kits) return {};
+    if (x.kit && Object.keys(x.kit).length) return { kit: x.kit };
+    return computer ? { autoKit: true } : {};
   }
 
   /* A game kept with `heroes` deals one to every seat (docs/js/hero.js): the

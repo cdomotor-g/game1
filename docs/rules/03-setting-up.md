@@ -47,6 +47,17 @@ Some characters are dealt an item with the card — Corin Vale's travelling cloa
 
 Every hero is also dealt a **{{items.items[id=talisman-bone-charm].name}}** from the talismans deck into a kit slot, unless their card already names one or holds {{items.items[id=talisman-bone-charm].manaCapacity}} mana or more in the body. It holds {{items.items[id=talisman-bone-charm].manaCapacity}} mana, so a hero can keep two dawns' mana overnight for a spell. A hero who sells, loses or swaps it plays on without it.
 
+### Choose your starting kit
+
+{{fig:card:ITM-02,card:WPN-01,card:ARM-01,card:TOL-03|A lantern, a sword, a leather jerkin and a pick: one choice from each of the four decks.}}
+
+You may also start with **a kit of your choosing**: one card from each of {{count:rules.heroes.startingKit.decks}} decks — the items deck, the weapons deck, the armour deck and the tools deck. Any card in the deck will do, and you may leave any of the four untaken. The starting-kit sheet shows every card on offer, with its picture and what it does, so the table can choose without turning the decks over.
+
+1. **Choose in turn order,** from the first seat clockwise. Each player takes all their picks before the next player begins.
+2. **A card somebody has taken is gone.** The box holds one of each card, so a player after them chooses another.
+3. **An item, a weapon or a piece of armour** goes in a kit slot when you set your player board, below. A hero has {{itemboard.slots[id=kit].count}} kit slots and its B track counts what is in them; what does not fit stays in your town's stockpile, and your hero takes it up whenever they are home.
+4. **A tool** is your town's, like the axe and shovel it starts with: lay it in a kit slot on your items board if one is free, else keep it beside the board, and put its pip on the ladder at its **W**.
+
 ### Take your coin
 
 {{fig:card:CHR-01|margin|Corin Vale's card; the coin box in the strip is the purse you take.}}
@@ -69,7 +80,7 @@ Take a player board. Every board is identical; who is sitting behind it is print
 8. **M** — put a bar on the mana track at 0. Nobody starts holding mana; it is won from slain monsters and from some quests. The M box on your card, plus the M box of every talisman in a kit slot, is the most the track may ever climb to.
 9. **I** and **L** — put a bar on the wisdom track at the I box, and on the level track at 0. A hero who has played before sets these from their character record sheet instead — see below.
 10. **V** — put a bar at 0 on every V column. Your score starts at nothing.
-11. Take an items board and lay any card dealt with your character in a kit slot on it. If it has a **W** box, put a pip on the wear ladder beside that slot at the W figure — the travelling cloak's is {{items.items[id=travelling-cloak].wear}}, the war axe's {{items.items[id=war-axe].wear}}. A potion has no W box and takes no pip; a talisman never wears.
+11. Take an items board and lay any card dealt with your character, and any card you chose for your starting kit, in a kit slot on it. What does not fit waits in your town's stockpile. If it has a **W** box, put a pip on the wear ladder beside that slot at the W figure — the travelling cloak's is {{items.items[id=travelling-cloak].wear}}, the war axe's {{items.items[id=war-axe].wear}}. A potion has no W box and takes no pip; a talisman never wears.
 
 Deal yourself **{{tasks.hand}} task card** and keep it face down beside your board. Nobody else needs to know what it asks.
 
@@ -129,7 +140,7 @@ Each kind hides only under certain ground; which terrains hold which deposit is 
 
 {{fig:card:EVT-01,card:WPN-01,card:ARM-03,card:SPL-02,card:VEH-01|Shuffled and stacked face down: events, weapons, armour, spells, vehicles.}}
 
-1. **Shuffle each of these and stack it face down:** events, quests, monsters, items, weapons, armour, talismans, spells, vehicles, modifications and tools — and the characters left over after everyone has chosen. The event deck is {{events.deck.totalCards}} cards. Nobody is dealt one; the first is turned in the Events phase of round 1, and nobody starts with a quest or a vehicle either.
+1. **Shuffle each of these and stack it face down:** events, quests, monsters, items, weapons, armour, talismans, spells, vehicles, modifications and tools — what is left of each once everyone has chosen a starting kit — and the characters left over after everyone has chosen. The event deck is {{events.deck.totalCards}} cards. Nobody is dealt one; the first is turned in the Events phase of round 1, and nobody starts with a quest or a vehicle either.
 2. **Lay the buildings deck face up where everyone can reach it.** It is a reference, one card for every building, and is never shuffled or dealt.
 3. **Leave the campaign deck in the box.** It is read in order, and only in campaign mode.
 

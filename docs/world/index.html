@@ -39,14 +39,19 @@
   <span class="fd-kicker">A game of towns, trade and the real Earth</span>
   <h1 style="margin:0 0 4px;font-size:24px">Walk your town</h1>
   <p class="fd-tag">Raise a town on one hex of the real world, feed it, trade down the road, and score the most by the last night.</p>
-  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button></p>
+  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button> <button id="s-cat" title="Every character, item, weapon, armour, tool and talisman, with its picture and what its card prints">The catalogue</button></p>
   <p class="fd-what key" id="fd-what"></p>
   <div class="fd-music" id="fd-music" aria-hidden="true"><!-- a quiet slot for music (GOOD-TO-GREAT 7.2) --></div>
   <details id="s-more"><summary>More choices</summary>
   <label>Your name <input id="s-name" value="You" size="12"></label>
   <label>Your people <select id="s-people"></select></label>
   <label>Your place <select id="s-place"></select></label>
-  <label title="Your hero is the character card in your board's recess: your figure, with its own tracks (Law 3.2.3). Dealt from the deck, or picked">Your hero <select id="s-hero"></select></label>
+  <select id="s-hero" hidden></select>
+  <!-- your hero and your starting kit, chosen from the catalogue's pictures (docs/js/catalogue.js); the hidden select above keeps the hero's id -->
+  <div class="pick-head" title="Your hero is the character card in your board's recess: your figure, with its own tracks (Law 3.2.3). Dealt from the deck, or picked">Your hero</div>
+  <div class="pick-row" id="s-heropick"></div>
+  <label title="At setup every player may take one card of their own choosing from each of four decks: an item, a weapon, a piece of armour and a tool (Law 3.2). The computer players choose too. What does not fit in your four kit slots waits at home"><input type="checkbox" id="s-kits" checked> Everyone starts with a kit of their choosing</label>
+  <div class="pick-row" id="s-kitpick"></div>
   <label title="A campaign is a story read in order, one chapter card at a time, which the table plays and wins together (Law 15.2). It deals its own cast, so your hero is the one it names, and it is played alone: you are the one voice, and move every figure nobody holds">A story <select id="s-story"></select></label>
   <label>How long a day lasts <select id="s-day"></select></label>
   <label title="Computer players play the simulator's strategy, each in its own character's way, through the same table you do">Computer players beside you <select id="s-beside"><option value="0">none</option><option value="1" selected>one</option><option value="2">two</option><option value="3">three</option></select></label>
@@ -76,6 +81,8 @@
 <script src="../js/hud.js"></script>
 <script src="../js/framing.js"></script>
 <script src="../js/data.js"></script>
+<script src="../js/decks.js"></script>
+<script src="../js/catalogue.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/tableevents.js"></script>
 <script src="../js/clock.js"></script>
@@ -216,6 +223,49 @@
   /** What a game kept with a campaign carries: its id, and `from`, a playtest scenario's first chapter (no rule prints it). */
   function campaignOf(id, from) { return id && D.raw.campaigns.campaigns.some((c) => c.id === id) ? { campaign: id, heroes: true, ...(from > 1 ? { from } : {}) } : {}; }
   for (const c of D.raw.characters.characters) $('s-hero').append(new Option(`${c.name}, ${c.calling}`, c.id));
+  /* your hero and your kit as pictures (docs/js/catalogue.js): a slot each, which opens the catalogue on its own deck */
+  const KIT = (D.raw.rules.heroes.startingKit || { decks: [] });
+  const kitPick = Object.fromEntries(KIT.decks.map((d) => [d, '']));   /* '' choose for me, '-' go without, else a card id */
+  const KIT_WORD = { items: 'Item', weapons: 'Weapon', armour: 'Armour', tools: 'Tool' };
+  const cardIn = (deck, id) => Catalogue.cardsOf(D, deck).find((r) => r.id === id) || null;
+  const slotHtml = (deck, id, word, empty) => {
+    const r = id && id !== '-' ? cardIn(deck, id) : null;
+    return `<button type="button" class="pick-slot" data-pdeck="${deck}" title="${r ? `${esc(r.name)}: ${esc(Catalogue.line(D, deck, r))}. ` : ''}Open the catalogue to choose">` +
+      `${r ? Catalogue.thumb(D, deck, r, 'pick-img') : `<span class="pick-img cat-blank">${id === '-' ? '–' : '?'}</span>`}` +
+      `<span class="pick-word">${esc(word)}</span><b>${r ? esc(r.name) : esc(id === '-' ? 'None' : empty)}</b></button>`;
+  };
+  function drawPicks() {
+    const hid = $('s-hero').value, story = !!$('s-story').value;
+    $('s-heropick').innerHTML = slotHtml('characters', hid, hid ? cardIn('characters', hid).calling : 'Hero', 'Dealt from the deck');
+    /* the front door's plate follows the hero you chose */
+    { const r = hid && cardIn('characters', hid), src = r && Catalogue.src(D, 'characters', r); if (src) { $('fd-img').src = src; $('ld-img').src = src; $('fd-cap').textContent = r.name; } }
+    $('s-kits').closest('label').style.display = story ? 'none' : '';
+    const on = $('s-kits').checked && !story;
+    $('s-kitpick').style.display = on ? '' : 'none';
+    $('s-kitpick').innerHTML = KIT.decks.map((d) => slotHtml(d, kitPick[d], KIT_WORD[d] || d, 'Choose for me')).join('');
+    $('s-heropick').style.opacity = story ? .5 : 1;
+    for (const b of document.querySelectorAll('[data-pdeck]')) b.onclick = () => {
+      const deck = b.dataset.pdeck;
+      if (deck === 'characters') {
+        if (story) { toast('A story deals its own cast; your hero is the one it names.'); return; }
+        Catalogue.open(D, { tab: 'characters', choose: true, chosen: $('s-hero').value, nones: [{ id: '', label: 'Dealt from the deck', short: '?', says: 'Shuffle the character deck and take the top card (Law 3.2.3.1).' }], onChoose: (id) => { $('s-hero').value = id; drawPicks(); whatPlay(); } });
+        return;
+      }
+      Catalogue.open(D, { tab: deck, choose: true, chosen: kitPick[deck], nones: [{ id: '', label: 'Choose for me', short: '?', says: 'The game takes a good card for you, the way a computer player chooses.' }, { id: '-', label: 'Go without', short: '–', says: 'Start without a card from this deck.' }], onChoose: (id) => { kitPick[deck] = id; drawPicks(); whatPlay(); } });
+    };
+  }
+  /** What the person's kit choice keeps in a game: their own picks, and "choose for me" worked out as a computer player would, round what they picked. */
+  function kitOfPage() {
+    const mine = {};
+    for (const d of KIT.decks) if (kitPick[d] && kitPick[d] !== '-') mine[d] = kitPick[d];
+    const auto = Heroes.botKit(new Set(Object.entries(mine).map(([d, id]) => `${d}:${id}`)));
+    for (const d of KIT.decks) if (!kitPick[d]) mine[d] = auto[d];
+    for (const d of Object.keys(mine)) if (!mine[d]) delete mine[d];
+    return mine;
+  }
+  const kitsOn = () => $('s-kits').checked && !$('s-story').value;
+  $('s-kits').onchange = () => { drawPicks(); whatPlay(); };
+  $('s-cat').onclick = () => Catalogue.open(D, { tab: 'characters' });
   const day = D.raw.clock.dayMinutes;
   /* Play's day is the 15-minute one (the designer's pick for the front door, Q1.1); the table's own hourglass is still a choice */
   const PLAY_DAY = 15;
@@ -234,10 +284,12 @@
   const whatPlay = () => {
     const opt = $('s-place').selectedOptions[0], n = Number($('s-beside').value), far = $('s-far').checked, dm = Number($('s-day').value);
     const diff = (D.raw.temperaments.difficulties.find((x) => x.id === $('s-diff').value) || {}).name;
-    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-resident').checked ? ', you as a resident of a town the council runs until you stand for mayor' : ''}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${$('s-story').value ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ''}`;
+    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-resident').checked ? ', you as a resident of a town the council runs until you stand for mayor' : ''}${kitsOn() ? ', everyone with a starting kit of their choosing' : ''}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${$('s-story').value ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ''}`;
     BotCharacter.roster(D, rosterEl, theBots().map((b) => ({ ...b, far: b.place !== $('s-place').value })));
   };
   for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff', 's-story', 's-resident']) $(id).addEventListener('change', whatPlay);
+  $('s-story').addEventListener('change', drawPicks);
+  drawPicks();
   /* Watching: seat 0 is a computer player as well, the first character on the cards (botsFor deals the rest). */
   const watcher = (g) => { const c = D.raw.characters.characters.find((x) => D.peoples.some((p) => p.id === x.people)); return Object.assign(g, { watch: true, name: c.name, people: c.people, dayMinutes: 0, difficulty: 'difficulty' in g ? g.difficulty : $('s-diff').value }); };
   for (const p of D.peoples) $('s-people2').append(new Option(p.name, p.id));
@@ -245,10 +297,10 @@
   $('s-share').onclick = async () => {
     const base = ($('s-srv').value || '').replace(/\/$/, ''), place = $('s-place').value, out = $('s-links');
     if (!base) { out.textContent = 'Say where the game server is.'; return; }
-    const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
+    const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kit: kitOfPage() } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
@@ -260,7 +312,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: $('s-story').value ? [] : theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...campaignOf($('s-story').value, 0), ...($('s-resident').checked && !$('s-story').value && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: $('s-story').value ? [] : theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf($('s-story').value, 0), ...($('s-resident').checked && !$('s-story').value && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };

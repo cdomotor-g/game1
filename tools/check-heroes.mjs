@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/decks.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
 const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G, UnknownGround: U } = shim;
@@ -51,6 +51,30 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   check('dealt heroes are the seed\'s, and two seats never share one', d1.seats[0].hero.id === d2.seats[0].hero.id && d1.seats[0].hero.id !== d1.seats[1].hero.id);
   const rec = T.newTable({ seed: 5, heroes: true, seats: [{ ...seats('corin-vale')[0], record: { level: 5, deeds: 2, rises: ['health'] } }, seats()[1]] });
   check('a record sheet sets the level and adds its rises (Law 3.2.5A.1)', rec.seats[0].hero.level === 5 && rec.seats[0].hero.box.health === c.health + 1 && rec.seats[0].hero.health === c.health + 1);
+}
+{ // Law 3.2 Choose your starting kit (rules.json heroes.startingKit)
+  const K = R.heroes.startingKit, offer = H.kitOffer();
+  check('the kit offers a card from every deck it names, and only cards', K.decks.every((d) => offer[d] && offer[d].length && offer[d].every((r) => r.cardCode)));
+  const pick = { items: 'lantern', weapons: 'sword', armour: 'leather-jerkin', tools: 'pick' };
+  const t = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: pick }, { ...seats('berga-understone')[1], kit: { weapons: 'sword', tools: 'saw' } }] });
+  const h = t.seats[0].hero, town = t.seats[0].town;
+  const has = (id) => h.kit.some((k) => k.id === id) || (town.kept || []).some((k) => k.id === id);
+  check('every card chosen is the hero\'s, in a kit slot or kept at home', has('lantern') && has('sword') && has('leather-jerkin'));
+  check('...never more than the kit slots hold', h.kit.length <= H.kitSlots());
+  check('...and what did not fit is kept at home', h.kit.length + (town.kept || []).length === 5);
+  check('the tool chosen is the town\'s, at the kit\'s size', town.tools.some((x) => x.id === 'pick' && x.size === K.toolSize && x.max > 0));
+  check('a card one seat took is gone for the next (turn order)', !t.seats[1].hero.kit.some((k) => k.id === 'sword') && !(t.seats[1].town.kept || []).some((k) => k.id === 'sword') && t.seats[1].town.tools.some((x) => x.id === 'saw'));
+  const left = (town.kept || [])[0];
+  if (left) {
+    const put = h.kit.find((k) => k.id !== left.id).id;
+    check('at home a hero puts a card down and it is kept', hero(t, 0, { do: 'drop', id: put }) && town.kept.some((k) => k.id === put));
+    check('...and takes up what was kept', hero(t, 0, { do: 'take-up', id: left.id }) && h.kit.some((k) => k.id === left.id));
+  }
+  const auto = T.newTable({ seed: 21, heroes: true, seats: [{ ...seats('corin-vale')[0], kit: { weapons: 'sword' } }, { ...seats('berga-understone')[1], autoKit: true }] });
+  const bot = auto.seats[1], botHas = (id) => bot.hero.kit.some((k) => k.id === id) || (bot.town.kept || []).some((k) => k.id === id);
+  check('a computer player takes the first card it prefers that nobody took', botHas(K.botPrefers.items[0]) && !botHas('sword') && botHas(K.botPrefers.weapons.find((x) => x !== 'sword')));
+  const plain = fresh();
+  check('a table with no kit chosen deals as it always did', plain.seats.every((x) => !x.town.kept) && plain.seats[0].town.tools.length === 2);
 }
 { // Law 8.4.1, 8.4.3: a day leg on the card's pace
   const t = fresh();

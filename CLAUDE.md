@@ -1133,6 +1133,7 @@ node tools/build-board.mjs     # regenerate docs/boards/ from playerboard + comp
 node tools/build-market.mjs    # regenerate docs/markets/ - the rules sheet AND the depletion sheet
 node tools/build-ledger.mjs    # regenerate docs/ledger/ from ledger + components
 node tools/build-record.mjs    # regenerate docs/records/ - the character record sheet, from recordsheet + rules.level
+node tools/build-kit.mjs       # regenerate docs/kit/ - the starting-kit sheet, every card the kit decks deal (rules.heroes.startingKit)
 node tools/build-minimaps.mjs  # regenerate docs/minimaps/sheets/ from minimap + terrain
 node tools/build-tiles.mjs     # regenerate docs/tiles/ from buildingtiles + buildings + recipes
 node tools/build-animals.mjs   # the sculpted animal bodies -> docs/world/models/animals/*.glb, only the clips the world plays

@@ -70,6 +70,13 @@
       if (!id) id = deck.splice(Math.floor(t.rng() * deck.length), 1)[0];
       s.hero = newHero(t, s, charOf(id), list[i] && list[i].record);
     });
+    /* Law 3.2 Choose your starting kit: in turn order, after every hero is dealt, so a card one seat took is gone for the next. */
+    const taken = new Set();
+    t.seats.forEach((s, i) => {
+      const x = list[i] || {};
+      if (x.kit) giveKit(t, s, x.kit, taken);
+      else if (x.autoKit) giveKit(t, s, botKit(taken), taken);
+    });
     gap(null, 'hero-feet', 'A hero walks on the bare pace of its card: a people\'s feet (Law 8.4.4B), its kit and its traits are printed as words and nowhere in the data, so the table cannot apply them (R-110).');
   }
 
@@ -111,6 +118,78 @@
   }
 
   const kitCard = (it) => ({ id: it.id, wear: it.wear === undefined ? null : it.wear, uses: it.uses === undefined ? null : it.uses });
+
+  /* ------------------------------------------------------------ the starting kit (rules.json heroes.startingKit) */
+
+  const kitRule = () => (R.heroes && R.heroes.startingKit) || null;
+  const toolOf = (id) => (D.raw.tools.tools || []).find((x) => x.id === id) || null;
+  /**
+   * The cards a player may choose from, deck by deck: { items: [...], weapons: [...], armour: [...], tools: [...] },
+   * each a list of the records that deck deals as a card (docs/js/decks.js reads which). Nothing lists a card.
+   */
+  function kitOffer() {
+    const rule = kitRule(), out = {};
+    if (!rule || !global.Decks) return out;
+    for (const id of rule.decks) {
+      const deck = (D.raw.components.decks || []).find((d) => d.id === id);
+      const ds = deck && (D.raw.manifest.datasets || []).find((x) => x.file === deck.source);
+      const rows = ds && ds.collection && D.raw[ds.key] ? D.raw[ds.key][ds.collection] : [];
+      out[id] = deck ? global.Decks.cardsOfDeck(deck, rows).filter((r) => r.cardCode) : [];
+    }
+    return out;
+  }
+  /** What a computer player takes: the first card it prefers that nobody has taken (rules.json heroes.startingKit.botPrefers). */
+  function botKit(taken) {
+    const rule = kitRule(), out = {};
+    if (!rule) return out;
+    for (const deck of rule.decks) {
+      const id = ((rule.botPrefers || {})[deck] || []).find((x) => !taken.has(`${deck}:${x}`));
+      if (id) out[deck] = id;
+    }
+    return out;
+  }
+  /**
+   * Lay a seat's chosen kit (Law 3.2): one card from each deck it names. An item goes in a kit slot while one is free
+   * and the hero can take it on, else into the town's stockpile (`town.kept`), to be taken up at home; a tool is the
+   * town's, at the rule's size. A card somebody has already taken is gone, and the seat is told.
+   */
+  function giveKit(t, s, pick, taken) {
+    const rule = kitRule(), offer = kitOffer(), h = s.hero, town = s.town;
+    if (!rule || !h) return;
+    const got = [];
+    for (const deck of rule.decks) {
+      const id = pick && pick[deck];
+      if (!id) continue;
+      if (!(offer[deck] || []).some((r) => r.id === id)) { town.log.push({ round: t.round, kind: 'bad', text: `There is no ${id} in the ${deck} deck to choose.` }); continue; }
+      if (taken.has(`${deck}:${id}`)) { town.log.push({ round: t.round, kind: 'bad', text: `Somebody chose the ${deck === 'tools' ? D.name('tool', id) : itemOf(id).name} before you; the card is gone.` }); continue; }
+      taken.add(`${deck}:${id}`);
+      if (deck === 'tools') {
+        const tool = { uid: (town.uid = (town.uid || 100) + 1), id, size: rule.toolSize || 'small', wear: 0 };
+        tool.max = E.toolMax(tool);
+        town.tools.push(tool);
+        got.push(`${toolOf(id).name} (in the town's tools)`);
+        continue;
+      }
+      const it = itemOf(id);
+      if (h.kit.length < kitSlots() && it.massKg <= burdenLeft(h)) { h.kit.push(kitCard(it)); got.push(it.name); }
+      else { (town.kept = town.kept || []).push(kitCard(it)); got.push(`${it.name} (left at home: ${h.kit.length >= kitSlots() ? 'every kit slot is full' : 'too heavy to take on now'})`); }
+    }
+    if (got.length) town.log.push({ round: t.round, kind: 'good', text: `${h.name} chose a starting kit: ${got.join(', ')}.` });
+  }
+
+  /** Take up a card left in the town's stockpile (Law 14.4.1): at home, into a free kit slot, if the hero can take it on. */
+  function takeUp(t, i, a) {
+    const s = t.seats[i], h = s.hero, town = s.town;
+    if (!home(t, i)) return bad(town, t, `${h.name} can take up what was left at home only at home.`);
+    const kept = town.kept || [];
+    const k = kept.findIndex((x) => x.id === a.id);
+    if (k < 0) return bad(town, t, `There is no ${a.id} left at home.`);
+    const it = itemOf(a.id);
+    if (h.kit.length >= kitSlots()) return bad(town, t, `${h.name} has ${kitSlots()} kit slots and every one is full; put something down first (Law 14.4.1).`);
+    if (it.massKg > burdenLeft(h)) return bad(town, t, `${it.name} weighs ${kgText(it.massKg)} and ${h.name} can take on ${kgText(Math.max(0, burdenLeft(h)))} more.`);
+    h.kit.push(kept.splice(k, 1)[0]);
+    return say(town, t, `${h.name} takes up ${it.name}.`, 'good');
+  }
 
   /* ------------------------------------------------------------ what a hero carries */
 
@@ -191,6 +270,7 @@
       case 'shop': return shop(t, i, gap);
       case 'buy-item': return buyItem(t, i, a, gap);
       case 'drop': return drop(t, i, a);
+      case 'take-up': return takeUp(t, i, a);
       case 'buy': case 'sell': return trade(t, i, a);
       case 'fill': return fill(t, i, a, gap);
       case 'drink': return drinkCup(t, i);
@@ -393,8 +473,10 @@
     const s = t.seats[i], h = s.hero, town = s.town;
     const k = h.kit.findIndex((x) => x.id === a.id);
     if (k < 0) return bad(town, t, `${h.name} carries no ${a.id}.`);
-    h.kit.splice(k, 1);
-    return say(town, t, `${h.name} puts down ${itemOf(a.id).name}${home(t, i) ? '' : ' and leaves it where it lies'}.`);
+    const card = h.kit.splice(k, 1)[0];
+    /* Law 14.4.1: anything the hero owns and is not carrying is left in a town's stockpile; put down at home, it is kept there. */
+    if (home(t, i)) (town.kept = town.kept || []).push(card);
+    return say(town, t, `${h.name} puts down ${itemOf(a.id).name}${home(t, i) ? ', and it is kept at home' : ' and leaves it where it lies'}.`);
   }
 
   /** The pack trades at the market where the hero stands (P-37, adopted: a hero away from home trades with the spread). */
@@ -907,7 +989,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, newHero, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, innAt, priceOfItem,
+  global.Heroes = { deal, newHero, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, innAt, priceOfItem,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */
