@@ -158,7 +158,7 @@ The map prints settlements in four ranks — village, town, city and seat — an
 | --- | --- |
 | A bed | {{rules.rest.cost.coin}} coin a night, free in your own town. Restores strength in full and mends nothing |
 | Hirelings | At any settlement of village rank or better: a thug, a militiaman or a hired blade escorts one journey — a party or a cargo — for a flat fee, eats nothing, and goes home. See [Monsters and battle](12-battle.md) |
-| Rumours | Pay 5 coin and draw a quest card; accept it or decline it. See [Quests and campaigns](15-quests-and-campaigns.md) |
+| Rumours | Pay {{rules.quests.rumourCoin}} coin and draw a quest card; accept it or decline it. See [Quests and campaigns](15-quests-and-campaigns.md) |
 | Drinks | Serve ale or wine to clear the town's unrest. See [People, food and unrest](07-people.md). Or buy a cup for yourself, {{rules.drink.coinPerCup}} coin, and drink it — see [A hero's career](16-a-heros-career.md) |
 | Meals | Fill a ration card, {{rules.upkeep.food.refill.coinPerMeal}} coin a meal |
 

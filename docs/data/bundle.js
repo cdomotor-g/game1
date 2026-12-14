@@ -1690,6 +1690,16 @@ window.GAME_DATA = {
       },
       "carried": true
     },
+    "quests": {
+      "$comment": "How a quest reaches a player (Law 15.1, docs/rules/15-quests-and-campaigns.md): an omen on a discovery roll, a rumour at an inn for rumourCoin, and a notice on the town hall. The twin plays all three in docs/js/quests.js.",
+      "rumourCoin": 5,
+      "notice": "At dawn, every town whose hero holds no quest and has no notice up turns the top card of the quest deck face up on its town hall. Accept it or decline it during the day; a notice still up at night is declined, and goes to the bottom of the deck.",
+      "lapse": "A task with a limit that is not done inside its rounds leaves the game at the end of its last round, as giving it up does.",
+      "story": {
+        "deedsPerChapter": 1,
+        "rule": "Accepting it sets the campaign out for you alone: you are its one voice and move every figure in it, its cards are turned and played exactly as in campaign mode, and your own hero, town and the rest of the table play on as free play. Each chapter finished is deedsPerChapter deeds for your hero; the card's points come when the last chapter is finished. Only one story quest may be held at a table at a time."
+      }
+    },
     "career": {
       "$comment": "A hero is not dealt fresh every game. At the end of one a player copies the numbers that last onto the CHARACTER RECORD SHEET (data/recordsheet.json, printed by tools/build-record.mjs) and brings the sheet to the next game. What lasts is what the hero IS - how far they have come and what they know. What they OWN does not: coin, kit, wounds and the contents of a pack belong to one game's economy and start fresh in the next, so a veteran is never a rich man walking into a poor table.",
       "carries": [
@@ -19072,7 +19082,7 @@ window.GAME_DATA = {
     ]
   },
   "quests": {
-    "$comment": "The quest deck: mini-quests and campaigns. A quest reaches a player through a quest-omen discovery result, or by paying 5 coin at any inn to hear a rumour (draw one). The player reads it and ACCEPTS or DECLINES on the spot; declined cards go to the bottom of the deck for someone else. An accepted quest sits face up by the player's board until completed or abandoned - abandoning is free but the card is discarded from the game, and some campaigns say otherwise. Complexity runs 1 (an errand) to 5 (a campaign that shapes a whole game); the deck is meant to grow at every complexity. Place names refer to The Mediterranean (data/maps/earth-mediterranean.json), the first Region board of the real Earth; a campaign board brings quest cards of its own or none. Until 2026-12-03 these cards named the Korvane Reach, which is shelved (manifest.json maps.shelved); the cards kept their codes, their tasks and their rewards, and moved to the nearest real place that does the same job. Card codes QST-nn. A quest may name a `minLevel` (0 when it does not): a hero whose L marker is below it may not accept the card, and it goes to the bottom of the deck for somebody else (rules.json level.questGate). It is a gate on ACCEPTING, never on finishing, and the card prints it in its kicker.",
+    "$comment": "The quest deck: mini-quests and campaigns. A quest reaches a player through a quest-omen discovery result, or by paying 5 coin at any inn to hear a rumour (draw one). The player reads it and ACCEPTS or DECLINES on the spot; declined cards go to the bottom of the deck for someone else. An accepted quest sits face up by the player's board until completed or abandoned - abandoning is free but the card is discarded from the game, and some campaigns say otherwise. Complexity runs 1 (an errand) to 5 (a campaign that shapes a whole game); the deck is meant to grow at every complexity. Place names refer to The Mediterranean (data/maps/earth-mediterranean.json), the first Region board of the real Earth; a campaign board brings quest cards of its own or none. Until 2026-12-03 these cards named the Korvane Reach, which is shelved (manifest.json maps.shelved); the cards kept their codes, their tasks and their rewards, and moved to the nearest real place that does the same job. Card codes QST-nn. A quest's `goal` says its task again as data, for the twin (docs/js/quests.js): `deliver` (a good and how many, or one item of a list, at a place), `carry` (from one place to another), `slay` (a monster at a place, or any monster on a road out of your town), `cave`, `lay` (road hexes), and `story` (a campaign played beside your town). `at: nearest` is the nearest settlement that is not yours; `within` is the rounds it must be done inside, counted from the round it was accepted. A campaign quest's stages carry no goal yet, so the twin does not deal them. A `story` quest is Law 15.1's story quest (rules.json quests.story). A quest may name a `minLevel` (0 when it does not): a hero whose L marker is below it may not accept the card, and it goes to the bottom of the deck for somebody else (rules.json level.questGate). It is a gate on ACCEPTING, never on finishing, and the card prints it in its kicker.",
     "version": "0.1.0",
     "quests": [
       {
@@ -19083,6 +19093,12 @@ window.GAME_DATA = {
         "name": "The Miller's Debt",
         "hook": "The miller at Alexandria ground a season's flour on credit, and the credit was grain that never came down the Nile.",
         "task": "Deliver 3 grain to Alexandria.",
+        "goal": {
+          "kind": "deliver",
+          "at": "alexandria",
+          "good": "grain",
+          "qty": 3
+        },
         "reward": {
           "coin": 25,
           "note": "And goodwill: your next purchase in Alexandria is at -10%."
@@ -19096,6 +19112,13 @@ window.GAME_DATA = {
         "name": "Lanterns for Ghadames",
         "hook": "The caravans leave Ghadames after dark to spare the camels the sun, and the guide's last lantern went into a dune with the camel that carried it.",
         "task": "Deliver a lantern (the item) to Ghadames.",
+        "goal": {
+          "kind": "deliver",
+          "at": "ghadames",
+          "item": [
+            "lantern"
+          ]
+        },
         "reward": {
           "coin": 40,
           "note": "And a bed in the cool of the covered lanes: resting at Ghadames is free for you, all game."
@@ -19109,6 +19132,11 @@ window.GAME_DATA = {
         "name": "The Boar of Sardinia",
         "hook": "Something is rooting up the cork oaks of Sardinia by night, and the charcoal burners have opinions about its size.",
         "task": "Land on Sardinia and resolve a Stone Boar encounter on the island - slay it, or better, keep it.",
+        "goal": {
+          "kind": "slay",
+          "monster": "stone-boar",
+          "at": "sardinia"
+        },
         "reward": {
           "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its earth mana."
         }
@@ -19121,6 +19149,12 @@ window.GAME_DATA = {
         "name": "Word to Siwa",
         "hook": "A sealed letter, a worried clerk, and an oasis many days into the Libyan sand. Nobody says what is in the letter. The seal is the Seat's.",
         "task": "Carry the letter from Rome to Siwa Oasis within 4 rounds of accepting.",
+        "goal": {
+          "kind": "carry",
+          "from": "rome",
+          "at": "siwa",
+          "within": 4
+        },
         "reward": {
           "coin": 60,
           "note": "And the well-keeper's gratitude: one free automatic survey success on any desert hex, once."
@@ -19135,6 +19169,12 @@ window.GAME_DATA = {
         "name": "The Strangler in the Mire",
         "hook": "Venice has stopped counting its missing in ones. The lagoon paths are closed, the reed beds are cut short, and the inns are full of people who will not row home.",
         "task": "Slay the Mire Strangler within 2 hexes of Venice. If no Strangler is on the board, travelling the marsh hexes there finds it on any discovery monster result, automatically.",
+        "goal": {
+          "kind": "slay",
+          "monster": "mire-strangler",
+          "at": "venice",
+          "hexes": 2
+        },
         "reward": {
           "coin": 80,
           "mana": {
@@ -19153,10 +19193,142 @@ window.GAME_DATA = {
         "name": "A Draught for Marseille",
         "hook": "The sisters who keep the Marseille sickhouse, out on the edge of the Camargue marsh, sent a list: one draught, properly brewed, before the ague season. The list is dated. The date is close.",
         "task": "Deliver a Healing Draught or Physic Tonic to Marseille within 5 rounds of accepting. Brewing it yourself or buying it both count.",
+        "goal": {
+          "kind": "deliver",
+          "at": "marseille",
+          "item": [
+            "potion-healing",
+            "potion-physic"
+          ],
+          "within": 5
+        },
         "reward": {
           "coin": 70,
           "note": "And word spreads of it: score 1,000 victory points."
         }
+      },
+      {
+        "id": "seed-corn",
+        "cardCode": "QST-09",
+        "type": "mini",
+        "complexity": 1,
+        "name": "Seed Corn",
+        "hook": "The next town over sowed its seed corn as porridge in a hungry month, and the fields are waiting.",
+        "task": "Deliver 4 grain to the nearest settlement that is not yours.",
+        "goal": {
+          "kind": "deliver",
+          "at": "nearest",
+          "good": "grain",
+          "qty": 4
+        },
+        "reward": {
+          "coin": 30
+        }
+      },
+      {
+        "id": "beams-for-a-barn",
+        "cardCode": "QST-10",
+        "type": "mini",
+        "complexity": 1,
+        "name": "Beams for a Barn",
+        "hook": "A barn went up in a summer storm, and the farmer would rather pay for beams than wait for trees.",
+        "task": "Deliver 6 lumber to the nearest settlement that is not yours within 6 rounds of accepting.",
+        "goal": {
+          "kind": "deliver",
+          "at": "nearest",
+          "good": "lumber",
+          "qty": 6,
+          "within": 6
+        },
+        "reward": {
+          "coin": 45
+        }
+      },
+      {
+        "id": "meat-for-the-wake",
+        "cardCode": "QST-11",
+        "type": "mini",
+        "complexity": 1,
+        "name": "Meat for the Wake",
+        "hook": "An old shepherd has died, and a wake with no meat on the table would shame the whole valley.",
+        "task": "Deliver 3 meat to the nearest settlement that is not yours within 4 rounds of accepting.",
+        "goal": {
+          "kind": "deliver",
+          "at": "nearest",
+          "good": "meat",
+          "qty": 3,
+          "within": 4
+        },
+        "reward": {
+          "coin": 35
+        }
+      },
+      {
+        "id": "mend-the-road",
+        "cardCode": "QST-12",
+        "type": "mini",
+        "complexity": 1,
+        "name": "Mend the Road",
+        "hook": "Carters curse the ruts out of town by name, and the name they use is yours.",
+        "task": "Lay 2 hexes of road on a road out of your town.",
+        "goal": {
+          "kind": "lay",
+          "qty": 2
+        },
+        "reward": {
+          "vp": 1000
+        }
+      },
+      {
+        "id": "beast-on-the-road",
+        "cardCode": "QST-13",
+        "type": "mini",
+        "complexity": 2,
+        "name": "The Beast on the Road",
+        "hook": "Something has been taking sheep off the road at dusk, and the drovers have started going the long way round.",
+        "task": "Slay any monster on a hex of a road out of your town.",
+        "goal": {
+          "kind": "slay",
+          "on": "home-road"
+        },
+        "reward": {
+          "coin": 50
+        }
+      },
+      {
+        "id": "into-the-dark",
+        "cardCode": "QST-14",
+        "type": "mini",
+        "complexity": 2,
+        "name": "Into the Dark",
+        "hook": "Children dare each other to the cave mouth. Nobody has gone past the first bend and come back to say what is there.",
+        "task": "Go into a cave with a lit torch or lantern.",
+        "goal": {
+          "kind": "cave"
+        },
+        "reward": {
+          "coin": 30,
+          "vp": 1000
+        }
+      },
+      {
+        "id": "the-long-way-home",
+        "cardCode": "QST-15",
+        "type": "story",
+        "complexity": 5,
+        "name": "The Long Way Home",
+        "hook": "A blind singer at the inn knows a story that takes ten years to tell: a king, a war won, and a sea that will not let him go home.",
+        "task": "Play Homer's Odyssey beside your town, one chapter card at a time.",
+        "story": "homers-odyssey",
+        "goal": {
+          "kind": "story",
+          "campaign": "homers-odyssey"
+        },
+        "reward": {
+          "vp": 5000,
+          "note": "Each chapter finished is 1 deed for your hero."
+        },
+        "notes": "One table seat at a time may hold it."
       },
       {
         "id": "alpine-road",

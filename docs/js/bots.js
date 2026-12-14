@@ -468,6 +468,9 @@
         })
         .filter((g) => g.far >= g.home * w.tripMarkup && g.far / g.c.massKg >= 2)
         .sort((a, b) => b.far / b.c.massKg - a.far / a.c.massKg);
+      /* a delivery quest it holds goes first (docs/js/quests.js) */
+      const quest = global.Quests && global.Quests.wanted(t, i, to);
+      if (quest && Object.entries(quest).every(([id, q]) => q * D.byId.commodity.get(id).massKg <= room)) return { kind: 'trip', to, mode: mode.id, load: quest, ...(hire ? { escort: hire } : {}) };
       const g = goods[0];
       if (!g) continue;
       const keep = g.c.category === 'food' ? foodNeeded(town) : 0;
@@ -605,7 +608,7 @@
   function playDay(T, t, i, record, opts) {
     const s = t.seats[i], m = mindOf(t, i);
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + roadMoves(T, t, i, record);
+    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + (global.Quests ? global.Quests.botMoves(T, t, i, record) : 0) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; }, m);
       if (!made) break;

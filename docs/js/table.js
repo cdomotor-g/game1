@@ -135,7 +135,7 @@
       /* orders: what the town does while its player is away (docs/js/clock.js);
          away: the player has said they are gone; quiet: the safety net has
          stopped the town; idle: days running with no move by its player. */
-      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false, ...(s.difficulty ? { difficulty: String(s.difficulty) } : {}) });
+      t.seats.push({ name: s.name || `Seat ${i + 1}`, peopleId: town.peopleId, place, town, done: false, orders: null, away: false, quiet: false, idle: 0, live: false, ...(s.difficulty ? { difficulty: String(s.difficulty) } : {}), ...(s.computer ? { computer: true } : {}) });
     });
 
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
@@ -148,6 +148,8 @@
     /* A place nobody claims is a free town (data/ports.json start.buildingsByRank). */
     t.free = {};
     for (const pl of places) if (!t.seats.some((x) => x.place === pl.id)) t.free[pl.id] = freeTown(pl.rank || 'village', !!(pl.ground && pl.ground.waters && pl.ground.waters.length));
+    /* The quest deck in free play (docs/js/quests.js, Law 15.1), when the table is set with it: a game kept before it replays as it was. Its dice are its own. */
+    if (o.quests && t.heroes && !o.campaign && global.Quests) global.Quests.setUp(t, o, (seat, kind, text) => gap(t, seat, kind, text));
     const where = [...new Set(t.seats.map((x) => x.place))];
     note(t, `${t.seats.length} seats at ${where.length} market${where.length === 1 ? '' : 's'} (${where.join(', ')}), ${mode} play, a ${t.clock.dayMinutes}-minute day, seed ${seed}.`);
     /* Book I does not say who is first player in round 1 (its own Open note;
@@ -419,6 +421,7 @@
     for (const s of t.seats) { E.openRound(s.town); s.done = false; s.live = false; s.seen = false; }
     wildDawn(t);
     if (t.heroes) global.Heroes.dawn(t);
+    if (t.quests) global.Quests.dawn(t);
     t.phase = 'events';
     /* Before any card: a monster a refusal sent comes, and soldiers go out to a lair by their place. */
     TE.dawn(t);
@@ -656,7 +659,8 @@
     switch (action.kind) {
       case 'job': ok = E.runJob(town, action.id, action.wood !== undefined ? { wood: action.wood, slot: action.slot } : undefined); break;
       case 'hunt': ok = hunt(t, i, action); break;
-      case 'story': ok = t.campaign ? global.Campaigns.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This table is not playing a campaign.'); break;
+      case 'story': ok = t.campaign ? global.Campaigns.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : t.quests && t.quests.story ? global.Quests.storyAct(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This table is not playing a campaign.'); break;
+      case 'quest': ok = t.quests && global.Quests ? global.Quests.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set without the quest deck.'); break;
       case 'hero': ok = t.heroes ? global.Heroes.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set without heroes.'); break;
       case 'catch': ok = catchByHand(t, i, action, 'one'); break;
       case 'muster': ok = catchByHand(t, i, action, 'herd'); break;
@@ -672,7 +676,7 @@
       case 'trip': ok = setOut(t, i, action); break;
       case 'deposit': case 'draw-out': case 'borrow': case 'repay': ok = banking(t, i, action); break;
       case 'return': ok = setHome(t, i); break;
-      case 'lay': ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); break;
+      case 'lay': ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); if (ok && t.quests) global.Quests.laid(t, i, action.route); break;
       case 'buy-tool': ok = E.buyTool(town, action.id, action.size); break;
       case 'craft-tool': ok = E.craftTool(town, action.id, action.size); break;
       case 'brew': ok = E.brew(town, action.id); break;
@@ -692,6 +696,8 @@
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;
       default: town.log.push({ round: t.round, kind: 'bad', text: `Unknown action "${action.kind}".` });
     }
+    /* a delivery is done when the goods change hands where it is due (Law 15.1): any move may have brought them there */
+    if (ok && t.quests) global.Quests.check(t);
     return { ok, lines: town.log.slice(before).map((l) => l.text) };
   }
 
@@ -1251,6 +1257,7 @@
     if (t.heroes) global.Heroes.beforeFeeding(t);
     for (const s of awake) E.feedingPhase(s.town);
     if (t.heroes) global.Heroes.night(t, (seat, kind, text) => gap(t, seat, kind, text));
+    if (t.quests) global.Quests.night(t, (seat, kind, text) => gap(t, seat, kind, text));
     /* every line's dice are kept for the night just rolled, so the 3D world can show them landing (docs/js/townlife.js) */
     t.marketRolls = {};
     for (const place of Object.keys(t.markets)) {

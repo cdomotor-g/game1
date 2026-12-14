@@ -337,6 +337,17 @@
     "carried": true
   },
 
+  "quests": {
+    "$comment": "How a quest reaches a player (Law 15.1, docs/rules/15-quests-and-campaigns.md): an omen on a discovery roll, a rumour at an inn for rumourCoin, and a notice on the town hall. The twin plays all three in docs/js/quests.js.",
+    "rumourCoin": 5,
+    "notice": "At dawn, every town whose hero holds no quest and has no notice up turns the top card of the quest deck face up on its town hall. Accept it or decline it during the day; a notice still up at night is declined, and goes to the bottom of the deck.",
+    "lapse": "A task with a limit that is not done inside its rounds leaves the game at the end of its last round, as giving it up does.",
+    "story": {
+      "deedsPerChapter": 1,
+      "rule": "Accepting it sets the campaign out for you alone: you are its one voice and move every figure in it, its cards are turned and played exactly as in campaign mode, and your own hero, town and the rest of the table play on as free play. Each chapter finished is deedsPerChapter deeds for your hero; the card's points come when the last chapter is finished. Only one story quest may be held at a table at a time."
+    }
+  },
+
   "career": {
     "$comment": "A hero is not dealt fresh every game. At the end of one a player copies the numbers that last onto the CHARACTER RECORD SHEET (data/recordsheet.json, printed by tools/build-record.mjs) and brings the sheet to the next game. What lasts is what the hero IS - how far they have come and what they know. What they OWN does not: coin, kit, wounds and the contents of a pack belong to one game's economy and start fresh in the next, so a veteran is never a rich man walking into a poor table.",
     "carries": ["level", "deeds toward the next level", "every milestone rise taken"],

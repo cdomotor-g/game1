@@ -8,14 +8,15 @@ A quest is a card you may take or leave; a campaign is a story the whole table p
 
 {{fig:plate:tile-mill,plate:monster-stone-boar,plate:tile-well,tile:inn|The miller's debt, the boar of Sardinia, the well at Siwa, and the inn where a rumour costs 5 coin}}
 
-There are {{count:quests.quests}} quests in the deck, from an errand with a wage to a five-stage campaign quest that shapes a game, and every one is in Annex II, *Quests*. A quest reaches you in one of two ways:
+There are {{count:quests.quests}} quests in the deck, from an errand with a wage to a campaign quest that shapes a game, and every one is in Annex II, *Quests*. A quest reaches you in one of three ways:
 
+- a **notice** on your town hall. {{rules.quests.notice}}
 - an **omen** on a discovery roll, which draws the top card of the quest deck ([Discovery and encounters](11-discovery.md));
-- a **rumour** at any inn: pay 5 coin and draw the top card ([The map and travel](08-the-map-and-travel.md)).
+- a **rumour** at any inn: pay {{rules.quests.rumourCoin}} coin and draw the top card ([The map and travel](08-the-map-and-travel.md)).
 
 1. **Read the card aloud**, and accept or decline it on the spot. A declined card goes to the bottom of the deck for somebody else. A card that prints a level (*level 2* in its top line) may not be accepted below it: it goes to the bottom as a declined card does ([A hero's career](16-a-heros-career.md)).
 2. **An accepted quest sits face up beside your board** until it is done or given up. It takes no kit slot. A party carrying a quest the road's owner accepted pays that owner no toll.
-3. **Do what the task says.** A delivery is done when the goods change hands at the place named; a fight is done when the thing named is resolved; a task with a limit is done inside the rounds it names, counted from the round you accepted it.
+3. **Do what the task says.** A delivery is done when the goods change hands at the place named, carried there by your hero or your trader; a fight is done when the thing named is resolved; a task with a limit is done inside the rounds it names, counted from the round you accepted it. {{rules.quests.lapse}} *The nearest settlement that is not yours* is the one nearest your town by road.
 4. **Take the reward** printed on the card: coin, victory points, mana, an item, or a standing favour — free beds at one inn, a cheaper survey, a discount — that lasts as the card says.
 5. **Take the deeds.** A quest done is worth its complexity in deeds toward your next level — see [A hero's career](16-a-heros-career.md).
 6. **Giving up** costs nothing but the deeds, and the card leaves the game unless it says otherwise.
@@ -25,6 +26,14 @@ A **campaign quest** has stages, taken in order, each with its own task and its 
 {{fig:map:earth-mediterranean|wide|The Mediterranean, whose places the quest cards name}}
 
 Place names on the quest cards are the Mediterranean's; a campaign board brings quest cards of its own or none.
+
+### Story quests
+
+{{fig:plate:character-chr-09|margin|Odysseus; a story quest sets his voyage out beside your town}}
+
+A **story quest** is a whole campaign dealt as one quest card and played beside your town. {{rules.quests.story.rule}}
+
+The first is *{{quests.quests[id=the-long-way-home].name}}*, which plays {{campaigns.campaigns[id=homers-odyssey].name}}. Played beside a town, the story's cards are turned and played exactly as in campaign mode below, its party moves on the campaign's own board, and nothing in it touches another player, their town or the event deck. If the rounds run out first, the chapters finished have paid their deeds and the story simply stops.
 
 ## Campaign mode
 

@@ -308,3 +308,164 @@ The empty headstock in the tower opening, the chapel and the snapped withy all
 well inside the middle 90% of the page height; the full width survives the crop.
 The gulf, the headland and the far mountain may run to the margins.
 ```
+
+## quest-seed-corn — Seed Corn *(mini, QST-09)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-seed-corn.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A small farming village at the end of a cart road in early spring, seen from
+the road at middle distance. In the foreground a ploughed field lies ready in
+straight brown furrows with NOTHING SOWN in it, the drill standing idle at the
+headland. By the field gate a granary on staddle stones has its door open, and
+the floor inside is swept bare. An empty seed basket hangs on the gatepost. A
+few rooks walk the furrows. Hedges and low thatched roofs beyond. High horizon
+in the top third, ordinary grey spring daylight.
+Wash: warm umber on the furrows, warm ochre on the granary timber, dusty
+grey-green on the hedges, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The bare furrows, the open empty granary and the basket on the gatepost well
+inside the middle 90% of the page height; the full width survives the crop. The
+hedges and the roofs may run to the margins.
+```
+
+## quest-beams-for-a-barn — Beams for a Barn *(mini, QST-10)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-beams-for-a-barn.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A farmyard the morning after a storm, seen from the lane at middle distance. A
+timber barn stands with its roof half gone: the rafters on one side snapped and
+hanging, the ridge beam broken in the middle and sagging, slates and thatch
+scattered on the ground below. Trestles are set up in the yard with nothing on
+them, a cross-cut saw hanging from one. A few hay bales are covered with a
+weighted tarpaulin. Puddles on the cobbles reflect a clearing sky. High horizon
+in the top third, fresh washed daylight.
+Wash: warm ochre on the timber, cold slate on the puddles and the sky, dusty
+grey-green on the yard edges, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The broken ridge beam, the snapped rafters and the empty trestles well inside
+the middle 90% of the page height; the full width survives the crop. The yard
+walls and the sky may run to the margins.
+```
+
+## quest-meat-for-the-wake — Meat for the Wake *(mini, QST-11)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-meat-for-the-wake.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+The outside of a stone cottage in a hill valley at dusk, seen from the track at
+middle distance. A long trestle table has been carried out and laid with a white
+cloth, benches either side, cups set out in a row - and the great serving board
+in the middle of it is EMPTY, drawn clearly and set where the eye lands. A spit
+stands over a laid but unlit fire beside the table. A shepherd's crook leans
+against the door with a sprig of rosemary tied to it. Sheep graze the slope
+beyond. High horizon in the top third, low evening light, no sun in the picture.
+Wash: warm ochre on the stone and the table, dusty grey-green on the slope,
+cold slate in the sky, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The laid table, the empty serving board, the cold spit and the crook by the door
+well inside the middle 90% of the page height; the full width survives the crop.
+The slope and the sheep may run to the margins.
+```
+
+## quest-mend-the-road — Mend the Road *(mini, QST-12)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-mend-the-road.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A country cart road leading out of a small town, seen along its length at middle
+distance. The road is deeply rutted and pot-holed, the ruts full of rainwater,
+and a farm cart stands tilted with one wheel sunk to the hub. At the roadside a
+pile of broken stone waits beside a rammer and a shovel stuck upright in the
+pile. One short stretch nearer the town has been mended - level, cambered,
+edged with kerb stones - and stops abruptly where the ruts begin. Fields and a
+milestone either side. High horizon in the top third, ordinary daylight.
+Wash: warm umber on the mud, pale stone grey on the mended stretch, dusty
+grey-green on the fields, cold slate in the puddles, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The sunk cart wheel, the stone pile with the rammer and the edge where the
+mended stretch stops well inside the middle 90% of the page height; the full
+width survives the crop. The fields may run to the margins.
+```
+
+## quest-beast-on-the-road — The Beast on the Road *(mini, QST-13)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-beast-on-the-road.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A lonely stretch of drove road between stone walls at dusk, seen at middle
+distance. A gap has been torn in the wall, stones spilled across the road, and
+tufts of wool are caught on the broken edge. Deep clawed tracks, larger than any
+dog's, cross the mud from the gap and off into the bracken. A drover's
+abandoned crook lies in the road and a lantern on a post beside the gap is
+unlit. The hills beyond are empty of sheep. High horizon in the top third, grey
+dusk, no sun in the picture.
+Wash: dusty grey-green on the bracken, warm umber on the mud, cold slate in the
+sky, pale grey on the wool, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The torn wall, the wool on its edge, the clawed tracks and the dropped crook
+well inside the middle 90% of the page height; the full width survives the crop.
+The hills may run to the margins.
+```
+
+## quest-into-the-dark — Into the Dark *(mini, QST-14)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-into-the-dark.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+The mouth of a limestone cave in a wooded hillside, seen from a little below at
+middle distance. The entrance is a tall dark cleft, its first few yards lit by
+daylight and then a bend into black. Just inside, a row of small stones has been
+laid across the floor as a dare line, and one child's wooden toy horse sits on
+the near side of it. A burnt-out torch stub is jammed in a crack of the rock by
+the entrance. Ferns and ivy hang over the lip. High horizon in the top third,
+ordinary daylight under trees.
+Wash: pale stone grey on the rock, dusty grey-green on the ferns, warm ochre on
+the toy and the torch stub, deep soot inside the cave, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The cave mouth, the dare line of stones, the toy horse and the torch stub well
+inside the middle 90% of the page height; the full width survives the crop. The
+trees and the hillside may run to the margins.
+```
+
+## quest-the-long-way-home — The Long Way Home *(story, QST-15)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-the-long-way-home.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+The open corner of a harbour inn at evening, seen from the quay at middle
+distance. Under the eaves a three-legged stool stands empty beside a wall, and
+on it rests a lyre with a worn wooden frame and seven strings, a cloak folded
+beneath it - drawn precisely and set where the eye lands. On the quay beyond, a
+black-hulled Greek ship with a single square sail furled is moored, oars
+shipped, eyes painted on the bow. The sea runs out to islands on the horizon.
+High horizon in the top third, warm low light, no sun in the picture.
+Wash: warm ochre on the inn wall and the lyre, cold slate blue on the sea, soot
+on the hull, dusty grey-green on the islands, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The stool, the lyre and the folded cloak, and the moored ship, well inside the
+middle 90% of the page height; the full width survives the crop. The sea and the
+islands may run to the margins.
+```

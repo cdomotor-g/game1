@@ -711,6 +711,7 @@
         if (mark(t, i, 'cave', route.id, hex)) say(town, t, `A cave tile goes on hex ${hex + 1}: with a lit torch or lantern, "hero cave" goes in, now or on any later visit (Law 11.2.7).`, 'good');
         return true;
       case 'quest-omen':
+        if (t.quests && global.Quests) return global.Quests.omen(t, i);
         gap(i, 'hero-omen', 'An omen draws the top of the quest deck (Law 11.2.8), and the table deals no quest deck yet (ADVENTURE.md step 9): the card goes to the bottom unseen.');
         return true;
       default:
@@ -863,6 +864,7 @@
     if (!lantern) { torch.uses -= 1; if (!torch.uses) h.kit.splice(h.kit.indexOf(torch), 1); }
     const table = discoveryTable('cave'), n = roll(t, dieFaces()), result = readFace(t, route, r.hex, table, n);
     say(town, t, `${h.name} goes into the cave by ${lantern ? 'lantern' : 'torchlight'}${lantern ? '' : torch.uses ? ` (${torch.uses} left)` : ' (the last of it)'} and draws ${n}: ${resultOf(result).name}.`);
+    if (global.Quests) global.Quests.caved(t, i);
     gap(i, 'hero-cave-spent', 'A cave "once emptied is marked spent" (Law 11.2.7) and nothing says what empties one, so the twin never marks one spent (R-126).');
     return outcome(t, i, result, { route, hex: r.hex, gap, cave: true });
   }

@@ -462,6 +462,7 @@
         return Hr.meet(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, gap, false, seaSite(t, i, gap));
       }
       case 'quest-omen':
+        if (t.quests && global.Quests) return global.Quests.omen(t, i);
         gap(i, 'hero-omen', 'An omen draws the top of the quest deck (Law 11.2.8), and the table deals no quest deck yet (ADVENTURE.md step 9): the card goes to the bottom unseen.');
         return true;
       default:

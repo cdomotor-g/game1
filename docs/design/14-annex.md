@@ -1159,6 +1159,13 @@ their kit slots, and that is a thing they can change.
 | QST-04 | Word to Siwa | mini | 2 |  | Carry the letter from Rome to Siwa Oasis within 4 rounds of accepting. |
 | QST-05 | The Strangler in the Mire | mini | 3 | 2 | Slay the Mire Strangler within 2 hexes of Venice. If no Strangler is on the board, travelling the marsh hexes there finds it on any discovery monster result, automatically. |
 | QST-06 | A Draught for Marseille | mini | 3 | 2 | Deliver a Healing Draught or Physic Tonic to Marseille within 5 rounds of accepting. Brewing it yourself or buying it both count. |
+| QST-09 | Seed Corn | mini | 1 |  | Deliver 4 grain to the nearest settlement that is not yours. |
+| QST-10 | Beams for a Barn | mini | 1 |  | Deliver 6 lumber to the nearest settlement that is not yours within 6 rounds of accepting. |
+| QST-11 | Meat for the Wake | mini | 1 |  | Deliver 3 meat to the nearest settlement that is not yours within 4 rounds of accepting. |
+| QST-12 | Mend the Road | mini | 1 |  | Lay 2 hexes of road on a road out of your town. |
+| QST-13 | The Beast on the Road | mini | 2 |  | Slay any monster on a hex of a road out of your town. |
+| QST-14 | Into the Dark | mini | 2 |  | Go into a cave with a lit torch or lantern. |
+| QST-15 | The Long Way Home | story | 5 |  | Play Homer's Odyssey beside your town, one chapter card at a time. |
 | QST-07 | The Alpine Road | campaign | 4 | 3 | 3 stages: Survey the Pass → Prove the Road → The Thing in the Tunnel |
 | QST-08 | The Drowned Bell of Thessaloniki | campaign | 5 | 4 | 3 stages: The Tale at the Inn → The Sounding → What Rings It |
 

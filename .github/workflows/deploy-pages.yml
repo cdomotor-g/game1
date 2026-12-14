@@ -138,6 +138,10 @@ jobs:
       # table size from 1 to 5, every move a Table.act move.
       - name: Check the Odyssey
         run: node tools/check-odyssey.mjs
+      # The quest deck in free play (Law 15.1): notices, answering, deliveries, limits,
+      # rewards and deeds, computer players' own deck, and the Odyssey as a story quest.
+      - name: Check the quest deck
+        run: node tools/check-quests.mjs
 
       # What grows (data/flora.json): woods grow back from the trees left
       # standing and never from bare ground, weeds come up on a town left alone,

@@ -111,6 +111,7 @@
 <script src="../js/atlas.js"></script>
 <script src="../js/voyage.js"></script>
 <script src="../js/campaign.js"></script>
+<script src="../js/quests.js"></script>
 <script src="../js/learn.js"></script>
 <script src="../js/journal.js"></script>
 <script src="../js/lessonlink.js"></script>
@@ -131,6 +132,7 @@
 <script src="../js/atlassheet.js"></script>
 <script src="../js/battlescene.js"></script>
 <script src="../js/storyscreen.js"></script>
+<script src="../js/questsheet.js"></script>
 <script src="../js/words.js"></script>
 <script src="../js/scorenotes.js"></script>
 <script src="../js/paper.js"></script>
@@ -166,7 +168,11 @@
   /* ---- a battle (docs/js/battlescene.js, ADVENTURE.md step 8): the monster's plate, both boards, the dice and the sum; every move a hero move through act() */
   const battleScene = BattleScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); } });
   /* ---- a campaign (docs/js/storyscreen.js, ADVENTURE.md step 10): each chapter card, what it asks, the party on the campaign's own board; every button a story move through act() */
-  const storyScreen = StoryScreen.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
+  /* a story quest (Law 15.1, docs/js/quests.js) is the same screen on the story's own one-seat table, which is yours */
+  const storyMine = () => !!(t && !t.campaign && t.quests && t.quests.story && !t.quests.story.given && t.quests.story.seat === me);
+  const storyScreen = StoryScreen.mount(D, { table: () => (storyMine() ? Quests.storyTable(t) : t), me: () => (storyMine() ? 0 : me), act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
+  /* ---- quests (docs/js/questsheet.js, Law 15.1): what is offered, what you hold; every button a quest move through act() */
+  const questSheet = QuestSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), openStory: () => storyScreen.open() });
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
@@ -220,6 +226,11 @@
   /* a campaign (Law 15.2.1, data/campaigns.json): chosen at setup; it deals its own cast and plays alone here, the one voice moving every figure nobody holds */
   $('s-story').append(new Option('None: free play', ''));
   for (const c of D.raw.campaigns.campaigns) $('s-story').append(new Option(`${c.name}: ${c.subtitle}`, c.id));
+  /* free play with a story quest on top of the quest deck (Law 15.1, docs/js/quests.js): the story beside your town, the table playing on */
+  for (const q of D.raw.quests.quests.filter((x) => x.story)) { const c = D.raw.campaigns.campaigns.find((x) => x.id === q.story); if (c) $('s-story').append(new Option(`Free play, with ${c.name} as your first quest (${q.name})`, `quest:${q.id}`)); }
+  /** The campaign picked at setup, or '' for free play (a story QUEST is free play). */
+  const campaignPicked = () => ($('s-story').value.startsWith('quest:') ? '' : $('s-story').value);
+  const questFirst = () => ($('s-story').value.startsWith('quest:') ? $('s-story').value.slice(6) : null);
   /** What a game kept with a campaign carries: its id, and `from`, a playtest scenario's first chapter (no rule prints it). */
   function campaignOf(id, from) { return id && D.raw.campaigns.campaigns.some((c) => c.id === id) ? { campaign: id, heroes: true, ...(from > 1 ? { from } : {}) } : {}; }
   for (const c of D.raw.characters.characters) $('s-hero').append(new Option(`${c.name}, ${c.calling}`, c.id));
@@ -235,7 +246,7 @@
       `<span class="pick-word">${esc(word)}</span><b>${r ? esc(r.name) : esc(id === '-' ? 'None' : empty)}</b></button>`;
   };
   function drawPicks() {
-    const hid = $('s-hero').value, story = !!$('s-story').value;
+    const hid = $('s-hero').value, story = !!campaignPicked();
     $('s-heropick').innerHTML = slotHtml('characters', hid, hid ? cardIn('characters', hid).calling : 'Hero', 'Dealt from the deck');
     /* the front door's plate follows the hero you chose */
     { const r = hid && cardIn('characters', hid), src = r && Catalogue.src(D, 'characters', r); if (src) { $('fd-img').src = src; $('ld-img').src = src; $('fd-cap').textContent = r.name; } }
@@ -267,7 +278,7 @@
     for (const d of Object.keys(mine)) if (!mine[d]) delete mine[d];
     return mine;
   }
-  const kitsOn = () => $('s-kits').checked && !$('s-story').value;
+  const kitsOn = () => $('s-kits').checked && !campaignPicked();
   $('s-kits').onchange = () => { drawPicks(); whatPlay(); };
   $('s-cat').onclick = () => Catalogue.open(D, { tab: 'characters' });
   const day = D.raw.clock.dayMinutes;
@@ -288,7 +299,7 @@
   const whatPlay = () => {
     const opt = $('s-place').selectedOptions[0], n = Number($('s-beside').value), far = $('s-far').checked, dm = Number($('s-day').value);
     const diff = (D.raw.temperaments.difficulties.find((x) => x.id === $('s-diff').value) || {}).name;
-    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-resident').checked ? ', you as a resident of a town the council runs until you stand for mayor' : ''}${kitsOn() ? ', everyone with a starting kit of their choosing' : ''}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${$('s-story').value ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ''}`;
+    $('fd-what').textContent = `Play starts a new game at ${opt ? opt.textContent.replace(/\s*\(.*\)$/, '') : 'your place'}: ${n ? `${n === 1 ? 'one computer player' : `${n} computer players`} beside you` : 'nobody beside you'}${far ? ', one down the road' : ''}${(n || far) && diff ? `, playing ${diff.toLowerCase()}` : ''}, ${dm ? `a ${dm}-minute day` : 'no hourglass'}${$('s-resident').checked ? ', you as a resident of a town the council runs until you stand for mayor' : ''}${kitsOn() ? ', everyone with a starting kit of their choosing' : ''}${$('s-tut').checked ? ', and the tutorial to show you how' : ''}.${campaignPicked() ? ` The story: ${$('s-story').selectedOptions[0].textContent.split(':')[0]}, played alone, with no computer players.` : ` Quests come as notices on your town hall at dawn${questFirst() ? `, and the first is ${$('s-story').selectedOptions[0].textContent.replace(/^Free play, with /, '').replace(/ as your first quest.*$/, '')}, played beside your town` : ''}.`}`;
     BotCharacter.roster(D, rosterEl, theBots().map((b) => ({ ...b, far: b.place !== $('s-place').value })));
   };
   for (const id of ['s-place', 's-beside', 's-far', 's-day', 's-tut', 's-diff', 's-story', 's-resident']) $(id).addEventListener('change', whatPlay);
@@ -304,7 +315,7 @@
     const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kit: kitOfPage() } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
@@ -316,7 +327,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: $('s-story').value ? [] : theBots(), heroes: true, ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf($('s-story').value, 0), ...($('s-resident').checked && !$('s-story').value && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -324,7 +335,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
@@ -536,7 +547,8 @@
       (glass !== null ? `<span class="glass" data-tip="glass" title="The hourglass: when the sand runs out the day ends">${I('hours')}<i></i></span>` : '') +
       `</div>` +
       `<div class="hud-acts">` + (game.watch ? '' :
-        (t.campaign ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
+        (t.quests ? `<button class="act${questSheet.count() ? ' ask' : ''}" id="b-quests" title="Quests: the cards offered to you, the ones you hold and how far each has got (N)">${I('quest')}<span>Quests</span>${kb('N')}${questSheet.count() ? `<i class="badge" title="A quest card is waiting for your answer">${questSheet.count()}</i>` : ''}</button>` : '') +
+        (t.campaign || storyMine() ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
         `<button class="act${council() && !Residency.whyNot(t, me) ? ' ask' : ''}" id="b-dig" title="Dig and discover: the dig spots at your place, what you have found, and handing finds in to the antiquary (X)">${I('town')}<span>${council() && !Residency.whyNot(t, me) ? 'Stand for mayor' : 'Dig'}</span>${kb('X')}</button>` +
         `<button class="act" id="b-town" data-tip="town" title="Your town's sheet: work on the ground and found a building, wherever you stand (T)">${I('town')}<span>Your town</span>${kb('T')}</button>` +
         `<button class="act ask" id="b-choices" data-tip="choices" title="A card is waiting for your answer (C)" ${t.choices && t.choices.some((c) => c.seat === 0) ? '' : 'hidden'}>${I('choices')}<span>A card asks you</span>${kb('C')}</button>` +
@@ -560,6 +572,7 @@
     if ($('b-town')) $('b-town').onclick = () => show({ kind: 'town' });
     if ($('b-dig')) $('b-dig').onclick = () => show({ kind: 'dig' });
     if ($('b-story')) $('b-story').onclick = () => storyScreen.toggle();
+    if ($('b-quests')) $('b-quests').onclick = () => questSheet.open();
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     if ($('b-magic')) $('b-magic').onclick = () => show({ kind: 'magic' });
     if ($('b-above')) $('b-above').onclick = () => view && view.setAloft(!view.aloft());
@@ -581,6 +594,8 @@
     atlasSheet.render();
     battleScene.render();
     storyScreen.render();
+    questSheet.refresh();
+    { const nw = !game.watch && questSheet.news(); if (nw) toast(nw); }
     /* the others' scores, each with the last reason it moved (1.3) */
     const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
     scoreTick();
@@ -1263,7 +1278,7 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
+    if (k === 'escape') { if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
     if (k === 'b') { show({ kind: 'fieldbook' }); return; }
@@ -1271,7 +1286,8 @@
     if (k === D.raw.components.townLife.aloft.key && view) { view.setAloft(!view.aloft()); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'y') { heroCard.toggle(); return; }
-    if (k === storyScreen.key && t && t.campaign) { storyScreen.toggle(); return; }
+    if (k === storyScreen.key && t && (t.campaign || storyMine())) { storyScreen.toggle(); return; }
+    if (k === questSheet.key && t && t.quests && !game.watch) { if (questSheet.isOpen()) questSheet.close(); else questSheet.open(); return; }
     if (k === atlasSheet.key) { atlasSheet.toggle(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
     if (k === 'r' && !dayOver) { lasso('one'); e.preventDefault(); return; }

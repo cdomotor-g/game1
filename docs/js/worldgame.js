@@ -25,8 +25,8 @@
      `seats`, people and computer players alike; one kept by the page names its
      player and its `bots`. Either way the moves are the same moves. */
   function seatsOf(g) {
-    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...(x.resident ? { resident: true } : {}), ...heroOf(g, x), ...kitOf(g, x, x.who === 'computer'), ...(x.difficulty ? { difficulty: x.difficulty } : {}) }));
-    return [{ peopleId: g.people, name: g.name, place: g.place, ...(g.resident ? { resident: true } : {}), ...heroOf(g, { character: g.character }), ...kitOf(g, { kit: g.kit }, !!g.watch), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...kitOf(g, b, true), ...(b.difficulty ? { difficulty: b.difficulty } : {}) })));
+    if (g.seats) return g.seats.map((x) => ({ peopleId: x.people, name: x.name, place: x.place, ...(x.resident ? { resident: true } : {}), ...heroOf(g, x), ...kitOf(g, x, x.who === 'computer'), ...(x.difficulty ? { difficulty: x.difficulty } : {}), ...(g.quests && x.who === 'computer' ? { computer: true } : {}) }));
+    return [{ peopleId: g.people, name: g.name, place: g.place, ...(g.resident ? { resident: true } : {}), ...heroOf(g, { character: g.character }), ...kitOf(g, { kit: g.kit }, !!g.watch), ...(g.watch && g.difficulty ? { difficulty: g.difficulty } : {}), ...(g.quests && g.watch ? { computer: true } : {}) }].concat((g.bots || []).map((b) => ({ peopleId: b.people, name: b.name, place: b.place, ...heroOf(g, b), ...kitOf(g, b, true), ...(b.difficulty ? { difficulty: b.difficulty } : {}), ...(g.quests ? { computer: true } : {}) })));
   }
 
   /* The starting kit (Law 3.2, rules.json heroes.startingKit): a game kept with `kits` lets every seat choose one.
@@ -57,8 +57,9 @@
   }
 
   function replay(g) {
+    /* A game kept with `quests` deals the quest deck in free play (docs/js/quests.js, Law 15.1), `questFirst` a card put on top of it. */
     /* A game kept with `campaign` is a story (docs/js/campaign.js, Law 15.2.1); `from` is a playtest scenario's first chapter. A game kept without one replays as it was. */
-    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g), heroes: !!g.heroes, ...(g.campaign ? { campaign: g.campaign, ...(g.from ? { from: g.from } : {}) } : {}) });
+    const table = global.Table.newTable({ seed: g.seed, dayMinutes: g.dayMinutes || undefined, seats: seatsOf(g), heroes: !!g.heroes, ...(g.quests && !g.campaign ? { quests: true, ...(g.questFirst ? { questFirst: g.questFirst } : {}) } : {}), ...(g.campaign ? { campaign: g.campaign, ...(g.from ? { from: g.from } : {}) } : {}) });
     for (const m of g.moves) apply(table, m);
     return table;
   }

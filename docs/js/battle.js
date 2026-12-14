@@ -215,8 +215,11 @@
   /** Law 12.4: bounty onto the slayer's V columns, then the lesser of its Y and the purple die in its element. */
   function slay(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster);
+    /* where it fell, for a quest that names a road or a place (docs/js/quests.js) */
+    const fell = (b.lair && ((t.lairs || []).find((x) => x.id === b.lair) || {}).route) || (h.road && h.road.route) || null;
     if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
     ended(t, i, 'slain');
+    if (global.Quests) global.Quests.slain(t, i, b.monster, fell);
     h.battle = null;
     E.addPoints(town, b.bounty, 'renown', `the ${b.name} slain by ${h.name}`);
     let mana = '';

@@ -1326,3 +1326,15 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 **In play.** With the table given 120 rounds, three dice seeds in eight lost the hall: Telemachus, Eumaeus and Athena fell in the first try, and Odysseus fought it alone six to nine times until the rounds ran out.
 
 **Fix.** P-101, adopted: the second loss passes the chapter with Odysseus at 1 health (Law 15.2.3.4). Seeds 19, 23 and 31 at 2 to 4 players now all finish, in rounds 43 to 51 on a 60-round table.
+
+## Quests in free play
+
+### R-187 · A free-play player almost never meets a quest
+
+**Severity** wrong · **Where** Law 15.1, *Quests*; Law 11.2.8, *Omen*; Law 8.7.2, *Settlements and inns* · **Status** Corrected · P-110 adopted: a notice on the town hall at dawn, and a story quest
+
+**As printed.** A quest reaches you in two ways: an omen on a discovery roll, or a rumour bought at an inn for {{rules.quests.rumourCoin}} coin. The deck held eight cards, every one naming a far place of the Mediterranean - Alexandria, Ghadames, Sardinia, Siwa, Venice, Marseille, the Alps, Thessaloniki.
+
+**In play.** A player reported meeting no quest at all in free play on the 3D page. The twin dealt no quest deck: an omen was written down and passed by. Even dealt, an omen is one face of the discovery die, rolled only where a hero's leg ends on the road; an inn stands in few starting towns; and a card naming a place the table does not hold could be drawn but never done. A town that never sends its hero out never sees a card, and the Odyssey was a separate game chosen at setup rather than something a free-play table could meet.
+
+**Fix.** P-110, adopted: a notice is turned on every town hall at dawn while its hero holds no quest; six errands that name "the nearest settlement that is not yours" or a road out of your town, so they can be done from any start; a lapse for a task with a limit; and a **story quest**, *The Long Way Home*, that plays Homer's Odyssey beside your town. The twin deals the deck in every new free-play game (`docs/js/quests.js`), and leaves out of it, saying so, the cards whose places are not in play and the campaign quests whose stages carry no goal yet.

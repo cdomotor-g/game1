@@ -1107,3 +1107,17 @@ Three ways to go on, for the designer to choose:
 **Open question.** The free town's buildings are given, not built, so as the rules stand they score nothing, and the council does not rebuild them. In one measured game the council's town ended with 9 buildings and 1,000 points; the same seed from the ordinary start ended with 7 buildings and 5,000 points. Either a resident's game is scored apart, or a mayor's inherited buildings score from the day the mayor takes office.
 
 **The data.** `data/residency.json` (proposed). Played by `docs/js/residency.js` and the page's council; checked by `tools/check-digs.mjs`; on the 3D page as *Start as a resident* on the start sheet, or `&resident=1`.
+
+### P-110 · A notice on the town hall, errands from home, and the story quest — amends Law 15.1 (Quests) · adopted
+
+**The rule.** A quest reaches you in a third way, a **notice**: {{rules.quests.notice}} {{rules.quests.lapse}} A **story quest** is a campaign dealt as one quest card and played beside your town. {{rules.quests.story.rule}}
+
+- **P-110.1** Six errands join the deck (QST-09 to QST-14): grain, lumber and meat delivered to the nearest settlement that is not yours, road laid on a road out of your town, a monster slain on one, and a cave entered.
+- **P-110.2** One story quest joins it (QST-15, *The Long Way Home*): Homer's Odyssey, a deed for every chapter finished and {{quests.quests[id=the-long-way-home].reward.vp}} victory points for bringing it home.
+- **P-110.3** Computer players, which only the online game has, draw from a deck of their own, so none ever takes a card a person could have had; and never a story quest.
+
+**Why.** The designer's ask, after a player met no quest in free play: *can we incorporate the big quests such as the Odyssey into one game ... let's not have computer players take away the quests from the human players.* R-187.
+
+**Open question.** The Odyssey's chapters cost more rounds than a free-play game has (R-177, P-104): played beside a town, the twin finishes about half of it in 24 rounds. That is why a story quest pays by the chapter.
+
+**The data.** `rules.json quests`, `quests.json goal` on every card and the seven new cards. Played by `docs/js/quests.js`, checked by `tools/check-quests.mjs`, on the 3D page as the *Quests* button (N) and the start sheet's *Free play, with Homer's Odyssey as your first quest*.

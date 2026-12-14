@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/272 · maps 1/1 · building tiles 45/56**
+**cards 208/279 · maps 1/1 · building tiles 45/56**
 
-> **Note.** cards: 46 of 272 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 279 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -38,13 +38,13 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**208 of 272 minted.** 0 waiting on a brief, 64 waiting on art, 0 waiting on frame.
+**208 of 279 minted.** 0 waiting on a brief, 71 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 64 cards
+### 2 · DRAW — the artist — 71 cards
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -78,6 +78,13 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `QST-04` | Word to Siwa | Quests | `quest-word-to-siwa` | ✓ | · | · |
 | `QST-05` | The Strangler in the Mire | Quests | `quest-strangler-in-the-mire` | ✓ | · | · |
 | `QST-06` | A Draught for Marseille | Quests | `quest-draught-for-marseille` | ✓ | · | · |
+| `QST-09` | Seed Corn | Quests | `quest-seed-corn` | ✓ | · | · |
+| `QST-10` | Beams for a Barn | Quests | `quest-beams-for-a-barn` | ✓ | · | · |
+| `QST-11` | Meat for the Wake | Quests | `quest-meat-for-the-wake` | ✓ | · | · |
+| `QST-12` | Mend the Road | Quests | `quest-mend-the-road` | ✓ | · | · |
+| `QST-13` | The Beast on the Road | Quests | `quest-beast-on-the-road` | ✓ | · | · |
+| `QST-14` | Into the Dark | Quests | `quest-into-the-dark` | ✓ | · | · |
+| `QST-15` | The Long Way Home | Quests | `quest-the-long-way-home` | ✓ | · | · |
 | `QST-07` | The Alpine Road | Quests | `quest-alpine-road` | ✓ | · | · |
 | `QST-08` | The Drowned Bell of Thessaloniki | Quests | `quest-drowned-bell` | ✓ | · | · |
 | `TSK-01` | Read the Old Stones | Tasks | `task-read-the-old-stones` | ✓ | · | · |
