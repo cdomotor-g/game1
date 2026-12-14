@@ -99,7 +99,8 @@
       if (isOpen) draw();
     }
 
-    function close() { isOpen = false; merchant = false; sheet.style.display = 'none'; if (hero()) card.style.display = 'block'; }
+    let lastSheet = '';
+    function close() { isOpen = false; lastSheet = ''; merchant = false; sheet.style.display = 'none'; if (hero()) card.style.display = 'block'; }
     function open() { if (!hero()) return; if (ctx.onOpen) ctx.onOpen(); isOpen = true; draw(); sheet.style.display = 'block'; card.style.display = 'none'; }
     function toggle() { if (isOpen) close(); else open(); }
     card.onclick = toggle;
@@ -168,7 +169,14 @@
       html += `<h3>Career</h3><p>Level <b>${h.level}</b>; ${h.deeds} of ${next} deeds toward level ${h.level + 1}. Every ${R.level.milestones.every}th level is a rise that this hero keeps in every game after.</p>`;
       if (h.owed.length) html += `<p><b>A rise is owed</b> (level ${h.owed[0]}):</p><p>${R.level.milestones.choose.map((r) => `<button data-hrise="${r.stat}">${r.stat} +${r.by}</button>`).join(' ')}</p>`;
       html += '</div>';
+      /* render() runs often: a sheet that would read the same is left alone, and one that changed keeps its scroll,
+         or the card jumps back to the top under a thumb that is scrolling it */
+      if (html === lastSheet && sheet.firstChild) return;
+      const was = sheet.querySelector('.pbody'), keep = was ? was.scrollTop : 0;
+      lastSheet = html;
       sheet.innerHTML = html;
+      const now = sheet.querySelector('.pbody');
+      if (now && keep) now.scrollTop = keep;
       sheet.querySelector('#hc-close').onclick = close;
       for (const b of sheet.querySelectorAll('[data-hdo]')) b.onclick = () => { if (b.dataset.hdo === 'shop') merchant = true; act({ do: b.dataset.hdo }); };
       for (const b of sheet.querySelectorAll('[data-hgo]')) b.onclick = () => { const c = sheet.querySelector(`[data-hcoin="${b.dataset.hgo}"]`); act({ do: 'go', to: b.dataset.hgo, coin: c ? Number(c.value) || 0 : 0 }); };
