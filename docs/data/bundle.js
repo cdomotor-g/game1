@@ -24502,6 +24502,38 @@ window.GAME_DATA = {
           "sharedEdges": true,
           "$note": "columnPitch is acrossFlats x 3/4 for a flat-top hex nested in a honeycomb: neighbouring columns interlock, and the cut between them is one line, not two."
         },
+        "laser": {
+          "$comment": "Cutting the commodity tokens out of wood on a laser cutter, instead of printing them. tools/build-laser.mjs reads this and writes docs/laser/: one sheet of every token packed in the honeycomb above, the cut lines on one layer and the engraving on another, the cut lines again as a DXF, the engraving again as a picture, and the guide. Nothing about any one good is here: the engraving is the token face's own ink (tools/lib/tokenface.mjs).",
+          "material": "3 mm birch plywood",
+          "kerfMm": 0.15,
+          "sheet": {
+            "columns": 10,
+            "marginMm": 5
+          },
+          "cut": {
+            "colour": "#FF0000",
+            "lineMm": 0.05,
+            "layer": "CUT"
+          },
+          "engrave": {
+            "colour": "#000000",
+            "layer": "ENGRAVE",
+            "rasterDpi": 508
+          },
+          "startingSettings": [
+            {
+              "machine": "Diode laser, about 10 W",
+              "cut": "4-6 mm/s at full power, 2 or 3 passes",
+              "engrave": "picture mode, 100-150 mm/s at 40-60% power, one pass"
+            },
+            {
+              "machine": "CO2 laser, about 40 W",
+              "cut": "10-15 mm/s at 60-70% power, one pass",
+              "engrave": "picture mode, 250-300 mm/s at 15-20% power, one pass"
+            }
+          ],
+          "$note": "Neighbours share one cut line, so the kerf cannot be taken off one token without being taken off the next. Instead the honeycomb is drawn kerfMm wider than the token, so what the beam burns away leaves every token acrossFlatsMm across. The starting settings are a place to begin on a scrap of the same sheet, never a promise: wood, lens and machine all differ."
+        },
         "$note": "The token says which good it is by its picture, which family it belongs to by the colour of its ground, how its market behaves by the corner mark, and it has to be findable in a heap. It used to carry only a family mark, leaving the good's identity to its card; the designer chose the good's own picture for it on 17 Dec 2026, so a token picked out of a heap names itself. 18 mm is the chit tier in docs/art/04-iconography.md - silhouette and frame only - and both marks have to work as a single-depth engraving with no tint at all.\n\nThe pricing mark is the second thing on the face and it is there because the market board cannot carry it: a board line is not about anything until a token is standing on it, so the rule that line runs under has to arrive with the token. Pick up grain and you are holding a glut good; pick up iron ore and you are holding a hole in the ground."
       },
       "deposit": {

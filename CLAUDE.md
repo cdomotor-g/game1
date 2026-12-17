@@ -1121,6 +1121,7 @@ node tools/build-atlas.mjs     # the Atlas: winds, lanes, airship lines and port
 node tools/validate-map.mjs    # boards against terrain.json and against themselves
 node tools/build-map.mjs       # map proof sheets, and the derived print sizes
 node tools/build-icons.mjs     # element marks -> docs/art/icons/
+node tools/build-laser.mjs     # the commodity tokens for a laser cutter -> docs/laser/ (the picture needs @resvg/resvg-js; --check does not)
 node tools/draw-item.mjs       # generated plates: redraw docs/art/renders/{item,tool}-*
 node tools/build-data.mjs      # rebuild the web bundle
 node tools/build-review.mjs    # the explorer's copy of docs/review/ - after any finding or proposal moves

@@ -330,6 +330,9 @@ jobs:
       - name: Fail if the committed token drawings are stale
         run: node tools/build-tokens.mjs --check
 
+      - name: Fail if the laser-cut token files are stale
+        run: node tools/build-laser.mjs --check
+
       - name: Fail if the book's JPEG copies of the plates are missing or stale
         run: node tools/build-book-art.mjs --check
 

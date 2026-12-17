@@ -1,0 +1,10 @@
+{
+  "$comment": "Written by tools/build-laser.mjs: the digest of the engraving the picture was drawn from, so --check needs no renderer.",
+  "engraveSha256": "fbacafd3cc043b0f85104536c07ca3738c51d4131e1dc56600631807a3f873a2",
+  "pngSha256": "b574755337f494c05eb279879a731de6ee9cbdbd8fec59038b7a49c52e940245",
+  "dpi": 508,
+  "px": [
+    3448,
+    2922
+  ]
+}
