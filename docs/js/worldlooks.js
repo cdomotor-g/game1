@@ -92,20 +92,30 @@
     if (len < 12) return { keys, hard: 0, push: 0 };
     const nx = Math.max(-1, Math.min(1, dx / max)), ny = Math.max(-1, Math.min(1, dy / max));
     let push = 0, hard = 0;
-    if (ny < -0.12) { keys.push('fwd'); push = Math.min(1, 0.2 + 0.8 * ((-ny - 0.12) / 0.73)); }
+    if (ny < -0.12) { keys.push('fwd'); push = Math.min(1, (-ny - 0.12) / 0.8); }
+    else if (ny > 0.3) { keys.push('back'); push = Math.min(1, (ny - 0.3) / 0.6); }
     if (Math.abs(nx) > 0.2) { keys.push(nx < 0 ? 'turnL' : 'turnR'); hard = Math.min(1, 0.25 + (Math.abs(nx) - 0.2) * 1.2); }
     return { keys, hard, push };
   }
 
-  /* ---- the ring: dragging inside it walks and turns, with a mouse as with a thumb. The knob follows across the
-     top half only, so it shows that pulling back is not a thing. you.padTurn is how hard it turns (0 to 1) and
-     you.padFwd how fast it walks (0 to 1), both read by the view. */
+  /** How fast a push on the ring moves you, in times the walking speed (components.json world.walkPad): forward, a
+      short drag is a slow walk, `walkAt` of the way out a full walk and the rim a run; back, a slow step that grows
+      to `back` at the rim. */
+  function paceFrom(dir, push, cfg) {
+    const p = Math.max(0, Math.min(1, push || 0));
+    if (dir === 'back') return cfg.back * (0.5 + 0.5 * p);
+    if (p <= cfg.walkAt) return cfg.slowest + (1 - cfg.slowest) * (p / cfg.walkAt);
+    return 1 + (cfg.run - 1) * ((p - cfg.walkAt) / (1 - cfg.walkAt));
+  }
+
+  /* ---- the ring: dragging inside it walks and turns, with a mouse as with a thumb. you.padTurn is how hard it
+     turns (0 to 1) and you.padFwd how far it is pushed, up or down (0 to 1), both read by the view through paceFrom. */
   function stick(pad, padSet, you) {
     const knob = pad.querySelector('.knob');
     let id = null;
     const set = (dx, dy) => {
       const r = pad.getBoundingClientRect(), max = Math.max(20, r.width / 2 - 18);
-      const ky = Math.min(0, dy), len = Math.hypot(dx, ky), k = len > max ? max / len : 1;
+      const ky = dy, len = Math.hypot(dx, ky), k = len > max ? max / len : 1;
       if (knob) knob.style.transform = `translate(${dx * k}px, ${ky * k}px)`;
       const s = padSet(); if (!s) return;
       for (const m of ['fwd', 'back', 'left', 'right', 'turnL', 'turnR']) s.delete(m);
@@ -132,7 +142,7 @@
   }
 
   global.Looks = {
-    LOOKS, DEFAULT, icon, sound, stick, steerFrom, apply,
+    LOOKS, DEFAULT, icon, sound, stick, steerFrom, paceFrom, apply,
     look: () => prefs.look,
     soundOn: () => prefs.sound,
     setSound: (on) => { prefs.sound = !!on; keep(); },

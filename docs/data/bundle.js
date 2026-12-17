@@ -26862,6 +26862,13 @@ window.GAME_DATA = {
         "$note": "Riding a horse in the 3D world (docs/js/world.js). You may get up only when your town keeps one (`needs`, a livestock good in its stock) and you are out of doors; going through a door gets you down. Holding forward trots and, held canterAfterS seconds, canters; Shift keeps to a walk; back walks the horse backwards at backSpeed; left and right turn it (turnRate radians a second) - a horse does not step sideways. Each gait's speed is a multiple of walkSpeed; it is reached over rampS seconds. You sit seatOfHeight of the horse's height up, seatAheadOfLength of its length ahead of its middle, with your eyes eyeAboveSeatM over the saddle, and the camera rises and falls bobM in its gait. The horse is the one your town keeps (data/husbandry.json stock horse form), in its sculpted body when its stock names one (`hero`), which plays the clip each gait names in `clip` (animalModel.heroes.clips: a walk and a trot the walk sped to the stride, a canter the gallop); ?sculpt=off keeps the built horse. Looks and feel only: riding is not a move and changes nothing on the table."
       },
       "walkSpeed": 9,
+      "walkPad": {
+        "slowest": 0.25,
+        "walkAt": 0.55,
+        "run": 2.2,
+        "back": 0.4,
+        "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way to the rim is a full walk, and the rim is a run (run). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
+      },
       "reach": 9,
       "shadows": {
         "radiusM": 30,
@@ -37884,7 +37891,7 @@ window.GAME_DATA = {
         "id": "walk",
         "quiet": true,
         "name": "Walk",
-        "text": "Walk with W A S D, or the up and down arrow keys, or the ring at the bottom of the screen: press in its middle and drag up to walk, further to go faster, and sideways to turn. You can walk into the hexes beside yours to watch your neighbours work.",
+        "text": "Walk with W A S D, or the up and down arrow keys, or the ring at the bottom of the screen: press in its middle and drag up to walk, all the way to the rim to run, down to step back, and sideways to turn. You can walk into the hexes beside yours to watch your neighbours work.",
         "target": {
           "dom": "#pad"
         },
@@ -38364,7 +38371,7 @@ window.GAME_DATA = {
         ]
       },
       "pad": {
-        "text": "Press in the middle and drag up to walk: the further up, the faster. Slide sideways to turn. Pulling back does nothing, so to get away, turn and run. It works with a mouse too, and W A S D still walk on a keyboard."
+        "text": "Press in the middle and drag up to walk: the further up, the faster, and right to the rim is a run. Pull down to step back slowly, out of a corner. Slide sideways to turn. It works with a mouse too, and W A S D still walk on a keyboard."
       },
       "use": {
         "text": "Open what the ring in the middle of the screen rests on. E on a keyboard does the same."
@@ -38415,7 +38422,7 @@ window.GAME_DATA = {
         "title": "How to play here",
         "body": [
           "Walk with W A S D, the arrow keys, or the walking ring at the bottom of the screen. Drag on the picture to look round.",
-          "On the walking ring, press in the middle and drag up to walk: the further up, the faster. Slide sideways to turn. It works the same with a thumb or a mouse, and Use sits just above it.",
+          "On the walking ring, press in the middle and drag up to walk: the further up, the faster, and the rim is a run. Pull down to step back. Slide sideways to turn. It works the same with a thumb or a mouse, and Use sits just above it.",
           "The ring in the middle of the screen is your hand. When it rests on something within reach a line under it names it: press E, Enter or Use to open it.",
           "Your town hall, or Your town on the bar, opens the work on the ground and the list of buildings to found. A building opens its jobs, a faint site takes your hours, a crop is harvested when it is ripe, the stall is the market, and the signpost on the road sends a trader.",
           "Walk through a finished building's door to go inside it, and back out through the door to leave.",

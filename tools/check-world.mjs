@@ -391,19 +391,20 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const shapes = ['heap', 'logs', 'blocks', 'sacks', 'barrels', 'bundles', 'bars', 'crates', 'coils', 'rolls', 'baskets', 'wheels', 'jars', 'pen'];
   check('every good\'s stock has a pile shape townlife.js draws', D.commodities.every((c) => shapes.includes(TL.pileShape(c))), D.commodities.filter((c) => !shapes.includes(TL.pileShape(c))).map((c) => `${c.id} (${c.unit})`).join(', '));
   check('every die colour the tray names is in the palette', Object.values(tl.dice.colours).every((p) => TL.paint(p) !== '#888888') && D.raw.pricing.dice.sets.filter((x) => ['demand', 'supply', 'volatility'].includes(x.id)).every((x) => tl.dice.colours[x.colour]));
-  /* the walking ring (the designer, Dec 2026): one ring at the bottom centre in every look; a push up walks, faster the
-     further it goes; a push to the side turns, harder the further it goes, and never steps sideways; a pull back does
-     nothing (turn and run); a touch in the middle does nothing */
+  /* the walking ring (the designer, Dec 2026): one ring at the bottom centre in every look; a push up walks, from a
+     slow walk near the middle to a run at the rim; a push to the side turns, harder the further, and never steps
+     sideways; a pull down steps back slowly, to get off a wall; a touch in the middle does nothing */
   {
     const lk = { localStorage: shim.localStorage };
     new Function('window', `${readFileSync(join(ROOT, 'docs/js/worldlooks.js'), 'utf8')}`)(lk);
-    const st = lk.Looks.steerFrom, max = 55, has = (r, ...k) => k.every((x) => r.keys.includes(x)) && r.keys.length === k.length;
-    const up = st(0, -40, max), upNear = st(0, -14, max), upFar = st(0, -55, max), back = st(0, 40, max), left = st(-30, 0, max), rightFar = st(55, 0, max), rightNear = st(20, 0, max), upLeft = st(-35, -35, max), still = st(5, -5, max);
-    check('the ring walks up, turns to the side, never steps sideways, and does nothing on a pull back',
-      has(up, 'fwd') && has(back) && has(left, 'turnL') && has(rightFar, 'turnR') && has(upLeft, 'fwd', 'turnL') && has(still) && !Object.values({ up, back, left, rightFar, upLeft }).some((r) => r.keys.includes('left') || r.keys.includes('right') || r.keys.includes('back')) && rightFar.hard === 1 && rightNear.hard > 0 && rightNear.hard < rightFar.hard,
+    const st = lk.Looks.steerFrom, pace = lk.Looks.paceFrom, cfg = D.raw.components.world.walkPad, max = 55, has = (r, ...k) => k.every((x) => r.keys.includes(x)) && r.keys.length === k.length;
+    const up = st(0, -40, max), upNear = st(0, -14, max), upFar = st(0, -55, max), back = st(0, 40, max), backFar = st(0, 55, max), left = st(-30, 0, max), rightFar = st(55, 0, max), rightNear = st(20, 0, max), upLeft = st(-35, -35, max), still = st(5, -5, max);
+    check('the ring walks up, steps back on a pull down, turns to the side and never steps sideways',
+      has(up, 'fwd') && has(back, 'back') && has(left, 'turnL') && has(rightFar, 'turnR') && has(upLeft, 'fwd', 'turnL') && has(still) && !Object.values({ up, back, left, rightFar, upLeft }).some((r) => r.keys.includes('left') || r.keys.includes('right')) && rightFar.hard === 1 && rightNear.hard > 0 && rightNear.hard < rightFar.hard,
       `turn ${rightNear.hard.toFixed(2)} near, ${rightFar.hard} at the rim`);
-    check('the further up the ring is pushed, the faster you walk, full speed at the rim',
-      upNear.push > 0 && upNear.push < up.push && up.push < upFar.push && upFar.push === 1 && still.push === 0, `${upNear.push.toFixed(2)}, ${up.push.toFixed(2)}, ${upFar.push}`);
+    const pNear = pace('fwd', upNear.push, cfg), pMid = pace('fwd', up.push, cfg), pRim = pace('fwd', upFar.push, cfg), bNear = pace('back', back.push, cfg), bRim = pace('back', backFar.push, cfg);
+    check('a short push up is a slow walk, further a walk, and the rim a run', cfg && pNear < 1 && pNear >= cfg.slowest && pNear < pMid && pMid < pRim && pRim === cfg.run && cfg.run > 1.5 && pace('fwd', cfg.walkAt, cfg) === 1, `${pNear.toFixed(2)}, ${pMid.toFixed(2)}, ${pRim}`);
+    check('a pull down steps back slowly, never faster than a walk', cfg && bNear > 0 && bNear <= bRim && bRim === cfg.back && cfg.back < 1, `${bNear.toFixed(2)} to ${bRim}`);
     const html = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8');
     check('the ring has no arrows and no corner setting: Use is its own button on it', !/data-m="/.test(html) && !/id="b-side"/.test(html) && !/id="b-steer"/.test(html) && /<div class="pad" id="pad"[\s\S]*?id="use"/.test(html) && typeof lk.Looks.setSide !== 'function');
     const wsrc = readFileSync(join(ROOT, 'docs/js/world.js'), 'utf8');

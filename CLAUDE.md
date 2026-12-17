@@ -971,9 +971,12 @@ small screen says `startFolded` (the stockpile does on a phone); folded, the
 stockpile is a tab with its name and nothing else.
 The walking pad is **one ring at the bottom centre**, the same in every look
 and on every screen (the designer, Dec 2026: fair to either hand, and the phone
-and the desk match): press in the middle and drag up to walk, faster the
-further up (`you.padFwd`), sideways to turn (`turnL`/`turnR` in `you.pad`,
-`you.padTurn` for how hard); a pull back does nothing, so you turn and run.
+and the desk match): press in the middle and drag up to walk, from a slow
+walk near the middle to a run at the rim; pull down to step back slowly (the
+designer asked for it back after nearly sticking in a corner); slide sideways
+to turn (`turnL`/`turnR` in `you.pad`, `you.padTurn` for how hard). How far it
+is pushed is `you.padFwd`, and `Looks.paceFrom` turns that into a speed off
+`components.json world.walkPad`, so change the numbers there.
 Use is its own round button just above the ring (beside it in the table look
 on a sideways phone, where the tray leaves no room above). There is no corner
 or arrows setting any more. The keys still walk on a desk.

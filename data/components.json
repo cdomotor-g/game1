@@ -1633,6 +1633,13 @@
       "$note": "Riding a horse in the 3D world (docs/js/world.js). You may get up only when your town keeps one (`needs`, a livestock good in its stock) and you are out of doors; going through a door gets you down. Holding forward trots and, held canterAfterS seconds, canters; Shift keeps to a walk; back walks the horse backwards at backSpeed; left and right turn it (turnRate radians a second) - a horse does not step sideways. Each gait's speed is a multiple of walkSpeed; it is reached over rampS seconds. You sit seatOfHeight of the horse's height up, seatAheadOfLength of its length ahead of its middle, with your eyes eyeAboveSeatM over the saddle, and the camera rises and falls bobM in its gait. The horse is the one your town keeps (data/husbandry.json stock horse form), in its sculpted body when its stock names one (`hero`), which plays the clip each gait names in `clip` (animalModel.heroes.clips: a walk and a trot the walk sped to the stride, a canter the gallop); ?sculpt=off keeps the built horse. Looks and feel only: riding is not a move and changes nothing on the table."
     },
     "walkSpeed": 9,
+    "walkPad": {
+      "slowest": 0.25,
+      "walkAt": 0.55,
+      "run": 2.2,
+      "back": 0.4,
+      "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way to the rim is a full walk, and the rim is a run (run). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
+    },
     "reach": 9,
     "shadows": { "radiusM": 30, "bias": -0.0006, "normalBias": 0.02, "$note": "The sun casts shadows in a square radiusM either side of you, which follows you as you walk; how fine they are is the detail level's shadowPx (buildingModel.detail). Animals, people and buildings cast them; the ground and the buildings take them." },
     "walkRadii": 2.7,

@@ -1721,12 +1721,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (handle && handle.onRide) handle.onRide(ride.on);
       return ride.on;
     }
-    /** How fast the walking ring asks you to go, 0 to 1: the further up the thumb, the faster (Looks.steerFrom).
-        A key held, or no push on the ring, is full speed, so the keyboard walks as it always has. */
+    /** How fast the walking ring asks you to go, in times the walking speed (Looks.paceFrom, components.json
+        world.walkPad): a short push up is a slow walk, the rim a run, a pull down a slow step back.
+        A key held, or the ring left alone, is 1, so the keyboard walks as it always has. */
     function padPush() {
-      const k = you.keys;
-      if (!you.pad.has('fwd') || k.has('w') || k.has('arrowup')) return 1;
-      return Math.max(0.05, Math.min(1, you.padFwd || 1));
+      const k = you.keys, p = you.pad;
+      if (k.has('w') || k.has('arrowup') || k.has('s') || k.has('arrowdown')) return 1;
+      const dir = p.has('fwd') ? 'fwd' : p.has('back') ? 'back' : null;
+      if (!dir || !window.Looks || !W().walkPad) return 1;
+      return window.Looks.paceFrom(dir, you.padFwd, W().walkPad);
     }
     /** One frame in the saddle: the gait you ask for, the speed it reaches, the turn, the ground covered. */
     function rideStep(dt) {
@@ -1738,7 +1741,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ride.held = fwd > 0 ? ride.held + dt : 0;
       const g = (id) => r.gaits.find((x) => x.id === id);
       const want = fwd > 0 ? (k.has('shift') ? g('walk') : ride.held > r.canterAfterS ? g('canter') : g('trot')) : null;
-      const target = fwd > 0 ? want.speed * w.walkSpeed * padPush() : fwd < 0 ? -r.backSpeed * w.walkSpeed : 0;
+      const target = fwd > 0 ? want.speed * w.walkSpeed * Math.min(1, padPush()) : fwd < 0 ? -r.backSpeed * w.walkSpeed : 0;
       ride.speed += (target - ride.speed) * Math.min(1, (dt * 3) / r.rampS);
       if (Math.abs(ride.speed) < 0.05 && !fwd) ride.speed = 0;
       /* the gait you are in is the one whose pace is nearest what the horse is doing */
