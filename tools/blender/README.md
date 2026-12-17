@@ -14,6 +14,7 @@ Blender 5.x, headless. The portable zip needs no installer:
 blender --background --python tools/blender/build_house.py
 blender --background --python tools/blender/build_house.py -- --out path/to/house.glb --dump-atlas atlas.png
 
+# the hut: blender --background --python tools/blender/build_hut.py
 # lit preview renders of the exported GLB -> docs/world/models/buildings/previews/
 blender --background --python tools/blender/preview_house.py
 blender --background --python tools/blender/preview_house.py -- --samples 16 --scale 0.5 --only close-up   # quick draft
@@ -73,3 +74,19 @@ The timber house wears it: `data/buildings.json` names it as `timber-house`'s
 draws the built model. `node tools/sculpt-proof.mjs` photographs it in the world.
 
 Making the next one: read [GUIDE.md](GUIDE.md) first.
+
+## `hut-log-thatch` (building id `hut`)
+
+About 4,440 triangles, 470 KB. Built to the hut's own built model (one hall 5 x 4 m,
+one storey, door at x = 0), so the game scales it by exactly 1.0 and the doors line up.
+A log hut with notched corner ends, a plank door that does not fit, one unglazed window
+with a shutter, a smoke hole in the +X gable (`smoke_point` sits just outside it), a
+woodpile, and a patched, soot-stained thatch roof. It reuses the house's atlas generator,
+straw cards and thatch roof through `build_house.py`.
+
+For the game (`GUIDE.md`, "Putting it in the game"), once approved:
+`components.json` `buildingModel.heroes.models["hut-log-thatch"]` =
+`{ownLook: true, script: "tools/blender/build_hut.py", walls: [5.0, 4.0], doorAt: 0}`
+and `"hero": "hut-log-thatch"` on the hut in `data/buildings.json`.
+
+Previews: `preview_house.py -- --model hut` writes `hut-*.png` beside the house's.

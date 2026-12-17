@@ -968,4 +968,5 @@ def main():
     print("HOUSE_OUT", out)
 
 
-main()
+if __name__ == "__main__":      # importable by other building scripts (build_hut.py)
+    main()

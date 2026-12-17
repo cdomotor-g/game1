@@ -20,7 +20,10 @@ def arg(name, default):
     return argv[argv.index(name) + 1] if name in argv else default
 
 
-glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, "house-timber-thatch.glb")))
+model = arg("--model", "house")           # house | hut: which building's shots, file and file-name prefix
+FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb", "hut-")}
+glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
+prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
 engine = arg("--engine", "cycles")
 only = arg("--only", None)
@@ -72,19 +75,30 @@ cam = bpy.data.objects.new("cam", cam_data)
 sc.collection.objects.link(cam)
 sc.camera = cam
 
-SHOTS = [
-    ("front-corner", (8.2, -9.2, 4.3), (0.4, 0.0, 2.3), 38),
-    ("back-corner", (-8.4, 8.6, 4.6), (0.3, 0.0, 2.2), 38),
-    ("thatch-edge", (-3.6, -5.6, 2.9), (-2.3, -2.5, 1.9), 42),
-    ("front-slope", (5.2, -5.8, 4.3), (1.6, -1.2, 3.2), 45),
-    ("close-up", (-0.2, -5.0, 1.75), (0.0, -2.0, 1.35), 40),
-]
+SHOTS = {
+    "house": [
+        ("front-corner", (8.2, -9.2, 4.3), (0.4, 0.0, 2.3), 38),
+        ("back-corner", (-8.4, 8.6, 4.6), (0.3, 0.0, 2.2), 38),
+        ("thatch-edge", (-3.6, -5.6, 2.9), (-2.3, -2.5, 1.9), 42),
+        ("front-slope", (5.2, -5.8, 4.3), (1.6, -1.2, 3.2), 45),
+        ("close-up", (-0.2, -5.0, 1.75), (0.0, -2.0, 1.35), 40),
+    ],
+    "hut": [
+        ("front-corner", (8.2, -9.2, 4.3), (0.4, 0.0, 2.3), 38),
+        ("back-corner", (-8.4, 8.6, 4.6), (0.3, 0.0, 2.2), 38),
+        ("thatch-edge", (-3.6, -5.6, 2.9), (-2.3, -2.5, 1.9), 42),
+        ("front-slope", (5.2, -5.8, 4.3), (1.6, -1.2, 3.2), 45),
+        ("close-up", (0.6, -5.0, 1.7), (0.4, -2.0, 1.4), 40),
+        ("smoke-hole", (7.0, -2.6, 4.0), (2.6, 0.0, 3.5), 42),
+        ("log-corners", (4.4, -4.8, 1.8), (2.5, -2.0, 1.3), 40),
+    ],
+}[model]
 for name, loc, target, lens in SHOTS:
     if only and name != only:
         continue
     cam.location = loc
     cam_data.lens = lens
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-    sc.render.filepath = os.path.join(outdir, name + ".png")
+    sc.render.filepath = os.path.join(outdir, prefix + name + ".png")
     bpy.ops.render.render(write_still=True)
     print("PREVIEW", sc.render.filepath)
