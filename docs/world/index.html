@@ -614,7 +614,9 @@
     const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
     scoreTick();
     if ($('b-choices')) $('b-choices').onclick = () => show({ kind: 'choices' });
-    const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `${esc(D.name('commodity', id))} ${n}`);
+    /* each good with its picture (docs/art/icons/, drawn from its icon in data/commodities.json - the face its token wears) */
+    const goodPic = (id) => ((D.byId.commodity.get(id) || {}).icon ? `<img class="gic" src="../art/icons/commodity-${esc(id)}.svg" alt="">` : '');
+    const stock = Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `<span class="good">${goodPic(id)}${esc(D.name('commodity', id))} ${n}</span>`);
     /* what tonight's Feeding will ask, and what is in the ground: the two things a town starves for forgetting */
     const need = E.foodNeed(tw), held = Bots.foodHeld(tw), nights = need ? Math.floor(held / need) : Infinity;
     const reap = (crop) => E.jobs(tw).find((j) => j.recipe.site && j.recipe.site.ripeCrop === crop);

@@ -235,6 +235,7 @@ body[data-look="ledger"] .burger { display: none; }
 .ledger-table td.wide { min-width: 280px; font-size: 14px; color: var(--ink-soft); }
 .ledger-table td.name { white-space: nowrap; font-weight: 700; }
 .ledger-table td.name img, .ledger-table td.name .dot { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin: -3px 10px 0 0; background: var(--bg-sunken); display: inline-block; }
+.ledger-table td.name img.gic { border-radius: 4px; object-fit: contain; background: #EDE4D1; }
 .ledger-table tbody tr { cursor: pointer; }
 .ledger-table tbody tr:hover { background: color-mix(in srgb, var(--p-ochre) 8%, var(--bg)); }
 .ledger-table tbody tr.on { background: color-mix(in srgb, var(--p-ochre) 22%, var(--bg)); }

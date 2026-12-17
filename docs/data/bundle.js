@@ -23986,7 +23986,7 @@ window.GAME_DATA = {
         }
       },
       "commodity": {
-        "$comment": "The picture of a GOOD: a stack of logs, a sheaf of grain, a side-on cow. Same bargain as the element and terrain marks - the PATH is data on the thing (data/commodities.json commodities[].icon, and data/ledger.json gameColumn.icon for the wild animals the game column counts) and this says how to draw it - but it is drawn rather than read: a pen contour, the shadow side hatched, a thin wash of the good's category ink laid a hair out of register, and three short strokes of ground under it. tools/build-icons.mjs draws one file a good into docs/art/icons/, which is the set anything that shows a good points at: the head of each ledger column on screen, the game column of the printed ledger, and wherever else a good wants a face.\n\nA part is one of a closed list of ROLES, drawn in order, and each part hides what was drawn before it - so a near leg covers the body behind it the way a woodcut cutter would have left it. That hiding is done with masks rather than by painting paper over the far part, because paper painted on the ink plate would also paint out the wash under it, and the ink plate alone has to stay the black-and-white edition.",
+        "$comment": "The picture of a GOOD: a stack of logs, a sheaf of grain, a side-on cow. Same bargain as the element and terrain marks - the PATH is data on the thing (data/commodities.json commodities[].icon, and data/ledger.json gameColumn.icon for the wild animals the game column counts) and this says how to draw it - but it is drawn rather than read: a pen contour, the shadow side hatched, a thin wash of the good's category ink laid a hair out of register, and three short strokes of ground under it. tools/build-icons.mjs draws one file a good into docs/art/icons/, which is the set anything that shows a good points at: the head of each ledger column on screen, the game column of the printed ledger, the face of every commodity token (tools/build-tokens.mjs, tokens.commodity.face), every good in the explorer, and the 3D world's stockpile.\n\nA part is one of a closed list of ROLES, drawn in order, and each part hides what was drawn before it - so a near leg covers the body behind it the way a woodcut cutter would have left it. That hiding is done with masks rather than by painting paper over the far part, because paper painted on the ink plate would also paint out the wash under it, and the ink plate alone has to stay the black-and-white edition.",
         "pathsFrom": "commodities.commodities[].icon.parts, ledger.gameColumn.icon.parts",
         "viewBox": "0 0 100 100",
         "roles": {
@@ -24484,14 +24484,25 @@ window.GAME_DATA = {
         "orientation": "flat-top",
         "acrossFlatsMm": 18,
         "engravable": true,
-        "carries": "the commodity family's mark and hatch, and its pricing model's mark in the corner (marks.pricing.onToken) - never a number",
+        "carries": "the good's own picture (marks.commodity, drawn from data/commodities.json commodities[].icon) on a ground of its category's ink, and its pricing model's mark in the corner (marks.pricing.onToken) - never a number",
+        "face": {
+          "$comment": "Where the picture sits on the face. tools/build-tokens.mjs draws docs/art/tokens/commodity-<id>.svg from this, marks.commodity and marks.pricing.onToken; nothing about one good is said here. The picture stands up and to the left of the middle so the pricing mark can have the lower-right flat, and it leaves off its three strokes of ground, because on a token the edge of the chit is the ground.",
+          "pictureMm": 11.6,
+          "pictureCentreMm": [
+            -0.9,
+            -2.6
+          ],
+          "groundMix": 0.86,
+          "edgeWidthMm": 0.45,
+          "$note": "groundMix is how far the category ink is let down toward tallow for the face (1 is plain tallow): pale enough that the picture's own wash, in the same ink, still reads on it."
+        },
         "nesting": {
           "rowPitchMm": 18,
           "columnPitchMm": 15.59,
           "sharedEdges": true,
           "$note": "columnPitch is acrossFlats x 3/4 for a flat-top hex nested in a honeycomb: neighbouring columns interlock, and the cut between them is one line, not two."
         },
-        "$note": "The commodity's identity lives on its card; the token only has to say which family it belongs to, how its market behaves, and be findable in a heap. 18 mm is the chit tier in docs/art/04-iconography.md - silhouette and frame only - and both marks have to work as a single-depth engraving with no tint at all.\n\nThe pricing mark is the second thing on the face and it is there because the market board cannot carry it: a board line is not about anything until a token is standing on it, so the rule that line runs under has to arrive with the token. Pick up grain and you are holding a glut good; pick up iron ore and you are holding a hole in the ground."
+        "$note": "The token says which good it is by its picture, which family it belongs to by the colour of its ground, how its market behaves by the corner mark, and it has to be findable in a heap. It used to carry only a family mark, leaving the good's identity to its card; the designer chose the good's own picture for it on 17 Dec 2026, so a token picked out of a heap names itself. 18 mm is the chit tier in docs/art/04-iconography.md - silhouette and frame only - and both marks have to work as a single-depth engraving with no tint at all.\n\nThe pricing mark is the second thing on the face and it is there because the market board cannot carry it: a board line is not about anything until a token is standing on it, so the rule that line runs under has to arrive with the token. Pick up grain and you are holding a glut good; pick up iron ore and you are holding a hole in the ground."
       },
       "deposit": {
         "shape": "hex",

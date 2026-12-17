@@ -60,6 +60,9 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .toast { position: fixed; left: 50%; transform: translateX(-50%); max-width: min(60ch, 90vw); display: none; align-items: center; gap: 10px; z-index: 25; animation: pop-in .3s cubic-bezier(.2,.9,.3,1.4); }
 .toast .t-ic { flex: none; display: flex; align-items: center; justify-content: center; }
 .stock { position: fixed; z-index: 8; cursor: pointer; }
+/* a good's picture beside its name in the stockpile: soot on a scrap of tallow, so it reads on every look's ground */
+.stock .good { white-space: nowrap; }
+.stock .gic { width: 1.55em; height: 1.55em; vertical-align: -.45em; margin: 0 .2em 0 0; border-radius: 3px; background: #EDE4D1; }
 #stock { max-height: 60vh; overflow: auto; }
 /* a folded stockpile (docs/js/hud.js) is put away to a small tab: its name and the fold button, nothing else, so it covers
    neither the dice tray nor the pad. Folded, it used to keep its first two lines across the whole width of a phone */

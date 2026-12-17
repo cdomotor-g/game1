@@ -182,7 +182,8 @@
             onkeydown: (ev) => { if (ev.key === 'Enter') ev.currentTarget.click(); },
           }, [
             el('td.name', [
-              p ? el('img', { src: p.small, alt: '', loading: 'lazy', style: `object-position:${global.Gallery.aim(p)}` }) : el('span.dot'),
+              p ? el('img', { src: p.small, alt: '', loading: 'lazy', style: `object-position:${global.Gallery.aim(p)}` })
+                : def.kind === 'commodity' && e.icon ? el('img.gic', { src: `art/icons/commodity-${e.id}.svg`, alt: '', loading: 'lazy' }) : el('span.dot'),
               e.name,
             ]),
           ].concat(def.cols.map((c) => cell(e, c))));

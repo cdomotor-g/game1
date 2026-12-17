@@ -16,8 +16,9 @@
  * and the ink plate alone has to be the black-and-white edition. The masks live
  * in the ink plate, so dropping the wash and the slip leaves the ink whole.
  *
- * Two readers: tools/build-icons.mjs (one file a good) and tools/build-ledger.mjs
- * (the picture beside the printed game column's name).
+ * Three readers: tools/build-icons.mjs (one file a good), tools/build-ledger.mjs
+ * (the picture beside the printed game column's name) and tools/build-tokens.mjs
+ * (the face of every commodity token).
  */
 import { inkHex } from './palette.mjs';
 
@@ -37,7 +38,7 @@ export const goodSlips = (category, palette) => !!(palette.categories[category] 
  * One good as { wash, slip, ink }, drawn on the spec's 100-grid. `prefix` keeps
  * the ids of two pictures in one document apart.
  */
-export function goodPlates(icon, { category, palette, spec, prefix = 'g' }) {
+export function goodPlates(icon, { category, palette, spec, prefix = 'g', ground = true }) {
   const SOOT = palette.ink.soot.hex;
   const TALLOW = palette.paper.tallow.hex;
   const WHITE = palette.paper.white.hex;
@@ -78,7 +79,8 @@ export function goodPlates(icon, { category, palette, spec, prefix = 'g' }) {
     return ` mask="url(#${maskFor.get(key)})"`;
   };
 
-  const ink = [`<g${mask(-1)}><path d="${spec.ground.d}" fill="none" stroke="${SOOT}" stroke-width="${spec.ground.width}" stroke-linecap="round"/></g>`];
+  /* the three short strokes of ground under it - left off where the picture already stands on something, as on a token */
+  const ink = ground ? [`<g${mask(-1)}><path d="${spec.ground.d}" fill="none" stroke="${SOOT}" stroke-width="${spec.ground.width}" stroke-linecap="round"/></g>`] : [];
   const wash = [];
   const slip = [];
   parts.forEach((p, k) => {

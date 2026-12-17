@@ -22,10 +22,17 @@
 
   /* ------------------------------------------------------------ fragments */
 
+  /* A good's picture: docs/art/icons/commodity-<id>.svg, which tools/build-icons.mjs draws from the good's own icon in
+     data/commodities.json - the same picture its token, its ledger column and the 3D world's stockpile show. */
+  function goodPic(c, size, cls) {
+    return c && c.icon ? el('img.gic' + (cls ? '.' + cls : ''), { src: `art/icons/commodity-${c.id}.svg`, alt: '', width: size, height: size, loading: 'lazy' }) : null;
+  }
+
   function token(commodityId, qty, kind) {
     const c = D.byId.commodity.get(commodityId);
     return el('button.token' + (kind ? '.' + kind : ''), { type: 'button', onclick: (e) => { e.stopPropagation(); open('commodity', commodityId); } }, [
       qty !== undefined && qty !== null ? el('span.qty', String(qty)) : null,
+      goodPic(c, 18),
       c ? c.name : titleize(commodityId),
     ]);
   }
@@ -203,7 +210,7 @@
       categories: D.categories.commodity,
       categoryOf: (c) => c.category,
       render: (c) => cardNode(
-        c.name,
+        [goodPic(c, 30, 'big'), c.name],
         c.notes || c.summary || `${UI.plural(D.producersOf(c.id).length, 'way')} to make it, ${UI.plural(D.consumersOf(c.id).length, 'use')}.`,
         [
           pill(`${c.baseValue}${R.currency.symbol}`, 'accent'),
@@ -348,7 +355,7 @@
       categories: D.categories.event,
       categoryOf: (c) => c.category,
       render: (c) => cardNode(
-        c.name,
+        [goodPic(c, 30, 'big'), c.name],
         c.text,
         [pill(c.scope, c.scope === 'offer' ? 'good' : c.category === 'disaster' || c.category === 'crime' ? 'bad' : ''), pill(`×${c.copies || 1}`)],
         () => open('card', c.id)
@@ -1132,6 +1139,10 @@
     return [
       el('span.kicker', D.categories.commodity.find((x) => x.id === c.category)?.name || c.category),
       el('h2', c.name),
+      c.icon ? el('div.good-faces', [
+        el('figure', [goodPic(c, 84), el('figcaption', 'Its picture')]),
+        el('figure', [el('img.gic', { src: `art/tokens/commodity-${c.id}.svg`, alt: '', width: 84, height: 84, loading: 'lazy' }), el('figcaption', 'Its token')]),
+      ]) : null,
       c.notes ? el('p.prose', c.notes) : null,
       el('section', [
         el('h4', 'Numbers'),
