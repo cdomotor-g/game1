@@ -25231,7 +25231,7 @@ window.GAME_DATA = {
         }
       },
       "detail": {
-        "$comment": "How much the screen draws, so a slow machine is never punished for the textures. `px` is how many texels a texture is across (its memory is px x px x 4 bytes, twice with relief); `relief` lays a bump from the same drawing so mortar and joints catch the sun; `pixelRatio` caps how many screen pixels a CSS pixel gets, the biggest cost of all on a phone; `anisotropy` keeps a wall seen edge-on sharp. Distance fading is the textures' own mipmaps: far off, a brick wall averages to its own wash, so the detail costs nothing where it cannot be seen. `auto` starts at `startAt` and steps down one level whenever the frames, averaged over `windowS` seconds once `warmS` have passed, take longer than `slowFrameMs`; it never steps up on its own. The reader can pick a level, and the pick is kept in their browser. `shadowPx` is how fine the sun's shadow is round you (0: none), for the animals, the people and the buildings (world.shadows).",
+        "$comment": "How much the screen draws, so a slow machine is never punished for the textures. `px` is how many texels a texture is across (its memory is px x px x 4 bytes, twice with relief); `relief` lays a bump from the same drawing so mortar and joints catch the sun; `pixelRatio` caps how many screen pixels a CSS pixel gets, the biggest cost of all on a phone; `anisotropy` keeps a wall seen edge-on sharp. Distance fading is the textures' own mipmaps: far off, a brick wall averages to its own wash, so the detail costs nothing where it cannot be seen. `auto` starts at `startAt` (on a phone, `phone.startAt`) and steps down one level whenever the frames, averaged over `windowS` seconds once `warmS` have passed, take longer than `slowFrameMs`; it steps back up one level when they take less than `fastFrameMs` (a screen kept up with at 60 frames a second; frames are timed between screen refreshes, so they never come in under the screen's own pace), but never back to a level it has already fallen from. A phone is a touch screen whose short side is at most `phone.maxShortSidePx` CSS pixels, or any screen whose browser reports at most `phone.maxMemoryGB` of memory; on one, no level draws more than `phone.maxPixelRatio` screen pixels to a CSS pixel, because filling a phone's sharp screen is the biggest cost it has. The reader can pick a level, and the pick is kept in their browser. `shadowPx` is how fine the sun's shadow is round you (0: none), for the animals, the people and the buildings (world.shadows).",
         "levels": {
           "low": {
             "px": 128,
@@ -25259,8 +25259,15 @@ window.GAME_DATA = {
         "auto": {
           "startAt": "normal",
           "slowFrameMs": 34,
+          "fastFrameMs": 18,
           "windowS": 3,
-          "warmS": 2
+          "warmS": 2,
+          "phone": {
+            "startAt": "low",
+            "maxShortSidePx": 820,
+            "maxMemoryGB": 4,
+            "maxPixelRatio": 1.25
+          }
         }
       },
       "interior": {

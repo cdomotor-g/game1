@@ -135,6 +135,11 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const bs = D.raw.components.bodySurfaces, entries = Object.entries(bs).filter(([k, v]) => k[0] !== '$' && v && v.pattern);
   check('every body surface names a pattern surfaces.js draws and says how often it repeats', entries.every(([, v]) => S.PATTERNS.includes(v.pattern) && Array.isArray(v.repeat) && v.repeat.length === 2));
   check('every detail level says how round a body is', Object.keys(D.raw.components.buildingModel.detail.levels).every((l) => Array.isArray(bs.segments[l]) && bs.segments[l].length === 2));
+  { const dt = D.raw.components.buildingModel.detail, ph = dt.auto.phone, names = Object.keys(dt.levels);
+    check('a phone starts auto at a real detail level, lower than a computer\'s', ph && dt.levels[ph.startAt] && names.indexOf(ph.startAt) < names.indexOf(dt.auto.startAt), ph && ph.startAt);
+    check('a phone never draws sharper than the sharpest level, and auto climbs only when it keeps up with the screen', ph.maxPixelRatio > 0 && ph.maxPixelRatio <= Math.max(...names.map((n) => dt.levels[n].pixelRatio)) && dt.auto.fastFrameMs < dt.auto.slowFrameMs);
+    const src = readFileSync(join(ROOT, 'docs/js/world.js'), 'utf8');
+    check('the world spots a phone and starts it at its own level', /auto\.phone/.test(src) && /autoStart/.test(src) && /fellFrom/.test(src)); }
   check('every detail level says how fine the sun\'s shadow is', Object.values(D.raw.components.buildingModel.detail.levels).every((l) => Number.isInteger(l.shadowPx)));
   const far = [], GREY = '#B4B4B4';
   for (const [k, v] of entries) {

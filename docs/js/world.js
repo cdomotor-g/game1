@@ -503,13 +503,26 @@
     /* ---- detail: the reader's pick, or auto - which starts in the middle and steps down on a slow machine */
     let pick = detailPick();
     const dspec = detailSpec();
-    setDetailLevel(pick === 'auto' ? dspec.auto.startAt : pick);
-    const applyPixels = () => { renderer.setPixelRatio(Math.min(levelNow().pixelRatio, global.devicePixelRatio || 1)); };
+    /* A phone (detail.auto.phone): a touch screen with a small short side, or a browser that reports little memory. It starts lower and never draws past maxPixelRatio. */
+    const phoneSpec = dspec.auto.phone || null;
+    const onPhone = (() => {
+      if (!phoneSpec) return false;
+      try {
+        const coarse = !!(global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+        const scr = global.screen || {}, short = Math.min(scr.width || Infinity, scr.height || Infinity);
+        const mem = global.navigator && global.navigator.deviceMemory;
+        return (coarse && short <= phoneSpec.maxShortSidePx) || (typeof mem === 'number' && mem <= phoneSpec.maxMemoryGB);
+      } catch (e) { return false; }
+    })();
+    const autoStart = onPhone && dspec.levels[phoneSpec.startAt] ? phoneSpec.startAt : dspec.auto.startAt;
+    let fellFrom = Infinity;   // auto never climbs back to a level it had to leave
+    setDetailLevel(pick === 'auto' ? autoStart : pick);
+    const applyPixels = () => { renderer.setPixelRatio(Math.min(levelNow().pixelRatio, onPhone ? phoneSpec.maxPixelRatio : Infinity, global.devicePixelRatio || 1)); };
     applyPixels();
     surfaceHeard.clear();
     surfaceHeard.add((mat) => scene.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.surface === mat && !surfaceMats.has(o.material)) dress(o.material); }));
     const watch = { since: 0, frames: 0, ms: 0 };
-    /** Frame times, measured over auto.windowS once auto.warmS has passed; too slow, and auto drops a level. */
+    /** Frame times, measured over auto.windowS once auto.warmS has passed; too slow, and auto drops a level; keeping up with the screen, and it climbs one, never back to a level it left. */
     function watchFrames(ms, now) {
       if (pick !== 'auto' || ms > 250) return;   // a tab put away, or a pick made: nothing to learn
       if (!watch.since) { watch.since = now; return; }
@@ -518,13 +531,14 @@
       if (now - watch.since < (dspec.auto.warmS + dspec.auto.windowS) * 1000) return;
       const avg = watch.ms / watch.frames, names = Object.keys(dspec.levels), i = names.indexOf(detailLevel);
       watch.since = now; watch.frames = 0; watch.ms = 0;
-      if (avg > dspec.auto.slowFrameMs && i > 0) { setDetailLevel(names[i - 1]); applyPixels(); applyShadows(); size(); build(); }
+      if (avg > dspec.auto.slowFrameMs && i > 0) { fellFrom = Math.min(fellFrom, i); setDetailLevel(names[i - 1]); applyPixels(); applyShadows(); size(); build(); }
+      else if (dspec.auto.fastFrameMs && avg < dspec.auto.fastFrameMs && i + 1 < names.length && i + 1 < fellFrom) { setDetailLevel(names[i + 1]); applyPixels(); applyShadows(); size(); build(); }
     }
     /** Pick a level ('auto', 'low', 'normal', 'high'): kept in the browser, applied at once. */
     function setDetail(v) {
       if (v !== 'auto' && !dspec.levels[v]) return;
-      pick = v; keepDetailPick(v); watch.since = 0;
-      setDetailLevel(v === 'auto' ? dspec.auto.startAt : v);
+      pick = v; keepDetailPick(v); watch.since = 0; fellFrom = Infinity;
+      setDetailLevel(v === 'auto' ? autoStart : v);
       applyPixels(); applyShadows(); size(); build();
     }
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1968,7 +1982,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
       aloft: () => aloft.on, setAloft, settleAloft: () => { aloft.k = aloft.on ? 1 : 0; }, pickAt, onPick: null, onAloft: null, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
-      detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels) }), setDetail,
+      detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels), phone: onPhone }), setDetail,
       plants: () => { let n = 0; stage.traverse((o) => { if (o.isInstancedMesh) n += o.count; }); return n; },
       weather: () => ({ pick: preview ? `card:${preview}` : dome.mode(), modes: dome.modes(), climate: dome.climate, cover: dome.cover, rain: dome.rain, scene: dome.scene(),
         cards: (D.raw.events.cards || []).filter((c) => c.scene).map((c) => ({ scene: c.scene, name: c.name })), sound: sound ? sound.on() : false }),
