@@ -47,6 +47,22 @@
     "$comment": "The last column of every ledger is not a market: it is the town's GAME (the wild animals that may be hunted), counted as one number (Law 6.3.3.1.2A, data/wildlife.json). It is printed rather than seated, because no token names it and nothing else may stand in it. It is ruled exactly like a market column - one row a round, hollow figures, a box beside them - so a table that can keep a price can keep this without learning anything new, and it costs the sheet one market: five seated columns and the game. A town trading more than five goods takes a second sheet.",
     "title": "GAME",
     "sub": "(wild animals)",
+    "icon": { "category": "livestock", "shade": 56, "parts": [
+      { "role": "body", "d": "M41.9,59.8 Q42,56 42.5,56 L45.5,56 Q46,56 45.6,59.8 L43.3,84.2 Q42.88,88 42.7,88 L41.3,88 Q41.12,88 41.2,84.2 Z" },
+      { "role": "solid", "d": "M40.7,85.5 L43.3,85.5 L43.7,88 L40.3,88 Z" },
+      { "role": "body", "d": "M72.4,59.8 Q72,56 72.5,56 L75.5,56 Q76,56 76.1,59.8 L76.8,84.2 Q76.88,88 76.7,88 L75.3,88 Q75.12,88 74.7,84.2 Z" },
+      { "role": "solid", "d": "M74.7,85.5 L77.3,85.5 L77.7,88 L74.3,88 Z" },
+      { "role": "stalk", "d": "M80,46 l6,-4" },
+      { "role": "body", "d": "M36,52 Q36,48 41.6,45.6 L44.4,44.4 Q50,42 58.8,42 L63.2,42 Q72,42 76,44.4 L78,45.6 Q82,48 81.2,52.8 L80.8,55.2 Q80,60 76,61.6 L74,62.4 Q70,64 59.6,64 L54.4,64 Q44,64 40.8,61.6 L39.2,60.4 Q36,58 36,54 Z" },
+      { "role": "body", "d": "M48.4,61.6 Q48,58 48.5,58 L51.5,58 Q52,58 52.1,61.6 L52.8,84.4 Q52.88,88 52.7,88 L51.3,88 Q51.12,88 50.7,84.4 Z" },
+      { "role": "solid", "d": "M50.7,85.5 L53.3,85.5 L53.7,88 L50.3,88 Z" },
+      { "role": "body", "d": "M65.9,61.6 Q66,58 66.5,58 L69.5,58 Q70,58 69.6,61.6 L67.3,84.4 Q66.88,88 66.7,88 L65.3,88 Q65.12,88 65.2,84.4 Z" },
+      { "role": "solid", "d": "M64.7,85.5 L67.3,85.5 L67.7,88 L64.3,88 Z" },
+      { "role": "body", "d": "M38,52 L30,30 L20,30 L12,38 L16,42 L26,40 L32,60 Z" },
+      { "role": "body", "d": "M28,30 L34,22 L32,32 Z" },
+      { "role": "stalk", "d": "M26,30 Q22,18 30,8 M26,22 Q20,16 16,18 M28,14 Q36,12 38,8 M22,30 Q14,22 8,22 M16,24 Q12,16 14,10" },
+      { "role": "solid", "d": "M24.5,35 A1.5,1.5 0 1 1 21.5,35 A1.5,1.5 0 1 1 24.5,35 Z M14.3,39 A1.3,1.3 0 1 1 11.7,39 A1.3,1.3 0 1 1 14.3,39 Z" }
+    ] },
     "start": "START",
     "stock": "BREEDING STOCK",
     "reads": "Straight down, like a price. At setup write the town's starting game from Annex I in START and its breeding stock in BREEDING STOCK. Tick the box once for every head taken this round; at the Market phase fill in the count - the figure above, less the ticks, and one more if the Production Tick grew it back - and strike the figure above. The one un-struck figure is the game now, and a hunt takes a head only while it stands above BREEDING STOCK."

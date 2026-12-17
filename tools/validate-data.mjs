@@ -1872,6 +1872,26 @@ console.log(`\n${counts}`);
   }
 }
 
+/* ---- every good on the price ledger has a picture (components.json marks.commodity, drawn by tools/build-icons.mjs) */
+{
+  const comp = readJson('components.json'), com = readJson('commodities.json'), led = readJson('ledger.json');
+  const roles = new Set(Object.keys(comp?.marks?.commodity?.roles ?? {}));
+  const check = (where, icon) => {
+    if (!icon || !Array.isArray(icon.parts) || !icon.parts.length) { errors.push(`${where} has no icon: every good on the price ledger heads its column with a picture`); return; }
+    if (!icon.parts.some((p) => p.role === 'body' || p.role === 'dark')) errors.push(`${where}: its icon has no "body" or "dark" part, so nothing in it is solid`);
+    icon.parts.forEach((p, k) => {
+      if (!roles.has(p.role)) errors.push(`${where}: icon part ${k} has role "${p.role}", which components.json marks.commodity.roles does not declare`);
+      if (typeof p.d !== 'string' || !/^M/.test(p.d.trim())) errors.push(`${where}: icon part ${k} has no path`);
+    });
+    if (icon.shade !== undefined && !(icon.shade >= 0 && icon.shade <= 100)) errors.push(`${where}: icon.shade ${icon.shade} is off the 100-grid`);
+  };
+  if (roles.size && com) for (const c of com.commodities) check(`commodities: "${c.id}"`, c.icon);
+  if (roles.size && led?.gameColumn) {
+    check('ledger: gameColumn', led.gameColumn.icon);
+    if (led.gameColumn.icon && !(com?.categories ?? []).some((c) => c.id === led.gameColumn.icon.category)) errors.push(`ledger: gameColumn.icon.category "${led.gameColumn.icon.category}" is not a commodity category, so it has no ink to wash in`);
+  }
+}
+
 /* ---- magic in the 3D world (docs/js/magic.js): every spell says where it falls, and every element and reach is drawn */
 {
   const ar = readJson('arcana.json'), comp = readJson('components.json'), com = readJson('commodities.json');

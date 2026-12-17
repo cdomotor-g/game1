@@ -35,6 +35,7 @@
   const BG = () => global.BoardGeometry;
   const LG = () => global.LedgerGeometry;
   const BM = () => global.BuildingModels;
+  const ON_LEDGER = () => ((((D.raw.components || {}).marks || {}).commodity || {}).onLedger) || { size: 0.64, lift: 0.1, nameAt: 0.37, nameSize: 0.15 };
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const money = (n) => `${n}${D.rules.currency.symbol}`;
@@ -188,10 +189,13 @@
     const groupW = g.digits * g.digitW + (g.digits - 1) * g.digitGap;
     sheet.cols.forEach((col, ci) => {
       const cx = g.colX[ci];
-      /* the commodity's name, pencilled into the seat - what a table short of a token does */
-      const seatX = cx + g.colW / 2;
-      const nameW = Math.min(g.seat.flats * 1.45, col.name.length * g.seat.flats * 0.17);
-      out.push(`<text class="tb-seatname" x="${seatX.toFixed(1)}" y="${(g.seat.y + g.seat.flats * 0.12).toFixed(1)}" font-size="${(g.seat.flats * 0.3).toFixed(1)}" text-anchor="middle" textLength="${nameW.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(col.name)}</text>`);
+      /* the good's picture in the seat, where its token would stand, and its name
+         pencilled small under it (components.json marks.commodity.onLedger) */
+      const seatX = cx + g.colW / 2, f = g.seat.flats, on = ON_LEDGER();
+      const side = f * on.size, top = g.seat.y - f * on.lift - side / 2;
+      out.push(`<image class="tb-seaticon" href="../art/icons/commodity-${esc(col.id)}.svg" x="${(seatX - side / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}"><title>${esc(col.name)}</title></image>`);
+      const nameW = Math.min(f * 0.74, col.name.length * f * 0.085);
+      out.push(`<text class="tb-seatname" x="${seatX.toFixed(1)}" y="${(g.seat.y + f * on.nameAt).toFixed(1)}" font-size="${(f * on.nameSize).toFixed(1)}" text-anchor="middle" textLength="${nameW.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(col.name)}</text>`);
       for (const c of col.cells) {
         const y = g.top + (c.row - 1) * g.rowH + g.rowPad;
         const gx = cx + g.pad;

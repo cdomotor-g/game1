@@ -300,6 +300,46 @@
         "sizeMm": 6.4,
         "panelSizeMm": 13
       }
+    },
+    "commodity": {
+      "$comment": "The picture of a GOOD: a stack of logs, a sheaf of grain, a side-on cow. Same bargain as the element and terrain marks - the PATH is data on the thing (data/commodities.json commodities[].icon, and data/ledger.json gameColumn.icon for the wild animals the game column counts) and this says how to draw it - but it is drawn rather than read: a pen contour, the shadow side hatched, a thin wash of the good's category ink laid a hair out of register, and three short strokes of ground under it. tools/build-icons.mjs draws one file a good into docs/art/icons/, which is the set anything that shows a good points at: the head of each ledger column on screen, the game column of the printed ledger, and wherever else a good wants a face.\n\nA part is one of a closed list of ROLES, drawn in order, and each part hides what was drawn before it - so a near leg covers the body behind it the way a woodcut cutter would have left it. That hiding is done with masks rather than by painting paper over the far part, because paper painted on the ink plate would also paint out the wash under it, and the ink plate alone has to stay the black-and-white edition.",
+      "pathsFrom": "commodities.commodities[].icon.parts, ledger.gameColumn.icon.parts",
+      "viewBox": "0 0 100 100",
+      "roles": {
+        "body": "A solid thing: drawn in contour, hatched on its shadow side, washed in the category ink. It hides every part drawn before it.",
+        "dark": "A dark thing - a hoof, a pupil's ring, the inside of a cup: filled in a dark soot tint and drawn in contour.",
+        "line": "Interior lines: grain, seams, stitching (a dashed line when the part says dash).",
+        "awn": "The finest lines: whiskers, bristles, the awns of an ear of grain.",
+        "stalk": "A heavy single stroke: a stem, a handle, a strap.",
+        "hl": "A highlight, scratched out of the ink in paper colour.",
+        "solid": "A spot of solid ink: a hoof, an eye, a seed.",
+        "mark": "A spot of solid ink that is a sign rather than a thing.",
+        "eye": "A spot of paper inside ink: the catch-light of an eye."
+      },
+      "contourWidth": 1.5,
+      "lineWidth": 0.85,
+      "awnWidth": 0.6,
+      "stalkWidth": 1.6,
+      "highlightWidth": 0.9,
+      "dash": [2, 1.6],
+      "darkTint": "85",
+      "hatch": { "spacing": 2.4, "width": 0.5, "$note": "Diagonal, top-left to bottom-right, laid only right of the part's shade line (icon.shade, default 50 on the 100-grid): the light comes from the left, as it does on every plate." },
+      "shade": 50,
+      "wash": { "opacity": 0.42, "offset": [1.2, -0.9], "sootTint": "55", "$note": "A category whose ink is soot washes in this tint instead, so the wash is still a wash and not a second contour." },
+      "slip": { "opacity": 0.28, "offset": [3, 2.4], "$note": "Arcane goods only, as the palette says: a second pull of the wash knocked further out of register." },
+      "ground": { "d": "M28,92 H72 M34,95 H66 M40,98 H60", "width": 0.7 },
+      "onLedger": {
+        "$comment": "The good's picture in the seat at the head of its column, on screen - what a table would see if it stood the token there. The name stays, pencilled small under the picture, so a picture nobody recognises still says what it is.",
+        "size": 0.64,
+        "lift": 0.1,
+        "nameAt": 0.37,
+        "nameSize": 0.15,
+        "$note": "Fractions of the seat's height across the flats."
+      },
+      "onGameColumn": {
+        "$comment": "The printed ledger names its game column rather than seating it, and the picture goes beside the name.",
+        "sizeMm": 7
+      }
     }
   },
   "itemPlate": {
