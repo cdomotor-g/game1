@@ -1004,14 +1004,26 @@ page. Look at it before shipping a change to either.
 
 ## A building is a solid, and it prints with no supports
 
-A building's look on screen and its 3D print are one model: parts on the building
+Every building is first a BUILT model: parts on the building
 (`data/buildings.json model`), the kit in `data/components.json buildingModel`,
-made by `docs/js/buildingform.js`. `node tools/build-models.mjs` writes
+made by `docs/js/buildingform.js`. The built model is always the 3D print, the
+interior and the fallback on screen. `node tools/build-models.mjs` writes
 `docs/models/buildings/<id>.stl` and **fails** a model that leaves its tile, leans
 out more than 45 degrees over nothing, starts in mid-air, or is thinner than a
 printer makes. A model's size is its tile's: never type a footprint. Change the
 parts, never add supports. `--proof` photographs them all. `docs/models/README.md`
 has the rules.
+
+**On screen a building may wear a sculpted model instead, and the print stays
+built.** The designer agreed (17 Dec 2026) that the screen and the print need not
+be one model, so the screen can look real while the print stays printable. It is
+the animals' bargain: a CC0 model from a pack kept in `assets/models/<pack>/` (its
+README says where it came from), named on the building as its `hero`, is worn in
+place of the built one once its file arrives, until then the built one stands. It
+keeps the built model's tile, size and door, so the town, the roads and walking
+in still line up, and it is **painted with the game's own surfaces** - the pack's
+own texture files are dropped, never shipped. `?sculpt=off` draws every building
+built. A building with no `hero` is built exactly as below, on screen and in print.
 
 **On screen a material has a surface, and it is drawn, never downloaded.**
 `docs/js/surfaces.js` draws brick, stone, boards, thatch, tiles and the rest
