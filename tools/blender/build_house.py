@@ -213,7 +213,7 @@ def tex_straw():
     h, w = STRAW_H, STRAW_W
     img = np.zeros((h, w, 4))
     dark, light = THATCH_DARK, THATCH_LIGHT
-    band = 16                                   # solid straw along the attached edge
+    band = 22                                   # dense straw along the attached edge
     x = 0.0
     while x < w:
         sw = r.uniform(2.5, 6.0)
@@ -295,6 +295,9 @@ class Builder:
             ea = max(p[0] for p in pts) - min(p[0] for p in pts)
             eb = max(p[1] for p in pts) - min(p[1] for p in pts)
             if orient == "long" and eb > ea:
+                pts = [(p[1], p[0]) for p in pts]
+                ea, eb = eb, ea
+            elif orient == "long_v" and ea > eb:      # long side along the texture's v (strands run along it)
                 pts = [(p[1], p[0]) for p in pts]
                 ea, eb = eb, ea
             ea, eb = max(ea, 1e-6), max(eb, 1e-6)
@@ -585,7 +588,7 @@ def thatch(B):
             Ao, Ai, Bo, Bi, TH = [], [], [], [], []
             for x in xs:
                 dt = rng.uniform(-0.03, 0.03) + 0.025 * math.sin(x * 2.3 + k * 1.7 + s)
-                thick = out * rng.uniform(0.8, 1.3)
+                thick = out * rng.uniform(0.93, 1.07)       # an even, shallow step under the straw cards
                 xj = x + (rng.uniform(-0.03, 0.03) if abs(x) < XL - 0.01 else 0)
                 Pl = P(max(0.0, t_low + dt), xj)
                 Ai.append(B.bm.verts.new(Pl))
@@ -617,13 +620,15 @@ def thatch(B):
                     hl = rng.uniform(0.14, 0.30) * (1.5 if k == 0 else 1.0) * (1.15 if layer else 1.0)
                     hr = hl * rng.uniform(0.7, 1.3)
                     if k > 0:
-                        dl = (out_prev + 0.016) - ta
-                        dr = (out_prev + 0.016) - tb
+                        dl = (out_prev + 0.010) - ta
+                        dr = (out_prev + 0.010) - tb
                     else:
                         dl = dr = -0.07 - 0.03 * layer
                     bl = pa - d_up * hl + n_out * dl + Vector((skew, 0, 0))
                     br = pb - d_up * hr + n_out * dr + Vector((skew * rng.uniform(0.3, 1.5), 0, 0))
-                    straw_card(B, pa, pb, bl, br, n_out)
+                    # (top edge sits on the lip corner, a hair proud, and drapes over the step)
+                    tuck = d_up * 0.03 + n_out * 0.004
+                    straw_card(B, pa + tuck, pb + tuck, bl, br, n_out)
                     x += wdt * rng.uniform(0.55, 0.85)          # overlap the next tuft
 
             # a few short, irregular spikes underneath for depth (opaque, main atlas)
@@ -657,7 +662,8 @@ def thatch(B):
                 out_v = Vector((sx, 0, 0))
                 bl = a_ + out_v * hl - d_up * rng.uniform(-0.03, 0.06) - n_out * 0.05
                 br = b_ + out_v * hr - d_up * rng.uniform(-0.03, 0.06) - n_out * 0.05
-                straw_card(B, a_, b_, bl, br, n_out)
+                tuck = -out_v * 0.03 + n_out * 0.004
+                straw_card(B, a_ + tuck, b_ + tuck, bl, br, n_out)
                 t += (t1 - t) * rng.uniform(0.6, 0.9)
         us = [B.bm.verts.new(P(0, -XL)), B.bm.verts.new(P(0, XL)),
               B.bm.verts.new(P(1, XL)), B.bm.verts.new(P(1, -XL))]
@@ -702,7 +708,7 @@ def thatch(B):
             faces.append(B.quad([rings[m][sidx], rings[m][j], rings[m + 1][j], rings[m + 1][sidx]], mid))
     faces.append(B.quad(rings[0][::-1], (-1, 0, 0)))
     faces.append(B.quad(rings[-1], (1, 0, 0)))
-    B.assign(faces, "thatch", ref=1.0)
+    B.assign(faces, "thatch", ref=0.6, orient="long_v")
     for f in faces[:-2]:
         f.smooth = True
 
