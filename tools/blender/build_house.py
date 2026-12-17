@@ -114,14 +114,21 @@ def tex_plaster(h=256, w=256):
     return col
 
 
+THATCH_DARK = np.array((0.47, 0.35, 0.16))      # old, weathered straw
+THATCH_LIGHT = np.array((0.86, 0.70, 0.37))     # fresh straw
+THATCH_BLEACH = np.array((0.93, 0.82, 0.55))    # sun-bleached strands
+
+
 def tex_thatch(h=256, w=256):
     n = fbm(h, w, 3, 90, 3, 61)
     fine = vnoise(h, w, 6, 200, 62)
-    v = np.clip(0.55 * n + 0.45 * fine, 0, 1) ** 1.3
-    dark, light = np.array((0.40, 0.29, 0.12)), np.array((0.84, 0.68, 0.34))
-    col = dark + (light - dark) * v[..., None]
+    v = np.clip(0.55 * n + 0.45 * fine, 0, 1) ** 1.1
+    col = THATCH_DARK + (THATCH_LIGHT - THATCH_DARK) * v[..., None]
+    # sun-bleached strands worked through the whole thatch
+    bl = np.clip((fbm(h, w, 4, 70, 2, 66) - 0.46) * 4.0, 0, 1)
+    col = col + (THATCH_BLEACH - col) * (0.75 * bl)[..., None]
     band = fbm(h, w, 9, 1, 2, 70)
-    col *= (0.82 + 0.3 * band)[..., None]
+    col *= (0.92 + 0.16 * band)[..., None]
     return col
 
 
@@ -205,15 +212,16 @@ def tex_straw():
     r = random.Random(123)
     h, w = STRAW_H, STRAW_W
     img = np.zeros((h, w, 4))
-    dark, light = np.array((0.42, 0.30, 0.12)), np.array((0.86, 0.70, 0.36))
+    dark, light = THATCH_DARK, THATCH_LIGHT
     band = 16                                   # solid straw along the attached edge
     x = 0.0
     while x < w:
         sw = r.uniform(2.5, 6.0)
         length = (h - band) * (0.30 + 0.70 * r.random() ** 0.75) + band
         lean = r.uniform(-0.12, 0.12)
-        shade = r.randrange(6) / 5            # six straw shades keep the PNG small
-        base = dark + (light - dark) * (0.25 + 0.75 * shade)
+        # a mix of old dark, mid, fresh and bleached strands (few distinct tones keep the PNG small)
+        shade = r.choice((0.0, 0.0, 0.2, 0.2, 0.4, 0.4, 0.6, 0.8, 1.0, 2.0))
+        base = THATCH_BLEACH if shade > 1.5 else dark + (light - dark) * shade
         for row in range(h):
             y_from_top = h - 1 - row
             if y_from_top > length:
