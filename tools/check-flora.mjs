@@ -188,6 +188,36 @@ const fellN = (s, n) => { for (let k = 0; k < n; k++) E.runJob(s, 'fell-timber')
   const high = FL.zoneAt(38.585, 2000);
   check('high ground counts colder', high !== 'warm', high);
 }
+{ // every plant is BUILT in the page, never downloaded: each form, full and far, inside its own height and a phone's budget
+  const src = readFileSync(join(ROOT, 'docs/world/vendor/three.min.js'), 'utf8'), m = { exports: {} };
+  new Function('exports', 'module', 'define', src)(m.exports, m, undefined);
+  const THREE = m.exports, K = D.raw.components.world.flora, leafKinds = new Set(K.leafKinds);
+  const forms = Object.keys(K.forms).filter((k) => !k.startsWith('$'));
+  check('every form says how it grows and what its leaves are', forms.every((id) => ['limbs', 'whorls', 'fronds', 'blades', 'cactus'].includes(K.forms[id].build) && leafKinds.has(K.forms[id].leaf)), forms.filter((id) => !leafKinds.has(K.forms[id].leaf)).join(', '));
+  check('a plant that names its own leaves names a kind of leaf', F.species.every((sp) => !(sp.leaf && sp.leaf.kind) || leafKinds.has(sp.leaf.kind)));
+  check('every form is used by a plant', forms.every((id) => F.species.some((sp) => sp.form === id)), forms.filter((id) => !F.species.some((sp) => sp.form === id)).join(', '));
+  const tris = (g) => (g ? g.attributes.position.count / 3 : 0), BUDGET = { full: 2600, lite: 450 };
+  const report = [], wrong = [];
+  for (const id of forms) for (const lite of [false, true]) {
+    let most = 0;
+    for (let v = 0; v < Math.max(...Object.values(K.lod).filter((x) => x && x.variants).map((x) => x.variants)); v++) {
+      const f = FL.buildForm(THREE, id, v + 1, lite), n = ['wood', 'mass', 'cards', 'bloom'].reduce((a, k) => a + tris(f[k]), 0);
+      most = Math.max(most, n);
+      for (const k of ['wood', 'mass', 'cards', 'bloom']) if (f[k]) {
+        const p = f[k].attributes.position.array;
+        for (let i = 0; i < p.length; i += 3) if (!Number.isFinite(p[i] + p[i + 1] + p[i + 2]) || p[i + 1] < -0.05 || p[i + 1] > 1.3 || Math.hypot(p[i], p[i + 2]) > 0.9) { wrong.push(`${id}${lite ? ' far' : ''} ${k}`); break; }
+      }
+      if (!f.mass && !f.cards) wrong.push(`${id} has no leaves`);
+      if (lite && f.cards) wrong.push(`${id} far has leaf cards`);
+    }
+    report.push(`${id}${lite ? ' far' : ''} ${most}`);
+    if (most > BUDGET[lite ? 'lite' : 'full']) wrong.push(`${id}${lite ? ' far' : ''} ${most} triangles`);
+  }
+  check(`every form builds inside its height and width, near under ${BUDGET.full} triangles and far under ${BUDGET.lite}`, !wrong.length, wrong.join(', ') || report.join(', '));
+  const sydney = { lat: -33.9, lon: 151.2 }, wildWeeds = new Set(Array.from({ length: 40 }, (_, k) => FL.pick(sydney, 'meadow', 'weed', k / 40, true)).filter(Boolean).map((sp) => sp.id));
+  const townWeeds = new Set(Array.from({ length: 40 }, (_, k) => FL.pick(sydney, 'meadow', 'weed', k / 40)).filter(Boolean).map((sp) => sp.id));
+  check('wild ground in Australia grows its own weeds, a town there farming\'s too', [...wildWeeds].every((id) => !(F.species.find((sp) => sp.id === id).introduced || []).includes('australasia')) && [...townWeeds].some((id) => (F.species.find((sp) => sp.id === id).introduced || []).includes('australasia')), `wild: ${[...wildWeeds].join(' ')}; town: ${[...townWeeds].join(' ')}`);
+}
 { // real seasons by latitude (GOOD-TO-GREAT 8.3): looks only, read off the round and the place
   const S = D.raw.components.world.flora.seasons, ids = S.list.map((x) => x.id), ROUNDS = D.rules.victory.gameLengthRounds;
   const at = (round, lat) => (FL.seasonOf(round, lat) || {}).id;

@@ -818,7 +818,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
-      const g = FLR.plant(THREE, list, floraU, season);
+      const g = FLR.plant(THREE, list, floraU, season, detailLevel);
       g.userData.count = list.length;
       floraMeshes.set(key, g);
       return g;
@@ -876,7 +876,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const sp3 = spots.get(i); if (sp3) sp3.weeds.push({ x: px, z: pz });
         proxy(px, pz, wk.spread, { kind: 'weeds', seat: i, species: one && one.name, learn: one && one.learn, label: `${UI.plural(tw.weeds, 'weed')} on the town's ground` });
       }
-      if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round, where.lat)));
+      if (items.length) stage.add(FLR.plant(THREE, items, floraU, FLR.seasonOf(t.round, where.lat), detailLevel));
     }
 
     /**

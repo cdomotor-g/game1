@@ -1696,7 +1696,7 @@
       "clouds": { "scale": 1.6, "heightScale": 0.1, "softness": 0.2, "windSpeed": 0.012, "cirrus": 0.35, "$note": "scale is how big a cloud is (smaller is bigger clouds); heightScale flattens the layer toward the horizon; windSpeed is in layer units a second and grows with rain." }
     },
     "flora": {
-      "$note": "How a plant is DRAWN in the 3D world (docs/js/flora.js); what one is, and where it grows, is data/flora.json. A plant is a low-poly solid of unit height in one of a closed list of forms, scaled to its species' heightM times heightScale (the stage stands buildings at life size on land shrunk twelve times, so a tree is shrunk part of the way, between the two) and kept between minHeight and maxHeight. Its trunk is the bark wash - the hills terrain's colour toned by barkTone, then the species' own bark tone - and its leaves are the forest wash pulled toward the species' ink, so no plant owns a colour. Nothing here names a species.",
+      "$note": "How a plant is DRAWN in the 3D world (docs/js/flora.js); what one is, and where it grows, is data/flora.json. A plant is built in the page at unit height from one of a closed list of forms (how its kind of plant branches, where its leaves are and what they are like: `forms` below), scaled to its species' heightM times heightScale (the stage stands buildings at life size on land shrunk twelve times, so a tree is shrunk part of the way, between the two) and kept between minHeight and maxHeight. Its trunk is the bark wash - the hills terrain's colour toned by barkTone, then the species' own bark tone - and its leaves are the forest wash pulled toward the species' ink, so no plant owns a colour. Nothing here names a species.",
       "heightScale": 0.3,
       "minHeight": 0.3,
       "maxHeight": 13,
@@ -1741,18 +1741,31 @@
         }
       },
       "sway": { "speed": 1.4, "amount": 0.045, "overcast": 0.8, "rain": 2.2, "$note": "Plants lean with the wind (weather.wind.directionDeg) and sway with it, the top most and the root not at all; harder under cloud and hardest in rain. A plant's swing is `amount` of its height." },
+      "lod": {
+        "low":    { "variants": 1, "nearM": 0, "cards": false, "texturePx": 64 },
+        "normal": { "variants": 3, "nearM": 60, "cards": true, "texturePx": 128 },
+        "high":   { "variants": 4, "nearM": 110, "cards": true, "texturePx": 256 },
+        "$note": "How much a detail level (buildingModel.detail) spends on plants. Each form is built `variants` times over with a different seed, so a wood is not one tree copied. A plant within `nearM` metres is built FULL: forked limbs, lumpy leaf masses, and leaf cards painted `texturePx` square with leaves, needles, scales or a frond; past it, and everywhere at a level with no `cards`, it is built LITE - fewer sides, no forks, no cards, bigger masses. A sapling is always lite."
+      },
+      "leafKinds": ["broad", "needle", "scale", "frond", "none"],
       "forms": {
-        "cone":     { "trunk": [0.32, 0.04], "crown": { "shape": "tiers", "from": 0.14, "to": 1, "width": 0.36, "tiers": 3 } },
-        "pine":     { "trunk": [0.74, 0.04], "crown": { "shape": "cloud", "from": 0.6, "to": 1, "width": 0.3 } },
-        "round":    { "trunk": [0.48, 0.055], "crown": { "shape": "ball", "from": 0.32, "to": 1, "width": 0.4 } },
-        "umbrella": { "trunk": [0.82, 0.05], "crown": { "shape": "disc", "from": 0.74, "to": 1, "width": 0.52 } },
-        "column":   { "trunk": [0.12, 0.04], "crown": { "shape": "spindle", "from": 0.06, "to": 1, "width": 0.13 } },
-        "palm":     { "trunk": [0.92, 0.032], "crown": { "shape": "fronds", "from": 0.86, "to": 1, "width": 0.42, "fronds": 8 } },
-        "weeping":  { "trunk": [0.55, 0.04], "crown": { "shape": "skirt", "from": 0.22, "to": 1, "width": 0.34 } },
-        "bottle":   { "trunk": [0.72, 0.16], "crown": { "shape": "ball", "from": 0.62, "to": 1, "width": 0.42 } },
-        "fern":     { "trunk": [0.7, 0.05], "crown": { "shape": "fronds", "from": 0.66, "to": 1, "width": 0.5, "fronds": 11 } },
-        "shrub":    { "trunk": [0.12, 0.05], "crown": { "shape": "dome", "from": 0, "to": 1, "width": 0.65 } },
-        "tuft":     { "trunk": [0, 0], "crown": { "shape": "blades", "from": 0, "to": 1, "width": 0.4, "blades": 6 } }
+        "$note": "How each SHAPE of plant grows, at unit height (1 is the species' own height), built by Flora.buildForm. `build` says how: `limbs` (a trunk forking into limbs with a mass of leaves at every tip - the broad-leaved trees, the pines, the shrubs, a clump of bamboo), `whorls` (one leader and tiers of branches round it, widest at the foot - the firs and spruces; `profile` spindle for a cypress), `fronds` (a crown of arching fronds - the palms and tree ferns), `blades` (a fan of curved blades - grasses and herbs) and `cactus`. `leaf` is what the leaf cards are painted with (one of leafKinds); a species may say its own (data/flora.json leaf.kind). `trunk` is [height, radius at the foot, radius at the top as a part of the foot], `lean` the most it leans in degrees, `buttress` flanged roots. `limbs`: how many [min, max], `from` how far up the trunk they leave (a part of its height), `rise` [min, max] degrees above level, `length` [min, max], `radius` as a part of the trunk's top, `fork` 1 to split each in two; with no trunk `base` is a stem's radius and `spread` how far apart they rise. `crown`: `clump` the size of the leaf mass at a tip, `squash` its height over its width, `core` a mass in the middle `coreLift` above the trunk's top (or `coreAt`, with no trunk), `fill` more masses round the outline up to `top`, `width` across, `hang` a curtain of leaves hung that far from each tip (weeping), `along` masses along each limb. Nothing here names a species.",
+        "spreading": { "build": "limbs", "leaf": "broad", "trunk": [0.4, 0.06, 0.55], "lean": 4, "limbs": { "count": [4, 6], "from": 0.9, "rise": [28, 52], "length": [0.32, 0.42], "radius": 0.6, "fork": 1 }, "crown": { "clump": 0.13, "squash": 0.8, "core": 0.22, "coreLift": 0.25, "fill": 6, "width": 0.42, "top": 0.95 } },
+        "ovoid":     { "build": "limbs", "leaf": "broad", "trunk": [0.32, 0.05, 0.6], "lean": 3, "limbs": { "count": [4, 6], "from": 0.85, "rise": [52, 72], "length": [0.36, 0.46], "radius": 0.55, "fork": 1 }, "crown": { "clump": 0.13, "squash": 1.1, "core": 0.2, "coreLift": 0.3, "fill": 5, "width": 0.3, "top": 0.96 } },
+        "emergent":  { "build": "limbs", "leaf": "broad", "trunk": [0.64, 0.05, 0.65], "buttress": true, "lean": 2, "limbs": { "count": [4, 6], "from": 0.95, "rise": [20, 40], "length": [0.22, 0.3], "radius": 0.6, "fork": 1 }, "crown": { "clump": 0.09, "squash": 0.6, "core": 0.12, "coreLift": 0.12, "fill": 5, "width": 0.3, "top": 0.95 } },
+        "gum":       { "build": "limbs", "leaf": "broad", "trunk": [0.45, 0.045, 0.6], "lean": 8, "limbs": { "count": [3, 4], "from": 0.8, "rise": [45, 70], "length": [0.3, 0.42], "radius": 0.6, "fork": 1 }, "crown": { "clump": 0.1, "squash": 0.7, "fill": 3, "width": 0.3, "top": 0.95 } },
+        "umbrella":  { "build": "limbs", "leaf": "broad", "trunk": [0.6, 0.05, 0.6], "lean": 5, "limbs": { "count": [4, 6], "from": 0.9, "rise": [28, 45], "length": [0.3, 0.38], "radius": 0.55, "fork": 1 }, "crown": { "clump": 0.12, "squash": 0.45, "core": 0.2, "coreLift": 0.15, "fill": 6, "width": 0.5, "top": 0.97 } },
+        "weeping":   { "build": "limbs", "leaf": "broad", "trunk": [0.4, 0.05, 0.6], "lean": 5, "limbs": { "count": [4, 6], "from": 0.85, "rise": [40, 60], "length": [0.3, 0.4], "radius": 0.5, "fork": 1 }, "crown": { "clump": 0.11, "squash": 0.9, "core": 0.18, "coreLift": 0.2, "fill": 4, "width": 0.35, "top": 0.96, "hang": 0.45 } },
+        "bottle":    { "build": "limbs", "leaf": "broad", "trunk": [0.6, 0.17, 0.55], "lean": 2, "limbs": { "count": [5, 7], "from": 1, "rise": [15, 40], "length": [0.22, 0.3], "radius": 0.35, "fork": 1 }, "crown": { "clump": 0.07, "squash": 0.6, "width": 0.4, "top": 0.95 } },
+        "pine":      { "build": "limbs", "leaf": "needle", "trunk": [0.62, 0.04, 0.6], "lean": 5, "limbs": { "count": [4, 6], "from": 0.9, "rise": [10, 35], "length": [0.18, 0.26], "radius": 0.5, "fork": 1 }, "crown": { "clump": 0.1, "squash": 0.65, "core": 0.12, "coreLift": 0.12, "fill": 4, "width": 0.28, "top": 0.97 } },
+        "shrub":     { "build": "limbs", "leaf": "broad", "trunk": [0, 0, 1], "limbs": { "count": [5, 8], "base": 0.03, "spread": 0.15, "rise": [50, 75], "length": [0.5, 0.75] }, "crown": { "clump": 0.2, "squash": 0.85, "core": 0.3, "coreAt": 0.45, "fill": 3, "width": 0.5, "top": 0.9 } },
+        "clump":     { "build": "limbs", "leaf": "broad", "trunk": [0, 0, 1], "limbs": { "count": [6, 8], "base": 0.018, "spread": 0.12, "rise": [78, 88], "length": [0.95, 1.02] }, "crown": { "clump": 0.07, "squash": 1.6, "along": 2, "width": 0.25, "top": 1 } },
+        "cone":      { "build": "whorls", "leaf": "needle", "trunk": [0.2, 0.035, 0.5], "whorls": { "count": 7, "from": 0.12, "to": 0.98, "width": 0.3, "profile": "cone", "droop": 0.3 } },
+        "column":    { "build": "whorls", "leaf": "scale", "trunk": [0.1, 0.03, 0.5], "whorls": { "count": 6, "from": 0.05, "to": 0.97, "width": 0.13, "profile": "spindle" } },
+        "palm":      { "build": "fronds", "leaf": "frond", "trunk": [0.9, 0.03, 0.85], "lean": 8, "fronds": { "count": 9, "length": 0.4, "rise": 40, "arch": 0.9, "width": 0.12 } },
+        "fern":      { "build": "fronds", "leaf": "frond", "trunk": [0.65, 0.045, 0.9], "lean": 3, "fronds": { "count": 12, "length": 0.38, "rise": 55, "arch": 0.7, "width": 0.11 } },
+        "tuft":      { "build": "blades", "leaf": "none", "blades": { "count": 9, "arch": 0.35, "width": 0.06 } },
+        "cactus":    { "build": "cactus", "leaf": "none", "cactus": { "radius": 0.07, "arms": [1, 3] } }
       }
     },
     "magic": {

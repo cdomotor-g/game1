@@ -27110,7 +27110,7 @@ window.GAME_DATA = {
         }
       },
       "flora": {
-        "$note": "How a plant is DRAWN in the 3D world (docs/js/flora.js); what one is, and where it grows, is data/flora.json. A plant is a low-poly solid of unit height in one of a closed list of forms, scaled to its species' heightM times heightScale (the stage stands buildings at life size on land shrunk twelve times, so a tree is shrunk part of the way, between the two) and kept between minHeight and maxHeight. Its trunk is the bark wash - the hills terrain's colour toned by barkTone, then the species' own bark tone - and its leaves are the forest wash pulled toward the species' ink, so no plant owns a colour. Nothing here names a species.",
+        "$note": "How a plant is DRAWN in the 3D world (docs/js/flora.js); what one is, and where it grows, is data/flora.json. A plant is built in the page at unit height from one of a closed list of forms (how its kind of plant branches, where its leaves are and what they are like: `forms` below), scaled to its species' heightM times heightScale (the stage stands buildings at life size on land shrunk twelve times, so a tree is shrunk part of the way, between the two) and kept between minHeight and maxHeight. Its trunk is the bark wash - the hills terrain's colour toned by barkTone, then the species' own bark tone - and its leaves are the forest wash pulled toward the species' ink, so no plant owns a colour. Nothing here names a species.",
         "heightScale": 0.3,
         "minHeight": 0.3,
         "maxHeight": 13,
@@ -27374,141 +27374,472 @@ window.GAME_DATA = {
           "rain": 2.2,
           "$note": "Plants lean with the wind (weather.wind.directionDeg) and sway with it, the top most and the root not at all; harder under cloud and hardest in rain. A plant's swing is `amount` of its height."
         },
+        "lod": {
+          "low": {
+            "variants": 1,
+            "nearM": 0,
+            "cards": false,
+            "texturePx": 64
+          },
+          "normal": {
+            "variants": 3,
+            "nearM": 60,
+            "cards": true,
+            "texturePx": 128
+          },
+          "high": {
+            "variants": 4,
+            "nearM": 110,
+            "cards": true,
+            "texturePx": 256
+          },
+          "$note": "How much a detail level (buildingModel.detail) spends on plants. Each form is built `variants` times over with a different seed, so a wood is not one tree copied. A plant within `nearM` metres is built FULL: forked limbs, lumpy leaf masses, and leaf cards painted `texturePx` square with leaves, needles, scales or a frond; past it, and everywhere at a level with no `cards`, it is built LITE - fewer sides, no forks, no cards, bigger masses. A sapling is always lite."
+        },
+        "leafKinds": [
+          "broad",
+          "needle",
+          "scale",
+          "frond",
+          "none"
+        ],
         "forms": {
-          "cone": {
+          "$note": "How each SHAPE of plant grows, at unit height (1 is the species' own height), built by Flora.buildForm. `build` says how: `limbs` (a trunk forking into limbs with a mass of leaves at every tip - the broad-leaved trees, the pines, the shrubs, a clump of bamboo), `whorls` (one leader and tiers of branches round it, widest at the foot - the firs and spruces; `profile` spindle for a cypress), `fronds` (a crown of arching fronds - the palms and tree ferns), `blades` (a fan of curved blades - grasses and herbs) and `cactus`. `leaf` is what the leaf cards are painted with (one of leafKinds); a species may say its own (data/flora.json leaf.kind). `trunk` is [height, radius at the foot, radius at the top as a part of the foot], `lean` the most it leans in degrees, `buttress` flanged roots. `limbs`: how many [min, max], `from` how far up the trunk they leave (a part of its height), `rise` [min, max] degrees above level, `length` [min, max], `radius` as a part of the trunk's top, `fork` 1 to split each in two; with no trunk `base` is a stem's radius and `spread` how far apart they rise. `crown`: `clump` the size of the leaf mass at a tip, `squash` its height over its width, `core` a mass in the middle `coreLift` above the trunk's top (or `coreAt`, with no trunk), `fill` more masses round the outline up to `top`, `width` across, `hang` a curtain of leaves hung that far from each tip (weeping), `along` masses along each limb. Nothing here names a species.",
+          "spreading": {
+            "build": "limbs",
+            "leaf": "broad",
+            "trunk": [
+              0.4,
+              0.06,
+              0.55
+            ],
+            "lean": 4,
+            "limbs": {
+              "count": [
+                4,
+                6
+              ],
+              "from": 0.9,
+              "rise": [
+                28,
+                52
+              ],
+              "length": [
+                0.32,
+                0.42
+              ],
+              "radius": 0.6,
+              "fork": 1
+            },
+            "crown": {
+              "clump": 0.13,
+              "squash": 0.8,
+              "core": 0.22,
+              "coreLift": 0.25,
+              "fill": 6,
+              "width": 0.42,
+              "top": 0.95
+            }
+          },
+          "ovoid": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
               0.32,
-              0.04
+              0.05,
+              0.6
             ],
+            "lean": 3,
+            "limbs": {
+              "count": [
+                4,
+                6
+              ],
+              "from": 0.85,
+              "rise": [
+                52,
+                72
+              ],
+              "length": [
+                0.36,
+                0.46
+              ],
+              "radius": 0.55,
+              "fork": 1
+            },
             "crown": {
-              "shape": "tiers",
-              "from": 0.14,
-              "to": 1,
-              "width": 0.36,
-              "tiers": 3
+              "clump": 0.13,
+              "squash": 1.1,
+              "core": 0.2,
+              "coreLift": 0.3,
+              "fill": 5,
+              "width": 0.3,
+              "top": 0.96
             }
           },
-          "pine": {
+          "emergent": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
-              0.74,
-              0.04
+              0.64,
+              0.05,
+              0.65
             ],
+            "buttress": true,
+            "lean": 2,
+            "limbs": {
+              "count": [
+                4,
+                6
+              ],
+              "from": 0.95,
+              "rise": [
+                20,
+                40
+              ],
+              "length": [
+                0.22,
+                0.3
+              ],
+              "radius": 0.6,
+              "fork": 1
+            },
             "crown": {
-              "shape": "cloud",
-              "from": 0.6,
-              "to": 1,
-              "width": 0.3
+              "clump": 0.09,
+              "squash": 0.6,
+              "core": 0.12,
+              "coreLift": 0.12,
+              "fill": 5,
+              "width": 0.3,
+              "top": 0.95
             }
           },
-          "round": {
+          "gum": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
-              0.48,
-              0.055
+              0.45,
+              0.045,
+              0.6
             ],
+            "lean": 8,
+            "limbs": {
+              "count": [
+                3,
+                4
+              ],
+              "from": 0.8,
+              "rise": [
+                45,
+                70
+              ],
+              "length": [
+                0.3,
+                0.42
+              ],
+              "radius": 0.6,
+              "fork": 1
+            },
             "crown": {
-              "shape": "ball",
-              "from": 0.32,
-              "to": 1,
-              "width": 0.4
+              "clump": 0.1,
+              "squash": 0.7,
+              "fill": 3,
+              "width": 0.3,
+              "top": 0.95
             }
           },
           "umbrella": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
-              0.82,
-              0.05
+              0.6,
+              0.05,
+              0.6
             ],
+            "lean": 5,
+            "limbs": {
+              "count": [
+                4,
+                6
+              ],
+              "from": 0.9,
+              "rise": [
+                28,
+                45
+              ],
+              "length": [
+                0.3,
+                0.38
+              ],
+              "radius": 0.55,
+              "fork": 1
+            },
             "crown": {
-              "shape": "disc",
-              "from": 0.74,
-              "to": 1,
-              "width": 0.52
-            }
-          },
-          "column": {
-            "trunk": [
-              0.12,
-              0.04
-            ],
-            "crown": {
-              "shape": "spindle",
-              "from": 0.06,
-              "to": 1,
-              "width": 0.13
-            }
-          },
-          "palm": {
-            "trunk": [
-              0.92,
-              0.032
-            ],
-            "crown": {
-              "shape": "fronds",
-              "from": 0.86,
-              "to": 1,
-              "width": 0.42,
-              "fronds": 8
+              "clump": 0.12,
+              "squash": 0.45,
+              "core": 0.2,
+              "coreLift": 0.15,
+              "fill": 6,
+              "width": 0.5,
+              "top": 0.97
             }
           },
           "weeping": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
-              0.55,
-              0.04
+              0.4,
+              0.05,
+              0.6
             ],
+            "lean": 5,
+            "limbs": {
+              "count": [
+                4,
+                6
+              ],
+              "from": 0.85,
+              "rise": [
+                40,
+                60
+              ],
+              "length": [
+                0.3,
+                0.4
+              ],
+              "radius": 0.5,
+              "fork": 1
+            },
             "crown": {
-              "shape": "skirt",
-              "from": 0.22,
-              "to": 1,
-              "width": 0.34
+              "clump": 0.11,
+              "squash": 0.9,
+              "core": 0.18,
+              "coreLift": 0.2,
+              "fill": 4,
+              "width": 0.35,
+              "top": 0.96,
+              "hang": 0.45
             }
           },
           "bottle": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
-              0.72,
-              0.16
+              0.6,
+              0.17,
+              0.55
             ],
+            "lean": 2,
+            "limbs": {
+              "count": [
+                5,
+                7
+              ],
+              "from": 1,
+              "rise": [
+                15,
+                40
+              ],
+              "length": [
+                0.22,
+                0.3
+              ],
+              "radius": 0.35,
+              "fork": 1
+            },
             "crown": {
-              "shape": "ball",
-              "from": 0.62,
-              "to": 1,
-              "width": 0.42
+              "clump": 0.07,
+              "squash": 0.6,
+              "width": 0.4,
+              "top": 0.95
             }
           },
-          "fern": {
+          "pine": {
+            "build": "limbs",
+            "leaf": "needle",
             "trunk": [
-              0.7,
-              0.05
+              0.62,
+              0.04,
+              0.6
             ],
+            "lean": 5,
+            "limbs": {
+              "count": [
+                4,
+                6
+              ],
+              "from": 0.9,
+              "rise": [
+                10,
+                35
+              ],
+              "length": [
+                0.18,
+                0.26
+              ],
+              "radius": 0.5,
+              "fork": 1
+            },
             "crown": {
-              "shape": "fronds",
-              "from": 0.66,
-              "to": 1,
-              "width": 0.5,
-              "fronds": 11
+              "clump": 0.1,
+              "squash": 0.65,
+              "core": 0.12,
+              "coreLift": 0.12,
+              "fill": 4,
+              "width": 0.28,
+              "top": 0.97
             }
           },
           "shrub": {
+            "build": "limbs",
+            "leaf": "broad",
             "trunk": [
-              0.12,
-              0.05
+              0,
+              0,
+              1
             ],
+            "limbs": {
+              "count": [
+                5,
+                8
+              ],
+              "base": 0.03,
+              "spread": 0.15,
+              "rise": [
+                50,
+                75
+              ],
+              "length": [
+                0.5,
+                0.75
+              ]
+            },
             "crown": {
-              "shape": "dome",
-              "from": 0,
-              "to": 1,
-              "width": 0.65
+              "clump": 0.2,
+              "squash": 0.85,
+              "core": 0.3,
+              "coreAt": 0.45,
+              "fill": 3,
+              "width": 0.5,
+              "top": 0.9
+            }
+          },
+          "clump": {
+            "build": "limbs",
+            "leaf": "broad",
+            "trunk": [
+              0,
+              0,
+              1
+            ],
+            "limbs": {
+              "count": [
+                6,
+                8
+              ],
+              "base": 0.018,
+              "spread": 0.12,
+              "rise": [
+                78,
+                88
+              ],
+              "length": [
+                0.95,
+                1.02
+              ]
+            },
+            "crown": {
+              "clump": 0.07,
+              "squash": 1.6,
+              "along": 2,
+              "width": 0.25,
+              "top": 1
+            }
+          },
+          "cone": {
+            "build": "whorls",
+            "leaf": "needle",
+            "trunk": [
+              0.2,
+              0.035,
+              0.5
+            ],
+            "whorls": {
+              "count": 7,
+              "from": 0.12,
+              "to": 0.98,
+              "width": 0.3,
+              "profile": "cone",
+              "droop": 0.3
+            }
+          },
+          "column": {
+            "build": "whorls",
+            "leaf": "scale",
+            "trunk": [
+              0.1,
+              0.03,
+              0.5
+            ],
+            "whorls": {
+              "count": 6,
+              "from": 0.05,
+              "to": 0.97,
+              "width": 0.13,
+              "profile": "spindle"
+            }
+          },
+          "palm": {
+            "build": "fronds",
+            "leaf": "frond",
+            "trunk": [
+              0.9,
+              0.03,
+              0.85
+            ],
+            "lean": 8,
+            "fronds": {
+              "count": 9,
+              "length": 0.4,
+              "rise": 40,
+              "arch": 0.9,
+              "width": 0.12
+            }
+          },
+          "fern": {
+            "build": "fronds",
+            "leaf": "frond",
+            "trunk": [
+              0.65,
+              0.045,
+              0.9
+            ],
+            "lean": 3,
+            "fronds": {
+              "count": 12,
+              "length": 0.38,
+              "rise": 55,
+              "arch": 0.7,
+              "width": 0.11
             }
           },
           "tuft": {
-            "trunk": [
-              0,
-              0
-            ],
-            "crown": {
-              "shape": "blades",
-              "from": 0,
-              "to": 1,
-              "width": 0.4,
-              "blades": 6
+            "build": "blades",
+            "leaf": "none",
+            "blades": {
+              "count": 9,
+              "arch": 0.35,
+              "width": 0.06
+            }
+          },
+          "cactus": {
+            "build": "cactus",
+            "leaf": "none",
+            "cactus": {
+              "radius": 0.07,
+              "arms": [
+                1,
+                3
+              ]
             }
           }
         }
@@ -33842,7 +34173,7 @@ window.GAME_DATA = {
           "forest",
           "scrub"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 18,
         "leaf": {
           "toward": "slate",
@@ -33867,7 +34198,7 @@ window.GAME_DATA = {
           "scrub",
           "dry-grass"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 15,
         "leaf": {
           "toward": "ochre",
@@ -33923,6 +34254,7 @@ window.GAME_DATA = {
         "form": "umbrella",
         "heightM": 20,
         "leaf": {
+          "kind": "needle",
           "toward": "verdigris",
           "by": 0.15,
           "tone": -0.06
@@ -33971,7 +34303,7 @@ window.GAME_DATA = {
           "dry-grass",
           "rock"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 8,
         "leaf": {
           "toward": "slate",
@@ -33995,7 +34327,7 @@ window.GAME_DATA = {
           "scrub",
           "dry-grass"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 10,
         "leaf": {
           "toward": "verdigris",
@@ -34052,7 +34384,7 @@ window.GAME_DATA = {
           "marsh",
           "meadow"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 25,
         "leaf": {
           "toward": "ochre",
@@ -34078,7 +34410,7 @@ window.GAME_DATA = {
         "covers": [
           "marsh"
         ],
-        "form": "column",
+        "form": "ovoid",
         "heightM": 25,
         "leaf": {
           "toward": "slate",
@@ -34175,7 +34507,7 @@ window.GAME_DATA = {
           "meadow",
           "scrub"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 25,
         "leaf": {
           "toward": "verdigris",
@@ -34197,7 +34529,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 30,
         "leaf": {
           "toward": "ochre",
@@ -34224,7 +34556,7 @@ window.GAME_DATA = {
           "meadow",
           "marsh"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 28,
         "leaf": {
           "toward": "ochre",
@@ -34250,7 +34582,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 25,
         "leaf": {
           "toward": "ochre",
@@ -34335,7 +34667,7 @@ window.GAME_DATA = {
         "covers": [
           "marsh"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 18,
         "leaf": {
           "toward": "verdigris",
@@ -34429,7 +34761,7 @@ window.GAME_DATA = {
           "forest",
           "meadow"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 30,
         "leaf": {
           "toward": "oxide",
@@ -34454,7 +34786,7 @@ window.GAME_DATA = {
           "meadow",
           "scrub"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 28,
         "leaf": {
           "toward": "verdigris",
@@ -34537,7 +34869,7 @@ window.GAME_DATA = {
           "marsh",
           "sand"
         ],
-        "form": "umbrella",
+        "form": "spreading",
         "heightM": 18,
         "leaf": {
           "toward": "slate",
@@ -34587,6 +34919,7 @@ window.GAME_DATA = {
         "form": "column",
         "heightM": 15,
         "leaf": {
+          "kind": "needle",
           "toward": "slate",
           "by": 0.35,
           "tone": -0.25
@@ -34636,7 +34969,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "round",
+        "form": "emergent",
         "heightM": 40,
         "leaf": {
           "toward": "verdigris",
@@ -34652,6 +34985,7 @@ window.GAME_DATA = {
         "kind": "tree",
         "realms": [
           "neotropic",
+          "nearctic",
           "afrotropic"
         ],
         "zones": [
@@ -34687,7 +35021,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "round",
+        "form": "emergent",
         "heightM": 45,
         "leaf": {
           "toward": "verdigris",
@@ -34702,8 +35036,7 @@ window.GAME_DATA = {
         "name": "Baobab",
         "kind": "tree",
         "realms": [
-          "afrotropic",
-          "australasia"
+          "afrotropic"
         ],
         "zones": [
           "tropical"
@@ -34738,7 +35071,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "round",
+        "form": "emergent",
         "heightM": 40,
         "leaf": {
           "toward": "verdigris",
@@ -34788,7 +35121,7 @@ window.GAME_DATA = {
           "forest",
           "scrub"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 35,
         "leaf": {
           "toward": "ochre",
@@ -34811,7 +35144,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 35,
         "leaf": {
           "toward": "verdigris",
@@ -34834,7 +35167,7 @@ window.GAME_DATA = {
           "forest",
           "meadow"
         ],
-        "form": "umbrella",
+        "form": "spreading",
         "heightM": 25,
         "leaf": {
           "toward": "verdigris",
@@ -34889,7 +35222,7 @@ window.GAME_DATA = {
           "marsh",
           "meadow"
         ],
-        "form": "column",
+        "form": "clump",
         "heightM": 15,
         "leaf": {
           "toward": "ochre",
@@ -34917,7 +35250,7 @@ window.GAME_DATA = {
           "dry-grass",
           "forest"
         ],
-        "form": "round",
+        "form": "gum",
         "heightM": 30,
         "leaf": {
           "toward": "slate",
@@ -34944,7 +35277,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "column",
+        "form": "gum",
         "heightM": 70,
         "leaf": {
           "toward": "slate",
@@ -34973,7 +35306,7 @@ window.GAME_DATA = {
           "forest",
           "dry-grass"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 8,
         "leaf": {
           "toward": "slate",
@@ -35004,6 +35337,7 @@ window.GAME_DATA = {
         "form": "weeping",
         "heightM": 15,
         "leaf": {
+          "kind": "needle",
           "toward": "slate",
           "by": 0.25,
           "tone": -0.08
@@ -35025,7 +35359,7 @@ window.GAME_DATA = {
         "covers": [
           "forest"
         ],
-        "form": "umbrella",
+        "form": "emergent",
         "heightM": 45,
         "leaf": {
           "toward": "slate",
@@ -35059,7 +35393,7 @@ window.GAME_DATA = {
           "forest",
           "scrub"
         ],
-        "form": "round",
+        "form": "ovoid",
         "heightM": 30,
         "leaf": {
           "toward": "verdigris",
@@ -35100,7 +35434,7 @@ window.GAME_DATA = {
           "rock",
           "snow"
         ],
-        "form": "round",
+        "form": "gum",
         "heightM": 10,
         "leaf": {
           "toward": "slate",
@@ -35132,6 +35466,7 @@ window.GAME_DATA = {
         "form": "umbrella",
         "heightM": 35,
         "leaf": {
+          "kind": "needle",
           "toward": "slate",
           "by": 0.3,
           "tone": -0.15
@@ -35157,6 +35492,7 @@ window.GAME_DATA = {
         "form": "umbrella",
         "heightM": 35,
         "leaf": {
+          "kind": "needle",
           "toward": "slate",
           "by": 0.25,
           "tone": -0.12
@@ -35180,7 +35516,7 @@ window.GAME_DATA = {
           "scrub",
           "rock"
         ],
-        "form": "round",
+        "form": "spreading",
         "heightM": 8,
         "leaf": {
           "toward": "slate",
@@ -35210,7 +35546,7 @@ window.GAME_DATA = {
           "forest",
           "scrub"
         ],
-        "form": "column",
+        "form": "ovoid",
         "heightM": 35,
         "leaf": {
           "toward": "verdigris",
@@ -35240,6 +35576,7 @@ window.GAME_DATA = {
         "form": "cone",
         "heightM": 35,
         "leaf": {
+          "kind": "scale",
           "toward": "slate",
           "by": 0.25,
           "tone": -0.12
@@ -35295,6 +35632,7 @@ window.GAME_DATA = {
         "form": "weeping",
         "heightM": 8,
         "leaf": {
+          "kind": "scale",
           "toward": "slate",
           "by": 0.35,
           "tone": 0.1
@@ -35328,6 +35666,585 @@ window.GAME_DATA = {
         "learn": "A fern as tall as a house, one of the oldest kinds of plant still growing."
       },
       {
+        "id": "boab",
+        "name": "Boab",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "dry-grass",
+          "scrub",
+          "sand",
+          "rock"
+        ],
+        "range": [
+          [
+            -21,
+            -13,
+            120,
+            131
+          ]
+        ],
+        "form": "bottle",
+        "heightM": 15,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.2,
+          "tone": 0.08
+        },
+        "bark": {
+          "tone": 0.38
+        },
+        "learn": "Australia's own baobab, found only in the Kimberley. Its hollow trunk holds water through the dry season."
+      },
+      {
+        "id": "paperbark",
+        "name": "Broad-leaved paperbark",
+        "kind": "tree",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "marsh",
+          "sand",
+          "meadow"
+        ],
+        "form": "ovoid",
+        "heightM": 20,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.04
+        },
+        "bark": {
+          "tone": 0.55
+        },
+        "bloom": "paper",
+        "evergreen": true,
+        "learn": "Peels in soft white sheets that people used for roofs, rafts and wrapping food."
+      },
+      {
+        "id": "pandanus",
+        "name": "Screw pine",
+        "kind": "tree",
+        "realms": [
+          "australasia",
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "sand",
+          "marsh"
+        ],
+        "form": "palm",
+        "heightM": 8,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": -0.02
+        },
+        "evergreen": true,
+        "learn": "Not a pine at all: a tree on stilt roots whose leaves are woven into mats and sails across the Pacific."
+      },
+      {
+        "id": "ponderosa-pine",
+        "name": "Ponderosa pine",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "dry-grass",
+          "rock"
+        ],
+        "range": [
+          [
+            28,
+            52,
+            -125,
+            -100
+          ]
+        ],
+        "form": "pine",
+        "heightM": 40,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.1,
+          "tone": -0.08
+        },
+        "bark": {
+          "toward": "oxide",
+          "by": 0.3
+        },
+        "evergreen": true,
+        "learn": "Its orange bark smells of vanilla on a hot day. Thick bark lets it shrug off the grass fires that sweep its open woods."
+      },
+      {
+        "id": "longleaf-pine",
+        "name": "Longleaf pine",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "sand",
+          "dry-grass"
+        ],
+        "range": [
+          [
+            28,
+            37,
+            -96,
+            -75
+          ]
+        ],
+        "form": "pine",
+        "heightM": 30,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": -0.04
+        },
+        "evergreen": true,
+        "learn": "Needles as long as your forearm. Its tar and pitch once caulked every wooden ship in the Atlantic."
+      },
+      {
+        "id": "saguaro",
+        "name": "Saguaro",
+        "kind": "tree",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "sand",
+          "dry-grass",
+          "rock"
+        ],
+        "range": [
+          [
+            27,
+            34,
+            -115,
+            -109
+          ]
+        ],
+        "form": "cactus",
+        "heightM": 12,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.25,
+          "tone": 0.02
+        },
+        "bloom": "paper",
+        "evergreen": true,
+        "learn": "A cactus as tall as a house that grows its first arm at about seventy-five years old. Woodpeckers nest inside it."
+      },
+      {
+        "id": "quebracho",
+        "name": "Red quebracho",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "dry-grass"
+        ],
+        "range": [
+          [
+            -30,
+            -18,
+            -66,
+            -56
+          ]
+        ],
+        "form": "spreading",
+        "heightM": 20,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.1,
+          "tone": -0.1
+        },
+        "bark": {
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "Its name means axe-breaker: the wood is so hard and heavy it sinks in water."
+      },
+      {
+        "id": "ombu",
+        "name": "Ombú",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass"
+        ],
+        "range": [
+          [
+            -39,
+            -26,
+            -64,
+            -52
+          ]
+        ],
+        "form": "umbrella",
+        "heightM": 15,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0.02
+        },
+        "bark": {
+          "tone": 0.2
+        },
+        "evergreen": true,
+        "learn": "The lone giant of the pampas, a huge soft-wooded herb rather than a true tree. Gauchos rested in its shade."
+      },
+      {
+        "id": "chilean-palm",
+        "name": "Chilean wine palm",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "rock"
+        ],
+        "range": [
+          [
+            -36,
+            -31,
+            -73,
+            -70
+          ]
+        ],
+        "form": "palm",
+        "heightM": 25,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.15,
+          "tone": -0.04
+        },
+        "bark": {
+          "tone": 0.1
+        },
+        "evergreen": true,
+        "learn": "The fattest palm trunk on Earth. Its sweet sap was boiled down into palm honey."
+      },
+      {
+        "id": "alerce",
+        "name": "Alerce",
+        "kind": "tree",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "marsh",
+          "rock"
+        ],
+        "range": [
+          [
+            -44,
+            -39,
+            -75,
+            -71
+          ]
+        ],
+        "form": "cone",
+        "heightM": 50,
+        "leaf": {
+          "kind": "scale",
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.12
+        },
+        "bark": {
+          "toward": "oxide",
+          "by": 0.25
+        },
+        "evergreen": true,
+        "learn": "South America's redwood. One standing in Chile is over three and a half thousand years old."
+      },
+      {
+        "id": "hagenia",
+        "name": "East African rosewood",
+        "kind": "tree",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "form": "spreading",
+        "heightM": 20,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": -0.05
+        },
+        "bloom": "oxide",
+        "evergreen": true,
+        "learn": "Grows high on the mountains of Ethiopia and Kenya, hung with drooping pink-red flower clusters."
+      },
+      {
+        "id": "chir-pine",
+        "name": "Chir pine",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "range": [
+          [
+            26,
+            36,
+            70,
+            92
+          ]
+        ],
+        "form": "pine",
+        "heightM": 40,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.12,
+          "tone": 0.02
+        },
+        "bark": {
+          "toward": "oxide",
+          "by": 0.2
+        },
+        "evergreen": true,
+        "learn": "The pine of the Himalayan foothills. Its resin is tapped for turpentine."
+      },
+      {
+        "id": "camphor-laurel",
+        "name": "Camphor laurel",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "forest",
+          "meadow"
+        ],
+        "range": [
+          [
+            18,
+            36,
+            100,
+            135
+          ]
+        ],
+        "form": "spreading",
+        "heightM": 25,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.15,
+          "tone": 0.06
+        },
+        "evergreen": true,
+        "learn": "Crush a leaf and it smells of camphor, which was boiled out of its wood. Some in Japan are two thousand years old."
+      },
+      {
+        "id": "himalayan-oak",
+        "name": "Banj oak",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "temperate"
+        ],
+        "covers": [
+          "forest",
+          "scrub"
+        ],
+        "range": [
+          [
+            26,
+            36,
+            72,
+            92
+          ]
+        ],
+        "form": "ovoid",
+        "heightM": 22,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.05
+        },
+        "evergreen": true,
+        "learn": "The evergreen oak of the middle Himalaya, lopped for fodder and firewood by every hill village."
+      },
+      {
+        "id": "blue-pine",
+        "name": "Himalayan blue pine",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "rock"
+        ],
+        "range": [
+          [
+            26,
+            37,
+            68,
+            100
+          ]
+        ],
+        "form": "pine",
+        "heightM": 40,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.3,
+          "tone": -0.02
+        },
+        "evergreen": true,
+        "learn": "Soft blue-green needles that hang in bunches of five."
+      },
+      {
+        "id": "himalayan-birch",
+        "name": "Himalayan birch",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "range": [
+          [
+            26,
+            37,
+            70,
+            104
+          ]
+        ],
+        "form": "weeping",
+        "heightM": 20,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.1,
+          "tone": 0.05
+        },
+        "bark": {
+          "tone": 0.6
+        },
+        "learn": "Grows right up to the tree line. Its papery bark was the paper old Sanskrit texts were written on."
+      },
+      {
+        "id": "himalayan-fir",
+        "name": "East Himalayan fir",
+        "kind": "tree",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "rock",
+          "snow"
+        ],
+        "range": [
+          [
+            26,
+            37,
+            72,
+            104
+          ]
+        ],
+        "form": "cone",
+        "heightM": 40,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": -0.14
+        },
+        "evergreen": true,
+        "learn": "The dark fir forest just below the snow, where the red panda lives."
+      },
+      {
         "id": "lentisk",
         "name": "Mastic bush",
         "kind": "shrub",
@@ -35350,6 +36267,7 @@ window.GAME_DATA = {
           "by": 0.2,
           "tone": -0.12
         },
+        "evergreen": true,
         "learn": "Its resin is the oldest chewing gum, and the island of Chios still taps it."
       },
       {
@@ -35374,6 +36292,7 @@ window.GAME_DATA = {
           "tone": -0.1
         },
         "bloom": "paper",
+        "evergreen": true,
         "learn": "Sacred to Aphrodite. Brides in Greece still wear it."
       },
       {
@@ -35399,6 +36318,7 @@ window.GAME_DATA = {
           "tone": 0.05
         },
         "bloom": "bruise",
+        "evergreen": true,
         "learn": "Its name means dew of the sea: it grows wild on the cliffs."
       },
       {
@@ -35424,6 +36344,7 @@ window.GAME_DATA = {
           "tone": 0.05
         },
         "bloom": "ochre",
+        "evergreen": true,
         "learn": "Bare green stems covered in yellow flowers in spring. Its fibres were spun into cloth."
       },
       {
@@ -35450,6 +36371,7 @@ window.GAME_DATA = {
           "tone": -0.05
         },
         "bloom": "oxide",
+        "evergreen": true,
         "learn": "Lines every dry riverbed in Greece with pink. Every part of it is poisonous."
       },
       {
@@ -35529,8 +36451,7 @@ window.GAME_DATA = {
         "name": "Gorse",
         "kind": "shrub",
         "realms": [
-          "palearctic",
-          "australasia"
+          "palearctic"
         ],
         "zones": [
           "temperate",
@@ -35550,6 +36471,7 @@ window.GAME_DATA = {
           "tone": -0.08
         },
         "bloom": "ochre",
+        "evergreen": true,
         "learn": "When gorse is out of flower, kissing is out of fashion - and it flowers almost all year."
       },
       {
@@ -35656,6 +36578,7 @@ window.GAME_DATA = {
           "tone": -0.05
         },
         "bloom": "bruise",
+        "evergreen": true,
         "learn": "The moors are purple with it in late summer, and it was cut for brooms and thatch."
       },
       {
@@ -35715,8 +36638,7 @@ window.GAME_DATA = {
           "neotropic"
         ],
         "zones": [
-          "warm",
-          "tropical"
+          "warm"
         ],
         "covers": [
           "sand",
@@ -35730,6 +36652,7 @@ window.GAME_DATA = {
           "by": 0.25,
           "tone": 0.05
         },
+        "evergreen": true,
         "learn": "Smells of rain in the desert. One ring of clones in California is twelve thousand years old."
       },
       {
@@ -35738,10 +36661,7 @@ window.GAME_DATA = {
         "kind": "shrub",
         "realms": [
           "neotropic",
-          "nearctic",
-          "indomalaya",
-          "afrotropic",
-          "australasia"
+          "nearctic"
         ],
         "zones": [
           "tropical"
@@ -35759,7 +36679,8 @@ window.GAME_DATA = {
           "tone": 0
         },
         "bloom": "oxide",
-        "learn": "Brought to gardens round the world for its flowers, and escaped to choke the edge of every tropical forest."
+        "evergreen": true,
+        "learn": "Wild in the forest edges of Central and South America. Gardeners later carried it round the world, where it escaped to choke every tropical clearing."
       },
       {
         "id": "saltbush",
@@ -35785,6 +36706,7 @@ window.GAME_DATA = {
           "by": 0.4,
           "tone": 0.15
         },
+        "evergreen": true,
         "learn": "Grey and salty: sheep graze it where nothing else grows."
       },
       {
@@ -35811,6 +36733,7 @@ window.GAME_DATA = {
           "tone": -0.05
         },
         "bloom": "ochre",
+        "evergreen": true,
         "learn": "Its cones stay shut until a fire opens them."
       },
       {
@@ -35818,9 +36741,7 @@ window.GAME_DATA = {
         "name": "Elephant grass",
         "kind": "shrub",
         "realms": [
-          "afrotropic",
-          "indomalaya",
-          "neotropic"
+          "afrotropic"
         ],
         "zones": [
           "tropical"
@@ -35838,6 +36759,536 @@ window.GAME_DATA = {
           "tone": 0.1
         },
         "learn": "A grass taller than a person, the cover of the African savanna."
+      },
+      {
+        "id": "spinifex",
+        "name": "Spinifex",
+        "kind": "shrub",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "dry-grass",
+          "sand",
+          "rock"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.3,
+          "tone": 0.08
+        },
+        "evergreen": true,
+        "learn": "Spiky hummocks that cover a fifth of Australia. Its resin was the first people's glue for fixing stone blades to handles."
+      },
+      {
+        "id": "grevillea",
+        "name": "Fern-leaved grevillea",
+        "kind": "shrub",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "sand",
+          "dry-grass"
+        ],
+        "form": "shrub",
+        "heightM": 5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.25,
+          "tone": 0.04
+        },
+        "bloom": "ochre",
+        "evergreen": true,
+        "learn": "Its orange brush flowers drip with nectar, which people sucked straight from the flower."
+      },
+      {
+        "id": "mountain-plum-pine",
+        "name": "Mountain plum pine",
+        "kind": "shrub",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "rock",
+          "scrub",
+          "snow"
+        ],
+        "form": "shrub",
+        "heightM": 1.5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.1
+        },
+        "evergreen": true,
+        "learn": "A conifer that lies low in the boulders of the Australian Alps. Some are over six hundred years old."
+      },
+      {
+        "id": "snow-tussock",
+        "name": "Snow tussock",
+        "kind": "shrub",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "rock",
+          "snow",
+          "meadow",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 1.2,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.35,
+          "tone": 0.06
+        },
+        "evergreen": true,
+        "learn": "The golden grass of the high mountains of New Zealand and Australia, in tussocks that can live for centuries."
+      },
+      {
+        "id": "sagebrush",
+        "name": "Big sagebrush",
+        "kind": "shrub",
+        "realms": [
+          "nearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "dry-grass",
+          "rock",
+          "sand",
+          "scrub"
+        ],
+        "form": "shrub",
+        "heightM": 2,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.4,
+          "tone": 0.12
+        },
+        "evergreen": true,
+        "learn": "Silver-grey and smelling sharp after rain, it covers the high deserts of the American West."
+      },
+      {
+        "id": "dwarf-birch",
+        "name": "Dwarf birch",
+        "kind": "shrub",
+        "realms": [
+          "palearctic",
+          "nearctic"
+        ],
+        "zones": [
+          "polar",
+          "boreal"
+        ],
+        "covers": [
+          "snow",
+          "rock",
+          "marsh",
+          "scrub"
+        ],
+        "form": "shrub",
+        "heightM": 0.8,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0.02
+        },
+        "learn": "A birch only knee high, with leaves like coins, that turns the tundra red in autumn."
+      },
+      {
+        "id": "heliconia",
+        "name": "Lobster claw",
+        "kind": "shrub",
+        "realms": [
+          "neotropic",
+          "nearctic"
+        ],
+        "zones": [
+          "tropical"
+        ],
+        "covers": [
+          "forest",
+          "marsh",
+          "meadow"
+        ],
+        "form": "fern",
+        "heightM": 3,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": 0.08
+        },
+        "bloom": "oxide",
+        "evergreen": true,
+        "learn": "Banana-like leaves and hanging red claws of flowers that hummingbirds feed from."
+      },
+      {
+        "id": "pampas-grass",
+        "name": "Pampas grass",
+        "kind": "shrub",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "marsh",
+          "dry-grass"
+        ],
+        "form": "tuft",
+        "heightM": 3,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.15,
+          "tone": 0.04
+        },
+        "bloom": "paper",
+        "evergreen": true,
+        "learn": "Great tussocks with silver-white plumes taller than a rider on a horse."
+      },
+      {
+        "id": "calafate",
+        "name": "Calafate",
+        "kind": "shrub",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "scrub",
+          "meadow",
+          "rock"
+        ],
+        "form": "shrub",
+        "heightM": 2,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": -0.06
+        },
+        "bloom": "ochre",
+        "evergreen": true,
+        "learn": "A thorny Patagonian barberry. The saying goes that whoever eats its blue berries will come back to Patagonia."
+      },
+      {
+        "id": "yareta",
+        "name": "Yareta",
+        "kind": "shrub",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "rock",
+          "snow"
+        ],
+        "form": "shrub",
+        "heightM": 0.5,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.3,
+          "tone": 0.08
+        },
+        "evergreen": true,
+        "learn": "Looks like a mossy green boulder but is one plant, packed hard, growing a centimetre a year high in the Andes."
+      },
+      {
+        "id": "ichu",
+        "name": "Ichu grass",
+        "kind": "shrub",
+        "realms": [
+          "neotropic"
+        ],
+        "zones": [
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "dry-grass",
+          "rock",
+          "meadow"
+        ],
+        "form": "tuft",
+        "heightM": 0.8,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.4,
+          "tone": 0.1
+        },
+        "evergreen": true,
+        "learn": "The bunch grass of the high Andes, grazed by llamas and used by the Inca to weave rope bridges."
+      },
+      {
+        "id": "protea",
+        "name": "King protea",
+        "kind": "shrub",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "rock"
+        ],
+        "range": [
+          [
+            -35,
+            -30,
+            17,
+            31
+          ]
+        ],
+        "form": "shrub",
+        "heightM": 1.5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.02
+        },
+        "bloom": "oxide",
+        "evergreen": true,
+        "learn": "The giant flower of the Cape fynbos, as big as a dinner plate. Its seeds wait for a fire to open."
+      },
+      {
+        "id": "spekboom",
+        "name": "Spekboom",
+        "kind": "shrub",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "warm"
+        ],
+        "covers": [
+          "scrub",
+          "dry-grass",
+          "rock"
+        ],
+        "form": "shrub",
+        "heightM": 2.5,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.2,
+          "tone": 0.1
+        },
+        "evergreen": true,
+        "learn": "Small fat leaves full of water. Elephants eat it, and it grows back from any snapped twig."
+      },
+      {
+        "id": "sickle-bush",
+        "name": "Sickle bush",
+        "kind": "shrub",
+        "realms": [
+          "afrotropic",
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "dry-grass",
+          "scrub"
+        ],
+        "form": "shrub",
+        "heightM": 4,
+        "leaf": {
+          "toward": "ochre",
+          "by": 0.1,
+          "tone": 0.02
+        },
+        "bloom": "bruise",
+        "learn": "A thorny savanna bush whose flowers look like Chinese lanterns, pink above and yellow below."
+      },
+      {
+        "id": "tree-heath",
+        "name": "Tree heath",
+        "kind": "shrub",
+        "realms": [
+          "palearctic",
+          "afrotropic"
+        ],
+        "zones": [
+          "warm",
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "scrub",
+          "rock",
+          "forest"
+        ],
+        "form": "shrub",
+        "heightM": 5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.15,
+          "tone": -0.1
+        },
+        "bloom": "paper",
+        "evergreen": true,
+        "learn": "A heather grown to the size of a tree. Its hard root burls are carved into tobacco pipes."
+      },
+      {
+        "id": "giant-groundsel",
+        "name": "Giant groundsel",
+        "kind": "shrub",
+        "realms": [
+          "afrotropic"
+        ],
+        "zones": [
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "rock",
+          "scrub",
+          "snow"
+        ],
+        "form": "fern",
+        "heightM": 5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": 0.04
+        },
+        "evergreen": true,
+        "learn": "A daisy grown as tall as a tree on the cold slopes of Kilimanjaro. Its dead leaves wrap the trunk like a coat against the night frost."
+      },
+      {
+        "id": "kans-grass",
+        "name": "Kans grass",
+        "kind": "shrub",
+        "realms": [
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm"
+        ],
+        "covers": [
+          "marsh",
+          "meadow",
+          "sand"
+        ],
+        "form": "tuft",
+        "heightM": 3,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.1,
+          "tone": 0.04
+        },
+        "bloom": "paper",
+        "learn": "Wild sugarcane. Its white plumes along the rivers of India are the sign the monsoon is over."
+      },
+      {
+        "id": "rhododendron",
+        "name": "Tree rhododendron",
+        "kind": "shrub",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "warm",
+          "temperate",
+          "boreal"
+        ],
+        "covers": [
+          "forest",
+          "scrub",
+          "rock"
+        ],
+        "range": [
+          [
+            22,
+            36,
+            72,
+            104
+          ]
+        ],
+        "form": "shrub",
+        "heightM": 8,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": -0.12
+        },
+        "bloom": "oxide",
+        "evergreen": true,
+        "learn": "The national flower of Nepal, whose hillsides turn red with it every spring."
+      },
+      {
+        "id": "dwarf-rhododendron",
+        "name": "Dwarf rhododendron",
+        "kind": "shrub",
+        "realms": [
+          "indomalaya",
+          "palearctic"
+        ],
+        "zones": [
+          "boreal",
+          "polar"
+        ],
+        "covers": [
+          "rock",
+          "snow",
+          "scrub"
+        ],
+        "range": [
+          [
+            26,
+            37,
+            72,
+            104
+          ]
+        ],
+        "form": "shrub",
+        "heightM": 0.5,
+        "leaf": {
+          "toward": "slate",
+          "by": 0.2,
+          "tone": -0.06
+        },
+        "bloom": "paper",
+        "evergreen": true,
+        "learn": "A knee-high rhododendron of the high Himalaya. Its scented leaves are burned as incense in Buddhist temples."
       },
       {
         "id": "stinging-nettle",
@@ -35866,6 +37317,9 @@ window.GAME_DATA = {
           "by": 0.15,
           "tone": -0.08
         },
+        "introduced": [
+          "australasia"
+        ],
         "learn": "Grows wherever people have left rubbish and dung - a nettle patch marks an old village. Young tops make soup."
       },
       {
@@ -35894,6 +37348,10 @@ window.GAME_DATA = {
           "by": 0.08,
           "tone": -0.04
         },
+        "introduced": [
+          "nearctic",
+          "australasia"
+        ],
         "learn": "Rub a dock leaf on a nettle sting. Its root goes down a metre, so pulling it is a job."
       },
       {
@@ -35923,6 +37381,11 @@ window.GAME_DATA = {
           "tone": 0.05
         },
         "bloom": "ochre",
+        "introduced": [
+          "nearctic",
+          "australasia",
+          "neotropic"
+        ],
         "learn": "Each clock of seeds carries a hundred parachutes a mile on the wind."
       },
       {
@@ -35952,6 +37415,10 @@ window.GAME_DATA = {
           "tone": -0.04
         },
         "bloom": "bruise",
+        "introduced": [
+          "nearctic",
+          "australasia"
+        ],
         "learn": "Spreads underground: chop a root into ten pieces and you have ten thistles."
       },
       {
@@ -36029,6 +37496,10 @@ window.GAME_DATA = {
           "by": 0.3,
           "tone": 0.12
         },
+        "introduced": [
+          "nearctic",
+          "australasia"
+        ],
         "learn": "The weed of the wheat field: it ripens first and drops its seed before the harvest."
       },
       {
@@ -36090,6 +37561,7 @@ window.GAME_DATA = {
         "name": "Paterson's curse",
         "kind": "weed",
         "realms": [
+          "palearctic",
           "australasia"
         ],
         "zones": [
@@ -36108,7 +37580,10 @@ window.GAME_DATA = {
           "tone": 0
         },
         "bloom": "bruise",
-        "learn": "A garden flower from Europe that turned whole Australian paddocks purple and poisons the horses that eat it."
+        "introduced": [
+          "australasia"
+        ],
+        "learn": "A Mediterranean wildflower. Brought to Australia as a garden plant, it turned whole paddocks purple and poisons the horses that eat it."
       },
       {
         "id": "siam-weed",
@@ -36138,6 +37613,11 @@ window.GAME_DATA = {
           "tone": 0.04
         },
         "bloom": "bruise",
+        "introduced": [
+          "indomalaya",
+          "afrotropic",
+          "australasia"
+        ],
         "learn": "Grows a metre a month across any tropical clearing left alone."
       },
       {
@@ -36194,6 +37674,12 @@ window.GAME_DATA = {
           "tone": 0.02
         },
         "bloom": "paper",
+        "introduced": [
+          "afrotropic",
+          "indomalaya",
+          "australasia",
+          "palearctic"
+        ],
         "learn": "Its seeds are tiny forks that hook into socks and fur, and so it has walked to every warm country on Earth."
       },
       {
@@ -36227,10 +37713,72 @@ window.GAME_DATA = {
           "tone": 0.1
         },
         "bloom": "paper",
+        "introduced": [
+          "nearctic",
+          "australasia",
+          "neotropic",
+          "afrotropic",
+          "indomalaya"
+        ],
         "learn": "Grows on every continent, Antarctica included, and seeds five times a year."
+      },
+      {
+        "id": "kangaroo-grass",
+        "name": "Kangaroo grass",
+        "kind": "weed",
+        "realms": [
+          "australasia",
+          "afrotropic",
+          "indomalaya"
+        ],
+        "zones": [
+          "tropical",
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass",
+          "scrub"
+        ],
+        "form": "tuft",
+        "heightM": 1,
+        "leaf": {
+          "toward": "oxide",
+          "by": 0.2,
+          "tone": 0.04
+        },
+        "learn": "A rust-red grass that springs up wherever the ground has been burned. Its seed was ground into flour."
+      },
+      {
+        "id": "paper-daisy",
+        "name": "Golden everlasting",
+        "kind": "weed",
+        "realms": [
+          "australasia"
+        ],
+        "zones": [
+          "tropical",
+          "warm",
+          "temperate"
+        ],
+        "covers": [
+          "meadow",
+          "dry-grass",
+          "sand"
+        ],
+        "form": "tuft",
+        "heightM": 0.6,
+        "leaf": {
+          "toward": "verdigris",
+          "by": 0.1,
+          "tone": 0.02
+        },
+        "bloom": "ochre",
+        "learn": "Its petals are dry as paper, so the flowers keep their colour for years after they are picked."
       }
     ],
-    "$speciesNote": "A species grows wherever its realms, its zones and one of its covers (data/ground.json covers) all hold; `range`, where given, is a list of [latMin, latMax, lonMin, lonMax] boxes it is also confined to, for a plant of one corner of its realm (the date palm keeps to the oasis belt, the Douglas fir to the rainy north-west). `form` is how it is drawn (components.json world.flora.forms) and `heightM` its real height when grown, which the 3D world scales like everything else on its stage. `leaf` is its colour as a change from the forest wash (data/terrain.json forest colour): pulled `toward` one of the five inks (docs/art/palette.json) `by` so much and lightened or darkened by `tone`, so a plant never owns a colour; `bark` is toned from the bark wash the same way; `bloom` names the ink or paper its flowers are. `evergreen` says it keeps its leaves. `learn` is a sentence for the reader - true, and short - shown when a plant is looked at.",
+    "$speciesNote": "A species grows wherever its realms, its zones and one of its covers (data/ground.json covers) all hold; `range`, where given, is a list of [latMin, latMax, lonMin, lonMax] boxes it is also confined to, for a plant of one corner of its realm (the date palm keeps to the oasis belt, the Douglas fir to the rainy north-west). `form` is how it is drawn (components.json world.flora.forms) and `heightM` its real height when grown, which the 3D world scales like everything else on its stage. `leaf` is its colour as a change from the forest wash (data/terrain.json forest colour): pulled `toward` one of the five inks (docs/art/palette.json) `by` so much and lightened or darkened by `tone`, so a plant never owns a colour; `leaf.kind`, where given, is what its leaf cards are painted with when it differs from its form's (components.json world.flora.leafKinds: a stone pine is umbrella-shaped but has needles); `bark` is toned from the bark wash the same way; `bloom` names the ink or paper its flowers are. `evergreen` says it keeps its leaves. A tree or shrub is listed only in the realms where it is native, as the land was before anyone farmed it. A weed may also be listed where farming carried it, and `introduced` names those realms: wild ground away from a town grows only that realm's native weeds where it has any, and a town's own weeds may be either. `learn` is a sentence for the reader - true, and short - shown when a plant is looked at.",
     "woods": {
       "seedTrees": 2,
       "fromTerrain": "forest",
