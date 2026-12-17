@@ -1338,6 +1338,13 @@
       "auto": { "startAt": "normal", "slowFrameMs": 34, "fastFrameMs": 18, "windowS": 3, "warmS": 2,
         "phone": { "startAt": "low", "maxShortSidePx": 820, "maxMemoryGB": 4, "maxPixelRatio": 1.25 } }
     },
+    "heroes": {
+      "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
+      "base": "models/buildings/",
+      "models": {
+        "house-timber-thatch": { "ownLook": true, "script": "tools/blender/build_house.py", "walls": [5.0, 4.0], "doorAt": 0 }
+      }
+    },
     "interior": {
       "$comment": "The inside of a building, ON SCREEN ONLY: the printed model stays solid (tools/build-models.mjs never writes an interior). The room is the building's first hall or tower with a door, made hollow - its own size, wall material, roof, door and windows (docs/js/buildingform.js interior) - so nothing about a room is drawn by hand and no building names one. What stands in it is read off what the building HOLDS, the same holdings the tile's ground model counts (data/buildingtiles.json ground.terms): `furnish` says which piece a holding is and how much of it one piece is. build-models fails a room that cannot hold what its building holds, and validate-data fails a holding the ground model counts that no piece furnishes.",
       "wallM": 0.3,

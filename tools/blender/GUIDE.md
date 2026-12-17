@@ -1,0 +1,93 @@
+# Making a building in Blender: the guide
+
+How to make the next building model for the 3D world, written from what the
+thatched timber house (`build_house.py`, December 2026) taught us over seven
+rounds. `README.md` beside this file says how to run the scripts; this says how
+to do the job well.
+
+## Before you start
+
+1. **One building at a time.** The designer looks at each one and approves it
+   before the next is started. Do not batch.
+2. **Read the building's built model first.** `data/buildings.json` gives every
+   building a `model` (its parts, sizes, storeys and door). Build the Blender
+   model to **that** footprint, storey count and door position. The game keeps
+   the built model's tile, door and room, and fits the Blender one to them
+   (`docs/js/world.js` `sculptOf`):
+   - it is scaled to the depth of the hall the door is in, never wider than it;
+   - its front wall goes on the hall's front wall;
+   - it is slid along the front so its door is as near the built door as the hall allows.
+
+   The timber house was modelled at hut size (5 x 4 m, one storey, door in the
+   middle) against a built hall of 9.34 x 4.25 m, two storeys, door 2.4 m left
+   of centre. So in the game it stands on one half of its plot with its door
+   0.4 m off the built door. Measure first and that cannot happen.
+3. **Budget:** a few thousand triangles (the house is about 5,100) and about
+   0.5 MB a file. Phones load these.
+
+## What makes it look right
+
+Each of these was a round of feedback. Get them right the first time.
+
+| Lesson | What to do |
+| --- | --- |
+| Blocky boxes with flat colour look like a placeholder (round 1). | Bevel beams and stones. Generate textures in the script (wood, plaster, thatch, stone) into one 512 px atlas. Add the small things: shutters, a plank door with hinge straps, door steps, a chimney cap. |
+| A thatch edge of plain triangles reads as "zigzag scissors". | Use **cutout straw cards**: a second material with an RGBA PNG, `alphaMode: MASK`, cutoff 0.5, double sided. Vary each card's width, length, skew and overlap. A few short irregular spikes add depth. |
+| Weathering that is right up close is invisible at game distance. | Make soot, damp and moss **clearly** visible. Streak soot down from the chimney top, darken the base with damp, silver the timber ends. Vertex colours carry it, so it costs no texture. |
+| New straw cards on an old roof look like trim. | Use the same palette for the cards and the roof, mixing in old dark strands and sun-bleached ones on both, so the edge reads as the same thatch, weathered. |
+| Hard seams where the cards meet the roof, and stripes on the ridge. | Step the thatch courses in shallow, even steps and hang each card from the lip corner so it drapes over the step. Run the ridge texture **along** the ridge. Check every ridge and lip close up. |
+| A colour measured by script can fail on SilverDell. | It did once. If the measuring script fails, judge the colour match by eye from the previews and say so. |
+
+## Rules for the file
+
+- Metres. Standing on Z=0 in Blender, centred on its footprint. The door faces
+  Blender -Y, which is glTF +Z, the game's front.
+- One mesh. Two materials at most: the atlas material (`house`: JPEG atlas plus
+  vertex colours) and the cutout (`straw`: PNG, MASK). Never a blended
+  (`BLEND`) material: it has to be sorted and flickers on phones.
+- Textures are generated in the script with numpy. Nothing is downloaded and
+  nothing is baked by hand, so the model is a diff, not a binary.
+- `finish_glb` fixes what the exporter gets wrong: the cutout set to MASK and
+  double sided, the atlas embedded as JPEG (the exporter writes PNG, ten times
+  the size), vertex colours stored as bytes.
+- A chimney gets an empty node named `smoke_point` at the top centre of the
+  flue. The game puts its smoke there; never bake smoke into the model.
+- BMesh reuses freed face slots: mark every face in a custom layer, never find
+  new faces by index.
+
+## Previews: what the designer looks at
+
+Run `preview_house.py` (or the new building's own preview script) and commit
+the pictures to `docs/world/models/buildings/previews/`:
+
+- `front-corner`, `back-corner`, `front-slope`, `close-up` and `thatch-edge`
+  (or the building's own detail);
+- **one close-up for each fix asked for**, so each piece of feedback can be
+  seen to be done.
+
+Report the triangle count and file size with them.
+
+## Putting it in the game
+
+1. Write the file to `docs/world/models/buildings/<model id>.glb`.
+2. Add the model to `data/components.json` `buildingModel.heroes.models`:
+   `ownLook: true`, `script` (the Blender script), `walls` ([width, depth] of
+   its walls in metres) and `doorAt` (its door's x).
+3. Name it on the building in `data/buildings.json` as `"hero": "<model id>"`.
+4. Run `node tools/validate-data.mjs` and `node tools/build-data.mjs`, then
+   `node tools/sculpt-proof.mjs <building id>` where a Chromium is installed:
+   it photographs the building in the world, with `?sculpt=off` beside it and
+   on a phone, and checks it keeps its textures, its cutout is alpha tested and
+   it stands on its plot. Look at the pictures before you push.
+
+The game keeps our own Blender models' textures and materials as they are
+(`ownLook`); only a CC0 pack's model is repainted with the game's surfaces.
+The cutout loads as an alpha test with no blending, so nothing needs sorting.
+`?sculpt=off` still draws the built model, and the 3D print is always the
+built one.
+
+## Cost
+
+The house took about 2% of a week's allowance over its seven rounds. Planning
+from the built model's size and getting the lessons above right in the first
+round should bring the next one down.

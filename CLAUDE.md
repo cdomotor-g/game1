@@ -1030,13 +1030,28 @@ has the rules.
 **On screen a building may wear a sculpted model instead, and the print stays
 built.** The designer agreed (17 Dec 2026) that the screen and the print need not
 be one model, so the screen can look real while the print stays printable. It is
-the animals' bargain: a CC0 model from a pack kept in `assets/models/<pack>/` (its
-README says where it came from), named on the building as its `hero`, is worn in
-place of the built one once its file arrives, until then the built one stands. It
-keeps the built model's tile, size and door, so the town, the roads and walking
-in still line up, and it is **painted with the game's own surfaces** - the pack's
-own texture files are dropped, never shipped. `?sculpt=off` draws every building
+the animals' bargain: a model named on the building as its `hero`
+(`data/buildings.json`), fitted by `components.json buildingModel.heroes`, is worn
+in place of the built one once its file arrives; until then the built one stands.
+It keeps the built model's tile, room and door: it is scaled to the depth of the
+hall the door is in, its front on that hall's front and its door slid as near the
+built door as the hall allows (`docs/js/world.js` `sculptOf`), and the built model
+stays in place, hidden, as what you point at. `?sculpt=off` draws every building
 built. A building with no `hero` is built exactly as below, on screen and in print.
+
+**Two kinds of sculpted model, and only one keeps its own look.** A model **we make
+in Blender** (`tools/blender/`, marked `ownLook` in `buildingModel.heroes`) keeps
+its own baked textures and materials - the designer asked for its atlas, its
+weathering and its cutout straw (17 Dec 2026). Its file is
+`docs/world/models/buildings/<id>.glb`, built by its script, never edited by hand;
+a cutout in it is an alpha test (glTF `MASK`), never blended, so nothing has to be
+sorted on a phone. A model from a **CC0 pack** (kept in `assets/models/<pack>/`,
+its README saying where it came from) is painted with the game's own surfaces and
+the pack's texture files are dropped, never shipped; the page does not do that
+repaint yet, so such a model waits built. Before making a Blender building, read
+`tools/blender/GUIDE.md`: one building at a time, built to the built model's size
+and door, and the lessons the first one cost. `node tools/sculpt-proof.mjs`
+photographs every sculpted building in the world - look at it before shipping.
 
 **On screen a material has a surface, and it is drawn, never downloaded.**
 `docs/js/surfaces.js` draws brick, stone, boards, thatch, tiles and the rest

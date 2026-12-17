@@ -2,6 +2,7 @@
 
 Models built from code with Blender, exported as `.glb` for the 3D world.
 Each script is plain Python (`bpy` + `numpy`), so a model is a diff, not a binary.
+Before making a new one, read [GUIDE.md](GUIDE.md): what the first house taught us.
 
 ## Run
 
@@ -64,12 +65,11 @@ starts chimney smoke there; no smoke is baked into the model.
 - Gotcha: BMesh reuses freed face slots, so never find a primitive's new faces
   by index. The builder marks every face in a custom layer first.
 
-## Not wired in yet
+## In the game
 
-Nothing in `data/buildings.json` names this file as a `hero`, so the game does
-not load it. A building wears a sculpted model through its `hero` field.
+The timber house wears it: `data/buildings.json` names it as `timber-house`'s
+`hero`, and `data/components.json` `buildingModel.heroes.models` says how to fit it
+(`walls`, `doorAt`) and that it keeps its own look (`ownLook`). `?sculpt=off`
+draws the built model. `node tools/sculpt-proof.mjs` photographs it in the world.
 
-`CLAUDE.md` says sculpted models carry no textures of their own and the game
-paints its own surfaces. This house deliberately ships a baked atlas (asked for
-by the designer), so wiring it in means deciding whether the page keeps the
-atlas or repaints it.
+Making the next one: read [GUIDE.md](GUIDE.md) first.

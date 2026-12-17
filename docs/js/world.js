@@ -409,6 +409,96 @@
     rooms.set(id, out);
     return out;
   }
+  /*
+   * A building's SCULPTED model (CLAUDE.md, "A building is a solid"): the file
+   * named by its `hero` (data/buildings.json), docs/world/models/buildings/<id>.glb,
+   * worn on screen in place of the built one once it has come. How to fit it is
+   * components.json buildingModel.heroes. A model made by our own Blender scripts
+   * (tools/blender, `ownLook`) keeps its own baked textures and materials; its
+   * straw cutout is drawn by alpha test, never blended. ?sculpt=off draws every
+   * building built. The built model stays in place, hidden, as what you point at
+   * and what the town lays out by, so the tile, the roads and the door do not move.
+   */
+  const sculptAsked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('sculpt'); } catch (e) { return null; } })();
+  const buildingHeroes = new Map();   // model id -> { ready, failed, root, wait }
+  function heroSpecOf(id) {
+    const b = D.byId.building.get(id), H = kitOf().heroes;
+    if (!b || !b.hero || !H || !H.models || !H.models[b.hero]) return null;
+    /* only our own Blender models so far: painting a CC0 pack's model with the game's surfaces is not written yet, so one waits built */
+    if (!H.models[b.hero].ownLook) return null;
+    if (sculptAsked === 'off' || sculptAsked === 'built' || !THREE.GLTFLoader || typeof document === 'undefined') return null;
+    return { mid: b.hero, spec: H.models[b.hero], base: H.base || 'models/buildings/' };
+  }
+  function loadBuildingHero(h, cb) {
+    let slot = buildingHeroes.get(h.mid);
+    if (!slot) {
+      slot = { ready: false, wait: [] };
+      buildingHeroes.set(h.mid, slot);
+      new THREE.GLTFLoader().load(h.base + h.mid + '.glb', (gltf) => {
+        gltf.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          o.castShadow = o.receiveShadow = true;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          for (const m of mats) {
+            /* a cutout (glTF alphaMode MASK) is an alpha test: nothing to sort, so it never flickers on a phone */
+            if (m.alphaTest > 0) { m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; }
+          }
+        });
+        Object.assign(slot, { root: gltf.scene, ready: true });
+        const w = slot.wait; slot.wait = []; for (const f of w) f();
+      }, undefined, () => { slot.failed = true; slot.wait = []; });
+    }
+    if (cb && !slot.failed) { if (slot.ready) cb(); else slot.wait.push(cb); }
+    return slot;
+  }
+  /**
+   * The sculpted model fitted to the built one, in the building's own frame, made
+   * once a building. With a room, it is scaled to the depth of the hall the door is
+   * in (never wider than the hall), its front wall on the hall's front wall, and slid
+   * along the front so its door stands as near the built door as the hall allows -
+   * so walking through it goes in. With no room, its whole box is fitted into the
+   * built model's footprint. `walls` and `doorAt` are the model's own (metres, glTF:
+   * y up, door towards +z).
+   */
+  const sculpts = new Map();
+  function sculptOf(id) {
+    if (sculpts.has(id)) return sculpts.get(id);
+    const h = heroSpecOf(id), slot = h && buildingHeroes.get(h.mid);
+    if (!slot || !slot.ready) return null;
+    const S = h.spec, inner = slot.root.clone(true), outer = new THREE.Group();
+    const box = new THREE.Box3().setFromObject(slot.root), R = roomOf(id), m = modelOf(id);
+    let s;
+    if (R && S.walls) {
+      const r = R.I.room, door = r.doors[0] ? r.doors[0].x : 0, [ww, wd] = S.walls, dx = S.doorAt || 0;
+      s = Math.min(r.d / wd, r.w / ww);
+      const x = Math.max(-r.w / 2 + (ww / 2 + dx) * s, Math.min(r.w / 2 - (ww / 2 - dx) * s, door));
+      inner.scale.setScalar(s);
+      inner.position.set(x - dx * s, 0, r.d / 2 - (wd / 2) * s);
+      outer.position.set(r.at[0], 0, r.at[1]);
+      outer.rotation.y = (r.turn * Math.PI) / 180;
+    } else {
+      const bo = m.bounds, sz = box.getSize(new THREE.Vector3());
+      s = Math.min((bo.x1 - bo.x0) / sz.x, (bo.z1 - bo.z0) / sz.z);
+      inner.scale.setScalar(s);
+      inner.position.set((bo.x0 + bo.x1) / 2 - ((box.min.x + box.max.x) / 2) * s, 0, (bo.z0 + bo.z1) / 2 - ((box.min.z + box.max.z) / 2) * s);
+    }
+    outer.add(inner);
+    const out = { group: outer, top: box.max.y * s, scale: s };
+    sculpts.set(id, out);
+    return out;
+  }
+  /** Put the sculpted model on a placed building: the built body stays, hidden, for pointing at and for the room. */
+  function wearSculpt(id, g, body, tag) {
+    const sc = sculptOf(id);
+    if (!sc || g.userData.sculpt) return;
+    const worn = sc.group.clone(true);
+    worn.traverse((o) => { if (o.isMesh) o.raycast = () => {}; });
+    body.traverse((o) => { if (o.isMesh || o.isLineSegments) o.visible = false; });
+    g.add(worn);
+    g.userData.sculpt = worn;
+    if (tag) tag.position.y = sc.top + 1.1;
+  }
+
   /** How wide a thing stands, in stage metres: a model's footprint, or a cut-out's card. */
   function widthOf(view) {
     if (view.as === 'model') return modelOf(view.id).width;
@@ -451,6 +541,8 @@
     g.lookAt(f.x, at.y || 0, f.z);
     /* a finished building with a room is a doorway: world.mount looks for these */
     if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
+    /* a finished building wears its sculpted model, now or when the file comes */
+    if (!view.faint) { const h = heroSpecOf(view.id); if (h) loadBuildingHero(h, () => wearSculpt(view.id, g, body, tag)); }
     return { group: g, pick };
   }
 

@@ -27,6 +27,7 @@
       "story": "Sawn boards, a plank floor and a chimney that draws properly. The difference between this and the hut beside it is one winter, and anybody who has spent that winter can tell you which is which.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
       "housing": 2, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "tundra"],
+      "hero": "house-timber-thatch",
       "model": {"parts":[{"part":"hall","at": [0.21, 0],"size":[9.34,4.25],"storeys":2,"mat":"timber","roofMat":"thatch","doorAt":-2.42},{"part":"box","at":[3.5,-1.2],"size":[0.8,3,0.8],"y":6.4,"mat":"brick"}]}
     },
     {

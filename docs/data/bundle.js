@@ -6164,6 +6164,7 @@ window.GAME_DATA = {
           "hills",
           "tundra"
         ],
+        "hero": "house-timber-thatch",
         "model": {
           "parts": [
             {
@@ -25267,6 +25268,21 @@ window.GAME_DATA = {
             "maxShortSidePx": 820,
             "maxMemoryGB": 4,
             "maxPixelRatio": 1.25
+          }
+        }
+      },
+      "heroes": {
+        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
+        "base": "models/buildings/",
+        "models": {
+          "house-timber-thatch": {
+            "ownLook": true,
+            "script": "tools/blender/build_house.py",
+            "walls": [
+              5,
+              4
+            ],
+            "doorAt": 0
           }
         }
       },
