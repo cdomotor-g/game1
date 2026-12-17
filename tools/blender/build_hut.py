@@ -300,7 +300,10 @@ def build():
     walls(B)
     corners(B)
     gables(B)
-    door(B)
+    before = set(B.bm.faces)
+    door(B)                                   # built on the long wall, then carried to the -X gable end
+    moved = {v for f in B.bm.faces if f not in before for v in f.verts}
+    bmesh.ops.transform(B.bm, matrix=bh.door_to_gable(), verts=list(moved))
     window(B)
     woodpile(B)
     bh.thatch(B)
@@ -315,6 +318,8 @@ def main():
     img = bh.make_image(bh.build_atlas())
     B = build()
     weather(B)
+    G = bh.gable_front()
+    bmesh.ops.transform(B.bm, matrix=G, verts=list(B.bm.verts))
     bmesh.ops.triangulate(B.bm, faces=B.bm.faces[:])
     tris = len(B.bm.faces)
     mesh = bpy.data.meshes.new("hut")
@@ -372,7 +377,7 @@ def main():
     marker = bpy.data.objects.new("smoke_point", None)
     marker.empty_display_type = "PLAIN_AXES"
     marker.empty_display_size = 0.2
-    marker.location = (HW + 0.12, 0.0, HOLE_Z + 0.2)
+    marker.location = G @ Vector((HW + 0.12, 0.0, HOLE_Z + 0.2))
     bpy.context.scene.collection.objects.link(marker)
 
     os.makedirs(os.path.dirname(out), exist_ok=True)

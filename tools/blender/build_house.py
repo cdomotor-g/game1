@@ -474,11 +474,9 @@ def timbers(B):
         size = (w, d, z1 - z0) if axis == "x" else (d, w, z1 - z0)
         B.box("wood", (x, y, (z0 + z1) / 2), size, bevel=0.014, orient="long")
 
-    # front (-Y): door in the middle, windows left and right
+    # long wall (-Y, the old front): three windows now the door has moved to the gable end
     y = -off
-    hx(-1.475, y, zs, 1.85); hx(1.475, y, zs, 1.85)
-    hx(-1.475, y, zm, 1.85); hx(1.475, y, zm, 1.85)
-    hx(0, y, zp, 5.4)
+    hx(0, y, zs, 5.4); hx(0, y, zm, 5.4); hx(0, y, zp, 5.4)
     for sx in (-1, 1):
         vt(sx * 0.85, y, WALL_Z0, zp)
     # back (+Y): window in the middle, braces
@@ -491,10 +489,18 @@ def timbers(B):
     # gable walls (+-X)
     for sx in (-1, 1):
         x = sx * offx
-        hy(x, 0, zs, 4.4); hy(x, 0, zm, 4.4); hy(x, 0, zp, 4.4)
-        vt(x, 0, WALL_Z0, zp, axis="y")
-        for sy in (-1, 1):
-            B.beam((x, sy * 1.8, zs + 0.07), (x, sy * 0.45, zp - 0.07), t, 0.11)
+        hy(x, 0, zp, 4.4)
+        if sx == -1:
+            # the door end: sill and mid rail stop at the door posts, no centre stud,
+            # braces rise to just outside them
+            for sy in (-1, 1):
+                hy(x, sy * 1.41, zs, 1.58); hy(x, sy * 1.41, zm, 1.58)
+                B.beam((x, sy * 1.85, zs + 0.07), (x, sy * 0.78, zp - 0.07), t, 0.11)
+        else:
+            hy(x, 0, zs, 4.4); hy(x, 0, zm, 4.4)
+            vt(x, 0, WALL_Z0, zp, axis="y")
+            for sy in (-1, 1):
+                B.beam((x, sy * 1.8, zs + 0.07), (x, sy * 0.45, zp - 0.07), t, 0.11)
         # in the gable triangle
         hgt = HD * PITCH
         if sx == -1:
@@ -800,6 +806,18 @@ def weather(B):
             l[B.col] = (r, g, b, 1.0)
 
 
+def door_to_gable():
+    """The door is modelled on the -Y long wall; this carries it to the -X gable wall, centred."""
+    return Matrix.Translation((-(HW - HD), 0, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z")
+
+
+def gable_front():
+    """Turns the whole model so the -X gable (the door end) is the front (glTF +z, Blender -Y),
+    and slides it back so its front wall stands where a hall HD deep would have its front wall:
+    the game fits `walls` [front width, HD*2] to the hall and the rest runs behind."""
+    return Matrix.Translation((0, HW - HD, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z")
+
+
 def build():
     B = Builder()
     footing(B)
@@ -808,7 +826,11 @@ def build():
     window(B, -1.475, -1)
     window(B, 1.475, -1)
     window(B, 0.0, 1)
-    door(B)
+    window(B, 0.0, -1)
+    before = set(B.bm.faces)
+    door(B)                                   # built on the long wall, then carried to the -X gable end
+    moved = {v for f in B.bm.faces if f not in before for v in f.verts}
+    bmesh.ops.transform(B.bm, matrix=door_to_gable(), verts=list(moved))
     thatch(B)
     B.smoke_point = chimney(B)
     return B
@@ -887,6 +909,9 @@ def main():
 
     B = build()
     weather(B)
+    G = gable_front()
+    bmesh.ops.transform(B.bm, matrix=G, verts=list(B.bm.verts))
+    B.smoke_point = G @ B.smoke_point
     bmesh.ops.triangulate(B.bm, faces=B.bm.faces[:])
     tris = len(B.bm.faces)
     mesh = bpy.data.meshes.new("house")

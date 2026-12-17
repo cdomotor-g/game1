@@ -40,6 +40,7 @@ Each of these was a round of feedback. Get them right the first time.
 
 ## Rules for the file
 
+- **Doors go on a gable end, never under a low eave.** The model's front (glTF +z) is its gable end, centred, so the ridge runs front to back. The long side is then the model's depth, which is deeper than the hall: `walls` is [front width, depth to fit the hall] and the rest runs behind the front wall, which stands where the hall's front wall does.
 - Metres. Standing on Z=0 in Blender, centred on its footprint. The door faces
   Blender -Y, which is glTF +Z, the game's front.
 - One mesh. Two materials at most: the atlas material (`house`: JPEG atlas plus

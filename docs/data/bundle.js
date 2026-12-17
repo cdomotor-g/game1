@@ -25279,7 +25279,7 @@ window.GAME_DATA = {
             "ownLook": true,
             "script": "tools/blender/build_house.py",
             "walls": [
-              5,
+              4,
               4
             ],
             "doorAt": 0
