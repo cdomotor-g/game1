@@ -26864,10 +26864,11 @@ window.GAME_DATA = {
       "walkSpeed": 9,
       "walkPad": {
         "slowest": 0.25,
-        "walkAt": 0.55,
+        "walkAt": 0.3,
         "run": 2.2,
+        "reach": 4,
         "back": 0.4,
-        "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way to the rim is a full walk, and the rim is a run (run). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
+        "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js steerFrom and paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way up is a full walk, and reach rims above the middle is a run (run): the thumb runs on past the ring, so the speed builds over a long drag (the designer, Dec 2026: the speed changed too fast for a small thumb movement; keep the top speed, move it further up the screen). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
       },
       "reach": 9,
       "shadows": {
@@ -37891,7 +37892,7 @@ window.GAME_DATA = {
         "id": "walk",
         "quiet": true,
         "name": "Walk",
-        "text": "Walk with W A S D, or the up and down arrow keys, or the ring at the bottom of the screen: press in its middle and drag up to walk, all the way to the rim to run, down to step back, and sideways to turn. You can walk into the hexes beside yours to watch your neighbours work.",
+        "text": "Walk with W A S D, or the up and down arrow keys, or the ring at the bottom of the screen: press in its middle and drag up to walk, and keep going up well past the ring to run, down to step back, and sideways to turn. You can walk into the hexes beside yours to watch your neighbours work.",
         "target": {
           "dom": "#pad"
         },
@@ -38371,7 +38372,7 @@ window.GAME_DATA = {
         ]
       },
       "pad": {
-        "text": "Press in the middle and drag up to walk: the further up, the faster, and right to the rim is a run. Pull down to step back slowly, out of a corner. Slide sideways to turn. It works with a mouse too, and W A S D still walk on a keyboard."
+        "text": "Press in the middle and drag up to walk: the further up, the faster, and a long drag well past the ring is a run. Pull down to step back slowly, out of a corner. Slide sideways to turn. It works with a mouse too, and W A S D still walk on a keyboard."
       },
       "use": {
         "text": "Open what the ring in the middle of the screen rests on. E on a keyboard does the same."
@@ -38422,7 +38423,7 @@ window.GAME_DATA = {
         "title": "How to play here",
         "body": [
           "Walk with W A S D, the arrow keys, or the walking ring at the bottom of the screen. Drag on the picture to look round.",
-          "On the walking ring, press in the middle and drag up to walk: the further up, the faster, and the rim is a run. Pull down to step back. Slide sideways to turn. It works the same with a thumb or a mouse, and Use sits just above it.",
+          "On the walking ring, press in the middle and drag up to walk: the further up, the faster, and a long drag well past the ring is a run. Pull down to step back. Slide sideways to turn. It works the same with a thumb or a mouse, and Use sits just above it.",
           "The ring in the middle of the screen is your hand. When it rests on something within reach a line under it names it: press E, Enter or Use to open it.",
           "Your town hall, or Your town on the bar, opens the work on the ground and the list of buildings to found. A building opens its jobs, a faint site takes your hours, a crop is harvested when it is ripe, the stall is the market, and the signpost on the road sends a trader.",
           "Walk through a finished building's door to go inside it, and back out through the door to leave.",

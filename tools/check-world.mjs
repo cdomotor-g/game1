@@ -398,12 +398,16 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
     const lk = { localStorage: shim.localStorage };
     new Function('window', `${readFileSync(join(ROOT, 'docs/js/worldlooks.js'), 'utf8')}`)(lk);
     const st = lk.Looks.steerFrom, pace = lk.Looks.paceFrom, cfg = D.raw.components.world.walkPad, max = 55, has = (r, ...k) => k.every((x) => r.keys.includes(x)) && r.keys.length === k.length;
-    const up = st(0, -40, max), upNear = st(0, -14, max), upFar = st(0, -55, max), back = st(0, 40, max), backFar = st(0, 55, max), left = st(-30, 0, max), rightFar = st(55, 0, max), rightNear = st(20, 0, max), upLeft = st(-35, -35, max), still = st(5, -5, max);
+    const R = cfg && cfg.reach, up = st(0, -40, max, R), upNear = st(0, -14, max, R), upFar = st(0, -55 * R, max, R), upPast = st(0, -55 * R - 80, max, R), upRim = st(0, -55, max, R), back = st(0, 40, max), backFar = st(0, 55, max), left = st(-30, 0, max), rightFar = st(55, 0, max), rightNear = st(20, 0, max), upLeft = st(-35, -35, max), still = st(5, -5, max);
     check('the ring walks up, steps back on a pull down, turns to the side and never steps sideways',
       has(up, 'fwd') && has(back, 'back') && has(left, 'turnL') && has(rightFar, 'turnR') && has(upLeft, 'fwd', 'turnL') && has(still) && !Object.values({ up, back, left, rightFar, upLeft }).some((r) => r.keys.includes('left') || r.keys.includes('right')) && rightFar.hard === 1 && rightNear.hard > 0 && rightNear.hard < rightFar.hard,
       `turn ${rightNear.hard.toFixed(2)} near, ${rightFar.hard} at the rim`);
     const pNear = pace('fwd', upNear.push, cfg), pMid = pace('fwd', up.push, cfg), pRim = pace('fwd', upFar.push, cfg), bNear = pace('back', back.push, cfg), bRim = pace('back', backFar.push, cfg);
-    check('a short push up is a slow walk, further a walk, and the rim a run', cfg && pNear < 1 && pNear >= cfg.slowest && pNear < pMid && pMid < pRim && pRim === cfg.run && cfg.run > 1.5 && pace('fwd', cfg.walkAt, cfg) === 1, `${pNear.toFixed(2)}, ${pMid.toFixed(2)}, ${pRim}`);
+    check('a short push up is a slow walk, further a walk, and reach rims up a run', cfg && pNear < 1 && pNear >= cfg.slowest && pNear < pMid && pMid < pRim && pRim === cfg.run && pace('fwd', upPast.push, cfg) === cfg.run && cfg.run > 1.5 && pace('fwd', cfg.walkAt, cfg) === 1, `${pNear.toFixed(2)}, ${pMid.toFixed(2)}, ${pRim}`);
+    /* the speed builds over a long drag (the designer, Dec 2026: too much change for a small thumb movement): the
+       thumb travels at least three rims for a run, and the ring's own rim is no more than a brisk walk */
+    const pRingRim = pace('fwd', upRim.push, cfg), perRim = (cfg.run - cfg.slowest) / (R - 0.12);
+    check('the run builds slowly over a long drag, well past the ring', R >= 3 && pRingRim <= 1.3 && perRim <= 0.7, `${R} rims to a run; ${pRingRim.toFixed(2)} at the ring's rim; ${perRim.toFixed(2)} per rim`);
     check('a pull down steps back slowly, never faster than a walk', cfg && bNear > 0 && bNear <= bRim && bRim === cfg.back && cfg.back < 1, `${bNear.toFixed(2)} to ${bRim}`);
     const html = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8');
     check('the ring has no arrows and no corner setting: Use is its own button on it', !/data-m="/.test(html) && !/id="b-side"/.test(html) && !/id="b-steer"/.test(html) && /<div class="pad" id="pad"[\s\S]*?id="use"/.test(html) && typeof lk.Looks.setSide !== 'function');

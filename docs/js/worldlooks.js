@@ -83,23 +83,26 @@
 
   /**
    * What a push on the walking ring asks for: the thumb dx, dy pixels from the ring's middle (down is +dy),
-   * max the pixels to the rim. Up past an eighth of the way walks, and `push` says how fast: a fifth of full
-   * speed just past that, full speed at the rim. Sideways past a fifth turns, harder the further it goes
-   * (hard 0.25 to 1). Down does nothing: to get away, turn and run. Pure, so tools/check-world.mjs can check it.
+   * max the pixels to the rim, reach how many rims up the thumb travels before full speed (components.json
+   * world.walkPad.reach; the thumb may go past the rim, the knob stops there). Up past an eighth of a rim walks,
+   * and `push` (0 to 1) says how far towards `reach` it has gone, so speed builds over a long drag rather than a
+   * short one (the designer, Dec 2026: "the thumb has to move further on the screen"). Down past three tenths of a
+   * rim steps back, `push` growing to the rim. Sideways past a fifth turns, harder the further it goes (hard 0.25
+   * to 1). Pure, so tools/check-world.mjs can check it.
    */
-  function steerFrom(dx, dy, max) {
-    const keys = [], len = Math.hypot(dx, dy);
+  function steerFrom(dx, dy, max, reach) {
+    const keys = [], len = Math.hypot(dx, dy), far = Math.max(1, reach || 1);
     if (len < 12) return { keys, hard: 0, push: 0 };
-    const nx = Math.max(-1, Math.min(1, dx / max)), ny = Math.max(-1, Math.min(1, dy / max));
+    const nx = Math.max(-1, Math.min(1, dx / max)), ny = Math.max(-far, Math.min(1, dy / max));
     let push = 0, hard = 0;
-    if (ny < -0.12) { keys.push('fwd'); push = Math.min(1, (-ny - 0.12) / 0.8); }
+    if (ny < -0.12) { keys.push('fwd'); push = Math.min(1, (-ny - 0.12) / (far - 0.12)); }
     else if (ny > 0.3) { keys.push('back'); push = Math.min(1, (ny - 0.3) / 0.6); }
     if (Math.abs(nx) > 0.2) { keys.push(nx < 0 ? 'turnL' : 'turnR'); hard = Math.min(1, 0.25 + (Math.abs(nx) - 0.2) * 1.2); }
     return { keys, hard, push };
   }
 
   /** How fast a push on the ring moves you, in times the walking speed (components.json world.walkPad): forward, a
-      short drag is a slow walk, `walkAt` of the way out a full walk and the rim a run; back, a slow step that grows
+      short drag is a slow walk, `walkAt` of the way out a full walk and `reach` rims up a run; back, a slow step that grows
       to `back` at the rim. */
   function paceFrom(dir, push, cfg) {
     const p = Math.max(0, Math.min(1, push || 0));
@@ -120,7 +123,8 @@
       const s = padSet(); if (!s) return;
       for (const m of ['fwd', 'back', 'left', 'right', 'turnL', 'turnR']) s.delete(m);
       const y = you(); if (y) { y.padTurn = 0; y.padFwd = 0; }
-      const st = steerFrom(dx, dy, max);
+      const cfg = global.GameData && global.GameData.raw && global.GameData.raw.components.world.walkPad;
+      const st = steerFrom(dx, dy, max, cfg && cfg.reach);
       for (const m of st.keys) s.add(m);
       if (y) { y.padTurn = st.hard; y.padFwd = st.push; }
     };

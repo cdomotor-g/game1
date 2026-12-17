@@ -1635,10 +1635,11 @@
     "walkSpeed": 9,
     "walkPad": {
       "slowest": 0.25,
-      "walkAt": 0.55,
+      "walkAt": 0.3,
       "run": 2.2,
+      "reach": 4,
       "back": 0.4,
-      "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way to the rim is a full walk, and the rim is a run (run). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
+      "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js steerFrom and paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way up is a full walk, and reach rims above the middle is a run (run): the thumb runs on past the ring, so the speed builds over a long drag (the designer, Dec 2026: the speed changed too fast for a small thumb movement; keep the top speed, move it further up the screen). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
     },
     "reach": 9,
     "shadows": { "radiusM": 30, "bias": -0.0006, "normalBias": 0.02, "$note": "The sun casts shadows in a square radiusM either side of you, which follows you as you walk; how fine they are is the detail level's shadowPx (buildingModel.detail). Animals, people and buildings cast them; the ground and the buildings take them." },

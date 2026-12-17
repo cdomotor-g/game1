@@ -972,7 +972,9 @@ stockpile is a tab with its name and nothing else.
 The walking pad is **one ring at the bottom centre**, the same in every look
 and on every screen (the designer, Dec 2026: fair to either hand, and the phone
 and the desk match): press in the middle and drag up to walk, from a slow
-walk near the middle to a run at the rim; pull down to step back slowly (the
+walk near the middle to a run `reach` rims up, well past the ring, so the
+speed builds over a long drag (the designer: a small thumb movement changed
+the speed too much); pull down to step back slowly (the
 designer asked for it back after nearly sticking in a corner); slide sideways
 to turn (`turnL`/`turnR` in `you.pad`, `you.padTurn` for how hard). How far it
 is pushed is `you.padFwd`, and `Looks.paceFrom` turns that into a speed off
