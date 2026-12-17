@@ -604,5 +604,30 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('air is drawn in its own ink, a tint of soot, resolved like the cards resolve it', MG.inkOf(D, 'air') === D.raw.palette.ink.tints['40'].hex && MG.inkOf(D, 'fire') === D.raw.palette.inks.oxide.hex);
 }
 
+{ // the ways worn between a town's buildings (components.json world.paths, TownLife.paths): looks only
+  const P = D.raw.components.world.paths, R = D.raw.components.world.hexRadius;
+  const ring = (c, r, n, gap = 0.35) => Array.from({ length: n }, (_, k) => { const a = -Math.PI / 2 + gap + ((Math.PI * 2 - 2 * gap) * (k + 0.5)) / n; return { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }; });
+  const home = { c: { x: 0, z: 0 }, onRoad: true, rows: [ring({ x: 0, z: 0 }, 17, 6), ring({ x: 0, z: 0 }, 32, 9)] };
+  const away = { c: { x: R * 1.5, z: R * 0.87 }, onRoad: false, rows: [ring({ x: R * 1.5, z: R * 0.87 }, 17, 4)] };
+  const road = { half: 2.25, top: R * 0.1 };
+  const ways = TL.paths([home, away], road, { step: P.stepM, wobble: P.wobble });
+  const lanes = ways.filter((x) => x.kind === 'lane'), links = ways.filter((x) => x.kind === 'link');
+  check('every ring of buildings gets a lane, and a town off the road one link', lanes.length === 3 && links.length === 1, `${lanes.length} lanes, ${links.length} links`);
+  check('every point of every way is a real number', ways.every((x) => x.pts.every((p) => Number.isFinite(p.x) && Number.isFinite(p.z))));
+  const onEdge = (p) => Math.abs(Math.abs(p.x) - road.half) < 1e-6 && p.z <= road.top + 1e-6;
+  check('a lane of the town on the road runs onto the road at both ends', lanes.slice(0, 2).every((x) => onEdge(x.pts[0]) && onEdge(x.pts[x.pts.length - 1])));
+  const near = (p, list) => Math.min(...list.map((q) => Math.hypot(p.x - q.x, p.z - q.z)));
+  check('a lane passes every door it serves', home.rows.every((row, k) => row.every((d) => near(d, lanes[k].pts) < 0.05)));
+  const L = links[0].pts, ends = [L[0], L[L.length - 1]];
+  check('the link joins a door of the town off the road to a door of the town on it', near(ends[0], away.rows.flat()) < 1e-6 && near(ends[1], home.rows.flat()) < 1e-6);
+  const gapMax = Math.max(...ways.flatMap((x) => x.pts.slice(1).map((p, i) => Math.hypot(p.x - x.pts[i].x, p.z - x.pts[i].z))));
+  check('a way is sampled finely enough to follow the ground', gapMax < P.stepM * 2.5 + P.wobble * 2, `${gapMax.toFixed(2)} m`);
+  const coarse = TL.paths([home, away], road, { step: P.flatStepM, wobble: P.wobble });
+  const count = (w) => w.reduce((n, x) => n + x.pts.length, 0);
+  check('the flat look on a phone lays fewer points', count(coarse) < count(ways) * 0.6, `${count(coarse)} against ${count(ways)}`);
+  check('the detail levels drawn flat are real levels', P.flatAt.every((l) => D.raw.components.buildingModel.detail.levels[l]));
+  check('a town with no buildings wears no ways', TL.paths([{ c: { x: 0, z: 0 }, onRoad: true, rows: [[]] }], road).length === 0);
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
 process.exit(failed ? 1 : 0);

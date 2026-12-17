@@ -946,7 +946,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const owner = i === seat ? '' : `${t.seats[i].name}: `;
       /* the buildings, round the middle, each given the room its model takes */
       const bs = tw.buildings, lives = SL ? SL.occupancy(D, tw) : {};
-      const spotsOf = layout(c, bs.map((b) => look({ kind: 'building', id: b.id, label: '' })));
+      const views = bs.map((b) => look({ kind: 'building', id: b.id, label: '' }));
+      const spotsOf = layout(c, views);
+      treadDoors(c, views, spotsOf);
       bs.forEach((b, n) => {
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
@@ -1061,13 +1063,76 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           arc += need + spare;
         }
       }
+      out.rows = rows.map((row) => ({ from: row.from, to: row.to }));
       return out;
+    }
+
+    /*
+     * The ways people have worn between the buildings (components.json
+     * world.paths, docs/js/townlife.js paths): looks only. Every town placed
+     * leaves its door steps here, ring by ring; once all are stood, the lanes
+     * and links are laid as worn earth, one mesh a kind.
+     */
+    let trodden = [];
+    function treadDoors(c, views, where) {
+      const P = w.paths;
+      if (!P || !global.TownLife || !global.TownLife.paths) return;
+      const door = (n) => {
+        const p = where[n], dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz) || 1, k = widthOf(views[n]) / 2 + P.doorStepM;
+        return { x: p.x + (dx / d) * k, z: p.z + (dz / d) * k };
+      };
+      const rows = (where.rows || [{ from: 0, to: where.length }]).map((row) => { const list = []; for (let n = row.from; n < row.to; n++) list.push(door(n)); return list; });
+      trodden.push({ c, onRoad: Math.hypot(c.x, c.z) < 1, rows });
+    }
+    /** A strip of worn ground along a polyline, draped on the land, its ends fading into the grass; pushed into `into`. */
+    function ribbon(into, pts, width, surface) {
+      const wide = width * ((surface && surface.spread) || 1), fe = wide * ((surface && surface.fadeEnds) || 1);
+      let total = 0;
+      const along = pts.map((p, i) => (i ? (total += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z)) : 0));
+      const base = into.pos.length / 3;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L, fade = Math.min(1, Math.min(along[i], total - along[i]) / fe);
+        for (const u of [0, 0.5, 1]) {
+          const x = pts[i].x + nx * wide * (u - 0.5), z = pts[i].z + nz * wide * (u - 0.5);
+          into.pos.push(x, H(x, z) + 0.1, z); into.uv.push(u, along[i] / wide); into.col.push(1, 1, 1, fade);
+        }
+        if (i) for (const c of [0, 1]) { const q = base + (i - 1) * 3 + c, r = base + i * 3 + c; into.idx.push(q, q + 1, r, q + 1, r + 1, r); }
+      }
+    }
+    function standPaths() {
+      const P = w.paths;
+      if (!P || !trodden.length || !global.TownLife || !global.TownLife.paths) return null;
+      const flat = (P.flatAt || []).includes(detailLevel);
+      const ways = global.TownLife.paths(trodden, { half: (w.road.width * ((w.road.surface && w.road.surface.spread) || 1)) / 2, top: R * 0.1 }, { step: flat ? P.flatStepM : P.stepM, wobble: P.wobble });
+      const g = new THREE.Group();
+      for (const kind of ['lane', 'link']) {
+        const spec = P[kind], list = ways.filter((x) => x.kind === kind);
+        if (!spec || !list.length) continue;
+        const into = { pos: [], uv: [], col: [], idx: [] };
+        for (const x of list) ribbon(into, x.pts, spec.width, spec.surface);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(into.pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(into.uv, 2));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(into.col, 4));
+        geo.setIndex(into.idx);
+        geo.computeVertexNormals();
+        const wide = spec.width * ((spec.surface && spec.surface.spread) || 1);
+        const tx = !flat && spec.surface && global.Surfaces ? roadSurface(spec.surface, w.road.colour, wide) : null;
+        const mat = new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, tx ? { map: tx } : { color: w.road.colour }));
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.receiveShadow = true;
+        g.add(mesh);
+      }
+      return g;
     }
 
     /** A free town: what stands at a place nobody claims, in the middle hex, belonging to nobody. */
     function freeTownAt(ft) {
       const c = { x: 0, z: 0 }, bs = ft.buildings;
-      const where = layout(c, bs.map((b) => look({ kind: 'building', id: b.id, label: '' })));
+      const views = bs.map((b) => look({ kind: 'building', id: b.id, label: '' }));
+      const where = layout(c, views);
+      treadDoors(c, views, where);
       bs.forEach((b, n) => {
         const p = where[n];
         const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, c);
@@ -1082,7 +1147,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       heard = { buildings: [], herds: [], towns: 0 };
       if (life) life.clear();
       if (magic) magic.clear();
-      holders = []; atStall = 0;
+      holders = []; atStall = 0; trodden = [];
       groundHeard = null;
       standGround();
       const tw = town();
@@ -1133,6 +1198,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (crew) for (let i = 0; i < t.seats.length; i++) if (!spots.has(i)) crew.hide(i);
       const ft = freeHere();
       if (ft) { heard.towns++; freeTownAt(ft); }
+      /* the ways worn between the buildings just stood */
+      const ways = standPaths();
+      if (ways) stage.add(ways);
       if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
       placeTraffic();
       if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);

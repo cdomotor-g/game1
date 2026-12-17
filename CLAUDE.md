@@ -863,6 +863,12 @@ adds blades and stones and never moves the colour of the country;
 (`components.json world.road.surface`) that frays into the ground. Never add an
 image file for any of it.
 
+The ways people wear between a town's buildings are drawn the same way:
+`components.json world.paths` says how wide and how worn, `TownLife.paths`
+(pure, checked by `tools/check-world.mjs`) plans a lane past every door and a
+link from a town off the road to the town on it, and `world.js` lays them as
+worn earth, flat-washed on a phone. Looks only - the table never hears of them.
+
 A place nobody claims at the start is a **free town** (Law 9.5A.1.1A): buildings
 by its rank from `data/ports.json start.buildingsByRank`, belonging to nobody, with
 a market. `Table.freeTown` and `Table.marketAt` hold that once.

@@ -26903,6 +26903,44 @@ window.GAME_DATA = {
         },
         "$note": "A cart track of packed earth: the hills wash (data/terrain.json) a shade lighter, where it used to be paper.foxing, a flat pale strip that read as a painted line. Its surface is docs/js/surfaces.js `track` - two wheel ruts at `ruts` (fractions across the strip), a grass spine between them, stones trodden in - laid on a strip `spread` times the road's width, whose outer `edge` frays into the ground under it and whose two ends fade into it over `fadeEnds` of the strip's width. The repeat is the strip's own width along the road, so a texel is square."
       },
+      "paths": {
+        "$note": "The ways people have worn between a town's buildings, drawn as trodden earth by docs/js/townlife.js paths and laid by docs/js/world.js. Looks only: no rule hears of them. A LANE runs past the door of every building in a ring, in the town's own order, and for a town on the road both its ends run on to the road; a LINK is the cart track worn from a town off the road to the nearest door of the town on it. Both are a docs/js/surfaces.js `track`: the lane worn in one line with no grass spine, the link with two wheel ruts. `doorStepM` is how far in front of a door the lane passes, `stepM` how often its curve is sampled and `wobble` how far it wanders, in metres. At the detail levels in `flatAt` they are drawn in a flat wash on a coarser curve (`flatStepM`), so a phone pays almost nothing for them.",
+        "lane": {
+          "width": 1.4,
+          "surface": {
+            "pattern": "track",
+            "spread": 1.7,
+            "ruts": [
+              0.5
+            ],
+            "rutWidth": 0.18,
+            "spine": false,
+            "edge": 0.26,
+            "fadeEnds": 1
+          }
+        },
+        "link": {
+          "width": 2.2,
+          "surface": {
+            "pattern": "track",
+            "spread": 1.5,
+            "ruts": [
+              0.36,
+              0.64
+            ],
+            "rutWidth": 0.08,
+            "edge": 0.2,
+            "fadeEnds": 1.5
+          }
+        },
+        "doorStepM": 1.2,
+        "stepM": 1,
+        "flatStepM": 2.5,
+        "wobble": 0.4,
+        "flatAt": [
+          "low"
+        ]
+      },
       "stall": {
         "edge": 0.86,
         "$note": "The market stall stands on the road, this far out towards the hex's edge."

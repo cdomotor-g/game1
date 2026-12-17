@@ -37,6 +37,7 @@
  *   TownLife.tray(THREE)                 the dice tray: .morning(), .night(), .render()
  *   TownLife.allocate(hours, used, h)    which workers' hours a job took (pure)
  *   TownLife.motionOf(action)            how a move is seen done (pure)
+ *   TownLife.paths(towns, road, opt)     the ways people have worn between buildings (pure)
  */
 (function (global) {
   'use strict';
@@ -1394,5 +1395,69 @@
     return { scene, camera, morning, night, update, render, skip, up, wanted: () => dice.map((d) => d.value), active: () => !!life, landed: () => !!life && (life.still || life.t >= life.tumble), life: () => (life ? { t: life.t, tumble: life.tumble, still: life.still } : null), clear: clearAll };
   }
 
-  global.TownLife = { person, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound };
+  /* ------------------------------------------------------------ pure: the ways people have worn */
+
+  /**
+   * The trodden ways round the towns on view (components.json world.paths):
+   * looks only, nothing here is a rule. `towns` is one entry a town:
+   * { c: its middle, onRoad: whether the road runs from its middle, rows: its
+   * buildings' door steps, one list a ring, in the town's own order }. `road`
+   * is { half: half the road's drawn width, top: the z where it starts }. Each
+   * row becomes a LANE through its doors, smoothed and wandering a little, and
+   * for a town on the road the lane's two ends run on to the road; a town off
+   * the road gets a LINK from its door nearest the road town to that town's
+   * nearest door (or the road's foot). Returns [{ kind, pts: [{x, z}] }].
+   * `step` is how far apart the curve's points are, in metres.
+   */
+  function paths(towns, road, opt) {
+    const o = Object.assign({ step: 1, wobble: 0.4 }, opt || {});
+    const out = [];
+    const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    /* a centripetal-enough Catmull-Rom through the points, sampled about every `step` metres, nudged sideways a little */
+    function smooth(pts) {
+      if (pts.length < 2) return pts.slice();
+      const res = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const len = Math.hypot(p2.x - p1.x, p2.z - p1.z), n = Math.max(1, Math.round(len / o.step));
+        const nx = -(p2.z - p1.z) / (len || 1), nz = (p2.x - p1.x) / (len || 1);
+        for (let k = 0; k < n; k++) {
+          const t = k / n, t2 = t * t, t3 = t2 * t;
+          const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+          /* the wander is zero at every door and widest between, so the lane still passes each step */
+          const w = o.wobble * Math.sin(Math.PI * t) * (hash(p1.x + k, p1.z) * 2 - 1);
+          res.push({ x: f(p0.x, p1.x, p2.x, p3.x) + nx * w, z: f(p0.z, p1.z, p2.z, p3.z) + nz * w });
+        }
+      }
+      res.push({ x: pts[pts.length - 1].x, z: pts[pts.length - 1].z });
+      return res;
+    }
+    /* where a lane meets the road: its edge, level with the door, no further out than the road goes */
+    const ontoRoad = (p) => ({ x: (p.x < 0 ? -1 : 1) * road.half, z: Math.min(p.z, road.top) });
+    const roadTown = towns.find((tw) => tw.onRoad);
+    const roadDoors = roadTown ? roadTown.rows.flat() : [];
+    for (const tw of towns) {
+      for (const row of tw.rows) {
+        if (!row.length) continue;
+        let pts = row.slice();
+        if (tw.onRoad) pts = [ontoRoad(pts[0]), ...pts, ontoRoad(pts[pts.length - 1])];
+        if (pts.length >= 2) out.push({ kind: 'lane', pts: smooth(pts) });
+      }
+      if (!tw.onRoad) {
+        const doors = tw.rows.flat();
+        if (!doors.length) continue;
+        const goal = roadDoors.length ? roadDoors : [{ x: 0, z: road.top }];
+        let best = null;
+        for (const a of doors) for (const b of goal) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (!best || d < best.d) best = { a, b, d }; }
+        /* bowed a little, the way a track bends round the lie of the ground */
+        const mid = { x: (best.a.x + best.b.x) / 2, z: (best.a.z + best.b.z) / 2 }, L = best.d || 1;
+        const bow = 0.06 * L * (hash(best.a.x, best.b.z) * 2 - 1);
+        mid.x += (-(best.b.z - best.a.z) / L) * bow; mid.z += ((best.b.x - best.a.x) / L) * bow;
+        out.push({ kind: 'link', pts: smooth([best.a, mid, best.b]) });
+      }
+    }
+    return out;
+  }
+
+  global.TownLife = { person, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound, paths };
 })(typeof window !== 'undefined' ? window : globalThis);

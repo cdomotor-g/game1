@@ -328,7 +328,8 @@
     /*
      * A cart track, ACROSS the road on u (the whole strip, its frayed edges
      * included) and ALONG it on v: packed earth, two wheel ruts, a grass spine
-     * down the middle, stones trodden in, and the verge growing over the edges.
+     * down the middle (none with spine false, for a footpath worn in one
+     * line), stones trodden in, and the verge growing over the edges.
      * It returns a fifth number, how much of the strip is there at all, so the
      * track frays into the ground rather than stopping at a ruled line.
      */
@@ -342,11 +343,12 @@
           const there = step(0, fray, Math.min(x, 1 - x) - 0.02);
           let rut = 0;
           for (const r of ruts) rut = Math.max(rut, 1 - step(rutW * 0.4, rutW, Math.abs(x - r)));
-          const spine = 1 - step(0.04, 0.09, Math.abs(x - 0.5));
+          const spine = spec.spine === false ? 0 : 1 - step(0.04, 0.09, Math.abs(x - 0.5));
           const [d1, d2, id] = worley(u, v, stones, 285), stone = d1 < 0.28 && ih(id, 0, 287) > 0.55;
           const g = blades(u, v, n, 289, Math.max(spine * 0.45, 1.1 * (1 - there)), 1.2, 0.12, px);
           let shade = 1.02 + 0.12 * (fbm(u, v, 4, 291, 3) - 0.5) - 0.28 * rut + 0.05 * (vnoise(u, v, px / 3, px / 3, 293) - 0.5);
-          let ink = rut > 0.5 ? pen(Math.abs(Math.abs(x - (x < 0.5 ? ruts[0] : ruts[1])) - rutW * 0.7) * px, 1) * 0.3 : 0;
+          const near = ruts.reduce((b, r) => (Math.abs(x - r) < Math.abs(x - b) ? r : b), ruts[0] === undefined ? 0.5 : ruts[0]);
+          let ink = rut > 0.5 ? pen(Math.abs(Math.abs(x - near) - rutW * 0.7) * px, 1) * 0.3 : 0;
           if (stone) { shade = 0.85 + 0.35 * ih(id, 1, 295); ink = Math.max(ink, pen((0.28 - d1) * (px / stones), 1) * 0.5); }
           if (g) return [0.9 + 0.3 * g.t, g.edge * 0.3, 0.6, 0.9, Math.max(there, 0.9)];
           return [shade, ink, 0.6 - 0.5 * rut + (stone ? 0.3 : 0), spine * 0.35, there];
