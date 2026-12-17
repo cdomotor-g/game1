@@ -28,14 +28,24 @@ blender --background --python tools/blender/preview_house.py -- --samples 16 --s
 
 ## `house-timber-thatch`
 
-About 5,070 triangles, 580 KB, one mesh, one material, one 512 x 512 atlas
-(JPEG inside the GLB, about 25 KB) plus a vertex-colour layer for weathering.
-Bevelled beams and stones, layered thatch with a feathered straw-end fringe on
-every lip and on the gable edges, a rounded ridge bound with crossed spars and a
-slight sag, window frames and shutters, plank door with hinge straps, door
-steps, stone chimney with a cap. Weathering (vertex colours, multiplied into the
-atlas): ground contact, rising damp and moss at the base of plaster and stone,
-soot on the chimney top, silvered timber ends.
+About 5,120 triangles, 520 KB, one mesh, two materials, one node marker.
+
+- `house`: 512 x 512 atlas (JPEG, 42 KB) and a vertex-colour weathering layer.
+- `straw`: 512 x 128 RGBA cutout (PNG, 8 KB) for the feathered thatch edges.
+
+Bevelled beams and stones, layered thatch whose lips and gable edges carry ragged
+straw-tuft cards (about 470 triangles, random width, length, skew and overlap) plus
+a few short irregular spikes for depth, a rounded ridge bound with crossed spars and
+a slight sag, window frames and shutters, plank door with hinge straps, door steps,
+stone chimney with a cap. Weathering (vertex colours): ground contact, rising damp
+and moss at the base, heavy soot streaked down from the chimney top, silvered timber
+ends.
+
+**What the game must do for the cutout (three.js):** the `straw` material is
+`alphaMode: MASK`, `alphaCutoff: 0.5`, `doubleSided: true`. GLTFLoader turns that
+into `alphaTest` with no blending, so there is no sorting and no `depthWrite`
+change. Leave `transparent` off. The mesh has `COLOR_0` (normalised bytes); the
+loader multiplies it in automatically. Nothing to do for the atlas.
 
 **Marker for the game:** an empty node named `smoke_point` sits at the top centre
 of the chimney flue (glTF Y-up, model space: about 2.92, 5.33, 0). The game
@@ -49,7 +59,8 @@ starts chimney smoke there; no smoke is baked into the model.
   nothing to download or bake. Faces are box-mapped into a tile of the atlas;
   the bottom strip holds a few solid colours (iron, glass, dark).
 - Everything is flat-shaded low poly with real bevels; only the ridge is smooth.
-- Straw fringes are plain triangles (no alpha cards), so there is no transparency to sort on phones.
+- Straw fringes are alpha-cutout cards (MASK, never blended), so there is no transparency to sort on phones.
+- The exporter names both images alike and writes generated images as PNG, so `finish_glb` renames them, embeds the atlas as JPEG, sets the straw material to MASK and stores vertex colours as bytes.
 - Gotcha: BMesh reuses freed face slots, so never find a primitive's new faces
   by index. The builder marks every face in a custom layer first.
 

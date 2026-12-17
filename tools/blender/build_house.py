@@ -59,6 +59,8 @@ SWATCHES = [  # 32 x 40 px cells along the bottom right, solid colours
     (0.12, 0.19, 0.24),      # 2 glass
 ]
 INSET = 3
+ATLAS_JPG = []
+PADBYTE = bytes(1)
 KIND = {"wood": 1, "plaster": 2, "thatch": 3, "stone": 4, "ashlar": 5}
 
 
@@ -174,9 +176,68 @@ def build_atlas():
 
 def make_image(atlas):
     img = bpy.data.images.new("house_atlas", ATLAS, ATLAS, alpha=False)
+    img.file_format = "JPEG"
     img.colorspace_settings.name = "sRGB"   # set before the pixels: changing it later wipes them
     rgba = np.concatenate([atlas, np.ones((ATLAS, ATLAS, 1))], axis=2).astype(np.float32)
     img.pixels.foreach_set(rgba.ravel())
+    img.update()
+    # Round-trip through a real .jpg on disk: the exporter's AUTO mode then embeds the
+    # JPEG as is (a generated image would be written as a 250 KB PNG).
+    import tempfile
+    path = os.path.join(tempfile.mkdtemp(prefix="house_atlas_"), "house_atlas.jpg")
+    bpy.context.scene.render.image_settings.quality = 82
+    ATLAS_JPG[:] = [path]
+    img.filepath_raw = path
+    img.file_format = "JPEG"
+    img.save()
+    img.source = "FILE"
+    img.reload()
+    img.pack()
+    return img
+
+
+STRAW_W, STRAW_H = 512, 128
+
+
+def tex_straw():
+    """Straw strands hanging from a solid top band, each ending at its own ragged length.
+    RGBA; alpha is a hard cutout (the game uses alphaTest, never blending)."""
+    r = random.Random(123)
+    h, w = STRAW_H, STRAW_W
+    img = np.zeros((h, w, 4))
+    dark, light = np.array((0.42, 0.30, 0.12)), np.array((0.86, 0.70, 0.36))
+    band = 16                                   # solid straw along the attached edge
+    x = 0.0
+    while x < w:
+        sw = r.uniform(2.5, 6.0)
+        length = (h - band) * (0.30 + 0.70 * r.random() ** 0.75) + band
+        lean = r.uniform(-0.12, 0.12)
+        shade = r.randrange(6) / 5            # six straw shades keep the PNG small
+        base = dark + (light - dark) * (0.25 + 0.75 * shade)
+        for row in range(h):
+            y_from_top = h - 1 - row
+            if y_from_top > length:
+                continue
+            f = y_from_top / length
+            half = sw / 2 * (1 - 0.75 * f ** 3)      # tapers to a point
+            cx = x + sw / 2 + lean * y_from_top
+            for px in range(int(cx - half - 1), int(cx + half + 2)):
+                if 0 <= px < w and abs(px + 0.5 - cx) <= half:
+                    tone = base
+                    img[row, px, :3] = tone
+                    img[row, px, 3] = 1.0
+        x += sw * r.uniform(0.55, 0.9)              # strands overlap
+    img[h - band:, :, :3] = np.where(img[h - band:, :, 3:4] > 0, img[h - band:, :, :3],
+                                     (dark + light) / 2 * 0.9)
+    img[h - band:, :, 3] = 1.0
+    return np.clip(img, 0, 1)
+
+
+def make_straw_image():
+    img = bpy.data.images.new("house_straw", STRAW_W, STRAW_H, alpha=True)
+    img.colorspace_settings.name = "sRGB"
+    img.pixels.foreach_set(tex_straw().astype(np.float32).ravel())
+    img.file_format = "PNG"
     img.update()
     img.pack()
     return img
@@ -480,6 +541,24 @@ def sag(x):
     return 0.05 * (1 - (x / XL) ** 2)
 
 
+def straw_card(B, tl, tr, bl, br, want):
+    """One cutout card: top edge on the thatch, ragged straw hanging from it."""
+    vs = [B.bm.verts.new(bl), B.bm.verts.new(br), B.bm.verts.new(tr), B.bm.verts.new(tl)]
+    f = B.quad(vs, want)
+    u0 = rng.random() * 0.55
+    u1 = u0 + rng.uniform(0.25, 0.45)
+    if rng.random() < 0.5:
+        u0, u1 = u1, u0
+    v0 = rng.uniform(0.0, 0.08)
+    B.bm.verts.index_update()
+    uv = {vs[0].index: (u0, v0), vs[1].index: (u1, v0), vs[2].index: (u1, 1.0), vs[3].index: (u0, 1.0)}
+    for l in f.loops:
+        l[B.uv].uv = uv[l.vert.index]
+    f.material_index = 1
+    f[B.kind] = 7
+    return f
+
+
 def thatch(B):
     K, N = 6, 8
     for s in (-1, 1):
@@ -513,24 +592,46 @@ def thatch(B):
                 faces.append(B.quad([Ai[i], Ai[i + 1], Ao[i + 1], Ao[i]], -d_up))
             B.assign(faces, "thatch", ref=1.0)
 
-            # feathered drip edge: straw ends hanging off the lip and lying on the course below
+            # feathered drip edge: ragged cutout straw cards (second material, alpha-tested)
+            def at(pts, x):
+                i = min(N - 1, max(0, int((x + XL) / (2 * XL) * N)))
+                t = (x - xs[i]) / (xs[i + 1] - xs[i])
+                return pts[i].co.lerp(pts[i + 1].co, min(1.0, max(0.0, t))), TH[i] + (TH[i + 1] - TH[i]) * t
+
+            for layer in range(2 if k == 0 else 1):
+                x = -XL + rng.uniform(0.0, 0.3)
+                while x < XL - 0.15:
+                    wdt = min(rng.uniform(0.40, 0.80), XL - x)
+                    xa, xb = x, x + wdt
+                    pa, ta = at(Ao, xa)
+                    pb, tb = at(Ao, xb)
+                    skew = rng.uniform(-0.08, 0.08)
+                    hl = rng.uniform(0.14, 0.30) * (1.5 if k == 0 else 1.0) * (1.15 if layer else 1.0)
+                    hr = hl * rng.uniform(0.7, 1.3)
+                    if k > 0:
+                        dl = (out_prev + 0.016) - ta
+                        dr = (out_prev + 0.016) - tb
+                    else:
+                        dl = dr = -0.07 - 0.03 * layer
+                    bl = pa - d_up * hl + n_out * dl + Vector((skew, 0, 0))
+                    br = pb - d_up * hr + n_out * dr + Vector((skew * rng.uniform(0.3, 1.5), 0, 0))
+                    straw_card(B, pa, pb, bl, br, n_out)
+                    x += wdt * rng.uniform(0.55, 0.85)          # overlap the next tuft
+
+            # a few short, irregular spikes underneath for depth (opaque, main atlas)
             spikes = []
             for i in range(N):
-                for j in range(SPIKES):
-                    a_ = Ao[i].co.lerp(Ao[i + 1].co, j / SPIKES)
-                    b_ = Ao[i].co.lerp(Ao[i + 1].co, (j + 1) / SPIKES)
-                    ln = rng.uniform(0.07, 0.17) * (1.5 if k == 0 else 1.0)
-                    tip = (a_ + b_) / 2 - d_up * ln
-                    if k > 0:
-                        tip += n_out * ((out_prev + 0.012) - (TH[i] + TH[i + 1]) / 2)
-                    else:
-                        tip -= n_out * 0.05
-                    tip.x += rng.uniform(-0.05, 0.05)
+                for j in range(3):
+                    if rng.random() > 0.3:
+                        continue
+                    f0 = (j + rng.random() * 0.6) / 3
+                    w_ = rng.uniform(0.04, 0.12) / (xs[i + 1] - xs[i])
+                    a_ = Ao[i].co.lerp(Ao[i + 1].co, min(1.0, f0))
+                    b_ = Ao[i].co.lerp(Ao[i + 1].co, min(1.0, f0 + w_))
+                    tip = (a_ + b_) / 2 - d_up * rng.uniform(0.05, 0.15)
+                    tip += n_out * (((out_prev + 0.012) - (TH[i] + TH[i + 1]) / 2) if k > 0 else -0.05)
+                    tip.x += rng.uniform(-0.06, 0.06)
                     spikes.append(B.quad([B.bm.verts.new(a_), B.bm.verts.new(b_), B.bm.verts.new(tip)], n_out))
-                    if k == 0:   # eave straws are seen from below as well
-                        spikes.append(B.quad([B.bm.verts.new(a_ - n_out * 0.01),
-                                              B.bm.verts.new(b_ - n_out * 0.01),
-                                              B.bm.verts.new(tip)], -n_out))
             B.assign(spikes, "thatch", ref=0.5)
 
         # trimmed straw ends along the gable (verge) edges, and the closing plate behind them
@@ -539,16 +640,17 @@ def thatch(B):
             e = [B.bm.verts.new(P(0, xe)), B.bm.verts.new(P(1, xe)),
                  B.bm.verts.new(P(1, xe) + n_out * 0.36), B.bm.verts.new(P(0, xe) + n_out * 0.22)]
             B.assign([B.quad(e, (sx, 0, 0))], "thatch", ref=1.0)
-            fr = []
-            M = 18
-            for j in range(M):
-                t0, t1 = j / M, (j + 1) / M
-                a_ = P(t0, xe) + n_out * (0.22 + 0.14 * t0)
+            t = 0.0
+            while t < 0.97:
+                t1 = min(1.0, t + rng.uniform(0.10, 0.17))
+                a_ = P(t, xe) + n_out * (0.22 + 0.14 * t)
                 b_ = P(t1, xe) + n_out * (0.22 + 0.14 * t1)
-                tip = (a_ + b_) / 2 + Vector((sx * rng.uniform(0.07, 0.2), 0, 0)) - d_up * rng.uniform(0.0, 0.06)
-                tip -= n_out * 0.04
-                fr.append(B.quad([B.bm.verts.new(a_), B.bm.verts.new(b_), B.bm.verts.new(tip)], n_out))
-            B.assign(fr, "thatch", ref=0.5)
+                hl, hr = rng.uniform(0.12, 0.26), rng.uniform(0.12, 0.26)
+                out_v = Vector((sx, 0, 0))
+                bl = a_ + out_v * hl - d_up * rng.uniform(-0.03, 0.06) - n_out * 0.05
+                br = b_ + out_v * hr - d_up * rng.uniform(-0.03, 0.06) - n_out * 0.05
+                straw_card(B, a_, b_, bl, br, n_out)
+                t += (t1 - t) * rng.uniform(0.6, 0.9)
         us = [B.bm.verts.new(P(0, -XL)), B.bm.verts.new(P(0, XL)),
               B.bm.verts.new(P(1, XL)), B.bm.verts.new(P(1, -XL))]
         B.assign([B.quad(us, -n_out)], "wood", ref=2.0)
@@ -668,16 +770,17 @@ def weather(B):
                 sh = 1 - 0.12 * _sm(2.0, 2.45, p.z)
                 r, g, b = r * sh, g * sh, b * sh
             if kd in (4, 5):                                 # stone: moss low down, soot on the chimney
-                chim = p.x > HW + 0.1 and p.z > 0.4
+                chim = p.x > HW - 0.1 and p.z > 0.4     # whole chimney, incl. its wall side
                 if not chim or p.z < 1.0:
                     m = max(0.0, vnoise3(p, 0.3) * 1.4 - 0.35) * (0.45 + 0.55 * _sm(0.05, 0.3, p.z))
                     if chim:
                         m *= 1 - _sm(0.4, 1.0, p.z)
                     r, g, b = r * (1 - 0.40 * m), g * (1 - 0.12 * m), b * (1 - 0.52 * m)
                 if chim:
-                    so = _sm(3.2, 5.6, p.z) * (0.75 + 0.25 * vnoise3(p, 0.4))
-                    k_ = 1 - 0.72 * so
-                    r, g, b = r * k_, g * k_, b * k_
+                    streak = vnoise3(Vector((p.x * 3.0, p.y * 3.0, p.z * 0.7)), 0.45)
+                    so = min(1.0, _sm(3.2, 4.9, p.z) * (0.65 + 0.7 * streak) + _sm(4.6, 5.1, p.z))
+                    k_ = 1 - 0.84 * so
+                    r, g, b = r * k_, g * k_ * 0.97, b * k_ * 0.93
             if kd == 3 and nz < -0.2:                        # underside of the thatch
                 r, g, b = r * 0.6, g * 0.6, b * 0.6
             l[B.col] = (r, g, b, 1.0)
@@ -695,6 +798,65 @@ def build():
     thatch(B)
     B.smoke_point = chimney(B)
     return B
+
+
+def finish_glb(path, atlas_jpg, cutoff=0.5):
+    """Post-process the exported GLB: the straw material is alphaMode MASK (alpha test,
+    no blending) and double sided, and the atlas is embedded as a JPEG (the exporter
+    writes generated images as PNG, ten times the size)."""
+    import json
+    import struct
+    data = open(path, "rb").read()
+    jlen = struct.unpack("<I", data[12:16])[0]
+    j = json.loads(data[20:20 + jlen])
+    blen = struct.unpack("<I", data[20 + jlen:24 + jlen])[0]
+    blob = data[28 + jlen:28 + jlen + blen]
+    for m in j["materials"]:
+        if m.get("name") == "straw":
+            m["alphaMode"] = "MASK"
+            m["alphaCutoff"] = cutoff
+            m["doubleSided"] = True
+    jpg = open(atlas_jpg, "rb").read()
+    views = j["bufferViews"]
+    chunks = [blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]] for v in views]
+    # vertex colours: float32 x4 -> normalised unsigned byte x4 (a third of the bytes)
+    for prim in j["meshes"][0]["primitives"]:
+        ai = prim["attributes"].get("COLOR_0")
+        if ai is None:
+            continue
+        acc = j["accessors"][ai]
+        if acc["componentType"] != 5126:
+            continue
+        ncomp = {"VEC3": 3, "VEC4": 4}[acc["type"]]
+        vi = acc["bufferView"]
+        arr = struct.unpack("<%df" % (acc["count"] * ncomp), chunks[vi][:acc["count"] * ncomp * 4])
+        q = bytearray()
+        for e in range(acc["count"]):
+            rgb = arr[e * ncomp:e * ncomp + 3]
+            q += bytes(max(0, min(255, int(round(v * 255)))) for v in rgb) + bytes([255])   # RGBA, 4-byte aligned
+        chunks[vi] = bytes(q)
+        acc["type"] = "VEC4"
+        views[vi].pop("byteStride", None)
+        acc["componentType"], acc["normalized"] = 5121, True
+        acc.pop("min", None)
+        acc.pop("max", None)
+    atlas = j["textures"][j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
+    chunks[j["images"][atlas]["bufferView"]] = jpg
+    j["images"][atlas]["mimeType"] = "image/jpeg"
+    for idx, im in enumerate(j["images"]):      # the exporter names both "house_atlas"; importers merge by name
+        im["name"] = "house_atlas" if idx == atlas else "house_straw"
+    new, off = b"", 0
+    for v, c in zip(views, chunks):
+        v["byteOffset"], v["byteLength"] = off, len(c)
+        pad = -len(c) % 4
+        new += c + PADBYTE * pad
+        off += len(c) + pad
+    j["buffers"][0]["byteLength"] = len(new)
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * (-len(js) % 4)
+    out = struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js) + 8 + len(new))
+    out += struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(new), 0x004E4942) + new
+    open(path, "wb").write(out)
 
 
 def main():
@@ -724,10 +886,42 @@ def main():
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = img
     tex.interpolation = "Linear"
-    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    vc = nt.nodes.new("ShaderNodeVertexColor")      # weathering, multiplied into the atlas
+    vc.layer_name = "Color"
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    nt.links.new(tex.outputs["Color"], mix.inputs["A"])
+    nt.links.new(vc.outputs["Color"], mix.inputs["B"])
+    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.95
     bsdf.inputs["Metallic"].default_value = 0.0
     mesh.materials.append(mat)
+
+    straw = make_straw_image()
+    mat2 = bpy.data.materials.new("straw")
+    mat2.use_nodes = True
+    nt2 = mat2.node_tree
+    bsdf2 = nt2.nodes["Principled BSDF"]
+    tex2 = nt2.nodes.new("ShaderNodeTexImage")
+    tex2.image = straw
+    tex2.interpolation = "Linear"
+    tex2.extension = "EXTEND"
+    vc2 = nt2.nodes.new("ShaderNodeVertexColor")
+    vc2.layer_name = "Color"
+    mix2 = nt2.nodes.new("ShaderNodeMix")
+    mix2.data_type = "RGBA"
+    mix2.blend_type = "MULTIPLY"
+    mix2.inputs["Factor"].default_value = 1.0
+    nt2.links.new(tex2.outputs["Color"], mix2.inputs["A"])
+    nt2.links.new(vc2.outputs["Color"], mix2.inputs["B"])
+    nt2.links.new(mix2.outputs["Result"], bsdf2.inputs["Base Color"])
+    nt2.links.new(tex2.outputs["Alpha"], bsdf2.inputs["Alpha"])
+    bsdf2.inputs["Roughness"].default_value = 0.95
+    bsdf2.inputs["Metallic"].default_value = 0.0
+    mat2.use_backface_culling = False       # double-sided
+    mesh.materials.append(mat2)
     obj = bpy.data.objects.new("house", mesh)
     bpy.context.scene.collection.objects.link(obj)
 
@@ -745,15 +939,16 @@ def main():
         export_yup=True,
         export_apply=True,
         export_texcoords=True,
-        export_vertex_color="ACTIVE",
+        export_vertex_color="MATERIAL",
         export_normals=True,
         export_materials="EXPORT",
-        export_image_format="JPEG",
+        export_image_format="AUTO",      # atlas is JPEG, the straw cutout PNG (it needs alpha)
         export_jpeg_quality=82,
         export_cameras=False,
         export_lights=False,
         export_animations=False,
     )
+    finish_glb(out, ATLAS_JPG[0])
     print("HOUSE_TRIANGLES", tris)
     print("HOUSE_BYTES", os.path.getsize(out))
     print("HOUSE_OUT", out)
