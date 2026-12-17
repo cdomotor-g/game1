@@ -61,6 +61,7 @@ A real card from `data/events.json` at print size, in both editions.
 | [06-components.md](06-components.md) | Cards, tiles, boards, tokens, print-and-play, the web build |
 | [07-ai-agent-brief.md](07-ai-agent-brief.md) | **Generating art with a model — start here for that** |
 | [08-influences-and-distance.md](08-influences-and-distance.md) | Where the influences stop |
+| [LOOK.md](LOOK.md) | **What a building looks like**: door on a gable end, chimney, windows, roof, card view, Krea prompt. [Audit](LOOK-AUDIT.md) of plates that break it |
 | [palette.json](palette.json) | All of it as data |
 | [framing.json](framing.json) | Where the subject sits on each accepted plate, for anything that crops one |
 

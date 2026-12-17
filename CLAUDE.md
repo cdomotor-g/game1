@@ -1048,7 +1048,9 @@ a cutout in it is an alpha test (glTF `MASK`), never blended, so nothing has to 
 sorted on a phone. A model from a **CC0 pack** (kept in `assets/models/<pack>/`,
 its README saying where it came from) is painted with the game's own surfaces and
 the pack's texture files are dropped, never shipped; the page does not do that
-repaint yet, so such a model waits built. Before making a Blender building, read
+repaint yet, so such a model waits built. **Every building, drawn, modelled or
+prompted, follows `docs/art/LOOK.md`** (door centred on a gable end, never under a low
+eave; chimney on the far gable; windows by size). Before making a Blender building, read
 `tools/blender/GUIDE.md`: one building at a time, built to the built model's size
 and door, and the lessons the first one cost. `node tools/sculpt-proof.mjs`
 photographs every sculpted building in the world - look at it before shipping.
