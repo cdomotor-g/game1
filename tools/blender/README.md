@@ -28,10 +28,14 @@ blender --background --python tools/blender/preview_house.py -- --samples 16 --s
 
 ## `house-timber-thatch`
 
-About 4,760 triangles, 410 KB, one mesh, one material, one 512 x 512 atlas
-(JPEG inside the GLB, about 25 KB). Bevelled beams and stones, layered thatch
-with an uneven drip edge and a rounded ridge, window frames and shutters, plank
-door with hinge straps, door steps, stone chimney with a cap.
+About 5,070 triangles, 580 KB, one mesh, one material, one 512 x 512 atlas
+(JPEG inside the GLB, about 25 KB) plus a vertex-colour layer for weathering.
+Bevelled beams and stones, layered thatch with a feathered straw-end fringe on
+every lip and on the gable edges, a rounded ridge bound with crossed spars and a
+slight sag, window frames and shutters, plank door with hinge straps, door
+steps, stone chimney with a cap. Weathering (vertex colours, multiplied into the
+atlas): ground contact, rising damp and moss at the base of plaster and stone,
+soot on the chimney top, silvered timber ends.
 
 ## How a model is made
 
@@ -41,6 +45,7 @@ door with hinge straps, door steps, stone chimney with a cap.
   nothing to download or bake. Faces are box-mapped into a tile of the atlas;
   the bottom strip holds a few solid colours (iron, glass, dark).
 - Everything is flat-shaded low poly with real bevels; only the ridge is smooth.
+- Straw fringes are plain triangles (no alpha cards), so there is no transparency to sort on phones.
 - Gotcha: BMesh reuses freed face slots, so never find a primitive's new faces
   by index. The builder marks every face in a custom layer first.
 

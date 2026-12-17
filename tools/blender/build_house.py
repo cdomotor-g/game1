@@ -37,6 +37,7 @@ ROOF_HW = HD + EAVE
 ZE = WALL_H - EAVE * PITCH       # height of the eave line, so thatch meets wall top
 ZA = ZE + ROOF_HW * PITCH        # inner apex height
 THATCH_T = 0.17
+SPIKES = 4                       # straw ends per thatch segment on each lip
 XL = HW + GABLE
 
 DEFAULT_OUT = os.path.normpath(os.path.join(
@@ -58,6 +59,7 @@ SWATCHES = [  # 32 x 40 px cells along the bottom right, solid colours
     (0.12, 0.19, 0.24),      # 2 glass
 ]
 INSET = 3
+KIND = {"wood": 1, "plaster": 2, "thatch": 3, "stone": 4, "ashlar": 5}
 
 
 def vnoise(h, w, cy, cx, seed):
@@ -195,11 +197,16 @@ class Builder:
         # Every primitive marks all existing faces done first; whatever is unmarked
         # afterwards is that primitive's.
         self.done = self.bm.faces.layers.int.new("done")
+        self.kind = self.bm.faces.layers.int.new("kind")    # which material a face is
+        self.ends = self.bm.faces.layers.int.new("ends")    # beam end grain, weathered later
+        self.col = self.bm.loops.layers.float_color.new("Color")
 
     # ---- UVs
     def assign(self, faces, tile, ref=1.0, orient=None):
         """Per-face box mapping into a tile of the atlas. `ref` is how many
         metres one tile covers; a face larger than that is squeezed to fit."""
+        for f in faces:
+            f[self.kind] = KIND.get(tile, 6)
         if tile.startswith("sw"):
             i = int(tile[2:])
             u, v = (256 + i * 32 + 16) / ATLAS, 20 / ATLAS
@@ -240,7 +247,7 @@ class Builder:
 
     # ---- primitives
     def box(self, tile, centre, size, rotm=None, bevel=0.0, edges="long", seg=1,
-            ref=1.0, orient=None, jitter=0.0, smooth=False):
+            ref=1.0, orient=None, jitter=0.0, smooth=False, ends=False):
         bm = self.bm
         for f in bm.faces:
             f[self.done] = 1
@@ -251,10 +258,10 @@ class Builder:
         if jitter:
             for v in verts:
                 v.co += Vector([rng.uniform(-jitter, jitter) for _ in range(3)])
+        axis = max(range(3), key=lambda i: size[i])
+        unit = Vector([1.0 if i == axis else 0.0 for i in range(3)])
+        lv = R.to_3x3() @ unit
         if bevel > 0:
-            axis = max(range(3), key=lambda i: size[i])
-            unit = Vector([1.0 if i == axis else 0.0 for i in range(3)])
-            lv = R.to_3x3() @ unit
             sel = []
             for e in {e for v in verts for e in v.link_edges}:
                 d = e.verts[1].co - e.verts[0].co
@@ -273,6 +280,11 @@ class Builder:
                             segments=seg, profile=0.5, affect="EDGES")
         faces = [f for f in bm.faces if not f[self.done]]
         self.assign(faces, tile, ref, orient)
+        if ends:
+            for f in faces:
+                f.normal_update()
+                if abs(f.normal.dot(lv)) > 0.9:
+                    f[self.ends] = 1
         if smooth:
             for f in faces:
                 f.smooth = True
@@ -312,6 +324,7 @@ class Builder:
                             if l.vert is verts[jj][ii]:
                                 l[self.uv].uv = (u0 + (ou + ii / nu * f) * (u1 - u0),
                                                  v0 + (ov + jj / nv * f) * (v1 - v0))
+                q[self.kind] = 2
                 faces.append(q)
         return faces
 
@@ -329,16 +342,16 @@ def footing(B):
     for sy in (-1, 1):
         x, end = -HW - 0.14, HW + 0.14
         while x < end - 0.05:
-            L = min(rng.uniform(0.42, 0.68), end - x)
-            if end - x - L < 0.3:
+            L = min(rng.uniform(0.58, 0.9), end - x)
+            if end - x - L < 0.4:
                 L = end - x
             block(x + L / 2, sy * (HD + 0.16 - depth / 2), L - 0.03, depth)
             x += L
     for sx in (-1, 1):
         y, end = -(HD - 0.22), HD - 0.22
         while y < end - 0.05:
-            L = min(rng.uniform(0.42, 0.68), end - y)
-            if end - y - L < 0.3:
+            L = min(rng.uniform(0.58, 0.9), end - y)
+            if end - y - L < 0.4:
                 L = end - y
             block(sx * (HW + 0.16 - depth / 2), y + L / 2, depth, L - 0.03)
             y += L
@@ -357,6 +370,7 @@ def walls(B):
               B.bm.verts.new((sx * HW, HD, WALL_H - 0.02)),
               B.bm.verts.new((sx * HW, 0, apex))]
         f = B.quad(vs, (sx, 0, 0))
+        f[B.kind] = 2
         u0, v0, u1, v1 = tile_uv_rect("plaster")
         for l in f.loops:
             y, z = l.vert.co.y, l.vert.co.z
@@ -376,13 +390,13 @@ def timbers(B):
         for sy in (-1, 1):
             B.box("wood", (sx * HW, sy * HD, (WALL_Z0 + WALL_H + 0.06) / 2),
                   (0.2, 0.2, WALL_H - WALL_Z0 + 0.06), bevel=0.05, seg=2,
-                  orient="long", ref=1.0)
+                  orient="long", ref=1.0, ends=True)
 
     def hx(cx, y, z, L, w=0.14, d=t):
-        B.box("wood", (cx, y, z), (L, d, w), bevel=0.014, orient="long")
+        B.box("wood", (cx, y, z), (L, d, w), bevel=0.014, orient="long", ends=True)
 
     def hy(x, cy, z, L, w=0.14, d=t):
-        B.box("wood", (x, cy, z), (d, L, w), bevel=0.014, orient="long")
+        B.box("wood", (x, cy, z), (d, L, w), bevel=0.014, orient="long", ends=True)
 
     def vt(x, y, z0, z1, w=0.12, d=t - 0.012, axis="x"):
         size = (w, d, z1 - z0) if axis == "x" else (d, w, z1 - z0)
@@ -392,12 +406,12 @@ def timbers(B):
     y = -off
     hx(-1.475, y, zs, 1.85); hx(1.475, y, zs, 1.85)
     hx(-1.475, y, zm, 1.85); hx(1.475, y, zm, 1.85)
-    hx(0, y, zp, 4.8)
+    hx(0, y, zp, 5.4)
     for sx in (-1, 1):
         vt(sx * 0.85, y, WALL_Z0, zp)
     # back (+Y): window in the middle, braces
     y = off
-    hx(0, y, zs, 4.8); hx(0, y, zm, 4.8); hx(0, y, zp, 4.8)
+    hx(0, y, zs, 5.4); hx(0, y, zm, 5.4); hx(0, y, zp, 5.4)
     for x in (-0.75, 0.75):
         vt(x, y, WALL_Z0, zp)
     for sx in (-1, 1):
@@ -405,7 +419,7 @@ def timbers(B):
     # gable walls (+-X)
     for sx in (-1, 1):
         x = sx * offx
-        hy(x, 0, zs, 3.6); hy(x, 0, zm, 3.6); hy(x, 0, zp, 3.6)
+        hy(x, 0, zs, 4.4); hy(x, 0, zm, 4.4); hy(x, 0, zp, 4.4)
         vt(x, 0, WALL_Z0, zp, axis="y")
         for sy in (-1, 1):
             B.beam((x, sy * 1.8, zs + 0.07), (x, sy * 0.45, zp - 0.07), t, 0.11)
@@ -461,6 +475,11 @@ def door(B):
     B.box("stone", (0, -(HD + 0.72), 0.075), (1.5, 0.44, 0.15), bevel=0.03, edges="vtop", ref=0.6, jitter=0.006)
 
 
+def sag(x):
+    """The ridge dips a little in the middle: an old roof is never dead straight."""
+    return 0.05 * (1 - (x / XL) ** 2)
+
+
 def thatch(B):
     K, N = 6, 8
     for s in (-1, 1):
@@ -468,21 +487,23 @@ def thatch(B):
         d_up = Vector((0, -s, PITCH)).normalized()
 
         def P(t, x):
-            return Vector((x, s * ROOF_HW * (1 - t), ZE + ROOF_HW * PITCH * t))
+            return Vector((x, s * ROOF_HW * (1 - t), ZE + ROOF_HW * PITCH * t - sag(x) * t))
 
         xs = [-XL + 2 * XL * i / N for i in range(N + 1)]
         for k in range(K):
             t_low = k / K * 0.98
             t_high = min(1.0, t_low + 1.55 / K)
-            out = THATCH_T + 0.04 * k          # upper courses stand proud of lower ones
-            Ao, Ai, Bo, Bi = [], [], [], []
+            out = THATCH_T + 0.04 * k           # upper courses stand proud of lower ones
+            out_prev = THATCH_T + 0.04 * (k - 1)
+            Ao, Ai, Bo, Bi, TH = [], [], [], [], []
             for x in xs:
-                dt = rng.uniform(-0.03, 0.03)
+                dt = rng.uniform(-0.03, 0.03) + 0.025 * math.sin(x * 2.3 + k * 1.7 + s)
                 thick = out * rng.uniform(0.8, 1.3)
                 xj = x + (rng.uniform(-0.03, 0.03) if abs(x) < XL - 0.01 else 0)
                 Pl = P(max(0.0, t_low + dt), xj)
                 Ai.append(B.bm.verts.new(Pl))
                 Ao.append(B.bm.verts.new(Pl + n_out * thick))
+                TH.append(thick)
                 Ph = P(t_high, x)
                 Bi.append(B.bm.verts.new(Ph))
                 Bo.append(B.bm.verts.new(Ph + n_out * out))
@@ -491,13 +512,43 @@ def thatch(B):
                 faces.append(B.quad([Ao[i], Ao[i + 1], Bo[i + 1], Bo[i]], n_out))
                 faces.append(B.quad([Ai[i], Ai[i + 1], Ao[i + 1], Ao[i]], -d_up))
             B.assign(faces, "thatch", ref=1.0)
-        # underside of the whole slope, seen from below at the eave and gable overhang
+
+            # feathered drip edge: straw ends hanging off the lip and lying on the course below
+            spikes = []
+            for i in range(N):
+                for j in range(SPIKES):
+                    a_ = Ao[i].co.lerp(Ao[i + 1].co, j / SPIKES)
+                    b_ = Ao[i].co.lerp(Ao[i + 1].co, (j + 1) / SPIKES)
+                    ln = rng.uniform(0.07, 0.17) * (1.5 if k == 0 else 1.0)
+                    tip = (a_ + b_) / 2 - d_up * ln
+                    if k > 0:
+                        tip += n_out * ((out_prev + 0.012) - (TH[i] + TH[i + 1]) / 2)
+                    else:
+                        tip -= n_out * 0.05
+                    tip.x += rng.uniform(-0.05, 0.05)
+                    spikes.append(B.quad([B.bm.verts.new(a_), B.bm.verts.new(b_), B.bm.verts.new(tip)], n_out))
+                    if k == 0:   # eave straws are seen from below as well
+                        spikes.append(B.quad([B.bm.verts.new(a_ - n_out * 0.01),
+                                              B.bm.verts.new(b_ - n_out * 0.01),
+                                              B.bm.verts.new(tip)], -n_out))
+            B.assign(spikes, "thatch", ref=0.5)
+
+        # trimmed straw ends along the gable (verge) edges, and the closing plate behind them
         for sx in (-1, 1):
-            e = [B.bm.verts.new(P(0, sx * (XL - 0.02))),
-                 B.bm.verts.new(P(1, sx * (XL - 0.02))),
-                 B.bm.verts.new(P(1, sx * (XL - 0.02)) + n_out * 0.36),
-                 B.bm.verts.new(P(0, sx * (XL - 0.02)) + n_out * 0.22)]
+            xe = sx * (XL - 0.02)
+            e = [B.bm.verts.new(P(0, xe)), B.bm.verts.new(P(1, xe)),
+                 B.bm.verts.new(P(1, xe) + n_out * 0.36), B.bm.verts.new(P(0, xe) + n_out * 0.22)]
             B.assign([B.quad(e, (sx, 0, 0))], "thatch", ref=1.0)
+            fr = []
+            M = 18
+            for j in range(M):
+                t0, t1 = j / M, (j + 1) / M
+                a_ = P(t0, xe) + n_out * (0.22 + 0.14 * t0)
+                b_ = P(t1, xe) + n_out * (0.22 + 0.14 * t1)
+                tip = (a_ + b_) / 2 + Vector((sx * rng.uniform(0.07, 0.2), 0, 0)) - d_up * rng.uniform(0.0, 0.06)
+                tip -= n_out * 0.04
+                fr.append(B.quad([B.bm.verts.new(a_), B.bm.verts.new(b_), B.bm.verts.new(tip)], n_out))
+            B.assign(fr, "thatch", ref=0.5)
         us = [B.bm.verts.new(P(0, -XL)), B.bm.verts.new(P(0, XL)),
               B.bm.verts.new(P(1, XL)), B.bm.verts.new(P(1, -XL))]
         B.assign([B.quad(us, -n_out)], "wood", ref=2.0)
@@ -516,7 +567,7 @@ def thatch(B):
         fs.append(B.quad([a[i], a[j], b[j], b[i]], out))
     B.assign(fs, "wood", ref=1.5)
 
-    # rounded ridge roll, a little lumpy
+    # rounded ridge roll, a little lumpy, sagging with the roof
     zc = ZA + THATCH_T + 0.07
     M, S = 9, 8
     rings = []
@@ -529,7 +580,7 @@ def thatch(B):
         for sidx in range(S):
             a_ = 2 * math.pi * sidx / S + math.pi / S
             rr = r * (1 + rng.uniform(-0.04, 0.04))
-            ring.append(B.bm.verts.new((x, math.cos(a_) * rr * 1.1, zc + math.sin(a_) * rr)))
+            ring.append(B.bm.verts.new((x, math.cos(a_) * rr * 1.1, zc - sag(x) + math.sin(a_) * rr)))
         rings.append(ring)
     faces = []
     for m in range(M - 1):
@@ -544,6 +595,14 @@ def thatch(B):
     B.assign(faces, "thatch", ref=1.0)
     for f in faces[:-2]:
         f.smooth = True
+
+    # bound ridge: crossed hazel spars pegged over the roll
+    for i, x in enumerate((-1.9, -0.95, 0.0, 0.95, 1.9)):
+        yaw = math.radians(14 if i % 2 else -14)
+        for sy in (-1, 1):
+            phi = math.radians(-40 if sy == 1 else 40)
+            rot = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(phi, 3, "X")
+            B.box("wood", (x, sy * 0.19, zc - sag(x) + 0.17), (0.05, 0.5, 0.05), rotm=rot, orient="long")
 
 
 def chimney(B):
@@ -560,6 +619,67 @@ def chimney(B):
     # cap: overhanging slab with a dark flue
     B.box("stone", (cx, 0, z + 0.07), (1.0, 1.2, 0.14), bevel=0.03, edges="all", ref=0.8)
     B.box("sw0", (cx, 0, z + 0.145), (0.52, 0.72, 0.01))
+
+
+# ------------------------------------------------------------------ weathering
+def _sm(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def _h(ix, iy, iz):
+    v = math.sin(ix * 12.9898 + iy * 78.233 + iz * 37.719) * 43758.5453
+    return v - math.floor(v)
+
+
+def vnoise3(p, size):
+    x, y, z = p.x / size, p.y / size, p.z / size
+    ix, iy, iz = math.floor(x), math.floor(y), math.floor(z)
+    fx, fy, fz = x - ix, y - iy, z - iz
+    fx, fy, fz = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy), fz * fz * (3 - 2 * fz)
+    out = 0.0
+    for dz in (0, 1):
+        for dy in (0, 1):
+            for dx in (0, 1):
+                w = (fx if dx else 1 - fx) * (fy if dy else 1 - fy) * (fz if dz else 1 - fz)
+                out += w * _h(ix + dx, iy + dy, iz + dz)
+    return out
+
+
+def weather(B):
+    """Subtle vertex-colour grime. glTF multiplies it into the atlas, so it only darkens
+    and tints: ground contact, damp and moss at the base, soot on the chimney, silvered
+    timber ends, a touch of shade under the eaves."""
+    for f in B.bm.faces:
+        f.normal_update()
+        kd, nz = f[B.kind], f.normal.z
+        for l in f.loops:
+            p = l.vert.co
+            r = g = b = 1.0
+            if f[B.ends]:
+                r, g, b = 0.84, 0.80, 0.74
+            if p.z < 0.25:                                   # where it meets the ground
+                ao = 0.70 + 0.30 * _sm(0.0, 0.25, p.z)
+                r, g, b = r * ao, g * ao, b * ao
+            if kd == 2:                                      # plaster: rising damp, shade under the eaves
+                wd = (1 - _sm(0.3, 1.1, p.z)) * (0.35 + 0.65 * vnoise3(p, 0.5))
+                r, g, b = r * (1 - 0.26 * wd), g * (1 - 0.15 * wd), b * (1 - 0.40 * wd)
+                sh = 1 - 0.12 * _sm(2.0, 2.45, p.z)
+                r, g, b = r * sh, g * sh, b * sh
+            if kd in (4, 5):                                 # stone: moss low down, soot on the chimney
+                chim = p.x > HW + 0.1 and p.z > 0.4
+                if not chim or p.z < 1.0:
+                    m = max(0.0, vnoise3(p, 0.3) * 1.4 - 0.35) * (0.45 + 0.55 * _sm(0.05, 0.3, p.z))
+                    if chim:
+                        m *= 1 - _sm(0.4, 1.0, p.z)
+                    r, g, b = r * (1 - 0.40 * m), g * (1 - 0.12 * m), b * (1 - 0.52 * m)
+                if chim:
+                    so = _sm(3.2, 5.6, p.z) * (0.75 + 0.25 * vnoise3(p, 0.4))
+                    k_ = 1 - 0.72 * so
+                    r, g, b = r * k_, g * k_, b * k_
+            if kd == 3 and nz < -0.2:                        # underside of the thatch
+                r, g, b = r * 0.6, g * 0.6, b * 0.6
+            l[B.col] = (r, g, b, 1.0)
 
 
 def build():
@@ -589,6 +709,7 @@ def main():
         img.save()
 
     B = build()
+    weather(B)
     bmesh.ops.triangulate(B.bm, faces=B.bm.faces[:])
     tris = len(B.bm.faces)
     mesh = bpy.data.meshes.new("house")
@@ -616,6 +737,7 @@ def main():
         export_yup=True,
         export_apply=True,
         export_texcoords=True,
+        export_vertex_color="ACTIVE",
         export_normals=True,
         export_materials="EXPORT",
         export_image_format="JPEG",

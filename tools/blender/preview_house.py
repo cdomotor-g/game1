@@ -75,6 +75,7 @@ sc.camera = cam
 SHOTS = [
     ("front-corner", (8.2, -9.2, 4.3), (0.4, 0.0, 2.3), 38),
     ("back-corner", (-8.4, 8.6, 4.6), (0.3, 0.0, 2.2), 38),
+    ("thatch-edge", (-3.6, -5.6, 2.9), (-2.3, -2.5, 1.9), 42),
     ("close-up", (-0.2, -5.0, 1.75), (0.0, -2.0, 1.35), 40),
 ]
 for name, loc, target, lens in SHOTS:
