@@ -619,6 +619,7 @@ def chimney(B):
     # cap: overhanging slab with a dark flue
     B.box("stone", (cx, 0, z + 0.07), (1.0, 1.2, 0.14), bevel=0.03, edges="all", ref=0.8)
     B.box("sw0", (cx, 0, z + 0.145), (0.52, 0.72, 0.01))
+    return Vector((cx, 0.0, z + 0.16))   # top centre of the flue, where smoke starts
 
 
 # ------------------------------------------------------------------ weathering
@@ -692,7 +693,7 @@ def build():
     window(B, 0.0, 1)
     door(B)
     thatch(B)
-    chimney(B)
+    B.smoke_point = chimney(B)
     return B
 
 
@@ -729,6 +730,13 @@ def main():
     mesh.materials.append(mat)
     obj = bpy.data.objects.new("house", mesh)
     bpy.context.scene.collection.objects.link(obj)
+
+    # invisible marker for the game: where chimney smoke starts (an empty node in the GLB)
+    marker = bpy.data.objects.new("smoke_point", None)
+    marker.empty_display_type = "PLAIN_AXES"
+    marker.empty_display_size = 0.2
+    marker.location = B.smoke_point
+    bpy.context.scene.collection.objects.link(marker)
 
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.export_scene.gltf(

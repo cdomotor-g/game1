@@ -37,6 +37,10 @@ steps, stone chimney with a cap. Weathering (vertex colours, multiplied into the
 atlas): ground contact, rising damp and moss at the base of plaster and stone,
 soot on the chimney top, silvered timber ends.
 
+**Marker for the game:** an empty node named `smoke_point` sits at the top centre
+of the chimney flue (glTF Y-up, model space: about 2.92, 5.33, 0). The game
+starts chimney smoke there; no smoke is baked into the model.
+
 ## How a model is made
 
 - Metres, standing on Z=0 (Blender), centred on its footprint. The door faces
