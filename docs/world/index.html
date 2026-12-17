@@ -24,11 +24,10 @@
 <div class="toast" id="toast" role="status"></div>
 <div class="away" id="awaybar">You are away: your next move brings you back.</div>
 <div class="hud-visit" id="visit" style="display:none"></div>
-<div class="pad" id="pad" aria-label="Walk" data-tip="pad">
+<!-- the walking ring, bottom centre in every look (docs/js/worldlooks.js stick): press in the middle, drag up to walk, further for faster, sideways to turn. Use stands just above it. -->
+<div class="pad" id="pad" aria-label="Walk: drag up to walk, sideways to turn" data-tip="pad">
   <i class="knob" aria-hidden="true"></i>
-  <span></span><button data-m="fwd" title="Walk forward">▲</button><span></span>
-  <button data-m="left" title="Step left">◀</button><button class="use" id="use" title="Use what is in front of you" data-tip="use">Use</button><button data-m="right" title="Step right">▶</button>
-  <span></span><button data-m="back" title="Walk back">▼</button><span></span>
+  <button class="use" id="use" title="Use what is in front of you" data-tip="use">Use</button>
 </div>
 <div class="menu" id="menu" role="dialog" aria-label="Settings"></div>
 <div class="night" id="night"><div class="sheet" id="nightsheet"></div></div>
@@ -692,9 +691,6 @@
     m.innerHTML = `<h3>Settings</h3>` +
       `<label>How the screen looks <select id="b-look">${Looks.options()}</select></label>` +
       `<label><input type="checkbox" id="b-sound" ${Looks.soundOn() ? 'checked' : ''}> Sounds when you press things</label>` +
-      /* one-handed walking: the pad as a steering stick, and the corner it stands in (docs/js/worldlooks.js) */
-      `<label>Walking <select id="b-steer" title="Steer: drag on the pad with one thumb, up to walk and sideways to turn. Arrows: the arrows step, and you turn by dragging on the picture"><option value="steer" ${Looks.steering() ? 'selected' : ''}>Steer with one thumb</option><option value="step" ${Looks.steering() ? '' : 'selected'}>Arrows, turn by dragging</option></select></label>` +
-      `<label>Pad on the <select id="b-side" title="Which bottom corner the walking pad stands in"><option value="right" ${Looks.side() === 'left' ? '' : 'selected'}>right</option><option value="left" ${Looks.side() === 'left' ? 'selected' : ''}>left</option></select></label>` +
       (view && view.weather ? `<label>Weather <select id="b-weather" data-tip="weather" title="The sky: auto follows the climate of the place you are looking round - clouds, showers, mist, snow in the cold, dust in the dry - or hold it as you like. An event card's weather shows by itself on the day it is drawn; pick one here to see it now">${view.weather().modes.map((v) => `<option value="${v}" ${v === view.weather().pick ? 'selected' : ''}>${v === 'auto' ? `auto (${view.weather().climate})` : v}</option>`).join('')}<optgroup label="See a card's weather">${view.weather().cards.map((c) => `<option value="card:${c.scene}" ${`card:${c.scene}` === view.weather().pick ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup></select></label>` +
         `<label><input type="checkbox" id="b-wsound" ${view.weather().sound ? 'checked' : ''}> Weather sounds: rain, wind, thunder</label>` : '') +
       /* the mixer: one slider a channel (data/sound.json channels, docs/js/soundkit.js), kept in this browser */
@@ -712,8 +708,6 @@
     m.style.display = 'block';
     $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
     $('b-sound').onchange = () => Looks.setSound($('b-sound').checked);
-    $('b-steer').onchange = () => { Looks.setSteer($('b-steer').value); hud(); };
-    $('b-side').onchange = () => { Looks.setSide($('b-side').value); hud(); };
     if ($('b-weather')) $('b-weather').onchange = () => { view.setWeather($('b-weather').value); };
     if ($('b-wsound')) $('b-wsound').onchange = () => { view.setWeatherSound($('b-wsound').checked); };
     m.querySelectorAll('[data-mix]').forEach((r) => { r.oninput = () => { SoundKit.start(); SoundKit.volume(r.dataset.mix, r.value / 100); }; });
@@ -1337,11 +1331,6 @@
     view.you.keys.add(k);
   });
   addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); });
-  document.querySelectorAll('#pad [data-m]').forEach((b) => {
-    /* steering, the whole pad is one thumb's stick (Looks.stick), so an arrow pressed is a push that way, not a step */
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (Looks.steering()) return; view && view.you.pad.add(b.dataset.m); });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (!Looks.steering() && view) view.you.pad.delete(b.dataset.m); });
-  });
   $('use').onclick = use;
   /* the stockpile folds to its first lines (its fold button, or a press on it); the HUD folds it for you when there is no room */
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };

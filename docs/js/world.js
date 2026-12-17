@@ -1721,6 +1721,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (handle && handle.onRide) handle.onRide(ride.on);
       return ride.on;
     }
+    /** How fast the walking ring asks you to go, 0 to 1: the further up the thumb, the faster (Looks.steerFrom).
+        A key held, or no push on the ring, is full speed, so the keyboard walks as it always has. */
+    function padPush() {
+      const k = you.keys;
+      if (!you.pad.has('fwd') || k.has('w') || k.has('arrowup')) return 1;
+      return Math.max(0.05, Math.min(1, you.padFwd || 1));
+    }
     /** One frame in the saddle: the gait you ask for, the speed it reaches, the turn, the ground covered. */
     function rideStep(dt) {
       const r = RD(), k = you.keys, p = you.pad;
@@ -1731,7 +1738,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ride.held = fwd > 0 ? ride.held + dt : 0;
       const g = (id) => r.gaits.find((x) => x.id === id);
       const want = fwd > 0 ? (k.has('shift') ? g('walk') : ride.held > r.canterAfterS ? g('canter') : g('trot')) : null;
-      const target = fwd > 0 ? want.speed * w.walkSpeed : fwd < 0 ? -r.backSpeed * w.walkSpeed : 0;
+      const target = fwd > 0 ? want.speed * w.walkSpeed * padPush() : fwd < 0 ? -r.backSpeed * w.walkSpeed : 0;
       ride.speed += (target - ride.speed) * Math.min(1, (dt * 3) / r.rampS);
       if (Math.abs(ride.speed) < 0.05 && !fwd) ride.speed = 0;
       /* the gait you are in is the one whose pace is nearest what the horse is doing */
@@ -1781,12 +1788,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const k = you.keys, p = you.pad;
       const fwd = (k.has('w') || k.has('arrowup') || p.has('fwd') ? 1 : 0) - (k.has('s') || k.has('arrowdown') || p.has('back') ? 1 : 0);
       const side = (k.has('d') || p.has('right') ? 1 : 0) - (k.has('a') || p.has('left') ? 1 : 0);
-      /* the arrow keys turn, and so does the pad when it is a steering stick (turnL, turnR, as hard as you.padTurn) */
+      /* the arrow keys turn, and so does the walking ring (turnL, turnR, as hard as you.padTurn) */
       const turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0) + ((p.has('turnR') ? 1 : 0) - (p.has('turnL') ? 1 : 0)) * (you.padTurn || 1);
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * creep * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
@@ -1863,7 +1870,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const riding = ride.on && !inside;
       return {
         you: { x: you.x, z: you.z, yaw: you.yaw }, moving: riding ? Math.abs(ride.speed) > 0.3 : moving, creeping: creep && !riding,
-        speed: riding ? Math.abs(ride.speed) : w.walkSpeed * (inside ? 0.5 : 1) * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
+        speed: riding ? Math.abs(ride.speed) : w.walkSpeed * (inside ? 0.5 : 1) * padPush() * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
         riding: riding && ride.gait ? { gait: ride.gait.id, beats: ride.gait.beats } : null,
         vehicles: inside ? [] : [...traders.values()].filter((f) => f.look).map((f, n) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!(f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
         underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),

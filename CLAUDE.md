@@ -969,12 +969,14 @@ changed, because moving a node starts its animations again - that was the
 top-right corner flickering on an iPhone. A card that should start folded on a
 small screen says `startFolded` (the stockpile does on a phone); folded, the
 stockpile is a tab with its name and nothing else.
-The walking pad is **one thumb's steering stick** on a touch screen (in every
-look; drag up to walk, sideways to turn, `turnL`/`turnR` in `you.pad` with
-`you.padTurn` for how hard), and the four arrows with sideways steps on a
-desk; Settings changes it and stands the pad in either bottom corner (body
-classes `steer`, `pad-left`, `pad-right`, kept by `docs/js/worldlooks.js`).
-Keep the pad's corners in `looks.css` for every look when you move it.
+The walking pad is **one ring at the bottom centre**, the same in every look
+and on every screen (the designer, Dec 2026: fair to either hand, and the phone
+and the desk match): press in the middle and drag up to walk, faster the
+further up (`you.padFwd`), sideways to turn (`turnL`/`turnR` in `you.pad`,
+`you.padTurn` for how hard); a pull back does nothing, so you turn and run.
+Use is its own round button just above the ring (beside it in the table look
+on a sideways phone, where the tray leaves no room above). There is no corner
+or arrows setting any more. The keys still walk on a desk.
 `node tools/hud-proof.mjs` photographs every look at a desk's, a phone's and a
 sideways phone's size and fails on any card sitting on another or on the
 furniture, on a card taken out and put back with nothing moved, and on a card

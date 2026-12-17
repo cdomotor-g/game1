@@ -85,10 +85,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 60; overflow: auto; }
 .start .sheet { width: min(480px, 92vw); max-height: 96vh; overflow: auto; animation: rise .4s ease-out; }
 .start label { display: block; margin: 8px 0; }
-.pad { position: fixed; display: grid; z-index: 9; touch-action: none; user-select: none; -webkit-user-select: none; }
-.pad button { padding: 0; }
-.pad .use { grid-column: 2; }
-.pad .knob { display: none; position: absolute; pointer-events: none; }
 
 @keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
 @keyframes rise { from { transform: translateY(10px); opacity: 0; } }
@@ -146,13 +142,13 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .look-brass .glass::before, .look-brass .glass::after { content: ""; position: absolute; left: -5px; right: -5px; height: 4px; background: var(--brass); border-radius: 1px; }
 .look-brass .glass::before { top: -5px; } .look-brass .glass::after { bottom: -5px; }
 .look-brass .hud-acts { padding: 8px 12px; gap: 6px; }
-.look-brass .act, .look-brass .pad button, .look-brass .menu button, .look-brass .night button, .look-brass .hud-visit button, .look-brass .start button {
+.look-brass .act, .look-brass .menu button, .look-brass .night button, .look-brass .hud-visit button, .look-brass .start button {
   font: 500 13px/1 'Oswald', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--tallow);
   border: 1px solid var(--brass-dk); background: linear-gradient(color-mix(in srgb, var(--slate) 75%, var(--soot)), var(--navy)); padding: 8px 11px; border-radius: 3px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 2px 0 rgba(0,0,0,.4); transition: transform .08s, border-color .15s;
 }
 .look-brass .act:hover, .look-brass .menu button:hover, .look-brass .night button:hover { border-color: var(--brass); }
-.look-brass .act:active, .look-brass .pad button:active { transform: translateY(1px); box-shadow: none; }
+.look-brass .act:active { transform: translateY(1px); box-shadow: none; }
 .look-brass .act .ic { width: 17px; height: 17px; color: var(--brass); }
 .look-brass .act.small span { display: none; }
 .look-brass .act.small { padding: 7px 8px; }
@@ -204,13 +200,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .look-brass .away { top: 118px; padding: 6px 16px; border-color: var(--lamp); color: #ffd8cc; animation: glow 2s infinite; }
 .look-brass .menu { right: 12px; top: 124px; padding: 16px 18px; }
 .look-brass .menu h3 { font: 500 13px 'Oswald'; letter-spacing: .2em; text-transform: uppercase; color: var(--brass); }
-/* the compass: a brass rose, Use at the hub */
-.look-brass .pad { right: 16px; bottom: 16px; width: 172px; height: 172px; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); border-radius: 50%; padding: 8px;
-  background: radial-gradient(circle, transparent 62%, color-mix(in srgb, var(--brass) 35%, transparent) 63%, transparent 64%), color-mix(in srgb, var(--navy) 90%, transparent);
-  border: 2px solid var(--brass); box-shadow: 0 8px 22px rgba(0,0,0,.4); }
-.look-brass .pad button[data-m] { background: none; border: 0; box-shadow: none; color: var(--brass); font-size: 22px; }
-.look-brass .pad button[data-m]:active { color: #fff; transform: scale(.92); }
-.look-brass .pad .use { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3dca0, var(--brass-dk)); color: var(--navy); border: 1.5px solid #f3dca0; font-weight: 600; }
 /* night: the lamps come up */
 .look-brass[data-sky=night] .hud-stats, .look-brass[data-sky=night] .hud-acts, .look-brass[data-sky=night] .stock { box-shadow: inset 0 0 0 1px var(--brass-dk), inset 0 0 0 4px var(--navy), 0 0 22px color-mix(in srgb, var(--brass) 35%, transparent); }
 .look-brass[data-sky=night] .stat b { text-shadow: 0 0 8px var(--brass); }
@@ -298,10 +287,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .look-table .away { top: 14px; padding: 6px 14px; background: var(--ochre-ink); border: 2px solid var(--soot); border-radius: 6px; font: 500 14px 'Oswald'; }
 .look-table .menu { right: 22px; bottom: 136px; padding: 16px 18px; }
 .look-table .menu h3 { font: 400 24px 'IM Fell English', serif; }
-.look-table .pad { right: 16px; bottom: 116px; grid-template-columns: repeat(3, 44px); gap: 4px; }
-.look-table .pad button { height: 40px; background: #d8b98a; border: 1.5px solid var(--wood-dk); border-radius: 5px; box-shadow: 0 4px 0 var(--wood-dk); font-size: 14px; transition: transform .06s, box-shadow .06s; }
-.look-table .pad button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dk); }
-.look-table .pad .use { background: var(--ochre-ink); font: 600 12px 'Oswald'; }
 .look-table[data-sky=night] .hud-stats { background: color-mix(in srgb, var(--felt) 60%, #0a1420); }
 .look-table[data-sky=night] .bar { filter: brightness(.82); }
 .look-table .night { background: radial-gradient(ellipse at 50% 40%, rgba(255,200,120,.12), rgba(10,8,6,.55)); }
@@ -379,13 +364,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .look-pop .away { top: 104px; background: var(--butter); border-radius: 999px; padding: 8px 18px; box-shadow: 0 5px 0 rgba(45,36,64,.15); }
 .look-pop .menu { right: 112px; top: 16px; padding: 20px 22px; }
 .look-pop .menu h3 { font-size: 24px; }
-/* the thumb-stick, and Use beside it */
-.look-pop .pad { left: 24px; bottom: 24px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,250,240,.55); border: 4px solid rgba(255,255,255,.9); box-shadow: 0 8px 24px rgba(45,36,64,.2); display: block; cursor: grab; }
-.look-pop .pad > span, .look-pop .pad button[data-m] { display: none; }
-.look-pop .pad .knob { display: block; left: 41px; top: 41px; width: 60px; height: 60px; border-radius: 50%; background: var(--cream); box-shadow: 0 6px 0 rgba(45,36,64,.2); transition: transform .15s cubic-bezier(.2,.9,.3,1.6); }
-.look-pop .pad.held .knob { transition: none; background: #fff; }
-.look-pop .pad .use { position: absolute; left: calc(100% + 14px); bottom: 6px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--butter); font: 700 15px 'Alegreya Sans'; box-shadow: 0 5px 0 rgba(45,36,64,.2); }
-.look-pop .pad .use:active { transform: scale(.92); }
 .look-pop .night { background: radial-gradient(ellipse at 50% 40%, rgba(185,163,255,.25), rgba(30,22,60,.6)); }
 .look-pop .night .sheet, .look-pop .start .sheet { padding: 24px 26px; }
 .look-pop .night h2, .look-pop .start h1 { font: 700 30px 'Alegreya Sans' !important; }
@@ -422,8 +400,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-pop .act.small { width: 44px; height: 44px; border-radius: 14px; }
   .look-pop .act.end { width: 84px; height: 84px; border-radius: 28px; font-size: 12px; right: 12px; bottom: 12px; }
   .look-pop .act.end .ic { width: 30px; height: 30px; }
-  .look-pop .pad { left: 16px; bottom: 16px; width: 120px; height: 120px; }
-  .look-pop .pad .knob { left: 26px; top: 26px; }
   /* a sheet takes the screen's whole height, left of the button columns, rather than a strip of it over them */
   .look-pop .panel, .look-pop .menu { top: 8px; bottom: 8px; right: 140px; width: min(440px, calc(100vw - 156px)); }
 }
@@ -452,7 +428,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-brass .panel { background-position: right 54px top 10px, 0 0, 0 0, 0 0; background-size: 58px, 28px 28px, 28px 28px, auto; }
   .look-brass .panel h2 { margin-right: 104px !important; }
   .look-brass .stock { left: 6px; bottom: 196px; width: calc(100vw - 12px); font-size: 12px; padding: 10px 14px; }
-  .look-brass .pad { left: 50%; right: auto; margin-left: -80px; bottom: 10px; width: 160px; height: 160px; }
   .look-brass .toast, .look-brass .away, .look-brass .hud-visit { top: auto; bottom: 182px; }
 
   .look-table .bar { height: auto; padding: 8px 6px 10px; flex-wrap: wrap; gap: 8px; }
@@ -475,8 +450,6 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-table .act.end .ic { width: 22px; height: 22px; }
   .look-table .panel, .look-table .menu { left: 10px; right: 10px; top: auto; bottom: 176px; height: 56vh; width: auto; transform: none; }
   .look-table .stock { left: 8px; bottom: 300px; width: calc(100vw - 16px); font-size: 11px; transform: none; }
-  .look-table .pad { right: 10px; bottom: 176px; grid-template-columns: repeat(3, 40px); }
-  .look-table .pad button { height: 36px; }
   .look-table .stock { bottom: 312px; }
   .look-table .toast { top: auto; bottom: 186px; }
 
@@ -498,26 +471,61 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-pop .act.end .ic { width: 30px; height: 30px; }
   .look-pop .panel, .look-pop .menu { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; height: 64vh; }
   .look-pop .stock { left: 8px; right: 8px; bottom: 214px; width: auto; font-size: 12px; padding: 10px 14px; }
-  .look-pop .pad { left: 16px; bottom: 20px; width: 130px; height: 130px; }
-  .look-pop .pad .knob { left: 33px; top: 33px; }
-  .look-pop .pad .use { left: calc(100% + 10px); }
   .look-pop .toast { top: auto; bottom: 222px; left: 8px; }
 }
 
-/* ---- one-handed walking (Settings: Walking, Pad on the; docs/js/worldlooks.js).
-   .steer: the pad is one thumb's steering stick, in every look; a dot follows the thumb while it is held.
-   .pad-left / .pad-right: the corner the reader chose; with neither, each look keeps its own. */
-.pad-left.look-brass .pad, .pad-left.look-table .pad { left: 16px; right: auto; }
-.pad-right.look-pop .pad { left: auto; right: 24px; }
-.pad-right.look-pop .pad .use { left: auto; right: calc(100% + 14px); }
-.look-brass.steer .pad .knob, .look-table.steer .pad .knob { left: calc(50% - 14px); top: calc(50% - 14px); width: 28px; height: 28px; border-radius: 50%; z-index: 2; }
-.look-brass.steer .pad.held .knob { display: block; background: radial-gradient(circle at 35% 30%, #fff6d8, var(--brass)); opacity: .85; }
-.look-table.steer .pad.held .knob { display: block; background: var(--ochre-ink); border: 2px solid var(--wood-dk); opacity: .9; }
+/* ================================================================== the walking ring (docs/js/worldlooks.js stick)
+   One ring at the bottom centre, in every look and on a phone or a desk, so it is the same for a left or a right
+   thumb: press in the middle and drag up to walk (further is faster), sideways to turn; pulling back does nothing.
+   Use is its own round button just above it. Each look sets --pad (the ring's size), --pad-bottom and --use (the
+   button's size), and dresses the ring, the knob and the button in its own colours. */
+.pad { --pad: 150px; --pad-bottom: 16px; --use: 58px;
+  position: fixed; z-index: 9; left: 50%; bottom: var(--pad-bottom); width: var(--pad); height: var(--pad); margin-left: calc(var(--pad) / -2);
+  border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.pad.held { cursor: grabbing; }
+/* a small mark at the top of the ring: up is the way to push */
+.pad::before { content: ""; position: absolute; left: 50%; top: 7%; margin-left: -7px; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid currentColor; opacity: .55; pointer-events: none; }
+.pad .knob { display: block; position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; border-radius: 50%; pointer-events: none; transition: transform .15s cubic-bezier(.2,.9,.3,1.6); }
+.pad.held .knob { transition: none; }
+.pad .use { position: absolute; left: 50%; bottom: calc(100% + 10px); width: var(--use); height: var(--use); margin-left: calc(var(--use) / -2); padding: 0; border-radius: 50%; cursor: pointer; }
+.pad .use:active { transform: scale(.92); }
+
+/* Harbour Brass: a brass-rimmed dial, a brass boss for a knob, Use a brass button */
+.look-brass .pad { --pad: 160px; --pad-bottom: 18px; color: var(--brass);
+  background: radial-gradient(circle, transparent 60%, color-mix(in srgb, var(--brass) 35%, transparent) 61%, transparent 62%), color-mix(in srgb, var(--navy) 80%, transparent);
+  border: 2px solid var(--brass); box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+.look-brass .pad .knob { background: radial-gradient(circle at 35% 30%, #fff6d8, var(--brass) 55%, var(--brass-dk)); box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+.look-brass .pad .use { background: radial-gradient(circle at 35% 30%, #f3dca0, var(--brass-dk)); color: var(--navy); border: 1.5px solid #f3dca0; font: 600 13px 'Oswald', sans-serif; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+
+/* On the Table: a wooden ring on the felt above the tray (clear of the cards that stand up out of it), a token for a knob, Use an ochre chit */
+.look-table .pad { --pad: 130px; --pad-bottom: 138px; --use: 54px; color: var(--wood-dk);
+  background: radial-gradient(circle, color-mix(in srgb, var(--felt) 85%, transparent) 62%, transparent 63%), #b98d5c;
+  border: 2px solid var(--wood-dk); box-shadow: 0 5px 0 var(--wood-dk), 0 10px 18px rgba(0,0,0,.35); }
+.look-table .pad::before { color: var(--tallow); }
+.look-table .pad .knob { background: #d8b98a; border: 2px solid var(--wood-dk); box-shadow: 0 4px 0 var(--wood-dk); }
+.look-table .pad.held .knob { background: var(--ochre-ink); }
+.look-table .pad .use { background: var(--ochre-ink); color: var(--soot); border: 2px solid var(--wood-dk); box-shadow: 0 4px 0 var(--wood-dk); font: 600 13px 'Oswald', sans-serif; }
+.look-table .pad .use:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dk); }
+
+/* Cosy Pop: a soft cream ring, a cream knob, Use a butter-yellow bubble */
+.look-pop .pad { --pad: 150px; --pad-bottom: 24px; --use: 62px; color: #6a54c9;
+  background: rgba(255,250,240,.55); border: 4px solid rgba(255,255,255,.9); box-shadow: 0 8px 24px rgba(45,36,64,.2); }
+.look-pop .pad .knob { background: var(--cream); box-shadow: 0 6px 0 rgba(45,36,64,.2); }
+.look-pop .pad.held .knob { background: #fff; }
+.look-pop .pad .use { border: 0; background: var(--butter); color: var(--plum); font: 700 15px 'Alegreya Sans'; box-shadow: 0 5px 0 rgba(45,36,64,.2); }
+
+/* phones: a size smaller, still in the middle, clear of the bar */
 @media (max-width: 640px) {
-  /* a steering pad sits under the thumb, in a bottom corner, not in the middle of the screen */
-  .look-brass.steer .pad, .look-brass.pad-right .pad { left: auto; right: 12px; margin-left: 0; bottom: 12px; width: 150px; height: 150px; }
-  .look-brass.pad-left .pad { left: 12px; right: auto; margin-left: 0; bottom: 12px; width: 150px; height: 150px; }
-  .look-table.pad-left .pad { left: 10px; right: auto; }
-  .look-pop.pad-right .pad { left: auto; right: 16px; }
-  .look-pop.pad-right .pad .use { left: auto; right: calc(100% + 10px); }
+  .look-brass .pad { --pad: 140px; --pad-bottom: 14px; --use: 56px; }
+  .look-table .pad { --pad: 112px; --pad-bottom: 174px; --use: 50px; }
+  .look-pop .pad { --pad: 130px; --pad-bottom: 20px; --use: 60px; }
+}
+/* a phone on its side: the screen is short, so the ring is smaller and the "Use: the granary" line under the
+   crosshair moves above it, out of the ring's way */
+@media (max-height: 480px) {
+  .prompt { top: auto; bottom: calc(50% + 24px); }
+  .look-brass .pad, .look-pop .pad { --pad: 110px; --pad-bottom: 10px; --use: 48px; }
+  /* the table's tray takes the bottom 104px, so above it there is no room for Use on top: it sits beside the ring */
+  .look-table .pad { --pad: 84px; --pad-bottom: 108px; --use: 44px; }
+  .look-table .pad .use { left: calc(100% + 10px); bottom: calc(50% - var(--use) / 2); margin-left: 0; }
 }

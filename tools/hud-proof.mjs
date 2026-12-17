@@ -121,12 +121,15 @@ for (const [size, opts] of Object.entries(SIZES)) for (const look of LOOKS) {
   check(`${tag}: the goal is on screen`, await page.evaluate(() => window.Hud.report().some((c) => c.id === 'goal' && c.shown)));
   check(`${tag}: the badge names the hero on its hover text`, /Press for their sheet/.test(badge.title), badge.title);
   if (size === 'phone') check(`${tag}: on a phone the stockpile starts put away to its tab`, await page.evaluate(() => window.Hud.isFolded('stock')));
-  /* one-handed walking: on a touch screen the pad is a steering stick in a bottom corner, under one thumb, and Settings can move it */
-  if (size === 'phone') {
-    const corner = await page.evaluate(() => { const r = document.getElementById('pad').getBoundingClientRect(); return { steer: document.body.classList.contains('steer'), right: innerWidth - r.right, bottom: innerHeight - r.bottom, left: r.left }; });
-    check(`${tag}: on a phone the pad steers with one thumb from the bottom right corner`, corner.steer && corner.right <= 30 && corner.bottom <= 30, JSON.stringify(corner));
-    const moved = await page.evaluate(() => { window.Looks.setSide('left'); const r = document.getElementById('pad').getBoundingClientRect(); const x = r.left; window.Looks.setSide('right'); return x; });
-    check(`${tag}: Settings can stand the pad in the bottom left corner instead`, moved <= 30, `${Math.round(moved)}px from the left`);
+  /* the walking ring stands at the bottom centre in every look and at every size, fair to either hand, with Use just above or beside it, and nothing sits on the crosshair */
+  {
+    const ring = await page.evaluate(() => {
+      const r = document.getElementById('pad').getBoundingClientRect(), u = document.getElementById('use').getBoundingClientRect();
+      const cx = innerWidth / 2, cy = innerHeight / 2;
+      return { off: Math.abs((r.left + r.right) / 2 - cx), bottom: innerHeight - r.bottom, top: r.top, useClear: u.bottom <= r.top + 1 || u.left >= r.right - 1, cross: r.top > cy + 6 && u.top > cy + 6, w: r.width };
+    });
+    check(`${tag}: the walking ring stands at the bottom centre`, ring.off <= 2 && ring.bottom <= 200 && ring.w >= 70, JSON.stringify(ring));
+    check(`${tag}: Use is its own button clear of the ring, and neither covers the crosshair`, ring.useClear && ring.cross, JSON.stringify(ring));
   }
   await unsay(page);
   /* the HUD lays the cards out several times a second; when nothing moved, nothing may be taken out of the page and put back */
