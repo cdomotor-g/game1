@@ -65619,8 +65619,8 @@ window.GAME_DATA = {
       },
       "tile-trading-house": {
         "file": "art/renders/tile-trading-house.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 1248,
+        "height": 832,
         "subject": [
           0.14,
           0.05,
