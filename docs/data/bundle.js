@@ -65259,17 +65259,17 @@ window.GAME_DATA = {
       },
       "tile-granary": {
         "file": "art/renders/tile-granary.png",
-        "width": 1328,
-        "height": 1328,
+        "width": 2048,
+        "height": 2048,
         "subject": [
-          0.215,
-          0.16,
-          0.64,
-          0.46
+          0.28,
+          0.155,
+          0.53,
+          0.445
         ],
         "focal": [
-          0.375,
-          0.46
+          0.42,
+          0.43
         ]
       },
       "tile-harbour": {

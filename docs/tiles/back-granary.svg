@@ -22,7 +22,7 @@
 <g id="wash">
   <rect x="0" y="0" width="299.2" height="301.97" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-granary-back)" filter="url(#colour-drop)">
-    <image href="../art/renders/tile-granary.png" x="-64.53" y="-42.52" width="400.24" height="400.24" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-granary.png" x="-111.98" y="-51.99" width="479.97" height="479.97" preserveAspectRatio="none"/>
   </g>
 </g>
 
