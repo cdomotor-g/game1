@@ -1360,3 +1360,11 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 **In play.** A play-tester said they could not forage for mushrooms and the like and feed them to their people. Forage is a job that needs no tool and no building, and the 3D page has bramble marks to walk up to. But a resident's moves were a short list, and *job* was not on it, so a resident's forage button was refused. The online game also left out the forage table's own modifiers for the ground: a forest or a marsh adds 1, tundra or desert takes 2 off.
 
 **Fix.** P-111: foraging by hand is a move of its own, which a resident may make, and the table's ground modifiers are played. When nobody sets the workers to work and the larder is short, idle hands go foraging, hunting and fishing first (P-112).
+
+### R-190 · The road between two towns can only be watched, never walked
+
+**Severity** unclear · **Where** Law 8.4.1, 8.4.3, *Legs*; Law 4.5.5.1, standing orders; the 3D page · **Status** Proposed · P-113
+
+**In play.** A nine-year-old play-tester walked to the edge of their town and stopped, and could not see how to reach the next one. The edge now says why, the signpost beckons, and a player can ride along with their trader and watch the road go by (Skip spends the same days). But the road itself cannot be walked: the hero the rules move a day leg at a time across the map stands still on the 3D page, and the only way to another town is to send somebody else.
+
+**Fix.** P-113: the squeezed road. Your hero walks a shortened copy of the real road, paying the hexes of it off their own pace as Law 8.4.3 already says, while your town plays its standing orders.

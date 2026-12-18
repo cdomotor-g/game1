@@ -1153,3 +1153,56 @@ Three ways to go on, for the designer to choose:
 **Open question.** Whether the board game wants idle hands at all, or only the online game. At the table it is one more sum at nightfall; online it costs nothing.
 
 **The data.** `clock.json assembly`: the unrest bands and their shares, and the food and chore lists in the order they are tried. Played by `docs/js/clock.js` (`assemble`, `idleHands`) on tables set with the household rules; checked by `tools/check-household.mjs`; on the 3D page as the *Assembly* button, which opens by itself each morning.
+
+### P-113 · The squeezed road (R-190) — amends Law 8.4, *Legs*, and Law 4.5.5.1, standing orders · open
+
+**The rule, as recommended.** On the 3D page your hero may set out on foot down any road from the town they stand in. The road is the real road between the two places, shortened so that each hex of it is one hex of the 3D world, {{components.world.hexRadius}} m from its middle to a corner: a road of six hexes is a walk of a few minutes. Walking it is your hero's day leg (Law 8.4.1). Each hex you walk into takes its cost off the P track, the cost for your way of travelling on that hex's ground (Law 8.4.3), so a hero on foot with no card walks {{travel.modes.list[id=on-foot].pace}} hexes of meadow or road in a day and fewer in a wood or over a rise. When the track reaches 0, or the sand runs out, or you choose to stop, the leg is over: you roll for discovery where you stand (Law 11.1.1), the night falls, and you camp there (Law 8.6). Next morning you walk on from where you camped. While you are on the road your town plays its standing orders (Law 4.5.5.1), as it does when you ride along with your trader. Reaching the far town ends the journey there, and you may look round, trade at its market and walk home the same way.
+
+Nothing in that is a new cost. A leg, its pace, its hexes and its night are the rules the board already plays; the page only lets you walk them yourself instead of moving a figure. The choices below are where it could go another way, with the one recommended first.
+
+**1. How short the road gets.**
+
+- **P-113.1a (recommended)** One map hex is one 3D hex, whatever the map's own scale. It is the size the ride-along already draws, so the two are one road seen two ways, and every road is as many hexes long as the Law counts. A long road is a long walk, but never longer than its days.
+- **P-113.1b** Every road the same length on screen, say a few minutes, whatever it counts on the map. Quick, but the walk stops telling you how far the place is.
+- **P-113.1c** Real distance. A day's walk of real kilometres, which nobody would sit through on a phone.
+
+**2. What the clock does while you walk.**
+
+- **P-113.2a (recommended)** The pace is the clock. Each hex costs pace as Law 8.4.3 says, and the day ends when the pace is spent or the sand runs out, whichever comes first. Your town's hours are not touched: the town plays its standing orders, so walking is a kind of going away.
+- **P-113.2b** Each hex walked costs some of the town's hours too. It makes the walk dearer than sending a trader, and it is a new cost the board game would have to print.
+- **P-113.2c** The hourglass alone: walk as far as you like until the sand runs out. Simple, but a fast thumb would beat a slow one, and the board game could not play it.
+
+**3. Who walks.**
+
+- **P-113.3a (recommended)** Your hero, alone or beside your trader's cart. Beside the cart you are one party and move on its slower pace (Law 8.4.2), so the cart and you arrive together; alone you go at your own.
+- **P-113.3b** Your hero alone. The trader keeps its own road, and the ride-along stays the way to go with it.
+
+**4. What is on the road.**
+
+- **P-113.4a (recommended)** The discovery roll where each leg ends (Law 11.1.1), shown as what it finds standing on the road ahead: a traveller, a wolf, a trace. The country either side is the region map's ground, dressed as the ride-along dresses it, and nothing else is new.
+- **P-113.4b** Things to find on every hex as you walk, beyond the discovery roll. More to do on the road, but every one of them is a new rule.
+
+**5. Loading it on a phone.**
+
+- **P-113.5a (recommended)** The road is loaded in pieces round you, a few hexes behind and a few ahead, the pieces the ride-along already draws. Where the real ground along a road has been sampled, its piece takes the place of the drawn sheet.
+- **P-113.5b** The whole road loaded at once when you set out. Easier, but a long road would not fit in a phone's memory.
+
+**6. Shared games.**
+
+- **P-113.6a (recommended)** Allowed. A day's walk is that day's leg in the Actions phase, which every player plays at once. When you have camped you have passed, and the night turns when everybody has. The ride-along waits for the same thing and could come with it.
+- **P-113.6b** Played alone only, like the ride-along today.
+
+**7. Growing towards open land.**
+
+- **P-113.7a (recommended)** Build the walk round the hex, not the road. A hex on the road costs the road's cost; a hex off it costs its ground's cost, exactly as Law 8.4.3 prices it. So stepping off the road later needs no new rule of cost, only the land either side loaded in pieces and a rule for where a hero who has left the road may camp.
+- **P-113.7b** Build the road on its own, and work out open land when it comes.
+
+**Why.** The designer, after the ride-along: *I definitely want to move on to the squeezed road as the next step. And I'm not ruling out going to full open world* (18 Dec 2026). A young tester wanted to walk to the next town and could not; the ride-along lets them watch the road, and this lets them walk it.
+
+**Open questions.**
+
+- Whether a hero on the road may still give the town orders for the day, or only the standing orders left before setting out.
+- Whether a hero with no character card walks at all, or whether a game played without heroes keeps the ride-along only.
+- Whether walking the road home, after arriving, takes the same days back, or whether a hero may ride home with their own trader instead.
+
+**The data.** Nothing new for the rule itself: the paces and hex costs are `travel.json`, the road's hexes `places.json routes[].ground`, the discovery tables as now. The page would need a walk setting beside `world.rideAlong` in `components.json` (how many hexes to keep loaded either side) and would reuse `docs/js/journey.js`, which already knows a road's hexes in order and where on it anybody is.
