@@ -1053,7 +1053,7 @@ its README saying where it came from) is painted with the game's own surfaces an
 the pack's texture files are dropped, never shipped; the page does not do that
 repaint yet, so such a model waits built. **Every building, drawn, modelled or
 prompted, follows `docs/art/LOOK.md`** (door centred on a gable end, never under a low
-eave; chimney on the far gable; windows by size). **A building is drawn before it is modelled**: a look sheet of its front, side and back with a spec beside it, in `docs/art/sheets/`, approved by the designer, and the Blender model matches every side of it (`docs/art/LOOK.md`, *Picture first*). Before making a Blender building, read
+eave; chimney on the far gable; windows by size). **The look sheet is the master**: anything new (a building or any other element) starts as a short spec, then one turnaround picture of its front, side and back drawn from it in the card style (an approved card as the style reference), in `docs/art/sheets/`; once the designer approves it, the card picture is drawn with the sheet as its reference and the Blender model matches every side of it (`docs/art/LOOK.md`, *The look sheet is the master*). A thing that already has an approved card uses its card as the sheet's reference. Before making a Blender building, read
 `tools/blender/GUIDE.md`: one building at a time, built to the built model's size
 and door, and the lessons the first one cost. `node tools/sculpt-proof.mjs`
 photographs every sculpted building in the world - look at it before shipping.

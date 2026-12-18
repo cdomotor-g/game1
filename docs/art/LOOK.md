@@ -116,19 +116,26 @@ The same rules hold for a model made in Blender: door on a gable end (the gable 
 model's front, `-Y`), chimney on the far gable, windows by the table above, roof pitch by
 the table above. How to build and export one is [`tools/blender/GUIDE.md`](../../tools/blender/GUIDE.md).
 
-### Picture first, then the model
+### The look sheet is the master
 
-A card shows one side of a building, so a model built from the card alone has to guess
-the back and the ends. So every building goes in this order:
+A card shows one side of a thing, so a model or a second picture drawn from the card alone
+has to guess the back and the ends. So for anything **new** (a building, a vehicle, a
+piece, any other element) the look sheet comes first and everything else is drawn from it:
 
-1. **Look sheet.** Draw the front, side and back in one picture (a turnaround sheet), in
-   the card style, with the building's chosen card plate as the reference image. One
-   picture keeps the views in step with each other.
-2. **Spec.** Beside the sheet, write the building's spec: the door, the windows on each
-   wall, the chimney or smoke hole and which side it is on, the roof and the materials.
-   Check every view against it and redraw only a view that breaks it. A small slip that
-   is left is noted, and **the spec wins**.
+1. **Spec.** Write a short spec: the door, the windows on each wall, the chimney or smoke
+   hole and which side it is on, the roof and the materials (for something that is not a
+   building, its own equivalents: shape, parts, colours, materials).
+2. **Look sheet.** From the spec, draw the front, side and back in one picture (a
+   turnaround sheet), in the card style, with an approved card plate (such as the timber
+   house) as the style reference. One picture keeps the views in step with each other.
+   Check every view against the spec and redraw only a view that breaks it. A small slip
+   that is left is noted, and **the spec wins**.
 3. **Approval.** The designer approves the sheet and the spec.
-4. **Model.** The Blender model matches every side of the approved sheet and spec.
+4. **Card.** The card picture is drawn with the approved sheet as its reference.
+5. **Model.** The Blender model matches every side of the approved sheet and spec.
+
+A thing that already has an approved card (the timber house and the hut, 18 Dec 2026)
+goes the other way for its sheet: its own card plate is the reference for the sheet, then
+steps 3 and 5 follow as above.
 
 Sheets and specs live in [`sheets/`](sheets/), one `<building>.png` and `<building>.md` each.
