@@ -1,0 +1,73 @@
+"""One contact sheet per building: every preview of a model in one labelled PNG, under 1.5 MB.
+
+    python tools/blender/contact_sheet.py [prefix ...]      (default: every model that has previews)
+
+Reads docs/world/models/buildings/previews/<prefix>-<view>.png and writes <prefix>-contact-sheet.png beside them.
+Needs Pillow (pip install pillow). The sheet is two views across, each labelled with its name, quantised to 256
+colours and made smaller until the file is under the limit.
+"""
+import glob
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+PREV = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "world", "models", "buildings", "previews"))
+LIMIT = 1_500_000
+ORDER = ["front-corner", "back-corner", "front", "right-side", "long-side", "left-side", "gable", "back"]
+MODELS = ["hut", "house", "well", "market", "farm", "town-hall", "bakery", "granary", "inn", "smithy", "trading-house",
+          "brick-house", "warehouse", "guildhall"]
+
+
+def views(prefix):
+    out = []
+    for f in sorted(glob.glob(os.path.join(PREV, prefix + "-*.png"))):
+        name = os.path.basename(f)[len(prefix) + 1:-4]
+        if name != "contact-sheet" and "-" not in name or name.replace("-", "") .isalpha():
+            if name != "contact-sheet":
+                out.append((name, f))
+    # models whose name starts with another's (house / house-...) are told apart by the exact prefix
+    return [(n, f) for n, f in out if not any(n.startswith(m + "-") for m in MODELS if m != prefix and m.startswith(prefix + "-"))]
+
+
+def sheet(prefix, width):
+    vs = views(prefix)
+    vs.sort(key=lambda v: (ORDER.index(v[0]) if v[0] in ORDER else 99, v[0]))
+    if not vs:
+        return None
+    cols = 2
+    tw = width
+    th = tw * 2 // 3
+    lab = 26
+    rows = (len(vs) + cols - 1) // cols
+    img = Image.new("RGB", (cols * tw, rows * (th + lab)), (24, 24, 24))
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("arial.ttf", 16)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (name, f) in enumerate(vs):
+        im = Image.open(f).convert("RGB").resize((tw, th), Image.LANCZOS)
+        x, y = (i % cols) * tw, (i // cols) * (th + lab)
+        img.paste(im, (x, y + lab))
+        d.text((x + 8, y + 4), prefix + " - " + name.replace("-", " "), fill=(235, 235, 235), font=font)
+    return img
+
+
+def main():
+    prefixes = sys.argv[1:] or MODELS
+    for p in prefixes:
+        out = os.path.join(PREV, p + "-contact-sheet.png")
+        for width in (640, 560, 480, 420, 360):
+            img = sheet(p, width)
+            if img is None:
+                break
+            img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)
+            if os.path.getsize(out) < LIMIT:
+                break
+        if img is not None:
+            print(p, os.path.getsize(out), "bytes", width, "px a view")
+
+
+if __name__ == "__main__":
+    main()
