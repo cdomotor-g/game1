@@ -1538,17 +1538,9 @@
       "note": "The hall on its open arcade, the outside stair and its hooded doorway, and the paved floor with daylight running all the way under it. A pair window is 1.73 against a 3:2 page, so the full width is kept and 13.4% of the height goes; it is spent off the BOTTOM, pinning the crop to the top edge of the plate, and only 1.4% of the ink goes with it - foreground cobble.\n\nWhat the DIE takes is the BELL COTE, and no aim reaches it. The cote is drawn at 53%-65% across with its roof 2% down the page. A pair is two pointy-top hexes side by side, so the notch where they meet descends from the top edge to a quarter of the tile's height at exactly half-width, and at 60% across the tile does not begin until 15% down. The cote spans 2%-24% of the tile's height, so its base and the lower half of the bell survive and its own little roof goes. The crop is ALREADY hard against the top of the plate and a pair has no horizontal freedom whatever - the full width is kept, so there is nothing to slide - which is to say this was decided when the plate was drawn and not here. The brick house's chimney, exactly, and the same lesson: on a pair the tallest thing belongs over a hex peak, a quarter or three quarters across, never over the middle. Here it is at 60%.\n\nWhole and inside the cut: the first-floor hall with its four tall mullioned windows, all six columns of the arcade with paper showing between them, the outside stair and the hood over its door, and the benches under the arcade. The arcade is the silhouette and it is untouched, which is why the loss above is worth accepting rather than redrawing.\n\nThe focal is the arcade rather than the doorway. There is no working end on a moot hall; what tells it from a house at 37 mm is that the building is standing in the air on legs, and that is a gap rather than a thing. The band falls on the paving and the foot of the stair, which the brief set aside for it."
     },
     "tile-trading-house": {
-      "subject": [
-        0.13,
-        0.0785,
-        0.84,
-        0.8915
-      ],
-      "focal": [
-        0.42,
-        0.55
-      ],
-      "note": "The counting house with the arched carriage entry through it, the beam scale on its stand, and the cart in the passage mouth. A pair window is 1.73 against a 3:2 page: full width, 13.4% of the height spent, and here EVENLY - 5.2% off each end - which is a decision rather than the default.\n\nIt was pinned to the top first, the way the town hall is, and that put both the bound chest and most of the hand cart outside the cut. The even spend buys them back. What it costs is a CHIMNEY, and the chimney is the cheapest thing on this plate: it is not in the brief at all - the subject paragraph names the arch, the door, the shuttered bay, the cart, the scale, the bales and the chest, and the roof only in the wash line - and it is drawn at 53%-57% across, dead in the notch, so it was never going to survive whichever way the height was spent. An unbriefed thing already lost, traded for a briefed thing that was recoverable.\n\nWhat the DIE still takes is the three corded bales and the scale's graded weights, drawn at 51%-62% across and below 76% down the page. The bottom notch rises from the bottom edge to three quarters of the height at half-width, which is precisely where they sit - the same corner the granary's scoop went into, and no aim reaches it either. Accepted rather than redrawn: the beam scale, its stand and its hanging pan are whole and inside the cut, and the bales were supporting that cue rather than carrying one of their own.\n\nWhole and inside the cut: the two storeys and all six windows, the panelled door with its steps and iron handrail, the shuttered bay, the arch with its shadowed passage and the fence at the far end of it, the part-loaded hand cart, the beam scale and the bound chest.\n\nThe focal is the carriage arch - dark, dead centre, and the brief's own test of a trading house against a warehouse. The band falls on swept paving and the foot of the door steps, and covers neither the arch nor the scale."
+      "subject": [0.14, 0.05, 0.71, 0.84],
+      "focal": [0.53, 0.66],
+      "note": "The brick merchant's house under grey slate, seen from the front-left: the carriage arch dark and dead centre with its cobbled passage, the blue-grey door up three steps in its stone surround at the left, the shuttered bay at the right, three sash windows above, quoins and string course, a two-pot chimney on each gable peak (about a quarter and three quarters across, clear of the pair's middle notch), and the bales, chest and beam scale by the bay. Focal on the arch. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/trading-house.md, replacing the older landscape plate with the cart in the passage."
     },
     "tile-vineyard": {
       "subject": [
@@ -1606,6 +1598,16 @@
       "subject": [0.15, 0.21, 0.7, 0.5],
       "focal": [0.5, 0.45],
       "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to under the eave at the back, the low domed bread oven on the ground against the back gable with its arched mouth and stone sill, and the slate-capped chimney on the back gable peak. Focal on the middle of the building, the window and the corner of the lean-to. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/bakery.md, after the designer saw the first card put the oven mouth above the roofline."
+    },
+    "tile-inn": {
+      "subject": [0.2, 0.03, 0.64, 0.83],
+      "focal": [0.33, 0.62],
+      "note": "The timber-framed inn under its golden thatch, seen from the front-left: the oak door centred on the front gable with its blank sign on an iron bracket, the stone step and the bench, three leaded windows up and three down along the long side, the stable lean-to with its own thatch and the plank trough at the back end. Focal on the door and the sign, the working end. Slip: the stone chimney rises out of the back of the roof slope, with a small window at its foot, rather than standing against the back gable as the spec has it; the Blender model follows the spec. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/inn.md."
+    },
+    "tile-blacksmith": {
+      "subject": [0.15, 0.05, 0.71, 0.81],
+      "focal": [0.3, 0.58],
+      "note": "The stone smithy under grey slate, seen from the front-left: the double plank doors open on the forge glowing inside, horseshoes on the door, the anvil on its block outside, two shuttered windows along the long side, the broad sooted chimney breast on the back gable, and the paling fence, scrap heap and quenching trough of the yard. Focal between the open doors and the anvil. The anvil stands low at the left and is the thing to watch against the name band. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/blacksmith.md."
     },
     "tile-barracks": {
       "subject": [

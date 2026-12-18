@@ -1382,22 +1382,27 @@ them there.
 ```text
 [PREAMBLE]
 
-An open-fronted forge: a low building of stone to waist height and boards
-above, its whole front side open to the yard under the roof overhang, with a
-brick hearth and a great tapering hood inside it going up into a stone
-chimney at the gable. An anvil on an elm block standing out in the yard
-clear of the building, a slack tub of water beside it, and a rack of made
-iron - bar stock, hoops, a plough share, three horseshoes - hung and leaned
-along the open front. A coal heap and a heap of clinker at the gable end.
-Wash: cold slate blue on the anvil, the ironwork and the stone, ochre on the
-boards and the elm block, rust red on the brick hearth, flat.
+Drawn to the approved look sheet (docs/art/sheets/blacksmith.png). A
+one-storey smithy of rubble stone with dressed corner stones, under a grey
+slate roof. Wide double plank doors centred in the front gable stand open on
+the forge glowing in the dark inside, with horseshoes hung on the wall by
+them. A heavy iron anvil on a wooden block stands on the ground just outside
+the doors. Two small shuttered windows along the long side. A broad stone
+chimney breast against the middle of the back gable narrows to a capped
+stack above the ridge, sooted round its top. Along the far long side, a
+small yard behind a low paling fence holds a heap of iron scrap and a plank
+quenching trough. Trodden earth and tufts of grass. Wash: cold slate blue on
+the slate, the anvil and the ironwork, warm grey-ochre on the stone, ochre on
+the doors, shutters and fence, a small warm orange glow of fire inside the
+doors, flat.
 
-FRAMING. Landscape 3:2, ground to all four edges. Building right of centre
-with the open front turned toward the viewer so the hood and hearth are
-visible inside it; anvil and slack tub out in the yard to the left, which is
-the reading of the tile - the anvil outdoors and alone is what says smith at
-seventeen millimetres. Coal and clinker at the lower left, which is ground
-the band may cover.
+FRAMING. Landscape 3:2, ground to all four edges. Seen from the front-left:
+the front gable with its open doors and the anvil faces the viewer at the
+left-hand end, the long side runs back to the right, and the chimney rises
+from the back gable at the right-hand end, about three quarters across the
+page - never over the middle. The fence and scrap heap of the side yard show
+beyond the far corner. Trodden earth at the lower left, which is ground the
+band may cover; the anvil stands clear of that corner.
 
 WINDOW. This plate is cut down to a tile, and the tile keeps the full width
 of the page but only the middle 87% of its height - everything that matters
@@ -1991,22 +1996,27 @@ them there.
 ```text
 [PREAMBLE]
 
-A brick counting house of two storeys and good windows, pierced through the
-middle of its front by a wide arched carriage entry with a shadowed passage
-running through to a rear yard - the arch through the building is what says
-trading house rather than warehouse. A panelled door with three stone steps
-and an iron handrail to one side of the arch, a bay of shuttered windows to
-the other. In the passage mouth a two-wheeled hand cart part loaded; on the
-ground beside the door a great beam scale on a stand with a set of graded
-weights, and three corded bales and a bound chest waiting to be weighed.
-Wash: rust red on the brick, cold slate blue on the roof slate, the scale
-and the ironwork, ochre on the bales, the chest and the cart, flat.
+Drawn to the approved look sheet (docs/art/sheets/trading-house.png). A long
+two-storey merchant's house of red brick with dressed stone quoins at the
+corners and a stone string course between the floors, under a grey slate
+gable roof with a brick chimney of two pots at the peak of each end gable.
+Through the middle of the ground floor, a wide round brick carriage arch
+with a dark cobbled passage running through to a yard behind - the arch
+through the building is what says trading house rather than warehouse. At
+the left end of the front, a blue-grey panelled door in a stone surround up
+three stone steps; right of the arch, a shallow shuttered bay window. Three
+sash windows along the upper floor. By the bay, wool bales, a wooden chest
+and an iron beam scale on a post. Cobbles fading to earth. Wash: rust red on
+the brick, cold slate blue on the slate, the door and the scale, ochre on the
+bales and the chest, flat.
 
-FRAMING. Landscape 3:2, ground to all four edges. The building fills the
-upper two thirds with the carriage arch dead centre and dark; scale, bales
-and cart across the lower half; swept paving at the lower left, which is
-ground the band may cover. No hoist beam and no staddle stones - those are
-the warehouse's and this must not borrow them.
+FRAMING. Landscape 3:2, ground to all four edges. Seen from the front-left:
+the long street front faces the viewer with the carriage arch dark and dead
+centre, the left gable end turned a little toward the viewer. The two
+chimneys stand over the two gable ends, about a quarter and three quarters
+across the page - never over the middle. Plain cobbles at the lower left,
+which is ground the band may cover. No hoist beam and no staddle stones -
+those are the warehouse's and this must not borrow them.
 
 WINDOW. This plate is cut down to a tile, and the tile keeps the full width
 of the page but only the middle 87% of its height - everything that matters
@@ -2214,22 +2224,27 @@ them there.
 ```text
 [PREAMBLE]
 
-A long two-storey inn with a wooden gallery running the length of its upper
-floor on turned posts, and a wide arched cart entry through the ground floor
-at one end opening into a dark stable yard passage. A plain empty iron sign
-bracket over the door with nothing hanging from it. Below the gallery, a
-bench and a barrel-topped table by the door, three barrels stacked against
-the wall, a horse trough of hollowed stone and a mounting block of three
-steps. A lantern on a hook. Wash: ochre on the timber gallery, the barrels
-and the bench, rust red on the roof tiles, cold slate blue on the stone
-trough, the mounting block and the ironwork, flat.
+Drawn to the approved look sheet (docs/art/sheets/inn.png). A two-storey
+timber-framed inn on a low stone plinth: dark oak posts, rails and curved
+braces with pale lime plaster between, under a steep golden thatch with a
+thick rounded edge and a patterned ridge. The door is centred in the front
+gable, an oak plank door on one stone step, with a plain empty wooden sign
+hanging from an iron bracket above it and a bench beside it. Small leaded
+windows, three below and three above along the long side. A tall stone
+chimney with a cap stands against the middle of the back gable and rises
+above the ridge. Against the back half of the far long side, an open timber
+stable under its own lower thatched lean-to, and a plank horse trough.
+Trodden earth and tufts of grass. Wash: ochre on the thatch and the oak,
+pale warm cream on the plaster, cold slate blue on the plinth and the
+chimney stone, flat.
 
-FRAMING. Landscape 3:2, ground to all four edges. Inn across the back with
-the cart arch at the right-hand end; gallery running left above the door;
-trough, block and barrels along the front so the piece reads across. Yard
-cobbles at the lower left, which is ground the band may cover. The sign
-bracket must be empty - no board, no painted device, no lettering of any
-kind.
+FRAMING. Landscape 3:2, ground to all four edges. Seen from the front-left:
+the front gable with its door and sign faces the viewer at the left-hand
+end, the long side runs back to the right, and the chimney rises from the
+back gable at the right-hand end, about three quarters across the page -
+never over the middle. The stable's lean-to roof shows beyond the far
+corner. Trodden earth at the lower left, which is ground the band may
+cover. The sign must be blank - no painted device, no lettering of any kind.
 
 WINDOW. This plate is cut down to a tile, and the tile keeps the full width
 of the page but only the middle 87% of its height - everything that matters

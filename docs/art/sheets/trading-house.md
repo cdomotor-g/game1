@@ -7,8 +7,7 @@ house's own card `docs/art/renders/tile-trading-house.png`, with the approved ba
 the style and layout reference. Left to right: the street front (a long side), the right end
 gable, the back (the other long side).
 
-**Status: waiting for the designer's approval.** After approval: the card is checked against
-this sheet (it already shows the same building), then a Blender brief is written.
+**Status: approved by the designer, 18 Dec 2026.** The card is drawn from this sheet; the Blender brief is `tools/blender/briefs/batch-3-inn-blacksmith-trading-house.md`.
 
 The door is on a long side. `docs/art/LOOK.md` allows that here: the building is two storeys,
 so the eave is a full storey above the door.

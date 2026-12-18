@@ -6,8 +6,7 @@ Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approv
 sheet as the style and layout reference (the smithy has no card yet). Left to right: front
 gable, long side (the right-hand side), back gable.
 
-**Status: waiting for the designer's approval.** After approval: the card is drawn from this
-sheet, then a Blender brief is written.
+**Status: approved by the designer, 18 Dec 2026.** The card is drawn from this sheet; the Blender brief is `tools/blender/briefs/batch-3-inn-blacksmith-trading-house.md`.
 
 ## Spec
 
