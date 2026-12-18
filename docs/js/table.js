@@ -651,7 +651,9 @@
       E.labourRoll(seat.town);
       seat.town.log.push({ round: t.round, kind: 'good', text: 'Back: the town wakes and goes to work.' });
     }
-    if (seat && t.phase === 'actions' && seat.away && action.kind !== 'away' && action.kind !== 'orders') {
+    /* A hero's own move out on the road leaves the town on its orders (P-113.2a): the player is walking, not at the table. */
+    const heroOut = !!(seat && action.kind === 'hero' && seat.hero && global.Heroes && !global.Heroes.home(t, i));
+    if (seat && t.phase === 'actions' && seat.away && action.kind !== 'away' && action.kind !== 'orders' && !heroOut) {
       seat.away = false;
       if (seat.done && !seat.town.log.some((l) => l.round === t.round && /^Passed/.test(l.text))) seat.done = false;
     }
@@ -660,7 +662,7 @@
     /* Writing orders while away is a word left at the door, not a day at the
        table: it resets the safety net but leaves the orders to dusk. */
     seat.seen = true; seat.idle = 0;
-    if (!(action.kind === 'orders' && seat.away)) seat.live = true;
+    if (!((action.kind === 'orders' || heroOut) && seat.away)) seat.live = true;
     const town = seat.town;
     const before = town.log.length;
     let ok = false;

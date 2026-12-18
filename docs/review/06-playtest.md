@@ -1363,8 +1363,18 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-190 · The road between two towns can only be watched, never walked
 
-**Severity** unclear · **Where** Law 8.4.1, 8.4.3, *Legs*; Law 4.5.5.1, standing orders; the 3D page · **Status** Proposed · P-113
+**Severity** unclear · **Where** Law 8.4.1, 8.4.3, *Legs*; Law 4.5.5.1, standing orders; the 3D page · **Status** Corrected · P-113
 
 **In play.** A nine-year-old play-tester walked to the edge of their town and stopped, and could not see how to reach the next one. The edge now says why, the signpost beckons, and a player can ride along with their trader and watch the road go by (Skip spends the same days). But the road itself cannot be walked: the hero the rules move a day leg at a time across the map stands still on the 3D page, and the only way to another town is to send somebody else.
 
 **Fix.** P-113: the squeezed road. Your hero walks a shortened copy of the real road, paying the hexes of it off their own pace as Law 8.4.3 already says, while your town plays its standing orders.
+
+**Corrected** 2026-12-18. P-113 is adopted and built: the road panel has a *Walk the road* button, the walk stops where the pace track is spent, and *Camp here* turns the night. A hero may also ride with the trader, out and home.
+
+### R-191 · A hero on the road cannot give the town orders
+
+**Severity** unclear · **Where** Book I, *Away from the table*; *Magic* · **Status** Proposed · P-114
+
+**In play.** Once your hero walks or rides away, your town plays the standing orders you left (P-113.2a). If the market moves while you are three days out, nothing can change them. The designer wants that to stay true unless a spell says otherwise: *not without a magic spell (that we need to write into rules)*.
+
+**Fix.** P-114: let *Farspeak* reach your own town for one day, so a hero who can cast it may run the town by hand from the road.

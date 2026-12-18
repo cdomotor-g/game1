@@ -27838,6 +27838,15 @@ window.GAME_DATA = {
           }
         }
       },
+      "walkRoad": {
+        "$note": "Walking the road with your hero (P-113, the squeezed road: docs/world/index.html walkRoad, docs/js/world.js footStart; design note 17, 'Going between towns'). The road is laid round you in pieces as it is for riding along (rideAlong's piecesBehind, piecesAhead, props and gate), and you walk it yourself at speedTimes your walking speed, no further from the road's middle than corridorRadii of a hex radius. How far you may go today is the leg the table would let your hero walk (Heroes.legPlan, Law 8.4.1 and 8.4.3): you stop endHexes short of the first hex the pace track cannot pay for, and may step back no more than backHexes behind where the day began. A hex counts as entered entryEps past its edge. When you camp, or the sand runs out, the page makes the hero's move for the hexes you walked, and the night is the same night going away turns (Table.wait), with the town on its standing orders. A town's orders cannot be changed from the road (P-113.2a; P-114 proposes a spell for it).",
+        "speedTimes": 1,
+        "corridorRadii": 0.8,
+        "endHexes": 0.06,
+        "backHexes": 0.45,
+        "entryEps": 0.02,
+        "updateMs": 200
+      },
       "compass": {
         "$note": "The small compass on the 3D page (docs/world/index.html compass, docs/js/world.js compass): an arrow to the signpost, or while you ride along to the town the road goes to, with how far it is; and a north mark where the stage stands on real ground (data/ground.json bearing). updateMs is how often it turns. Looks only.",
         "updateMs": 150,
@@ -38754,6 +38763,30 @@ window.GAME_DATA = {
         "noTrip": "Your trader is not on the road.",
         "landOnly": "You can ride along only with a trader going by land.",
         "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
+      },
+      "walk": {
+        "$note": "Walking the road with your hero (components.json world.walkRoad, P-113). `button` sits in the road panel when your hero can walk today; `card` is the small card shown while you walk, with {name}, {to}, {left} (hexes still to go after the ones you have walked), {pace} and {full} (the pace track), and {ground} (the kind of country ahead). `wall` shows when the pace track is spent for today; `camp` and `campTitle` are the Camp button; `camped` is said once you camp, with {hexes} walked today. `sleep` turns the night. `arrived` and `arrivedHome` end the walk, with {to} and {days}. `refused` is said if you try to run the town while you walk. The rest say why you cannot walk now.",
+        "button": "Walk the road to {to}",
+        "buttonOn": "Walk today's leg to {to}",
+        "hint": "Walk it yourself. Your hero's pace track says how far you can go today; camp when you stop, and your town carries on with its standing orders.",
+        "card": "{name} walking to {to}: {left} hexes to go. Pace {pace} of {full}. Ahead: {ground}.",
+        "wall": "Your pace is spent for today. Camp here and walk on tomorrow.",
+        "camp": "Camp here",
+        "campTitle": "End today's walk here. The night turns and your town keeps to its standing orders.",
+        "camped": "You camp on the road after {hexes} hexes today.",
+        "sleep": "Sleep",
+        "arrived": "You walked {days} and reached {to}.",
+        "arrivedHome": "You walked {days} and came home to {to}.",
+        "dayTitle": "A night on the road",
+        "refused": "Out on the road you cannot run your town: it keeps to its standing orders. Camp first.",
+        "net": "Walking the road is not in shared games yet.",
+        "noHero": "This game has no heroes, so nobody walks the road.",
+        "fallen": "{name} is hurt and cannot walk until healed.",
+        "riding": "{name} is riding with the trader.",
+        "walked": "{name} has walked today's leg. Walk on tomorrow.",
+        "blocked": "The road ahead is {ground}, which {name} cannot cross on foot.",
+        "notHere": "Your hero is not on this road.",
+        "heroRides": "{name} rides with your trader."
       },
       "compass": {
         "toSign": "Signpost",

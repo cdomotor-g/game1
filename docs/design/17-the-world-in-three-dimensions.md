@@ -74,7 +74,7 @@ Cost, at list price and to be confirmed when signing in: the free plan covers ga
 A young tester walked to the edge of their town and stopped, and could not see how to reach the next one. The designer chose three steps, in this order, and asked that each one be built so the next can grow from it rather than replace it (18 Dec 2026):
 
 1. **Ride along.** When a trader sets out, the player can go with the cart and watch it travel the real road to the other town, then arrive and look round there. The rules do not change: the trip is still an order, and the cart moves at the share of the way the day's hours have paid for.
-2. **The squeezed road.** The player walks or rides the road themselves, a shortened copy of the real road between neighbouring towns, with the day's clock running while they go. This changes the rules (how many hours a stretch of road costs), so it needs a proposal in the review before it is built.
+2. **The squeezed road.** The player walks or rides the road themselves, a shortened copy of the real road between neighbouring towns, with the day's clock running while they go. Built as proposal P-113 (below).
 3. **Open land.** Leaving the road, anywhere. Not ruled out. It needs land loaded in pieces as you go, a clock rule for wandering, and a way for a shared game to agree where everybody is.
 
 What keeps them one piece of work rather than three:
@@ -91,6 +91,16 @@ How the ride-along was built (18 Dec 2026):
 - **The road is drawn in pieces from the region map.** Each hex the cart is near is a draped sheet in its terrain's colour with trees, rocks, bushes or reeds by terrain (`world.rideAlong.props` in `data/components.json`), and the ground of the town you set out from stays real until you leave it. When the real ground along a road is sampled, it will take the place of these sheets one piece at a time.
 - **Land only, and not in shared games yet.** A boat, an airship or a train is not ridden. A shared game would need every player to agree when the nights turn, which waits for the shared clock.
 - **A compass and the Atlas help you find your way.** A small compass points to the signpost, or while riding to the town you are going to, with north on its rim where the ground is real. The Atlas has its own button on the bar.
+
+How the squeezed road was built (18 Dec 2026, proposal P-113, every recommended choice):
+
+- **One map hex is one hex on the ground.** The road you walk is the same strip of hexes the ride-along draws, so a road of six hexes is a walk of a few minutes.
+- **The pace track is the clock.** `Heroes.legPlan` in `docs/js/hero.js` works out today's leg before a step is taken, from the same costs `walk()` charges, and the page will not let you walk past where the track runs out. *Camp here*, ending the day or the sand running out makes the day's move for the hexes you crossed. `walk()` now plays the plan, so the two cannot disagree.
+- **Walking is going away.** A hero's move no longer brings the town back from its standing orders (Book I, *Away from the table*). The first night you camp is the 'away' move, every night after is a day waited, as with the ride-along. Next morning you stand where you camped.
+- **You can ride with your trader, out and home.** A hero standing where the trader sets out from gets up on the cart when you ride along (the hero move `ride`), and gets down where it comes in.
+- **Built round the hex, not the road.** A hex on a laid road costs the road's cost and any other hex its ground's, so stepping off the road later needs no new rule of cost.
+- **How it is laid out on screen** is `Journey.footLeg` (one function the page and `tools/check-heroes.mjs` share), and how wide the strip is and how close to the end counts as there is `world.walkRoad` in `data/components.json`.
+- **Not yet.** Shared games, and the discovery roll shown as a figure on the road ahead (it is made, and printed in the morning paper). Giving the town orders from the road waits on a spell, proposal P-114.
 
 ## The order of work
 

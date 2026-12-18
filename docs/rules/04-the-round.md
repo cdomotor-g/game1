@@ -102,6 +102,8 @@ In a game played over days you need not come to the table every day. Leave **sta
 
 You write every number in them. On a day you make no move, your town keeps its hours until **dusk**, and then plays its orders — buy, work, sell, in that order — through the same rules as any move. Come back before dusk and the hours are yours to spend. At a table, dusk is when every player present has finished or the sand runs out; in a game whose day is a calendar day, it is the end of the day. Whatever the night brings, a town on orders takes: cards, spoil, hunger and unrest hit it exactly as they hit a town played by hand. Writing or changing your orders is not a move for dusk; it is one for the safety net.
 
+Your hero's moves are not your town's. On a day your hero walks a leg, rides with your trader or does anything else away from home, and your town makes no move of its own, the town still keeps its hours until dusk and plays its orders.
+
 **The safety net.** A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, ticks nothing, eats nothing, spoils nothing and pays nothing. Only its weeds still grow. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. If every town is quiet, no day turns. Days missed while nobody was looking are played one at a time, every town together, before anybody moves.
 
 ## 4. Production Tick

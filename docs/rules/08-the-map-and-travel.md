@@ -73,6 +73,8 @@ Gear and peoples change the cost of ground. A dwarf pays 1 less for mountain and
 
 Every hex a leg enters that carries another player's road or rail pays that player a toll, below. When the leg ends, roll for discovery where you stopped — [Discovery and encounters](11-discovery.md).
 
+**Riding with your trader.** A hero standing where your trader sets out from, on the day it sets out, may ride with it instead of walking. The hero spends none of their own pace and keeps the trader's: the two travel as one party and arrive together, and the hero gets down where the trader comes in, at the far place or at home. A hero who is riding cannot walk a leg of their own until they get down.
+
 ### Night legs
 
 {{fig:plate:item-torch,plate:item-lantern|A torch spends its one use; a lantern takes a wear and goes on half your pace.}}

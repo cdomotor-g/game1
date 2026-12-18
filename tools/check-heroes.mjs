@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/decks.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/decks.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/unknownground.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/journey.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G, UnknownGround: U } = shim;
+const { Engine: E, GameData: D, Table: T, Heroes: H, WorldGame: G, UnknownGround: U, Journey: JY } = shim;
 const R = D.rules;
 
 let failed = 0;
@@ -290,6 +290,59 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   /* once the other hero walks there too, it is theirs to see */
   t.seats[1].hero.trod = { [route.id]: [walked[0]] };
   check('a find shows to another seat once its own hero has walked that hex', U.road(t, 1, route.id, 'harbour').some((x) => x.finds.some((f) => f.kind === 'cave')));
+}
+
+{ // P-113: the leg plan the 3D page walks by is the leg walk() takes
+  const a = fresh(), b = fresh();
+  const plan = H.legPlan(a, 0, { to: 'harbour' });
+  check('a leg can be planned before setting out, from where the hero stands', plan && plan.from === 'vale' && plan.to === 'harbour' && plan.steps.length > 0 && plan.steps.every((p) => p.cost >= 0));
+  check('...and its pace left falls hex by hex from the card\'s P', plan.full === a.seats[0].hero.box.pace && plan.steps.every((p, k) => p.left === (k ? plan.steps[k - 1].left : plan.full) - p.cost || (k === 0 && p.cost > plan.full && p.left === 0)));
+  hero(b, 0, { do: 'go', to: 'harbour' });
+  check('...and walk() takes exactly that leg', b.seats[0].hero.road && b.seats[0].hero.road.next === plan.steps.length && b.seats[0].hero.pace === plan.pace);
+  const short = H.legPlan(a, 0, { to: 'harbour', hexes: 1 });
+  check('...and a leg stopped short is planned short', short.steps.length === 1 && (plan.steps.length === 1 || short.stop.why === 'chosen'));
+  check('...and planning changed nothing', !a.seats[0].hero.road && a.seats[0].hero.at === 'vale');
+}
+{ // P-113: the day's walk laid out on the 3D road (docs/js/journey.js footLeg), from either end
+  const WK = D.raw.components.world.walkRoad, t = fresh(), h = t.seats[0].hero;
+  const plan = H.legPlan(t, 0, { to: 'harbour' }), out = JY.footLeg(D, plan, 'vale', null, WK.endHexes);
+  check('setting out, you start at the edge of the place you leave', out.d0 === 0 && out.from === 'vale' && out.to === 'harbour');
+  check('...each hex entered is a line further out, in order', out.entries.length === plan.steps.length && out.entries.every((e, k) => e === k));
+  check('...and the pace stops you inside the last hex it pays for', plan.arrives ? out.dMax === out.n : out.dMax > out.entries[out.entries.length - 1] && out.dMax < out.entries.length);
+  hero(t, 0, { do: 'go', to: 'harbour', hexes: 1 });
+  const p2 = H.legPlan(t, 0, {});
+  check('...and the next leg starts in the middle of the hex you camped in', p2 && JY.footLeg(D, { ...p2, steps: [] }, 'vale', h.road.hex, WK.endHexes).d0 === 0.5);
+  const far = JY.footLeg(D, plan, 'harbour', null, WK.endHexes);
+  check('seen from the far town, the same leg comes toward you, hex by hex', far.d0 === far.n && far.entries.every((e, k) => e === far.n - k));
+  check('the walk settings are sane', WK.speedTimes > 0 && WK.corridorRadii > 0 && WK.corridorRadii < 1 && WK.endHexes > 0 && WK.endHexes < 0.5 && WK.backHexes >= 0 && WK.updateMs > 0);
+}
+{ // P-113.2a: the hero walks on while the town keeps its orders
+  const t = fresh(), s = t.seats[0];
+  hero(t, 0, { do: 'go', to: 'harbour' });
+  act(t, 0, { kind: 'away' }); day(t);
+  const r0 = t.round;
+  check('away on the road, a new day comes', s.away && t.round > 1);
+  const ok = hero(t, 0, { do: 'walk' });
+  check('a hero\'s walk while away keeps the town away, on its orders', ok && s.away && !s.live, `away ${s.away}, live ${s.live}`);
+  act(t, 1, { kind: 'pass' });
+  check('...and the day turns without the player at the table', t.round > r0);
+  act(t, 0, { kind: 'pass' });
+  check('...and a move of the town\'s brings the player back', !s.away);
+}
+{ // P-113.3a: riding with the trader, out and home
+  const t = fresh(), s = t.seats[0], h = s.hero;
+  check('a hero cannot ride when no trader is setting out', !hero(t, 0, { do: 'ride' }));
+  check('the trader sets out', act(t, 0, { kind: 'trip', to: 'harbour', mode: 'porter', load: { grain: 1 } }));
+  check('a hero at home rides with the trader', hero(t, 0, { do: 'ride' }) && h.with && h.at === null && /riding with the trader/.test(H.whereText(t, 0)));
+  check('...and cannot walk while riding', !hero(t, 0, { do: 'walk' }));
+  let n = 0;
+  while (h.with && n++ < 12) { for (const [i, x] of t.seats.entries()) if (!x.done) act(t, i, { kind: 'pass' }); }
+  check('...and gets down at the far place when the trader comes in', !h.with && h.at === 'harbour' && s.town.trader && s.town.trader.at === 'harbour', `at ${h.at}`);
+  check('the trader sets off home', act(t, 0, { kind: 'return' }));
+  check('...and the hero rides home with it', hero(t, 0, { do: 'ride' }) && h.with && h.with.to === 'vale');
+  n = 0;
+  while (h.with && n++ < 12) { for (const [i, x] of t.seats.entries()) if (!x.done) act(t, i, { kind: 'pass' }); }
+  check('...and is home when the trader is', !h.with && h.at === 'vale' && !s.town.trader && H.home(t, 0));
 }
 
 { // the 3D world's game: a kept game with heroes replays to the same heroes

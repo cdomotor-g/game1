@@ -213,5 +213,24 @@
     return g;
   }
 
-  global.Journey = { trip, legsDone, along, fromHere, pieces, daysLeft, arrived, stand, gate };
+  /**
+   * Today's walk on foot (P-113, components.json world.walkRoad), laid out on the
+   * road as seen from the place on view: `plan` is Heroes.legPlan's, `hex` the
+   * route hex the hero last entered (or null), `at` the place on view. Gives where
+   * you start (d0, in hexes out from `at`), the line of each hex you enter
+   * (entries), and the furthest the pace lets you go (dMax). Pure, so the page and
+   * the checks lay it out the same way.
+   */
+  function footLeg(D, plan, at, hex, endHexes) {
+    const rt = D.raw.places.routes.find((r) => r.id === plan.route), n = rt.ground.length;
+    const out = plan.to !== at, dk = (k) => (rt.between[0] === at ? k : n - 1 - k);
+    const d0 = hex !== null && hex !== undefined ? dk(hex) + 0.5 : (plan.from === at ? 0 : n);
+    const entries = plan.steps.map((s) => (out ? dk(s.hex) : dk(s.hex) + 1));
+    const last = plan.steps[plan.steps.length - 1];
+    const dMax = plan.arrives ? (out ? n : 0) : !last ? d0 : out ? dk(last.hex) + 1 - endHexes : dk(last.hex) + endHexes;
+    const left = plan.order.length - plan.done;
+    return { route: plan.route, from: plan.from, to: plan.to, n, hexes: plan.order.slice(), d0, dMax, entries, arrives: plan.arrives, daysLeft: Math.max(1, Math.ceil(left / Math.max(1, plan.steps.length))) };
+  }
+
+  global.Journey = { trip, legsDone, along, fromHere, pieces, daysLeft, arrived, stand, gate, footLeg };
 })(typeof window !== 'undefined' ? window : globalThis);

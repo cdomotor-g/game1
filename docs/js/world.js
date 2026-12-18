@@ -1593,7 +1593,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const HA = (x, z) => { if (!ground) return 0; const m = ground.half - 1; return H(Math.max(-m, Math.min(m, x)), Math.max(-m, Math.min(m, z))); };
     /** The middle of the road at `s` hexes out from the place on view: the first hex past yours starts at its edge. */
     const zOf = (s) => -(s + 0.5) * SQ3 * R;
-    function alongS() { const J = JR(); return along && along.trip ? J.fromHere(along.trip, at, J.along(along.trip, along.legs)) : 0; }
+    function alongS() { const J = JR(); return along && along.foot ? along.d : along && along.trip ? J.fromHere(along.trip, at, J.along(along.trip, along.legs)) : 0; }
     /** Get up beside your trader's cart: the trip is read off the table, and the stage's road becomes the trader's road. */
     function alongStart() {
       const J = JR(); if (!J || !RA()) return 'riding along is not in this page';
@@ -1680,6 +1680,46 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw = out ? Math.PI : 0; you.pitch = -Math.atan2(A.eyeLiftM - 1.2, A.behindM) * 0.6;
       standJourney(false);
     }
+    /*
+     * ---- walking the road with your hero (components.json world.walkRoad, P-113):
+     * the same road in pieces round you, on foot. The page hands in the leg the
+     * table would let your hero walk today (Heroes.legPlan): where you start (d0,
+     * hexes out from the place on view), how far the pace track lets you go (dMax)
+     * and where each hex of the leg is entered (entries). You walk it yourself,
+     * between the road's verges; the page makes the move when you camp.
+     */
+    const WRK = () => w.walkRoad;
+    function footStart(o) {
+      const J = JR(); if (!J || !WRK()) return 'walking the road is not in this page';
+      if (at !== o.from && at !== o.to) return 'you are at neither end of the road';
+      if (inside) leave();
+      if (ride.on) setRide(false);
+      if (aloft.on) setAloft(false);
+      along = { on: true, foot: true, trip: { ...o, legsLeft: o.daysLeft, total: 1 }, d: o.d0, legs: 0, tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null };
+      build();
+      const out = o.to !== at;
+      you.x = w.road.width * 0.25; you.z = zOf(o.d0); you.yaw = out ? Math.PI : 0; you.pitch = -0.05;
+      return null;
+    }
+    /** Hold you on the road: no further than the pace track lets you, no further back than a step behind where you started, and between the verges. */
+    function footStep() {
+      const A = WRK(), o = along.trip, out = o.to !== at;
+      const lo = out ? o.d0 - A.backHexes : o.dMax, hi = out ? o.dMax : o.d0 + A.backHexes;
+      let d = -you.z / (SQ3 * R) - 0.5;
+      if (d < lo || d > hi) { d = Math.max(lo, Math.min(hi, d)); you.z = zOf(d); edgeAt = performance.now(); along.wall = (out ? d >= hi : d <= lo); }
+      else along.wall = false;
+      const cx = A.corridorRadii * R;
+      if (Math.abs(you.x) > cx) { you.x = Math.sign(you.x) * cx; edgeAt = performance.now(); }
+      along.d = d;
+      standJourney(false);
+    }
+    /** How far you have come today: hexes entered of the leg, and whether you stand at the end the pace track allows. */
+    function footState() {
+      if (!along || !along.foot) return null;
+      const o = along.trip, out = o.to !== at, e = WRK().entryEps;
+      const n = o.entries.filter((x) => (out ? along.d > x + e : along.d < x - e)).length;
+      return { d: along.d, n, of: o.entries.length, wall: !!along.wall, atEnd: Math.abs(along.d - o.dMax) < WRK().endHexes, arrives: !!o.arrives };
+    }
     /** Where the compass points: the signpost, or while you ride the town the road goes to; and real north where there is real ground. */
     function compass() {
       const f = { x: Math.sin(you.yaw), z: Math.cos(you.yaw) }, r = { x: -Math.cos(you.yaw), z: Math.sin(you.yaw) };
@@ -1739,6 +1779,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const h = me().hero;
       const want = (() => {
         if (!h) return null;
+        /* while you walk the road you are the hero, so the figure is not drawn */
+        if (along && along.foot) return null;
         if (h.road) {
           /* on the hex they stand on, on the road out of the place on view (the column of hexes unknownground.js lays) */
           const rt = D.raw.places.routes.find((x) => x.id === h.road.route);
@@ -1884,7 +1926,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
     function look3() {
-      camera.position.set(you.x, (inside ? inside.floorY : along && along.on ? HA(you.x, you.z) + RA().eyeLiftM : H(you.x, you.z)) + (along && along.on ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : H(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -2054,7 +2096,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       signPost.ring.material.opacity = B.ringOpacity[0] + (B.ringOpacity[1] - B.ringOpacity[0]) * k;
     }
     function walk(dt) {
-      if (along && along.on) { alongStep(dt); return; }
+      if (along && along.on && !along.foot) { alongStep(dt); return; }
       if (ride.on && !inside) {
         aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
         rideStep(dt);
@@ -2068,10 +2110,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
+      if (along && along.foot) { footStep(); return; }
       if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
@@ -2332,7 +2375,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */
-      atEdge: () => performance.now() - edgeAt < 300, home: () => at === me().place, beckon: (on) => { beckoning = !!on; }, beckoning: () => beckoning && !!signPost,
+      atEdge: () => !(along && along.foot) && performance.now() - edgeAt < 300, footWall: () => !!(along && along.foot) && performance.now() - edgeAt < 300, home: () => at === me().place, beckon: (on) => { beckoning = !!on; }, beckoning: () => beckoning && !!signPost,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
       aloft: () => aloft.on, setAloft, settleAloft: () => { aloft.k = aloft.on ? 1 : 0; }, pickAt, onPick: null, onAloft: null, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels), phone: onPhone }), setDetail,
@@ -2354,7 +2397,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** Every trader's vehicle in view, built (docs/js/vehicleform.js): for proofs. */
       vehicles: () => [...traders.values()].filter((f) => f.vehicle).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
       /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
-      alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on),
+      alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on && !along.foot),
+      /** Walking the road with your hero (components.json world.walkRoad, P-113): footStart(leg) puts you on the road at the start of today's leg, footState() says how far you have come, alongStop() takes you back to the place on view. */
+      footStart, footState, walkingRoad: () => !!(along && along.foot),
       alongState: () => (along ? { on: along.on, route: along.trip.route, from: along.trip.from, to: along.trip.to, legs: along.legs, s: alongS(), legsLeft: along.trip.legsLeft, total: along.trip.total, n: along.trip.n, pieces: along.pieces ? along.pieces.children.map((c) => c.userData.step) : [], gate: !!along.gate } : null),
       /** The compass: { target: { kind: 'sign' | 'town', name, angle, m | days }, north } - angles in radians from straight ahead, clockwise. */
       compass };

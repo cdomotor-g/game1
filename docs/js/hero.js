@@ -230,6 +230,8 @@
   function groundHere(h, t) {
     if (h.party && t && global.Campaigns) return global.Campaigns.groundOf(t);
     if (h.sea && global.Voyages) return global.Voyages.groundOf(h);
+    /* Riding with the trader (P-113.3a): the trader's camp, with the water the trader carries. */
+    if (h.with) return { settlement: false, terrain: null, code: null, camp: true };
     if (!h.road) return { settlement: true, terrain: null };
     const route = routeOf(h.road.route), code = route.ground[h.road.hex];
     const ter = terrainByCode(code);
@@ -246,6 +248,7 @@
    *   go {to, coin, hexes}   set out for another place along its route, carrying `coin` from the town, and walk today's leg
    *   walk {hexes}     walk today's leg on the journey already begun; `hexes` stops short (Law 8.4.3)
    *   back             turn round on the road, and walk today's leg the other way
+ *   ride             go with the town's trader, who has just set out from where the hero stands (P-113.3a)
    *   carry {coin} / leave {coin}   at home: take coin from the town into the purse, or put it back
    *   shop             see what the merchant at this place deals today (Law 9.6)
    *   buy-item {id}    buy one of those cards, at its base value and a tenth, into a kit slot
@@ -275,8 +278,11 @@
     /* A ship, a voyage, or a hero at a far port: docs/js/voyage.js plays it, or hands it back. */
     const v = global.Voyages ? global.Voyages.act(t, i, a, gap) : undefined;
     if (v !== undefined) return v;
+    /* Riding with the trader (P-113.3a): the cart sets the day, and the hero only minds their own cards. */
+    if (h.with && !['rise', 'drop', 'take-up'].includes(a.do)) return bad(town, t, `${h.name} rides with the trader to ${placeOf(h.with.to).name} and gets down there.`);
     switch (a.do) {
       case 'go': return go(t, i, a, gap);
+      case 'ride': return ride(t, i);
       case 'walk': return walk(t, i, gap, a.hexes);
       case 'back': return turnBack(t, i, gap, a.hexes);
       case 'carry': case 'leave': return purse(t, i, a);
@@ -291,13 +297,14 @@
       case 'rise': return rise(t, i, a);
       case 'answer': return answer(t, i, a);
       case 'cave': return enterCave(t, i, gap);
-      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave; in a battle, fight, flee, befriend.`);
+      default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, ride, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave; in a battle, fight, flee, befriend.`);
     }
   }
 
   function go(t, i, a, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
     if (h.road) return bad(town, t, `${h.name} is already on the road; walk on, or turn back.`);
+    if (h.with) return bad(town, t, `${h.name} rides with the trader.`);
     const held = global.Arcana && global.Arcana.stuck(t, h, false);
     if (held) return bad(town, t, `${h.name} ${held}.`);
     const to = a.to;
@@ -319,6 +326,23 @@
     return walk(t, i, gap, a.hexes);
   }
 
+  /**
+   * Ride with the trader (P-113.3a, Law 8.4.2): a hero standing where the town's
+   * trader has just set out from, on its first day, goes with it. The trader keeps
+   * the road's pace and the hero rolls nothing of their own; at nightfall, when the
+   * trader has come in, the hero gets down where it stands (night()).
+   */
+  function ride(t, i) {
+    const s = t.seats[i], h = s.hero, town = s.town, tr = town.trader;
+    if (h.road) return bad(town, t, `${h.name} is already on the road on foot.`);
+    if (!tr || tr.at !== null) return bad(town, t, 'Your trader is not setting out today.');
+    if (h.at !== tr.from) return bad(town, t, `Your trader set out from ${placeOf(tr.from).name}, and ${h.name} is not there.`);
+    if (tr.legsLeft !== (tr.plan || []).length || tr.progress) return bad(town, t, `Your trader has already gone on ahead of ${h.name}.`);
+    h.with = { route: tr.route, from: tr.from, to: tr.to };
+    h.at = null;
+    return say(town, t, `${h.name} rides with the trader for ${placeOf(tr.to).name}.`, 'good');
+  }
+
   function turnBack(t, i, gap, hexes) {
     const s = t.seats[i], h = s.hero, town = s.town;
     if (!h.road) return bad(town, t, `${h.name} is not on the road.`);
@@ -332,6 +356,49 @@
   }
 
   /**
+   * Today's leg as it would go, changing nothing (Law 8.4.1, 8.4.3): the hexes the
+   * pace track pays for, from where the hero stands on the road, each with its cost
+   * and the pace left after it, and why the leg would stop. `o.to` plans the first
+   * leg of a journey not yet begun from where the hero stands; `o.hexes` stops it
+   * short. walk() moves the hero by exactly this plan, so the 3D page's walk along
+   * the road (docs/world, P-113) and the table read one rule.
+   * Returns null when there is no road to plan.
+   */
+  function legPlan(t, i, o = {}) {
+    const h = t.seats[i].hero;
+    if (!h) return null;
+    let r = h.road;
+    if (!r && o.to && h.at && o.to !== h.at) {
+      const route = routeBetween(h.at, o.to);
+      if (!route) return null;
+      const order = route.ground.map((_, k) => k);
+      if (route.between[0] !== h.at) order.reverse();
+      r = { route: route.id, from: h.at, to: o.to, order, next: 0, hex: null };
+    }
+    if (!r) return null;
+    const route = routeOf(r.route), TE = global.TableEvents, Ar = global.Arcana;
+    const roads = TE ? TE.roadsOf(t, route.id) : {}, foot = onFoot();
+    const full = Ar ? Ar.paceOf(t, h) : h.box.pace;
+    const most = Number(o.hexes) > 0 ? Math.floor(Number(o.hexes)) : Infinity;
+    let pace = full, next = r.next, stop = null;
+    const steps = [];
+    while (next < r.order.length && steps.length < most) {
+      const hex = r.order[next], code = route.ground[hex];
+      const laid = roads[hex] !== null && roads[hex] !== undefined;
+      const cost = Ar && Ar.burnt(t, h, route.id, hex) ? 0 : laid ? foot.road : foot.hexCost[code];
+      if (cost === null || cost === undefined) { stop = { why: 'ground', hex, code }; break; }
+      const wholeLeg = cost > full && pace === full;
+      if (cost > pace && !wholeLeg) { stop = { why: 'pace', hex, code, cost }; break; }
+      pace = Math.max(0, pace - cost);
+      steps.push({ hex, code, cost, laid, left: pace });
+      next += 1;
+      if (wholeLeg || pace === 0) { if (next < r.order.length) stop = { why: 'pace', hex: r.order[next], code: route.ground[r.order[next]] }; break; }
+    }
+    if (!stop && next < r.order.length && steps.length >= most) stop = { why: 'chosen' };
+    return { route: route.id, from: r.from, to: r.to, order: r.order.slice(), done: r.next, full, pace, steps, stop, arrives: next >= r.order.length };
+  }
+
+  /**
    * One day leg (Law 8.4.1, 8.4.3): set the pace track to the card's P, and every hex
    * entered takes its cost off; a hex that costs more than what is left waits,
    * unless it costs more than the whole pace, which may be the whole of a leg
@@ -340,6 +407,7 @@
    */
   function walk(t, i, gap, hexes) {
     const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
+    if (h.with) return bad(town, t, `${h.name} rides with the trader, who keeps the road's pace.`);
     if (!r) return bad(town, t, `${h.name} is not on the road; set out with "go".`);
     if (h.walked === t.round) return bad(town, t, `${h.name} has walked today's leg already (Law 8.4.1).`);
     if (h.drunk) return bad(town, t, `${h.name} is drunk and goes nowhere today (Law 16.6.1.3).`);
@@ -349,23 +417,11 @@
     if (held) { h.walked = t.round; return bad(town, t, `${h.name} ${held}.`); }
     const stop = TE.stoppedBy(t, 'porter', route);
     if (stop && !(Ar && Ar.opened(t, route.id, stop))) return bad(town, t, `${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
-    const roads = TE.roadsOf(t, route.id), foot = onFoot();
-    h.pace = Ar ? Ar.paceOf(t, h) : h.box.pace;
-    const full = h.pace;
-    const entered = [];
-    const most = Number(hexes) > 0 ? Math.floor(Number(hexes)) : Infinity;
-    while (r.next < r.order.length && entered.length < most) {
-      const hex = r.order[r.next];
-      const laid = roads[hex] !== null && roads[hex] !== undefined;
-      const cost = Ar && Ar.burnt(t, h, route.id, hex) ? 0 : laid ? foot.road : foot.hexCost[route.ground[hex]];
-      if (cost === null || cost === undefined) { gap(i, 'hero-ground', `${route.ground[hex]} ground cannot be walked on foot; ${h.name} stops short of it.`); break; }
-      const wholeLeg = cost > full && h.pace === full;
-      if (cost > h.pace && !wholeLeg) break;
-      h.pace = Math.max(0, h.pace - cost);
-      entered.push(hex); r.next += 1; r.hex = hex;
-      trod(h, route.id, hex);
-      if (wholeLeg || h.pace === 0) break;
-    }
+    const plan = legPlan(t, i, { hexes });
+    h.pace = plan.pace;
+    const entered = plan.steps.map((p) => p.hex);
+    for (const hex of entered) { r.next += 1; r.hex = hex; trod(h, route.id, hex); }
+    if (plan.stop && plan.stop.why === 'ground') gap(i, 'hero-ground', `${plan.stop.code} ground cannot be walked on foot; ${h.name} stops short of it.`);
     h.walked = t.round;
     if (!entered.length) return say(town, t, `${h.name} could make no ground today.`, 'bad');
     /* Every hex of another player's road pays its owner a toll (Law 8.4.5); the leg pays it out of the purse. */
@@ -550,7 +606,7 @@
   /** Medical aid where the hero stands: an infirmary, or a healer in your own town (Law 8.6.1.4). */
   function aidHere(t, i) {
     const s = t.seats[i], h = s.hero;
-    if (h.road) return null;
+    if (h.road || h.with) return null;
     const own = home(t, i);
     if (own && s.town.specialists.includes('healer')) return { per: R.rest.medicalAid.healerPerRound, coin: 0, by: 'the town\'s healer' };
     if (infirmaryAt(t, h.at)) return { per: R.rest.medicalAid.infirmaryPerRound, coin: own ? 0 : R.rest.medicalAid.cost.coin, by: 'the infirmary' };
@@ -899,6 +955,11 @@
       if (!h || s.quiet) return;
       /* In a campaign the party is fed by the story (docs/js/campaign.js, R-166): a night's sleep, and fame, and nothing else here. */
       if (h.party && global.Campaigns) { global.Campaigns.heroNight(t, i, gap); h.strength = h.box.strength; fame(t, i); return; }
+      /* Riding with the trader (P-113.3a): the traders moved tonight before this, so a trader come in sets the hero down where it stands. */
+      if (h.with) {
+        const tr = s.town.trader;
+        if (!tr || tr.at !== null) { h.at = tr ? tr.at : h.with.to; h.with = null; landed(t, i); }
+      }
       const town = s.town, ground = groundHere(h, t);
       if (home(t, i)) {
         /* Fed with the workers if the town fed everybody (Engine feed: fedInFull); a town that went short counts its hero among the unfed. */
@@ -910,7 +971,7 @@
         if (card) card.uses -= 1;
         /* Long Ration (docs/js/arcana.js): no hungrier tonight. */
         if (!(global.Arcana && global.Arcana.fed(t, h))) h.hunger = E.hungerAfterRound(h.hunger, ground.terrain, meals);
-        const water = ground.settlement || ['B', 'R', 'L'].includes(ground.code);   // and at sea: "Sea water is not drink" (Law 8.6.1.2)
+        const water = ground.settlement || ground.camp || ['B', 'R', 'L'].includes(ground.code);   // and at sea: "Sea water is not drink" (Law 8.6.1.2)
         h.thirst = water ? 0 : E.thirstAfterRound(h.thirst, ground.terrain);
         if (global.Arcana && global.Arcana.fed(t, h)) say(town, t, `${h.name} lives on the Long Ration tonight.`);
         else if (card) say(town, t, `${h.name} eats a meal off ${itemOf(card.id).name} (${card.uses} left).`);
@@ -948,6 +1009,7 @@
     const s = t.seats[i], h = s.hero, town = s.town;
     if (h.battle && global.Battles) global.Battles.end(t, i, gap, `${h.name} falls in the fight`);
     if ((h.sea || h.port) && global.Voyages) return global.Voyages.fallAboard(t, i, gap);
+    if (h.with) { h.at = h.with.from; h.with = null; }
     if (h.road) {
       const r = h.road, back = r.next, ahead = r.order.length - r.next;
       h.at = ahead < back ? r.to : r.from; h.road = null;
@@ -996,6 +1058,7 @@
     const s = t.seats[i], h = s.hero;
     if (!h) return '';
     if (h.party && global.Campaigns) return global.Campaigns.whereText(t, i);
+    if (h.with) return `riding with the trader to ${placeOf(h.with.to).name}`;
     if (h.road) return `on the road to ${placeOf(h.road.to).name}, ${h.road.order.length - h.road.next} hex${h.road.order.length - h.road.next === 1 ? '' : 'es'} to go`;
     if ((h.sea || h.port) && global.Voyages) return global.Voyages.whereText(t, i);
     return h.at === s.place ? 'at home' : `at ${placeOf(h.at).name}`;
@@ -1004,7 +1067,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, newHero, act, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem,
+  global.Heroes = { deal, newHero, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

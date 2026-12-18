@@ -1154,7 +1154,12 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `clock.json assembly`: the unrest bands and their shares, and the food and chore lists in the order they are tried. Played by `docs/js/clock.js` (`assemble`, `idleHands`) on tables set with the household rules; checked by `tools/check-household.mjs`; on the 3D page as the *Assembly* button, which opens by itself each morning.
 
-### P-113 · The squeezed road (R-190) — amends Law 8.4, *Legs*, and Law 4.5.5.1, standing orders · open
+### P-113 · The squeezed road (R-190) — amends Law 8.4, *Legs*, and Law 4.5.5.1, standing orders · adopted
+
+**Adopted** as built, 2026-12-18: P-113.1a, 2a, 3a, 5a and 7a, and 4a in part. The designer: *build P-113 with all the recommended choices.* Book I, *Legs* and *Away from the table*, now print what changed. Two pieces are chosen and not built yet: in a shared game (P-113.6a) the Walk button says it is not there yet, and the discovery roll at the end of a leg (P-113.4a) is made and printed in the morning paper but not yet stood on the road ahead as a figure.
+
+**Answers to the open questions** (the designer, 18 Dec 2026). Orders from the road: *not without a magic spell*, drafted as P-114. A game with no heroes: there is nobody to walk, so it keeps the ride-along only. Riding home: *you can ride home with your trader*, built.
+
 
 **The rule, as recommended.** On the 3D page your hero may set out on foot down any road from the town they stand in. The road is the real road between the two places, shortened so that each hex of it is one hex of the 3D world, {{components.world.hexRadius}} m from its middle to a corner: a road of six hexes is a walk of a few minutes. Walking it is your hero's day leg (Law 8.4.1). Each hex you walk into takes its cost off the P track, the cost for your way of travelling on that hex's ground (Law 8.4.3), so a hero on foot with no card walks {{travel.modes.list[id=on-foot].pace}} hexes of meadow or road in a day and fewer in a wood or over a rise. When the track reaches 0, or the sand runs out, or you choose to stop, the leg is over: you roll for discovery where you stand (Law 11.1.1), the night falls, and you camp there (Law 8.6). Next morning you walk on from where you camped. While you are on the road your town plays its standing orders (Law 4.5.5.1), as it does when you ride along with your trader. Reaching the far town ends the journey there, and you may look round, trade at its market and walk home the same way.
 
@@ -1206,3 +1211,23 @@ Nothing in that is a new cost. A leg, its pace, its hexes and its night are the 
 - Whether walking the road home, after arriving, takes the same days back, or whether a hero may ride home with their own trader instead.
 
 **The data.** Nothing new for the rule itself: the paces and hex costs are `travel.json`, the road's hexes `places.json routes[].ground`, the discovery tables as now. The page would need a walk setting beside `world.rideAlong` in `components.json` (how many hexes to keep loaded either side) and would reuse `docs/js/journey.js`, which already knows a road's hexes in order and where on it anybody is.
+
+### P-114 · Word home (R-191) — amends Book I, *Magic* (the spells) and *Away from the table* · open
+
+**The rule, as recommended.** *Farspeak* reaches your own town as well as another character. Cast on the road, wherever your hero stands, it lets you play that day's moves for your town by hand, as if you were at home: set its workers, trade at its market, build, write or change its standing orders. Your hero stays where they are and walks or rides on as before. The spell lasts the day it is cast; the next day the town is back on its standing orders unless it is cast again. It costs what Farspeak costs now, {{arcana.spells[id=farspeak].cost}} mana.
+
+The designer: *orders from the road, not without a magic spell (that we need to write into rules)* (18 Dec 2026). Without the spell a hero away from home can only leave standing orders before setting out (P-113.2a). Nothing here is a rule until it is adopted.
+
+- **P-114.1 (recommended)** Farspeak, as above. It is already the air spell that speaks across any distance, so the board gains no new card, and a caster who knows it can already bargain with another player from the road. Reaching home is the same act pointed the other way.
+- **P-114.2** A new spell, *Word Home*, of its own: {{arcana.spells[id=farspeak].cost}} mana, reach *home*, that only rewrites the standing orders, without playing the day by hand. Cheaper in what it lets you do, and one more card in the spell deck.
+- **P-114.3** A new spell that hands the town back for several days at once, so one cast covers a long road. Strong: it takes away most of what going away costs.
+
+**Why one day.** Going away is a choice with a price: the town runs on the orders you left. A spell that lasts one day keeps that price for every day it is not cast, and a hero who wants to run the town every day must spend the mana every day.
+
+**Open questions.**
+
+- Whether a hero with no air at all, who cannot cast Farspeak, has any other way to send word: a paid messenger at an inn, say.
+- Whether a town played by hand this way still counts as away for the safety net (Book I, *Away from the table*). Recommended: no, a day played by hand is a day the player came to the table.
+
+**The data.** For P-114.1, one word on Farspeak in `arcana.json`: its `play` gains a `home: true`, and its `effect` a sentence. The table would let a seat whose hero has cast it that round make town moves while away without bringing the town back, which is one condition in `docs/js/table.js act()`. On the 3D page, the road panel and the walk card would show a *Speak home* button while the spell holds.
+

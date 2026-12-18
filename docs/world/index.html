@@ -28,6 +28,8 @@
 <div class="hud-visit" id="visit" style="display:none"></div>
 <!-- riding along with your trader (rideAlong below): where the cart is, and Skip -->
 <div class="hud-visit hud-ridealong" id="ridecard" style="display:none"></div>
+<!-- walking the road with your hero (walkStart below): how far today, and Camp -->
+<div class="hud-visit hud-ridealong" id="walkcard" style="display:none"></div>
 <!-- the compass (compassTick below): an arrow to the signpost, or to the town you ride to, and north where the ground is real -->
 <div class="hud-compass" id="compass" style="display:none" aria-hidden="true"><i class="cp-n">N</i><i class="cp-arrow"></i><b class="cp-what"></b><em class="cp-far"></em></div>
 <!-- the walking ring, bottom centre in every look (docs/js/worldlooks.js stick): press in the middle, drag up to walk, on well past the ring to run, down to step back, sideways to turn. Use stands just above it. -->
@@ -221,6 +223,7 @@
   Hud.place($('awaybar'), { id: 'away', docks: ['top-centre'], order: 1, priority: 5, insist: true });
   Hud.place($('visit'), { id: 'visit', docks: ['top-centre'], order: 2, priority: 5, insist: true });
   Hud.place($('ridecard'), { id: 'ridecard', docks: ['top-centre'], order: 0, priority: 6, insist: true });
+  Hud.place($('walkcard'), { id: 'walkcard', docks: ['top-centre'], order: 0, priority: 6, insist: true });
   Hud.place($('compass'), { id: 'compass', docks: ['top-left', 'top-right'], order: 3, priority: 2 });
 
   /* ---- the start sheet */
@@ -491,6 +494,7 @@
     /* foraging by hand is its own move on a household table, so a resident may do it too (P-111, R-189) */
     if (t.household && a.kind === 'job' && a.id === 'forage') a = { kind: 'forage' };
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
+    if (onFoot && !onFoot.camped && a.kind !== 'hero') { toast(WKW().refused, true); return false; }
     if (council() && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
     if (net) { netMove(a); return true; }
     const c0 = t.seats[me].town.coin;
@@ -936,9 +940,9 @@
       const far = what.to;
       html += `<h2>The road to ${esc(placeName(far))}</h2>`;
       if (!view.home()) {
-        html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>` + rideButton();
+        html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>` + rideButton() + walkButton(far);
       } else {
-      html += `<p><button data-pv="plan:${esc(far)}" title="Buy here, sell there: the days, the tolls, the profit and the risks">Plan a trade</button> <button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>`;
+      html += `<p><button data-pv="plan:${esc(far)}" title="Buy here, sell there: the days, the tolls, the profit and the risks">Plan a trade</button> <button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>` + walkButton(far);
       if (!tr) {
         const modes = D.raw.transport.modes.filter((m) => m.requires === 'none');
         const sendMode = load.mode || 'porter';
@@ -954,7 +958,7 @@
       } else if (tr.at !== null) {
         html += farTrade(tr);
       } else {
-        html += `<p>Your trader is on the road ${tr.to === t.seats[me].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>` + rideButton();
+        html += `<p>Your trader is on the road ${tr.to === t.seats[me].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>` + rideButton() + walkButton(far);
       }
       }
     }
@@ -1019,6 +1023,7 @@
     p.querySelectorAll('[data-pv]').forEach((b) => { b.onclick = () => { const [tab, place] = b.dataset.pv.split(':'); prices.open(tab, tab === 'plan' ? { buyAt: t.seats[me].place, sellAt: place } : { place }); }; });
     p.querySelectorAll('[data-visit]').forEach((b) => { b.onclick = () => { visit(b.dataset.visit || null); hide(); }; });
     p.querySelectorAll('[data-ridealong]').forEach((b) => { b.onclick = () => rideAlong(); });
+    p.querySelectorAll('[data-walkroad]').forEach((b) => { b.onclick = () => walkStart(b.dataset.walkroad); });
     /* the job sheet's links: where a good comes from, the market stall, back to the town; and its find box, which only hides rows */
     p.querySelectorAll('[data-source]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); show({ kind: 'source', id: b.dataset.source }); }; });
     p.querySelectorAll('[data-stall]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); show({ kind: 'stall' }); }; });
@@ -1102,6 +1107,7 @@
     if ($('n-new')) $('n-new').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } location.reload(); };
   }
   function endDay(timeUp) {
+    if (onFoot && !onFoot.camped) { walkCamp(timeUp); return; }
     if (!t || t.phase !== 'actions' || dayOver) return;
     /* A card the others pass on comes to you. Let them answer theirs before you pass, so it reaches you while you can still answer it, not after (it would lapse). */
     if (!timeUp) {
@@ -1207,13 +1213,20 @@
     const tp = Journey.trip(D, t, me);
     const err = view.alongStart();
     if (err) { toast(err, true); return; }
+    /* your hero rides too, when they stand where the trader set out from today (P-113.3a, docs/js/hero.js ride) */
+    let rodeToo = '';
+    const h = myHero(), tr = t.seats[me].town.trader;
+    if (h && !h.road && !h.with && !h.fallen && tr && tr.at === null && h.at === tr.from && !tr.progress) {
+      const a = { kind: 'hero', do: 'ride' }, r = T.act(t, me, a);
+      if (r.ok) { game.moves.push({ a }); rodeToo = fillIn(WKW().heroRides, { name: h.name }); }
+    }
     loseWounded('You left the trail. The wounded animal is lost, and the count takes it all the same.');
     hide();
     dayOver = true;
     duskSnap = Paper.snap(E, t, me);
     riding = { from: t.seats[me].town.log.length, fromT: t.log.length, to: tp.to, total: tp.legsLeft, days: 0, first: true, busy: false, skip: false };
     rideCard(); hud();
-    toast(RAW().hint);
+    toast(rodeToo ? `${rodeToo} ${RAW().hint}` : RAW().hint);
     rideDay();
   }
   /** Creep the cart to the end of today's leg, at the day's pace. */
@@ -1263,6 +1276,137 @@
     nightSheet(reached ? fillIn(r.to === home ? RAW().arrivedHome : RAW().arrived, { to: placeName(r.to), days }) : RAW().held, r.from, r.fromT);
   }
 
+  /*
+   * ---- walking the road with your hero (P-113, components.json world.walkRoad,
+   * docs/js/hero.js legPlan): the Walk button puts you on the road on foot, held
+   * to the strip of hexes and to as far as the hero's pace track goes today.
+   * Camping (the Camp button, ending the day, or the sand running out) makes the
+   * day's move - 'go' the first day, 'walk' after - for the hexes you crossed;
+   * the town goes away and keeps its standing orders, and the night turns as it
+   * does for goAway. Morning puts you back on the road where you camped.
+   */
+  const WKK = () => D.raw.components.world.walkRoad;
+  const WKW = () => D.raw.tutorial.wayfinding.walk;
+  const myHero = () => (t && t.heroes ? t.seats[me].hero : null);
+  let onFoot = null;   // { far, to, plan, leg, from, fromT, days, busy, camped, timer }
+  const ends = (a, b, x, y) => (a === x && b === y) || (a === y && b === x);
+  /** Why your hero cannot walk this road now, or null. `far` is the road's other end from the place on view. */
+  function walkWhy(far) {
+    if (!WKK() || !view || !view.footStart || !window.Heroes || !Heroes.legPlan) return 'not in this page';
+    const h = myHero();
+    if (!h) return WKW().noHero;
+    if (net) return WKW().net;
+    if (!t || t.phase !== 'actions' || dayOver || game.watch || riding || (onFoot && !onFoot.camped)) return RAW().notNow;
+    if (council()) return RAW().council;
+    const nm = { name: h.name };
+    if (h.fallen) return fillIn(WKW().fallen, nm);
+    if (h.with) return fillIn(WKW().riding, nm);
+    if (h.battle !== undefined && h.battle !== null) return RAW().notNow;
+    if (h.walked === t.round) return fillIn(WKW().walked, nm);
+    if (h.road ? !ends(h.road.from, h.road.to, view.at(), far) : h.at !== view.at()) return WKW().notHere;
+    const plan = Heroes.legPlan(t, me, { to: far });
+    if (!plan) return WKW().notHere;
+    if (!plan.steps.length) return plan.stop && plan.stop.why === 'ground' ? fillIn(WKW().blocked, { ...nm, ground: groundName(plan.stop.code) }) : fillIn(WKW().walked, nm);
+    return null;
+  }
+  const groundName = (code) => { const k = D.raw.terrain.terrains.find((x) => x.code === code); return k ? k.name.toLowerCase() : 'unknown ground'; };
+  function walkButton(far) {
+    if (walkWhy(far)) return '';
+    const h = myHero(), to = h.road ? h.road.to : far;
+    return `<p><button class="go" data-walkroad="${esc(far)}" title="${esc(WKW().hint)}">${esc(fillIn(h.road ? WKW().buttonOn : WKW().button, { to: placeName(to) }))}</button></p><p class="key">${esc(WKW().hint)}</p>`;
+  }
+  const legOf = (plan) => { const r = myHero().road; return Journey.footLeg(D, plan, view.at(), r ? r.hex : null, WKK().endHexes); };
+  function walkStart(far) {
+    const why = walkWhy(far);
+    if (why) { toast(why, true); return false; }
+    const plan = Heroes.legPlan(t, me, { to: far }), leg = legOf(plan);
+    const err = view.footStart(leg);
+    if (err) { toast(err, true); return false; }
+    if (!onFoot || !onFoot.camped) {
+      loseWounded('You left the trail. The wounded animal is lost, and the count takes it all the same.');
+      onFoot = { far, to: plan.to, days: 0 };
+    }
+    hide();
+    Object.assign(onFoot, { plan, leg, camped: false, busy: false, from: t.seats[me].town.log.length, fromT: t.log.length });
+    clearInterval(onFoot.timer);
+    onFoot.timer = setInterval(walkTick, WKK().updateMs);
+    walkCard(); hud();
+    toast(WKW().hint);
+    return true;
+  }
+  function walkCard() {
+    const c = $('walkcard');
+    if (!onFoot || onFoot.camped) { c.style.display = 'none'; c.dataset.was = ''; return; }
+    const st = view.footState() || { n: 0, wall: false }, p = onFoot.plan, h = myHero(), n = st.n;
+    const ahead = p.steps[n] ? groundName(p.steps[n].code) : p.arrives ? placeName(p.to) : p.stop && p.stop.code ? groundName(p.stop.code) : placeName(p.to);
+    const text = st.wall ? WKW().wall : fillIn(WKW().card, { name: h.name, to: placeName(p.to), left: p.order.length - p.done - n, pace: n ? p.steps[n - 1].left : p.full, full: p.full, ground: ahead });
+    const v = `<span>${esc(text)}</span> <button id="b-camp" title="${esc(WKW().campTitle)}">${esc(WKW().camp)}</button>`;
+    if (c.dataset.was !== v) { c.dataset.was = v; c.innerHTML = v; $('b-camp').onclick = () => walkCamp(false); }
+    c.style.display = 'flex';
+  }
+  function walkTick() {
+    if (!onFoot || onFoot.camped || onFoot.busy) return;
+    const st = view.footState();
+    if (!st) return;
+    if (st.arrives && st.atEnd && st.n === st.of) { walkArrive(); return; }
+    walkCard();
+  }
+  /** The day's move for the hexes crossed: 'go' if the hero has not set out, 'walk' after. */
+  function walkMove(n) {
+    const h = myHero();
+    if (n <= 0) return true;
+    const a = h.road ? { kind: 'hero', do: 'walk', hexes: n } : { kind: 'hero', do: 'go', to: onFoot.to, hexes: n };
+    const r = T.act(t, me, a);
+    if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); if (view.did) view.did(me, a); }
+    return r.ok;
+  }
+  function walkStop() { if (onFoot) clearInterval(onFoot.timer); view.alongStop(); }
+  /** The end of the road: the hero is there, and the day goes on at the town you walked to. */
+  function walkArrive() {
+    const w = onFoot; w.busy = true;
+    const st = view.footState();
+    walkMove(st.n);
+    walkStop(); onFoot = null; walkCard();
+    const h = myHero(), home = t.seats[me].place, days = dayWord(w.days + 1);
+    if (h.at === home) view.visit(null);
+    else if (h.at) { view.visit(h.at, t.markets[h.at] ? null : portFree(h.at)); journal.reach(h.at, 'you'); }
+    view.refresh(); hud();
+    toast(fillIn(h.at === home ? WKW().arrivedHome : WKW().arrived, { to: placeName(h.at || w.to), days }));
+  }
+  /** Camp: make the day's move, then the night - the 'away' move the first night, and a wait every night after (Table.wait), as goAway does. */
+  function walkCamp(timeUp) {
+    if (!onFoot || onFoot.camped || onFoot.busy) return;
+    onFoot.busy = true;
+    const st = view.footState() || { n: 0 }, from = onFoot.from, fromT = onFoot.fromT;
+    walkMove(st.n);
+    walkStop();
+    const h = myHero();
+    if (h.at) { onFoot = null; walkCard(); view.visit(h.at === t.seats[me].place ? null : h.at); hud(); endDay(timeUp); return; }
+    if (h.battle !== undefined && h.battle !== null) { onFoot = null; walkCard(); hud(); battleScene.open(); return; }
+    onFoot.camped = true; onFoot.busy = false; walkCard();
+    loseWounded('Night falls on the trail. The wounded animal is lost, and the count takes it all the same.');
+    dayOver = true; hide();
+    sky('dusk');
+    duskSnap = Paper.snap(E, t, me);
+    toast(fillIn(WKW().camped, { hexes: st.n }));
+    setTimeout(() => {
+      sky('night');
+      const s = t.seats[me], round = t.round;
+      if (!s.away && !s.done) { const a = { kind: 'away' }; T.act(t, me, a); game.moves.push({ a }); finishBots(); }
+      else { finishBots(); if (t.phase === 'actions' && t.round === round) { T.wait(t, 1); game.moves.push({ wait: 1 }); } }
+      if (t.round !== round) onFoot.days++;
+      game.round = t.round; save();
+      nightSheet(WKW().dayTitle, from, fromT);
+    }, pace().nightMs);
+  }
+  /** Morning on the road: back where you camped, with a fresh pace track. */
+  function walkMorning() {
+    if (!onFoot || !onFoot.camped) return;
+    const h = myHero();
+    if (!h || !h.road || walkWhy(onFoot.far)) { onFoot = null; walkCard(); return; }
+    walkStart(onFoot.far);
+  }
+
   /* ---- the compass: where the signpost is, or the town you ride to, and north where the ground is real */
   function compassTick() {
     const c = $('compass'), k = view && view.compass ? view.compass() : null, CW = D.raw.tutorial.wayfinding.compass;
@@ -1280,7 +1424,7 @@
   setInterval(compassTick, (D.raw.components.world.compass || { updateMs: 150 }).updateMs);
 
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { rideAlong, rideSkip, rideAlongWhy, riding: () => riding, story: () => storyScreen, battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { rideAlong, rideSkip, rideAlongWhy, riding: () => riding, walkStart, walkCamp, walkWhy, walking: () => onFoot, story: () => storyScreen, battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -1292,6 +1436,7 @@
     if (view.diceMorning) view.diceMorning();
     tut.note('morning');
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
+    if (onFoot && onFoot.camped) { walkMorning(); return; }
     if (!game.watch && (t.choices || []).some((c) => c.seat === me)) show({ kind: 'choices' });
     /* the morning assembly opens by itself (P-112), unless the tutorial is walking the player through the day step by step */
     else if (!game.watch && t.household && !council() && !(tut.isOn() && tut.step() !== null)) show({ kind: 'assembly' });
