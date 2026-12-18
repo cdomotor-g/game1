@@ -89,6 +89,13 @@ on the left. A broad stone chimney breast built against the **back** gable, risi
 heavily sooted (`smoke_point` at its top). A low fenced yard on the right with a pile of scrap iron
 and a plank quench trough.
 
+The sheet and card were redrawn on 18 Dec 2026 after the designer said the first card's roof and
+chimney looked wrong (that card broke the far end of the roof into a second slope round the
+chimney). The roof is ONE gable with one straight ridge, the same height end to end, both slopes
+unbroken. The chimney is the broad breast on the outside of the back gable, from the ground up,
+narrowing to a capped stack above the ridge: the back view of the sheet is right, and the long view
+still draws the stack on the ridge, which is a slip. Nothing touches the roof slopes.
+
 Note from the card: the yard is drawn on the near (left) long side and the anvil sits low at the
 front corner. Follow the spec: yard on the right. Keep the anvil small and low.
 

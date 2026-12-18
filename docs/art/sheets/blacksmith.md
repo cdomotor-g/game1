@@ -4,7 +4,9 @@
 
 Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference (the smithy has no card yet). Left to right: front
-gable, long side (the right-hand side), back gable.
+gable, long side (the right-hand side), back gable. Redrawn the same day, from the first sheet,
+after the designer said the card's roof and chimney looked wrong: one unbroken slate roof with a
+single ridge, and the chimney stack now shows above the ridge in the front view too.
 
 **Status: approved by the designer, 18 Dec 2026.** The card is drawn from this sheet; the Blender brief is `tools/blender/briefs/batch-3-inn-blacksmith-trading-house.md`.
 
@@ -26,8 +28,11 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 
 ## Slips in the sheet (the spec wins)
 
-1. **Front gable**: the chimney does not show above the ridge behind.
-2. **Long side**: the stack is drawn small, sitting on the ridge; it is the top of the broad breast on the back gable.
+1. **Long side**: the stack is still drawn small, sitting on the ridge near the back end. It is the
+   top of the broad breast on the back gable: in a side view the breast stands outside the back
+   wall, beyond the right-hand end of the roof, and runs from the ground up. Follow the back view.
+2. **Roof**: one plain gable roof with one straight ridge, the same height from end to end. The first
+   card broke the far end of the roof into a second slope round the chimney; that is wrong.
 
 ## Where the built model differs
 
