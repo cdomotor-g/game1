@@ -3,6 +3,17 @@
 
   "links": { "law": "../book/law.html#s", "almanac": "../book/index.html#" },
 
+  "wayfinding": {
+    "$note": "Shown whether the tutorial is on or off, by docs/js/tutorial.js: they explain the world, not a rule. EDGE is what you are told when you walk into the edge of the ground you may cross (components.json world.walkRadii), which nothing else shows: a nine-year-old tester walked into it, thought the game had stopped, and never found how to trade (Dec 2026). It shows for `seconds` with an arrow to the signpost, and not again for `againAfterS`; `text` is at home with a road, `noRoad` at home without one, `away` while looking round another place. SIGNPOST is the one line over the signpost while it beckons, which it does until you have sent your trader once (move:trip), counted in this browser across games; it shows only within `withinM` metres.",
+    "edge": {
+      "text": "This is as far as you can walk. To trade with another town, send your trader from the signpost.",
+      "noRoad": "This is as far as you can walk. To trade with another town, open Markets on the bar and plan a trade.",
+      "away": "This is as far as you can walk here. The signpost takes you home.",
+      "seconds": 7,
+      "againAfterS": 30
+    },
+    "signpost": { "text": "Send your trader from here to trade with other towns", "withinM": 70 }
+  },
   "steps": [
     {
       "id": "welcome",

@@ -27579,7 +27579,22 @@ window.GAME_DATA = {
       },
       "signpost": {
         "edge": 1.08,
-        "$note": "Where the road leaves your hex: the signpost you send a trader from."
+        "$note": "Where the road leaves your hex: the signpost you send a trader from.",
+        "beckon": {
+          "bobM": 0.35,
+          "periodS": 1.6,
+          "glow": 0.45,
+          "colour": "#C4882B",
+          "ringM": [
+            2.2,
+            3.1
+          ],
+          "ringOpacity": [
+            0.25,
+            0.7
+          ],
+          "$note": "While a player has never sent a trader, the signpost beckons (docs/js/world.js beckon, switched by docs/js/tutorial.js wayfinding): it bobs bobM up and down once every periodS seconds, its face glows up to `glow` of the colour, and a ring of that colour pulses on the ground round its foot, ringM inner and outer radius, between the two opacities. Looks only: a nine-year-old tester could not find how to trade (Dec 2026), and the signpost is where trading starts."
+        }
       },
       "figure": {
         "height": 2.6,
@@ -38471,6 +38486,20 @@ window.GAME_DATA = {
     "links": {
       "law": "../book/law.html#s",
       "almanac": "../book/index.html#"
+    },
+    "wayfinding": {
+      "$note": "Shown whether the tutorial is on or off, by docs/js/tutorial.js: they explain the world, not a rule. EDGE is what you are told when you walk into the edge of the ground you may cross (components.json world.walkRadii), which nothing else shows: a nine-year-old tester walked into it, thought the game had stopped, and never found how to trade (Dec 2026). It shows for `seconds` with an arrow to the signpost, and not again for `againAfterS`; `text` is at home with a road, `noRoad` at home without one, `away` while looking round another place. SIGNPOST is the one line over the signpost while it beckons, which it does until you have sent your trader once (move:trip), counted in this browser across games; it shows only within `withinM` metres.",
+      "edge": {
+        "text": "This is as far as you can walk. To trade with another town, send your trader from the signpost.",
+        "noRoad": "This is as far as you can walk. To trade with another town, open Markets on the bar and plan a trade.",
+        "away": "This is as far as you can walk here. The signpost takes you home.",
+        "seconds": 7,
+        "againAfterS": 30
+      },
+      "signpost": {
+        "text": "Send your trader from here to trade with other towns",
+        "withinM": 70
+      }
     },
     "steps": [
       {

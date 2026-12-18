@@ -107,7 +107,7 @@
   /* ---------------------------------------------------------------- page */
 
   const KEY = 'game1.world.tutorial';
-  const DEFAULTS = { on: true, steps: true, tips: true, callouts: true, step: 0, seen: {}, seed: null };
+  const DEFAULTS = { on: true, steps: true, tips: true, callouts: true, step: 0, seen: {}, seed: null, sentTrader: false };
   function loadPrefs() {
     try { const v = JSON.parse(global.localStorage.getItem(KEY) || 'null'); return v ? Object.assign({}, DEFAULTS, v) : null; } catch (e) { return null; }
   }
@@ -137,6 +137,9 @@
   .tut-mark.call i { border-top-color: var(--oxide); }
   .tut-mark.edge i { animation: none; }
   @keyframes tut-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+  .tut-way { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); padding: 9px 12px; background: var(--paper); border: 2px solid var(--ink); border-left: 8px solid var(--ochre); z-index: 31; display: none; font-size: 15px; line-height: 1.35; pointer-events: none; transition: opacity .6s ease; }
+  .tut-way.fade { opacity: 0; }
+  .tut-mark.way b { border-color: var(--ochre); }
   .tut-call { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); padding: 8px 12px; background: var(--paper); border: 2px solid var(--oxide); z-index: 31; display: none; font-size: 14px; }
   .tut-call h4 { margin: 0 0 3px; font-size: 15px; color: var(--oxide); }
   .tut-call p { margin: 0 0 4px; }
@@ -186,6 +189,9 @@
     const coach = el('tut-coach'); coach.setAttribute('role', 'dialog'); coach.setAttribute('aria-label', 'Tutorial');
     const ring = el('tut-ring'), ringCall = el('tut-ring call');
     const mark = el('tut-mark', '<b></b><i></i>'), markCall = el('tut-mark call', '<b></b><i></i>');
+    /* wayfinding (data/tutorial.json wayfinding): shown whether the tutorial is on or off */
+    const way = el('tut-way'); way.setAttribute('role', 'status');
+    const markWay = el('tut-mark way', '<b></b><i></i>');
     const call = el('tut-call'); call.setAttribute('role', 'status');
     /* where the coach and a call-out stand is the HUD's (docs/js/hud.js): the coach under your hero at the top left, never on
        the bar, the pad, the stockpile or a sheet - so never on a box it points at - and folded to one line when there is no room
@@ -194,6 +200,7 @@
     if (hud) {
       hud.place(coach, { id: 'coach', docks: ['top-left', 'bottom-left'], order: 1, priority: 4, fold: true });
       hud.place(call, { id: 'call', docks: ['top-centre'], order: 0, priority: 4, insist: true });
+      hud.place(way, { id: 'way', docks: ['top-centre'], order: 1, priority: 5, insist: true, touch: false });
     }
     const tip = el('tut-tip'); tip.setAttribute('role', 'tooltip');
     const help = el('tut-help', '<div class="sheet" role="dialog" aria-label="Handbook"><header><h2>Handbook</h2><button data-th="close" title="Close">×</button></header><nav></nav><div class="body"></div></div>');
@@ -234,6 +241,8 @@
     /** The page says what happened. `force` passes the step whatever it waits for (the Next/Skip button). */
     function note(event, force) {
       ever.add(event); since.add(event);
+      if (event === 'move:trip' && !prefs.sentTrader) { prefs.sentTrader = true; keep(); }
+      if (event === 'open:road') wayUntil = 0;
       if (!stepsOn()) return;
       if (force || stepPassed(steps[prefs.step], since, ever)) goStep(prefs.step + 1);
     }
@@ -316,16 +325,18 @@
       return best;
     }
     const NAMES = { building: (w) => (w.id ? D.name('building', w.id) : 'a building'), site: () => 'your site', stall: () => 'the market stall', road: () => 'the signpost', crop: () => 'your crop', weeds: () => 'your weeds', tree: () => 'your wood' };
-    function placeMark(node, want) {
+    function placeMark(node, want, opt) {
+      const o = opt || {};
       const v = page.view();
       const hit = want && v && !v.inside() && worldThing(want);
-      if (!hit) { node.style.display = 'none'; return; }
+      if (!hit || (o.within && hit.d > o.within)) { node.style.display = 'none'; return false; }
       const W = global.innerWidth, H = global.innerHeight;
       const q = hit.p.clone().project(v.camera);
       const behind = q.z > 1;
       let x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H;
-      const label = `${(NAMES[want.kind] || (() => want.kind))(want)} · ${Math.round(hit.d)} m`;
+      const label = o.label || `${(NAMES[want.kind] || (() => want.kind))(want)} · ${Math.round(hit.d)} m`;
       const pad = 60, onScreen = !behind && x > pad && x < W - pad && y > 90 && y < H - pad;
+      if (o.onScreenOnly && !onScreen) { node.style.display = 'none'; return false; }
       node.querySelector('b').textContent = label;
       const arrow = node.querySelector('i');
       if (onScreen) {
@@ -341,6 +352,38 @@
         node.classList.add('edge'); arrow.style.transform = `rotate(${ang}deg)`;
       }
       Object.assign(node.style, { display: 'block', left: `${x}px`, top: `${y}px` });
+      return true;
+    }
+
+    /*
+     * ---- wayfinding: where you can go and how to trade (data/tutorial.json wayfinding)
+     * Not a step of the tutorial, so it runs with the tutorial off: walking into
+     * the edge of the walk says so, with an arrow to the signpost, and the
+     * signpost beckons (world.js beckon) until you have sent a trader once.
+     */
+    const WF = T.wayfinding || null;
+    let wayUntil = 0, wayLast = -1e9, wayFade = 0;
+    function wayfind(v, s0) {
+      if (!WF || !v) return;
+      const t = page.table(), me = page.me ? page.me() : 0, s = t && t.seats[me];
+      if (s && s.town && s.town.trader && !prefs.sentTrader) { prefs.sentTrader = true; keep(); }
+      const home = v.home ? v.home() : true, now = Date.now();
+      const beckon = !prefs.sentTrader && !watching() && home;
+      if (v.beckon) v.beckon(beckon);
+      /* walking into the edge */
+      if (v.atEdge && v.atEdge() && !v.inside() && now - wayLast > WF.edge.againAfterS * 1000) {
+        wayLast = now; wayUntil = now + WF.edge.seconds * 1000;
+        const road = worldThing({ kind: 'road' });
+        way.textContent = f(!home ? WF.edge.away : road ? WF.edge.text : WF.edge.noRoad);
+        way.classList.remove('fade'); way.style.display = 'block';
+      }
+      if (wayUntil && now > wayUntil) { wayUntil = 0; way.classList.add('fade'); wayFade = now + 700; }
+      if (!wayUntil && wayFade && now > wayFade) { wayFade = 0; way.style.display = 'none'; way.classList.remove('fade'); }
+      /* the arrow: to the signpost while the edge line shows; the one-line hint over it while it beckons, when it is in view and near */
+      const stepAtRoad = s0 && s0.target && s0.target.world && s0.target.world.kind === 'road';
+      if (wayUntil) placeMark(markWay, { kind: 'road' });
+      else if (beckon && !stepAtRoad) placeMark(markWay, { kind: 'road' }, { label: f(WF.signpost.text), onScreenOnly: true, within: WF.signpost.withinM });
+      else markWay.style.display = 'none';
     }
 
     /* ---- the frame loop: rings and markers follow what they point at */
@@ -365,6 +408,7 @@
       placeMark(mark, s0 && s0.target && s0.target.world);
       placeRing(ringCall, calloutNow && calloutNow.target && calloutNow.target.dom);
       placeMark(markCall, calloutNow && calloutNow.target && calloutNow.target.world);
+      wayfind(v, s0);
       global.requestAnimationFrame(frame);
     }
 
@@ -446,7 +490,7 @@
     global.requestAnimationFrame(frame);
     global.setInterval(checkCallouts, 500);
 
-    return { note, start, setOn, isOn: () => prefs.on, openHelp, closeHelp, helpOpen, prefs: () => Object.assign({}, prefs), step: () => (stepsOn() ? steps[prefs.step].id : null), callout: () => (calloutNow ? calloutNow.id : null), firstTime: () => !loadPrefs() };
+    return { note, start, setOn, isOn: () => prefs.on, openHelp, closeHelp, helpOpen, prefs: () => Object.assign({}, prefs), step: () => (stepsOn() ? steps[prefs.step].id : null), callout: () => (calloutNow ? calloutNow.id : null), wayShowing: () => (way.style.display === 'block' ? way.textContent : null), firstTime: () => !loadPrefs() };
   }
 
   global.Tutorial = { fill, getPath, tokensOf, EVENTS, knownEvent, stepPassed, WHEN, larder, mount };

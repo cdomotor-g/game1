@@ -1289,10 +1289,17 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       stage.add(stall.group); picks.push(...stall.pick);
       /* the signpost where the road leaves: the trader is sent from here */
       const rt = route();
+      signPost = null;
       if (rt) {
         const far = rt.between.find((x) => x !== at);
         const sign = cutout(look({ kind: 'signpost', label: home() ? `The road to ${placeName(far)}` : `The road home to ${placeName(far)}` }), { ...signAt, y: H(signAt.x, signAt.z) }, { kind: 'road', to: far }, { x: signAt.x, z: signAt.z + 10 });
         stage.add(sign.group); picks.push(...sign.pick);
+        /* a signpost that beckons (beckon below) glows, bobs, and has a ring pulsing round its foot */
+        const B = w.signpost.beckon, gy = H(signAt.x, signAt.z);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(B.ringM[0], B.ringM[1], 48), new THREE.MeshBasicMaterial({ color: B.colour, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(signAt.x, gy + 0.12, signAt.z); ring.visible = false;
+        stage.add(ring);
+        signPost = { group: sign.group, faces: sign.pick, y: sign.group.position.y, ring };
       }
       if (middle() !== undefined) townAt(middle(), home());
       for (const i of besideYou()) townAt(i, false);
@@ -1853,7 +1860,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.x += Math.sin(you.yaw) * s; you.z += Math.cos(you.yaw) * s;
       if (s && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
       const rr = Math.hypot(you.x, you.z), max = R * w.walkRadii;
-      if (rr > max) { you.x *= max / rr; you.z *= max / rr; }
+      if (rr > max) { you.x *= max / rr; you.z *= max / rr; if (!aloft.on) edgeAt = performance.now(); }
     }
     /** Stand the horse under you and move its legs in the gait it is in. */
     function poseRide(dt) {
@@ -1884,6 +1891,19 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         A.neck.rotation.x = -A.up;
       }
     }
+    /* the edge of the ground you may cross (world.walkRadii): nothing stands there, so the page is told when you walk into it (atEdge) */
+    let edgeAt = -1e9;
+    /* the signpost beckons a player who has never sent a trader (data/tutorial.json wayfinding): looks only, switched by the tutorial */
+    let signPost = null, beckoning = false;
+    function beckonStep(now) {
+      if (!signPost) return;
+      const B = w.signpost.beckon, on = beckoning && !inside;
+      const k = on ? (1 + Math.sin((now / 1000) * ((Math.PI * 2) / B.periodS))) / 2 : 0;
+      signPost.group.position.y = signPost.y + k * B.bobM;
+      for (const f of signPost.faces) if (f.material && f.material.emissive) { f.material.emissive.set(B.colour); f.material.emissiveIntensity = k * B.glow; }
+      signPost.ring.visible = on;
+      signPost.ring.material.opacity = B.ringOpacity[0] + (B.ringOpacity[1] - B.ringOpacity[0]) * k;
+    }
     function walk(dt) {
       if (ride.on && !inside) {
         aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
@@ -1905,7 +1925,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
-      if (r > max) { you.x *= max / r; you.z *= max / r; }
+      if (r > max) { you.x *= max / r; you.z *= max / r; if (!aloft.on) edgeAt = performance.now(); }
     }
     let drag = null;
     /* two fingers on the glass: spread them to come down, pinch them to go up (2.4) */
@@ -2048,6 +2068,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       walk(dt);
       poseRide(dt);
       stepActors(dt);
+      beckonStep(now);
       if (wild) {
         const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;
         wild.group.visible = !inside;
@@ -2160,6 +2181,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const handle = { refresh, did, table: () => t, seat: () => seat, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
+      /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */
+      atEdge: () => performance.now() - edgeAt < 300, home: () => at === me().place, beckon: (on) => { beckoning = !!on; }, beckoning: () => beckoning && !!signPost,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
       aloft: () => aloft.on, setAloft, settleAloft: () => { aloft.k = aloft.on ? 1 : 0; }, pickAt, onPick: null, onAloft: null, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels), phone: onPhone }), setDetail,
