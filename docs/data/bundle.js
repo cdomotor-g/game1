@@ -65302,6 +65302,21 @@ window.GAME_DATA = {
           0.57
         ]
       },
+      "tile-inn": {
+        "file": "art/renders/tile-inn.png",
+        "width": 1248,
+        "height": 832,
+        "subject": [
+          0.2,
+          0.03,
+          0.64,
+          0.83
+        ],
+        "focal": [
+          0.33,
+          0.62
+        ]
+      },
       "tile-lumber-camp": {
         "file": "art/renders/tile-lumber-camp.png",
         "width": 1254,
@@ -65592,14 +65607,14 @@ window.GAME_DATA = {
         "width": 1536,
         "height": 1024,
         "subject": [
-          0.13,
-          0.0785,
-          0.84,
-          0.8915
+          0.14,
+          0.05,
+          0.71,
+          0.84
         ],
         "focal": [
-          0.42,
-          0.55
+          0.53,
+          0.66
         ]
       },
       "tile-vineyard": {
