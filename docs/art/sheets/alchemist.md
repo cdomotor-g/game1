@@ -5,7 +5,7 @@
 Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front, right side, back.
 
-**Status: waiting for the designer's approval.**
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The card is drawn from it.
 
 ## Spec
 

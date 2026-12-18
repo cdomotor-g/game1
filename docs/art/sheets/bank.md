@@ -7,7 +7,7 @@ sheet as the style and layout reference. Left to right: front, right side, back.
 second drawing: the first put the front door on the long side and left the chimney out of the
 front view.
 
-**Status: waiting for the designer's approval.**
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The card is drawn from it.
 
 ## Spec
 
