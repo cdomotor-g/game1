@@ -2,7 +2,7 @@
 
 ![Front, right end and back of the barracks](barracks.png)
 
-Drawn 18 Dec 2026 with Krea 3, redrawn the same day without the yard wall in the end view, (ElevenLabs), from a written spec, with the approved bakery
+Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), redrawn twice the same day and the end view's yard wall then fixed with a Seedream 5.5 edit, from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front, right end gable, back.
 
 **Status: waiting for the designer's OK.**
@@ -25,7 +25,7 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 ## Slips in the sheet (the spec wins)
 
 1. **Window counts**: five upstairs, not the seven first asked for. Front and back agree, so five is the spec.
-2. **Ends**: the yard wall is left out of the end view so nothing angles towards the camera. In the model it runs out from the front corners.
+2. **Ends**: the yard wall shows side-on in the end view as a low flat strip at the bottom left. It overlaps the gable's corner a little; in the model it starts at the front corners and runs straight out, the yard as deep as the front view shows.
 
 ## Where the built model differs
 
