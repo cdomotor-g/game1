@@ -65328,13 +65328,13 @@ window.GAME_DATA = {
         "width": 1536,
         "height": 1024,
         "subject": [
-          0.18,
-          0.046,
-          0.67,
-          0.854
+          0.28,
+          0.14,
+          0.44,
+          0.64
         ],
         "focal": [
-          0.52,
+          0.53,
           0.55
         ]
       },
@@ -65625,17 +65625,17 @@ window.GAME_DATA = {
       },
       "tile-well": {
         "file": "art/renders/tile-well.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 1024,
+        "height": 1024,
         "subject": [
-          0.134,
-          0,
-          0.866,
-          1
+          0.25,
+          0.2,
+          0.6,
+          0.57
         ],
         "focal": [
-          0.55,
-          0.48
+          0.46,
+          0.5
         ]
       },
       "tile-winery": {
