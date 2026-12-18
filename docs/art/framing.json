@@ -1556,17 +1556,9 @@
       "note": "The whole page, for the sawmill's reason - a triad's window is 0.99 against a square plate and the crop spends nothing.\n\nThe die takes the SHEARS. They are drawn at 78%-90% across and below the shoulder line, which is the corner this shape does not have, and no aim reaches them either. Accepted rather than redrawn: the basket is the same cue doing the same job, it is four times the size, and it survives - it sits just inside the notch at the head of the bottom lobe, losing only its right edge to that notch. Whole and inside the cut: the vine rows running corner to corner, which is what makes the combed bands read at all at this size; the chestnut posts and the wire between them; the dry-stone terrace wall across the lower third with the fallen course re-laid in it; and the dry worked ground between the rows. Nothing on this piece is tall, which is the whole of what tells it from the hop garden.\n\nThe focal is the basket on the wall - the human evidence, and the only point on a plate of repeating rows that is a point rather than a texture. The band falls on the terrace wall, which is stone and nothing else."
     },
     "tile-warehouse": {
-      "subject": [
-        0.02,
-        0.02,
-        0.96,
-        0.96
-      ],
-      "focal": [
-        0.62,
-        0.46
-      ],
-      "note": "The whole page, near enough. A triad's window is 0.99 against a square plate, so nothing has to be spent and the tile keeps the ink from edge to edge - the one framing entry on this deck that is not a choice about what to lose.\n\nThe focal is the padlocked double door under the hoist beam, which is what the tile is of: it is the working end, and it is where the eye should land at seventeen millimetres rather than on the long dark side wall. Right of centre by design - the plate is drawn from thirty degrees above and thirty to the left, which puts the business of the building on the right and leaves the lower-left as the foreground grass the name band is printed over."
+      "subject": [0.17, 0.11, 0.92, 0.78],
+      "focal": [0.39, 0.52],
+      "note": "The dark-boarded storehouse under red tile, seen from the front-left: the padlocked cart doors centred on the front gable, the loading door above them, the hoist beam out from the peak with its pulley and rope, barred windows along the long side, the stone plinth, three crates (one roped) and two barrels by the doors. Focal on the cart doors under the hoist. Drawn larger than the triad's safe box asks: the die keeps the whole front gable, the hoist and the barrels, and trims the lower right end of the long side and the outer edge of the crates. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/warehouse.md, replacing the old plate in the retired woodcut style."
     },
     "tile-alchemist": {
       "subject": [
