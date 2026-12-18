@@ -1542,6 +1542,11 @@
       "focal": [0.53, 0.66],
       "note": "The brick merchant's house under grey slate, seen from the front-left: the carriage arch dark and dead centre with its cobbled passage, the blue-grey door up three steps in its stone surround at the left, the shuttered bay at the right, three sash windows above, quoins and string course, a two-pot chimney on each gable peak (about a quarter and three quarters across, clear of the pair's middle notch), and the bales, chest and beam scale by the bay. Focal on the arch. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/trading-house.md, replacing the older landscape plate with the cart in the passage."
     },
+    "tile-carpenter": {
+      "subject": [0.11, 0.15, 0.81, 0.67],
+      "focal": [0.3, 0.58],
+      "note": "The timber carpenter's shop under red tile, seen from the front-left: the two plank doors hung open on the front gable showing the bench and tool rack, the loft door above, the cartwheel and the sawhorses with the saw, two shuttered windows on the long side and the open lean-to of seasoning boards on the right. Drawn wider than the single hex's safe box, so the hex may trim the lean-to's far post and the left door leaf. Focal on the open doors. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/carpenter.md."
+    },
     "tile-guildhall": {
       "subject": [0.21, 0.06, 0.59, 0.83],
       "focal": [0.33, 0.75],
