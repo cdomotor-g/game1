@@ -1604,6 +1604,11 @@
       "focal": [0.33, 0.62],
       "note": "The timber-framed inn under its golden thatch, seen from the front-left: the oak door centred on the front gable with its blank sign on an iron bracket, the stone step and the bench, three leaded windows up and three down along the long side, the stable lean-to with its own thatch and the plank trough at the back end. Focal on the door and the sign, the working end. Slip: the stone chimney rises out of the back of the roof slope, with a small window at its foot, rather than standing against the back gable as the spec has it; the Blender model follows the spec. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/inn.md."
     },
+    "tile-blacksmith": {
+      "subject": [0.15, 0.05, 0.71, 0.81],
+      "focal": [0.3, 0.58],
+      "note": "The stone smithy under grey slate, seen from the front-left: the double plank doors open on the forge glowing inside, horseshoes on the door, the anvil on its block outside, two shuttered windows along the long side, the broad sooted chimney breast on the back gable, and the paling fence, scrap heap and quenching trough of the yard. Focal between the open doors and the anvil. The anvil stands low at the left and is the thing to watch against the name band. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/blacksmith.md."
+    },
     "tile-barracks": {
       "subject": [
         0.05,
