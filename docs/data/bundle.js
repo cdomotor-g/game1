@@ -66482,8 +66482,8 @@ window.GAME_DATA = {
       },
       "tile-tailor": {
         "file": "art/renders/tile-tailor.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.15,
           0.11,
