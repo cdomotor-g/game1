@@ -165,7 +165,7 @@ def log_wall(B, origin, du, nu, want):
         for i in range(nu + 1):
             p = origin + du * (i / nu) + Vector((0, 0, j * dz))
             if 0 < i < nu and 0 < j < rows:               # grooves and crowns meander a little along the wall
-                p.z += rng.uniform(-0.02, 0.02)
+                p.z += rng.uniform(-0.012, 0.012)
             off = CROWN if j % 2 else 0.0
             if 0 < i < nu:
                 off += rng.uniform(-0.012, 0.012)
@@ -174,19 +174,19 @@ def log_wall(B, origin, du, nu, want):
             row.append(v)
         vs.append(row)
     u0, v0, u1, v1 = bh.tile_uv_rect("wood")
-    win = {}                                  # each log segment samples its own patch: grain in proportion
+    win = {}                                  # each log is ONE strip of the grain, end to end: no breaks along it
     for k in range(LOGS):
-        for i in range(nu):
-            win[(k, i)] = (rng.random() * 0.66, rng.random() * 0.84)
+        win[k] = (rng.random() < 0.5, rng.random() * 0.86)
     faces = []
     for j in range(rows):
         k = j // 2
         for i in range(nu):
             q = B.quad([vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]], want)
-            ou, ov = win[(k, i)]
+            flip, ov = win[k]
             for l in q.loops:
                 ii, jj = idx[l.vert]
-                u = u0 + (ou + (ii - i) * 0.32) * (u1 - u0)
+                fu = ii / nu
+                u = u0 + ((1.0 - fu) if flip else fu) * 0.98 * (u1 - u0)
                 v = v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0)
                 l[B.uv].uv = (u, v)
             q[B.kind] = KIND_LOG
@@ -242,18 +242,19 @@ def gables(B):
             j += 1
         top = j - 1
         apex = B.bm.verts.new((x, 0, ZH + rise))
-        win = {(k, i): (rng.random() * 0.66, rng.random() * 0.84) for k in range(top // 2 + 2) for i in range(nu)}
+        win = {k: (rng.random() < 0.5, rng.random() * 0.86) for k in range(top // 2 + 2)}
         faces = []
         for j in range(top):
             k = j // 2
             for i in range(nu):
                 q = B.quad([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], (sx, 0, 0))
-                ou, ov = win[(k, i)]
+                flip, ov = win[k]
                 for l in q.loops:
                     for jj in (j, j + 1):
                         for ii in (i, i + 1):
                             if l.vert is rows[jj][ii]:
-                                l[B.uv].uv = (u0 + (ou + (ii - i) * 0.32) * (u1 - u0), v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0))
+                                fu = (rows[jj][ii].co.y + HD) / D
+                                l[B.uv].uv = (u0 + ((1.0 - fu) if flip else fu) * 0.98 * (u1 - u0), v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0))
                 q[B.kind] = KIND_LOG
                 faces.append(q)
         for i in range(nu):
