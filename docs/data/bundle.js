@@ -65019,17 +65019,17 @@ window.GAME_DATA = {
       },
       "tile-bakery": {
         "file": "art/renders/tile-bakery.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 1024,
+        "height": 1024,
         "subject": [
-          0.102,
-          0.04,
-          0.848,
-          0.9
+          0.165,
+          0.2,
+          0.685,
+          0.53
         ],
         "focal": [
-          0.74,
-          0.52
+          0.71,
+          0.39
         ]
       },
       "tile-barracks": {
@@ -65262,14 +65262,14 @@ window.GAME_DATA = {
         "width": 1328,
         "height": 1328,
         "subject": [
-          0.036,
-          0.062,
-          0.935,
-          0.888
+          0.215,
+          0.16,
+          0.64,
+          0.46
         ],
         "focal": [
-          0.62,
-          0.36
+          0.375,
+          0.46
         ]
       },
       "tile-harbour": {
