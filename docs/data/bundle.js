@@ -6332,6 +6332,7 @@ window.GAME_DATA = {
           "hills"
         ],
         "victoryPoints": 5000,
+        "hero": "manor-stone",
         "model": {
           "parts": [
             {
@@ -9991,6 +9992,7 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 2,
         "garrison": 4,
+        "hero": "barracks-stone",
         "model": {
           "parts": [
             {
@@ -10153,6 +10155,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 1,
+        "hero": "watchtower-stone",
         "model": {
           "parts": [
             {
@@ -25857,6 +25860,33 @@ window.GAME_DATA = {
             "walls": [
               3.8,
               5.2
+            ],
+            "doorAt": 0
+          },
+          "manor-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_manor.py",
+            "walls": [
+              9.34,
+              5.1
+            ],
+            "doorAt": 0
+          },
+          "watchtower-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_watchtower.py",
+            "walls": [
+              4,
+              4
+            ],
+            "doorAt": 0
+          },
+          "barracks-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_barracks.py",
+            "walls": [
+              6.6,
+              3.9
             ],
             "doorAt": 0
           },
