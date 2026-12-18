@@ -19,6 +19,7 @@
       "cost": [{ "commodity": "logs", "qty": 2 }], "buildPoints": 4, "minRounds": 1, "yard": "walls",
       "housing": 1, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "marsh", "tundra"],
       "notes": "The cheapest way to add a worker, and the first thing every player builds.",
+      "hero": "hut-log-thatch",
       "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [4, 5], "mat": "timber", "roof": "gable", "front": "gable", "windows": 1, "windowSides": [1]}]}
     },
     {

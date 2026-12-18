@@ -6115,6 +6115,7 @@ window.GAME_DATA = {
           "tundra"
         ],
         "notes": "The cheapest way to add a worker, and the first thing every player builds.",
+        "hero": "hut-log-thatch",
         "model": {
           "parts": [
             {
@@ -25287,6 +25288,15 @@ window.GAME_DATA = {
             "walls": [
               4.25,
               9.34
+            ],
+            "doorAt": 0
+          },
+          "hut-log-thatch": {
+            "ownLook": true,
+            "script": "tools/blender/build_hut.py",
+            "walls": [
+              4,
+              5
             ],
             "doorAt": 0
           }
