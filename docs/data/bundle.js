@@ -65047,6 +65047,21 @@ window.GAME_DATA = {
           0.56
         ]
       },
+      "tile-blacksmith": {
+        "file": "art/renders/tile-blacksmith.png",
+        "width": 1248,
+        "height": 832,
+        "subject": [
+          0.15,
+          0.05,
+          0.71,
+          0.81
+        ],
+        "focal": [
+          0.3,
+          0.58
+        ]
+      },
       "tile-brewery": {
         "file": "art/renders/tile-brewery.png",
         "width": 1536,
