@@ -65528,8 +65528,8 @@ window.GAME_DATA = {
       },
       "tile-timber-house": {
         "file": "art/renders/tile-timber-house.png",
-        "width": 1054,
-        "height": 1492,
+        "width": 1248,
+        "height": 832,
         "subject": [
           0.21,
           0.21,

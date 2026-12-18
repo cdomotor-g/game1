@@ -27,13 +27,11 @@ catches that in CI.
 
 > **Note.** buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 1 of 16 are under the 1252 px this line would want for print — smallest is `hut` at 1024 px. That is an aspiration, not a fault.
 
-> **Note.** buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 14 of 14 are under the 2169 px this line would want for print — smallest is `timber-house` at 1492 px. That is an aspiration, not a fault.
+> **Note.** buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 14 of 14 are under the 2169 px this line would want for print — smallest is `timber-house` at 1248 px. That is an aspiration, not a fault.
 
 > **Note.** buildingtiles: every plate clears the 1355 px floor (a 114.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 4 of 4 are under the 2711 px this line would want for print — smallest is `manor` at 1536 px. That is an aspiration, not a fault.
 
 > **Note.** buildingtiles: every plate clears the 1095 px floor (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 11 of 11 are under the 2191 px this line would want for print — smallest is `lumber-camp` at 1254 px. That is an aspiration, not a fault.
-
-> **Note.** buildingtiles: 1 landed plate is drawn on a page the brief did not ask for — `tile-timber-house` asks for A4 landscape, 3:2 and is 1054x1492, an A4 portrait page. The card or tile window still cuts to the shape the brief names, so what the wrong page added is thrown away. Redrawing on the right page is the only fix; `node tools/aim-preview.mjs` shows what is being lost.
 
 
 ## Cards
