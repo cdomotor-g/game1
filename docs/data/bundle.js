@@ -9172,55 +9172,64 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 0,
-                -1.33
+                -1.75
               ],
               "size": [
-                9.34,
-                5.42
+                5,
+                8.4
               ],
+              "turn": -90,
+              "front": "gable",
               "storeys": 2,
               "mat": "timber",
               "roofMat": "tile",
-              "doors": 2
+              "doors": 1,
+              "windows": 2
             },
             {
               "part": "box",
               "at": [
-                -1.6,
-                3.4
-              ],
-              "size": [
-                1.4,
-                1.2,
-                1.4
-              ],
-              "mat": "timber"
-            },
-            {
-              "part": "box",
-              "at": [
-                0.2,
-                3.6
-              ],
-              "size": [
-                1.2,
-                1,
-                1.2
-              ],
-              "mat": "timber"
-            },
-            {
-              "part": "box",
-              "at": [
-                -1.6,
-                3.4
+                -5.5,
+                -3.3
               ],
               "size": [
                 1,
                 0.9,
                 1
               ],
-              "y": 1.2,
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                -5.5,
+                -1.9
+              ],
+              "size": [
+                0.9,
+                0.8,
+                0.9
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                -5.6,
+                0.1
+              ],
+              "r": 0.4,
+              "h": 0.9,
+              "mat": "timber"
+            },
+            {
+              "part": "round",
+              "at": [
+                -5,
+                0.8
+              ],
+              "r": 0.4,
+              "h": 0.9,
               "mat": "timber"
             }
           ]
@@ -9545,23 +9554,43 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -0.85,
-                -0.17
+                -0.5,
+                0
               ],
               "size": [
-                7.03,
-                3.83
+                3.83,
+                7.03
               ],
+              "turn": -90,
+              "front": "gable",
               "storeys": 2,
               "mat": "timber",
               "roofMat": "tile",
-              "doors": 2
+              "doors": 1,
+              "windows": 2
+            },
+            {
+              "part": "hall",
+              "at": [
+                -4.815,
+                0
+              ],
+              "size": [
+                2.4,
+                1.6
+              ],
+              "turn": -90,
+              "front": "gable",
+              "mat": "timber",
+              "roofMat": "tile",
+              "doors": 0,
+              "windows": 0
             },
             {
               "part": "tower",
               "at": [
-                5.8,
-                -0.4
+                4.315,
+                0
               ],
               "size": [
                 2.6
@@ -9570,6 +9599,20 @@ window.GAME_DATA = {
               "roof": "pyramid",
               "roofMat": "tile",
               "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                1,
+                0
+              ],
+              "size": [
+                0.8,
+                2.2,
+                0.8
+              ],
+              "y": 6.9,
+              "mat": "brick"
             }
           ]
         }

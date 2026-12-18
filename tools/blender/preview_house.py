@@ -24,7 +24,8 @@ model = arg("--model", "house")           # house | hut: which building's shots,
 FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb", "hut-"),
          "well": ("well-stone.glb", "well-"), "market": ("market-pavilion.glb", "market-"), "farm": ("farm-longhouse.glb", "farm-"),
          "town-hall": ("town-hall-arcade.glb", "town-hall-"), "bakery": ("bakery-brick.glb", "bakery-"), "granary": ("granary-staddle.glb", "granary-"),
-         "inn": ("inn-timber.glb", "inn-"), "smithy": ("smithy-stone.glb", "smithy-"), "trading-house": ("trading-house-brick.glb", "trading-house-")}
+         "inn": ("inn-timber.glb", "inn-"), "smithy": ("smithy-stone.glb", "smithy-"), "trading-house": ("trading-house-brick.glb", "trading-house-"),
+         "brick-house": ("brick-house-terrace.glb", "brick-house-"), "warehouse": ("warehouse-timber.glb", "warehouse-"), "guildhall": ("guildhall-timber.glb", "guildhall-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -185,6 +186,34 @@ SHOTS = {
         ("arch", (0.0, -7.5, 1.7), (0.0, 0.0, 1.5), 42),
         ("bay", (6.5, -6.5, 2.2), (3.5, -2.3, 1.5), 42),
         ("chimneys", (6.5, -5.0, 10.0), (4.2, 0.0, 7.8), 45),
+    ],
+    "brick-house": [
+        ("front-corner", (12.0, -12.5, 6.5), (0.0, 0.0, 3.4), 38),
+        ("back-corner", (-12.0, 13.0, 7.0), (0.0, 0.0, 3.4), 38),
+        ("front", (0.0, -17.5, 3.6), (0.0, 0.0, 3.6), 38),
+        ("gable", (17.5, 0.0, 3.8), (0.0, 0.0, 3.8), 38),
+        ("doors-and-hoods", (-3.6, -6.0, 1.9), (-2.2, -2.2, 1.7), 42),
+        ("chimneys", (6.5, -4.5, 10.0), (4.7, 0.0, 7.6), 45),
+        ("back", (0.0, 17.5, 3.6), (0.0, 0.0, 3.6), 38),
+    ],
+    "warehouse": [
+        ("front-corner", (13.0, -15.0, 7.0), (0.0, 0.0, 3.8), 38),
+        ("back-corner", (-12.0, 14.0, 7.0), (0.0, 0.0, 3.8), 38),
+        ("front", (0.0, -19.0, 4.2), (0.0, 0.0, 4.0), 38),
+        ("long-side", (19.0, 0.0, 4.0), (0.0, 0.0, 3.8), 38),
+        ("cart-doors", (3.2, -9.0, 2.2), (-0.5, -4.5, 1.8), 42),
+        ("hoist", (3.5, -9.0, 8.2), (0.0, -4.6, 6.6), 42),
+        ("crates", (4.5, -9.5, 2.6), (2.0, -5.6, 0.7), 45),
+    ],
+    "guildhall": [
+        ("front-corner", (11.0, -14.0, 8.0), (0.5, 0.0, 4.6), 38),
+        ("back-corner", (-11.5, 13.0, 9.0), (0.5, 0.0, 5.2), 38),
+        ("front", (0.0, -18.0, 5.0), (0.0, 0.0, 5.0), 38),
+        ("long-side", (18.5, 0.0, 5.0), (0.5, 0.0, 5.2), 38),
+        ("porch-and-door", (5.0, -9.5, 2.6), (0.0, -4.2, 2.0), 42),
+        ("tower", (-6.5, 9.0, 8.0), (0.0, 5.2, 7.2), 42),
+        ("weathervane", (3.0, 7.0, 12.8), (0.0, 5.2, 11.2), 50),
+        ("jetty", (5.5, -5.0, 2.0), (1.5, -2.0, 3.4), 45),
     ],
 }[model]
 for name, loc, target, lens in SHOTS:
