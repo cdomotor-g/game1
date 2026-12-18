@@ -65258,8 +65258,8 @@ window.GAME_DATA = {
       },
       "tile-hut": {
         "file": "art/renders/tile-hut.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 1024,
+        "height": 1024,
         "subject": [
           0.08,
           0.05,
