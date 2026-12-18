@@ -1594,6 +1594,11 @@
       "focal": [0.5, 0.45],
       "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to under the eave at the back, the low domed bread oven on the ground against the back gable with its arched mouth and stone sill, and the slate-capped chimney on the back gable peak. Focal on the middle of the building, the window and the corner of the lean-to. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/bakery.md, after the designer saw the first card put the oven mouth above the roofline."
     },
+    "tile-infirmary": {
+      "subject": [0.205, 0.055, 0.64, 0.84],
+      "focal": [0.31, 0.64],
+      "note": "The one-storey grey rubble infirmary under its grey-brown shingles, seen from the front-left: the small gabled stone porch on the front gable with its plank door and bench, the small window high in the gable, three tall narrow windows along the right side, the stack with its pot on the back gable peak, and the physic garden of six board-edged herb beds either side of a gravel path, with the water butt and watering can at the back corner. Focal on the porch door. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/infirmary.md."
+    },
     "tile-inn": {
       "subject": [0.18, 0.03, 0.72, 0.84],
       "focal": [0.31, 0.62],
@@ -1609,17 +1614,9 @@
       "note": "The long grey rubble barracks under its slate gable roof, seen from the front-left: the centred plank door up its step under the slate hood, two shuttered windows each side of it, five small square windows upstairs, the row of low arched vents, a stack at each gable peak, and the walled drill yard in front with the spear rack and the practice post. The card window is 1.43 against a square page, so the overflow is spent evenly, a hair of the left stack and a hair of the yard wall's front corner. The triad keeps the whole building; its lower-right gap takes the yard's right-hand gate pier and corner. The plate slips from its sheet in two small ways: the gateway stands right of the door rather than in line with it, and each end gable has two windows on each floor where the spec has one - the spec wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/barracks.md (front and back only)."
     },
     "tile-brewery": {
-      "subject": [
-        0.05,
-        0.056,
-        0.9,
-        0.864
-      ],
-      "focal": [
-        0.47,
-        0.48
-      ],
-      "note": "The brewhouse, its vented ridge, and the barrel rick and ramp running out to the right. A pair window is 1.73 against a 3:2 page: full width, 13.4% of the height spent off the bottom bar three per cent, and what goes is bare ground.\n\nThis is the best-composed plate of the five and it is worth writing down why, because the other four are all paying the same bill. The louvred cupola - which the brief calls the signature and the first thing to draw - is at 29% across. A pair's hex peaks are at a quarter and three quarters, and 29% is all but exactly on one: the tile reaches the top edge of the page there, so the cupola survives whole, steam and all. The town hall's bell cote is the same kind of object nine per cent further in, and the notch has most of it. Nothing else about the two plates differs.\n\nWhole and inside the cut: the long louvred cupola along the ridge with steam standing out of its slats; the copper mash tun lit through the open doorway; the stone ramp down to the cellar hatch with two barrels rolling on it; the rick of six barrels chocked on their sides; the brick shell, its slate plinth and its four small windows.\n\nThe focal is the mash tun in the doorway. It is the working end, the only lit thing on the plate and the only copper thing, and it is what tells a brewhouse from a brick barn once the cupola has been read as a roof vent. The band falls on the hop sack and the heap of spent grain at the lower left, the ground the brief set aside for it."
+      "subject": [0.144, 0.075, 0.71, 0.82],
+      "focal": [0.3, 0.67],
+      "note": "The two-storey red-brick brewhouse under rust-red pantiles, seen from the front-left: the wide double doors open on the front gable with the copper mash tun inside on its flags, one window above them, the long louvred cupola with its own tiled roof riding the ridge, two windows on each floor of the right side, the brick stack at the back end of the ridge, and the stone ramp to the cellar hatch with barrels on it, the chocked rick, the hop sack and the spent grain. Focal on the copper in the doorway. The plate slips from its sheet in one small way: the ramp rises from the ground to a raised platform rather than going down to a hatch - the spec wins for the model. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/brewery.md, replacing the older plate whose doors were on the long side."
     },
     "tile-brick-house": {
       "subject": [0.22, 0.07, 0.58, 0.76],
@@ -1944,17 +1941,9 @@
       "note": "The whole page, the crop keeping x 6.4%-93.0% and the 13.4% spent EVENLY, and here that is a decision rather than a default: both things the brief names besides the cabbages sit at opposite edges - the bean row on crossed poles in the upper left, the leek row in the lower right - so a left spend buys one and cuts the other and a right spend does the reverse. The even spend keeps both, and both then clear the die: the beans below the upper-left diagonal where the hexagon has come out to full width, the leeks just above the lower corner vertex before it falls away again. What it costs is the outer bed on each side, which is more cabbages. The band falls on ridged earth, straw and one cabbage at the lower left - a head out of fifteen, and the affordable kind of loss. Focal on the large central rosette: this tile is of cabbages, and that is the one head big enough to be a point rather than a texture."
     },
     "tile-dairy": {
-      "subject": [
-        0.1225,
-        0.02,
-        0.8475,
-        0.91
-      ],
-      "focal": [
-        0.66,
-        0.6
-      ],
-      "note": "The dairy from its ridge down, with the cheese press, the churn and the turned rounds in front of it. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes. Nearly all of it is spent off the LEFT - the crop keeps x 9.7%-96.3% - and that is the whole of the decision. The left of this plate is grass and the slab-lidded well cover, which is the ground the brief itself set aside for the name band and which the band covers whether the crop takes it or not; the right carries the churn, the pail and the two cheeses, and every one of those is named gear. Measured the other way for comparison: the even spend puts the churn at 81%-97% across the piece, where a single hex has already fallen away, and takes most of it.\n\nWhole and inside the cut: the slated roof and its deep eaves, the open door with the row of shallow setting pans on the slate bench behind it, the press with its stone weight bearing on the cheese in its hoop, and the churn on its stand. The pail loses its foot and the outer cheese its right edge, both to the DIE rather than the crop, and both cheap beside the press.\n\nThe focal is the press - the stone weight and the cheese under it. It is the working end and it is the one thing on the plate that tells a dairy from a byre at seventeen millimetres; the building on its own is a low stone shed and could be anything. The band falls on the well cover and the grass round it, which is what the brief drew that corner for."
+      "subject": [0.127, 0.155, 0.75, 0.63],
+      "focal": [0.355, 0.545],
+      "note": "The low grey stone dairy under its slate roof with deep eaves and timber bargeboards, no chimney, seen from the front-left: the plank door open on the front gable over a flagged step, the cheese press with its stone weight, the churn and the pail to the left of it, the two setting pans on a low bench to the right, the barred window high on the right side, the two cheeses on their board and bench, and the slab-lidded well cover near the back right corner. Focal on the door and press, the working end. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/dairy.md, replacing the older plate."
     },
     "tile-dock": {
       "subject": [
