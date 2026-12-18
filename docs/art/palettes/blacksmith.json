@@ -1,0 +1,213 @@
+{
+  "building": "blacksmith",
+  "sheet": "docs/art/sheets/blacksmith.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#f6dcac",
+  "materials": {
+    "stone": {
+      "dark": {
+        "hex": "#8b704e",
+        "srgb": [
+          139,
+          112,
+          78
+        ],
+        "linear": [
+          0.2574,
+          0.1631,
+          0.0753
+        ]
+      },
+      "base": {
+        "hex": "#b2936a",
+        "srgb": [
+          178,
+          147,
+          106
+        ],
+        "linear": [
+          0.4429,
+          0.2911,
+          0.1446
+        ]
+      },
+      "light": {
+        "hex": "#d0b38a",
+        "srgb": [
+          208,
+          179,
+          138
+        ],
+        "linear": [
+          0.6315,
+          0.4502,
+          0.2552
+        ]
+      }
+    },
+    "slate": {
+      "dark": {
+        "hex": "#6e695d",
+        "srgb": [
+          110,
+          105,
+          93
+        ],
+        "linear": [
+          0.1553,
+          0.1401,
+          0.1086
+        ]
+      },
+      "base": {
+        "hex": "#968f81",
+        "srgb": [
+          150,
+          143,
+          129
+        ],
+        "linear": [
+          0.3054,
+          0.2767,
+          0.2181
+        ]
+      },
+      "light": {
+        "hex": "#b5ad9a",
+        "srgb": [
+          181,
+          173,
+          154
+        ],
+        "linear": [
+          0.4643,
+          0.4154,
+          0.3224
+        ]
+      }
+    },
+    "timber": {
+      "dark": {
+        "hex": "#594939",
+        "srgb": [
+          89,
+          73,
+          57
+        ],
+        "linear": [
+          0.1009,
+          0.0671,
+          0.0404
+        ]
+      },
+      "base": {
+        "hex": "#816749",
+        "srgb": [
+          129,
+          103,
+          73
+        ],
+        "linear": [
+          0.2206,
+          0.1345,
+          0.0674
+        ]
+      },
+      "light": {
+        "hex": "#9e805d",
+        "srgb": [
+          158,
+          128,
+          93
+        ],
+        "linear": [
+          0.3436,
+          0.2149,
+          0.1089
+        ]
+      }
+    },
+    "iron": {
+      "dark": {
+        "hex": "#3a332a",
+        "srgb": [
+          58,
+          51,
+          42
+        ],
+        "linear": [
+          0.0429,
+          0.0326,
+          0.023
+        ]
+      },
+      "base": {
+        "hex": "#594d41",
+        "srgb": [
+          89,
+          77,
+          65
+        ],
+        "linear": [
+          0.1002,
+          0.075,
+          0.0533
+        ]
+      },
+      "light": {
+        "hex": "#87745e",
+        "srgb": [
+          135,
+          116,
+          94
+        ],
+        "linear": [
+          0.2408,
+          0.1742,
+          0.1115
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#87714d",
+        "srgb": [
+          135,
+          113,
+          77
+        ],
+        "linear": [
+          0.2437,
+          0.1636,
+          0.075
+        ]
+      },
+      "base": {
+        "hex": "#cdab7d",
+        "srgb": [
+          205,
+          171,
+          125
+        ],
+        "linear": [
+          0.6074,
+          0.4095,
+          0.2067
+        ]
+      },
+      "light": {
+        "hex": "#f1dcb7",
+        "srgb": [
+          241,
+          220,
+          183
+        ],
+        "linear": [
+          0.8795,
+          0.7159,
+          0.4728
+        ]
+      }
+    }
+  }
+}
