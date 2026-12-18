@@ -649,8 +649,9 @@ them there.
 ```text
 [PREAMBLE]
 
-A round wellhead of dressed stone, waist high, under a small pitched roof
-of shingles carried on two posts, with a windlass barrel and crank between
+Drawn to the approved look sheet (docs/art/sheets/well.png). A round
+wellhead of dressed stone, waist high, under a small pitched roof of
+shingles with a log ridge piece, carried on two upright square oak posts, with a windlass barrel and crank between
 them and a bucket on a rope hanging over the shaft. A stone trough at the
 side, filled and slopping over. The ground worn bare in a ring around it
 and a path leading in, with the grass beaten flat where people stand.
@@ -1950,10 +1951,10 @@ A market shelter and no building at all: a square tiled roof, steeply
 pitched with a finial at the peak, carried on four stout timber posts over an
 open floor of worn stone flags, with the daylight going straight through
 underneath it - that gap under the roof is the whole silhouette and it must
-not be closed. Two trestle tables under it, one with baskets and a stack of
-crates, one bare. A beam scale hung from a tie between two posts. A pole with
-a rolled awning lashed to it against one post. Sacks leaned at the foot of
-another. Wash: rust red on the roof tiles, ochre on the posts, the trestles
+not be closed. Two trestle tables under it, laid with baskets and crates. A beam scale
+hung from the front tie beam, right of centre. A tall pennant pole lashed to
+the front right post. Grain sacks leaned at the foot of the front left post.
+Drawn to the approved look sheet (docs/art/sheets/market.png). Wash: rust red on the roof tiles, ochre on the posts, the trestles
 and the baskets, cold slate blue on the flags and the scale, flat.
 
 FRAMING. Landscape 3:2, ground to all four edges. The shelter sits centre and
