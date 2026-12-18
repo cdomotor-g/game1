@@ -27,7 +27,8 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "inn": ("inn-timber.glb", "inn-"), "smithy": ("smithy-stone.glb", "smithy-"), "trading-house": ("trading-house-brick.glb", "trading-house-"),
          "brick-house": ("brick-house-terrace.glb", "brick-house-"), "warehouse": ("warehouse-timber.glb", "warehouse-"), "guildhall": ("guildhall-timber.glb", "guildhall-"),
          "carpenter": ("carpenter-timber.glb", "carpenter-"), "shrine": ("shrine-canopy.glb", "shrine-"), "weaver": ("weaver-stone.glb", "weaver-"),
-         "manor": ("manor-stone.glb", "manor-"), "watchtower": ("watchtower-stone.glb", "watchtower-"), "barracks": ("barracks-stone.glb", "barracks-")}
+         "manor": ("manor-stone.glb", "manor-"), "watchtower": ("watchtower-stone.glb", "watchtower-"), "barracks": ("barracks-stone.glb", "barracks-"),
+         "infirmary": ("infirmary-stone.glb", "infirmary-"), "brewery": ("brewery-brick.glb", "brewery-"), "dairy": ("dairy-stone.glb", "dairy-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -272,6 +273,34 @@ SHOTS = {
         ("yard-and-gate", (6.0, -11.5, 3.2), (0.0, -5.0, 0.8), 42),
         ("spear-rack", (-0.5, -8.0, 1.6), (-2.4, -5.0, 0.8), 45),
         ("practice-post", (5.5, -8.0, 1.8), (2.2, -5.6, 0.9), 45),
+    ],
+    "infirmary": [
+        ("front-corner", (11.0, -14.0, 6.0), (1.0, -1.0, 1.8), 38),
+        ("back-corner", (-9.0, 12.0, 6.0), (0.5, 1.0, 1.8), 38),
+        ("front", (0.0, -15.5, 3.2), (0.0, -1.0, 2.0), 38),
+        ("right-side", (15.0, 0.0, 3.4), (1.2, 0.0, 1.8), 38),
+        ("back", (0.0, 15.5, 3.2), (0.0, 1.0, 2.0), 38),
+        ("porch", (3.6, -8.8, 2.4), (0.0, -4.0, 1.4), 42),
+        ("herb-garden", (8.5, -4.5, 4.0), (3.0, -0.8, 0.4), 45),
+    ],
+    "brewery": [
+        ("front-corner", (11.0, -13.0, 7.0), (1.0, -0.5, 3.4), 38),
+        ("back-corner", (-9.0, 12.0, 7.0), (0.5, 0.5, 3.4), 38),
+        ("front", (0.0, -15.0, 4.0), (0.0, -0.5, 3.8), 38),
+        ("right-side", (15.0, 0.0, 4.2), (1.2, 0.0, 3.4), 38),
+        ("back", (0.0, 15.0, 4.0), (0.0, 0.5, 3.8), 38),
+        ("cupola", (5.5, -4.5, 10.5), (0.0, 0.0, 8.2), 45),
+        ("doorway-and-tun", (2.2, -8.5, 1.9), (0.0, -3.6, 1.5), 42),
+        ("ramp-and-barrels", (8.0, -3.5, 2.8), (3.0, -0.5, 0.6), 45),
+    ],
+    "dairy": [
+        ("front-corner", (8.0, -10.0, 4.4), (0.3, 0.0, 1.5), 38),
+        ("back-corner", (-7.5, 9.0, 4.2), (0.3, 0.0, 1.5), 38),
+        ("front", (0.0, -11.5, 2.4), (0.0, 0.0, 1.8), 38),
+        ("right-side", (11.5, 0.0, 2.6), (0.3, 0.0, 1.5), 38),
+        ("back", (0.0, 11.5, 2.4), (0.0, 0.0, 1.8), 38),
+        ("press-and-churn", (-5.5, -6.0, 1.7), (-2.4, -2.6, 1.0), 45),
+        ("well-cover", (6.0, 5.5, 1.9), (2.0, 2.0, 0.5), 45),
     ],
 }[model]
 for name, loc, target, lens in SHOTS:
