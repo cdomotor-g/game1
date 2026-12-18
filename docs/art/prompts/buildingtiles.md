@@ -737,16 +737,20 @@ them there.
 ```text
 [PREAMBLE]
 
-A farm steading and NOT its fields: a long low barn of board and batten under
-a thatched roof, a cart shed open on one side with a two-wheeled cart backed
-into it, a muck heap, a stone trough, and a yard of trodden earth between
-them with cart ruts through it. A gate in a post-and-rail fence at the near
-corner. Wash: ochre on the thatch, rust red on the cart, grey-green on the
-grass beyond the fence, flat.
+A farm steading and NOT its fields, drawn to the approved look sheet
+(docs/art/sheets/farm.png): one long one-storey longhouse of weathered
+vertical oak planks on a field-stone plinth, under steep golden thatch with
+crossed ridge rods. A rust-red door centred on the front gable with a stone
+step; in the middle of the long side, wide plank wagon doors with strap
+hinges under their own small thatched gable; a shuttered window each side
+of them. No chimney, no smoke, no cart shed, no cart. A small yard of
+trodden earth with wheel ruts out of the wagon doors, a dung heap in a
+wattle pen, a stone trough, a post-and-rail fence with a gate.
 
-FRAMING. Landscape 3:2, ground to all four edges. Barn along the top, yard
-across the middle and bottom, gate at the lower right. The fields are
-separate tiles and must NOT appear here.
+FRAMING. Landscape 3:2, drawn from the front right corner and a little
+above, the front gable on the left and the long side running away to the
+right, the yard in front and to the right. The fields are separate tiles
+and must NOT appear here.
 
 WINDOW. This plate is cut down to a tile, and the tile keeps the full width
 of the page but only the middle 87% of its height - everything that matters
