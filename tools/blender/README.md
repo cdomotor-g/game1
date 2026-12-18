@@ -44,7 +44,7 @@ top of the flue.
 
 - Metres, standing on Z=0 (Blender), centred on its footprint. The door faces
   Blender -Y, which is +Z in glTF.
-- Textures are generated in the script (numpy noise) into one atlas, so there is
+- Textures are generated in the script (numpy noise), or read from the painted swatches, into the model's one atlas (1024 px; the house and hut still 512), so there is
   nothing to download or bake. Faces are box-mapped into a tile of the atlas;
   the bottom strip holds a few solid colours (iron, glass, dark).
 - Everything is flat-shaded low poly with real bevels; only the ridge is smooth.

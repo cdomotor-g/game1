@@ -1030,6 +1030,8 @@ has the rules.
 **A hall may have its door on a gable end** (`front: "gable"` on the part, docs/art/LOOK.md): the ridge then runs front to back, the windows go on the long walls (`windows` a wall, `windowSides` for one wall only) and the door stands under the peak, never under a low eave. A part's `turn` swings the hall in its tile (the timber house lies along its pair of cells, `turn: -90`), and `world.js model()` swings the whole building back by the room's turn so the DOOR faces the path.
 
 
+**A building with no room to fit a hall by** (the well, the market's open pavilion) names the part of its sculpted model that stands for it, `fit: [x0, x1, z0, z1]` (the kerb, the paving) and optionally `onto` (the part of the built footprint it goes on), in `components.json buildingModel.heroes`; a trough or a pennant pole may stand outside the footprint.
+
 **On screen a building may wear a sculpted model instead, and the print stays
 built.** The designer agreed (17 Dec 2026) that the screen and the print need not
 be one model, so the screen can look real while the print stays printable. It is
@@ -1044,8 +1046,8 @@ built. A building with no `hero` is built exactly as below, on screen and in pri
 
 **Two kinds of sculpted model, and only one keeps its own look.** A model **we make
 in Blender** (`tools/blender/`, marked `ownLook` in `buildingModel.heroes`) keeps
-its own baked textures and materials - the designer asked for its atlas, its
-weathering and its cutout straw (17 Dec 2026). Its file is
+its own baked textures and materials - the designer asked for its atlas (one
+1024 px atlas per model), its weathering and its cutout straw (17 Dec 2026). Its file is
 `docs/world/models/buildings/<id>.glb`, built by its script, never edited by hand;
 a cutout in it is an alpha test (glTF `MASK`), never blended, so nothing has to be
 sorted on a phone. A model from a **CC0 pack** (kept in `assets/models/<pack>/`,

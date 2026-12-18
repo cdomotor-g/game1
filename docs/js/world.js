@@ -476,6 +476,14 @@
       inner.position.set(x - dx * s, 0, r.d / 2 - (wd / 2) * s);
       outer.position.set(r.at[0], 0, r.at[1]);
       outer.rotation.y = (r.turn * Math.PI) / 180;
+    } else if (S.fit) {
+      /* a building with no room to fit a hall by (a well, an open pavilion): `fit` names the region of the model that stands for the building
+         ([x0, x1, z0, z1] in the model's own metres: a well's kerb, a pavilion's paving) and `onto` the region of the built footprint it goes on
+         (all of it when `onto` is left out) - so a trough or a pennant pole may stand outside the footprint */
+      const [fx0, fx1, fz0, fz1] = S.fit, bo = m.bounds, on = S.onto ? { x0: S.onto[0], x1: S.onto[1], z0: S.onto[2], z1: S.onto[3] } : bo;
+      s = Math.min((on.x1 - on.x0) / (fx1 - fx0), (on.z1 - on.z0) / (fz1 - fz0));
+      inner.scale.setScalar(s);
+      inner.position.set((on.x0 + on.x1) / 2 - ((fx0 + fx1) / 2) * s, 0, (on.z0 + on.z1) / 2 - ((fz0 + fz1) / 2) * s);
     } else {
       const bo = m.bounds, sz = box.getSize(new THREE.Vector3());
       s = Math.min((bo.x1 - bo.x0) / sz.x, (bo.z1 - bo.z0) / sz.z);

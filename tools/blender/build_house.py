@@ -4,7 +4,7 @@ Run headless (see README.md):
 
     blender --background --python tools/blender/build_house.py -- [--out PATH] [--dump-atlas PNG]
 
-One mesh, one material, one 512x512 texture atlas (generated here with numpy,
+One mesh, one material, one texture atlas (512 x 512 here; newer buildings use 1024; generated here with numpy,
 so nothing is downloaded and nothing needs baking). Bevelled beams and stones,
 layered thatch with an uneven drip edge and a rounded ridge, window frames and
 shutters, plank door with hinge straps, door steps, stone chimney with a cap.
@@ -64,7 +64,9 @@ SWATCHES = [  # 32 x 40 px cells along the bottom right, solid colours
     (0.52, 0.17, 0.11),      # 4 door red, a shade darker
 ]
 INSET = 3
+SW_X0, SW_CELL, SW_H = 256, 32, 40          # the swatch strip, bottom right of the atlas (px); common.layout scales it with the atlas
 ATLAS_JPG = []
+JPEG_Q = 90                      # atlas JPEG quality; common.layout lowers it for a 1024 atlas
 PADBYTE = bytes(1)
 KIND = {"wood": 1, "plaster": 2, "thatch": 3, "stone": 4, "ashlar": 5}
 
@@ -198,11 +200,21 @@ def make_image(atlas):
     # JPEG as is (a generated image would be written as a 250 KB PNG).
     import tempfile
     path = os.path.join(tempfile.mkdtemp(prefix="house_atlas_"), "house_atlas.jpg")
-    bpy.context.scene.render.image_settings.quality = 90
+    bpy.context.scene.render.image_settings.quality = JPEG_Q
     ATLAS_JPG[:] = [path]
     img.filepath_raw = path
     img.file_format = "JPEG"
-    img.save()
+    if JPEG_Q != 90:
+        # a chosen quality: save through the scene's render settings, with a neutral colour view so the pixels are unchanged
+        sc = bpy.context.scene
+        sc.render.image_settings.file_format = "JPEG"
+        sc.render.image_settings.color_mode = "RGB"
+        sc.render.image_settings.quality = JPEG_Q
+        sc.view_settings.view_transform = "Standard"
+        sc.view_settings.look = "None"
+        img.save_render(path, scene=sc)
+    else:
+        img.save()
     img.source = "FILE"
     img.reload()
     img.pack()
@@ -284,7 +296,7 @@ class Builder:
             f[self.kind] = KIND.get(tile, 6)
         if tile.startswith("sw"):
             i = int(tile[2:])
-            u, v = (256 + i * 32 + 16) / ATLAS, 20 / ATLAS
+            u, v = (SW_X0 + i * SW_CELL + SW_CELL // 2) / ATLAS, (SW_H // 2) / ATLAS
             for f in faces:
                 for l in f.loops:
                     l[self.uv].uv = (u, v)

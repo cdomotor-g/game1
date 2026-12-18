@@ -7138,6 +7138,7 @@ window.GAME_DATA = {
           "tundra",
           "marsh"
         ],
+        "hero": "well-stone",
         "model": {
           "parts": [
             {
@@ -7223,61 +7224,27 @@ window.GAME_DATA = {
         "terrain": [
           "grassland"
         ],
+        "hero": "farm-longhouse",
         "model": {
           "parts": [
             {
               "part": "hall",
               "at": [
-                -4,
-                -0.6
+                0,
+                0
               ],
               "size": [
-                5,
-                4
+                4.25,
+                11.5
               ],
-              "mat": "plaster",
-              "roof": "gable",
-              "roofMat": "thatch"
-            },
-            {
-              "part": "hall",
-              "at": [
-                3.42,
-                -0.7
-              ],
-              "size": [
-                4.8,
-                4.03
-              ],
+              "turn": -90,
+              "front": "gable",
               "mat": "timber",
               "roofMat": "thatch",
-              "windows": 0,
-              "doorAt": -1.1
-            },
-            {
-              "part": "rows",
-              "at": [
-                1.36,
-                1.27
-              ],
-              "size": [
-                7,
-                1.8
-              ],
-              "n": 2,
-              "h": 0.6,
-              "mat": "straw"
-            },
-            {
-              "part": "heap",
-              "at": [
-                -6.4,
-                1.6
-              ],
-              "r": 0.9,
-              "h": 1.5,
-              "mat": "straw",
-              "top": 0.2
+              "windows": 2,
+              "windowSides": [
+                1
+              ]
             }
           ]
         }
@@ -9316,6 +9283,7 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 2,
         "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement.",
+        "hero": "market-pavilion",
         "model": {
           "parts": [
             {
@@ -25285,7 +25253,7 @@ window.GAME_DATA = {
         }
       },
       "heroes": {
-        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
+        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. A building with no room to fit a hall by (a well, an open pavilion) gives `fit` (the region of the model that stands for the building, [x0, x1, z0, z1] in its own metres) and optionally `onto` (the region of the built footprint it goes on; all of it by default) instead of `walls`. `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
         "base": "models/buildings/",
         "models": {
           "house-timber-thatch": {
@@ -25305,6 +25273,47 @@ window.GAME_DATA = {
               5
             ],
             "doorAt": 0
+          },
+          "farm-longhouse": {
+            "ownLook": true,
+            "script": "tools/blender/build_farm.py",
+            "walls": [
+              4.25,
+              11.5
+            ],
+            "doorAt": 0
+          },
+          "well-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_well.py",
+            "fit": [
+              -1.15,
+              1.15,
+              -1.15,
+              1.15
+            ],
+            "onto": [
+              -1.3,
+              1.3,
+              -1.3,
+              1.3
+            ]
+          },
+          "market-pavilion": {
+            "ownLook": true,
+            "script": "tools/blender/build_market.py",
+            "fit": [
+              -2.86,
+              2.86,
+              -2.86,
+              2.86
+            ],
+            "onto": [
+              -2.7,
+              2.7,
+              -2.6,
+              2.8
+            ]
           }
         }
       },

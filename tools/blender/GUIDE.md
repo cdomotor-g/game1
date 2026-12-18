@@ -27,8 +27,8 @@ to do the job well.
    middle) against a built hall of 9.34 x 4.25 m, two storeys, door 2.4 m left
    of centre. So in the game it stands on one half of its plot with its door
    0.4 m off the built door. Measure first and that cannot happen.
-3. **Budget:** a few thousand triangles (the house is about 5,100) and about
-   0.5 MB a file. Phones load these.
+3. **Budget:** a few thousand triangles (the house is about 5,100) and **under
+   1 MB a file** (a model with a 1024 px atlas comes to 0.3 to 0.8 MB). Phones load these.
 
 ## What makes it look right
 
@@ -36,7 +36,7 @@ Each of these was a round of feedback. Get them right the first time.
 
 | Lesson | What to do |
 | --- | --- |
-| Blocky boxes with flat colour look like a placeholder (round 1). | Bevel beams and stones. Generate textures in the script (wood, plaster, thatch, stone) into one 512 px atlas. Add the small things: shutters, a plank door with hinge straps, door steps, a chimney cap. |
+| Blocky boxes with flat colour look like a placeholder (round 1). | Bevel beams and stones. Generate textures in the script (wood, plaster, thatch, stone) into the model's one 1024 px atlas (the house and hut still have 512). Add the small things: shutters, a plank door with hinge straps, door steps, a chimney cap. |
 | A thatch edge of plain triangles reads as "zigzag scissors". | Use **cutout straw cards**: a second material with an RGBA PNG, `alphaMode: MASK`, cutoff 0.5, double sided. Vary each card's width, length, skew and overlap. A few short irregular spikes add depth. |
 | Weathering that is right up close is invisible at game distance. | Make soot, damp and moss **clearly** visible. Streak soot down from the chimney top, darken the base with damp, silver the timber ends. Vertex colours carry it, so it costs no texture. |
 | New straw cards on an old roof look like trim. | Use the same palette for the cards and the roof, mixing in old dark strands and sun-bleached ones on both, so the edge reads as the same thatch, weathered. |
@@ -85,10 +85,17 @@ instead of guessing them. Both live in the repo; read them from there.
   - Use one for a material's pattern in place of a numpy pattern.
   - Tint it to the building's palette: multiply by `base` over the swatch's
     average colour, which is listed in its README.
-  - The one-atlas rule still holds. A swatch packed into the atlas does not
-    repeat, so size each cell for the face it covers. If a material has to
-    repeat across a long wall or roof, say so in the report and ask the
-    designer before adding a second image.
+  - **The atlas rule: one atlas per model, 1024 px square** (the designer's
+    rule, 18 Dec 2026, so the painted lines stay crisp). Every material of the
+    model is a cell of that one image, plus the straw cutout's own small PNG.
+    The older house and hut still carry 512 px atlases; rebuild them at 1024
+    when they are next touched. `common.layout` lays the cells out on a 512 grid
+    and scales them to the atlas for you.
+  - A swatch packed into the atlas does not repeat, so size each cell for the
+    face it covers. If a material has to repeat across a long wall or roof, say
+    so in the report and ask the designer before adding a second atlas.
+  - The atlas is saved as a JPEG at quality 74; say the file size in the
+    report.
   - A new swatch must pass the offset test. `tools/blender/swatch_tile.py`
     fixes a join.
 

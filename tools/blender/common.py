@@ -75,11 +75,21 @@ def structure(arr, lo=0.65, hi=1.2):
 
 
 # ------------------------------------------------------------------ atlas layout
-def layout(tiles, swatches):
-    """Set this model's atlas: `tiles` {name: (x0, y0, x1, y1)} in px (y up from the bottom), `swatches` solid colours.
-    The bottom-right 256 x 40 px strip is the swatches: keep tiles out of it."""
+JPEG_Q_1024 = 74                 # a 1024 atlas at this quality: crisp painted lines, a file a phone can load
+ATLAS_SCALE = 2                  # the atlas is 512 * ATLAS_SCALE px square: 1024 for these buildings (the designer's choice)
+
+
+def layout(tiles, swatches, scale=None):
+    """Set this model's atlas: `tiles` {name: (x0, y0, x1, y1)} in px of a 512 px atlas (y up from the bottom), `swatches`
+    solid colours. Everything is scaled by `scale` (default ATLAS_SCALE), so the cells keep their places on a 1024 atlas.
+    The bottom-right 256 x 40 px strip (of 512) is the swatches: keep tiles out of it."""
+    k = ATLAS_SCALE if scale is None else scale
+    bh.ATLAS = 512 * k
+    bh.INSET = 3 * k
+    bh.JPEG_Q = 90 if k == 1 else JPEG_Q_1024
+    bh.SW_X0, bh.SW_CELL, bh.SW_H = 256 * k, 32 * k, 40 * k
     bh.TILES.clear()
-    bh.TILES.update(tiles)
+    bh.TILES.update({n: tuple(v * k for v in r) for n, r in tiles.items()})
     bh.SWATCHES[:] = swatches
     for i, name in enumerate(tiles):
         bh.KIND[name] = 10 + i
@@ -90,7 +100,7 @@ def atlas(makers):
     for name, (x0, y0, x1, y1) in bh.TILES.items():
         a[y0:y1, x0:x1] = makers[name](y1 - y0, x1 - x0)
     for i, c in enumerate(bh.SWATCHES):
-        a[0:40, 256 + i * 32:256 + (i + 1) * 32] = c
+        a[0:bh.SW_H, bh.SW_X0 + i * bh.SW_CELL:bh.SW_X0 + (i + 1) * bh.SW_CELL] = c
     return np.clip(a, 0, 1)
 
 

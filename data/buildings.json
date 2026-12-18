@@ -104,6 +104,7 @@
       "story": "A shaft, a windlass and a stone kerb worn into a saddle by two generations of buckets. The cheapest thing in the book, and the first thing anybody asks about a new site.",
       "cost": [{ "commodity": "stone", "qty": 3 }], "buildPoints": 6, "minRounds": 1, "yard": "walls",
       "workerSlots": 1, "terrain": ["grassland", "forest", "hills", "desert", "tundra", "marsh"],
+      "hero": "well-stone",
       "model": {"parts": [{"part": "round", "at": [0, 0], "r": 1.3, "h": 1.0, "mat": "stone"}, {"part": "leg", "at": [0, 0], "from": [-1.3, 0, 0], "to": [0, 2.8, 0], "w": 0.4}, {"part": "leg", "at": [0, 0], "from": [1.3, 0, 0], "to": [0, 2.8, 0], "w": 0.4}, {"part": "crown", "at": [0, 0], "y": 2.8, "r": 0.1, "R": 0.32, "h": 0.4, "mat": "timber"}]}
     },
     {
@@ -112,7 +113,8 @@
       "story": "A long house, a cart shed and fields worked in turn. The steading is the small part of it; what a farm actually is lies outside the fence and changes colour four times a year.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 8, "minRounds": 2, "yard": "yard",
       "workerSlots": 4, "fieldSlots": 4, "terrain": ["grassland"],
-      "model": {"parts":[{"part":"hall","at":[-4,-0.6],"size":[5,4],"mat":"plaster","roof":"gable","roofMat":"thatch"},{"part":"hall","at": [3.42, -0.7],"size":[4.8,4.03],"mat":"timber","roofMat":"thatch","windows":0,"doorAt":-1.1},{"part":"rows","at": [1.36, 1.27],"size":[7,1.8],"n":2,"h":0.6,"mat":"straw"},{"part":"heap","at":[-6.4,1.6],"r":0.9,"h":1.5,"mat":"straw","top":0.2}]}
+      "hero": "farm-longhouse",
+      "model": {"parts":[{"part":"hall","at":[0,0],"size":[4.25,11.5],"turn":-90,"front":"gable","mat":"timber","roofMat":"thatch","windows":2,"windowSides":[1]}]}
     },
     {
       "id": "pasture", "name": "Pasture", "cardCode": "BLD-13", "category": "extraction", "tier": 1,
@@ -317,6 +319,7 @@
       "cost": [{ "commodity": "logs", "qty": 4 }], "buildPoints": 8, "minRounds": 2, "yard": "yard",
       "workerSlots": 2,
       "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement.",
+      "hero": "market-pavilion",
       "model": {"parts":[{"part":"hall","at":[-5,-0.8],"size":[3.4,2.8],"roof":"shed","mat":"timber","roofMat":"tile","windows":0},{"part":"hall","at":[5,-0.8],"size":[3.4,2.8],"roof":"shed","mat":"timber","roofMat":"slate","windows":0},{"part":"hall","at": [0.19, -0.72],"size":[3.4,2.8],"roof":"shed","mat":"timber","roofMat":"thatch","windows":0},{"part":"round","at":[0,1.6],"r":0.5,"h":2.4,"mat":"stone","sides":8},{"part":"round","at": [-0.11, 1.39],"r":0.8,"h":0.5,"mat":"stone"},{"part":"heap","at":[-3,1.8],"r":0.6,"h":0.6,"mat":"straw"},{"part":"heap","at":[3.4,1.6],"r":0.6,"h":0.6,"mat":"leaf"},{"part":"box","at":[5.5,1.8],"size":[1,0.8,0.8],"mat":"timber"}]}
     },
     {
