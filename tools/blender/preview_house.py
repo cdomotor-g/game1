@@ -21,7 +21,8 @@ def arg(name, default):
 
 
 model = arg("--model", "house")           # house | hut: which building's shots, file and file-name prefix
-FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb", "hut-")}
+FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb", "hut-"),
+         "well": ("well-stone.glb", "well-"), "market": ("market-pavilion.glb", "market-"), "farm": ("farm-longhouse.glb", "farm-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -95,6 +96,36 @@ SHOTS = {
         ("log-corners", (4.8, -5.0, 1.8), (2.0, -2.5, 1.3), 40),
         ("log-ends", (3.5, -3.9, 1.3), (2.1, -2.5, 1.05), 60),
         ("side-window", (7.4, -1.0, 2.0), (2.4, 0.0, 1.5), 40),
+    ],
+    "well": [
+        ("front", (0.6, -8.0, 2.4), (0.9, 0.0, 1.7), 38),
+        ("front-corner", (6.0, -6.5, 3.4), (0.9, 0.0, 1.5), 38),
+        ("back-corner", (-5.5, 6.5, 3.4), (0.9, 0.0, 1.6), 38),
+        ("right-side", (9.0, 0.3, 2.4), (0.6, 0.0, 1.6), 36),
+        ("windlass", (3.2, -3.0, 2.3), (0.7, 0.0, 2.0), 48),
+        ("trough", (4.8, -3.6, 1.2), (2.0, 0.0, 0.5), 45),
+        ("roof", (2.5, -3.6, 4.4), (0.0, 0.0, 3.2), 42),
+    ],
+    "market": [
+        ("front", (0.0, -13.0, 3.2), (0.0, 0.0, 2.5), 40),
+        ("front-corner", (9.5, -11.0, 5.4), (0.0, 0.0, 2.4), 38),
+        ("back-corner", (-9.5, 11.0, 5.4), (0.0, 0.0, 2.4), 38),
+        ("right-side", (13.0, 0.0, 3.2), (0.0, 0.0, 2.5), 40),
+        ("scale-and-bell", (2.8, -5.4, 2.6), (0.0, -1.9, 2.0), 50),
+        ("tables", (0.6, -5.2, 2.0), (0.0, 0.3, 0.9), 45),
+        ("roof", (7.0, -7.0, 7.8), (0.0, 0.0, 4.0), 40),
+        ("pennant-and-sacks", (-4.5, -6.0, 2.6), (0.0, -2.2, 2.4), 45),
+    ],
+    "farm": [
+        ("front", (0.0, -18.0, 3.4), (0.0, 0.0, 2.6), 38),
+        ("front-corner", (14.0, -16.0, 7.0), (0.0, 0.0, 2.6), 38),
+        ("back-corner", (-14.0, 16.0, 7.0), (0.0, 0.0, 2.6), 38),
+        ("right-side", (18.5, 0.0, 3.6), (0.0, 0.0, 2.6), 40),
+        ("left-side", (-18.5, 0.0, 3.6), (0.0, 0.0, 2.6), 40),
+        ("wagon-doors", (7.4, 0.2, 2.0), (2.4, 0.0, 1.8), 42),
+        ("wagon-gable", (9.0, -2.6, 6.2), (2.2, 0.0, 3.6), 42),
+        ("thatch-edge", (-5.2, -9.6, 3.3), (-2.4, -5.9, 2.6), 42),
+        ("ridge-rods", (7.0, -9.0, 8.0), (0.0, -1.0, 5.2), 40),
     ],
 }[model]
 for name, loc, target, lens in SHOTS:

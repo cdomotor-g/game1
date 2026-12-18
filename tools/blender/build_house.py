@@ -570,6 +570,9 @@ def straw_card(B, tl, tr, bl, br, want):
     return f
 
 
+GAP = None                       # {'s': slope side, 'x0': .., 'x1': .., 'kcut': courses below this are left out} or None
+
+
 def thatch(B):
     K, N = (6 if XL < 4 else 5), max(8, round(2 * XL / 0.72))
     overlap = (0.55, 0.85) if XL < 4 else (0.72, 0.95)      # long roofs: fewer, wider tufts
@@ -581,6 +584,9 @@ def thatch(B):
             return Vector((x, s * ROOF_HW * (1 - t), ZE + ROOF_HW * PITCH * t - sag(x) * t))
 
         xs = [-XL + 2 * XL * i / N for i in range(N + 1)]
+
+        def in_gap(k, xa, xb):
+            return bool(GAP) and s == GAP['s'] and k < GAP['kcut'] and xa >= GAP['x0'] - 1e-6 and xb <= GAP['x1'] + 1e-6
         for k in range(K):
             t_low = k / K * 0.98
             t_high = min(1.0, t_low + 1.55 / K)
@@ -600,6 +606,8 @@ def thatch(B):
                 Bo.append(B.bm.verts.new(Ph + n_out * out))
             faces = []
             for i in range(N):
+                if in_gap(k, xs[i], xs[i + 1]):
+                    continue
                 faces.append(B.quad([Ao[i], Ao[i + 1], Bo[i + 1], Bo[i]], n_out))
                 faces.append(B.quad([Ai[i], Ai[i + 1], Ao[i + 1], Ao[i]], -d_up))
             B.assign(faces, "thatch", ref=1.0)
@@ -615,6 +623,9 @@ def thatch(B):
                 while x < XL - 0.15:
                     wdt = min(rng.uniform(0.40, 0.80), XL - x)
                     xa, xb = x, x + wdt
+                    if bool(GAP) and s == GAP['s'] and k < GAP['kcut'] and xb > GAP['x0'] and xa < GAP['x1']:
+                        x += wdt * rng.uniform(*overlap)
+                        continue
                     pa, ta = at(Ao, xa)
                     pb, tb = at(Ao, xb)
                     skew = rng.uniform(-0.08, 0.08)
@@ -635,6 +646,8 @@ def thatch(B):
             # a few short, irregular spikes underneath for depth (opaque, main atlas)
             spikes = []
             for i in range(N):
+                if in_gap(k, xs[i], xs[i + 1]):
+                    continue
                 for j in range(3):
                     if rng.random() > 0.3:
                         continue
@@ -666,9 +679,13 @@ def thatch(B):
                 tuck = -out_v * 0.03 + n_out * 0.004
                 straw_card(B, a_ + tuck, b_ + tuck, bl, br, n_out)
                 t += (t1 - t) * rng.uniform(0.6, 0.9)
-        us = [B.bm.verts.new(P(0, -XL)), B.bm.verts.new(P(0, XL)),
-              B.bm.verts.new(P(1, XL)), B.bm.verts.new(P(1, -XL))]
-        B.assign([B.quad(us, -n_out)], "wood", ref=2.0)
+        pieces = [(-XL, XL)]
+        if GAP and s == GAP['s']:
+            pieces = [(-XL, GAP['x0']), (GAP['x1'], XL)]
+        for xa, xb in pieces:
+            us = [B.bm.verts.new(P(0, xa)), B.bm.verts.new(P(0, xb)),
+                  B.bm.verts.new(P(1, xb)), B.bm.verts.new(P(1, xa))]
+            B.assign([B.quad(us, -n_out)], "wood", ref=2.0)
 
     # solid deck under the thatch so nothing shows through
     pr = [(-HD, WALL_H - 0.3), (HD, WALL_H - 0.3), (HD, WALL_H - 0.02), (0, WALL_H - 0.02 + HD * PITCH),

@@ -78,3 +78,40 @@ For the game (`GUIDE.md`, "Putting it in the game"), once approved:
 and `"hero": "hut-log-thatch"` on the hut in `data/buildings.json`.
 
 Previews: `preview_house.py -- --model hut` writes `hut-*.png` beside the house's.
+
+## `farm-longhouse` (building id `farm`)
+
+Built to its look sheet and spec (`docs/art/sheets/farm.png` and `.md`). One long one-storey longhouse, 11.5 m
+long and 4.25 m across the gables (the width the farm tile's waist allows), and nothing else: no chimney, no cart shed.
+Vertical weathered oak planks, a low plinth of field stones, a centred rust-red plank door in a squared frame with one
+flat stone step on the front gable (planks to the peak, no other opening), a back gable of planks, a left side with one
+shuttered window in the front half, and on the right side a pair of wide plank wagon doors with iron strap hinges under
+their own small thatched gable with a shuttered window each side. Steep golden thatch with crossed ridge rods.
+Built with `build_farm.py`; modelled with the ridge along X and turned so the door gable is the front. The shared
+`build_house.py` thatch has a `GAP` hook so the wagon gable can break the eave. For the game:
+`walls [4.25, 11.5]`, `doorAt 0`, hall `front: "gable"`, turned -90 in its pair tile like the timber house.
+
+## `well-stone` (building id `well`)
+
+Built to its look sheet and spec (`docs/art/sheets/well.png` and `.md`). A round kerb of dressed grey stone in five
+courses with a flat coping, two upright square oak posts on it, a small steep shingled gable roof whose ridge runs from
+post to post (round log ridge piece), a wooden windlass with rope and a dark iron crank on the right post, a wooden
+bucket on the rope, a long stone trough joined on the right (running away along +X) with a little water spilling from its
+far end, trodden earth and tufts of grass. About 1,450 triangles. The windlass is seen broadside from the front.
+For the game: the well is a round part with no room, so the game fits the model's whole box into the built footprint.
+
+## `market-pavilion` (building id `market`)
+
+Built to its look sheet and spec (`docs/art/sheets/market.png` and `.md`). One open square pavilion: four oak posts
+on stone pads with curved knee braces, a hipped roof of red-brown clay tiles with hip ridge tiles and a turned finial, a
+paving square a little larger than the roof, two plank trestle tables (baskets and crates on one), a balance scale hung
+from the front tie beam right of centre, a bronze bell under its left end, a tall pennant pole lashed to the front right
+post with a hanging pale pennant, and two grain sacks against the front left post. About 2,100 triangles.
+The front (scale, bell, pennant) is Blender -Y (glTF +z).
+
+## Shared code
+
+`common.py` holds what these three share beyond the house: an atlas layout per model, the extra textures (planks,
+shingles, clay tiles, paving, earth, rope, wicker, burlap), a ring-of-stone, frustum and curved-brace builder, and the
+export (`finish_glb`, vertex colours, optional straw cutout). `preview_house.py -- --model farm|well|market` writes
+`farm-*.png`, `well-*.png` and `market-*.png`.
