@@ -65235,17 +65235,17 @@ window.GAME_DATA = {
       },
       "tile-farm": {
         "file": "art/renders/tile-farm.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 1248,
+        "height": 832,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.16,
+          0.2,
+          0.72,
+          0.63
         ],
         "focal": [
-          0.45,
-          0.28
+          0.56,
+          0.58
         ]
       },
       "tile-granary": {
