@@ -65555,8 +65555,8 @@ window.GAME_DATA = {
       },
       "tile-dairy": {
         "file": "art/renders/tile-dairy.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.127,
           0.155,
