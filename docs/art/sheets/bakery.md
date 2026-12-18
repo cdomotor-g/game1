@@ -8,8 +8,9 @@ long side (the right-hand side), back gable. The card puts its door on the long
 side under the eave, which the guide does not allow, so the spec moves it to the
 front gable.
 
-**Status: waiting for the designer's approval.** No Blender model yet. The card
-will be redrawn from this sheet once it is approved.
+**Status: approved by the designer, 18 Dec 2026.** The card was redrawn from this sheet
+the same day. No Blender model yet: the brief is
+`tools/blender/briefs/batch-2-town-hall-bakery-granary.md`.
 
 ## Spec
 

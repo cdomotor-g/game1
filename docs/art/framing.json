@@ -1603,17 +1603,9 @@
       "note": "The five skeps on their bench under the shingle roof, with the smoker and pail at the end of it. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes, 6.7% off each side, and this is the one plate in the batch where the spend costs nothing anybody would name - there is flowering grass on both edges and nothing else. Whole and inside the cut: all five skeps and the repeat of their domes, which the brief calls the entire silhouette; the plank bench and its posts; the roof; the bee scatter at the hive mouths; the smoker. The covered pail loses a sliver off its right, and to the DIE rather than the crop. Not shifted right to save it - that buys the pail at the price of the roof's left eave, and the roof is what makes this an apiary rather than five skeps standing in a field.\n\nThe focal is the middle skep. There is no working end on this one and no door: the subject is a row, and the middle of the row is the honest place to aim it. The band falls on flowering grass, which is what the lower half of this plate is for."
     },
     "tile-bakery": {
-      "subject": [
-        0.102,
-        0.04,
-        0.848,
-        0.9
-      ],
-      "focal": [
-        0.74,
-        0.52
-      ],
-      "note": "The bakehouse under its pantiles with the domed oven bulging out through the back wall, the door and its peel, and the cooling rack of loaves. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes, mostly off the LEFT - the crop keeps x 7.7%-94.3%. The left is the faggot stack under the overhang, which the brief put in the band's corner on purpose; the right is the oven, and the oven is the tile.\n\nWhole and inside the cut: the oven dome with its arched mouth and its own little lead cap, unmistakable and near a third of the piece, which is what the brief demanded of it; the pantile roof; the wide low door with its worn stone step and the long peel leaning by it; and every loaf on the rack. The squat flue above the oven cap loses its top to the upper-right lobe - it is drawn 4% down the page, outside the safe box, and no aim reaches it. Cheap: the dome below it does all the work and the lead cap survives whole.\n\nThe focal is the oven mouth. It is the working end, and it is what separates this from the charcoal kiln and the brickworks at seventeen millimetres - all three of them are a dome, and only this one has a bread oven's arch cut into it. The band falls on the faggot stack and the ground in front of it."
+      "subject": [0.165, 0.2, 0.685, 0.53],
+      "focal": [0.71, 0.39],
+      "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to at the back, and the domed brick oven with its arched mouth and capped chimney against the far gable. Focal on the oven mouth: it is what tells a bakery from the kiln and the brickworks at seventeen millimetres. The lower-left name band falls on the trodden earth in front of the door. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/bakery.md."
     },
     "tile-barracks": {
       "subject": [
@@ -1655,17 +1647,9 @@
       "note": "The house, its roof, the walled yard and the water butt, from the chimney pots down to the cobbles at the doorstep. Nothing is spent by the CROP: a 3:2 plate in a pair's 1.73 window keeps x 2.9%-99.3% and y 0%-83.4%, and all that falls outside is foreground cobble.\n\nWhat IS spent is the CHIMNEY, and the die takes it rather than the crop - aim-solve measures a rectangle and says the ink fits, which is true and beside the point. A pair is two pointy-top hexes side by side, so the notch where they meet descends from the top edge to a quarter of the tile's height at exactly half-width. The chimney is drawn at 47% across and 2.3% down, straddling that notch at its deepest: the one place on this shape that keeps nothing. No aim can move it - to stand the chimney over a hex peak the crop would have to begin a quarter of a page off the edge of the paper. Accepted rather than redrawn: all four windows, the panelled door and its hood, the roof, the rear gable, the yard wall, the washing line, the gate and the water butt are inside the cut and whole, and the stack's base survives at the notch as a stub that reads as roofline. For whoever briefs the next pair - the tallest thing on the page belongs over a hex peak, a quarter or three quarters across, never over the middle.\n\nThe focal is the panelled door under its hood: the human end, and what tells a house from a shed at seventeen millimetres. Left of centre, unlike the warehouse and the granary, because this plate is not drawn thirty-and-thirty - the lit front face carries the door and the business of it, and the right-hand end is yard. The subject box pins the crop to the top of the page, so the focal here records what the picture is of rather than driving where it lands.\n\nThe name band falls on cobbled apron and the base of the front wall, and covers neither the door nor any of the four windows."
     },
     "tile-granary": {
-      "subject": [
-        0.036,
-        0.062,
-        0.935,
-        0.888
-      ],
-      "focal": [
-        0.62,
-        0.36
-      ],
-      "note": "The whole page, near enough. A triad's window is 0.99 against a square plate, so nothing has to be spent and the tile keeps the ink from edge to edge - the same answer the warehouse got, and for the same reason: on this shape the crop is not where anything is lost.\n\nWhat IS lost is the hexagon, and no framing entry can argue with it. Below the shoulder line a triad keeps only the middle half of its width, and the proof says what that costs here: the wooden scoop goes entirely, and the base of the outermost staddle stone on each side goes with it. Both sacks, the ladder and the daylight gap under the floor are inside the cut and whole. That loss was accepted rather than solved - the plate would have to be redrawn smaller on its page to keep the scoop, and the scoop is the one item on it the tile can afford to lose.\n\nThe focal is the small hatch high in the gable that the ladder reaches: the working end, and the one thing that tells a granary from a shed at seventeen millimetres. Right of centre by design - the plate is drawn from thirty degrees above and thirty to the left, which puts the business of the building on the right and leaves the lower-left as the foreground grass the name band is printed over."
+      "subject": [0.215, 0.16, 0.64, 0.46],
+      "focal": [0.375, 0.46],
+      "note": "The timber granary on its staddle stones, seen from the front-left: vertical oak boards, steep thatch with a smooth ridge and crossed barge boards, the plank door centred on the front gable with its short ladder, and one slatted vent on the long side. No chimney. Focal on the door and ladder, the working end. A triad keeps only the middle half of the width below its shoulders, so the bottoms of the two farthest staddle stones on the right are trimmed; nothing else is lost, and the lower-left name band is grass. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/granary.md."
     },
     "tile-harbour": {
       "subject": [

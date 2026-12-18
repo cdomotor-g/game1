@@ -45,3 +45,14 @@ sacks, the ladder and the daylight gap under the floor are inside the cut. The
 scoop is the one item on that plate the tile can afford to lose, which is why it
 was accepted rather than redrawn — and it is also the clearest possible argument
 for reading the envelope before briefing rather than after.
+
+## 18 Dec 2026 — redrawn from the approved look sheet
+
+The granary changed: a timber store on staddle stones with a door on the front
+gable and no chimney, after the house look (`docs/art/LOOK.md`) and the approved
+sheet `docs/art/sheets/granary.md`. One drawing, Krea 3 through ElevenLabs, 1:1
+at 1024 px, with the sheet and the timber-house card as references (about 9 US
+cents). Accepted first time: door centred on the gable with its ladder, vent on
+the long side, crossed barge boards, smooth ridge, no chimney, lower-left grass.
+The bottoms of the two farthest staddle stones on the right fall just outside the
+triad's lower half, as on the old plate; nothing the tile is read by is lost.

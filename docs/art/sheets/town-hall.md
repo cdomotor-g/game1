@@ -6,7 +6,8 @@ Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from the town hall's own tile plate
 `docs/art/renders/tile-town-hall.png` as its reference. Left to right: front gable,
 long side (the right-hand side), back gable.
 
-**Status: waiting for the designer's approval.** No Blender model yet.
+**Status: approved by the designer, 18 Dec 2026.** No Blender model yet: the brief is
+`tools/blender/briefs/batch-2-town-hall-bakery-granary.md`. The card already matches this sheet.
 
 ## Spec
 

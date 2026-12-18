@@ -9,8 +9,9 @@ timber granary raised on staddle stones. Left to right: front gable, long side
 (the right-hand side), back gable. Drawn twice: the first try put a chimney on
 the roof, in a different place in each view, and a granary has no fire.
 
-**Status: waiting for the designer's approval.** No Blender model yet. The card
-will be redrawn from this sheet once it is approved.
+**Status: approved by the designer, 18 Dec 2026.** The card was redrawn from this sheet
+the same day. No Blender model yet: the brief is
+`tools/blender/briefs/batch-2-town-hall-bakery-granary.md`.
 
 ## Spec
 
