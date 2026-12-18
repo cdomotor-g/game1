@@ -8372,6 +8372,7 @@ window.GAME_DATA = {
           "desert",
           "marsh"
         ],
+        "hero": "smithy-stone",
         "model": {
           "parts": [
             {
@@ -9430,6 +9431,7 @@ window.GAME_DATA = {
         "specialist": "merchant",
         "requiresBuilding": "market",
         "victoryPoints": 4000,
+        "hero": "trading-house-brick",
         "model": {
           "parts": [
             {
@@ -9701,6 +9703,7 @@ window.GAME_DATA = {
           "toll": "At an inn owned by another player, the 5 coin goes to that player rather than to the board. At your own, it is waived."
         },
         "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's.",
+        "hero": "inn-timber",
         "model": {
           "parts": [
             {
@@ -25324,6 +25327,33 @@ window.GAME_DATA = {
               8
             ],
             "doorAt": 0
+          },
+          "inn-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_inn.py",
+            "walls": [
+              4.25,
+              6.3
+            ],
+            "doorAt": 0
+          },
+          "smithy-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_smithy.py",
+            "walls": [
+              4,
+              5.8
+            ],
+            "doorAt": 0
+          },
+          "trading-house-brick": {
+            "ownLook": true,
+            "script": "tools/blender/build_trading_house.py",
+            "walls": [
+              9.4,
+              4.2
+            ],
+            "doorAt": -3.4
           },
           "well-stone": {
             "ownLook": true,
@@ -65604,14 +65634,14 @@ window.GAME_DATA = {
         "width": 1254,
         "height": 1254,
         "subject": [
-          0.134,
-          0,
-          0.866,
-          1
+          0.2,
+          0.1,
+          0.64,
+          0.73
         ],
         "focal": [
-          0.51,
-          0.45
+          0.54,
+          0.48
         ]
       },
       "tile-smelter": {

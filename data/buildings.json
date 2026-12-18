@@ -211,6 +211,7 @@
       "story": "An anvil, a hearth and a floor of beaten scale. Every tool in the game came out of a door like this one, and comes back through it a little thinner every few seasons.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "clay", "qty": 1 }], "buildPoints": 14, "minRounds": 2, "yard": "yard",
       "workerSlots": 2, "specialist": "smith", "terrain": ["grassland", "forest", "hills", "tundra", "desert", "marsh"],
+      "hero": "smithy-stone",
       "model": {"parts":[{"part":"hall","at":[-4,0],"size":[4.0,5.8],"turn":-90,"front":"gable","mat":"stone","roofMat":"slate","windows":1},{"part":"box","at":[-0.8,0],"size":[0.9,5.6,1.6],"mat":"stone"},{"part":"box","at":[-7.2,0],"size":[0.45,0.4,0.45],"mat":"iron"},{"part":"fence","path":[[-5.2,2.2],[-5.2,2.9],[-2.0,2.9],[-2.0,2.2]],"h":1,"w":0.3},{"part":"heap","at":[-4.3,2.6],"r":0.4,"h":0.5,"mat":"iron"},{"part":"box","at":[-2.8,2.6],"size":[0.9,0.4,0.4],"mat":"timber"}]}
     },
     {
@@ -330,6 +331,7 @@
       "story": "A counting room, a strong box, and a clerk who knows the price in four towns without looking it up. What it deals in is not goods but the spread - and to its owner it sells that at nothing.",
       "cost": [{ "commodity": "brick", "qty": 5 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "parchment", "qty": 2 }], "buildPoints": 20, "minRounds": 3, "yard": "walls",
       "workerSlots": 2, "specialist": "merchant", "requiresBuilding": "market", "victoryPoints": 4000,
+      "hero": "trading-house-brick",
       "model": {"parts":[{"part":"hall","at":[0,0],"size":[9.4,4.2],"storeys":2,"mat":"brick","roofMat":"slate","doors":1,"doorAt":-3.4,"windows":2}]}
     },
     {
@@ -389,6 +391,7 @@
       "toll": "At an inn owned by another player, the 5 coin goes to that player rather than to the board. At your own, it is waived."
     },
     "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's.",
+      "hero": "inn-timber",
       "model": {"parts":[{"part":"hall","at":[2.9,0],"size":[4.25,6.3],"turn":-90,"front":"gable","storeys":2,"mat":"plaster","roofMat":"thatch","doors":1,"windows":2},{"part":"hall","at":[3.85,2.85],"size":[1.9,1.5],"roof":"shed","mat":"timber","roofMat":"thatch","doors":0,"windows":0},{"part":"box","at":[3.7,3.7],"size":[1.1,0.4,0.35],"mat":"timber"}]}
     },
     {
