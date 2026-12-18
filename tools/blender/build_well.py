@@ -44,9 +44,10 @@ TILES = {
     "rope": (256, 128, 512, 256),
     "ashlar": (256, 40, 512, 128),
 }
+PAL = C.palette("well")
 SWATCHES = [
     (0.035, 0.028, 0.025),   # 0 dark
-    (0.15, 0.15, 0.17),      # 1 iron
+    PAL["iron"]["base"],     # 1 iron, from the palette
     (0.20, 0.26, 0.30),      # 2 water
     (0.20, 0.30, 0.11),      # 3 grass
     (0.30, 0.40, 0.16),      # 4 grass, lighter
@@ -90,7 +91,7 @@ def posts_and_roof(B):
         n_out = Vector((0, s * RISE, HALF_SPAN)).normalized()
         rotm = Matrix(((xh.x, d.x, xh.cross(d).x), (xh.y, d.y, xh.cross(d).y), (xh.z, d.z, xh.cross(d).z)))
         mid = Vector((0, s * HALF_SPAN / 2, EAVE_Z + RISE / 2)) + n_out * 0.04
-        B.box("shingle", tuple(mid), (2.5, L, 0.075), rotm=rotm, ref=(2.6, 1.5))
+        B.box("shingle", tuple(mid), (2.5, L, 0.075), rotm=rotm, ref=(3.2, 3.2))     # one swatch covers about 3 m of roof
     # the round log ridge piece
     C.frustum(B, "wood", (-1.38, 0, EAVE_Z + RISE + 0.05), (1.38, 0, EAVE_Z + RISE + 0.05), 0.095, 0.095, n=8, ref=1.0)
 
@@ -162,20 +163,27 @@ def build():
     return B
 
 
+DK_STONE, DK_SHINGLE, DK_TIMBER = C.ratio(PAL["stone"]), C.ratio(PAL["shingle"]), C.ratio(PAL["timber"])
+
+
+def to_dark(rgb, dk, amount):
+    """Move a colour towards the material's own dark colour (the palette's dark over its base)."""
+    return tuple(c * (1 - amount * (1 - d)) for c, d in zip(rgb, dk))
+
+
 def extra(p, kd, n, rgb):
-    r, g, b = rgb
     K = bh.KIND
-    if kd == K["ashlar"]:                                   # stone: moss and damp low down, water-stained near the trough
+    if kd == K["ashlar"]:                                   # stone: damp and a little moss low down, water-stained near the trough
         m = max(0.0, bh.vnoise3(p, 0.3) * 1.4 - 0.3) * (1 - bh._sm(0.05, 0.55, p.z))
-        wet = 0.0 if p.x < 1.0 else (1 - bh._sm(0.3, 0.7, p.z)) * 0.4
-        r, g, b = r * (1 - 0.40 * m - 0.2 * wet), g * (1 - 0.12 * m - 0.12 * wet), b * (1 - 0.50 * m - 0.1 * wet)
-        r, g, b = r * 0.94, g * 0.94, b * 0.94
-    elif kd == K["shingle"] and n.z < -0.2:                 # under the roof
-        r, g, b = r * 0.6, g * 0.6, b * 0.6
-    elif kd == K["wood"]:                                   # weathered oak, darker where it meets the stone
-        k = 1 - 0.25 * (1 - bh._sm(KERB_H, KERB_H + 0.5, p.z))
-        r, g, b = r * k, g * k, b * k
-    return r, g, b
+        wet = 0.0 if p.x < 1.0 else (1 - bh._sm(0.3, 0.7, p.z)) * 0.5
+        r, g, b = to_dark(rgb, DK_STONE, min(1.0, 1.2 * m + wet))
+        r, g, b = r * (1 - 0.18 * m), g, b * (1 - 0.25 * m)                       # the moss: a little greener
+        return r, g, b
+    if kd == K["shingle"] and n.z < -0.2:                   # under the roof
+        return to_dark(rgb, DK_SHINGLE, 1.0)
+    if kd == K["wood"]:                                     # weathered oak, darker where it meets the stone
+        return to_dark(rgb, DK_TIMBER, 0.7 * (1 - bh._sm(KERB_H, KERB_H + 0.5, p.z)))
+    return rgb
 
 
 def main():
@@ -183,8 +191,14 @@ def main():
     out = C.out_path(argv, "well-stone.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES)
-    arr = C.atlas({"wood": bh.tex_wood, "shingle": C.tex_shingle, "earth": C.tex_earth, "rope": C.tex_rope,
-                   "ashlar": bh.tex_ashlar})
+    arr = C.atlas({
+        "wood": lambda h, w: C.swatch_cell("timber", h, w, PAL["timber"]["base"]),
+        "shingle": lambda h, w: C.swatch_cell("shingle", h, w, PAL["shingle"]["base"]),
+        "earth": lambda h, w: C.tint(C.tex_earth(h, w), PAL["ground"]["base"]),
+        "rope": C.tex_rope,
+        # the kerb and trough: the painted stone, with the dressed blocks' joints laid over it
+        "ashlar": lambda h, w: C.swatch_cell("stone", h, w, PAL["stone"]["base"], mask=C.structure(bh.tex_ashlar(h, w), 0.6, 1.15)),
+    })
     B = build()
     tris = C.export(B, out, arr, lambda b: C.weather(b, extra, ground=0.12))
     print("WELL_TRIANGLES", tris)

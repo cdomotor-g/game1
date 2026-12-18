@@ -45,14 +45,17 @@ TILES = {
     "wicker": (256, 40, 384, 128),
     "burlap": (384, 40, 512, 128),
 }
+PAL = C.palette("market")
 SWATCHES = [
     (0.035, 0.028, 0.025),   # 0 dark
-    (0.27, 0.33, 0.41),      # 1 blue-grey iron
+    PAL["scale"]["base"],    # 1 blue-grey iron, from the palette
     (0.52, 0.36, 0.15),      # 2 bronze
     (0.86, 0.81, 0.68),      # 3 pale cloth
     (0.50, 0.40, 0.26),      # 4 rope
-    (0.44, 0.19, 0.12),      # 5 ridge tile, a darker red
+    PAL["tile"]["dark"],     # 5 ridge tile, the tile's dark colour
 ]
+TILE_ROWS = 15                   # rows of tiles in the clay cell (half the swatch's 30)
+COURSE_ROWS = 2                  # a roof course shows two rows of tiles
 
 
 def posts(B):
@@ -92,7 +95,7 @@ def roof(B):
 
         for k in range(N):
             s0, s1 = k / N, min(1.0, (k + 1) / N + 0.05 / N)
-            row = rng.randrange(8)
+            row = rng.randrange(TILE_ROWS - COURSE_ROWS)
             flip = rng.random() < 0.5
             lo, hi = 0.055, 0.0
             if k < N - 1:
@@ -109,13 +112,13 @@ def roof(B):
                 uu = 0.5 + 0.49 * u * wk
                 if flip:
                     uu = 1 - uu
-                l[B.uv].uv = (u0 + uu * (u1 - u0), v0 + (row / 8 + vv * 0.115 + 0.005) * (v1 - v0))
+                l[B.uv].uv = (u0 + uu * (u1 - u0), v0 + (row / TILE_ROWS + vv * (COURSE_ROWS - 0.1) / TILE_ROWS + 0.002) * (v1 - v0))
             f[B.kind] = bh.KIND["clay"]
             # the lip of this course, a thin step down to the course below
             lip = B.quad([B.bm.verts.new(P(s0, -1, lo)), B.bm.verts.new(P(s0, 1, lo)), B.bm.verts.new(P(s0, 1, 0)), B.bm.verts.new(P(s0, -1, 0))],
                          h - Vector((0, 0, 0.3)))
             for l in lip.loops:
-                l[B.uv].uv = (u0 + 0.5 * (u1 - u0), v0 + (row / 8 + 0.02) * (v1 - v0))
+                l[B.uv].uv = (u0 + 0.5 * (u1 - u0), v0 + (row / TILE_ROWS + 0.01) * (v1 - v0))
             lip[B.kind] = bh.KIND["clay"]
         # underside: a dark wooden soffit under the tiles
         e = 0.14
@@ -213,22 +216,24 @@ def build():
     return B
 
 
+DK_PAVING, DK_TILE, DK_TIMBER = C.ratio(PAL["paving"]), C.ratio(PAL["tile"]), C.ratio(PAL["timber"])
+
+
+def to_dark(rgb, dk, amount):
+    """Move a colour towards the material's own dark colour (the palette's dark over its base)."""
+    return tuple(c * (1 - amount * (1 - d)) for c, d in zip(rgb, dk))
+
+
 def extra(p, kd, n, rgb):
-    r, g, b = rgb
     K = bh.KIND
-    if kd == K["paving"]:                                   # moss in the joints and round the edges, grime near the posts
-        m = max(0.0, bh.vnoise3(p, 0.35) * 1.4 - 0.45)
-        edge = max(abs(p.x), abs(p.y))
-        m += 0.5 * bh._sm(PAVE - 0.5, PAVE, edge)
-        m = min(1.0, m)
-        r, g, b = r * (1 - 0.35 * m), g * (1 - 0.08 * m), b * (1 - 0.45 * m)
-    elif kd == K["clay"]:                                   # weathered tiles: patches of moss and darker, older rows
-        m = max(0.0, bh.vnoise3(p, 0.6) * 1.5 - 0.7)
-        d = 0.9 + 0.1 * bh.vnoise3(p, 0.25)
-        r, g, b = r * d * (1 - 0.3 * m), g * d * (1 - 0.05 * m), b * d * (1 - 0.4 * m)
-    elif kd == K["wood"] and n.z < -0.2:
-        r, g, b = r * 0.7, g * 0.7, b * 0.7
-    return r, g, b
+    if kd == K["paving"]:                                   # grime in the joints and round the edges
+        m = max(0.0, bh.vnoise3(p, 0.35) * 1.4 - 0.45) + 0.5 * bh._sm(PAVE - 0.5, PAVE, max(abs(p.x), abs(p.y)))
+        return to_dark(rgb, DK_PAVING, min(1.0, m))
+    if kd == K["clay"]:                                     # weathered tiles: darker, older patches
+        return to_dark(rgb, DK_TILE, 0.7 * max(0.0, bh.vnoise3(p, 0.6) * 1.5 - 0.5))
+    if kd == K["wood"]:                                     # weathered oak, darker under the roof
+        return to_dark(rgb, DK_TIMBER, 0.9 if n.z < -0.2 else 0.3 * bh.vnoise3(p, 0.4))
+    return rgb
 
 
 def main():
@@ -236,8 +241,13 @@ def main():
     out = C.out_path(argv, "market-pavilion.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES)
-    arr = C.atlas({"clay": lambda h, w: C.tex_clay(h, w), "wood": bh.tex_wood, "paving": C.tex_paving,
-                   "wicker": C.tex_wicker, "burlap": C.tex_burlap})
+    arr = C.atlas({
+        "clay": lambda h, w: C.swatch_cell("tile", h, w, PAL["tile"]["base"]),
+        "wood": lambda h, w: C.swatch_cell("timber", h, w, PAL["timber"]["base"]),
+        "paving": lambda h, w: C.swatch_cell("stone", h, w, PAL["paving"]["base"], mask=C.structure(C.tex_paving(h, w), 0.7, 1.15)),
+        "wicker": lambda h, w: C.tint(C.tex_wicker(h, w), PAL["basket"]["base"]),
+        "burlap": lambda h, w: C.tint(C.tex_burlap(h, w), PAL["sack"]["base"]),
+    })
     B = build()
     tris = C.export(B, out, arr, lambda b: C.weather(b, extra, ground=0.2))
     print("MARKET_TRIANGLES", tris)

@@ -3,6 +3,7 @@ the extra textures (planks, shingles, clay tiles, paving, earth, rope, wicker, b
 (a ring of stone, a frustum, a curved brace) and the export. It reuses build_house.py's Builder, thatch roof and
 texture generators, so every building shares one look and one set of fixes (finish_glb and so on).
 """
+import json
 import math
 import os
 import sys
@@ -17,6 +18,60 @@ import build_house as bh  # noqa: E402
 
 BUILDINGS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                                           "docs", "world", "models", "buildings"))
+
+
+SWATCH_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "art", "swatches"))
+PALETTE_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "art", "palettes"))
+
+
+# ------------------------------------------------------------------ palettes and painted swatches
+def palette(building):
+    """docs/art/palettes/<building>.json as {material: {dark, base, light}} of sRGB triples (0 to 1)."""
+    d = json.load(open(os.path.join(PALETTE_DIR, building + ".json"), encoding="utf8"))["materials"]
+    def rgb(c):
+        return tuple(x / 255.0 if max(c) > 1.0 else float(x) for x in c)      # the file gives 0 to 255
+    return {m: {k: rgb(v[k]["srgb"]) for k in ("dark", "base", "light")} for m, v in d.items()}
+
+
+def ratio(pal_entry):
+    """dark / base per channel: what to multiply a material by to take it to its dark colour (for damp, shade, soot)."""
+    return tuple(min(1.0, d / max(b, 1e-6)) for d, b in zip(pal_entry["dark"], pal_entry["base"]))
+
+
+def load_swatch(name):
+    """A painted swatch (docs/art/swatches/<name>.png, 1024 x 1024) as a float sRGB array, rows from the bottom."""
+    img = bpy.data.images.load(os.path.join(SWATCH_DIR, name + ".png"), check_existing=False)
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(a)
+    bpy.data.images.remove(img)
+    return a.reshape(h, w, 4)[..., :3].astype(np.float64)
+
+
+def swatch_cell(name, h, w, base, rot=0, mask=None):
+    """The swatch as an h x w atlas cell: cropped and area-averaged down (never stretched), tinted so its average
+    colour becomes the palette's `base`, optionally multiplied by a structure mask (values near 1)."""
+    a = load_swatch(name)
+    if rot:
+        a = np.rot90(a, rot)
+    k = max(1, a.shape[1] // w)
+    a = a[:h * k, :w * k]
+    a = a.reshape(h, k, w, k, 3).mean(axis=(1, 3))
+    a = a * (np.array(base) / a.reshape(-1, 3).mean(axis=0))
+    if mask is not None:
+        a = a * mask[..., None]
+    return np.clip(a, 0, 1)
+
+
+def tint(arr, base):
+    """Tint a generated texture so its average colour becomes `base`."""
+    return np.clip(arr * (np.array(base) / arr.reshape(-1, 3).mean(axis=0)), 0, 1)
+
+
+def structure(arr, lo=0.65, hi=1.2):
+    """A texture's brightness as a mask around 1, to lay its structure (blocks, slabs) over a painted swatch."""
+    lum = arr.mean(axis=2)
+    return np.clip(lum / lum.mean(), lo, hi)
 
 
 # ------------------------------------------------------------------ atlas layout

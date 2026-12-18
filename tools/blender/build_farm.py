@@ -19,6 +19,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -55,13 +56,18 @@ TILES = {
     "thatch": (0, 0, 256, 256),
     "stone": (256, 128, 512, 256),
 }
+PAL = C.palette("farm")
 SWATCHES = [
     (0.035, 0.028, 0.025),   # 0 dark
     (0.15, 0.15, 0.17),      # 1 iron
     (0.13, 0.16, 0.16),      # 2 window glass, slate
-    (0.60, 0.21, 0.14),      # 3 door red
-    (0.52, 0.17, 0.11),      # 4 door red, a shade darker
+    PAL["door"]["base"],     # 3 door red, from the palette
+    PAL["door"]["dark"],     # 4 door red, darker
 ]
+# the straw cards and the thatch use the palette's straw colours: old (dark), golden (base) and bleached (light) strands
+bh.THATCH_DARK = np.array(PAL["thatch"]["dark"])
+bh.THATCH_LIGHT = np.array(PAL["thatch"]["base"])
+bh.THATCH_BLEACH = np.array(PAL["thatch"]["light"])
 
 
 # ------------------------------------------------------------------ walls
@@ -86,13 +92,13 @@ def plank_wall(B, p0, p1, nplanks, top_fn, want, z0=Z0):
     for i in range(2 * nplanks):
         k = i // 2
         if k not in board:
-            board[k] = (rng.randrange(9) / 9.0, rng.random() < 0.5, rng.random() * 0.4)
+            board[k] = (rng.randrange(15) / 16.0, rng.random() < 0.5, rng.random() * 0.4)
         bu, flip, bv = board[k]
         q = B.quad([cols[i][0], cols[i + 1][0], cols[i + 1][1], cols[i][1]], want)
         for l in q.loops:
             idx = i if (l.vert is cols[i][0] or l.vert is cols[i][1]) else i + 1
             fu = (idx - 2 * k) / 2.0
-            uu = bu + 0.105 * ((1 - fu) if flip else fu)
+            uu = bu + 0.0625 * ((1 - fu) if flip else fu)
             vv = bv + min(0.6, (l.vert.co.z - z0) / 5.0)
             l[B.uv].uv = (u0 + uu * (u1 - u0), v0 + min(1.0, vv) * (v1 - v0))
         q[B.kind] = bh.KIND["planks"]
@@ -285,20 +291,27 @@ def build():
     return B
 
 
+DK_PLANK, DK_STONE, DK_THATCH = C.ratio(PAL["planks"]), C.ratio(PAL["stone"]), C.ratio(PAL["thatch"])
+
+
+def to_dark(rgb, dk, amount):
+    """Move a colour towards the material's own dark colour (the palette's dark over its base)."""
+    return tuple(c * (1 - amount * (1 - d)) for c, d in zip(rgb, dk))
+
+
 def extra(p, kd, n, rgb):
-    r, g, b = rgb
     K = bh.KIND
-    if kd == K["planks"]:                                   # silvered boards: rising damp at the foot, shade under the eaves
+    if kd == K["planks"]:                                   # boards: rising damp at the foot, patchy darker boards
         wd = (1 - bh._sm(0.3, 1.1, p.z)) * (0.4 + 0.6 * bh.vnoise3(p, 0.5))
-        r, g, b = r * (1 - 0.28 * wd), g * (1 - 0.14 * wd), b * (1 - 0.42 * wd)
-        k = 0.88 + 0.12 * bh.vnoise3(Vector((p.x * 2, p.y * 2, p.z * 0.6)), 0.5)
-        r, g, b = r * k, g * k, b * k
+        rgb = to_dark(rgb, DK_PLANK, 0.9 * wd + 0.5 * (1 - bh.vnoise3(Vector((p.x * 2, p.y * 2, p.z * 0.6)), 0.5)))
+    elif kd == K["wood"]:
+        rgb = to_dark(rgb, DK_PLANK, 0.25 * bh.vnoise3(p, 0.4))
     elif kd == K["stone"]:
         m = max(0.0, bh.vnoise3(p, 0.3) * 1.4 - 0.35)
-        r, g, b = r * (1 - 0.40 * m), g * (1 - 0.12 * m), b * (1 - 0.52 * m)
+        rgb = to_dark(rgb, DK_STONE, 0.8 * m)
     elif kd in (K["thatch"], 7) and n.z < -0.2:
-        r, g, b = r * 0.6, g * 0.6, b * 0.6
-    return r, g, b
+        rgb = to_dark(rgb, DK_THATCH, 1.0)
+    return rgb
 
 
 def main():
@@ -306,8 +319,12 @@ def main():
     out = C.out_path(argv, "farm-longhouse.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES)
-    arr = C.atlas({"planks": C.tex_planks, "wood": bh.tex_wood, "thatch": bh.tex_thatch,
-                   "stone": lambda h, w: bh.tex_stone(h, w)})
+    arr = C.atlas({
+        "planks": lambda h, w: C.swatch_cell("timber", h, w, PAL["planks"]["base"], rot=1),     # the grain turned to run up and down
+        "wood": lambda h, w: C.swatch_cell("timber", h, w, PAL["planks"]["base"]),
+        "thatch": lambda h, w: C.swatch_cell("thatch", h, w, PAL["thatch"]["base"]),
+        "stone": lambda h, w: C.swatch_cell("stone", h, w, PAL["stone"]["base"]),
+    })
     B = build()
     G = bh.gable_front()
     # weather first (positions are in the modelled frame), then turn the door gable to the front
