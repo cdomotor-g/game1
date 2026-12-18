@@ -63,7 +63,18 @@ async function open(query, phone) {
   return { page, errors };
 }
 /* stand the building in your town (for the photograph only) and find where it stands */
+/* the page reloads itself once soon after it starts on some machines (seen on Windows with Chromium 1260), which destroys the
+   evaluate's context: wait for the world again and ask once more rather than crashing */
 async function stand(page, id) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { return await stand1(page, id); } catch (e) {
+      if (!/context was destroyed|navigation/i.test(String(e.message))) throw e;
+      await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current, null, { timeout: 60000 });
+    }
+  }
+  return null;
+}
+async function stand1(page, id) {
   return page.evaluate(async (id) => {
     const t = WorldPage.table(), tw = t.seats[0].town;
     if (!tw.buildings.some((b) => b.id === id)) tw.buildings.push({ id, uid: `proof-${id}` });

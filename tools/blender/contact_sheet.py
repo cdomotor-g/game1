@@ -54,7 +54,51 @@ def sheet(prefix, width):
     return img
 
 
+PROOFS = os.path.normpath(os.path.join(PREV, "..", "..", "..", "proofs", "sculpt"))
+IN_GAME = [("front", "front"), ("front-corner", "front corner"), ("back-corner", "back corner"), ("roof-edge", "roof edge"),
+           ("built-front-corner", "the built model (?sculpt=off)"), ("phone", "on a phone")]
+
+
+def in_game(building_id, width=560):
+    """One sheet of what tools/sculpt-proof.mjs photographed in the 3D world for a building (docs/world/proofs/sculpt/, which is
+    git-ignored): three views across, the built model and a phone shot at the end."""
+    cols, tw = 3, width
+    th = tw * 5 // 8
+    lab = 26
+    imgs = [(label, os.path.join(PROOFS, building_id + "-" + name + ".png")) for name, label in IN_GAME]
+    imgs = [(l, f) for l, f in imgs if os.path.exists(f)]
+    if not imgs:
+        return None
+    rows = (len(imgs) + cols - 1) // cols
+    img = Image.new("RGB", (cols * tw, rows * (th + lab)), (24, 24, 24))
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("arial.ttf", 16)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (label, f) in enumerate(imgs):
+        im = Image.open(f).convert("RGB")
+        im.thumbnail((tw, th), Image.LANCZOS)
+        x, y = (i % cols) * tw, (i // cols) * (th + lab)
+        img.paste(im, (x + (tw - im.width) // 2, y + lab))
+        d.text((x + 8, y + 4), building_id + " in the world - " + label, fill=(235, 235, 235), font=font)
+    return img
+
+
 def main():
+    if sys.argv[1:2] == ["--in-game"]:
+        for b in sys.argv[2:]:
+            out = os.path.join(PREV, b + "-in-game-contact-sheet.png")
+            for width in (560, 480, 420, 360):
+                img = in_game(b, width)
+                if img is None:
+                    break
+                img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)
+                if os.path.getsize(out) < LIMIT:
+                    break
+            if img is not None:
+                print(b, os.path.getsize(out), "bytes")
+        return
     prefixes = sys.argv[1:] or MODELS
     for p in prefixes:
         out = os.path.join(PREV, p + "-contact-sheet.png")
