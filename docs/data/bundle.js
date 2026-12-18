@@ -8496,6 +8496,7 @@ window.GAME_DATA = {
           "forest",
           "hills"
         ],
+        "hero": "carpenter-timber",
         "model": {
           "parts": [
             {
@@ -8563,6 +8564,7 @@ window.GAME_DATA = {
           "forest",
           "hills"
         ],
+        "hero": "weaver-stone",
         "model": {
           "parts": [
             {
@@ -10209,6 +10211,7 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 0,
         "victoryPoints": 3000,
+        "hero": "shrine-canopy",
         "model": {
           "parts": [
             {
@@ -25573,6 +25576,40 @@ window.GAME_DATA = {
             "walls": [
               3.83,
               7.03
+            ],
+            "doorAt": 0
+          },
+          "carpenter-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_carpenter.py",
+            "walls": [
+              3.4,
+              4.4
+            ],
+            "doorAt": 0
+          },
+          "shrine-canopy": {
+            "ownLook": true,
+            "script": "tools/blender/build_shrine.py",
+            "fit": [
+              -2.7,
+              2.7,
+              -2.7,
+              2.7
+            ],
+            "onto": [
+              -2.7,
+              2.7,
+              -2.7,
+              2.7
+            ]
+          },
+          "weaver-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_weaver.py",
+            "walls": [
+              3.8,
+              5.2
             ],
             "doorAt": 0
           },

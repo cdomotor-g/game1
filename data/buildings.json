@@ -221,6 +221,7 @@
       "story": "Shavings to the ankle and every wall hung with patterns. Wheelwright, cooper and joiner are three trades and one bench - and in a small town, one person as well.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "walls",
       "workerSlots": 2, "specialist": "carpenter", "terrain": ["grassland", "forest", "hills"],
+      "hero": "carpenter-timber",
       "model": {"parts":[{"part":"hall","at":[0,-0.8],"size":[3.4,4.4],"turn":-90,"front":"gable","mat":"timber","roofMat":"tile","doors":1,"windows":1},{"part":"hall","at":[1.1,1.65],"size":[2.2,1.5],"roof":"shed","mat":"timber","roofMat":"tile","doors":0,"windows":0}]}
     },
     {
@@ -229,6 +230,7 @@
       "story": "Looms in a long room with the best light in the building, because the work stops when the light does. The clack of it carries three streets, and the neighbours stop hearing it inside a week.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "walls",
       "workerSlots": 3, "specialist": "weaver", "terrain": ["grassland", "forest", "hills"],
+      "hero": "weaver-stone",
       "model": {"parts":[{"part":"hall","at":[0,0],"size":[3.8,5.2],"turn":-90,"front":"gable","storeys":2,"mat":"stone","roofMat":"tile","doors":1,"windows":2},{"part":"box","at":[2.5,0],"size":[0.7,8.5,0.9],"mat":"brick"},{"part":"box","at":[0,2.9],"size":[3.0,1.4,0.3],"mat":"timber"}]}
     },
     {
@@ -445,6 +447,7 @@
       "story": "Four posts, a lintel, and a stone somebody stood upright a very long time ago. Nobody agrees what it is for. Everyone touches it on the way past, and the work goes better.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
       "workerSlots": 0, "victoryPoints": 3000,
+      "hero": "shrine-canopy",
       "model": {"parts":[{"part":"box","at":[0,0],"size":[5.4,0.3,5.4],"mat":"stone"},{"part":"box","at":[0,0],"size":[4.6,0.3,4.6],"y":0.3,"mat":"stone"},{"part":"box","at":[0,0],"size":[3.8,0.3,3.8],"y":0.6,"mat":"stone"},{"part":"round","at":[1.4,1.4],"r":0.28,"h":2.6,"sides":8,"y":0.9,"mat":"stone"},{"part":"round","at":[-1.4,1.4],"r":0.28,"h":2.6,"sides":8,"y":0.9,"mat":"stone"},{"part":"round","at":[1.4,-1.4],"r":0.28,"h":2.6,"sides":8,"y":0.9,"mat":"stone"},{"part":"round","at":[-1.4,-1.4],"r":0.28,"h":2.6,"sides":8,"y":0.9,"mat":"stone"},{"part":"round","at":[0,0],"r":0.5,"h":2.5,"sides":8,"y":0.9,"mat":"stone"},{"part":"crown","at":[0,0],"sides":4,"r":0.4,"R":2.6,"h":0.35,"y":3.4,"mat":"stone"},{"part":"round","at":[0,0],"r":2.6,"h":0.6,"sides":4,"top":"cone","y":3.75,"mat":"stone"},{"part":"box","at":[0,0],"size":[0.4,0.3,0.4],"y":4.8,"mat":"stone"}]}
     },
 
