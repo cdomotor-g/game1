@@ -65329,6 +65329,21 @@ window.GAME_DATA = {
           0.43
         ]
       },
+      "tile-guildhall": {
+        "file": "art/renders/tile-guildhall.png",
+        "width": 1248,
+        "height": 832,
+        "subject": [
+          0.21,
+          0.06,
+          0.59,
+          0.83
+        ],
+        "focal": [
+          0.33,
+          0.75
+        ]
+      },
       "tile-harbour": {
         "file": "art/renders/tile-harbour.png",
         "width": 1254,
