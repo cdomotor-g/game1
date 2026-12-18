@@ -83,6 +83,15 @@ What keeps them one piece of work rather than three:
 - **The land comes in pieces along the road.** Each piece is the real ground at that point, classified and cleared the way a town's ground is. The ride-along loads the pieces the cart passes; the road walk loads the same pieces under the player's feet; open land loads pieces either side of the road too.
 - **The clock is the game's, never the screen's.** How far along the road anyone is comes from hours spent, so the board game, the 3D page and a shared game all agree, whichever view is on.
 
+How the ride-along was built (18 Dec 2026):
+
+- **Riding along is going away.** The first night of the ride is the same move as going away, so your town plays its standing orders while you are on the road, and every night after it is a day waited. The rules did not change for it.
+- **Skip spends the same days.** The designer asked for a Skip button that jumps to arriving but still takes the time. Skip turns the nights left at once, the same nights the ride would have turned, so the clock reads the same either way.
+- **The trip is one model, and the page only looks at it.** `docs/js/journey.js` reads the trip off the table: which road, which way, the days in each leg, and how far along the cart is from the day's hours. The squeezed road will move the same number by walking; open land will let the same path leave the road.
+- **The road is drawn in pieces from the region map.** Each hex the cart is near is a draped sheet in its terrain's colour with trees, rocks, bushes or reeds by terrain (`world.rideAlong.props` in `data/components.json`), and the ground of the town you set out from stays real until you leave it. When the real ground along a road is sampled, it will take the place of these sheets one piece at a time.
+- **Land only, and not in shared games yet.** A boat, an airship or a train is not ridden. A shared game would need every player to agree when the nights turn, which waits for the shared clock.
+- **A compass and the Atlas help you find your way.** A small compass points to the signpost, or while riding to the town you are going to, with north on its rim where the ground is real. The Atlas has its own button on the bar.
+
 ## The order of work
 
 1. **Finish the rules by playing them in text.** The engine grows to cover the whole game, and games are played through the playtest tool, with findings going into the review. This is happening now.

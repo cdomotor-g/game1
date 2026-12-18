@@ -26,6 +26,10 @@
 <div class="toast" id="toast" role="status"></div>
 <div class="away" id="awaybar">You are away: your next move brings you back.</div>
 <div class="hud-visit" id="visit" style="display:none"></div>
+<!-- riding along with your trader (rideAlong below): where the cart is, and Skip -->
+<div class="hud-visit hud-ridealong" id="ridecard" style="display:none"></div>
+<!-- the compass (compassTick below): an arrow to the signpost, or to the town you ride to, and north where the ground is real -->
+<div class="hud-compass" id="compass" style="display:none" aria-hidden="true"><i class="cp-n">N</i><i class="cp-arrow"></i><b class="cp-what"></b><em class="cp-far"></em></div>
 <!-- the walking ring, bottom centre in every look (docs/js/worldlooks.js stick): press in the middle, drag up to walk, on well past the ring to run, down to step back, sideways to turn. Use stands just above it. -->
 <div class="pad" id="pad" aria-label="Walk: drag up to walk, on well past the ring to run, down to step back, sideways to turn" data-tip="pad">
   <i class="knob" aria-hidden="true"></i>
@@ -127,6 +131,7 @@
 <script src="../js/scenelife.js"></script>
 <script src="../js/traffic.js"></script>
 <script src="../js/unknownground.js"></script>
+<script src="../js/journey.js"></script>
 <script src="../js/magic.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
@@ -215,6 +220,8 @@
   Hud.place($('toast'), { id: 'toast', docks: ['bottom-centre'], order: 0, priority: 6, insist: true, touch: false });
   Hud.place($('awaybar'), { id: 'away', docks: ['top-centre'], order: 1, priority: 5, insist: true });
   Hud.place($('visit'), { id: 'visit', docks: ['top-centre'], order: 2, priority: 5, insist: true });
+  Hud.place($('ridecard'), { id: 'ridecard', docks: ['top-centre'], order: 0, priority: 6, insist: true });
+  Hud.place($('compass'), { id: 'compass', docks: ['top-left', 'top-right'], order: 3, priority: 2 });
 
   /* ---- the start sheet */
   for (const p of D.peoples) $('s-people').append(new Option(p.name, p.id));
@@ -570,6 +577,7 @@
         `<button class="act" id="b-above" title="${view && view.aloft() ? 'Come down and walk (V)' : 'Bird\'s-eye view: lift up over your town and click what you want to open (V)'}" aria-pressed="${view && view.aloft() ? 'true' : 'false'}">${I('above')}<span>${view && view.aloft() ? 'On foot' : 'From above'}</span>${kb('V')}</button>` +
         (rideKey() && view && (view.riding() || (tw.stock[D.raw.components.world.ride.needs] || 0) > 0) ? `<button class="act" id="b-ride" title="${view.riding() ? 'Get down off your horse (Q)' : 'Get up on your town\'s horse: forward trots, held it canters, Shift walks, left and right turn (Q)'}" aria-pressed="${view.riding() ? 'true' : 'false'}">${I('ride')}<span>${view.riding() ? 'Get down' : 'Ride'}</span>${kb('Q')}</button>` : '') +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
+      `<button class="act small" id="b-atlas" title="The Atlas: where you are on the whole Earth, the roads and the sea lanes (${atlasSheet.key.toUpperCase()})">${I('atlas')}<span>Atlas</span>${kb(atlasSheet.key.toUpperCase())}</button>` +
       `<button class="act small" id="b-journal" title="The journal: what the maps have taught you about the real places you and your trader have reached (J)">${I('journal')}<span>Journal</span>${kb('J')}</button>` +
       `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
       `<button class="act small" id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">${I('help')}<span>Help</span>${kb('H')}</button>` +
@@ -594,10 +602,11 @@
     if ($('b-boards')) $('b-boards').onclick = () => boards.toggle();
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-journal').onclick = () => journal.open();
+    $('b-atlas').onclick = () => atlasSheet.toggle();
     { const d = $('bar').querySelector('.s-score'); if (d) d.onclick = () => show({ kind: 'score' }); }
     $('b-help').onclick = () => tut.openHelp();
     }
-    $('awaybar').style.display = s.away ? 'block' : 'none';
+    $('awaybar').style.display = s.away && !riding ? 'block' : 'none';
     /* looking round another place: a card of its own, which the HUD stands over the middle of the screen, off the bar */
     {
       const v = view && !view.home() ? `<span>Looking round <b>${esc(placeName(view.at()))}</b></span> <button id="b-home">Come home</button>` : '';
@@ -927,7 +936,7 @@
       const far = what.to;
       html += `<h2>The road to ${esc(placeName(far))}</h2>`;
       if (!view.home()) {
-        html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>`;
+        html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>` + rideButton();
       } else {
       html += `<p><button data-pv="plan:${esc(far)}" title="Buy here, sell there: the days, the tolls, the profit and the risks">Plan a trade</button> <button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>`;
       if (!tr) {
@@ -945,7 +954,7 @@
       } else if (tr.at !== null) {
         html += farTrade(tr);
       } else {
-        html += `<p>Your trader is on the road ${tr.to === t.seats[me].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>`;
+        html += `<p>Your trader is on the road ${tr.to === t.seats[me].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>` + rideButton();
       }
       }
     }
@@ -1009,6 +1018,7 @@
     p.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => act({ kind: 'return' }); });
     p.querySelectorAll('[data-pv]').forEach((b) => { b.onclick = () => { const [tab, place] = b.dataset.pv.split(':'); prices.open(tab, tab === 'plan' ? { buyAt: t.seats[me].place, sellAt: place } : { place }); }; });
     p.querySelectorAll('[data-visit]').forEach((b) => { b.onclick = () => { visit(b.dataset.visit || null); hide(); }; });
+    p.querySelectorAll('[data-ridealong]').forEach((b) => { b.onclick = () => rideAlong(); });
     /* the job sheet's links: where a good comes from, the market stall, back to the town; and its find box, which only hides rows */
     p.querySelectorAll('[data-source]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); show({ kind: 'source', id: b.dataset.source }); }; });
     p.querySelectorAll('[data-stall]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); show({ kind: 'stall' }); }; });
@@ -1150,8 +1160,127 @@
       nightSheet(`You were away ${days} day${days === 1 ? '' : 's'}`, from, fromT);
     }, pace().nightMs);
   }
+
+  /*
+   * ---- riding along with your trader (components.json world.rideAlong,
+   * docs/js/journey.js; design note 17): the same days as going away, seen
+   * from the cart. The first night is the 'away' move, which passes today;
+   * every night after it the others play their day and your town plays its
+   * standing orders (Table.wait) - exactly goAway's days. Skip turns the
+   * nights left at once, so the clock moves the same days either way.
+   */
+  const RAK = () => D.raw.components.world.rideAlong;
+  const RAW = () => D.raw.tutorial.wayfinding.ride;
+  const fillIn = (text, o) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (o[k] !== undefined ? o[k] : m));
+  const dayWord = (n) => `${n} day${n === 1 ? '' : 's'}`;
+  let riding = null;   // { from, fromT, to, total, days, first, busy, skip }
+  /** Why you cannot ride along now, or null. */
+  function rideAlongWhy() {
+    if (!window.Journey || !RAK() || !view || !view.alongStart) return 'not in this page';
+    if (net) return RAW().net;
+    if (!t || t.phase !== 'actions' || dayOver || game.watch || riding) return RAW().notNow;
+    if (council()) return RAW().council;
+    const tp = Journey.trip(D, t, me);
+    if (!tp) return RAW().noTrip;
+    const L = Traffic.lookOf(D, tp.mode);
+    if (Traffic.onWater(L.spec) || L.spec.shape === 'airship' || Traffic.onRails(L.spec)) return RAW().landOnly;
+    if (view.at() !== tp.from && view.at() !== tp.to) return RAW().notHere;
+    return null;
+  }
+  function rideButton() {
+    if (rideAlongWhy()) return '';
+    const tp = Journey.trip(D, t, me), home = tp.to === t.seats[me].place;
+    return `<p><button class="go" data-ridealong="1" title="${esc(RAW().hint)}">${esc(fillIn(home ? RAW().buttonHome : RAW().button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(RAW().hint)}</p>`;
+  }
+  function rideCard() {
+    const c = $('ridecard');
+    if (!riding) { c.style.display = 'none'; c.dataset.was = ''; return; }
+    const to = placeName(riding.to), days = dayWord(Math.max(1, riding.total));
+    const v = `<span>${esc(fillIn(RAW().card, { to, day: Math.min(riding.total, riding.days + 1), days: riding.total }))}</span> ` +
+      `<button id="b-skipride" title="${esc(fillIn(RAW().skipTitle, { days }))} (${RAK().skipKey.toUpperCase()})" ${riding.skip ? 'disabled' : ''}>${esc(fillIn(RAW().skip, { to }))}</button>`;
+    if (c.dataset.was !== v) { c.dataset.was = v; c.innerHTML = v; $('b-skipride').onclick = rideSkip; }
+    c.style.display = 'flex';
+  }
+  function rideAlong() {
+    const why = rideAlongWhy();
+    if (why) { toast(why, true); return; }
+    const tp = Journey.trip(D, t, me);
+    const err = view.alongStart();
+    if (err) { toast(err, true); return; }
+    loseWounded('You left the trail. The wounded animal is lost, and the count takes it all the same.');
+    hide();
+    dayOver = true;
+    duskSnap = Paper.snap(E, t, me);
+    riding = { from: t.seats[me].town.log.length, fromT: t.log.length, to: tp.to, total: tp.legsLeft, days: 0, first: true, busy: false, skip: false };
+    rideCard(); hud();
+    toast(RAW().hint);
+    rideDay();
+  }
+  /** Creep the cart to the end of today's leg, at the day's pace. */
+  function rideDay() {
+    if (!riding) return;
+    const st = view.alongState(), end = st.total - st.legsLeft + 1;
+    view.alongTo(end, RAK().secondsPerDay * 1000 * Math.max(0.15, end - st.legs), rideNight);
+  }
+  const rideCanGoOn = () => t.phase === 'actions' && riding.days < riding.total + RAK().slackDays;
+  /** One night of the ride: the same move or wait goAway makes for that day. */
+  function rideTurn() {
+    const round = t.round;
+    if (riding.first) { const a = { kind: 'away' }; T.act(t, me, a); game.moves.push({ a }); finishBots(); riding.first = false; }
+    else { finishBots(); if (t.phase === 'actions' && t.round === round) { T.wait(t, 1); game.moves.push({ wait: 1 }); } }
+    if (t.round !== round) riding.days++;
+    else riding.stuck = true;
+    game.round = t.round; save();
+  }
+  function rideNight() {
+    if (!riding || riding.busy) return;
+    riding.busy = true;
+    sky('night');
+    setTimeout(() => {
+      rideTurn();
+      if (riding.skip) { while (!riding.stuck && view.alongRead() && rideCanGoOn()) rideTurn(); rideEnd(); return; }
+      riding.busy = false;
+      if (riding.stuck || !view.alongRead() || !rideCanGoOn()) { rideEnd(); return; }
+      sky('day'); view.refresh(); rideCard(); hud(); rideDay();
+    }, RAK().nightMs);
+  }
+  /** Skip: the nights left are turned at once, so the same days go by on the clock. */
+  function rideSkip() {
+    if (!riding || riding.skip) return;
+    riding.skip = true; rideCard();
+    if (!riding.busy) { const st = view.alongState(); view.alongTo(st.legs, 1, null); rideNight(); }
+  }
+  function rideEnd() {
+    const r = riding; riding = null;
+    view.alongStop();
+    rideCard();
+    const tr = t.seats[me].town.trader, home = t.seats[me].place;
+    const reached = r.to === home ? !tr || tr.at === home : !!(tr && tr.at === r.to);
+    if (reached && r.to !== home) { view.visit(r.to, t.markets[r.to] ? null : portFree(r.to)); journal.reach(r.to, 'you'); }
+    else if (reached) view.visit(null);
+    game.round = t.round; save();
+    const days = dayWord(r.days);
+    nightSheet(reached ? fillIn(r.to === home ? RAW().arrivedHome : RAW().arrived, { to: placeName(r.to), days }) : RAW().held, r.from, r.fromT);
+  }
+
+  /* ---- the compass: where the signpost is, or the town you ride to, and north where the ground is real */
+  function compassTick() {
+    const c = $('compass'), k = view && view.compass ? view.compass() : null, CW = D.raw.tutorial.wayfinding.compass;
+    if (!k || !k.target || (view.aloft && view.aloft()) || (view.inside && view.inside())) { c.style.display = 'none'; return; }
+    c.style.display = '';
+    const deg = (a) => `${((a * 180) / Math.PI).toFixed(1)}deg`;
+    c.querySelector('.cp-arrow').style.transform = `rotate(${deg(k.target.angle)})`;
+    const n = c.querySelector('.cp-n');
+    n.style.display = k.north === null ? 'none' : '';
+    if (k.north !== null) n.style.transform = `rotate(${deg(k.north)}) translateY(-${D.raw.components.world.compass.size / 2 - 6}px) rotate(${deg(-k.north)})`;
+    c.querySelector('.cp-what').textContent = k.target.kind === 'town' ? fillIn(CW.toTown, { to: k.target.name }) : CW.toSign;
+    c.querySelector('.cp-far').textContent = k.target.kind === 'town' ? dayWord(k.target.days) : fillIn(CW.away, { m: k.target.m });
+    c.title = k.target.kind === 'town' ? `${k.target.name}: ${dayWord(k.target.days)} on the road` : `The signpost, where you send your trader to ${k.target.name}`;
+  }
+  setInterval(compassTick, (D.raw.components.world.compass || { updateMs: 150 }).updateMs);
+
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { story: () => storyScreen, battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { rideAlong, rideSkip, rideAlongWhy, riding: () => riding, story: () => storyScreen, battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -1323,6 +1452,7 @@
     if (k === 'y') { heroCard.toggle(); return; }
     if (k === storyScreen.key && t && (t.campaign || storyMine())) { storyScreen.toggle(); return; }
     if (k === questSheet.key && t && t.quests && !game.watch) { if (questSheet.isOpen()) questSheet.close(); else questSheet.open(); return; }
+    if (riding && RAK() && k === RAK().skipKey) { rideSkip(); return; }
     if (k === atlasSheet.key) { atlasSheet.toggle(); return; }
     if (k === 'f' && !dayOver) { loose(); e.preventDefault(); return; }
     if (k === 'r' && !dayOver) { lasso('one'); e.preventDefault(); return; }

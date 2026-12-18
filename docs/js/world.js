@@ -712,7 +712,9 @@
     const home = () => at === me().place;
     const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || (global.GroundIndex || []).find((x) => x.site === id) || {}).name || id;
     /* The road leaves to the stage's north; the route's first hex out of this place is the neighbour it crosses into. */
-    const route = () => D.raw.places.routes.find((r) => r.between.includes(at));
+    /* While you ride along with your trader (alongRide below), the road on the stage is the trader's road. */
+    let along = null;
+    const route = () => (along && along.trip && D.raw.places.routes.find((r) => r.id === along.trip.route)) || D.raw.places.routes.find((r) => r.between.includes(at));
     const roadAngle = -Math.PI / 2;
     const centreOf = (k) => (k === null ? { x: 0, z: 0 } : { x: Math.cos(roadAngle + (k * Math.PI) / 3) * R * Math.sqrt(3), z: Math.sin(roadAngle + (k * Math.PI) / 3) * R * Math.sqrt(3) });
     const ringAt = (c, frac, k, n, gap) => {
@@ -1309,6 +1311,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       standUnknown();
       const blank = roadKnown.find((x) => !x.known);
       stage.add(drape(w.road.width, R * 0.1, blank ? Math.max(-len, -(blank.step + 0.5) * R * Math.sqrt(3)) : -len, w.road.colour, w.road.surface));
+      roadEnd = blank ? Math.max(-len, -(blank.step + 0.5) * R * Math.sqrt(3)) : -len;
+      if (along && along.on) standJourney(true);
 
       /* the market as a stall, on the road */
       const stall = stand(look({ kind: 'stall', label: `Market - ${placeName(at)}` }), { ...stallAt, y: H(stallAt.x, stallAt.z) }, { kind: 'stall', at });
@@ -1575,6 +1579,124 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     let railway = null;
 
     /*
+     * ---- riding along with your trader (components.json world.rideAlong,
+     * docs/js/journey.js; design note 17, 'Going between towns'). The page
+     * drives it: alongStart() at one end of the road, alongTo(legs, ms) to
+     * creep the cart, alongStop() to get off. How far the cart is comes from
+     * the table (Journey.trip), never from the screen; this only shows it.
+     */
+    const RA = () => w.rideAlong;
+    const JR = () => global.Journey || null;
+    const SQ3 = Math.sqrt(3);
+    let roadEnd = -R * 5;
+    /** The ground's height, held flat past the edge of the real ground so the road goes on into the haze. */
+    const HA = (x, z) => { if (!ground) return 0; const m = ground.half - 1; return H(Math.max(-m, Math.min(m, x)), Math.max(-m, Math.min(m, z))); };
+    /** The middle of the road at `s` hexes out from the place on view: the first hex past yours starts at its edge. */
+    const zOf = (s) => -(s + 0.5) * SQ3 * R;
+    function alongS() { const J = JR(); return along && along.trip ? J.fromHere(along.trip, at, J.along(along.trip, along.legs)) : 0; }
+    /** Get up beside your trader's cart: the trip is read off the table, and the stage's road becomes the trader's road. */
+    function alongStart() {
+      const J = JR(); if (!J || !RA()) return 'riding along is not in this page';
+      const tp = J.trip(D, t, seat);
+      if (!tp) return 'your trader is not on the road';
+      if (at !== tp.from && at !== tp.to) return 'you are at neither end of the road';
+      if (inside) leave();
+      if (ride.on) setRide(false);
+      if (aloft.on) setAloft(false);
+      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null };
+      build();
+      return null;
+    }
+    /** Creep the cart to `legs` (legs done of the trip) over `ms`; `done` hears it get there. */
+    function alongTo(legs, ms, done) {
+      if (!along) return;
+      along.tween = { a: along.legs, b: legs, t0: performance.now(), ms: Math.max(1, ms), done };
+    }
+    /** The table moved (a night turned): read the trip again. False once it has ended. */
+    function alongRead() {
+      if (!along) return false;
+      const tp = JR().trip(D, t, seat);
+      if (!tp || tp.route !== along.trip.route || tp.to !== along.trip.to) return false;
+      along.trip = tp; along.legs = tp.total - tp.legsLeft;
+      return true;
+    }
+    function alongStop() {
+      if (!along) return;
+      if (along.pieces) stage.remove(along.pieces);
+      if (along.gate) stage.remove(along.gate);
+      along = null;
+      const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = true;
+      you.x = 0; you.z = R * 0.25; you.yaw = Math.PI; you.pitch = -0.05;
+    }
+    /** Lay the road round the cart in pieces: the board's own terrain, hex by hex, rebuilt as the cart crosses into a new hex. */
+    function standJourney(force) {
+      const J = JR(), A = RA();
+      if (!along || !J) return;
+      const s = alongS(), step = Math.floor(Math.max(0, Math.min(along.trip.n - 1, s)));
+      const key = `${at}|${along.trip.route}|${step}`;
+      if (!force && key === along.key) return;
+      along.key = key;
+      if (along.pieces) stage.remove(along.pieces);
+      if (along.gate) { stage.remove(along.gate); along.gate = null; }
+      const list = J.pieces(along.trip, at, s, A.piecesBehind, A.piecesAhead);
+      along.pieces = J.stand({
+        THREE, list, radius: R, heightAt: HA, spec: A, rock: A.props.mountain.colour,
+        centreOf: (k) => ({ x: 0, z: zOf(k + 0.5) }),
+        real: (x, z) => (ground ? Math.abs(x) < ground.half && Math.abs(z) < ground.half : Math.hypot(x, z) < R * SQ3 * 1.05),
+        terrain: (code) => { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}; return { id: tr.id, colour: tr.colour || terrainColour(code) }; },
+        road: { colour: w.road.colour, width: w.road.width, end: roadEnd },
+      });
+      stage.add(along.pieces);
+      /* the gate of the far end, once the road's last hex is laid */
+      const goingOut = at === along.trip.from, endS = goingOut ? along.trip.n : 0;
+      if (goingOut && list.some((x) => x.step === along.trip.n - 1)) {
+        along.gate = J.gate(THREE, A, { x: 0, z: zOf(endS) }, HA, A.gate.colour, (txt) => labelTexture(txt, true), placeName(along.trip.to));
+        stage.add(along.gate);
+      }
+      const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = false;
+    }
+    /** A frame of the ride: the cart where the trip says, the camera behind it, the road laid ahead. */
+    function alongStep(dt) {
+      const A = RA(), tw = along.tween;
+      if (tw) {
+        const k = Math.min(1, (performance.now() - tw.t0) / tw.ms);
+        along.legs = tw.a + (tw.b - tw.a) * k;
+        if (k >= 1) { along.tween = null; if (tw.done) tw.done(); if (!along) return; }
+      }
+      const s = alongS(), out = at === along.trip.from, g = out ? -1 : 1;     // g: the way the cart goes along z
+      const cz = zOf(s), cx = -g * w.road.width * 0.25;
+      const prev = along.lastS === null ? s : along.lastS, speed = Math.abs(s - prev) * SQ3 * R / Math.max(dt, 1e-3);
+      along.lastS = s;
+      along.figs = [traders.get(`${seat}`), traders.get(`${seat}:escort`)].filter(Boolean);
+      const K = D.raw.components.townLife.traffic;
+      along.figs.forEach((f, n) => {
+        const z = cz - g * n * K.escortGapM, p = f.group.position;
+        p.set(cx, HA(cx, z), z);
+        f.group.lookAt(cx, p.y, z + g);
+        if (f.vehicle && global.VehicleForm) global.VehicleForm.animate(f.vehicle, dt, speed);
+        if (TLF && f.group.userData.body) TLF.animate(f.group.userData.body, { walking: speed > 0.3, speed }, dt);
+      });
+      you.x = cx + A.sideM; you.z = cz - g * A.behindM;
+      you.yaw = out ? Math.PI : 0; you.pitch = -Math.atan2(A.eyeLiftM - 1.2, A.behindM) * 0.6;
+      standJourney(false);
+    }
+    /** Where the compass points: the signpost, or while you ride the town the road goes to; and real north where there is real ground. */
+    function compass() {
+      const f = { x: Math.sin(you.yaw), z: Math.cos(you.yaw) }, r = { x: -Math.cos(you.yaw), z: Math.sin(you.yaw) };
+      const rel = (vx, vz) => Math.atan2(vx * r.x + vz * r.z, vx * f.x + vz * f.z);
+      let target = null;
+      if (along && along.on) {
+        const out = at === along.trip.from, z = out ? zOf(along.trip.n) : 0;
+        target = { kind: 'town', name: placeName(along.trip.to), angle: rel(0 - you.x, z - you.z), days: along.trip.legsLeft };
+      } else if (route() && !inside) {
+        target = { kind: 'sign', name: placeName(route().between.find((x) => x !== at)), angle: rel(signAt.x - you.x, signAt.z - you.z), m: Math.round(Math.hypot(signAt.x - you.x, signAt.z - you.z)) };
+      }
+      let north = null;
+      if (ground) { const b = (ground.bearing * Math.PI) / 180; north = rel(-Math.sin(b), -Math.cos(b)); }
+      return { target, north };
+    }
+
+    /*
      * The road out of the place on view as your seat knows it (docs/js/unknownground.js,
      * ADVENTURE.md step 4): a hex your hero has not walked is blank parchment, and what a
      * roll left on one you have walked stands where it was found. Only with heroes.
@@ -1667,6 +1789,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (heroFig) movers.push(heroFig);
       for (const f of movers) {
         if (!f.to) continue;
+        if (along && along.on && along.figs.includes(f)) continue;   // the cart you ride with is moved by alongStep
         const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), CR = D.raw.components.townLife.traffic.creep;
         /* a trader on the road creeps the hours' share of its leg at its own pace (townLife.traffic.creep); a fresh view or a long jump catches up fast */
         const st = f.creep && CR && d < CR.jumpOverM ? CR.paceMps * dt : w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
@@ -1761,7 +1884,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
     function look3() {
-      camera.position.set(you.x, (inside ? inside.floorY : H(you.x, you.z)) + (ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : along && along.on ? HA(you.x, you.z) + RA().eyeLiftM : H(you.x, you.z)) + (along && along.on ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -1931,6 +2054,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       signPost.ring.material.opacity = B.ringOpacity[0] + (B.ringOpacity[1] - B.ringOpacity[0]) * k;
     }
     function walk(dt) {
+      if (along && along.on) { alongStep(dt); return; }
       if (ride.on && !inside) {
         aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
         rideStep(dt);
@@ -2228,7 +2352,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** Riding your town's horse (components.json world.ride): riding() says whether you are up, setRide(on) gets you up or down, rideWhy() why you cannot get up, onRide(on) hears a change. */
       riding: () => ride.on, setRide, rideWhy, rideState: () => ({ on: ride.on, speed: ride.speed, gait: ride.gait ? ride.gait.id : null, eye: ride.on ? rideEye() : w.eyeHeight }), onRide: null,
       /** Every trader's vehicle in view, built (docs/js/vehicleform.js): for proofs. */
-      vehicles: () => [...traders.values()].filter((f) => f.vehicle).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })) };
+      vehicles: () => [...traders.values()].filter((f) => f.vehicle).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
+      /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
+      alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on),
+      alongState: () => (along ? { on: along.on, route: along.trip.route, from: along.trip.from, to: along.trip.to, legs: along.legs, s: alongS(), legsLeft: along.trip.legsLeft, total: along.trip.total, n: along.trip.n, pieces: along.pieces ? along.pieces.children.map((c) => c.userData.step) : [], gate: !!along.gate } : null),
+      /** The compass: { target: { kind: 'sign' | 'town', name, angle, m | days }, north } - angles in radians from straight ahead, clockwise. */
+      compass };
     global.World.current = handle;
     return handle;
   }

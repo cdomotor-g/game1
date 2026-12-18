@@ -12,7 +12,26 @@
       "seconds": 7,
       "againAfterS": 30
     },
-    "signpost": { "text": "Send your trader from here to trade with other towns", "withinM": 70 }
+    "signpost": { "text": "Send your trader from here to trade with other towns", "withinM": 70 },
+    "ride": {
+      "$note": "Riding along with your trader (components.json world.rideAlong). `button` sits in the road panel while your trader is on the road and you are at one end of it; `card` is the small card shown while you ride, with {to}, {day} and {days}; `skip` jumps to the end of the trip and `skipTitle` says it still takes the days; the sheet at the end says `arrived` or `arrivedHome` with {to} and {days}. `held` is said if the road stops the trip before it ends. `net` is said in a shared game, where riding along is not offered yet.",
+      "button": "Ride along to {to}",
+      "buttonHome": "Ride home with your trader",
+      "hint": "Watch the road go by. Each day on the road is a day of the game, and your town carries on with its standing orders while you are away.",
+      "card": "Riding to {to} - day {day} of {days}",
+      "skip": "Skip to {to}",
+      "skipTitle": "Jump to the end of the trip. The same {days} pass on the clock.",
+      "arrived": "You rode {days} with your trader and reached {to}.",
+      "arrivedHome": "You rode {days} with your trader and came home to {to}.",
+      "held": "The trip stopped on the road. Your trader is still out there.",
+      "net": "Riding along is not in shared games yet.",
+      "council": "While the council runs your town you stay in it.",
+      "notNow": "Not now: finish what is under way first.",
+      "noTrip": "Your trader is not on the road.",
+      "landOnly": "You can ride along only with a trader going by land.",
+      "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
+    },
+    "compass": { "toSign": "Signpost", "toTown": "{to}", "north": "N", "away": "{m} m" }
   },
   "steps": [
     {

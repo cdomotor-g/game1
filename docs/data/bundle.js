@@ -27636,6 +27636,97 @@ window.GAME_DATA = {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
       },
+      "rideAlong": {
+        "$note": "Riding along with your trader (docs/js/journey.js, docs/js/world.js along, docs/world/index.html rideAlong; design note 17, 'Going between towns'). Looks only: the trip is still the order you gave, and every night that passes is the same night the table turns when you wait (Table.wait). One day of the road is played in secondsPerDay seconds, the cart creeping today's share of today's leg, then the night turns in nightMs; Skip turns the nights left at once, so the same days go by. The camera rides behindM behind the cart and sideM beside it, eyeLiftM above the ground. piecesBehind and piecesAhead are how many hexes of the road are laid round the cart, each the region board's own terrain in its wash (data/terrain.json), lifted `lift` over the ground and cut `cuts` times so it follows the hills; `props` is what grows or lies on each kind of country, and nothing stands within clearM of the road. Where the stage has real ground (data/ground.json) the real ground shows. The far town's gate (`gate`) stands where the road reaches it. slackDays caps a ride at the nights left plus this many, in case the road is held. `skipKey` presses Skip.",
+        "skipKey": "z",
+        "secondsPerDay": 12,
+        "nightMs": 700,
+        "slackDays": 3,
+        "behindM": 9,
+        "sideM": 3.5,
+        "eyeLiftM": 4.2,
+        "piecesBehind": 2,
+        "piecesAhead": 4,
+        "lift": 0.04,
+        "cuts": 6,
+        "clearM": 3.2,
+        "gate": {
+          "heightM": 3.4,
+          "widthM": 5,
+          "colour": "#6B4E31"
+        },
+        "props": {
+          "grassland": {
+            "kind": "bush",
+            "perHex": 26,
+            "sizeM": [
+              0.4,
+              0.9
+            ],
+            "colour": "#6F8F45"
+          },
+          "forest": {
+            "kind": "tree",
+            "perHex": 70,
+            "heightM": [
+              6,
+              11
+            ],
+            "colour": "#2F5530",
+            "trunk": "#5A4632"
+          },
+          "hills": {
+            "kind": "rock",
+            "perHex": 30,
+            "sizeM": [
+              0.5,
+              1.6
+            ],
+            "colour": "#8A7B5C"
+          },
+          "mountain": {
+            "kind": "rock",
+            "perHex": 46,
+            "sizeM": [
+              1,
+              3.2
+            ],
+            "colour": "#6E6E76"
+          },
+          "marsh": {
+            "kind": "reed",
+            "perHex": 120,
+            "heightM": [
+              0.8,
+              1.6
+            ],
+            "colour": "#6E7F4E"
+          },
+          "tundra": {
+            "kind": "rock",
+            "perHex": 18,
+            "sizeM": [
+              0.3,
+              0.9
+            ],
+            "colour": "#9AA3A4"
+          },
+          "desert": {
+            "kind": "rock",
+            "perHex": 12,
+            "sizeM": [
+              0.3,
+              1.1
+            ],
+            "colour": "#B89F6C"
+          }
+        }
+      },
+      "compass": {
+        "$note": "The small compass on the 3D page (docs/world/index.html compass, docs/js/world.js compass): an arrow to the signpost, or while you ride along to the town the road goes to, with how far it is; and a north mark where the stage stands on real ground (data/ground.json bearing). updateMs is how often it turns. Looks only.",
+        "updateMs": 150,
+        "size": 54
+      },
       "atlas": {
         "$note": "The Atlas opened in the game (docs/js/atlassheet.js, ADVENTURE.md step 6). The picture is one recipe of the Atlas's own relief layers (docs/map/layers/<main map>/layers.json `recipes`), stacked as relief.py wrote them; a course is drawn over it through the hex centres read off the plate's field. Sizes are plate pixels (the Atlas plate is 4000 wide). The course sailed is solid at sailedOpacity, the course ahead dashed at aheadOpacity, a course being weighed thinner at previewOpacity. frameCourse zooms to a course with padHexes of sea round it and never closer than minHexes across. tweenMs is how long the ship takes on screen to sail what a night made, so a round reads as a move and not a jump. `key` opens and closes the sheet.",
         "key": "o",
@@ -38529,6 +38620,30 @@ window.GAME_DATA = {
       "signpost": {
         "text": "Send your trader from here to trade with other towns",
         "withinM": 70
+      },
+      "ride": {
+        "$note": "Riding along with your trader (components.json world.rideAlong). `button` sits in the road panel while your trader is on the road and you are at one end of it; `card` is the small card shown while you ride, with {to}, {day} and {days}; `skip` jumps to the end of the trip and `skipTitle` says it still takes the days; the sheet at the end says `arrived` or `arrivedHome` with {to} and {days}. `held` is said if the road stops the trip before it ends. `net` is said in a shared game, where riding along is not offered yet.",
+        "button": "Ride along to {to}",
+        "buttonHome": "Ride home with your trader",
+        "hint": "Watch the road go by. Each day on the road is a day of the game, and your town carries on with its standing orders while you are away.",
+        "card": "Riding to {to} - day {day} of {days}",
+        "skip": "Skip to {to}",
+        "skipTitle": "Jump to the end of the trip. The same {days} pass on the clock.",
+        "arrived": "You rode {days} with your trader and reached {to}.",
+        "arrivedHome": "You rode {days} with your trader and came home to {to}.",
+        "held": "The trip stopped on the road. Your trader is still out there.",
+        "net": "Riding along is not in shared games yet.",
+        "council": "While the council runs your town you stay in it.",
+        "notNow": "Not now: finish what is under way first.",
+        "noTrip": "Your trader is not on the road.",
+        "landOnly": "You can ride along only with a trader going by land.",
+        "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
+      },
+      "compass": {
+        "toSign": "Signpost",
+        "toTown": "{to}",
+        "north": "N",
+        "away": "{m} m"
       }
     },
     "steps": [

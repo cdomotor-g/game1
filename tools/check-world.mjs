@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/scenelife.js', 'docs/js/magic.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/journey.js', 'docs/js/scenelife.js', 'docs/js/magic.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, SceneLife: SL, Magic: MG } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, Journey: JY, SceneLife: SL, Magic: MG } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -637,6 +637,29 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('the flat look on a phone lays fewer points', count(coarse) < count(ways) * 0.6, `${count(coarse)} against ${count(ways)}`);
   check('the detail levels drawn flat are real levels', P.flatAt.every((l) => D.raw.components.buildingModel.detail.levels[l]));
   check('a town with no buildings wears no ways', TL.paths([{ c: { x: 0, z: 0 }, onRoad: true, rows: [[]] }], road).length === 0);
+}
+
+{ // riding along with your trader (docs/js/journey.js, design note 17): the trip read off the table, and the cart's place on it
+  const RA = D.raw.components.world.rideAlong;
+  const t = T.newTable({ seed: 2, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }] });
+  const tw = t.seats[0].town; tw.effort = 24; tw.stock.grain = (tw.stock.grain || 0) + 6; tw.coin += 50;
+  check('no trip is read while the trader is at home', JY.trip(D, t, 0) === null);
+  const ok = T.act(t, 0, { kind: 'trip', to: 'harbour', mode: 'porter', load: { grain: 1 } }).ok, tp = JY.trip(D, t, 0);
+  check('a trader sent out is a trip, from home to the far place, a day a leg', ok && tp && tp.from === 'vale' && tp.to === 'harbour' && tp.plan.length === tp.legsLeft && JY.daysLeft(tp) === tw.trader.legsLeft, tp ? JSON.stringify([tp.from, tp.to, tp.plan, tp.legsLeft]) : 'none');
+  check('the legs cover the whole road between them, every hex once', tp && JY.along(tp, tp.total) === tp.n && tp.hexes.length === tp.n && JY.along(tp, 0) === 0);
+  check('half a day is half a leg, and the cart never goes back', tp && Math.abs(JY.along(tp, 0.5) - tp.plan[0] / 2) < 1e-9 && JY.along(tp, 0.25) <= JY.along(tp, 0.75));
+  check('the day spent so far moves the cart into today\'s leg, and no further', tp && JY.legsDone(tp, 0) === tp.total - tp.legsLeft && JY.legsDone(tp, 5) === tp.total - tp.legsLeft + 1);
+  check('seen from either end the cart is the same hex from the other side', tp && [0, 1, 2.5].every((s) => JY.fromHere(tp, tp.from, s) + JY.fromHere(tp, tp.to, s) === tp.n) && JY.fromHere(tp, 'nowhere', 1) === null);
+  const ps = tp ? JY.pieces(tp, tp.from, 1.4, RA.piecesBehind, RA.piecesAhead) : [], back = tp ? JY.pieces(tp, tp.to, tp.n - 1.4, RA.piecesBehind, RA.piecesAhead) : [];
+  check('the road is drawn in pieces round the cart, and only hexes the route has', ps.length > 0 && ps.every((p) => p.step >= 0 && p.step < tp.n && p.code) && ps.some((p) => p.step === 1));
+  check('the same pieces seen from the far end are the same hexes', back.length === ps.length && back.every((p) => ps.some((q) => q.hex === p.hex && q.step === tp.n - 1 - p.step)), JSON.stringify([ps.map((p) => p.step), back.map((p) => p.step)]));
+  const ids = new Set(D.raw.terrain.terrains.map((x) => x.id));
+  check('every terrain the road is dressed for is a terrain', Object.keys(RA.props).every((id) => ids.has(id)), Object.keys(RA.props).filter((id) => !ids.has(id)).join(', '));
+  check('Skip has a key nothing else uses on the page', /^[a-z]$/.test(RA.skipKey) && !['e', 'm', 'h', 'b', 'k', 'j', 'y', 'n', 'o', 'f', 'r', 'u', 'l', 'q', 't', 'c', 'g', 'x', 'w', 'a', 's', 'd'].includes(RA.skipKey));
+  /* riding is going away: the days on the road are the nights the table turns, whether watched or skipped */
+  const from = t.round; T.act(t, 0, { kind: 'away' });
+  let n = 0; while (JY.trip(D, t, 0) && t.phase === 'actions' && n < tp.legsLeft + RA.slackDays) { const r = t.round; T.wait(t, 1); if (t.round === r) break; n++; }
+  check('the ride ends in the far place after as many nights as the road had days', !JY.trip(D, t, 0) && tw.trader && tw.trader.at === 'harbour' && t.round - from === tp.legsLeft, `round ${from} to ${t.round}, ${tp.legsLeft} days`);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');
