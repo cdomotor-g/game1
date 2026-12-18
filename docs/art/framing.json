@@ -1600,9 +1600,9 @@
       "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to under the eave at the back, the low domed bread oven on the ground against the back gable with its arched mouth and stone sill, and the slate-capped chimney on the back gable peak. Focal on the middle of the building, the window and the corner of the lean-to. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/bakery.md, after the designer saw the first card put the oven mouth above the roofline."
     },
     "tile-inn": {
-      "subject": [0.2, 0.03, 0.64, 0.83],
-      "focal": [0.33, 0.62],
-      "note": "The timber-framed inn under its golden thatch, seen from the front-left: the oak door centred on the front gable with its blank sign on an iron bracket, the stone step and the bench, three leaded windows up and three down along the long side, the stable lean-to with its own thatch and the plank trough at the back end. Focal on the door and the sign, the working end. Slip: the stone chimney rises out of the back of the roof slope, with a small window at its foot, rather than standing against the back gable as the spec has it; the Blender model follows the spec. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/inn.md."
+      "subject": [0.18, 0.03, 0.72, 0.84],
+      "focal": [0.31, 0.62],
+      "note": "The timber-framed inn under its golden thatch, seen from the front-left: the oak door centred on the front gable with its blank sign on an iron bracket, the stone step and the bench, three leaded windows up and three down along the long side, the stable lean-to with its own thatch and the plank trough at the back end, and the tall rubble-stone chimney standing on the ground at the back corner and rising above the ridge. Focal on the door and the sign, the working end. Redrawn 18 Dec 2026 at the designer's request so the chimney no longer comes out of the roof slope. It now stands against the long side at the back corner rather than centred on the back gable as the spec has it; the Blender model follows the spec, docs/art/sheets/inn.md."
     },
     "tile-blacksmith": {
       "subject": [0.15, 0.05, 0.71, 0.81],
