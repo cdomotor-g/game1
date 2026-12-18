@@ -52,7 +52,8 @@ The granary changed: a timber store on staddle stones with a door on the front
 gable and no chimney, after the house look (`docs/art/LOOK.md`) and the approved
 sheet `docs/art/sheets/granary.md`. One drawing, Krea 3 through ElevenLabs, 1:1
 at 1024 px, with the sheet and the timber-house card as references (about 9 US
-cents). Accepted first time: door centred on the gable with its ladder, vent on
-the long side, crossed barge boards, smooth ridge, no chimney, lower-left grass.
-The bottoms of the two farthest staddle stones on the right fall just outside the
-triad's lower half, as on the old plate; nothing the tile is read by is lost.
+cents). The drawing was right (door centred on the gable with its ladder, vent on
+the long side, crossed barge boards, smooth ridge, no chimney), but ship-art
+refused it: 1024 px is under the triad's 1095 px floor. Drawn again at 2048 px
+(about 18 US cents), with the granary drawn smaller so the triad's narrow lower
+half keeps every staddle stone. Accepted.
