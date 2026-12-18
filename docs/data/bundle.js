@@ -6187,7 +6187,13 @@ window.GAME_DATA = {
               "storeys": 2,
               "mat": "timber",
               "roofMat": "thatch",
-              "windows": 4
+              "windows": 3,
+              "windowBays": [
+                [
+                  0,
+                  2
+                ]
+              ]
             },
             {
               "part": "box",

@@ -226,7 +226,9 @@
       const per = P.windows == null ? Math.max(0, Math.floor(d / kit.window.every)) : P.windows;
       for (let k = 0; k < storeys; k++) {
         const y = k * kit.storeyM + kit.storeyM * 0.55;
-        for (let i = 0; i < per; i++) for (const sx of P.windowSides || [1, -1]) windows.push({ x: sx * (w / 2), y, z: -d / 2 + (d * (i + 0.5)) / per, storey: k, side: 'x' });
+        /* `windowBays` [[bays on the ground floor], [bays above], ...]: which of the `windows` bays hold a window on each floor (the last list repeats upwards); without it every bay does */
+        const bays = P.windowBays ? P.windowBays[Math.min(k, P.windowBays.length - 1)] : null;
+        for (let i = 0; i < per; i++) if (!bays || bays.includes(i)) for (const sx of P.windowSides || [1, -1]) windows.push({ x: sx * (w / 2), y, z: -d / 2 + (d * (i + 0.5)) / per, storey: k, side: 'x' });
       }
       return { doorXs, dw, dh, windows, s: kit.window.size / 2 };
     }
