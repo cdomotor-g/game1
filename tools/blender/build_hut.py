@@ -32,57 +32,69 @@ bh.rng.seed(23)
 rng = bh.rng
 
 
-def hut_wood(h=256, w=256):
-    """Old split logs, weathered grey-brown. Crisp: thin dark grain lines that wander, fine fibres along the
-    grain, small cracks and knots the grain bends round (every log samples a 64 px strip of this)."""
+def hut_wood(h=256, w=512):
+    """Old split logs, weathered grey-brown: four independent 64 px strips (a log takes one of them), each with its own
+    wave size, phase and drift, its own ring spacing and its own knots, so no two logs repeat each other's waves.
+    Crisp: thin dark grain lines, fine fibres along the grain, small checks."""
     import numpy as np
-    r = np.random.default_rng(321)
-    yy, xx = np.mgrid[0:h, 0:w]
-    yn, xn = yy / h, xx / w
-    wander = 0.035 * np.sin(xn * np.pi * 2 * 2.3 + 0.8) + 0.05 * (bh.fbm(h, w, 2, 4, 3, 120) - 0.5)
-    bend = np.zeros((h, w))
-    knots = ((0.30, 0.38, 0.045, 0.30), (0.76, 0.70, 0.040, 0.26), (0.56, 0.12, 0.035, 0.22), (0.12, 0.86, 0.04, 0.24))
-    for kx, ky, kr, ka in knots:                       # the grain swings round a knot
-        dx, dy = xn - kx, yn - ky
-        bend += ka * dy * np.exp(-(dx * dx / (1.8 * kr) ** 2 + dy * dy / kr ** 2) * 0.6) / (kr * 3.0)
-    warp = (yn + wander + bend)
+    n_strips = 4
+    sh = h // n_strips
+    strips = []
+    for si in range(n_strips):
+        r = np.random.default_rng(1000 + si * 77)
+        yy, xx = np.mgrid[0:sh, 0:w]
+        yn, xn = yy / sh, xx / w
+        wander = (r.uniform(0.04, 0.17) * np.sin(xn * np.pi * 2 * r.uniform(0.6, 2.8) + r.uniform(0, 6.28))     # a swell of its own
+                  + r.uniform(-0.28, 0.28) * (xn - 0.5)                                                           # the grain drifts up or down
+                  + 0.10 * (bh.fbm(sh, w, 2, 5, 3, 200 + si * 13) - 0.5))
+        bend = np.zeros((sh, w))
+        cores, rings_ = [], []
+        for _ in range(int(r.integers(0, 3))):          # knots, where the grain swings round
+            kx, ky = r.uniform(0.08, 0.92), r.uniform(0.3, 0.7)
+            rx, ry = r.uniform(14, 28) / w, r.uniform(6, 10) / sh
+            ka = r.uniform(0.18, 0.34) * r.choice((-1, 1))
+            dx, dy = xn - kx, yn - ky
+            bend += ka * dy * np.exp(-(dx * dx / (2.6 * rx) ** 2 + dy * dy / (1.6 * ry) ** 2)) / (ry * 2.5)
+            core = np.exp(-((dx / rx) ** 2 + (dy / ry) ** 2) ** 2)
+            ring = np.exp(-((np.sqrt((dx / rx) ** 2 + (dy / ry) ** 2) - 1.5) * 2.4) ** 2) * 0.30
+            cores.append(core)
+            rings_.append(ring)
+        warp = yn + wander + bend
+        fq1, fq2 = r.uniform(2.0, 3.6), r.uniform(6.5, 10.0)
+        ph1, ph2 = r.uniform(0, 1), r.uniform(0, 1)
 
-    def lines(freq, width, seed):
-        ph = warp * freq + 0.9 * (bh.fbm(h, w, 6, 4, 3, seed) - 0.5)
-        f = ph - np.floor(ph)
-        dist = np.minimum(f, 1 - f)                    # distance to the nearest line, 0 .. 0.5
-        return np.exp(-(dist / width) ** 2)
+        def lines(freq, width, ph0, seed):
+            ph = warp * freq + ph0 + 0.9 * (bh.fbm(sh, w, 3, 4, 3, seed) - 0.5)
+            f = ph - np.floor(ph)
+            dist = np.minimum(f, 1 - f)
+            return np.exp(-(dist / width) ** 2)
 
-    coarse = lines(11.0, 0.07, 122)                    # the growth lines
-    fine = lines(34.0, 0.10, 128)                      # finer fibres between them
-    box = 28                                           # fibres: noise smeared along the grain, 1 px thick
-    n = r.random((h, w))
-    cs = np.cumsum(np.pad(n, ((0, 0), (box, 0)), mode="edge"), axis=1)
-    fib = (cs[:, box:] - cs[:, :-box]) / box
-    fib = (fib - fib.mean()) * 5.0
-    large = bh.fbm(h, w, 3, 3, 3, 131)
-    v = np.clip(0.60 + 0.30 * (large - 0.5) + 0.22 * fib - 0.38 * coarse - 0.18 * fine, 0, 1)
-    dark, light = np.array((0.26, 0.22, 0.18)), np.array((0.66, 0.59, 0.50))     # weathered grey-brown
-    col = dark + (light - dark) * v[..., None]
-    silver = np.clip((bh.fbm(h, w, 5, 3, 3, 110) - 0.42) * 2.5, 0, 1)             # grey, sun-dried patches
-    col = col + (np.array((0.66, 0.62, 0.56)) - col) * (0.38 * silver)[..., None]
-    for kx, ky, kr, ka in knots:                       # the knots: dark core with a lighter ring round it
-        d = np.sqrt(((xn - kx) / (1.8 * kr * 0.55)) ** 2 + ((yn - ky) / (kr * 0.55)) ** 2)
-        core = np.exp(-(d * 1.1) ** 4)
-        ring = np.exp(-((d - 1.5) * 2.4) ** 2) * 0.30
-        col = col * (1 - 0.78 * core)[..., None] * (1 - 0.22 * ring)[..., None]
-    for _ in range(9):                                 # small checks (cracks) along the grain
-        y0, x0 = r.integers(4, h - 4), r.integers(0, w - 60)
-        ln = int(r.integers(40, 150))
-        slope = r.uniform(-0.04, 0.04)
-        for i in range(ln):
-            x = (x0 + i) % w
-            y = int(y0 + slope * i)
-            if 0 <= y < h:
-                col[y, x] *= 0.55
-                if y + 1 < h:
-                    col[y + 1, x] *= 0.85
-    return col
+        coarse = lines(fq1, r.uniform(0.06, 0.11), ph1, 210 + si * 7)
+        fine = lines(fq2, 0.12, ph2, 230 + si * 7)
+        box = 28
+        n = r.random((sh, w))
+        cs = np.cumsum(np.pad(n, ((0, 0), (box, 0)), mode="edge"), axis=1)
+        fib = (cs[:, box:] - cs[:, :-box]) / box
+        fib = (fib - fib.mean()) * 5.0
+        large = bh.fbm(sh, w, 2, 4, 3, 250 + si * 5)
+        v = np.clip(0.60 + 0.30 * (large - 0.5) + 0.22 * fib - 0.36 * coarse - 0.16 * fine, 0, 1)
+        dark, light = np.array((0.26, 0.22, 0.18)), np.array((0.66, 0.59, 0.50))     # weathered grey-brown
+        col = dark + (light - dark) * v[..., None]
+        silver = np.clip((bh.fbm(sh, w, 3, 4, 3, 270 + si * 3) - 0.42) * 2.5, 0, 1)    # grey, sun-dried patches
+        col = col + (np.array((0.66, 0.62, 0.56)) - col) * (0.38 * silver)[..., None]
+        for core, ring in zip(cores, rings_):
+            col = col * (1 - 0.62 * core)[..., None] * (1 - 0.22 * ring)[..., None]
+        for _ in range(int(r.integers(1, 4))):          # a few small checks (cracks) along the grain
+            y0, x0 = int(r.integers(6, sh - 6)), int(r.integers(0, w - 60))
+            ln, slope = int(r.integers(40, 150)), r.uniform(-0.04, 0.04)
+            for i in range(ln):
+                x, y = (x0 + i) % w, int(y0 + slope * i)
+                if 0 <= y < sh:
+                    col[y, x] *= 0.55
+                    if y + 1 < sh:
+                        col[y + 1, x] *= 0.85
+        strips.append(col)
+    return np.concatenate(strips, axis=0)
 
 
 END_TILE = (256, 128, 384, 256)       # 128 x 128 px: the cut end of a log, in the hut's own atlas
@@ -391,7 +403,9 @@ def weather(B):
                 k_ = 1 - 0.42 * gr ** 1.5
                 r, g, b = k_, k_, k_
                 n = bh.vnoise3(p, 0.6)
-                k2 = 0.88 + 0.12 * n
+                lg = int((p.z - Z0) / LOG + 1e-4)                   # each log a little lighter or darker than its neighbours
+                tone = 0.86 + 0.18 * bh._h(lg, 7, 3)
+                k2 = (0.88 + 0.12 * n) * tone
                 r, g, b = r * k2, g * k2, b * k2
             if p.z < 0.3:                                        # ground contact
                 ao = 0.68 + 0.32 * smooth(0.0, 0.3, p.z)
