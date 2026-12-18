@@ -65390,8 +65390,8 @@ window.GAME_DATA = {
       },
       "tile-brewery": {
         "file": "art/renders/tile-brewery.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
           0.144,
           0.075,
