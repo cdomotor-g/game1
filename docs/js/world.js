@@ -429,6 +429,30 @@
     if (sculptAsked === 'off' || sculptAsked === 'built' || !THREE.GLTFLoader || typeof document === 'undefined') return null;
     return { mid: b.hero, spec: H.models[b.hero], base: H.base || 'models/buildings/' };
   }
+  /* How far past its walls (metres) a sculpted model's flat ground patch may reach (tools/blender/GUIDE.md). Flat, up-facing triangles lying
+     lower than GROUND_MAX above the ground are the patch; a floor that is meant to stay (a yard, a garden's soil, a path) is laid higher. */
+  const GROUND_MARGIN = 0.8, GROUND_MAX = 0.04;
+  function trimGround(root, walls, margin) {
+    root.updateMatrixWorld(true);
+    const hx = walls[0] / 2 + margin, hz = walls[1] / 2 + margin;
+    const e = new THREE.Matrix4();
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.index || !o.geometry.attributes.position) return;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index.array, keep = [], P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+      e.copy(o.matrixWorld);
+      for (let t = 0; t < idx.length; t += 3) {
+        for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(pos, idx[t + k]).applyMatrix4(e);
+        if (Math.max(P[0].y, P[1].y, P[2].y) < GROUND_MAX) {
+          const ux = P[1].x - P[0].x, uy = P[1].y - P[0].y, uz = P[1].z - P[0].z, vx = P[2].x - P[0].x, vy = P[2].y - P[0].y, vz = P[2].z - P[0].z;
+          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz);
+          const cx = (P[0].x + P[1].x + P[2].x) / 3, cz = (P[0].z + P[1].z + P[2].z) / 3;
+          if (nl > 1e-9 && Math.abs(ny) / nl > 0.9 && (Math.abs(cx) > hx || Math.abs(cz) > hz)) continue;   /* up-facing and flat: the patch, beyond its margin */
+        }
+        keep.push(idx[t], idx[t + 1], idx[t + 2]);
+      }
+      if (keep.length < idx.length) o.geometry.setIndex(keep);
+    });
+  }
   function loadBuildingHero(h, cb) {
     let slot = buildingHeroes.get(h.mid);
     if (!slot) {
@@ -444,6 +468,8 @@
             if (m.alphaTest > 0) { m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; }
           }
         });
+        /* a model's flat ground patch is only for its preview picture: past its walls the world's own ground shows, so a patch cannot spill onto a neighbour */
+        if (h.spec.walls) trimGround(gltf.scene, h.spec.walls, GROUND_MARGIN);
         Object.assign(slot, { root: gltf.scene, ready: true });
         const w = slot.wait; slot.wait = []; for (const f of w) f();
       }, undefined, () => { slot.failed = true; slot.wait = []; });

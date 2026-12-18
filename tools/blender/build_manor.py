@@ -330,7 +330,7 @@ def garden(B):
             px, py = ax + (bx_ - ax) * (i + 0.5) / k, ay + (by - ay) * (i + 0.5) / k
             B.box("dressed", (px, py, h + 0.04), (L / k - 0.02, t + 0.04, 0.09 + rng.uniform(0, 0.04)), rotm=rot, ref=0.4)
     # the soil, and five rows of vegetables: low ridges with plants along them
-    B.assign([B.quad([B.bm.verts.new((x0 + 0.2, y0, 0.02)), B.bm.verts.new((x1 - 0.2, y0, 0.02)), B.bm.verts.new((x1 - 0.2, y1 - 0.2, 0.02)), B.bm.verts.new((x0 + 0.2, y1 - 0.2, 0.02))], (0, 0, 1))], "sw3")
+    B.assign([B.quad([B.bm.verts.new((x0 + 0.2, y0, 0.05)), B.bm.verts.new((x1 - 0.2, y0, 0.05)), B.bm.verts.new((x1 - 0.2, y1 - 0.2, 0.05)), B.bm.verts.new((x0 + 0.2, y1 - 0.2, 0.05))], (0, 0, 1))], "sw3")
     for i in range(5):
         y = y0 + 0.35 + i * (y1 - y0 - 0.7) / 4
         B.box("sw3", ((x0 + x1) / 2, y, 0.08), (x1 - x0 - 0.6, 0.3, 0.14), ref=0.5)

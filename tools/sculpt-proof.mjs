@@ -30,6 +30,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
 const OUT = join(DOCS, 'world', 'proofs', 'sculpt');
 const buildings = JSON.parse(readFileSync(join(ROOT, 'data/buildings.json'), 'utf8')).buildings;
+const HEROES = JSON.parse(readFileSync(join(ROOT, 'data/components.json'), 'utf8')).buildingModel.heroes.models;
+const WALLS = Object.fromEntries(buildings.filter((b) => b.hero && HEROES[b.hero] && HEROES[b.hero].walls).map((b) => [b.id, HEROES[b.hero].walls]));
 const asked = process.argv.slice(2);
 const ids = buildings.filter((b) => b.hero && (!asked.length || asked.includes(b.id))).map((b) => b.id);
 if (!ids.length) { console.log('sculpt-proof: no building wears a sculpted model.'); process.exit(0); }
@@ -75,7 +77,7 @@ async function stand(page, id) {
   return null;
 }
 async function stand1(page, id) {
-  return page.evaluate(async (id) => {
+  return page.evaluate(async ({ id, walls }) => {
     const t = WorldPage.table(), tw = t.seats[0].town;
     if (!tw.buildings.some((b) => b.id === id)) tw.buildings.push({ id, uid: `proof-${id}` });
     World.current.refresh();
@@ -97,9 +99,32 @@ async function stand1(page, id) {
       const inv = g.matrixWorld.clone().invert();
       const lb = worn.clone().applyMatrix4(inv), bb = built.clone().applyMatrix4(inv);
       info.local = { worn: [lb.min.x, lb.max.x, lb.min.z, lb.max.z, lb.max.y].map((v) => +v.toFixed(2)), built: [bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y].map((v) => +v.toFixed(2)) };
+      /* the model's WALLS, not its props or its flat ground patch (tools/blender/GUIDE.md): the walls' footprint, fitted to the hall, is what has to stand
+         across the built one; and no flat ground may be left more than 0.8 m past the walls (the game trims it when the model loads) */
+      const inner = g.userData.sculpt.children[0];
+      if (walls && inner) {
+        inner.updateMatrixWorld(true);
+        const wb = new THREE.Box3();
+        for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) wb.expandByPoint(new THREE.Vector3((x * walls[0]) / 2, 0, (z * walls[1]) / 2).applyMatrix4(inner.matrixWorld).applyMatrix4(inv));
+        info.local.walls = [wb.min.x, wb.max.x, wb.min.z, wb.max.z].map((v) => +v.toFixed(2));
+        const toInner = inner.matrixWorld.clone().invert(), hx = walls[0] / 2 + 0.8 + 1e-3, hz = walls[1] / 2 + 0.8 + 1e-3;
+        let left = 0; const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+        inner.traverse((o) => {
+          if (!o.isMesh || !o.geometry.index) return;
+          const m4 = toInner.clone().multiply(o.matrixWorld), pos = o.geometry.attributes.position, idx = o.geometry.index.array;
+          for (let t = 0; t < idx.length; t += 3) {
+            for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(pos, idx[t + k]).applyMatrix4(m4);
+            if (Math.max(P[0].y, P[1].y, P[2].y) >= 0.04) continue;
+            const n = new THREE.Vector3().subVectors(P[1], P[0]).cross(new THREE.Vector3().subVectors(P[2], P[0])).normalize();
+            const cx = (P[0].x + P[1].x + P[2].x) / 3, cz = (P[0].z + P[1].z + P[2].z) / 3;
+            if (Math.abs(n.y) > 0.9 && (Math.abs(cx) > hx || Math.abs(cz) > hz)) left++;
+          }
+        });
+        info.groundLeft = left;
+      }
     }
     return info;
-  }, id);
+  }, { id, walls: WALLS[id] || null });
 }
 const look = (page, at, side, along, dist, lift, pitch) => page.evaluate(([at, side, along, dist, lift, pitch]) => {
   /* side: 1 in front, -1 behind; along: how far to the right of the door line, as a share of dist */
@@ -107,7 +132,7 @@ const look = (page, at, side, along, dist, lift, pitch) => page.evaluate(([at, s
   const x = at.x + fx * dist * side + rx * dist * along, z = at.z + fz * dist * side + rz * dist * along;
   const y = World.current.you; Object.assign(y, { x, z, yaw: Math.atan2(at.x - x, at.z - z), pitch, lift });
 }, [at, side, along, dist, lift, pitch]);
-const shot = async (page, name) => { await page.evaluate(() => document.querySelectorAll('[data-jr="close"]').forEach((b) => b.click())); await page.waitForTimeout(500); await page.screenshot({ path: join(OUT, `${name}.png`) }); };
+const shot = async (page, name) => { await page.evaluate(() => { document.querySelectorAll('[data-jr="close"]').forEach((b) => b.click()); /* the bars and sheets would cover the building: put every fixed panel away for the photograph */ document.querySelectorAll('body *').forEach((el) => { if (el.tagName !== 'CANVAS' && getComputedStyle(el).position === 'fixed' && !el.querySelector('canvas')) el.style.display = 'none'; }); }); await page.waitForTimeout(500); await page.screenshot({ path: join(OUT, `${name}.png`) }); };
 
 for (const id of ids) {
   const { page, errors } = await open('');
@@ -120,8 +145,10 @@ for (const id of ids) {
     console.log('     building frame [x0 x1 z0 z1 top] worn', JSON.stringify(at.local.worn), 'built', JSON.stringify(at.local.built));
     check(`${id}: keeps its own textures`, at.mats.some((m) => m.map));
     check(`${id}: draws a cutout by alpha test, never blended`, at.mats.filter((m) => m.alphaTest > 0).every((m) => !m.transparent));
-    const [w0, w1, wz0, wz1] = at.local.worn, [b0, b1, bz0, bz1] = at.local.built;
-    check(`${id}: stands across the built model's footprint (within a metre, roof overhang and step allowed)`, w0 > b0 - 1 && w1 < b1 + 1 && wz0 > bz0 - 1 && wz1 < bz1 + 1.6);
+    const [w0, w1, wz0, wz1] = at.local.walls || at.local.worn, [b0, b1, bz0, bz1] = at.local.built;
+    if (at.local.walls) console.log('     walls', JSON.stringify(at.local.walls), 'whole model (props included)', JSON.stringify(at.local.worn.slice(0, 4)));
+    if (at.groundLeft !== undefined) check(`${id}: no flat ground left more than 0.8 m past its walls`, at.groundLeft === 0, `${at.groundLeft} triangles`);
+    check(`${id}: stands across the built model's footprint (its walls, within a metre, roof overhang and step allowed)`, w0 > b0 - 1 && w1 < b1 + 1 && wz0 > bz0 - 1 && wz1 < bz1 + 1.6);
   }
   await look(page, at, 1, 0.05, 14, 0.2, -0.04); await shot(page, `${id}-front`);
   await look(page, at, 1, 0.75, 11, 1.2, -0.1); await shot(page, `${id}-front-corner`);

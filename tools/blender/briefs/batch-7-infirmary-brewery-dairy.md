@@ -67,6 +67,7 @@ brewery and the dairy are the first of the food trades.
   trodden down the middle.
 - **Keep low parts low.** The herb beds, the water butt, the barrel rick, the ramp, the benches,
   the cheese press and the well cover never rise past the ground-floor window sills.
+- **Keep to the plot.** The ground patch goes no more than 0.8 m past the walls, and props stay inside the plot (GUIDE.md, *Keep to the plot*). A floor that must stay (a yard, soil, a path) is laid 5 cm or more above the ground, or the game trims it away.
 - **Stop for approval before wiring in.** When all three are previewed, push the scripts, the
   `.glb` files and the previews, and stop. Do not add a `hero` or touch `components.json` yet.
 - **Never** download a model, texture or font, never bake a texture by hand, and never commit

@@ -227,7 +227,7 @@ def yard(B):
     ys = np.linspace(-HD - 0.05, yf + 0.2, 4)
     for i in range(len(xs) - 1):
         for j in range(len(ys) - 1):
-            f = B.quad([B.bm.verts.new((xs[i], ys[j], 0.012)), B.bm.verts.new((xs[i + 1], ys[j], 0.012)), B.bm.verts.new((xs[i + 1], ys[j + 1], 0.012)), B.bm.verts.new((xs[i], ys[j + 1], 0.012))], (0, 0, 1))
+            f = B.quad([B.bm.verts.new((xs[i], ys[j], 0.05)), B.bm.verts.new((xs[i + 1], ys[j], 0.05)), B.bm.verts.new((xs[i + 1], ys[j + 1], 0.05)), B.bm.verts.new((xs[i], ys[j + 1], 0.05))], (0, 0, 1))
             ou, ov = rng.random() * 0.5, rng.random() * 0.5
             for l in f.loops:
                 l[B.uv].uv = (u0 + (ou + (l.vert.co.x - xs[i]) / 3.5) * (u1 - u0), v0 + (ov + (l.vert.co.y - ys[j]) / 3.5) * (v1 - v0))
@@ -239,14 +239,14 @@ def yard(B):
         a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
         pts = [(px + math.cos(a0) * 0.25, py + math.sin(a0) * 0.25), (px + math.cos(a0) * 0.85, py + math.sin(a0) * 0.85),
                (px + math.cos(a1) * 0.85, py + math.sin(a1) * 0.85), (px + math.cos(a1) * 0.25, py + math.sin(a1) * 0.25)]
-        f = B.quad([B.bm.verts.new((x, y, 0.02)) for x, y in pts], (0, 0, 1))
+        f = B.quad([B.bm.verts.new((x, y, 0.06)) for x, y in pts], (0, 0, 1))
         for l in f.loops:
             l[B.uv].uv = (wu0 + (0.2 + (l.vert.co.x - px + 1) / 2 * 0.5) * (wu1 - wu0), wv0 + (0.2 + (l.vert.co.y - py + 1) / 2 * 0.5) * (wv1 - wv0))
         f[B.kind] = bh.KIND["worn"]
     ypath = np.linspace(yf + 0.1, -HD - 0.1, 5)
     for j in range(len(ypath) - 1):                                      # the path, a little wider at the gate and at the step
         wa, wb = 0.55 + 0.1 * rng.random(), 0.55 + 0.1 * rng.random()
-        f = B.quad([B.bm.verts.new((-wa, ypath[j], 0.021)), B.bm.verts.new((wa, ypath[j], 0.021)), B.bm.verts.new((wb, ypath[j + 1], 0.021)), B.bm.verts.new((-wb, ypath[j + 1], 0.021))], (0, 0, 1))
+        f = B.quad([B.bm.verts.new((-wa, ypath[j], 0.065)), B.bm.verts.new((wa, ypath[j], 0.065)), B.bm.verts.new((wb, ypath[j + 1], 0.065)), B.bm.verts.new((-wb, ypath[j + 1], 0.065))], (0, 0, 1))
         for l in f.loops:
             l[B.uv].uv = (wu0 + (0.2 + (l.vert.co.x + 1) / 2 * 0.5) * (wu1 - wu0), wv0 + (0.2 + (l.vert.co.y - ypath[j]) / 1.2 * 0.5) * (wv1 - wv0))
         f[B.kind] = bh.KIND["worn"]

@@ -69,6 +69,7 @@ These three are the **seat** set: the buildings a seat town starts with
   yard's earth worn darker in a ring round the practice post and in a path from gate to door.
 - **Keep low parts low.** The garden wall, the yard wall (knee high), the spear rack and the
   practice post never rise past the ground-floor window sills.
+- **Keep to the plot.** The ground patch goes no more than 0.8 m past the walls, and props stay inside the plot (GUIDE.md, *Keep to the plot*). A floor that must stay (a yard, soil, a path) is laid 5 cm or more above the ground, or the game trims it away.
 - **Stop for approval before wiring in.** When all three are previewed, push the scripts, the
   `.glb` files and the previews, and stop. Do not add a `hero` or touch `components.json` yet.
 - **Never** download a model, texture or font, never bake a texture by hand, and never commit
