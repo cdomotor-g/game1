@@ -15,7 +15,7 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/279 · maps 1/1 · building tiles 48/56**
+**cards 208/279 · maps 1/1 · building tiles 49/56**
 
 > **Note.** cards: 46 of 279 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
@@ -25,7 +25,7 @@ catches that in CI.
 
 > **Note.** maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is `korvane-reach` at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.
 
-> **Note.** buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 3 of 16 are under the 1252 px this line would want for print — smallest is `hut` at 1024 px. That is an aspiration, not a fault.
+> **Note.** buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 4 of 17 are under the 1252 px this line would want for print — smallest is `hut` at 1024 px. That is an aspiration, not a fault.
 
 > **Note.** buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 17 of 17 are under the 2169 px this line would want for print — smallest is `timber-house` at 1248 px. That is an aspiration, not a fault.
 
@@ -184,13 +184,13 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**48 of 56 minted.** 0 waiting on a brief, 8 waiting on art, 0 waiting on frame.
+**49 of 56 minted.** 0 waiting on a brief, 7 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 8 tiles
+### 2 · DRAW — the artist — 7 tiles
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 626–1095 px on the long side depending on the subject's own footprint (1252–2191 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -198,7 +198,6 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | --- | --- | --- | --- | :-: | :-: | :-: |
 | `brickworks` | Brickworks | Production | `tile-brickworks` | ✓ | · | · |
 | `glassworks` | Glassworks | Production | `tile-glassworks` | ✓ | · | · |
-| `carpenter` | Carpenter's Shop | Production | `tile-carpenter` | ✓ | · | · |
 | `weaver` | Weaver's Shed | Production | `tile-weaver` | ✓ | · | · |
 | `tannery` | Tannery | Production | `tile-tannery` | ✓ | · | · |
 | `bank` | Bank | Civic | `tile-bank` | ✓ | · | · |
@@ -211,7 +210,7 @@ Nothing waiting.
 
 ### Minted
 
-48 tiles complete: `hut`, `timber-house`, `brick-house`, `manor`, `lumber-camp`, `quarry`, `clay-pit`, `sand-pit`, `mine`, `oil-derrick`, `well`, `farm`, `pasture`, `orchard`, `vineyard`, `apiary`, `dock`, `sawmill`, `charcoal-kiln`, `smelter`, `steelworks`, `blacksmith`, `tailor`, `mill`, `bakery`, `butcher`, `dairy`, `brewery`, `winery`, `warehouse`, `granary`, `market`, `trading-house`, `town-hall`, `guildhall`, `inn`, `barracks`, `palisade`, `alchemist`, `shrine`, `harbour`, `rail-depot`, `embassy`, `crop-grain`, `crop-vegetables`, `crop-flax`, `crop-cotton`, `crop-hops`.
+49 tiles complete: `hut`, `timber-house`, `brick-house`, `manor`, `lumber-camp`, `quarry`, `clay-pit`, `sand-pit`, `mine`, `oil-derrick`, `well`, `farm`, `pasture`, `orchard`, `vineyard`, `apiary`, `dock`, `sawmill`, `charcoal-kiln`, `smelter`, `steelworks`, `blacksmith`, `carpenter`, `tailor`, `mill`, `bakery`, `butcher`, `dairy`, `brewery`, `winery`, `warehouse`, `granary`, `market`, `trading-house`, `town-hall`, `guildhall`, `inn`, `barracks`, `palisade`, `alchemist`, `shrine`, `harbour`, `rail-depot`, `embassy`, `crop-grain`, `crop-vegetables`, `crop-flax`, `crop-cotton`, `crop-hops`.
 
 Every minted tile is fully aimed: a `subject` box, a `focal` point and a one-line `note`.
 

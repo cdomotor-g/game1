@@ -65149,6 +65149,21 @@ window.GAME_DATA = {
           0.52
         ]
       },
+      "tile-carpenter": {
+        "file": "art/renders/tile-carpenter.png",
+        "width": 1024,
+        "height": 1024,
+        "subject": [
+          0.11,
+          0.15,
+          0.81,
+          0.67
+        ],
+        "focal": [
+          0.3,
+          0.58
+        ]
+      },
       "tile-charcoal-kiln": {
         "file": "art/renders/tile-charcoal-kiln.png",
         "width": 1536,
