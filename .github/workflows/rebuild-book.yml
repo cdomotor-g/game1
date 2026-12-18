@@ -1,0 +1,75 @@
+name: Rebuild the book
+
+# The book's JPEG copies of the plates (tools/build-book-art.mjs) can only be
+# made with a headless Chromium. A plate landed on a machine without one leaves
+# docs/book/art/, and with it the Almanac and the Law, behind - and the Pages
+# check fails on every push to main until somebody with a browser catches up.
+# That happened on 18 Dec 2026: eight tile plates landed from sessions with no
+# browser, and the check stayed red for an afternoon.
+#
+# This runner has Chrome. Start this by hand (Actions -> Rebuild the book ->
+# Run workflow, or `gh workflow run rebuild-book.yml --ref main`) and it makes
+# the missing copies, rebuilds the book and the Law from them, commits the lot
+# to main and asks Pages to redeploy. It changes nothing when nothing is stale.
+# It never edits a check: the Pages workflow still fails on a stale copy.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: rebuild-book
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Make the missing copies, then the book and the Law
+        run: |
+          set -euo pipefail
+          node tools/build-book-art.mjs
+          node tools/build-book.mjs
+          node tools/build-law.mjs
+          node tools/build-book-art.mjs --check
+          node tools/build-book.mjs --check
+          node tools/build-law.mjs --check
+
+      - name: Commit to main
+        id: commit
+        run: |
+          set -euo pipefail
+          git add -A docs/book
+          if git diff --cached --quiet; then
+            echo "pushed=no" >> "$GITHUB_OUTPUT"
+            echo "nothing was stale"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Book art: JPEG copies of the new plates, and the book and the Law rebuilt from them"
+          for i in 1 2 3 4; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && { echo "pushed=yes" >> "$GITHUB_OUTPUT"; exit 0; }
+            sleep $((i * 10))
+          done
+          echo "::error::could not push to main after four tries"
+          exit 1
+
+      # A push made with the workflow token does not start other workflows, so
+      # ask the Pages workflow to run on the new main.
+      - name: Ask Pages to redeploy
+        if: steps.commit.outputs.pushed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main

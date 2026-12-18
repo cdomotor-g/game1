@@ -9,10 +9,20 @@
  * rulebook, and running the tools that do those things costs a minute and
  * proves nothing.
  *
- * What a plate does touch is seven things, and they still have an order:
+ * What a plate does touch is eleven things, and they still have an order:
  * build-cards and build-tiles before validate-framing, because the windows that
  * check measures against are read off the built artefacts; mint-queue before
- * build-mint, because the queue is the mint page's third section.
+ * build-mint, because the queue is the mint page's third section; and
+ * build-book-art before build-book before build-law, because the book shows
+ * every plate through its JPEG copy and the Law shows it as its piece.
+ *
+ * The book's three were left out of this chain once, and CI checks all three:
+ * on 18 Dec 2026 eight plates landed this way and the site check on main went
+ * red on every push for an afternoon. build-book-art needs a headless
+ * Chromium; on a machine without one it stops the chain, which stops ship-art
+ * before it commits anything. Land the plate through the inbox instead (push
+ * the PNG to plate/<plate-id>), whose runner has a browser, or run the
+ * "Rebuild the book" workflow after landing.
  *
  *   node tools/mint-build.mjs              # the chain
  *   node tools/mint-build.mjs MON-05       # and proof the cards named
@@ -43,6 +53,9 @@ const CHAIN = [
   ['validate-framing.mjs', [], 'every crop against its deck\'s current window'],
   ['mint-queue.mjs', [], 'docs/art/mint/QUEUE.md — must precede build-mint'],
   ['build-mint.mjs', [], 'the mint page, whose third section is the queue'],
+  ['build-book-art.mjs', [], 'docs/book/art/ — the JPEG copies of the new plate; needs a browser'],
+  ['build-book.mjs', [], 'docs/book/index.html — reads those copies, so after them'],
+  ['build-law.mjs', [], 'docs/book/law.html — shows the plate as its piece, so after the book'],
   ['validate-art.mjs', [], 'palette and layer contract'],
 ];
 
