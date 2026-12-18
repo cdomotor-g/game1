@@ -2011,17 +2011,9 @@
       "note": "The house, its walled forecourt and the shrubs at its right foot - roof ridge at 15% down, the front corner of the forecourt wall at 80%, the potted bay at the far left of the wall (18% across) and the bushes at the right (95%). Nothing has to be spent: the plate was drawn small enough on its page that a single cell's window keeps all of it, and the empty ground round it is what the hexagon trims.\n\nThe focal is the table on the paving with the chest and the sealed scroll on it and the two stools facing across it - what the tile is of. The foreign pennant and its leaning pole are just above it and whole. The name band falls on the open grass at the lower left, below the gate, which is the ground the brief set aside for it."
     },
     "tile-farm": {
-      "subject": [
-        0,
-        0,
-        1,
-        1
-      ],
-      "focal": [
-        0.45,
-        0.28
-      ],
-      "note": "The barn under its thatch, the cart shed with the cart backed into it, the muck heap and the trough, and the yard of ruts between them. A pair window is 1.73 against a 3:2 page: full width, 13.4% of the height spent, and the focal on the barn pulls that off the BOTTOM so the thatched ridge keeps its clearance at the top edge. What it costs is the stone trough, which ends up largely under the name band in the lower left. That is a plate-composition cost and not an aiming one: a pair has only vertical freedom, so nothing about the aim can move a thing out of that corner. The barn, the cart and the gate are what the tile is read by, and none of them is in it."
+      "subject": [0.16, 0.2, 0.72, 0.63],
+      "focal": [0.56, 0.58],
+      "note": "The farm longhouse from the ridge rods to the yard fence: front gable with its door on the left, wagon doors under their own gable in the middle, the dung heap and trough on the right. Focal on the wagon doors. Nothing the tile is read by sits in the lower-left name band: that corner is grass and the door step. No chimney and no cart shed (the designer's choice). Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/farm.md."
     },
     "tile-well": {
       "subject": [
