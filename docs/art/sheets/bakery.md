@@ -10,10 +10,9 @@ long side (the right-hand side), back gable. The card puts its door on the long
 side under the eave, which the guide does not allow, so the spec moves it to the
 front gable.
 
-**Status: waiting for the designer's approval of the redraw (18 Dec 2026).** The first
-sheet was approved, but its oven came out on the card above the roofline, so the oven is
-now a low dome on the ground. The card was redrawn from this sheet. No Blender model yet:
-the brief is `tools/blender/briefs/batch-2-town-hall-bakery-granary.md`.
+**Status: approved by the designer, 18 Dec 2026** (the redraw with the oven low on the
+ground). The card was redrawn from this sheet the same day. No Blender model yet: the brief is
+`tools/blender/briefs/batch-2-town-hall-bakery-granary.md`.
 
 ## Spec
 

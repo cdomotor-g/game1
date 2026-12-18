@@ -11,9 +11,8 @@ market: commits 9938cdd, 9ae7f1b, de4e79c). Push straight to `main`, no pull req
    rules for the file (door on a gable end, one mesh, two materials at most, one 1024 px atlas,
    under 1 MB, `smoke_point` on a chimney, previews).
 3. `docs/art/LOOK.md`, *The look sheet is the master*.
-4. The three sheets and their specs, approved by the designer on 18 Dec 2026 (the bakery's was
-   redrawn the same day to bring the oven down to the ground; check its Status line before you
-   start, and if it is not approved yet, model the town hall and the granary first):
+4. The three sheets and their specs, all approved by the designer on 18 Dec 2026 (the bakery's
+   after its redraw that day, which brought the oven down to the ground):
    - `docs/art/sheets/town-hall.png` and `town-hall.md`
    - `docs/art/sheets/bakery.png` and `bakery.md`
    - `docs/art/sheets/granary.png` and `granary.md`
