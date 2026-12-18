@@ -33,32 +33,55 @@ rng = bh.rng
 
 
 def hut_wood(h=256, w=256):
-    """Old split logs: warm, silvered by weather, grain that meanders and bends round knots."""
+    """Old split logs, weathered grey-brown. Crisp: thin dark grain lines that wander, fine fibres along the
+    grain, small cracks and knots the grain bends round (every log samples a 64 px strip of this)."""
     import numpy as np
+    r = np.random.default_rng(321)
     yy, xx = np.mgrid[0:h, 0:w]
     yn, xn = yy / h, xx / w
-    # the grain lines wander along the log (a slow wave plus a little noise) instead of running ruler-straight
-    wander = 0.045 * np.sin(xn * np.pi * 2 * 1.3 + 0.8) + 0.05 * (bh.fbm(h, w, 2, 3, 3, 120) - 0.5)
+    wander = 0.035 * np.sin(xn * np.pi * 2 * 2.3 + 0.8) + 0.05 * (bh.fbm(h, w, 2, 4, 3, 120) - 0.5)
     bend = np.zeros((h, w))
-    knots = ((0.30, 0.38, 0.055, 0.30), (0.74, 0.80, 0.045, 0.26), (0.58, 0.14, 0.04, 0.22))
-    for kx, ky, kr, ka in knots:                       # grain swings round a knot
+    knots = ((0.30, 0.38, 0.045, 0.30), (0.76, 0.70, 0.040, 0.26), (0.56, 0.12, 0.035, 0.22), (0.12, 0.86, 0.04, 0.24))
+    for kx, ky, kr, ka in knots:                       # the grain swings round a knot
         dx, dy = xn - kx, yn - ky
-        r2 = (dx * dx / (1.8 * kr) ** 2 + dy * dy / (kr * 1.0) ** 2)
-        bend += ka * dy * np.exp(-r2 * 0.6) / (kr * 3.0)
-    ph = (yn + wander + bend) * np.pi * 2 * 9 + 5.0 * (bh.fbm(h, w, 6, 3, 3, 122) - 0.5)
-    rings = 0.5 + 0.5 * np.sin(ph)
-    streak = bh.fbm(h, w, 100, 5, 2, 125)
-    v = np.clip(0.30 + 0.45 * rings + 0.5 * (streak - 0.5), 0, 1)
-    dark, light = np.array((0.28, 0.24, 0.20)), np.array((0.58, 0.51, 0.43))     # weathered grey-brown
+        bend += ka * dy * np.exp(-(dx * dx / (1.8 * kr) ** 2 + dy * dy / kr ** 2) * 0.6) / (kr * 3.0)
+    warp = (yn + wander + bend)
+
+    def lines(freq, width, seed):
+        ph = warp * freq + 0.9 * (bh.fbm(h, w, 6, 4, 3, seed) - 0.5)
+        f = ph - np.floor(ph)
+        dist = np.minimum(f, 1 - f)                    # distance to the nearest line, 0 .. 0.5
+        return np.exp(-(dist / width) ** 2)
+
+    coarse = lines(11.0, 0.07, 122)                    # the growth lines
+    fine = lines(34.0, 0.10, 128)                      # finer fibres between them
+    box = 28                                           # fibres: noise smeared along the grain, 1 px thick
+    n = r.random((h, w))
+    cs = np.cumsum(np.pad(n, ((0, 0), (box, 0)), mode="edge"), axis=1)
+    fib = (cs[:, box:] - cs[:, :-box]) / box
+    fib = (fib - fib.mean()) * 5.0
+    large = bh.fbm(h, w, 3, 3, 3, 131)
+    v = np.clip(0.60 + 0.30 * (large - 0.5) + 0.22 * fib - 0.38 * coarse - 0.18 * fine, 0, 1)
+    dark, light = np.array((0.26, 0.22, 0.18)), np.array((0.66, 0.59, 0.50))     # weathered grey-brown
     col = dark + (light - dark) * v[..., None]
-    silver = np.clip((bh.fbm(h, w, 5, 3, 3, 110) - 0.42) * 2.5, 0, 1)      # grey, sun-dried patches
-    col = col + (np.array((0.62, 0.58, 0.52)) - col) * (0.5 * silver)[..., None]
-    for kx, ky, kr, ka in knots:                       # the knots themselves: dark core, lighter ring
-        r = np.sqrt(((xn - kx) / (1.8 * kr * 0.55)) ** 2 + ((yn - ky) / (kr * 0.55)) ** 2)
-        core = np.exp(-(r * 1.1) ** 4)
-        ring = np.exp(-((r - 1.45) * 2.2) ** 2) * 0.35
-        col = col * (1 - 0.72 * core)[..., None]
-        col = col * (1 - 0.25 * ring)[..., None]
+    silver = np.clip((bh.fbm(h, w, 5, 3, 3, 110) - 0.42) * 2.5, 0, 1)             # grey, sun-dried patches
+    col = col + (np.array((0.66, 0.62, 0.56)) - col) * (0.38 * silver)[..., None]
+    for kx, ky, kr, ka in knots:                       # the knots: dark core with a lighter ring round it
+        d = np.sqrt(((xn - kx) / (1.8 * kr * 0.55)) ** 2 + ((yn - ky) / (kr * 0.55)) ** 2)
+        core = np.exp(-(d * 1.1) ** 4)
+        ring = np.exp(-((d - 1.5) * 2.4) ** 2) * 0.30
+        col = col * (1 - 0.78 * core)[..., None] * (1 - 0.22 * ring)[..., None]
+    for _ in range(9):                                 # small checks (cracks) along the grain
+        y0, x0 = r.integers(4, h - 4), r.integers(0, w - 60)
+        ln = int(r.integers(40, 150))
+        slope = r.uniform(-0.04, 0.04)
+        for i in range(ln):
+            x = (x0 + i) % w
+            y = int(y0 + slope * i)
+            if 0 <= y < h:
+                col[y, x] *= 0.55
+                if y + 1 < h:
+                    col[y + 1, x] *= 0.85
     return col
 
 
@@ -94,6 +117,8 @@ def tex_endgrain(h=128, w=128):
 def hut_atlas():
     """The house's atlas, with the stone tile moved to make room for an end-grain tile."""
     bh.TILES["stone"] = (384, 128, 512, 256)         # the hut's few stones are small: a 128 px tile will do
+    bh.TILES.pop("plaster")                          # no plaster on a log hut: the whole top half of the atlas is wood,
+    bh.TILES["wood"] = (0, 256, 512, 512)            # 512 px long so a log gets ~100 px a metre along its length
     atlas = bh.build_atlas()
     x0, y0, x1, y1 = END_TILE
     atlas[y0:y1, x0:x1] = tex_endgrain(y1 - y0, x1 - x0)
@@ -176,7 +201,7 @@ def log_wall(B, origin, du, nu, want):
     u0, v0, u1, v1 = bh.tile_uv_rect("wood")
     win = {}                                  # each log is ONE strip of the grain, end to end: no breaks along it
     for k in range(LOGS):
-        win[k] = (rng.random() < 0.5, rng.random() * 0.86)
+        win[k] = (rng.random() < 0.5, rng.randrange(4) * 0.25 + 0.01)
     faces = []
     for j in range(rows):
         k = j // 2
@@ -187,7 +212,7 @@ def log_wall(B, origin, du, nu, want):
                 ii, jj = idx[l.vert]
                 fu = ii / nu
                 u = u0 + ((1.0 - fu) if flip else fu) * 0.98 * (u1 - u0)
-                v = v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0)
+                v = v0 + (ov + ((jj - 2 * k) / 2.0) * 0.23) * (v1 - v0)
                 l[B.uv].uv = (u, v)
             q[B.kind] = KIND_LOG
             faces.append(q)
@@ -242,7 +267,7 @@ def gables(B):
             j += 1
         top = j - 1
         apex = B.bm.verts.new((x, 0, ZH + rise))
-        win = {k: (rng.random() < 0.5, rng.random() * 0.86) for k in range(top // 2 + 2)}
+        win = {k: (rng.random() < 0.5, rng.randrange(4) * 0.25 + 0.01) for k in range(top // 2 + 2)}
         faces = []
         for j in range(top):
             k = j // 2
@@ -254,7 +279,7 @@ def gables(B):
                         for ii in (i, i + 1):
                             if l.vert is rows[jj][ii]:
                                 fu = (rows[jj][ii].co.y + HD) / D
-                                l[B.uv].uv = (u0 + ((1.0 - fu) if flip else fu) * 0.98 * (u1 - u0), v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0))
+                                l[B.uv].uv = (u0 + ((1.0 - fu) if flip else fu) * 0.98 * (u1 - u0), v0 + (ov + ((jj - 2 * k) / 2.0) * 0.23) * (v1 - v0))
                 q[B.kind] = KIND_LOG
                 faces.append(q)
         for i in range(nu):

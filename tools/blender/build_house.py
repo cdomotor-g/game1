@@ -198,7 +198,7 @@ def make_image(atlas):
     # JPEG as is (a generated image would be written as a 250 KB PNG).
     import tempfile
     path = os.path.join(tempfile.mkdtemp(prefix="house_atlas_"), "house_atlas.jpg")
-    bpy.context.scene.render.image_settings.quality = 82
+    bpy.context.scene.render.image_settings.quality = 90
     ATLAS_JPG[:] = [path]
     img.filepath_raw = path
     img.file_format = "JPEG"
