@@ -5,7 +5,7 @@
 Drawn 18 Dec 2026 with Krea 3, redrawn the same day so the kitchen wing shows in the back view, (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front, right end, back.
 
-**Status: waiting for the designer's OK.**
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The card is drawn from it.
 
 ## Spec
 
