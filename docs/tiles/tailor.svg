@@ -9,7 +9,7 @@
 <g id="wash">
   <rect x="0" y="0" width="165.6" height="186.27" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-tailor-face)">
-    <image href="../art/renders/tile-tailor.png" x="13.84" y="16" width="154.27" height="154.27" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-tailor.png" x="-7.3" y="-0.09" width="180.2" height="180.2" preserveAspectRatio="none"/>
   </g>
 </g>
 

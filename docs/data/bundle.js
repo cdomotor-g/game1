@@ -65960,14 +65960,14 @@ window.GAME_DATA = {
         "width": 1254,
         "height": 1254,
         "subject": [
-          0.0705,
-          0.08,
-          0.8495,
-          0.84
+          0.12,
+          0.12,
+          0.76,
+          0.7
         ],
         "focal": [
-          0.47,
-          0.52
+          0.385,
+          0.6
         ]
       },
       "tile-carpenter": {
@@ -66287,17 +66287,17 @@ window.GAME_DATA = {
       },
       "tile-mill": {
         "file": "art/renders/tile-mill.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
-          0.03,
-          0,
-          0.97,
-          0.85
+          0.21,
+          0.085,
+          0.63,
+          0.84
         ],
         "focal": [
-          0.44,
-          0.55
+          0.35,
+          0.62
         ]
       },
       "tile-mine": {
@@ -66485,14 +66485,14 @@ window.GAME_DATA = {
         "width": 1254,
         "height": 1254,
         "subject": [
-          0.0385,
-          0.03,
-          0.8175,
-          0.89
+          0.15,
+          0.11,
+          0.7,
+          0.69
         ],
         "focal": [
-          0.46,
-          0.34
+          0.37,
+          0.64
         ]
       },
       "tile-timber-house": {

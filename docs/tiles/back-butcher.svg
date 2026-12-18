@@ -22,7 +22,7 @@
 <g id="wash">
   <rect x="0" y="0" width="165.6" height="186.27" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-butcher-back)" filter="url(#colour-drop)">
-    <image href="../art/renders/tile-butcher.png" x="9.01" y="16" width="154.27" height="154.27" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-butcher.png" x="-0.49" y="3.68" width="166.58" height="166.58" preserveAspectRatio="none"/>
   </g>
 </g>
 
