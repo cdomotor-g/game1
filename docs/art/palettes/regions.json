@@ -1,5 +1,5 @@
 {
-  "about": "Where each material is sampled on its approved look sheet (docs/art/sheets/<building>.png, 1552 x 656). Boxes are [x0, y0, x1, y1] in sheet pixels. tools/blender/sheet_palette.py reads this and writes <building>.json beside it. Change a box here, never a colour there.",
+  "about": "Where each material is sampled on its approved look sheet (docs/art/sheets/<building>.png, 1552 x 656). Boxes are [x0, y0, x1, y1] in sheet pixels (the barracks sheet is 2197 x 1536, its end view cut out). tools/blender/sheet_palette.py reads this and writes <building>.json beside it. Change a box here, never a colour there.",
   "timber-house": {
     "thatch":  [[620, 180, 940, 290]],
     "plaster": [[685, 320, 725, 370], [830, 320, 870, 370], [1240, 320, 1295, 370], [1240, 395, 1295, 465], [190, 200, 230, 235]],
@@ -107,5 +107,30 @@
   },
   "carpenter": { "timber": [[645,330,675,400],[1190,330,1235,420]], "tile": [[650,190,950,260]], "stone": [[620,445,830,468]], "ground": [[560,485,640,510]] },
   "shrine": { "stone": [[700,240,725,380],[640,430,960,465]], "slab": [[700,150,930,172]], "standing": [[795,280,830,380]], "ground": [[650,475,720,500]] },
-  "weaver": { "stone": [[700,375,880,440]], "plaster": [[600,330,980,352]], "timber": [[232,372,278,458]], "tile": [[600,170,950,255]], "brick": [[1286,112,1316,150]], "ground": [[620,478,760,498]] }
+  "weaver": { "stone": [[700,375,880,440]], "plaster": [[600,330,980,352]], "timber": [[232,372,278,458]], "tile": [[600,170,950,255]], "brick": [[1286,112,1316,150]], "ground": [[620,478,760,498]] },
+  "manor": {
+    "stone":   [[410, 285, 437, 330], [340, 380, 362, 440]],
+    "dressed": [[62, 270, 74, 450]],
+    "tile":    [[180, 175, 400, 235]],
+    "chimney": [[118, 140, 152, 190]],
+    "pot":     [[121, 106, 129, 120]],
+    "timber":  [[265, 385, 305, 455]],
+    "ground":  [[100, 515, 200, 535]]
+  },
+  "watchtower": {
+    "stone":   [[210, 220, 255, 290], [320, 320, 380, 400]],
+    "dressed": [[388, 220, 398, 500]],
+    "tile":    [[255, 55, 330, 75]],
+    "timber":  [[270, 480, 315, 540]],
+    "shutter": [[272, 210, 316, 250]],
+    "ground":  [[120, 575, 200, 590]]
+  },
+  "barracks": {
+    "stone":   [[231, 681, 297, 769], [879, 681, 956, 769]],
+    "slate":   [[330, 439, 989, 538]],
+    "timber":  [[637, 813, 703, 945]],
+    "shutter": [[308, 791, 357, 868]],
+    "yard":    [[659, 1055, 857, 1120]],
+    "ground":  [[1571, 1044, 1867, 1099]]
+  }
 }
