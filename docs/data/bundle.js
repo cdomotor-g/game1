@@ -65957,8 +65957,8 @@ window.GAME_DATA = {
       },
       "tile-butcher": {
         "file": "art/renders/tile-butcher.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.12,
           0.12,
