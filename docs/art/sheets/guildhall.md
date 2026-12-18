@@ -6,8 +6,7 @@ Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approv
 sheet as the style and layout reference. Left to right: front gable, right long side, back.
 Second try: the first left the tower out of the side view.
 
-**Status: waiting for the designer's OK.** The guildhall has no card yet; it is drawn from this
-sheet once it is approved.
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The guildhall's first card is drawn from it. The Blender brief is `tools/blender/briefs/batch-4-brick-house-warehouse-guildhall.md`.
 
 ## Spec
 

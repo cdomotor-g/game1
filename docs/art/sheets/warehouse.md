@@ -7,8 +7,8 @@ padlocked doors of the old woodcut card `docs/art/renders/tile-warehouse.png`, w
 approved bakery sheet as the style and layout reference. Left to right: front gable, right
 long side, back gable. First try.
 
-**Status: waiting for the designer's OK.** The old card is in the retired woodcut style and is
-redrawn from this sheet once it is approved.
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The card is redrawn from it, replacing the old plate in the retired
+woodcut style. The Blender brief is `tools/blender/briefs/batch-4-brick-house-warehouse-guildhall.md`.
 
 ## Spec
 

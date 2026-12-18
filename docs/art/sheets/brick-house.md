@@ -6,8 +6,8 @@ Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approv
 sheet as the style and layout reference. Left to right: the street front (a long side), the
 right end gable, the back (the other long side). First try.
 
-**Status: waiting for the designer's OK.** No card is drawn from it until then; the card
-`docs/art/renders/tile-brick-house.png` predates this sheet (one stack on the ridge, one door).
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The card `docs/art/renders/tile-brick-house.png` is redrawn from it, replacing the
+older plate with one stack on the ridge and one door. The Blender brief is `tools/blender/briefs/batch-4-brick-house-warehouse-guildhall.md`.
 
 The doors are on a long side. `docs/art/LOOK.md` allows that here twice over: the house is two
 storeys, and each door has its own little gabled hood.

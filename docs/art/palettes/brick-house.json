@@ -1,0 +1,213 @@
+{
+  "building": "brick-house",
+  "sheet": "docs/art/sheets/brick-house.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#f1d1a0",
+  "materials": {
+    "brick": {
+      "dark": {
+        "hex": "#7e4a33",
+        "srgb": [
+          126,
+          74,
+          51
+        ],
+        "linear": [
+          0.2097,
+          0.069,
+          0.0336
+        ]
+      },
+      "base": {
+        "hex": "#90573b",
+        "srgb": [
+          144,
+          87,
+          59
+        ],
+        "linear": [
+          0.2804,
+          0.0947,
+          0.0442
+        ]
+      },
+      "light": {
+        "hex": "#a16d4d",
+        "srgb": [
+          161,
+          109,
+          77
+        ],
+        "linear": [
+          0.3553,
+          0.1519,
+          0.0748
+        ]
+      }
+    },
+    "slate": {
+      "dark": {
+        "hex": "#635850",
+        "srgb": [
+          99,
+          88,
+          80
+        ],
+        "linear": [
+          0.1256,
+          0.0985,
+          0.0807
+        ]
+      },
+      "base": {
+        "hex": "#86796d",
+        "srgb": [
+          134,
+          121,
+          109
+        ],
+        "linear": [
+          0.2373,
+          0.1919,
+          0.1532
+        ]
+      },
+      "light": {
+        "hex": "#cfbfa8",
+        "srgb": [
+          207,
+          191,
+          168
+        ],
+        "linear": [
+          0.6236,
+          0.5216,
+          0.3933
+        ]
+      }
+    },
+    "stone": {
+      "dark": {
+        "hex": "#5e5143",
+        "srgb": [
+          94,
+          81,
+          67
+        ],
+        "linear": [
+          0.1128,
+          0.0816,
+          0.0563
+        ]
+      },
+      "base": {
+        "hex": "#806f5c",
+        "srgb": [
+          128,
+          111,
+          92
+        ],
+        "linear": [
+          0.2155,
+          0.1578,
+          0.1065
+        ]
+      },
+      "light": {
+        "hex": "#a79179",
+        "srgb": [
+          167,
+          145,
+          121
+        ],
+        "linear": [
+          0.3883,
+          0.2846,
+          0.1898
+        ]
+      }
+    },
+    "door": {
+      "dark": {
+        "hex": "#3d3d3d",
+        "srgb": [
+          61,
+          61,
+          61
+        ],
+        "linear": [
+          0.047,
+          0.047,
+          0.0466
+        ]
+      },
+      "base": {
+        "hex": "#555658",
+        "srgb": [
+          85,
+          86,
+          88
+        ],
+        "linear": [
+          0.0914,
+          0.0935,
+          0.097
+        ]
+      },
+      "light": {
+        "hex": "#6c6d6f",
+        "srgb": [
+          108,
+          109,
+          111
+        ],
+        "linear": [
+          0.1508,
+          0.154,
+          0.1597
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#896e4f",
+        "srgb": [
+          137,
+          110,
+          79
+        ],
+        "linear": [
+          0.2495,
+          0.1552,
+          0.0783
+        ]
+      },
+      "base": {
+        "hex": "#b3926c",
+        "srgb": [
+          179,
+          146,
+          108
+        ],
+        "linear": [
+          0.4513,
+          0.2885,
+          0.1487
+        ]
+      },
+      "light": {
+        "hex": "#d0af85",
+        "srgb": [
+          208,
+          175,
+          133
+        ],
+        "linear": [
+          0.6299,
+          0.4274,
+          0.2362
+        ]
+      }
+    }
+  }
+}
