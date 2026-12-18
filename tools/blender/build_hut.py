@@ -49,10 +49,10 @@ def hut_wood(h=256, w=256):
     rings = 0.5 + 0.5 * np.sin(ph)
     streak = bh.fbm(h, w, 100, 5, 2, 125)
     v = np.clip(0.30 + 0.45 * rings + 0.5 * (streak - 0.5), 0, 1)
-    dark, light = np.array((0.30, 0.20, 0.11)), np.array((0.60, 0.43, 0.25))
+    dark, light = np.array((0.28, 0.24, 0.20)), np.array((0.58, 0.51, 0.43))     # weathered grey-brown
     col = dark + (light - dark) * v[..., None]
-    silver = np.clip((bh.fbm(h, w, 5, 3, 3, 110) - 0.45) * 2.5, 0, 1)      # grey, sun-dried patches
-    col = col + (np.array((0.55, 0.50, 0.44)) - col) * (0.45 * silver)[..., None]
+    silver = np.clip((bh.fbm(h, w, 5, 3, 3, 110) - 0.42) * 2.5, 0, 1)      # grey, sun-dried patches
+    col = col + (np.array((0.62, 0.58, 0.52)) - col) * (0.5 * silver)[..., None]
     for kx, ky, kr, ka in knots:                       # the knots themselves: dark core, lighter ring
         r = np.sqrt(((xn - kx) / (1.8 * kr * 0.55)) ** 2 + ((yn - ky) / (kr * 0.55)) ** 2)
         core = np.exp(-(r * 1.1) ** 4)
@@ -77,7 +77,7 @@ def tex_endgrain(h=128, w=128):
     r = r * (1 + 0.06 * np.sin(ang * 3 + 1.0) + 0.04 * (bh.fbm(h, w, 4, 4, 2, 140) - 0.5) * 4)   # rings are not circles
     rings = 0.5 + 0.5 * np.sin(r * 2 * np.pi * 15 + 4.0 * (bh.fbm(h, w, 5, 5, 2, 142) - 0.5))
     v = np.clip(0.25 + 0.6 * rings, 0, 1)
-    heart, sap = np.array((0.50, 0.33, 0.17)), np.array((0.74, 0.58, 0.36))
+    heart, sap = np.array((0.44, 0.34, 0.22)), np.array((0.68, 0.58, 0.42))     # weathered ends
     base = heart + (sap - heart) * np.clip(r * 2.0, 0, 1)[..., None]       # paler sapwood outside
     col = base * (0.55 + 0.6 * v)[..., None]
     # radial checks: thin dark cracks running out from the pith
@@ -107,7 +107,7 @@ bh.W, bh.D = 5.0, 4.0                # the hut's built hall: 5 x 4 m (4 wide at 
 bh.HW, bh.HD = 2.5, 2.0
 bh.WALL_Z0 = 0.12
 bh.WALL_H = 2.52                    # eight logs of 0.30 m
-bh.PITCH = 1.1
+bh.PITCH = 1.19                     # about 50 degrees
 bh.EAVE = 0.50
 bh.GABLE = 0.30
 bh.ROOF_HW = bh.HD + bh.EAVE
@@ -120,7 +120,20 @@ LOGS = 8
 LOG = (ZH - Z0) / LOGS              # 0.30 m a log
 CROWN = 0.05                        # how far a log's crown stands out of the groove line
 RISE = HD * PITCH                   # gable height above the wall top
-HOLE_Z = ZH + 0.8                   # smoke hole height, in the +X gable
+HOLE_X, HOLE_T, HOLE_R = 1.0, 0.70, 0.22   # smoke hole in the right slope (-Y before the turn), back half, near the ridge
+
+
+def hole_frame():
+    """The smoke hole's centre, the slope's up-slope direction and its outward normal (all before the model is turned)."""
+    s = -1
+    n_out = Vector((0, s * PITCH, 1)).normalized()
+    d_up = Vector((0, -s, PITCH)).normalized()
+    t = HOLE_T
+    top = bh.THATCH_T + bh.STEP * 4                       # the course the hole sits in
+    c = Vector((HOLE_X, s * bh.ROOF_HW * (1 - t), bh.ZE + bh.ROOF_HW * PITCH * t - bh.sag(HOLE_X) * t)) + n_out * (top + 0.05)
+    return c, d_up, n_out
+
+
 KIND_LOG = 8
 
 DEFAULT_OUT = os.path.normpath(os.path.join(
@@ -205,68 +218,69 @@ def corners(B):
 
 
 def gables(B):
-    """Plank gable ends, a few vertical battens and, in the +X end, the smoke hole."""
+    """Both gable ends are horizontal logs all the way up to the ridge: the log courses go on shrinking."""
     u0, v0, u1, v1 = bh.tile_uv_rect("wood")
-    R, C = 8, 12          # fine enough to carry the soot plume in vertex colours
-    z0 = ZH - 0.02
-    rise = RISE + 0.02
+    rise = RISE
+    dz = LOG / 2
     for sx in (-1, 1):
         x = sx * HW
+        nu = 4
         rows = []
-        for k in range(R):
-            h = rise * k / R
+        j = 0
+        while True:
+            h = j * dz
             half = HD * (1 - h / rise)
-            rows.append([B.bm.verts.new((x, -half + 2 * half * i / C, z0 + h)) for i in range(C + 1)])
-        apex = B.bm.verts.new((x, 0, z0 + rise))
+            if half < 0.12 or h > rise - 0.01:
+                break
+            off = CROWN if j % 2 else 0.0
+            row = []
+            for i in range(nu + 1):
+                y = -half + 2 * half * i / nu
+                row.append(B.bm.verts.new((x + sx * (off + (rng.uniform(-0.012, 0.012) if 0 < i < nu else 0)), y,
+                                           ZH + h + (rng.uniform(-0.015, 0.015) if 0 < i < nu and j > 0 else 0))))
+            rows.append(row)
+            j += 1
+        top = j - 1
+        apex = B.bm.verts.new((x, 0, ZH + rise))
+        win = {(k, i): (rng.random() * 0.66, rng.random() * 0.84) for k in range(top // 2 + 2) for i in range(nu)}
         faces = []
-        for k in range(R - 1):
-            for i in range(C):
-                faces.append(B.quad([rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]], (sx, 0, 0)))
-        for i in range(C):
-            faces.append(B.quad([rows[R - 1][i], rows[R - 1][i + 1], apex], (sx, 0, 0)))
-        for f in faces:
-            f[B.kind] = 1
-            for l in f.loops:   # boards run up the gable: grain along z
-                z, y = l.vert.co.z, l.vert.co.y
-                l[B.uv].uv = (u0 + ((z - z0) / rise * 0.6 + 0.1) * (u1 - u0), v0 + (y / D + 0.5) * 0.8 * (v1 - v0) + 0.05 * (v1 - v0))
-        for y in (-1.25, -0.65, 0.65, 1.25):
-            h = rise * (1 - abs(y) / HD) - 0.06
-            B.box("wood", (sx * (HW + 0.04), y, z0 + h / 2), (0.05, 0.09, h), bevel=0.012, orient="long")
-    # the smoke hole in the +X gable: a dark opening with a rough frame
-    x = HW + 0.012
-    B.box("sw0", (x, 0, HOLE_Z), (0.04, 0.62, 0.42))
-    B.box("wood", (HW + 0.05, 0, HOLE_Z + 0.25), (0.1, 0.8, 0.09), bevel=0.012, orient="long", ends=True)
-    for sy in (-1, 1):
-        B.box("wood", (HW + 0.05, sy * 0.36, HOLE_Z), (0.1, 0.09, 0.5), bevel=0.012, orient="long", ends=True)
-    B.box("wood", (HW + 0.05, 0, HOLE_Z - 0.25), (0.1, 0.8, 0.09), bevel=0.012, orient="long", ends=True)
+        for j in range(top):
+            k = j // 2
+            for i in range(nu):
+                q = B.quad([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], (sx, 0, 0))
+                ou, ov = win[(k, i)]
+                for l in q.loops:
+                    for jj in (j, j + 1):
+                        for ii in (i, i + 1):
+                            if l.vert is rows[jj][ii]:
+                                l[B.uv].uv = (u0 + (ou + (ii - i) * 0.32) * (u1 - u0), v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0))
+                q[B.kind] = KIND_LOG
+                faces.append(q)
+        for i in range(nu):
+            q = B.quad([rows[top][i], rows[top][i + 1], apex], (sx, 0, 0))
+            for l in q.loops:
+                l[B.uv].uv = (u0 + 0.4 * (u1 - u0), v0 + 0.5 * (v1 - v0))
+            q[B.kind] = KIND_LOG
+    return
 
 
 def door(B):
-    """A plank door that has never fitted: narrower than its opening, leaning, a dark gap
-    down one side and across the top, hung on leather straps."""
+    """A plank door in a squared timber frame, centred, one flat stone step."""
     y = -(HD + CROWN + 0.04)
-    B.box("sw0", (0, y + 0.03, Z0 + 0.95), (1.1, 0.04, 1.9))            # the dark opening
-    lean = Matrix.Rotation(math.radians(1.6), 3, "Y")
+    B.box("sw0", (0, y + 0.03, Z0 + 0.95), (0.98, 0.04, 1.9))              # the dark behind the planks
     for i in range(4):
-        x = -0.36 + i * 0.235 - 0.07
-        h = 1.78 + rng.uniform(-0.05, 0.03)
-        B.box("wood", (x, y, Z0 + h / 2 + 0.02), (0.225, 0.07, h), rotm=lean, bevel=0.012, orient="long")
-    face = y - 0.04
-    for z in (Z0 + 0.45, Z0 + 1.45):
-        B.box("sw1", (-0.2, face - 0.008, z), (0.7, 0.016, 0.08))
-        B.box("sw1", (-0.57, face - 0.012, z), (0.07, 0.04, 0.12))
-    B.box("sw1", (0.25, face - 0.014, Z0 + 0.95), (0.05, 0.035, 0.16))
-    # a rough lintel and doorposts: split logs
-    B.box("wood", (0, -(HD + CROWN + 0.05), Z0 + 1.98), (1.3, 0.14, 0.17), bevel=0.02, orient="long", ends=True)
+        x = -0.3375 + i * 0.225
+        B.box("wood", (x, y, Z0 + 0.9), (0.215, 0.07, 1.8), bevel=0.012, orient="long")
+    B.box("sw1", (0.33, y - 0.045, Z0 + 0.95), (0.05, 0.03, 0.16))           # the latch
     for sx in (-1, 1):
-        B.box("wood", (sx * 0.6, -(HD + CROWN + 0.05), Z0 + 0.97), (0.14, 0.14, 1.95), bevel=0.02, orient="long", ends=True)
-    # one flat stone to step on
-    B.box("stone", (0, -(HD + 0.5), 0.07), (1.2, 0.62, 0.14), bevel=0.035, edges="vtop", ref=0.6, jitter=0.008)
+        B.box("wood", (sx * 0.58, -(HD + CROWN + 0.05), Z0 + 0.97), (0.15, 0.14, 1.95), bevel=0.02, orient="long", ends=True)
+    B.box("wood", (0, -(HD + CROWN + 0.05), Z0 + 1.99), (1.3, 0.14, 0.16), bevel=0.02, orient="long", ends=True)
+    B.box("stone", (0, -(HD + 0.5), 0.05), (1.2, 0.6, 0.1), bevel=0.03, edges="vtop", ref=0.6, jitter=0.006)
 
 
 def window(B):
     """The one window: an unglazed opening with a plank shutter hanging open."""
-    cx, z = 1.45, 1.5
+    cx, z = 0.0, 1.3
     yw = -(HD + CROWN + 0.02)
     B.box("sw0", (cx, yw + 0.01, z), (0.5, 0.04, 0.42))
     for sx in (-1, 1):
@@ -283,17 +297,33 @@ def window(B):
         B.box("wood", (c.x, c.y, z + sz), (0.34, 0.06, 0.07), rotm=rot, orient="long")
 
 
-def woodpile(B):
-    """Split logs stacked against the back wall, the first thing anyone in a hut does."""
-    y = HD + 0.5
-    for row in range(3):
-        for k in range(5 - row):
-            x = -1.5 + row * 0.15 + k * 0.28
-            B.box("wood", (x, y, 0.13 + row * 0.24), (0.26, 0.5, 0.22), bevel=0.05, orient="long", ends=True,
-                  jitter=0.012)
+def smoke_hole(B):
+    """One round smoke hole in the thatch, in the right-hand slope near the ridge, in the back half of the roof.
+    Built after the thatch so it lies on its top course."""
+    c, d_up, n_out = hole_frame()
+    ax = Vector((1, 0, 0))
+    ring = []
+    for k in range(14):
+        a = 2 * math.pi * k / 14
+        r = HOLE_R * (1 + rng.uniform(-0.08, 0.08))
+        ring.append(B.bm.verts.new(c + ax * (math.cos(a) * r) + d_up * (math.sin(a) * r * 1.15)))
+    f = B.quad(ring, n_out)
+    f[B.kind] = 6
+    for l in f.loops:
+        l[B.uv].uv = ((256 + 16) / bh.ATLAS, 20 / bh.ATLAS)       # the dark swatch
+    # a low collar of dark straw round it, so it reads as a hole and not a sticker
+    for k in range(14):
+        a0, a1 = 2 * math.pi * k / 14, 2 * math.pi * (k + 1) / 14
+        p0 = c + ax * (math.cos(a0) * HOLE_R) + d_up * (math.sin(a0) * HOLE_R * 1.15)
+        p1 = c + ax * (math.cos(a1) * HOLE_R) + d_up * (math.sin(a1) * HOLE_R * 1.15)
+        q0 = c + ax * (math.cos(a0) * (HOLE_R + 0.07)) + d_up * (math.sin(a0) * (HOLE_R + 0.07) * 1.15) + n_out * 0.035
+        q1 = c + ax * (math.cos(a1) * (HOLE_R + 0.07)) + d_up * (math.sin(a1) * (HOLE_R + 0.07) * 1.15) + n_out * 0.035
+        cq = B.quad([B.bm.verts.new(p0 - n_out * 0.02), B.bm.verts.new(p1 - n_out * 0.02), B.bm.verts.new(q1), B.bm.verts.new(q0)], n_out)
+        cq[B.kind] = 3
+        for l in cq.loops:
+            l[B.uv].uv = (0.08, 0.1)
 
 
-# ------------------------------------------------------------------ weathering (vertex colours)
 def end_grain(B):
     """Map every cut log end (faces flagged `ends`) to the end-grain tile, centred on the face."""
     x0, y0, x1, y1 = END_TILE
@@ -320,7 +350,7 @@ def smooth(a, b, x):
 
 
 def weather(B):
-    hole = Vector((HW, 0.0, HOLE_Z))
+    hole, h_up, _ = hole_frame()
     for f in B.bm.faces:
         f.normal_update()
         kd, nz = f[B.kind], f.normal.z
@@ -354,17 +384,16 @@ def weather(B):
                 r, g, b = r * base, g * base, b * base
                 if nz < -0.2:
                     r, g, b = r * 0.6, g * 0.6, b * 0.6
-            # soot: black round the smoke hole, a tall plume rising up the gable into the thatch
-            if p.x > HW - 0.35:
-                dy, dz = abs(p.y), p.z - hole.z
-                if dz > 0:
-                    dist = math.hypot(dy / 1.05, dz / 1.9)
-                else:
-                    dist = math.hypot(dy / 1.1, dz / 0.7)
-                so = 1 - smooth(0.35, 1.0, dist)
-                so = max(so, 1 - smooth(0.2, 0.6, math.hypot(dy / 0.55, dz / 0.5)))   # a black ring at the opening
-                so *= 0.8 + 0.2 * bh.vnoise3(Vector((p.x * 3, p.y * 3, p.z * 0.8)), 0.4)
-                k_ = 1 - (0.55 if kd in (3, 7) else 0.95) * so
+            # soot: black round the hole in the roof, streaking up the slope and staining the thatch above it
+            v = p - hole
+            up = v.dot(h_up)
+            side = (v - h_up * up).length
+            dist = math.hypot(side / 0.9, up / 1.6) if up > 0 else math.hypot(side / 0.6, up / 0.5)
+            so = 1 - smooth(0.2, 1.0, dist)
+            so *= 0.8 + 0.2 * bh.vnoise3(Vector((p.x * 3, p.y * 3, p.z * 0.8)), 0.4)
+            if kd in (3, 7):
+                so *= 0.9
+                k_ = 1 - 0.9 * so
                 r, g, b = r * k_, g * k_, b * k_
             l[B.col] = (r, g, b, 1.0)
 
@@ -380,7 +409,7 @@ def build():
     moved = {v for f in B.bm.faces if f not in before for v in f.verts}
     bmesh.ops.transform(B.bm, matrix=bh.door_to_gable(), verts=list(moved))
     window(B)
-    woodpile(B)
+    smoke_hole(B)
     bh.thatch(B)
     return B
 
@@ -453,7 +482,8 @@ def main():
     marker = bpy.data.objects.new("smoke_point", None)
     marker.empty_display_type = "PLAIN_AXES"
     marker.empty_display_size = 0.2
-    marker.location = G @ Vector((HW + 0.12, 0.0, HOLE_Z + 0.2))
+    hc, hu, hn = hole_frame()
+    marker.location = G @ (hc + hn * 0.25)
     bpy.context.scene.collection.objects.link(marker)
 
     os.makedirs(os.path.dirname(out), exist_ok=True)

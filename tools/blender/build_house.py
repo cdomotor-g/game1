@@ -32,13 +32,14 @@ W, D = 9.34, 4.25
 HW, HD = W / 2, D / 2
 WALL_Z0 = 0.30
 WALL_H = 5.7                     # two storeys of 2.7 m above the footing
-PITCH = 1.0                      # rise per run of the roof (45 degrees)
+PITCH = 1.28                     # rise per run of the roof: about 52 degrees, steep thatch
 EAVE = 0.55                      # thatch overhang past the long walls
 GABLE = 0.35                     # thatch overhang past the gable ends
 ROOF_HW = HD + EAVE
 ZE = WALL_H - EAVE * PITCH       # height of the eave line, so thatch meets wall top
 ZA = ZE + ROOF_HW * PITCH        # inner apex height
-THATCH_T = 0.17
+THATCH_T = 0.22                  # a thick, rounded edge
+STEP = 0.025                     # each course stands this much proud of the one below: shallow, even steps
 SPIKES = 4                       # straw ends per thatch segment on each lip
 XL = HW + GABLE
 
@@ -58,7 +59,9 @@ TILES = {  # name -> (x0, y0, x1, y1) in pixels, y up from the bottom
 SWATCHES = [  # 32 x 40 px cells along the bottom right, solid colours
     (0.035, 0.028, 0.025),   # 0 dark: door recess, flue
     (0.15, 0.15, 0.17),      # 1 iron
-    (0.12, 0.19, 0.24),      # 2 glass
+    (0.13, 0.16, 0.16),      # 2 leaded glass, slate
+    (0.60, 0.21, 0.14),      # 3 door red
+    (0.52, 0.17, 0.11),      # 4 door red, a shade darker
 ]
 INSET = 3
 ATLAS_JPG = []
@@ -91,12 +94,13 @@ def fbm(h, w, cy, cx, octaves, seed):
 
 
 def tex_wood(h=256, w=256):
+    """Silvered grey-brown oak: weathered, fine grain."""
     yy = np.arange(h)[:, None] / h
     warp = fbm(h, w, 20, 2, 4, 1)
     rings = 0.5 + 0.5 * np.sin(yy * np.pi * 2 * 11 + warp * 10)
     streak = fbm(h, w, 160, 6, 2, 5)
-    v = np.clip(0.28 + 0.42 * rings + 0.5 * (streak - 0.5), 0, 1)
-    dark, light = np.array((0.19, 0.115, 0.06)), np.array((0.47, 0.31, 0.17))
+    v = np.clip(0.30 + 0.42 * rings + 0.5 * (streak - 0.5), 0, 1)
+    dark, light = np.array((0.30, 0.26, 0.21)), np.array((0.63, 0.57, 0.49))
     col = dark + (light - dark) * v[..., None]
     xx = np.arange(w)[None, :] / w
     for cx, cy, rx, ry in ((0.3, 0.35, 0.06, 0.05), (0.72, 0.75, 0.05, 0.06)):
@@ -108,7 +112,7 @@ def tex_wood(h=256, w=256):
 def tex_plaster(h=256, w=256):
     blotch = fbm(h, w, 4, 4, 4, 21) - 0.5
     fine = np.random.default_rng(3).random((h, w)) - 0.5
-    base = np.array((0.84, 0.78, 0.64))
+    base = np.array((0.88, 0.83, 0.70))
     col = base[None, None, :] * (1 + 0.30 * blotch[..., None] + 0.05 * fine[..., None])
     col[..., 2] *= 1 - 0.10 * np.clip(blotch, 0, 1)   # warm, dirtier patches
     damp = fbm(h, w, 3, 3, 2, 40)
@@ -116,9 +120,9 @@ def tex_plaster(h=256, w=256):
     return col
 
 
-THATCH_DARK = np.array((0.47, 0.35, 0.16))      # old, weathered straw
-THATCH_LIGHT = np.array((0.86, 0.70, 0.37))     # fresh straw
-THATCH_BLEACH = np.array((0.93, 0.82, 0.55))    # sun-bleached strands
+THATCH_DARK = np.array((0.56, 0.39, 0.14))      # old, weathered straw
+THATCH_LIGHT = np.array((0.93, 0.74, 0.30))     # fresh, golden straw
+THATCH_BLEACH = np.array((0.96, 0.83, 0.48))    # sun-bleached strands
 
 
 def tex_thatch(h=256, w=256):
@@ -405,31 +409,13 @@ class Builder:
 
 # ------------------------------------------------------------------ the parts
 def footing(B):
+    """A low course of dressed stone under the sill beam, all round."""
     B.box("stone", (0, 0, 0.14), (W - 0.2, D - 0.2, 0.28), ref=1.0)
-    depth = 0.38
-
-    def block(cx, cy, lx, ly):
-        h = rng.uniform(0.29, 0.34)
-        B.box("stone", (cx, cy, h / 2), (lx, ly, h), bevel=0.04, edges="vtop",
-              jitter=0.012, ref=0.6)
-
-    lo, hi = (0.58, 0.9) if W < 6 else (1.0, 1.4)
+    h = 0.30
     for sy in (-1, 1):
-        x, end = -HW - 0.14, HW + 0.14
-        while x < end - 0.05:
-            L = min(rng.uniform(lo, hi), end - x)
-            if end - x - L < 0.4:
-                L = end - x
-            block(x + L / 2, sy * (HD + 0.16 - depth / 2), L - 0.03, depth)
-            x += L
+        B.box("ashlar", (0, sy * (HD + 0.06), h / 2), (W + 0.3, 0.3, h), bevel=0.03, edges="vtop", ref=(2.6, 0.5))
     for sx in (-1, 1):
-        y, end = -(HD - 0.22), HD - 0.22
-        while y < end - 0.05:
-            L = min(rng.uniform(lo, hi), end - y)
-            if end - y - L < 0.4:
-                L = end - y
-            block(sx * (HW + 0.16 - depth / 2), y + L / 2, depth, L - 0.03)
-            y += L
+        B.box("ashlar", (sx * (HW + 0.06), 0, h / 2), (0.3, D - 0.2, h), bevel=0.03, edges="vtop", ref=(2.6, 0.5))
 
 
 def walls(B):
@@ -454,12 +440,24 @@ def walls(B):
                           v0 + (z - WALL_H) / (apex - WALL_H) * 0.5 * (v1 - v0) + 0.2 * (v1 - v0))
 
 
+def curved_brace(B, p0, p1, plane, bow, depth=0.12, width=0.1, segs=3):
+    """A brace that curves: from p0 (on the post) to p1 (on the beam), bowed `bow` m sideways in the wall's plane."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    perp = Vector((-d.z, 0, d.x)) if plane == "y" else Vector((0, -d.z, d.y))      # in the wall's own plane
+    perp.normalize()
+    c = (p0 + p1) / 2 + perp * bow
+    pts = [(1 - t) ** 2 * p0 + 2 * t * (1 - t) * c + t * t * p1 for t in (i / segs for i in range(segs + 1))]
+    for a, b in zip(pts, pts[1:]):
+        B.beam(a, b, depth, width, bevel=0.0)
+
+
 def timbers(B):
     t = 0.13            # beam depth
     off = HD + 0.035
     offx = HW + 0.035
     zs, zp = WALL_Z0 + 0.07, WALL_H - 0.07
-    zr1, zf, zr2 = 0.95, 3.0, 3.65      # rail under the lower windows, the floor beam, rail under the upper windows
+    zf = 3.0            # the floor beam
 
     # corner posts, rounded, both storeys
     for sx in (-1, 1):
@@ -468,42 +466,41 @@ def timbers(B):
                   (0.2, 0.2, WALL_H - WALL_Z0 + 0.06), bevel=0.05, seg=2,
                   orient="long", ref=1.0, ends=True)
 
-    def hx(cx, y, z, L, w=0.14, d=t):
+    def hx(cx, y, z, L, w=0.17, d=t):
         B.box("wood", (cx, y, z), (L, d, w), bevel=0.014, orient="long", ends=True)
 
-    def hy(x, cy, z, L, w=0.14, d=t):
+    def hy(x, cy, z, L, w=0.17, d=t):
         B.box("wood", (x, cy, z), (d, L, w), bevel=0.014, orient="long", ends=True)
 
-    def vt(x, y, z0, z1, w=0.12, d=t - 0.012, axis="x"):
+    def vt(x, y, z0, z1, w=0.15, d=t - 0.012, axis="x"):
         size = (w, d, z1 - z0) if axis == "x" else (d, w, z1 - z0)
         B.box("wood", (x, y, (z0 + z1) / 2), size, bevel=0.014, orient="long")
 
-    # the two long walls (+-Y): sill, rails, floor beam, plate, studs between the window bays, knee braces
+    # the two long walls (+-Y): three bays, sill, floor beam, plate, posts between the bays, curved braces at the corners
     for sy in (-1, 1):
         y = sy * off
-        for z in (zs, zr1, zr2, zp):
+        for z in (zs, zp):
             hx(0, y, z, W + 0.4)
-        hx(0, y, zf, W + 0.4, w=0.2)
-        for x in (-W / 4, 0.0, W / 4):
+        hx(0, y, zf, W + 0.4, w=0.24)
+        for x in (-W / 6, W / 6):
             vt(x, y, WALL_Z0, zp)
         for sx in (-1, 1):
-            B.beam((sx * (HW - 0.05), y, zp - 0.7), (sx * (HW - 0.75), y, zp - 0.07), t, 0.11)
-    # the gable walls (+-X): the door end (-X) and the chimney end (+X)
+            xc = sx * (HW - 0.1)
+            for z0, z1 in ((zs + 0.1, zf - 0.07), (zf + 0.1, zp - 0.0)):
+                curved_brace(B, (xc, y, z0 + 0.95), (sx * (HW - 1.15), y, z1 - 0.07), "y", -sx * 0.22)
+    # the gable walls (+-X): the door end (-X) and the back (+X), two bays across
     for sx in (-1, 1):
         x = sx * offx
-        hy(x, 0, zp, D + 0.4); hy(x, 0, zf, D + 0.4, w=0.2); hy(x, 0, zr2, D + 0.4)
+        hy(x, 0, zp, D + 0.4); hy(x, 0, zf, D + 0.4, w=0.24)
         if sx == -1:
-            # the door end: sill and lower rail stop at the door posts, no centre stud
-            for sy in (-1, 1):
-                hy(x, sy * 1.47, zs, 1.7); hy(x, sy * 1.47, zr1, 1.7)
-                B.beam((x, sy * 1.95, zs + 0.07), (x, sy * 0.8, zf - 0.07), t, 0.11)
-                B.beam((x, sy * 1.95, zf + 0.07), (x, sy * 0.95, zp - 0.07), t, 0.11)
+            for sy in (-1, 1):                  # the sill stops at the door posts
+                hy(x, sy * 1.47, zs, 1.7)
         else:
-            hy(x, 0, zs, D + 0.4); hy(x, 0, zr1, D + 0.4)
-            vt(x, 0, WALL_Z0, zp, axis="y")
-            for sy in (-1, 1):
-                B.beam((x, sy * 1.95, zs + 0.07), (x, sy * 0.45, zf - 0.07), t, 0.11)
-                B.beam((x, sy * 1.95, zf + 0.07), (x, sy * 0.45, zp - 0.07), t, 0.11)
+            hy(x, 0, zs, D + 0.4)
+            vt(x, 0, WALL_Z0, zf - 0.07, axis="y")      # a post up the middle of the lower floor
+        for sy in (-1, 1):                      # curved braces beside the door / at the corners, both floors
+            for z0, z1 in ((zs + 0.1, zf - 0.07), (zf + 0.1, zp)):
+                curved_brace(B, (x, sy * (HD - 0.1), z0 + 0.95), (x, sy * (HD - 0.95), z1 - 0.07), "x", -sy * 0.2)
         # in the gable triangle
         hgt = HD * PITCH
         if sx == -1:
@@ -514,54 +511,40 @@ def timbers(B):
             B.beam((x, sy * (HD - 0.1), WALL_H + 0.1), (x, sy * 0.25, zc - 0.05), t, 0.1)
 
 
-def window(B, cx, sgn, zc=1.45, simple=False):
+def window(B, cx, sgn, zc=1.5, shutters=True):
+    """A small leaded window: three lights (two mullions), slate glass, oak frame, board shutters if asked."""
     yf = sgn * (HD + 0.045)
-    B.box("sw2", (cx, sgn * (HD + 0.012), zc), (0.6, 0.03, 0.7))
-    if simple:                                     # upper floor: plain frame, plain sill, shutters without battens
-        for sx in (-1, 1):
-            B.box("wood", (cx + sx * 0.335, yf, zc), (0.07, 0.10, 0.84))
-        for sz in (-1, 1):
-            B.box("wood", (cx, yf, zc + sz * 0.385), (0.74, 0.10, 0.07))
-        B.box("wood", (cx, yf, zc), (0.04, 0.08, 0.7))
-        B.box("wood", (cx, sgn * (HD + 0.085), zc - 0.43), (0.92, 0.17, 0.075))
-    else:
-        for sx in (-1, 1):
-            B.box("wood", (cx + sx * 0.335, yf, zc), (0.07, 0.10, 0.84), bevel=0.012, orient="long")
-        for sz in (-1, 1):
-            B.box("wood", (cx, yf, zc + sz * 0.385), (0.74, 0.10, 0.07), bevel=0.012, orient="long")
-        B.box("wood", (cx, yf, zc), (0.04, 0.08, 0.7), orient="long")           # one mullion
-        B.box("wood", (cx, sgn * (HD + 0.085), zc - 0.43), (0.92, 0.17, 0.075))
-    # shutters, swung open
-    ang = math.radians(40)
+    B.box("sw2", (cx, sgn * (HD + 0.012), zc), (0.52, 0.03, 0.66))
     for sx in (-1, 1):
-        d = Vector((sx * math.cos(ang), sgn * math.sin(ang), 0))
-        hinge = Vector((cx + sx * 0.39, sgn * (HD + 0.09), zc))
-        c = hinge + d * 0.18
-        rot = Matrix.Rotation(math.atan2(d.y, d.x), 3, "Z")
-        if simple:
-            B.box("wood", tuple(c), (0.36, 0.035, 0.80), rotm=rot)
-        else:
-            B.box("wood", tuple(c), (0.36, 0.035, 0.80), rotm=rot)
-            B.box("wood", (c.x, c.y, zc + 0.2), (0.34, 0.06, 0.07), rotm=rot, orient="long")
+        B.box("wood", (cx + sx * 0.29, yf, zc), (0.07, 0.10, 0.80), bevel=0.012, orient="long")
+    for sz in (-1, 1):
+        B.box("wood", (cx, yf, zc + sz * 0.37), (0.66, 0.10, 0.07), bevel=0.012, orient="long")
+    for mx in (-0.085, 0.085):
+        B.box("wood", (cx + mx, yf, zc), (0.03, 0.07, 0.66))
+    B.box("wood", (cx, sgn * (HD + 0.08), zc - 0.43), (0.84, 0.15, 0.07))
+    if shutters:                                   # board shutters, swung open
+        ang = math.radians(40)
+        for sx in (-1, 1):
+            d = Vector((sx * math.cos(ang), sgn * math.sin(ang), 0))
+            hinge = Vector((cx + sx * 0.36, sgn * (HD + 0.09), zc))
+            c = hinge + d * 0.17
+            rot = Matrix.Rotation(math.atan2(d.y, d.x), 3, "Z")
+            B.box("wood", tuple(c), (0.32, 0.035, 0.76), rotm=rot)
+            B.box("wood", (c.x, c.y, zc + 0.18), (0.3, 0.06, 0.07), rotm=rot, orient="long")
 
 
 def door(B):
+    """A red-painted plank door in an oak frame with one low stone threshold, centred."""
     yc = -(HD + 0.02)
-    B.box("sw0", (0, -HD - 0.005, 1.2), (0.9, 0.04, 1.8))
+    B.box("sw0", (0, -HD - 0.005, 1.2), (0.92, 0.04, 1.8))
     for i in range(4):
-        x = -0.3225 + i * 0.215
-        B.box("wood", (x, yc, 1.2), (0.205, 0.07, 1.78), bevel=0.012, orient="long")
-    face = yc - 0.035
-    for z in (0.75, 1.65):
-        B.box("sw1", (-0.13, face - 0.008, z), (0.6, 0.016, 0.07))
-        B.box("sw1", (-0.44, face - 0.012, z), (0.06, 0.04, 0.1))
-    B.box("sw1", (0.3, face - 0.012, 1.1), (0.05, 0.03, 0.16))
+        x = -0.3375 + i * 0.225
+        B.box("sw3" if i % 2 == 0 else "sw4", (x, yc, 1.2), (0.215, 0.07, 1.78))
+    B.box("sw1", (0.33, yc - 0.045, 1.1), (0.05, 0.03, 0.16))          # the latch
     for sx in (-1, 1):
-        B.box("wood", (sx * 0.52, -(HD + 0.04), 1.24), (0.14, 0.12, 1.88), bevel=0.014, orient="long")
-    B.box("wood", (0, -(HD + 0.04), 2.2), (1.22, 0.12, 0.15), bevel=0.014, orient="long")
-    # steps
-    B.box("stone", (0, -(HD + 0.33), 0.15), (1.2, 0.34, 0.30), bevel=0.03, edges="vtop", ref=0.6, jitter=0.006)
-    B.box("stone", (0, -(HD + 0.72), 0.075), (1.5, 0.44, 0.15), bevel=0.03, edges="vtop", ref=0.6, jitter=0.006)
+        B.box("wood", (sx * 0.52, -(HD + 0.04), 1.24), (0.14, 0.12, 1.88), bevel=0.014, orient="long", ends=True)
+    B.box("wood", (0, -(HD + 0.04), 2.2), (1.22, 0.12, 0.15), bevel=0.014, orient="long", ends=True)
+    B.box("stone", (0, -(HD + 0.3), 0.06), (1.3, 0.55, 0.12), bevel=0.03, edges="vtop", ref=0.6, jitter=0.006)
 
 
 def sag(x):
@@ -601,11 +584,11 @@ def thatch(B):
         for k in range(K):
             t_low = k / K * 0.98
             t_high = min(1.0, t_low + 1.55 / K)
-            out = THATCH_T + 0.04 * k           # upper courses stand proud of lower ones
-            out_prev = THATCH_T + 0.04 * (k - 1)
+            out = THATCH_T + STEP * k           # upper courses stand proud of lower ones
+            out_prev = THATCH_T + STEP * (k - 1)
             Ao, Ai, Bo, Bi, TH = [], [], [], [], []
             for x in xs:
-                dt = rng.uniform(-0.03, 0.03) + 0.025 * math.sin(x * 2.3 + k * 1.7 + s)
+                dt = rng.uniform(-0.015, 0.015) + 0.012 * math.sin(x * 2.3 + k * 1.7 + s)
                 thick = out * rng.uniform(0.93, 1.07)       # an even, shallow step under the straw cards
                 xj = x + (rng.uniform(-0.03, 0.03) if abs(x) < XL - 0.01 else 0)
                 Pl = P(max(0.0, t_low + dt), xj)
@@ -730,41 +713,28 @@ def thatch(B):
     for f in faces[:-2]:
         f.smooth = True
 
-    # bound ridge: crossed hazel spars pegged over the roll
-    span = XL - 0.9
-    nsp = max(5, round(2 * span / 0.95) + 1)
-    for i, x in enumerate([-span + 2 * span * k / (nsp - 1) for k in range(nsp)]):
-        yaw = math.radians(14 if i % 2 else -14)
-        for sy in (-1, 1):
-            phi = math.radians(-40 if sy == 1 else 40)
-            rot = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(phi, 3, "X")
-            B.box("wood", (x, sy * 0.19, zc - sag(x) + 0.17), (0.05, 0.5, 0.05), rotm=rot, orient="long")
 
-
-CH_TOP = 5.3
+CH_TOP = 9.0
+CH_CX = 4.0
 
 
 def chimney(B):
-    """A stone stack on the +X gable (the end away from the door), rising 0.55 m above the ridge."""
-    global CH_TOP
-    cx = HW + 0.02 + 0.4
+    """One square stone stack built inside the back (+X) gable, centred, showing only above the ridge."""
+    global CH_TOP, CH_CX
+    CH_CX = HW - 0.62
     ridge_top = ZA + THATCH_T + 0.07 + 0.31
-    ch = 0.43 if ridge_top < 6 else 0.5
-    n = max(12, round((ridge_top + 0.55) / ch))
-    z = 0.0
-    for i in range(n):
-        h = ch + rng.uniform(-0.02, 0.02)
-        wx = 0.8 if i < n - 2 else 0.74
-        wy = 1.0 if i < n - 2 else 0.94
-        B.box("ashlar", (cx + rng.uniform(-0.012, 0.012), rng.uniform(-0.012, 0.012), z + h / 2),
-              (wx + rng.uniform(-0.02, 0.02), wy + rng.uniform(-0.02, 0.02), h - 0.015),
-              bevel=0.025 if n < 14 else 0.0, edges="vtop", ref=(1.3, 0.45), jitter=0.006)   # a tall stack: plain courses
+    z = ridge_top - 1.2                    # its foot is buried in the thatch
+    for i in range(5):
+        h = 0.46 + rng.uniform(-0.02, 0.02)
+        B.box("ashlar", (CH_CX + rng.uniform(-0.01, 0.01), rng.uniform(-0.01, 0.01), z + h / 2),
+              (0.78 + rng.uniform(-0.02, 0.02), 0.88 + rng.uniform(-0.02, 0.02), h - 0.015),
+              bevel=0.025, edges="vtop", ref=(1.3, 0.45), jitter=0.006)
         z += h
     # cap: overhanging slab with a dark flue
-    B.box("stone", (cx, 0, z + 0.07), (1.0, 1.2, 0.14), bevel=0.03, edges="all", ref=0.8)
-    B.box("sw0", (cx, 0, z + 0.145), (0.52, 0.72, 0.01))
+    B.box("stone", (CH_CX, 0, z + 0.07), (1.0, 1.1, 0.14), bevel=0.03, edges="all", ref=0.8)
+    B.box("sw0", (CH_CX, 0, z + 0.145), (0.5, 0.6, 0.01))
     CH_TOP = z + 0.16
-    return Vector((cx, 0.0, CH_TOP))     # top centre of the flue, where smoke starts
+    return Vector((CH_CX, 0.0, CH_TOP))   # top centre of the flue, where smoke starts
 
 
 # ------------------------------------------------------------------ weathering
@@ -813,8 +783,8 @@ def weather(B):
                 sh = 1 - 0.12 * _sm(WALL_H - 0.45, WALL_H, p.z)
                 r, g, b = r * sh, g * sh, b * sh
             if kd in (4, 5):                                 # stone: moss low down, soot on the chimney
-                chim = p.x > HW - 0.1 and p.z > 0.4     # whole chimney, incl. its wall side
-                if not chim or p.z < 1.0:
+                chim = abs(p.x - CH_CX) < 0.7 and p.z > ZA     # the stack above the roof
+                if not chim:
                     m = max(0.0, vnoise3(p, 0.3) * 1.4 - 0.35) * (0.45 + 0.55 * _sm(0.05, 0.3, p.z))
                     if chim:
                         m *= 1 - _sm(0.4, 1.0, p.z)
@@ -840,21 +810,29 @@ def gable_front():
     return Matrix.Rotation(math.pi / 2, 4, "Z")
 
 
+def window_to_back_gable():
+    """A window modelled on the +Y long wall, carried to the +X (back) gable wall."""
+    return Matrix.Translation((HW - HD, 0, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z")
+
+
 def build():
     B = Builder()
     footing(B)
     walls(B)
     timbers(B)
-    for sy in (-1, 1):                         # four windows a floor on each long wall, upper over lower
-        for i in range(4):
-            cx = -HW + W * (i + 0.5) / 4
-            window(B, cx, sy, 1.45)
-            window(B, cx, sy, 4.15, simple=True)
+    for sy in (-1, 1):                         # three bays: a shuttered window in each outer bay below, one centred above
+        for cx in (-W / 3, W / 3):
+            window(B, cx, sy, 1.5)
+        window(B, 0.0, sy, 4.2)
     before = set(B.bm.faces)
-    door(B)                                   # built on the long wall, then carried to the -X gable end
-    window(B, 0.0, -1, 4.15, simple=True)     # and the window over it
+    door(B)                                   # built on the long wall, then carried to the -X (front) gable end
+    window(B, 0.0, -1, 4.2, shutters=False)   # and the leaded window over it
     moved = {v for f in B.bm.faces if f not in before for v in f.verts}
     bmesh.ops.transform(B.bm, matrix=door_to_gable(), verts=list(moved))
+    before = set(B.bm.faces)
+    window(B, 0.0, 1, 4.2, shutters=False)    # the back gable: one upper window, no door
+    moved = {v for f in B.bm.faces if f not in before for v in f.verts}
+    bmesh.ops.transform(B.bm, matrix=window_to_back_gable(), verts=list(moved))
     thatch(B)
     B.smoke_point = chimney(B)
     return B
