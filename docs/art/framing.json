@@ -1434,17 +1434,9 @@
       "note": "The waxed cord binding down to the iron shoe, both shoe rivets and its mushroomed rim, both worn grip bands and the planed knot. The stave is drawn 90% of the page tall against an 81% window, so the bare split top above the binding is spent: sharing the loss between the two ends instead cut the shoe through its rivets, and 'riveted through twice' is a countable thing the brief names. The thumbnail grazes the topmost turn of the cord, which is the 4 px the whole shoe costs. Focal on the shoe where it meets the ash. Drawn plate - measured off the picture."
     },
     "tile-manor": {
-      "subject": [
-        0.05,
-        0.01,
-        0.785,
-        0.96
-      ],
-      "focal": [
-        0.4425,
-        0.45
-      ],
-      "note": "The house, gable to gable, with the balustrade and the four clipped trees along its front and the mounting block on the sweep. Nothing is spent by the CROP that matters - the rhombus window is 1.24 against a 3:2 page, so the full height is kept and 9.7% of the width goes, off a left margin that is balustrade tip and bare ground. The DIE is what costs here, and it costs the walled kitchen garden entirely: a rhombus keeps the upper LEFT and lower RIGHT lobes, and the garden was drawn into the upper right - the one corner this shape does not have. No crop saves it; all four aims tested keep 60% of the page ink to within 0.3%, so the only question was which things go. Shifted 3% left of centre against the two the shift does buy: the leftmost clipped tree and the left chimney stack, both of which the centred crop cut. The plate was drawn to the full page against a brief that asked for the middle 60% - that is why a quarter of the piece is bare gravel and why the garden was never reachable. Not fixable by aiming; noted for the redraw."
+      "subject": [0.14, 0.0, 0.84, 1.0],
+      "focal": [0.66, 0.45],
+      "note": "The two-storey stone manor under its grey hipped roof, seen from the front-left: the gabled porch on columns with the blank panel over it, four windows upstairs and two each side of the porch below, both tall chimney stacks, and the lower kitchen wing at the right with its own stack and door. Kept at the page's full height and shifted right, so both stacks and the whole wing stay; the rhombus die keeps the upper-left and lower-right lobes, so the lower-left corner of the left wall falls in the gap and most of the walled garden behind the wing is cut. Focal on the porch. The plate slips from its sheet in one way: the kitchen wing stands beside the right end, flush with the front, with its door on the front face, where the sheet puts it at the back right with its door in the far gable - the sheet wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/manor.md, replacing the older plate whose garden was drawn into the corner the die cuts away."
     },
     "tile-sawmill": {
       "subject": [
@@ -1533,6 +1525,10 @@
       "subject": [0.14, 0.05, 0.71, 0.84],
       "focal": [0.53, 0.66],
       "note": "The brick merchant's house under grey slate, seen from the front-left: the carriage arch dark and dead centre with its cobbled passage, the blue-grey door up three steps in its stone surround at the left, the shuttered bay at the right, three sash windows above, quoins and string course, a two-pot chimney on each gable peak (about a quarter and three quarters across, clear of the pair's middle notch), and the bales, chest and beam scale by the bay. Focal on the arch. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/trading-house.md, replacing the older landscape plate with the cart in the passage."
+    },
+    "tile-watchtower": {
+      "subject": [0.27, 0.01, 0.47, 0.89],
+      "note": "The square grey rubble watchtower, seen from the front-left: the arched studded door up two steps on the front, two slits above it, the staggered slits up the right side, a red-shuttered window under the parapet on each face, and the open timber bell frame with its bronze bell under the small tiled pyramid roof. Drawn taller than the single hex's safe box, so the die keeps the roof tip only at the hex's point; the explorer thumbnail spends the overflow evenly, a little of the finial and a little of the steps. The name band on the lower-left edge covers the door and steps on the tile; the card window shows them whole. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/watchtower.md."
     },
     "tile-weaver": {
       "subject": [0.11, 0.13, 0.8, 0.68],
