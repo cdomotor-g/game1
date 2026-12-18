@@ -65356,14 +65356,14 @@ window.GAME_DATA = {
         "width": 1536,
         "height": 1024,
         "subject": [
-          0.05,
-          0.056,
-          0.9,
-          0.864
+          0.144,
+          0.075,
+          0.71,
+          0.82
         ],
         "focal": [
-          0.47,
-          0.48
+          0.3,
+          0.67
         ]
       },
       "tile-brick-house": {
@@ -65521,14 +65521,14 @@ window.GAME_DATA = {
         "width": 1254,
         "height": 1254,
         "subject": [
-          0.1225,
-          0.02,
-          0.8475,
-          0.91
+          0.127,
+          0.155,
+          0.75,
+          0.63
         ],
         "focal": [
-          0.66,
-          0.6
+          0.355,
+          0.545
         ]
       },
       "tile-dock": {
@@ -65634,6 +65634,21 @@ window.GAME_DATA = {
         "focal": [
           0.42,
           0.57
+        ]
+      },
+      "tile-infirmary": {
+        "file": "art/renders/tile-infirmary.png",
+        "width": 2496,
+        "height": 1664,
+        "subject": [
+          0.205,
+          0.055,
+          0.64,
+          0.84
+        ],
+        "focal": [
+          0.31,
+          0.64
         ]
       },
       "tile-inn": {
