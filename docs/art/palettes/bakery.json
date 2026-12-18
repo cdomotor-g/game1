@@ -1,0 +1,254 @@
+{
+  "building": "bakery",
+  "sheet": "docs/art/sheets/bakery.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#f5ddb3",
+  "materials": {
+    "brick": {
+      "dark": {
+        "hex": "#603e27",
+        "srgb": [
+          96,
+          62,
+          39
+        ],
+        "linear": [
+          0.1178,
+          0.0475,
+          0.0202
+        ]
+      },
+      "base": {
+        "hex": "#895435",
+        "srgb": [
+          137,
+          84,
+          53
+        ],
+        "linear": [
+          0.2503,
+          0.089,
+          0.0354
+        ]
+      },
+      "light": {
+        "hex": "#a5714e",
+        "srgb": [
+          165,
+          113,
+          78
+        ],
+        "linear": [
+          0.3784,
+          0.1659,
+          0.0756
+        ]
+      }
+    },
+    "tile": {
+      "dark": {
+        "hex": "#5c3923",
+        "srgb": [
+          92,
+          57,
+          35
+        ],
+        "linear": [
+          0.107,
+          0.0403,
+          0.0172
+        ]
+      },
+      "base": {
+        "hex": "#855135",
+        "srgb": [
+          133,
+          81,
+          53
+        ],
+        "linear": [
+          0.2332,
+          0.0821,
+          0.0352
+        ]
+      },
+      "light": {
+        "hex": "#b37855",
+        "srgb": [
+          179,
+          120,
+          85
+        ],
+        "linear": [
+          0.45,
+          0.1866,
+          0.0909
+        ]
+      }
+    },
+    "door": {
+      "dark": {
+        "hex": "#6d301d",
+        "srgb": [
+          109,
+          48,
+          29
+        ],
+        "linear": [
+          0.1522,
+          0.0294,
+          0.0122
+        ]
+      },
+      "base": {
+        "hex": "#8b3c26",
+        "srgb": [
+          139,
+          60,
+          38
+        ],
+        "linear": [
+          0.2574,
+          0.0456,
+          0.0193
+        ]
+      },
+      "light": {
+        "hex": "#9c482f",
+        "srgb": [
+          156,
+          72,
+          47
+        ],
+        "linear": [
+          0.3325,
+          0.0643,
+          0.0287
+        ]
+      }
+    },
+    "timber": {
+      "dark": {
+        "hex": "#4e3c27",
+        "srgb": [
+          78,
+          60,
+          39
+        ],
+        "linear": [
+          0.0767,
+          0.0454,
+          0.0201
+        ]
+      },
+      "base": {
+        "hex": "#826545",
+        "srgb": [
+          130,
+          101,
+          69
+        ],
+        "linear": [
+          0.2245,
+          0.1314,
+          0.059
+        ]
+      },
+      "light": {
+        "hex": "#a78763",
+        "srgb": [
+          167,
+          135,
+          99
+        ],
+        "linear": [
+          0.3847,
+          0.2432,
+          0.1236
+        ]
+      }
+    },
+    "firewood": {
+      "dark": {
+        "hex": "#31271a",
+        "srgb": [
+          49,
+          39,
+          26
+        ],
+        "linear": [
+          0.0309,
+          0.0207,
+          0.0104
+        ]
+      },
+      "base": {
+        "hex": "#533f29",
+        "srgb": [
+          83,
+          63,
+          41
+        ],
+        "linear": [
+          0.0862,
+          0.0505,
+          0.0226
+        ]
+      },
+      "light": {
+        "hex": "#896744",
+        "srgb": [
+          137,
+          103,
+          68
+        ],
+        "linear": [
+          0.2512,
+          0.1368,
+          0.0582
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#7b6543",
+        "srgb": [
+          123,
+          101,
+          67
+        ],
+        "linear": [
+          0.1965,
+          0.1312,
+          0.0559
+        ]
+      },
+      "base": {
+        "hex": "#ae8f66",
+        "srgb": [
+          174,
+          143,
+          102
+        ],
+        "linear": [
+          0.4254,
+          0.275,
+          0.1325
+        ]
+      },
+      "light": {
+        "hex": "#d0af84",
+        "srgb": [
+          208,
+          175,
+          132
+        ],
+        "linear": [
+          0.6332,
+          0.431,
+          0.2321
+        ]
+      }
+    }
+  }
+}
