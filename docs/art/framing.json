@@ -1603,9 +1603,9 @@
       "note": "The five skeps on their bench under the shingle roof, with the smoker and pail at the end of it. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes, 6.7% off each side, and this is the one plate in the batch where the spend costs nothing anybody would name - there is flowering grass on both edges and nothing else. Whole and inside the cut: all five skeps and the repeat of their domes, which the brief calls the entire silhouette; the plank bench and its posts; the roof; the bee scatter at the hive mouths; the smoker. The covered pail loses a sliver off its right, and to the DIE rather than the crop. Not shifted right to save it - that buys the pail at the price of the roof's left eave, and the roof is what makes this an apiary rather than five skeps standing in a field.\n\nThe focal is the middle skep. There is no working end on this one and no door: the subject is a row, and the middle of the row is the honest place to aim it. The band falls on flowering grass, which is what the lower half of this plate is for."
     },
     "tile-bakery": {
-      "subject": [0.165, 0.2, 0.685, 0.53],
-      "focal": [0.71, 0.39],
-      "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to at the back, and the domed brick oven with its arched mouth and capped chimney against the far gable. Focal on the oven mouth: it is what tells a bakery from the kiln and the brickworks at seventeen millimetres. The lower-left name band falls on the trodden earth in front of the door. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/bakery.md."
+      "subject": [0.15, 0.21, 0.7, 0.5],
+      "focal": [0.5, 0.45],
+      "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to under the eave at the back, the low domed bread oven on the ground against the back gable with its arched mouth and stone sill, and the slate-capped chimney on the back gable peak. Focal on the middle of the building, the window and the corner of the lean-to. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/bakery.md, after the designer saw the first card put the oven mouth above the roofline."
     },
     "tile-barracks": {
       "subject": [

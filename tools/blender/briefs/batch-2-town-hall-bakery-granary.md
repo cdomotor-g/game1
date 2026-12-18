@@ -11,7 +11,9 @@ market: commits 9938cdd, 9ae7f1b, de4e79c). Push straight to `main`, no pull req
    rules for the file (door on a gable end, one mesh, two materials at most, one 1024 px atlas,
    under 1 MB, `smoke_point` on a chimney, previews).
 3. `docs/art/LOOK.md`, *The look sheet is the master*.
-4. The three approved sheets and their specs, all approved by the designer on 18 Dec 2026:
+4. The three sheets and their specs, approved by the designer on 18 Dec 2026 (the bakery's was
+   redrawn the same day to bring the oven down to the ground; check its Status line before you
+   start, and if it is not approved yet, model the town hall and the granary first):
    - `docs/art/sheets/town-hall.png` and `town-hall.md`
    - `docs/art/sheets/bakery.png` and `bakery.md`
    - `docs/art/sheets/granary.png` and `granary.md`
@@ -80,19 +82,26 @@ Tile: a single (1 cell). Built model now: a plaster hall with its door on the lo
 round brick oven off one corner, no lean-to, no chimney.
 
 From the spec: a small one-storey brick bakehouse. Rust-red plank door centred on the **front**
-gable, a stone step, a wooden peel leaning beside it. Right long side: one shuttered window and an
-open timber lean-to stacked with firewood over the back half. Left long side: one window. Against
-the **back** gable, a domed brick oven with an arched mouth, stone sill and stone band, and a small
-brick chimney with a slate cap rising above the back gable (`smoke_point` at its top). Red clay
-tile gable roof, 35 to 40 degrees, round ridge tiles. Swatches: tile and timber. Brick from the
-palette (numpy pattern).
+gable, a stone step, a wooden peel leaning beside it. Right long side: one shuttered window, and an
+open timber lean-to stacked with firewood over the back half, the main roof's eave carried out over
+it on timber posts. Left long side: one window. Red clay tile gable roof, 35 to 40 degrees, round
+ridge tiles. Swatches: tile and timber. Brick from the palette (numpy pattern).
 
-Slips in the sheet: the long view lacks the oven and chimney (they are there); the lean-to runs
-past the back gable (keep it to the back half of the right side). The new card
-(`docs/art/renders/tile-bakery.png`, 18 Dec 2026) shows the same building from the front-left.
+**The oven stays low** (redrawn 18 Dec 2026 after the designer saw the first card put the oven
+mouth above the roofline). On the ground, centred against the **back** gable: a squat brick dome on
+a low stone base, a stone band round it. The whole oven is lower than the eaves: about 1.6 m to the
+top of the dome if the eaves are about 2.2 m. Its arched mouth faces out from the back gable at
+waist height (sill about 0.9 m up) over a stone sill. Nothing of the oven touches or rises past the
+roof. A small brick chimney with a slate cap stands on the peak of the back gable, above the oven
+(`smoke_point` at its top); the oven's flue runs up inside the wall.
 
-Previews: `bakery-front-corner`, `-back-corner`, `-front`, `-right-side`, `-oven`,
-`-lean-to`, `-roof-ridge`.
+Slips in the sheet: the long view lacks the chimney (put it in) and shows the oven mouth facing
+sideways (it faces out from the back gable); the back view does not show the lean-to at the side.
+The redrawn card (`docs/art/renders/tile-bakery.png`, 18 Dec 2026) shows the same building from the
+front-left, oven low beyond the lean-to.
+
+Previews: `bakery-front-corner`, `-back-corner`, `-front`, `-right-side`, `-oven` (low, from the back,
+showing the mouth at waist height and the dome under the eaves), `-lean-to`, `-roof-ridge`.
 
 ### 3. Granary — model id `granary-staddle`, script `tools/blender/build_granary.py`
 
