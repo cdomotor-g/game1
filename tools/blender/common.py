@@ -604,3 +604,104 @@ class Builder(bh.Builder):
         size = tuple(s + (r.uniform(-0.012, 0.012) if s > 0.05 else 0.0) for s in size)
         centre = tuple(c + r.uniform(-0.004, 0.004) for c in centre)
         return super().box(tile, centre, size, rotm=rotm, bevel=bevel, **kw)
+
+
+def prism_yz(B, tile, pts, x0, x1, ref=1.0):
+    """A convex polygon in the YZ plane (y, z pairs) extruded along X from x0 to x1: a chimney breast's side, a wedge."""
+    faces = prism(B, tile, pts, -x1, -x0, ref=ref)
+    vs = {v for f in faces for v in f.verts}
+    bmesh.ops.transform(B.bm, matrix=Matrix.Rotation(math.pi / 2, 4, "Z"), verts=list(vs))
+    return faces
+
+
+def slab_slope(B, tile, s, x0, x1, roof_hw, ze, pitch, thick, ref, row=None, edge=True, ends=True, under="wood", du=1.2, dv=1.6):
+    """One roof slope (slate, tile, shingle) from x0 to x1: panels laid at true scale from a tile, the soffit, the drip edge
+    and the closing faces at the gable ends. `s` is the side (-1 or 1); the eave line is at y = s * roof_hw and height ze."""
+    tv = thick * math.sqrt(1 + pitch ** 2)
+
+    def P(t, x):
+        return Vector((x, s * roof_hw * (1 - t), ze + roof_hw * pitch * t))
+
+    def Q(t, x):
+        return P(t, x) + Vector((0, 0, tv))
+    n_out = Vector((0, s * pitch, 1)).normalized()
+    up = Vector((0, -s, pitch)).normalized()
+    slope = (Q(1, 0) - Q(0, 0)).length
+    nu = max(1, round((x1 - x0) / du))
+    nt = max(1, round(slope / dv))
+    u0, v0, u1, v1 = bh.tile_uv_rect(tile)
+    for i in range(nu):
+        xa, xb = x0 + (x1 - x0) * i / nu, x0 + (x1 - x0) * (i + 1) / nu
+        for j in range(nt):
+            ta, tb = j / nt, (j + 1) / nt
+            f = B.quad([B.bm.verts.new(Q(ta, xa)), B.bm.verts.new(Q(ta, xb)), B.bm.verts.new(Q(tb, xb)), B.bm.verts.new(Q(tb, xa))], n_out)
+            fw, fh = min(1.0, (xb - xa) / ref), min(1.0, slope * (tb - ta) / ref)
+            ou, ov = bh.rng.random() * (1 - fw), bh.rng.random() * (1 - fh)
+            if row:
+                ov = int(ov / row) * row
+            for l in f.loops:
+                a = (l.vert.co.x - xa) / ref
+                b = (l.vert.co - Q(ta, xa)).dot(up) / ref
+                l[B.uv].uv = (u0 + (ou + min(fw, max(0, a))) * (u1 - u0), v0 + (ov + min(fh, max(0, b))) * (v1 - v0))
+            f[B.kind] = bh.KIND[tile]
+    B.assign([B.quad([B.bm.verts.new(P(0, x0)), B.bm.verts.new(P(0, x1)), B.bm.verts.new(P(1, x1)), B.bm.verts.new(P(1, x0))], -n_out)], under, ref=2.0)
+    if edge:
+        B.assign([B.quad([B.bm.verts.new(P(0, x0)), B.bm.verts.new(P(0, x1)), B.bm.verts.new(Q(0, x1)), B.bm.verts.new(Q(0, x0))], (0, s, -0.3))], tile, ref=2.0)
+    if ends:
+        for sx, xx in ((-1, x0), (1, x1)):
+            B.assign([B.quad([B.bm.verts.new(P(0, xx)), B.bm.verts.new(P(1, xx)), B.bm.verts.new(Q(1, xx)), B.bm.verts.new(Q(0, xx))], (sx, 0, 0))], tile, ref=2.0)
+    return tv
+
+
+def thatch_slab(B, P, n_out, d_up, K, N, T=0.2, step=0.02, cards=True):
+    """A thatched slope for a small roof: P(t, u) with t up the slope (0 eave to 1 ridge) and u along it (0..1). Courses with
+    shallow steps and straw cards hanging from the lips, like the main roof."""
+    rng = bh.rng
+    for k in range(K):
+        t_low = k / K * 0.98
+        t_high = min(1.0, t_low + 1.6 / K)
+        out, out_prev = T + step * k, T + step * (k - 1)
+        Ao, Ai, Bo, Bi = [], [], [], []
+        for i in range(N + 1):
+            u = i / N
+            dt = rng.uniform(-0.012, 0.012)
+            thick = out * rng.uniform(0.94, 1.06)
+            Pl = P(max(0.0, t_low + dt), u)
+            Ai.append(B.bm.verts.new(Pl))
+            Ao.append(B.bm.verts.new(Pl + n_out * thick))
+            Ph = P(t_high, u)
+            Bi.append(B.bm.verts.new(Ph))
+            Bo.append(B.bm.verts.new(Ph + n_out * out))
+        faces = []
+        for i in range(N):
+            faces.append(B.quad([Ao[i], Ao[i + 1], Bo[i + 1], Bo[i]], n_out))
+            faces.append(B.quad([Ai[i], Ai[i + 1], Ao[i + 1], Ao[i]], -d_up))
+        B.assign(faces, "thatch", ref=1.0)
+        if cards:
+            u = rng.uniform(0.0, 0.06)
+            side = (Ao[-1].co - Ao[0].co).normalized()
+            while u < 0.97:
+                wdt = rng.uniform(0.10, 0.2)
+                ub = min(1.0, u + wdt)
+                pa, pb = Ao[0].co.lerp(Ao[-1].co, u), Ao[0].co.lerp(Ao[-1].co, ub)
+                hl = rng.uniform(0.14, 0.28) * (1.5 if k == 0 else 1.0)
+                hr = hl * rng.uniform(0.7, 1.3)
+                dn = (out_prev + 0.010 - out) if k > 0 else -0.07
+                bl = pa - d_up * hl + n_out * dn + side * rng.uniform(-0.04, 0.04)
+                br = pb - d_up * hr + n_out * dn
+                bh.straw_card(B, pa, pb, bl, br, n_out)
+                u += wdt * rng.uniform(0.65, 0.9)
+
+
+def subdivide_faces(B, pred, max_len=0.45):
+    """Cut the long edges of the faces `pred(face)` picks into pieces of about `max_len`, so a weathering gradient laid in
+    vertex colours (soot running down a stack) has vertices to sit on. Texture coordinates are interpolated."""
+    faces = [f for f in B.bm.faces if pred(f)]
+    edges = list({e for f in faces for e in f.edges})
+    for cuts_len in (max_len,):
+        todo = [e for e in edges if e.calc_length() > cuts_len * 1.3]
+        for e in todo:
+            pass
+        longest = max((e.calc_length() for e in edges), default=0)
+        n = max(1, int(longest / cuts_len))
+        bmesh.ops.subdivide_edges(B.bm, edges=edges, cuts=n, use_grid_fill=True)

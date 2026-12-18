@@ -23,7 +23,8 @@ def arg(name, default):
 model = arg("--model", "house")           # house | hut: which building's shots, file and file-name prefix
 FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb", "hut-"),
          "well": ("well-stone.glb", "well-"), "market": ("market-pavilion.glb", "market-"), "farm": ("farm-longhouse.glb", "farm-"),
-         "town-hall": ("town-hall-arcade.glb", "town-hall-"), "bakery": ("bakery-brick.glb", "bakery-"), "granary": ("granary-staddle.glb", "granary-")}
+         "town-hall": ("town-hall-arcade.glb", "town-hall-"), "bakery": ("bakery-brick.glb", "bakery-"), "granary": ("granary-staddle.glb", "granary-"),
+         "inn": ("inn-timber.glb", "inn-"), "smithy": ("smithy-stone.glb", "smithy-"), "trading-house": ("trading-house-brick.glb", "trading-house-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -155,6 +156,35 @@ SHOTS = {
         ("staddle-stones", (6.0, -4.0, 0.6), (1.5, -0.8, 0.5), 42),
         ("door-and-ladder", (2.8, -8.0, 1.9), (0.0, -4.3, 1.5), 42),
         ("thatch-edge", (-4.5, -8.6, 3.6), (-2.2, -4.6, 3.6), 42),
+    ],
+    "inn": [
+        ("front-corner", (11.0, -13.5, 7.0), (0.3, 0.0, 4.4), 38),
+        ("back-corner", (-10.0, 13.5, 8.0), (0.0, 0.5, 4.8), 38),
+        ("front", (0.0, -15.0, 3.8), (0.0, 0.0, 3.8), 38),
+        ("right-side", (15.0, 0.0, 3.8), (0.0, 0.0, 3.8), 38),
+        ("door-and-sign", (3.4, -7.0, 3.3), (0.0, -3.3, 2.6), 42),
+        ("stable", (8.5, -1.0, 2.6), (3.0, 2.0, 1.3), 42),
+        ("chimney", (-4.5, 9.5, 9.5), (0.0, 4.0, 8.0), 45),
+        ("thatch-ridge", (4.5, -5.5, 10.0), (0.0, 0.0, 7.6), 45),
+    ],
+    "smithy": [
+        ("front-corner", (9.0, -11.0, 4.6), (1.0, 0.0, 2.2), 38),
+        ("back-corner", (-9.0, 11.0, 5.2), (0.0, 0.5, 2.4), 38),
+        ("front", (0.0, -13.5, 2.6), (0.0, 0.0, 2.4), 38),
+        ("right-side", (13.0, 0.0, 3.0), (0.5, 0.0, 2.2), 38),
+        ("forge-doors", (2.4, -6.5, 1.8), (0.0, -3.0, 1.4), 42),
+        ("chimney", (-5.0, 9.0, 6.4), (0.0, 3.4, 4.2), 45),
+        ("yard", (10.0, -5.0, 3.2), (4.0, 0.0, 0.7), 42),
+    ],
+    "trading-house": [
+        ("front-corner", (13.0, -13.5, 7.0), (0.0, 0.0, 3.4), 38),
+        ("back-corner", (-13.0, 14.0, 7.5), (0.0, 0.0, 3.4), 38),
+        ("front", (0.0, -19.0, 3.8), (0.0, 0.0, 3.6), 38),
+        ("gable", (19.0, 0.0, 3.8), (0.0, 0.0, 3.8), 38),
+        ("door-and-steps", (-4.0, -6.5, 1.8), (-3.5, -2.2, 1.3), 42),
+        ("arch", (0.0, -7.5, 1.7), (0.0, 0.0, 1.5), 42),
+        ("bay", (6.5, -6.5, 2.2), (3.5, -2.3, 1.5), 42),
+        ("chimneys", (6.5, -5.0, 10.0), (4.2, 0.0, 7.8), 45),
     ],
 }[model]
 for name, loc, target, lens in SHOTS:
