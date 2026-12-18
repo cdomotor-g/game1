@@ -65764,6 +65764,21 @@ window.GAME_DATA = {
           0.52
         ]
       },
+      "tile-weaver": {
+        "file": "art/renders/tile-weaver.png",
+        "width": 1024,
+        "height": 1024,
+        "subject": [
+          0.11,
+          0.06,
+          0.8,
+          0.8
+        ],
+        "focal": [
+          0.29,
+          0.68
+        ]
+      },
       "tile-well": {
         "file": "art/renders/tile-well.png",
         "width": 1024,
