@@ -31,7 +31,7 @@ this page is what a **building** looks like inside that style.
 
 | Building | Where | What |
 |---|---|---|
-| Hut | The **back** gable, at the top: a smoke hole under the ridge. | No chimney stack. |
+| Hut | A round smoke hole in the thatch on one slope, near the ridge, in the back half of the roof (the chosen hut card, 18 Dec 2026). | No chimney stack. |
 | House, one or two storeys | The **gable away from the door**, outside or inside the wall, or through the ridge on the back half. | Stone or brick stack, rising 0.6 to 1 m above the ridge, with a cap. |
 | Never | Above the door, or beside it on the door gable. | |
 
@@ -105,7 +105,7 @@ A small log hut drawn in fine pen-and-ink with hatching, tinted with thin transl
 watercolour washes on warm cream paper, seen from the front-left three-quarter view.
 Walls of stacked round grey logs with notched corners, a steep ochre thatch roof with a
 thick rounded edge. A plank door centred on the gable end facing us, one small shuttered
-window on the long side, a smoke hole under the far ridge with a thin wisp of smoke.
+window on the long side, a round smoke hole in the thatch near the far end of the ridge with a thin wisp of smoke.
 Soft light from the upper left, a short trodden path fading into bare paper. Humble,
 quiet, lived-in.
 ```
@@ -115,3 +115,20 @@ quiet, lived-in.
 The same rules hold for a model made in Blender: door on a gable end (the gable faces the
 model's front, `-Y`), chimney on the far gable, windows by the table above, roof pitch by
 the table above. How to build and export one is [`tools/blender/GUIDE.md`](../../tools/blender/GUIDE.md).
+
+### Picture first, then the model
+
+A card shows one side of a building, so a model built from the card alone has to guess
+the back and the ends. So every building goes in this order:
+
+1. **Look sheet.** Draw the front, side and back in one picture (a turnaround sheet), in
+   the card style, with the building's chosen card plate as the reference image. One
+   picture keeps the views in step with each other.
+2. **Spec.** Beside the sheet, write the building's spec: the door, the windows on each
+   wall, the chimney or smoke hole and which side it is on, the roof and the materials.
+   Check every view against it and redraw only a view that breaks it. A small slip that
+   is left is noted, and **the spec wins**.
+3. **Approval.** The designer approves the sheet and the spec.
+4. **Model.** The Blender model matches every side of the approved sheet and spec.
+
+Sheets and specs live in [`sheets/`](sheets/), one `<building>.png` and `<building>.md` each.

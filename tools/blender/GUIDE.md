@@ -7,6 +7,11 @@ to do the job well.
 
 ## Before you start
 
+0. **Picture first.** Start from the building's approved look sheet and spec in
+   `docs/art/sheets/<building>.png` and `.md`: front, side and back, drawn in the card
+   style. Match every side of it, and where the picture and the spec disagree, follow the
+   spec. No approved sheet yet means the building is not ready to model: ask for one
+   (`docs/art/LOOK.md`, *Picture first*).
 1. **One building at a time.** The designer looks at each one and approves it
    before the next is started. Do not batch.
 2. **Read the building's built model first.** `data/buildings.json` gives every
