@@ -1605,17 +1605,8 @@
       "note": "The stone smithy under one plain slate roof, seen from the front-left: the double plank doors open on the forge glowing inside, horseshoes on the door, the anvil on its block outside, two shuttered windows along the long side, the capped and sooted stack above the far end of the ridge (the top of the breast on the back gable, which faces away), and the paling fence, scrap heap and quenching trough of the yard. Focal between the open doors and the anvil. The anvil stands low at the left and is the thing to watch against the name band. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/blacksmith.md, after the designer said the first card's roof and chimney looked wrong."
     },
     "tile-barracks": {
-      "subject": [
-        0.05,
-        0.02,
-        0.93,
-        0.93
-      ],
-      "focal": [
-        0.46,
-        0.56
-      ],
-      "note": "The whole page, near enough, and for the warehouse's reason: a triad's window is 0.99 against a square plate, so the crop keeps the ink from edge to edge and nothing is spent there. On this shape the crop is never where anything is lost.\n\nWhat IS lost is the hexagon, and aim-solve measures a rectangle and cannot see it. The range is drawn corner to corner - the wording told it to run \"towards the far corner\", which is an instruction to span the diagonal, and it did - so the two ends of the building are the exposed parts. The far end sits high on the left, where a triad is full width and keeps it. The near end sits low on the right, where a triad has narrowed to its centre half, and that end loses its gable corner. That was accepted rather than redrawn: the rank of windows, the yard wall, the gate, the spear rack and the drill post are all inside the cut and whole, and the near gable is the one part of this plate the tile can afford to lose.\n\nThe focal is the gate and the spear rack beside it. The window rank is what makes this building regular, but regularity is a texture and a texture has no point to land on; the rack and the drill post are what make it military rather than a long house, and they sit together just inside the yard wall. Left of centre here, unlike the granary and the warehouse, because this plate runs the other way: the business of it is at the near end, and the near end is bottom-left of the roof ridge rather than right of it."
+      "subject": [0.09, 0.12, 0.87, 0.71],
+      "note": "The long grey rubble barracks under its slate gable roof, seen from the front-left: the centred plank door up its step under the slate hood, two shuttered windows each side of it, five small square windows upstairs, the row of low arched vents, a stack at each gable peak, and the walled drill yard in front with the spear rack and the practice post. The card window is 1.43 against a square page, so the overflow is spent evenly, a hair of the left stack and a hair of the yard wall's front corner. The triad keeps the whole building; its lower-right gap takes the yard's right-hand gate pier and corner. The plate slips from its sheet in two small ways: the gateway stands right of the door rather than in line with it, and each end gable has two windows on each floor where the spec has one - the spec wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/barracks.md (front and back only)."
     },
     "tile-brewery": {
       "subject": [
