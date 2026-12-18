@@ -65691,8 +65691,8 @@ window.GAME_DATA = {
       },
       "tile-warehouse": {
         "file": "art/renders/tile-warehouse.png",
-        "width": 1328,
-        "height": 1328,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.17,
           0.11,
