@@ -6,7 +6,7 @@ Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from the tile plate
 `docs/art/renders/tile-market.png` as its reference. Left to right: front,
 right-hand side, back.
 
-**Status: waiting for the designer's approval.** There is no Blender model yet;
+**Status: approved 18 Dec 2026** (the spec wins on the slips below). There is no Blender model yet;
 the card stays as it is.
 
 ## Spec
