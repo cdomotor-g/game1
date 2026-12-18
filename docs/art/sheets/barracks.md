@@ -1,0 +1,35 @@
+# Barracks: look sheet and spec
+
+![Front, right end and back of the barracks](barracks.png)
+
+Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
+sheet as the style and layout reference. Left to right: front, right end gable, back.
+
+**Status: waiting for the designer's OK.**
+
+## Spec
+
+The spec wins over the sheet. Where the picture slips, Blender follows this list.
+
+| Part | What it is |
+| --- | --- |
+| Shape | A long, plain two-storey range of grey rubble stone under a grey slate gable roof at about 38 degrees. |
+| Door | Front long side, centred, a plank door up one stone step under a small slate hood on brackets. |
+| Front | Two shuttered windows each side of the door; five small square windows upstairs; a row of small low openings at the foot of the wall (cellar vents). |
+| Chimneys | A plain stone stack at the peak of each end gable. |
+| Ends | One small window on each floor, the stack at the peak. |
+| Back | Five small windows upstairs, five shuttered below, the row of low vents; no door. |
+| Drill yard | Bare trodden earth in front, inside a low knee-high drystone wall with a gateway in line with the door; a spear rack and a wooden practice post with a worn ring of earth round it. |
+| Materials | Swatches `stone`, `timber`. Slate has no swatch yet: base colour from the palette. |
+
+## Slips in the sheet (the spec wins)
+
+1. **Window counts**: five upstairs, not the seven asked for. Front and back agree, so five is now the spec.
+2. **Right end**: the yard wall runs out on the right of this view, which is the back. It should run out on the left, towards the front.
+3. **Right end**: the low vents do not show on the end wall. They are on the long sides only; that is fine.
+
+## Where the built model differs
+
+The built model has a slate hall with two doors and a three-storey tower. Drop the tower and keep one door,
+centred on the long front, under a hood. Add a chimney box at each end gable's peak, the low yard wall with its
+gateway in line with the door, the spear rack and the practice post.
