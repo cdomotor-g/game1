@@ -2,7 +2,7 @@
 
 ![Front, right end and back of the manor](manor.png)
 
-Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
+Drawn 18 Dec 2026 with Krea 3, redrawn the same day so the kitchen wing shows in the back view, (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front, right end, back.
 
 **Status: waiting for the designer's OK.**
@@ -26,8 +26,8 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 ## Slips in the sheet (the spec wins)
 
 1. **Front**: the stone panel takes the place of the middle upstairs window, so the front has four upstairs windows, not five. Kept: it reads well and is now the spec.
-2. **Back**: the kitchen wing does not show. It should stand out from the back at the left of this view (the house's right corner), with the back door in it, not in the main house.
-3. **Back**: the ground floor has four windows and a door in the main house; with the door moved to the wing, the four windows stay.
+2. **Back**: the wing hides part of the back wall, so only three ground-floor windows show; the spec keeps four.
+3. **Back**: the wing's small chimney reads as standing just behind its gable peak; it belongs on the far gable, the one with the door.
 
 ## Where the built model differs
 
