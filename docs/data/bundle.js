@@ -65327,17 +65327,13 @@ window.GAME_DATA = {
       },
       "tile-barracks": {
         "file": "art/renders/tile-barracks.png",
-        "width": 1328,
-        "height": 1328,
+        "width": 2048,
+        "height": 2048,
         "subject": [
-          0.05,
-          0.02,
-          0.93,
-          0.93
-        ],
-        "focal": [
-          0.46,
-          0.56
+          0.09,
+          0.12,
+          0.87,
+          0.71
         ]
       },
       "tile-blacksmith": {
