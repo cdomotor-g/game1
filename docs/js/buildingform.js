@@ -107,7 +107,7 @@
       case 'hall': {
         const [w, d] = P.size, h = (P.storeys || 1) * storey, walls = mat(P.mat, 'plaster'), roofMat = mat(P.roofMat, 'thatch');
         add(walls, box(w, h, d));
-        roof(P.roof || 'gable', w, d, h, roofMat, add, kit);
+        roof(P.roof || 'gable', w, d, h, roofMat, add, kit, P.front === 'gable');
         openings(P, w, d, h, add, kit);
         break;
       }
@@ -197,10 +197,12 @@
   }
 
   /** A roof on a w x d body h high. The pitch is kit.roofPitch, never steeper than a printer's 45 degrees from upright is the point. */
-  function roof(kind, w, d, h, m, add, kit) {
+  function roof(kind, w, d, h, m, add, kit, ridgeAlongDepth) {
     const t = Math.tan(rad(kit.roofPitch));
     if (kind === 'none' || kind === 'flat') { if (kind === 'flat') add(m, box(w, kit.minFeatureM * 1.2, d, h)); return; }
     const corners = [[-w / 2, h, -d / 2], [w / 2, h, -d / 2], [-w / 2, h, d / 2], [w / 2, h, d / 2]];
+    /* a gable-front hall (a part with front: 'gable'): the ridge runs front to back, so the front wall is a gable end and the door stands under the peak */
+    if (kind === 'gable' && ridgeAlongDepth) { const r = (w / 2) * t; add(m, [...corners, [0, h + r, -d / 2], [0, h + r, d / 2]]); return; }
     if (kind === 'gable') { const r = (d / 2) * t; add(m, [...corners, [-w / 2, h + r, 0], [w / 2, h + r, 0]]); return; }
     if (kind === 'shed') { const r = d * t * 0.5; add(m, [...corners, [-w / 2, h + r, -d / 2], [w / 2, h + r, -d / 2]]); return; }
     if (kind === 'hip') { const r = (Math.min(w, d) / 2) * t, inset = Math.max(0, (w - d) / 2); add(m, [...corners, [-inset, h + r, 0], [inset, h + r, 0]]); return; }
@@ -218,8 +220,17 @@
     const dw = kit.door.width, dh = Math.min(kit.door.height, kit.storeyM * 0.85);
     const doorXs = Array.from({ length: doors }, (_, i) => (doors === 1 ? (P.doorAt || 0) : -w / 2 + (w * (i + 0.5)) / doors));
     const storeys = Math.max(1, Math.round(h / kit.storeyM));
-    const per = P.windows == null ? Math.max(0, Math.floor(w / kit.window.every)) : P.windows;
     const windows = [];
+    if (P.front === 'gable') {
+      /* the door is on the gable end (+z), so the windows run along the two long walls (x = +-w/2): `windows` a wall, `windowSides` [1] or [-1] for one wall only */
+      const per = P.windows == null ? Math.max(0, Math.floor(d / kit.window.every)) : P.windows;
+      for (let k = 0; k < storeys; k++) {
+        const y = k * kit.storeyM + kit.storeyM * 0.55;
+        for (let i = 0; i < per; i++) for (const sx of P.windowSides || [1, -1]) windows.push({ x: sx * (w / 2), y, z: -d / 2 + (d * (i + 0.5)) / per, storey: k, side: 'x' });
+      }
+      return { doorXs, dw, dh, windows, s: kit.window.size / 2 };
+    }
+    const per = P.windows == null ? Math.max(0, Math.floor(w / kit.window.every)) : P.windows;
     for (let k = 0; k < storeys; k++) {
       const y = k * kit.storeyM + kit.storeyM * 0.55;
       for (let i = 0; i < per; i++) {
@@ -243,7 +254,12 @@
       add('timber', [[x - dw / 2, 0, z - rel * 0.5], [x + dw / 2, 0, z - rel * 0.5], [x - dw / 2, dh - dw / 2, z - rel * 0.5], [x + dw / 2, dh - dw / 2, z - rel * 0.5], [x, dh, z - rel * 0.5],
         [x - dw / 2, 0, z + rel], [x + dw / 2, 0, z + rel], [x - dw / 2, dh - dw / 2, z + rel], [x + dw / 2, dh - dw / 2, z + rel], [x, dh, z + rel]]);
     }
-    for (const { x, y, z } of plan.windows) {
+    for (const { x, y, z, side } of plan.windows) {
+      if (side === 'x') {
+        const o = Math.sign(x) * rel, bk = -Math.sign(x) * rel * 0.5;
+        add('ink', [[x + bk, y, z - s], [x + bk, y, z + s], [x + bk, y - s, z], [x + bk, y + s, z], [x + o, y, z - s], [x + o, y, z + s], [x + o, y - s, z], [x + o, y + s, z]]);
+        continue;
+      }
       const out = Math.sign(z) * rel, back = -Math.sign(z) * rel * 0.5;
       add('ink', [[x - s, y, z + back], [x + s, y, z + back], [x, y - s, z + back], [x, y + s, z + back], [x - s, y, z + out], [x + s, y, z + out], [x, y - s, z + out], [x, y + s, z + out]]);
     }
@@ -318,9 +334,15 @@
     if (w / 2 - t - from > 1e-3) add('wall', wallMat, slab(from, w / 2 - t, 0, H, d / 2 - t, d / 2));
     /* overhead: the next floor, or the building's own roof seen from under it */
     if (storeys > 1) add('ceiling', K.floorMat, slab(-w / 2, w / 2, H - fl, H, -d / 2, d / 2));
-    else if (P.part === 'hall') roof(P.roof || 'gable', w, d, h, P.roofMat || 'thatch', (m, pts) => add('roof', m, pts), kit);
+    else if (P.part === 'hall') roof(P.roof || 'gable', w, d, h, P.roofMat || 'thatch', (m, pts) => add('roof', m, pts), kit, P.front === 'gable');
     /* the windows of the ground-floor room, as light on the inside of the wall */
     for (const win of plan.windows.filter((x) => x.storey === 0)) {
+      if (win.side === 'x') {
+        const xi = win.x > 0 ? w / 2 - t : -w / 2 + t, inn = -Math.sign(win.x) * K.windowM, sv = plan.s;
+        add('window', 'light', [[xi, win.y, win.z - sv], [xi, win.y, win.z + sv], [xi, win.y - sv, win.z], [xi, win.y + sv, win.z],
+          [xi + inn, win.y, win.z - sv], [xi + inn, win.y, win.z + sv], [xi + inn, win.y - sv, win.z], [xi + inn, win.y + sv, win.z]]);
+        continue;
+      }
       const zi = win.z > 0 ? d / 2 - t : -d / 2 + t, inn = -Math.sign(win.z) * K.windowM, s = plan.s;
       add('window', 'light', [[win.x - s, win.y, zi], [win.x + s, win.y, zi], [win.x, win.y - s, zi], [win.x, win.y + s, zi],
         [win.x - s, win.y, zi + inn], [win.x + s, win.y, zi + inn], [win.x, win.y - s, zi + inn], [win.x, win.y + s, zi + inn]]);

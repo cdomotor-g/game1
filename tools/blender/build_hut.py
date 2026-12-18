@@ -33,27 +33,78 @@ rng = bh.rng
 
 
 def hut_wood(h=256, w=256):
-    """Old split logs: warmer and lighter than the house's timber, silvered by weather."""
+    """Old split logs: warm, silvered by weather, grain that meanders and bends round knots."""
     import numpy as np
-    yy = np.arange(h)[:, None] / h
-    warp = bh.fbm(h, w, 14, 2, 4, 101)
-    rings = 0.5 + 0.5 * np.sin(yy * np.pi * 2 * 7 + warp * 9)
-    streak = bh.fbm(h, w, 120, 5, 2, 105)
+    yy, xx = np.mgrid[0:h, 0:w]
+    yn, xn = yy / h, xx / w
+    # the grain lines wander along the log (a slow wave plus a little noise) instead of running ruler-straight
+    wander = 0.045 * np.sin(xn * np.pi * 2 * 1.3 + 0.8) + 0.05 * (bh.fbm(h, w, 2, 3, 3, 120) - 0.5)
+    bend = np.zeros((h, w))
+    knots = ((0.30, 0.38, 0.055, 0.30), (0.74, 0.80, 0.045, 0.26), (0.58, 0.14, 0.04, 0.22))
+    for kx, ky, kr, ka in knots:                       # grain swings round a knot
+        dx, dy = xn - kx, yn - ky
+        r2 = (dx * dx / (1.8 * kr) ** 2 + dy * dy / (kr * 1.0) ** 2)
+        bend += ka * dy * np.exp(-r2 * 0.6) / (kr * 3.0)
+    ph = (yn + wander + bend) * np.pi * 2 * 9 + 5.0 * (bh.fbm(h, w, 6, 3, 3, 122) - 0.5)
+    rings = 0.5 + 0.5 * np.sin(ph)
+    streak = bh.fbm(h, w, 100, 5, 2, 125)
     v = np.clip(0.30 + 0.45 * rings + 0.5 * (streak - 0.5), 0, 1)
     dark, light = np.array((0.30, 0.20, 0.11)), np.array((0.60, 0.43, 0.25))
     col = dark + (light - dark) * v[..., None]
     silver = np.clip((bh.fbm(h, w, 5, 3, 3, 110) - 0.45) * 2.5, 0, 1)      # grey, sun-dried patches
     col = col + (np.array((0.55, 0.50, 0.44)) - col) * (0.45 * silver)[..., None]
-    xx = np.arange(w)[None, :] / w
-    for cx, cy, rx, ry in ((0.3, 0.35, 0.05, 0.05), (0.72, 0.78, 0.04, 0.05)):
-        blob = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2))
-        col *= (1 - 0.5 * blob)[..., None]
+    for kx, ky, kr, ka in knots:                       # the knots themselves: dark core, lighter ring
+        r = np.sqrt(((xn - kx) / (1.8 * kr * 0.55)) ** 2 + ((yn - ky) / (kr * 0.55)) ** 2)
+        core = np.exp(-(r * 1.1) ** 4)
+        ring = np.exp(-((r - 1.45) * 2.2) ** 2) * 0.35
+        col = col * (1 - 0.72 * core)[..., None]
+        col = col * (1 - 0.25 * ring)[..., None]
     return col
+
+
+END_TILE = (256, 128, 384, 256)       # 128 x 128 px: the cut end of a log, in the hut's own atlas
+
+
+def tex_endgrain(h=128, w=128):
+    """The end of a split log: growth rings round an off-centre pith, a few radial checks,
+    darker rings towards the bark."""
+    import numpy as np
+    yy, xx = np.mgrid[0:h, 0:w]
+    cx, cy = w * 0.5 + w * 0.05, h * 0.5 - h * 0.04                       # the pith is never quite central
+    dx, dy = (xx - cx) / w, (yy - cy) / h
+    r = np.sqrt(dx * dx + (dy * 1.05) ** 2)
+    ang = np.arctan2(dy, dx)
+    r = r * (1 + 0.06 * np.sin(ang * 3 + 1.0) + 0.04 * (bh.fbm(h, w, 4, 4, 2, 140) - 0.5) * 4)   # rings are not circles
+    rings = 0.5 + 0.5 * np.sin(r * 2 * np.pi * 15 + 4.0 * (bh.fbm(h, w, 5, 5, 2, 142) - 0.5))
+    v = np.clip(0.25 + 0.6 * rings, 0, 1)
+    heart, sap = np.array((0.50, 0.33, 0.17)), np.array((0.74, 0.58, 0.36))
+    base = heart + (sap - heart) * np.clip(r * 2.0, 0, 1)[..., None]       # paler sapwood outside
+    col = base * (0.55 + 0.6 * v)[..., None]
+    # radial checks: thin dark cracks running out from the pith
+    for a0, ln in ((0.7, 0.38), (2.6, 0.30), (4.3, 0.42)):
+        d_ang = np.abs(((ang - a0 + np.pi) % (2 * np.pi)) - np.pi)
+        crack = np.exp(-(d_ang * r * w / 3.5) ** 2) * (r < ln) * (r > 0.03) * (0.5 + 0.5 * bh.fbm(h, w, 8, 8, 2, 150))
+        col = col * (1 - 0.42 * crack)[..., None]
+    bark = np.clip((r - 0.43) * 14, 0, 1)                                  # a rough dark rim
+    col = col * (1 - 0.65 * bark)[..., None] + np.array((0.16, 0.11, 0.07)) * (0.65 * bark)[..., None]
+    col *= (0.93 + 0.14 * bh.fbm(h, w, 12, 12, 2, 144))[..., None]
+    return col
+
+
+def hut_atlas():
+    """The house's atlas, with the stone tile moved to make room for an end-grain tile."""
+    bh.TILES["stone"] = (384, 128, 512, 256)         # the hut's few stones are small: a 128 px tile will do
+    atlas = bh.build_atlas()
+    x0, y0, x1, y1 = END_TILE
+    atlas[y0:y1, x0:x1] = tex_endgrain(y1 - y0, x1 - x0)
+    return atlas
 
 
 bh.tex_wood = hut_wood
 
 # ------------------------------------------------------------------ dimensions
+bh.W, bh.D = 5.0, 4.0                # the hut's built hall: 5 x 4 m (4 wide at the gable)
+bh.HW, bh.HD = 2.5, 2.0
 bh.WALL_Z0 = 0.12
 bh.WALL_H = 2.52                    # eight logs of 0.30 m
 bh.PITCH = 1.1
@@ -100,6 +151,8 @@ def log_wall(B, origin, du, nu, want):
         row = []
         for i in range(nu + 1):
             p = origin + du * (i / nu) + Vector((0, 0, j * dz))
+            if 0 < i < nu and 0 < j < rows:               # grooves and crowns meander a little along the wall
+                p.z += rng.uniform(-0.02, 0.02)
             off = CROWN if j % 2 else 0.0
             if 0 < i < nu:
                 off += rng.uniform(-0.012, 0.012)
@@ -108,18 +161,19 @@ def log_wall(B, origin, du, nu, want):
             row.append(v)
         vs.append(row)
     u0, v0, u1, v1 = bh.tile_uv_rect("wood")
-    win = {}
+    win = {}                                  # each log segment samples its own patch: grain in proportion
     for k in range(LOGS):
-        win[k] = (rng.random() * 0.15, rng.random() * 0.84)
+        for i in range(nu):
+            win[(k, i)] = (rng.random() * 0.66, rng.random() * 0.84)
     faces = []
     for j in range(rows):
         k = j // 2
         for i in range(nu):
             q = B.quad([vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]], want)
-            ou, ov = win[k]
+            ou, ov = win[(k, i)]
             for l in q.loops:
                 ii, jj = idx[l.vert]
-                u = u0 + (ou + ii / nu * 0.85) * (u1 - u0)
+                u = u0 + (ou + (ii - i) * 0.32) * (u1 - u0)
                 v = v0 + (ov + ((jj - 2 * k) / 2.0) * 0.14) * (v1 - v0)
                 l[B.uv].uv = (u, v)
             q[B.kind] = KIND_LOG
@@ -240,6 +294,27 @@ def woodpile(B):
 
 
 # ------------------------------------------------------------------ weathering (vertex colours)
+def end_grain(B):
+    """Map every cut log end (faces flagged `ends`) to the end-grain tile, centred on the face."""
+    x0, y0, x1, y1 = END_TILE
+    u0, v0, u1, v1 = (x0 + 3) / bh.ATLAS, (y0 + 3) / bh.ATLAS, (x1 - 3) / bh.ATLAS, (y1 - 3) / bh.ATLAS
+    span = 0.30                         # metres of log end shown across the tile
+    for f in B.bm.faces:
+        if not f[B.ends]:
+            continue
+        f.normal_update()
+        n = f.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        a, b = [i for i in range(3) if i != ax]
+        ca = sum(l.vert.co[a] for l in f.loops) / len(f.loops)
+        cb = sum(l.vert.co[b] for l in f.loops) / len(f.loops)
+        ox, oy = rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12)       # each end shows another part of the rings
+        for l in f.loops:
+            u = 0.5 + ox + (l.vert.co[a] - ca) / span
+            v = 0.5 + oy + (l.vert.co[b] - cb) / span
+            l[B.uv].uv = (u0 + max(0.0, min(1.0, u)) * (u1 - u0), v0 + max(0.0, min(1.0, v)) * (v1 - v0))
+
+
 def smooth(a, b, x):
     return bh._sm(a, b, x)
 
@@ -315,8 +390,9 @@ def main():
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else DEFAULT_OUT
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    img = bh.make_image(bh.build_atlas())
+    img = bh.make_image(hut_atlas())
     B = build()
+    end_grain(B)
     weather(B)
     G = bh.gable_front()
     bmesh.ops.transform(B.bm, matrix=G, verts=list(B.bm.verts))

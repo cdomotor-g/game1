@@ -78,8 +78,7 @@ Making the next one: read [GUIDE.md](GUIDE.md) first.
 ## `hut-log-thatch` (building id `hut`)
 
 About 4,440 triangles, 470 KB. Built to the hut's own built model (one hall 5 x 4 m,
-one storey, door at x = 0). The door is on the gable end, which is the model's front: it is 4 m wide and
-5 m deep, its front wall stands on the hall's front wall and the rest runs behind it. The game scales it by exactly 1.0.
+one storey, door at x = 0). The door is on the gable end, which is the model's front: 4 m wide and 5 m deep, exactly the built hall (`front: "gable"`), so the game scales it by 1.0.
 A log hut with notched corner ends, a plank door that does not fit, one unglazed window
 with a shutter, a smoke hole in the +X gable (`smoke_point` sits just outside it), a
 woodpile, and a patched, soot-stained thatch roof. It reuses the house's atlas generator,
@@ -87,7 +86,7 @@ straw cards and thatch roof through `build_house.py`.
 
 For the game (`GUIDE.md`, "Putting it in the game"), once approved:
 `components.json` `buildingModel.heroes.models["hut-log-thatch"]` =
-`{ownLook: true, script: "tools/blender/build_hut.py", walls: [4.0, 4.0], doorAt: 0}`
+`{ownLook: true, script: "tools/blender/build_hut.py", walls: [4.0, 5.0], doorAt: 0}`
 and `"hero": "hut-log-thatch"` on the hut in `data/buildings.json`.
 
 Previews: `preview_house.py -- --model hut` writes `hut-*.png` beside the house's.

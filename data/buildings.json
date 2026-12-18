@@ -19,7 +19,7 @@
       "cost": [{ "commodity": "logs", "qty": 2 }], "buildPoints": 4, "minRounds": 1, "yard": "walls",
       "housing": 1, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "marsh", "tundra"],
       "notes": "The cheapest way to add a worker, and the first thing every player builds.",
-      "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [5, 4], "mat": "timber", "roof": "gable", "windows": 1}]}
+      "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [4, 5], "mat": "timber", "roof": "gable", "front": "gable", "windows": 1, "windowSides": [1]}]}
     },
     {
       "id": "timber-house", "name": "Timber House", "shortName": "Cottage", "cardCode": "BLD-02", "category": "housing", "tier": 2,
@@ -28,7 +28,7 @@
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 10, "minRounds": 2, "yard": "walls",
       "housing": 2, "workerSlots": 0, "terrain": ["grassland", "forest", "hills", "tundra"],
       "hero": "house-timber-thatch",
-      "model": {"parts":[{"part":"hall","at": [0.21, 0],"size":[9.34,4.25],"storeys":2,"mat":"timber","roofMat":"thatch","doorAt":-2.42},{"part":"box","at":[3.5,-1.2],"size":[0.8,3,0.8],"y":6.4,"mat":"brick"}]}
+      "model": {"parts":[{"part":"hall","at": [0.21, 0],"size":[4.25,9.34],"turn":-90,"front":"gable","storeys":2,"mat":"timber","roofMat":"thatch","windows":4},{"part":"box","at":[3.5,-1.2],"size":[0.8,3,0.8],"y":6.4,"mat":"brick"}]}
     },
     {
       "id": "brick-house", "name": "Brick House", "shortName": "Terrace", "cardCode": "BLD-03", "category": "housing", "tier": 3,

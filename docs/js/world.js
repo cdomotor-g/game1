@@ -539,6 +539,8 @@
     g.position.set(at.x, at.y || 0, at.z);
     const f = toward || { x: 0, z: 0 };
     g.lookAt(f.x, at.y || 0, f.z);
+    /* a room turned in its building (its `turn`) has its door on that side of the building's frame: swing the building back so the DOOR faces the path */
+    { const R0 = !view.faint && roomOf(view.id); if (R0 && R0.I.room.turn) g.rotateY((-R0.I.room.turn * Math.PI) / 180); }
     /* a finished building with a room is a doorway: world.mount looks for these */
     if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
     /* a finished building wears its sculpted model, now or when the file comes */

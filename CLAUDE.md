@@ -1027,6 +1027,9 @@ printer makes. A model's size is its tile's: never type a footprint. Change the
 parts, never add supports. `--proof` photographs them all. `docs/models/README.md`
 has the rules.
 
+**A hall may have its door on a gable end** (`front: "gable"` on the part, docs/art/LOOK.md): the ridge then runs front to back, the windows go on the long walls (`windows` a wall, `windowSides` for one wall only) and the door stands under the peak, never under a low eave. A part's `turn` swings the hall in its tile (the timber house lies along its pair of cells, `turn: -90`), and `world.js model()` swings the whole building back by the room's turn so the DOOR faces the path.
+
+
 **On screen a building may wear a sculpted model instead, and the print stays
 built.** The designer agreed (17 Dec 2026) that the screen and the print need not
 be one model, so the screen can look real while the print stays printable. It is

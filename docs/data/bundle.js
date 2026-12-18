@@ -6124,12 +6124,16 @@ window.GAME_DATA = {
                 0
               ],
               "size": [
-                5,
-                4
+                4,
+                5
               ],
               "mat": "timber",
               "roof": "gable",
-              "windows": 1
+              "front": "gable",
+              "windows": 1,
+              "windowSides": [
+                1
+              ]
             }
           ]
         }
@@ -6174,13 +6178,15 @@ window.GAME_DATA = {
                 0
               ],
               "size": [
-                9.34,
-                4.25
+                4.25,
+                9.34
               ],
+              "turn": -90,
+              "front": "gable",
               "storeys": 2,
               "mat": "timber",
               "roofMat": "thatch",
-              "doorAt": -2.42
+              "windows": 4
             },
             {
               "part": "box",
@@ -25279,8 +25285,8 @@ window.GAME_DATA = {
             "ownLook": true,
             "script": "tools/blender/build_house.py",
             "walls": [
-              4,
-              4
+              4.25,
+              9.34
             ],
             "doorAt": 0
           }
