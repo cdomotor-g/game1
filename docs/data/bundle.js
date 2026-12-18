@@ -65325,8 +65325,8 @@ window.GAME_DATA = {
       },
       "tile-market": {
         "file": "art/renders/tile-market.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 1248,
+        "height": 832,
         "subject": [
           0.28,
           0.14,
