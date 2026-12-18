@@ -2016,17 +2016,9 @@
       "note": "The farm longhouse from the ridge rods to the yard fence: front gable with its door on the left, wagon doors under their own gable in the middle, the dung heap and trough on the right. Focal on the wagon doors. Nothing the tile is read by sits in the lower-left name band: that corner is grass and the door step. No chimney and no cart shed (the designer's choice). Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/farm.md."
     },
     "tile-well": {
-      "subject": [
-        0.134,
-        0,
-        0.866,
-        1
-      ],
-      "focal": [
-        0.55,
-        0.48
-      ],
-      "note": "The wellhead, its shingled roof, the windlass and the bucket over the shaft, with the trough slopping over at the right. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes. It is spent off the LEFT, all of it, and that was worth measuring - centring the crop clips the trough to 79% of its area, and the trough is a named part of this brief and the only thing on the page that shows the well is in use. Spending left instead puts it at 97% and costs the wellhead nothing (97% either way), because the left of this plate is the worn ground and path the brief already marked as expendable. This is the smallest piece in the set at 20.7 x 23.3 mm, which is why the name band takes proportionally the largest bite of any tile here; it falls on that same worn ring."
+      "subject": [0.25, 0.2, 0.6, 0.57],
+      "focal": [0.46, 0.5],
+      "note": "The well from the log ridge piece to the foot of the kerb, with the trough and its spill on the right. Focal on the windlass and the bucket. The lower-left name band falls on grass. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/well.md."
     },
     "tile-oil-derrick": {
       "subject": [
@@ -2042,17 +2034,9 @@
       "note": "The lattice derrick and its crown block, the engine house and walking beam, both tanks on their bund, and as much of the slush pit as this shape will carry. A rhombus keeps the upper LEFT and lower RIGHT lobes - the manor's shape, and the manor's problem. The pit is drawn into the lower left, which is both the corner the die cuts and the corner the band covers, so it can never be wholly had. Shifted hard left, and that is measured rather than judged: the pit goes from 43% to 75% of its area and the derrick tower from 95% to 99%, paid for out of the outer tank (100% to 87%, a sliver off its right side). The tower is worth paying for - the brief calls its openwork against the paper the entire silhouette, and it is the only lattice tower in the set. The blackened ground around the well head survives whole and carries the oil where the pit itself is under the band. The upper-left lobe is bare grass: the plate's own empty ground, and no aim reaches it."
     },
     "tile-market": {
-      "subject": [
-        0.18,
-        0.046,
-        0.67,
-        0.854
-      ],
-      "focal": [
-        0.52,
-        0.55
-      ],
-      "note": "The shelter, its four posts and the open floor under it. A pair window is 1.73 against a 3:2 page: full width, 13.4% of the height spent, taken off the bottom bar two per cent, and all of it foreground flags.\n\nWhole and inside the cut, and this is the whole point of the tile: the daylight going straight through underneath the roof between the posts. The brief calls that gap the entire silhouette and says it must not be closed, and it is the one thing here that no part of the cut touches - it sits in the middle band where a pair keeps its full width. Also whole: all four posts, both trestles, the baskets and the crate stack, the beam scale hung from its tie, and the pole with the rolled awning lashed to it.\n\nWhat the DIE takes is the finial and the apex of the pyramid roof, drawn at 53% across and 2% down - the notch again. It is the cheapest loss of the five: a hipped roof reads as a hipped roof without its point, and nothing about this piece is being carried by the roofline. The posts and the gap are carrying it.\n\nThe focal is under the roof, between the loaded trestle and the hanging scale. There is no door here and no working end - a market is a gap with furniture in it - so the honest place to aim is the middle of the furniture rather than any one piece of it. The band falls on the sacks and the flags at the lower left, which is the ground the brief set aside for it."
+      "subject": [0.28, 0.14, 0.44, 0.64],
+      "focal": [0.53, 0.55],
+      "note": "The open pavilion from the finial to the front edge of the paving, the pennant pole on the right and the grain sacks at the left post. Focal on the tables and the scale. Drawn from the front, so the pavilion reads square. The lower-left name band falls on grass beside the sacks. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/market.md."
     },
     "tile-mill": {
       "subject": [
