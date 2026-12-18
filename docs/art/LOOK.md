@@ -32,6 +32,7 @@ this page is what a **building** looks like inside that style.
 | Building | Where | What |
 |---|---|---|
 | Hut | A round smoke hole in the thatch on one slope, near the ridge, in the back half of the roof (the chosen hut card, 18 Dec 2026). | No chimney stack. |
+| Farm | None (the designer's choice, 18 Dec 2026: the drawings put it somewhere different in every view). | No chimney, no smoke. |
 | House, one or two storeys | The **gable away from the door**, outside or inside the wall, or through the ridge on the back half. | Stone or brick stack, rising 0.6 to 1 m above the ridge, with a cap. |
 | Never | Above the door, or beside it on the door gable. | |
 
