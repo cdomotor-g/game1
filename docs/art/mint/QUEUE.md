@@ -25,7 +25,7 @@ catches that in CI.
 
 > **Note.** maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is `korvane-reach` at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.
 
-> **Note.** buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 4 of 17 are under the 1252 px this line would want for print — smallest is `hut` at 1024 px. That is an aspiration, not a fault.
+> **Note.** buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 5 of 17 are under the 1252 px this line would want for print — smallest is `hut` at 1024 px. That is an aspiration, not a fault.
 
 > **Note.** buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 17 of 17 are under the 2169 px this line would want for print — smallest is `timber-house` at 1248 px. That is an aspiration, not a fault.
 

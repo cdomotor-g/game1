@@ -65631,8 +65631,8 @@ window.GAME_DATA = {
       },
       "tile-shrine": {
         "file": "art/renders/tile-shrine.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 1024,
+        "height": 1024,
         "subject": [
           0.2,
           0.1,
