@@ -37,6 +37,7 @@
       "story": "Brick takes the day's heat in and gives it back at night, which is the whole argument for what it costs. The people inside sleep through the frost that has the hut next door awake and stamping.",
       "cost": [{ "commodity": "brick", "qty": 6 }, { "commodity": "lumber", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
       "housing": 3, "workerSlots": 0, "terrain": ["grassland", "hills", "tundra", "desert"],
+      "hero": "brick-house-terrace",
       "model": {"parts":[{"part":"hall","at":[0,0],"size":[9.38,3.97],"storeys":2,"mat":"brick","roofMat":"slate","doors":2},{"part":"box","at":[-4,-1],"size":[0.9,3,0.9],"y":6.5,"mat":"brick"},{"part":"box","at":[4,-1],"size":[0.9,3,0.9],"y":6.5,"mat":"brick"}]}
     },
     {
@@ -302,6 +303,7 @@
       "story": "Twelve bays, a strong door and a ledger nailed by the entrance. It will hold anything at all, which is exactly why it is the first place a thief asks after.",
       "cost": [{ "commodity": "lumber", "qty": 5 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 12, "minRounds": 2, "yard": "yard",
       "workerSlots": 1, "storage": 1200, "theftTarget": true,
+      "hero": "warehouse-timber",
       "model": {"parts":[{"part":"hall","at":[0,-1.75],"size":[5.0,8.4],"turn":-90,"front":"gable","storeys":2,"mat":"timber","roofMat":"tile","doors":1,"windows":2},{"part":"box","at":[-5.5,-3.3],"size":[1.0,0.9,1.0],"mat":"timber"},{"part":"box","at":[-5.5,-1.9],"size":[0.9,0.8,0.9],"mat":"timber"},{"part":"round","at":[-5.6,0.1],"r":0.4,"h":0.9,"mat":"timber"},{"part":"round","at":[-5.0,0.8],"r":0.4,"h":0.9,"mat":"timber"}]}
     },
     {
@@ -349,6 +351,7 @@
       "story": "A hall, a master, and a set of standards nobody is allowed to write down. A worker goes in able and comes out qualified, which is a different thing and is charged for as one.",
       "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "lumber", "qty": 4 }, { "commodity": "parchment", "qty": 1 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
       "workerSlots": 1,
+      "hero": "guildhall-timber",
       "model": {"parts":[{"part":"hall","at":[-0.5,0],"size":[3.83,7.03],"turn":-90,"front":"gable","storeys":2,"mat":"timber","roofMat":"tile","doors":1,"windows":2},{"part":"hall","at":[-4.815,0],"size":[2.4,1.6],"turn":-90,"front":"gable","mat":"timber","roofMat":"tile","doors":0,"windows":0},{"part":"tower","at":[4.315,0],"size":[2.6],"storeys":3,"roof":"pyramid","roofMat":"tile","mat":"timber"},{"part":"box","at":[1.0,0],"size":[0.8,2.2,0.8],"y":6.9,"mat":"brick"}]}
     },
     {

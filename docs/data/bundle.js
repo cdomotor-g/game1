@@ -6246,6 +6246,7 @@ window.GAME_DATA = {
           "tundra",
           "desert"
         ],
+        "hero": "brick-house-terrace",
         "model": {
           "parts": [
             {
@@ -9166,6 +9167,7 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "storage": 1200,
         "theftTarget": true,
+        "hero": "warehouse-timber",
         "model": {
           "parts": [
             {
@@ -9549,6 +9551,7 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "walls",
         "workerSlots": 1,
+        "hero": "guildhall-timber",
         "model": {
           "parts": [
             {
@@ -25397,6 +25400,33 @@ window.GAME_DATA = {
               4.2
             ],
             "doorAt": -3.4
+          },
+          "brick-house-terrace": {
+            "ownLook": true,
+            "script": "tools/blender/build_brick_house.py",
+            "walls": [
+              9.38,
+              3.97
+            ],
+            "doorAt": -2.345
+          },
+          "warehouse-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_warehouse.py",
+            "walls": [
+              5,
+              8.4
+            ],
+            "doorAt": 0
+          },
+          "guildhall-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_guildhall.py",
+            "walls": [
+              3.83,
+              7.03
+            ],
+            "doorAt": 0
           },
           "well-stone": {
             "ownLook": true,
