@@ -51,8 +51,9 @@ Each of these was a round of feedback. Get them right the first time.
 - One mesh. Two materials at most: the atlas material (`house`: JPEG atlas plus
   vertex colours) and the cutout (`straw`: PNG, MASK). Never a blended
   (`BLEND`) material: it has to be sorted and flickers on phones.
-- Textures are generated in the script with numpy. Nothing is downloaded and
-  nothing is baked by hand, so the model is a diff, not a binary.
+- Textures are generated in the script with numpy, or read from the repo's own
+  painted swatches and palettes (below). Nothing is downloaded and nothing is
+  baked by hand, so the model is a diff, not a binary.
 - `finish_glb` fixes what the exporter gets wrong: the cutout set to MASK and
   double sided, the atlas embedded as JPEG (the exporter writes PNG, ten times
   the size), vertex colours stored as bytes.
@@ -60,6 +61,36 @@ Each of these was a round of feedback. Get them right the first time.
   flue. The game puts its smoke there; never bake smoke into the model.
 - BMesh reuses freed face slots: mark every face in a custom layer, never find
   new faces by index.
+
+## Colours and swatches from the look sheet
+
+The approved look sheet is the master, so read its colours and its painting
+instead of guessing them. Both live in the repo; read them from there.
+
+- **Palette:** `docs/art/palettes/<building>.json`, one per approved sheet
+  (`timber-house`, `hut`, `well`, `market`, `farm`).
+  - Each material (thatch, plaster, timber, logs, stone, shingle, tile, ground...) has a
+    `dark`, `base` and `light` colour.
+  - Each colour is given as `hex`, as `srgb` (0 to 1) and as `linear`.
+  - Blender colour sockets and vertex colours take **linear** values.
+  - Use `base` for the material's colour, `dark` for soot, damp and the
+    hatching, and `light` for sun-bleached ends and worn edges.
+  - `<building>.png` beside each file shows the swatches to check by eye.
+- **Re-reading a sheet:** `python3 tools/blender/sheet_palette.py [building...]`.
+  It samples the boxes in `docs/art/palettes/regions.json` and ignores the
+  paper. When a sheet is redrawn, move its boxes and run it again.
+- **Painted swatches:** `docs/art/swatches/` holds six square textures in the
+  card style that repeat with no join: thatch, plaster, timber, stone,
+  shingle and tile.
+  - Use one for a material's pattern in place of a numpy pattern.
+  - Tint it to the building's palette: multiply by `base` over the swatch's
+    average colour, which is listed in its README.
+  - The one-atlas rule still holds. A swatch packed into the atlas does not
+    repeat, so size each cell for the face it covers. If a material has to
+    repeat across a long wall or roof, say so in the report and ask the
+    designer before adding a second image.
+  - A new swatch must pass the offset test. `tools/blender/swatch_tile.py`
+    fixes a join.
 
 ## Previews: what the designer looks at
 
