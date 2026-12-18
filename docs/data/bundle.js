@@ -65675,13 +65675,13 @@ window.GAME_DATA = {
         "width": 1536,
         "height": 1024,
         "subject": [
-          0.05,
-          0.01,
-          0.785,
-          0.96
+          0.14,
+          0,
+          0.84,
+          1
         ],
         "focal": [
-          0.4425,
+          0.66,
           0.45
         ]
       },
@@ -65983,6 +65983,17 @@ window.GAME_DATA = {
         "focal": [
           0.39,
           0.52
+        ]
+      },
+      "tile-watchtower": {
+        "file": "art/renders/tile-watchtower.png",
+        "width": 1024,
+        "height": 1024,
+        "subject": [
+          0.27,
+          0.01,
+          0.47,
+          0.89
         ]
       },
       "tile-weaver": {

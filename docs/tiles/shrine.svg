@@ -9,7 +9,7 @@
 <g id="wash">
   <rect x="0" y="0" width="165.6" height="186.27" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-shrine-face)">
-    <image href="../art/renders/tile-shrine.png" x="-19.61" y="0.09" width="196.93" height="196.93" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-shrine.png" x="-19.61" y="-0.21" width="196.93" height="196.93" preserveAspectRatio="none"/>
   </g>
 </g>
 
