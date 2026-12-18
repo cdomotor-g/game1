@@ -22,7 +22,8 @@ def arg(name, default):
 
 model = arg("--model", "house")           # house | hut: which building's shots, file and file-name prefix
 FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb", "hut-"),
-         "well": ("well-stone.glb", "well-"), "market": ("market-pavilion.glb", "market-"), "farm": ("farm-longhouse.glb", "farm-")}
+         "well": ("well-stone.glb", "well-"), "market": ("market-pavilion.glb", "market-"), "farm": ("farm-longhouse.glb", "farm-"),
+         "town-hall": ("town-hall-arcade.glb", "town-hall-"), "bakery": ("bakery-brick.glb", "bakery-"), "granary": ("granary-staddle.glb", "granary-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -126,6 +127,34 @@ SHOTS = {
         ("wagon-gable", (9.0, -2.6, 6.2), (2.2, 0.0, 3.6), 42),
         ("thatch-edge", (-5.2, -9.6, 3.3), (-2.4, -5.9, 2.6), 42),
         ("ridge-rods", (7.0, -9.0, 8.0), (0.0, -1.0, 5.2), 40),
+    ],
+    "town-hall": [
+        ("front-corner", (15.0, -19.0, 8.5), (0.0, -2.5, 3.8), 38),
+        ("back-corner", (-14.0, 17.0, 9.0), (0.0, 0.0, 4.2), 38),
+        ("front", (0.0, -27.0, 4.6), (0.0, -3.0, 3.9), 38),
+        ("right-side", (24.0, 0.0, 4.8), (0.0, 0.0, 4.2), 40),
+        ("stair-and-door", (6.5, -12.5, 5.2), (-0.5, -7.0, 3.4), 40),
+        ("arcade", (8.5, -9.5, 1.7), (0.0, 0.5, 1.5), 40),
+        ("bell-cote", (4.5, -4.5, 10.8), (0.0, 0.0, 9.0), 50),
+        ("chimney", (-5.5, 12.0, 10.5), (0.0, 5.4, 8.6), 45),
+    ],
+    "bakery": [
+        ("front-corner", (7.5, -9.5, 4.4), (0.6, 0.0, 1.8), 38),
+        ("back-corner", (-7.0, 9.5, 4.6), (0.4, 0.4, 1.7), 38),
+        ("front", (0.0, -11.5, 2.4), (0.4, 0.0, 1.8), 38),
+        ("right-side", (11.5, 0.0, 2.6), (0.4, 0.0, 1.6), 38),
+        ("oven", (1.5, 6.5, 1.5), (0.0, 2.6, 1.0), 40),
+        ("lean-to", (6.0, -4.0, 1.8), (1.8, 0.4, 1.1), 42),
+        ("roof-ridge", (4.2, -5.2, 5.4), (0.0, 0.5, 3.2), 45),
+    ],
+    "granary": [
+        ("front-corner", (10.0, -13.0, 6.0), (0.0, 0.0, 2.8), 38),
+        ("back-corner", (-9.5, 13.0, 6.2), (0.0, 0.0, 2.9), 38),
+        ("front", (0.0, -15.0, 3.0), (0.0, 0.0, 2.8), 38),
+        ("right-side", (16.0, 0.0, 3.2), (0.0, 0.0, 2.8), 38),
+        ("staddle-stones", (6.0, -4.0, 0.6), (1.5, -0.8, 0.5), 42),
+        ("door-and-ladder", (2.8, -8.0, 1.9), (0.0, -4.3, 1.5), 42),
+        ("thatch-edge", (-4.5, -8.6, 3.6), (-2.2, -4.6, 3.6), 42),
     ],
 }[model]
 for name, loc, target, lens in SHOTS:

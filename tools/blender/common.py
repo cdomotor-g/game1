@@ -405,3 +405,202 @@ def out_path(argv, default_name):
 
 def argv():
     return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+# ------------------------------------------------------------------ batch 2 helpers (town hall, bakery, granary)
+def prism(B, tile, pts, y0, y1, ref=1.0, orient=None, ends=False):
+    """A convex polygon in the XZ plane (x, z pairs) extruded along Y from y0 to y1: a gable end, a stair side, a wedge."""
+    bm = B.bm
+    for f in bm.faces:
+        f[B.done] = 1
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    if area < 0:
+        pts = pts[::-1]
+    front = [bm.verts.new((x, y0, z)) for x, z in pts]
+    back = [bm.verts.new((x, y1, z)) for x, z in pts]
+    B.quad(front, (0, -1, 0))
+    B.quad(back, (0, 1, 0))
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        dx, dz = pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]
+        B.quad([front[i], front[j], back[j], back[i]], (dz, 0, -dx))
+    faces = [f for f in bm.faces if not f[B.done]]
+    B.assign(faces, tile, ref, orient)
+    if ends:
+        for f in faces:
+            if abs(f.normal.y) > 0.9:
+                f[B.ends] = 1
+    return faces
+
+
+def panel_wall(B, tile, p0, p1, z0, z1, want, ref=2.2, du=1.2, dv=1.2, top_fn=None, row=None):
+    """A wall in small panels, each mapped to its own piece of the tile at a true scale (`ref` metres per tile), so a
+    long wall keeps its texture density. `top_fn(u)` (u 0..1 along the wall) gives a gable's top height: the wall is then
+    one row of strips from z0 up. `row`: the tile's row height as a fraction of the tile, so a panel's v offset is a whole
+    number of rows (roof slates, brick courses line up from panel to panel)."""
+    p0, p1, want = Vector(p0), Vector(p1), Vector(want)
+    u0, v0, u1, v1 = bh.tile_uv_rect(tile)
+    L = (p1 - p0).length
+    along = (p1 - p0).normalized()
+    n = max(1, round(L / du))
+    nrows = 1 if top_fn else max(1, round((z1 - z0) / dv))
+    faces = []
+    for i in range(n):
+        ua, ub = i / n, (i + 1) / n
+        a, b = p0.lerp(p1, ua), p0.lerp(p1, ub)
+        for j in range(nrows):
+            za = z0 + (z1 - z0) * j / nrows
+            zb = z0 + (z1 - z0) * (j + 1) / nrows
+            ta, tb = (top_fn(ua), top_fn(ub)) if top_fn else (zb, zb)
+            if top_fn and ta <= za + 1e-4 and tb <= za + 1e-4:
+                continue
+            f = B.quad([B.bm.verts.new((a.x, a.y, za)), B.bm.verts.new((b.x, b.y, za)),
+                        B.bm.verts.new((b.x, b.y, tb)), B.bm.verts.new((a.x, a.y, ta))], want)
+            fw = min(1.0, (b - a).length / ref)
+            fh = min(1.0, (max(ta, tb, zb) - za) / ref)
+            ou = bh.rng.random() * (1.0 - fw)
+            ov = bh.rng.random() * (1.0 - fh)
+            if row:
+                ov = int(ov / row) * row
+            for l in f.loops:
+                lu = min(fw, max(0.0, (l.vert.co - a).dot(along) / ref))
+                lv = min(fh, max(0.0, (l.vert.co.z - za) / ref))
+                l[B.uv].uv = (u0 + (ou + lu) * (u1 - u0), v0 + (ov + lv) * (v1 - v0))
+            f[B.kind] = bh.KIND[tile]
+            faces.append(f)
+    return faces
+
+
+def tex_slate(h, w, pal, rows=11, seed=401):
+    """Grey slate in staggered courses with dark joints, coloured from the palette (dark, base, light)."""
+    r = np.random.default_rng(seed)
+    dark, base, light = (np.array(pal[k]) for k in ("dark", "base", "light"))
+    col = np.zeros((h, w, 3))
+    rh = h // rows
+    for ry in range(rows):
+        y0, y1 = ry * rh, (ry + 1) * rh if ry < rows - 1 else h
+        x = -int(r.integers(0, w // 6))
+        while x < w:
+            sw = int(r.integers(w // 9, w // 5))
+            t = r.random()
+            tone = dark + (base - dark) * (0.35 + 0.9 * t) if t < 0.8 else base + (light - base) * (t - 0.8) * 4
+            x0, x1 = max(0, x), min(w, x + sw)
+            if x1 > x0:
+                blk = np.ones((y1 - y0, x1 - x0, 1)) * tone
+                blk *= np.linspace(1.12, 0.78, y1 - y0)[:, None, None]
+                blk *= (0.94 + 0.12 * r.random((1, x1 - x0, 1)))
+                col[y0:y1, x0:x1] = blk
+                col[y0:y1, x0:x0 + 2] *= 0.35
+            x += sw
+        col[y0:y0 + 2] *= 0.40
+        col[y1 - 3:y1] *= 0.7
+    col *= (0.93 + 0.14 * bh.fbm(h, w, 7, 7, 3, seed + 1))[..., None]
+    return tint(np.clip(col, 0, 1), base)
+
+
+def tex_brick(h, w, pal, course=24, brick=70, seed=411):
+    """Stretcher-bond brick with lime joints, every brick its own tone between the palette's dark and light."""
+    r = np.random.default_rng(seed)
+    dark, base, light = (np.array(pal[k]) for k in ("dark", "base", "light"))
+    lime = np.clip(light * 0.55 + np.array((0.62, 0.58, 0.48)) * 0.45, 0, 1)
+    col = np.tile(lime, (h, w, 1)) * (0.92 + 0.1 * bh.fbm(h, w, 8, 8, 2, seed))[..., None]
+    rows = h // course
+    for ry in range(rows):
+        y0 = ry * course
+        x = -(brick // 2) if ry % 2 else 0
+        while x < w:
+            x0, x1 = max(0, x), min(w, x + brick)
+            if x1 > x0:
+                t = r.random()
+                tone = dark + (base - dark) * (0.4 + 0.9 * t) if t < 0.75 else base + (light - base) * (t - 0.75) * 4
+                tone = tone * (0.95 + 0.1 * r.random())
+                yy = slice(y0 + 2, y0 + course - 1)
+                xx = slice(x0 + (2 if x > 0 else 0), x1 - 1 if x1 < w else x1)
+                blk = np.ones((course - 3, xx.stop - xx.start, 1)) * tone
+                blk *= np.linspace(1.06, 0.92, course - 3)[:, None, None]
+                col[yy, xx] = blk
+            x += brick
+    col *= (0.93 + 0.14 * bh.fbm(h, w, 6, 6, 3, seed + 2))[..., None]
+    return np.clip(col, 0, 1)
+
+
+def tex_logends(h, w, pal, seed=421):
+    """The cut ends of split and round firewood, in the palette's firewood colours: close-packed discs with growth rings
+    and a dark gap between them."""
+    r = np.random.default_rng(seed)
+    dark, base, light = (np.array(pal[k]) for k in ("dark", "base", "light"))
+    col = np.tile(dark * 0.8, (h, w, 1))
+    yy, xx = np.mgrid[0:h, 0:w]
+    for _ in range(int(h * w / 330)):
+        cx, cy, rr = r.integers(0, w), r.integers(0, h), r.integers(9, 17)
+        d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+        m = d < rr
+        rings = 0.5 + 0.5 * np.cos(d * 1.5)
+        tone = (base + (light - base) * r.random() * 1.1) * (0.85 + 0.3 * r.random())
+        col[m] = tone[None, :] * (0.8 + 0.2 * rings[m])[:, None]
+        col[m & (d > rr - 1.5)] *= 0.7
+        col[m & (d < 1.8)] = dark
+    return np.clip(col, 0, 1)
+
+
+def tex_grass(h, w, pal, seed=431):
+    """Short dry grass, in blades of the palette's ground colours."""
+    r = np.random.default_rng(seed)
+    dark, base, light = (np.array(pal[k]) for k in ("dark", "base", "light"))
+    t = bh.fbm(h, w, 6, 6, 4, seed)
+    col = dark[None, None, :] + (base - dark)[None, None, :] * (0.4 + 1.0 * t)[..., None]
+    for _ in range(h * w // 40):
+        x, y = r.integers(0, w), r.integers(0, h)
+        L = r.integers(4, 10)
+        c = (base + (light - base) * r.random()) if r.random() < 0.6 else dark
+        for k in range(L):
+            yy, xx = y - k, int(x + k * 0.25 * (r.random() - 0.5))
+            if 0 <= yy < h and 0 <= xx < w:
+                col[yy, xx] = c
+    return np.clip(col, 0, 1)
+
+
+def plank_wall(B, tile, p0, p1, nplanks, top_fn, want, z0=0.0, crown=0.025):
+    """A wall of vertical boards from p0 to p1 (a horizontal line): each board is a groove column and a crown column,
+    each samples one board of the tile (grain up and down). `top_fn(u)` is the top edge, u 0..1 along the wall."""
+    p0, p1, want = Vector(p0), Vector(p1), Vector(want)
+    u0, v0, u1, v1 = bh.tile_uv_rect(tile)
+    rng = bh.rng
+    cols = []
+    for i in range(2 * nplanks + 1):
+        u = i / (2 * nplanks)
+        base = p0.lerp(p1, u)
+        inner = 0 < i < 2 * nplanks
+        off = (crown if i % 2 else 0.0) + (rng.uniform(-0.006, 0.006) if inner else 0.0)
+        pos = Vector((base.x, base.y, 0)) + want * off
+        bot = B.bm.verts.new((pos.x, pos.y, z0))
+        top = B.bm.verts.new((pos.x, pos.y, top_fn(u) + (rng.uniform(-0.01, 0.01) if inner else 0.0)))
+        cols.append((bot, top))
+    faces, board = [], {}
+    for i in range(2 * nplanks):
+        k = i // 2
+        if k not in board:
+            board[k] = (rng.randrange(15) / 16.0, rng.random() < 0.5, rng.random() * 0.4)
+        bu, flip, bv = board[k]
+        q = B.quad([cols[i][0], cols[i + 1][0], cols[i + 1][1], cols[i][1]], want)
+        for l in q.loops:
+            idx = i if (l.vert is cols[i][0] or l.vert is cols[i][1]) else i + 1
+            fu = (idx - 2 * k) / 2.0
+            uu = bu + 0.0625 * ((1 - fu) if flip else fu)
+            vv = bv + min(0.6, (l.vert.co.z - z0) / 5.0)
+            l[B.uv].uv = (u0 + uu * (u1 - u0), v0 + min(1.0, vv) * (v1 - v0))
+        q[B.kind] = bh.KIND[tile]
+        faces.append(q)
+    return faces
+
+
+class Builder(bh.Builder):
+    """bh.Builder whose boxes are each a hair off true (a few millimetres in size and place), so two boxes of the same
+    section that meet never share a face plane exactly: coplanar faces z-fight in a game and show as black squares."""
+
+    def box(self, tile, centre, size, rotm=None, bevel=0.0, **kw):
+        r = bh.rng
+        size = tuple(s + (r.uniform(-0.012, 0.012) if s > 0.05 else 0.0) for s in size)
+        centre = tuple(c + r.uniform(-0.004, 0.004) for c in centre)
+        return super().box(tile, centre, size, rotm=rotm, bevel=bevel, **kw)
