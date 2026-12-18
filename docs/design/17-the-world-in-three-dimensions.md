@@ -69,6 +69,20 @@ Cost, at list price and to be confirmed when signing in: the free plan covers ga
 
 **Then the game.** Two people play a whole game on it, and what they find goes into the review like every other game.
 
+## Going between towns: ride along, then the road, then open land
+
+A young tester walked to the edge of their town and stopped, and could not see how to reach the next one. The designer chose three steps, in this order, and asked that each one be built so the next can grow from it rather than replace it (18 Dec 2026):
+
+1. **Ride along.** When a trader sets out, the player can go with the cart and watch it travel the real road to the other town, then arrive and look round there. The rules do not change: the trip is still an order, and the cart moves at the share of the way the day's hours have paid for.
+2. **The squeezed road.** The player walks or rides the road themselves, a shortened copy of the real road between neighbouring towns, with the day's clock running while they go. This changes the rules (how many hours a stretch of road costs), so it needs a proposal in the review before it is built.
+3. **Open land.** Leaving the road, anywhere. Not ruled out. It needs land loaded in pieces as you go, a clock rule for wandering, and a way for a shared game to agree where everybody is.
+
+What keeps them one piece of work rather than three:
+
+- **One journey, three views.** A trip is the real road between two places and the share of it done, worked out from the game's own hours. The ride-along shows that share; the squeezed road lets the player move it; open land lets the path leave the road. Nothing about a trip is a film made for one step and thrown away.
+- **The land comes in pieces along the road.** Each piece is the real ground at that point, classified and cleared the way a town's ground is. The ride-along loads the pieces the cart passes; the road walk loads the same pieces under the player's feet; open land loads pieces either side of the road too.
+- **The clock is the game's, never the screen's.** How far along the road anyone is comes from hours spent, so the board game, the 3D page and a shared game all agree, whichever view is on.
+
 ## The order of work
 
 1. **Finish the rules by playing them in text.** The engine grows to cover the whole game, and games are played through the playtest tool, with findings going into the review. This is happening now.
