@@ -1542,6 +1542,11 @@
       "focal": [0.53, 0.66],
       "note": "The brick merchant's house under grey slate, seen from the front-left: the carriage arch dark and dead centre with its cobbled passage, the blue-grey door up three steps in its stone surround at the left, the shuttered bay at the right, three sash windows above, quoins and string course, a two-pot chimney on each gable peak (about a quarter and three quarters across, clear of the pair's middle notch), and the bales, chest and beam scale by the bay. Focal on the arch. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/trading-house.md, replacing the older landscape plate with the cart in the passage."
     },
+    "tile-guildhall": {
+      "subject": [0.21, 0.06, 0.59, 0.83],
+      "focal": [0.33, 0.75],
+      "note": "The timber-framed guildhall under red tile, seen from the front-left: the oak double door centred on the front gable under its two-post porch, up three steps, a tall leaded window each side, two above, the blank carved board and the round window in the peak, the chimney in the back half of the ridge, and the three-storey tower with its pyramid roof and plain arrow vane rising behind at about two thirds across, clear of the pair's middle notch. Focal on the door under the porch. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/guildhall.md."
+    },
     "tile-vineyard": {
       "subject": [
         0.01,
