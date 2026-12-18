@@ -1513,16 +1513,16 @@
     },
     "tile-timber-house": {
       "subject": [
-        0.21,
-        0.21,
-        0.71,
-        0.38
+        0.29,
+        0.17,
+        0.39,
+        0.57
       ],
-      "note": "The house, its chimney and the woodstore lean-to. The plate arrived PORTRAIT (1054x1492) for a pair tile whose window is 1.73 wide, so only 40.8% of the page height survives: the foreground path and both fence runs are spent, deliberately, and the building keeps the band. At 33mm across, that fence was never going to read anyway.",
       "focal": [
-        0.45,
-        0.4
-      ]
+        0.56,
+        0.6
+      ],
+      "note": "The two-storey timber-framed house from the ridge and chimney to the sill beam, door on the gable end. Nothing is spent: a 3:2 plate in the 1.43 card window and 1.25 thumbnail keeps the whole house. Focal on the door. Drawn from the front right, so the chimney stands on the left (far) gable. Redrawn 18 Dec 2026 to docs/art/LOOK.md."
     },
     "tile-town-hall": {
       "subject": [
@@ -1682,16 +1682,16 @@
     },
     "tile-hut": {
       "subject": [
-        0.08,
-        0.05,
-        0.85,
-        0.53
+        0.18,
+        0.14,
+        0.68,
+        0.6
       ],
       "focal": [
-        0.65,
-        0.43
+        0.42,
+        0.57
       ],
-      "note": "The hut from the chimney down to the grass line, with the chopping block and the split rounds. Nothing is spent: a square plate in a 0.87 window loses 6.7% off each side and there is nothing out there but ground texture. Focal on the doorway - the one flat black shape on the plate, and the thing the tile is of."
+      "note": "The log hut from the smoke down to the foot of the walls, door on the gable end. Nothing is spent: the ink fits both windows whole. Focal on the door, the thing the tile is of. Redrawn 18 Dec 2026 to docs/art/LOOK.md."
     },
     "tile-winery": {
       "subject": [

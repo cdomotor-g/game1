@@ -22,7 +22,7 @@
 <g id="wash">
   <rect x="0" y="0" width="165.6" height="186.27" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-hut-back)" filter="url(#colour-drop)">
-    <image href="../art/renders/tile-hut.png" x="6.11" y="16" width="154.27" height="154.27" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-hut.png" x="-14.23" y="-6.76" width="186.59" height="186.59" preserveAspectRatio="none"/>
   </g>
 </g>
 
