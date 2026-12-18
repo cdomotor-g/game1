@@ -1345,6 +1345,9 @@
         "house-timber-thatch": { "ownLook": true, "script": "tools/blender/build_house.py", "walls": [4.25, 9.34], "doorAt": 0 },
       "hut-log-thatch": { "ownLook": true, "script": "tools/blender/build_hut.py", "walls": [4.0, 5.0], "doorAt": 0 },
       "farm-longhouse": { "ownLook": true, "script": "tools/blender/build_farm.py", "walls": [4.25, 11.5], "doorAt": 0 },
+      "town-hall-arcade": { "ownLook": true, "script": "tools/blender/build_town_hall.py", "walls": [4.25, 11.5], "doorAt": 0 },
+      "bakery-brick": { "ownLook": true, "script": "tools/blender/build_bakery.py", "walls": [3.0, 4.0], "doorAt": 0 },
+      "granary-staddle": { "ownLook": true, "script": "tools/blender/build_granary.py", "walls": [4.4, 8.0], "doorAt": 0 },
       "well-stone": { "ownLook": true, "script": "tools/blender/build_well.py", "fit": [-1.15, 1.15, -1.15, 1.15], "onto": [-1.3, 1.3, -1.3, 1.3] },
       "market-pavilion": { "ownLook": true, "script": "tools/blender/build_market.py", "fit": [-2.86, 2.86, -2.86, 2.86], "onto": [-2.7, 2.7, -2.6, 2.8] }
       }

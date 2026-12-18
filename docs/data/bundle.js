@@ -8796,6 +8796,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 2,
+        "hero": "bakery-brick",
         "model": {
           "parts": [
             {
@@ -9239,6 +9240,7 @@ window.GAME_DATA = {
         ],
         "theftTarget": true,
         "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of.",
+        "hero": "granary-staddle",
         "model": {
           "parts": [
             {
@@ -9460,6 +9462,7 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "storage": 600,
         "unique": "per-town",
+        "hero": "town-hall-arcade",
         "model": {
           "parts": [
             {
@@ -25274,6 +25277,33 @@ window.GAME_DATA = {
             "walls": [
               4.25,
               11.5
+            ],
+            "doorAt": 0
+          },
+          "town-hall-arcade": {
+            "ownLook": true,
+            "script": "tools/blender/build_town_hall.py",
+            "walls": [
+              4.25,
+              11.5
+            ],
+            "doorAt": 0
+          },
+          "bakery-brick": {
+            "ownLook": true,
+            "script": "tools/blender/build_bakery.py",
+            "walls": [
+              3,
+              4
+            ],
+            "doorAt": 0
+          },
+          "granary-staddle": {
+            "ownLook": true,
+            "script": "tools/blender/build_granary.py",
+            "walls": [
+              4.4,
+              8
             ],
             "doorAt": 0
           },
