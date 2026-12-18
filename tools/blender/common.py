@@ -705,3 +705,26 @@ def subdivide_faces(B, pred, max_len=0.45):
         longest = max((e.calc_length() for e in edges), default=0)
         n = max(1, int(longest / cuts_len))
         bmesh.ops.subdivide_edges(B.bm, edges=edges, cuts=n, use_grid_fill=True)
+
+
+def tex_slabs(h, w, pal, rows=4, seed=441):
+    """Dressed stone slabs laid in rows with dark joints, every slab its own tone between the palette's dark and light, finely
+    pitted: for a shrine's roof and steps."""
+    r = np.random.default_rng(seed)
+    dark, base, light = (np.array(pal[k]) for k in ("dark", "base", "light"))
+    col = np.tile(dark * 0.7, (h, w, 1))
+    rh = h // rows
+    for ry in range(rows):
+        y0, y1 = ry * rh, (ry + 1) * rh if ry < rows - 1 else h
+        x = -int(r.integers(0, w // 3))
+        while x < w:
+            sw = int(r.integers(w // 4, w // 2))
+            t = r.random()
+            tone = dark + (base - dark) * (0.5 + 0.9 * t) if t < 0.7 else base + (light - base) * (t - 0.7) * 3
+            x0, x1 = max(0, x), min(w, x + sw)
+            if x1 > x0 + 4:
+                col[y0 + 3:y1 - 2, x0 + 3:x1 - 2] = tone * (0.95 + 0.1 * r.random())
+            x += sw
+    col *= (0.88 + 0.24 * bh.fbm(h, w, 30, 30, 3, seed + 1))[..., None]
+    col *= (0.93 + 0.14 * r.random((h, w)))[..., None]
+    return np.clip(col, 0, 1)

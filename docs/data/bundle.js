@@ -8502,28 +8502,34 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 0,
-                -0.4
+                -0.8
               ],
               "size": [
-                5.76,
-                4.22
+                3.4,
+                4.4
               ],
+              "turn": -90,
+              "front": "gable",
               "mat": "timber",
               "roofMat": "tile",
-              "doorAt": -1.32
+              "doors": 1,
+              "windows": 1
             },
             {
-              "part": "box",
+              "part": "hall",
               "at": [
-                0,
-                2.85
+                1.1,
+                1.65
               ],
               "size": [
-                2.83,
-                0.9,
-                0.88
+                2.2,
+                1.5
               ],
-              "mat": "timber"
+              "roof": "shed",
+              "mat": "timber",
+              "roofMat": "tile",
+              "doors": 0,
+              "windows": 0
             }
           ]
         }
@@ -8566,12 +8572,42 @@ window.GAME_DATA = {
                 0
               ],
               "size": [
-                6,
-                4.8
+                3.8,
+                5.2
               ],
+              "turn": -90,
+              "front": "gable",
               "storeys": 2,
-              "mat": "plaster",
-              "roofMat": "tile"
+              "mat": "stone",
+              "roofMat": "tile",
+              "doors": 1,
+              "windows": 2
+            },
+            {
+              "part": "box",
+              "at": [
+                2.5,
+                0
+              ],
+              "size": [
+                0.7,
+                8.5,
+                0.9
+              ],
+              "mat": "brick"
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                2.9
+              ],
+              "size": [
+                3,
+                1.4,
+                0.3
+              ],
+              "mat": "timber"
             }
           ]
         }
@@ -10176,33 +10212,145 @@ window.GAME_DATA = {
         "model": {
           "parts": [
             {
+              "part": "box",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                5.4,
+                0.3,
+                5.4
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                4.6,
+                0.3,
+                4.6
+              ],
+              "y": 0.3,
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                3.8,
+                0.3,
+                3.8
+              ],
+              "y": 0.6,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.4,
+                1.4
+              ],
+              "r": 0.28,
+              "h": 2.6,
+              "sides": 8,
+              "y": 0.9,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                -1.4,
+                1.4
+              ],
+              "r": 0.28,
+              "h": 2.6,
+              "sides": 8,
+              "y": 0.9,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.4,
+                -1.4
+              ],
+              "r": 0.28,
+              "h": 2.6,
+              "sides": 8,
+              "y": 0.9,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                -1.4,
+                -1.4
+              ],
+              "r": 0.28,
+              "h": 2.6,
+              "sides": 8,
+              "y": 0.9,
+              "mat": "stone"
+            },
+            {
               "part": "round",
               "at": [
                 0,
-                -0.6
+                0
               ],
-              "r": 2,
-              "h": 3,
-              "mat": "stone",
-              "top": "dome"
+              "r": 0.5,
+              "h": 2.5,
+              "sides": 8,
+              "y": 0.9,
+              "mat": "stone"
             },
             {
-              "part": "tree",
+              "part": "crown",
               "at": [
-                -2.06,
-                2.06
+                0,
+                0
               ],
-              "h": 4,
-              "r": 0.77
+              "sides": 4,
+              "r": 0.4,
+              "R": 2.6,
+              "h": 0.35,
+              "y": 3.4,
+              "mat": "stone"
             },
             {
-              "part": "tree",
+              "part": "round",
               "at": [
-                2.06,
-                2.06
+                0,
+                0
               ],
-              "h": 4,
-              "r": 0.77
+              "r": 2.6,
+              "h": 0.6,
+              "sides": 4,
+              "top": "cone",
+              "y": 3.75,
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                0.4,
+                0.3,
+                0.4
+              ],
+              "y": 4.8,
+              "mat": "stone"
             }
           ]
         }

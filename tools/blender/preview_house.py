@@ -25,7 +25,8 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "well": ("well-stone.glb", "well-"), "market": ("market-pavilion.glb", "market-"), "farm": ("farm-longhouse.glb", "farm-"),
          "town-hall": ("town-hall-arcade.glb", "town-hall-"), "bakery": ("bakery-brick.glb", "bakery-"), "granary": ("granary-staddle.glb", "granary-"),
          "inn": ("inn-timber.glb", "inn-"), "smithy": ("smithy-stone.glb", "smithy-"), "trading-house": ("trading-house-brick.glb", "trading-house-"),
-         "brick-house": ("brick-house-terrace.glb", "brick-house-"), "warehouse": ("warehouse-timber.glb", "warehouse-"), "guildhall": ("guildhall-timber.glb", "guildhall-")}
+         "brick-house": ("brick-house-terrace.glb", "brick-house-"), "warehouse": ("warehouse-timber.glb", "warehouse-"), "guildhall": ("guildhall-timber.glb", "guildhall-"),
+         "carpenter": ("carpenter-timber.glb", "carpenter-"), "shrine": ("shrine-canopy.glb", "shrine-"), "weaver": ("weaver-stone.glb", "weaver-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -214,6 +215,33 @@ SHOTS = {
         ("tower", (-6.5, 9.0, 8.0), (0.0, 5.2, 7.2), 42),
         ("weathervane", (3.0, 7.0, 12.8), (0.0, 5.2, 11.2), 50),
         ("jetty", (5.5, -5.0, 2.0), (1.5, -2.0, 3.4), 45),
+    ],
+    "carpenter": [
+        ("front-corner", (7.5, -9.0, 4.4), (0.3, 0.0, 1.8), 38),
+        ("back-corner", (-7.0, 9.0, 4.6), (0.3, 0.0, 1.8), 38),
+        ("front", (0.0, -11.0, 2.5), (0.0, 0.0, 1.9), 38),
+        ("long-side", (11.0, 0.0, 2.8), (0.5, 0.0, 1.8), 38),
+        ("open-doors", (2.8, -5.8, 1.8), (0.0, -2.4, 1.3), 42),
+        ("lean-to", (7.0, 2.5, 1.8), (2.6, 1.4, 1.0), 42),
+        ("staves", (-3.8, 6.0, 1.5), (0.5, 2.4, 0.7), 45),
+    ],
+    "shrine": [
+        ("front-corner", (8.5, -9.5, 5.5), (0.0, 0.0, 2.4), 38),
+        ("back-corner", (-8.5, 9.5, 5.5), (0.0, 0.0, 2.4), 38),
+        ("front", (0.0, -12.0, 3.2), (0.0, 0.0, 2.3), 38),
+        ("side", (12.0, 0.0, 3.2), (0.0, 0.0, 2.3), 38),
+        ("standing-stone", (1.8, -6.0, 1.6), (0.0, 0.0, 1.2), 42),
+        ("offerings", (0.6, -4.3, 1.5), (0.0, -1.3, 0.7), 50),
+        ("roof-and-finial", (4.0, -5.0, 6.8), (0.0, 0.0, 4.2), 42),
+    ],
+    "weaver": [
+        ("front-corner", (8.5, -10.0, 5.6), (0.8, 0.0, 3.4), 38),
+        ("back-corner", (-8.0, 10.0, 6.0), (0.0, 0.0, 3.6), 38),
+        ("front", (0.0, -13.0, 3.8), (0.0, 0.0, 3.6), 38),
+        ("long-side", (13.0, 0.0, 4.0), (1.5, 0.0, 3.4), 38),
+        ("window-band", (6.5, -1.0, 4.6), (2.0, 0.0, 4.3), 42),
+        ("chimney", (-4.0, 8.0, 9.0), (0.0, 2.8, 7.8), 45),
+        ("tenter-frame", (8.5, -4.5, 2.4), (3.4, 0.0, 1.5), 42),
     ],
 }[model]
 for name, loc, target, lens in SHOTS:
