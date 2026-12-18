@@ -1460,17 +1460,9 @@
       "note": "The whole page. A triad's window is 0.99 against a square plate, so the crop spends nothing and the tile keeps the ink edge to edge - the answer the warehouse, granary, barracks, quarry and lumber camp all got, and for their reason: on this shape the crop is never where anything is lost.\n\nWhat IS lost is the WATER WHEEL, and the die takes it - aim-solve measures a rectangle and reports that the ink fits, which is true and beside the point. Below the shoulder line a triad keeps only the middle half of its width. The wheel is drawn at 15%-28% across and 50%-68% down, which is outside that on both counts, and it goes but for the top of its arc. No aim reaches it: the crop has one per cent of freedom and the wheel is fifteen from the cut. Accepted rather than redrawn, because the brief asked for the crank shaft AND the pit wheel and the shaft is the half that survives - it runs along the top left with its iron collars, high on the piece where a triad is still full width, and it says water-driven without the wheel being there. Whole and inside the cut: the board roof and its frame, the blade on its carriage, the three chained logs on the deck, the sawdust and offcuts, and the stickered lumber stack.\n\nThe focal is the blade. It is the working end and it is the one thing on the plate that tells a sawmill from a cart shed at seventeen millimetres. For whoever briefs the next triad: a thing that must survive belongs above the shoulder line OR inside the middle half of the width - the wheel was outside both."
     },
     "tile-shrine": {
-      "subject": [
-        0.134,
-        0,
-        0.866,
-        1
-      ],
-      "focal": [
-        0.51,
-        0.45
-      ],
-      "note": "The canopy, the stone under it and the offerings at its foot. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes, and all of it is spent off the LEFT. That was measured by proofing both, not judged - the plate is drawn LARGE on its page, the canopy spanning some 40% of the width with its outer columns close to the corners the hexagon trims, and where the crop sits decides how many of the four columns stand clear. Spent evenly the rear right column is clipped at the top and the roof slab loses its right corner: the piece reads as a canopy with a leg missing. Spent left, all four columns are whole from base to capital and the slab is whole with them.\n\nWhat it costs is the approach of the beaten path at the far left, which the name band covers anyway. This is the cheapest 13.4% in the batch.\n\nWhole and inside the cut: the four columns, the low pitched slab roof, the daylight going straight through under it - which is the whole point of an open canopy and the first thing a tight crop kills - the rough standing stone, the stepped base of three courses, the shallow bowl and the bundle of cut stems. The slab's back-left corner touches the upper-left cut and is not taken by it.\n\nThe focal is the standing stone. It is what the shrine is of; the canopy is only the thing built to shelter it. The band falls on the worn ring and the path, which is the ground the brief set aside for it."
+      "subject": [0.2, 0.1, 0.64, 0.73],
+      "focal": [0.54, 0.48],
+      "note": "The open stone canopy, seen from the front-left: three stepped courses, four round columns under a hipped slab roof with its finial block, the rough standing stone inside, the terracotta bowl and the bundle of green stems on the top step, and the worn path to the front. Fits the single hex's safe box but for the bottom step's front corner. Focal on the standing stone. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/shrine.md, replacing the earlier domed plate."
     },
     "tile-smelter": {
       "subject": [
