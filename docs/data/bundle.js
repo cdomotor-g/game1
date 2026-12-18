@@ -65121,17 +65121,17 @@ window.GAME_DATA = {
       },
       "tile-brick-house": {
         "file": "art/renders/tile-brick-house.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 1248,
+        "height": 832,
         "subject": [
-          0.146,
-          0.023,
-          0.831,
-          0.787
+          0.22,
+          0.07,
+          0.58,
+          0.76
         ],
         "focal": [
-          0.342,
-          0.645
+          0.37,
+          0.7
         ]
       },
       "tile-butcher": {
@@ -65694,14 +65694,14 @@ window.GAME_DATA = {
         "width": 1328,
         "height": 1328,
         "subject": [
-          0.02,
-          0.02,
-          0.96,
-          0.96
+          0.17,
+          0.11,
+          0.75,
+          0.67
         ],
         "focal": [
-          0.62,
-          0.46
+          0.39,
+          0.52
         ]
       },
       "tile-well": {
