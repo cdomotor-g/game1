@@ -5,7 +5,7 @@
 Drawn 18 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front gable, right long side, back.
 
-**Status: waiting for the designer's OK.** Once approved, the card is drawn from it and it goes into the next Blender brief.
+**Status: approved by the designer, 18 Dec 2026, as drawn - the spec below wins where the picture slips.** The card is drawn from it. The Blender brief is `tools/blender/briefs/batch-5-carpenter-shrine-weaver.md`.
 
 ## Spec
 
