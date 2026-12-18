@@ -1155,7 +1155,7 @@ read, yourself included, is not a check.
 ## Before pushing
 
 A plate landing is not a change to the data and does not need this list.
-`node tools/mint-build.mjs <code>` runs the eleven tools it does need, in order (the book's plate copies among them, which need a browser),
+`node tools/mint-build.mjs <code>` runs the twelve tools it does need, in order (the book's plate copies among them, which need a browser),
 and proofs whatever you name - it asks the mint which line an id is on, so a
 card code and a tile id both work and neither has to be flagged. Everything
 below is for when `data/` has moved.

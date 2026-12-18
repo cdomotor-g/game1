@@ -9,7 +9,8 @@ name: Rebuild the book
 #
 # This runner has Chrome. Start this by hand (Actions -> Rebuild the book ->
 # Run workflow, or `gh workflow run rebuild-book.yml --ref main`) and it makes
-# the missing copies, rebuilds the book and the Law from them, commits the lot
+# the missing copies, rebuilds what shows them (the web cards, the kit sheet,
+# the book and the Law), commits the lot
 # to main and asks Pages to redeploy. It changes nothing when nothing is stale.
 # It never edits a check: the Pages workflow still fails on a stale copy.
 
@@ -36,13 +37,17 @@ jobs:
         with:
           node-version: 20
 
-      - name: Make the missing copies, then the book and the Law
+      - name: Make the missing copies, then everything that shows them
         run: |
           set -euo pipefail
           node tools/build-book-art.mjs
+          node tools/build-cards.mjs
+          node tools/build-kit.mjs
           node tools/build-book.mjs
           node tools/build-law.mjs
           node tools/build-book-art.mjs --check
+          node tools/build-cards.mjs --check
+          node tools/build-kit.mjs --check
           node tools/build-book.mjs --check
           node tools/build-law.mjs --check
 
@@ -50,7 +55,7 @@ jobs:
         id: commit
         run: |
           set -euo pipefail
-          git add -A docs/book
+          git add -A docs/book docs/cards docs/kit
           if git diff --cached --quiet; then
             echo "pushed=no" >> "$GITHUB_OUTPUT"
             echo "nothing was stale"
@@ -58,7 +63,7 @@ jobs:
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "Book art: JPEG copies of the new plates, and the book and the Law rebuilt from them"
+          git commit -q -m "Book art: JPEG copies of the new plates, and the cards, kit, book and Law rebuilt from them"
           for i in 1 2 3 4; do
             git pull --rebase -q origin main && git push -q origin HEAD:main && { echo "pushed=yes" >> "$GITHUB_OUTPUT"; exit 0; }
             sleep $((i * 10))
