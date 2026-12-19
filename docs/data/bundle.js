@@ -67205,8 +67205,8 @@ window.GAME_DATA = {
       },
       "tile-winery": {
         "file": "art/renders/tile-winery.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
           0.185,
           0.15,
