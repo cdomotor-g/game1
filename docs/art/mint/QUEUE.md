@@ -15,7 +15,7 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/296 · maps 1/1 · building tiles 54/56**
+**cards 208/296 · maps 1/1 · building tiles 56/56**
 
 > **Note.** cards: 46 of 296 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
@@ -204,7 +204,7 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**54 of 56 minted.** 0 waiting on a brief, 0 waiting on art, 2 waiting on frame.
+**56 of 56 minted.** 0 waiting on a brief, 0 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
@@ -214,18 +214,13 @@ Nothing waiting.
 
 Nothing waiting.
 
-### 3 · FRAME — whoever accepts the plate — 2 tiles
+### 3 · FRAME — whoever accepts the plate
 
-The plate is committed and `docs/art/framing.json` says nothing about it yet. A `subject` box, a `focal` point and a one-line `note` — the contract is [`docs/art/09-framing-and-composition.md`](../09-framing-and-composition.md).
-
-| Code | Tile | Category | Plate | brief | plate | frame |
-| --- | --- | --- | --- | :-: | :-: | :-: |
-| `brickworks` | Brickworks | Production | `tile-brickworks` | ✓ | ✓ | · |
-| `glassworks` | Glassworks | Production | `tile-glassworks` | ✓ | ✓ | · |
+Nothing waiting.
 
 ### Minted
 
-54 tiles complete: `hut`, `timber-house`, `brick-house`, `manor`, `lumber-camp`, `quarry`, `clay-pit`, `sand-pit`, `mine`, `oil-derrick`, `well`, `farm`, `pasture`, `orchard`, `vineyard`, `apiary`, `dock`, `sawmill`, `charcoal-kiln`, `smelter`, `steelworks`, `blacksmith`, `carpenter`, `weaver`, `tannery`, `tailor`, `mill`, `bakery`, `butcher`, `dairy`, `brewery`, `winery`, `warehouse`, `granary`, `market`, `trading-house`, `town-hall`, `guildhall`, `bank`, `inn`, `infirmary`, `barracks`, `watchtower`, `palisade`, `alchemist`, `shrine`, `harbour`, `rail-depot`, `embassy`, `crop-grain`, `crop-vegetables`, `crop-flax`, `crop-cotton`, `crop-hops`.
+56 tiles complete: `hut`, `timber-house`, `brick-house`, `manor`, `lumber-camp`, `quarry`, `clay-pit`, `sand-pit`, `mine`, `oil-derrick`, `well`, `farm`, `pasture`, `orchard`, `vineyard`, `apiary`, `dock`, `sawmill`, `charcoal-kiln`, `smelter`, `steelworks`, `brickworks`, `glassworks`, `blacksmith`, `carpenter`, `weaver`, `tannery`, `tailor`, `mill`, `bakery`, `butcher`, `dairy`, `brewery`, `winery`, `warehouse`, `granary`, `market`, `trading-house`, `town-hall`, `guildhall`, `bank`, `inn`, `infirmary`, `barracks`, `watchtower`, `palisade`, `alchemist`, `shrine`, `harbour`, `rail-depot`, `embassy`, `crop-grain`, `crop-vegetables`, `crop-flax`, `crop-cotton`, `crop-hops`.
 
 Every minted tile is fully aimed: a `subject` box, a `focal` point and a one-line `note`.
 

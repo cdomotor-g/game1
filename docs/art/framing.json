@@ -1636,6 +1636,21 @@
       "focal": [0.5, 0.5],
       "note": "The thatched tannery workshop, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/tannery.md. No chimney. Drawn small on its page, so the triad keeps the building, the drying rack of hides and the scraping beam; the hex edges trim the left side of the hide stack and the far end of the last of the three soaking pits. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the plank door on its step."
     },
+    "tile-brickworks": {
+      "subject": [0.01, 0.01, 0.98, 0.98],
+      "focal": [0.5, 0.5],
+      "note": "The timber-planked brickworks shed, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/brickworks.md. One chimney, rising from the domed kiln behind the back gable. Drawn small on its page, so the triad keeps the shed, the kiln, the chimney and the drying lean-to; the lower-left notch trims the stack of fired bricks left of the door, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the pair of plank doors."
+    },
+    "tile-glassworks": {
+      "subject": [0.01, 0.01, 0.98, 0.98],
+      "focal": [0.5, 0.5],
+      "note": "The stone glassworks hall, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/glassworks.md. No chimney but the brick glass cone behind the back gable. Drawn small on its page, so the triad keeps the hall, the cone, the straw-packed crates and the woodstore; the lower-left notch trims half the sand bin left of the door, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the plank door on its step."
+    },
+    "tile-smelter": {
+      "subject": [0.01, 0.01, 0.98, 0.98],
+      "focal": [0.5, 0.5],
+      "note": "The stone smelter casting house, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/smelter.md. No chimney but the stone furnace behind the back gable. Drawn small on its page, so the triad keeps the house, the furnace, the iron bars, the charcoal lean-to and the bellows; the lower-left notch trims most of the ore heap left of the doors, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the pair of plank doors."
+    },
     "tile-winery": {
       "subject": [0.0, 0.08, 1.0, 0.84],
       "focal": [0.5, 0.5],

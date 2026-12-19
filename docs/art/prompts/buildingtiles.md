@@ -1290,7 +1290,7 @@ them there.
 
 ## tile-brickworks — three cells, square
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-brickworks.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-brickworks.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -1333,7 +1333,7 @@ them there.
 
 ## tile-glassworks — three cells, square
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-glassworks.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-glassworks.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -1513,7 +1513,7 @@ them there.
 
 ## tile-tannery — three cells, square
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-tannery.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-tannery.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
