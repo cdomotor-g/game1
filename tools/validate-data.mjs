@@ -703,6 +703,18 @@ for (const m of datasets.monsters?.monsters ?? []) {
     errors.push(`monsters: "${m.id}" has no strength - it is half of every attack roll it makes`);
   }
 }
+// A monster's figure in the 3D world (docs/js/monsterform.js): a body the kit has, a plan it can size, extras it can draw.
+{
+  const AM = datasets.components?.animalModel ?? {}, MF = datasets.components?.monsterFigure ?? {};
+  for (const m of datasets.monsters?.monsters ?? []) {
+    const f = m.figure;
+    if (!f) continue;
+    if (f.hero && !(AM.heroes?.models ?? {})[f.hero]) errors.push(`monsters: "${m.id}" figure wears "${f.hero}", which components.json animalModel.heroes.models does not have`);
+    if (!f.form || !(AM.plans ?? {})[f.form.plan]) errors.push(`monsters: "${m.id}" figure has no form, or a plan components.json animalModel.plans does not have`);
+    else for (const k of ['length', 'height']) if (!(f.form[k] > 0)) errors.push(`monsters: "${m.id}" figure form has no ${k}`);
+    for (const e of f.extras ?? []) if (!(MF.extras ?? {})[e] || e.startsWith('$')) errors.push(`monsters: "${m.id}" figure names extra "${e}", which components.json monsterFigure.extras does not have`);
+  }
+}
 
 // Armour is the other half of a battle total, and DEFENCE is not - there is no
 // defence any more anywhere in the game. It was a rating that shifted a to-hit

@@ -1763,6 +1763,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         return { group: g, pick: [] };
       };
       const monster = (lair, p, face) => {
+        const fig = lairFigure(lair, p, face);
+        if (fig) return { group: fig.group, pick: [] };
         const pid = lair.monster ? `monster-${lair.monster}` : null, plate = pid ? art()[pid] || null : null;
         const c = cutout({ as: 'cutout', plate, src: plate ? `../book/art/${pid}-s.jpg` : null, height: spec.lair.height, aspect: spec.lair.aspect, label: `${lair.name} - lair`, faint: false, small: false }, p, { kind: 'lair', lair: lair.id }, face);
         return { group: c.group, pick: [] };
@@ -1777,6 +1779,51 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       });
       stage.add(made.group);
       roadHeard = UG.heard(roadKnown, roadCentre, spec);
+      /* a monster slain on this road lies where it fell a while (components.json monsterFigure.fallenHoldS); one gone any other way is forgotten */
+      const now = performance.now(), MFK = D.raw.components.monsterFigure || {};
+      for (const [id, f] of lairFigs) {
+        if ((t.lairs || []).some((l) => l.id === id)) continue;
+        const fought = f.fightSeat !== null && f.fightSeat !== undefined ? (t.seats[f.fightSeat].hero || {}).fought : null;
+        if (!f.fallen && fought && fought.how === 'slain' && fought.monster === f.monster) f.fallen = now;
+        if (f.fallen && now - f.fallen < (MFK.fallenHoldS || 0) * 1000 && f.route === rt.id) stage.add(f.group);
+        else lairFigs.delete(id);
+      }
+    }
+
+    /*
+     * A monster on its lair's hex as a body, not a card (docs/js/monsterform.js): only
+     * a monster whose record has a `figure`, and not under ?sculpt=off. Kept across
+     * builds by the lair's id, so a battle's blows and a death play through the moves.
+     */
+    const lairFigs = new Map();
+    function lairFigure(lair, p, face) {
+      const MF = global.MonsterForm, m = lair.monster ? (D.raw.monsters.monsters || []).find((x) => x.id === lair.monster) : null;
+      if (!MF || !MF.can(m) || sculptAsked === 'off' || sculptAsked === 'built') return null;
+      let f = lairFigs.get(lair.id);
+      if (!f) {
+        f = MF.make(THREE, m, { roll: (lair.hex || 0) * 0.13 % 1 });
+        f.data = { kind: 'lair', lair: lair.id };
+        const tag = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.62), new THREE.MeshBasicMaterial({ map: labelTexture(`${lair.name} - lair`, true), side: THREE.DoubleSide }));
+        tag.position.y = f.A.Hh * 1.35 + 0.6; tag.userData = { faceCamera: true };
+        f.group.add(tag);
+        f.restYaw = f.yaw = Math.atan2(face.x - p.x, face.z - p.z);
+        lairFigs.set(lair.id, f);
+      }
+      f.route = route() ? route().id : null;
+      f.group.position.set(p.x, p.y || 0, p.z);
+      if (lair.battle !== undefined && lair.battle !== null) f.fightSeat = lair.battle;
+      return f;
+    }
+    function stepLairs(dt, now) {
+      if (!lairFigs.size || !global.MonsterForm) return;
+      const MF = global.MonsterForm;
+      for (const [id, f] of lairFigs) {
+        if (!f.group.parent) continue;
+        const lair = (t.lairs || []).find((l) => l.id === id) || null, st = MF.state(t, lair, f);
+        if (st.is === 'fight') f.fightSeat = st.seat;
+        if (Math.hypot(f.group.position.x - you.x, f.group.position.z - you.z) > D.raw.components.animalModel.heroes.animateWithinM && st.is !== 'fallen') continue;
+        MF.step(f, dt, { you, now: now / 1000 }, st);
+      }
     }
 
     /* Your hero (docs/js/hero.js): the character's plate, standing by your town hall at home,
@@ -2268,6 +2315,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       walk(dt);
       poseRide(dt);
       stepActors(dt);
+      stepLairs(dt, now);
       beckonStep(now);
       if (wild) {
         const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;

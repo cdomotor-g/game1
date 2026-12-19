@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/journey.js', 'docs/js/scenelife.js', 'docs/js/magic.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/botcharacter.js', 'docs/js/surfaces.js', 'docs/js/sky.js', 'docs/js/words.js', 'docs/js/scorenotes.js', 'docs/js/paper.js', 'docs/js/jobsheet.js', 'docs/js/townlife.js', 'docs/js/groundwork.js', 'docs/js/traffic.js', 'docs/js/journey.js', 'docs/js/scenelife.js', 'docs/js/magic.js', 'docs/js/monsterform.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, Journey: JY, SceneLife: SL, Magic: MG } = shim;
+const { Engine: E, GameData: D, Table: T, Bots: B, WorldGame: G, BotCharacter: BC, Surfaces: S, Sky: K, Words: W, ScoreNotes: SN, Paper: P, JobSheet: J, TownLife: TL, GroundWork: GW, Traffic: TF, Journey: JY, SceneLife: SL, Magic: MG, MonsterForm: MF } = shim;
 const LENGTH = D.rules.victory.gameLengthRounds;
 
 let failed = 0;
@@ -660,6 +660,26 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const from = t.round; T.act(t, 0, { kind: 'away' });
   let n = 0; while (JY.trip(D, t, 0) && t.phase === 'actions' && n < tp.legsLeft + RA.slackDays) { const r = t.round; T.wait(t, 1); if (t.round === r) break; n++; }
   check('the ride ends in the far place after as many nights as the road had days', !JY.trip(D, t, 0) && tw.trader && tw.trader.at === 'harbour' && t.round - from === tp.legsLeft, `round ${from} to ${t.round}, ${tp.legsLeft} days`);
+}
+
+{ // a monster on its lair's hex (docs/js/monsterform.js, components.json monsterFigure): its blows follow the battle's exchanges, and nothing else
+  const K = D.raw.components.monsterFigure, AM = D.raw.components.animalModel;
+  const figs = D.raw.monsters.monsters.filter((m) => m.figure);
+  check('the Cinder Wolf and the Stone Boar stand as bodies', ['cinder-wolf', 'stone-boar'].every((id) => figs.some((m) => m.id === id)));
+  check('every figure wears a body that can strike and fall', figs.every((m) => { const md = AM.heroes.models[m.figure.hero]; const c = Object.assign({}, AM.heroes.clips, md.clips || {}); return c.attack && c.down; }));
+  let p = { seenEx: null, clipLeft: 0 };
+  const w0 = MF.want(p, { is: 'fight', exchanges: 0 }, K);
+  check('a battle starts with it standing ready, not striking', w0.clip === 'idle' && w0.seenEx === 0);
+  const w1 = MF.want({ seenEx: 0, clipLeft: 0 }, { is: 'fight', exchanges: 1, wounded: 'you' }, K);
+  const w2 = MF.want({ seenEx: 1, clipLeft: 0 }, { is: 'fight', exchanges: 2, wounded: 'them' }, K);
+  const w3 = MF.want({ seenEx: 2, clipLeft: 0 }, { is: 'fight', exchanges: 3, wounded: null }, K);
+  check('an exchange it won strikes, one it lost flinches, and a standoff is a strike', w1.clip === 'attack' && w2.clip === 'hit' && w3.clip === 'attack' && w1.hold === K.strikeHoldS);
+  const w4 = MF.want({ seenEx: 1, clipLeft: 0.5 }, { is: 'fight', exchanges: 1 }, K);
+  check('no new exchange plays nothing new until the blow has played out', w4.clip === null && w4.hold === 0.5);
+  check('slain, it falls; befriended, it grazes; left alone, it waits', MF.want(p, { is: 'fallen' }, K).clip === 'down' && MF.want(p, { is: 'friend' }, K).clip === 'graze' && MF.want(p, { is: 'wait' }, K).clip === 'idle');
+  const t = { seats: [{ hero: { battle: { exchanges: 2, roll: { wounded: 'them' } } } }] };
+  const st = MF.state(t, { id: 'x', battle: 0 }, {});
+  check('what it is doing is read off the table: the lair being fought and the seat fighting it', st.is === 'fight' && st.seat === 0 && st.exchanges === 2 && st.wounded === 'them' && MF.state(t, { id: 'x', friend: 0 }, {}).is === 'friend' && MF.state(t, null, {}).is === 'gone' && MF.state(t, { id: 'x' }, { fallen: 1 }).is === 'fallen');
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall world checks pass');

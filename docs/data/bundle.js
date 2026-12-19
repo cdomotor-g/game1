@@ -20738,7 +20738,7 @@ window.GAME_DATA = {
     }
   },
   "monsters": {
-    "$comment": "The monster deck: what a discovery roll can put in front of you. Three of each element, and then the two dragons the sighting cards had been promising - the deck is built to grow.\n\nCard layout: name and card code at the top, a SUMMARY STRIP under them - H health, S strength, A armour, P pace, Y mana yield, and the element's mark in the last box - then the portrait, and the story standing up the right-hand edge of the card (components.json storyRail). The portrait is taller than it is wide because of that: these plates are drawn on a portrait page, and the story panel that used to run across the bottom was taking the height the picture wanted.\n\nThe name on the card is the NAME. `unique` is a deck rule - there is one of this monster and it is not shuffled back in once it is resolved - and it lives here and in the annex, not printed after the creature's name where at card size it read as part of it. The strip prints maximums and nothing walks on the card: when this monster is met, its card is dealt onto a spare player board and its tracks are set from the strip, and from that moment it is run like a player who is not a person (rules.json exploration.discovery.encounter).\n\nFOUR NUMBERS, and every one of them is now a number a player can also have. STRENGTH is the base of its side of the battle roll. ARMOUR is what it adds on top - the old DEFENCE, halved and renamed, because in an opposed total there was never any difference between a blow that missed and a blow that was turned. PACE is what you have to beat to run away from it, and it is the reason half this deck cannot be run away from. YIELD is the most mana its death is worth, and only the most: what you actually get is the lesser of that and the purple die (arcana.json manaDie).\n\nterrains is where the monster is at home: a monster drawn on a hex whose terrain is not listed is shuffled back and redrawn. Art prompts for every monster are in docs/art/prompts/monsters.md.",
+    "$comment": "The monster deck: what a discovery roll can put in front of you. Three of each element, and then the two dragons the sighting cards had been promising - the deck is built to grow.\n\nCard layout: name and card code at the top, a SUMMARY STRIP under them - H health, S strength, A armour, P pace, Y mana yield, and the element's mark in the last box - then the portrait, and the story standing up the right-hand edge of the card (components.json storyRail). The portrait is taller than it is wide because of that: these plates are drawn on a portrait page, and the story panel that used to run across the bottom was taking the height the picture wanted.\n\nThe name on the card is the NAME. `unique` is a deck rule - there is one of this monster and it is not shuffled back in once it is resolved - and it lives here and in the annex, not printed after the creature's name where at card size it read as part of it. The strip prints maximums and nothing walks on the card: when this monster is met, its card is dealt onto a spare player board and its tracks are set from the strip, and from that moment it is run like a player who is not a person (rules.json exploration.discovery.encounter).\n\nFOUR NUMBERS, and every one of them is now a number a player can also have. STRENGTH is the base of its side of the battle roll. ARMOUR is what it adds on top - the old DEFENCE, halved and renamed, because in an opposed total there was never any difference between a blow that missed and a blow that was turned. PACE is what you have to beat to run away from it, and it is the reason half this deck cannot be run away from. YIELD is the most mana its death is worth, and only the most: what you actually get is the lesser of that and the purple die (arcana.json manaDie).\n\nterrains is where the monster is at home: a monster drawn on a hex whose terrain is not listed is shuffled back and redrawn. Art prompts for every monster are in docs/art/prompts/monsters.md.\n\n`figure` is how a monster stands in the 3D world: a sculpted body (`hero`, a model in components.json animalModel.heroes) sized and painted by `form` the way a wild animal is, with the `extras` named in components.json monsterFigure laid on it. A monster with no figure stands there as its card. Looks only: no rule reads it.",
     "version": "0.3.0",
     "encounterOptions": {
       "$comment": "Meeting a monster is a choice, and the choice is the player's unless the card says otherwise. The card lists which of the four options it allows; slay is always allowed. Running away is not on the card, because whether you can run away is not the monster's decision - it is a footrace, and the card only prints one side of it.",
@@ -20810,7 +20810,22 @@ window.GAME_DATA = {
           ]
         ],
         "domesticated": "Runs with one travelling party: +1 hex on day legs, and bandits demand no toll.",
-        "story": "A lean grey wolf with coals banked behind its ribs. Where the pack sleeps, the grass wears away in rings of ash, and shepherds learn to count their flock twice."
+        "story": "A lean grey wolf with coals banked behind its ribs. Where the pack sleeps, the grass wears away in rings of ash, and shepherds learn to count their flock twice.",
+        "figure": {
+          "hero": "wolf",
+          "form": {
+            "plan": "canid",
+            "length": 1.6,
+            "height": 0.95,
+            "coat": "#3A3532",
+            "belly": "#7A6A5C",
+            "tail": 0.5
+          },
+          "extras": [
+            "embers",
+            "smoke"
+          ]
+        }
       },
       {
         "id": "ash-drake",
@@ -20980,7 +20995,21 @@ window.GAME_DATA = {
           ]
         ],
         "domesticated": "Kept at a pasture it ploughs like two oxen: sowing recipes in that town cost half hours, and it never needs a plough.",
-        "story": "A boar the colour and apparent hardness of a river boulder. It is placid until it is not, and what it was rooting for turns out, more often than chance allows, to be worth surveying."
+        "story": "A boar the colour and apparent hardness of a river boulder. It is placid until it is not, and what it was rooting for turns out, more often than chance allows, to be worth surveying.",
+        "figure": {
+          "hero": "pig",
+          "form": {
+            "plan": "boar",
+            "length": 1.9,
+            "height": 1.15,
+            "coat": "#7B7870",
+            "belly": "#8F8A7E",
+            "stripes": "#5E5A52"
+          },
+          "extras": [
+            "stones"
+          ]
+        }
       },
       {
         "id": "gravel-wyrm",
@@ -27081,6 +27110,67 @@ window.GAME_DATA = {
         }
       }
     },
+    "monsterFigure": {
+      "$comment": "How a monster stands in the 3D world when its record has a `figure` (data/monsters.json): the sculpted animal body its `hero` names (animalModel.heroes), sized and painted by its `form` as a wild animal's is, with the `extras` below laid on it, standing on its lair's hex where the card used to stand (world.unknown.lair) and played by docs/js/monsterform.js. It turns to face you when you come within faceWithinM, and to face whoever is fighting it; each exchange of a battle plays its strike (attack) if it landed a blow or nobody was hurt, and its flinch (hit, or the strike for a body with no flinch) if it took one, for strikeHoldS; befriended, it grazes; slain, it plays its death, its extras die down over dieDownS, and it lies there fallenHoldS before the road forgets it. A monster with no figure stands as its card. Looks only: no rule reads any of it.",
+      "faceWithinM": 28,
+      "turnDegPerS": 150,
+      "strikeHoldS": 1.4,
+      "dieDownS": 2.5,
+      "fallenHoldS": 20,
+      "rideBone": "Torso",
+      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves. Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades. plates: flat-shaded stones squashed by squash, a ridge down the spine.",
+      "extras": {
+        "embers": {
+          "kind": "glow",
+          "colour": "#FF6A1A",
+          "core": "#FFD38A",
+          "count": 12,
+          "sizeOfLength": 0.07,
+          "along": [
+            -0.28,
+            0.18
+          ],
+          "upOfHeight": [
+            0.5,
+            0.78
+          ],
+          "sideOfLength": 0.14,
+          "flickerHz": 1.6
+        },
+        "smoke": {
+          "kind": "smoke",
+          "colour": "#4A4440",
+          "count": 7,
+          "sizeOfLength": 0.18,
+          "along": [
+            -0.2,
+            0.15
+          ],
+          "upOfHeight": 0.9,
+          "sideOfLength": 0.06,
+          "riseM": 1.8,
+          "lifeS": 3.4,
+          "opacity": 0.32
+        },
+        "stones": {
+          "kind": "plates",
+          "colour": "#8C8981",
+          "edge": "#56534D",
+          "count": 9,
+          "sizeOfLength": 0.1,
+          "squash": 0.45,
+          "along": [
+            -0.36,
+            0.26
+          ],
+          "upOfHeight": [
+            0.74,
+            0.84
+          ],
+          "sideOfLength": 0.1
+        }
+      }
+    },
     "animalModel": {
       "$comment": "How a wild animal is DRAWN in the 3D world (docs/js/wildlife.js): a body plan per kind of animal, every number a fraction of the species' own length or shoulder height (data/wildlife.json form), so no animal is named here and no size is typed for one. The parts are rounded and lit - a chest, a barrel and a haunch, legs that bend at the knee and the hock, a head with eyes and a nose - in fur or feathers in the species' coat, belly and marks (bodySurfaces, docs/js/bodyform.js); a plan says where they go. Nothing here is a rule.",
       "plans": {
@@ -27544,6 +27634,10 @@ window.GAME_DATA = {
             "paint": {
               "Main": "coat",
               "Main_Light": "belly"
+            },
+            "clips": {
+              "attack": "Attack",
+              "hit": "Idle_HitReact_Left"
             }
           },
           "donkey": {
@@ -27584,7 +27678,8 @@ window.GAME_DATA = {
             },
             "clips": {
               "run": "Run",
-              "graze": "Idle"
+              "graze": "Idle",
+              "attack": "Jump"
             }
           },
           "sheep": {
