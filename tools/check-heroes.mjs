@@ -144,9 +144,9 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
 { // Law 9.6: a merchant deals the items deck, base value and a tenth
   const t = fresh();
   hero(t, 0, { do: 'shop' });
-  const cards = t.shops.vale.cards, items = D.raw.components.decks.find((d) => d.id === 'items').sourceFilter.classNot;
+  const cards = t.shops.vale.cards, items = ['talisman', 'weapon', 'armour'];
   check('a town\'s merchant deals its rank\'s count', cards.length === R.market.merchantStock[D.raw.places.places[0].rank]);
-  check('...from the items deck only', cards.every((id) => !items.includes(H.itemOf(id).class)));
+  check('...from the items and potions decks only', cards.every((id) => !items.includes(H.itemOf(id).class)));
   const cheap = cards.map(H.itemOf).filter((it) => H.priceOfItem(it) <= t.seats[0].town.coin && it.massKg <= H.burdenLeft(t.seats[0].hero))[0];
   if (cheap) check('a card bought goes in a kit slot at its price', hero(t, 0, { do: 'buy-item', id: cheap.id }) && t.seats[0].hero.kit.some((k) => k.id === cheap.id) && t.seats[0].town.coin === ch('corin-vale').startingGold - H.priceOfItem(cheap));
 }

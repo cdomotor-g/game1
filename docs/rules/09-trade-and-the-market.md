@@ -112,7 +112,7 @@ The berth is paid in coin, once, when a ship arrives.
 
 {{fig:card:ITM-04,card:ITM-01,card:ITM-06,card:ITM-08|A roadside merchant's stock: item cards dealt face up at base value plus a tenth.}}
 
-Items are bought from **merchants**, met on the road or visited in any settlement. Shuffle the items deck and deal cards face up: that is the stock this visit, at base value plus a tenth.
+Items are bought from **merchants**, met on the road or visited in any settlement. Shuffle the items deck and the potions deck together and deal cards face up: that is the stock this visit, at base value plus a tenth.
 
 | Where | Cards dealt |
 | --- | --- |

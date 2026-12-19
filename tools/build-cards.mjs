@@ -808,7 +808,7 @@ const itemData = read('items.json');
    is the ITEMS deck. The split is data, not a list written out here. */
 const deckCards = (prefix) => cardsOfDeck(deckByPrefix(prefix), itemData.items).filter((c) => c.cardCode);
 const talismans = deckCards('TAL');
-const gear = [...deckCards('ITM'), ...deckCards('WPN'), ...deckCards('ARM')];
+const gear = [...deckCards('ITM'), ...deckCards('WPN'), ...deckCards('ARM'), ...deckCards('POT')];
 const itemClassName = new Map(itemData.classes.map((c) => [c.id, c.name.toLowerCase()]));
 const toolkit = read('tools.json').tools.filter((t) => t.cardCode);
 const recipeName = new Map(read('recipes.json').recipes.map((r) => [r.id, r.name]));
@@ -1110,7 +1110,10 @@ const recipeLine = (madeAt, specialist, inputs, hours) => {
 };
 
 for (const i of gear) {
-  const render = plateIdFor(deckByPrefix('ITM'), i);
+  /* A potion's plate is commissioned and named by its own deck; the rest of the
+     gear is drawn by draw-item and named item-{id}. */
+  const potion = i.class === 'potion';
+  const render = plateIdFor(deckByPrefix(potion ? 'POT' : 'ITM'), i);
   if (!hasRender(render)) { skipped.push(i.cardCode); continue; }
   const kind = itemClassName.get(i.class) || i.class;
   /* `slot` is WHERE ON A BODY the thing is worn or held, and a third of this deck
@@ -1122,9 +1125,12 @@ for (const i of gear) {
   specs.push({
     code: i.cardCode, name: i.name, portrait: render,
     kicker: `${kind}${worn} · made at the ${i.madeAt}`,
-    desc: `Item card: ${i.name}, ${kind}. Worth ${i.baseValue}, weighs ${i.massKg}kg, ${i.wear} of wear in it${i.slot ? `, carried in the ${i.slot} slot` : ''}.`,
+    desc: potion
+      ? `Potion card: ${i.name}. Worth ${i.baseValue}, weighs ${i.massKg}kg, drunk once and discarded.`
+      : `Item card: ${i.name}, ${kind}. Worth ${i.baseValue}, weighs ${i.massKg}kg, ${i.wear} of wear in it${i.slot ? `, carried in the ${i.slot} slot` : ''}.`,
     stats: [
-      cell('wear', i.wear, 'slate'),
+      /* A potion has no W box (Law 13.4): it is drunk once, not worn down. */
+      ...(potion ? [] : [cell('wear', i.wear, 'slate')]),
       ...(i.uses ? [cell('capacity', i.uses, 'ochre')] : []),
       cell('value', i.baseValue, 'ochre'),
       cell('mass', i.massKg, 'slate'),

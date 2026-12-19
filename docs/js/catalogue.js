@@ -42,7 +42,7 @@
   }
   /** Which of the given decks deals this item or tool id: used to put a picture beside a card in a hero's kit. */
   function deckFor(D, id, decks) {
-    for (const d of decks || ['items', 'weapons', 'armour', 'talismans', 'tools']) if (cardsOf(D, d).some((r) => r.id === id)) return d;
+    for (const d of decks || ['items', 'weapons', 'armour', 'potions', 'talismans', 'tools']) if (cardsOf(D, d).some((r) => r.id === id)) return d;
     return null;
   }
   function thumb(D, id, r, cls) {
@@ -104,11 +104,11 @@
 
   /* ------------------------------------------------------------ the browser */
 
-  const TITLES = { characters: 'Characters', items: 'Items', weapons: 'Weapons', armour: 'Armour', tools: 'Tools', talismans: 'Talismans' };
+  const TITLES = { characters: 'Characters', items: 'Items', weapons: 'Weapons', armour: 'Armour', tools: 'Tools', talismans: 'Talismans', potions: 'Potions' };
   /** The tabs: characters, then the decks a kit is chosen from, then the talismans to look at. */
   function tabs(D) {
     const kit = (D.raw.rules.heroes && D.raw.rules.heroes.startingKit && D.raw.rules.heroes.startingKit.decks) || [];
-    return ['characters', ...kit, 'talismans'].filter((x, i, a) => a.indexOf(x) === i && deckOf(D, x));
+    return ['characters', ...kit, 'potions', 'talismans'].filter((x, i, a) => a.indexOf(x) === i && deckOf(D, x));
   }
 
   let el = null;

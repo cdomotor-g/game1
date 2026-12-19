@@ -951,23 +951,23 @@ One-shot consumable, usually spent during the Labour Roll or a battle.
 
 | Item | Made at | Inputs | Hours | Value | Mass | W | Effects |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Draught of Vigour | alchemist | 2 arcane-herb + 1 honey | 3 | 70 | 0.25 kg | — | Step one worker's effort die up two sizes for one round. |
-| Tireless Toil | alchemist | 1 arcane-herb + 2 mushrooms | 3 | 60 | 0.25 kg | — | Re-roll every effort die of one worker and keep the better result. |
-| Brewmaster's Round | alchemist | 1 ale + 2 arcane-herb | 4 | 120 | 0.25 kg | — | +1 flat effort to every worker in one town this round. |
-| Healing Draught | alchemist | 2 arcane-herb + 2 berries | 3 | 85 | 0.25 kg | — | Cancel one worker loss, or ignore one Plague card. Or restore 3 health to one character. |
-| Swiftfoot | alchemist | 1 arcane-herb + 1 mana-crystal | 3 | 140 | 0.25 kg | — | Double one figure's pace, or give one cargo token its full pace again, this round. |
-| Stonehide | alchemist | 1 mana-crystal + 2 mushrooms | 4 | 150 | 0.25 kg | — | One unit ignores all hits in one battle. |
-| Prospector's Clarity | alchemist | 1 mana-crystal + 2 arcane-herb | 4 | 160 | 0.25 kg | — | Automatically succeed on one survey, and reveal all deposits on adjacent tiles. |
-| Merchant's Fortune | alchemist | 1 gold + 2 arcane-herb | 4 | 200 | 0.25 kg | — | Shift one commodity family's price band two steps in your favour for your next sale only. |
-| Owl's Eye | alchemist | 2 moon-blossom + 1 arcane-herb | 3 | 90 | 0.25 kg | — | One figure or party travels night legs this round as if carrying a lantern. |
-| Physic Tonic | alchemist | 2 frost-lichen + 1 honey | 3 | 95 | 0.25 kg | — | Cure one illness anywhere: a sick worker recovers, or a town ignores one illness event card. In a healer's hands at an infirmary it cures the whole town - see Tend the Sick. |
-| Emberguard Salve | alchemist | 2 ember-root + 1 honey | 3 | 100 | 0.25 kg | — | One unit or character ignores every hit from a fire-element monster in one battle. |
-| Ley Tincture | alchemist | 1 mana-crystal + 3 arcane-herb | 5 | 220 | 0.25 kg | — | For one round the drinker holds 3 mana in the body, talisman or no talisman. Mana still there when the round ends blows away, and the drinker takes 1 damage. |
-| Innkeeper's Forbearance | alchemist | 2 mead + 1 arcane-herb | 3 | 80 | 0.5 kg | — | Broached at an inn, it clears 2 unrest in that town and everyone forgives everyone. Anywhere else it clears 1 unrest and starts an argument. |
-| Long Ration | alchemist | 1 honey + 1 salted-meat + 1 arcane-herb | 3 | 75 | 0.25 kg | — | One travelling party eats nothing for two rounds, and nobody complains until the third. |
-| Dragonsbane Draught | alchemist | 2 ember-root + 2 frost-lichen + 1 mana-crystal | 6 | 380 | 0.25 kg | — | For one battle, the drinker's party ignores the free first round any monster of strength 5 or more gets, and halves its hits, rounded up. It does not help you win. It helps you still be there at the end. |
-| Aeronaut's Nerve | alchemist | 1 moon-blossom + 1 ale + 1 arcane-herb | 3 | 110 | 0.25 kg | — | Re-roll one airship wind roll and keep the better result - see travel.json. The crew are steady at any height for the rest of the journey, which matters more than the roll does. |
-| Wellspring Draught | alchemist | 2 arcane-herb | 3 | 75 | 0.25 kg | — | The drinker gains 2 mana, held like any mana gained. Brewed from the herbs every market sells: the one way to make mana rather than win it. |
+| Draught of Vigour (POT-01) | alchemist | 2 arcane-herb + 1 honey | 3 | 70 | 0.25 kg | — | Step one worker's effort die up two sizes for one round. |
+| Tireless Toil (POT-02) | alchemist | 1 arcane-herb + 2 mushrooms | 3 | 60 | 0.25 kg | — | Re-roll every effort die of one worker and keep the better result. |
+| Brewmaster's Round (POT-03) | alchemist | 1 ale + 2 arcane-herb | 4 | 120 | 0.25 kg | — | +1 flat effort to every worker in one town this round. |
+| Healing Draught (POT-04) | alchemist | 2 arcane-herb + 2 berries | 3 | 85 | 0.25 kg | — | Cancel one worker loss, or ignore one Plague card. Or restore 3 health to one character. |
+| Swiftfoot (POT-05) | alchemist | 1 arcane-herb + 1 mana-crystal | 3 | 140 | 0.25 kg | — | Double one figure's pace, or give one cargo token its full pace again, this round. |
+| Stonehide (POT-06) | alchemist | 1 mana-crystal + 2 mushrooms | 4 | 150 | 0.25 kg | — | One unit ignores all hits in one battle. |
+| Prospector's Clarity (POT-07) | alchemist | 1 mana-crystal + 2 arcane-herb | 4 | 160 | 0.25 kg | — | Automatically succeed on one survey, and reveal all deposits on adjacent tiles. |
+| Merchant's Fortune (POT-08) | alchemist | 1 gold + 2 arcane-herb | 4 | 200 | 0.25 kg | — | Shift one commodity family's price band two steps in your favour for your next sale only. |
+| Owl's Eye (POT-09) | alchemist | 2 moon-blossom + 1 arcane-herb | 3 | 90 | 0.25 kg | — | One figure or party travels night legs this round as if carrying a lantern. |
+| Physic Tonic (POT-10) | alchemist | 2 frost-lichen + 1 honey | 3 | 95 | 0.25 kg | — | Cure one illness anywhere: a sick worker recovers, or a town ignores one illness event card. In a healer's hands at an infirmary it cures the whole town - see Tend the Sick. |
+| Emberguard Salve (POT-11) | alchemist | 2 ember-root + 1 honey | 3 | 100 | 0.25 kg | — | One unit or character ignores every hit from a fire-element monster in one battle. |
+| Ley Tincture (POT-12) | alchemist | 1 mana-crystal + 3 arcane-herb | 5 | 220 | 0.25 kg | — | For one round the drinker holds 3 mana in the body, talisman or no talisman. Mana still there when the round ends blows away, and the drinker takes 1 damage. |
+| Innkeeper's Forbearance (POT-13) | alchemist | 2 mead + 1 arcane-herb | 3 | 80 | 0.5 kg | — | Broached at an inn, it clears 2 unrest in that town and everyone forgives everyone. Anywhere else it clears 1 unrest and starts an argument. |
+| Long Ration (POT-14) | alchemist | 1 honey + 1 salted-meat + 1 arcane-herb | 3 | 75 | 0.25 kg | — | One travelling party eats nothing for two rounds, and nobody complains until the third. |
+| Dragonsbane Draught (POT-15) | alchemist | 2 ember-root + 2 frost-lichen + 1 mana-crystal | 6 | 380 | 0.25 kg | — | For one battle, the drinker's party ignores the free first round any monster of strength 5 or more gets, and halves its hits, rounded up. It does not help you win. It helps you still be there at the end. |
+| Aeronaut's Nerve (POT-16) | alchemist | 1 moon-blossom + 1 ale + 1 arcane-herb | 3 | 110 | 0.25 kg | — | Re-roll one airship wind roll and keep the better result - see travel.json. The crew are steady at any height for the rest of the journey, which matters more than the roll does. |
+| Wellspring Draught (POT-17) | alchemist | 2 arcane-herb | 3 | 75 | 0.25 kg | — | The drinker gains 2 mana, held like any mana gained. Brewed from the herbs every market sells: the one way to make mana rather than win it. |
 
 ### Light
 

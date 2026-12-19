@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/279 · maps 1/1 · building tiles 53/56**
+**cards 208/296 · maps 1/1 · building tiles 53/56**
 
-> **Note.** cards: 46 of 279 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 296 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -38,13 +38,13 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**208 of 279 minted.** 0 waiting on a brief, 71 waiting on art, 0 waiting on frame.
+**208 of 296 minted.** 0 waiting on a brief, 88 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 71 cards
+### 2 · DRAW — the artist — 88 cards
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -121,6 +121,23 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `CAM-20` | The Slaughter of the Suitors | Campaign | `campaign-odyssey-slaughter` | ✓ | · | · |
 | `CAM-21` | The Bed of Olive-wood | Campaign | `campaign-odyssey-the-bed` | ✓ | · | · |
 | `CAM-22` | Laertes' Orchard and the Peace | Campaign | `campaign-odyssey-laertes` | ✓ | · | · |
+| `POT-01` | Draught of Vigour | Potions | `potion-vigour` | ✓ | · | · |
+| `POT-02` | Tireless Toil | Potions | `potion-toil` | ✓ | · | · |
+| `POT-03` | Brewmaster's Round | Potions | `potion-crew` | ✓ | · | · |
+| `POT-04` | Healing Draught | Potions | `potion-healing` | ✓ | · | · |
+| `POT-05` | Swiftfoot | Potions | `potion-swiftness` | ✓ | · | · |
+| `POT-06` | Stonehide | Potions | `potion-fortitude` | ✓ | · | · |
+| `POT-07` | Prospector's Clarity | Potions | `potion-clarity` | ✓ | · | · |
+| `POT-08` | Merchant's Fortune | Potions | `potion-fortune` | ✓ | · | · |
+| `POT-09` | Owl's Eye | Potions | `potion-nightsight` | ✓ | · | · |
+| `POT-10` | Physic Tonic | Potions | `potion-physic` | ✓ | · | · |
+| `POT-11` | Emberguard Salve | Potions | `potion-emberguard` | ✓ | · | · |
+| `POT-12` | Ley Tincture | Potions | `potion-ley-tincture` | ✓ | · | · |
+| `POT-13` | Innkeeper's Forbearance | Potions | `potion-forbearance` | ✓ | · | · |
+| `POT-14` | Long Ration | Potions | `potion-long-ration` | ✓ | · | · |
+| `POT-15` | Dragonsbane Draught | Potions | `potion-dragonsbane` | ✓ | · | · |
+| `POT-16` | Aeronaut's Nerve | Potions | `potion-aeronaut` | ✓ | · | · |
+| `POT-17` | Wellspring Draught | Potions | `potion-wellspring` | ✓ | · | · |
 
 ### 3 · FRAME — whoever accepts the plate
 

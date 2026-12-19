@@ -39,7 +39,7 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Nothing.** {{discovery.results[id=nothing].summary}}
 
-**Travelling merchant.** Shuffle the items deck and deal {{rules.market.merchantStock.roadside}} cards face up; that is his stock, at base value plus a tenth. He has also heard prices: learn the current price of one commodity family in the nearest settlement.
+**Travelling merchant.** Shuffle the items deck and the potions deck together and deal {{rules.market.merchantStock.roadside}} cards face up; that is his stock, at base value plus a tenth. He has also heard prices: learn the current price of one commodity family in the nearest settlement.
 
 **Traveller.** News on the road. Look at the top card of the event deck and put it back, or look at the top card of the quest deck.
 
@@ -59,7 +59,7 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Flotsam.** A wreck, or the leavings of one. Gain 2 units of one commodity, chosen at random from the *Commodities* table in Annex I, and rolled again if it is livestock.
 
-**Hoard.** Something laired here once and left in a hurry. Gain 20 coin and one card dealt from the items deck.
+**Hoard.** Something laired here once and left in a hurry. Gain 20 coin and one card dealt from the items deck and the potions deck shuffled together.
 
 > **Open.** Bandits and pirates print a strength and nothing else. Until they are given a card: they fight with armour 0, one exchange settles it, and a party that loses the exchange pays the toll as well as the wound.
 

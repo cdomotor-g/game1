@@ -361,6 +361,39 @@
       ]
     },
     {
+      "id": "potions",
+      "name": "Potions",
+      "plate": "a plate from an illustrated alchemist's receipt book",
+      "palette": "warm ochre for bench timber and cork, grey for glass, ivory for paper and linen, dusty sage green (#4C7A61) in the bench shadows and the tying string",
+      "composition": [
+        "A close still-life object study on an alchemist's scrubbed workbench, seen slightly from above: the potion's vessel large and central - glass, stoneware, pewter or leather, corked, waxed or tied - with the few ingredients it is brewed from lying beside it, at the scale of a receipt-book plate: grain in the bench, wax on the cork, strands in the string. The draught inside the vessel is the one strongest colour on the page, still a thin wash the hatching shows through. The bench and the workshop may run on toward the margins. Where a mana crystal lies on the bench it alone carries a flat violet spot colour (#6B4C7D), laid a hair out of register past its own ink line."
+      ],
+      "closing": "Strictly no gradients, no glow, no drop shadows, no soft airbrushed shading, no lens effects. No text, no letters, no label text, no border rule.",
+      "negative": [
+        "glowing liquid",
+        "luminous potion",
+        "bubbles",
+        "steam",
+        "smoke",
+        "magic particles",
+        "runes",
+        "label text",
+        "elemental symbol",
+        "fire sign",
+        "water sign",
+        "earth sign",
+        "air sign",
+        "hands",
+        "figure",
+        "people",
+        "live animal",
+        "flames",
+        "product photograph",
+        "violet square",
+        "violet card"
+      ]
+    },
+    {
       "id": "events",
       "name": "Events",
       "plate": "a plate from an illustrated chronicle of the year",

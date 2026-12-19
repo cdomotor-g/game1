@@ -17979,6 +17979,7 @@ window.GAME_DATA = {
         "id": "potion-vigour",
         "name": "Draught of Vigour",
         "class": "potion",
+        "cardCode": "POT-01",
         "madeAt": "alchemist",
         "play": {
           "does": "worker-die",
@@ -18006,6 +18007,7 @@ window.GAME_DATA = {
         "id": "potion-toil",
         "name": "Tireless Toil",
         "class": "potion",
+        "cardCode": "POT-02",
         "madeAt": "alchemist",
         "play": {
           "does": "worker-reroll",
@@ -18032,6 +18034,7 @@ window.GAME_DATA = {
         "id": "potion-crew",
         "name": "Brewmaster's Round",
         "class": "potion",
+        "cardCode": "POT-03",
         "madeAt": "alchemist",
         "play": {
           "does": "effort",
@@ -18059,6 +18062,7 @@ window.GAME_DATA = {
         "id": "potion-healing",
         "name": "Healing Draught",
         "class": "potion",
+        "cardCode": "POT-04",
         "madeAt": "alchemist",
         "play": {
           "does": "heal",
@@ -18086,6 +18090,7 @@ window.GAME_DATA = {
         "id": "potion-swiftness",
         "name": "Swiftfoot",
         "class": "potion",
+        "cardCode": "POT-05",
         "madeAt": "alchemist",
         "play": {
           "does": "pace",
@@ -18113,6 +18118,7 @@ window.GAME_DATA = {
         "id": "potion-fortitude",
         "name": "Stonehide",
         "class": "potion",
+        "cardCode": "POT-06",
         "madeAt": "alchemist",
         "play": {
           "does": "battle-ignore",
@@ -18139,6 +18145,7 @@ window.GAME_DATA = {
         "id": "potion-clarity",
         "name": "Prospector's Clarity",
         "class": "potion",
+        "cardCode": "POT-07",
         "madeAt": "alchemist",
         "play": {
           "does": "sense",
@@ -18166,6 +18173,7 @@ window.GAME_DATA = {
         "id": "potion-fortune",
         "name": "Merchant's Fortune",
         "class": "potion",
+        "cardCode": "POT-08",
         "madeAt": "alchemist",
         "play": {
           "does": "fortune",
@@ -18192,6 +18200,7 @@ window.GAME_DATA = {
         "id": "potion-nightsight",
         "name": "Owl's Eye",
         "class": "potion",
+        "cardCode": "POT-09",
         "madeAt": "alchemist",
         "play": {
           "does": "light",
@@ -18218,6 +18227,7 @@ window.GAME_DATA = {
         "id": "potion-physic",
         "name": "Physic Tonic",
         "class": "potion",
+        "cardCode": "POT-10",
         "madeAt": "alchemist",
         "play": {
           "does": "cure"
@@ -18244,6 +18254,7 @@ window.GAME_DATA = {
         "id": "potion-emberguard",
         "name": "Emberguard Salve",
         "class": "potion",
+        "cardCode": "POT-11",
         "madeAt": "alchemist",
         "play": {
           "does": "battle-ward",
@@ -18270,6 +18281,7 @@ window.GAME_DATA = {
         "id": "potion-ley-tincture",
         "name": "Ley Tincture",
         "class": "potion",
+        "cardCode": "POT-12",
         "madeAt": "alchemist",
         "play": {
           "does": "hold-mana",
@@ -18300,6 +18312,7 @@ window.GAME_DATA = {
         "id": "potion-forbearance",
         "name": "Innkeeper's Forbearance",
         "class": "potion",
+        "cardCode": "POT-13",
         "madeAt": "alchemist",
         "play": {
           "does": "calm",
@@ -18328,6 +18341,7 @@ window.GAME_DATA = {
         "id": "potion-long-ration",
         "name": "Long Ration",
         "class": "potion",
+        "cardCode": "POT-14",
         "madeAt": "alchemist",
         "play": {
           "does": "no-food",
@@ -18358,6 +18372,7 @@ window.GAME_DATA = {
         "id": "potion-dragonsbane",
         "name": "Dragonsbane Draught",
         "class": "potion",
+        "cardCode": "POT-15",
         "madeAt": "alchemist",
         "play": {
           "does": "battle-halve",
@@ -18390,6 +18405,7 @@ window.GAME_DATA = {
         "id": "potion-aeronaut",
         "name": "Aeronaut's Nerve",
         "class": "potion",
+        "cardCode": "POT-16",
         "madeAt": "alchemist",
         "play": {
           "does": "wind-reroll"
@@ -18420,6 +18436,7 @@ window.GAME_DATA = {
         "id": "potion-wellspring",
         "name": "Wellspring Draught",
         "class": "potion",
+        "cardCode": "POT-17",
         "madeAt": "alchemist",
         "play": {
           "does": "mana",
@@ -25228,10 +25245,11 @@ window.GAME_DATA = {
           "classNot": [
             "talisman",
             "weapon",
-            "armour"
+            "armour",
+            "potion"
           ]
         },
-        "filter": "everything that is not a talisman, a weapon or a piece of armour - the rope, the lantern, the bag, the cloak. Each of the other three is an arcane, a fighting or a wearing subject and deals in its own deck.",
+        "filter": "everything that is not a talisman, a weapon, a piece of armour or a potion - the rope, the lantern, the bag, the cloak. Each of the other four is an arcane, a fighting, a wearing or a drinking subject and deals in its own deck.",
         "back": {
           "word": "ITEMS",
           "motif": "rivet",
@@ -25301,6 +25319,26 @@ window.GAME_DATA = {
         }
       },
       {
+        "$comment": "The POTION deck: every brew an alchemist makes, split out of the items deck because a potion is spent in one go and changes a round, where an item is carried and worn down. Same file, same records, sliced by class like the weapons and the armour. Its plates are COMMISSIONED, not generated: a flask is glass and liquid and light, which parts and a line cannot draw.",
+        "prefix": "POT",
+        "plateId": "{id}",
+        "promptFile": "potions.md",
+        "plateFormat": "square",
+        "minting": true,
+        "id": "potions",
+        "name": "Potions",
+        "source": "items.json",
+        "sourceFilter": {
+          "class": "potion"
+        },
+        "filter": "class == potion",
+        "back": {
+          "word": "POTIONS",
+          "motif": "flask",
+          "ink": "verdigris"
+        }
+      },
+      {
         "$comment": "A REFERENCE deck, and the first one in the game. Every other deck here is a thing you hold INSTEAD of a piece; this one is a thing you hold AS WELL AS one. The building on the board is the tile - that is the piece, and it says where the building stands in relation to everything else, which is the one thing a card in a hand cannot say. What the tile cannot do is be read: it is 17 mm across, the picture is cut to a clump of hexagons, and the numbers were deliberately kept off it (buildingtiles.json - no tile carries a number, same rule and same reason as the cards). So the card carries what the tile had to drop, and the tile keeps the position. Neither replaces the other and the pair is the point.\n\nIt is dealt from data/buildings.json, which is why nothing here says what a building is.",
         "prefix": "BLD",
         "storyRail": true,
@@ -25351,6 +25389,8 @@ window.GAME_DATA = {
         "mail": "M12 9.1a2.9 2.9 0 1 0 .001 0zM12 3.9a2.9 2.9 0 1 0 .001 0zM12 14.3a2.9 2.9 0 1 0 .001 0zM6.8 9.1a2.9 2.9 0 1 0 .001 0zM17.2 9.1a2.9 2.9 0 1 0 .001 0z",
         "$compassNote": "The compass is the one motif drawn to the edge of the grid. The rose keeps the 2.4 margin the others stop at; the bezel sits outside it, so the cardinal points meet the rim rather than stopping short of it.",
         "compass": "M12 0.6a11.4 11.4 0 1 0 .001 0zM21.6 12 14.96 13.22 16.17 16.17 13.22 14.96 12 21.6 10.78 14.96 7.83 16.17 9.04 13.22 2.4 12 9.04 10.78 7.83 7.83 10.78 9.04 12 2.4 13.22 9.04 16.17 7.83 14.96 10.78Z",
+        "$flaskNote": "POTIONS. A round-bellied flask, its neck and lip drawn twice - once up from the belly and once down - so the back mirrors it across the centre line like every other motif, and a line across the belly for the level of what is in it.",
+        "flask": "M12 6.8a5.2 5.2 0 1 0 .001 0zM10.4 7.05V3.6M13.6 7.05V3.6M10.4 16.95V20.4M13.6 16.95V20.4M9.2 3.6H14.8M9.2 20.4H14.8M6.8 12H17.2",
         "$bondNote": "BUILDINGS. Four courses of masonry in stretcher bond, the perpends of one course falling on the middle of the stretchers above and below it. Built out of REPEATS rather than out of one figure, like the mail, and for the same reason: a wall is a thing made of many identical small pieces, and at roundel size that is what it should look like. It is symmetric about BOTH axes by construction - the courses mirror top to bottom about the centre line, which is what the back needs, and the perpends mirror left to right, which costs nothing and makes the bond read as bond rather than as a stagger that ran out.",
         "bond": "M2.8 3.6H21.2M2.8 9.2H21.2M2.8 14.8H21.2M2.8 20.4H21.2M8.4 3.6V9.2M15.6 3.6V9.2M5.2 9.2V14.8M12 9.2V14.8M18.8 9.2V14.8M8.4 14.8V20.4M15.6 14.8V20.4"
       }
@@ -30368,6 +30408,39 @@ window.GAME_DATA = {
           "spell effect",
           "vfx",
           "particle effect"
+        ]
+      },
+      {
+        "id": "potions",
+        "name": "Potions",
+        "plate": "a plate from an illustrated alchemist's receipt book",
+        "palette": "warm ochre for bench timber and cork, grey for glass, ivory for paper and linen, dusty sage green (#4C7A61) in the bench shadows and the tying string",
+        "composition": [
+          "A close still-life object study on an alchemist's scrubbed workbench, seen slightly from above: the potion's vessel large and central - glass, stoneware, pewter or leather, corked, waxed or tied - with the few ingredients it is brewed from lying beside it, at the scale of a receipt-book plate: grain in the bench, wax on the cork, strands in the string. The draught inside the vessel is the one strongest colour on the page, still a thin wash the hatching shows through. The bench and the workshop may run on toward the margins. Where a mana crystal lies on the bench it alone carries a flat violet spot colour (#6B4C7D), laid a hair out of register past its own ink line."
+        ],
+        "closing": "Strictly no gradients, no glow, no drop shadows, no soft airbrushed shading, no lens effects. No text, no letters, no label text, no border rule.",
+        "negative": [
+          "glowing liquid",
+          "luminous potion",
+          "bubbles",
+          "steam",
+          "smoke",
+          "magic particles",
+          "runes",
+          "label text",
+          "elemental symbol",
+          "fire sign",
+          "water sign",
+          "earth sign",
+          "air sign",
+          "hands",
+          "figure",
+          "people",
+          "live animal",
+          "flames",
+          "product photograph",
+          "violet square",
+          "violet card"
         ]
       },
       {

@@ -497,15 +497,20 @@
    * as the settlement's rank deals, at base value and a tenth. One deal a place a
    * round, the same for everybody who looks.
    */
+  /** What a merchant deals from: the items deck and the potions deck, shuffled together (Law 9.6.3). */
+  function merchantDeck() {
+    const decks = (D.raw.components.decks || []).filter((x) => x.id === 'items' || x.id === 'potions');
+    const keep = (x) => decks.some((d) => { const f = d.sourceFilter || {}; return (!f.class || x.class === f.class) && !(f.classNot || []).includes(x.class); });
+    return (D.raw.items.items || []).filter(keep).map((x) => x.id);
+  }
   function stockAt(t, place, gap, i) {
     t.shops = t.shops || {};
     const have = t.shops[place];
     if (have && have.round === t.round) return have.cards;
     const pl = placeOf(place), n = R.market.merchantStock[pl.rank || 'village'] || R.market.merchantStock.village;
     if (t.seats.some((x) => x.place === place)) gap(i, 'hero-shop', `A merchant is visited "in any settlement" (Law 9.6.1); ${pl.name} is a player's town, which has no printed rank, so the place's own rank (${pl.rank}) deals the stock.`);
-    /* The items deck is what components.json says it is: weapons, armour and talismans are dealt from their own decks (Law 9.6.3). */
-    const def = (D.raw.components.decks || []).find((x) => x.id === 'items') || {}, f = def.sourceFilter || {};
-    const deck = (D.raw.items.items || []).filter((x) => (!f.class || x.class === f.class) && !(f.classNot || []).includes(x.class)).map((x) => x.id);
+    /* The items deck and the potions deck shuffled together, each what components.json says it is: weapons, armour and talismans are dealt from their own decks (Law 9.6.3). */
+    const deck = merchantDeck();
     const cards = [];
     for (let k = 0; k < n && deck.length; k++) cards.push(deck.splice(Math.floor(t.rng() * deck.length), 1)[0]);
     t.shops[place] = { round: t.round, cards };
@@ -779,8 +784,7 @@
   /** Law 11.2.2: a travelling merchant deals the roadside stock, at base value and a tenth, and has heard one family's prices. */
   function roadside(t, i, route, hex, gap) {
     const s = t.seats[i], h = s.hero, town = s.town, r = h.road;
-    const def = (D.raw.components.decks || []).find((x) => x.id === 'items') || {}, f = def.sourceFilter || {};
-    const deck = (D.raw.items.items || []).filter((x) => (!f.class || x.class === f.class) && !(f.classNot || []).includes(x.class)).map((x) => x.id);
+    const deck = merchantDeck();
     const cards = [];
     for (let k = 0; k < R.market.merchantStock.roadside && deck.length; k++) cards.push(deck.splice(Math.floor(unit(t) * deck.length), 1)[0]);
     (t.roadside = t.roadside || {})[i] = { round: t.round, route: route.id, hex, cards };
