@@ -66852,6 +66852,17 @@ window.GAME_DATA = {
           0.58
         ]
       },
+      "tile-glassworks": {
+        "file": "art/renders/tile-glassworks.png",
+        "width": 2048,
+        "height": 2048,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "tile-granary": {
         "file": "art/renders/tile-granary.png",
         "width": 2048,
