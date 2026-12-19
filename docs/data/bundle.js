@@ -25912,7 +25912,8 @@ window.GAME_DATA = {
         "water": "#5F9CBE",
         "light": "#FFF8E4",
         "wool": "#B9AE98",
-        "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, ink is soot. The printed model has no colour; a player paints it, or does not."
+        "shingle": "#9C8568",
+        "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, shingle is the weathered grey-brown of the infirmary's approved palette (docs/art/palettes/infirmary.json), ink is soot. The printed model has no colour; a player paints it, or does not."
       },
       "ink": {
         "edgeAngle": 28,
@@ -25964,6 +25965,12 @@ window.GAME_DATA = {
           "tileM": 1.6,
           "course": 0.23,
           "length": 0.32
+        },
+        "shingle": {
+          "pattern": "slate",
+          "tileM": 1.4,
+          "course": 0.14,
+          "length": 0.2
         },
         "earth": {
           "pattern": "clods",

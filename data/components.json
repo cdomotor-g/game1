@@ -1307,8 +1307,8 @@
     "materials": {
       "plaster": "#E3D7BC", "timber": "#7A5A3A", "stone": "#9A968C", "brick": "#A33B26", "thatch": "#C4A15A",
       "tile": "#B0553A", "slate": "#3C5A6E", "earth": "#8A7350", "leaf": "#4C7A61", "iron": "#4A4642",
-      "ink": "#1A1714", "straw": "#D4B46A", "water": "#5F9CBE", "light": "#FFF8E4", "wool": "#B9AE98",
-      "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, ink is soot. The printed model has no colour; a player paints it, or does not."
+      "ink": "#1A1714", "straw": "#D4B46A", "water": "#5F9CBE", "light": "#FFF8E4", "wool": "#B9AE98", "shingle": "#9C8568",
+      "$note": "The washes a model is painted in on screen, from docs/art/palette.json and data/terrain.json: brick and tile are oxide, leaf is verdigris, slate is slate, thatch and straw are ochre lightened, shingle is the weathered grey-brown of the infirmary's approved palette (docs/art/palettes/infirmary.json), ink is soot. The printed model has no colour; a player paints it, or does not."
     },
     "ink": { "edgeAngle": 28, "opacity": 0.55, "$note": "The pen line on screen: every edge where two faces meet at more than edgeAngle degrees is drawn in soot, the plates' own line." },
     "surfaces": {
@@ -1321,6 +1321,7 @@
       "straw": { "pattern": "thatch", "tileM": 1.5, "course": 0.5 },
       "tile": { "pattern": "rooftile", "tileM": 1.6, "course": 0.2, "length": 0.27 },
       "slate": { "pattern": "slate", "tileM": 1.6, "course": 0.23, "length": 0.32 },
+      "shingle": { "pattern": "slate", "tileM": 1.4, "course": 0.14, "length": 0.2 },
       "earth": { "pattern": "clods", "tileM": 3 },
       "leaf": { "pattern": "leaves", "tileM": 2 },
       "iron": { "pattern": "sheet", "tileM": 2, "course": 0.5, "length": 1 },
