@@ -248,7 +248,7 @@
       "story": "Cloth, shears and a table long enough to lay a bolt out flat. Half the work is the good coat somebody will be buried in. The other half is patching the one they have on.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "brick", "qty": 2 }], "buildPoints": 14, "minRounds": 2, "yard": "walls",
       "workerSlots": 2, "specialist": "tailor", "requiresBuilding": "weaver",
-      "model": {"parts": [{"part": "hall", "at": [0, 0], "size": [5.6, 4.6], "storeys": 2, "mat": "plaster", "roofMat": "tile", "windows": 2}]}
+      "model": {"parts":[{"part":"hall","at":[0,-0.6],"size":[3.4,4.4],"front":"gable","storeys":2,"mat":"brick","roofMat":"tile","doors":1,"windows":2,"windowSides":[1]},{"part":"box","at":[0,-3.1],"size":[0.6,6.6,0.6],"mat":"brick"}]}
     },
     {
       "id": "mill", "name": "Mill", "cardCode": "BLD-29", "category": "production", "tier": 1,
@@ -256,7 +256,7 @@
       "story": "Stones the width of a cart, dressed by hand every few months, turning on whatever the site will give - a hill's wind or a river's fall. The miller takes a share and is never entirely trusted.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 3 }], "buildPoints": 10, "minRounds": 2, "yard": "yard",
       "workerSlots": 2, "terrain": ["grassland", "hills"],
-      "model": {"parts":[{"part":"hall","at":[-2.25,-0.45],"size":[4.33,3.47],"storeys":2,"mat":"stone","roofMat":"tile","doorAt":-1.32},{"part":"disc","at":[0.3,0],"r":2.2,"w":0.8,"turn":90},{"part":"slab","at":[4.8,0],"size":[4.4,4],"h":0.35,"mat":"water"}]}
+      "model": {"parts":[{"part":"hall","at":[-3.7,0],"size":[3.5,4.4],"turn":-90,"front":"gable","storeys":2,"mat":"stone","roofMat":"tile","doors":1,"windows":2,"windowSides":[1]},{"part":"disc","at":[-3.4000000000000004,2.45],"r":2.2,"w":0.4,"y":0,"mat":"timber"},{"part":"box","at":[-3.7,1.95],"size":[4.0,0.7,0.3],"mat":"stone"},{"part":"box","at":[-3.7,2.95],"size":[4.0,0.7,0.3],"mat":"stone"},{"part":"box","at":[-3.7,2.45],"size":[3.2,0.35,0.7],"mat":"water"}]}
     },
     {
       "id": "bakery", "name": "Bakery", "cardCode": "BLD-30", "category": "production", "tier": 2,
@@ -273,7 +273,7 @@
       "story": "A hook, a block, and nothing wasted. Salt on hand is the difference between meat for this week and meat for the winter, and the butcher will tell you so before you ask.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 1 }], "buildPoints": 9, "minRounds": 2, "yard": "walls",
       "workerSlots": 2,
-      "model": {"parts": [{"part": "hall", "at": [0, -0.4], "size": [5.4, 4.4], "mat": "plaster", "roofMat": "slate"}, {"part": "box", "at": [0, 3.0], "size": [2.4, 0.9, 0.8], "mat": "timber"}]}
+      "model": {"parts":[{"part":"hall","at":[0,-0.6],"size":[3.6,4.6],"front":"gable","mat":"plaster","roofMat":"slate","doors":1,"windows":1,"windowSides":[1]},{"part":"box","at":[0,-3.25],"size":[0.8,4.4,0.6],"mat":"stone"},{"part":"leg","at":[0,0],"from":[-0.9,0,1.7],"to":[-0.15,2.0,2.15],"mat":"timber"},{"part":"leg","at":[0,0],"from":[-0.9,0,2.9],"to":[-0.15,2.0,2.45],"mat":"timber"},{"part":"leg","at":[0,0],"from":[0.9,0,1.7],"to":[0.15,2.0,2.15],"mat":"timber"},{"part":"leg","at":[0,0],"from":[0.9,0,2.9],"to":[0.15,2.0,2.45],"mat":"timber"},{"part":"crown","at":[0,2.3],"y":2.0,"sides":4,"r":0.45,"R":0.9,"h":0.3,"mat":"slate"},{"part":"round","at":[1.6,2.4],"r":0.34,"h":0.6,"sides":8,"mat":"timber"},{"part":"box","at":[-1.4,2.3],"size":[0.5,0.6,1.3],"mat":"timber"},{"part":"box","at":[2.3,-2.0],"size":[0.3,2.0,0.3],"mat":"timber"},{"part":"box","at":[2.3,-0.5],"size":[0.3,2.0,0.3],"mat":"timber"}]}
     },
     {
       "id": "dairy", "name": "Dairy", "cardCode": "BLD-32", "category": "production", "tier": 2,
@@ -281,6 +281,7 @@
       "story": "Cool, dark and scrubbed back to the grain. Milk is a day from spoiling and cheese is a year from it, and the whole building exists to move one into the other.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 11, "minRounds": 2, "yard": "walls",
       "workerSlots": 2,
+      "hero": "dairy-stone",
       "model": {"parts":[{"part":"hall","at":[0,-0.6],"size":[3.4,4.4],"front":"gable","mat":"stone","roofMat":"slate","doors":1,"windows":1},{"part":"box","at":[-2.2,2.0],"size":[0.9,1.5,0.8],"mat":"timber"},{"part":"round","at":[-2.6,0.9],"r":0.32,"h":0.9,"sides":8,"mat":"timber"},{"part":"box","at":[2.0,2.2],"size":[1.2,0.5,0.5],"mat":"stone"},{"part":"box","at":[2.4,-0.2],"size":[0.5,0.4,1.4],"mat":"stone"},{"part":"box","at":[2.0,-2.1],"size":[0.9,0.6,0.9],"mat":"stone"}]}
     },
     {
@@ -289,6 +290,7 @@
       "story": "Mash, barrel, and a cellar at an even temperature. Ale is grain the town will actually drink; mead is the apiary's honey come back as something worth arguing about.",
       "cost": [{ "commodity": "lumber", "qty": 4 }, { "commodity": "stone", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 15, "minRounds": 3, "yard": "yard",
       "workerSlots": 3, "specialist": "brewer",
+      "hero": "brewery-brick",
       "model": {"parts":[{"part":"hall","at":[-3.35,0],"size":[3.9,6.3],"turn":-90,"front":"gable","storeys":2,"mat":"brick","roofMat":"tile","doors":1,"windows":2},{"part":"box","at":[-3.35,0],"size":[4.6,1.2,0.9],"y":7.2,"mat":"timber"},{"part":"box","at":[-0.85,0],"size":[0.7,2.4,0.7],"y":6.5,"mat":"brick"},{"part":"box","at":[-3.9,2.7],"size":[2.4,0.35,1.2],"mat":"stone"},{"part":"round","at":[-5.5,2.5],"r":0.4,"h":0.8,"sides":8,"mat":"timber"},{"part":"round","at":[-2.2,2.6],"r":0.4,"h":0.8,"sides":8,"mat":"timber"}]}
     },
     {
@@ -406,7 +408,8 @@
       "story": "Clean linen, a still, and a healer asleep in the next room. In a good year it looks like money thrown away. In a plague year it is why the town is still on the map.",
       "cost": [{ "commodity": "lumber", "qty": 3 }, { "commodity": "stone", "qty": 2 }, { "commodity": "parchment", "qty": 1 }], "buildPoints": 12, "minRounds": 2, "yard": "yard",
       "workerSlots": 1, "specialist": "healer",
-      "model": {"parts":[{"part":"hall","at":[-2.8,0],"size":[3.9,7.4],"turn":-90,"front":"gable","mat":"stone","roofMat":"shingle","doors":0,"windows":2},{"part":"hall","at":[-6.75,0],"size":[2.0,1.3],"turn":-90,"front":"gable","mat":"stone","roofMat":"shingle","doors":0,"windows":0},{"part":"box","at":[0.3,0],"size":[0.6,2.2,0.6],"y":4.0,"mat":"stone"},{"part":"box","at":[-3.6,2.45],"size":[2.8,0.3,0.55],"mat":"timber"},{"part":"box","at":[-3.6,3.0],"size":[2.8,0.3,0.55],"mat":"timber"},{"part":"round","at":[-1.7,2.5],"r":0.33,"h":0.9,"sides":8,"mat":"timber"}]}
+      "hero": "infirmary-stone",
+      "model": {"parts":[{"part":"hall","at":[-2.8,0],"size":[3.9,7.4],"turn":-90,"front":"gable","mat":"stone","roofMat":"shingle","doors":1,"windows":2},{"part":"hall","at":[-6.75,0],"size":[2.0,1.3],"turn":-90,"front":"gable","mat":"stone","roofMat":"shingle","doors":0,"windows":0},{"part":"box","at":[0.3,0],"size":[0.6,2.2,0.6],"y":4.0,"mat":"stone"},{"part":"box","at":[-3.6,2.45],"size":[2.8,0.3,0.55],"mat":"timber"},{"part":"box","at":[-3.6,3.0],"size":[2.8,0.3,0.55],"mat":"timber"},{"part":"round","at":[-1.7,2.5],"r":0.33,"h":0.9,"sides":8,"mat":"timber"}]}
     },
 
     {

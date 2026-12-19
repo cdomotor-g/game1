@@ -8803,16 +8803,34 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 0,
-                0
+                -0.6
               ],
               "size": [
-                5.6,
-                4.6
+                3.4,
+                4.4
               ],
+              "front": "gable",
               "storeys": 2,
-              "mat": "plaster",
+              "mat": "brick",
               "roofMat": "tile",
-              "windows": 2
+              "doors": 1,
+              "windows": 2,
+              "windowSides": [
+                1
+              ]
+            },
+            {
+              "part": "box",
+              "at": [
+                0,
+                -3.1
+              ],
+              "size": [
+                0.6,
+                6.6,
+                0.6
+              ],
+              "mat": "brick"
             }
           ]
         }
@@ -8848,39 +8866,72 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -2.25,
-                -0.45
+                -3.7,
+                0
               ],
               "size": [
-                4.33,
-                3.47
+                3.5,
+                4.4
               ],
+              "turn": -90,
+              "front": "gable",
               "storeys": 2,
               "mat": "stone",
               "roofMat": "tile",
-              "doorAt": -1.32
+              "doors": 1,
+              "windows": 2,
+              "windowSides": [
+                1
+              ]
             },
             {
               "part": "disc",
               "at": [
-                0.3,
-                0
+                -3.4000000000000004,
+                2.45
               ],
               "r": 2.2,
-              "w": 0.8,
-              "turn": 90
+              "w": 0.4,
+              "y": 0,
+              "mat": "timber"
             },
             {
-              "part": "slab",
+              "part": "box",
               "at": [
-                4.8,
-                0
+                -3.7,
+                1.95
               ],
               "size": [
-                4.4,
-                4
+                4,
+                0.7,
+                0.3
               ],
-              "h": 0.35,
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                -3.7,
+                2.95
+              ],
+              "size": [
+                4,
+                0.7,
+                0.3
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                -3.7,
+                2.45
+              ],
+              "size": [
+                3.2,
+                0.35,
+                0.7
+              ],
               "mat": "water"
             }
           ]
@@ -8983,25 +9034,166 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 0,
-                -0.4
+                -0.6
               ],
               "size": [
-                5.4,
-                4.4
+                3.6,
+                4.6
               ],
+              "front": "gable",
               "mat": "plaster",
-              "roofMat": "slate"
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 1,
+              "windowSides": [
+                1
+              ]
             },
             {
               "part": "box",
               "at": [
                 0,
-                3
+                -3.25
               ],
               "size": [
-                2.4,
+                0.8,
+                4.4,
+                0.6
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -0.9,
+                0,
+                1.7
+              ],
+              "to": [
+                -0.15,
+                2,
+                2.15
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                -0.9,
+                0,
+                2.9
+              ],
+              "to": [
+                -0.15,
+                2,
+                2.45
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
                 0.9,
-                0.8
+                0,
+                1.7
+              ],
+              "to": [
+                0.15,
+                2,
+                2.15
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                0.9,
+                0,
+                2.9
+              ],
+              "to": [
+                0.15,
+                2,
+                2.45
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "crown",
+              "at": [
+                0,
+                2.3
+              ],
+              "y": 2,
+              "sides": 4,
+              "r": 0.45,
+              "R": 0.9,
+              "h": 0.3,
+              "mat": "slate"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.6,
+                2.4
+              ],
+              "r": 0.34,
+              "h": 0.6,
+              "sides": 8,
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                -1.4,
+                2.3
+              ],
+              "size": [
+                0.5,
+                0.6,
+                1.3
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                2.3,
+                -2
+              ],
+              "size": [
+                0.3,
+                2,
+                0.3
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                2.3,
+                -0.5
+              ],
+              "size": [
+                0.3,
+                2,
+                0.3
               ],
               "mat": "timber"
             }
@@ -9030,6 +9222,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 2,
+        "hero": "dairy-stone",
         "model": {
           "parts": [
             {
@@ -9141,6 +9334,7 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 3,
         "specialist": "brewer",
+        "hero": "brewery-brick",
         "model": {
           "parts": [
             {
@@ -9995,6 +10189,7 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 1,
         "specialist": "healer",
+        "hero": "infirmary-stone",
         "model": {
           "parts": [
             {
@@ -10011,7 +10206,7 @@ window.GAME_DATA = {
               "front": "gable",
               "mat": "stone",
               "roofMat": "shingle",
-              "doors": 0,
+              "doors": 1,
               "windows": 2
             },
             {
@@ -26003,6 +26198,33 @@ window.GAME_DATA = {
             "walls": [
               6.6,
               3.9
+            ],
+            "doorAt": 0
+          },
+          "infirmary-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_infirmary.py",
+            "walls": [
+              3.9,
+              7.4
+            ],
+            "doorAt": 0
+          },
+          "brewery-brick": {
+            "ownLook": true,
+            "script": "tools/blender/build_brewery.py",
+            "walls": [
+              3.9,
+              6.3
+            ],
+            "doorAt": 0
+          },
+          "dairy-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_dairy.py",
+            "walls": [
+              3.4,
+              4.4
             ],
             "doorAt": 0
           },
