@@ -67109,6 +67109,17 @@ window.GAME_DATA = {
           0.64
         ]
       },
+      "tile-tannery": {
+        "file": "art/renders/tile-tannery.png",
+        "width": 2048,
+        "height": 2048,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "tile-timber-house": {
         "file": "art/renders/tile-timber-house.png",
         "width": 1248,
