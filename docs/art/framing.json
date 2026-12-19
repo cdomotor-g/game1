@@ -1439,17 +1439,9 @@
       "note": "The two-storey stone manor under its grey hipped roof, seen from the front-left: the gabled porch on columns with the blank panel over it, four windows upstairs and two each side of the porch below, both tall chimney stacks, and the lower kitchen wing at the right with its own stack and door. Kept at the page's full height and shifted right, so both stacks and the whole wing stay; the rhombus die keeps the upper-left and lower-right lobes, so the lower-left corner of the left wall falls in the gap and most of the walled garden behind the wing is cut. Focal on the porch. The plate slips from its sheet in one way: the kitchen wing stands beside the right end, flush with the front, with its door on the front face, where the sheet puts it at the back right with its door in the far gable - the sheet wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/manor.md, replacing the older plate whose garden was drawn into the corner the die cuts away."
     },
     "tile-sawmill": {
-      "subject": [
-        0.01,
-        0.01,
-        0.98,
-        0.98
-      ],
-      "focal": [
-        0.5,
-        0.4
-      ],
-      "note": "The whole page. A triad's window is 0.99 against a square plate, so the crop spends nothing and the tile keeps the ink edge to edge - the answer the warehouse, granary, barracks, quarry and lumber camp all got, and for their reason: on this shape the crop is never where anything is lost.\n\nWhat IS lost is the WATER WHEEL, and the die takes it - aim-solve measures a rectangle and reports that the ink fits, which is true and beside the point. Below the shoulder line a triad keeps only the middle half of its width. The wheel is drawn at 15%-28% across and 50%-68% down, which is outside that on both counts, and it goes but for the top of its arc. No aim reaches it: the crop has one per cent of freedom and the wheel is fifteen from the cut. Accepted rather than redrawn, because the brief asked for the crank shaft AND the pit wheel and the shaft is the half that survives - it runs along the top left with its iron collars, high on the piece where a triad is still full width, and it says water-driven without the wheel being there. Whole and inside the cut: the board roof and its frame, the blade on its carriage, the three chained logs on the deck, the sawdust and offcuts, and the stickered lumber stack.\n\nThe focal is the blade. It is the working end and it is the one thing on the plate that tells a sawmill from a cart shed at seventeen millimetres. For whoever briefs the next triad: a thing that must survive belongs above the shoulder line OR inside the middle half of the width - the wheel was outside both."
+      "subject": [0.175, 0.2, 0.685, 0.535],
+      "focal": [0.37, 0.6],
+      "note": "The timber sawmill, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/sawmill.md, replacing the older plate whose water wheel the die cut away. Drawn small on its page, so the triad keeps the building, its chimney on the back gable and the waterwheel whole; the hex edges trim only the cut ends of the log stack at the lower left and the far end of the water channel. Focal on the plank doors under the hoist hatch. The plate slips from its sheet in one way: the hatch shows a bale of hay, which the sheet slip list accepts."
     },
     "tile-shrine": {
       "subject": [0.2, 0.1015, 0.64, 0.7185],
@@ -1640,17 +1632,9 @@
       "note": "The log hut from the smoke down to the foot of the walls, door on the gable end. Nothing is spent: the ink fits both windows whole. Focal on the door, the thing the tile is of. Redrawn 18 Dec 2026 to docs/art/LOOK.md."
     },
     "tile-winery": {
-      "subject": [
-        0.05,
-        0.0755,
-        0.9,
-        0.8445
-      ],
-      "focal": [
-        0.57,
-        0.4
-      ],
-      "note": "The press house: the great timber screw press, the vats beside it and the barrel rack below it. A pair window is 1.73 against a 3:2 page: full width, 13.4% of the height spent off the bottom, and 0.4% of the ink goes with it.\n\nThis is the one of the five the DIE costs nothing worth naming, and it is composition rather than luck. The press stands at 51%-68% across with its head 12% down - under the notch's descent rather than in it - so the beam, the screw and the counterweight all clear the cut. Set that beside the town hall's bell cote at 60% and the difference is about nine per cent of the page's width.\n\nWhole and inside the cut: the press entire - squared frame, the screw, the bed, the basket, and the stone hung from the beam above it - which the brief calls the tile; both shallow staved vats and the trough running between them; the stone rack two courses high with its eight barrels; the stone catch trough and its wooden spout; the piers and the tiled roof over the lot. No vines, which the brief was explicit about - the vineyard is its own tile.\n\nThe focal is the press basket and the foot of the screw. It is the working end, and at 37 mm an open shed on stone piers could be almost anything until the screw is read. The band falls on the stacked empty baskets and the swept floor at the lower left, the ground the brief set aside; the back, where the band is drawn hollow, keeps them."
+      "subject": [0.185, 0.15, 0.62, 0.64],
+      "focal": [0.37, 0.6],
+      "note": "The stone winery under its red tile roof, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/winery.md, replacing the older open press house. Drawn small on its page, so the pair keeps the whole building, the chimney on the back gable, the vine along the right wall, the cellar hatch, the barrels and the grape tub. Focal on the arched double door."
     },
     "tool-axe": {
       "subject": [
