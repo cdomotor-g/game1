@@ -7,7 +7,7 @@ Drawn 19 Dec 2026 with Krea 3 (ElevenLabs), from Corin's own card plate
 takes its card as the sheet's reference). Left to right: front, right side, back. The first
 hero sheet, for the Blender character trial (`tools/blender/briefs/character-1-corin-vale.md`).
 
-**Status: waiting for the designer's approval.** Nothing is modelled from it until then.
+**Status: approved by the designer, 19 Dec 2026, on the man's ranger body (`ranger-man`).** Model from it.
 
 ## Spec
 
@@ -15,7 +15,7 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 
 | Part | What it is |
 | --- | --- |
-| Who | Corin Vale (CHR-01), a human wayfarer who has walked every road. They: the card says "they" and nothing else, so the body is the designer's call (the game uses the man's ranger body for now). Adult, ordinary height and build, standing easy. |
+| Who | Corin Vale (CHR-01), a human wayfarer who has walked every road. They: the card says "they" and nothing else, and the designer chose the man's ranger body (`ranger-man`), 19 Dec 2026. Adult, ordinary height and build, standing easy. |
 | Face and hair | A warm, lined, smiling face. Shoulder-length wavy dark brown hair, loose, no beard. |
 | Cloak | Long grey-green wool travelling cloak (about #5F7773), hood down and hanging on the back, fastened at the throat. It falls to mid-calf at the back and is open at the front. Worn and patched: several square patches of duller olive and rust cloth, most on the back and the right side, and a ragged, frayed hem. |
 | Neck | A rust-red neckerchief knotted at the throat. |
