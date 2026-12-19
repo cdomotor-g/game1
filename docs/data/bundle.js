@@ -66866,17 +66866,17 @@ window.GAME_DATA = {
       },
       "tile-sawmill": {
         "file": "art/renders/tile-sawmill.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 2048,
+        "height": 2048,
         "subject": [
-          0.01,
-          0.01,
-          0.98,
-          0.98
+          0.175,
+          0.2,
+          0.685,
+          0.535
         ],
         "focal": [
-          0.5,
-          0.4
+          0.37,
+          0.6
         ]
       },
       "tile-shrine": {
@@ -67060,14 +67060,14 @@ window.GAME_DATA = {
         "width": 1536,
         "height": 1024,
         "subject": [
-          0.05,
-          0.0755,
-          0.9,
-          0.8445
+          0.185,
+          0.15,
+          0.62,
+          0.64
         ],
         "focal": [
-          0.57,
-          0.4
+          0.37,
+          0.6
         ]
       },
       "tool-axe": {
