@@ -448,7 +448,7 @@
       "story": "Glass, charcoal, and a shelf of jars labelled in a hand only their owner can read. The alembic is the whole trade - without one the room is a kitchen with an expensive smell.",
       "cost": [{ "commodity": "brick", "qty": 3 }, { "commodity": "glass", "qty": 2 }, { "commodity": "parchment", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "walls",
       "workerSlots": 2, "specialist": "alchemist",
-      "model": {"parts":[{"part":"hall","at":[-3.04,-0.38],"size":[4.9,4.08],"storeys":2,"mat":"stone","roof":"pyramid","roofMat":"slate","doorAt":-1.32},{"part":"round","at":[3.6,-0.6],"r":1.7,"h":8,"mat":"stone","top":"cone","roofMat":"slate","topH":3.4},{"part":"box","at":[-4.6,-1.2],"size":[0.9,3,0.9],"y":6.5,"mat":"stone"}]}
+      "model": {"parts":[{"part":"hall","at":[-4,0],"size":[3.2,4.4],"turn":-90,"front":"gable","storeys":2,"mat":"stone","roofMat":"slate","doors":1,"windows":2,"windowSides":[1]},{"part":"crown","at":[-6.15,0],"y":3.1,"sides":4,"r":0.05,"R":1.1,"h":1.2,"mat":"timber"},{"part":"box","at":[-2.1,0],"size":[0.65,1.4,0.8],"y":6.4,"mat":"stone"},{"part":"round","at":[-2.1,0],"r":0.27,"h":0.4,"sides":8,"y":7.8,"mat":"tile"},{"part":"round","at":[-2.1,0],"r":0.27,"h":0.4,"sides":8,"y":8.2,"mat":"tile"},{"part":"round","at":[-2.1,0],"r":0.27,"h":0.4,"sides":8,"y":8.6,"mat":"tile"},{"part":"round","at":[-2.1,0],"r":0.27,"h":0.4,"sides":8,"y":9,"mat":"tile"},{"part":"box","at":[-4,2.1],"size":[3.6,0.3,0.8],"mat":"timber"},{"part":"round","at":[-6.7,-1.05],"r":0.25,"h":0.6,"sides":8,"mat":"stone"},{"part":"round","at":[-6.65,0.95],"r":0.27,"h":0.7,"sides":8,"mat":"tile"}]}
     },
     {
       "id": "shrine", "name": "Shrine", "cardCode": "BLD-47", "category": "arcane", "tier": 2,
