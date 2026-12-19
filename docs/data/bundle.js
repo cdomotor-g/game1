@@ -66166,6 +66166,17 @@ window.GAME_DATA = {
           1
         ]
       },
+      "potion-fortune": {
+        "file": "art/renders/potion-fortune.png",
+        "width": 1024,
+        "height": 1024,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "potion-healing": {
         "file": "art/renders/potion-healing.png",
         "width": 1024,
