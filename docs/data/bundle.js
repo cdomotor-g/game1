@@ -66543,8 +66543,8 @@ window.GAME_DATA = {
       },
       "tile-embassy": {
         "file": "art/renders/tile-embassy.png",
-        "width": 1792,
-        "height": 1792,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.13,
           0.0815,
