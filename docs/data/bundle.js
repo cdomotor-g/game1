@@ -66166,6 +66166,17 @@ window.GAME_DATA = {
           1
         ]
       },
+      "potion-healing": {
+        "file": "art/renders/potion-healing.png",
+        "width": 1024,
+        "height": 1024,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "potion-wellspring": {
         "file": "art/renders/potion-wellspring.png",
         "width": 1024,
@@ -67039,14 +67050,14 @@ window.GAME_DATA = {
         "width": 2048,
         "height": 2048,
         "subject": [
-          0.175,
-          0.2,
-          0.685,
-          0.535
+          0.01,
+          0.01,
+          0.98,
+          0.98
         ],
         "focal": [
-          0.37,
-          0.6
+          0.5,
+          0.5
         ]
       },
       "tile-shrine": {
@@ -67114,10 +67125,14 @@ window.GAME_DATA = {
         "width": 2048,
         "height": 2048,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.01,
+          0.01,
+          0.98,
+          0.98
+        ],
+        "focal": [
+          0.5,
+          0.5
         ]
       },
       "tile-timber-house": {
@@ -67241,14 +67256,14 @@ window.GAME_DATA = {
         "width": 2496,
         "height": 1664,
         "subject": [
-          0.185,
-          0.15,
-          0.62,
-          0.64
+          0,
+          0.08,
+          1,
+          0.84
         ],
         "focal": [
-          0.37,
-          0.6
+          0.5,
+          0.5
         ]
       },
       "tool-axe": {

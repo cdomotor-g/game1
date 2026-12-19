@@ -15,13 +15,13 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/296 · maps 1/1 · building tiles 53/56**
+**cards 208/296 · maps 1/1 · building tiles 54/56**
 
 > **Note.** cards: 46 of 296 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
-> **Note.** cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 74 of 74 are under the 1299 px this line would want for print — smallest is `POT-03` at 1024 px. That is an aspiration, not a fault.
+> **Note.** cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 75 of 75 are under the 1299 px this line would want for print — smallest is `POT-03` at 1024 px. That is an aspiration, not a fault.
 
 > **Note.** maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is `korvane-reach` at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.
 
@@ -38,13 +38,13 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**208 of 296 minted.** 0 waiting on a brief, 80 waiting on art, 8 waiting on frame.
+**208 of 296 minted.** 0 waiting on a brief, 79 waiting on art, 9 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 80 cards
+### 2 · DRAW — the artist — 79 cards
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -123,7 +123,6 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `CAM-22` | Laertes' Orchard and the Peace | Campaign | `campaign-odyssey-laertes` | ✓ | · | · |
 | `POT-01` | Draught of Vigour | Potions | `potion-vigour` | ✓ | · | · |
 | `POT-02` | Tireless Toil | Potions | `potion-toil` | ✓ | · | · |
-| `POT-04` | Healing Draught | Potions | `potion-healing` | ✓ | · | · |
 | `POT-05` | Swiftfoot | Potions | `potion-swiftness` | ✓ | · | · |
 | `POT-08` | Merchant's Fortune | Potions | `potion-fortune` | ✓ | · | · |
 | `POT-09` | Owl's Eye | Potions | `potion-nightsight` | ✓ | · | · |
@@ -131,13 +130,14 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `POT-12` | Ley Tincture | Potions | `potion-ley-tincture` | ✓ | · | · |
 | `POT-14` | Long Ration | Potions | `potion-long-ration` | ✓ | · | · |
 
-### 3 · FRAME — whoever accepts the plate — 8 cards
+### 3 · FRAME — whoever accepts the plate — 9 cards
 
 The plate is committed and `docs/art/framing.json` says nothing about it yet. A `subject` box, a `focal` point and a one-line `note` — the contract is [`docs/art/09-framing-and-composition.md`](../09-framing-and-composition.md).
 
 | Code | Card | Deck | Plate | brief | plate | frame |
 | --- | --- | --- | --- | :-: | :-: | :-: |
 | `POT-03` | Brewmaster's Round | Potions | `potion-crew` | ✓ | ✓ | · |
+| `POT-04` | Healing Draught | Potions | `potion-healing` | ✓ | ✓ | · |
 | `POT-06` | Stonehide | Potions | `potion-fortitude` | ✓ | ✓ | · |
 | `POT-07` | Prospector's Clarity | Potions | `potion-clarity` | ✓ | ✓ | · |
 | `POT-11` | Emberguard Salve | Potions | `potion-emberguard` | ✓ | ✓ | · |
@@ -204,7 +204,7 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**53 of 56 minted.** 0 waiting on a brief, 2 waiting on art, 1 waiting on frame.
+**54 of 56 minted.** 0 waiting on a brief, 2 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
@@ -219,17 +219,13 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `brickworks` | Brickworks | Production | `tile-brickworks` | ✓ | · | · |
 | `glassworks` | Glassworks | Production | `tile-glassworks` | ✓ | · | · |
 
-### 3 · FRAME — whoever accepts the plate — 1 tile
+### 3 · FRAME — whoever accepts the plate
 
-The plate is committed and `docs/art/framing.json` says nothing about it yet. A `subject` box, a `focal` point and a one-line `note` — the contract is [`docs/art/09-framing-and-composition.md`](../09-framing-and-composition.md).
-
-| Code | Tile | Category | Plate | brief | plate | frame |
-| --- | --- | --- | --- | :-: | :-: | :-: |
-| `tannery` | Tannery | Production | `tile-tannery` | ✓ | ✓ | · |
+Nothing waiting.
 
 ### Minted
 
-53 tiles complete: `hut`, `timber-house`, `brick-house`, `manor`, `lumber-camp`, `quarry`, `clay-pit`, `sand-pit`, `mine`, `oil-derrick`, `well`, `farm`, `pasture`, `orchard`, `vineyard`, `apiary`, `dock`, `sawmill`, `charcoal-kiln`, `smelter`, `steelworks`, `blacksmith`, `carpenter`, `weaver`, `tailor`, `mill`, `bakery`, `butcher`, `dairy`, `brewery`, `winery`, `warehouse`, `granary`, `market`, `trading-house`, `town-hall`, `guildhall`, `bank`, `inn`, `infirmary`, `barracks`, `watchtower`, `palisade`, `alchemist`, `shrine`, `harbour`, `rail-depot`, `embassy`, `crop-grain`, `crop-vegetables`, `crop-flax`, `crop-cotton`, `crop-hops`.
+54 tiles complete: `hut`, `timber-house`, `brick-house`, `manor`, `lumber-camp`, `quarry`, `clay-pit`, `sand-pit`, `mine`, `oil-derrick`, `well`, `farm`, `pasture`, `orchard`, `vineyard`, `apiary`, `dock`, `sawmill`, `charcoal-kiln`, `smelter`, `steelworks`, `blacksmith`, `carpenter`, `weaver`, `tannery`, `tailor`, `mill`, `bakery`, `butcher`, `dairy`, `brewery`, `winery`, `warehouse`, `granary`, `market`, `trading-house`, `town-hall`, `guildhall`, `bank`, `inn`, `infirmary`, `barracks`, `watchtower`, `palisade`, `alchemist`, `shrine`, `harbour`, `rail-depot`, `embassy`, `crop-grain`, `crop-vegetables`, `crop-flax`, `crop-cotton`, `crop-hops`.
 
 Every minted tile is fully aimed: a `subject` box, a `focal` point and a one-line `note`.
 
