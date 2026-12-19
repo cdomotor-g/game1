@@ -66162,14 +66162,14 @@ window.GAME_DATA = {
         "width": 1536,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          0.866
+          0.265,
+          0.065,
+          0.47,
+          0.845
         ],
         "focal": [
-          0.72,
-          0.5
+          0.375,
+          0.62
         ]
       },
       "tile-apiary": {
@@ -66200,6 +66200,21 @@ window.GAME_DATA = {
         "focal": [
           0.5,
           0.45
+        ]
+      },
+      "tile-bank": {
+        "file": "art/renders/tile-bank.png",
+        "width": 2496,
+        "height": 1664,
+        "subject": [
+          0.19,
+          0.08,
+          0.66,
+          0.8
+        ],
+        "focal": [
+          0.35,
+          0.62
         ]
       },
       "tile-barracks": {
@@ -66428,14 +66443,14 @@ window.GAME_DATA = {
         "width": 1792,
         "height": 1792,
         "subject": [
-          0.18,
-          0.15,
-          0.77,
-          0.65
+          0.13,
+          0.0815,
+          0.7165,
+          0.7785
         ],
         "focal": [
-          0.48,
-          0.66
+          0.4,
+          0.68
         ]
       },
       "tile-farm": {
