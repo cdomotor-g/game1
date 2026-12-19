@@ -66262,8 +66262,8 @@ window.GAME_DATA = {
       },
       "tile-alchemist": {
         "file": "art/renders/tile-alchemist.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
           0.265,
           0.065,
