@@ -17980,6 +17980,7 @@ window.GAME_DATA = {
         "name": "Draught of Vigour",
         "class": "potion",
         "cardCode": "POT-01",
+        "story": "Two herbs and a spoon of honey to take the edge off them. A field hand who drinks it at dawn swings like two and pays for it at supper.",
         "madeAt": "alchemist",
         "play": {
           "does": "worker-die",
@@ -18008,6 +18009,7 @@ window.GAME_DATA = {
         "name": "Tireless Toil",
         "class": "potion",
         "cardCode": "POT-02",
+        "story": "Brewed from the mushrooms that grow where nobody wanted them. It does not make the work go better, only lets a worker try the day again.",
         "madeAt": "alchemist",
         "play": {
           "does": "worker-reroll",
@@ -18035,6 +18037,7 @@ window.GAME_DATA = {
         "name": "Brewmaster's Round",
         "class": "potion",
         "cardCode": "POT-03",
+        "story": "One barrel of ale with the alchemist's herbs steeped in it, broached at noon. The whole town works a little harder and sings a little worse.",
         "madeAt": "alchemist",
         "play": {
           "does": "effort",
@@ -18063,6 +18066,7 @@ window.GAME_DATA = {
         "name": "Healing Draught",
         "class": "potion",
         "cardCode": "POT-04",
+        "story": "Berries for the taste, herbs for the mending. It closes a wound by morning, though it cannot do anything about the scar or the story.",
         "madeAt": "alchemist",
         "play": {
           "does": "heal",
@@ -18091,6 +18095,7 @@ window.GAME_DATA = {
         "name": "Swiftfoot",
         "class": "potion",
         "cardCode": "POT-05",
+        "story": "A crushed mana crystal in a draught that tastes of iron. The roads do not get shorter; the drinker simply stops noticing them.",
         "madeAt": "alchemist",
         "play": {
           "does": "pace",
@@ -18119,6 +18124,7 @@ window.GAME_DATA = {
         "name": "Stonehide",
         "class": "potion",
         "cardCode": "POT-06",
+        "story": "Grey, gritty and slow to swallow, as it should be. For one fight the skin takes the blow and the bone never hears of it.",
         "madeAt": "alchemist",
         "play": {
           "does": "battle-ignore",
@@ -18146,6 +18152,7 @@ window.GAME_DATA = {
         "name": "Prospector's Clarity",
         "class": "potion",
         "cardCode": "POT-07",
+        "story": "A prospector's draught that makes the ground seem to say where it hides things. Old hands swear by it and still dig a test pit anyway.",
         "madeAt": "alchemist",
         "play": {
           "does": "sense",
@@ -18174,6 +18181,7 @@ window.GAME_DATA = {
         "name": "Merchant's Fortune",
         "class": "potion",
         "cardCode": "POT-08",
+        "story": "A shaving of real gold dissolved in herb wine. Buyers find the seller strangely easy to agree with, and only work out why on the road home.",
         "madeAt": "alchemist",
         "play": {
           "does": "fortune",
@@ -18201,6 +18209,7 @@ window.GAME_DATA = {
         "name": "Owl's Eye",
         "class": "potion",
         "cardCode": "POT-09",
+        "story": "Pressed from flowers that only open after dark. The drinker sees the road by night as if they had a lantern, and blinks for a day after.",
         "madeAt": "alchemist",
         "play": {
           "does": "light",
@@ -18228,6 +18237,7 @@ window.GAME_DATA = {
         "name": "Physic Tonic",
         "class": "potion",
         "cardCode": "POT-10",
+        "story": "Frost lichen and honey, bitter under the sweet. In ordinary hands it cures one sick soul; at an infirmary a healer can stretch it to a town.",
         "madeAt": "alchemist",
         "play": {
           "does": "cure"
@@ -18255,6 +18265,7 @@ window.GAME_DATA = {
         "name": "Emberguard Salve",
         "class": "potion",
         "cardCode": "POT-11",
+        "story": "A thick salve of ember root worked into honey and rubbed in before a fight. Fire still comes; it just finds nothing to hold.",
         "madeAt": "alchemist",
         "play": {
           "does": "battle-ward",
@@ -18282,6 +18293,7 @@ window.GAME_DATA = {
         "name": "Ley Tincture",
         "class": "potion",
         "cardCode": "POT-12",
+        "story": "Three herbs and a crystal, and the body holds mana it has no business holding. Spend it before the round ends, or it leaves the hard way.",
         "madeAt": "alchemist",
         "play": {
           "does": "hold-mana",
@@ -18313,6 +18325,7 @@ window.GAME_DATA = {
         "name": "Innkeeper's Forbearance",
         "class": "potion",
         "cardCode": "POT-13",
+        "story": "Mead with something calming stirred in, kept behind the bar for bad nights. Poured at an inn it settles a town; anywhere else it starts an argument.",
         "madeAt": "alchemist",
         "play": {
           "does": "calm",
@@ -18342,6 +18355,7 @@ window.GAME_DATA = {
         "name": "Long Ration",
         "class": "potion",
         "cardCode": "POT-14",
+        "story": "Honey, salt meat and a herb that dulls hunger, boiled down to a black paste. A party walks two rounds on it and grumbles on the third.",
         "madeAt": "alchemist",
         "play": {
           "does": "no-food",
@@ -18373,6 +18387,7 @@ window.GAME_DATA = {
         "name": "Dragonsbane Draught",
         "class": "potion",
         "cardCode": "POT-15",
+        "story": "Ember root and frost lichen, which should cancel out and somehow do not. It will not make anyone brave, only harder for a great beast to kill.",
         "madeAt": "alchemist",
         "play": {
           "does": "battle-halve",
@@ -18406,6 +18421,7 @@ window.GAME_DATA = {
         "name": "Aeronaut's Nerve",
         "class": "potion",
         "cardCode": "POT-16",
+        "story": "Ale, moonflower and a herb for the stomach, carried aloft in a corked flask. The wind is no kinder, but the crew stop looking down.",
         "madeAt": "alchemist",
         "play": {
           "does": "wind-reroll"
@@ -18437,6 +18453,7 @@ window.GAME_DATA = {
         "name": "Wellspring Draught",
         "class": "potion",
         "cardCode": "POT-17",
+        "story": "Nothing in it but the herbs every market sells, steeped long and drunk warm. It is the one way to make mana rather than win it.",
         "madeAt": "alchemist",
         "play": {
           "does": "mana",
@@ -66094,10 +66111,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.2,
+          0.12,
+          0.5,
+          0.7
+        ],
+        "focal": [
+          0.47,
+          0.55
         ]
       },
       "potion-clarity": {
@@ -66105,10 +66126,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.15,
+          0.14,
+          0.47,
+          0.72
+        ],
+        "focal": [
+          0.4,
+          0.55
         ]
       },
       "potion-crew": {
@@ -66116,10 +66141,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.03,
+          0.12,
+          0.89,
+          0.72
+        ],
+        "focal": [
+          0.45,
+          0.4
         ]
       },
       "potion-dragonsbane": {
@@ -66127,10 +66156,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.2,
+          0.12,
+          0.58,
+          0.72
+        ],
+        "focal": [
+          0.48,
+          0.5
         ]
       },
       "potion-emberguard": {
@@ -66138,10 +66171,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.25,
+          0.25,
+          0.63,
+          0.57
+        ],
+        "focal": [
+          0.55,
+          0.5
         ]
       },
       "potion-forbearance": {
@@ -66149,10 +66186,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.03,
+          0.12,
+          0.89,
+          0.72
+        ],
+        "focal": [
+          0.5,
+          0.45
         ]
       },
       "potion-fortitude": {
@@ -66160,10 +66201,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.06,
+          0.14,
+          0.56,
+          0.72
+        ],
+        "focal": [
+          0.33,
+          0.5
         ]
       },
       "potion-fortune": {
@@ -66171,10 +66216,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.2,
+          0.25,
+          0.58,
+          0.61
+        ],
+        "focal": [
+          0.38,
+          0.62
         ]
       },
       "potion-healing": {
@@ -66182,10 +66231,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.1,
+          0.14,
+          0.65,
+          0.61
+        ],
+        "focal": [
+          0.4,
+          0.45
         ]
       },
       "potion-ley-tincture": {
@@ -66193,10 +66246,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.15,
+          0.14,
+          0.75,
+          0.68
+        ],
+        "focal": [
+          0.5,
+          0.4
         ]
       },
       "potion-long-ration": {
@@ -66204,10 +66261,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.15,
+          0.12,
+          0.77,
+          0.7
+        ],
+        "focal": [
+          0.4,
+          0.5
         ]
       },
       "potion-nightsight": {
@@ -66215,10 +66276,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.15,
+          0.14,
+          0.8,
+          0.7
+        ],
+        "focal": [
+          0.47,
+          0.45
         ]
       },
       "potion-physic": {
@@ -66226,10 +66291,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.12,
+          0.16,
+          0.78,
+          0.72
+        ],
+        "focal": [
+          0.3,
+          0.55
         ]
       },
       "potion-swiftness": {
@@ -66237,10 +66306,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.25,
+          0.14,
+          0.6,
+          0.56
+        ],
+        "focal": [
+          0.43,
+          0.45
         ]
       },
       "potion-toil": {
@@ -66248,10 +66321,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.15,
+          0.15,
+          0.7,
+          0.63
+        ],
+        "focal": [
+          0.38,
+          0.5
         ]
       },
       "potion-vigour": {
@@ -66259,10 +66336,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.03,
+          0.12,
+          0.94,
+          0.72
+        ],
+        "focal": [
+          0.5,
+          0.5
         ]
       },
       "potion-wellspring": {
@@ -66270,10 +66351,14 @@ window.GAME_DATA = {
         "width": 1024,
         "height": 1024,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.1,
+          0.13,
+          0.75,
+          0.72
+        ],
+        "focal": [
+          0.4,
+          0.5
         ]
       },
       "spell-bulwark": {
@@ -66673,10 +66758,14 @@ window.GAME_DATA = {
         "width": 2048,
         "height": 2048,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.01,
+          0.01,
+          0.98,
+          0.98
+        ],
+        "focal": [
+          0.5,
+          0.5
         ]
       },
       "tile-butcher": {
@@ -66879,10 +66968,14 @@ window.GAME_DATA = {
         "width": 2048,
         "height": 2048,
         "subject": [
-          0,
-          0,
-          1,
-          1
+          0.01,
+          0.01,
+          0.98,
+          0.98
+        ],
+        "focal": [
+          0.5,
+          0.5
         ]
       },
       "tile-granary": {
@@ -67196,8 +67289,8 @@ window.GAME_DATA = {
           0.98
         ],
         "focal": [
-          0.68,
-          0.62
+          0.5,
+          0.5
         ]
       },
       "tile-steelworks": {

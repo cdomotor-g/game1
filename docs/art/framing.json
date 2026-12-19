@@ -1434,18 +1434,42 @@
       "note": "The waxed cord binding down to the iron shoe, both shoe rivets and its mushroomed rim, both worn grip bands and the planed knot. The stave is drawn 90% of the page tall against an 81% window, so the bare split top above the binding is spent: sharing the loss between the two ends instead cut the shoe through its rivets, and 'riveted through twice' is a countable thing the brief names. The thumbnail grazes the topmost turn of the cord, which is the 4 px the whole shoe costs. Focal on the shoe where it meets the ash. Drawn plate - measured off the picture."
     },
     "tile-manor": {
-      "subject": [0.14, 0.0, 0.84, 1.0],
-      "focal": [0.66, 0.45],
+      "subject": [
+        0.14,
+        0,
+        0.84,
+        1
+      ],
+      "focal": [
+        0.66,
+        0.45
+      ],
       "note": "The two-storey stone manor under its grey hipped roof, seen from the front-left: the gabled porch on columns with the blank panel over it, four windows upstairs and two each side of the porch below, both tall chimney stacks, and the lower kitchen wing at the right with its own stack and door. Kept at the page's full height and shifted right, so both stacks and the whole wing stay; the rhombus die keeps the upper-left and lower-right lobes, so the lower-left corner of the left wall falls in the gap and most of the walled garden behind the wing is cut. Focal on the porch. The plate slips from its sheet in one way: the kitchen wing stands beside the right end, flush with the front, with its door on the front face, where the sheet puts it at the back right with its door in the far gable - the sheet wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/manor.md, replacing the older plate whose garden was drawn into the corner the die cuts away."
     },
     "tile-sawmill": {
-      "subject": [0.01, 0.01, 0.98, 0.98],
-      "focal": [0.5, 0.5],
+      "subject": [
+        0.01,
+        0.01,
+        0.98,
+        0.98
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
       "note": "The timber sawmill, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/sawmill.md, replacing the older plate whose water wheel the die cut away. Drawn small on its page, so the triad keeps the building, its chimney on the back gable and the waterwheel whole; the hex edges trim only the cut ends of the log stack at the lower left and the far end of the water channel. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the plank doors under the hoist hatch. The plate slips from its sheet in one way: the hatch shows a bale of hay, which the sheet slip list accepts."
     },
     "tile-shrine": {
-      "subject": [0.2, 0.1015, 0.64, 0.7185],
-      "focal": [0.54, 0.48],
+      "subject": [
+        0.2,
+        0.1015,
+        0.64,
+        0.7185
+      ],
+      "focal": [
+        0.54,
+        0.48
+      ],
       "note": "The open stone canopy, seen from the front-left: three stepped courses, four round columns under a hipped slab roof with its finial block, the rough standing stone inside, the terracotta bowl and the bundle of green stems on the top step, and the worn path to the front. Fits the single hex's safe box but for the bottom step's front corner. The box spends a sliver off the finial so the card window keeps the steps. Focal on the standing stone. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/shrine.md, replacing the earlier domed plate."
     },
     "tile-smelter": {
@@ -1456,10 +1480,10 @@
         0.98
       ],
       "focal": [
-        0.68,
-        0.62
+        0.5,
+        0.5
       ],
-      "note": "The whole page, for the warehouse's reason - a triad's window is 0.99 against a square plate, so the crop spends nothing and the tile keeps the ink edge to edge. On this shape the crop is never where anything is lost.\n\nThis is the one plate of the four the DIE costs almost nothing, and it is composition rather than luck: the stack is drawn right of centre with its top well inside the upper margin, which is exactly what the brief asked for and exactly what the envelope wants. Whole and inside the cut: the stone stack battered inward with its open mouth, the tapping arch with the fire in it, the sand runner and the bar cast in it, the pot at the runner's head, the great bellows in the board lean-to with its nozzle through the wall, and the charging ramp of earth and timber running up the back. The ore heap on the right loses its outer half to the right lobe and still reads as broken rock; the black heap in the lower left goes under the band, which is the ground the brief set aside for it.\n\nThe focal is the tapping arch. It is the working end, it is the only lit thing on the plate, and it is what tells a smelter from a windmill or a kiln at thirty-seven millimetres - the stack alone is a tapering tower and could be anything."
+      "note": "The stone smelter casting house, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/smelter.md. No chimney but the stone furnace behind the back gable. Drawn small on its page, so the triad keeps the house, the furnace, the iron bars, the charcoal lean-to and the bellows; the lower-left notch trims most of the ore heap left of the doors, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the pair of plank doors."
     },
     "tile-steelworks": {
       "subject": [
@@ -1475,8 +1499,16 @@
       "note": "The brick shed with its six arched openings and its iron-framed roof, the coal heap with the plank run laid over it, the stacked ingots on the apron, and the chimney. A rhombus window is 1.24 against a 3:2 page, so the full height is kept and 15.5% of the width goes. All but half a per cent of it is spent off the LEFT - the crop keeps x 17.0%-99.5% - and that is the whole of the aiming decision here: the crop can start no further right than 17.5%, and every millimetre it moves right is a millimetre of chimney saved from the die. Measured the other way for comparison - the even spend puts the chimney at 78%-87% across the piece, where the rhombus has already fallen away, and takes most of its shaft as well as its cap.\n\nWhat the left spend costs is the brick-walled bay and the pale spent-lime waste in it, entirely: the crop takes most of it and the lower-left lobe would have taken the rest. That is the cheapest thing on the plate to lose - the brief itself set that corner aside for the name band.\n\nWhat is lost that is NOT cheap is the CHIMNEY'S CAP, and no aim reaches it. The stack is drawn at 73%-81% across and starts 2.6% down the page, which is outside the safe box on both counts, and a rhombus keeps the upper LEFT and lower RIGHT lobes - the manor's shape and the manor's problem. The upper-right diagonal cuts the stack at about 13% down, taking the corbelled top and one banded course and leaving the shaft running off the edge. Nothing about the aim can move it: the crop already sits as far right as the page allows, and there is only 2.6% of paper above the stack, so no crop can put ground over it. The brief said the chimney may be cut by nothing and the plate was drawn against that. Accepted rather than redrawn - one moulding survives at the cut and reads as a band, the shaft is still the tallest and blackest thing on the piece, and the shed, the arches, the coal and the ingots are all whole and inside the cut. Noted for the redraw: on a rhombus the tall thing belongs over the LEFT lobe, and nothing may touch the top edge of the page.\n\nThe focal is the near gable and the chimney foot together - the business end, and what separates this from the smelter at forty-six millimetres is that it is big, black and straight-lined. The band falls on the paved apron below the ingot stacks."
     },
     "tile-tailor": {
-      "subject": [0.15, 0.11, 0.7, 0.69],
-      "focal": [0.37, 0.64],
+      "subject": [
+        0.15,
+        0.11,
+        0.7,
+        0.69
+      ],
+      "focal": [
+        0.37,
+        0.64
+      ],
       "note": "The tall two-storey tailor's shop under red clay tiles, seen from the front-left: red brick below, the jettied plaster and timber upper storey with the wide many-paned window and the dressmaker's form, the door with its glazed panel and the blank sign on its bracket on the front gable, the long cutting-table window and two small upper windows on the right side, the downpipe, and the slim brick stack on the back gable. Focal on the front gable, low, so the card window keeps the door to its sill. On the single tile the stack falls in the top-right notch and the door under the name band; the big window, the jetty and the cutting table carry the piece. The plate keeps its sheet's door a little left of centre with the sign to its right. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/tailor.md, replacing the older plate."
     },
     "tile-timber-house": {
@@ -1506,27 +1538,64 @@
       "note": "The hall on its open arcade, the outside stair and its hooded doorway, and the paved floor with daylight running all the way under it. A pair window is 1.73 against a 3:2 page, so the full width is kept and 13.4% of the height goes; it is spent off the BOTTOM, pinning the crop to the top edge of the plate, and only 1.4% of the ink goes with it - foreground cobble.\n\nWhat the DIE takes is the BELL COTE, and no aim reaches it. The cote is drawn at 53%-65% across with its roof 2% down the page. A pair is two pointy-top hexes side by side, so the notch where they meet descends from the top edge to a quarter of the tile's height at exactly half-width, and at 60% across the tile does not begin until 15% down. The cote spans 2%-24% of the tile's height, so its base and the lower half of the bell survive and its own little roof goes. The crop is ALREADY hard against the top of the plate and a pair has no horizontal freedom whatever - the full width is kept, so there is nothing to slide - which is to say this was decided when the plate was drawn and not here. The brick house's chimney, exactly, and the same lesson: on a pair the tallest thing belongs over a hex peak, a quarter or three quarters across, never over the middle. Here it is at 60%.\n\nWhole and inside the cut: the first-floor hall with its four tall mullioned windows, all six columns of the arcade with paper showing between them, the outside stair and the hood over its door, and the benches under the arcade. The arcade is the silhouette and it is untouched, which is why the loss above is worth accepting rather than redrawing.\n\nThe focal is the arcade rather than the doorway. There is no working end on a moot hall; what tells it from a house at 37 mm is that the building is standing in the air on legs, and that is a gap rather than a thing. The band falls on the paving and the foot of the stair, which the brief set aside for it."
     },
     "tile-trading-house": {
-      "subject": [0.14, 0.05, 0.71, 0.84],
-      "focal": [0.53, 0.66],
+      "subject": [
+        0.14,
+        0.05,
+        0.71,
+        0.84
+      ],
+      "focal": [
+        0.53,
+        0.66
+      ],
       "note": "The brick merchant's house under grey slate, seen from the front-left: the carriage arch dark and dead centre with its cobbled passage, the blue-grey door up three steps in its stone surround at the left, the shuttered bay at the right, three sash windows above, quoins and string course, a two-pot chimney on each gable peak (about a quarter and three quarters across, clear of the pair's middle notch), and the bales, chest and beam scale by the bay. Focal on the arch. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/trading-house.md, replacing the older landscape plate with the cart in the passage."
     },
     "tile-watchtower": {
-      "subject": [0.27, 0.01, 0.47, 0.89],
+      "subject": [
+        0.27,
+        0.01,
+        0.47,
+        0.89
+      ],
       "note": "The square grey rubble watchtower, seen from the front-left: the arched studded door up two steps on the front, two slits above it, the staggered slits up the right side, a red-shuttered window under the parapet on each face, and the open timber bell frame with its bronze bell under the small tiled pyramid roof. Drawn taller than the single hex's safe box, so the die keeps the roof tip only at the hex's point; the explorer thumbnail spends the overflow evenly, a little of the finial and a little of the steps. The name band on the lower-left edge covers the door and steps on the tile; the card window shows them whole. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/watchtower.md."
     },
     "tile-weaver": {
-      "subject": [0.11, 0.13, 0.8, 0.68],
-      "focal": [0.29, 0.68],
+      "subject": [
+        0.11,
+        0.13,
+        0.8,
+        0.68
+      ],
+      "focal": [
+        0.29,
+        0.68
+      ],
       "note": "The weaver's shed, seen from the front-left: rubble stone below and pale plaster in a timber frame above, under red tile; the plank door centred on the front gable up a stone step with a window each side, two windows above and one in the peak, the long band of small-paned windows across the upper floor, the brick stack at the back gable's peak, and the tenter frame with its pale cloth on the right. Drawn wider than the single hex's safe box, so the hex may trim the tenter frame's far post and the stack's top. The box spends the top of the stack's pot, because the card window holds only 70% of the page height and the door, its step and the tenter frame matter more. Focal on the door. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/weaver.md."
     },
     "tile-carpenter": {
-      "subject": [0.11, 0.15, 0.81, 0.67],
-      "focal": [0.3, 0.58],
+      "subject": [
+        0.11,
+        0.15,
+        0.81,
+        0.67
+      ],
+      "focal": [
+        0.3,
+        0.58
+      ],
       "note": "The timber carpenter's shop under red tile, seen from the front-left: the two plank doors hung open on the front gable showing the bench and tool rack, the loft door above, the cartwheel and the sawhorses with the saw, two shuttered windows on the long side and the open lean-to of seasoning boards on the right. Drawn wider than the single hex's safe box, so the hex may trim the lean-to's far post and the left door leaf. Focal on the open doors. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/carpenter.md."
     },
     "tile-guildhall": {
-      "subject": [0.21, 0.06, 0.59, 0.83],
-      "focal": [0.33, 0.75],
+      "subject": [
+        0.21,
+        0.06,
+        0.59,
+        0.83
+      ],
+      "focal": [
+        0.33,
+        0.75
+      ],
       "note": "The timber-framed guildhall under red tile, seen from the front-left: the oak double door centred on the front gable under its two-post porch, up three steps, a tall leaded window each side, two above, the blank carved board and the round window in the peak, the chimney in the back half of the ridge, and the three-storey tower with its pyramid roof and plain arrow vane rising behind at about two thirds across, clear of the pair's middle notch. Focal on the door under the porch. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/guildhall.md."
     },
     "tile-vineyard": {
@@ -1543,14 +1612,42 @@
       "note": "The whole page, for the sawmill's reason - a triad's window is 0.99 against a square plate and the crop spends nothing.\n\nThe die takes the SHEARS. They are drawn at 78%-90% across and below the shoulder line, which is the corner this shape does not have, and no aim reaches them either. Accepted rather than redrawn: the basket is the same cue doing the same job, it is four times the size, and it survives - it sits just inside the notch at the head of the bottom lobe, losing only its right edge to that notch. Whole and inside the cut: the vine rows running corner to corner, which is what makes the combed bands read at all at this size; the chestnut posts and the wire between them; the dry-stone terrace wall across the lower third with the fallen course re-laid in it; and the dry worked ground between the rows. Nothing on this piece is tall, which is the whole of what tells it from the hop garden.\n\nThe focal is the basket on the wall - the human evidence, and the only point on a plate of repeating rows that is a point rather than a texture. The band falls on the terrace wall, which is stone and nothing else."
     },
     "tile-warehouse": {
-      "subject": [0.17, 0.11, 0.75, 0.67],
-      "focal": [0.39, 0.52],
+      "subject": [
+        0.17,
+        0.11,
+        0.75,
+        0.67
+      ],
+      "focal": [
+        0.39,
+        0.52
+      ],
       "note": "The dark-boarded storehouse under red tile, seen from the front-left: the padlocked cart doors centred on the front gable, the loading door above them, the hoist beam out from the peak with its pulley and rope, barred windows along the long side, the stone plinth, three crates (one roped) and two barrels by the doors. Focal on the cart doors under the hoist. Drawn larger than the triad's safe box asks: the die keeps the whole front gable, the hoist and the barrels, and trims the lower right end of the long side and the outer edge of the crates. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/warehouse.md, replacing the old plate in the retired woodcut style."
     },
-    "tile-bank": {"subject": [0.19, 0.08, 0.66, 0.8], "focal": [0.35, 0.62], "note": "The bank and its strongroom behind it, drawn 18 Dec 2026 from the approved look sheet. The building was drawn large on its page, so the pair's die trims it: the chimney top on the back gable falls in the notch between the two hexes and is cut, which the designer accepted on 20 Dec 2026 rather than redraw it smaller. The focal is the studded door under its stone head with the grille folded back; the coin chest and the scales table stand either side of the steps. The name band falls on the ground at the lower left."},
+    "tile-bank": {
+      "subject": [
+        0.19,
+        0.08,
+        0.66,
+        0.8
+      ],
+      "focal": [
+        0.35,
+        0.62
+      ],
+      "note": "The bank and its strongroom behind it, drawn 18 Dec 2026 from the approved look sheet. The building was drawn large on its page, so the pair's die trims it: the chimney top on the back gable falls in the notch between the two hexes and is cut, which the designer accepted on 20 Dec 2026 rather than redraw it smaller. The focal is the studded door under its stone head with the grille folded back; the coin chest and the scales table stand either side of the steps. The name band falls on the ground at the lower left."
+    },
     "tile-alchemist": {
-      "subject": [0.265, 0.065, 0.47, 0.845],
-      "focal": [0.375, 0.62],
+      "subject": [
+        0.265,
+        0.065,
+        0.47,
+        0.845
+      ],
+      "focal": [
+        0.375,
+        0.62
+      ],
       "note": "The narrow alchemist house, drawn 18 Dec 2026 from the approved look sheet: grey rubble, slate, the oriel with its alembic jettied over the centred door, the four clay pots on the back gable. It was drawn large on its page, so the hex edge trims the top of the pot chimney; the designer accepted that on 20 Dec 2026 rather than redraw it smaller. The focal is the door under the oriel; the mortar and the crock stand either side of it, the plant bed along the right wall."
     },
     "tile-apiary": {
@@ -1567,42 +1664,103 @@
       "note": "The five skeps on their bench under the shingle roof, with the smoker and pail at the end of it. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes, 6.7% off each side, and this is the one plate in the batch where the spend costs nothing anybody would name - there is flowering grass on both edges and nothing else. Whole and inside the cut: all five skeps and the repeat of their domes, which the brief calls the entire silhouette; the plank bench and its posts; the roof; the bee scatter at the hive mouths; the smoker. The covered pail loses a sliver off its right, and to the DIE rather than the crop. Not shifted right to save it - that buys the pail at the price of the roof's left eave, and the roof is what makes this an apiary rather than five skeps standing in a field.\n\nThe focal is the middle skep. There is no working end on this one and no door: the subject is a row, and the middle of the row is the honest place to aim it. The band falls on flowering grass, which is what the lower half of this plate is for."
     },
     "tile-bakery": {
-      "subject": [0.15, 0.21, 0.7, 0.5],
-      "focal": [0.5, 0.45],
+      "subject": [
+        0.15,
+        0.21,
+        0.7,
+        0.5
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ],
       "note": "The brick bakehouse under its red pantiles, seen from the front-left: the rust-red door centred on the front gable with its stone step and the peel leaning by it, one shuttered window on the long side, the firewood lean-to under the eave at the back, the low domed bread oven on the ground against the back gable with its arched mouth and stone sill, and the slate-capped chimney on the back gable peak. Focal on the middle of the building, the window and the corner of the lean-to. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/bakery.md, after the designer saw the first card put the oven mouth above the roofline."
     },
     "tile-infirmary": {
-      "subject": [0.205, 0.055, 0.64, 0.84],
-      "focal": [0.31, 0.64],
+      "subject": [
+        0.205,
+        0.055,
+        0.64,
+        0.84
+      ],
+      "focal": [
+        0.31,
+        0.64
+      ],
       "note": "The one-storey grey rubble infirmary under its grey-brown shingles, seen from the front-left: the small gabled stone porch on the front gable with its plank door and bench, the small window high in the gable, three tall narrow windows along the right side, the stack with its pot on the back gable peak, and the physic garden of six board-edged herb beds either side of a gravel path, with the water butt and watering can at the back corner. Focal on the porch door. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/infirmary.md."
     },
     "tile-inn": {
-      "subject": [0.18, 0.03, 0.72, 0.84],
-      "focal": [0.31, 0.62],
+      "subject": [
+        0.18,
+        0.03,
+        0.72,
+        0.84
+      ],
+      "focal": [
+        0.31,
+        0.62
+      ],
       "note": "The timber-framed inn under its golden thatch, seen from the front-left: the oak door centred on the front gable with its blank sign on an iron bracket, the stone step and the bench, three leaded windows up and three down along the long side, the stable lean-to with its own thatch and the plank trough at the back end, and the tall rubble-stone chimney standing on the ground at the back corner and rising above the ridge. Focal on the door and the sign, the working end. Redrawn 18 Dec 2026 at the designer's request so the chimney no longer comes out of the roof slope. It now stands against the long side at the back corner rather than centred on the back gable as the spec has it; the Blender model follows the spec, docs/art/sheets/inn.md."
     },
     "tile-blacksmith": {
-      "subject": [0.16, 0.12, 0.72, 0.76],
-      "focal": [0.32, 0.6],
+      "subject": [
+        0.16,
+        0.12,
+        0.72,
+        0.76
+      ],
+      "focal": [
+        0.32,
+        0.6
+      ],
       "note": "The stone smithy under one plain slate roof, seen from the front-left: the double plank doors open on the forge glowing inside, horseshoes on the door, the anvil on its block outside, two shuttered windows along the long side, the capped and sooted stack above the far end of the ridge (the top of the breast on the back gable, which faces away), and the paling fence, scrap heap and quenching trough of the yard. Focal between the open doors and the anvil. The anvil stands low at the left and is the thing to watch against the name band. Redrawn 18 Dec 2026 from the redrawn look sheet, docs/art/sheets/blacksmith.md, after the designer said the first card's roof and chimney looked wrong."
     },
     "tile-barracks": {
-      "subject": [0.09, 0.12, 0.87, 0.71],
+      "subject": [
+        0.09,
+        0.12,
+        0.87,
+        0.71
+      ],
       "note": "The long grey rubble barracks under its slate gable roof, seen from the front-left: the centred plank door up its step under the slate hood, two shuttered windows each side of it, five small square windows upstairs, the row of low arched vents, a stack at each gable peak, and the walled drill yard in front with the spear rack and the practice post. The card window is 1.43 against a square page, so the overflow is spent evenly, a hair of the left stack and a hair of the yard wall's front corner. The triad keeps the whole building; its lower-right gap takes the yard's right-hand gate pier and corner. The plate slips from its sheet in two small ways: the gateway stands right of the door rather than in line with it, and each end gable has two windows on each floor where the spec has one - the spec wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/barracks.md (front and back only)."
     },
     "tile-brewery": {
-      "subject": [0.144, 0.075, 0.71, 0.82],
-      "focal": [0.3, 0.67],
+      "subject": [
+        0.144,
+        0.075,
+        0.71,
+        0.82
+      ],
+      "focal": [
+        0.3,
+        0.67
+      ],
       "note": "The two-storey red-brick brewhouse under rust-red pantiles, seen from the front-left: the wide double doors open on the front gable with the copper mash tun inside on its flags, one window above them, the long louvred cupola with its own tiled roof riding the ridge, two windows on each floor of the right side, the brick stack at the back end of the ridge, and the stone ramp to the cellar hatch with barrels on it, the chocked rick, the hop sack and the spent grain. Focal on the copper in the doorway. The plate slips from its sheet in one small way: the ramp rises from the ground to a raised platform rather than going down to a hatch - the spec wins for the model. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/brewery.md, replacing the older plate whose doors were on the long side."
     },
     "tile-brick-house": {
-      "subject": [0.22, 0.07, 0.58, 0.76],
-      "focal": [0.37, 0.7],
+      "subject": [
+        0.22,
+        0.07,
+        0.58,
+        0.76
+      ],
+      "focal": [
+        0.37,
+        0.7
+      ],
       "note": "The two-home brick terrace under grey slate, seen from the front-left: the street front with two slate-blue doors under gabled hoods, one near each end, four sashes up and two down, stone sills, the left gable turned to us, a three-pot stack on each end gable (about a quarter and three quarters across, clear of the pair's middle notch), the water butt at the right and cobbles at the doorsteps. Focal on the left-hand door. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/brick-house.md, replacing the older plate with one stack on the ridge and one door."
     },
     "tile-granary": {
-      "subject": [0.28, 0.155, 0.53, 0.445],
-      "focal": [0.42, 0.43],
+      "subject": [
+        0.28,
+        0.155,
+        0.53,
+        0.445
+      ],
+      "focal": [
+        0.42,
+        0.43
+      ],
       "note": "The timber granary on its staddle stones, seen from the front-left: vertical oak boards, steep thatch with a smooth ridge and crossed barge boards, the plank door centred on the front gable with its short ladder, and one slatted vent on the long side. No chimney. Focal on the door and ladder, the working end. Drawn small enough that the triad's narrow lower half keeps every staddle stone and the ladder; the lower-left name band is grass. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/granary.md."
     },
     "tile-harbour": {
@@ -1632,28 +1790,55 @@
       "note": "The log hut from the smoke down to the foot of the walls, door on the gable end. Nothing is spent: the ink fits both windows whole. Focal on the door, the thing the tile is of. Redrawn 18 Dec 2026 to docs/art/LOOK.md."
     },
     "tile-tannery": {
-      "subject": [0.01, 0.01, 0.98, 0.98],
-      "focal": [0.5, 0.5],
+      "subject": [
+        0.01,
+        0.01,
+        0.98,
+        0.98
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
       "note": "The thatched tannery workshop, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/tannery.md. No chimney. Drawn small on its page, so the triad keeps the building, the drying rack of hides and the scraping beam; the hex edges trim the left side of the hide stack and the far end of the last of the three soaking pits. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the plank door on its step."
     },
     "tile-brickworks": {
-      "subject": [0.01, 0.01, 0.98, 0.98],
-      "focal": [0.5, 0.5],
+      "subject": [
+        0.01,
+        0.01,
+        0.98,
+        0.98
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
       "note": "The timber-planked brickworks shed, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/brickworks.md. One chimney, rising from the domed kiln behind the back gable. Drawn small on its page, so the triad keeps the shed, the kiln, the chimney and the drying lean-to; the lower-left notch trims the stack of fired bricks left of the door, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the pair of plank doors."
     },
     "tile-glassworks": {
-      "subject": [0.01, 0.01, 0.98, 0.98],
-      "focal": [0.5, 0.5],
+      "subject": [
+        0.01,
+        0.01,
+        0.98,
+        0.98
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
       "note": "The stone glassworks hall, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/glassworks.md. No chimney but the brick glass cone behind the back gable. Drawn small on its page, so the triad keeps the hall, the cone, the straw-packed crates and the woodstore; the lower-left notch trims half the sand bin left of the door, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the plank door on its step."
     },
-    "tile-smelter": {
-      "subject": [0.01, 0.01, 0.98, 0.98],
-      "focal": [0.5, 0.5],
-      "note": "The stone smelter casting house, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/smelter.md. No chimney but the stone furnace behind the back gable. Drawn small on its page, so the triad keeps the house, the furnace, the iron bars, the charcoal lean-to and the bellows; the lower-left notch trims most of the ore heap left of the doors, approved by the designer as drawn. The box is the whole page, because the building was drawn small to sit inside the die. Focal near the middle, on the pair of plank doors."
-    },
     "tile-winery": {
-      "subject": [0.0, 0.08, 1.0, 0.84],
-      "focal": [0.5, 0.5],
+      "subject": [
+        0,
+        0.08,
+        1,
+        0.84
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
       "note": "The stone winery under its red tile roof, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/winery.md, replacing the older open press house. Drawn small on its page, so the pair keeps the whole building, the chimney on the back gable, the vine along the right wall, the cellar hatch, the barrels and the grape tub. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the arched double door."
     },
     "tool-axe": {
@@ -1813,8 +1998,16 @@
       "note": "The riddle with its screened heap and the leaning shovel, the barrow at the head of the plank run, and the pit between them. A pair window is 1.73 against a 3:2 page, so the full WIDTH is kept and 13.4% of the height goes. It is spent off the BOTTOM, not evenly: the focal sits on the riddle, which pulls the window to the top of the page, and that is the right answer here because the bottom of this plate is loose pit floor and the top carries both pieces of furniture that say sand pit rather than hole. Measured rather than guessed - off the bottom keeps 71.1% of the page ink against 70.3% even and 68.2% off the top, and holds the riddle at 100% and the barrow at 87% where a true even spend leaves the barrow at 38%. The band falls on the pit slope, which is sand and nothing else."
     },
     "tile-butcher": {
-      "subject": [0.12, 0.12, 0.76, 0.7],
-      "focal": [0.385, 0.6],
+      "subject": [
+        0.12,
+        0.12,
+        0.76,
+        0.7
+      ],
+      "focal": [
+        0.385,
+        0.6
+      ],
       "note": "The one-storey plaster and timber butcher's shop under grey slate with its red clay ridge, seen from the front-left: the open plank door centred on the front gable under its slate pentice, the hook rail with the ham and the sausages, the chopping block and cleaver to the left, the salting trough heaped with salt to the right, the shuttered window and the hide on its drying frame on the right side, and the squat stone stack on the back gable. Focal on the door. The subject is drawn wider than the building so the single tile keeps the stack below its top-right notch; the card window gives up a sliver of the trough legs for it. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/butcher.md (a second take, after the first put the stack in the middle of the ridge), replacing the older shambles plate."
     },
     "tile-charcoal-kiln": {
@@ -1922,8 +2115,16 @@
       "note": "The whole page, the crop keeping x 6.4%-93.0% and the 13.4% spent EVENLY, and here that is a decision rather than a default: both things the brief names besides the cabbages sit at opposite edges - the bean row on crossed poles in the upper left, the leek row in the lower right - so a left spend buys one and cuts the other and a right spend does the reverse. The even spend keeps both, and both then clear the die: the beans below the upper-left diagonal where the hexagon has come out to full width, the leeks just above the lower corner vertex before it falls away again. What it costs is the outer bed on each side, which is more cabbages. The band falls on ridged earth, straw and one cabbage at the lower left - a head out of fifteen, and the affordable kind of loss. Focal on the large central rosette: this tile is of cabbages, and that is the one head big enough to be a point rather than a texture."
     },
     "tile-dairy": {
-      "subject": [0.127, 0.155, 0.75, 0.63],
-      "focal": [0.355, 0.545],
+      "subject": [
+        0.127,
+        0.155,
+        0.75,
+        0.63
+      ],
+      "focal": [
+        0.355,
+        0.545
+      ],
       "note": "The low grey stone dairy under its slate roof with deep eaves and timber bargeboards, no chimney, seen from the front-left: the plank door open on the front gable over a flagged step, the cheese press with its stone weight, the churn and the pail to the left of it, the two setting pans on a low bench to the right, the barred window high on the right side, the two cheeses on their board and bench, and the slab-lidded well cover near the back right corner. Focal on the door and press, the working end. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/dairy.md, replacing the older plate."
     },
     "tile-dock": {
@@ -1940,18 +2141,42 @@
       "note": "The jetty on its piles with the boat made fast alongside, and as much of the bank as the band leaves. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes. All of it is spent off the LEFT, and that costs less than it looks - the left of this plate is the bank with the drying rack and the barrel on it, which is the ground the brief itself set aside for the name band, and the band covers that corner whether the crop does or not. Spending right instead would have cut the boat, and after the jetty the boat is what says dock. Whole and inside the cut: the decking and its rail, both bollards, the coiled rope, the chain, and the boat with the net heaped in it and its oar shipped. A fragment of the rack's crossbar survives above the band's top edge; the barrel is under it. Small and timber-built throughout, which is the whole of what keeps this from being read as the harbour.\n\nThe focal is the jetty head where the boat is made fast - the working end, and where the eye should land at seventeen millimetres rather than on the open water, which is rather more than half the piece by design."
     },
     "tile-embassy": {
-      "subject": [0.13, 0.0815, 0.7165, 0.7785],
-      "focal": [0.4, 0.68],
+      "subject": [
+        0.13,
+        0.0815,
+        0.7165,
+        0.7785
+      ],
+      "focal": [
+        0.4,
+        0.68
+      ],
       "note": "The limestone embassy, drawn 18 Dec 2026 from the approved look sheet: string course, tile roof, the porch hood over the centred door at the top of its steps, the blue pennant leaning out over it, the table with its stools, scroll and chest, the bay in its tub. The house fills its single hex, so the cell trims the chimney top and the name band covers the steps and the table; the designer accepted that on 20 Dec 2026 rather than redraw it smaller. The window trims about a tenth off the bottom of the subject box."
     },
     "tile-farm": {
-      "subject": [0.16, 0.2, 0.72, 0.63],
-      "focal": [0.56, 0.58],
+      "subject": [
+        0.16,
+        0.2,
+        0.72,
+        0.63
+      ],
+      "focal": [
+        0.56,
+        0.58
+      ],
       "note": "The farm longhouse from the ridge rods to the yard fence: front gable with its door on the left, wagon doors under their own gable in the middle, the dung heap and trough on the right. Focal on the wagon doors. Nothing the tile is read by sits in the lower-left name band: that corner is grass and the door step. No chimney and no cart shed (the designer's choice). Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/farm.md."
     },
     "tile-well": {
-      "subject": [0.25, 0.2, 0.6, 0.57],
-      "focal": [0.46, 0.5],
+      "subject": [
+        0.25,
+        0.2,
+        0.6,
+        0.57
+      ],
+      "focal": [
+        0.46,
+        0.5
+      ],
       "note": "The well from the log ridge piece to the foot of the kerb, with the trough and its spill on the right. Focal on the windlass and the bucket. The lower-left name band falls on grass. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/well.md."
     },
     "tile-oil-derrick": {
@@ -1968,13 +2193,29 @@
       "note": "The lattice derrick and its crown block, the engine house and walking beam, both tanks on their bund, and as much of the slush pit as this shape will carry. A rhombus keeps the upper LEFT and lower RIGHT lobes - the manor's shape, and the manor's problem. The pit is drawn into the lower left, which is both the corner the die cuts and the corner the band covers, so it can never be wholly had. Shifted hard left, and that is measured rather than judged: the pit goes from 43% to 75% of its area and the derrick tower from 95% to 99%, paid for out of the outer tank (100% to 87%, a sliver off its right side). The tower is worth paying for - the brief calls its openwork against the paper the entire silhouette, and it is the only lattice tower in the set. The blackened ground around the well head survives whole and carries the oil where the pit itself is under the band. The upper-left lobe is bare grass: the plate's own empty ground, and no aim reaches it."
     },
     "tile-market": {
-      "subject": [0.28, 0.14, 0.44, 0.64],
-      "focal": [0.53, 0.55],
+      "subject": [
+        0.28,
+        0.14,
+        0.44,
+        0.64
+      ],
+      "focal": [
+        0.53,
+        0.55
+      ],
       "note": "The open pavilion from the finial to the front edge of the paving, the pennant pole on the right and the grain sacks at the left post. Focal on the tables and the scale. Drawn from the front, so the pavilion reads square. The lower-left name band falls on grass beside the sacks. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/market.md."
     },
     "tile-mill": {
-      "subject": [0.21, 0.085, 0.63, 0.84],
-      "focal": [0.35, 0.62],
+      "subject": [
+        0.21,
+        0.085,
+        0.63,
+        0.84
+      ],
+      "focal": [
+        0.35,
+        0.62
+      ],
       "note": "The two-storey grey stone water mill under its red clay tiles, no chimney, seen from the front-left: the plank door centred on the front gable on its stone step, the small loading door above it, the hoist beam with its rope, pulley and hook, the spare millstone leaning to the left and the two grain sacks to the right, and on the right long side the spoked water wheel on its axle in the stone-lined channel with small windows on both storeys. Focal on the door. The plate slips from its sheet in one small way: the hoist beam comes out from the left of the gable rather than from under the peak - the spec wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/mill.md, replacing the older tower-mill plate."
     },
     "tile-mine": {
@@ -3094,6 +3335,227 @@
         0.5
       ],
       "note": "Fez on the The Mediterranean plate, a 8-hex window of the relief picture (ground, grid and places) cut by tools/draw-port.mjs. Generated: the tool put the port at the focal point and the subject is the whole window, so the cards show all of it and are framed alike. Safe to delete; it comes back."
+    },
+    "potion-vigour": {
+      "subject": [
+        0.03,
+        0.12,
+        0.94,
+        0.72
+      ],
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-toil": {
+      "subject": [
+        0.15,
+        0.15,
+        0.7,
+        0.63
+      ],
+      "focal": [
+        0.38,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-crew": {
+      "subject": [
+        0.03,
+        0.12,
+        0.89,
+        0.72
+      ],
+      "focal": [
+        0.45,
+        0.4
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-healing": {
+      "subject": [
+        0.1,
+        0.14,
+        0.65,
+        0.61
+      ],
+      "focal": [
+        0.4,
+        0.45
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-swiftness": {
+      "subject": [
+        0.25,
+        0.14,
+        0.6,
+        0.56
+      ],
+      "focal": [
+        0.43,
+        0.45
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-fortitude": {
+      "subject": [
+        0.06,
+        0.14,
+        0.56,
+        0.72
+      ],
+      "focal": [
+        0.33,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel. Redraw kept over the first pass."
+    },
+    "potion-clarity": {
+      "subject": [
+        0.15,
+        0.14,
+        0.47,
+        0.72
+      ],
+      "focal": [
+        0.4,
+        0.55
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-fortune": {
+      "subject": [
+        0.2,
+        0.25,
+        0.58,
+        0.61
+      ],
+      "focal": [
+        0.38,
+        0.62
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-nightsight": {
+      "subject": [
+        0.15,
+        0.14,
+        0.8,
+        0.7
+      ],
+      "focal": [
+        0.47,
+        0.45
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-physic": {
+      "subject": [
+        0.12,
+        0.16,
+        0.78,
+        0.72
+      ],
+      "focal": [
+        0.3,
+        0.55
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel. Redraw kept over the first pass."
+    },
+    "potion-emberguard": {
+      "subject": [
+        0.25,
+        0.25,
+        0.63,
+        0.57
+      ],
+      "focal": [
+        0.55,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-ley-tincture": {
+      "subject": [
+        0.15,
+        0.14,
+        0.75,
+        0.68
+      ],
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-forbearance": {
+      "subject": [
+        0.03,
+        0.12,
+        0.89,
+        0.72
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-long-ration": {
+      "subject": [
+        0.15,
+        0.12,
+        0.77,
+        0.7
+      ],
+      "focal": [
+        0.4,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-dragonsbane": {
+      "subject": [
+        0.2,
+        0.12,
+        0.58,
+        0.72
+      ],
+      "focal": [
+        0.48,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-aeronaut": {
+      "subject": [
+        0.2,
+        0.12,
+        0.5,
+        0.7
+      ],
+      "focal": [
+        0.47,
+        0.55
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "potion-wellspring": {
+      "subject": [
+        0.1,
+        0.13,
+        0.75,
+        0.72
+      ],
+      "focal": [
+        0.4,
+        0.5
+      ],
+      "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
     }
   }
 }

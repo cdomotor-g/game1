@@ -15,7 +15,7 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 208/296 · maps 1/1 · building tiles 56/56**
+**cards 225/296 · maps 1/1 · building tiles 56/56**
 
 > **Note.** cards: 46 of 296 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
@@ -38,7 +38,7 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**208 of 296 minted.** 0 waiting on a brief, 71 waiting on art, 17 waiting on frame.
+**225 of 296 minted.** 0 waiting on a brief, 71 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
@@ -122,33 +122,13 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `CAM-21` | The Bed of Olive-wood | Campaign | `campaign-odyssey-the-bed` | ✓ | · | · |
 | `CAM-22` | Laertes' Orchard and the Peace | Campaign | `campaign-odyssey-laertes` | ✓ | · | · |
 
-### 3 · FRAME — whoever accepts the plate — 17 cards
+### 3 · FRAME — whoever accepts the plate
 
-The plate is committed and `docs/art/framing.json` says nothing about it yet. A `subject` box, a `focal` point and a one-line `note` — the contract is [`docs/art/09-framing-and-composition.md`](../09-framing-and-composition.md).
-
-| Code | Card | Deck | Plate | brief | plate | frame |
-| --- | --- | --- | --- | :-: | :-: | :-: |
-| `POT-01` | Draught of Vigour | Potions | `potion-vigour` | ✓ | ✓ | · |
-| `POT-02` | Tireless Toil | Potions | `potion-toil` | ✓ | ✓ | · |
-| `POT-03` | Brewmaster's Round | Potions | `potion-crew` | ✓ | ✓ | · |
-| `POT-04` | Healing Draught | Potions | `potion-healing` | ✓ | ✓ | · |
-| `POT-05` | Swiftfoot | Potions | `potion-swiftness` | ✓ | ✓ | · |
-| `POT-06` | Stonehide | Potions | `potion-fortitude` | ✓ | ✓ | · |
-| `POT-07` | Prospector's Clarity | Potions | `potion-clarity` | ✓ | ✓ | · |
-| `POT-08` | Merchant's Fortune | Potions | `potion-fortune` | ✓ | ✓ | · |
-| `POT-09` | Owl's Eye | Potions | `potion-nightsight` | ✓ | ✓ | · |
-| `POT-10` | Physic Tonic | Potions | `potion-physic` | ✓ | ✓ | · |
-| `POT-11` | Emberguard Salve | Potions | `potion-emberguard` | ✓ | ✓ | · |
-| `POT-12` | Ley Tincture | Potions | `potion-ley-tincture` | ✓ | ✓ | · |
-| `POT-13` | Innkeeper's Forbearance | Potions | `potion-forbearance` | ✓ | ✓ | · |
-| `POT-14` | Long Ration | Potions | `potion-long-ration` | ✓ | ✓ | · |
-| `POT-15` | Dragonsbane Draught | Potions | `potion-dragonsbane` | ✓ | ✓ | · |
-| `POT-16` | Aeronaut's Nerve | Potions | `potion-aeronaut` | ✓ | ✓ | · |
-| `POT-17` | Wellspring Draught | Potions | `potion-wellspring` | ✓ | ✓ | · |
+Nothing waiting.
 
 ### Minted
 
-208 cards complete: `CHR-01`, `CHR-02`, `CHR-03`, `CHR-04`, `CHR-05`, `CHR-06`, `CHR-07`, `CHR-08`, `CHR-09`, `CHR-10`, `CHR-11`, `CHR-12`, `CHR-13`, `CHR-14`, `CHR-15`, `CHR-16`, `CHR-17`, `CHR-18`, `CHR-19`, `CHR-20`, `CHR-21`, `CHR-22`, `VEH-01`, `VEH-02`, `VEH-03`, `VEH-04`, `VEH-05`, `VEH-06`, `VEH-07`, `VEH-08`, `VEH-09`, `VEH-10`, `VEH-11`, `VEH-12`, `VEH-13`, `VEH-14`, `VEH-15`, `VEH-16`, `VEH-17`, `MON-01`, `MON-02`, `MON-03`, `MON-04`, `MON-05`, `MON-06`, `MON-07`, `MON-08`, `MON-09`, `MON-10`, `MON-11`, `MON-12`, `MON-13`, `MON-14`, `MON-15`, `MON-16`, `MON-17`, `MON-18`, `MON-19`, `TAL-01`, `TAL-02`, `TAL-03`, `TAL-04`, `TAL-05`, `TAL-06`, `MOD-01`, `MOD-02`, `MOD-03`, `MOD-04`, `MOD-05`, `MOD-06`, `MOD-07`, `MOD-08`, `MOD-09`, `MOD-10`, `MOD-11`, `SPL-01`, `SPL-02`, `SPL-03`, `SPL-04`, `SPL-05`, `SPL-06`, `SPL-07`, `SPL-08`, `SPL-09`, `SPL-10`, `SPL-11`, `SPL-12`, `SPL-13`, `SPL-14`, `EVT-01`, `EVT-02`, `EVT-03`, `EVT-04`, `EVT-05`, `EVT-06`, `EVT-07`, `EVT-08`, `EVT-09`, `EVT-10`, `EVT-11`, `EVT-12`, `EVT-13`, `EVT-14`, `EVT-15`, `EVT-16`, `EVT-17`, `EVT-18`, `EVT-19`, `EVT-20`, `EVT-21`, `EVT-22`, `EVT-23`, `EVT-24`, `EVT-25`, `EVT-26`, `EVT-27`, `EVT-28`, `EVT-29`, `EVT-30`, `EVT-31`, `EVT-32`, `EVT-33`, `EVT-34`, `EVT-35`, `EVT-36`, `EVT-37`, `EVT-38`, `PRT-01`, `PRT-02`, `PRT-03`, `PRT-04`, `PRT-05`, `PRT-06`, `PRT-07`, `PRT-08`, `PRT-09`, `PRT-10`, `PRT-11`, `PRT-12`, `PRT-13`, `PRT-14`, `PRT-15`, `PRT-16`, `PRT-17`, `PRT-18`, `PRT-19`, `PRT-20`, `PRT-21`, `PRT-22`, `PRT-23`, `PRT-24`, `PRT-25`, `PRT-26`, `PRT-27`, `PRT-28`, `PRT-29`, `PRT-30`, `PRT-31`, `PRT-32`, `PRT-33`, `PRT-34`, `PRT-35`, `PRT-36`, `PRT-37`, `PRT-38`, `PRT-40`, `PRT-41`, `PRT-42`, `PRT-43`, `PRT-44`, `PRT-45`, `PRT-46`, `PRT-47`, `ITM-07`, `ITM-01`, `ITM-04`, `ITM-05`, `ITM-06`, `ITM-08`, `ITM-09`, `ITM-10`, `ITM-17`, `ITM-11`, `ITM-12`, `ITM-13`, `ITM-14`, `ITM-15`, `ITM-16`, `ITM-03`, `ITM-02`, `WPN-01`, `WPN-02`, `WPN-04`, `WPN-03`, `WPN-05`, `WPN-06`, `WPN-07`, `ARM-01`, `ARM-04`, `ARM-05`, `ARM-02`, `ARM-03`, `TOL-01`, `TOL-02`, `TOL-03`, `TOL-04`, `TOL-05`, `TOL-06`.
+225 cards complete: `CHR-01`, `CHR-02`, `CHR-03`, `CHR-04`, `CHR-05`, `CHR-06`, `CHR-07`, `CHR-08`, `CHR-09`, `CHR-10`, `CHR-11`, `CHR-12`, `CHR-13`, `CHR-14`, `CHR-15`, `CHR-16`, `CHR-17`, `CHR-18`, `CHR-19`, `CHR-20`, `CHR-21`, `CHR-22`, `VEH-01`, `VEH-02`, `VEH-03`, `VEH-04`, `VEH-05`, `VEH-06`, `VEH-07`, `VEH-08`, `VEH-09`, `VEH-10`, `VEH-11`, `VEH-12`, `VEH-13`, `VEH-14`, `VEH-15`, `VEH-16`, `VEH-17`, `MON-01`, `MON-02`, `MON-03`, `MON-04`, `MON-05`, `MON-06`, `MON-07`, `MON-08`, `MON-09`, `MON-10`, `MON-11`, `MON-12`, `MON-13`, `MON-14`, `MON-15`, `MON-16`, `MON-17`, `MON-18`, `MON-19`, `TAL-01`, `TAL-02`, `TAL-03`, `TAL-04`, `TAL-05`, `TAL-06`, `MOD-01`, `MOD-02`, `MOD-03`, `MOD-04`, `MOD-05`, `MOD-06`, `MOD-07`, `MOD-08`, `MOD-09`, `MOD-10`, `MOD-11`, `SPL-01`, `SPL-02`, `SPL-03`, `SPL-04`, `SPL-05`, `SPL-06`, `SPL-07`, `SPL-08`, `SPL-09`, `SPL-10`, `SPL-11`, `SPL-12`, `SPL-13`, `SPL-14`, `EVT-01`, `EVT-02`, `EVT-03`, `EVT-04`, `EVT-05`, `EVT-06`, `EVT-07`, `EVT-08`, `EVT-09`, `EVT-10`, `EVT-11`, `EVT-12`, `EVT-13`, `EVT-14`, `EVT-15`, `EVT-16`, `EVT-17`, `EVT-18`, `EVT-19`, `EVT-20`, `EVT-21`, `EVT-22`, `EVT-23`, `EVT-24`, `EVT-25`, `EVT-26`, `EVT-27`, `EVT-28`, `EVT-29`, `EVT-30`, `EVT-31`, `EVT-32`, `EVT-33`, `EVT-34`, `EVT-35`, `EVT-36`, `EVT-37`, `EVT-38`, `PRT-01`, `PRT-02`, `PRT-03`, `PRT-04`, `PRT-05`, `PRT-06`, `PRT-07`, `PRT-08`, `PRT-09`, `PRT-10`, `PRT-11`, `PRT-12`, `PRT-13`, `PRT-14`, `PRT-15`, `PRT-16`, `PRT-17`, `PRT-18`, `PRT-19`, `PRT-20`, `PRT-21`, `PRT-22`, `PRT-23`, `PRT-24`, `PRT-25`, `PRT-26`, `PRT-27`, `PRT-28`, `PRT-29`, `PRT-30`, `PRT-31`, `PRT-32`, `PRT-33`, `PRT-34`, `PRT-35`, `PRT-36`, `PRT-37`, `PRT-38`, `PRT-40`, `PRT-41`, `PRT-42`, `PRT-43`, `PRT-44`, `PRT-45`, `PRT-46`, `PRT-47`, `ITM-07`, `ITM-01`, `ITM-04`, `ITM-05`, `ITM-06`, `ITM-08`, `ITM-09`, `ITM-10`, `ITM-17`, `ITM-11`, `ITM-12`, `ITM-13`, `ITM-14`, `ITM-15`, `ITM-16`, `ITM-03`, `ITM-02`, `WPN-01`, `WPN-02`, `WPN-04`, `WPN-03`, `WPN-05`, `WPN-06`, `WPN-07`, `ARM-01`, `ARM-04`, `ARM-05`, `ARM-02`, `ARM-03`, `TOL-01`, `TOL-02`, `TOL-03`, `TOL-04`, `TOL-05`, `TOL-06`, `POT-01`, `POT-02`, `POT-03`, `POT-04`, `POT-05`, `POT-06`, `POT-07`, `POT-08`, `POT-09`, `POT-10`, `POT-11`, `POT-12`, `POT-13`, `POT-14`, `POT-15`, `POT-16`, `POT-17`.
 
 38 of them are framed but have no `focal` point — they predate it and are not broken, they are just aimed at the middle of their subject box. Adding one is a two-number improvement: `character-chr-01`, `character-chr-02`, `character-chr-03`, `character-chr-04`, `character-chr-05`, `character-chr-06`, `character-chr-07`, `character-chr-08`, `vehicle-veh-01`, `vehicle-veh-02`, `vehicle-veh-03`, `vehicle-veh-04`, `vehicle-veh-05`, `vehicle-veh-06`, `vehicle-veh-07`, `vehicle-veh-08`, `vehicle-veh-09`, `vehicle-veh-10`, `vehicle-veh-11`, `vehicle-veh-12`, `vehicle-veh-13`, `vehicle-veh-14`, `vehicle-veh-15`, `vehicle-veh-16`, `vehicle-veh-17`, `monster-gravel-wyrm`, `monster-mire-strangler`, `monster-reef-serpent`, `monster-deepwater-maw`, `monster-rime-harpy`, `monster-dust-devil`, `monster-storm-roc`, `talisman-tal-01`, `talisman-tal-02`, `talisman-tal-03`, `talisman-tal-04`, `talisman-tal-05`, `talisman-tal-06`.
 

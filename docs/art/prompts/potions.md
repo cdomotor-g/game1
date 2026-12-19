@@ -92,7 +92,7 @@ product photograph, violet square, violet card
 
 ## potion-vigour — Draught of Vigour *(POT-01)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-vigour.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-vigour.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -103,13 +103,20 @@ small open crock of honey with a wooden dipper resting in it, and a tied bundle
 of dried grey-green herb.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-toil — Tireless Toil *(POT-02)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-toil.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-toil.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -120,13 +127,20 @@ field mushrooms with soil still on their stems, a sprig of dried herb, and a
 worn leather work glove lying flat.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-crew — Brewmaster's Round *(POT-03)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-crew.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-crew.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -137,13 +151,20 @@ stoneware jug. On the bench: a scatter of dried herb leaves and a few loose
 barley grains.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-healing — Healing Draught *(POT-04)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-healing.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-healing.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -154,13 +175,20 @@ bench: a small heap of crushed dark hedge berries with their juice staining the
 wood, a tied bundle of dried grey-green herb, and a neatly rolled linen bandage.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-swiftness — Swiftfoot *(POT-05)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-swiftness.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-swiftness.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -175,13 +203,20 @@ crystal and nowhere else, and there is no violet paper, card, cloth or square
 anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-fortitude — Stonehide *(POT-06)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-fortitude.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-fortitude.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -199,13 +234,20 @@ own ink outline like cheap press misregistration; the violet is on the crystal
 and nowhere else, and there is no violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-clarity — Prospector's Clarity *(POT-07)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-clarity.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-clarity.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -220,13 +262,20 @@ misregistration; the violet is on the crystal and nowhere else, and there is no
 violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-fortune — Merchant's Fortune *(POT-08)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-fortune.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-fortune.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -236,13 +285,20 @@ clear golden liquid. Beside it on the bench: a tiny set of brass merchant's
 scales, two small gold nuggets in one pan, and a tied bundle of dried herb.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-nightsight — Owl's Eye *(POT-09)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-nightsight.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-nightsight.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -253,13 +309,20 @@ the bench: two pale five-petalled moon-blossom flowers with long stems, a sprig
 of dried herb, and a single barred grey owl feather lying flat.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-physic — Physic Tonic *(POT-10)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-physic.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-physic.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -274,13 +337,20 @@ surface, rich ink shadows under the bottle and the mortar; nothing left flat or
 bare except the small highlights.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-emberguard — Emberguard Salve *(POT-11)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-emberguard.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-emberguard.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -291,13 +361,20 @@ surface. Beside it on the bench: a knot of gnarled reddish ember-root, a small
 crock of honey, and a pair of scorched leather gauntlets.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-ley-tincture — Ley Tincture *(POT-12)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-ley-tincture.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-ley-tincture.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -311,13 +388,20 @@ own ink outline like cheap press misregistration; the violet is on the crystal
 and nowhere else, and there is no violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-forbearance — Innkeeper's Forbearance *(POT-13)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-forbearance.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-forbearance.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -328,13 +412,20 @@ the bench: two wooden cups, one tipped over, and a sprig of dried herb. Seen on
 a tavern table rather than a workbench.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-long-ration — Long Ration *(POT-14)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-long-ration.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-long-ration.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -344,13 +435,20 @@ a small honeycomb on a cloth, a strip of salted dried meat tied with string, and
 a sprig of dried herb, all laid ready on a bench as if for packing.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-dragonsbane — Dragonsbane Draught *(POT-15)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-dragonsbane.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-dragonsbane.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -366,13 +464,20 @@ misregistration; the violet is on the crystal and nowhere else, and there is no
 violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-aeronaut — Aeronaut's Nerve *(POT-16)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-aeronaut.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-aeronaut.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -383,13 +488,20 @@ blossom flower, a small corked ale bottle, a sprig of dried herb, and a coil of
 light rigging rope with a brass carabiner.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
 
 ## potion-wellspring — Wellspring Draught *(POT-17)*
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **866 px on the long side** (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/potion-wellspring.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/potion-wellspring.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -400,6 +512,13 @@ the bench: two tied bundles of ordinary dried market herb and a simple clay cup.
 No colour coding, no elemental signs.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 75% of the page height,
+The vessel and its ingredients well inside the middle 74% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 74% of its height - everything that matters
+must sit between 13% and 87% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+is not a rule of thumb.)
 ```
