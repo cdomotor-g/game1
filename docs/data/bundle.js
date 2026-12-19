@@ -66177,6 +66177,17 @@ window.GAME_DATA = {
           1
         ]
       },
+      "potion-ley-tincture": {
+        "file": "art/renders/potion-ley-tincture.png",
+        "width": 1024,
+        "height": 1024,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "potion-wellspring": {
         "file": "art/renders/potion-wellspring.png",
         "width": 1024,
