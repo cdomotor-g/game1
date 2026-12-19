@@ -21,7 +21,7 @@ catches that in CI.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
-> **Note.** cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 79 of 79 are under the 1299 px this line would want for print — smallest is `POT-03` at 1024 px. That is an aspiration, not a fault.
+> **Note.** cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 80 of 80 are under the 1299 px this line would want for print — smallest is `POT-02` at 1024 px. That is an aspiration, not a fault.
 
 > **Note.** maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is `korvane-reach` at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.
 
@@ -38,13 +38,13 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**208 of 296 minted.** 0 waiting on a brief, 75 waiting on art, 13 waiting on frame.
+**208 of 296 minted.** 0 waiting on a brief, 74 waiting on art, 14 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist — 75 cards
+### 2 · DRAW — the artist — 74 cards
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -122,16 +122,16 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `CAM-21` | The Bed of Olive-wood | Campaign | `campaign-odyssey-the-bed` | ✓ | · | · |
 | `CAM-22` | Laertes' Orchard and the Peace | Campaign | `campaign-odyssey-laertes` | ✓ | · | · |
 | `POT-01` | Draught of Vigour | Potions | `potion-vigour` | ✓ | · | · |
-| `POT-02` | Tireless Toil | Potions | `potion-toil` | ✓ | · | · |
 | `POT-08` | Merchant's Fortune | Potions | `potion-fortune` | ✓ | · | · |
 | `POT-10` | Physic Tonic | Potions | `potion-physic` | ✓ | · | · |
 
-### 3 · FRAME — whoever accepts the plate — 13 cards
+### 3 · FRAME — whoever accepts the plate — 14 cards
 
 The plate is committed and `docs/art/framing.json` says nothing about it yet. A `subject` box, a `focal` point and a one-line `note` — the contract is [`docs/art/09-framing-and-composition.md`](../09-framing-and-composition.md).
 
 | Code | Card | Deck | Plate | brief | plate | frame |
 | --- | --- | --- | --- | :-: | :-: | :-: |
+| `POT-02` | Tireless Toil | Potions | `potion-toil` | ✓ | ✓ | · |
 | `POT-03` | Brewmaster's Round | Potions | `potion-crew` | ✓ | ✓ | · |
 | `POT-04` | Healing Draught | Potions | `potion-healing` | ✓ | ✓ | · |
 | `POT-05` | Swiftfoot | Potions | `potion-swiftness` | ✓ | ✓ | · |
