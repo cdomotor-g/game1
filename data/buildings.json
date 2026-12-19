@@ -302,7 +302,7 @@
       "story": "A press, a cellar, and a great deal of waiting. It stands on the vines because grapes will not travel: a day on a cart and what you are making is vinegar.",
       "cost": [{ "commodity": "stone", "qty": 4 }, { "commodity": "lumber", "qty": 3 }, { "commodity": "brick", "qty": 2 }], "buildPoints": 18, "minRounds": 3, "yard": "yard",
       "workerSlots": 3, "requiresBuilding": "vineyard",
-      "model": {"parts":[{"part":"hall","at":[-2.4,-0.51],"size":[4.65,3.2],"mat":"stone","roofMat":"tile","doorAt":-1.54},{"part":"rows","at":[4.4,0],"size":[4,4.4],"n":3,"h":1.2,"mat":"leaf"},{"part":"round","at":[-4.8,2.6],"r":0.6,"h":1.1,"mat":"timber"},{"part":"round","at":[-3.3,2.6],"r":0.6,"h":1.1,"mat":"timber"}]}
+      "model": {"parts":[{"part":"hall","at":[-1.5,0],"size":[3.6,5.6],"turn":-90,"front":"gable","storeys":1.5,"mat":"stone","roofMat":"tile","doors":1,"windows":1,"windowSides":[1]},{"part":"box","at":[0.95,0],"size":[0.7,2,0.7],"y":5,"mat":"stone"},{"part":"box","at":[-1.5,1.95],"size":[4.4,1.7,0.3],"mat":"timber"},{"part":"box","at":[-1.5,2.2],"size":[1,0.5,0.5],"mat":"stone"},{"part":"box","at":[-5.15,-1.9],"size":[1,1.1,1.9],"mat":"timber"},{"part":"round","at":[-5.25,1.85],"r":0.55,"h":0.9,"sides":8,"mat":"timber"}]}
     },
 
     {
