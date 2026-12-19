@@ -489,7 +489,7 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <p><strong>cards 208/296 · maps 1/1 · building tiles 54/56</strong></p>
 <blockquote><p><strong>Note.</strong> cards: 46 of 296 plates are GENERATED, not commissioned - Ports, drawn by <code>node tools/draw-port.mjs</code> from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is <code>CHR-12</code> at 1488 px. That is an aspiration, not a fault.</p></blockquote>
-<blockquote><p><strong>Note.</strong> cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 77 of 77 are under the 1299 px this line would want for print — smallest is <code>POT-03</code> at 1024 px. That is an aspiration, not a fault.</p></blockquote>
+<blockquote><p><strong>Note.</strong> cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 78 of 78 are under the 1299 px this line would want for print — smallest is <code>POT-03</code> at 1024 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is <code>korvane-reach</code> at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.</p></blockquote>
 <blockquote><p><strong>Note.</strong> buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 7 of 19 are under the 1252 px this line would want for print — smallest is <code>hut</code> at 1024 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 13 of 19 are under the 2169 px this line would want for print — smallest is <code>timber-house</code> at 1248 px. That is an aspiration, not a fault.</p></blockquote>
@@ -497,10 +497,10 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <blockquote><p><strong>Note.</strong> buildingtiles: every plate clears the 1095 px floor (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 12 of 12 are under the 2191 px this line would want for print — smallest is <code>lumber-camp</code> at 1254 px. That is an aspiration, not a fault.</p></blockquote>
 <h2 id="cards">Cards</h2>
 <p>One card in one of the adventure decks. Briefs in <a href="../art/prompts/"><code>docs/art/prompts/</code></a>, one file per deck, plates in <code>docs/art/renders/</code>, aimed by <strong>FRAME</strong> in <code>docs/art/framing.json</code>.</p>
-<p><strong>208 of 296 minted.</strong> 0 waiting on a brief, 77 waiting on art, 11 waiting on frame.</p>
+<p><strong>208 of 296 minted.</strong> 0 waiting on a brief, 76 waiting on art, 12 waiting on frame.</p>
 <h3 id="1-write-the-designer">1 · WRITE — the designer</h3>
 <p>Nothing waiting.</p>
-<h3 id="2-draw-the-artist-77-cards">2 · DRAW — the artist — 77 cards</h3>
+<h3 id="2-draw-the-artist-76-cards">2 · DRAW — the artist — 76 cards</h3>
 <p>The brief is written and there is no plate. Generate it at <strong>the deck’s declared format</strong>, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in <a href="../art/07-ai-agent-brief.md"><code>../07-ai-agent-brief.md</code></a>, and commit <code>docs/art/renders/&lt;plate&gt;.png</code>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Card</th><th>Deck</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
@@ -579,9 +579,8 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <tr><td><code>POT-02</code></td><td>Tireless Toil</td><td>Potions</td><td><code>potion-toil</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>POT-05</code></td><td>Swiftfoot</td><td>Potions</td><td><code>potion-swiftness</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>POT-08</code></td><td>Merchant's Fortune</td><td>Potions</td><td><code>potion-fortune</code></td><td>✓</td><td>·</td><td>·</td></tr>
-<tr><td><code>POT-09</code></td><td>Owl's Eye</td><td>Potions</td><td><code>potion-nightsight</code></td><td>✓</td><td>·</td><td>·</td></tr>
 <tr><td><code>POT-10</code></td><td>Physic Tonic</td><td>Potions</td><td><code>potion-physic</code></td><td>✓</td><td>·</td><td>·</td></tr></tbody></table></div>
-<h3 id="3-frame-whoever-accepts-the-plate-11-cards">3 · FRAME — whoever accepts the plate — 11 cards</h3>
+<h3 id="3-frame-whoever-accepts-the-plate-12-cards">3 · FRAME — whoever accepts the plate — 12 cards</h3>
 <p>The plate is committed and <code>docs/art/framing.json</code> says nothing about it yet. A <code>subject</code> box, a <code>focal</code> point and a one-line <code>note</code> — the contract is <a href="../art/09-framing-and-composition.md"><code>docs/art/09-framing-and-composition.md</code></a>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Card</th><th>Deck</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
@@ -589,6 +588,7 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <tr><td><code>POT-04</code></td><td>Healing Draught</td><td>Potions</td><td><code>potion-healing</code></td><td>✓</td><td>✓</td><td>·</td></tr>
 <tr><td><code>POT-06</code></td><td>Stonehide</td><td>Potions</td><td><code>potion-fortitude</code></td><td>✓</td><td>✓</td><td>·</td></tr>
 <tr><td><code>POT-07</code></td><td>Prospector's Clarity</td><td>Potions</td><td><code>potion-clarity</code></td><td>✓</td><td>✓</td><td>·</td></tr>
+<tr><td><code>POT-09</code></td><td>Owl's Eye</td><td>Potions</td><td><code>potion-nightsight</code></td><td>✓</td><td>✓</td><td>·</td></tr>
 <tr><td><code>POT-11</code></td><td>Emberguard Salve</td><td>Potions</td><td><code>potion-emberguard</code></td><td>✓</td><td>✓</td><td>·</td></tr>
 <tr><td><code>POT-12</code></td><td>Ley Tincture</td><td>Potions</td><td><code>potion-ley-tincture</code></td><td>✓</td><td>✓</td><td>·</td></tr>
 <tr><td><code>POT-13</code></td><td>Innkeeper's Forbearance</td><td>Potions</td><td><code>potion-forbearance</code></td><td>✓</td><td>✓</td><td>·</td></tr>
