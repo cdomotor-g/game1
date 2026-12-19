@@ -1631,6 +1631,11 @@
       ],
       "note": "The log hut from the smoke down to the foot of the walls, door on the gable end. Nothing is spent: the ink fits both windows whole. Focal on the door, the thing the tile is of. Redrawn 18 Dec 2026 to docs/art/LOOK.md."
     },
+    "tile-tannery": {
+      "subject": [0.18, 0.28, 0.7, 0.42],
+      "focal": [0.35, 0.55],
+      "note": "The thatched tannery workshop, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/tannery.md. No chimney. Drawn small on its page, so the triad keeps the building, the drying rack of hides and the scraping beam; the hex edges trim the left side of the hide stack and the far end of the last of the three soaking pits. Focal on the plank door on its step."
+    },
     "tile-winery": {
       "subject": [0.185, 0.15, 0.62, 0.64],
       "focal": [0.37, 0.6],

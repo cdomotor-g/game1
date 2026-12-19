@@ -15,8 +15,9 @@ no pull request.
    - `docs/art/sheets/sawmill.png` and `sawmill.md` (front, right side, back)
    - `docs/art/sheets/tannery.png` and `tannery.md` (front, right side, back)
    - `docs/art/sheets/winery.png` and `winery.md` (front, right side, back)
-5. **No cards to look at yet.** The three cards were drawn on 20 Dec 2026 and wait for the
-   designer's approval. Model from the sheets alone; they are the master.
+5. **The cards, to look at:** approved and landed on 20 Dec 2026 -
+   `docs/art/renders/tile-sawmill.png`, `tile-tannery.png` and `tile-winery.png`. The sheet
+   wins wherever a card disagrees (the sawmill's hatch shows hay, which the sheet lets slip).
 6. The earlier scripts as worked examples: `tools/blender/common.py`, `build_mill.py` (a water
    wheel as tall as the eaves, spoked and paddled), `build_hut.py` (log ends with growth rings,
    `tex_endgrain`), `build_carpenter.py` (vertical planks, stacked boards), `build_farm.py` and
