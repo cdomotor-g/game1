@@ -8797,6 +8797,7 @@ window.GAME_DATA = {
         "workerSlots": 2,
         "specialist": "tailor",
         "requiresBuilding": "weaver",
+        "hero": "tailor-brick",
         "model": {
           "parts": [
             {
@@ -8861,6 +8862,7 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "hero": "mill-stone",
         "model": {
           "parts": [
             {
@@ -9028,6 +9030,7 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 2,
+        "hero": "butcher-plaster",
         "model": {
           "parts": [
             {
@@ -26229,6 +26232,33 @@ window.GAME_DATA = {
           "dairy-stone": {
             "ownLook": true,
             "script": "tools/blender/build_dairy.py",
+            "walls": [
+              3.4,
+              4.4
+            ],
+            "doorAt": 0
+          },
+          "mill-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_mill.py",
+            "walls": [
+              3.5,
+              4.4
+            ],
+            "doorAt": 0
+          },
+          "butcher-plaster": {
+            "ownLook": true,
+            "script": "tools/blender/build_butcher.py",
+            "walls": [
+              3.6,
+              4.6
+            ],
+            "doorAt": 0
+          },
+          "tailor-brick": {
+            "ownLook": true,
+            "script": "tools/blender/build_tailor.py",
             "walls": [
               3.4,
               4.4
