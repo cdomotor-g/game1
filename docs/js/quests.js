@@ -116,7 +116,7 @@
     const r = q.reward || {}, bits = [];
     if (r.coin) bits.push(`${r.coin}${sym()}`);
     if (r.vp) bits.push(`${r.vp.toLocaleString('en-GB')} victory points`);
-    if (r.mana) bits.push(`${r.mana.qty} ${r.mana.element} mana`);
+    if (r.mana) bits.push(`${r.mana.qty} mana`);
     for (const id of r.items || []) bits.push((itemOf(id) || { name: id }).name);
     const deeds = E.questDeeds(q);
     return [bits.length ? bits.join(', ') : null, `${deeds} deed${deeds === 1 ? '' : 's'}`, r.note || null].filter(Boolean).join('; ');
@@ -319,7 +319,7 @@
     say(t, i, `Done: ${q.name} (${q.cardCode}).`, 'good');
     if (r.coin) { town.coin += r.coin; say(t, i, `${r.coin}${sym()} into the town's purse.`, 'good'); }
     if (r.vp) { const row = D.raw.score.points.find((p) => p.id === 'quest'); E.addPoints(town, r.vp, row.condition, q.name); }
-    if (r.mana && h) { if (global.Arcana) global.Arcana.gain(t, h, r.mana.element, r.mana.qty); else h.mana += r.mana.qty; say(t, i, `${h.name} takes ${r.mana.qty} ${r.mana.element} mana.`, 'good'); }
+    if (r.mana && h) { if (global.Arcana) global.Arcana.gain(t, h, r.mana.qty); else h.mana += r.mana.qty; say(t, i, `${h.name} takes ${r.mana.qty} mana.`, 'good'); }
     for (const id of r.items || []) {
       const it = itemOf(id);
       if (h && it && h.kit.length < global.Heroes.kitSlots()) { h.kit.push({ id, wear: it.wear === undefined ? null : it.wear, uses: it.uses === undefined ? null : it.uses }); say(t, i, `${h.name} takes up the ${it.name.toLowerCase()}.`, 'good'); }

@@ -112,13 +112,13 @@ try {
   const mada = (await call('POST', `/api/games/${mg.id}/join`, { seat: 0, code: mcode(0) })).token;
   const mbo = (await call('POST', `/api/games/${mg.id}/join`, { seat: 1, code: mcode(1) })).token;
   const m0 = (await call('GET', `/api/games/${mg.id}`)).length;
-  r = await call('POST', `/api/games/${mg.id}/move`, { token: mada, a: { kind: 'hero', do: 'cast', spell: 'kindle' } });
-  check('a spell cast with no mana is refused by the server and not kept', r.ok === false && (await call('GET', `/api/games/${mg.id}`)).length === m0, JSON.stringify(r.lines));
+  r = await call('POST', `/api/games/${mg.id}/move`, { token: mada, a: { kind: 'hero', do: 'cast', spell: 'stormcall' } });
+  check('a spell cast without the mana it costs is refused by the server and not kept', r.ok === false && (await call('GET', `/api/games/${mg.id}`)).length === m0, JSON.stringify(r.lines));
   r = await call('POST', `/api/games/${mg.id}/move`, { token: mbo, a: { kind: 'hero', do: 'quaff', id: 'potion-physic' } });
   check('a potion with nobody to cure is refused, and stays in the kit', r.ok === false, JSON.stringify(r.lines));
   r = await call('POST', `/api/games/${mg.id}/move`, { token: mbo, a: { kind: 'hero', do: 'answer', how: 'fight' } });
   const mcopy = await catchUp('magic', mg.id);
-  check('a game with heroes and magic in it replays on a page as it stands on the server', fingerprint(mcopy) === fingerprint(s.games.get(mg.id).table) && JSON.stringify(mcopy.seats.map((x) => x.hero.manaBy)) === JSON.stringify(s.games.get(mg.id).table.seats.map((x) => x.hero.manaBy)));
+  check('a game with heroes and magic in it replays on a page as it stands on the server', fingerprint(mcopy) === fingerprint(s.games.get(mg.id).table) && JSON.stringify(mcopy.seats.map((x) => x.hero.mana)) === JSON.stringify(s.games.get(mg.id).table.seats.map((x) => x.hero.mana)));
 } finally {
   s.close();
   rmSync(dir, { recursive: true, force: true });

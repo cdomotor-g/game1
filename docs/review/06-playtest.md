@@ -1378,3 +1378,14 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 **In play.** Once your hero walks or rides away, your town plays the standing orders you left (P-113.2a). If the market moves while you are three days out, nothing can change them. The designer wants that to stay true unless a spell says otherwise: *not without a magic spell (that we need to write into rules)*.
 
 **Fix.** P-114: let *Farspeak* reach your own town for one day, so a hero who can cast it may run the town by hand from the road. Adopted 2026-12-19, reaching anywhere in the world for more mana the further it goes; Book I, *Magic*, prints it.
+
+### R-192 · Four kinds of mana cannot be kept on one track
+
+**Severity** breaks play · **Where** Law 13.1, *Mana*; the player board's M track; talismans; Annex II, *Spells* · **Status** Corrected · P-115
+
+**In play.** Mana kept the element it came from, and a spell cast only on mana of its own element. The board has one M track, so the four kinds were pencilled beside it; a talisman could hold a mix of them; an elf held some in the body. The designer, reading how to print it: *I can see this creating more complications than it's worth. Maybe we should collapse the types of mana back down into one type of mana. We don't have to get rid of the concept of elemental forces entirely.*
+
+**Fix.** P-115: one kind of mana, and the elements kept as marks that make a spell cheaper.
+
+**Corrected** 2026-12-19. P-115 is adopted and built: *Mana, talismans, spells and potions* has a new *Elements* section, and the M track holds one number.
+

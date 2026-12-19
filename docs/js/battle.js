@@ -212,7 +212,7 @@
     return m ? m.health : b.health;
   }
 
-  /** Law 12.4: bounty onto the slayer's V columns, then the lesser of its Y and the purple die in its element. */
+  /** Law 12.4: bounty onto the slayer's V columns, then mana: the lesser of its Y and the purple die. */
   function slay(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town, b = h.battle, m = monsterOf(b.monster);
     /* where it fell, for a quest that names a road or a place (docs/js/quests.js) */
@@ -224,11 +224,11 @@
     E.addPoints(town, b.bounty, 'renown', `the ${b.name} slain by ${h.name}`);
     let mana = '';
     if (m) {
-      /* Mana keeps the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
+      /* One kind of mana, whatever the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
       const got = E.manaFrom({ rng: () => H().unit(t) }, m), Ar = global.Arcana;
-      if (Ar) Ar.gain(t, h, m.element, got); else h.mana = Math.min(h.box.mana, h.mana + got);
+      if (Ar) Ar.gain(t, h, got); else h.mana = Math.min(h.box.mana, h.mana + got);
       const top = Ar ? Ar.room(t, h) : h.box.mana;
-      mana = got ? `; ${got} ${m.element} mana${h.mana > top ? `, and only ${top} can be held: the rest blows away tonight` : ''}` : '';
+      mana = got ? `; ${got} mana${h.mana > top ? `, and only ${top} can be held: the rest blows away tonight` : ''}` : '';
     }
     return say(town, t, `${h.name} slays the ${b.name}: ${b.bounty} renown${mana}.`, 'good');
   }

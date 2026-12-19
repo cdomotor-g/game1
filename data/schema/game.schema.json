@@ -241,7 +241,7 @@
         "strength": { "type": "integer", "description": "What it swings with: the attacker subtracts their own from the number they need. The S box of the card's summary strip." },
         "defence": { "type": "integer", "description": "What makes a blow miss: the attacker adds it to the number they need. Not armour, which soaks hits after they land. The D box." },
         "health": { "type": "integer", "description": "The H box. Walked on the player board's H track when the card is dealt onto one for an encounter." },
-        "manaYield": { "type": "integer", "description": "Mana of its element granted when slain. The Y box." },
+        "manaYield": { "type": "integer", "description": "The most mana granted when slain (one kind of mana; the monster's element is a mark). The Y box." },
         "terrains": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Where it is at home. Drawn elsewhere, it is shuffled back." },
         "options": {
           "type": "object",
@@ -342,7 +342,7 @@
         "id": { "$ref": "#/$defs/id" },
         "name": { "type": "string" },
         "element": { "enum": ["fire", "earth", "water", "air"] },
-        "cost": { "type": "integer", "description": "Mana of the spell's element." },
+        "cost": { "type": "integer", "description": "Mana to cast it, before the own-element and home-ground discounts (mana.affinity)." },
         "effect": { "type": "string" }
       }
     },

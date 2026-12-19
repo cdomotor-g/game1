@@ -21,13 +21,17 @@ const act = (t, i, a) => T.act(t, i, a);
 const hero = (t, i, a) => act(t, i, { kind: 'hero', ...a });
 const day = (t) => { for (const [i, s] of t.seats.entries()) if (!s.done) act(t, i, { kind: 'pass' }); };
 const said = (r, re) => r.lines.some((l) => re.test(l));
-const give = (h, el, n) => { h.manaBy = h.manaBy || {}; h.manaBy[el] = (h.manaBy[el] || 0) + n; h.mana = Object.values(h.manaBy).reduce((a, b) => a + b, 0); };
+/* One kind of mana (19 Dec 2026): `el` is only what the check is about to spend it on, kept so each line reads as before. */
+const give = (h, el, n) => { h.mana = (h.mana || 0) + n; };
 const spell = (id) => D.raw.arcana.spells.find((s) => s.id === id);
 const item = (id) => D.raw.items.items.find((x) => x.id === id);
 const potions = D.raw.items.items.filter((x) => x.class === 'potion');
 /* Most checks below count mana given by hand, so the dawn's own gain (P-84) is held off for them and checked on its own at the end. */
 const DAWN = D.raw.arcana.mana.dawn.n;
 D.raw.arcana.mana.dawn.n = 0;
+/* ...and the affinity discounts (own element, home ground) too, so every price below is the card's; they are checked on their own after the dawn. */
+const AFF = { ...D.raw.arcana.mana.affinity };
+D.raw.arcana.mana.affinity.own = 0; D.raw.arcana.mana.affinity.home = 0;
 
 { // every play block is a verb the table plays, and the module is loaded wherever heroes are
   const t = fresh();
@@ -37,35 +41,34 @@ D.raw.arcana.mana.dawn.n = 0;
   check('...naming a verb', verbs.size > 0, [...verbs].join(', '));
 }
 
-{ // mana is held by element, up to the card's M and every talisman's
+{ // mana is one number, held up to the card's M and every talisman's
   const t = fresh('mother-keswick');
   const h = t.seats[0].hero;
-  check('a hero starts with no mana, held by element', h.mana === 0 && h.manaBy && !Object.keys(h.manaBy).length);
+  check('a hero starts with no mana, one kind (no shares by element)', h.mana === 0 && !h.manaBy);
   check("Mother Keswick's bone charm is room on her M track (Law 13.1.1.2)", !D.raw.characters.characters.find((c) => c.id === 'mother-keswick').manaCapacity && h.kit.some((k) => k.id === 'talisman-bone-charm'));
   give(h, 'fire', 5);
   day(t); day(t);
   check('...and what will not fit blows away at night, down to the charm', h.mana === item('talisman-bone-charm').manaCapacity, `M ${h.mana}`);
   const m = Heroes.strip(h).find((x) => x.key === 'M');
-  check('...and the M track shows the room and each element', m.box === item('talisman-bone-charm').manaCapacity && /fire/.test(m.note), `${m.now}/${m.box} ${m.note}`);
+  check('...and the M track shows the number and the room, with no note beside it', m.box === item('talisman-bone-charm').manaCapacity && m.now === h.mana && !m.note, `${m.now}/${m.box} ${m.note}`);
 }
 
-{ // one spell a round, in its own element, paid off the track
+{ // one spell a round, any mana casting any spell, paid off the track
   const t = fresh();
   const h = t.seats[0].hero;
-  give(h, 'air', 4);
   const r0 = hero(t, 0, { do: 'cast', spell: 'kindle' });
-  check('mana of the wrong element casts nothing', !r0.ok && said(r0, /wrong element/) && h.mana === 4);
-  give(h, 'fire', 2);
+  check('with no mana nothing is cast', !r0.ok && said(r0, /holds 0/) && h.mana === 0, r0.lines.join(' | '));
+  give(h, 'air', 4);
   const r1 = hero(t, 0, { do: 'cast', spell: 'kindle' });
-  check('Kindle is cast and costs its fire', r1.ok && h.manaBy.fire === 2 - spell('kindle').cost, r1.lines.join(' | '));
+  check('any mana casts any spell: Kindle (fire) is cast off mana given as "air"', r1.ok && h.mana === 4 - spell('kindle').cost, r1.lines.join(' | '));
   check('...and lights the hero until dawn', h.light && h.light.until === t.round);
   const r2 = hero(t, 0, { do: 'cast', spell: 'fair-wind' });
-  check('a second spell in one round is refused (Law 13.3)', !r2.ok && said(r2, /one spell per character per round/) && h.manaBy.air === 4);
+  check('a second spell in one round is refused (Law 13.3)', !r2.ok && said(r2, /one spell per character per round/) && h.mana === 4 - spell('kindle').cost);
   check('the cast is written where a screen can show it', (t.casts || []).some((c) => c.kind === 'spell' && c.id === 'kindle' && c.seat === 0));
   day(t);
-  const air = h.manaBy.air;
+  const air = h.mana;
   const r3 = hero(t, 0, { do: 'cast', spell: 'fair-wind' });
-  check('next round Fair Wind is cast', r3.ok && (h.manaBy.air || 0) === air - spell('fair-wind').cost, r3.lines.join(' | '));
+  check('next round Fair Wind is cast', r3.ok && h.mana === air - spell('fair-wind').cost, r3.lines.join(' | '));
   check('...and the pace is the card P and its +2', h.boost && h.boost.add === spell('fair-wind').play.add);
 }
 
@@ -85,10 +88,10 @@ D.raw.arcana.mana.dawn.n = 0;
   const s = t.seats[0], h = s.hero;
   give(h, 'fire', 3);
   const r = hero(t, 0, { do: 'cast', spell: 'ember-lash' });
-  check('Ember Lash is readied, nothing spent yet', r.ok && h.ready && h.ready.spell === 'ember-lash' && h.manaBy.fire === 3 && h.castRound !== t.round);
+  check('Ember Lash is readied, nothing spent yet', r.ok && h.ready && h.ready.spell === 'ember-lash' && h.mana === 3 && h.castRound !== t.round);
   hero(t, 0, { do: 'answer', how: 'fight' });
   hero(t, 0, { do: 'go', to: 'harbour' });
-  h.manaBy.fire = 3; h.mana = 3; h.ready = { spell: 'ember-lash', round: t.round };
+  h.mana = 3; h.ready = { spell: 'ember-lash', round: t.round };
   const before = (t.casts || []).length;
   Heroes.meet(t, 0, { card: D.raw.monsters.monsters[0], name: 'test wolf', strength: 1, armour: 0, pace: 0, health: 1, wounds: 0, lair: null }, () => {});
   check('...and paid when the battle comes', !h.ready && (t.casts || []).length === before + 1 && h.castRound === t.round);
@@ -138,8 +141,9 @@ D.raw.arcana.mana.dawn.n = 0;
   check('Mend Stone restores 4 wear to a town tool', r.ok && tool.wear === 1, r.lines.join(' | '));
   day(t);
   give(h, 'earth', 2);
+  const m0 = h.mana;
   r = hero(t, 0, { do: 'cast', spell: 'mend-stone', on: 'building' });
-  check('...and refuses with nothing damaged, spending nothing', !r.ok && h.manaBy.earth === 2);
+  check('...and refuses with nothing damaged, spending nothing', !r.ok && h.mana === m0);
   s.town.sites.push({ uid: 999, id: 'granary', points: 1, need: 6, rounds: 0, minRounds: 0, repair: true });
   r = hero(t, 0, { do: 'cast', spell: 'mend-stone', on: 'building' });
   check('...a damaged building mends 2', r.ok && s.town.sites.find((x) => x.uid === 999).points === 3);
@@ -188,17 +192,17 @@ D.raw.arcana.mana.dawn.n = 0;
   give(h, 'air', 20);
   check('Farspeak names a distance rule and reaches home', far && far.measure === 'atlas-hexes' && far.hexes > 0 && far.mana > 0 && fs.play.home === true);
   let r = hero(t, 0, { do: 'cast', spell: 'farspeak', on: 0 });
-  check('...a hero at home cannot speak home', !r.ok && said(r, /at home already/) && h.manaBy.air === 20, r.lines.join(' | '));
+  check('...a hero at home cannot speak home', !r.ok && said(r, /at home already/) && h.mana === 20, r.lines.join(' | '));
   check('...the Vale and the Harbour share an Atlas hex, so speaking there costs the card', Arcana.costTo(t, 0, fs, 1).cost === fs.cost && Arcana.costTo(t, 0, fs, 1).hexes === 0);
   h.at = 'cape-town';
   const p = Arcana.costTo(t, 0, fs, 0), want = fs.cost + Math.ceil(p.hexes / far.hexes) * far.mana;
-  check('...from Cape Town the voice crosses Atlas hexes, and costs more', p.hexes > 0 && p.cost === want && p.cost > fs.cost, `${p.hexes} hexes, ${p.cost} air`);
+  check('...from Cape Town the voice crosses Atlas hexes, and costs more', p.hexes > 0 && p.cost === want && p.cost > fs.cost, `${p.hexes} hexes, ${p.cost} mana`);
   const poor = fresh(), ph = poor.seats[0].hero;
   give(ph, 'air', fs.cost); ph.at = 'cape-town';
   r = hero(poor, 0, { do: 'cast', spell: 'farspeak', on: 0 });
-  check('...short of the far price, nothing is cast or spent', !r.ok && said(r, /Atlas hexes away/) && ph.manaBy.air === fs.cost, r.lines.join(' | '));
+  check('...short of the far price, nothing is cast or spent', !r.ok && said(r, /Atlas hexes away/) && ph.mana === fs.cost, r.lines.join(' | '));
   r = hero(t, 0, { do: 'cast', spell: 'farspeak', on: 0 });
-  check('...cast home from Cape Town: the far price is paid', r.ok && h.manaBy.air === 20 - p.cost && said(r, /reaches home/), r.lines.join(' | '));
+  check('...cast home from Cape Town: the far price is paid', r.ok && h.mana === 20 - p.cost && said(r, /reaches home/), r.lines.join(' | '));
   check('...and the town is the hero\'s to play by hand today', Arcana.speakingHome(t, 0) && !Arcana.speakingHome(t, 1) && !Arcana.speaking(t, 0, 0));
   day(t);
   check('...for that day only', !Arcana.speakingHome(t, 0));
@@ -224,11 +228,12 @@ D.raw.arcana.mana.dawn.n = 0;
   const t = fresh(), h = t.seats[0].hero;
   give(h, 'earth', 3);
   let r = hero(t, 0, { do: 'cast', spell: 'seam-sense' });
-  check('Seam-Sense looks under the town', r.ok && !h.manaBy.earth, r.lines.join(' | '));
+  check('Seam-Sense looks under the town', r.ok && h.mana === 3 - spell('seam-sense').cost, r.lines.join(' | '));
   day(t);
   give(h, 'air', 4);
+  const m0 = h.mana;
   r = hero(t, 0, { do: 'cast', spell: 'loft' });
-  check('Loft refuses with no vehicle to lift, and spends nothing', !r.ok && h.manaBy.air === 4);
+  check('Loft refuses with no vehicle to lift, and spends nothing', !r.ok && h.mana === m0);
   check('...and the gap is written down', JSON.stringify(t).includes('spell-loft'));
 }
 
@@ -326,7 +331,7 @@ D.raw.arcana.mana.dawn.n = 0;
   check('every character is born to an element', D.raw.characters.characters.every((c) => D.raw.arcana.elements.some((e) => e.id === c.manaElement)));
   const t = fresh('corin-vale', 'mother-keswick'), a = t.seats[0].hero, b = t.seats[1].hero;
   const elA = D.raw.characters.characters.find((c) => c.id === 'corin-vale').manaElement;
-  check(`at dawn of round 1 every hero gains ${DAWN} of their own element (Law 13.1.1.1)`, a.manaBy[elA] === DAWN && b.mana === DAWN, `${Arcana.manaText(a)} / ${Arcana.manaText(b)}`);
+  check(`at dawn of round 1 every hero gains ${DAWN} mana (Law 13.1.1.1)`, a.mana === DAWN && b.mana === DAWN && !a.manaBy && !!elA, `${Arcana.manaText(a)} / ${Arcana.manaText(b)}`);
   check('every hero is dealt a bone charm to keep the dawn\'s mana in (Law 3, Law 13.1.1.2, P-86 adopted)', a.kit.some((k) => k.id === D.rules.heroes.startTalisman) && Arcana.room(t, a) === item(D.rules.heroes.startTalisman).manaCapacity);
   a.kit = a.kit.filter((k) => k.id !== D.rules.heroes.startTalisman);   // put down, to see a hero with none
   check('...with no talisman it is still the hero\'s for the round', a.mana === DAWN && Arcana.room(t, a) === 0);
@@ -347,12 +352,45 @@ D.raw.arcana.mana.dawn.n = 0;
   town.stock['arcane-herb'] = 2; town.stock.water = 1;
   const r = act(t2, 0, { kind: 'brew', id: well.id });
   check('Brew Potion needs no specialist for a potion that names none (P-85)', r.ok && town.items.includes(well.id), r.lines.join(' | '));
-  const el = h.element, before = h.manaBy[el] || 0;
+  const before = h.mana;
   const q = hero(t2, 0, { do: 'quaff', id: well.id });
-  check(`a Wellspring Draught gives ${well.play.n} of the drinker's own element`, q.ok && h.manaBy[el] === before + well.play.n, q.lines.join(' | '));
+  check(`a Wellspring Draught gives ${well.play.n} mana`, q.ok && h.mana === before + well.play.n, q.lines.join(' | '));
   town.stock['arcane-herb'] = 2; town.stock.water = 1;
   const r2 = act(t2, 0, { kind: 'brew', id: 'potion-ley-tincture' });
   check('...but a potion that names a specialist still needs one', !r2.ok && said(r2, /needs a/));
+}
+
+{ // one kind of mana: the element is a trait, and the hero's own element and its home ground make a spell cheaper (arcana.json mana.affinity)
+  Object.assign(D.raw.arcana.mana.affinity, AFF);
+  const aff = D.raw.arcana.mana.affinity;
+  const el = (id) => D.raw.arcana.elements.find((e) => e.id === id);
+  check('every element names its home ground, in real terrains', D.raw.arcana.elements.every((e) => (e.home || []).length && e.home.every((x) => D.raw.terrain.terrains.some((y) => y.id === x))));
+  check('the affinity names a discount for the own element, for home ground, and a floor', aff.own > 0 && aff.home > 0 && aff.floor >= 1);
+  const t = fresh('corin-vale'), h = t.seats[0].hero;   // Corin is born to air, and stands in a settlement (no terrain under them)
+  const fw = spell('fair-wind'), kd = spell('kindle'), sc = spell('stormcall');
+  check('a spell of the hero\'s own element costs less', Arcana.costTo(t, 0, fw, null).cost === Math.max(aff.floor, fw.cost - aff.own) && Arcana.costTo(t, 0, fw, null).own);
+  check('...a spell of another element costs its card', Arcana.costTo(t, 0, sc.element === 'air' ? spell('ember-lash') : sc, null).cost === (sc.element === 'air' ? spell('ember-lash').cost : sc.cost));
+  check('...and never less than the floor', Arcana.costTo(t, 0, { ...kd, element: 'air' }, null).cost === Math.max(aff.floor, Math.min(kd.cost, aff.floor)));
+  give(h, 'air', 10);
+  const m0 = h.mana;
+  const r = hero(t, 0, { do: 'cast', spell: 'fair-wind' });
+  check('...and the cast pays the lower price, and says why', r.ok && h.mana === m0 - (fw.cost - aff.own) && said(r, /own element/), r.lines.join(' | '));
+  // on home ground: the twin reads the terrain under the hero off Heroes.groundHere; stand Corin on a mountain (home to fire and to air)
+  const real = Heroes.groundHere;
+  Heroes.groundHere = () => ({ settlement: false, terrain: 'mountain' });
+  const el2 = spell('ember-lash'), cl = spell('cleanse');
+  check('on a mountain a fire spell costs 1 less, its home ground', Arcana.costTo(t, 0, el2, null).cost === el2.cost - aff.home && Arcana.costTo(t, 0, el2, null).home && !Arcana.costTo(t, 0, el2, null).own);
+  check('...an air spell, Corin\'s own on its own ground, costs both less', Arcana.costTo(t, 0, sc, null).cost === sc.cost - aff.own - aff.home);
+  check('...never below the floor', Arcana.costTo(t, 0, fw, null).cost === aff.floor);
+  check('...and a water spell there costs its card', Arcana.costTo(t, 0, cl, null).cost === cl.cost);
+  const fs = spell('farspeak'); h.at = 'cape-town';
+  const pr = Arcana.costTo(t, 0, fs, 0);
+  check('...Farspeak\'s price for distance is added first, and the discount comes off the whole', pr.cost === Math.max(aff.floor, fs.cost + pr.extra - aff.own - aff.home) && pr.extra > 0, `${pr.cost} (card ${fs.cost} + ${pr.extra} far)`);
+  h.at = t.seats[0].place;
+  Heroes.groundHere = real;
+  // a game saved when mana had four kinds is summed into one
+  const old = fresh().seats[0].hero; old.manaBy = { fire: 2, air: 3 }; old.mana = 5;
+  check('an old game\'s mana by element is summed into one number', Arcana.pool(old) === 5 && !old.manaBy && old.mana === 5);
 }
 
 { // a game with magic replays exactly (the server sends only the moves)

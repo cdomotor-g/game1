@@ -842,7 +842,7 @@ Three ways to go on, for the designer to choose:
 
 ### P-84 · Mana a player can plan for (R-150) — amends Law 13.1.1.1 · adopted
 
-**Adopted, in another form.** The designer chose two different ways from the two below: **every hero gains {{arcana.mana.dawn.n}} mana of their own element at dawn** (`arcana.json mana.dawn`, and `characters.json manaElement`, printed on the card), and **every market sells arcane herbs** from the start (`rules.json market.alwaysSeated`), which a new potion, the **Wellspring Draught**, turns into {{items.items[id=potion-wellspring].play.n}} mana of the drinker's own element (`items.json potion-wellspring`). Both are in *Mana, talismans, spells and potions* and *Setting up*, and R-150 is marked Corrected. A starting M full and the attuned crystal below were not adopted; R-155 is what the adopted form did in forty games. The proposal is kept below as it was made.
+**Adopted, in another form.** The designer chose two different ways from the two below: **every hero gains {{arcana.mana.dawn.n}} mana of their own element at dawn** (`arcana.json mana.dawn`, and `characters.json manaElement`, printed on the card), and **every market sells arcane herbs** from the start (`rules.json market.alwaysSeated`), which a new potion, the **Wellspring Draught**, turns into {{items.items[id=potion-wellspring].play.n}} mana of the drinker's own element (`items.json potion-wellspring`). Both are in *Mana, talismans, spells and potions* and *Setting up*, and R-150 is marked Corrected. A starting M full and the attuned crystal below were not adopted; R-155 is what the adopted form did in forty games. Since P-115 (19 Dec 2026) mana is one kind: the dawn's mana and the Draught's are plain mana, and the hero's element makes a spell of it cheaper. The proposal is kept below as it was made.
 
 **The rule.** Two more ways to come by mana. A character with an M of their own (an elf, and the few characters who print one) starts the game with it full, in the element printed beside it on their card. And an alchemist specialist may break a mana crystal (Attune, 1 hour, at an alchemist) for 1 mana of an element the alchemist chooses, given to a character in that town who can hold it.
 
@@ -1237,4 +1237,18 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 - Whether a town played by hand this way still counts as away for the safety net (Book I, *Away from the table*). Recommended: no, a day played by hand is a day the player came to the table.
 
 **The data.** For P-114.1, one word on Farspeak in `arcana.json`: its `play` gains a `home: true`, and its `effect` a sentence. The table would let a seat whose hero has cast it that round make town moves while away without bringing the town back, which is one condition in `docs/js/table.js act()`. On the 3D page, the road panel and the walk card would show a *Speak home* button while the spell holds.
+
+### P-115 · One kind of mana (R-192) — amends Law 13.1 and 13.3 · adopted
+
+**Adopted** 2026-12-19, as option B of three the designer was offered. The designer: *Option 2 sounds good. Go with that one, please. So, sorry, option B.*
+
+**The rule.** There is one kind of mana: one marker on the M track, whatever it came from, and any mana casts any spell. Fire, earth, water and air stay, as what a spell, a monster or a hero is. A spell of the caster's own element costs {{arcana.mana.affinity.own}} less; a spell cast on a hex of its element's home ground costs {{arcana.mana.affinity.home}} less; both may hold, a price for distance is added first, and no spell costs less than {{arcana.mana.affinity.floor}}. A ward against fire monsters and a harpoon against water monsters read the element as before.
+
+**The other two ways, not adopted.** A: one mana and nothing else, the elements only colour and story. C: one mana, and the hero's own element buys a free re-roll or a stronger effect instead of a cheaper price.
+
+**Why.** R-192: four counts beside one track, four kinds in a talisman and in an elf's body was bookkeeping a table would not keep. The discounts keep the element worth having without one new thing to track.
+
+**The data.** `arcana.json mana.affinity` (own, home, floor) and `elements[].home` (terrains); `mana.element` and every "of its element" sentence gone from `arcana.json`, `items.json`, `quests.json`, `characters.json` and `monsters.json`. `docs/js/arcana.js` holds one number and prices a cast with `costTo`; an old game's mana by element is summed into one the first time it is read.
+
+**A gap in the twin.** At a settlement the digital game knows no terrain under the hero yet, so it gives no home-ground discount there; on a road, at sea or with a party it does.
 

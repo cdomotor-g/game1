@@ -16,7 +16,7 @@ Meeting one is a choice, and the choice is yours unless the card says otherwise.
 
 | Option | How | What you get |
 | --- | --- | --- |
-| **Slay** | Fight it to 0 health | Mana of its element: the lesser of its Y and a roll of the purple die |
+| **Slay** | Fight it to 0 health | Mana: the lesser of its Y and a roll of the purple die |
 | **Enslave** | Beat it by {{monsters.encounterOptions.thrall.beatBy}} or more without taking it to 0 — say so before you roll | A worker that rolls a {{monsters.encounterOptions.thrall.die}} in one of your towns, eats {{monsters.encounterOptions.thrall.foodPerRound}} food a round, and adds {{monsters.encounterOptions.thrall.unrest}} unrest while it lives there. No mana |
 | **Befriend** | Give the gift its card names, then roll a d6 and add your Charisma (the C track): {{rules.charisma.befriend.threshold}} or more | It guards its hex for you, or travels with your party as an escort of its own strength. It leaves the first round you cannot feed it. No mana |
 | **Domesticate** | Befriend it, or win without killing it; then spend two rounds in a row with it at a pasture | Livestock, with the benefit its card names. No mana |
@@ -68,11 +68,11 @@ A character at 0 health falls. It is carried to the nearest settlement, stays th
 
 ## What a slain monster yields
 
-{{fig:icon:element-fire,icon:element-earth,icon:element-water,icon:element-air|Mana comes in the monster's own element, the lesser of its Y and the purple die.}}
+{{fig:icon:element-fire,icon:element-earth,icon:element-water,icon:element-air|A monster's element is a mark: its mana is the one kind every mana is, the lesser of its Y and the purple die.}}
 
 The moment a monster reaches 0 health, **score its bounty**: whatever its V columns read, onto the V columns of whoever slew it, split among the players whose heroes fought it as they agree, the odd hundred to the one who dealt the last wound. A beast an event card set loose, with no card of its own, is worth its strength times {{pts:score.monster.eventBeastPerStrength}} to the player whose soldiers kill it.
 
-Then roll the purple mana die once. You take the **lesser** of that roll and the monster's Y, in the monster's element, split among the characters who fought it as they agree. A cinder wolf yields 1 on any roll but a 1; Vhalrik yields 6 only on a 6. Mana with nowhere to be held blows away at the end of the round — [Mana, talismans, spells and potions](13-magic.md). Enslaving, befriending and domesticating pay no mana at all.
+Then roll the purple mana die once. You take the **lesser** of that roll and the monster's Y, split among the characters who fought it as they agree. A cinder wolf yields 1 on any roll but a 1; Vhalrik yields 6 only on a 6. Mana with nowhere to be held blows away at the end of the round — [Mana, talismans, spells and potions](13-magic.md). Enslaving, befriending and domesticating pay no mana at all.
 
 ## Hirelings
 

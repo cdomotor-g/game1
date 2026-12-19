@@ -1,11 +1,12 @@
 /*
- * game1 arcana - mana held by element, spells cast and potions brewed and drunk,
+ * game1 arcana - mana held, spells cast and potions brewed and drunk,
  * played (Law 13, Mana, talismans, spells and potions).
  *
  * docs/js/magic.js is what a spell LOOKS and SOUNDS like; this file is what it
- * DOES. A hero holds mana by element (fire, earth, water, air), as many as the
- * card's own M and every talisman in its kit slots hold together (Law 13.1);
- * a spell costs mana of its own element, one spell a character a round; a
+ * DOES. A hero holds one kind of mana, as many as the card's own M and every
+ * talisman in its kit slots hold together (Law 13.1); any mana casts any spell,
+ * a spell of the hero's own element or cast on its element's home ground costs
+ * less (arcana.json mana.affinity), one spell a character a round; a
  * potion is brewed at an alchemist (Engine.brew), waits in the town's items
  * until it is drunk, and is drunk once.
  *
@@ -52,15 +53,15 @@
   const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text }); return true; };
   const bad = (town, t, text) => { town.log.push({ round: t.round, kind: 'bad', text }); return false; };
 
-  /* ------------------------------------------------------------ mana, by element */
+  /* ------------------------------------------------------------ mana: one kind */
 
-  /** Every element's share, made sure of: an old game's hero has none. */
+  /** The hero's mana, made sure of. One kind (19 Dec 2026): a game saved when mana had four kinds is summed into one the first time it is read. */
   function pool(h) {
-    if (!h.manaBy) h.manaBy = {};
-    return h.manaBy;
+    if (h.manaBy) { h.mana = Object.values(h.manaBy).reduce((n, v) => n + v, 0); delete h.manaBy; }
+    if (!Number.isFinite(h.mana)) h.mana = 0;
+    return h.mana;
   }
-  const held = (h) => Object.values(pool(h)).reduce((n, v) => n + v, 0);
-  const sync = (h) => { h.mana = held(h); };
+  const held = (h) => pool(h);
 
   /** What the M track can climb to: the card's own M and every talisman in a kit slot (Law 13.1.1.2), and a Ley Tincture while it lasts. */
   function room(t, h, withTincture = true) {
@@ -69,54 +70,45 @@
     return Math.min(ceiling(), (h.box.mana || 0) + talismans + tinct);
   }
 
-  /** Mana gained (a monster slain, a hoard). It is all held for the round; what will not fit blows away tonight (Law 13.1.1.2). */
-  function gain(t, h, element, n) {
+  /** Mana gained (a monster slain, a hoard). It is all held for the round; what will not fit blows away tonight (Law 13.1.1.2). `gain(t, h, n)`; an old caller's `gain(t, h, element, n)` still works, the element ignored. */
+  function gain(t, h, a, b) {
+    const n = typeof a === 'number' ? a : b;
     if (!n) return 0;
-    const p = pool(h);
-    p[element] = (p[element] || 0) + n;
-    sync(h);
+    h.mana = pool(h) + n;
     return n;
   }
 
-  /** The element a hero is born to (characters.json manaElement): the mana they gain at dawn and from a Wellspring Draught. */
+  /** The element a hero is born to (characters.json manaElement): a trait, never a kind of mana. A spell of it costs them less (mana.affinity.own). */
   function elementOf(h) {
     if (h.element) return h.element;
     const c = (D.raw.characters.characters || []).find((x) => x.id === h.id);
     return (c && c.manaElement) || null;
   }
 
-  /** Dawn: every hero who has not fallen gains mana of their own element (arcana.json mana.dawn, P-84). It is held for the round like any mana gained. */
+  /** Dawn: every hero who has not fallen gains mana (arcana.json mana.dawn, P-84). It is held for the round like any mana gained. */
   function dawn(t) {
     const n = ((arcana().mana || {}).dawn || {}).n || 0;
     if (!n) return;
     t.seats.forEach((s) => {
       const h = s.hero;
       if (!h || h.fallen || s.quiet) return;
-      const el = elementOf(h);
-      if (!el) return;
-      gain(t, h, el, n);
+      gain(t, h, n);
       const top = room(t, h);
-      say(s.town, t, `Dawn: ${h.name} gains ${n} ${elName(el)} mana (M ${h.mana} of ${top})${h.mana > top ? ' - spend it today, or it blows away tonight' : ''}.`);
+      say(s.town, t, `Dawn: ${h.name} gains ${n} mana (M ${h.mana} of ${top})${h.mana > top ? ' - spend it today, or it blows away tonight' : ''}.`);
     });
   }
 
-  /** Tonight: mana past the top of the track blows away, the largest share first; a Ley Tincture spent with mana still in it bites. */
+  /** Tonight: mana past the top of the track blows away; a Ley Tincture spent with mana still in it bites. */
   function night(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town;
     if (!h) return;
-    const p = pool(h);
+    pool(h);
     const tin = h.tincture && h.tincture.until === t.round ? h.tincture : null;
     const top = room(t, h, !!(h.tincture && h.tincture.until > t.round));
     let over = held(h) - top;
     if (over > 0) {
-      const lost = {};
-      while (over > 0) {
-        const k = Object.keys(p).sort((a, b) => p[b] - p[a])[0];
-        p[k] -= 1; lost[k] = (lost[k] || 0) + 1; over -= 1;
-        if (!p[k]) delete p[k];
-      }
-      sync(h);
-      say(town, t, `Mana with nowhere to hold it blows away: ${Object.entries(lost).map(([k, n]) => `${n} ${elName(k)}`).join(', ')} (M ${h.mana} of ${top}).`, 'bad');
+      h.mana -= over;
+      say(town, t, `Mana with nowhere to hold it blows away: ${over} (M ${h.mana} of ${top}).`, 'bad');
       if (tin && tin.damage) { h.health -= tin.damage; say(town, t, `The Ley Tincture wears off with mana still in it: ${h.name} takes ${tin.damage}, health ${h.health}.`, 'bad'); }
     }
     if (h.tincture && h.tincture.until <= t.round) h.tincture = null;
@@ -173,13 +165,38 @@
     }
     return 0;
   }
-  /** What a spell costs cast at seat j (P-114): its own cost, and more for every so many Atlas hexes between, a part counting as whole. */
+  /** The terrain under a hero right now (docs/js/hero.js groundHere): a road's hex, the sea, the party's ground. At a settlement the twin knows no terrain, so no home-ground discount there yet. */
+  function terrainUnder(t, h) {
+    const Hs = H();
+    if (!h || !Hs || !Hs.groundHere) return null;
+    const g = Hs.groundHere(h, t);
+    return (g && g.terrain) || null;
+  }
+  /** Is the hero on its element's home ground (arcana.json elements[].home)? */
+  function onHome(t, h, element) {
+    const el = (arcana().elements || []).find((e) => e.id === element);
+    const ter = terrainUnder(t, h);
+    return !!(el && ter && (el.home || []).includes(ter));
+  }
+  /**
+   * What a spell costs (Law 13.3): its own cost; more for every so many Atlas hexes to seat j (P-114, a part counting as whole);
+   * then `own` less if it is of the caster's own element and `home` less on its element's home ground, never below `floor` (mana.affinity, 19 Dec 2026).
+   */
   function costTo(t, i, card, j) {
+    const h = t.seats[i] && t.seats[i].hero;
     const far = card && card.play && card.play.distance;
-    if (!far || !Number.isInteger(j) || !t.seats[j]) return { cost: card.cost, hexes: 0, extra: 0 };
-    const hexes = atlasHexes(atlasHexOfHero(t, t.seats[i].hero), atlasHexOfSeat(t, i, j));
-    const extra = Math.ceil(hexes / far.hexes) * far.mana;
-    return { cost: card.cost + extra, hexes, extra };
+    let hexes = 0, extra = 0;
+    if (far && Number.isInteger(j) && t.seats[j]) {
+      hexes = atlasHexes(atlasHexOfHero(t, h), atlasHexOfSeat(t, i, j));
+      extra = Math.ceil(hexes / far.hexes) * far.mana;
+    }
+    const aff = (arcana().mana || {}).affinity || {};
+    const own = !!(h && card.element && elementOf(h) === card.element);
+    const home = !!(h && card.element && onHome(t, h, card.element));
+    const off = (own ? aff.own || 0 : 0) + (home ? aff.home || 0 : 0);
+    const whole = card.cost + extra;
+    const cost = off ? Math.max(Math.min(aff.floor || 1, whole), whole - off) : whole;
+    return { cost, hexes, extra, own, home, off: whole - cost };
   }
 
   /** Can i see j? The same road, or j on a road out of the place i stands at, or a ship within a hex at sea (Law 13.3, Stormcall: "you can see" - R-147). */
@@ -429,11 +446,9 @@
     mana(c) {
       const { t, h, play } = c;
       if (!h) return 'only a character drinks this';
-      const el = elementOf(h);
-      if (!el) return `${h.name} is born to no element`;
-      gain(t, h, el, play.n);
+      gain(t, h, play.n);
       const top = room(t, h);
-      return say(c.s.town, t, `${c.card.name}: ${h.name} gains ${play.n} ${elName(el)} mana (M ${h.mana} of ${top})${h.mana > top ? ' - what will not fit blows away tonight' : ''}.`, 'good');
+      return say(c.s.town, t, `${c.card.name}: ${h.name} gains ${play.n} mana (M ${h.mana} of ${top})${h.mana > top ? ' - what will not fit blows away tonight' : ''}.`, 'good');
     },
     'hold-mana'(c) {
       const { t, h, play } = c;
@@ -477,10 +492,10 @@
     const card = spellOf(a.spell);
     if (!card) return bad(town, t, `There is no spell "${a.spell}".`);
     if (h.castRound === t.round) return bad(town, t, `${h.name} has cast a spell this round already (Law 13.3: one spell per character per round).`);
-    const have = pool(h)[card.element] || 0;
+    const have = pool(h);
     const price = costTo(t, i, card, a.on !== undefined && a.on !== null && a.on !== '' ? Number(a.on) : null);
     const far = price.extra ? `, ${price.hexes} Atlas hexes away` : '';
-    if (have < price.cost) return bad(town, t, `${card.name} costs ${price.cost} ${elName(card.element)} mana${far} and ${h.name} holds ${have}${h.mana > have ? ` (mana of the wrong element casts nothing)` : ''}.`);
+    if (have < price.cost) return bad(town, t, `${card.name} costs ${price.cost} mana${far}${offText(price, card)} and ${h.name} holds ${have}.`);
     const c = { t, i, s, h, town, a, play: card.play || {}, card, kind: 'spell', rounds: (card.play || {}).rounds || 1, gap, from: 'mana', price };
     const verb = DO[c.play.does];
     if (!verb) return bad(town, t, `${card.name} has no play the table knows.`);
@@ -488,21 +503,30 @@
     if (typeof did === 'string' && did !== 'ready') return bad(town, t, `${card.name}: ${did}.`);
     if (did === 'ready') {
       h.ready = { spell: card.id, on: a.on, round: t.round };
-      return say(town, t, `${card.name} is readied: ${h.name} casts it ${card.play.does === 'veil' ? 'when a discovery roll turns up trouble' : 'when the next battle comes'}, and pays for it then (${card.cost} ${elName(card.element)}).`);
+      return say(town, t, `${card.name} is readied: ${h.name} casts it ${card.play.does === 'veil' ? 'when a discovery roll turns up trouble' : 'when the next battle comes'}, and pays for it then (${price.cost} mana${offText(price, card)}).`);
     }
-    pay(t, i, card, price.cost);
+    pay(t, i, card, price.cost, price);
     return true;
   }
 
-  function pay(t, i, card, cost = card.cost) {
-    const h = t.seats[i].hero, p = pool(h);
-    p[card.element] -= cost;
-    if (!p[card.element]) delete p[card.element];
-    sync(h);
+  /** The discount, said: " (1 less for a fire-born hero, 1 less on its home ground)". */
+  function offText(price, card) {
+    if (!price || !price.off) return '';
+    const aff = (arcana().mana || {}).affinity || {};
+    const why = [];
+    if (price.own) why.push(`${aff.own} less, ${elName(card.element)} being the caster's own element`);
+    if (price.home) why.push(`${aff.home} less on ${elName(card.element)}'s home ground`);
+    return ` (${why.join(', ')})`;
+  }
+
+  function pay(t, i, card, cost, price) {
+    const h = t.seats[i].hero;
+    if (cost === undefined) { price = costTo(t, i, card, null); cost = price.cost; }
+    h.mana = pool(h) - cost;
     h.castRound = t.round;
     if (h.ready && h.ready.spell === card.id) h.ready = null;
     (t.casts = t.casts || []).push({ round: t.round, seat: i, kind: 'spell', id: card.id });
-    say(t.seats[i].town, t, `${h.name} casts ${card.name}: ${cost} ${elName(card.element)} mana spent (M ${h.mana}).`);
+    say(t.seats[i].town, t, `${h.name} casts ${card.name}: ${cost} mana spent${offText(price, card)} (M ${h.mana}).`);
   }
 
   /** A readied spell, cast now if it can be: the hero has not cast today and still holds the mana. */
@@ -511,7 +535,7 @@
     if (!h || !h.ready) return null;
     const card = spellOf(h.ready.spell);
     if (!card || card.play.does !== does && !(does === 'battle' && /^battle-/.test(card.play.does))) return null;
-    if (h.castRound === t.round || (pool(h)[card.element] || 0) < card.cost) return null;
+    if (h.castRound === t.round || pool(h) < costTo(t, i, card, null).cost) return null;
     return card;
   }
 
@@ -644,9 +668,10 @@
     const s = t.seats[i], h = s.hero;
     const out = [];
     for (const sp of arcana().spells || []) {
-      const have = h ? pool(h)[sp.element] || 0 : 0;
-      const why = !h ? 'no hero' : h.castRound === t.round ? 'one spell a round' : have < sp.cost ? `${have} of ${sp.cost} ${elName(sp.element)}` : '';
-      out.push({ kind: 'spell', id: sp.id, name: sp.name, element: sp.element, cost: sp.cost, can: !why, why, ready: !!(h && h.ready && h.ready.spell === sp.id) });
+      const have = h ? pool(h) : 0;
+      const cost = h ? costTo(t, i, sp, null).cost : sp.cost;
+      const why = !h ? 'no hero' : h.castRound === t.round ? 'one spell a round' : have < cost ? `${have} of ${cost} mana` : '';
+      out.push({ kind: 'spell', id: sp.id, name: sp.name, element: sp.element, cost, printed: sp.cost, can: !why, why, ready: !!(h && h.ready && h.ready.spell === sp.id) });
     }
     const kit = h ? h.kit.map((k) => k.id) : [];
     const store = (s.town.items || []);
@@ -657,8 +682,8 @@
     return out;
   }
 
-  /** The hero's mana as the M track's note beside it: "2 fire, 1 air". */
-  const manaText = (h) => Object.entries(pool(h)).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${elName(k)}`).join(', ');
+  /** The note beside the M track: none now mana is one kind, so the strip shows the number alone. Kept so old callers still work. */
+  const manaText = (h) => { const n = pool(h); return n ? `${n} mana` : ''; };
 
-  global.Arcana = { act, dawn, elementOf, cast, quaff, take, gain, room, night, veil, battle, lit, burnt, opened, fed, stuck, paceOf, seaBoost, speaking, speakingHome, costTo, atlasHexes, watered, offer, manaText, pool, near, sees, DOES: Object.keys(DO) };
+  global.Arcana = { act, dawn, elementOf, cast, quaff, take, gain, room, night, veil, battle, lit, burnt, opened, fed, stuck, paceOf, seaBoost, speaking, speakingHome, costTo, onHome, atlasHexes, watered, offer, manaText, pool, near, sees, DOES: Object.keys(DO) };
 })(typeof window !== 'undefined' ? window : globalThis);

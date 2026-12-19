@@ -967,7 +967,7 @@ One-shot consumable, usually spent during the Labour Roll or a battle.
 | Long Ration | alchemist | 1 honey + 1 salted-meat + 1 arcane-herb | 3 | 75 | 0.25 kg | — | One travelling party eats nothing for two rounds, and nobody complains until the third. |
 | Dragonsbane Draught | alchemist | 2 ember-root + 2 frost-lichen + 1 mana-crystal | 6 | 380 | 0.25 kg | — | For one battle, the drinker's party ignores the free first round any monster of strength 5 or more gets, and halves its hits, rounded up. It does not help you win. It helps you still be there at the end. |
 | Aeronaut's Nerve | alchemist | 1 moon-blossom + 1 ale + 1 arcane-herb | 3 | 110 | 0.25 kg | — | Re-roll one airship wind roll and keep the better result - see travel.json. The crew are steady at any height for the rest of the journey, which matters more than the roll does. |
-| Wellspring Draught | alchemist | 2 arcane-herb | 3 | 75 | 0.25 kg | — | The drinker gains 2 mana of their own element, held like any mana gained. Brewed from the herbs every market sells: the one way to make mana rather than win it. |
+| Wellspring Draught | alchemist | 2 arcane-herb | 3 | 75 | 0.25 kg | — | The drinker gains 2 mana, held like any mana gained. Brewed from the herbs every market sells: the one way to make mana rather than win it. |
 
 ### Light
 
@@ -1181,7 +1181,7 @@ thing pays. The tasks are here. Stages are taken in order.
 |  |  | 3 | The Thing in the Tunnel | The old bore under the pass is not empty. Enter with light and resolve a Forge Wight encounter - slay it, befriend it, or enslave it. | 2,000 VP · And the pass is yours by use and custom: rail you lay on mountain hexes costs half build-points, all game. |
 | QST-08 | The Drowned Bell of Thessaloniki | 1 | The Tale at the Inn | Rest a round at Thessaloniki and pay 10 coin for the whole story. | The sexton's map of the old channel: your ships and barges treat the sea hexes round Crete as home water - no discovery rolls there. |
 |  |  | 2 | The Sounding | End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Thessaloniki. Each triggers its discovery roll as normal; survive whatever answers. | The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key. |
-|  |  | 3 | What Rings It | The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored. | 3,000 VP · 4 water mana · Crystal Phylactery · The phylactery is found inside the bell, which the city lets you keep the story of. |
+|  |  | 3 | What Rings It | The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored. | 3,000 VP · 4 undefined mana · Crystal Phylactery · The phylactery is found inside the bell, which the city lets you keep the story of. |
 
 **The Alpine Road.** Stages in order. Abandoning this campaign discards it for every player - the pass stays shut.
 **The Drowned Bell of Thessaloniki.** Stages in order. If the Maw is slain by anyone else first, stage 3 completes at the Maw's hex with the clapper aboard - the bell falls silent either way.

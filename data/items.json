@@ -236,7 +236,7 @@
     { "id": "potion-wellspring", "name": "Wellspring Draught", "class": "potion", "madeAt": "alchemist",
       "play": { "does": "mana", "n": 2 },
       "inputs": [{ "commodity": "arcane-herb", "qty": 2 }], "effortHours": 3, "baseValue": 75, "massKg": 0.25,
-      "effects": ["The drinker gains 2 mana of their own element, held like any mana gained.", "Brewed from the herbs every market sells: the one way to make mana rather than win it."] },
+      "effects": ["The drinker gains 2 mana, held like any mana gained.", "Brewed from the herbs every market sells: the one way to make mana rather than win it."] },
 
     { "id": "torch", "name": "Torch", "class": "light", "cardCode": "ITM-03", "madeAt": "carpenter",
       "inputs": [{ "commodity": "lumber", "qty": 1 }, { "commodity": "cloth", "qty": 1 }], "effortHours": 1, "baseValue": 10, "massKg": 0.25, "wear": 1, "uses": 2,

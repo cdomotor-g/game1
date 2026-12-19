@@ -18435,7 +18435,7 @@ window.GAME_DATA = {
         "baseValue": 75,
         "massKg": 0.25,
         "effects": [
-          "The drinker gains 2 mana of their own element, held like any mana gained.",
+          "The drinker gains 2 mana, held like any mana gained.",
           "Brewed from the herbs every market sells: the one way to make mana rather than win it."
         ]
       },
@@ -19791,7 +19791,7 @@ window.GAME_DATA = {
     }
   },
   "arcana": {
-    "$comment": "Mana, elements and spells. Mana is NOT a commodity: it weighs nothing, sits in no stockpile, and cannot be crated. It lives in bodies (rarely - see peoples.json manaStorage) and in talismans (items.json, class talisman), tracked with a token on the player board's M track, against the capacity the talisman's card prints. Mana crystals in commodities.json are a different thing: frozen mana as a trade good and potion ingredient - a crystal can be shattered by its holder to yield 2 mana of any one element, but mana can never be pressed back into a crystal.",
+    "$comment": "Mana, elements and spells. There is ONE kind of mana (the designer, 19 Dec 2026): the elements are what a spell, a monster or a hero IS, never what mana is, so the M track is one marker and nothing is written beside it. An element shows up in play only as a mark other rules read (mana.affinity below, a ward against a fire monster). Mana is NOT a commodity: it weighs nothing, sits in no stockpile, and cannot be crated. It lives in bodies (rarely - see peoples.json manaStorage) and in talismans (items.json, class talisman), tracked with a token on the player board's M track, against the capacity the talisman's card prints. Mana crystals in commodities.json are a different thing: frozen mana as a trade good and potion ingredient - a crystal can be shattered by its holder to yield 2 mana, but mana can never be pressed back into a crystal.",
     "version": "0.1.0",
     "elementMarks": {
       "$comment": "One drawn mark per element, so that a card, a chit, a page of the book and the explorer all say fire the same way. The path is the whole mark: stroked, never filled, on the grid and at the weight data/components.json declares under marks.element - so a mark reads at chit size and survives the black-and-white edition, which is the whole point of putting it on the ink plate. The marks are built on one construction, a ground line and what the element does to it: fire puts three tongues above it, earth puts a stone on it and a root under it, water replaces it with three swells, air lifts three streamers clear of it. None of them is a borrowed alchemical sign - see docs/art/04-iconography.md, which bans letterforms and real-world symbols alike.",
@@ -19804,6 +19804,10 @@ window.GAME_DATA = {
         "name": "Fire",
         "ink": "oxide",
         "summary": "Heat, forge-work, hunger. At home in the desert and under the mountains.",
+        "home": [
+          "desert",
+          "mountain"
+        ],
         "mark": "M4 20.6H20M12 5.6c2.9 4.4 3.5 6 3.5 8.6 0 3.6-2.5 5.1-3.5 6.2-1-1.1-3.5-2.6-3.5-6.2 0-2.6.6-4.2 3.5-8.6zM7.2 11.6c1.7 2.6 2.1 3.6 2.1 5.1 0 2.1-1.5 3.1-2.1 3.7-.6-.6-2.1-1.6-2.1-3.7 0-1.5.4-2.5 2.1-5.1zM16.8 11.6c1.7 2.6 2.1 3.6 2.1 5.1 0 2.1-1.5 3.1-2.1 3.7-.6-.6-2.1-1.6-2.1-3.7 0-1.5.4-2.5 2.1-5.1z",
         "markNote": "Three tongues standing on the hearth line, rooted in it - a flame that floats is a seed."
       },
@@ -19812,6 +19816,10 @@ window.GAME_DATA = {
         "name": "Earth",
         "ink": "verdigris",
         "summary": "Stone, root, patience. At home in hills, barrows and old woods.",
+        "home": [
+          "hills",
+          "forest"
+        ],
         "mark": "M3.6 11.6H20.4M6 16.4H18M8.4 20.6H15.6M8.8 11.6c0-2.6 1.4-4.2 3.2-4.2s3.2 1.6 3.2 4.2z",
         "markNote": "A stone on the ground line, and the ground going down in narrowing strata under it. Water is these lines moving; earth is them holding still."
       },
@@ -19820,6 +19828,13 @@ window.GAME_DATA = {
         "name": "Water",
         "ink": "slate",
         "summary": "Current, mist, depth. At home in marsh, shore and open sea.",
+        "home": [
+          "marsh",
+          "river",
+          "lake",
+          "shallow-water",
+          "deep-water"
+        ],
         "mark": "M3.6 7.4q4.2-3.3 8.4 0t8.4 0M3.6 13.4q4.2-3.3 8.4 0t8.4 0M3.6 19.4q4.2-3.3 8.4 0t8.4 0",
         "markNote": "The ground line has become swell - three of them, and no ground at all."
       },
@@ -19828,6 +19843,10 @@ window.GAME_DATA = {
         "name": "Air",
         "ink": "soot-tint-40",
         "summary": "Wind, cold, distance. At home on the tundra and the high passes.",
+        "home": [
+          "tundra",
+          "mountain"
+        ],
         "mark": "M3.6 7.6h9.4a2.6 2.6 0 1 0-2.6-2.6M3.6 12.8h12a2.8 2.8 0 1 1-2.8 2.8M3.6 18h7.6",
         "markNote": "Three streamers, two of them curling off the end. Nothing touches the ground."
       }
@@ -19847,16 +19866,22 @@ window.GAME_DATA = {
       "split": "Among the characters who fought, as they agree. Mana with nowhere to hold it blows away at the end of the round, so an over-full party leaves some of it behind whatever the die said."
     },
     "mana": {
-      "gained": "Slaying a monster yields mana of its element to the characters who fought it - the LESSER of the number in the monster's Y box and a roll of the purple mana die (manaDie above). Some quests and hoards yield mana directly, at the number they name, with no die. Every hero also gains mana at dawn (dawn below), and a Wellspring Draught brewed from arcane herbs gives it in a bottle (items.json potion-wellspring).",
+      "gained": "Slaying a monster yields mana to the characters who fought it - the LESSER of the number in the monster's Y box and a roll of the purple mana die (manaDie above). Some quests and hoards yield mana directly, at the number they name, with no die. Every hero also gains mana at dawn (dawn below), and a Wellspring Draught brewed from arcane herbs gives it in a bottle (items.json potion-wellspring).",
       "dawn": {
         "n": 1,
-        "rule": "At dawn every hero who has not fallen gains this much mana of their own element (characters.json manaElement). It is held like any mana gained: spent that round, kept if there is room on the M track, blown away that night if not.",
+        "rule": "At dawn every hero who has not fallen gains this much mana. It is held like any mana gained: spent that round, kept if there is room on the M track, blown away that night if not.",
         "$note": "P-84 as the designer adopted it (R-150): a hero met a monster about one game in two and cast one spell in twelve games. A trickle every hero can plan for, and the monsters stay the big source."
       },
       "stored": "Mana must be held: in a body with innate capacity (elves, up to 3) or in a talisman. Mana gained with nowhere to hold it blows away at the end of the round.",
-      "element": "Stored mana keeps its element. A talisman can hold a mix - note each element's share beside the bar.",
       "traded": "Characters in the same hex may pass mana freely between talismans. Mana in a talisman is stolen with the talisman.",
-      "spent": "On spells, below. Spells state their element; mana of the wrong element does not cast them."
+      "spent": "On spells and enchantments, below. Any mana casts any spell: a spell's element is a mark, never a kind of mana.",
+      "affinity": {
+        "own": 1,
+        "home": 1,
+        "floor": 1,
+        "rule": "A spell costs `own` less when it is of the caster's own element (characters.json manaElement), and `home` less when the caster stands on a hex of its element's home ground (elements[].home), both at once if both hold, never below `floor`. Farspeak's price for distance is added first, and the discount comes off the whole. Enchantments are bound at their printed cost.",
+        "$note": "Option B as the designer picked it (19 Dec 2026), when the four kinds of mana were collapsed into one: the hero's element and the ground both still matter, and nothing new is tracked."
+      }
     },
     "brewing": {
       "specialistRounds": 1,
@@ -20191,7 +20216,7 @@ window.GAME_DATA = {
     "version": "0.3.0",
     "encounterOptions": {
       "$comment": "Meeting a monster is a choice, and the choice is the player's unless the card says otherwise. The card lists which of the four options it allows; slay is always allowed. Running away is not on the card, because whether you can run away is not the monster's decision - it is a footrace, and the card only prints one side of it.",
-      "slay": "Fight it, per rules.json conflict.battle: total strength, gear and dice on both sides, and the lower total loses health equal to the difference. Slaying yields mana of the monster's element - the LESSER of the number in its Y box and a roll of the purple mana die (arcana.json manaDie), split among the characters who fought. The yield is a ceiling, never a payment.",
+      "slay": "Fight it, per rules.json conflict.battle: total strength, gear and dice on both sides, and the lower total loses health equal to the difference. Slaying yields mana - one kind, whatever the monster's element - the LESSER of the number in its Y box and a roll of the purple mana die (arcana.json manaDie), split among the characters who fought. The yield is a ceiling, never a payment.",
       "enslave": "Beat it by 2 or more on the battle roll WITHOUT taking it to 0 health (declare before rolling). An enslaved monster works as a d4 worker in one of your towns, eats 1 food per round, and adds 1 unrest to that town while it lives there. It yields no mana.",
       "thrall": {
         "$comment": "The enslave line above, as the numbers the tools read: beaten by beatBy or more without being taken to 0, it works on its own die in one of your towns, eats foodPerRound, and holds its unrest on the town while it lives there. Said twice on purpose - the prose for the rulebook, these for docs/js/battle.js and docs/js/engine.js - so the chapter prints the tokens and cannot say the old thing.",
@@ -21500,7 +21525,7 @@ window.GAME_DATA = {
   },
   "characters": {
     "$comment": "The character deck: named adventurers a player's hero figure can be. Each player deals or picks one at setup; the card gives the hero a face, a summary of their numbers and a story.\n\nCard layout: name and card code at the top, then a SUMMARY STRIP across the card - one lettered box per number, the letter the same one the player board's track carries, so H 10 on the card and the H track on the board are obviously the same thing. The strip prints the MAXIMUM and nothing else: there is no bar to walk on a card any more, because the board took the walking over and a card in a recess is a card whose edges you cannot reach. Under the strip the portrait runs the full width the frame allows, and the story sits low.\n\nThe strip is two rows: a starting value for every track on the player board (health, strength, burden, charisma, thirst, pace, mana, wisdom, level, renown) and then coin. `start` holds the ones a character has no field of their own for; the rest are read off health, strength, manaCapacity and startingGold. Burden is a printed number of kilograms - not a sum - and the coin in the purse counts against it like everything else (rules.json carrying.coin). Thirst starts at 0; level and renown start at 0 on the card and at whatever the character record sheet says for a hero who has played before (rules.json career). PACE is the hexes of easy ground the hero walks in a round - the P track is set to it at the start of every round and each hex entered takes its cost off (travel.json pace). It used to print 0 here, because the number was read off a table of the ground once a leg began; the card now carries it and the ground is what it costs to spend. DEFENCE has gone off the strip along with the to-hit roll it existed to shift: a battle is one opposed total now (rules.json conflict.battle), and what a character brings to it besides strength is the gear in their kit slots. A character at 0 health is carried to the nearest settlement and mends only under medical aid (rules.json rest); a character at 0 strength does not fight and carries nothing, and one night's sleep puts all of it back. Art prompts in docs/art/prompts/characters.md.",
-    "$manaElementNote": "manaElement is the element a character is born to (P-84, adopted): at dawn every hero gains arcana.json mana.dawn.n mana of it, held like any mana gained, so a hero with nowhere to hold it may still spend it that round. It is printed on the card beside the people and the calling.",
+    "$manaElementNote": "manaElement is the element a character is born to. Mana has one kind (19 Dec 2026), so it is not a kind of mana: a spell of the hero's own element costs arcana.json mana.affinity.own less to cast. Every hero still gains arcana.json mana.dawn.n mana at dawn (P-84), held like any mana gained. It is printed on the card beside the people and the calling.",
     "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead.",
     "version": "0.3.0",
     "characters": [
@@ -22319,7 +22344,7 @@ window.GAME_DATA = {
           "at": "sardinia"
         },
         "reward": {
-          "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its earth mana."
+          "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its mana."
         }
       },
       {
@@ -22359,7 +22384,6 @@ window.GAME_DATA = {
         "reward": {
           "coin": 80,
           "mana": {
-            "element": "water",
             "qty": 2
           },
           "note": "And Venice's freedom of the house: its inn is free to you, all game."
@@ -22574,7 +22598,6 @@ window.GAME_DATA = {
             "reward": {
               "vp": 3000,
               "mana": {
-                "element": "water",
                 "qty": 4
               },
               "items": [
@@ -30823,7 +30846,7 @@ window.GAME_DATA = {
           "note": "The crystal phylactery, the deepest vessel in the game."
         },
         "walks": "Everything the hero can hold at once: what their body holds innately, plus every talisman in a slot. Slaying a monster fills it; casting spends it.",
-        "atZero": "Empty. Mana crystals are frozen mana - shatter one for 2 of any element - but mana never freezes back.",
+        "atZero": "Empty. Mana crystals are frozen mana - shatter one for 2 - but mana never freezes back.",
         "note": "The only arcane thing on the board, so the only thing that gets the slip: the wash is struck a shade off the line, the way this world's presses could never quite get magic to sit still. In the black-and-white edition there is no slip and nothing is lost.",
         "rule": "arcana.json, items.json manaCapacity, peoples.json manaStorage"
       },
@@ -39158,7 +39181,7 @@ window.GAME_DATA = {
         "notHere": "Your hero is not on this road.",
         "heroRides": "{name} rides with your trader.",
         "speakHome": "Speak home ({cost} air)",
-        "speakHomeTitle": "Cast {spell}: {cost} air mana, {hexes} Atlas hexes from home. Your voice reaches your town, and you may play it by hand today while you walk.",
+        "speakHomeTitle": "Cast {spell}: {cost} mana, {hexes} Atlas hexes from home. Your voice reaches your town, and you may play it by hand today while you walk.",
         "spokeHome": "Your voice reaches home. Open Your town (T) or Markets (M) and play it by hand today; camp when you are done."
       },
       "compass": {

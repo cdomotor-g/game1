@@ -104,7 +104,7 @@ otherwise:
 
 | Option | How | What you get |
 | --- | --- | --- |
-| **Slay** | Fight, per the conflict rules: totals, difference, health off the loser | Mana in its element — **the lesser of the Y box and a roll of the purple die** |
+| **Slay** | Fight, per the conflict rules: totals, difference, health off the loser | Mana (one kind, whatever the monster's element) — **the lesser of the Y box and a roll of the purple die** |
 | **Enslave** | Beat it by **2 or more** without taking it to 0 health — declared before you roll | A d4 worker that eats and breeds unrest. No mana |
 | **Befriend** | The gift on its card, then 4+ on a d6 | A guard for a hex, or an escort. No mana |
 | **Domesticate** | Befriend or win without killing, then 2 rounds at a pasture | The benefit on its card. No mana |
@@ -211,9 +211,9 @@ enough thing gets its one swing at it as it goes. Full rules in
 
 ## Mana, talismans and spells
 
-{{fig:icon:element-fire,icon:element-earth,icon:element-water,icon:element-air|The four elements; a slaying pays mana in the monster's own.}}
+{{fig:icon:element-fire,icon:element-earth,icon:element-water,icon:element-air|The four elements: what a spell, a monster or a hero is. Mana is one kind.}}
 
-Slaying a monster yields **mana**, element-matched — and how much is a die, not a
+Slaying a monster yields **mana** — one kind, whatever the monster's element — and how much is a die, not a
 price. The **Y** box on the card is the *most* the corpse can give up; what you
 actually take is **the lesser of that number and one roll of the purple mana die**
 (`arcana.json → manaDie`), rolled once at the moment it reaches 0 health and split
@@ -257,10 +257,10 @@ Mana is spent on **spells** (`arcana.json`): fourteen of them, at least three pe
 element, running from a 1-mana Kindle to a 5-mana Stormcall. Like the potions,
 every one buys the things the game actually cares about — hours, movement, safety,
 repair, information — and none of them break the economy. Casting is one spell per
-character per round, and only characters cast.
+character per round, and only characters cast. Any mana casts any spell; a spell of the
+hero's own element, or cast on its element's home ground, costs one less (never below one).
 
-Mana crystals (the commodity) are frozen mana: shatter one for 2 mana of any
-element, but mana never freezes back.
+Mana crystals (the commodity) are frozen mana: shatter one for 2 mana, but mana never freezes back.
 
 ## Merchants, inns and hired muscle
 

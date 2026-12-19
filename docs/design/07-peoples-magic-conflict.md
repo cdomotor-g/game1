@@ -97,7 +97,17 @@ alchemical triangle — [`04-iconography.md`](../art/04-iconography.md) bans
 real-world symbols along with letterforms, and the triangles are the most
 borrowed symbols there are.
 
-**Mana and talismans.** Slaying a monster yields mana of its element — and mana must
+**One kind of mana (19 December 2026).** Mana had four kinds once, one per element, and
+it was more bookkeeping than it was worth: four counts beside one track, four kinds a
+talisman could hold a mix of, and an elf's body to keep track of too. So mana is one
+kind now, one marker on the M track. The elements stayed, as what a spell, a monster or
+a hero *is*: a spell of the hero's own element costs one less, and so does one cast on
+its element's home ground (the terrains in `arcana.json elements[].home`), never below
+one. That keeps a fire-born hero wanting fire spells and a desert pulling at them,
+without anything new to track; the ward against fire monsters and the harpoon against
+water monsters read the element exactly as before.
+
+**Mana and talismans.** Slaying a monster yields mana — and mana must
 be *held*. Elves carry up to 3 in the body; everyone else carries none, and stores it
 in a **talisman**: six cards from a 2-capacity bone charm to a 10-capacity crystal
 phylactery, each an item that is made, sold and stolen like any other. Mana is spent

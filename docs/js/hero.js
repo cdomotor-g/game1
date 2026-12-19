@@ -95,7 +95,7 @@
       id: c.id, name: c.name, calling: c.calling, people: c.people, element: c.manaElement || null, cardCode: c.cardCode, plate: plate(c),
       traits: (c.traits || []).slice(), box,
       health: box.health, strength: box.strength, charisma: box.charisma, wisdom: box.wisdom, wisdomLost: 0, drunk: false,
-      hunger: c.start.hunger || 0, thirst: c.start.thirst || 0, pace: box.pace, mana: 0, manaBy: {},
+      hunger: c.start.hunger || 0, thirst: c.start.thirst || 0, pace: box.pace, mana: 0,
       level: rec.level || 0, deeds: rec.deeds || 0, rises: (rec.rises || []).slice(), owed: [], fameSeen: 0,
       kit: [], purse: 0, pack: {},
       at: s.place, road: null, walked: 0, resting: 0, fallen: false,
@@ -930,7 +930,7 @@
   /** Morning: the pace track goes back to the card (Law 3.2.5.1.4C). */
   function dawn(t) {
     for (const s of t.seats) if (s.hero) s.hero.pace = s.hero.box.pace;
-    /* and every hero gains mana of their own element (Law 13.1.1.1, P-84) */
+    /* and every hero gains mana (Law 13.1.1.1, P-84) */
     if (global.Arcana) global.Arcana.dawn(t);
   }
 
@@ -1047,7 +1047,7 @@
       { key: 'F', label: 'hunger', now: h.hunger, box: R.upkeep.hunger.limit },
       { key: 'T', label: 'thirst', now: h.thirst, box: R.upkeep.thirst.limit },
       { key: 'P', label: 'pace', now: h.pace, box: h.box.pace },
-      { key: 'M', label: 'mana', now: h.mana, box: global.Arcana ? global.Arcana.room({ round: Infinity }, h) : h.box.mana, note: global.Arcana ? global.Arcana.manaText(h) : '' },
+      { key: 'M', label: 'mana', now: h.mana, box: global.Arcana ? global.Arcana.room({ round: Infinity }, h) : h.box.mana, note: '' },
       { key: 'I', label: 'wisdom', now: h.wisdom, box: h.box.wisdom },
       { key: 'L', label: 'level', now: h.level, box: R.level.to },
     ];
@@ -1067,7 +1067,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, newHero, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem,
+  global.Heroes = { deal, newHero, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

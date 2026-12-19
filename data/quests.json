@@ -19,7 +19,7 @@
       "hook": "Something is rooting up the cork oaks of Sardinia by night, and the charcoal burners have opinions about its size.",
       "task": "Land on Sardinia and resolve a Stone Boar encounter on the island - slay it, or better, keep it.",
       "goal": { "kind": "slay", "monster": "stone-boar", "at": "sardinia" },
-      "reward": { "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its earth mana." } },
+      "reward": { "note": "If domesticated: keep the boar, and score 1,000 victory points. If slain: gain 4 meat, 2 hide and its mana." } },
     { "id": "word-to-siwa", "cardCode": "QST-04", "type": "mini", "complexity": 2,
       "name": "Word to Siwa",
       "hook": "A sealed letter, a worried clerk, and an oasis many days into the Libyan sand. Nobody says what is in the letter. The seal is the Seat's.",
@@ -31,7 +31,7 @@
       "hook": "Venice has stopped counting its missing in ones. The lagoon paths are closed, the reed beds are cut short, and the inns are full of people who will not row home.",
       "task": "Slay the Mire Strangler within 2 hexes of Venice. If no Strangler is on the board, travelling the marsh hexes there finds it on any discovery monster result, automatically.",
       "goal": { "kind": "slay", "monster": "mire-strangler", "at": "venice", "hexes": 2 },
-      "reward": { "coin": 80, "mana": { "element": "water", "qty": 2 }, "note": "And Venice's freedom of the house: its inn is free to you, all game." } },
+      "reward": { "coin": 80, "mana": { "qty": 2 }, "note": "And Venice's freedom of the house: its inn is free to you, all game." } },
     { "id": "draught-for-marseille", "cardCode": "QST-06", "minLevel": 2, "type": "mini", "complexity": 3,
       "name": "A Draught for Marseille",
       "hook": "The sisters who keep the Marseille sickhouse, out on the edge of the Camargue marsh, sent a list: one draught, properly brewed, before the ague season. The list is dated. The date is close.",
@@ -105,7 +105,7 @@
         { "name": "The Sounding", "task": "End a ship or barge leg on 3 different shallow-water hexes within 2 hexes of Thessaloniki. Each triggers its discovery roll as normal; survive whatever answers.",
           "reward": { "note": "The bell-clapper, hauled up in a net: counts as 1 gold, but keep it - it is the campaign's key." } },
         { "name": "What Rings It", "task": "The Deepwater Maw has been using the bell as a lure. It rises against the ship carrying the clapper: fight and slay it. Strength 5, health 12, and it strikes first unless a character aboard has water mana stored.",
-          "reward": { "vp": 3000, "mana": { "element": "water", "qty": 4 }, "items": ["talisman-crystal-phylactery"], "note": "The phylactery is found inside the bell, which the city lets you keep the story of." } }
+          "reward": { "vp": 3000, "mana": { "qty": 4 }, "items": ["talisman-crystal-phylactery"], "note": "The phylactery is found inside the bell, which the city lets you keep the story of." } }
       ],
       "notes": "Stages in order. If the Maw is slain by anyone else first, stage 3 completes at the Maw's hex with the clapper aboard - the bell falls silent either way." }
   ]

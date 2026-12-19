@@ -95,7 +95,7 @@
       "kind": "capacity", "arcane": true, "ink": "bruise", "step": 1,
       "covers": { "value": 10, "paths": ["items.items[].manaCapacity", "peoples.peoples[].manaStorage.innate"], "note": "The crystal phylactery, the deepest vessel in the game." },
       "walks": "Everything the hero can hold at once: what their body holds innately, plus every talisman in a slot. Slaying a monster fills it; casting spends it.",
-      "atZero": "Empty. Mana crystals are frozen mana - shatter one for 2 of any element - but mana never freezes back.",
+      "atZero": "Empty. Mana crystals are frozen mana - shatter one for 2 - but mana never freezes back.",
       "note": "The only arcane thing on the board, so the only thing that gets the slip: the wash is struck a shade off the line, the way this world's presses could never quite get magic to sit still. In the black-and-white edition there is no slip and nothing is lost.",
       "rule": "arcana.json, items.json manaCapacity, peoples.json manaStorage"
     },
