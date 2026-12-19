@@ -501,7 +501,7 @@
       "cost": [{ "commodity": "brick", "qty": 4 }, { "commodity": "lumber", "qty": 2 }, { "commodity": "parchment", "qty": 2 }, { "commodity": "fine-cloth", "qty": 1 }],
       "buildPoints": 14, "minRounds": 2, "yard": "walls",
       "workerSlots": 1, "requiresBuilding": "town-hall", "victoryPoints": 3000,
-      "model": {"parts":[{"part":"hall","at":[0,-0.5],"size":[5.2,3.6],"storeys":2,"mat":"stone","roof":"hip","roofMat":"tile","doors":1},{"part":"tree","at":[2.2,2.1],"h":4,"r":0.7}]}
+      "model": {"parts":[{"part":"hall","at":[0,-0.6],"size":[3.6,4.2],"front":"gable","storeys":2,"mat":"stone","roofMat":"tile","doors":1,"windows":2},{"part":"box","at":[0,1.95],"size":[1.5,0.45,0.9],"mat":"stone"},{"part":"crown","at":[0,1.45],"y":3.2,"sides":4,"r":0.05,"R":0.75,"h":0.5,"mat":"tile"},{"part":"leg","at":[0,0],"from":[0,4.2,1.2],"to":[0,5.9,2.8],"mat":"timber"},{"part":"box","at":[0,-2.6],"size":[0.92,8.6,0.8],"mat":"stone"},{"part":"box","at":[2.4,2],"size":[0.9,0.7,0.7],"mat":"timber"},{"part":"round","at":[1.5,2],"r":0.17,"h":0.45,"sides":8,"mat":"timber"},{"part":"round","at":[3.3,2],"r":0.17,"h":0.45,"sides":8,"mat":"timber"},{"part":"box","at":[-2.35,2],"size":[0.74,0.6,0.74],"mat":"stone"},{"part":"tree","at":[-2.35,2],"y":0.6,"h":2.2,"r":0.5}]}
     }
   ]
 }
