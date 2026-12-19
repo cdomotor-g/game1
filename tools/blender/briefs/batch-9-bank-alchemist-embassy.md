@@ -15,9 +15,10 @@ no pull request.
    - `docs/art/sheets/bank.png` and `bank.md` (front, right side, back)
    - `docs/art/sheets/alchemist.png` and `alchemist.md` (front, right side, back)
    - `docs/art/sheets/embassy.png` and `embassy.md` (front, right side, back)
-5. **No cards to look at yet.** The designer approved the three cards on 20 Dec 2026, but their
-   plates are not in the repository yet (they are being redrawn smaller so they fit their tiles).
-   Model from the sheets alone; they are the master.
+5. The three cards, approved by the designer and landed on 20 Dec 2026:
+   `docs/art/renders/tile-bank.png`, `tile-alchemist.png` and `tile-embassy.png`. They show
+   each building from the front-left as it should look in the game. Where a card and its sheet
+   disagree, the sheet wins.
 6. The earlier scripts as worked examples: `tools/blender/common.py`, `build_smithy.py` (rubble
    stone), `build_guildhall.py` (small-paned windows), `build_barracks.py` and `build_dairy.py`
    (slate), `build_butcher.py` (a pentice and a back-gable stack), `build_tailor.py` (a jetty),

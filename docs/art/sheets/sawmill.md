@@ -7,7 +7,7 @@ sheet as the style and layout reference. Left to right: front, right side, back.
 second drawing: the first put the chimney on the right roof slope near the back instead of on
 the back gable.
 
-**Status: waiting for the designer's approval.**
+**Status: approved by the designer, 20 Dec 2026, as drawn - the spec below wins where the picture slips.**
 
 ## Spec
 
