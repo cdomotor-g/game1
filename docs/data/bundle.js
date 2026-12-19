@@ -66635,6 +66635,17 @@ window.GAME_DATA = {
           0.7
         ]
       },
+      "tile-brickworks": {
+        "file": "art/renders/tile-brickworks.png",
+        "width": 2048,
+        "height": 2048,
+        "subject": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "tile-butcher": {
         "file": "art/renders/tile-butcher.png",
         "width": 2048,
