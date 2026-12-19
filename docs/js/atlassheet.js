@@ -244,7 +244,7 @@
       }
       const sh = vo.ship;
       if (sh.passage) html += `<h3>Passage on ${esc(sh.name)}</h3><p class="key" title="A merchantman sails as a ship with no card: no hull track, and you buy no goods aboard her">A passenger: she carries your hero and their pack, and is gone when she makes her port (Law 14.5.2A).</p>`;
-      else html += `<h3>${esc(sh.name)} <span class="key">${esc(sh.cardCode)}</span></h3>` +
+      else html += `<h3>${esc(sh.name)} <span class="key">${esc(sh.cardCode)}</span></h3>` + (global.CardView ? `<div class="cv-side">${global.CardView.thumb(D, 'card', sh.cardCode, { size: 84 })}</div>` : '') +
         `<p>Hull <b>${sh.hull}</b> of ${sh.hullBox} · pace ${sh.pace} · hold ${vo.kg} of ${Math.round(sh.cargoKg)} kg</p>` +
         `<p class="key">${esc(sh.quirk || '')}</p>` +
         `<p>Aboard: ${Object.keys(sh.hold).length ? Object.entries(sh.hold).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ') : 'nothing'}</p>`;

@@ -140,3 +140,14 @@ goes the other way for its sheet: its own card plate is the reference for the sh
 steps 3 and 5 follow as above.
 
 Sheets and specs live in [`sheets/`](sheets/), one `<building>.png` and `<building>.md` each.
+
+## 9. In the game, a building shows its card
+
+The digital game shows the board game's cards (CLAUDE.md, *Every thing with a card
+shows its card*). A building's sheet in the 3D world, the list of buildings you can
+found, and the moment you found one all show the building's own card from the box,
+and a tap opens it big and turns it over. So the card picture (section 6) is not
+only for print: it is what a player sees first when they open a building on screen.
+The same holds for every other thing with a card - a hero, a spell, a potion, an
+item, a monster, a ship - and for anything new: give it a card, and the game shows
+it through `docs/js/cardview.js` with no picture of its own.

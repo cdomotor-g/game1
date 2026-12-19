@@ -36,6 +36,7 @@
   .hc-chip.low b { color: #c0472c; }
   .hc-chip.high b { color: #c0472c; }
   #herosheet .hc-top { display: flex; gap: 12px; align-items: center; margin: 0 34px 6px 0; }
+  #herosheet .hc-kitcard { margin-right: 8px; vertical-align: middle; }
   #herosheet .hc-face { width: 92px; height: 92px; }
   #herosheet .hc-strip { grid-template-columns: repeat(2, 1fr); }
   #herosheet .hc-chip { font-size: 13px; }
@@ -108,7 +109,7 @@
 
     function act(a) { const ok = ctx.act({ kind: 'hero', ...a }); render(); return ok; }
     /** A kit card's picture, small, beside its name (docs/js/catalogue.js), when the plate is drawn. */
-    const kitPic = (it) => { const C = global.Catalogue, deck = C && C.deckFor(D, it.id); const r = deck && C.cardsOf(D, deck).find((x) => x.id === it.id); const src = r && C.src(D, deck, r); return src ? `<img class="hc-kitpic" src="${esc(src)}" alt="">` : ''; };
+    const kitPic = (it) => { if (global.CardView) return global.CardView.thumb(D, 'item', it.id, { size: 40, cls: 'hc-kitcard' }); const C = global.Catalogue, deck = C && C.deckFor(D, it.id); const r = deck && C.cardsOf(D, deck).find((x) => x.id === it.id); const src = r && C.src(D, deck, r); return src ? `<img class="hc-kitpic" src="${esc(src)}" alt="">` : ''; };
 
     function draw() {
       const h = hero(), tb = t(), i = ctx.me();
@@ -119,7 +120,7 @@
       const carry = H.burdenLeft(h);
       const kept = tb.seats[i].town.kept || [];
       let html = `<button class="close" id="hc-close" title="Close (Esc)" aria-label="Close">${global.Looks ? global.Looks.icon('close') : '×'}</button><div class="pbody">` +
-        `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div><h2 style="margin:0">${esc(h.name)}</h2><div>${esc(h.calling)}, ${esc((D.peoples.find((p) => p.id === h.people) || {}).name || h.people)} · <span class="key">${esc(h.cardCode)}</span></div><div class="key">${esc(H.whereText(tb, i))}${h.fallen ? ' · down: lies where they were carried until healed to half their health (Law 14.3.1)' : ''}</div></div></div>` +
+        `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div style="flex:1"><h2 style="margin:0">${esc(h.name)}</h2><div>${esc(h.calling)}, ${esc((D.peoples.find((p) => p.id === h.people) || {}).name || h.people)} · <span class="key">${esc(h.cardCode)}</span></div><div class="key">${esc(H.whereText(tb, i))}${h.fallen ? ' · down: lies where they were carried until healed to half their health (Law 14.3.1)' : ''}</div></div>${global.CardView ? global.CardView.thumb(D, 'card', h.cardCode, { size: 64 }) : ''}</div>` +
         `<h3>The tracks</h3><div class="hc-strip">${H.strip(h).map((x) => chip(x, true)).join('')}</div>` +
         `<p class="key">Hunger climbs ${R.upkeep.hunger.risePerRound} a round off your own town unless a meal is eaten; thirst climbs where there is no water. At ${R.upkeep.hunger.limit} either one costs health every round (Law 8.6.1.5, 8.6.1.8).</p>` +
         `<h3>Traits</h3><ul>${h.traits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="key">The traits are printed on the card; the online game does not apply them yet (R-110).</p>` +
@@ -156,7 +157,7 @@
         html += `<h3>At ${esc(placeName(here))}</h3>`;
         html += `<p><button data-hdo="shop" ${merchant && shop && shop.round === tb.round ? 'disabled' : ''}>See the merchant</button> <button data-hdo="fill" title="Meals onto a provision card: ${money(R.upkeep.food.refill.coinPerMeal)} each at an inn or market, or food from the town's stock at home">Fill rations</button> <button data-hdo="drink" ${H.innAt(tb, here) ? '' : 'disabled'} title="${H.innAt(tb, here) ? `A cup at the inn, ${money(R.drink.coinPerCup)}: charisma up, wisdom down, until you sleep` : 'There is no inn here'}">A cup at the inn</button> <button data-hdo="rest" ${h.health < h.box.health ? '' : 'disabled'} title="A day under medical aid, where there is any">Rest</button></p>`;
         if (merchant && shop && shop.round === tb.round) {
-          html += shop.cards.length ? shop.cards.map((id) => { const it = H.itemOf(id), p = H.priceOfItem(it); return `<div class="row"><span>${esc(it.name)} <span class="key">${it.class} · ${it.massKg} kg · ${(it.effects || [])[0] ? esc(it.effects[0]) : ''}</span></span><button data-hbuy="${esc(id)}">${money(p)}</button></div>`; }).join('') : '<p class="key">The merchant has sold out today.</p>';
+          html += shop.cards.length ? shop.cards.map((id) => { const it = H.itemOf(id), p = H.priceOfItem(it); return `<div class="row"><span>${kitPic(it)}${esc(it.name)} <span class="key">${it.class} · ${it.massKg} kg · ${(it.effects || [])[0] ? esc(it.effects[0]) : ''}</span></span><button data-hbuy="${esc(id)}">${money(p)}</button></div>`; }).join('') : '<p class="key">The merchant has sold out today.</p>';
         }
       }
       /* the sea (docs/js/atlassheet.js): the ship, and the Atlas to sail her on */

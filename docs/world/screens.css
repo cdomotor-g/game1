@@ -79,8 +79,9 @@
 /* ---- the card in the card panel (7.1) */
 .cardask { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.15); }
 .cardask object { width: 150px; aspect-ratio: 63 / 88; display: block; pointer-events: none; }
+.cardask .cv-thumb { --cv-w: 150px; }
 .cardask .ca-ans { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-@media (max-width: 520px) { .cardask { grid-template-columns: 96px minmax(0, 1fr); } .cardask object { width: 96px; } }
+@media (max-width: 520px) { .cardask { grid-template-columns: 96px minmax(0, 1fr); } .cardask object { width: 96px; } .cardask .cv-thumb { --cv-w: 96px; } }
 
 /* ---- settings: the pace of a solo day (9.4) */
 .menu .pace { border-top: 1px solid rgba(0,0,0,.18); margin-top: 8px; padding-top: 4px; }
@@ -141,3 +142,4 @@
   .cat-dpic { max-height: 150px; }
   .pick-slot { min-width: 130px; }
 }
+.cat-card { float: right; margin: 0 0 8px 12px; }

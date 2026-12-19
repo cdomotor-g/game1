@@ -74,7 +74,9 @@
           (c.story ? '<button class="go" data-qs="story" title="The story screen: the chapter card open now and what it asks of you">Open the story</button>' : '') +
           '<button data-qs="abandon" data-id="' + esc(c.id) + '" title="Give it up: it costs nothing but its deeds, and the card leaves the game">Give up</button></div>';
       }
-      return '<div class="qs-card ' + kind + (c.story ? ' story' : '') + '">' + head + body + row + '</div>';
+      /* the quest's own card beside it, tap for it big (docs/js/cardview.js) */
+      var pic = global.CardView ? global.CardView.thumb(D, 'card', c.code, { size: 72 }) : '';
+      return '<div class="qs-card ' + kind + (c.story ? ' story' : '') + '">' + (pic ? '<div class="cv-side">' + pic + '</div>' : '') + head + body + row + '</div>';
     }
 
     function html() {

@@ -73,10 +73,18 @@
   }
 
   /** The particulars of one card, as HTML: what the card prints, read off the data. */
+  /** The card itself, as it is printed in the box (docs/js/cardview.js): tap it to look closer or turn it over. */
+  function cardOf(D, id, r) {
+    const CV = global.CardView;
+    if (!CV || !r.cardCode) return '';
+    CV.use(D);
+    return `<div class="cat-card">${CV.thumb(D, 'card', r.cardCode, { size: 120, list: cardsOf(D, id).map((x) => x.cardCode).filter(Boolean) })}</div>`;
+  }
   function detail(D, id, r) {
     const pic = src(D, id, r);
     let h = `<div class="cat-dpic">${pic ? `<img src="${esc(pic)}" alt="">` : `<span class="cat-blank">${esc((deckOf(D, id) || { back: {} }).back.word || '')}<br><small>not drawn yet</small></span>`}</div>` +
-      `<h3>${esc(r.name)} <span class="key">${esc(r.cardCode || '')}</span></h3>`;
+      `<h3>${esc(r.name)} <span class="key">${esc(r.cardCode || '')}</span></h3>` +
+      cardOf(D, id, r);
     if (id === 'characters') {
       h += `<p class="cat-sub">${esc(r.calling)}, ${esc(people(D, r.people))}${r.temperament ? ` · plays like a ${esc(temperament(D, r.temperament).toLowerCase())}` : ''}</p>` +
         `<div class="cat-strip">${chip('H', r.health, 'Health')}${chip('S', r.strength, 'Strength, in battle')}${chip('B', r.start.burden, 'Burden: the kilograms the hero can take on')}${chip('C', r.start.charisma, 'Charisma')}${chip('P', r.start.pace, 'Pace: hexes of a day leg')}${chip('M', r.manaCapacity || 0, 'Mana held in the body')}${chip('I', r.start.wisdom, 'Wisdom')}${chip(sym(D), r.startingGold, 'Coin: the purse you start with')}</div>` +

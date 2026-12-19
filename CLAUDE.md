@@ -987,6 +987,41 @@ sideways phone's size and fails on any card sitting on another or on the
 furniture, on a card taken out and put back with nothing moved, and on a card
 over the dice: run it after any change to `looks.css` or to a floating card.
 
+## Every thing with a card shows its card
+
+The box is a board game, and the digital game shows its cards. **Wherever the
+player DISCOVERS, USES or BROWSES a thing that has a card in the box** - a hero, a
+spell, a potion, an item, a weapon, a tool, a talisman, a building, a monster, a
+ship, a port, an event, a quest - **the screen shows that thing's own built card**
+(`docs/cards/web/<CODE>.svg`), and a tap on it opens it in the one card viewer:
+big, zoomed, and turned over to its back. The designer asked for this (Dec 2026),
+for anything new as well as what is there.
+
+All of it goes through `docs/js/cardview.js`, and nothing else draws a card on a
+screen:
+
+- **Browse** - a sheet, list or shop that shows a carded thing puts
+  `CardView.thumb(D, kind, id)` beside it (the magic sheet, a building's sheet,
+  the hero sheet and its kit, a merchant's shop, the quest board, the catalogue,
+  the battle, the ship).
+- **Discover** - the first time a card is met in a game, `CardView.meet` (or
+  `meetAll`, from the page's `cardScan`) shows it for a moment as a *New card*.
+- **Use** - casting, drinking, brewing, buying, taking up, founding: the page's
+  `played()` calls `CardView.meet(..., { how: 'use' })`, which shows it played.
+- **The collection** - every card met is kept in the browser, and *Cards* on the
+  bar (key Z) lists every deck, found cards face up, with the rest as backs.
+
+A card not built yet shows its deck's back with its name on it, never a blank.
+Which deck a kind of thing is dealt from is `CardView.KINDS`; which records a deck
+deals is `docs/js/decks.js`; whether a card is built is whether its plate is drawn.
+So **a new deck is one line in `KINDS` and `ORDER`, and a new screen that shows a
+carded thing calls `CardView.thumb`** - never an `<img>` or `<object>` of a card
+file typed into the screen. `node tools/check-cards.mjs` fails a deck with no kind,
+a card that does not resolve, a built card with no screen copy, and a screen in its
+`SCREENS` list that stops calling the viewer; add a new screen to that list. The
+viewer and the collection are furniture to the HUD, and the *New card* pop asks
+`Hud.place` where to stand, so `node tools/hud-proof.mjs` still holds.
+
 ## A vehicle is built from parts, and pulled by the town's own animals
 
 Every way of carrying in the 3D world - a cart, a caravan's wagons, a sled, a
@@ -1198,6 +1233,7 @@ node tools/validate-framing.mjs # every crop against its deck's current window
 node tools/mint-queue.mjs      # regenerate docs/art/mint/QUEUE.md
 node tools/build-mint.mjs      # regenerate docs/mint/ from MINT*.md + QUEUE.md
 node tools/simulate.mjs        # check it still plays
+node tools/check-cards.mjs     # every deck and every carded screen goes through the card viewer
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

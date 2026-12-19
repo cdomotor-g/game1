@@ -79,7 +79,9 @@
   /** One building that can be founded as a row: its cost, what stops it, and its button. */
   function foundRow(D, o) {
     const cost = (o.def.cost || []).map((c) => `${c.qty} ${D.name('commodity', c.commodity)}`).join(', ');
-    return `<div class="row js-row" data-find="${esc(`found ${o.def.name} ${o.def.category}`.toLowerCase())}"><span>Found a ${esc(o.def.name)} <span class="key">${esc(o.def.category)}</span><br><span class="js-yield">${esc(cost || 'nothing to pay')} → a site to build on</span>` +
+    /* the building's own card, small, beside the row: tap it for the card big (docs/js/cardview.js) */
+    const card = global.CardView ? global.CardView.thumb(D, 'building', o.def.id, { size: 40 }) : '';
+    return `<div class="row js-row${card ? ' cv-row' : ''}" data-find="${esc(`found ${o.def.name} ${o.def.category}`.toLowerCase())}">${card}<span>Found a ${esc(o.def.name)} <span class="key">${esc(o.def.category)}</span><br><span class="js-yield">${esc(cost || 'nothing to pay')} → a site to build on</span>` +
       (o.runnable ? '' : `<br><span class="why">${blockerHtml(D, o.blockers[0])}</span>`) +
       `</span><button data-found="${esc(o.def.id)}" ${o.runnable ? '' : 'disabled'}>Found</button></div>`;
   }

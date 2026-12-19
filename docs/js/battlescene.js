@@ -149,7 +149,9 @@
         const fresh = !!v.roll && shownRoll !== `${v.roll.round}:${v.exchanges}`;
         shownRoll = v.roll ? `${v.roll.round}:${v.exchanges}` : null;
         const m = v.monster;
-        html = `${close1}<div class="pbody bs-wrap"><div class="bs-plate" style="${art(m.plate)};color:${ink.red}" title="${esc(m.name)}"></div><div>` +
+        /* the monster's own card under its plate: tap it for the card big (docs/js/cardview.js) */
+        const pic = global.CardView ? global.CardView.thumb(D, 'card', m.cardCode, { size: 84 }) : '';
+        html = `${close1}<div class="pbody bs-wrap"><div><div class="bs-plate" style="${art(m.plate)};color:${ink.red}" title="${esc(m.name)}"></div>${pic ? `<div style="margin-top:8px;text-align:center">${pic}</div>` : ''}</div><div>` +
           `<div class="bs-kicker">${esc([m.cardCode, m.element, m.unique ? 'unique' : '', v.site === 'sea' ? 'at sea' : 'on the road'].filter(Boolean).join(' · '))}</div>` +
           `<h2>A battle with the ${esc(v.name)}</h2><p class="key">${v.exchanges} exchange${v.exchanges === 1 ? '' : 's'} since round ${v.began}. It stays until it is slain, enslaved or befriended, or you leave it (Law 12.2.6).</p>` +
           `<div class="bs-sides">${heroSide(h)}${monsterSide(v)}</div>` +

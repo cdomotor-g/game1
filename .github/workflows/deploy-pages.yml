@@ -148,6 +148,10 @@ jobs:
       # rewards and deeds, computer players' own deck, and the Odyssey as a story quest.
       - name: Check the quest deck
         run: node tools/check-quests.mjs
+      # Every thing with a card shows its card (CLAUDE.md): every deck has a kind in
+      # docs/js/cardview.js, every card resolves, every screen that shows one calls it.
+      - name: Check the cards are shown in the game
+        run: node tools/check-cards.mjs
 
       # What grows (data/flora.json): woods grow back from the trees left
       # standing and never from bare ground, weeds come up on a town left alone,
