@@ -1439,9 +1439,9 @@
       "note": "The two-storey stone manor under its grey hipped roof, seen from the front-left: the gabled porch on columns with the blank panel over it, four windows upstairs and two each side of the porch below, both tall chimney stacks, and the lower kitchen wing at the right with its own stack and door. Kept at the page's full height and shifted right, so both stacks and the whole wing stay; the rhombus die keeps the upper-left and lower-right lobes, so the lower-left corner of the left wall falls in the gap and most of the walled garden behind the wing is cut. Focal on the porch. The plate slips from its sheet in one way: the kitchen wing stands beside the right end, flush with the front, with its door on the front face, where the sheet puts it at the back right with its door in the far gable - the sheet wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/manor.md, replacing the older plate whose garden was drawn into the corner the die cuts away."
     },
     "tile-sawmill": {
-      "subject": [0.175, 0.2, 0.685, 0.535],
-      "focal": [0.37, 0.6],
-      "note": "The timber sawmill, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/sawmill.md, replacing the older plate whose water wheel the die cut away. Drawn small on its page, so the triad keeps the building, its chimney on the back gable and the waterwheel whole; the hex edges trim only the cut ends of the log stack at the lower left and the far end of the water channel. Focal on the plank doors under the hoist hatch. The plate slips from its sheet in one way: the hatch shows a bale of hay, which the sheet slip list accepts."
+      "subject": [0.01, 0.01, 0.98, 0.98],
+      "focal": [0.5, 0.5],
+      "note": "The timber sawmill, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/sawmill.md, replacing the older plate whose water wheel the die cut away. Drawn small on its page, so the triad keeps the building, its chimney on the back gable and the waterwheel whole; the hex edges trim only the cut ends of the log stack at the lower left and the far end of the water channel. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the plank doors under the hoist hatch. The plate slips from its sheet in one way: the hatch shows a bale of hay, which the sheet slip list accepts."
     },
     "tile-shrine": {
       "subject": [0.2, 0.1015, 0.64, 0.7185],
@@ -1632,14 +1632,14 @@
       "note": "The log hut from the smoke down to the foot of the walls, door on the gable end. Nothing is spent: the ink fits both windows whole. Focal on the door, the thing the tile is of. Redrawn 18 Dec 2026 to docs/art/LOOK.md."
     },
     "tile-tannery": {
-      "subject": [0.18, 0.28, 0.7, 0.42],
-      "focal": [0.35, 0.55],
-      "note": "The thatched tannery workshop, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/tannery.md. No chimney. Drawn small on its page, so the triad keeps the building, the drying rack of hides and the scraping beam; the hex edges trim the left side of the hide stack and the far end of the last of the three soaking pits. Focal on the plank door on its step."
+      "subject": [0.01, 0.01, 0.98, 0.98],
+      "focal": [0.5, 0.5],
+      "note": "The thatched tannery workshop, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/tannery.md. No chimney. Drawn small on its page, so the triad keeps the building, the drying rack of hides and the scraping beam; the hex edges trim the left side of the hide stack and the far end of the last of the three soaking pits. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the plank door on its step."
     },
     "tile-winery": {
-      "subject": [0.185, 0.15, 0.62, 0.64],
-      "focal": [0.37, 0.6],
-      "note": "The stone winery under its red tile roof, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/winery.md, replacing the older open press house. Drawn small on its page, so the pair keeps the whole building, the chimney on the back gable, the vine along the right wall, the cellar hatch, the barrels and the grape tub. Focal on the arched double door."
+      "subject": [0.0, 0.08, 1.0, 0.84],
+      "focal": [0.5, 0.5],
+      "note": "The stone winery under its red tile roof, drawn 20 Dec 2026 from the approved look sheet, docs/art/sheets/winery.md, replacing the older open press house. Drawn small on its page, so the pair keeps the whole building, the chimney on the back gable, the vine along the right wall, the cellar hatch, the barrels and the grape tub. The box is the whole page, because the building was drawn small to sit inside the die; aiming tighter zoomed in and let the hex edges cut the props. Focal near the middle, on the arched double door."
     },
     "tool-axe": {
       "subject": [
