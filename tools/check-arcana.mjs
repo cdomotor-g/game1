@@ -8,6 +8,7 @@
  *
  *   node tools/check-arcana.mjs
  */
+import { readFileSync } from 'node:fs';
 import { loadTwin } from './lib/twin.mjs';
 
 const { T, D, E, H: Heroes, A: Arcana } = loadTwin();
@@ -179,6 +180,32 @@ D.raw.arcana.mana.dawn.n = 0;
   r = hero(u, 0, { do: 'cast', spell: 'farspeak', on: 1 });
   const near = act(u, 0, { kind: 'offer', to: 1, give: { coin: 1 }, get: {} });
   check('Farspeak: today it can', r.ok && near.ok);
+}
+
+{ // Farspeak home, anywhere in the world, and the mana grows with the distance (P-114)
+  const fs = spell('farspeak'), far = fs.play.distance;
+  const t = fresh(), h = t.seats[0].hero;
+  give(h, 'air', 20);
+  check('Farspeak names a distance rule and reaches home', far && far.measure === 'atlas-hexes' && far.hexes > 0 && far.mana > 0 && fs.play.home === true);
+  let r = hero(t, 0, { do: 'cast', spell: 'farspeak', on: 0 });
+  check('...a hero at home cannot speak home', !r.ok && said(r, /at home already/) && h.manaBy.air === 20, r.lines.join(' | '));
+  check('...the Vale and the Harbour share an Atlas hex, so speaking there costs the card', Arcana.costTo(t, 0, fs, 1).cost === fs.cost && Arcana.costTo(t, 0, fs, 1).hexes === 0);
+  h.at = 'cape-town';
+  const p = Arcana.costTo(t, 0, fs, 0), want = fs.cost + Math.ceil(p.hexes / far.hexes) * far.mana;
+  check('...from Cape Town the voice crosses Atlas hexes, and costs more', p.hexes > 0 && p.cost === want && p.cost > fs.cost, `${p.hexes} hexes, ${p.cost} air`);
+  const poor = fresh(), ph = poor.seats[0].hero;
+  give(ph, 'air', fs.cost); ph.at = 'cape-town';
+  r = hero(poor, 0, { do: 'cast', spell: 'farspeak', on: 0 });
+  check('...short of the far price, nothing is cast or spent', !r.ok && said(r, /Atlas hexes away/) && ph.manaBy.air === fs.cost, r.lines.join(' | '));
+  r = hero(t, 0, { do: 'cast', spell: 'farspeak', on: 0 });
+  check('...cast home from Cape Town: the far price is paid', r.ok && h.manaBy.air === 20 - p.cost && said(r, /reaches home/), r.lines.join(' | '));
+  check('...and the town is the hero\'s to play by hand today', Arcana.speakingHome(t, 0) && !Arcana.speakingHome(t, 1) && !Arcana.speaking(t, 0, 0));
+  day(t);
+  check('...for that day only', !Arcana.speakingHome(t, 0));
+  let most = 0;
+  const G = JSON.parse(readFileSync(new URL('../data/maps/earth-atlas.json', import.meta.url))).grid;
+  for (let c = 0; c < G.cols; c++) for (let rr = 0; rr < G.rows; rr++) most = Math.max(most, Arcana.atlasHexes({ col: 0, row: 7 }, { col: c, row: rr }));
+  check('...and the far side of the world is never past what a full crystal can pay', fs.cost + Math.ceil(most / far.hexes) * far.mana <= Math.max(...D.raw.items.items.filter((x) => x.manaCapacity).map((x) => x.manaCapacity)), `${most} hexes at most from a middle row`);
 }
 
 { // Wayfire on forest ahead

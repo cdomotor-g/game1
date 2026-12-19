@@ -1561,7 +1561,7 @@ fire the same way. `tools/build-icons.mjs` draws them.
 | SPL-10 | Seam-Sense | ![](../art/icons/element-earth.svg) earth | 3 | Look at the deposit token under your hex and under every hex adjacent to it, then put them back face down. You may tell the truth about them or not. |
 | SPL-11 | Root-Snare | ![](../art/icons/element-earth.svg) earth | 3 | One monster, party or figure in your hex or adjacent to it may not move next round. A vehicle instead marks 1 damage tearing itself free. |
 | SPL-12 | Deep Draught | ![](../art/icons/element-water.svg) water | 2 | Fill every empty barrel in one town with water, free, wherever it stands - and that town ignores Drought this round. |
-| SPL-13 | Farspeak | ![](../art/icons/element-air.svg) air | 2 | Speak to any other character on the board, wherever they are. You may agree a trade, a price or an alliance at that distance, and either of you may hold to it or not, exactly as if you had met. |
+| SPL-13 | Farspeak | ![](../art/icons/element-air.svg) air | 2 | Speak to any character, or to your own town, anywhere in the world: strike a bargain as if you had met, or play your own town by hand today. 1 more mana for every 2 Atlas hexes between you, or part of 2 |
 | SPL-14 | Loft | ![](../art/icons/element-air.svg) air | 4 | One vehicle - any mode, including a wagon or a sled - is lifted over one impassable hex and set down on the far side. An airship instead ignores its next wind roll and moves at full pace. |
 
 ## Enchantments

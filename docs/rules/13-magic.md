@@ -49,11 +49,13 @@ A spell is cast by a character holding the mana it costs, in its element, in the
 | Mist Veil | ![water](../art/icons/element-water.svg) water | {{arcana.spells[id=mist-veil].cost}} | One monster, bandit or pirate result becomes Nothing |
 | Deep Draught | ![water](../art/icons/element-water.svg) water | {{arcana.spells[id=deep-draught].cost}} | Fill every empty barrel in one town with water; it ignores Drought this round |
 | Fair Wind | ![air](../art/icons/element-air.svg) air | {{arcana.spells[id=fair-wind].cost}} | +2 hexes on one leg, +3 for a ship |
-| Farspeak | ![air](../art/icons/element-air.svg) air | {{arcana.spells[id=farspeak].cost}} | Speak with any character on the board and strike a bargain at that distance |
+| Farspeak | ![air](../art/icons/element-air.svg) air | {{arcana.spells[id=farspeak].cost}}, and more far off | Speak with any character, or with your own town, anywhere in the world: strike a bargain at that distance, or play your town by hand today |
 | Loft | ![air](../art/icons/element-air.svg) air | {{arcana.spells[id=loft].cost}} | Lift one vehicle over one impassable hex |
 | Stormcall | ![air](../art/icons/element-air.svg) air | {{arcana.spells[id=stormcall].cost}} | One party, vehicle or cargo you can see loses its next leg |
 
 {{fig:card:SPL-09|margin|Wayfire as a card; where the table and the card differ, the card is the rule}}
+
+**How far Farspeak reaches.** Farspeak reaches anywhere in the world, and the further it goes, the more it costs. Count the Atlas hexes between your hero and who you speak to, or your own town: the shortest way over the hexes, round the world east to west if that is shorter. Two places on one region board are one Atlas hex. A hero on a road counts from the place they set out from; at sea, from the ship's hex. The spell costs its own {{arcana.spells[id=farspeak].cost}} air mana within one Atlas hex, and {{arcana.spells[id=farspeak].play.distance.mana}} more for every {{arcana.spells[id=farspeak].play.distance.hexes}} Atlas hexes between you, or part of {{arcana.spells[id=farspeak].play.distance.hexes}}. Spoken home, it lets your hero play your town by hand that day, wherever they stand, as if they were at the table; a hero at home has no need of it.
 
 The exact wording of every spell is on its card and in Annex II, *Spells*; where this table and the card differ, the card is the rule.
 

@@ -1212,7 +1212,14 @@ Nothing in that is a new cost. A leg, its pace, its hexes and its night are the 
 
 **The data.** Nothing new for the rule itself: the paces and hex costs are `travel.json`, the road's hexes `places.json routes[].ground`, the discovery tables as now. The page would need a walk setting beside `world.rideAlong` in `components.json` (how many hexes to keep loaded either side) and would reuse `docs/js/journey.js`, which already knows a road's hexes in order and where on it anybody is.
 
-### P-114 · Word home (R-191) — amends Book I, *Magic* (the spells) and *Away from the table* · open
+### P-114 · Word home (R-191) — amends Book I, *Magic* (the spells) and *Away from the table* · adopted
+
+**Adopted** as built, 2026-12-19: P-114.1, made to reach anywhere in the world, with the mana growing with the distance. The designer: *fast beak reaching home sounds great. Let's have it reach anywhere in the world, I suppose. Maybe distance could be proportional to the amount of mana required.* Book I, *Magic* (*How far Farspeak reaches*) and *Away from the table*, now print the rule.
+
+**The distance rule, as built.** Count the Atlas hexes (about 1,400 km each) between your hero and who you speak to, or your own town, the shortest way round the world. Farspeak costs its own {{arcana.spells[id=farspeak].cost}} air within one Atlas hex, and {{arcana.spells[id=farspeak].play.distance.mana}} more for every {{arcana.spells[id=farspeak].play.distance.hexes}} Atlas hexes, or part of {{arcana.spells[id=farspeak].play.distance.hexes}}. Two places on one region board are one Atlas hex, so speaking across a region (the Vale to the Harbour) costs what it always did. From Greece: London 3, Cairo 3, Cape Town 6, Beijing or New York 5, Sydney 8; the far side of the world from a middle row 10, which a full Crystal Phylactery just pays, and 11 at the very most. It is counted on the Atlas, not on a road or a region board, so it does not care how a hero got where they are: riding with the trader, the squeezed road and a walk across open country all count the same, from wherever the hero stands.
+
+**The open questions, as built.** A day played by hand this way is a day the player came to the table, so the town does not play its orders that day and the safety net counts it. A hero with no air still has no other way to send word; a paid messenger stays open.
+
 
 **The rule, as recommended.** *Farspeak* reaches your own town as well as another character. Cast on the road, wherever your hero stands, it lets you play that day's moves for your town by hand, as if you were at home: set its workers, trade at its market, build, write or change its standing orders. Your hero stays where they are and walks or rides on as before. The spell lasts the day it is cast; the next day the town is back on its standing orders unless it is cast again. It costs what Farspeak costs now, {{arcana.spells[id=farspeak].cost}} mana.
 

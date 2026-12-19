@@ -137,6 +137,51 @@
     return rt.between.includes(atPlace.at) && off(onRoad, atPlace.at) <= ring;
   }
 
+  /** The Atlas hex a hero stands in (docs/js/voyage.js reads places off their true latitude and longitude): at sea, in a port, on a road (the place they set out from), riding with the trader, or at a place. */
+  function atlasHexOfHero(t, h) {
+    const V = global.Voyages;
+    if (!V || !h) return null;
+    if (h.sea && h.sea.at) return { col: h.sea.at[0], row: h.sea.at[1] };
+    if (h.port) { const p = V.portOf(h.port); if (p) return { col: p.col, row: p.row }; }
+    const place = h.with ? h.with.from : h.road ? h.road.from : h.at;
+    return place ? V.hexOfPlace(place) : null;
+  }
+  /** Where Farspeak goes: seat j's hero, or seat j's town if it has none; your own town when j is you. */
+  function atlasHexOfSeat(t, i, j) {
+    const V = global.Voyages, s = t.seats[j];
+    if (!V || !s) return null;
+    if (j !== i && s.hero) return atlasHexOfHero(t, s.hero);
+    return s.place ? V.hexOfPlace(s.place) : null;
+  }
+  /** Atlas hexes between two hexes: the shortest way over the board, wrapping east to west (docs/js/atlas.js neighbours). */
+  function atlasHexes(a, b) {
+    const at = global.Voyages && global.Voyages.atlas();
+    if (!at || !a || !b) return 0;
+    if (a.col === b.col && a.row === b.row) return 0;
+    const seen = new Set([a.col + ',' + a.row]);
+    let front = [a], d = 0;
+    while (front.length) {
+      d++;
+      const next = [];
+      for (const p of front) for (const q of at.A.neighbours(p.col, p.row)) {
+        const k = q.col + ',' + q.row;
+        if (seen.has(k)) continue;
+        if (q.col === b.col && q.row === b.row) return d;
+        seen.add(k); next.push(q);
+      }
+      front = next;
+    }
+    return 0;
+  }
+  /** What a spell costs cast at seat j (P-114): its own cost, and more for every so many Atlas hexes between, a part counting as whole. */
+  function costTo(t, i, card, j) {
+    const far = card && card.play && card.play.distance;
+    if (!far || !Number.isInteger(j) || !t.seats[j]) return { cost: card.cost, hexes: 0, extra: 0 };
+    const hexes = atlasHexes(atlasHexOfHero(t, t.seats[i].hero), atlasHexOfSeat(t, i, j));
+    const extra = Math.ceil(hexes / far.hexes) * far.mana;
+    return { cost: card.cost + extra, hexes, extra };
+  }
+
   /** Can i see j? The same road, or j on a road out of the place i stands at, or a ship within a hex at sea (Law 13.3, Stormcall: "you can see" - R-147). */
   function sees(t, i, j) {
     const a = t.seats[i].hero, b = t.seats[j] && t.seats[j].hero;
@@ -328,9 +373,16 @@
       return say(c.s.town, t, `${c.card.name}: ${town === c.s.town ? 'the town' : 'that town'} ignores Drought until the end of next round.`, 'good');
     },
     speak(c) {
-      const { t, i, a } = c;
+      const { t, i, a, play } = c;
       const j = Number(a.on);
-      if (!Number.isInteger(j) || j === i || !t.seats[j]) return 'name who you speak to (a seat)';
+      if (!Number.isInteger(j) || !t.seats[j]) return 'name who you speak to (a seat, or your own for your town)';
+      if (j === i) {
+        /* P-114: word home. The town is yours to play by hand today, wherever the hero stands. */
+        if (!play.home) return 'it does not reach your own town';
+        if (H() && H().home(t, i)) return `${c.h.name} is at home already`;
+        (t.farspeak = t.farspeak || []).push({ a: i, b: i, home: true, round: t.round });
+        return say(c.s.town, t, `${c.card.name}: ${c.h.name}'s voice reaches home${c.price.hexes ? ` across ${c.price.hexes} Atlas hexes` : ''}. You may play the town by hand today.`, 'good');
+      }
       (t.farspeak = t.farspeak || []).push({ a: i, b: j, round: t.round });
       t.seats[j].town.log.push({ round: t.round, kind: '', text: `${c.h.name}'s voice carries to you by ${c.card.name}: you may trade with ${t.seats[i].name} today, wherever you stand.` });
       return say(c.s.town, t, `${c.card.name}: ${t.seats[i].name} and ${t.seats[j].name} may strike a bargain today at any distance.`, 'good');
@@ -426,8 +478,10 @@
     if (!card) return bad(town, t, `There is no spell "${a.spell}".`);
     if (h.castRound === t.round) return bad(town, t, `${h.name} has cast a spell this round already (Law 13.3: one spell per character per round).`);
     const have = pool(h)[card.element] || 0;
-    if (have < card.cost) return bad(town, t, `${card.name} costs ${card.cost} ${elName(card.element)} mana and ${h.name} holds ${have}${h.mana > have ? ` (mana of the wrong element casts nothing)` : ''}.`);
-    const c = { t, i, s, h, town, a, play: card.play || {}, card, kind: 'spell', rounds: (card.play || {}).rounds || 1, gap, from: 'mana' };
+    const price = costTo(t, i, card, a.on !== undefined && a.on !== null && a.on !== '' ? Number(a.on) : null);
+    const far = price.extra ? `, ${price.hexes} Atlas hexes away` : '';
+    if (have < price.cost) return bad(town, t, `${card.name} costs ${price.cost} ${elName(card.element)} mana${far} and ${h.name} holds ${have}${h.mana > have ? ` (mana of the wrong element casts nothing)` : ''}.`);
+    const c = { t, i, s, h, town, a, play: card.play || {}, card, kind: 'spell', rounds: (card.play || {}).rounds || 1, gap, from: 'mana', price };
     const verb = DO[c.play.does];
     if (!verb) return bad(town, t, `${card.name} has no play the table knows.`);
     const did = verb(c);
@@ -436,19 +490,19 @@
       h.ready = { spell: card.id, on: a.on, round: t.round };
       return say(town, t, `${card.name} is readied: ${h.name} casts it ${card.play.does === 'veil' ? 'when a discovery roll turns up trouble' : 'when the next battle comes'}, and pays for it then (${card.cost} ${elName(card.element)}).`);
     }
-    pay(t, i, card);
+    pay(t, i, card, price.cost);
     return true;
   }
 
-  function pay(t, i, card) {
+  function pay(t, i, card, cost = card.cost) {
     const h = t.seats[i].hero, p = pool(h);
-    p[card.element] -= card.cost;
+    p[card.element] -= cost;
     if (!p[card.element]) delete p[card.element];
     sync(h);
     h.castRound = t.round;
     if (h.ready && h.ready.spell === card.id) h.ready = null;
     (t.casts = t.casts || []).push({ round: t.round, seat: i, kind: 'spell', id: card.id });
-    say(t.seats[i].town, t, `${h.name} casts ${card.name}: ${card.cost} ${elName(card.element)} mana spent (M ${h.mana}).`);
+    say(t.seats[i].town, t, `${h.name} casts ${card.name}: ${cost} ${elName(card.element)} mana spent (M ${h.mana}).`);
   }
 
   /** A readied spell, cast now if it can be: the hero has not cast today and still holds the mana. */
@@ -579,7 +633,9 @@
     return (b.times - 1) + (b.add || 0) / Math.max(1, h.ship.pace);
   }
   /** Two seats a Farspeak joins today. */
-  const speaking = (t, i, j) => (t.farspeak || []).some((x) => x.round === t.round && ((x.a === i && x.b === j) || (x.a === j && x.b === i)));
+  const speaking = (t, i, j) => i !== j && (t.farspeak || []).some((x) => x.round === t.round && ((x.a === i && x.b === j) || (x.a === j && x.b === i)));
+  /** A hero who has spoken home by Farspeak today (P-114): the town is theirs to play by hand. */
+  const speakingHome = (t, i) => (t.farspeak || []).some((x) => x.round === t.round && x.home && x.a === i);
   /** Deep Draught: the town ignores Drought. */
   const watered = (town) => !!(town.watered && town.round >= town.watered.from && town.round <= town.watered.to);
 
@@ -604,5 +660,5 @@
   /** The hero's mana as the M track's note beside it: "2 fire, 1 air". */
   const manaText = (h) => Object.entries(pool(h)).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${elName(k)}`).join(', ');
 
-  global.Arcana = { act, dawn, elementOf, cast, quaff, take, gain, room, night, veil, battle, lit, burnt, opened, fed, stuck, paceOf, seaBoost, speaking, watered, offer, manaText, pool, near, sees, DOES: Object.keys(DO) };
+  global.Arcana = { act, dawn, elementOf, cast, quaff, take, gain, room, night, veil, battle, lit, burnt, opened, fed, stuck, paceOf, seaBoost, speaking, speakingHome, costTo, atlasHexes, watered, offer, manaText, pool, near, sees, DOES: Object.keys(DO) };
 })(typeof window !== 'undefined' ? window : globalThis);

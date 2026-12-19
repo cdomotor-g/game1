@@ -32,7 +32,7 @@
       "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
     },
     "walk": {
-      "$note": "Walking the road with your hero (components.json world.walkRoad, P-113). `button` sits in the road panel when your hero can walk today; `card` is the small card shown while you walk, with {name}, {to}, {left} (hexes still to go after the ones you have walked), {pace} and {full} (the pace track), and {ground} (the kind of country ahead). `wall` shows when the pace track is spent for today; `camp` and `campTitle` are the Camp button; `camped` is said once you camp, with {hexes} walked today. `sleep` turns the night. `arrived` and `arrivedHome` end the walk, with {to} and {days}. `refused` is said if you try to run the town while you walk. The rest say why you cannot walk now.",
+      "$note": "Walking the road with your hero (components.json world.walkRoad, P-113). `button` sits in the road panel when your hero can walk today; `card` is the small card shown while you walk, with {name}, {to}, {left} (hexes still to go after the ones you have walked), {pace} and {full} (the pace track), and {ground} (the kind of country ahead). `wall` shows when the pace track is spent for today; `camp` and `campTitle` are the Camp button; `camped` is said once you camp, with {hexes} walked today. `sleep` turns the night. `arrived` and `arrivedHome` end the walk, with {to} and {days}. `refused` is said if you try to run the town while you walk. `speakHome` and `speakHomeTitle` are the button on the card that casts Farspeak home (P-114), with {cost}, {spell} and {hexes}; `spokeHome` replaces the card's line once it is cast. The rest say why you cannot walk now.",
       "button": "Walk the road to {to}",
       "buttonOn": "Walk today's leg to {to}",
       "hint": "Walk it yourself. Your hero's pace track says how far you can go today; camp when you stop, and your town carries on with its standing orders.",
@@ -53,7 +53,10 @@
       "walked": "{name} has walked today's leg. Walk on tomorrow.",
       "blocked": "The road ahead is {ground}, which {name} cannot cross on foot.",
       "notHere": "Your hero is not on this road.",
-      "heroRides": "{name} rides with your trader."
+      "heroRides": "{name} rides with your trader.",
+      "speakHome": "Speak home ({cost} air)",
+      "speakHomeTitle": "Cast {spell}: {cost} air mana, {hexes} Atlas hexes from home. Your voice reaches your town, and you may play it by hand today while you walk.",
+      "spokeHome": "Your voice reaches home. Open Your town (T) or Markets (M) and play it by hand today; camp when you are done."
     },
     "compass": { "toSign": "Signpost", "toTown": "{to}", "north": "N", "away": "{m} m" }
   },

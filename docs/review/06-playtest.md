@@ -1373,8 +1373,8 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-191 · A hero on the road cannot give the town orders
 
-**Severity** unclear · **Where** Book I, *Away from the table*; *Magic* · **Status** Proposed · P-114
+**Severity** unclear · **Where** Book I, *Away from the table*; *Magic* · **Status** Corrected · P-114
 
 **In play.** Once your hero walks or rides away, your town plays the standing orders you left (P-113.2a). If the market moves while you are three days out, nothing can change them. The designer wants that to stay true unless a spell says otherwise: *not without a magic spell (that we need to write into rules)*.
 
-**Fix.** P-114: let *Farspeak* reach your own town for one day, so a hero who can cast it may run the town by hand from the road.
+**Fix.** P-114: let *Farspeak* reach your own town for one day, so a hero who can cast it may run the town by hand from the road. Adopted 2026-12-19, reaching anywhere in the world for more mana the further it goes; Book I, *Magic*, prints it.

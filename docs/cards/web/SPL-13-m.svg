@@ -39,15 +39,15 @@
 
   <!-- the card's working text -->
   <g font-size="18">
-    <text x="50" y="539" font-size="18" >Speak to any other character on the board, wherever</text>
-    <text x="50" y="561" font-size="18" >they are. You may agree a trade, a price or an</text>
-    <text x="50" y="583" font-size="18" >alliance at that distance, and either of you may hold</text>
-    <text x="50" y="605" font-size="18" >to it or not, exactly as if you had met.</text>
+    <text x="50" y="539" font-size="18" >Speak to any character, or to your own town, anywhere</text>
+    <text x="50" y="561" font-size="18" >in the world: strike a bargain as if you had met, or</text>
+    <text x="50" y="583" font-size="18" >play your own town by hand today. 1 more mana for</text>
+    <text x="50" y="605" font-size="18" >every 2 Atlas hexes between you, or part of 2</text>
   </g>
   <path d="M 48,652.5 H 504" stroke="#1A1714" stroke-width="1.2"/>
   <g font-style="italic" fill="#3D3630">
-    <text x="50" y="674.5" font-size="16.5" >The distance costs nothing. Keeping your word costs</text>
-    <text x="50" y="694" font-size="16.5" >exactly what it always did.</text>
+    <text x="50" y="674.5" font-size="16.5" >The voice goes as far as the mana lasts. Keeping your word</text>
+    <text x="50" y="694" font-size="16.5" >costs exactly what it always did.</text>
   </g>
 </g>
 

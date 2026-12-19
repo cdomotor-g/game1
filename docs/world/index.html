@@ -494,7 +494,7 @@
     /* foraging by hand is its own move on a household table, so a resident may do it too (P-111, R-189) */
     if (t.household && a.kind === 'job' && a.id === 'forage') a = { kind: 'forage' };
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
-    if (onFoot && !onFoot.camped && a.kind !== 'hero') { toast(WKW().refused, true); return false; }
+    if (onFoot && !onFoot.camped && a.kind !== 'hero' && !(window.Arcana && Arcana.speakingHome(t, me))) { toast(WKW().refused, true); return false; }
     if (council() && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
     if (net) { netMove(a); return true; }
     const c0 = t.seats[me].town.coin;
@@ -898,13 +898,14 @@
       const s0 = t.seats[me], h = s0.hero, AR = window.Arcana, can = AR ? AR.offer(t, me) : [], by = (k, id) => can.find((x) => x.kind === k && x.id === id) || {};
       const others = t.seats.map((x, j) => ({ j, x })).filter(({ j, x }) => j !== me && x.hero);
       const AT_SEAT = new Set(['lose-leg', 'snare', 'speak']);
-      const pickSeat = (id) => `<select data-on="${esc(id)}" title="Who it falls on">${others.map(({ j, x }) => `<option value="${j}">${esc(x.hero.name)} (${esc(x.name)})</option>`).join('')}</select>`;
+      const homeOk = (id) => { const c0 = D.raw.arcana.spells.find((x) => x.id === id); return !!(c0 && c0.play && c0.play.home && h && AR && !Heroes.home(t, me)); };
+      const pickSeat = (id) => `<select data-on="${esc(id)}" title="Who it falls on">${homeOk(id) ? `<option value="${me}">your own town (${esc(s0.name)})</option>` : ''}${others.map(({ j, x }) => `<option value="${j}">${esc(x.hero.name)} (${esc(x.name)})</option>`).join('')}</select>`;
       const tw = s0.town, brewOk = E.jobs(tw).find((j) => j.recipe.brews) || null, brewWhy = brewOk ? brewOk.blockers.filter((b) => !/brew <id>/.test(b)) : ['no job brews'];
       const mana = h ? `M ${h.mana} of ${AR ? AR.room(t, h) : h.box.mana}${h.mana ? `: ${esc(AR ? AR.manaText(h) : '')}` : ''}` : '';
       html += `<h2>Magic</h2><p class="key">${h ? `<b>${esc(h.name)}</b> holds ${mana}. A spell costs mana of its own element, one spell a round (Law 13). Mana comes from monsters slain, and keeps the monster's element.` : 'This game has no heroes, so nobody casts; the town still brews and drinks potions.'} A spell or potion that works is seen and heard as big as it is. <a href="magic.html" target="_blank" title="Every spell and potion, played as a show, without spending anything">Try them all</a>.</p>` +
         `<details class="key"><summary>What the words mean</summary><p><b>Mana</b>: magic held in a body or a talisman, counted on the M track; fire, earth, water or air. <b>Readied</b>: a spell that waits for the moment it is for - Mist Veil for a discovery roll that turns up trouble, a battle spell for the next battle - and is paid for then. <b>Brew</b>: make a potion at an alchemist; it waits in the town until it is drunk.</p></details>` +
-        `<h3>Spells</h3>` + L.spells.map((sp) => { const o = by('spell', sp.id), card = D.raw.arcana.spells.find((x) => x.id === sp.id), seatPick = AT_SEAT.has(card.play.does) && others.length;
-          return `<div class="row"><span><b>${esc(sp.name)}</b> ${bar(sp.size)}<br><span class="key" title="${esc(card.effect)}">${esc(elName(sp.element))}, ${sp.cost} mana, falls on ${esc(reachName(sp.reach))}${o.ready ? ' · <b>readied</b>' : ''}${o.why ? ` · ${esc(o.why)}` : ''}</span></span>${seatPick ? pickSeat(sp.id) : ''}<button data-cast="spell:${esc(sp.id)}" ${o.can && (!AT_SEAT.has(card.play.does) || others.length) ? '' : 'disabled'} title="${esc(o.can ? card.effect : o.why || 'no hero')}">Cast</button></div>`; }).join('') +
+        `<h3>Spells</h3>` + L.spells.map((sp) => { const o = by('spell', sp.id), card = D.raw.arcana.spells.find((x) => x.id === sp.id), seatPick = AT_SEAT.has(card.play.does) && (others.length || homeOk(sp.id));
+          return `<div class="row"><span><b>${esc(sp.name)}</b> ${bar(sp.size)}<br><span class="key" title="${esc(card.effect)}">${esc(elName(sp.element))}, ${sp.cost} mana, falls on ${esc(reachName(sp.reach))}${o.ready ? ' · <b>readied</b>' : ''}${o.why ? ` · ${esc(o.why)}` : ''}</span></span>${seatPick ? pickSeat(sp.id) : ''}<button data-cast="spell:${esc(sp.id)}" ${o.can && (!AT_SEAT.has(card.play.does) || others.length || homeOk(sp.id)) ? '' : 'disabled'} title="${esc(o.can ? card.effect : o.why || 'no hero')}">Cast</button></div>`; }).join('') +
         `<h3>Potions</h3>` + L.potions.map((x) => { const o = by('potion', x.id), card = D.raw.items.items.find((y) => y.id === x.id);
           return `<div class="row"><span><b>${esc(x.name)}</b> ${bar(x.size)}${o.held ? ` ×${o.held}` : ''}<br><span class="key" title="${esc((card.effects || []).join(' '))}">${esc(x.elements.map(elName).join(' and '))}, worth ${x.baseValue}${D.raw.rules.currency.symbol}</span></span><button data-brew="${esc(x.id)}" ${brewWhy.length ? 'disabled' : ''} title="${esc(brewWhy.length ? `Brew: ${brewWhy[0]}` : `Brew it: water and ${(card.inputs || []).map((i) => `${i.qty} ${D.name('commodity', i.commodity)}`).join(', ')}, ${card.effortHours}h`)}">Brew</button><button data-cast="potion:${esc(x.id)}" ${o.can ? '' : 'disabled'} title="${esc(o.can ? (card.effects || [])[0] : 'none held')}">Drink</button></div>`; }).join('');
     } else if (what.kind === 'fieldbook') {
@@ -1340,8 +1341,15 @@
     const st = view.footState() || { n: 0, wall: false }, p = onFoot.plan, h = myHero(), n = st.n;
     const ahead = p.steps[n] ? groundName(p.steps[n].code) : p.arrives ? placeName(p.to) : p.stop && p.stop.code ? groundName(p.stop.code) : placeName(p.to);
     const text = st.wall ? WKW().wall : fillIn(WKW().card, { name: h.name, to: placeName(p.to), left: p.order.length - p.done - n, pace: n ? p.steps[n - 1].left : p.full, full: p.full, ground: ahead });
-    const v = `<span>${esc(text)}</span> <button id="b-camp" title="${esc(WKW().campTitle)}">${esc(WKW().camp)}</button>`;
-    if (c.dataset.was !== v) { c.dataset.was = v; c.innerHTML = v; $('b-camp').onclick = () => walkCamp(false); }
+    /* Farspeak home (P-114): a hero on the road who holds the air mana may speak home, and plays the town by hand today */
+    const AR = window.Arcana, fs = AR && (D.raw.arcana.spells || []).find((x) => x.play && x.play.does === 'speak' && x.play.home);
+    const home = AR && AR.speakingHome(t, me), pr = fs && h.castRound !== t.round && !home ? AR.costTo(t, me, fs, me) : null;
+    const speak = pr && (AR.pool(h)[fs.element] || 0) >= pr.cost ? ` <button id="b-speak" title="${esc(fillIn(WKW().speakHomeTitle, { spell: fs.name, cost: pr.cost, hexes: pr.hexes }))}">${esc(fillIn(WKW().speakHome, { cost: pr.cost }))}</button>` : '';
+    const v = `<span>${esc(home ? WKW().spokeHome : text)}</span>${speak} <button id="b-camp" title="${esc(WKW().campTitle)}">${esc(WKW().camp)}</button>`;
+    if (c.dataset.was !== v) {
+      c.dataset.was = v; c.innerHTML = v; $('b-camp').onclick = () => walkCamp(false);
+      if ($('b-speak')) $('b-speak').onclick = () => { SoundKit.start(); if (act({ kind: 'hero', do: 'cast', spell: fs.id, on: me })) { hud(); walkCard(); } };
+    }
     c.style.display = 'flex';
   }
   function walkTick() {

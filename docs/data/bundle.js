@@ -20053,12 +20053,19 @@ window.GAME_DATA = {
         "element": "air",
         "cost": 2,
         "reach": "far",
-        "effect": "Speak to any other character on the board, wherever they are. You may agree a trade, a price or an alliance at that distance, and either of you may hold to it or not, exactly as if you had met.",
+        "effect": "Speak to any character, or to your own town, anywhere in the world: strike a bargain as if you had met, or play your own town by hand today. 1 more mana for every 2 Atlas hexes between you, or part of 2",
         "play": {
           "does": "speak",
-          "rounds": 1
+          "rounds": 1,
+          "home": true,
+          "distance": {
+            "measure": "atlas-hexes",
+            "hexes": 2,
+            "mana": 1,
+            "$note": "P-114 (the designer, 19 Dec 2026: Farspeak reaches home, anywhere in the world, the mana growing with the distance). The spell's cost is its own cost where you and who you speak to share an Atlas hex, and `mana` more for every `hexes` Atlas hexes between you, a part counting as whole. Counted on the Atlas (data/maps/earth-atlas.json) from your hero's hex to the hex of who you speak to, or of your own town: the shortest way over the hexes, wrapping east to west. Two places on one region board are one Atlas hex. A hero on a road stands in the hex of the place they set out from; at sea, in the hex the ship is in. The far side of the planet is 18 hexes at most, so 9 more."
+          }
         },
-        "story": "The distance costs nothing. Keeping your word costs exactly what it always did."
+        "story": "The voice goes as far as the mana lasts. Keeping your word costs exactly what it always did."
       },
       {
         "id": "loft",
@@ -39025,7 +39032,7 @@ window.GAME_DATA = {
         "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
       },
       "walk": {
-        "$note": "Walking the road with your hero (components.json world.walkRoad, P-113). `button` sits in the road panel when your hero can walk today; `card` is the small card shown while you walk, with {name}, {to}, {left} (hexes still to go after the ones you have walked), {pace} and {full} (the pace track), and {ground} (the kind of country ahead). `wall` shows when the pace track is spent for today; `camp` and `campTitle` are the Camp button; `camped` is said once you camp, with {hexes} walked today. `sleep` turns the night. `arrived` and `arrivedHome` end the walk, with {to} and {days}. `refused` is said if you try to run the town while you walk. The rest say why you cannot walk now.",
+        "$note": "Walking the road with your hero (components.json world.walkRoad, P-113). `button` sits in the road panel when your hero can walk today; `card` is the small card shown while you walk, with {name}, {to}, {left} (hexes still to go after the ones you have walked), {pace} and {full} (the pace track), and {ground} (the kind of country ahead). `wall` shows when the pace track is spent for today; `camp` and `campTitle` are the Camp button; `camped` is said once you camp, with {hexes} walked today. `sleep` turns the night. `arrived` and `arrivedHome` end the walk, with {to} and {days}. `refused` is said if you try to run the town while you walk. `speakHome` and `speakHomeTitle` are the button on the card that casts Farspeak home (P-114), with {cost}, {spell} and {hexes}; `spokeHome` replaces the card's line once it is cast. The rest say why you cannot walk now.",
         "button": "Walk the road to {to}",
         "buttonOn": "Walk today's leg to {to}",
         "hint": "Walk it yourself. Your hero's pace track says how far you can go today; camp when you stop, and your town carries on with its standing orders.",
@@ -39046,7 +39053,10 @@ window.GAME_DATA = {
         "walked": "{name} has walked today's leg. Walk on tomorrow.",
         "blocked": "The road ahead is {ground}, which {name} cannot cross on foot.",
         "notHere": "Your hero is not on this road.",
-        "heroRides": "{name} rides with your trader."
+        "heroRides": "{name} rides with your trader.",
+        "speakHome": "Speak home ({cost} air)",
+        "speakHomeTitle": "Cast {spell}: {cost} air mana, {hexes} Atlas hexes from home. Your voice reaches your town, and you may play it by hand today while you walk.",
+        "spokeHome": "Your voice reaches home. Open Your town (T) or Markets (M) and play it by hand today; camp when you are done."
       },
       "compass": {
         "toSign": "Signpost",

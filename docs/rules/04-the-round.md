@@ -104,6 +104,8 @@ You write every number in them. On a day you make no move, your town keeps its h
 
 Your hero's moves are not your town's. On a day your hero walks a leg, rides with your trader or does anything else away from home, and your town makes no move of its own, the town still keeps its hours until dusk and plays its orders.
 
+A hero who speaks home by Farspeak (Magic, *How far Farspeak reaches*) may play the town by hand that day from wherever they stand. A move made that way is your move like any other, so the town does not play its orders that day, and the safety net counts it.
+
 **The safety net.** A town whose player has made no move for {{clock.safetyNet.quietAfterDays}} days running goes **quiet**: it turns no card, rolls no labour, ticks nothing, eats nothing, spoils nothing and pays nothing. Only its weeds still grow. The markets and the other towns carry on. The first move its player makes wakes it, and it rolls its labour that morning. If every town is quiet, no day turns. Days missed while nobody was looking are played one at a time, every town together, before anybody moves.
 
 ## 4. Production Tick
