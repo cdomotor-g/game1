@@ -28,7 +28,8 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "brick-house": ("brick-house-terrace.glb", "brick-house-"), "warehouse": ("warehouse-timber.glb", "warehouse-"), "guildhall": ("guildhall-timber.glb", "guildhall-"),
          "carpenter": ("carpenter-timber.glb", "carpenter-"), "shrine": ("shrine-canopy.glb", "shrine-"), "weaver": ("weaver-stone.glb", "weaver-"),
          "manor": ("manor-stone.glb", "manor-"), "watchtower": ("watchtower-stone.glb", "watchtower-"), "barracks": ("barracks-stone.glb", "barracks-"),
-         "infirmary": ("infirmary-stone.glb", "infirmary-"), "brewery": ("brewery-brick.glb", "brewery-"), "dairy": ("dairy-stone.glb", "dairy-")}
+         "infirmary": ("infirmary-stone.glb", "infirmary-"), "brewery": ("brewery-brick.glb", "brewery-"), "dairy": ("dairy-stone.glb", "dairy-"),
+         "mill": ("mill-stone.glb", "mill-"), "butcher": ("butcher-plaster.glb", "butcher-"), "tailor": ("tailor-brick.glb", "tailor-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -292,6 +293,33 @@ SHOTS = {
         ("cupola", (5.5, -4.5, 10.5), (0.0, 0.0, 8.2), 45),
         ("doorway-and-tun", (2.2, -8.5, 1.9), (0.0, -3.6, 1.5), 42),
         ("ramp-and-barrels", (8.0, -3.5, 2.8), (3.0, -0.5, 0.6), 45),
+    ],
+    "mill": [
+        ("front-corner", (11.0, -12.0, 6.5), (1.0, 0.0, 2.8), 38),
+        ("back-corner", (-10.0, 11.0, 6.5), (0.5, 0.0, 2.8), 38),
+        ("front", (0.0, -14.5, 3.4), (0.0, 0.0, 3.0), 38),
+        ("right-side", (15.5, 0.0, 3.2), (1.0, 0.0, 2.8), 38),
+        ("back", (0.0, 14.5, 3.4), (0.0, 0.0, 3.0), 38),
+        ("wheel-and-channel", (8.5, -5.0, 2.6), (2.4, 0.3, 1.8), 45),
+        ("hoist-and-loading-door", (-3.5, -8.0, 5.8), (0.0, -3.0, 4.4), 42),
+    ],
+    "butcher": [
+        ("front-corner", (8.5, -10.5, 4.4), (0.3, 0.0, 1.8), 38),
+        ("back-corner", (-8.0, 9.5, 4.4), (0.3, 0.0, 1.8), 38),
+        ("front", (0.0, -11.5, 2.6), (0.0, 0.0, 2.0), 38),
+        ("right-side", (13.0, 0.0, 2.6), (0.0, 0.0, 2.0), 38),
+        ("back", (0.0, 11.5, 2.6), (0.0, 0.0, 2.2), 38),
+        ("doorway", (2.4, -5.8, 2.1), (0.0, -2.4, 1.4), 45),
+        ("hide-frame", (8.0, -1.5, 2.6), (1.8, -1.0, 1.3), 42),
+    ],
+    "tailor": [
+        ("front-corner", (10.0, -11.5, 5.6), (0.3, 0.0, 3.0), 38),
+        ("back-corner", (-9.5, 10.5, 5.6), (0.3, 0.0, 3.0), 38),
+        ("front", (0.0, -14.0, 3.6), (0.0, 0.0, 3.3), 38),
+        ("right-side", (15.0, 0.0, 3.4), (0.0, 0.0, 3.3), 38),
+        ("back", (0.0, 14.0, 3.6), (0.0, 0.0, 3.3), 38),
+        ("shop-window", (8.0, -2.5, 2.2), (1.8, -0.9, 1.4), 45),
+        ("jetty", (5.0, -7.0, 2.2), (0.5, -2.0, 2.6), 42),
     ],
     "dairy": [
         ("front-corner", (8.0, -10.0, 4.4), (0.3, 0.0, 1.5), 38),
