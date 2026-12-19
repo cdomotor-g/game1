@@ -10019,30 +10019,88 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -0.9,
-                -0.1
+                -3.5,
+                0
               ],
               "size": [
-                7.2,
-                3.8
+                4,
+                5
               ],
+              "turn": -90,
+              "front": "gable",
               "storeys": 2,
               "mat": "stone",
               "roofMat": "tile",
-              "doors": 1
+              "doors": 1,
+              "windows": 2
             },
             {
               "part": "hall",
               "at": [
-                5.2,
-                -0.1
+                0.6,
+                0
               ],
               "size": [
                 3,
                 3.2
               ],
+              "turn": -90,
               "mat": "stone",
-              "roofMat": "tile"
+              "roofMat": "tile",
+              "doors": 0
+            },
+            {
+              "part": "box",
+              "at": [
+                -1.35,
+                0
+              ],
+              "size": [
+                0.7,
+                2.6,
+                0.7
+              ],
+              "y": 6.4,
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                -6.35,
+                0
+              ],
+              "size": [
+                0.7,
+                0.3,
+                1.9
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                -6.5,
+                1.7
+              ],
+              "size": [
+                0.6,
+                0.5,
+                0.9
+              ],
+              "mat": "iron"
+            },
+            {
+              "part": "box",
+              "at": [
+                -6.5,
+                -1.7
+              ],
+              "size": [
+                0.7,
+                0.7,
+                1
+              ],
+              "mat": "timber"
             }
           ]
         }

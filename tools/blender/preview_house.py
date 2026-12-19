@@ -29,7 +29,9 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "carpenter": ("carpenter-timber.glb", "carpenter-"), "shrine": ("shrine-canopy.glb", "shrine-"), "weaver": ("weaver-stone.glb", "weaver-"),
          "manor": ("manor-stone.glb", "manor-"), "watchtower": ("watchtower-stone.glb", "watchtower-"), "barracks": ("barracks-stone.glb", "barracks-"),
          "infirmary": ("infirmary-stone.glb", "infirmary-"), "brewery": ("brewery-brick.glb", "brewery-"), "dairy": ("dairy-stone.glb", "dairy-"),
-         "mill": ("mill-stone.glb", "mill-"), "butcher": ("butcher-plaster.glb", "butcher-"), "tailor": ("tailor-brick.glb", "tailor-")}
+         "mill": ("mill-stone.glb", "mill-"), "butcher": ("butcher-plaster.glb", "butcher-"), "tailor": ("tailor-brick.glb", "tailor-"),
+         "bank": ("bank-stone.glb", "bank-"), "alchemist": ("alchemist-stone.glb", "alchemist-"), "embassy": ("embassy-stone.glb", "embassy-"),
+         "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -320,6 +322,15 @@ SHOTS = {
         ("back", (0.0, 14.0, 3.6), (0.0, 0.0, 3.3), 38),
         ("shop-window", (8.0, -2.5, 2.2), (1.8, -0.9, 1.4), 45),
         ("jetty", (5.0, -7.0, 2.2), (0.5, -2.0, 2.6), 42),
+    ],
+    "bank": [
+        ("front-corner", (9.5, -11.0, 6.0), (0.0, 1.5, 2.6), 38),
+        ("back-corner", (-10.0, 13.0, 6.0), (0.0, 1.8, 2.6), 38),
+        ("front", (0.0, -14.0, 3.4), (0.0, 0.0, 2.8), 38),
+        ("right-side", (15.0, 1.8, 3.4), (0.0, 1.8, 2.6), 38),
+        ("back", (0.0, 17.0, 3.2), (0.0, 3.0, 2.6), 38),
+        ("doorway", (2.8, -6.2, 2.0), (-0.3, -2.8, 1.3), 45),
+        ("strongroom", (3.0, 11.0, 2.2), (0.0, 5.7, 1.3), 45),
     ],
     "dairy": [
         ("front-corner", (8.0, -10.0, 4.4), (0.3, 0.0, 1.5), 38),
