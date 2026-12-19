@@ -1555,18 +1555,11 @@
       "focal": [0.39, 0.52],
       "note": "The dark-boarded storehouse under red tile, seen from the front-left: the padlocked cart doors centred on the front gable, the loading door above them, the hoist beam out from the peak with its pulley and rope, barred windows along the long side, the stone plinth, three crates (one roped) and two barrels by the doors. Focal on the cart doors under the hoist. Drawn larger than the triad's safe box asks: the die keeps the whole front gable, the hoist and the barrels, and trims the lower right end of the long side and the outer edge of the crates. Redrawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/warehouse.md, replacing the old plate in the retired woodcut style."
     },
+    "tile-bank": {"subject": [0.19, 0.08, 0.66, 0.8], "focal": [0.35, 0.62], "note": "The bank and its strongroom behind it, drawn 18 Dec 2026 from the approved look sheet. The building was drawn large on its page, so the pair's die trims it: the chimney top on the back gable falls in the notch between the two hexes and is cut, which the designer accepted on 20 Dec 2026 rather than redraw it smaller. The focal is the studded door under its stone head with the grille folded back; the coin chest and the scales table stand either side of the steps. The name band falls on the ground at the lower left."},
     "tile-alchemist": {
-      "subject": [
-        0,
-        0,
-        1,
-        0.866
-      ],
-      "focal": [
-        0.72,
-        0.5
-      ],
-      "note": "The house with its pot chimney and its glazed oriel bay. A pair window is 1.73 against a 3:2 page, so the full width is kept and 13.4% of the height goes - and every bit of it is spent off the BOTTOM, with the subject box set to the window's exact height so that nothing, not even the focal, can slide it back down. The charcoal kiln's trick for the charcoal kiln's reason, and here it is worth the whole tile: the chimney's top pot is drawn about 5% down the page, so an even spend cuts it with the CROP before the die ever gets a look, and a bottom-pinned crop clears it with room over the smoke.\n\nThe die then wants the same thing and gets it. A pair is two pointy-top hexes side by side, and the tallest thing on the page belongs over a hex peak, a quarter or three quarters across, never over the middle - the brick house's lesson. The chimney is drawn at about 70% across, which is very nearly the right-hand peak, and it stands the full stack of clay pots with its thread of smoke above them.\n\nWhat the bottom spend costs is the STONE MORTAR ON ITS BLOCK and the COVERED CROCK, both, and the doorstep of the house with them. The mortar and crock are the brief's own lower-left furniture and were always half under the band; the doorstep is a real loss and is the price of the chimney, which is not a close call - the brief says the pot chimney and the glassware are what name this tile, and a door names nothing.\n\nWhole and inside the cut: the oriel bay jettied out on its bracket with the pear-shaped alembic and both retorts silhouetted against its glass, the crooked lean of the house, the dormer, the slate roof, the four mortared clay pots and the smoke, the walled yard, the bed of tall strange-leaved plants. The left hex is largely open ground, which is the plate's own doing rather than the aim's: the yard was drawn low and the piece would be better with something standing in that cell. Noted for the redraw.\n\nThe focal is the oriel bay. It is the only lit thing on the piece, it is the working end - the glassware IS the trade - and it is what tells this from a crooked house at thirty-seven millimetres. The band falls on the plant bed and the yard wall."
+      "subject": [0.265, 0.065, 0.47, 0.845],
+      "focal": [0.375, 0.62],
+      "note": "The narrow alchemist house, drawn 18 Dec 2026 from the approved look sheet: grey rubble, slate, the oriel with its alembic jettied over the centred door, the four clay pots on the back gable. It was drawn large on its page, so the hex edge trims the top of the pot chimney; the designer accepted that on 20 Dec 2026 rather than redraw it smaller. The focal is the door under the oriel; the mortar and the crock stand either side of it, the plant bed along the right wall."
     },
     "tile-apiary": {
       "subject": [
@@ -1943,9 +1936,9 @@
       "note": "The jetty on its piles with the boat made fast alongside, and as much of the bank as the band leaves. A single window is 0.87 against a square page: the full height is kept and 13.4% of the width goes. All of it is spent off the LEFT, and that costs less than it looks - the left of this plate is the bank with the drying rack and the barrel on it, which is the ground the brief itself set aside for the name band, and the band covers that corner whether the crop does or not. Spending right instead would have cut the boat, and after the jetty the boat is what says dock. Whole and inside the cut: the decking and its rail, both bollards, the coiled rope, the chain, and the boat with the net heaped in it and its oar shipped. A fragment of the rack's crossbar survives above the band's top edge; the barrel is under it. Small and timber-built throughout, which is the whole of what keeps this from being read as the harbour.\n\nThe focal is the jetty head where the boat is made fast - the working end, and where the eye should land at seventeen millimetres rather than on the open water, which is rather more than half the piece by design."
     },
     "tile-embassy": {
-      "subject": [0.18, 0.15, 0.77, 0.65],
-      "focal": [0.48, 0.66],
-      "note": "The house, its walled forecourt and the shrubs at its right foot - roof ridge at 15% down, the front corner of the forecourt wall at 80%, the potted bay at the far left of the wall (18% across) and the bushes at the right (95%). Nothing has to be spent: the plate was drawn small enough on its page that a single cell's window keeps all of it, and the empty ground round it is what the hexagon trims.\n\nThe focal is the table on the paving with the chest and the sealed scroll on it and the two stools facing across it - what the tile is of. The foreign pennant and its leaning pole are just above it and whole. The name band falls on the open grass at the lower left, below the gate, which is the ground the brief set aside for it."
+      "subject": [0.13, 0.0815, 0.7165, 0.7785],
+      "focal": [0.4, 0.68],
+      "note": "The limestone embassy, drawn 18 Dec 2026 from the approved look sheet: string course, tile roof, the porch hood over the centred door at the top of its steps, the blue pennant leaning out over it, the table with its stools, scroll and chest, the bay in its tub. The house fills its single hex, so the cell trims the chimney top and the name band covers the steps and the table; the designer accepted that on 20 Dec 2026 rather than redraw it smaller. The window trims about a tenth off the bottom of the subject box."
     },
     "tile-farm": {
       "subject": [0.16, 0.2, 0.72, 0.63],
