@@ -216,6 +216,16 @@ for (const b of buildings) {
       if (s.hull.verts.some((v) => !BF.inside(body, v, 1e-4))) { problems.push(`${b.id}: its room's ${s.role} (${s.mat}) stands outside the building's own walls`); break; }
     }
   }
+  /* a sculpted model fills its hall: the game scales its walls to the hall's depth, so walls of another shape leave part of the plot empty
+     (the first timber house was modelled at hut size and stood on half its plot). Same sum as docs/js/world.js sculptOf. */
+  const heroSpec = b.hero && kit.heroes && kit.heroes.models && kit.heroes.models[b.hero];
+  if (heroSpec && heroSpec.walls) {
+    if (!inside) problems.push(`${b.id}: wears "${b.hero}" fitted by its walls, but has no hall with a door to fit them to - give it \`fit\` instead`);
+    else {
+      const r = inside.room, [ww, wd] = heroSpec.walls, sc = Math.min(r.d / wd, r.w / ww), fw = (ww * sc) / r.w, fd = (wd * sc) / r.d;
+      if (fw < kit.heroes.fillMin || fd < kit.heroes.fillMin) problems.push(`${b.id}: its sculpted model "${b.hero}" (walls ${ww} x ${wd} m) fills only ${Math.round(fw * 100)}% x ${Math.round(fd * 100)}% of its ${r.w} x ${r.d} m hall - build the Blender model's walls to the hall's size (tools/blender/GUIDE.md), or change the built model to match it`);
+    }
+  }
   const { buf, tris, label: lab } = stl(solids, cells, [b.name, sub.label]);
   const top = Math.max(...solids.flatMap((s) => s.hull.verts.map((v) => v[1])));
   const room = inside ? { size: [inside.room.w, inside.room.d], high: round(inside.room.h), holds: Object.fromEntries(inside.wants.map((w) => [w.piece, w.n])), ...(inside.outside.length ? { inTheOpen: Object.fromEntries(inside.outside.map((w) => [w.piece, w.n])) } : {}) } : null;

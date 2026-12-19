@@ -27,6 +27,16 @@ to do the job well.
    middle) against a built hall of 9.34 x 4.25 m, two storeys, door 2.4 m left
    of centre. So in the game it stands on one half of its plot with its door
    0.4 m off the built door. Measure first and that cannot happen.
+
+   **The rule: the model's walls are the hall's size.** Before modelling, write down
+   the hall the door is in (`node tools/build-models.mjs` prints every room's size,
+   and `docs/models/buildings/index.js` keeps it) and give the model's `walls` in
+   `data/components.json buildingModel.heroes.models` exactly that [width, depth].
+   If the look sheet wants another shape, change the built model first, then build
+   to it. `node tools/build-models.mjs` **fails** a model whose walls, fitted, fill
+   less than `heroes.fillMin` (97%) of the hall either way, and says how much it
+   fills, so a short or narrow model cannot be wired in. Put the hall's size and
+   door at the top of every brief (`briefs/TEMPLATE.md`).
 3. **Budget:** a few thousand triangles (the house is about 5,100) and **under
    1 MB a file** (a model with a 1024 px atlas comes to 0.3 to 0.8 MB). Phones load these.
 
