@@ -49,7 +49,9 @@
   </g>
   <path d="M 414,168.8 V 702" stroke="#1A1714" stroke-width="1.2"/>
   <g transform="translate(441.21 702) rotate(-90)" font-style="italic" fill="#3D3630">
-    
+    <text x="0" y="0" font-size="16.5" >Glass panes in an iron frame, with a hood to keep the rain off the</text>
+    <text x="0" y="19.5" font-size="16.5" >flame. Slower on a night road than a torch, but it is still burning</text>
+    <text x="0" y="39" font-size="16.5" >when the torch is long gone.</text>
   </g>
 </g>
 

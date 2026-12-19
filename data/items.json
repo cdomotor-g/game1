@@ -238,10 +238,10 @@
       "inputs": [{ "commodity": "arcane-herb", "qty": 2 }], "effortHours": 3, "baseValue": 75, "massKg": 0.25,
       "effects": ["The drinker gains 2 mana, held like any mana gained.", "Brewed from the herbs every market sells: the one way to make mana rather than win it."] },
 
-    { "id": "torch", "name": "Torch", "class": "light", "cardCode": "ITM-03", "madeAt": "carpenter",
+    { "id": "torch", "name": "Torch", "class": "light", "cardCode": "ITM-03", "story": "A stick of pine with a rag of pitch-soaked cloth bound round the head. It lights a cave or a night road well enough, twice, and then it is a stick again.", "madeAt": "carpenter",
       "inputs": [{ "commodity": "lumber", "qty": 1 }, { "commodity": "cloth", "qty": 1 }], "effortHours": 1, "baseValue": 10, "massKg": 0.25, "wear": 1, "uses": 2,
       "effects": ["Travel one night leg by torchlight - see travel.json.", "Enter a cave.", "Each night leg or cave visit spends one use; at zero it is gone."] },
-    { "id": "lantern", "name": "Lantern", "class": "light", "cardCode": "ITM-02", "madeAt": "blacksmith",
+    { "id": "lantern", "name": "Lantern", "class": "light", "cardCode": "ITM-02", "story": "Glass panes in an iron frame, with a hood to keep the rain off the flame. Slower on a night road than a torch, but it is still burning when the torch is long gone.", "madeAt": "blacksmith",
       "inputs": [{ "commodity": "ironware", "qty": 1 }, { "commodity": "glass", "qty": 1 }], "effortHours": 2, "baseValue": 55, "massKg": 0.75, "wear": 8,
       "effects": ["Travel night legs by lantern light, at half pace - see travel.json.", "Explore caves without spending uses.", "Does not wear out, but it can be lost, sold or stolen like any item."] },
 

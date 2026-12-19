@@ -18731,6 +18731,7 @@ window.GAME_DATA = {
         "name": "Torch",
         "class": "light",
         "cardCode": "ITM-03",
+        "story": "A stick of pine with a rag of pitch-soaked cloth bound round the head. It lights a cave or a night road well enough, twice, and then it is a stick again.",
         "madeAt": "carpenter",
         "inputs": [
           {
@@ -18758,6 +18759,7 @@ window.GAME_DATA = {
         "name": "Lantern",
         "class": "light",
         "cardCode": "ITM-02",
+        "story": "Glass panes in an iron frame, with a hood to keep the rain off the flame. Slower on a night road than a torch, but it is still burning when the torch is long gone.",
         "madeAt": "blacksmith",
         "inputs": [
           {
