@@ -21007,7 +21007,8 @@ window.GAME_DATA = {
             "stripes": "#5E5A52"
           },
           "extras": [
-            "stones"
+            "stones",
+            "tusks"
           ]
         }
       },
@@ -27118,7 +27119,7 @@ window.GAME_DATA = {
       "dieDownS": 2.5,
       "fallenHoldS": 20,
       "rideBone": "Torso",
-      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves. Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades. plates: flat-shaded stones squashed by squash, a ridge down the spine.",
+      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves, or the bone it names itself as `bone` (a body without that bone keeps it in the figure's frame). Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades. plates: flat-shaded stones squashed by squash, a ridge down the spine. tusks: a pair of tapering horns from the jaw, lengthOfLength long and rootOfLength thick at the root, curving [out, ahead, up, back] as fractions of their length.",
       "extras": {
         "embers": {
           "kind": "glow",
@@ -27168,6 +27169,23 @@ window.GAME_DATA = {
             0.84
           ],
           "sideOfLength": 0.1
+        },
+        "tusks": {
+          "kind": "tusks",
+          "count": 2,
+          "bone": "Head",
+          "colour": "#E4DAC0",
+          "along": 0.52,
+          "upOfHeight": 0.42,
+          "sideOfLength": 0.045,
+          "lengthOfLength": 0.17,
+          "rootOfLength": 0.03,
+          "curve": [
+            0.35,
+            0.55,
+            0.9,
+            0.2
+          ]
         }
       }
     },

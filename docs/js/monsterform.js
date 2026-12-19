@@ -51,12 +51,15 @@
 
   /** The extras named on the figure, laid in the figure's own frame (+z ahead, y up from the ground). */
   function extras(THREE, m, A, seed) {
-    const g = new THREE.Group(), list = [], spec = kit().extras, L = A.L, Hh = A.Hh;
+    const K = kit(), spec = K.extras, list = [], L = A.L, Hh = A.Hh, groups = new Map();
+    /* one group per bone the extras ride: the embers and stones on the body's middle, the tusks on its head */
+    const on = (bone) => { const b = bone || K.rideBone; if (!groups.has(b)) groups.set(b, new THREE.Group()); return groups.get(b); };
     const rnd = die(seed);
     const span = (r) => (Array.isArray(r) ? r[0] + (r[1] - r[0]) * rnd() : r);
     for (const name of m.figure.extras || []) {
       const e = spec[name];
       if (!e) continue;
+      const g = on(e.bone);
       for (let i = 0; i < e.count; i++) {
         const side = i % 2 ? 1 : -1;
         if (e.kind === 'glow') {
@@ -83,10 +86,34 @@
           mesh.rotation.set((rnd() - 0.5) * 0.6, rnd() * Math.PI, side * (x ? 0.5 : 0.15));
           mesh.castShadow = true;
           g.add(mesh); list.push({ kind: 'plates', o: mesh });
+        } else if (e.kind === 'tusks') {
+          const mesh = new THREE.Mesh(tusk(THREE, e, L, side), new THREE.MeshLambertMaterial({ color: e.colour, flatShading: true }));
+          mesh.position.set(side * e.sideOfLength * L, e.upOfHeight * Hh, e.along * L);
+          mesh.castShadow = true;
+          g.add(mesh); list.push({ kind: 'tusks', o: mesh });
         }
       }
     }
-    return { group: g, list };
+    return { groups, list };
+  }
+
+  /** A tusk: a horn tapering from its root to a point, curving out and up from the jaw (+z ahead, x out to its side). */
+  function tusk(THREE, e, L, side) {
+    const len = e.lengthOfLength * L, r0 = e.rootOfLength * L, seg = 7, sides = 6, c = e.curve;
+    const at = (t) => new THREE.Vector3(side * c[0] * len * t, c[2] * len * t * t, c[1] * len * t + c[3] * len * t * t * -1);
+    const pos = [], idx = [];
+    for (let i = 0; i <= seg; i++) {
+      const t = i / seg, p = at(t), d = at(Math.min(1, t + 0.01)).sub(at(Math.max(0, t - 0.01))).normalize();
+      const u = new THREE.Vector3(0, 1, 0).cross(d).normalize(), v = d.clone().cross(u).normalize(), r = r0 * (1 - t) + 1e-4;
+      for (let j = 0; j < sides; j++) { const a = (j / sides) * Math.PI * 2; pos.push(p.x + r * (Math.cos(a) * u.x + Math.sin(a) * v.x), p.y + r * (Math.cos(a) * u.y + Math.sin(a) * v.y), p.z + r * (Math.cos(a) * u.z + Math.sin(a) * v.z)); }
+    }
+    for (let i = 0; i < seg; i++) for (let j = 0; j < sides; j++) {
+      const a = i * sides + j, b = i * sides + (j + 1) % sides, cc = a + sides, d = b + sides;
+      idx.push(a, cc, b, b, cc, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
   }
 
   /** Find the bone the extras ride on, and where it rests in the figure's frame. */
@@ -101,7 +128,7 @@
     const opt = o || {}, k = kit();
     const kind = { id: m.id, form: m.figure.form, hero: m.figure.hero || null };
     const group = new THREE.Group();
-    const fig = { THREE, group, monster: m.id, body: null, A: null, ride: null, fx: null, yaw: 0, restYaw: 0, cur: null, clipLeft: 0, seenEx: null, fallen: 0, fade: 1 };
+    const fig = { THREE, group, monster: m.id, body: null, A: null, rides: [], fx: null, yaw: 0, restYaw: 0, cur: null, clipLeft: 0, seenEx: null, fallen: 0, fade: 1 };
     const wearBody = (body) => {
       if (fig.body) group.remove(fig.body);
       fig.body = body; fig.A = body.userData.animal;
@@ -109,9 +136,13 @@
       group.add(body);
       fig.cur = null;
       if (!fig.fx) fig.fx = extras(THREE, m, fig.A, (m.id.length * 7919 + (opt.roll || 0) * 1000) | 0);
-      /* laid in the figure's frame until the body has stood one frame, then handed to its bone (step) */
-      group.add(fig.fx.group); fig.fx.group.position.set(0, 0, 0); fig.fx.group.quaternion.identity(); fig.fx.group.scale.setScalar(1);
-      fig.ride = rider(THREE, body, k.rideBone);
+      /* laid in the figure's frame until the body has stood one frame, then each group handed to its bone (step) */
+      fig.rides = [];
+      for (const [bone, g] of fig.fx.groups) {
+        group.add(g); g.position.set(0, 0, 0); g.quaternion.identity(); g.scale.setScalar(1);
+        const r = rider(THREE, body, bone);
+        if (r) fig.rides.push(Object.assign(r, { group: g }));
+      }
     };
     wearBody(global.Wildlife.wear(THREE, kind, { male: true, roll: opt.roll || 0, onArrive: (h) => { wearBody(h); if (opt.onArrive) opt.onArrive(fig); } }));
     return fig;
@@ -185,13 +216,14 @@
     else if (st.is === 'fallen' && fig.body) fig.body.rotation.z = Math.min(Math.PI / 2, fig.body.rotation.z + dt * 2.5);
     /* the extras ride the body's middle, and die down when it falls */
     if (fig.fx) {
-      if (fig.ride && !fig.ride.held) {
+      for (const r of fig.rides || []) {
+        if (r.held) continue;
         /* where the extras lie in the figure's frame, said in the bone's: from now on they move, turn and fall with it */
         const T = fig.THREE, M = new T.Matrix4();
         g.updateMatrixWorld(true);
-        M.copy(fig.ride.bone.matrixWorld).invert().multiply(g.matrixWorld);
-        M.decompose(fig.fx.group.position, fig.fx.group.quaternion, fig.fx.group.scale);
-        fig.ride.bone.add(fig.fx.group); fig.ride.held = true;
+        M.copy(r.bone.matrixWorld).invert().multiply(g.matrixWorld);
+        M.decompose(r.group.position, r.group.quaternion, r.group.scale);
+        r.bone.add(r.group); r.held = true;
       }
       if (st.is === 'fallen') fig.fade = Math.max(0, fig.fade - dt / k.dieDownS);
       const now = ctx.now || 0;

@@ -185,12 +185,12 @@ for (const m of list) {
   const run = (st, secs) => { for (let s = 0; s < secs; s += 1 / 30) MF.step(fig, 1 / 30, { you, now: s }, st); };
   run({ is: 'wait' }, 2.5); poses.push('waiting');
   const shots = [];
-  const shoot = (label) => {
-    const target = new THREE.Vector3(0, A.Hh * 0.55, 0), cam = camera(target, A.L * 2.4, fig.yaw * 180 / Math.PI + 70, 16, 40);
+  const shoot = (label, turn = 70) => {
+    const target = new THREE.Vector3(0, A.Hh * 0.55, 0), cam = camera(target, A.L * 2.4, fig.yaw * 180 / Math.PI + turn, 16, 40);
     const c = canvas(W * SS, Hpx * SS); sky(c); ground(c, cam, '#8E9A6A'); draw(c, cam, fig.group, paintOf);
     shots.push(down(c)); console.log(`  ${m.id}: ${label}`);
   };
-  shoot('waiting, turned to you');
+  shoot('waiting, turned to you (seen from the front quarter)', 40);
   run({ is: 'fight', seat: 0, exchanges: 0 }, 0.4);
   run({ is: 'fight', seat: 0, exchanges: 1, wounded: 'you' }, 0.55);
   shoot('striking (it won the exchange)');
