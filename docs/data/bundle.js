@@ -67176,8 +67176,8 @@ window.GAME_DATA = {
       },
       "tile-smelter": {
         "file": "art/renders/tile-smelter.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.01,
           0.01,
