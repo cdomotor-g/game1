@@ -21559,8 +21559,8 @@ window.GAME_DATA = {
         },
         "cardCode": "CHR-01",
         "figure": {
-          "model": "ranger-man",
-          "cloak": "#5F7773"
+          "model": "corin-vale",
+          "held": "staff"
         },
         "name": "Corin Vale",
         "people": "human",
@@ -27400,6 +27400,14 @@ window.GAME_DATA = {
           "ranger-woman": {
             "source": "ranger-woman.glb",
             "hair": "woman"
+          },
+          "corin-vale": {
+            "source": "corin-vale.glb",
+            "hair": "man",
+            "carries": {
+              "staff": "staff"
+            },
+            "$note": "Corin Vale (CHR-01), the first hero modelled in Blender (tools/blender/characters/build_corin_vale.py), on the ranger-man body and clips. It has its own colours, so its figure names no cloak. `carries` is what the model brings for a hand, by node name: a hero dressed to hold one of these holds the model's own, stood upright at the hand as the build's previews show it, never the drawn one; a hero not holding it never shows it."
           }
         },
         "clips": {
@@ -27457,7 +27465,8 @@ window.GAME_DATA = {
             "axe",
             "hammer",
             "spade",
-            "blade"
+            "blade",
+            "staff"
           ],
           "$note": "How a hero is dressed in the sculpted people (characters.json figure). `figure.model` is the body their card draws; `figure.cloak` dyes the outfit's cloth: on a material whose name has a word in `materials`, a pixel whose green stands above its red and blue by more than `green[0]` of its own brightness starts taking the cloak's colour and by `green[1]` has it all (measured on the ranger's texture: its cloth is 0.4 and more, its leather and buckles below 0.05), at the painting's own brightness, so the leather, buckles and shading stay as painted. Only the ranger's outfit is painted green; a peasant's browns are left as they are. `figure.held` is one of `held`, the things a hand can hold. A hero with no figure is dressed as any leader is."
         },

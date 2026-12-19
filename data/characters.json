@@ -4,7 +4,7 @@
   "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead.",
   "version": "0.3.0",
   "characters": [
-    { "id": "corin-vale", "start": { "burden": 9, "charisma": 4, "wisdom": 3, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-01", "figure": {"model": "ranger-man", "cloak": "#5F7773"}, "name": "Corin Vale", "people": "human", "calling": "Wayfarer", "temperament": "merchant",
+    { "id": "corin-vale", "start": { "burden": 9, "charisma": 4, "wisdom": 3, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-01", "figure": {"model": "corin-vale", "held": "staff"}, "name": "Corin Vale", "people": "human", "calling": "Wayfarer", "temperament": "merchant",
       "strength": 3, "health": 10, "startingGold": 45, "manaCapacity": 0, "manaElement": "air",
       "traits": ["Wayfinder: +1 hex on any day leg that starts on a road.", "Knows the inns: resting costs Corin no coin, anywhere."],
       "startsWith": ["travelling-cloak"],

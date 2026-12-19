@@ -121,6 +121,9 @@
       else if (what === 'spade') { head = box(THREE, 0.17 * s, 0.02 * s, 0.2 * s, iron); head.position.set(0, 0, len + 0.06 * s); }
       else { head = box(THREE, 0.012 * s, 0.035 * s, 0.2 * s, paint('ink.tints.25')); head.position.set(0, 0, len + 0.08 * s); }
       g.add(head);
+    } else if (what === 'staff') {
+      /* a walking staff stands up through the hand: 0.9 below the grip and 0.95 above, as the modelled one does */
+      const staff = rod(THREE, 0.02 * s, 1.85 * s, wood); staff.position.y = 0.025 * s; g.add(staff);
     }
     return g;
   }
@@ -561,7 +564,19 @@
       const was = p.heldWhat, wasHex = p.loadHex; p.held = null; p.heldWhat = null;
       Object.assign(p, { legs: [dummy(), dummy()], arms: [dummy(), armR], torso, head: dummy(), hero: { mixer, act, cur: null, root, id, lean: 0 } });
       g.userData.hero = id;
-      if (was) hold(THREE, g, was, wasHex);
+      /* what the model carries itself (models[id].carries, by node name): the hero dressed to hold it holds
+         the model's own, stood upright at the hand (animateHero); anyone else never shows it */
+      const carries = Hd.models[id].carries || {};
+      for (const [what, name] of Object.entries(carries)) {
+        let node = null; root.traverse((m) => { if (!node && m.name === name && !m.isBone) node = m; });
+        if (!node) continue;
+        node.parent.remove(node);
+        if (was !== what) continue;
+        node.scale.multiplyScalar(scale); g.add(node);
+        p.hero.carried = { what, node, hand, lowY: -((node.geometry && (node.geometry.computeBoundingBox(), node.geometry.boundingBox.min.y)) || 0) * scale };
+      }
+      if (was && p.hero.carried) { p.heldWhat = was; p.loadHex = wasHex; }
+      else if (was) hold(THREE, g, was, wasHex);
       if (typeof o.onHero === 'function') o.onHero(root);
     };
     loadPerson(THREE, id, base, arrive);
@@ -636,6 +651,9 @@
     if (p.heldWhat === what && p.loadHex === loadHex) return;
     if (p.held) { p.held.parent.remove(p.held); p.held = null; }
     p.heldWhat = what; p.loadHex = loadHex;
+    /* a model that carries this thing itself shows its own, and puts it away for anything else */
+    const carried = p.hero && p.hero.carried;
+    if (carried) { carried.node.visible = what === carried.what; if (carried.node.visible) return; }
     if (!what) return;
     if (what === 'load') {
       const s = p.H / 1.7, l = box(THREE, 0.42 * s, 0.3 * s, 0.32 * s, loadHex || paint('categories.container'));
@@ -717,6 +735,13 @@
     h.lean += (lean - h.lean) * Math.min(1, dt * 4);
     h.root.rotation.x = h.lean;
     h.mixer.update(dt);
+    if (h.carried && h.carried.hand) {
+      /* upright at the hand, its foot never below the ground */
+      const c = h.carried; g.updateMatrixWorld(true);
+      c.at = c.at || c.node.position.clone();
+      c.hand.getWorldPosition(c.at); g.worldToLocal(c.at);
+      c.node.position.set(c.at.x, Math.max(c.at.y, c.lowY), c.at.z);
+    }
   }
 
   /** A word over a head or a pile: a sprite, so it always faces you. */
