@@ -145,6 +145,8 @@
     const H = f.height, b = pm.builds[f.build] || 1;
     const C = pm.clothes, own = paint(`peoples.${ppl.id}`);
     const leader = o.role === 'leader';
+    /* a hero's own figure (characters.json figure): the cloak their card draws, and what is in their hand */
+    const dress = o.dress || null, cloak = (dress && dress.cloak) || own;
     const tunic = leader ? paint('paper.foxing') : own, trousers = paint(C.trousers), boots = f.barefoot ? f.skin : paint(C.boots);
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const part = (w, h, d, hex, surf) => BF.blob(THREE, w, h, d, hex, surf);
@@ -174,10 +176,10 @@
     const belt = part(hipW * 1.14, hipH * 0.32, dep * 1.1, paint('ink.tints.85'), 'leather'); belt.position.y = hipH * 0.15; torso.add(belt);
     if (leader) {
       const top = torH * 0.98, low = -(legH * 0.55);
-      const cl = BF.cape(THREE, [[shW * 0.42, top], [shW * 0.56, top - torH * 0.15], [shW * 0.62, top - torH * 0.5], [shW * 0.7, (top + low) / 2], [shW * 0.78, low]], own, 'cloth', H * 0.02);
+      const cl = BF.cape(THREE, [[shW * 0.42, top], [shW * 0.56, top - torH * 0.15], [shW * 0.62, top - torH * 0.5], [shW * 0.7, (top + low) / 2], [shW * 0.78, low]], cloak, 'cloth', H * 0.02);
       cl.scale.z = (dep * 1.25) / (shW * 1.2); cl.position.z = -dep * 0.06; torso.add(cl);
-      const hood = part(shW * 0.7, torH * 0.22, dep * 0.8, own, 'cloth'); hood.position.set(0, top - torH * 0.04, -dep * 0.4); torso.add(hood);
-      const collar = part(shW * 0.62, torH * 0.14, dep * 1.15, own, 'cloth'); collar.position.y = top - torH * 0.02; torso.add(collar);
+      const hood = part(shW * 0.7, torH * 0.22, dep * 0.8, cloak, 'cloth'); hood.position.set(0, top - torH * 0.04, -dep * 0.4); torso.add(hood);
+      const collar = part(shW * 0.62, torH * 0.14, dep * 1.15, cloak, 'cloth'); collar.position.y = top - torH * 0.02; torso.add(collar);
     }
     /* arms from the shoulders, bending at the elbow */
     const arms = [];
@@ -217,6 +219,7 @@
     }
     g.userData.person = { legs, arms, torso, head, H, legH, held: null, heldWhat: null, phase: (o.seed || 0) * 1.7, beat: (o.seed || 0) * 0.37 };
     g.traverse((m) => { if (m.isMesh) m.userData.person = true; });
+    if (dress && dress.held) hold(THREE, g, dress.held);
     if (!o.built) wearHero(THREE, g, o, ppl, f, leader);
     return g;
   }
@@ -264,6 +267,37 @@
     if (isSkin) { const b = new THREE.Color(Hd.skin.base); c.setRGB(c.r / b.r, c.g / b.g, c.b / b.b); }
     m.color.copy(c);
     tintCache.set(key, m);
+    return m;
+  }
+
+  /**
+   * A hero's cloak, dyed into the model's own outfit (personModel.heroes.dress). The outfit is one
+   * painted texture; where a pixel is green for its brightness (the ranger's cloth) the cloak's
+   * colour takes its place at the painting's own brightness, so the leather, the buckles and the
+   * painted shading stay. The colour is written into the shader, so each cloak is one program,
+   * shared by every figure in it.
+   */
+  const dyeCache = new Map();
+  function dyed(THREE, mat, hex, Hd) {
+    const Dr = Hd.dress;
+    if (!hex || !Dr || !mat || !mat.map) return mat;
+    if (!Dr.materials.some((w) => ((mat.name) || '').includes(w))) return mat;
+    const key = `${mat.uuid}|${hex}`;
+    if (dyeCache.has(key)) return dyeCache.get(key);
+    const c = new THREE.Color(hex);
+    if (c.convertSRGBToLinear) c.convertSRGBToLinear();
+    const top = Math.max(c.r, c.g, c.b, 1e-3), num = (x) => (x / top).toFixed(4);
+    const [lo, hi] = Dr.green, m = mat.clone();
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+{
+  float dyeL = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+  float dyeK = smoothstep(${lo.toFixed(4)}, ${hi.toFixed(4)}, (diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) / max(dyeL, 0.001));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${num(c.r)}, ${num(c.g)}, ${num(c.b)}) * dyeL, dyeK);
+}`);
+    };
+    m.customProgramCacheKey = () => `dye|${hex}`;
+    dyeCache.set(key, m);
     return m;
   }
 
@@ -486,6 +520,7 @@
     if (!Hd || !look || !THREE.GLTFLoader || !THREE.SkeletonUtils) return;
     const list = (leader ? Hd.leader : Hd.worker) || [];
     let id = list.length ? list[Math.abs(Math.floor(o.seed || 0)) % list.length] : null;
+    if (o.dress && o.dress.model && Hd.models[o.dress.model]) id = o.dress.model;
     if (id && f.beard && Hd.bearded && Hd.bearded[id]) id = Hd.bearded[id];
     if (!id || !Hd.models[id]) return;
     const base = o.base || 'models/people/';
@@ -496,7 +531,7 @@
       const scale = (f.height * Hd.height.of) / slot.size.y, bw = Math.sqrt(b);
       const root = THREE.SkeletonUtils.clone(slot.root);
       root.scale.set(scale * bw, scale, scale * bw);
-      root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; m.material = tinted(THREE, m.material, f, Hd); } });
+      root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; m.material = dyed(THREE, tinted(THREE, m.material, f, Hd), o.dress && o.dress.cloak, Hd); } });
       for (const c of [...g.children]) g.remove(c);
       g.add(root);
       /* the team's colour, flat on the ground under the feet */
@@ -1459,5 +1494,5 @@
     return out;
   }
 
-  global.TownLife = { person, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound, paths };
+  global.TownLife = { person, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, dyed, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound, paths };
 })(typeof window !== 'undefined' ? window : globalThis);

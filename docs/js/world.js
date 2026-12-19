@@ -69,14 +69,17 @@
   /**
    * How a thing looks. `thing` = { kind: 'building' | 'site' | 'crop' | 'stall' | 'figure' | 'signpost', id, label }.
    * A building, a site and the stall are their building tile's plate; a crop is
-   * its crop tile's; a figure (your trader, a computer player) is their
-   * character's plate (`plateId`); the signpost is a board with words on it.
+   * its crop tile's; a figure (your hero, your trader, a computer player) is a
+   * person of their people, a hero dressed as their card draws them
+   * (characters.json figure), and a cut-out of their character's plate
+   * (`plateId`) only on a page without docs/js/townlife.js; the signpost is a
+   * board with words on it.
    * The screen reads the small JPEG copy, never the PNG.
    */
   function look(thing) {
     /* a person - your worker, your trader, a player - is a model of their people (docs/js/townlife.js), like the animals */
     if ((thing.kind === 'figure' || thing.kind === 'worker') && global.TownLife && thing.people) {
-      return { as: 'person', people: thing.people, role: thing.role || (thing.kind === 'figure' ? 'leader' : 'worker'), label: thing.label, small: true };
+      return { as: 'person', people: thing.people, role: thing.role || (thing.kind === 'figure' ? 'leader' : 'worker'), dress: thing.dress || null, label: thing.label, small: true };
     }
     /* a sown crop is a bed of plants grown to the share of its rounds gone */
     if (thing.kind === 'crop' && global.TownLife && thing.crop) return { as: 'field', crop: thing.crop, label: thing.label };
@@ -159,7 +162,7 @@
   /** A person stood on the ground, facing `toward`, their name over them. */
   function personAt(view, at, data, toward) {
     const pick = [];
-    const g = new THREE.Group(), body = global.TownLife.person(THREE, { people: view.people, role: view.role, seed: (data && data.seat) || 0, onHero: (root) => root.traverse((o) => { if (o.isMesh) { o.userData = data; pick.push(o); } }) });
+    const g = new THREE.Group(), body = global.TownLife.person(THREE, { people: view.people, role: view.role, dress: view.dress, seed: (data && data.seat) || 0, onHero: (root) => root.traverse((o) => { if (o.isMesh) { o.userData = data; pick.push(o); } }) });
     body.traverse((o) => { if (o.isMesh) o.userData = data; });
     g.add(body);
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.5), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
@@ -1472,13 +1475,17 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return ch && ch.cardCode ? `character-${ch.cardCode.toLowerCase()}` : null;
     };
     /**
-     * A figure on the stage. A hero stands as their character's plate (docs/js/hero.js);
-     * everybody else is a person of their people (docs/js/townlife.js): a player in
-     * their people's colour as a cloak, a trader dressed as the worker they are.
+     * A figure on the stage: a person of their people (docs/js/townlife.js). A hero
+     * (docs/js/hero.js) is dressed as their card draws them - the body, the cloak's
+     * colour and what is in their hand, characters.json figure; a player without one
+     * wears their people's colour as a cloak, a trader dressed as the worker they are.
      */
     function figure(i, label, plateId, role) {
-      const hero = !!(plateId && t.seats[i].hero && plateId === t.seats[i].hero.plate);
-      const g = stand(look({ kind: 'figure', plateId: plateId === undefined ? plateOfSeat(i) : plateId, people: hero ? null : t.seats[i].peopleId, role, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
+      const s = t.seats[i], pid = plateId === undefined ? plateOfSeat(i) : plateId;
+      const hero = !!(pid && s.hero && pid === s.hero.plate);
+      const ch = hero ? (D.raw.characters.characters || []).find((c) => c.cardCode === s.hero.cardCode || c.id === s.hero.id) : null;
+      const people = hero ? (s.hero.people || s.peopleId) : s.peopleId;
+      const g = stand(look({ kind: 'figure', plateId: pid, people, role: hero ? 'leader' : role, dress: ch ? ch.figure || null : null, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
       actors.add(g);
       return g;
     }

@@ -21501,6 +21501,7 @@ window.GAME_DATA = {
   "characters": {
     "$comment": "The character deck: named adventurers a player's hero figure can be. Each player deals or picks one at setup; the card gives the hero a face, a summary of their numbers and a story.\n\nCard layout: name and card code at the top, then a SUMMARY STRIP across the card - one lettered box per number, the letter the same one the player board's track carries, so H 10 on the card and the H track on the board are obviously the same thing. The strip prints the MAXIMUM and nothing else: there is no bar to walk on a card any more, because the board took the walking over and a card in a recess is a card whose edges you cannot reach. Under the strip the portrait runs the full width the frame allows, and the story sits low.\n\nThe strip is two rows: a starting value for every track on the player board (health, strength, burden, charisma, thirst, pace, mana, wisdom, level, renown) and then coin. `start` holds the ones a character has no field of their own for; the rest are read off health, strength, manaCapacity and startingGold. Burden is a printed number of kilograms - not a sum - and the coin in the purse counts against it like everything else (rules.json carrying.coin). Thirst starts at 0; level and renown start at 0 on the card and at whatever the character record sheet says for a hero who has played before (rules.json career). PACE is the hexes of easy ground the hero walks in a round - the P track is set to it at the start of every round and each hex entered takes its cost off (travel.json pace). It used to print 0 here, because the number was read off a table of the ground once a leg began; the card now carries it and the ground is what it costs to spend. DEFENCE has gone off the strip along with the to-hit roll it existed to shift: a battle is one opposed total now (rules.json conflict.battle), and what a character brings to it besides strength is the gear in their kit slots. A character at 0 health is carried to the nearest settlement and mends only under medical aid (rules.json rest); a character at 0 strength does not fight and carries nothing, and one night's sleep puts all of it back. Art prompts in docs/art/prompts/characters.md.",
     "$manaElementNote": "manaElement is the element a character is born to (P-84, adopted): at dawn every hero gains arcana.json mana.dawn.n mana of it, held like any mana gained, so a hero with nowhere to hold it may still spend it that round. It is printed on the card beside the people and the calling.",
+    "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead.",
     "version": "0.3.0",
     "characters": [
       {
@@ -21515,6 +21516,10 @@ window.GAME_DATA = {
           "pace": 5
         },
         "cardCode": "CHR-01",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#5F7773"
+        },
         "name": "Corin Vale",
         "people": "human",
         "calling": "Wayfarer",
@@ -21545,6 +21550,10 @@ window.GAME_DATA = {
           "pace": 3
         },
         "cardCode": "CHR-02",
+        "figure": {
+          "model": "ranger-woman",
+          "cloak": "#4F6A86"
+        },
         "name": "Berga Understone",
         "people": "dwarf",
         "calling": "Prospector",
@@ -21575,6 +21584,10 @@ window.GAME_DATA = {
           "pace": 5
         },
         "cardCode": "CHR-03",
+        "figure": {
+          "model": "ranger-woman",
+          "cloak": "#6E7B6A"
+        },
         "name": "Sylvae of the Duskmere",
         "people": "elf",
         "calling": "Herbalist",
@@ -21604,6 +21617,9 @@ window.GAME_DATA = {
           "pace": 3
         },
         "cardCode": "CHR-04",
+        "figure": {
+          "model": "peasant-woman"
+        },
         "name": "Tilly Goodbarrel",
         "people": "halfling",
         "calling": "Provisioner",
@@ -21632,6 +21648,11 @@ window.GAME_DATA = {
           "pace": 5
         },
         "cardCode": "CHR-05",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#7A4A3A",
+          "held": "axe"
+        },
         "name": "Ruk of the Red Road",
         "people": "orc",
         "calling": "Caravan Guard",
@@ -21662,6 +21683,10 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-06",
+        "figure": {
+          "model": "ranger-woman",
+          "cloak": "#4E6A8A"
+        },
         "name": "Doctor Elspeth Marrow",
         "people": "human",
         "calling": "Physician",
@@ -21692,6 +21717,10 @@ window.GAME_DATA = {
           "pace": 3
         },
         "cardCode": "CHR-07",
+        "figure": {
+          "model": "peasant-man-bearded",
+          "held": "hammer"
+        },
         "name": "Havik Coalbrand",
         "people": "dwarf",
         "calling": "Engineer",
@@ -21720,6 +21749,9 @@ window.GAME_DATA = {
           "pace": 3
         },
         "cardCode": "CHR-08",
+        "figure": {
+          "model": "peasant-woman"
+        },
         "name": "Old Mother Keswick",
         "people": "human",
         "calling": "Hedge-Witch",
@@ -21751,6 +21783,10 @@ window.GAME_DATA = {
           "pace": 5
         },
         "cardCode": "CHR-09",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#5D6E78"
+        },
         "name": "Odysseus",
         "people": "human",
         "calling": "King of Ithaca",
@@ -21782,6 +21818,11 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-10",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#66705C",
+          "held": "blade"
+        },
         "name": "Eurylochus",
         "people": "human",
         "calling": "Second in command",
@@ -21814,6 +21855,10 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-11",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#B08A3A"
+        },
         "name": "Polites",
         "people": "human",
         "calling": "Dearest of the companions",
@@ -21844,6 +21889,9 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-12",
+        "figure": {
+          "model": "peasant-man"
+        },
         "name": "Perimedes",
         "people": "human",
         "calling": "Companion",
@@ -21876,6 +21924,9 @@ window.GAME_DATA = {
           "pace": 5
         },
         "cardCode": "CHR-13",
+        "figure": {
+          "model": "peasant-man"
+        },
         "name": "Elpenor",
         "people": "human",
         "calling": "Youngest of the crew",
@@ -21906,6 +21957,10 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-14",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#6A7566"
+        },
         "name": "Antiphus",
         "people": "human",
         "calling": "Companion",
@@ -21938,6 +21993,11 @@ window.GAME_DATA = {
           "pace": 5
         },
         "cardCode": "CHR-15",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#55687A",
+          "held": "blade"
+        },
         "name": "Telemachus",
         "people": "human",
         "calling": "Prince of Ithaca",
@@ -21969,6 +22029,10 @@ window.GAME_DATA = {
           "pace": 3
         },
         "cardCode": "CHR-16",
+        "figure": {
+          "model": "ranger-woman",
+          "cloak": "#8A3E2E"
+        },
         "name": "Penelope",
         "people": "human",
         "calling": "Queen of Ithaca",
@@ -22000,6 +22064,10 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-17",
+        "figure": {
+          "model": "peasant-man-bearded",
+          "held": "blade"
+        },
         "name": "Eumaeus",
         "people": "human",
         "calling": "Swineherd",
@@ -22031,6 +22099,9 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-18",
+        "figure": {
+          "model": "peasant-woman"
+        },
         "name": "Nausicaa",
         "people": "human",
         "calling": "Princess of the Phaeacians",
@@ -22062,6 +22133,10 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-19",
+        "figure": {
+          "model": "ranger-woman",
+          "cloak": "#8C4A36"
+        },
         "name": "Circe",
         "people": "immortal",
         "calling": "Enchantress of Aeaea",
@@ -22093,6 +22168,10 @@ window.GAME_DATA = {
           "pace": 3
         },
         "cardCode": "CHR-20",
+        "figure": {
+          "model": "ranger-woman",
+          "cloak": "#7A5640"
+        },
         "name": "Calypso",
         "people": "immortal",
         "calling": "Nymph of Ogygia",
@@ -22122,6 +22201,10 @@ window.GAME_DATA = {
           "pace": 6
         },
         "cardCode": "CHR-21",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#6B7378"
+        },
         "name": "Athena",
         "people": "immortal",
         "calling": "Goddess, as Mentor",
@@ -22153,6 +22236,10 @@ window.GAME_DATA = {
           "pace": 4
         },
         "cardCode": "CHR-22",
+        "figure": {
+          "model": "ranger-man",
+          "cloak": "#9A3A2E"
+        },
         "name": "Antinous",
         "people": "human",
         "calling": "Chief of the suitors",
@@ -27295,6 +27382,22 @@ window.GAME_DATA = {
           ],
           "$note": "A people's hair colour (form.hair) multiplies the model's hair and eyebrow material, which is painted light grey for the purpose."
         },
+        "dress": {
+          "materials": [
+            "Ranger"
+          ],
+          "green": [
+            0.15,
+            0.35
+          ],
+          "held": [
+            "axe",
+            "hammer",
+            "spade",
+            "blade"
+          ],
+          "$note": "How a hero is dressed in the sculpted people (characters.json figure). `figure.model` is the body their card draws; `figure.cloak` dyes the outfit's cloth: on a material whose name has a word in `materials`, a pixel whose green stands above its red and blue by more than `green[0]` of its own brightness starts taking the cloak's colour and by `green[1]` has it all (measured on the ranger's texture: its cloth is 0.4 and more, its leather and buckles below 0.05), at the painting's own brightness, so the leather, buckles and shading stay as painted. Only the ranger's outfit is painted green; a peasant's browns are left as they are. `figure.held` is one of `held`, the things a hand can hold. A hero with no figure is dressed as any leader is."
+        },
         "features": {
           "headBone": "Head",
           "ears": {
@@ -28013,7 +28116,7 @@ window.GAME_DATA = {
         "height": 2.6,
         "aspect": 0.62,
         "walkSpeed": 5,
-        "$note": "A person - your trader, a computer player - stood up as their character's plate, cut round the figure. They walk slower than you, so you can watch where they go."
+        "$note": "A person - your hero, your trader, a computer player - is a sculpted person of their people (personModel.heroes; a hero dressed by characters.json figure). Only a page without docs/js/townlife.js stands them up as their character's plate, cut round the figure, `height` tall at `aspect`. They walk slower than you, so you can watch where they go."
       },
       "trader": {
         "roadReach": 3.2,

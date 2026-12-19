@@ -268,6 +268,17 @@ for (const c of characters) {
   if (!(Number.isInteger(c.start?.pace) && c.start.pace >= 1)) errors.push(`characters: "${c.id}" has no start.pace of at least 1 - the P box is how far a hero walks in a round, and the track is set from it every round (travel.json pace)`);
   if (!(c.start?.wisdom >= 1)) errors.push(`characters: "${c.id}" has no start.wisdom of at least 1 - the I box is what a task card tests`);
 }
+// A hero stands in the 3D world as a sculpted person dressed as their card draws them (characters.json figure)
+{
+  const PH = datasets.components?.personModel?.heroes ?? {}, dress = PH.dress ?? {};
+  for (const c of characters) {
+    const fg = c.figure;
+    if (!fg) { errors.push(`characters: "${c.id}" has no figure - how the hero stands in the 3D world (personModel.heroes.dress)`); continue; }
+    if (!PH.models?.[fg.model]) errors.push(`characters: "${c.id}" figure.model "${fg.model}" is not one of personModel.heroes.models`);
+    if (fg.cloak !== undefined && !/^#[0-9A-Fa-f]{6}$/.test(fg.cloak)) errors.push(`characters: "${c.id}" figure.cloak "${fg.cloak}" is not a #RRGGBB colour`);
+    if (fg.held !== undefined && !(dress.held ?? []).includes(fg.held)) errors.push(`characters: "${c.id}" figure.held "${fg.held}" is not one of personModel.heroes.dress.held (${(dress.held ?? []).join(', ')})`);
+  }
+}
 for (const [set, list] of [['monsters', datasets.monsters?.monsters ?? []], ['vehicles', datasets.vehicles?.vehicles ?? []]]) {
   for (const m of list) {
     for (const k of ['burden', 'charisma', 'hunger', 'thirst']) if (typeof m.start?.[k] !== 'number') errors.push(`${set}: "${m.id}" has no start.${k} - every card prints a starting value for every track it walks`);
