@@ -25,13 +25,13 @@ for the monsters (`tools/blender/`). Each one repeats edge to edge with no visib
 | `endgrain.png` | One sawn log end, growth rings and bark | Every cut log end: cabin corners, log piles, stumps, chopping blocks | (not tinted by average, see below) |
 | `fur.png` | Shaggy charred fur, tufts lying one way | Cinder Wolf coat; any furred monster | #564e48 |
 | `embers.png` | Black coals with fire in the gaps | Cinder Wolf's burning back and mane (emissive) | #36231d |
-| `bone.png` | Weathered ivory bone grain | Teeth, claws, tusks, horns, skull plates | #e1d1b7 |
+| `bone.png` | Weathered ivory bone, soft mottle and fine pits | Teeth, claws, tusks, horns, skull plates | #faf2e1 |
 | `hide.png` | Coarse bristled boar hide | Stone Boar's skin; any bristled beast | #7d715f |
 | `boulder.png` | Lichened boulder stone, rounded lumps | Stone Boar's rock back; stony growths | #938873 |
 | `moss.png` | Matted grey-green moss | Moss on the boar's stones and on the Barrow Troll | #787364 |
-| `armour.png` | Pitted riveted iron plate with rust | Forge Wight's plates and helm | #574f48 |
+| `armour.png` | Hammered, pitted dark iron with scattered rust and rivets | Forge Wight's plates and helm | #656059 |
 | `troll-skin.png` | Wrinkled earthy skin with stony nodules | Barrow Troll's skin | #877a61 |
-| `scales.png` | Slate scales edged with ember cracks | Ash Drake's body | #8e8071 |
+| `scales.png` | Overlapping shingle scales with ember cracks | Ash Drake's body | #887462 |
 
 All twenty are 1024 x 1024 PNG.
 
@@ -92,10 +92,16 @@ being patterns made in code. Same recipe as the building swatches: Krea 3 in Ele
 Nine generations cost 2,727 credits (about 50 US cents, 5.5 cents each). All nine went through
 `swatch_tile.py` and passed the offset test, the meeting corner checked at full size. Notes:
 
-- `scales` came out as a very even grid, like paving. It tiles cleanly; whether it reads as
-  scales on the drake's round body is for the designer to judge on the model.
-- `bone` and `armour` repeat a few marks (dark knots, upright bands) that you can see in four
-  copies. On a model each covers a small part, so it should not show.
+- `scales`, `bone` and `armour` were redrawn the same day at the designer's word: the first
+  `scales` was an even grid like paving, and the first `bone` and `armour` repeated marks in
+  stripes. The new prompts ask for overlapping shingle scales of uneven size ("not a grid,
+  not square tiles"), wandering bone grain ("no stripes, no bands, no large dark knots") and
+  evenly hammered iron with rivets spaced unevenly ("no stripes, no seams, no plates"). Three
+  more generations cost 909 credits (about 16.5 cents), so the nine came to 3,636 credits
+  (about 66 US cents).
+- The new `bone` came out very plain: near-white with a faint mottle and almost no grain. It
+  is tinted on the model, so it may be enough on small tusks and claws. The new `armour`'s
+  rivets fall in a loose, even scatter rather than in lines.
 - `embers` is the one swatch meant to glow: use it as the emissive map as well as the colour.
 
 ## Using them on a monster
