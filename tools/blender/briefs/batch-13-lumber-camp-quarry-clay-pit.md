@@ -58,12 +58,21 @@ no pull request.
     swatch strip `<building>.png` beside each one. All three sheets are 1552 × 656. If a colour
     looks wrong against the sheet, move its box in `regions.json` and run the script again; never
     edit the JSON by hand.
-  - **Colours with no swatch of their own**: the quarry's iron wedges, pulley and hook, and the
-    tools (axe head, saw blade, spade, the barrow's wheel band and the bucket's hoops). Use a dark
-    iron grey close to the quarry's `slate` darkened; say what you used. The clay pit's reeds are
-    a dull green-brown judged from the sheet; say so.
-  - Painted swatches in `docs/art/swatches/` (stone, timber, tile, plaster), tinted to the palette
-    base as GUIDE.md says.
+  - **Painted swatches for every surface**, from `docs/art/swatches/`, tinted to the palette
+    base as GUIDE.md and the swatches' README say. Five were added on 20 Dec 2026 for this batch,
+    so nothing here is made flat in code:
+    - `timber.png` for the cabin logs, boards, door, derrick, ramp and moulds;
+    - `shingle.png` for the lumber camp roof; `stone.png` for the quarry hut;
+    - `rock.png` for the quarry's rock face and dressed blocks (tint by `rock`);
+    - `clay.png` for the pit's stepped sides, the clay heap and wet ground (tint by `clay`);
+    - `thatch.png` for the clay pit roof (with the cutout straw edge);
+    - `endgrain.png` on every round cut face: the cabin's corner log ends, the trunk pile, the
+      chopping block, the stumps (tint by `endgrain`);
+    - `iron.png` for the wedges, pulley, hook, axe head, saw blade, spade, the barrow's wheel band
+      and the bucket's hoops (no palette swatch: use it at its own colour, darkened a little if
+      it reads too light);
+    - the quarry's slate roof has no painted swatch: slates in courses as on batch 12.
+  - The clay pit's reeds are a dull green-brown judged from the sheet; say so.
   - **Log ends show growth rings** (the designer asked for this on the hut), with bark on the long
     sides: the lumber camp's corner log ends, the trunk pile's ends, the chopping block's top and the
     fresh stumps all use the hut's end-grain texture. The cabin's wall logs are round, with a slightly
@@ -74,7 +83,7 @@ no pull request.
   - **Rough grey stone** for the quarry hut, in irregular courses; the **rock face** paler, from
     `rock`, cut in two square steps with clean split faces, drill holes and iron wedges down one edge.
   - **Weathered grey vertical boards** for the clay pit hut, from `boards`, as on the carpenter.
-  - **The clay pit**: its two stepped sides wet grey-brown clay from `clay`, a shallow brown water
+  - **The clay pit**: its two stepped sides wet grey-brown clay (`clay.png` tinted by `clay`), a shallow brown water
     surface from `water` in the bottom (flat and opaque, no blending), reeds in clumps at the edges.
 - **Weathering you can see at game distance**: damp at the foot of every wall, moss on the north
   roof slope, wood chips and bark scattered round the lumber camp's block and pile, stone dust

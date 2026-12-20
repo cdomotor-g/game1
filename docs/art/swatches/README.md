@@ -1,9 +1,12 @@
 # Painted material swatches
 
-Six square textures, painted in the card style, for the Blender buildings
-(`tools/blender/`). Each one repeats edge to edge with no visible join.
+Eleven square textures, painted in the card style, for the Blender buildings
+(`tools/blender/`). Each one repeats edge to edge with no visible join, except
+`endgrain.png`, which is one log end to lay on each cut face.
 
-![The six swatches, each repeated four times](preview.png)
+![The first six swatches, each repeated four times](preview.png)
+
+![The five added on 20 Dec 2026](preview-2.png)
 
 | File | Material | Used for | Average colour |
 |---|---|---|---|
@@ -13,8 +16,13 @@ Six square textures, painted in the card style, for the Blender buildings
 | `stone.png` | Field stone wall | Plinths, the well shaft, footings | #b2a694 |
 | `shingle.png` | Split wooden shingles | Well roof | #b0a48f |
 | `tile.png` | Clay pantiles | Market roof | #a46252 |
+| `rock.png` | Pale split quarry rock | Quarry rock face, rocky outcrops, cut blocks | #dad8d5 |
+| `clay.png` | Wet grey-brown clay | Clay pit sides and heap, wet ground | #948674 |
+| `sand.png` | Fine pale sand | Sand pit, beaches, dry ground | #f6e8d0 |
+| `iron.png` | Hammered wrought iron | Wedges, hooks, rails, bands, bars, pipes, tools | #5f5c55 |
+| `endgrain.png` | One sawn log end, growth rings and bark | Every cut log end: cabin corners, log piles, stumps, chopping blocks | (not tinted by average, see below) |
 
-All six are 1024 x 1024 PNG.
+All eleven are 1024 x 1024 PNG.
 
 ## How they were made
 
@@ -37,6 +45,23 @@ All six are 1024 x 1024 PNG.
    On the tiles, a few tiles across the middle row are slightly uneven where the repair runs. You can see it close up, but not at game distance.
 
 No swatch needed redrawing.
+
+## The five added on 20 Dec 2026
+
+The designer asked for these so the materials that had no swatch (raw rock, wet clay, log ends,
+sand and iron) stop being made flat in code. Same recipe as the first six: Krea 3 in ElevenLabs,
+1:1, 1K, one generation each, the approved timber-house card as the one reference, the shared
+text above after a line naming the material. Five generations cost 1,515 credits (about 28 US
+cents, 5.5 cents each).
+
+- `rock`, `clay`, `sand` and `iron` went through `swatch_tile.py` and passed the offset test: four
+  copies edge to edge, the meeting corner checked at full size, no join.
+- `rock` and `clay` repeat a small pattern inside the drawing itself (rows of blocks, rows of
+  hollows). At game distance it reads as texture; close up you can see the rows.
+- `endgrain` is drawn as **one round log end**, not a repeating pattern, because growth rings
+  have a centre. Map it onto each round cut face with the disc filling the face; the pale corners
+  outside the round are never shown. Tint it by the building's `endgrain` colour over the wood's
+  own colour (about #e7d3ae), not over the whole square's average.
 
 ## Using them in Blender
 

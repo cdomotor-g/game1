@@ -90,9 +90,14 @@ instead of guessing them. Both live in the repo; read them from there.
 - **Re-reading a sheet:** `python3 tools/blender/sheet_palette.py [building...]`.
   It samples the boxes in `docs/art/palettes/regions.json` and ignores the
   paper. When a sheet is redrawn, move its boxes and run it again.
-- **Painted swatches:** `docs/art/swatches/` holds six square textures in the
-  card style that repeat with no join: thatch, plaster, timber, stone,
-  shingle and tile.
+- **Painted swatches:** `docs/art/swatches/` holds eleven square textures in
+  the card style: thatch, plaster, timber, stone, shingle, tile, rock, clay,
+  sand and iron repeat with no join, and endgrain is one log end to lay on
+  each round cut face (its README says how).
+  - Use a swatch for every material that has one. A material with no swatch
+    made flat in code comes out flatter than its sheet; if a building needs a
+    material none of the eleven covers, say so in the report rather than
+    faking it.
   - Use one for a material's pattern in place of a numpy pattern.
   - Tint it to the building's palette: multiply by `base` over the swatch's
     average colour, which is listed in its README.
