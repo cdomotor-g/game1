@@ -18,7 +18,9 @@
  * (and a sled dog) its SCULPTED body, the pasture's own (Wildlife.wear): the harness is laid off
  * the built body and the sculpted one put on in its place when the file is in,
  * its collar on its own neck bone (vehicleModel.teams.horse.sculptCollar);
- * ?sculpt=off keeps the built one.
+ * ?sculpt=off keeps the built one. A look may name a sculpted WAGON too (`hero`,
+ * vehicleModel.heroes): a Blender model worn in place of the built wagon when its
+ * file is in, its own wheels rolling and its pole swung up to the team.
  *
  *   VehicleForm.build(THREE, spec, { team, kit, animals, stock })
  *       -> a group facing +z. A wagon or a sled has its front at z = 0 and runs
@@ -226,7 +228,9 @@
 
   /** A wagon or a string of them, with what pulls them in front. */
   function wagon(THREE, spec, kit, opts) {
-    const K = kit.wagon, out = new THREE.Group(), n = Math.max(1, spec.count || 1), L = spec.lengthM, wheels = [], animals = [];
+    const K = kit.wagon, out = new THREE.Group(), n = Math.max(1, spec.count || 1), wheels = [], animals = [];
+    /* a look that names a sculpted wagon is spaced by that wagon's own length, built or sculpted, so nothing moves when the file comes */
+    const H = heroOf(spec, kit), L = H ? H.spec.lengthM : spec.lengthM;
     let horses = opts.team || 0, z = 0, lead = null;
     const paired = spec.hitch === 'pole';
     /* lay them front to back: each wagon its team before it, the rest towed */
@@ -237,6 +241,8 @@
       units.push(pull);
     }
     const parts = units.map(() => wagonBody(THREE, spec, kit));
+    /* what each wagon has out in front of it that a sculpted wagon brings its own of: the pole or shafts and the driver's bench */
+    const fronts = units.map(() => ({ pole: null, shafts: [], bench: null, target: null }));
     /* work the length out front-first so z = 0 is the front of the rig */
     let at = 0;
     units.forEach((pull, k) => {
@@ -258,12 +264,13 @@
       /* shafts to a single horse's sides, a pole between a pair, a tow bar to the wagon in front - or, with nothing to pull, shafts for a person */
       const y0 = w.bedY - 0.05;
       const shoulder = pull ? Math.min(...animals.slice(-pull).map((a) => tm.position.z + a.position.z + a.userData.animal.L * 0.18)) : front;
+      const F = fronts[k];
       if (pull && !pole) for (const sx of [-1, 1]) out.add(rod(THREE, V(THREE, sx * w.B * 0.35, y0, wz), V(THREE, sx * 0.36, y0 + 0.3, shoulder), 0.03, kit.darkWood));
-      else if (pull) out.add(rod(THREE, V(THREE, 0, y0, wz), V(THREE, 0, y0 + 0.25, front + 1.2), 0.045, kit.darkWood));
+      else if (pull) { F.pole = rod(THREE, V(THREE, 0, y0, wz), V(THREE, 0, y0 + 0.25, front + 1.2), 0.045, kit.darkWood); out.add(F.pole); F.target = { y: y0 + 0.25, z: front + 1.2 - wz }; }
       else if (k > 0) out.add(rod(THREE, V(THREE, 0, y0 - 0.1, wz), V(THREE, 0, y0 - 0.1, at), 0.04, kit.iron));
       else for (const sx of [-1, 1]) out.add(rod(THREE, V(THREE, sx * w.B * 0.32, y0, wz), V(THREE, sx * 0.3, 0.95, at), 0.03, kit.darkWood));
       /* a driver's bench across the front of a wagon a team pulls */
-      if (pull && (spec.wheels || 2) === 4) { const b = box(THREE, w.B * 0.9, 0.06, K.benchM * 0.6, kit.darkWood); b.position.set(0, w.bedY + K.sideM + 0.12, wz - 0.18); out.add(b); }
+      if (pull && (spec.wheels || 2) === 4) { const b = box(THREE, w.B * 0.9, 0.06, K.benchM * 0.6, kit.darkWood); b.position.set(0, w.bedY + K.sideM + 0.12, wz - 0.18); out.add(b); F.bench = b; }
       at = wz - L;
     });
     /* nothing pulls: whoever walks it stands at the front, between the shafts */
@@ -273,7 +280,75 @@
     if (front) for (const c of out.children) c.position.z -= front;
     if (lead) lead.z -= front;
     out.userData.vehicle = { kind: 'wagon', wheels, team: animals, lead, props: [], smoke: null, length: -at + front };
+    if (H) parts.forEach((w, k) => wearWagon(THREE, out, w, fronts[k], H));
     return out;
+  }
+
+  /* ------------------------------------------------------------ a sculpted wagon */
+
+  /*
+   * A look may name a SCULPTED model (`hero` on townLife.traffic.looks, fitted by
+   * vehicleModel.heroes): a binary glTF made in Blender (docs/world/models/vehicles/<id>.glb,
+   * tools/blender/vehicles/README.md) with its own baked look. The built wagon is
+   * drawn first and the sculpted one is put in its place when the file is in, the way
+   * an animal's body is; ?sculpt=off keeps the built one. The model's named pieces do
+   * the moving: wheel_FL/FR/RL/RR roll (each carries its radius `r`), and the pole on
+   * the front axle is swung up to the team, or left off when the wagon is towed or in
+   * shafts. Its front (the footboard) stands where the built wagon's front was.
+   */
+  const sculptAsked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('sculpt'); } catch (e) { return null; } })();
+  const vheroes = new Map();   // model id -> { ready, failed, root, wait }
+  function heroOf(spec, kit) {
+    const Hs = kit.heroes, m = spec.hero && Hs && Hs.models && Hs.models[spec.hero];
+    if (!m) return null;
+    return { id: spec.hero, spec: m, base: Hs.base || 'models/vehicles/' };
+  }
+  function loadVehicle(THREE, h, cb) {
+    if (sculptAsked === 'off' || sculptAsked === 'built' || !THREE.GLTFLoader || typeof document === 'undefined') return;
+    let slot = vheroes.get(h.id);
+    if (!slot) {
+      slot = { ready: false, wait: [] };
+      vheroes.set(h.id, slot);
+      new THREE.GLTFLoader().load(h.base + h.id + '.glb', (gltf) => {
+        gltf.scene.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+        Object.assign(slot, { root: gltf.scene, ready: true });
+        const w = slot.wait; slot.wait = []; for (const f of w) f();
+      }, undefined, () => { slot.failed = true; slot.wait = []; });
+    }
+    if (slot.failed) return;
+    if (slot.ready) cb(slot.root); else slot.wait.push(() => cb(slot.root));
+  }
+  function wearWagon(THREE, out, w, F, h) {
+    loadVehicle(THREE, h, (root) => {
+      const v = out.userData.vehicle;
+      if (!v || w.g.userData.sculpted) return;
+      const m = root.clone(true);
+      m.position.z = -h.spec.frontM;
+      /* the built wagon goes, and what it had out in front that the model brings its own of */
+      for (const c of w.g.children) c.visible = false;
+      if (F.bench) F.bench.visible = false;
+      const pole = m.getObjectByName('pole');
+      if (pole) {
+        if (F.pole && F.target) {
+          /* swing the pole about its root, on the front axle, to where the built pole met the team */
+          F.pole.visible = false;
+          m.updateMatrixWorld(true);
+          const root0 = new THREE.Vector3().setFromMatrixPosition(pole.matrixWorld);
+          pole.geometry.computeBoundingBox();
+          const bb = pole.geometry.boundingBox, rest = Math.atan2(bb.min.y, bb.max.z);
+          const want = Math.atan2(F.target.y - root0.y, F.target.z - root0.z);
+          pole.rotation.x = rest - want;
+        } else pole.visible = false;
+      }
+      w.g.add(m);
+      w.g.userData.sculpted = true;
+      /* the model's wheels roll in place of the built ones */
+      v.wheels = v.wheels.filter((x) => !w.wheels.includes(x));
+      for (const id of ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR']) {
+        const wh = m.getObjectByName(id);
+        if (wh && wh.userData.r) v.wheels.push(wh);
+      }
+    });
   }
 
   /* ------------------------------------------------------------ a sled and its dogs */

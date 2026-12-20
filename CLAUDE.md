@@ -1234,6 +1234,7 @@ node tools/mint-queue.mjs      # regenerate docs/art/mint/QUEUE.md
 node tools/build-mint.mjs      # regenerate docs/mint/ from MINT*.md + QUEUE.md
 node tools/simulate.mjs        # check it still plays
 node tools/check-cards.mjs     # every deck and every carded screen goes through the card viewer
+node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

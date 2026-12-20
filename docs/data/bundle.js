@@ -28100,6 +28100,26 @@ window.GAME_DATA = {
         "bobM": 0.5,
         "bobS": 7
       },
+      "heroes": {
+        "$comment": "Sculpted vehicles: a look in townLife.traffic.looks that names a `hero` wears this model in place of its built wagon once the file is in (docs/js/vehicleform.js wearWagon), the way an animal wears its body; ?sculpt=off keeps the built wagon. Each is our own Blender model (tools/blender/vehicles/README.md) with its own baked look, so nothing here paints it: docs/world/models/vehicles/<id>.glb, written by tools/blender/vehicles/build_<id>.py. lengthM is the model from the front of its footboard to the back of its bed and frontM how far the footboard stands ahead of the front of the bed; the rig is spaced by lengthM, built or sculpted, so nothing moves when the file comes. tools/check-vehicles.mjs measures both off the file and fails if they drift, or if a named piece is missing.",
+        "base": "models/vehicles/",
+        "models": {
+          "wagon": {
+            "lengthM": 4.08,
+            "frontM": 0.39,
+            "pieces": [
+              "body",
+              "front_axle",
+              "pole",
+              "wheel_FL",
+              "wheel_FR",
+              "wheel_RL",
+              "wheel_RR"
+            ],
+            "$note": "The covered wagon (docs/art/sheets/wagon.md), approved by the designer on 20 Dec 2026; worn by every wagon of a caravan."
+          }
+        }
+      },
       "gait": {
         "swingDeg": 26,
         "strideOfLength": 0.75,
@@ -28708,7 +28728,8 @@ window.GAME_DATA = {
             "load": "#C9B48A",
             "tilt": "#E6DCC4",
             "team": "horse",
-            "hitch": "pole"
+            "hitch": "pole",
+            "hero": "wagon"
           },
           "sled": {
             "shape": "sled",
