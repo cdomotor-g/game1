@@ -67578,8 +67578,8 @@ window.GAME_DATA = {
       },
       "tile-charcoal-kiln": {
         "file": "art/renders/tile-charcoal-kiln.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
           0,
           0,
