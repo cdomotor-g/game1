@@ -46,9 +46,12 @@ rng = random.Random(1001)
 bh.rng.seed(1002)
 
 # ------------------------------------------------------------------ colours (sRGB), from the spec
-FUR = (0.541, 0.506, 0.471)            # #8A8178 the legs and the face
-BELLY = (0.478, 0.416, 0.361)          # #7A6A5C underneath
-SOOT = (0.227, 0.208, 0.196)           # #3A3532 along the back, the top of the tail
+# The spec's colours (#8A8178 legs and face, #7A6A5C underneath, #3A3532 soot), taken down to a sooty charcoal like the look sheet:
+# at the spec values the painted fur reads pale grey in a lit render (designer, 21 Dec 2026), so the whole coat sits at 0.66 of them.
+COAT_K = 0.6
+FUR = tuple(x * COAT_K for x in (0.541, 0.506, 0.471))
+BELLY = tuple(x * COAT_K for x in (0.478, 0.416, 0.361))
+SOOT = tuple(x * COAT_K for x in (0.227, 0.208, 0.196))
 TEX_AVG = 0.80                          # the fur tile's average, which the vertex colours are scaled against
 
 TILES = {
@@ -393,7 +396,8 @@ def emissive_image(atlas):
     k = bh.ATLAS // n
     em = np.zeros((bh.ATLAS, bh.ATLAS, 3))
     x0, y0, x1, y1 = bh.TILES["coal"]
-    em[y0:y1, x0:x1] = atlas[y0:y1, x0:x1]
+    t = atlas[y0:y1, x0:x1]
+    em[y0:y1, x0:x1] = np.clip(np.array((0.52, 0.12, 0.015)) + t * np.array((0.75, 0.45, 0.16)), 0, 1)      # a solid ember glow, the painted coals' detail riding on it
     sx = bh.SW_X0 + bh.SW_CELL                                        # swatch 1, the amber eye: a dim amber
     em[0:bh.SW_H, sx:sx + bh.SW_CELL] = (0.34, 0.26, 0.09)
     small = em.reshape(n, k, n, k, 3).mean(axis=(1, 3))
