@@ -121,6 +121,11 @@ instead of guessing them. Both live in the repo; read them from there.
     shared text in the swatches README), run through `swatch_tile.py`, checked
     four copies edge to edge, added to the README with its average colour, and
     shown to the designer on a strip. Only then does the Blender work use it.
+  - **A swatch-textured model is checked against its sheet for lightness, not
+    just colour.** Painted swatches come out pale; before the previews go to the
+    designer, set the model's front-corner render beside its look sheet and
+    darken until the two match, and keep anything that glows on an emissive map
+    strong enough to read as a glow.
 
 ## Previews: what the designer looks at
 

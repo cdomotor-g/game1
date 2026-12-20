@@ -60,8 +60,15 @@ build, kept in `assets/models/` (README there says where each came from):
   each tinted to the spec's hex values by its average colour (the swatches README says how),
   plus at most one small PNG for cutout cards. Never a numpy pattern where a swatch exists:
   the first wolf and boar were made that way and came out flatter than their sheets.
+- **Check tint and lightness against the look sheet before you render.** A swatch is
+  painted on paper and comes out pale; tinted only by its average it can still read far
+  lighter than the sheet. Hold the textured model's front-corner render beside the sheet:
+  the coat, hide or plate must be as dark as the sheet's, not just the same hue. The first
+  swatch-textured Cinder Wolf (ad173ab) came out pale grey against a sooty sheet.
 - Anything that **glows** (coals, eyes) is an emissive part of the atlas material: the game
-  keeps the model's own materials, so it glows as made.
+  keeps the model's own materials, so it glows as made. A glowing swatch (`embers`) gives the
+  detail; the emissive strength makes the glow. Drive it hard enough to read as a solid
+  glow in the render, never faint speckles (the same first wolf lost its glow that way).
 - The game draws smoke, floating embers and the like itself (`monsterFigure.extras`). Never
   model smoke. Leave an empty node `smoke_point` where it should rise.
 
