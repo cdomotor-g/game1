@@ -441,7 +441,17 @@ def main():
     gid = group_index(src)
 
     C.layout(TILES, SWATCHES)
-    arr = C.atlas({"fur": fur_cell, "rim": rim_cell, "coal": coal_cell, "bone": bone_cell})
+    # the painted swatches (docs/art/swatches/): fur taken to a neutral grey so the vertex colours still dye it, the embers as painted
+    # (they are the emissive map too), the bone tinted to the ivory of the spec, the rim a near-black charred fur
+    def soft(a, k):
+        m = a.reshape(-1, 3).mean(axis=0)
+        return np.clip(m + (a - m) * k, 0, 1)
+    arr = C.atlas({
+        "fur": lambda h, w: soft(C.swatch_cell("fur", h, w, (TEX_AVG,) * 3), 0.55),
+        "rim": lambda h, w: soft(C.swatch_cell("fur", h, w, (0.13, 0.105, 0.095)), 0.8),
+        "coal": lambda h, w: np.clip(C.swatch_cell("embers", h, w, (0.215, 0.14, 0.114)) * 2.4, 0, 1),
+        "bone": lambda h, w: C.swatch_cell("bone", h, w, (0.91, 0.86, 0.77)),
+    })
     img_atlas = bh.make_image(arr)
     img_tuft = make_tuft_image()
     img_emit = emissive_image(arr)
