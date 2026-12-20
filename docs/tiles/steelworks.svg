@@ -9,7 +9,7 @@
 <g id="wash">
   <rect x="0" y="0" width="366" height="301.97" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-steelworks-face)">
-    <image href="../art/renders/tile-steelworks.png" x="-42.88" y="16" width="404.95" height="269.97" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-steelworks.png" x="16" y="16" width="404.95" height="269.97" preserveAspectRatio="none"/>
   </g>
 </g>
 

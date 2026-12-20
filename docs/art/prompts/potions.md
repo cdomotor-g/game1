@@ -103,14 +103,14 @@ small open crock of honey with a wooden dipper resting in it, and a tied bundle
 of dried grey-green herb.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -127,14 +127,14 @@ field mushrooms with soil still on their stems, a sprig of dried herb, and a
 worn leather work glove lying flat.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -151,14 +151,14 @@ stoneware jug. On the bench: a scatter of dried herb leaves and a few loose
 barley grains.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -175,14 +175,14 @@ bench: a small heap of crushed dark hedge berries with their juice staining the
 wood, a tied bundle of dried grey-green herb, and a neatly rolled linen bandage.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -203,14 +203,14 @@ crystal and nowhere else, and there is no violet paper, card, cloth or square
 anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -234,14 +234,14 @@ own ink outline like cheap press misregistration; the violet is on the crystal
 and nowhere else, and there is no violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -262,14 +262,14 @@ misregistration; the violet is on the crystal and nowhere else, and there is no
 violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -285,14 +285,14 @@ clear golden liquid. Beside it on the bench: a tiny set of brass merchant's
 scales, two small gold nuggets in one pan, and a tied bundle of dried herb.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -309,14 +309,14 @@ the bench: two pale five-petalled moon-blossom flowers with long stems, a sprig
 of dried herb, and a single barred grey owl feather lying flat.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -337,14 +337,14 @@ surface, rich ink shadows under the bottle and the mortar; nothing left flat or
 bare except the small highlights.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -361,14 +361,14 @@ surface. Beside it on the bench: a knot of gnarled reddish ember-root, a small
 crock of honey, and a pair of scorched leather gauntlets.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -388,14 +388,14 @@ own ink outline like cheap press misregistration; the violet is on the crystal
 and nowhere else, and there is no violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -412,14 +412,14 @@ the bench: two wooden cups, one tipped over, and a sprig of dried herb. Seen on
 a tavern table rather than a workbench.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -435,14 +435,14 @@ a small honeycomb on a cloth, a strip of salted dried meat tied with string, and
 a sprig of dried herb, all laid ready on a bench as if for packing.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -464,14 +464,14 @@ misregistration; the violet is on the crystal and nowhere else, and there is no
 violet paper, card, cloth or square anywhere.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -488,14 +488,14 @@ blossom flower, a small corked ale bottle, a sprig of dried herb, and a coil of
 light rigging rope with a brass carabiner.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
 
@@ -512,13 +512,13 @@ the bench: two tied bundles of ordinary dried market herb and a simple clay cup.
 No colour coding, no elemental signs.
 
 FRAMING. Square plate, whole page drawn edge to edge.
-The vessel and its ingredients well inside the middle 74% of the page height,
+The vessel and its ingredients well inside the middle 61% of the page height,
 centred left to right. The bench and the workshop may run to the margins.
 
 WINDOW. This plate is cut down to a card, and the card keeps the full width
-of the page but only the middle 74% of its height - everything that matters
-must sit between 13% and 87% down the page. Outside that band nothing can
+of the page but only the middle 61% of its height - everything that matters
+must sit between 19% and 81% down the page. Outside that band nothing can
 be relied on, whatever else this brief says. (Worked out from this deck's
-card window, 456 x 339, on the 1792 x 1792 page this deck is drawn at. It
+card window, 456 x 280, on the 1792 x 1792 page this deck is drawn at. It
 is not a rule of thumb.)
 ```
