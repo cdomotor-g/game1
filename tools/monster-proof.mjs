@@ -29,7 +29,7 @@ const shim = {
   location: { search: '' }, setTimeout, console, TextDecoder, URL, Blob: globalThis.Blob, self: undefined,
 };
 shim.window = shim; shim.self = shim; shim.globalThis = shim;
-for (const f of ['docs/world/vendor/three.min.js', 'docs/world/vendor/gltf-loader.js', 'docs/data/bundle.js', 'docs/js/data.js', 'docs/js/wildlife.js', 'docs/js/monsterform.js']) {
+for (const f of ['docs/world/vendor/three.min.js', 'docs/world/vendor/gltf-loader.js', 'docs/data/bundle.js', 'docs/js/data.js', 'docs/js/surfaces.js', 'docs/js/bodyform.js', 'docs/js/wildlife.js', 'docs/js/monsterform.js']) {
   new Function('window', 'self', 'document', `with (this) { ${readFileSync(join(ROOT, f), 'utf8')} }`).call(shim, shim, shim, shim.document);
 }
 const THREE = shim.THREE, D = shim.GameData.raw, MF = shim.MonsterForm;
@@ -64,7 +64,7 @@ function project(cam, v, c) {
   p.applyMatrix4(cam.projectionMatrix);
   return { x: (p.x * 0.5 + 0.5) * c.w, y: (1 - (p.y * 0.5 + 0.5)) * c.h, d };
 }
-function tri(c, a, b, d, col) {
+function tri(c, a, b, d, col, uv, tex) {
   if (a.d <= 0 || b.d <= 0 || d.d <= 0) return;
   const minX = Math.max(0, Math.floor(Math.min(a.x, b.x, d.x))), maxX = Math.min(c.w - 1, Math.ceil(Math.max(a.x, b.x, d.x)));
   const minY = Math.max(0, Math.floor(Math.min(a.y, b.y, d.y))), maxY = Math.min(c.h - 1, Math.ceil(Math.max(a.y, b.y, d.y)));
@@ -78,8 +78,23 @@ function tri(c, a, b, d, col) {
     if (w0 < 0 || w1 < 0 || w2 < 0) continue;
     const z = w0 * a.d + w1 * b.d + w2 * d.d, i = y * c.w + x;
     if (z >= c.z[i]) continue;
-    c.z[i] = z; c.rgb[i * 3] = col[0]; c.rgb[i * 3 + 1] = col[1]; c.rgb[i * 3 + 2] = col[2];
+    c.z[i] = z;
+    let k = [1, 1, 1];
+    if (tex) {
+      /* the surface the page lays on, sampled where this pixel falls on it (perspective-correct) */
+      const q0 = w0 / a.d, q1 = w1 / b.d, q2 = w2 / d.d, qs = q0 + q1 + q2;
+      const u = (q0 * uv[0][0] + q1 * uv[1][0] + q2 * uv[2][0]) / qs, v = (q0 * uv[0][1] + q1 * uv[1][1] + q2 * uv[2][1]) / qs;
+      k = sample(tex, u, v);
+    }
+    c.rgb[i * 3] = col[0] * k[0]; c.rgb[i * 3 + 1] = col[1] * k[1]; c.rgb[i * 3 + 2] = col[2] * k[2];
   }
+}
+const toLin = (b) => { const x = b / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+function sample(t, u, v) {
+  const img = t.image, n = img.width, r = t.repeat;
+  const fx = (((u * r.x) % 1) + 1) % 1, fy = (((v * r.y) % 1) + 1) % 1;
+  const i = (Math.min(n - 1, Math.floor(fy * n)) * n + Math.min(n - 1, Math.floor(fx * n))) * 4;
+  return [toLin(img.data[i]), toLin(img.data[i + 1]), toLin(img.data[i + 2])];
 }
 function disc(c, p, r, col, alpha, add) {
   if (p.d <= 0) return;
@@ -109,13 +124,13 @@ function draw(c, cam, root, paintOf) {
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     const groups = g.groups.length ? g.groups : [{ start: 0, count: idx ? idx.count : P.count, materialIndex: 0 }];
     for (const gr of groups) {
-      const mat = mats[gr.materialIndex] || mats[0], base = paintOf(mat);
+      const mat = mats[gr.materialIndex] || mats[0], tex = mat.map && g.attributes.uv ? mat.map : null, base = tex ? [mat.color.r, mat.color.g, mat.color.b] : paintOf(mat), UV = g.attributes.uv;
       for (let k = gr.start; k < gr.start + gr.count; k += 3) {
         const i0 = idx ? idx.getX(k) : k, i1 = idx ? idx.getX(k + 1) : k + 1, i2 = idx ? idx.getX(k + 2) : k + 2;
         va.copy(pts[i0]); vb.copy(pts[i1]); vd.copy(pts[i2]);
         n.crossVectors(e1.subVectors(vb, va), e2.subVectors(vd, va)).normalize();
         if (n.dot(e1.subVectors(cam.position, va)) < 0) n.negate();
-        tri(c, project(cam, va, c), project(cam, vb, c), project(cam, vd, c), shade(base, n));
+        tri(c, project(cam, va, c), project(cam, vb, c), project(cam, vd, c), shade(base, n), tex && [[UV.getX(i0), UV.getY(i0)], [UV.getX(i1), UV.getY(i1)], [UV.getX(i2), UV.getY(i2)]], tex);
       }
     }
   });
