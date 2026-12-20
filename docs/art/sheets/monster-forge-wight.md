@@ -6,7 +6,7 @@ The sheet is drawn from the wight's own card plate, `docs/book/art/monster-forge
 its reference (LOOK.md). Left to right: front, side, back. Monster batch 2 (with the Barrow
 Troll and the Ash Drake).
 
-**Status: drawn, waiting for the designer's approval** (krea-3, 20 Dec 2026).
+**Status: approved by the designer** (krea-3, 20 Dec 2026).
 
 ## Spec
 

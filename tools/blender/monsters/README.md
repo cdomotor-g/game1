@@ -1,7 +1,8 @@
 # Making a monster in Blender
 
 How every monster gets its own textured, animated model for the 3D world. The Cinder Wolf
-and the Stone Boar are the first two (`../briefs/monster-1-cinder-wolf-stone-boar.md`). The
+and the Stone Boar are the first two (`../briefs/monster-1-cinder-wolf-stone-boar.md`); the Forge Wight,
+the Barrow Troll and the Ash Drake are batch 2 (`../briefs/monster-2-forge-wight-barrow-troll-ash-drake.md`). The
 designer chose this route on 20 Dec 2026 and said: if it goes well, every monster gets one.
 So this page is written to be followed again, one monster at a time.
 
@@ -28,6 +29,8 @@ build, kept in `assets/models/` (README there says where each came from):
 | Wolf, hound, jackal | `quaternius-animals/glTF/Wolf.gltf` (51 bones) | Idle, Walk, Gallop, Eating, Attack, Idle_HitReact_Left, Death and more |
 | Boar, pig, anything low and heavy | `quaternius-farm/glTF/Pig.gltf` (24 bones) | Idle, Walk, Run, Jump, Death |
 | Deer, horse, bull, fox | the matching file in `quaternius-animals/glTF/` | as the wolf's |
+| Anything that stands like a person (a wight, a troll) | `quaternius-universal-people/peasant-man.glb` (65 bones; meshes removed) | Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sword_Attack and more; add `Hit` and `Death`. Wired in with `"fit": "height"` and a clip map |
+| Nothing near (the Ash Drake, legless) | its own spine chain, about 14 bones, with `Torso` and `Head` named | all its own (`../briefs/monster-2-forge-wight-barrow-troll-ash-drake.md`) |
 
 - **Keep the skeleton exactly**: every bone, its name and its rest pose. The game finds the
   bones `Torso` (the embers and smoke ride it) and `Head` by name.
