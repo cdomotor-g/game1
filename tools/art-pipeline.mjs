@@ -57,7 +57,7 @@ function steps({ kind, id }) {
       ['card', has(plate)],
       ['palette', has(`docs/art/palettes/${id}.json`)],
       ['brief', !!briefFor(id)],
-      ['model built', has(`tools/blender/build_${u}.py`)],
+      ['model built', has(`tools/blender/build_${u}.py`) && (has(`docs/world/models/buildings/${id}.glb`) || has(`tools/blender/staged/${id}.glb`))],
       ['previews', has(`docs/world/models/buildings/previews/${id}-contact-sheet.png`)],
       ['wired in', !!b?.hero],
     ];
@@ -69,7 +69,7 @@ function steps({ kind, id }) {
       ['spec + sheet', has(`${sheet}.md`) && has(`${sheet}.png`)],
       ['sheet approved', approved(`${sheet}.md`)],
       ['brief', !!briefFor(id)],
-      ['model built', has(`docs/world/models/animals/${id}.glb`) && has(`tools/blender/monsters/build_${u}.py`)],
+      ['model built', (has(`docs/world/models/animals/${id}.glb`) || has(`tools/blender/monsters/staged/${id}.glb`)) && has(`tools/blender/monsters/build_${u}.py`)],
       ['previews', has(`tools/blender/monsters/previews/${id}-contact-sheet.png`)],
       ['wired in', m?.figure?.hero === id],
     ];
@@ -81,7 +81,7 @@ function steps({ kind, id }) {
       ['sheet approved', approved(`${sheet}.md`)],
       ['palette', has(`docs/art/palettes/${id}.json`)],
       ['brief', !!briefFor(id)],
-      ['model built', has(`docs/world/models/vehicles/${id}.glb`) && has(`tools/blender/vehicles/build_${u}.py`)],
+      ['model built', (has(`docs/world/models/vehicles/${id}.glb`) || has(`tools/blender/vehicles/staged/${id}.glb`)) && has(`tools/blender/vehicles/build_${u}.py`)],
       ['previews', has(`tools/blender/vehicles/previews/${id}-contact-sheet.png`)],
       ['wired in', Object.values(looks).some((l) => l?.hero === id)],
     ];

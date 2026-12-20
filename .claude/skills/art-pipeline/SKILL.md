@@ -119,6 +119,13 @@ python tools/blender/contact_sheet.py --monster <id>    # creature
 preview yourself and fix what is wrong before anyone else sees it. Commit the script,
 the model and the previews; push.
 
+**Until it is wired in, a model waits in `staged/`**: `tools/blender/staged/`,
+`tools/blender/monsters/staged/` or `tools/blender/vehicles/staged/`, never in
+`docs/world/models/`. A file there that no `components.json` entry names fails
+`build-animals --check`, which the site's deploy runs. At wire-in, the script writes
+it to `docs/world/models/` and the entry goes in with it, in one commit.
+`tools/art-pipeline.mjs` counts a staged model as built.
+
 ## 6. STOP B - the models
 
 Reply with each item's contact sheet (the path in the repository and the picture
@@ -132,7 +139,7 @@ designer says yes.
 As the guide for the kind says (*Putting it in the game*): a building's `hero` in
 `data/buildings.json` plus `components.json buildingModel.heroes.models`; a creature's
 `figure.hero` plus `animalModel.heroes.models`; a vehicle's look `hero` plus
-`vehicleModel.heroes`. Then the checks below, the proofs that need Chromium where the
+`vehicleModel.heroes`. Move the model out of `staged/` (run its script again), then the checks below, the proofs that need Chromium where the
 PC has it, commit, `git pull --rebase origin main`, push, and mark the item wired in
 the log. Report in two lines with the proof picture.
 
