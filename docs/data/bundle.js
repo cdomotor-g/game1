@@ -8086,6 +8086,7 @@ window.GAME_DATA = {
           "grassland",
           "mountain"
         ],
+        "hero": "smelter-stone",
         "model": {
           "parts": [
             {
@@ -8312,6 +8313,7 @@ window.GAME_DATA = {
           "hills",
           "marsh"
         ],
+        "hero": "brickworks-timber",
         "model": {
           "parts": [
             {
@@ -8433,6 +8435,7 @@ window.GAME_DATA = {
           "hills",
           "desert"
         ],
+        "hero": "glassworks-stone",
         "model": {
           "parts": [
             {
@@ -27100,6 +27103,33 @@ window.GAME_DATA = {
             "walls": [
               3.6,
               5.6
+            ],
+            "doorAt": 0
+          },
+          "brickworks-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_brickworks.py",
+            "walls": [
+              3.8,
+              6.4
+            ],
+            "doorAt": 0
+          },
+          "glassworks-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_glassworks.py",
+            "walls": [
+              4,
+              5.4
+            ],
+            "doorAt": 0
+          },
+          "smelter-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_smelter.py",
+            "walls": [
+              4,
+              5.2
             ],
             "doorAt": 0
           },
