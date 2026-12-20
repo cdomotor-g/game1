@@ -21086,7 +21086,7 @@ window.GAME_DATA = {
         "domesticated": "Kept at a pasture it ploughs like two oxen: sowing recipes in that town cost half hours, and it never needs a plough.",
         "story": "A boar the colour and apparent hardness of a river boulder. It is placid until it is not, and what it was rooting for turns out, more often than chance allows, to be worth surveying.",
         "figure": {
-          "hero": "pig",
+          "hero": "stone-boar",
           "form": {
             "plan": "boar",
             "length": 1.9,
@@ -21095,10 +21095,7 @@ window.GAME_DATA = {
             "belly": "#8F8A7E",
             "stripes": "#5E5A52"
           },
-          "extras": [
-            "stones",
-            "tusks"
-          ]
+          "extras": []
         }
       },
       {
@@ -27877,6 +27874,17 @@ window.GAME_DATA = {
               "run": "Run",
               "graze": "Idle",
               "attack": "Jump"
+            }
+          },
+          "stone-boar": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_stone_boar.py",
+            "bodyShare": 0.93,
+            "clips": {
+              "run": "Run",
+              "graze": "Idle",
+              "attack": "Attack",
+              "hit": "Hit"
             }
           },
           "sheep": {

@@ -127,20 +127,36 @@ def shot(name, loc, target, lens=38, w=1200, h=800):
     print("PREVIEW", sc.render.filepath)
 
 
-# the pack wolf is 5.3 m long nose to tail tip in its own units; the shots are framed for that
+# camera sets, framed for each animal's size in the pack's own units (the wolf 5.3 long, the boar 10)
+CAMS = {
+    "wolf": dict(front=((0, -9.5, 2.5), (0, 0, 1.8), 50), side=((-10.8, 0.3, 2.1), (0, 0.3, 1.5), 50), back=((0, 10.5, 2.6), (0, 0, 1.8), 50),
+                 corner=((-6.2, -7.4, 3.1), (0, -0.4, 1.5), 45), face=((-1.9, -5.0, 2.9), (0, -2.2, 2.0), 60),
+                 detail=("ribs", (-3.7, -0.4, 2.2), (0, -0.45, 1.62), 60), vs=((-1.0, -12.5, 3.0), (3.0, 0, 1.5), 45), dx=6.0, attack=(0.31, 0.62)),
+    "boar": dict(front=((0, -17.5, 3.6), (0, 0, 2.7), 50), side=((-19.5, -0.3, 3.3), (0, -0.3, 2.6), 50), back=((0, 17.5, 3.6), (0, 0, 2.7), 50),
+                 corner=((-11.5, -12.5, 5.8), (0, -0.5, 2.6), 45), face=((-3.9, -9.8, 3.9), (0, -4.4, 2.7), 60),
+                 detail=("plates", (-7.0, -1.8, 5.0), (-1.7, -1.0, 3.7), 55), vs=((-2.0, -21.0, 5.0), (5.0, 0, 2.6), 45), dx=10.0, attack=(0.4, 0.55)),
+}
+cfg = CAMS[arg("--cam", "wolf")]
+
+
+def at(action, frac):
+    a = actions.get(action)
+    return a.frame_range[0] + frac * (a.frame_range[1] - a.frame_range[0]) if a else 0
+
+
 pose(arm, "Idle", 0)
-shot("front", (0, -9.5, 2.5), (0, 0, 1.8), 50)
-shot("right-side", (-10.8, 0.3, 2.1), (0, 0.3, 1.5), 50)
-shot("back", (0, 10.5, 2.6), (0, 0, 1.8), 50)
-shot("front-corner", (-6.2, -7.4, 3.1), (0, -0.4, 1.5), 45)
-shot("face", (-1.9, -5.0, 2.9), (0, -2.2, 2.0), 60)
-shot("ribs", (-3.7, -0.4, 2.2), (0, -0.45, 1.62), 60)
-for i, f in enumerate((0, 7, 13, 20), 1):
-    pose(arm, "Walk", f)
-    shot(f"walk-{i}", (-10.8, 0.3, 2.1), (0, 0.3, 1.5), 50, 900, 600)
-for i, f in enumerate((10, 20), 1):
-    pose(arm, "Attack", f)
-    shot(f"attack-{i}", (-10.8, 0.3, 2.1), (0, 0.3, 1.5), 50, 900, 600)
+shot("front", *cfg["front"])
+shot("right-side", *cfg["side"])
+shot("back", *cfg["back"])
+shot("front-corner", *cfg["corner"])
+shot("face", *cfg["face"])
+shot(cfg["detail"][0], *cfg["detail"][1:])
+for i, fr in enumerate((0.0, 0.25, 0.5, 0.75), 1):
+    pose(arm, "Walk", at("Walk", fr))
+    shot(f"walk-{i}", *cfg["side"], 900, 600)
+for i, fr in enumerate(cfg["attack"], 1):
+    pose(arm, "Attack", at("Attack", fr))
+    shot(f"attack-{i}", *cfg["side"], 900, 600)
 pose(arm, "Idle", 0)
 if pack and (not only or only == "vs-pack"):
     pobjs, parm = load(os.path.abspath(pack))
@@ -150,6 +166,6 @@ if pack and (not only or only == "vs-pack"):
             pobjs.remove(o)
     for o in pobjs:
         if o.parent is None:
-            o.location.x += 6.0
+            o.location.x += cfg["dx"]
     pose(parm, "Idle", 0)
-    shot("vs-pack", (-1.0, -12.5, 3.0), (3.0, 0, 1.5), 45)
+    shot("vs-pack", *cfg["vs"])

@@ -76,7 +76,7 @@
       "giftTakes": [[{ "commodity": "vegetables", "qty": 2 }], [{ "commodity": "mushrooms", "qty": 1 }]],
       "domesticated": "Kept at a pasture it ploughs like two oxen: sowing recipes in that town cost half hours, and it never needs a plough.",
       "story": "A boar the colour and apparent hardness of a river boulder. It is placid until it is not, and what it was rooting for turns out, more often than chance allows, to be worth surveying.",
-      "figure": { "hero": "pig", "form": { "plan": "boar", "length": 1.9, "height": 1.15, "coat": "#7B7870", "belly": "#8F8A7E", "stripes": "#5E5A52" }, "extras": ["stones", "tusks"] } },
+      "figure": { "hero": "stone-boar", "form": { "plan": "boar", "length": 1.9, "height": 1.15, "coat": "#7B7870", "belly": "#8F8A7E", "stripes": "#5E5A52" }, "extras": [] } },
     { "id": "gravel-wyrm", "start": { "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "mana": 0, "coin": 0 }, "cardCode": "MON-06", "name": "Gravel Wyrm", "element": "earth",
       "strength": 3, "armour": 3, "pace": 2, "health": 8, "manaYield": 2,
       "terrains": ["mountain", "desert"],

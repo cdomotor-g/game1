@@ -1,4 +1,4 @@
-"""One contact sheet per building: every preview of a model in one labelled PNG, under 1.5 MB.
+﻿"""One contact sheet per building: every preview of a model in one labelled PNG, under 1.5 MB.
 
     python tools/blender/contact_sheet.py [prefix ...]      (default: every model that has previews)
     python tools/blender/contact_sheet.py --monster cinder-wolf   (tools/blender/monsters/previews/ -> <id>-contact-sheet.png)
@@ -56,7 +56,7 @@ def sheet(prefix, width):
 
 
 MONSTER_PREV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "monsters", "previews")
-MONSTER_ORDER = ["front", "right-side", "back", "front-corner", "face", "ribs", "walk-1", "walk-2", "walk-3", "walk-4", "attack-1", "attack-2", "vs-pack"]
+MONSTER_ORDER = ["front", "right-side", "back", "front-corner", "face", "ribs", "plates", "walk-1", "walk-2", "walk-3", "walk-4", "attack-1", "attack-2", "vs-pack"]
 PROOFS = os.path.normpath(os.path.join(PREV, "..", "..", "..", "proofs", "sculpt"))
 IN_GAME = [("front", "front"), ("front-corner", "front corner"), ("back-corner", "back corner"), ("roof-edge", "roof edge"),
            ("built-front-corner", "the built model (?sculpt=off)"), ("phone", "on a phone")]
