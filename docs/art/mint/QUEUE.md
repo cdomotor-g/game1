@@ -31,7 +31,7 @@ catches that in CI.
 
 > **Note.** buildingtiles: every plate clears the 1355 px floor (a 114.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 4 of 4 are under the 2711 px this line would want for print — smallest is `oil-derrick` at 1536 px. That is an aspiration, not a fault.
 
-> **Note.** buildingtiles: every plate clears the 1095 px floor (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 14 of 14 are under the 2191 px this line would want for print — smallest is `lumber-camp` at 1254 px. That is an aspiration, not a fault.
+> **Note.** buildingtiles: every plate clears the 1095 px floor (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 14 of 14 are under the 2191 px this line would want for print — smallest is `quarry` at 1254 px. That is an aspiration, not a fault.
 
 
 ## Cards
