@@ -32,6 +32,9 @@
     return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  /** The group for extras that ride no bone (no bone has this name). */
+  const FREE = '@free';
+
   const can = (m) => !!(m && m.figure && m.figure.form && global.Wildlife);
 
   /** A soft round glow or puff, drawn once per colour. */
@@ -70,9 +73,13 @@
           g.add(s); list.push({ kind: 'glow', o: s, size, phase: rnd() * Math.PI * 2, hz: e.flickerHz * (0.7 + 0.6 * rnd()) });
         } else if (e.kind === 'smoke') {
           const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(THREE, e.colour, false), color: e.colour, depthWrite: false, transparent: true, opacity: 0 }));
-          const at = { x: (rnd() - 0.5) * e.sideOfLength * 2 * L, y: span(e.upOfHeight) * Hh, z: span(e.along) * L };
+          /* off the flanks: a wisp each side in turn, leaning out; else a spread along the back */
+          const x = e.flanks ? side * e.sideOfLength * L : (rnd() - 0.5) * e.sideOfLength * 2 * L;
+          const at = { x, y: span(e.upOfHeight) * Hh, z: span(e.along) * L };
           s.position.set(at.x, at.y, at.z);
-          g.add(s); list.push({ kind: 'smoke', o: s, at, age: (i / e.count) * e.lifeS, life: e.lifeS, rise: e.riseM, size: e.sizeOfLength * L, opacity: e.opacity, drift: (rnd() - 0.5) * 0.4 });
+          /* smoke that rises from the model's own smoke points stands in the figure's frame, not on a bone, and is born where its point is now */
+          const home = e.from ? on(FREE) : g;
+          home.add(s); list.push({ kind: 'smoke', o: s, at, from: e.from || null, n: i, age: (i / e.count) * e.lifeS, life: e.lifeS, rise: e.riseM, size: e.sizeOfLength * L, opacity: e.opacity, drift: e.flanks ? side * (0.1 + 0.2 * rnd()) : (rnd() - 0.5) * 0.4 });
         } else if (e.kind === 'plates') {
           const geo = new THREE.DodecahedronGeometry(1, 0);
           const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: new THREE.Color(e.colour).lerp(new THREE.Color(e.edge), rnd() * 0.5), flatShading: true }));
@@ -137,6 +144,10 @@
       fig.cur = null;
       if (!fig.fx) fig.fx = extras(THREE, m, fig.A, (m.id.length * 7919 + (opt.roll || 0) * 1000) | 0);
       /* laid in the figure's frame until the body has stood one frame, then each group handed to its bone (step) */
+      /* the model's own smoke points (empty nodes the Blender script left), by name */
+      fig.points = new Map();
+      body.traverse((x) => { for (const e of fig.fx.list) if (e.from && x.name && x.name.startsWith(e.from)) { const a = fig.points.get(e.from) || []; if (!a.includes(x)) a.push(x); fig.points.set(e.from, a); } });
+      for (const e of fig.fx.list) if (e.from) e.born = false;
       fig.rides = [];
       for (const [bone, g] of fig.fx.groups) {
         group.add(g); g.position.set(0, 0, 0); g.quaternion.identity(); g.scale.setScalar(1);
@@ -227,13 +238,22 @@
       }
       if (st.is === 'fallen') fig.fade = Math.max(0, fig.fade - dt / k.dieDownS);
       const now = ctx.now || 0;
+      fig.seen = false;
       for (const e of fig.fx.list) {
         if (e.kind === 'glow') {
           const f = 0.75 + 0.25 * Math.sin(now * e.hz * Math.PI * 2 + e.phase) + (st.is === 'fight' ? 0.25 : 0);
           e.o.scale.setScalar(e.size * f * (0.3 + 0.7 * fig.fade));
           e.o.material.opacity = Math.min(1, f) * fig.fade;
         } else if (e.kind === 'smoke') {
-          e.age = (e.age + dt) % e.life;
+          const age = (e.age + dt) % e.life, again = age < e.age || !e.born;
+          e.age = age;
+          const pts = e.from && fig.points && fig.points.get(e.from);
+          if (pts && pts.length && again) {
+            /* born where its point is now, then left to rise: the body moves on, the smoke stays in the air */
+            if (!fig.seen) { g.updateMatrixWorld(true); fig.seen = true; }
+            const v = pts[e.n % pts.length].getWorldPosition(new fig.THREE.Vector3());
+            g.worldToLocal(v); e.at = { x: v.x, y: v.y, z: v.z }; e.born = true;
+          }
           const q = e.age / e.life;
           e.o.position.set(e.at.x + e.drift * q, e.at.y + e.rise * q, e.at.z - 0.2 * q);
           e.o.scale.setScalar(e.size * (0.6 + 1.6 * q));

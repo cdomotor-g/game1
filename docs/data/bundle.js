@@ -20912,7 +20912,8 @@ window.GAME_DATA = {
             "tail": 0.5
           },
           "extras": [
-            "smoke"
+            "smoke",
+            "flankSmoke"
           ]
         }
       },
@@ -27299,7 +27300,7 @@ window.GAME_DATA = {
       "dieDownS": 2.5,
       "fallenHoldS": 20,
       "rideBone": "Torso",
-      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves, or the bone it names itself as `bone` (a body without that bone keeps it in the figure's frame). Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades. plates: flat-shaded stones squashed by squash, a ridge down the spine. tusks: a pair of tapering horns from the jaw, lengthOfLength long and rootOfLength thick at the root, curving [out, ahead, up, back] as fractions of their length.",
+      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves, or the bone it names itself as `bone` (a body without that bone keeps it in the figure's frame). Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades; with `from`, each is born at one of the sculpted body's own empty nodes whose name starts so (the `smoke_point` a Blender script leaves) and rises from there in the figure's frame as the body moves on, else where its fractions say; with `flanks`, the puffs go a side each in turn, sideOfLength out, leaning away. plates: flat-shaded stones squashed by squash, a ridge down the spine. tusks: a pair of tapering horns from the jaw, lengthOfLength long and rootOfLength thick at the root, curving [out, ahead, up, back] as fractions of their length.",
       "extras": {
         "embers": {
           "kind": "glow",
@@ -27320,6 +27321,7 @@ window.GAME_DATA = {
         },
         "smoke": {
           "kind": "smoke",
+          "from": "smoke_point",
           "colour": "#4A4440",
           "count": 7,
           "sizeOfLength": 0.18,
@@ -27332,6 +27334,25 @@ window.GAME_DATA = {
           "riseM": 1.8,
           "lifeS": 3.4,
           "opacity": 0.32
+        },
+        "flankSmoke": {
+          "kind": "smoke",
+          "flanks": true,
+          "colour": "#55504B",
+          "count": 6,
+          "sizeOfLength": 0.09,
+          "along": [
+            -0.22,
+            0.12
+          ],
+          "upOfHeight": [
+            0.45,
+            0.62
+          ],
+          "sideOfLength": 0.14,
+          "riseM": 0.6,
+          "lifeS": 2.2,
+          "opacity": 0.26
         },
         "stones": {
           "kind": "plates",
@@ -67640,14 +67661,14 @@ window.GAME_DATA = {
         "width": 2496,
         "height": 1664,
         "subject": [
-          0,
-          0.12,
-          1,
-          0.8
+          0.01,
+          0.01,
+          0.98,
+          0.98
         ],
         "focal": [
-          0.52,
-          0.52
+          0.5,
+          0.62
         ]
       },
       "tile-crop-cotton": {
@@ -67901,8 +67922,8 @@ window.GAME_DATA = {
           0.98
         ],
         "focal": [
-          0.52,
-          0.32
+          0.5,
+          0.5
         ]
       },
       "tile-manor": {
@@ -68036,8 +68057,8 @@ window.GAME_DATA = {
           0.98
         ],
         "focal": [
-          0.64,
-          0.45
+          0.5,
+          0.5
         ]
       },
       "tile-rail-depot": {
