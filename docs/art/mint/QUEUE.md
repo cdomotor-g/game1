@@ -27,7 +27,7 @@ catches that in CI.
 
 > **Note.** buildingtiles: every plate clears the 626 px floor (a 53 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 7 of 19 are under the 1252 px this line would want for print — smallest is `hut` at 1024 px. That is an aspiration, not a fault.
 
-> **Note.** buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 12 of 19 are under the 2169 px this line would want for print — smallest is `timber-house` at 1248 px. That is an aspiration, not a fault.
+> **Note.** buildingtiles: every plate clears the 1084 px floor (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 11 of 19 are under the 2169 px this line would want for print — smallest is `timber-house` at 1248 px. That is an aspiration, not a fault.
 
 > **Note.** buildingtiles: every plate clears the 1355 px floor (a 114.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), and 4 of 4 are under the 2711 px this line would want for print — smallest is `oil-derrick` at 1536 px. That is an aspiration, not a fault.
 

@@ -67609,8 +67609,8 @@ window.GAME_DATA = {
       },
       "tile-clay-pit": {
         "file": "art/renders/tile-clay-pit.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
           0,
           0.12,
