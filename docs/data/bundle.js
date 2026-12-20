@@ -68073,8 +68073,8 @@ window.GAME_DATA = {
       },
       "tile-steelworks": {
         "file": "art/renders/tile-steelworks.png",
-        "width": 1536,
-        "height": 1024,
+        "width": 2496,
+        "height": 1664,
         "subject": [
           0.165,
           0.02,
