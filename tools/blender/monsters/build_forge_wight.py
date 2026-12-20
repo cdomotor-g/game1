@@ -50,8 +50,9 @@ rng = random.Random(3001)
 W.rng.seed(3002)
 bh.rng.seed(3003)
 
-IRON_BASE = (0.353, 0.337, 0.314)       # #5A5650
-IRON_LIT = (0.541, 0.522, 0.486)        # #8A857C
+IRON_K = 0.9                            # the spec's iron reads pale in the lit preview and a little dark in the game's own light; this is between
+IRON_BASE = tuple(x * IRON_K for x in (0.353, 0.337, 0.314))       # #5A5650
+IRON_LIT = tuple(x * IRON_K for x in (0.541, 0.522, 0.486))        # #8A857C
 RUST = (0.549, 0.247, 0.133)            # #8C3F22
 TEX_AVG = 0.80
 GLOW = 0.55                             # the emissive map is held to this much of the coal's own colour
@@ -130,9 +131,9 @@ def emissive_image(atlas):
     n = 256
     k = bh.ATLAS // n
     em = np.zeros((bh.ATLAS, bh.ATLAS, 3))
-    for t in ("coal", "ember"):
+    for t, gain in (("coal", 1.0), ("ember", 0.8)):                    # a solid orange glow with the painted coals' detail riding on it
         x0, y0, x1, y1 = bh.TILES[t]
-        em[y0:y1, x0:x1] = atlas[y0:y1, x0:x1] * GLOW
+        em[y0:y1, x0:x1] = np.clip(np.array((0.55, 0.13, 0.02)) + atlas[y0:y1, x0:x1] * np.array((0.75, 0.45, 0.16)), 0, 1) * gain
     small = em.reshape(n, k, n, k, 3).mean(axis=(1, 3))
     img = bpy.data.images.new("wight_emit", n, n, alpha=False)
     img.colorspace_settings.name = "sRGB"
@@ -434,7 +435,16 @@ def main():
     add_actions(arm)
 
     C.layout(TILES, SWATCHES)
-    arr = C.atlas({"iron": iron_cell, "coal": coal_cell, "ember": ember_cell})
+    # the painted swatches (docs/art/swatches/): the armour taken to a neutral grey (the vertex colours still give iron, rust and soot),
+    # the embers as painted, brightened (they are the emissive map too)
+    def soft(a, k):
+        m = a.reshape(-1, 3).mean(axis=0)
+        return np.clip(m + (a - m) * k, 0, 1)
+    arr = C.atlas({
+        "iron": lambda h, w: soft(C.swatch_cell("armour", h, w, (TEX_AVG * 1.02, TEX_AVG, TEX_AVG * 0.96)), 1.0),
+        "coal": lambda h, w: np.clip(C.swatch_cell("embers", h, w, (0.215, 0.14, 0.114)) * 2.4, 0, 1),
+        "ember": lambda h, w: np.clip(C.swatch_cell("embers", h, w, (0.215, 0.14, 0.114)) * 1.8, 0, 1),
+    })
     img_atlas = bh.make_image(arr)
     img_emit = emissive_image(arr)
 
@@ -578,7 +588,6 @@ def main():
             return (rx * f, ry * f * 1.05, dv)
         B.add(CAT_IRON, "pelvis", (0, 0, 0), Z, X, lame_rows(apron, 0.62 if sgn < 0 else 0.70, 0.975, bevel=0.012), sides=9, arc=(a0, a1))
     B.lame("pelvis", (0, 0, 0), Z, X, tr(1.07), 0.84, 0.978, sides=12, rivets=False)                  # the hip ring under the aprons
-
     # ---------------------------------------------------------- the arms, hands, pauldrons and the legs, each side
     for sx, s in ((1, "l"), (-1, "r")):
         w = Vector((sx, 0, 0))
