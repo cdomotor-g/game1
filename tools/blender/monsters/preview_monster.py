@@ -1,4 +1,4 @@
-﻿"""Lit preview renders of a monster's GLB (what the game will load), for the designer's look.
+"""Lit preview renders of a monster's GLB (what the game will load), for the designer's look.
 
     blender --background --python tools/blender/monsters/preview_monster.py -- --glb PATH --prefix cinder-wolf
         [--pack assets/models/quaternius-animals/glTF/Wolf.gltf] [--outdir DIR] [--samples 32] [--scale 1.0] [--only NAME]
@@ -135,13 +135,25 @@ CAMS = {
     "boar": dict(front=((0, -17.5, 3.6), (0, 0, 2.7), 50), side=((-19.5, -0.3, 3.3), (0, -0.3, 2.6), 50), back=((0, 17.5, 3.6), (0, 0, 2.7), 50),
                  corner=((-11.5, -12.5, 5.8), (0, -0.5, 2.6), 45), face=((-3.9, -9.8, 3.9), (0, -4.4, 2.7), 60),
                  detail=("plates", (-7.0, -1.8, 5.0), (-1.7, -1.0, 3.7), 55), vs=((-2.0, -21.0, 5.0), (5.0, 0, 2.6), 45), dx=10.0, attack=(0.4, 0.55)),
+    "drake": dict(front=((0, -6.2, 0.9), (0, -0.4, 0.25), 50), side=((-6.6, 0.0, 0.8), (0, 0, 0.25), 50), back=((0, 6.2, 0.9), (0, 0.4, 0.25), 50),
+                  corner=((-4.0, -4.4, 1.7), (0, 0, 0.2), 45), face=((-1.0, -2.8, 0.55), (0, -1.35, 0.2), 60),
+                  detail=("scales", (-1.5, -0.6, 0.85), (0, 0, 0.25), 55), vs=((-4.2, -6.0, 1.9), (1.6, 0, 0.4), 42), dx=3.2, attack=(0.3, 0.5),
+                  idle="Idle", walk="Slither", attack_clip="Attack"),
+    "troll": dict(front=((0, -8.5, 1.5), (0, 0, 1.3), 50), side=((-9.5, 0.0, 1.5), (0, 0, 1.3), 50), back=((0, 8.5, 1.5), (0, 0, 1.3), 50),
+                  corner=((-5.3, -6.0, 1.9), (0, 0, 1.3), 45), face=((-0.9, -3.0, 2.2), (0, 0, 2.0), 60),
+                  detail=("roots", (-1.9, -2.2, 1.8), (0, 0, 1.6), 55), vs=((0.8, -9.0, 1.4), (1.0, 0, 1.2), 45), dx=2.1, attack=(0.45, 0.65),
+                  idle="Idle_Loop", walk="Walk_Loop", attack_clip="Attack"),
     "wight": dict(front=((0, -5.3, 1.0), (0, 0, 0.95), 50), side=((-5.3, 0.0, 1.0), (0, 0, 0.95), 50), back=((0, 5.3, 1.0), (0, 0, 0.95), 50),
                   corner=((-3.5, -3.9, 1.3), (0, 0, 0.95), 45), face=((-0.55, -1.9, 1.8), (0, 0, 1.68), 60),
                   detail=("seams", (-1.5, -1.5, 1.35), (0, 0, 1.2), 55), vs=((0.5, -5.8, 1.0), (0.55, 0, 0.95), 45), dx=1.15, attack=(0.35, 0.62),
                   idle="Idle_Loop", walk="Walk_Loop", attack_clip="Sword_Attack"),
 }
 cfg = CAMS[arg("--cam", "wolf")]
-IDLE, WALK, ATTACK = cfg.get("idle", "Idle"), cfg.get("walk", "Walk"), cfg.get("attack_clip", "Attack")
+if arg("--objscale") and arm is not None:                 # a monster modelled at its skeleton's size, shown at its true size
+    f = float(arg("--objscale"))
+    arm.scale = (f, f, f)
+    bpy.context.view_layer.update()
+IDLE, WALK, ATTACK = arg("--idle", cfg.get("idle", "Idle")), cfg.get("walk", "Walk"), cfg.get("attack_clip", "Attack")
 
 
 def at(action, frac):
@@ -169,8 +181,14 @@ if pack and (not only or only == "vs-pack"):
         if o.type == "MESH" and not o.data.materials:
             bpy.data.objects.remove(o, do_unlink=True)
             pobjs.remove(o)
+    pf = 1.0
+    if arg("--packlen"):                                         # scale the pack animal so its body is this long (metres)
+        ms = [m for m in pobjs if m.type == "MESH"]
+        ys = [(m.matrix_world @ Vector(c)).y for m in ms for c in m.bound_box]
+        pf = float(arg("--packlen")) / max(1e-6, max(ys) - min(ys))
     for o in pobjs:
         if o.parent is None:
             o.location.x += cfg["dx"]
+            o.scale = (pf,) * 3
     pose(parm, IDLE, 0)
     shot("vs-pack", *cfg["vs"])

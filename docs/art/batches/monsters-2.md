@@ -9,7 +9,7 @@ is done).
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 20 Dec 2026 | Both approved (drawn by hand before the skill existed) |
-| B - models | | |
+| B - models | 21 Dec 2026 | Built and previewed; waiting for the designer's look |
 | Wired in | | |
 
 ## Credits
@@ -22,3 +22,5 @@ is done).
 ## Notes
 
 Troll first, then the drake. Swatches already approved: troll-skin, moss, bone, scales.
+
+Built 21 Dec 2026: the troll (4,889 triangles, 1.14 MB) and the drake (3,346 triangles, 0.72 MB). Their files are held in `tools/blender/monsters/staged/` (not `docs/world/models/animals/`) until they are approved: a glb in the animals folder that no `components.json` model names fails `node tools/build-animals.mjs --check`, which the site's deploy runs. At wire-in, rebuild each with its script (it writes to the animals folder) and add its model entry.
