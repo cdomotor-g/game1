@@ -258,7 +258,9 @@
    * Dress a clone of the sculpted body. `cartoon` keeps the file's own colours.
    * `fur` paints each of the file's colours the animal's own (the model's `paint`
    * names which of the form's colours a material takes) and lays the drawn fur on
-   * it, except the eyes, hooves, horns and the like that `plain` names.
+   * it, except the eyes, hooves, horns and the like that `plain` names. A body we
+   * made in Blender (`ownLook`, tools/blender/monsters) keeps its own baked atlas and
+   * materials whatever the look: it is shadowed and nothing else.
    */
   const heroMats = new Map();
   function dressHero(THREE, root, id, m, H, f, look, scale) {
@@ -267,7 +269,7 @@
     root.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true; o.userData.wild = true;
-      if (look !== 'fur' || !BF) return;
+      if (look !== 'fur' || !BF || m.ownLook) return;
       const sp = spec[m.surface || 'fur'] || spec.fur;
       layUV(THREE, o.geometry, sp, scale);
       const dress = (orig) => {

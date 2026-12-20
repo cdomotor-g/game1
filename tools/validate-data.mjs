@@ -709,6 +709,7 @@ for (const m of datasets.monsters?.monsters ?? []) {
   for (const m of datasets.monsters?.monsters ?? []) {
     const f = m.figure;
     if (!f) continue;
+    { const hm = (AM.heroes?.models ?? {})[f.hero]; if (hm?.ownLook && !(hm.script && existsSync(join(ROOT, hm.script)))) errors.push(`components: animalModel.heroes.models.${f.hero} keeps its own look, so it names the Blender script that makes it (script), and that file must exist`); }
     if (f.hero && !(AM.heroes?.models ?? {})[f.hero]) errors.push(`monsters: "${m.id}" figure wears "${f.hero}", which components.json animalModel.heroes.models does not have`);
     if (!f.form || !(AM.plans ?? {})[f.form.plan]) errors.push(`monsters: "${m.id}" figure has no form, or a plan components.json animalModel.plans does not have`);
     else for (const k of ['length', 'height']) if (!(f.form[k] > 0)) errors.push(`monsters: "${m.id}" figure form has no ${k}`);

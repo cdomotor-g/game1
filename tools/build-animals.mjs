@@ -11,6 +11,11 @@
  * the source's size, because the source carries thirteen clips in base64 text and
  * the world plays five. Nothing about the mesh, the skeleton or a kept clip changes.
  *
+ * A body we make ourselves in Blender (`ownLook`: a monster, tools/blender/monsters/)
+ * is not built here: its own script writes docs/world/models/animals/<id>.glb with its
+ * own baked atlas. This only checks it: the file is there, under heroes.ownLookMaxMB,
+ * and carries every clip the world plays on it.
+ *
  *   node tools/build-animals.mjs          write them
  *   node tools/build-animals.mjs --check  fail if a written one is stale or missing
  */
@@ -64,7 +69,24 @@ function trim(src, keepClips, credit) {
 if (!check) mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const wanted = new Set();
+function glbClips(buf) {
+  const len = buf.readUInt32LE(12);
+  const j = JSON.parse(buf.subarray(20, 20 + len).toString('utf8'));
+  return (j.animations || []).map((a) => a.name);
+}
 for (const [id, m] of Object.entries(H.models)) {
+  if (m.ownLook) {
+    const out = join(OUT, `${id}.glb`); wanted.add(`${id}.glb`);
+    if (!m.script || !existsSync(join(ROOT, m.script))) { console.log(`FAIL ${id}: keeps its own look, so it names the Blender script that makes it (script), and that file must exist`); bad++; continue; }
+    if (!existsSync(out)) { console.log(`FAIL ${id}.glb is missing: run ${m.script} in Blender`); bad++; continue; }
+    const buf = readFileSync(out), mb = buf.length / 1e6, max = H.ownLookMaxMB || 1.5;
+    if (mb > max) { console.log(`FAIL ${id}.glb is ${mb.toFixed(2)} MB, over ${max} MB`); bad++; }
+    const have = glbClips(buf), need = new Set(Object.values({ ...H.clips, ...(m.clips || {}) }));
+    const missing = [...need].filter((c) => !have.includes(c));
+    if (missing.length) { console.log(`FAIL ${id}.glb has no clip ${missing.join(', ')}`); bad++; }
+    else if (!check) console.log(`kept ${id}.glb  ${mb.toFixed(2)} MB, made in Blender by ${m.script}  (${have.join(', ')})`);
+    continue;
+  }
   const pack = m.pack || H.defaultPack, credit = H.packs[pack];
   if (!credit) { console.log(`FAIL ${id}: pack ${pack} is not in heroes.packs`); bad++; continue; }
   const src = join(ROOT, 'assets', 'models', pack, 'glTF', m.source);
