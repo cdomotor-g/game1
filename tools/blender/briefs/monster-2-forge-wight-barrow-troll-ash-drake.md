@@ -84,6 +84,12 @@ Every clip except `Death` ends back in the idle pose.
 Under 8,000 triangles and under 1.5 MB each, with the skeleton and the clips. One 1024 px
 atlas each, plus at most one small cutout PNG (the troll's moss and sapling).
 
+**Skins come from the painted swatches** in `docs/art/swatches/` (README, *The nine creature
+swatches*), tinted to each spec's hex colours: the troll uses `troll-skin`, `moss` and `bone`;
+the drake uses `scales`, `embers` (the glowing cracks, also emissive) and `bone`. No skin
+patterns made in code. The wight was built before the swatches existed; its re-texture is in
+`monster-retexture-swatches.md`, with the wolf and the boar.
+
 ## Previews
 
 As the README says, for each monster: front, right side, back and front three-quarter beside

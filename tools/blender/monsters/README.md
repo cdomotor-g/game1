@@ -15,9 +15,14 @@ So this page is written to be followed again, one monster at a time.
    **Every sheet is kept in the repo** as `docs/art/sheets/monster-<id>.png`, committed the
    day it is drawn, whether or not it is approved (the designer, 20 Dec 2026); a redraw
    replaces the file and the old one stays in git history.
-2. **One monster.** Build it, render the previews, send the contact sheet, and stop. The
+2. **Swatches.** Every material on the sheet's skin (fur, hide, scales, armour, bone...) has a
+   tiling swatch in `docs/art/swatches/` before modelling starts. Use one that is there; if
+   none fits, draw it first, from the monster's own approved card plate as the reference,
+   and get the designer's look at the strip (`docs/art/swatches/README.md`, *The nine
+   creature swatches*).
+3. **One monster.** Build it, render the previews, send the contact sheet, and stop. The
    designer looks before the next one starts.
-3. **Wire in** only after the designer approves the previews (below).
+4. **Wire in** only after the designer approves the previews (below).
 
 ## Start from a skeleton the game already plays
 
@@ -50,8 +55,11 @@ build, kept in `assets/models/` (README there says where each came from):
   same lessons hold: bevelled and sculpted forms, generated textures, weathering clear at
   game distance, cutout cards (`alphaMode: MASK`, cutoff 0.5) for fur tufts and ragged edges,
   never a blended material.
-- **One 1024 px atlas** (JPEG, quality 74), made in the script with numpy (fur, hide, stone,
-  bone, moss), plus at most one small PNG for cutout cards. Colours from the spec's hex values.
+- **One 1024 px atlas** (JPEG, quality 74), built from the painted swatches in
+  `docs/art/swatches/` (fur, embers, bone, hide, boulder, moss, armour, troll-skin, scales),
+  each tinted to the spec's hex values by its average colour (the swatches README says how),
+  plus at most one small PNG for cutout cards. Never a numpy pattern where a swatch exists:
+  the first wolf and boar were made that way and came out flatter than their sheets.
 - Anything that **glows** (coals, eyes) is an emissive part of the atlas material: the game
   keeps the model's own materials, so it glows as made.
 - The game draws smoke, floating embers and the like itself (`monsterFigure.extras`). Never

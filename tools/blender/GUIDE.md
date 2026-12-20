@@ -90,13 +90,14 @@ instead of guessing them. Both live in the repo; read them from there.
 - **Re-reading a sheet:** `python3 tools/blender/sheet_palette.py [building...]`.
   It samples the boxes in `docs/art/palettes/regions.json` and ignores the
   paper. When a sheet is redrawn, move its boxes and run it again.
-- **Painted swatches:** `docs/art/swatches/` holds eleven square textures in
-  the card style: thatch, plaster, timber, stone, shingle, tile, rock, clay,
-  sand and iron repeat with no join, and endgrain is one log end to lay on
-  each round cut face (its README says how).
+- **Painted swatches:** `docs/art/swatches/` holds twenty square textures in
+  the card style. For buildings: thatch, plaster, timber, stone, shingle,
+  tile, rock, clay, sand and iron repeat with no join, and endgrain is one log
+  end to lay on each round cut face (its README says how). For monsters: fur,
+  embers, bone, hide, boulder, moss, armour, troll-skin and scales.
   - Use a swatch for every material that has one. A material with no swatch
     made flat in code comes out flatter than its sheet; if a building needs a
-    material none of the eleven covers, say so in the report rather than
+    material none of them covers, say so in the report rather than
     faking it.
   - Use one for a material's pattern in place of a numpy pattern.
   - Tint it to the building's palette: multiply by `base` over the swatch's
@@ -114,6 +115,12 @@ instead of guessing them. Both live in the repo; read them from there.
     report.
   - A new swatch must pass the offset test. `tools/blender/swatch_tile.py`
     fixes a join.
+  - **A new swatch is drawn before the model, not during it.** When a building
+    or monster needs a material that no swatch covers, the swatch is made first
+    (Krea 3, 1:1, 1K, the approved card or plate as the one reference, the
+    shared text in the swatches README), run through `swatch_tile.py`, checked
+    four copies edge to edge, added to the README with its average colour, and
+    shown to the designer on a strip. Only then does the Blender work use it.
 
 ## Previews: what the designer looks at
 

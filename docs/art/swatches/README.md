@@ -1,12 +1,14 @@
 # Painted material swatches
 
-Eleven square textures, painted in the card style, for the Blender buildings
-(`tools/blender/`). Each one repeats edge to edge with no visible join, except
+Twenty square textures, painted in the card style: eleven for the Blender buildings and nine
+for the monsters (`tools/blender/`). Each one repeats edge to edge with no visible join, except
 `endgrain.png`, which is one log end to lay on each cut face.
 
 ![The first six swatches, each repeated four times](preview.png)
 
 ![The five added on 20 Dec 2026](preview-2.png)
+
+![The nine creature swatches, each repeated four times](preview-creatures.png)
 
 | File | Material | Used for | Average colour |
 |---|---|---|---|
@@ -21,8 +23,17 @@ Eleven square textures, painted in the card style, for the Blender buildings
 | `sand.png` | Fine pale sand | Sand pit, beaches, dry ground | #f6e8d0 |
 | `iron.png` | Hammered wrought iron | Wedges, hooks, rails, bands, bars, pipes, tools | #5f5c55 |
 | `endgrain.png` | One sawn log end, growth rings and bark | Every cut log end: cabin corners, log piles, stumps, chopping blocks | (not tinted by average, see below) |
+| `fur.png` | Shaggy charred fur, tufts lying one way | Cinder Wolf coat; any furred monster | #564e48 |
+| `embers.png` | Black coals with fire in the gaps | Cinder Wolf's burning back and mane (emissive) | #36231d |
+| `bone.png` | Weathered ivory bone grain | Teeth, claws, tusks, horns, skull plates | #e1d1b7 |
+| `hide.png` | Coarse bristled boar hide | Stone Boar's skin; any bristled beast | #7d715f |
+| `boulder.png` | Lichened boulder stone, rounded lumps | Stone Boar's rock back; stony growths | #938873 |
+| `moss.png` | Matted grey-green moss | Moss on the boar's stones and on the Barrow Troll | #787364 |
+| `armour.png` | Pitted riveted iron plate with rust | Forge Wight's plates and helm | #574f48 |
+| `troll-skin.png` | Wrinkled earthy skin with stony nodules | Barrow Troll's skin | #877a61 |
+| `scales.png` | Slate scales edged with ember cracks | Ash Drake's body | #8e8071 |
 
-All eleven are 1024 x 1024 PNG.
+All twenty are 1024 x 1024 PNG.
 
 ## How they were made
 
@@ -62,6 +73,41 @@ cents, 5.5 cents each).
   have a centre. Map it onto each round cut face with the disc filling the face; the pale corners
   outside the round are never shown. Tint it by the building's `endgrain` colour over the wood's
   own colour (about #e7d3ae), not over the whole square's average.
+
+## The nine creature swatches (20 Dec 2026)
+
+The designer asked for tiling swatches for the five monsters the game needs now (the Cinder
+Wolf, the Stone Boar, the Forge Wight, the Barrow Troll and the Ash Drake), so their skins stop
+being patterns made in code. Same recipe as the building swatches: Krea 3 in ElevenLabs, 1:1,
+1K, one generation each. Two things differ:
+
+- **The reference is the monster's own approved card plate**, not the timber-house card, so the
+  line and the wash match that creature: the wolf's plate for `fur`, `embers` and `bone`, the
+  boar's for `hide` and `boulder`, the troll's for `moss` and `troll-skin`, the wight's for
+  `armour` and the drake's for `scales`.
+- **The shared text ends "No animal" (or "No creature") instead of "No building"**, and a
+  swatch that the model might draw as a thing gets its own "no" too: "no whole bones" for
+  `bone`, "no armour shapes, no glow" for `armour`, "no separate rocks" for `boulder`.
+
+Nine generations cost 2,727 credits (about 50 US cents, 5.5 cents each). All nine went through
+`swatch_tile.py` and passed the offset test, the meeting corner checked at full size. Notes:
+
+- `scales` came out as a very even grid, like paving. It tiles cleanly; whether it reads as
+  scales on the drake's round body is for the designer to judge on the model.
+- `bone` and `armour` repeat a few marks (dark knots, upright bands) that you can see in four
+  copies. On a model each covers a small part, so it should not show.
+- `embers` is the one swatch meant to glow: use it as the emissive map as well as the colour.
+
+## Using them on a monster
+
+- Tint by the **spec's hex colours** (`docs/art/sheets/monster-<id>.md`), the way a building is
+  tinted by its palette: multiply the swatch by the spec colour over the swatch's average
+  colour (in the table above).
+- Scale each so the pattern matches the sheet: fur tufts about a hand long on the wolf, the
+  boar's bristles finer than its stones, the drake's scales about a fist wide.
+- Each swatch is a cell of the model's one 1024 px atlas (`tools/blender/GUIDE.md`, the atlas
+  rule). Where a skin has to repeat across a long body (the drake), lay the UVs so the cell
+  repeats along the body, or say so in the report.
 
 ## Using them in Blender
 
