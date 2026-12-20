@@ -47,8 +47,11 @@ W.rng.seed(2002)
 bh.rng.seed(2003)
 
 # colours (sRGB), from the spec
-PLATE_EDGE = (0.482, 0.471, 0.439)      # #7B7870 base
-PLATE_LIT = (0.659, 0.639, 0.596)       # #A8A398 lit
+# The spec's colours (#7B7870 base, #A8A398 lit, #5E5A52 seams, #6E7A3A moss) read pale in a lit render next to the look sheet's
+# mid-dark warm grey stone (designer, 21 Dec 2026), so the plates and the hide sit at LOOK_K of them.
+LOOK_K = 0.68
+PLATE_EDGE = tuple(x * LOOK_K for x in (0.482, 0.471, 0.439))      # #7B7870 base
+PLATE_LIT = tuple(x * LOOK_K for x in (0.659, 0.639, 0.596))       # #A8A398 lit
 SEAM = (0.369, 0.353, 0.322)            # #5E5A52 in the seams
 MOSS = (0.431, 0.478, 0.227)            # #6E7A3A
 TEX_AVG = 0.80
@@ -58,6 +61,7 @@ TILES = {
     "seam": (256, 384, 384, 512),
     "moss": (384, 384, 512, 512),
     "skin": (256, 256, 384, 384),
+    "bone": (384, 256, 512, 384),
 }
 SWATCHES = [
     (0.03, 0.03, 0.03),       # 0 near black: eyes, nostrils
@@ -346,7 +350,18 @@ def main():
     add_actions(arm)
 
     C.layout(TILES, SWATCHES)
-    arr = C.atlas({"stone": stone_cell, "seam": seam_cell, "moss": moss_cell, "skin": skin_cell})
+    # the painted swatches (docs/art/swatches/), each taken to the spec's colour; the stone goes to a neutral grey so the plates' own
+    # vertex colours still tone them, the rest are the final colours
+    def soft(a, k):
+        m = a.reshape(-1, 3).mean(axis=0)
+        return np.clip(m + (a - m) * k, 0, 1)
+    arr = C.atlas({
+        "stone": lambda h, w: soft(C.swatch_cell("boulder", h, w, (TEX_AVG * 1.03, TEX_AVG * 0.99, TEX_AVG * 0.92)), 0.8),
+        "seam": lambda h, w: C.swatch_cell("hide", h, w, tuple(x * LOOK_K for x in SEAM)),
+        "moss": lambda h, w: C.swatch_cell("moss", h, w, tuple(x * LOOK_K for x in MOSS)),
+        "skin": lambda h, w: C.swatch_cell("hide", h, w, (0.2, 0.19, 0.17)),
+        "bone": lambda h, w: C.swatch_cell("bone", h, w, tuple(x * 0.95 for x in (0.894, 0.855, 0.753))),
+    })
     img_atlas = bh.make_image(arr)
     img_tuft = W.make_tuft_image()
 
@@ -589,14 +604,13 @@ def main():
             up = f.normal.z > 0.35
             W.assign_uv(f, uv0, "moss" if up else "seam", 1.4)
         elif cat in (CAT_PLATE, CAT_BLADE):
-            W.assign_uv(f, uv0, "stone", 1.3)
+            W.assign_uv(f, uv0, "stone", 2.4)
         elif cat == CAT_EAR:
-            W.assign_uv(f, uv0, "stone", 1.3)
+            W.assign_uv(f, uv0, "stone", 2.4)
         elif cat in (CAT_NOSE, CAT_TAIL):
             W.assign_uv(f, uv0, "skin", 1.0)
         elif cat == CAT_TUSK:
-            for l in f.loops:
-                l[uv0].uv = W.swatch_uv(1)
+            W.assign_uv(f, uv0, "bone", 0.5)
         elif cat == CAT_EYE:
             for l in f.loops:
                 l[uv0].uv = W.swatch_uv(0)
