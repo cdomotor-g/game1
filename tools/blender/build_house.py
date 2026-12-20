@@ -910,8 +910,12 @@ def finish_glb(path, atlas_jpg, cutoff=0.5):
     atlas = j["textures"][j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
     chunks[j["images"][atlas]["bufferView"]] = jpg
     j["images"][atlas]["mimeType"] = "image/jpeg"
+    emit = None                                 # a model with an emissive map (the monsters' glow) has a third, small image
+    et = j["materials"][0].get("emissiveTexture")
+    if et is not None:
+        emit = j["textures"][et["index"]]["source"]
     for idx, im in enumerate(j["images"]):      # the exporter names both "house_atlas"; importers merge by name
-        im["name"] = "house_atlas" if idx == atlas else "house_straw"
+        im["name"] = "house_atlas" if idx == atlas else ("house_emit" if idx == emit else "house_straw")
     new, off = b"", 0
     for v, c in zip(views, chunks):
         v["byteOffset"], v["byteLength"] = off, len(c)

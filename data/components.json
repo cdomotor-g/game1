@@ -1504,7 +1504,7 @@
         "bull":        { "source": "Bull.gltf",        "paint": { "Main": "coat" } },
         "cow":         { "source": "Cow.gltf",         "paint": { "Main": "coat" } },
         "fox":         { "source": "Fox.gltf",         "bodyShare": 0.68, "paint": { "Main": "coat", "Main_Light": "belly" } },
-        "wolf":        { "source": "Wolf.gltf",        "bodyShare": 0.72, "paint": { "Main": "coat", "Main_Light": "belly" }, "clips": { "attack": "Attack", "hit": "Idle_HitReact_Left" } },
+        "wolf":        { "source": "Wolf.gltf",        "bodyShare": 0.72, "paint": { "Main": "coat", "Main_Light": "belly" }, "clips": { "attack": "Attack", "hit": "Idle_HitReact_Left" } }, "cinder-wolf": { "ownLook": true, "script": "tools/blender/monsters/build_cinder_wolf.py", "bodyShare": 0.72, "clips": { "attack": "Attack", "hit": "Idle_HitReact_Left" } },
         "donkey":      { "source": "Donkey.gltf",      "paint": { "Main": "coat", "Main_Light": "belly", "Hair": "mane" } },
         "husky":       { "source": "Husky.gltf",       "fit": "height", "plain": ["Material.002", "Material.006"], "paint": { "Material": "coat", "Material.003": "belly" } },
         "shiba":       { "source": "ShibaInu.gltf",    "fit": "height", "plain": ["Black"] },

@@ -1,6 +1,7 @@
 """One contact sheet per building: every preview of a model in one labelled PNG, under 1.5 MB.
 
     python tools/blender/contact_sheet.py [prefix ...]      (default: every model that has previews)
+    python tools/blender/contact_sheet.py --monster cinder-wolf   (tools/blender/monsters/previews/ -> <id>-contact-sheet.png)
 
 Reads docs/world/models/buildings/previews/<prefix>-<view>.png and writes <prefix>-contact-sheet.png beside them.
 Needs Pillow (pip install pillow). The sheet is two views across, each labelled with its name, quantised to 256
@@ -54,6 +55,8 @@ def sheet(prefix, width):
     return img
 
 
+MONSTER_PREV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "monsters", "previews")
+MONSTER_ORDER = ["front", "right-side", "back", "front-corner", "face", "ribs", "walk-1", "walk-2", "walk-3", "walk-4", "attack-1", "attack-2", "vs-pack"]
 PROOFS = os.path.normpath(os.path.join(PREV, "..", "..", "..", "proofs", "sculpt"))
 IN_GAME = [("front", "front"), ("front-corner", "front corner"), ("back-corner", "back corner"), ("roof-edge", "roof edge"),
            ("built-front-corner", "the built model (?sculpt=off)"), ("phone", "on a phone")]
@@ -85,7 +88,45 @@ def in_game(building_id, width=560):
     return img
 
 
+def monster_sheet(prefix, width=420):
+    """tools/blender/monsters/previews/<prefix>-<view>.png as one labelled contact sheet, three views across."""
+    names = [n for n in MONSTER_ORDER if os.path.exists(os.path.join(MONSTER_PREV, prefix + "-" + n + ".png"))]
+    if not names:
+        return None
+    cols, tw = 3, width
+    th = tw * 2 // 3
+    lab = 26
+    rows = (len(names) + cols - 1) // cols
+    img = Image.new("RGB", (cols * tw, rows * (th + lab)), (24, 24, 24))
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("arial.ttf", 16)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, n in enumerate(names):
+        im = Image.open(os.path.join(MONSTER_PREV, prefix + "-" + n + ".png")).convert("RGB")
+        im = im.resize((tw, th), Image.LANCZOS)
+        x, y = (i % cols) * tw, (i // cols) * (th + lab)
+        img.paste(im, (x, y + lab))
+        d.text((x + 8, y + 4), prefix + " - " + n.replace("-", " "), fill=(235, 235, 235), font=font)
+    return img
+
+
 def main():
+    if sys.argv[1:2] == ["--monster"]:
+        for p in sys.argv[2:]:
+            out = os.path.join(MONSTER_PREV, p + "-contact-sheet.png")
+            img = None
+            for width in (460, 420, 380, 340):
+                img = monster_sheet(p, width)
+                if img is None:
+                    break
+                img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)
+                if os.path.getsize(out) < LIMIT:
+                    break
+            if img is not None:
+                print(p, os.path.getsize(out), "bytes", width, "px a view")
+        return
     if sys.argv[1:2] == ["--in-game"]:
         for b in sys.argv[2:]:
             out = os.path.join(PREV, b + "-in-game-contact-sheet.png")

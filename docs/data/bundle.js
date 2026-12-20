@@ -20902,7 +20902,7 @@ window.GAME_DATA = {
         "domesticated": "Runs with one travelling party: +1 hex on day legs, and bandits demand no toll.",
         "story": "A lean grey wolf with coals banked behind its ribs. Where the pack sleeps, the grass wears away in rings of ash, and shepherds learn to count their flock twice.",
         "figure": {
-          "hero": "wolf",
+          "hero": "cinder-wolf",
           "form": {
             "plan": "canid",
             "length": 1.6,
@@ -27824,6 +27824,15 @@ window.GAME_DATA = {
               "Main": "coat",
               "Main_Light": "belly"
             },
+            "clips": {
+              "attack": "Attack",
+              "hit": "Idle_HitReact_Left"
+            }
+          },
+          "cinder-wolf": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_cinder_wolf.py",
+            "bodyShare": 0.72,
             "clips": {
               "attack": "Attack",
               "hit": "Idle_HitReact_Left"
