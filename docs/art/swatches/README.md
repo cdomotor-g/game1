@@ -1,7 +1,7 @@
 # Painted material swatches
 
-Twenty square textures, painted in the card style: eleven for the Blender buildings and nine
-for the monsters (`tools/blender/`). Each one repeats edge to edge with no visible join, except
+Twenty-one square textures, painted in the card style: eleven for the Blender buildings, nine
+for the monsters and one for the vehicles (`tools/blender/`). Each one repeats edge to edge with no visible join, except
 `endgrain.png`, which is one log end to lay on each cut face.
 
 ![The first six swatches, each repeated four times](preview.png)
@@ -9,6 +9,8 @@ for the monsters (`tools/blender/`). Each one repeats edge to edge with no visib
 ![The five added on 20 Dec 2026](preview-2.png)
 
 ![The nine creature swatches, each repeated four times](preview-creatures.png)
+
+![The canvas swatch: as drawn, repeated four times, and the corner where the copies meet at full size](preview-canvas.jpg)
 
 | File | Material | Used for | Average colour |
 |---|---|---|---|
@@ -32,8 +34,9 @@ for the monsters (`tools/blender/`). Each one repeats edge to edge with no visib
 | `armour.png` | Hammered, pitted dark iron with scattered rust and rivets | Forge Wight's plates and helm | #656059 |
 | `troll-skin.png` | Wrinkled earthy skin with stony nodules | Barrow Troll's skin | #877a61 |
 | `scales.png` | Overlapping shingle scales with ember cracks | Ash Drake's body | #887462 |
+| `canvas.png` | Pale unbleached canvas, a coarse plain weave | The covered wagon's tilt; awnings, sails, tents | #eddeca |
 
-All twenty are 1024 x 1024 PNG.
+All twenty-one are 1024 x 1024 PNG.
 
 ## How they were made
 
@@ -103,6 +106,24 @@ Nine generations cost 2,727 credits (about 50 US cents, 5.5 cents each). All nin
   is tinted on the model, so it may be enough on small tusks and claws. The new `armour`'s
   rivets fall in a loose, even scatter rather than in lines.
 - `embers` is the one swatch meant to glow: use it as the emissive map as well as the colour.
+
+## The canvas swatch (20 Dec 2026)
+
+Drawn for the covered wagon's tilt (`docs/art/sheets/wagon.md`), the first vehicle. Same recipe
+as the building swatches: Krea 3 in ElevenLabs, 1:1, 1K, the approved timber-house card as the
+reference. The material line was:
+
+> A close-up of a stretch of pale unbleached canvas cloth cut from the middle of a large sheet, as on a covered wagon: a coarse plain weave of fine crossing threads, with a few long, soft, irregular ripples running in different directions and faint uneven weathering, warm off-white to light oatmeal. It is not a folded square of cloth: no fold lines, no centre crease, no hems, no seams, no stitched edges, no corners of cloth, and no round spots, blots or rings of any kind.
+
+followed by the shared text. The first drawing, asked only for "canvas cloth ... a few soft
+creases and slight weather stains", came back as a folded square of cloth: a hem round the edge,
+a fold cross in the middle, diagonal creases and round blots, which would repeat as a grid on
+the tilt (and the blots read as ring stains). So the line above says what it is not. Two
+generations cost 606 credits (about 11 US cents). The second passed `swatch_tile.py` and the
+offset test, the meeting corner checked at full size.
+
+At full size the weave is open, more like sacking than sailcloth. Scale it so a swatch covers
+about a metre of tilt: at game distance the threads go and the cloth reads as plain canvas.
 
 ## Using them on a monster
 

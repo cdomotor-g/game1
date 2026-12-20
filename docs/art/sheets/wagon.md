@@ -11,7 +11,7 @@ It is the wagon of the **caravan** mode (`data/transport.json`, look `caravan`):
 cards (VEH-07 to VEH-09) and every caravan on the road in the 3D world. The world draws three of
 them in a row behind a pair of the town's own horses each.
 
-**Status: drawn, waiting for the designer's approval.**
+**Status: approved by the designer on 20 Dec 2026, as drawn, with rounded hoops (slip 5).**
 
 ## Spec
 
@@ -28,7 +28,7 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 | Back | A hinged plank tailgate held up by two chains; a lantern hanging from the rearmost hoop; a bucket hanging below the tailgate. |
 | Left side | Plain: the laced tilt, the iron straps and the wheels. Nothing hangs there. |
 | Ground | A little bare earth and grass under the wheels; no ground patch goes with the model. |
-| Materials | Swatches to be named once approved: `timber` for the bed and wheels, `iron` for tyres, straps and chains, a canvas swatch for the tilt (none yet). |
+| Materials | Swatches in `docs/art/swatches/`: `timber` for the bed, wheels and hoops, `iron` for tyres, straps and chains, `canvas` for the tilt. Palette `docs/art/palettes/wagon.json`. |
 
 ## Slips in the sheet (the spec wins)
 
@@ -36,9 +36,15 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 2. **Side**: the brake block on the rear wheel is not drawn; the lever stands by the front wheel. Blender adds the rod and the block.
 3. **Side**: the bucket under the tailgate does not show. It hangs there.
 4. **Front**: the water barrel on the right side does not show at the left edge. It is small and low; either is fine.
+5. **Side**: the tilt is drawn square on top. It is round over curved hoops, as the front and back views show (the designer, 20 Dec 2026).
 
 ## Where the built model differs
 
 The built wagon (`docs/js/vehicleform.js`, `vehicleModel.wagon`) has smaller wheels (0.72 m and
 0.96 m), four hoops and no bench details, barrel, brake, lantern or bucket. The sculpted model
 follows this sheet; the built one stays as the fallback.
+
+## Next
+
+The Blender brief is `tools/blender/briefs/vehicle-1-wagon.md`, and the method for every
+vehicle is `tools/blender/vehicles/README.md`.

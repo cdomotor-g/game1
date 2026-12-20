@@ -1,0 +1,172 @@
+{
+  "building": "wagon",
+  "sheet": "docs/art/sheets/wagon.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#b09a80",
+  "materials": {
+    "canvas": {
+      "dark": {
+        "hex": "#c4a780",
+        "srgb": [
+          196,
+          167,
+          128
+        ],
+        "linear": [
+          0.5541,
+          0.3888,
+          0.2151
+        ]
+      },
+      "base": {
+        "hex": "#c9ad86",
+        "srgb": [
+          201,
+          173,
+          134
+        ],
+        "linear": [
+          0.5812,
+          0.4161,
+          0.2402
+        ]
+      },
+      "light": {
+        "hex": "#ceb38f",
+        "srgb": [
+          206,
+          179,
+          143
+        ],
+        "linear": [
+          0.6173,
+          0.4536,
+          0.2755
+        ]
+      }
+    },
+    "timber": {
+      "dark": {
+        "hex": "#574c37",
+        "srgb": [
+          87,
+          76,
+          55
+        ],
+        "linear": [
+          0.0954,
+          0.0717,
+          0.0384
+        ]
+      },
+      "base": {
+        "hex": "#7a684b",
+        "srgb": [
+          122,
+          104,
+          75
+        ],
+        "linear": [
+          0.1955,
+          0.138,
+          0.07
+        ]
+      },
+      "light": {
+        "hex": "#9e835e",
+        "srgb": [
+          158,
+          131,
+          94
+        ],
+        "linear": [
+          0.3416,
+          0.228,
+          0.1114
+        ]
+      }
+    },
+    "iron": {
+      "dark": {
+        "hex": "#38352e",
+        "srgb": [
+          56,
+          53,
+          46
+        ],
+        "linear": [
+          0.0401,
+          0.0358,
+          0.0272
+        ]
+      },
+      "base": {
+        "hex": "#555553",
+        "srgb": [
+          85,
+          85,
+          83
+        ],
+        "linear": [
+          0.0907,
+          0.0908,
+          0.0855
+        ]
+      },
+      "light": {
+        "hex": "#616261",
+        "srgb": [
+          97,
+          98,
+          97
+        ],
+        "linear": [
+          0.1204,
+          0.1234,
+          0.1198
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#7a6647",
+        "srgb": [
+          122,
+          102,
+          71
+        ],
+        "linear": [
+          0.193,
+          0.1328,
+          0.0634
+        ]
+      },
+      "base": {
+        "hex": "#9e835c",
+        "srgb": [
+          158,
+          131,
+          92
+        ],
+        "linear": [
+          0.3422,
+          0.2278,
+          0.1082
+        ]
+      },
+      "light": {
+        "hex": "#ad9068",
+        "srgb": [
+          173,
+          144,
+          104
+        ],
+        "linear": [
+          0.4196,
+          0.2795,
+          0.1376
+        ]
+      }
+    }
+  }
+}

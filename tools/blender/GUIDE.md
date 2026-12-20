@@ -7,6 +7,9 @@ to do the job well.
 
 ## Before you start
 
+A **vehicle** follows this guide too, except that it is a few named pieces that turn
+(wheels, front axle, pole), not one mesh: `tools/blender/vehicles/README.md`.
+
 0. **The look sheet is the master.** Start from the building's approved look sheet and
    spec in `docs/art/sheets/<building>.png` and `.md`: front, side and back, drawn in the
    card style. Match every side of it, and where the picture and the spec disagree, follow
@@ -90,11 +93,11 @@ instead of guessing them. Both live in the repo; read them from there.
 - **Re-reading a sheet:** `python3 tools/blender/sheet_palette.py [building...]`.
   It samples the boxes in `docs/art/palettes/regions.json` and ignores the
   paper. When a sheet is redrawn, move its boxes and run it again.
-- **Painted swatches:** `docs/art/swatches/` holds twenty square textures in
+- **Painted swatches:** `docs/art/swatches/` holds twenty-one square textures in
   the card style. For buildings: thatch, plaster, timber, stone, shingle,
   tile, rock, clay, sand and iron repeat with no join, and endgrain is one log
   end to lay on each round cut face (its README says how). For monsters: fur,
-  embers, bone, hide, boulder, moss, armour, troll-skin and scales.
+  embers, bone, hide, boulder, moss, armour, troll-skin and scales. For vehicles: canvas.
   - Use a swatch for every material that has one. A material with no swatch
     made flat in code comes out flatter than its sheet; if a building needs a
     material none of them covers, say so in the report rather than
