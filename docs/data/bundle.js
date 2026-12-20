@@ -67999,8 +67999,8 @@ window.GAME_DATA = {
       },
       "tile-quarry": {
         "file": "art/renders/tile-quarry.png",
-        "width": 1254,
-        "height": 1254,
+        "width": 2048,
+        "height": 2048,
         "subject": [
           0.01,
           0.01,
