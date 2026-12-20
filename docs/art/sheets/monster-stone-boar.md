@@ -7,8 +7,8 @@ its reference (LOOK.md: a thing with an approved card takes its card as the shee
 Left to right: front, right side, back. For the first monster model
 (`tools/blender/briefs/monster-1-cinder-wolf-stone-boar.md`).
 
-**Status: drawn, waiting for the designer's approval** (krea-3, 20 Dec 2026, from the card plate). Model from it only once this line says the
-designer has approved it.
+**Status: approved** by the designer, 20 Dec 2026 (krea-3 sheet drawn from the card plate). Model from it; the
+sheet and this spec are the master.
 
 ## Spec
 

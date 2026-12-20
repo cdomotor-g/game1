@@ -140,6 +140,8 @@ goes the other way for its sheet: its own card plate is the reference for the sh
 steps 3 and 5 follow as above.
 
 Sheets and specs live in [`sheets/`](sheets/), one `<building>.png` and `<building>.md` each.
+**Every turnaround sheet is stored there**, committed the day it is drawn, approved or not (the
+designer, 20 Dec 2026): a sheet that lives only in a chat or a flow is lost.
 
 ## 9. In the game, a building shows its card
 
