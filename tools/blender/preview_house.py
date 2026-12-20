@@ -31,7 +31,9 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "infirmary": ("infirmary-stone.glb", "infirmary-"), "brewery": ("brewery-brick.glb", "brewery-"), "dairy": ("dairy-stone.glb", "dairy-"),
          "mill": ("mill-stone.glb", "mill-"), "butcher": ("butcher-plaster.glb", "butcher-"), "tailor": ("tailor-brick.glb", "tailor-"),
          "bank": ("bank-stone.glb", "bank-"), "alchemist": ("alchemist-stone.glb", "alchemist-"), "embassy": ("embassy-stone.glb", "embassy-"),
-         "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-")}
+         "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-"),
+         "brickworks": ("brickworks-timber.glb", "brickworks-"), "glassworks": ("glassworks-stone.glb", "glassworks-"),
+         "smelter": ("smelter-stone.glb", "smelter-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -376,6 +378,33 @@ SHOTS = {
         ("back", (0.0, 13.0, 3.2), (0.0, 0.0, 2.2), 38),
         ("doorway", (3.4, -6.8, 1.9), (0.0, -2.9, 1.4), 45),
         ("vine", (7.4, -3.8, 1.8), (1.9, -0.3, 1.2), 42),
+    ],
+    "brickworks": [
+        ("front-corner", (10.0, -12.0, 5.6), (0.8, 0.0, 2.4), 38),
+        ("back-corner", (-10.0, 12.0, 6.0), (0.8, 0.0, 2.6), 38),
+        ("front", (0.0, -15.0, 3.8), (0.0, 0.0, 3.4), 38),
+        ("right-side", (16.0, 0.0, 3.6), (0.8, 0.0, 3.0), 38),
+        ("back", (0.0, 15.0, 3.8), (0.0, 0.0, 3.4), 38),
+        ("kiln", (-3.0, 9.0, 3.6), (0.0, 3.8, 2.6), 42),
+        ("lean-to", (7.0, -3.0, 2.0), (2.6, 0.0, 1.0), 42),
+    ],
+    "glassworks": [
+        ("front-corner", (9.5, -11.5, 6.5), (1.0, 0.5, 3.4), 38),
+        ("back-corner", (-9.5, 12.5, 6.5), (1.0, 0.5, 3.4), 38),
+        ("front", (0.0, -15.0, 4.6), (0.0, 0.0, 4.2), 38),
+        ("right-side", (16.0, 0.0, 4.4), (1.0, 0.0, 3.8), 38),
+        ("back", (0.0, 16.0, 4.4), (0.0, 0.0, 3.8), 38),
+        ("cone", (-5.0, 9.5, 5.0), (0.0, 4.2, 4.0), 45),
+        ("woodstore", (7.0, -4.0, 2.2), (2.8, 0.0, 1.1), 45),
+    ],
+    "smelter": [
+        ("front-corner", (10.0, -12.0, 6.8), (1.0, 0.5, 3.2), 38),
+        ("back-corner", (-10.0, 13.0, 6.8), (1.0, 0.5, 3.2), 38),
+        ("front", (0.0, -15.0, 4.6), (0.0, 0.0, 4.0), 38),
+        ("right-side", (16.0, 0.0, 4.4), (1.0, 0.0, 3.6), 38),
+        ("back", (0.0, 17.0, 4.2), (0.0, 0.0, 3.6), 38),
+        ("furnace", (-4.5, 10.0, 4.4), (0.0, 4.0, 3.2), 45),
+        ("bellows", (7.5, 3.5, 2.6), (1.2, 2.2, 1.2), 45),
     ],
     "dairy": [
         ("front-corner", (8.0, -10.0, 4.4), (0.3, 0.0, 1.5), 38),
