@@ -22,7 +22,7 @@
 <g id="wash">
   <rect x="0" y="0" width="299.2" height="186.27" fill="#EDE4D1"/>
   <g clip-path="url(#cut-tile-clay-pit-back)" filter="url(#colour-drop)">
-    <image href="../art/renders/tile-clay-pit.png" x="16" y="-1.1" width="267.2" height="178.13" preserveAspectRatio="none"/>
+    <image href="../art/renders/tile-clay-pit.png" x="16" y="16" width="267.2" height="178.13" preserveAspectRatio="none"/>
   </g>
 </g>
 

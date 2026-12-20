@@ -1966,10 +1966,10 @@
         0.98
       ],
       "focal": [
-        0.64,
-        0.45
+        0.5,
+        0.5
       ],
-      "note": "The whole page. A triad window is 0.99 against a square plate, so the crop spends nothing and the tile keeps the ink edge to edge - the same answer the warehouse, granary and barracks got, and for the same reason. The DIE is the only thing that cuts: a triad keeps a wide band across the top and only the middle column below about 45%, so the spoil run in the lower left goes. That is the ground the brief already named as the band s to cover, so it costs nothing. The windlass at the derrick s foot is clipped where the right lobe falls away; the derrick, the slung block, the drilled face with its wedges and the barrow of chippings are all whole."
+      "note": "New plate, batch 13 (20 Dec 2026), drawn small in the middle of the page from its approved look sheet, so the whole page is the subject and the crop and die take only paper and ground."
     },
     "tile-rail-depot": {
       "subject": [
@@ -2025,16 +2025,16 @@
     },
     "tile-clay-pit": {
       "subject": [
-        0,
-        0.12,
-        1,
-        0.8
+        0.01,
+        0.01,
+        0.98,
+        0.98
       ],
       "focal": [
-        0.52,
-        0.52
+        0.5,
+        0.62
       ],
-      "note": "The pit and the standing water in it, with the clay drying on boards up to the left and the barrow on the ramp to the right. Deliberately NOT the even spend the sand pit gets. Wetness is the whole of what tells this tile from the sand pit at 37 mm, and on the even spend the die left the pool as a sliver in the bottom notch - the two pieces read the same. Dropped the window to a centre of 0.52: the water goes 69% to 78% of its area, and it is paid for out of the drying stack (74% to 66%) and the barrow (59% to 50%). The barrow is the right thing to spend, because a barrow on a plank run is exactly what the sand pit ALSO has - it carries no identifying weight here. The reeds survive whole at every setting, so the second wetness cue costs nothing."
+      "note": "New plate, batch 13 (20 Dec 2026), drawn small in the middle of the page from its approved look sheet, so the whole page is the subject. Focal lowered to 0.62 so the window keeps the ramp and barrow at the front end of the pit, paid for in empty ground above the roof."
     },
     "tile-lumber-camp": {
       "subject": [
@@ -2044,10 +2044,10 @@
         0.98
       ],
       "focal": [
-        0.52,
-        0.32
+        0.5,
+        0.5
       ],
-      "note": "The whole page, for the quarry s reason - a triad window is 0.99 against a square plate and the crop spends nothing. The stacks, the shear legs with the chain and hook, and the lean-to with the crosscut saw all sit in the wide upper band the die keeps; the skid track runs down into the lower lobe under the name band, which is the ground the brief set aside for it. The axe standing in its stump is on the left edge and loses its haft to the cut - it is the one thing here drawn outside the safe box, and it survives as a recognisable axe head."
+      "note": "New plate, batch 13 (20 Dec 2026), drawn small in the middle of the page from its approved look sheet, so the whole page is the subject and the crop and die take only paper and ground."
     },
     "tile-crop-cotton": {
       "subject": [
