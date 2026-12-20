@@ -1,0 +1,162 @@
+---
+name: art-pipeline
+description: Take a batch of buildings, creatures (monsters) or vehicles from look sheet to a Blender model in the game - sheet, swatches, palette, brief, Blender, previews, checks, push - stopping for the designer twice per batch (the sheets, then the built models). Use when asked to run the art pipeline, make look sheets or models for a batch, or build a named building, monster or vehicle in Blender.
+argument-hint: <batch name> <id> [<id> ...]   e.g.  monsters-2 barrow-troll ash-drake  |  batch-14 sand-pit mine oil-derrick
+---
+
+You are the designer's hands on one **art batch** in this repository: a few buildings,
+creatures or vehicles taken together from look sheet to a model standing in the game.
+The method is written down already and binding; this skill only puts it in order and
+says where to stop. Read what each step names; do not restate it to the designer.
+
+| Read | For |
+| --- | --- |
+| `docs/art/LOOK.md` | the look of every building, and *The look sheet is the master* |
+| `tools/blender/GUIDE.md` | how a building is modelled, its previews, swatches, putting it in the game |
+| `tools/blender/monsters/README.md` | how a creature is modelled on its pack skeleton |
+| `tools/blender/vehicles/README.md` | how a vehicle is built from named pieces |
+| `docs/art/swatches/README.md` | every swatch, and how a new one is drawn and fixed |
+| `prompts.md` (beside this file) | the picture prompts, settings and what each costs |
+
+## 0. Where the batch stands
+
+```bash
+git pull --rebase origin main
+node tools/art-pipeline.mjs <id> [<id> ...]
+```
+
+It works out each item's next step from the repository, so it is the only thing that
+knows where this run starts. Then open the batch log, `docs/art/batches/<batch>.md`
+(make it from `docs/art/batches/README.md` if it is not there). The log holds what the
+repository cannot: the designer's word on the built models, and the credits spent.
+
+Run every item to the same stop, then stop for the whole batch. An item already past a
+stop (its sheet approved, say) goes on to the next one without waiting for the others.
+
+## 1. Pictures need ElevenLabs - check first, spend visibly
+
+Sheets, swatches and any new card are drawn with Krea 3 through the **ElevenLabs
+connector**. Before anything is drawn:
+
+1. Look for its tools (ToolSearch for `creative_generate_image`; the name may start
+   `mcp__claude_ai_ElevenLabs__` or `mcp__ElevenLabs__`). Call its account-usage tool
+   if there is one and note the credits left.
+2. **No connector, or it refuses: stop.** Write in the batch log and in the reply that
+   pictures need the ElevenLabs connector on this PC (claude.ai connectors in Claude
+   Code, or an ElevenLabs API key set up on the PC by the designer). Never make up a
+   key, never look for one in files, never draw with another service. A batch whose
+   sheets are all approved can still go on to Blender.
+3. **Before several images, call with `estimate_only: true`** and put the estimate in
+   the reply before generating. One generation per picture; never repeat a call to
+   retry, because each call is charged. A sheet the designer turns down is redrawn only
+   on their word.
+4. Write every generation into the log's *Credits* table (what, credits, US cents at
+   1,000 credits = about 18 US cents) and give the batch total at every stop.
+5. Save each picture outside the repository first (`%TEMP%\art-pipeline\` or
+   `/tmp/art-pipeline/`), look at it yourself, then copy it into place.
+
+## 2. The sheet (per item) - then STOP A
+
+**Building or vehicle.** Write the spec (`docs/art/sheets/<id>.md`, laid out like
+`clay-pit.md`: Status line, Spec table, Slips) and draw the sheet with the
+*Building sheet* prompt in `prompts.md`, 21:9 1K. Reference pictures: the item's own
+landed card plate where it has one (`docs/art/renders/tile-<id>.png`; LOOK.md: a thing
+that already has an approved card uses its card as the sheet's reference), plus the
+approved bakery sheet (`docs/art/sheets/bakery.png`) for the three-view layout. A
+building's spec takes its hall size, door and tile from its built model
+(`data/buildings.json model`, `node tools/tile-envelope.mjs <id>`), because the model
+will be built to them.
+
+**Creature.** Same, as `docs/art/sheets/monster-<id>.md`, *Creature sheet* prompt,
+16:9 1K, the monster's own plate (`docs/book/art/monster-<id>.jpg`) as the reference.
+
+Write the slips you can see into the spec (the spec wins over the picture). Leave the
+Status line as `**Status: waiting for the designer.**` Commit the sheets and specs the
+day they are drawn, push, and make one contact strip of the batch's sheets
+(`docs/art/batches/<batch>-sheets.png`, the sheets side by side, under 1.5 MB).
+
+**STOP A.** Reply with the strip, one line per item (what it is, any slip), the credits
+spent, and one question: are the sheets right? Then end the turn. On the designer's
+word, set each Status line to `**Status: approved by the designer, <date>.**` (or
+redraw what they turned down) and note it in the log.
+
+## 3. Card - only where none is landed
+
+A building with a landed card keeps it. Where an item has no card, draw it from the
+approved sheet with the *Card* prompt in `prompts.md` (2K; the aspect its brief in
+`docs/art/prompts/` says) and land it with `node tools/ship-art.mjs <plate-id> <file>`
+- never `git add` a plate. Its framing entry goes in `docs/art/framing.json` in the
+same commit. Cards are shown at Stop B with the models.
+
+## 4. Swatches, palette, brief (per item, no stop)
+
+- **Swatches.** Use the 21 in `docs/art/swatches/` wherever one fits. A material none
+  of them covers gets a new swatch (*Swatch* prompt, 1:1 1K, ~5 US cents), fixed with
+  `python tools/blender/swatch_tile.py`, offset-tested (four copies edge to edge, look
+  at the corner), added to the README with its average colour. New swatches are shown
+  at Stop B.
+- **Palette.** Boxes in `docs/art/palettes/regions.json`, then
+  `python tools/blender/sheet_palette.py <id>`.
+- **Brief.** One brief for the batch in `tools/blender/briefs/`, from `TEMPLATE.md`
+  (buildings: the *Fit first* table comes first) or the creature/vehicle brief before
+  it. Commit and push sheets' palettes and the brief before modelling.
+
+## 5. Blender (per item)
+
+Build exactly as the guide for its kind says: one item at a time, one 1024 px atlas,
+at most two materials, never BLEND. Limits: a building under 1 MB with walls at least
+97% of its hall either way; a creature under 8,000 triangles and 1.5 MB on its pack's
+own skeleton with every clip kept; a vehicle under 10,000 triangles and 1 MB in named
+pieces. **Darkness check** against the sheet before export (painted swatches come out
+pale), and glows strong. Take the previews the guide lists for that kind, then:
+
+```bash
+python tools/blender/contact_sheet.py <id>              # building
+python tools/blender/contact_sheet.py --monster <id>    # creature
+```
+
+(vehicles: the contact sheet in `tools/blender/vehicles/previews/`). Look at every
+preview yourself and fix what is wrong before anyone else sees it. Commit the script,
+the model and the previews; push.
+
+## 6. STOP B - the models
+
+Reply with each item's contact sheet (the path in the repository and the picture
+itself), new swatches and any new card, one line each on what to look at, triangles
+and file size, the batch's credits, and one question: are the models right to go in
+the game? Note the stop in the log and end the turn. Nothing is wired in before the
+designer says yes.
+
+## 7. Wire in (on the designer's yes)
+
+As the guide for the kind says (*Putting it in the game*): a building's `hero` in
+`data/buildings.json` plus `components.json buildingModel.heroes.models`; a creature's
+`figure.hero` plus `animalModel.heroes.models`; a vehicle's look `hero` plus
+`vehicleModel.heroes`. Then the checks below, the proofs that need Chromium where the
+PC has it, commit, `git pull --rebase origin main`, push, and mark the item wired in
+the log. Report in two lines with the proof picture.
+
+## Checks before every push
+
+```bash
+node tools/art-pipeline.mjs <ids>
+node tools/validate-data.mjs
+node tools/build-data.mjs
+node tools/build-models.mjs        # buildings
+node tools/build-animals.mjs --check   # creatures
+node tools/check-vehicles.mjs      # vehicles
+node tools/check-world.mjs
+node tools/validate-art.mjs
+```
+
+and after wiring in: `node tools/sculpt-proof.mjs`, `node tools/monster-proof.mjs` or
+`node tools/vehicle-proof.mjs`. A check that cannot run here (no Chromium) is said so in
+the report, never skipped quietly.
+
+## Reports
+
+Short and visual: the picture first, then a line per item, then the credits, then the
+one question. Every stop ends with previews the designer can see without looking for
+them - attach them, or name their paths in the repository when the reply cannot carry a
+picture. Push to `main` after every commit (`git pull --rebase origin main` first).
+Never write a model name into a commit beyond its attribution line.

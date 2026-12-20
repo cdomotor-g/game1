@@ -1,0 +1,33 @@
+# Art batches
+
+One file per batch run with the `art-pipeline` skill (`.claude/skills/art-pipeline/`):
+`<batch>.md`. It keeps what the repository cannot work out for itself - the designer's
+word at each stop and the credits spent. Where each item has got to is computed:
+`node tools/art-pipeline.mjs <ids>`.
+
+Copy this into a new file:
+
+```markdown
+# <batch>: <items>
+
+Kind: building | creature | vehicle. Started <date>.
+
+## Stops
+
+| Stop | Date | Designer's word |
+| --- | --- | --- |
+| A - sheets | | |
+| B - models | | |
+| Wired in | | |
+
+## Credits
+
+| Picture | Credits | US cents |
+| --- | --- | --- |
+| | | |
+| **Total** | | |
+
+## Notes
+
+What was turned down and why, slips, anything the next run should know.
+```
