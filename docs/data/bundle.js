@@ -20912,7 +20912,6 @@ window.GAME_DATA = {
             "tail": 0.5
           },
           "extras": [
-            "embers",
             "smoke"
           ]
         }

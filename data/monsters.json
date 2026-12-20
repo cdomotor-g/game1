@@ -43,7 +43,7 @@
       "giftTakes": [[{ "commodity": "meat", "qty": 2 }]],
       "domesticated": "Runs with one travelling party: +1 hex on day legs, and bandits demand no toll.",
       "story": "A lean grey wolf with coals banked behind its ribs. Where the pack sleeps, the grass wears away in rings of ash, and shepherds learn to count their flock twice.",
-      "figure": { "hero": "cinder-wolf", "form": { "plan": "canid", "length": 1.6, "height": 0.95, "coat": "#3A3532", "belly": "#7A6A5C", "tail": 0.5 }, "extras": ["embers", "smoke"] } },
+      "figure": { "hero": "cinder-wolf", "form": { "plan": "canid", "length": 1.6, "height": 0.95, "coat": "#3A3532", "belly": "#7A6A5C", "tail": 0.5 }, "extras": ["smoke"] } },
     { "id": "ash-drake", "start": { "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "mana": 0, "coin": 0 }, "cardCode": "MON-02", "name": "Ash Drake", "element": "fire",
       "strength": 4, "armour": 2, "pace": 6, "health": 8, "manaYield": 3,
       "terrains": ["mountain", "desert"],
