@@ -135,8 +135,13 @@ CAMS = {
     "boar": dict(front=((0, -17.5, 3.6), (0, 0, 2.7), 50), side=((-19.5, -0.3, 3.3), (0, -0.3, 2.6), 50), back=((0, 17.5, 3.6), (0, 0, 2.7), 50),
                  corner=((-11.5, -12.5, 5.8), (0, -0.5, 2.6), 45), face=((-3.9, -9.8, 3.9), (0, -4.4, 2.7), 60),
                  detail=("plates", (-7.0, -1.8, 5.0), (-1.7, -1.0, 3.7), 55), vs=((-2.0, -21.0, 5.0), (5.0, 0, 2.6), 45), dx=10.0, attack=(0.4, 0.55)),
+    "wight": dict(front=((0, -5.3, 1.0), (0, 0, 0.95), 50), side=((-5.3, 0.0, 1.0), (0, 0, 0.95), 50), back=((0, 5.3, 1.0), (0, 0, 0.95), 50),
+                  corner=((-3.5, -3.9, 1.3), (0, 0, 0.95), 45), face=((-0.55, -1.9, 1.8), (0, 0, 1.68), 60),
+                  detail=("seams", (-1.5, -1.5, 1.35), (0, 0, 1.2), 55), vs=((0.5, -5.8, 1.0), (0.55, 0, 0.95), 45), dx=1.15, attack=(0.35, 0.62),
+                  idle="Idle_Loop", walk="Walk_Loop", attack_clip="Sword_Attack"),
 }
 cfg = CAMS[arg("--cam", "wolf")]
+IDLE, WALK, ATTACK = cfg.get("idle", "Idle"), cfg.get("walk", "Walk"), cfg.get("attack_clip", "Attack")
 
 
 def at(action, frac):
@@ -144,7 +149,7 @@ def at(action, frac):
     return a.frame_range[0] + frac * (a.frame_range[1] - a.frame_range[0]) if a else 0
 
 
-pose(arm, "Idle", 0)
+pose(arm, IDLE, 0)
 shot("front", *cfg["front"])
 shot("right-side", *cfg["side"])
 shot("back", *cfg["back"])
@@ -152,12 +157,12 @@ shot("front-corner", *cfg["corner"])
 shot("face", *cfg["face"])
 shot(cfg["detail"][0], *cfg["detail"][1:])
 for i, fr in enumerate((0.0, 0.25, 0.5, 0.75), 1):
-    pose(arm, "Walk", at("Walk", fr))
+    pose(arm, WALK, at(WALK, fr))
     shot(f"walk-{i}", *cfg["side"], 900, 600)
 for i, fr in enumerate(cfg["attack"], 1):
-    pose(arm, "Attack", at("Attack", fr))
+    pose(arm, ATTACK, at(ATTACK, fr))
     shot(f"attack-{i}", *cfg["side"], 900, 600)
-pose(arm, "Idle", 0)
+pose(arm, IDLE, 0)
 if pack and (not only or only == "vs-pack"):
     pobjs, parm = load(os.path.abspath(pack))
     for o in list(pobjs):
@@ -167,5 +172,5 @@ if pack and (not only or only == "vs-pack"):
     for o in pobjs:
         if o.parent is None:
             o.location.x += cfg["dx"]
-    pose(parm, "Idle", 0)
+    pose(parm, IDLE, 0)
     shot("vs-pack", *cfg["vs"])

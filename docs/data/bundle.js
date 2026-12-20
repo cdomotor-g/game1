@@ -20999,6 +20999,19 @@ window.GAME_DATA = {
           "wear": "half",
           "of": "tools",
           "where": "town"
+        },
+        "figure": {
+          "hero": "forge-wight",
+          "form": {
+            "plan": "primate",
+            "length": 1.4,
+            "height": 1.9,
+            "coat": "#5A5650",
+            "belly": "#3A3532"
+          },
+          "extras": [
+            "smoke"
+          ]
         }
       },
       {
@@ -27884,6 +27897,21 @@ window.GAME_DATA = {
               "run": "Run",
               "graze": "Idle",
               "attack": "Attack",
+              "hit": "Hit"
+            }
+          },
+          "forge-wight": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_forge_wight.py",
+            "fit": "height",
+            "bodyShare": 0.4,
+            "clips": {
+              "idle": "Idle_Loop",
+              "walk": "Walk_Loop",
+              "run": "Jog_Fwd_Loop",
+              "graze": "Idle_Loop",
+              "down": "Death",
+              "attack": "Sword_Attack",
               "hit": "Hit"
             }
           },

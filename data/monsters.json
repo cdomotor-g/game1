@@ -59,7 +59,8 @@
       "giftTakes": [[{ "commodity": "coal", "qty": 1 }]],
       "story": "The shape of a smith, in iron nobody forged, warm as a banked fire. It haunts old workings and finished tunnels, mending what it finds there. Befriended, it mends for you; enslaved, it hates you carefully and forever.",
       "befriended": "While it guards a hex of yours, tools in that town take half wear.",
-      "befriendedDoes": { "kind": "mend", "wear": "half", "of": "tools", "where": "town" } },
+      "befriendedDoes": { "kind": "mend", "wear": "half", "of": "tools", "where": "town" },
+      "figure": { "hero": "forge-wight", "form": { "plan": "primate", "length": 1.4, "height": 1.9, "coat": "#5A5650", "belly": "#3A3532" }, "extras": ["smoke"] } },
 
     { "id": "barrow-troll", "start": { "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "mana": 0, "coin": 0 }, "cardCode": "MON-04", "name": "Barrow Troll", "element": "earth",
       "strength": 4, "armour": 2, "pace": 3, "health": 10, "manaYield": 3,
