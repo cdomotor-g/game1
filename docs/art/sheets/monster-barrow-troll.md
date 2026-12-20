@@ -5,7 +5,7 @@
 The sheet is drawn from the troll's own card plate, `docs/book/art/monster-barrow-troll.jpg`,
 as its reference (LOOK.md). Left to right: front, right side, back. Monster batch 2.
 
-**Status: sheet not drawn yet.**
+**Status: drawn, waiting for the designer's approval** (krea-3, 20 Dec 2026).
 
 ## Spec
 

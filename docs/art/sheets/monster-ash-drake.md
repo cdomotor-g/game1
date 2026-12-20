@@ -5,7 +5,7 @@
 The sheet is drawn from the drake's own card plate, `docs/book/art/monster-ash-drake.jpg`, as
 its reference (LOOK.md). Left to right: front, right side, from above. Monster batch 2.
 
-**Status: sheet not drawn yet.**
+**Status: drawn, waiting for the designer's approval** (krea-3, 20 Dec 2026).
 
 ## Spec
 
