@@ -887,7 +887,7 @@ def finish_glb(path, atlas_jpg, cutoff=0.5):
     views = j["bufferViews"]
     chunks = [blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]] for v in views]
     # vertex colours: float32 x4 -> normalised unsigned byte x4 (a third of the bytes)
-    for prim in j["meshes"][0]["primitives"]:
+    for prim in [p for mesh in j["meshes"] for p in mesh["primitives"]]:      # (a vehicle has several meshes)
         ai = prim["attributes"].get("COLOR_0")
         if ai is None:
             continue

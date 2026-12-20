@@ -112,7 +112,64 @@ def monster_sheet(prefix, width=420):
     return img
 
 
+VEHICLE_PREV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vehicles", "previews")
+VEHICLE_ORDER = ["front", "right-side", "back", "front-corner", "moved", "moved-top", "empties", "closeup-wheel", "closeup-tilt", "closeup-back", "with-person", "front-corner-left"]
+SHEETS = os.path.normpath(os.path.join(PREV, "..", "..", "..", "..", "art", "sheets"))
+
+
+def vehicle_sheet(prefix, width=420):
+    """tools/blender/vehicles/previews/<prefix>-<view>.png as one labelled contact sheet, three views across, under the look sheet."""
+    names = [n for n in VEHICLE_ORDER if os.path.exists(os.path.join(VEHICLE_PREV, prefix + "-" + n + ".png"))]
+    if not names:
+        return None
+    cols, tw = 3, width
+    th = tw * 2 // 3
+    lab = 26
+    look = os.path.join(SHEETS, prefix + ".png")
+    lw = cols * tw
+    lh = 0
+    look_im = None
+    if os.path.exists(look):
+        look_im = Image.open(look).convert("RGB")
+        lh = lw * look_im.height // look_im.width
+        look_im = look_im.resize((lw, lh), Image.LANCZOS)
+    rows = (len(names) + cols - 1) // cols
+    img = Image.new("RGB", (cols * tw, (lh + lab if look_im else 0) + rows * (th + lab)), (24, 24, 24))
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("arial.ttf", 16)
+    except OSError:
+        font = ImageFont.load_default()
+    top = 0
+    if look_im:
+        d.text((8, 4), prefix + " - the approved look sheet (front, right side, back)", fill=(235, 235, 235), font=font)
+        img.paste(look_im, (0, lab))
+        top = lab + lh
+    for i, n in enumerate(names):
+        im = Image.open(os.path.join(VEHICLE_PREV, prefix + "-" + n + ".png")).convert("RGB").resize((tw, th), Image.LANCZOS)
+        x, y = (i % cols) * tw, top + (i // cols) * (th + lab)
+        img.paste(im, (x, y + lab))
+        label = {"moved": "moved (wheels 15 deg, steer 25 left, pole level)", "empties": "empties (red hitch, blue seat, green cargo, yellow light)",
+                 "with-person": "with a person (1.75 m)"}.get(n, n.replace("-", " "))
+        d.text((x + 8, y + 4), prefix + " - " + label, fill=(235, 235, 235), font=font)
+    return img
+
+
 def main():
+    if sys.argv[1:2] == ["--vehicle"]:
+        for p in sys.argv[2:]:
+            out = os.path.join(VEHICLE_PREV, p + "-contact-sheet.png")
+            img = None
+            for width in (460, 420, 380, 340, 300):
+                img = vehicle_sheet(p, width)
+                if img is None:
+                    break
+                img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)
+                if os.path.getsize(out) < LIMIT:
+                    break
+            if img is not None:
+                print(p, os.path.getsize(out), "bytes", width, "px a view")
+        return
     if sys.argv[1:2] == ["--monster"]:
         for p in sys.argv[2:]:
             out = os.path.join(MONSTER_PREV, p + "-contact-sheet.png")
