@@ -7870,6 +7870,7 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "hero": "sawmill-timber",
         "model": {
           "parts": [
             {
@@ -8729,6 +8730,7 @@ window.GAME_DATA = {
           "grassland",
           "marsh"
         ],
+        "hero": "tannery-plaster",
         "model": {
           "parts": [
             {
@@ -9651,6 +9653,7 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 3,
         "requiresBuilding": "vineyard",
+        "hero": "winery-stone",
         "model": {
           "parts": [
             {
@@ -10251,6 +10254,7 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "specialist": "banker",
         "requiresBuilding": "market",
+        "hero": "bank-stone",
         "model": {
           "parts": [
             {
@@ -10999,6 +11003,7 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 2,
         "specialist": "alchemist",
+        "hero": "alchemist-stone",
         "model": {
           "parts": [
             {
@@ -11658,6 +11663,7 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "requiresBuilding": "town-hall",
         "victoryPoints": 3000,
+        "hero": "embassy-stone",
         "model": {
           "parts": [
             {
@@ -26959,6 +26965,60 @@ window.GAME_DATA = {
             "walls": [
               3.4,
               4.4
+            ],
+            "doorAt": 0
+          },
+          "bank-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_bank.py",
+            "walls": [
+              4,
+              5
+            ],
+            "doorAt": 0
+          },
+          "alchemist-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_alchemist.py",
+            "walls": [
+              3.2,
+              4.4
+            ],
+            "doorAt": 0
+          },
+          "embassy-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_embassy.py",
+            "walls": [
+              3.6,
+              4.2
+            ],
+            "doorAt": 0
+          },
+          "sawmill-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_sawmill.py",
+            "walls": [
+              4.4,
+              6.4
+            ],
+            "doorAt": 0
+          },
+          "tannery-plaster": {
+            "ownLook": true,
+            "script": "tools/blender/build_tannery.py",
+            "walls": [
+              3.6,
+              6
+            ],
+            "doorAt": 0
+          },
+          "winery-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_winery.py",
+            "walls": [
+              3.6,
+              5.6
             ],
             "doorAt": 0
           },
