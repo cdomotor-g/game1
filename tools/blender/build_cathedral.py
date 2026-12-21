@@ -160,10 +160,12 @@ def pinnacle(B, x, y, z, r=0.34, h=1.9):
 
 
 # ------------------------------------------------------------------ openings
-def lancet(B, fr, u, z0, w, hs, hh, gi=None):
+def lancet(B, fr, u, z0, w, hs, hh, gi=None, draw=False):
     """A pointed coloured window made of flat plates (cheap): a dressed surround, glass (a rectangle and a triangular head),
     lead came, a mullion in the wide ones, and a sill."""
-    g = GLASS[(rng.randrange(4) if gi is None else gi) % 4]
+    # draw=True keeps the old random draw (so nothing else on the model moves) while the colour is set by hand, for symmetry
+    r = rng.randrange(4) if (gi is None or draw) else 0
+    g = GLASS[(r if gi is None else gi) % 4]
     fr.poly(B, "dressed", [(u - w / 2 - 0.15, z0 - 0.1), (u + w / 2 + 0.15, z0 - 0.1), (u + w / 2 + 0.15, z0 + hs), (u - w / 2 - 0.15, z0 + hs)], 0.05)
     fr.poly(B, "dressed", [(u - w / 2 - 0.15, z0 + hs - 0.01), (u + w / 2 + 0.15, z0 + hs - 0.01), (u, z0 + hs + hh + 0.2)], 0.05)
     fr.poly(B, g, [(u - w / 2, z0), (u + w / 2, z0), (u + w / 2, z0 + hs), (u - w / 2, z0 + hs)], 0.08)
@@ -175,9 +177,18 @@ def lancet(B, fr, u, z0, w, hs, hh, gi=None):
     fr.box(B, "dressed", u, z0 - 0.06, 0.1, w + 0.36, 0.2, 0.09, ref=0.8)
 
 
-def pair(B, fr, u, z0, w, hs, hh, gap=0.62):
-    lancet(B, fr, u - gap, z0, w, hs, hh)
-    lancet(B, fr, u + gap, z0, w, hs, hh)
+def pair(B, fr, u, z0, w, hs, hh, gap=0.62, cols=None):
+    """Two lights. `cols` = (c0, c1) glass colours given in a mirror-proof order: on a face looking along y (front, back) the light
+    nearer the building's centre line is first; on a face looking along x (the sides) the one lower in y is first, so a pair and
+    its partner across the centre line always get the same colours on the same physical windows."""
+    if cols is None:
+        lancet(B, fr, u - gap, z0, w, hs, hh)
+        lancet(B, fr, u + gap, z0, w, hs, hh)
+        return
+    key = (lambda uu: abs(fr.pt(uu, 0).x)) if abs(fr.N.y) > 0.5 else (lambda uu: fr.pt(uu, 0).y)
+    lo, hi = sorted((u - gap, u + gap), key=key)
+    lancet(B, fr, lo, z0, w, hs, hh, gi=cols[0], draw=True)
+    lancet(B, fr, hi, z0, w, hs, hh, gi=cols[1], draw=True)
 
 
 def opening(B, fr, u, z0, w, hs, hh):
@@ -188,6 +199,10 @@ def opening(B, fr, u, z0, w, hs, hh):
     fr.poly(B, "sw0", [(u - w / 2, z0 + hs - 0.005), (u + w / 2, z0 + hs - 0.005), (u, z0 + hs + hh)], 0.08)
 
 
+# petal colours (index into GLASS) that mirror across the vertical axis: petal k <-> petal n/2 - k
+PETALS = {8: [0, 1, 2, 1, 0, 3, 2, 3], 6: [0, 1, 1, 0, 2, 2]}
+
+
 def rose(B, fr, u, z, R, spokes=8, petals=8):
     """A round window of geometric glass: a stone ring, a dark ground, a ring of coloured petals round a gold heart, and spokes."""
     p = lambda n: fr.pt(u, z, n)
@@ -196,7 +211,7 @@ def rose(B, fr, u, z, R, spokes=8, petals=8):
     for k in range(petals):
         a = 2 * math.pi * k / petals
         pu, pz = u + math.cos(a) * R * 0.64, z + math.sin(a) * R * 0.64
-        C.frustum(B, GLASS[k % 4], fr.pt(pu, pz, 0.14), fr.pt(pu, pz, 0.17), R * 0.27, R * 0.27, n=8, caps=(False, True), ref=1.0)
+        C.frustum(B, GLASS[PETALS.get(petals, [k % 4] * petals)[k]], fr.pt(pu, pz, 0.14), fr.pt(pu, pz, 0.17), R * 0.27, R * 0.27, n=8, caps=(False, True), ref=1.0)
     C.frustum(B, "sw4", p(0.14), p(0.18), R * 0.24, R * 0.24, n=12, caps=(False, True), ref=1.0)
     for k in range(spokes):
         a = math.pi * k / spokes * 2
@@ -284,9 +299,9 @@ def tower(B, sx):
     faces = [(corners[0], corners[1]), (corners[1] if sx > 0 else corners[3], corners[2] if sx > 0 else corners[0]), (corners[2], corners[3])]
     for a, b in faces:
         fr = frame_at(a, b)
-        pair(B, fr, 0, 7.0, 0.5, 1.7, 0.9, gap=0.55)
-        pair(B, fr, 0, 10.9, 0.5, 1.7, 0.9, gap=0.55)
-        pair(B, fr, 0, 14.4, 0.56, 2.9, 1.2, gap=0.6)
+        pair(B, fr, 0, 7.0, 0.5, 1.7, 0.9, gap=0.55, cols=(0, 1))     # blue, red
+        pair(B, fr, 0, 10.9, 0.5, 1.7, 0.9, gap=0.55, cols=(1, 0))    # red, blue
+        pair(B, fr, 0, 14.4, 0.56, 2.9, 1.2, gap=0.6, cols=(3, 2))    # green, gold
         if (a, b) == faces[1]:
             lancet(B, fr, 0, 1.6, 0.7, 2.6, 1.1, gi=1)       # a tall coloured window low on the aisle-side face
     spire(B, cx, (y0 + y1) / 2, TOWER_H + 0.1, 2.15, 11.2)
@@ -338,9 +353,9 @@ def side_windows_and_buttresses(B):
             for k in range(len(piers) - 1):
                 ym = (piers[k] + piers[k + 1]) / 2
                 fa = Fr((s * AW, ym, 0), (s, 0, 0))
-                lancet(B, fa, 0, 1.3, 0.8, 1.8, 0.9)
+                lancet(B, fa, 0, 1.3, 0.8, 1.8, 0.9, gi=(0, 1)[k % 2], draw=True)     # aisle lights alternate blue, red bay by bay
                 fc = Fr((s * BW, ym, 0), (s, 0, 0))
-                pair(B, fc, 0, 7.4, 0.55, 1.7, 1.15, gap=0.66)
+                pair(B, fc, 0, 7.4, 0.55, 1.7, 1.15, gap=0.66, cols=((3, 2), (2, 3))[k % 2])    # clerestory: green/gold, swapped each bay
             for py in piers:
                 pier = (s * (AW + 0.45), py)
                 B.box("dressed", (pier[0], pier[1], 4.4), (0.9, 0.62, 8.8), ref=(1.4, 1.4))
@@ -356,8 +371,8 @@ def side_windows_and_buttresses(B):
 def transept_details(B):
     for s in (-1, 1):
         fr = Fr((s * TX, (TY0 + TY1) / 2, 0), (s, 0, 0))
-        lancet(B, fr, -1.0, 2.4, 0.9, 3.6, 1.6)
-        lancet(B, fr, 1.0, 2.4, 0.9, 3.6, 1.6)
+        lancet(B, fr, -1.0, 2.4, 0.9, 3.6, 1.6, gi=1, draw=True)
+        lancet(B, fr, 1.0, 2.4, 0.9, 3.6, 1.6, gi=1, draw=True)
         rose(B, fr, 0, 9.6, 1.05, spokes=6, petals=6)
         for u in (-3.15, 3.15):
             B.box("dressed", (s * (TX + 0.15), (TY0 + TY1) / 2 + u, 5.2), (0.55, 0.5, 10.4), orient="long", ref=(1.4, 1.4))
@@ -368,8 +383,8 @@ def transept_details(B):
     for s in (-1, 1):
         for sy, yy in ((-1, TY0), (1, TY1)):
             fr = Fr((s * 9.5, yy, 0), (0, sy, 0))
-            lancet(B, fr, 0, 1.6, 0.9, 3.4, 1.4)
-            lancet(B, fr, 0, 6.4, 0.8, 1.9, 1.0)
+            lancet(B, fr, 0, 1.6, 0.9, 3.4, 1.4, gi=2, draw=True)
+            lancet(B, fr, 0, 6.4, 0.8, 1.9, 1.0, gi=0, draw=True)
 
 
 # ------------------------------------------------------------------ the crossing tower
@@ -438,7 +453,7 @@ def apse(B):
     B.box("dressed", (0, Y_E, RIDGE + 0.1), (0.5, 0.5, 0.3), ref=0.5)
     C.frustum(B, "dressed", (0, Y_E, RIDGE + 0.2), (0, Y_E, RIDGE + 1.7), 0.22, 0.03, n=6, caps=(False, False), ref=0.8)
     # three low rounded chapels round the foot
-    for ang in (35, 90, 145):
+    for ang, gcol in ((35, 1), (90, 2), (145, 1)):
         a = math.radians(ang)
         cx, cy = 7.5 * math.cos(a), Y_E + 7.5 * math.sin(a)
         C.frustum(B, "stone", (cx, cy, 0), (cx, cy, 3.0), 1.65, 1.65, n=10, caps=(False, False), ref=2.2, rot=a)
@@ -446,7 +461,7 @@ def apse(B):
         C.frustum(B, "lead", (cx, cy, 3.1), (cx, cy, 5.0), 1.85, 0.12, n=10, caps=(False, False), ref=2.6, rot=a)
         out = Vector((math.cos(a), math.sin(a), 0))
         fr = Fr((cx + out.x * 1.66, cy + out.y * 1.66, 0), out)
-        lancet(B, fr, 0, 0.9, 0.5, 1.3, 0.6)
+        lancet(B, fr, 0, 0.9, 0.5, 1.3, 0.6, gi=gcol, draw=True)
 
 
 # ------------------------------------------------------------------ the ground
