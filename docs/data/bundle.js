@@ -42874,6 +42874,102 @@ window.GAME_DATA = {
         "seconds": 683,
         "lufs": -20.3,
         "summary": "Swell and spray: the sea."
+      },
+      {
+        "id": "organ-passacaglia-fugue-c-minor",
+        "name": "Passacaglia and Fugue in C minor (BWV 582)",
+        "composer": "Johann Sebastian Bach",
+        "year": 1710,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=741",
+        "seconds": 742,
+        "lufs": -15.7,
+        "summary": "A bass line that will not let go, built higher and higher: dark grandeur."
+      },
+      {
+        "id": "organ-fantasia-fugue-g-minor",
+        "name": "Fantasia and Fugue in G minor (BWV 542)",
+        "composer": "Johann Sebastian Bach",
+        "year": 1720,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=984",
+        "seconds": 676,
+        "lufs": -17,
+        "summary": "Storm and argument, then a fugue that strides out of it."
+      },
+      {
+        "id": "organ-buxtehude-toccata",
+        "name": "Toccata (BuxWV 155)",
+        "composer": "Dieterich Buxtehude",
+        "year": 1680,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2075",
+        "seconds": 490,
+        "lufs": -14.9,
+        "summary": "Flashing runs and sudden halts: restless and bold."
+      },
+      {
+        "id": "organ-muffat-toccata-prima",
+        "name": "Toccata prima",
+        "composer": "Georg Muffat",
+        "year": 1690,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=303",
+        "seconds": 188,
+        "lufs": -14.1,
+        "summary": "Bright and stately: an opening, a morning."
+      },
+      {
+        "id": "organ-trio-sonata-5-c",
+        "name": "Trio Sonata V in C (BWV 529), a duet",
+        "composer": "Johann Sebastian Bach",
+        "year": 1730,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=703",
+        "seconds": 943,
+        "lufs": -16.2,
+        "summary": "Two lines chasing each other, light on their feet."
+      },
+      {
+        "id": "organ-trio-sonata-4-e-minor",
+        "name": "Trio Sonata IV in E minor (BWV 528), a duet",
+        "composer": "Johann Sebastian Bach",
+        "year": 1730,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=780",
+        "seconds": 581,
+        "lufs": -14.6,
+        "summary": "Two voices in quiet conversation."
+      },
+      {
+        "id": "organ-chorale-prelude-bwv622",
+        "name": "Chorale prelude BWV 622",
+        "composer": "Johann Sebastian Bach",
+        "year": 1714,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1000",
+        "seconds": 292,
+        "lufs": -14.8,
+        "summary": "Slow and grieving, one long singing line."
+      },
+      {
+        "id": "organ-chorale-prelude-bwv654",
+        "name": "Chorale prelude BWV 654",
+        "composer": "Johann Sebastian Bach",
+        "year": 1740,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=753",
+        "seconds": 418,
+        "lufs": -14.3,
+        "summary": "Calm, warm and unhurried: evening."
       }
     ],
     "moods": [
@@ -42888,7 +42984,8 @@ window.GAME_DATA = {
         "cuts": true,
         "tracks": [
           "grieg-mountain-king",
-          "mozart-40-1"
+          "mozart-40-1",
+          "organ-passacaglia-fugue-c-minor"
         ],
         "tone": {
           "gain": 1,
@@ -42909,7 +43006,8 @@ window.GAME_DATA = {
         ],
         "cuts": true,
         "tracks": [
-          "grieg-aase"
+          "grieg-aase",
+          "organ-chorale-prelude-bwv622"
         ],
         "tone": {
           "gain": 0.8,
@@ -42933,7 +43031,9 @@ window.GAME_DATA = {
         "cuts": true,
         "tracks": [
           "mozart-40-1",
-          "grieg-anitra"
+          "grieg-anitra",
+          "organ-fantasia-fugue-g-minor",
+          "organ-buxtehude-toccata"
         ],
         "tone": {
           "gain": 0.85,
@@ -42953,7 +43053,8 @@ window.GAME_DATA = {
         ],
         "cuts": false,
         "tracks": [
-          "grieg-morning"
+          "grieg-morning",
+          "organ-muffat-toccata-prima"
         ],
         "tone": {
           "gain": 0.9,
@@ -43016,7 +43117,9 @@ window.GAME_DATA = {
         "tracks": [
           "bach-goldberg-aria",
           "bach-goldberg-13",
-          "grieg-anitra"
+          "grieg-anitra",
+          "organ-chorale-prelude-bwv622",
+          "organ-chorale-prelude-bwv654"
         ],
         "tone": {
           "gain": 0.65,
@@ -43037,7 +43140,8 @@ window.GAME_DATA = {
         "cuts": false,
         "tracks": [
           "mendelssohn-italian-4",
-          "mendelssohn-italian-1"
+          "mendelssohn-italian-1",
+          "organ-trio-sonata-5-c"
         ],
         "tone": {
           "gain": 0.8,
@@ -43059,7 +43163,9 @@ window.GAME_DATA = {
         "tracks": [
           "mendelssohn-italian-2",
           "brahms-2-3",
-          "mendelssohn-italian-1"
+          "mendelssohn-italian-1",
+          "organ-trio-sonata-4-e-minor",
+          "organ-trio-sonata-5-c"
         ],
         "tone": {
           "gain": 0.75,
