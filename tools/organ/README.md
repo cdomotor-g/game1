@@ -24,26 +24,29 @@ recording's playing position, so the pipes can never drift from the sound.
 
 ### Lining up a note file to its recording
 
-`tools/organ/align-test.py` is the method, tested on made-up music where the right answer is
-known (530 notes, rubato of up to 18%, two held pauses, a 4.5 s cathedral echo, a different
-organ voice):
+`tools/organ/align.py NOTES.mid RECORDING OUT.json --check CHECK.wav` does it. It was tested
+on made-up music where the right answer is known (530 notes, rubato of up to 18%, two held
+pauses, a 4.5 s cathedral echo, a different organ voice, and an echo on the recording that is
+not the one the tool assumes); `align-test.py` is the first, simpler version of that test.
 
-1. Render the note file with a plain organ voice **and put the same cathedral echo on it.**
-   Without this step the match is poor (half the notes more than 145 ms out).
-2. Turn both into pitch-colour (chroma) and attack (onset) features every 12 ms.
-3. Let dynamic time warping find the best path between them, and read each note's time off it.
+1. Render the note file with a plain organ voice **and give it a cathedral echo.** Without
+   this step half the notes land more than 145 ms out.
+2. Turn both into features every 12 ms: pitch colour (chroma), attack strength, and the pitch
+   colour of whatever has just got louder. The last one finds a note's start through the echo;
+   without it 1 note in 10 is more than 220 ms out.
+3. Let dynamic time warping (DTW) find the best path between them: a coarse pass over the
+   whole piece, then 40 s windows pinned to it, so a 10-minute piece fits in memory.
 
-| Result | Value |
+| Result (made-up music) | Value |
 | --- | --- |
-| Middle error | 22 ms |
-| 9 in 10 notes within | 73 ms |
-| Within 50 ms | 80% of notes |
-| Within 100 ms | 94% of notes |
-| Worst note | 527 ms (a fast run inside a pause) |
+| Middle error | 21 ms |
+| 9 in 10 notes within | 70 ms |
+| Within 100 ms | 95% of notes |
 
 Under about 80 ms the eye takes a light and a sound as one event, so this is good enough for
-pipes. A real recording will not be as clean: the real test waits for real files (see the
-report). Nudging each note to the nearest attack was tried and made it worse, so it is out.
+pipes. A real recording is the real test: the tool's `--check` file has the recording on the
+left and a click on every aligned note on the right, for the ear to judge. Nudging each note
+to the nearest attack heard was tried and made it worse, so it is out.
 
 ## How the pipes answer the notes
 
