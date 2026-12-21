@@ -112,6 +112,14 @@ both state a modifier and point at one (or do neither), will not let a die face 
 unaccounted for on a strip that reads it, and will not let a depletion cell print a figure
 the pip that covers it cannot hide.
 
+## Each art batch runs in a fresh session
+
+Art work on the designer's PC (SilverDell) - a batch of buildings, creatures or
+vehicles, or one round of re-work on them - starts in a **fresh Claude Code session**
+with the `art-pipeline` skill, never in a long-running one: a long session re-reads its
+whole history every turn and costs far more. Nothing needs carrying over; the repository
+and the batch log in `docs/art/batches/` say where the batch stands.
+
 ## A drawn plate's style is declared once, in `data/artstyle.json`
 
 **A plate is not shipped merely because a commit succeeded.** The generated

@@ -18,6 +18,15 @@ says where to stop. Read what each step names; do not restate it to the designer
 | `docs/art/swatches/README.md` | every swatch, and how a new one is drawn and fixed |
 | `prompts.md` (beside this file) | the picture prompts, settings and what each costs |
 
+## Every batch starts in a fresh session
+
+Run each batch, or each job within one (a re-do, a round 2), in a **fresh Claude Code
+session** on SilverDell (the `github` folder), never in a long-running one. A long
+session re-reads its whole history on every turn, which costs far more than starting
+clean. A fresh session needs nothing carried over: the repository, the batch log and
+`tools/art-pipeline.mjs` already say where the batch stands. When this run stops for the
+designer, finish the session; the next step starts a new one with this skill.
+
 ## 0. Where the batch stands
 
 ```bash
