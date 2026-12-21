@@ -97,7 +97,7 @@ def pose_to_new_rest(arm, sources, cfg=None):
         rot("calf_" + s, 0.85 * c["bow"] if s == "l" else -0.85 * c["bow"], "Y")
         pb["upperarm_" + s].scale = (1.0, c["arm"] / c["clav"], 1.0)
         pb["clavicle_" + s].scale = (1.0, c["clav"], 1.0)
-        pb["hand_" + s].scale = (c["hand"], c["arm"], c["hand"])
+        pb["hand_" + s].scale = (c["hand"], c.get("hand_len", c["arm"]), c["hand"])
         rot("clavicle_" + s, 0.1, "Y" if s == "l" else "Y")
     bpy.context.view_layer.update()
 

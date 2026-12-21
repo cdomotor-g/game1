@@ -39,6 +39,11 @@ def trim(im, bg=None, pad=14, size=(330, 440)):
 def main():
     args = sys.argv[1:]
     d = HERE + os.sep + "previews"
+    notes = []
+    while "--note" in args:                                  # a text panel under the rows: --note "text"
+        i = args.index("--note")
+        notes.append(args[i + 1])
+        del args[i:i + 2]
     if "--dir" in args:
         i = args.index("--dir")
         d = args[i + 1]
@@ -48,7 +53,8 @@ def main():
     tw, th, lab = 330, 440, 26
     views = ["front", "right-side", "back", "face"]
     rows = [("the approved sheet", None)] + builds
-    img = Image.new("RGB", (tw * len(views), (th + lab) * len(rows)), (24, 24, 24))
+    note_h = 90 * len(notes)
+    img = Image.new("RGB", (tw * len(views), (th + lab) * len(rows) + note_h), (24, 24, 24))
     dr = ImageDraw.Draw(img)
     try:
         font = ImageFont.truetype("arial.ttf", 16)
@@ -75,6 +81,11 @@ def main():
                     tile = trim(Image.open(f))
             img.paste(tile, (c * tw, y + lab))
             dr.text((c * tw + 8, y + 4), f"{label} - {v.replace('-', ' ')}", fill=(235, 235, 235), font=font)
+    import textwrap
+    for i, n in enumerate(notes):
+        y = (th + lab) * len(rows) + i * 90 + 8
+        for k, line in enumerate(textwrap.wrap(n, 150)[:4]):
+            dr.text((10, y + k * 20), line, fill=(235, 235, 235), font=font)
     img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, optimize=True)
     print(out, img.size)
 
