@@ -62,3 +62,24 @@ but **not in the United States**, so it is not free everywhere and is not in the
   `toccata-fugue-d-minor-notes.json` (in that recording's own seconds: it lines up exactly because it is rendered from them),
   and three previews, `preview-1-toccata-opening.ogg` (25 s), `preview-2-fugue.ogg` (25 s), `preview-3-ending.ogg` (30 s).
 * No BWV 537 recording is made: there is no free note file for it, so there is nothing to render from.
+
+## Eight more pieces (21 Dec 2026)
+
+Made the same way as BWV 565: **our own renders**, because no real recording of any of them is free everywhere. Note files are Mutopia
+Project, each piece page says "Copyright: Public Domain" (re-checked 21 Dec 2026); recordings, note lists and previews are CC0 1.0.
+
+| Piece | Mutopia | Files used | Recording |
+| --- | --- | --- | --- |
+| Bach, Passacaglia and Fugue in C minor, BWV 582 | 741 | `bwv582.mid` | 741.6 s, 12.2 MB |
+| Bach, Fantasia and Fugue in G minor, BWV 542 | 984 | `bwv542.mid` (fantasia) then `bwv542-a4-1.mid` (fugue), from the zip | 676.5 s, 10.6 MB |
+| Buxtehude, Toccata BuxWV 155 | 2075 | `BuxWv155.mid` | 489.7 s, 7.2 MB |
+| Muffat, Toccata prima | 303 | `GMT1.mid` | 187.7 s, 2.7 MB |
+| Bach, Trio Sonata V in C, BWV 529 | 703 | `bwv529.mid`, `bwv529-a4-1.mid`, `bwv529-a4-2.mid` (movements 1 to 3), from the zip | 942.8 s, 15.2 MB |
+| Bach, Trio Sonata IV in E minor, BWV 528 | 780 | `SonataIV.mid`, `SonataIV-1.mid`, `SonataIV-2.mid` (movements 1 to 3), from the zip | 581.4 s, 9.2 MB |
+| Bach, chorale prelude BWV 622 | 1000 | `OMenschMut.mid` | 291.7 s, 4.1 MB |
+| Bach, chorale prelude BWV 654 | 753 | `bwv654.mid` | 418.3 s, 5.8 MB |
+
+Where a piece has several movements the page offers them as separate MIDI files in a zip; `render.py` joins them with 3 s of silence.
+The big Bach files (582, 542's fugue, 654) carry extra copies of the lines an octave or two up or down (organ couplers written into the
+MIDI); those copies were dropped so the notes are the written ones. Left out: Soler's two-organ concertos, because their only note
+files are CC BY-SA.

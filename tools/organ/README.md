@@ -74,6 +74,11 @@ lights only its own notes, so the sound seems to move across the building. Stere
 of one recording cannot really come from two places, so the duet leans on the light; the
 mixer pans a little toward whichever case is busier.
 
+In the note list this is the field `organ` on each note: `"great"` or `"transept"` (no field means `"great"`). `render.py --duet`
+writes it: the right-hand line (`track` 1) is great, the left hand (2) and pedal (3) are transept. The first two duets are Trio
+Sonatas V (BWV 529) and IV (BWV 528); see `docs/world/music/organ/README.md`. Brief for the eight-piece batch:
+`tools/organ/briefs/organ-eight-render-brief.md`.
+
 ## The organists (wait for the bake-off)
 
 One figure on each organ bench, hands moving over the keys in time with their own notes
