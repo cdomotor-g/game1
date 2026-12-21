@@ -67915,6 +67915,21 @@ window.GAME_DATA = {
           0.58
         ]
       },
+      "tile-cathedral": {
+        "file": "art/renders/tile-cathedral.png",
+        "width": 2496,
+        "height": 1664,
+        "subject": [
+          0.15,
+          0.02,
+          0.82,
+          0.92
+        ],
+        "focal": [
+          0.71,
+          0.56
+        ]
+      },
       "tile-charcoal-kiln": {
         "file": "art/renders/tile-charcoal-kiln.png",
         "width": 2496,
