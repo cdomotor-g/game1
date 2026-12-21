@@ -15,7 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 PREV = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "world", "models", "buildings", "previews"))
 LIMIT = 1_500_000
-ORDER = ["front-corner", "back-corner", "front", "right-side", "long-side", "left-side", "gable", "back"]
+ORDER = ["front-corner", "back-corner", "front", "right-side", "long-side", "left-side", "gable", "back",
+         "nave-to-organ", "gallery-to-transept", "transept-organ", "bellows-room", "behind-pipes", "cutaway"]
 MODELS = ["hut", "house", "well", "market", "farm", "town-hall", "bakery", "granary", "inn", "smithy", "trading-house",
           "brick-house", "warehouse", "guildhall"]
 
