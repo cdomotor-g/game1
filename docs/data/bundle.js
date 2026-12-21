@@ -11395,6 +11395,142 @@ window.GAME_DATA = {
         }
       },
       {
+        "id": "cathedral",
+        "name": "Cathedral",
+        "shortName": "Minster",
+        "cardCode": "BLD-52",
+        "category": "civic",
+        "tier": 4,
+        "summary": "Each night the town is fed, its unrest eases by one more. One to a town.",
+        "story": "A town builds one of these once, over a lifetime, and everyone who carried a stone for it is in it somewhere. Inside it is a forest of pillars, coloured light on the floor, and an organ so large that the building is the instrument.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 16
+          },
+          {
+            "commodity": "glass",
+            "qty": 6
+          },
+          {
+            "commodity": "lumber",
+            "qty": 6
+          },
+          {
+            "commodity": "copper",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 60,
+        "minRounds": 6,
+        "yard": "walls",
+        "workerSlots": 0,
+        "unique": "per-town",
+        "calm": 1,
+        "victoryPoints": 8000,
+        "$calmNote": "How much more the town's unrest eases each night it is fed (engine.js, Law: People, food and unrest). The two organists are town life, not worker slots: the cathedral is not a workplace.",
+        "hero": "cathedral-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                1.6,
+                0.92
+              ],
+              "size": [
+                6.42,
+                11
+              ],
+              "turn": 60,
+              "front": "gable",
+              "storeys": 2,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "doorAt": 0,
+              "windows": 3
+            },
+            {
+              "part": "hall",
+              "at": [
+                -0.58,
+                -0.34
+              ],
+              "size": [
+                10.6,
+                3.2
+              ],
+              "turn": 60,
+              "storeys": 2,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 0,
+              "windows": 1
+            },
+            {
+              "part": "round",
+              "at": [
+                -3.64,
+                -2.1
+              ],
+              "r": 2.2,
+              "h": 4.6,
+              "sides": 8,
+              "top": "cone",
+              "mat": "stone",
+              "roofMat": "slate"
+            },
+            {
+              "part": "tower",
+              "at": [
+                6.59,
+                1.26
+              ],
+              "size": [
+                2
+              ],
+              "turn": 60,
+              "storeys": 3,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 0,
+              "windows": 2
+            },
+            {
+              "part": "tower",
+              "at": [
+                4.39,
+                5.07
+              ],
+              "size": [
+                2
+              ],
+              "turn": 60,
+              "storeys": 3,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 0,
+              "windows": 2
+            },
+            {
+              "part": "box",
+              "at": [
+                6.64,
+                3.83
+              ],
+              "size": [
+                3.3,
+                0.3,
+                0.9
+              ],
+              "turn": 60,
+              "mat": "stone"
+            }
+          ]
+        }
+      },
+      {
         "id": "road",
         "name": "Road",
         "category": "infrastructure",
@@ -24797,7 +24933,8 @@ window.GAME_DATA = {
           "brick-house",
           "carpenter",
           "shrine",
-          "weaver"
+          "weaver",
+          "cathedral"
         ],
         "seat": [
           "manor",
@@ -26989,6 +27126,16 @@ window.GAME_DATA = {
               5.1
             ],
             "doorAt": 0
+          },
+          "cathedral-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_cathedral.py",
+            "walls": [
+              14,
+              24
+            ],
+            "doorAt": 0,
+            "inside": "cathedral"
           },
           "watchtower-stone": {
             "ownLook": true,

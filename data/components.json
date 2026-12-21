@@ -1383,6 +1383,7 @@
       "shrine-canopy": { "ownLook": true, "script": "tools/blender/build_shrine.py", "fit": [-2.7, 2.7, -2.7, 2.7], "onto": [-2.7, 2.7, -2.7, 2.7] },
       "weaver-stone": { "ownLook": true, "script": "tools/blender/build_weaver.py", "walls": [3.8, 5.2], "doorAt": 0 },
       "manor-stone": { "ownLook": true, "script": "tools/blender/build_manor.py", "walls": [9.34, 5.1], "doorAt": 0 },
+      "cathedral-stone": { "ownLook": true, "script": "tools/blender/build_cathedral.py", "walls": [14.0, 24.0], "doorAt": 0, "inside": "cathedral" },
       "watchtower-stone": { "ownLook": true, "script": "tools/blender/build_watchtower.py", "walls": [4.0, 4.0], "doorAt": 0 },
       "barracks-stone": { "ownLook": true, "script": "tools/blender/build_barracks.py", "walls": [6.6, 3.9], "doorAt": 0 },
       "infirmary-stone": { "ownLook": true, "script": "tools/blender/build_infirmary.py", "walls": [3.9, 7.4], "doorAt": 0 },

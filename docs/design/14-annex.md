@@ -786,6 +786,7 @@ A size used to multiply durability as well, and it does not any more. A bigger l
 | Palisade | military | 1 | 6 logs | 10 | — |
 | Alchemist | arcane | 3 | 3 brick + 2 glass + 2 parchment | 18 | — |
 | Shrine | arcane | 2 | 4 stone + 1 lumber | 10 | — |
+| Cathedral | civic | 4 | 16 stone + 6 glass + 6 lumber + 2 copper | 60 | — |
 | Road | infrastructure | 1 | 1 stone | 3 | — |
 | Railroad | infrastructure | 3 | 2 steel + 2 lumber | 8 | — |
 | Bridge | infrastructure | 2 | 4 stone + 4 lumber + 1 ironware | 16 | shallow-water |

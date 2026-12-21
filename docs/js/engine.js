@@ -1895,7 +1895,9 @@
       }
       /* An enslaved monster adds its unrest "while it lives there" (Law 12.1.3): it does not ease below what they hold up (R-160). */
       const held = (state.thralls || []).reduce((n, th) => n + th.unrest, 0);
-      const S = R.population.starvation, eases = feast ? S.clearedByFeast : 1;
+      /* A building with `calm` (the cathedral) eases unrest by that much more every night the town is fed (Law: People, food and unrest). */
+      const calm = state.buildings.reduce((n, b) => n + ((D.byId.building.get(b.id) || {}).calm || 0), 0);
+      const S = R.population.starvation, eases = (feast ? S.clearedByFeast : 1) + calm;
       if (state.unrest > held) {
         state.unrest = Math.max(held, state.unrest - eases);
         line += ` Unrest eases to ${state.unrest}.`;

@@ -387,6 +387,55 @@ the business of it fall to the right anyway - this is asking you to keep
 them there.
 ```
 
+## tile-cathedral — four cells, 3:2 landscape
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **1355 px on the long side** (a 114.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2711 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-cathedral.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A great Gothic cathedral of pale honey limestone with a steep dull grey lead
+roof, seen whole - the largest thing a town ever raises. A high nave with
+lower side aisles and flying buttresses, a transept crossing it two thirds of
+the way along with its own gable and small rose window, a rounded east end
+ringed by low rounded chapels, two square west towers with tall slender stone
+spires ending in plain stone points, and a slim open lantern tower over the
+crossing. The west front faces the viewer: a great pointed-arch double door
+of dark oak with iron hinges up two broad steps, a large round rose window of
+geometric coloured glass above it. Tall pointed windows of geometric glass -
+circles, petals, stars, lattices in deep blue, red, gold and green - along
+every wall. Non-denominational: NO cross, crucifix, figure, statue or sign of
+any faith anywhere, on the roof, the spires, the door or in the glass. A
+paved forecourt before the steps; trimmed grass round the rest. Wash: warm
+ochre on the stone, cold slate blue on the lead, the glass in small jewel
+touches of its own colours, grey-green on the grass, flat.
+
+FRAMING. Landscape 3:2, ground to all four edges. The building runs on a
+diagonal from the lower right (the west front and its towers) to the upper
+left (the rounded east end), the transept arms reaching up and down across
+the middle, so the cross-shaped plan fills the piece. Spire tips well inside
+the top margin.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps only the
+middle 82% of its width - between 9% and 91% across. Outside that band
+nothing can be relied on, whatever else this brief says. (Worked out from
+this tile's own rhombus footprint, 4 cells, on the 2112 x 1408 page it is
+drawn at. It is not a rule of thumb.) The cut piece reads square - no long
+axis to compose along; where the composition above says otherwise, this
+wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 13% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
 ---
 
 # Out of the ground

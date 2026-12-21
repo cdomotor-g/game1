@@ -1381,7 +1381,7 @@
     "unrest": 0, "buildingsByRank": {
       "village": ["market", "hut", "hut", "well", "farm"],
       "town": ["town-hall", "timber-house", "timber-house", "granary", "inn", "blacksmith", "bakery"],
-      "city": ["trading-house", "warehouse", "guildhall", "brick-house", "brick-house", "carpenter", "shrine", "weaver"],
+      "city": ["trading-house", "warehouse", "guildhall", "brick-house", "brick-house", "carpenter", "shrine", "weaver", "cathedral"],
       "seat": ["manor", "watchtower", "barracks", "infirmary"]
     },
     "waterside": { "village": ["dock"], "town": ["harbour"], "city": [], "seat": [] },
