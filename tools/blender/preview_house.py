@@ -33,7 +33,7 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "bank": ("bank-stone.glb", "bank-"), "alchemist": ("alchemist-stone.glb", "alchemist-"), "embassy": ("embassy-stone.glb", "embassy-"),
          "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-"),
          "brickworks": ("brickworks-timber.glb", "brickworks-"), "glassworks": ("glassworks-stone.glb", "glassworks-"),
-         "smelter": ("smelter-stone.glb", "smelter-")}
+         "smelter": ("smelter-stone.glb", "smelter-"), "cathedral": ("cathedral-stone.glb", "cathedral-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -88,6 +88,15 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 SHOTS = {
+    "cathedral": [
+        ("front-corner", (30.0, -40.0, 14.0), (0.0, 0.0, 10.5), 42),
+        ("back-corner", (-30.0, 42.0, 15.0), (0.0, 1.0, 9.5), 42),
+        ("front", (0.0, -50.0, 12.0), (0.0, 0.0, 13.5), 36),
+        ("right-side", (58.0, 1.0, 10.0), (0.0, 1.0, 11.0), 36),
+        ("west-door", (3.0, -23.0, 3.2), (0.0, -14.0, 4.6), 42),
+        ("rose-and-gable", (8.0, -27.0, 13.0), (0.0, -14.0, 11.0), 40),
+        ("east-end", (0.0, 42.0, 7.0), (0.0, 12.0, 8.5), 40),
+    ],
     # both models are centred on their footprint with the door on the gable end, which faces -Y (the camera's "front")
     "house": [
         ("front-corner", (11.0, -14.0, 6.5), (0.0, -0.5, 3.8), 38),

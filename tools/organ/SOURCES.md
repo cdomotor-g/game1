@@ -1,6 +1,6 @@
 # The organ's music: what is out there (21 Dec 2026)
 
-None of these is downloaded or in the game yet. `data/music.json` takes a recording only if
+Checked and tried on 21 Dec 2026 (see *What was checked* at the end). Nothing here is wired into the game. `data/music.json` takes a recording only if
 the *recording* is public domain (Public Domain Mark or CC0), not just the tune.
 
 "Fantasia in C minor" is taken to mean **BWV 537** (Fantasia and Fugue in C minor), the
@@ -31,3 +31,34 @@ best-known one. BWV 562 and the harpsichord BWV 906 share the name.
 
 Play the public-domain note file through a free pipe-organ synthesiser and record that: the
 result is ours (CC0), lines up perfectly, but sounds less like a real cathedral.
+
+## What was checked (21 Dec 2026)
+
+**BWV 565, the real line-up test.** Recording: Schweitzer 1951, archive.org `BachOrganMusicVol.Iv`, `01_ToccataAndFugueInDMinor.ogg`
+(4,998,330 bytes, 10:28; the item's licence is Public Domain Mark 1.0, set by the uploader). Notes: Mutopia piece 1780
+`ToccataFugue.mid` (30,267 bytes, Public Domain, 3,651 notes, 9:38 at the file's tempo). `align.py` took 65 s. The note file runs
+578 s and the recording 628 s (Schweitzer is about 8% slower overall). Coarse and fine passes agreed to a median 45 ms and a
+90th percentile of 133 ms. There is no right answer for a real recording, so two checks of our own: the pitch colour the
+recording has at each long note's own pitch, against the same notes shifted in time, is 2.48 times chance when lined up and 1.4
+to 1.9 times chance shifted by 0.4 s or more (so the match is real), and the peak sits within about 0.1 s of the aligned time
+(so it is good to a tenth of a second, no better is proven). The click file (`--check`) has to be heard by a person.
+**Not proven to the 80 ms the pipes need.** Schweitzer's recording is mono, worn and reverberant, and its attacks are soft.
+
+**BWV 537 lead (Moshkin, IMSLP `PMLP111703-bwv537.mp3`).** IMSLP's work page lists it as: performer Evgeniy E. Moshkin, organ;
+publisher information "Evgeniy E. Moshkin, 2021"; uploader Nunkomm, 14 Jul 2021; copyright **"Public Domain"**; complete
+performance. That is IMSLP's own word set by an uploader. It is not a Public Domain Mark or a CC0 dedication with a licence
+link, which is what `data/music.json` asks for. The file itself could not be fetched: imslp.org puts a human check in front of
+every file page and download from a script. No note file for BWV 537 exists under a free licence yet. So: **not usable until a
+person fetches the file in a browser and either gets Moshkin's CC0 or PDM statement or accepts "Public Domain" from IMSLP.**
+
+## What was made (music plan: real recording only where free everywhere, otherwise our own)
+
+BWV 565's only real recording that is public domain by its own marking (Schweitzer) is public domain in Australia and the EU by age
+but **not in the United States**, so it is not free everywhere and is not in the repository. Instead:
+
+* `tools/organ/render.py` plays the Mutopia notes through our own organ synthesiser (nothing sampled) with a made stone room
+  (4.5 s echo) and writes the recording. The synthesiser and the recording are ours: **CC0 1.0**, notes Public Domain (Mutopia).
+* `docs/world/music/organ/toccata-fugue-d-minor-ours.ogg` (575.7 s, 8.8 MB Vorbis, 32 kHz stereo), the note list that goes with it
+  `toccata-fugue-d-minor-notes.json` (in that recording's own seconds: it lines up exactly because it is rendered from them),
+  and three previews, `preview-1-toccata-opening.ogg` (25 s), `preview-2-fugue.ogg` (25 s), `preview-3-ending.ogg` (30 s).
+* No BWV 537 recording is made: there is no free note file for it, so there is nothing to render from.

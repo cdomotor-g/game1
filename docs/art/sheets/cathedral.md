@@ -37,5 +37,13 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 
 ## Where the built model differs
 
-There is no built model yet. Its size, tile and holdings are still to be set in
-`data/buildings.json` before any Blender work.
+The Blender model is `docs/world/models/buildings/cathedral-stone.glb`, built by `tools/blender/build_cathedral.py` (21 Dec 2026).
+It is **exterior only**: the vault, the two organ cases and the bellows room (the spec's *Inside* row) are not modelled yet.
+It is not in `data/buildings.json` or `components.json`, so nothing in the game wears it. Its size, tile and holdings are still to
+be set there before it is wired in; the model is about 24 m across the body and 28 m across the transept, 33 m long, with the
+west spires 31 m high (the numbers are at the top of the script).
+
+Where it differs from the sheet: the stone is the library's `stone` swatch, which is rubble-like and has bolder joints than the
+sheet's fine ashlar; the lead roof is a generated slate pattern tinted grey (no lead swatch yet); the flying buttresses are plain
+sloping stone arms, not arches; the transept windows are lancets with a rose, not true tracery; a ring of three chapels
+rounds the apse foot and a six-sided ambulatory runs round it. No cross, figure or religious sign anywhere.

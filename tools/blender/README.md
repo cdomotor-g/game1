@@ -111,6 +111,13 @@ from the front tie beam right of centre, a bronze bell under its left end, a tal
 post with a hanging pale pennant, and two grain sacks against the front left post. About 2,100 triangles, 277 KB. Painted swatches tinted to `market.json`: tile for the roof (two rows of tiles a course),
 timber for the posts and tables, stone under the paving slabs. The front (scale, bell, pennant) is Blender -Y (glTF +z).
 
+## `cathedral-stone`
+
+`build_cathedral.py`, built to `docs/art/sheets/cathedral.png` and `.md`. Exterior only (the vault, organ cases and bellows room
+are not modelled yet). Nave, aisles, transept, apse with ambulatory and three chapels, two west towers with spires, a lantern
+tower, flying buttresses, a west rose window and pointed oak door up two steps. About 9,600 triangles, 980 KB, one 1024 px atlas,
+one mesh. Door faces Blender -Y. Not wired into the game. `preview_house.py -- --model cathedral` makes its previews.
+
 ## Shared code
 
 `common.py` holds what these three share beyond the house: palettes (`palette`, `ratio`), the painted swatches as atlas cells
