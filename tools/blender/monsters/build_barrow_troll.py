@@ -66,7 +66,7 @@ assert CAT_TUFT not in (0, 1, 2, 3)
 
 
 # ------------------------------------------------------------------ the new rest pose
-def pose_to_new_rest(arm, sources):
+def pose_to_new_rest(arm, sources, cfg=None):
     """Pose the skeleton to the troll's build, carry the peasant's meshes (their weights) to that pose, and make it the rest pose."""
     ad = arm.animation_data
     muted = [(t, t.mute) for t in ad.nla_tracks]
@@ -85,16 +85,19 @@ def pose_to_new_rest(arm, sources):
         m = rest[name]
         pb[name].rotation_quaternion = (m.inverted() @ Matrix.Rotation(ang, 3, axis) @ m).to_quaternion()
 
-    for n, a in (("spine_01", 0.22), ("spine_02", 0.22), ("spine_03", 0.2), ("neck_01", -0.34), ("Head", -0.24)):
+    c = dict(spine=(0.22, 0.22, 0.2), neck=-0.34, head=-0.24, thigh=-0.5, calf=0.78, foot=-0.28, bow=0.2, clav=1.0, arm=1.2, hand=1.85)
+    c.update(cfg or {})
+    for n, a in (("spine_01", c["spine"][0]), ("spine_02", c["spine"][1]), ("spine_03", c["spine"][2]), ("neck_01", c["neck"]), ("Head", c["head"])):
         rot(n, a)
     for s in ("l", "r"):
-        rot("thigh_" + s, -0.5)
-        rot("calf_" + s, 0.78)
-        rot("foot_" + s, -0.28)
-        rot("thigh_" + s, -0.2 if s == "l" else 0.2, "Y")           # bowed: the knees apart
-        rot("calf_" + s, 0.17 if s == "l" else -0.17, "Y")
-        pb["upperarm_" + s].scale = (1.0, 1.2, 1.0)
-        pb["hand_" + s].scale = (1.85, 1.2, 1.85)
+        rot("thigh_" + s, c["thigh"])
+        rot("calf_" + s, c["calf"])
+        rot("foot_" + s, c["foot"])
+        rot("thigh_" + s, -c["bow"] if s == "l" else c["bow"], "Y")           # bowed: the knees apart
+        rot("calf_" + s, 0.85 * c["bow"] if s == "l" else -0.85 * c["bow"], "Y")
+        pb["upperarm_" + s].scale = (1.0, c["arm"] / c["clav"], 1.0)
+        pb["clavicle_" + s].scale = (1.0, c["clav"], 1.0)
+        pb["hand_" + s].scale = (c["hand"], c["arm"], c["hand"])
         rot("clavicle_" + s, 0.1, "Y" if s == "l" else "Y")
     bpy.context.view_layer.update()
 
