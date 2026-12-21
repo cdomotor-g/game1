@@ -6,10 +6,7 @@ Drawn 21 Dec 2026 with Krea 3 (ElevenLabs), from the written spec below, with th
 bakery sheet as the layout reference and the timber house plate as the style reference.
 Left to right: west front, right (south) side, east end. First try.
 
-This copy is the 1,004 px preview: this session could not fetch the full 1,552 px picture.
-The full one is in the ElevenLabs flow *game1 cathedral look sheet*; swap it in from the PC.
-
-**Status: waiting for the designer.** The organ's design spec is `tools/organ/README.md`.
+**Status: approved by the designer, 21 Dec 2026.** The organ's design spec is `tools/organ/README.md`.
 
 A new building. Non-denominational: no cross, crucifix, figure or religious sign anywhere,
 inside or out.
