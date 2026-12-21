@@ -137,6 +137,7 @@
 <script src="../js/unknownground.js"></script>
 <script src="../js/journey.js"></script>
 <script src="../js/magic.js"></script>
+<script src="../js/cathedral.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -431,6 +432,8 @@
     $('start').style.display = 'none';
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
     view = World.mount($('world'), t, me);
+    /* a cathedral's organs play the notes of the piece the music is playing (docs/js/cathedral.js) */
+    if (music && view.organClock) view.organClock(() => music.state());
     view.onWild = wildEvent;
     /* the bird's-eye view (2.4): a click from above opens what it lands on, as E does on foot; the bar's button follows */
     view.onPick = (x) => { if (x && names[x.kind]) show(x); };

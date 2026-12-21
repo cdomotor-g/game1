@@ -27135,7 +27135,440 @@ window.GAME_DATA = {
               24
             ],
             "doorAt": 0,
-            "inside": "cathedral"
+            "inside": {
+              "$note": "The cathedral's own inside, ON SCREEN ONLY (docs/js/cathedral.js): walking through its door goes into the full-size hall of docs/world/models/buildings/<model>.glb, made by tools/blender/build_cathedral_interior.py, drawn in a scene of its own so its size does not have to fit the small sculpted outside. Every figure below is in that model's own metres (x across, y up, z towards the west door). The windows, the pipes and which pipe is which note are read off the model, never typed: a window is any glass in the atlas strip (atlas), a pipe is any node named pipe_<organ>_NNN, and the note list of the piece playing says which notes sound.",
+              "model": "cathedral-interior",
+              "enterAt": [
+                0,
+                12.3
+              ],
+              "doorZ": 14,
+              "exit": {
+                "zAbove": 12.95,
+                "halfWidth": 1.2
+              },
+              "walk": {
+                "$note": "Where you may walk on the floor: any of these rects [x0, x1, z0, z1] less marginM, and not in a block (the arcade and crossing piers, the transept stair and the gallery's pillars).",
+                "marginM": 0.25,
+                "rects": [
+                  [
+                    -6.2,
+                    6.2,
+                    -10,
+                    9.6
+                  ],
+                  [
+                    -2.7,
+                    2.7,
+                    -10,
+                    13.2
+                  ],
+                  [
+                    -11.2,
+                    11.2,
+                    -6.2,
+                    -0.8
+                  ],
+                  [
+                    -2.4,
+                    2.4,
+                    -12.3,
+                    -9.5
+                  ],
+                  [
+                    -5.3,
+                    -4.3,
+                    9,
+                    10.6
+                  ],
+                  [
+                    -4.95,
+                    -3.1,
+                    10.1,
+                    13.4
+                  ]
+                ],
+                "blocks": [
+                  [
+                    2.75,
+                    3.45,
+                    -10.05,
+                    -9.15
+                  ],
+                  [
+                    -3.45,
+                    -2.75,
+                    -10.05,
+                    -9.15
+                  ],
+                  [
+                    2.75,
+                    3.45,
+                    -6.85,
+                    -5.95
+                  ],
+                  [
+                    -3.45,
+                    -2.75,
+                    -6.85,
+                    -5.95
+                  ],
+                  [
+                    2.75,
+                    3.45,
+                    -3.65,
+                    -2.75
+                  ],
+                  [
+                    -3.45,
+                    -2.75,
+                    -3.65,
+                    -2.75
+                  ],
+                  [
+                    2.75,
+                    3.45,
+                    -0.45,
+                    0.8
+                  ],
+                  [
+                    -3.45,
+                    -2.75,
+                    -0.45,
+                    0.8
+                  ],
+                  [
+                    2.75,
+                    3.45,
+                    6.2,
+                    7.45
+                  ],
+                  [
+                    -3.45,
+                    -2.75,
+                    6.2,
+                    7.45
+                  ],
+                  [
+                    2.75,
+                    3.45,
+                    9.55,
+                    10.45
+                  ],
+                  [
+                    -3.45,
+                    -2.75,
+                    9.55,
+                    10.45
+                  ],
+                  [
+                    2.3,
+                    3.1,
+                    -1.2,
+                    -0.4
+                  ],
+                  [
+                    -3.1,
+                    -2.3,
+                    -1.2,
+                    -0.4
+                  ],
+                  [
+                    2.3,
+                    3.1,
+                    -6.6,
+                    -5.8
+                  ],
+                  [
+                    -3.1,
+                    -2.3,
+                    -6.6,
+                    -5.8
+                  ],
+                  [
+                    6.6,
+                    10.3,
+                    -6.2,
+                    -5.1
+                  ],
+                  [
+                    3.1,
+                    3.55,
+                    -3.85,
+                    -3.45
+                  ],
+                  [
+                    4.7,
+                    5.2,
+                    -3.85,
+                    -3.45
+                  ],
+                  [
+                    6.3,
+                    6.8,
+                    -3.85,
+                    -3.45
+                  ]
+                ]
+              },
+              "room": {
+                "inner": [
+                  22,
+                  26
+                ],
+                "h": 19,
+                "$note": "What the sound hears of the room (docs/js/worldsound.js reverb)."
+              },
+              "atlas": {
+                "$note": "The model's atlas strip: rows rowY of a size-pixel atlas, cells of cell pixels from x0. A glass cell glows by day and casts a shaft of its colour; a lamp cell glows all the time.",
+                "size": 1024,
+                "rowY": [
+                  944,
+                  1024
+                ],
+                "x0": 512,
+                "cell": 64,
+                "glass": {
+                  "2": "#4a74c8",
+                  "3": "#c8463c",
+                  "4": "#e8b84a",
+                  "5": "#5f9a62"
+                },
+                "lamps": [
+                  7
+                ]
+              },
+              "light": {
+                "$note": "Warm, soft and varied, never stark: a low warm fill, the stained glass glowing and throwing shafts of daylight onto the floor in its own colours, focal light on the two organs and the apse, and candles and wall torches that flicker. The scene is tone-mapped (ACES) so bright flames roll off instead of clipping.",
+                "background": "#120d0a",
+                "fog": [
+                  16,
+                  64
+                ],
+                "exposure": 1.05,
+                "hemi": {
+                  "sky": "#ffd6a0",
+                  "ground": "#2e1c12",
+                  "day": 0.5,
+                  "night": 0.1
+                },
+                "env": {
+                  "top": "#d8b27e",
+                  "bottom": "#24170e",
+                  "house": 0.3,
+                  "tin": 0.9
+                },
+                "glass": {
+                  "day": 1.7,
+                  "night": 0.06
+                },
+                "lampGlow": 0.7,
+                "shafts": {
+                  "maxM": 30,
+                  "opacity": 0.17,
+                  "warm": "#fff0cf",
+                  "glassMix": 0.55,
+                  "pool": 0.3,
+                  "slabs": 3,
+                  "sunUpAt": 0.03
+                },
+                "spots": [
+                  {
+                    "$what": "the great organ's front pipes",
+                    "from": [
+                      0,
+                      12.5,
+                      1.5
+                    ],
+                    "to": [
+                      0,
+                      8.8,
+                      11.1
+                    ],
+                    "colour": "#ffcf8f",
+                    "intensity": 1.3,
+                    "angleDeg": 17,
+                    "penumbra": 0.9
+                  },
+                  {
+                    "$what": "the transept organ",
+                    "from": [
+                      1.2,
+                      9.5,
+                      -1.6
+                    ],
+                    "to": [
+                      4.95,
+                      4.4,
+                      -5.2
+                    ],
+                    "colour": "#ffc985",
+                    "intensity": 1,
+                    "angleDeg": 20,
+                    "penumbra": 0.9
+                  },
+                  {
+                    "$what": "the apse",
+                    "from": [
+                      0,
+                      12,
+                      -5.5
+                    ],
+                    "to": [
+                      0,
+                      1,
+                      -11.2
+                    ],
+                    "colour": "#ffd9a8",
+                    "intensity": 0.9,
+                    "angleDeg": 22,
+                    "penumbra": 1
+                  }
+                ],
+                "flames": {
+                  "colour": "#ff9a42",
+                  "intensity": 1.6,
+                  "distanceM": 10,
+                  "decay": 2,
+                  "maxLights": 8,
+                  "phoneLights": 4,
+                  "flicker": [
+                    0.55,
+                    0.25,
+                    0.12,
+                    0.08
+                  ],
+                  "fadeS": 0.6
+                },
+                "candelabras": [
+                  [
+                    2.1,
+                    7.4
+                  ],
+                  [
+                    -2.1,
+                    7.4
+                  ],
+                  [
+                    2.1,
+                    2.6
+                  ],
+                  [
+                    -2.1,
+                    2.6
+                  ],
+                  [
+                    1.7,
+                    -10.4
+                  ],
+                  [
+                    -1.7,
+                    -10.4
+                  ],
+                  [
+                    9.6,
+                    -3.5
+                  ],
+                  [
+                    -9.6,
+                    -3.5
+                  ]
+                ],
+                "torches": [
+                  [
+                    6.12,
+                    3.2
+                  ],
+                  [
+                    -6.12,
+                    3.2
+                  ],
+                  [
+                    6.12,
+                    6.4
+                  ],
+                  [
+                    -6.12,
+                    6.4
+                  ],
+                  [
+                    6.12,
+                    -7.4
+                  ],
+                  [
+                    -6.12,
+                    -7.4
+                  ],
+                  [
+                    11.1,
+                    -1.4
+                  ],
+                  [
+                    -11.1,
+                    -1.4
+                  ],
+                  [
+                    11.1,
+                    -5.6
+                  ],
+                  [
+                    -11.1,
+                    -5.6
+                  ]
+                ],
+                "torchY": 2.6,
+                "lamp": [
+                  -3.55,
+                  2.4,
+                  12.2
+                ]
+              },
+              "organ": {
+                "$note": "The two organs play the piece the music is playing (data/music.json, an organ- track): docs/world/music/organ/<slug>-notes.json lists its notes in the recording's own seconds. A note sounds on the transept organ when it says organ: transept, else on the great organ. Its pipe is chosen by pitch: the highest note the piece gives that organ sounds the shortest rank of pipes, the lowest the longest. A sounding pipe glows at its mouth; the bellows breathe with how much is sounding.",
+                "notes": "music/organ/<slug>-notes.json",
+                "glow": {
+                  "colour": "#ffb566",
+                  "emissive": 1.4,
+                  "attackS": 0.03,
+                  "releaseS": 0.16,
+                  "halo": 0.45,
+                  "back": 0.35
+                },
+                "bellows": {
+                  "liftRad": 0.17,
+                  "rest": 0.3,
+                  "breathS": [
+                    2.6,
+                    1.1
+                  ]
+                },
+                "organists": [
+                  {
+                    "organ": "great",
+                    "seat": "seat_great",
+                    "faceDeg": 0,
+                    "keysZ": 0.9
+                  },
+                  {
+                    "organ": "transept",
+                    "at": [
+                      4.95,
+                      3.1,
+                      -3.75
+                    ],
+                    "faceDeg": 180,
+                    "keysZ": 0.6,
+                    "bench": true,
+                    "$note": "Sits on the gallery side of the transept console: the model put its bench inside the case, behind the pipes (a fix for tools/blender/build_cathedral_interior.py)."
+                  }
+                ],
+                "pumper": {
+                  "node": "pumper_bellows",
+                  "faceDeg": -90,
+                  "motion": "craft"
+                }
+              }
+            }
           },
           "watchtower-stone": {
             "ownLook": true,
@@ -43117,9 +43550,50 @@ window.GAME_DATA = {
         "seconds": 418,
         "lufs": -14.3,
         "summary": "Calm, warm and unhurried: evening."
+      },
+      {
+        "id": "organ-toccata-fugue-d-minor",
+        "name": "Toccata and Fugue in D minor (BWV 565)",
+        "composer": "Johann Sebastian Bach",
+        "year": 1705,
+        "performer": "Our own organ render (tools/organ/render.py) from the public-domain notes of the Mutopia Project",
+        "licence": "cc0",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780",
+        "seconds": 576,
+        "lufs": -17.5,
+        "summary": "The great one: a cry from the top of the organ, then thunder from the pedals and a fugue that builds to the roof."
       }
     ],
     "moods": [
+      {
+        "id": "cathedral",
+        "name": "The cathedral",
+        "when": [
+          "organ"
+        ],
+        "cuts": true,
+        "tracks": [
+          "organ-toccata-fugue-d-minor",
+          "organ-passacaglia-fugue-c-minor",
+          "organ-fantasia-fugue-g-minor",
+          "organ-buxtehude-toccata",
+          "organ-muffat-toccata-prima",
+          "organ-trio-sonata-5-c",
+          "organ-trio-sonata-4-e-minor",
+          "organ-chorale-prelude-bwv622",
+          "organ-chorale-prelude-bwv654"
+        ],
+        "tone": {
+          "gain": 1,
+          "lowpassHz": 18000,
+          "walls": false
+        },
+        "restS": [
+          3,
+          8
+        ],
+        "summary": "You are inside a cathedral, where the organ is played: you hear the organ itself, in the room, not through walls. docs/js/cathedral.js lights its pipes and moves its organists to the very notes playing."
+      },
       {
         "id": "danger",
         "name": "Danger",

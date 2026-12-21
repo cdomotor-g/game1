@@ -57,6 +57,8 @@
     onTheRoad: (c, M) => !!(c.heard && c.heard.underfoot === 'road' && c.heard.you && Math.hypot(c.heard.you.x, c.heard.you.z) > M.shaping.roadFromM),
     harbour: (c) => !!(c.heard && c.heard.port && !c.heard.inside),
     night: (c) => !!((c.heard && (c.heard.night || 0) > 0.5) || (c.t && c.t.phase !== 'actions' && c.t.phase !== 'over')),
+    /** you are inside a cathedral whose organ plays (docs/js/cathedral.js; the world's sound scene says so) */
+    organ: (c) => !!(c.heard && c.heard.organ),
     market: (c, M) => !!(c.heard && c.heard.market && c.heard.you && !c.heard.inside && (c.heard.night || 0) < 0.5 && dist(c.heard.you, c.heard.market) < M.shaping.marketWithinM),
   };
 
@@ -169,7 +171,7 @@
         const S = M.shaping, h = c.heard || {}, wet = (h.weather && h.weather.rain) || 0;
         let gain = cur.mood.tone.gain, hz = cur.mood.tone.lowpassHz;
         if (wet >= S.rain.atLeast) { gain *= S.rain.gain; hz = Math.min(hz, S.rain.lowpassHz); }
-        if (h.inside) { gain *= S.inside.gain; hz = Math.min(hz, S.inside.lowpassHz); }
+        if (h.inside && cur.mood.tone.walls !== false) { gain *= S.inside.gain; hz = Math.min(hz, S.inside.lowpassHz); }
         const t = K.ctx.currentTime, k = S.glideS / 3;
         tone.g.gain.setTargetAtTime(gain, t, k);
         tone.lp.frequency.setTargetAtTime(hz, t, k);

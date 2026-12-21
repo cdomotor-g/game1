@@ -1343,7 +1343,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* the ways worn between the buildings just stood */
       const ways = standPaths();
       if (ways) stage.add(ways);
-      if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) g.visible = false; else leave(); }
+      if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
       placeTraffic();
       if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);
       placeHero();
@@ -1913,8 +1913,41 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const toWorld = g.matrixWorld.clone().multiply(roomOf(g.userData.doorway.id).matrix);
       return { toWorld, toRoom: toWorld.clone().invert() };
     }
+    /* A building whose sculpted model has an `inside` (the cathedral) is entered into that full-size hall instead,
+       drawn in a scene of its own (docs/js/cathedral.js). Loaded once a model, when its door is first near. */
+    const grands = new Map();   // model id -> Cathedral instance
+    let organClockFn = null, grandScan = 0;
+    function grandOf(id, start) {
+      const h = heroSpecOf(id);
+      if (!h || !h.spec.inside || !global.Cathedral) return null;
+      if (!grands.has(h.mid)) {
+        if (!start) return null;
+        grands.set(h.mid, global.Cathedral.create(THREE, { spec: h.spec.inside, base: h.base, renderer, TownLife: global.TownLife, people: me().peopleId, phone: onPhone }));
+      }
+      const c = grands.get(h.mid);
+      return c.failed ? null : c;
+    }
+    /** Into the hall: its west door on the built door, you just inside it, facing the far end. */
+    function enterGrand(g, c) {
+      const id = g.userData.doorway.id, R0 = roomOf(id), fr = frameOf(g), r = R0.I.room, Si = c.spec, door = r.doors[0];
+      const gw = fr.toWorld.clone().multiply(new THREE.Matrix4().makeTranslation(door.x, r.floor, r.d / 2 - Si.doorZ));
+      const seatOf = g.userData.doorway.data && t.seats[g.userData.doorway.data.seat];
+      c.place(gw, (seatOf && seatOf.peopleId) || me().peopleId);
+      const p = new V3(Si.enterAt[0], 0, Si.enterAt[1]).applyMatrix4(gw), ahead = new V3(Si.enterAt[0], 0, Si.enterAt[1] - 5).applyMatrix4(gw);
+      you.x = p.x; you.z = p.z; you.yaw = Math.atan2(ahead.x - p.x, ahead.z - p.z); you.pitch = 0.08;
+      camera.fov = FOV; camera.updateProjectionMatrix();
+      return { inst: c, toWorld: gw, toLocal: gw.clone().invert(), floorY: p.y };
+    }
     function enter(g, at) {
       if (ride.on) setRide(false);
+      const gc = grandOf(g.userData.doorway.id, true);
+      if (gc && gc.ready) {
+        const id = g.userData.doorway.id, fr = frameOf(g), gr = enterGrand(g, gc);
+        g.visible = false;
+        inside = { key: doorKey(g), id, room: null, ...fr, I: roomOf(id).I, floorY: gr.floorY, picks: [], data: g.userData.doorway.data, grand: gr, g };
+        if (handle.onRoom) handle.onRoom({ id, data: inside.data });
+        return;
+      }
       const id = g.userData.doorway.id, R0 = roomOf(id), fr = frameOf(g), r = R0.I.room;
       const room = R0.group.clone(true);
       room.matrixAutoUpdate = false; room.matrix.copy(g.matrixWorld); room.updateMatrixWorld(true);
@@ -1927,7 +1960,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       camera.fov = kitOf().interior.fovDeg; camera.updateProjectionMatrix();
       const ahead = new V3(door.x, 0, -r.d).applyMatrix4(fr.toWorld);
       you.x = p.x; you.z = p.z; you.yaw = Math.atan2(ahead.x - p.x, ahead.z - p.z); you.pitch = -0.12;
-      inside = { key: doorKey(g), id, room, ...fr, I: R0.I, floorY: p.y + r.floor, picks: picks2, data: g.userData.doorway.data };
+      inside = { key: doorKey(g), id, room, ...fr, I: R0.I, floorY: p.y + r.floor, picks: picks2, data: g.userData.doorway.data, g, waitGrand: !!gc };
       if (handle.onRoom) handle.onRoom({ id, data: inside.data });
     }
     function leave(door) {
@@ -1936,7 +1969,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const p = new V3(d.x, 0, r.d / 2 + K.enter.standM).applyMatrix4(inside.toWorld);
       const away = new V3(d.x, 0, r.d * 2).applyMatrix4(inside.toWorld);
       you.x = p.x; you.z = p.z; you.yaw = Math.atan2(away.x - p.x, away.z - p.z); you.pitch = -0.05;
-      scene.remove(inside.room);
+      if (inside.room) scene.remove(inside.room);
       camera.fov = FOV; camera.updateProjectionMatrix();
       for (const g of doorways()) if (doorKey(g) === inside.key) g.visible = true;
       inside = null;
@@ -1956,6 +1989,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     /** Walking about a room: kept off the walls and the furniture, and out through a door. */
     function walkInside(px, pz) {
+      if (inside.grand) {
+        const G = inside.grand, a = new V3(px, 0, pz).applyMatrix4(G.toLocal), b = new V3(you.x, 0, you.z).applyMatrix4(G.toLocal);
+        const s = G.inst.walk({ x: a.x, z: a.z }, { x: b.x, z: b.z });
+        if (s.exit) { leave(); return; }
+        const w2 = new V3(s.x, 0, s.z).applyMatrix4(G.toWorld);
+        you.x = w2.x; you.z = w2.z;
+        return;
+      }
       const r = inside.I.room, K = kitOf().interior, m = 0.3;
       const b = new V3(you.x, 0, you.z).applyMatrix4(inside.toRoom);
       const [iw, id] = r.inner;
@@ -2246,7 +2287,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         riding: riding && ride.gait ? { gait: ride.gait.id, beats: ride.gait.beats } : null,
         vehicles: inside ? [] : [...traders.values()].filter((f) => f.look).map((f, n) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!(f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
         underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),
-        inside: inside ? inside.I.room : null,
+        inside: inside ? (inside.grand ? inside.grand.inst.room : inside.I.room) : null,
+        organ: !!(inside && inside.grand),
         night: Math.max(0, Math.min(1, 1 - dome.light)), season: season ? season.id : null, lat: e ? e.lat : null,
         site: at, port: at === 'harbour' || !!(ix && ix.kind === 'port'),
         ground: groundHeard, market: stallAt, towns: Math.max(1, heard.towns),
@@ -2360,7 +2402,16 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       look3();
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
       stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
-      renderer.render(scene, camera);
+      if (now - grandScan > 2000) { grandScan = now; for (const g of doorways()) { const p = g.position; if (Math.hypot(p.x - you.x, p.z - you.z) < R * 0.6) grandOf(g.userData.doorway.id, true); } }
+      if (inside && inside.waitGrand && !inside.grand) {
+        const gc = grandOf(inside.id, false);
+        if (!gc) inside.waitGrand = false;
+        else if (gc.ready) { if (inside.room) scene.remove(inside.room); inside.room = null; inside.picks = []; inside.grand = enterGrand(inside.g, gc); inside.floorY = inside.grand.floorY; }
+      }
+      if (inside && inside.grand) {
+        inside.grand.inst.update(dt, { sunDir: dome.sunDir, light: dome.light * dome.lightScale, overcast: dome.overcast, camera, clock: organClockFn });
+        inside.grand.inst.render(renderer, camera);
+      } else renderer.render(scene, camera);
       if (tray) tray.render(renderer, canvas);
       global.requestAnimationFrame(frame);
     }
@@ -2428,7 +2479,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     const handle = { refresh, did, table: () => t, seat: () => seat, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
-      inside: () => (inside ? { id: inside.id, data: inside.data } : null), goInside,
+      inside: () => (inside ? { id: inside.id, data: inside.data, hall: inside.grand ? inside.grand.inst.state() : null } : null), goInside,
+      /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
+      organClock: (fn) => { organClockFn = fn; },
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */
       atEdge: () => !(along && along.foot) && performance.now() - edgeAt < 300, footWall: () => !!(along && along.foot) && performance.now() - edgeAt < 300, home: () => at === me().place, beckon: (on) => { beckoning = !!on; }, beckoning: () => beckoning && !!signPost,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
