@@ -1446,6 +1446,19 @@
       ],
       "note": "The two-storey stone manor under its grey hipped roof, seen from the front-left: the gabled porch on columns with the blank panel over it, four windows upstairs and two each side of the porch below, both tall chimney stacks, and the lower kitchen wing at the right with its own stack and door. Kept at the page's full height and shifted right, so both stacks and the whole wing stay; the rhombus die keeps the upper-left and lower-right lobes, so the lower-left corner of the left wall falls in the gap and most of the walled garden behind the wing is cut. Focal on the porch. The plate slips from its sheet in one way: the kitchen wing stands beside the right end, flush with the front, with its door on the front face, where the sheet puts it at the back right with its door in the far gable - the sheet wins for the model. Drawn 18 Dec 2026 from the approved look sheet, docs/art/sheets/manor.md, replacing the older plate whose garden was drawn into the corner the die cuts away."
     },
+    "tile-cathedral": {
+      "subject": [
+        0.15,
+        0.02,
+        0.82,
+        0.92
+      ],
+      "focal": [
+        0.71,
+        0.56
+      ],
+      "note": "The cathedral from the front-left on a diagonal, drawn 21 Dec 2026 from the approved look sheet, docs/art/sheets/cathedral.png, in the manor plate's style (krea-3, upscaled 2x). The west front with both towers, their spires and the rose window over the oak door at the lower right; the nave with its flying buttresses, the transept gable with its own rose and the crossing lantern behind; the rounded east end at the upper left. No cross, figure or sign anywhere. Kept whole: the box is the building from the apse chapels to the steps, spire tips to forecourt. Focal on the west rose window. The plate slips from its sheet in one way: the forecourt paving is drawn as a path round the building rather than a square before the steps - the sheet wins for the model."
+    },
     "tile-sawmill": {
       "subject": [
         0.01,
