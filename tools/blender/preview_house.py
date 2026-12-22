@@ -33,7 +33,8 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "bank": ("bank-stone.glb", "bank-"), "alchemist": ("alchemist-stone.glb", "alchemist-"), "embassy": ("embassy-stone.glb", "embassy-"),
          "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-"),
          "brickworks": ("brickworks-timber.glb", "brickworks-"), "glassworks": ("glassworks-stone.glb", "glassworks-"),
-         "smelter": ("smelter-stone.glb", "smelter-"), "cathedral": ("cathedral-stone.glb", "cathedral-")}
+         "smelter": ("smelter-stone.glb", "smelter-"), "cathedral": ("cathedral-stone.glb", "cathedral-"),
+         "sand-pit": ("sand-pit-planks.glb", "sand-pit-"), "mine": ("mine-hill.glb", "mine-"), "oil-derrick": ("oil-derrick-timber.glb", "oil-derrick-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -387,6 +388,33 @@ SHOTS = {
         ("back", (0.0, 13.0, 3.2), (0.0, 0.0, 2.2), 38),
         ("doorway", (3.4, -6.8, 1.9), (0.0, -2.9, 1.4), 45),
         ("vine", (7.4, -3.8, 1.8), (1.9, -0.3, 1.2), 42),
+    ],
+    "sand-pit": [
+        ("front-corner", (8.5, -10.0, 5.0), (-0.5, -0.5, 1.2), 38),
+        ("back-corner", (-8.5, 10.0, 5.0), (-0.5, -0.5, 1.2), 38),
+        ("front", (0.0, -12.5, 2.6), (-0.5, 0.0, 1.5), 38),
+        ("right-side", (13.0, -0.5, 3.0), (-0.5, -0.5, 1.4), 38),
+        ("back", (0.0, 12.5, 2.8), (-0.5, 0.0, 1.5), 38),
+        ("pit", (7.0, -7.0, 3.6), (0.0, -2.2, 0.3), 42),
+        ("sieve-and-barrow", (6.0, -6.5, 2.6), (-0.3, -1.2, 0.8), 45),
+    ],
+    "mine": [
+        ("front-corner", (9.5, -11.0, 6.0), (0.0, 0.0, 2.0), 38),
+        ("back-corner", (-9.5, 11.0, 6.0), (0.0, 0.0, 2.0), 38),
+        ("front", (0.0, -13.5, 3.2), (0.0, 0.0, 2.0), 38),
+        ("right-side", (14.0, 0.0, 3.4), (0.0, 0.0, 2.0), 38),
+        ("back", (0.0, 13.5, 3.4), (0.0, 0.0, 2.0), 38),
+        ("headframe", (7.5, -6.0, 3.4), (2.0, -0.8, 2.0), 45),
+        ("portal", (2.5, -7.0, 1.7), (0.0, -2.0, 1.3), 42),
+    ],
+    "oil-derrick": [
+        ("front-corner", (14.0, -17.0, 9.0), (0.0, 0.0, 4.5), 38),
+        ("back-corner", (-14.0, 17.0, 9.0), (0.0, 0.0, 4.5), 38),
+        ("front", (0.0, -21.0, 6.0), (0.0, 0.0, 4.5), 38),
+        ("right-side", (22.0, 0.0, 6.0), (0.0, 0.0, 4.5), 38),
+        ("back", (0.0, 21.0, 6.0), (0.0, 0.0, 4.5), 38),
+        ("derrick-top", (11.0, -5.0, 11.5), (3.45, 0.9, 9.0), 40),
+        ("tanks", (-10.0, -9.0, 4.2), (-4.0, 0.0, 1.8), 40),
     ],
     "brickworks": [
         ("front-corner", (10.0, -12.0, 5.6), (0.8, 0.0, 2.4), 38),

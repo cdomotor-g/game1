@@ -6848,38 +6848,57 @@ window.GAME_DATA = {
               "mat": "straw"
             },
             {
-              "part": "heap",
-              "at": [
-                0,
-                0
-              ],
-              "r": 1.6,
-              "h": 1.2,
-              "mat": "straw"
-            },
-            {
-              "part": "heap",
-              "at": [
-                3.5,
-                0.5
-              ],
-              "r": 1.2,
-              "h": 0.9,
-              "mat": "straw"
-            },
-            {
               "part": "hall",
               "at": [
-                -5.5,
-                -0.4
+                -1,
+                0.4
               ],
               "size": [
                 3,
-                3
+                4
               ],
-              "roof": "shed",
+              "turn": -90,
+              "front": "gable",
               "mat": "timber",
-              "roofMat": "thatch"
+              "roofMat": "thatch",
+              "doors": 1,
+              "windows": 1,
+              "windowSides": [
+                1
+              ]
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.2,
+                1.5
+              ],
+              "size": [
+                1.4,
+                1.1,
+                0.9
+              ],
+              "mat": "timber"
+            },
+            {
+              "part": "heap",
+              "at": [
+                -4.2,
+                1.5
+              ],
+              "r": 1.1,
+              "h": 0.5,
+              "mat": "straw"
+            },
+            {
+              "part": "heap",
+              "at": [
+                3.2,
+                -1.2
+              ],
+              "r": 1.2,
+              "h": 0.6,
+              "mat": "straw"
             }
           ]
         }
@@ -6925,89 +6944,83 @@ window.GAME_DATA = {
         "model": {
           "parts": [
             {
-              "part": "heap",
-              "at": [
-                2.5,
-                -0.5
-              ],
-              "r": 2.6,
-              "h": 2.2,
-              "mat": "earth",
-              "top": 0.4
-            },
-            {
-              "part": "box",
-              "at": [
-                -4.5,
-                -0.5
-              ],
-              "size": [
-                3.2,
-                3.2,
-                2.4
-              ],
-              "mat": "stone"
-            },
-            {
-              "part": "leg",
-              "at": [
-                0,
-                0
-              ],
-              "from": [
-                -6,
-                0,
-                -0.5
-              ],
-              "to": [
-                -4.5,
-                6.5,
-                -0.5
-              ],
-              "w": 0.35
-            },
-            {
-              "part": "leg",
-              "at": [
-                0,
-                0
-              ],
-              "from": [
-                -3,
-                0,
-                -0.5
-              ],
-              "to": [
-                -4.5,
-                6.5,
-                -0.5
-              ],
-              "w": 0.35
-            },
-            {
               "part": "hall",
               "at": [
-                4.27,
-                1.9
+                -1.5,
+                0
               ],
               "size": [
-                2.65,
-                2.21
+                3.4,
+                3.6
               ],
-              "roof": "shed",
-              "doors": 0,
+              "turn": -90,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "thatch",
+              "doors": 1,
               "windows": 0
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                1.8,
+                0,
+                -2.4
+              ],
+              "to": [
+                3,
+                4.4,
+                -2.4
+              ],
+              "w": 0.35,
+              "mat": "timber"
+            },
+            {
+              "part": "leg",
+              "at": [
+                0,
+                0
+              ],
+              "from": [
+                4.2,
+                0,
+                -2.4
+              ],
+              "to": [
+                3,
+                4.4,
+                -2.4
+              ],
+              "w": 0.35,
+              "mat": "timber"
             },
             {
               "part": "crown",
               "at": [
-                -4.5,
-                -0.5
+                3,
+                -2.4
               ],
-              "y": 6.5,
+              "y": 4.4,
               "r": 0.08,
               "R": 0.3,
               "h": 0.45,
+              "mat": "timber"
+            },
+            {
+              "part": "box",
+              "at": [
+                3.4,
+                2
+              ],
+              "size": [
+                2.2,
+                0.9,
+                0.8
+              ],
               "mat": "timber"
             }
           ]
@@ -7122,10 +7135,10 @@ window.GAME_DATA = {
             {
               "part": "round",
               "at": [
-                4.5,
-                2.5
+                4.6,
+                3.3
               ],
-              "r": 1.8,
+              "r": 1.7,
               "h": 3.2,
               "mat": "iron",
               "top": "dome"
@@ -7144,17 +7157,22 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                3.79,
-                -2.25
+                2.4,
+                -1
               ],
               "size": [
-                3.13,
-                2.34
+                3.2,
+                4
               ],
+              "front": "gable",
               "mat": "timber",
-              "roof": "shed",
-              "roofMat": "iron",
-              "windows": 0
+              "roof": "gable",
+              "roofMat": "shingle",
+              "doors": 1,
+              "windows": 1,
+              "windowSides": [
+                1
+              ]
             },
             {
               "part": "crown",
