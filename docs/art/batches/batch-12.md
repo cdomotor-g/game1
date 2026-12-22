@@ -7,8 +7,8 @@ Kind: building. Started 20 Dec 2026. All three have landed cards (`docs/art/rend
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 20 Dec 2026 | Approved as drawn; the spec wins where the picture slips. |
-| B - models | 23 Dec 2026 | Built and previewed, staged in `tools/blender/staged/`. Waiting for the designer's word on the previews. |
-| Wired in | | Not wired in: nothing is added to `components.json` or `hero` until the previews are approved. |
+| B - models | 23 Dec 2026 | Built and previewed. Approved: "Wire all three in". The kiln thatch colour and the depot crane wait for a later touch-up. |
+| Wired in | 23 Dec 2026 | All three: `charcoal-kiln-timber`, `steelworks-brick`, `rail-depot-brick` in `docs/world/models/buildings/`, `hero` on each building, `heroes.models` entries in `components.json`. `sculpt-proof` not run (no Chromium here). |
 
 ## Credits
 

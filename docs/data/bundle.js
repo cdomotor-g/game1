@@ -8021,6 +8021,7 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "hero": "charcoal-kiln-timber",
         "model": {
           "parts": [
             {
@@ -8231,6 +8232,7 @@ window.GAME_DATA = {
           "hills",
           "grassland"
         ],
+        "hero": "steelworks-brick",
         "model": {
           "parts": [
             {
@@ -11815,6 +11817,7 @@ window.GAME_DATA = {
         "yard": "works",
         "workerSlots": 2,
         "requiresBuilding": "rail",
+        "hero": "rail-depot-brick",
         "model": {
           "parts": [
             {
@@ -27820,6 +27823,33 @@ window.GAME_DATA = {
             "walls": [
               3.2,
               4
+            ],
+            "doorAt": 0
+          },
+          "charcoal-kiln-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_charcoal_kiln.py",
+            "walls": [
+              3.2,
+              3.6
+            ],
+            "doorAt": 0
+          },
+          "steelworks-brick": {
+            "ownLook": true,
+            "script": "tools/blender/build_steelworks.py",
+            "walls": [
+              4.69,
+              7.94
+            ],
+            "doorAt": 0
+          },
+          "rail-depot-brick": {
+            "ownLook": true,
+            "script": "tools/blender/build_rail_depot.py",
+            "walls": [
+              4.2,
+              7.4
             ],
             "doorAt": 0
           }
