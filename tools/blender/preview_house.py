@@ -34,7 +34,9 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-"),
          "brickworks": ("brickworks-timber.glb", "brickworks-"), "glassworks": ("glassworks-stone.glb", "glassworks-"),
          "smelter": ("smelter-stone.glb", "smelter-"), "cathedral": ("cathedral-stone.glb", "cathedral-"),
-         "sand-pit": ("sand-pit-planks.glb", "sand-pit-"), "mine": ("mine-hill.glb", "mine-"), "oil-derrick": ("oil-derrick-timber.glb", "oil-derrick-")}
+         "sand-pit": ("sand-pit-planks.glb", "sand-pit-"), "mine": ("mine-hill.glb", "mine-"), "oil-derrick": ("oil-derrick-timber.glb", "oil-derrick-"),
+         "charcoal-kiln": ("charcoal-kiln-timber.glb", "charcoal-kiln-"), "steelworks": ("steelworks-brick.glb", "steelworks-"),
+         "rail-depot": ("rail-depot-brick.glb", "rail-depot-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -442,6 +444,33 @@ SHOTS = {
         ("back", (0.0, 17.0, 4.2), (0.0, 0.0, 3.6), 38),
         ("furnace", (-4.5, 10.0, 4.4), (0.0, 4.0, 3.2), 45),
         ("bellows", (7.5, 3.5, 2.6), (1.2, 2.2, 1.2), 45),
+    ],
+    "charcoal-kiln": [
+        ("front-corner", (8.5, -9.0, 4.6), (0.0, 0.0, 1.7), 38),
+        ("back-corner", (-8.5, 9.0, 4.8), (0.0, 0.0, 1.7), 38),
+        ("front", (0.0, -11.0, 2.8), (0.0, 0.0, 1.6), 38),
+        ("right-side", (11.5, 0.0, 2.8), (0.0, 0.0, 1.6), 38),
+        ("back", (0.0, 11.0, 2.8), (0.0, 0.0, 1.6), 38),
+        ("stack", (5.5, -5.0, 2.6), (3.0, 0.0, 1.0), 45),
+        ("billets", (-2.4, -5.6, 1.6), (-1.6, -2.4, 0.5), 45),
+    ],
+    "steelworks": [
+        ("front-corner", (17.0, -19.0, 9.5), (0.0, 1.5, 5.8), 32),
+        ("back-corner", (-17.0, 20.0, 9.5), (0.0, 1.5, 5.8), 32),
+        ("front", (0.0, -27.0, 7.5), (0.0, 0.0, 6.4), 30),
+        ("right-side", (26.0, 0.0, 7.0), (0.0, 1.5, 6.0), 30),
+        ("back", (0.0, 28.0, 8.0), (0.0, 0.0, 6.4), 30),
+        ("chimney", (8.0, -3.0, 12.0), (0.0, 4.4, 11.6), 45),
+        ("furnace", (9.5, -3.0, 3.4), (3.2, 2.2, 1.7), 45),
+    ],
+    "rail-depot": [
+        ("front-corner", (11.0, -13.0, 6.5), (-0.5, 0.0, 3.0), 38),
+        ("back-corner", (-11.0, 13.0, 6.5), (0.0, 0.0, 3.0), 38),
+        ("front", (0.0, -17.0, 4.5), (-0.5, 0.0, 3.0), 38),
+        ("right-side", (17.0, 0.0, 4.5), (0.0, 0.0, 3.0), 38),
+        ("back", (0.0, 17.0, 4.5), (-0.5, 0.0, 3.0), 38),
+        ("platform", (6.5, -5.5, 2.4), (1.6, -2.0, 1.2), 45),
+        ("water-tower", (7.5, 8.0, 6.0), (2.0, 3.6, 4.5), 45),
     ],
     "dairy": [
         ("front-corner", (8.0, -10.0, 4.4), (0.3, 0.0, 1.5), 38),

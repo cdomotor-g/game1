@@ -8024,54 +8024,45 @@ window.GAME_DATA = {
         "model": {
           "parts": [
             {
-              "part": "heap",
-              "at": [
-                -3.5,
-                -0.2
-              ],
-              "r": 2.4,
-              "h": 2,
-              "mat": "iron",
-              "top": 0.15
-            },
-            {
-              "part": "heap",
-              "at": [
-                2.2,
-                -0.4
-              ],
-              "r": 2,
-              "h": 1.7,
-              "mat": "iron",
-              "top": 0.15
-            },
-            {
-              "part": "box",
-              "at": [
-                6,
-                -1
-              ],
-              "size": [
-                1.4,
-                1.2,
-                2.6
-              ],
-              "mat": "timber"
-            },
-            {
               "part": "hall",
               "at": [
-                5.23,
-                1.72
+                0,
+                0
               ],
               "size": [
-                2.04,
-                1.73
+                3.2,
+                3.6
               ],
-              "roof": "shed",
-              "doors": 0,
-              "windows": 0,
-              "mat": "timber"
+              "front": "gable",
+              "mat": "timber",
+              "roofMat": "thatch",
+              "doors": 1,
+              "windows": 1,
+              "windowSides": [
+                1
+              ]
+            },
+            {
+              "part": "heap",
+              "at": [
+                -3.05,
+                0
+              ],
+              "r": 1.6,
+              "h": 1.45,
+              "mat": "earth",
+              "top": 0.15
+            },
+            {
+              "part": "heap",
+              "at": [
+                3.05,
+                0
+              ],
+              "r": 1.6,
+              "h": 1.45,
+              "mat": "earth",
+              "top": 0.15
             }
           ]
         }
@@ -8245,59 +8236,70 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                -1.62,
-                -1.44
+                0,
+                0
               ],
               "size": [
-                7.94,
-                4.69
+                4.69,
+                7.94
               ],
+              "front": "gable",
               "mat": "brick",
               "storeys": 2,
               "roof": "gable",
               "roofMat": "slate",
-              "doors": 2
+              "doors": 1,
+              "windows": 4,
+              "windowSides": [
+                1
+              ]
             },
             {
-              "part": "round",
+              "part": "box",
               "at": [
-                4.2,
-                2.6
+                0,
+                -4.42
               ],
-              "r": 0.9,
-              "h": 13,
+              "size": [
+                1.3,
+                13.4,
+                1.3
+              ],
               "mat": "brick"
             },
             {
               "part": "round",
               "at": [
-                0.5,
-                3.6
+                3.2,
+                -2.2
               ],
-              "r": 0.8,
-              "h": 11,
-              "mat": "brick"
+              "r": 0.95,
+              "h": 1.6,
+              "mat": "brick",
+              "top": "dome"
             },
             {
               "part": "heap",
               "at": [
-                4.8,
-                -2.01
+                -1.5,
+                4.9
               ],
-              "r": 0.81,
-              "h": 1.2,
+              "r": 0.95,
+              "h": 0.8,
               "mat": "iron"
             },
             {
-              "part": "round",
+              "part": "box",
               "at": [
-                -4.78,
-                1.47
+                1.7,
+                4.9
               ],
-              "r": 0.67,
-              "h": 3,
-              "mat": "iron",
-              "top": "dome"
+              "size": [
+                1.5,
+                0.55,
+                0.9
+              ],
+              "mat": "iron"
             }
           ]
         }
@@ -11818,26 +11820,44 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                0,
-                -2.17
+                -1.5,
+                2.8
               ],
               "size": [
-                9.4,
-                4.22
+                4.2,
+                7.4
               ],
+              "front": "gable",
               "mat": "brick",
               "storeys": 2,
               "roofMat": "slate",
-              "doors": 2
+              "doors": 1,
+              "windows": 5,
+              "windowSides": [
+                1
+              ]
+            },
+            {
+              "part": "slab",
+              "at": [
+                1.6,
+                3.25
+              ],
+              "size": [
+                2,
+                7.3
+              ],
+              "h": 0.5,
+              "mat": "timber"
             },
             {
               "part": "round",
               "at": [
-                0,
-                3.4
+                1.4,
+                -1.7
               ],
-              "r": 1.4,
-              "h": 7,
+              "r": 1.3,
+              "h": 7.6,
               "mat": "brick",
               "top": "cone",
               "roofMat": "slate"
@@ -11845,27 +11865,27 @@ window.GAME_DATA = {
             {
               "part": "slab",
               "at": [
-                -2.6,
-                1.4
+                -1.9,
+                6.9
               ],
               "size": [
-                3,
-                0.4
+                0.3,
+                0.8
               ],
-              "h": 0.35,
+              "h": 0.3,
               "mat": "iron"
             },
             {
               "part": "slab",
               "at": [
-                -2.4,
-                2.4
+                -1.1,
+                6.9
               ],
               "size": [
-                2.4,
-                0.4
+                0.3,
+                0.8
               ],
-              "h": 0.35,
+              "h": 0.3,
               "mat": "iron"
             }
           ]
