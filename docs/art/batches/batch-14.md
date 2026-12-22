@@ -18,7 +18,8 @@ so each sheet is drawn with its own card as the reference and no new card is dra
 | Sheet: sand pit (Krea 3, 21:9 1K) | 441 | 8.0 |
 | Sheet: mine (Krea 3, 21:9 1K) | 441 | 8.0 |
 | Sheet: oil derrick (Krea 3, 21:9 1K) | 441 | 8.0 |
-| **Total** | 1,323 | 24.1 |
+| Swatch: grass (Krea 3, 1:1 1K) | 301 | 5.5 |
+| **Total** | 1,624 | 29.6 |
 
 ## Notes
 

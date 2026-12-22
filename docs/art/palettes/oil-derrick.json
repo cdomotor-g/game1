@@ -1,0 +1,213 @@
+{
+  "building": "oil-derrick",
+  "sheet": "docs/art/sheets/oil-derrick.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#f5ddb4",
+  "materials": {
+    "timber": {
+      "dark": {
+        "hex": "#5e4a33",
+        "srgb": [
+          94,
+          74,
+          51
+        ],
+        "linear": [
+          0.1107,
+          0.0679,
+          0.0331
+        ]
+      },
+      "base": {
+        "hex": "#9d784c",
+        "srgb": [
+          157,
+          120,
+          76
+        ],
+        "linear": [
+          0.3362,
+          0.1866,
+          0.0728
+        ]
+      },
+      "light": {
+        "hex": "#e3ceac",
+        "srgb": [
+          227,
+          206,
+          172
+        ],
+        "linear": [
+          0.7679,
+          0.6147,
+          0.4133
+        ]
+      }
+    },
+    "shingle": {
+      "dark": {
+        "hex": "#554532",
+        "srgb": [
+          85,
+          69,
+          50
+        ],
+        "linear": [
+          0.0905,
+          0.0589,
+          0.0318
+        ]
+      },
+      "base": {
+        "hex": "#856c50",
+        "srgb": [
+          133,
+          108,
+          80
+        ],
+        "linear": [
+          0.2328,
+          0.1493,
+          0.0807
+        ]
+      },
+      "light": {
+        "hex": "#ba9b76",
+        "srgb": [
+          186,
+          155,
+          118
+        ],
+        "linear": [
+          0.4908,
+          0.3281,
+          0.1797
+        ]
+      }
+    },
+    "iron": {
+      "dark": {
+        "hex": "#494742",
+        "srgb": [
+          73,
+          71,
+          66
+        ],
+        "linear": [
+          0.0675,
+          0.0627,
+          0.0552
+        ]
+      },
+      "base": {
+        "hex": "#66625c",
+        "srgb": [
+          102,
+          98,
+          92
+        ],
+        "linear": [
+          0.1333,
+          0.1214,
+          0.1079
+        ]
+      },
+      "light": {
+        "hex": "#837d77",
+        "srgb": [
+          131,
+          125,
+          119
+        ],
+        "linear": [
+          0.2277,
+          0.2056,
+          0.1839
+        ]
+      }
+    },
+    "brick": {
+      "dark": {
+        "hex": "#564838",
+        "srgb": [
+          86,
+          72,
+          56
+        ],
+        "linear": [
+          0.0938,
+          0.0655,
+          0.0395
+        ]
+      },
+      "base": {
+        "hex": "#856b4e",
+        "srgb": [
+          133,
+          107,
+          78
+        ],
+        "linear": [
+          0.2341,
+          0.1476,
+          0.0755
+        ]
+      },
+      "light": {
+        "hex": "#ae8b62",
+        "srgb": [
+          174,
+          139,
+          98
+        ],
+        "linear": [
+          0.4243,
+          0.2586,
+          0.1233
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#3d382f",
+        "srgb": [
+          61,
+          56,
+          47
+        ],
+        "linear": [
+          0.0472,
+          0.0395,
+          0.0287
+        ]
+      },
+      "base": {
+        "hex": "#5f5447",
+        "srgb": [
+          95,
+          84,
+          71
+        ],
+        "linear": [
+          0.1135,
+          0.0888,
+          0.063
+        ]
+      },
+      "light": {
+        "hex": "#957d62",
+        "srgb": [
+          149,
+          125,
+          98
+        ],
+        "linear": [
+          0.3013,
+          0.2051,
+          0.1218
+        ]
+      }
+    }
+  }
+}

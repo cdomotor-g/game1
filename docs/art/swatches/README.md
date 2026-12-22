@@ -1,6 +1,6 @@
 # Painted material swatches
 
-Twenty-one square textures, painted in the card style: eleven for the Blender buildings, nine
+Twenty-two square textures, painted in the card style: twelve for the Blender buildings, nine
 for the monsters and one for the vehicles (`tools/blender/`). Each one repeats edge to edge with no visible join, except
 `endgrain.png`, which is one log end to lay on each cut face.
 
@@ -25,6 +25,7 @@ for the monsters and one for the vehicles (`tools/blender/`). Each one repeats e
 | `sand.png` | Fine pale sand | Sand pit, beaches, dry ground | #f6e8d0 |
 | `iron.png` | Hammered wrought iron | Wedges, hooks, rails, bands, bars, pipes, tools | #5f5c55 |
 | `endgrain.png` | One sawn log end, growth rings and bark | Every cut log end: cabin corners, log piles, stumps, chopping blocks | (not tinted by average, see below) |
+| `grass.png` | Dry tufted hillside grass, green-gold on bare earth | Mine mound, grassy banks | #af9c5c |
 | `fur.png` | Shaggy charred fur, tufts lying one way | Cinder Wolf coat; any furred monster | #564e48 |
 | `embers.png` | Black coals with fire in the gaps | Cinder Wolf's burning back and mane (emissive) | #36231d |
 | `bone.png` | Weathered ivory bone, soft mottle and fine pits | Teeth, claws, tusks, horns, skull plates | #faf2e1 |
@@ -36,7 +37,7 @@ for the monsters and one for the vehicles (`tools/blender/`). Each one repeats e
 | `scales.png` | Overlapping shingle scales with ember cracks | Ash Drake's body | #887462 |
 | `canvas.png` | Pale unbleached canvas, a coarse plain weave | The covered wagon's tilt; awnings, sails, tents | #eddeca |
 
-All twenty-one are 1024 x 1024 PNG.
+All twenty-two are 1024 x 1024 PNG.
 
 ## How they were made
 
@@ -76,6 +77,14 @@ cents, 5.5 cents each).
   have a centre. Map it onto each round cut face with the disc filling the face; the pale corners
   outside the round are never shown. Tint it by the building's `endgrain` colour over the wood's
   own colour (about #e7d3ae), not over the whole square's average.
+
+## The grass swatch (22 Dec 2026)
+
+Added for the mine's hill (batch 14, `docs/art/sheets/mine.md`): the one surface of the batch no
+swatch covered. Krea 3 in ElevenLabs, 1:1, 1K, one generation (301 credits, about 5.5 US cents), the
+timber-house card as the reference, the shared text after a line naming dry tufted grass "of uneven
+size, not a grid and not stripes". It passed `swatch_tile.py` and the offset test (four copies edge to
+edge, no join). Tint it by the sheet's `grass` colour over its average, #af9c5c.
 
 ## The nine creature swatches (20 Dec 2026)
 
