@@ -57,7 +57,7 @@ function steps({ kind, id }) {
       ['card', has(plate)],
       ['palette', has(`docs/art/palettes/${id}.json`)],
       ['brief', !!briefFor(id)],
-      ['model built', has(`tools/blender/build_${u}.py`) && (has(`docs/world/models/buildings/${id}.glb`) || has(`tools/blender/staged/${id}.glb`))],
+      ['model built', has(`tools/blender/build_${u}.py`) && (has(`docs/world/models/buildings/${b?.hero ?? id}.glb`) || has(`tools/blender/staged/${id}.glb`))],
       ['previews', has(`docs/world/models/buildings/previews/${id}-contact-sheet.png`)],
       ['wired in', !!b?.hero],
     ];

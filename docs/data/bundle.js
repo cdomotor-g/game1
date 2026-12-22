@@ -6832,6 +6832,7 @@ window.GAME_DATA = {
         ],
         "orWaterside": "any",
         "$watersideNote": "Desert sand, OR the sand any water leaves on its bank - a sea shore, a lake rim, a river bar. `orWaterside` is an alternative to the terrain list, the way recipes.json site.orWaterside is; `waterside` on its own (the dock, the harbour) is a requirement on top of it. This is the pair of keys the coast terrain used to hide: coast was in the list and meant both things at once.",
+        "hero": "sand-pit-planks",
         "model": {
           "parts": [
             {
@@ -6941,6 +6942,7 @@ window.GAME_DATA = {
           "salt-dome"
         ],
         "notes": "One mine per deposit. A deposit is exhausted after its yield total is drawn; flip the deposit token.",
+        "hero": "mine-hill",
         "model": {
           "parts": [
             {
@@ -7054,6 +7056,7 @@ window.GAME_DATA = {
         "yard": "works",
         "workerSlots": 3,
         "requiresDeposit": "oil-field",
+        "hero": "oil-derrick-timber",
         "model": {
           "parts": [
             {
@@ -27772,6 +27775,33 @@ window.GAME_DATA = {
               -2.6,
               2.8
             ]
+          },
+          "sand-pit-planks": {
+            "ownLook": true,
+            "script": "tools/blender/build_sand_pit.py",
+            "walls": [
+              3,
+              4
+            ],
+            "doorAt": 0
+          },
+          "mine-hill": {
+            "ownLook": true,
+            "script": "tools/blender/build_mine.py",
+            "walls": [
+              3.4,
+              3.6
+            ],
+            "doorAt": 0
+          },
+          "oil-derrick-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_oil_derrick.py",
+            "walls": [
+              3.2,
+              4
+            ],
+            "doorAt": 0
           }
         }
       },

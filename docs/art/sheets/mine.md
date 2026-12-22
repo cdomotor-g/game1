@@ -6,7 +6,7 @@ Drawn 22 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the mine's
 (`docs/art/renders/tile-mine.png`) and the approved bakery sheet as the style and layout
 references. Left to right: front, right side, back. First drawing.
 
-**Status: waiting for the designer.**
+**Status: approved** (22 Dec 2026, with the built models: "I think they are fine to wire in").
 
 ## Spec
 

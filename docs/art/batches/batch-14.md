@@ -7,9 +7,9 @@ so each sheet is drawn with its own card as the reference and no new card is dra
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 22 Dec 2026 | Drawn; the designer's word on them was not asked for before going on (instruction: stop before wiring only). Status lines stay `waiting for the designer`. |
-| B - models | 22 Dec 2026 | Built and previewed, waiting for the designer. Not wired in. |
-| Wired in | | |
+| A - sheets | 22 Dec 2026 | Drawn; the designer's word on them was not asked for before going on (instruction: stop before wiring only). Approved with the models on 22 Dec 2026. |
+| B - models | 22 Dec 2026 | Built and previewed. Approved as is: "I think they are fine to wire in". |
+| Wired in | 22 Dec 2026 | All three: `sand-pit-planks`, `mine-hill`, `oil-derrick-timber` in `docs/world/models/buildings/`, `hero` on each building. `sculpt-proof` not run (no Chromium in the session that wired them). |
 
 ## Credits
 

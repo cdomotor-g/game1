@@ -1442,7 +1442,10 @@
       "glassworks-stone": { "ownLook": true, "script": "tools/blender/build_glassworks.py", "walls": [4, 5.4], "doorAt": 0 },
       "smelter-stone": { "ownLook": true, "script": "tools/blender/build_smelter.py", "walls": [4, 5.2], "doorAt": 0 },
       "well-stone": { "ownLook": true, "script": "tools/blender/build_well.py", "fit": [-1.15, 1.15, -1.15, 1.15], "onto": [-1.3, 1.3, -1.3, 1.3] },
-      "market-pavilion": { "ownLook": true, "script": "tools/blender/build_market.py", "fit": [-2.86, 2.86, -2.86, 2.86], "onto": [-2.7, 2.7, -2.6, 2.8] }
+      "market-pavilion": { "ownLook": true, "script": "tools/blender/build_market.py", "fit": [-2.86, 2.86, -2.86, 2.86], "onto": [-2.7, 2.7, -2.6, 2.8] },
+      "sand-pit-planks": { "ownLook": true, "script": "tools/blender/build_sand_pit.py", "walls": [3, 4], "doorAt": 0 },
+      "mine-hill": { "ownLook": true, "script": "tools/blender/build_mine.py", "walls": [3.4, 3.6], "doorAt": 0 },
+      "oil-derrick-timber": { "ownLook": true, "script": "tools/blender/build_oil_derrick.py", "walls": [3.2, 4], "doorAt": 0 }
       }
     },
     "interior": {
