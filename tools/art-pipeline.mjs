@@ -40,7 +40,9 @@ function kindOf(token) {
 }
 
 const approved = (md) => has(md) && /Status:\s*\**\s*approved/i.test(readFileSync(at(md), 'utf8'));
-const briefFor = (id) => briefs.find((f) => f.replace(/\.md$/, '').split(/[-_]/).join('-').includes(id));
+// a brief is named for its batch (vehicle-2-trains), so a vehicle brief counts for an item whose id it names (its spec, docs/art/sheets/{<id>,...}.md)
+const briefFor = (id) => briefs.find((f) => f.replace(/\.md$/, '').split(/[-_]/).join('-').includes(id)
+  || (f.startsWith('vehicle-') && readFileSync(at(`tools/blender/briefs/${f}`), 'utf8').includes(id)));
 
 function steps({ kind, id }) {
   const u = id.replace(/-/g, '_');

@@ -114,7 +114,7 @@ def monster_sheet(prefix, width=420):
 
 
 VEHICLE_PREV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vehicles", "previews")
-VEHICLE_ORDER = ["front", "right-side", "back", "front-corner", "moved", "moved-top", "empties", "closeup-wheel", "closeup-tilt", "closeup-back", "with-person", "front-corner-left"]
+VEHICLE_ORDER = ["front-corner", "right-side", "back-corner", "front", "back", "moved", "moved-top", "empties", "closeup-wheel", "closeup-cab", "closeup-front", "closeup-tilt", "closeup-back", "with-person", "front-corner-left"]
 SHEETS = os.path.normpath(os.path.join(PREV, "..", "..", "..", "..", "art", "sheets"))
 
 
@@ -150,7 +150,8 @@ def vehicle_sheet(prefix, width=420):
         im = Image.open(os.path.join(VEHICLE_PREV, prefix + "-" + n + ".png")).convert("RGB").resize((tw, th), Image.LANCZOS)
         x, y = (i % cols) * tw, top + (i // cols) * (th + lab)
         img.paste(im, (x, y + lab))
-        label = {"moved": "moved (wheels 15 deg, steer 25 left, pole level)", "empties": "empties (red hitch, blue seat, green cargo, yellow light)",
+        moved = "moved (wheels 15 deg, steer 25 left, pole level)" if "moved-top" in names else "moved (every wheel turned 15 deg)"
+        label = {"moved": moved, "empties": "empties (hitch, seat, cargo, light" + (", smoke)" if "closeup-cab" in names else ")"),
                  "with-person": "with a person (1.75 m)"}.get(n, n.replace("-", " "))
         d.text((x + 8, y + 4), prefix + " - " + label, fill=(235, 235, 235), font=font)
     return img
