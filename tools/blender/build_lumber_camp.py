@@ -337,7 +337,7 @@ def endgrain_cell(h, w):
 
 def main():
     argv = C.argv()
-    out = C.out_path(argv, "lumber-camp-log.glb") if "--out" in argv else os.path.join(os.path.dirname(os.path.abspath(__file__)), "staged", "lumber-camp.glb")
+    out = C.out_path(argv, "lumber-camp-log.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES)
     logs = np.array(PAL["logs"]["base"])

@@ -1446,6 +1446,9 @@
       "sand-pit-planks": { "ownLook": true, "script": "tools/blender/build_sand_pit.py", "walls": [3, 4], "doorAt": 0 },
       "mine-hill": { "ownLook": true, "script": "tools/blender/build_mine.py", "walls": [3.4, 3.6], "doorAt": 0 },
       "oil-derrick-timber": { "ownLook": true, "script": "tools/blender/build_oil_derrick.py", "walls": [3.2, 4], "doorAt": 0 },
+      "lumber-camp-log": { "ownLook": true, "script": "tools/blender/build_lumber_camp.py", "walls": [3.6, 4.4], "doorAt": 0 },
+      "quarry-stone": { "ownLook": true, "script": "tools/blender/build_quarry.py", "walls": [3.4, 4], "doorAt": 0 },
+      "clay-pit-boards": { "ownLook": true, "script": "tools/blender/build_clay_pit.py", "walls": [3, 4], "doorAt": 0 },
       "charcoal-kiln-timber": { "ownLook": true, "script": "tools/blender/build_charcoal_kiln.py", "walls": [3.2, 3.6], "doorAt": 0 },
       "steelworks-brick": { "ownLook": true, "script": "tools/blender/build_steelworks.py", "walls": [4.69, 7.94], "doorAt": 0 },
       "rail-depot-brick": { "ownLook": true, "script": "tools/blender/build_rail_depot.py", "walls": [4.2, 7.4], "doorAt": 0 }

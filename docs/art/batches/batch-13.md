@@ -7,7 +7,8 @@ Kind: building. Sheets, cards, palettes and the brief were approved on 20 Dec 20
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 20 Dec 2026 | Approved as drawn (spec wins over slips). |
-| B - models | 23 Dec 2026 | Built and previewed; waiting for the designer. Nothing wired in. |
+| B - models | 23 Dec 2026 | Built and previewed. The designer then said "Wire them in please". |
+| Wired in | 23 Dec 2026 | `lumber-camp-log`, `quarry-stone`, `clay-pit-boards` in `docs/world/models/buildings/`, `hero` on each building, entries in `components.json`. `sculpt-proof` was tried and timed out waiting for the page's fonts, so it did not run. |
 
 ## Credits
 

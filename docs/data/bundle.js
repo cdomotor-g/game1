@@ -6491,6 +6491,7 @@ window.GAME_DATA = {
         "terrain": [
           "forest"
         ],
+        "hero": "lumber-camp-log",
         "model": {
           "parts": [
             {
@@ -6571,6 +6572,7 @@ window.GAME_DATA = {
           "hills",
           "mountain"
         ],
+        "hero": "quarry-stone",
         "model": {
           "parts": [
             {
@@ -6695,6 +6697,7 @@ window.GAME_DATA = {
           "grassland"
         ],
         "requiresDeposit": "clay-bed",
+        "hero": "clay-pit-boards",
         "model": {
           "parts": [
             {
@@ -27772,6 +27775,33 @@ window.GAME_DATA = {
             "script": "tools/blender/build_oil_derrick.py",
             "walls": [
               3.2,
+              4
+            ],
+            "doorAt": 0
+          },
+          "lumber-camp-log": {
+            "ownLook": true,
+            "script": "tools/blender/build_lumber_camp.py",
+            "walls": [
+              3.6,
+              4.4
+            ],
+            "doorAt": 0
+          },
+          "quarry-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_quarry.py",
+            "walls": [
+              3.4,
+              4
+            ],
+            "doorAt": 0
+          },
+          "clay-pit-boards": {
+            "ownLook": true,
+            "script": "tools/blender/build_clay_pit.py",
+            "walls": [
+              3,
               4
             ],
             "doorAt": 0

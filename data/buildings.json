@@ -56,7 +56,7 @@
       "story": "A saw pit, a bunkhouse and a road of churned mud running back to town. It moves every few seasons, always deeper in, and the stumps behind it map every year it has worked.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 6, "minRounds": 1, "yard": "works",
       "workerSlots": 3, "storage": 400, "terrain": ["forest"],
-      "model": {"parts": [{"part": "hall", "at": [-1,0.4], "size": [3.6,4.4], "turn": -90, "front": "gable", "mat": "timber", "roofMat": "timber", "doors": 1, "windows": 1, "windowSides": [1]},{"part": "box", "at": [-1,2.9], "size": [4.4,1,1], "mat": "timber"},{"part": "heap", "at": [-4.2,-1.6], "r": 0.45, "h": 0.45, "mat": "timber"},{"part": "heap", "at": [3.2,-1.6], "r": 0.35, "h": 0.3, "mat": "timber"}]}
+      "hero": "lumber-camp-log", "model": {"parts": [{"part": "hall", "at": [-1,0.4], "size": [3.6,4.4], "turn": -90, "front": "gable", "mat": "timber", "roofMat": "timber", "doors": 1, "windows": 1, "windowSides": [1]},{"part": "box", "at": [-1,2.9], "size": [4.4,1,1], "mat": "timber"},{"part": "heap", "at": [-4.2,-1.6], "r": 0.45, "h": 0.45, "mat": "timber"},{"part": "heap", "at": [3.2,-1.6], "r": 0.35, "h": 0.3, "mat": "timber"}]}
     },
     {
       "id": "quarry", "name": "Quarry", "cardCode": "BLD-06", "category": "extraction", "tier": 1,
@@ -64,7 +64,7 @@
       "story": "A step cut into the hill and taken down a course at a time, so the hole ends up the exact shape of every wall in town. Nobody who has worked one is ever surprised by how much stone a house eats.",
       "cost": [{ "commodity": "logs", "qty": 3 }], "buildPoints": 8, "minRounds": 2, "yard": "works",
       "workerSlots": 4, "terrain": ["hills", "mountain"],
-      "model": {"parts": [{"part": "hall", "at": [-1.5,0], "size": [3.4,4], "turn": -90, "front": "gable", "mat": "stone", "roofMat": "slate", "doors": 1, "windows": 1, "windowSides": [1]},{"part": "box", "at": [2.2,0.2], "size": [1.6,4,1.6], "mat": "stone"},{"part": "leg", "at": [0,0], "from": [-1,0,2.6], "to": [0.2,4.4,2.6], "w": 0.3, "mat": "timber"},{"part": "leg", "at": [0,0], "from": [1.4,0,2.6], "to": [0.2,4.4,2.6], "w": 0.3, "mat": "timber"},{"part": "crown", "at": [0.2,2.6], "y": 4.4, "r": 0.08, "R": 0.3, "h": 0.45, "mat": "timber"},{"part": "box", "at": [-4.6,-1.4], "size": [1.2,1.2,1], "mat": "stone"}]}
+      "hero": "quarry-stone", "model": {"parts": [{"part": "hall", "at": [-1.5,0], "size": [3.4,4], "turn": -90, "front": "gable", "mat": "stone", "roofMat": "slate", "doors": 1, "windows": 1, "windowSides": [1]},{"part": "box", "at": [2.2,0.2], "size": [1.6,4,1.6], "mat": "stone"},{"part": "leg", "at": [0,0], "from": [-1,0,2.6], "to": [0.2,4.4,2.6], "w": 0.3, "mat": "timber"},{"part": "leg", "at": [0,0], "from": [1.4,0,2.6], "to": [0.2,4.4,2.6], "w": 0.3, "mat": "timber"},{"part": "crown", "at": [0.2,2.6], "y": 4.4, "r": 0.08, "R": 0.3, "h": 0.45, "mat": "timber"},{"part": "box", "at": [-4.6,-1.4], "size": [1.2,1.2,1], "mat": "stone"}]}
     },
     {
       "id": "clay-pit", "name": "Clay Pit", "cardCode": "BLD-07", "category": "extraction", "tier": 1,
@@ -72,7 +72,7 @@
       "story": "Wet ground opened up and left to weather. The clay comes out grey and comes back red, and the pit fills with water every spring whether anybody wants it to or not.",
       "cost": [{ "commodity": "logs", "qty": 2 }], "buildPoints": 5, "minRounds": 1, "yard": "works",
       "workerSlots": 3, "terrain": ["marsh", "grassland"], "requiresDeposit": "clay-bed",
-      "model": {"parts": [{"part": "slab", "at": [1,0], "size": [9,4.2], "h": 0.35, "mat": "earth"},{"part": "hall", "at": [-1.5,0.3], "size": [3,4], "turn": -90, "front": "gable", "mat": "timber", "roofMat": "thatch", "doors": 1, "windows": 1, "windowSides": [1]},{"part": "box", "at": [-4.6,-1.2], "size": [1.4,1,0.7], "mat": "earth"},{"part": "box", "at": [3.5,-1.2], "size": [1,0.8,0.8], "mat": "timber"}]}
+      "hero": "clay-pit-boards", "model": {"parts": [{"part": "slab", "at": [1,0], "size": [9,4.2], "h": 0.35, "mat": "earth"},{"part": "hall", "at": [-1.5,0.3], "size": [3,4], "turn": -90, "front": "gable", "mat": "timber", "roofMat": "thatch", "doors": 1, "windows": 1, "windowSides": [1]},{"part": "box", "at": [-4.6,-1.2], "size": [1.4,1,0.7], "mat": "earth"},{"part": "box", "at": [3.5,-1.2], "size": [1,0.8,0.8], "mat": "timber"}]}
     },
     {
       "id": "sand-pit", "name": "Sand Pit", "cardCode": "BLD-08", "category": "extraction", "tier": 1,

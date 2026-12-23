@@ -318,7 +318,7 @@ def extra(p, kd, n, rgb):
 
 def main():
     argv = C.argv()
-    out = C.out_path(argv, "quarry-stone.glb") if "--out" in argv else os.path.join(os.path.dirname(os.path.abspath(__file__)), "staged", "quarry.glb")
+    out = C.out_path(argv, "quarry-stone.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES)
     arr = C.atlas({
