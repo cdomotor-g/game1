@@ -1,0 +1,172 @@
+{
+  "building": "steppe-hauler",
+  "sheet": "docs/art/sheets/steppe-hauler.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#d1b490",
+  "materials": {
+    "iron": {
+      "dark": {
+        "hex": "#2c2d2b",
+        "srgb": [
+          44,
+          45,
+          43
+        ],
+        "linear": [
+          0.0251,
+          0.0261,
+          0.0243
+        ]
+      },
+      "base": {
+        "hex": "#4f4d48",
+        "srgb": [
+          79,
+          77,
+          72
+        ],
+        "linear": [
+          0.0789,
+          0.0738,
+          0.0651
+        ]
+      },
+      "light": {
+        "hex": "#78746c",
+        "srgb": [
+          120,
+          116,
+          108
+        ],
+        "linear": [
+          0.1885,
+          0.1732,
+          0.1513
+        ]
+      }
+    },
+    "timber": {
+      "dark": {
+        "hex": "#433d34",
+        "srgb": [
+          67,
+          61,
+          52
+        ],
+        "linear": [
+          0.0565,
+          0.0466,
+          0.034
+        ]
+      },
+      "base": {
+        "hex": "#7d6a54",
+        "srgb": [
+          125,
+          106,
+          84
+        ],
+        "linear": [
+          0.205,
+          0.1433,
+          0.0884
+        ]
+      },
+      "light": {
+        "hex": "#a48a6d",
+        "srgb": [
+          164,
+          138,
+          109
+        ],
+        "linear": [
+          0.3728,
+          0.2561,
+          0.1537
+        ]
+      }
+    },
+    "brass": {
+      "dark": {
+        "hex": "#35322b",
+        "srgb": [
+          53,
+          50,
+          43
+        ],
+        "linear": [
+          0.0353,
+          0.0313,
+          0.0237
+        ]
+      },
+      "base": {
+        "hex": "#6c5b46",
+        "srgb": [
+          108,
+          91,
+          70
+        ],
+        "linear": [
+          0.1501,
+          0.1043,
+          0.0606
+        ]
+      },
+      "light": {
+        "hex": "#af9069",
+        "srgb": [
+          175,
+          144,
+          105
+        ],
+        "linear": [
+          0.4301,
+          0.2802,
+          0.1426
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#5a5145",
+        "srgb": [
+          90,
+          81,
+          69
+        ],
+        "linear": [
+          0.1033,
+          0.0831,
+          0.0591
+        ]
+      },
+      "base": {
+        "hex": "#907c65",
+        "srgb": [
+          144,
+          124,
+          101
+        ],
+        "linear": [
+          0.2771,
+          0.2021,
+          0.1308
+        ]
+      },
+      "light": {
+        "hex": "#b79d7f",
+        "srgb": [
+          183,
+          157,
+          127
+        ],
+        "linear": [
+          0.4711,
+          0.3365,
+          0.2124
+        ]
+      }
+    }
+  }
+}

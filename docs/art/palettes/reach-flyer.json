@@ -1,0 +1,172 @@
+{
+  "building": "reach-flyer",
+  "sheet": "docs/art/sheets/reach-flyer.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#dbcbb0",
+  "materials": {
+    "iron": {
+      "dark": {
+        "hex": "#433b31",
+        "srgb": [
+          67,
+          59,
+          49
+        ],
+        "linear": [
+          0.0554,
+          0.0444,
+          0.0311
+        ]
+      },
+      "base": {
+        "hex": "#6a5f50",
+        "srgb": [
+          106,
+          95,
+          80
+        ],
+        "linear": [
+          0.1454,
+          0.1152,
+          0.0805
+        ]
+      },
+      "light": {
+        "hex": "#91836e",
+        "srgb": [
+          145,
+          131,
+          110
+        ],
+        "linear": [
+          0.2852,
+          0.228,
+          0.1565
+        ]
+      }
+    },
+    "paint": {
+      "dark": {
+        "hex": "#564133",
+        "srgb": [
+          86,
+          65,
+          51
+        ],
+        "linear": [
+          0.0937,
+          0.0522,
+          0.0336
+        ]
+      },
+      "base": {
+        "hex": "#815946",
+        "srgb": [
+          129,
+          89,
+          70
+        ],
+        "linear": [
+          0.2209,
+          0.099,
+          0.0617
+        ]
+      },
+      "light": {
+        "hex": "#9d705a",
+        "srgb": [
+          157,
+          112,
+          90
+        ],
+        "linear": [
+          0.3351,
+          0.1606,
+          0.1021
+        ]
+      }
+    },
+    "brass": {
+      "dark": {
+        "hex": "#53452e",
+        "srgb": [
+          83,
+          69,
+          46
+        ],
+        "linear": [
+          0.0869,
+          0.0601,
+          0.0268
+        ]
+      },
+      "base": {
+        "hex": "#8e754b",
+        "srgb": [
+          142,
+          117,
+          75
+        ],
+        "linear": [
+          0.2697,
+          0.1786,
+          0.0696
+        ]
+      },
+      "light": {
+        "hex": "#c9ae7b",
+        "srgb": [
+          201,
+          174,
+          123
+        ],
+        "linear": [
+          0.5836,
+          0.4218,
+          0.1967
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#5d513e",
+        "srgb": [
+          93,
+          81,
+          62
+        ],
+        "linear": [
+          0.1083,
+          0.0825,
+          0.0486
+        ]
+      },
+      "base": {
+        "hex": "#907d60",
+        "srgb": [
+          144,
+          125,
+          96
+        ],
+        "linear": [
+          0.281,
+          0.2068,
+          0.1175
+        ]
+      },
+      "light": {
+        "hex": "#bda684",
+        "srgb": [
+          189,
+          166,
+          132
+        ],
+        "linear": [
+          0.51,
+          0.3818,
+          0.2293
+        ]
+      }
+    }
+  }
+}
