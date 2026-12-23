@@ -1,7 +1,6 @@
 # Blender brief: vehicles 2. Three locomotives (Reach Flyer, Steppe Hauler, Old Smoke)
 
-Batch log `docs/art/batches/vehicles-2.md`. Start only after the designer approves the three
-look sheets (Status line of each spec). One locomotive at a time.
+Batch log `docs/art/batches/vehicles-2.md`. Look sheets approved by the designer, 24 Dec 2026 (Status line of each spec). One locomotive at a time.
 
 ## Read first
 
@@ -21,7 +20,9 @@ look sheets (Status line of each spec). One locomotive at a time.
 | Length (engine + tender) | about 14 m | about 17 m | about 9 m |
 | Chimney top | 3.6 m | 3.9 m | 3.5 m |
 | Drivers | 3 a side, 1.7 m across | 3 a side, 1.4 m | 1 a side, 1.3 m |
-| Leading wheels | bogie, 2 a side, 0.8 m | pony, 1 a side, 0.8 m | 2 a side, 0.7 m |
+| Leading wheels | bogie, 2 a side, 0.8 m | pony, 2 a side, 0.8 m | 1 a side, 0.7 m, ahead of the driver |
+| Trailing wheels | none | none | 1 a side, 0.7 m, under the cab |
+| Wheels a side, front to back (engine) | 2 small, 3 big (4-6-0) | 2 small, 3 big (4-6-0) | 1 small, 1 big, 1 small (2-2-2) |
 | Tender wheels | 0.9 m | 0.9 m | 0.7 m |
 | Output | `staged/reach-flyer.glb` | `staged/steppe-hauler.glb` | `staged/old-smoke.glb` |
 | Budget | under 10,000 triangles, under 1 MB each | | |
@@ -34,8 +35,8 @@ Script per vehicle: `tools/blender/vehicles/build_<id_with_underscores>.py`, wri
 - `body`: boiler, domes, chimney, cab, frames, cylinders, cowcatcher, tender, buffers, lamps,
   ladders, coal. Rods and valve gear sit in `body` (the game does not move them yet).
 - `wheel_<n>` for every wheel, origin on the axle centre, custom property `r` (metres); the
-  game spins them. Name drivers `wheel_D1_L`, `wheel_D1_R` ..., leading `wheel_F1_L` ..., tender
-  `wheel_T1_L` ...
+  game spins them. Name drivers `wheel_D1_L`, `wheel_D1_R` ..., leading `wheel_F1_L` ..., trailing
+  `wheel_R1_L` ... (Old Smoke, under the cab), tender `wheel_T1_L` ...
 - Empties: `hitch_front` (front buffer beam), `hitch_back` (tender rear coupling), `seat` (the
   driver's place in the cab, on the floor), `cargo` (centre of the coal, on its top),
   `smoke` (the chimney's mouth), `light` (in the headlamp).

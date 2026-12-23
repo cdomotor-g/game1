@@ -8,7 +8,7 @@ after the wagon (VEH-07). Each is its engine and tender only. Sheets drawn from 
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 23 Dec 2026 | Drawn; waiting for the designer. |
+| A - sheets | 24 Dec 2026 | Approved, all three: "Approve all three". |
 | B - models | | |
 | Wired in | | |
 
@@ -28,4 +28,5 @@ after the wagon (VEH-07). Each is its engine and tender only. Sheets drawn from 
   the skill (550fa06a).
 - The wagon sheet, not the bakery sheet, was the layout reference (a vehicle layout).
 - Slips are written into each spec. Wheel arrangements follow the sheets, not the first spec.
+- 24 Dec 2026, after Stop A: wheel counts corrected in the specs and the brief against the sheets (per side, front to back, engine only): Reach Flyer 2 small + 3 big (4-6-0, was 4-4-0); Steppe Hauler 2 small + 3 big (4-6-0, was 2-8-0, brief said 1 pony); Old Smoke 1 small + 1 big + 1 small under the cab (2-2-2, was 0-4-2, brief said 2 small at the front).
 - No new swatches: `iron` and `timber`; paint and brass are tints.
