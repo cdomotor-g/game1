@@ -33,10 +33,12 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "bank": ("bank-stone.glb", "bank-"), "alchemist": ("alchemist-stone.glb", "alchemist-"), "embassy": ("embassy-stone.glb", "embassy-"),
          "sawmill": ("sawmill-timber.glb", "sawmill-"), "tannery": ("tannery-plaster.glb", "tannery-"), "winery": ("winery-stone.glb", "winery-"),
          "brickworks": ("brickworks-timber.glb", "brickworks-"), "glassworks": ("glassworks-stone.glb", "glassworks-"),
+         "lumber-camp": ("lumber-camp-log.glb", "lumber-camp-"),
          "smelter": ("smelter-stone.glb", "smelter-"), "cathedral": ("cathedral-stone.glb", "cathedral-"),
          "sand-pit": ("sand-pit-planks.glb", "sand-pit-"), "mine": ("mine-hill.glb", "mine-"), "oil-derrick": ("oil-derrick-timber.glb", "oil-derrick-"),
          "charcoal-kiln": ("charcoal-kiln-timber.glb", "charcoal-kiln-"), "steelworks": ("steelworks-brick.glb", "steelworks-"),
-         "rail-depot": ("rail-depot-brick.glb", "rail-depot-")}
+         "rail-depot": ("rail-depot-brick.glb", "rail-depot-"),
+         "quarry": ("quarry-stone.glb", "quarry-")}
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
 outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
@@ -391,6 +393,15 @@ SHOTS = {
         ("doorway", (3.4, -6.8, 1.9), (0.0, -2.9, 1.4), 45),
         ("vine", (7.4, -3.8, 1.8), (1.9, -0.3, 1.2), 42),
     ],
+    "lumber-camp": [
+        ("front-corner", (8.5, -9.5, 4.8), (0.0, -0.4, 1.7), 38),
+        ("back-corner", (-8.5, 9.5, 4.8), (0.0, -0.4, 1.7), 38),
+        ("front", (0.0, -12.0, 2.8), (0.0, 0.0, 1.9), 38),
+        ("right-side", (12.5, -0.3, 2.8), (0.0, -0.3, 1.9), 38),
+        ("back", (0.0, 12.0, 2.8), (0.0, 0.0, 1.9), 38),
+        ("log-pile", (6.8, -5.2, 1.8), (2.6, -0.6, 0.6), 42),
+        ("endgrain", (4.6, -5.4, 1.0), (2.7, -2.1, 0.6), 55),
+    ],
     "sand-pit": [
         ("front-corner", (8.5, -10.0, 5.0), (-0.5, -0.5, 1.2), 38),
         ("back-corner", (-8.5, 10.0, 5.0), (-0.5, -0.5, 1.2), 38),
@@ -471,6 +482,15 @@ SHOTS = {
         ("back", (0.0, 17.0, 4.5), (-0.5, 0.0, 3.0), 38),
         ("platform", (6.5, -5.5, 2.4), (1.6, -2.0, 1.2), 45),
         ("water-tower", (7.5, 8.0, 6.0), (2.0, 3.6, 4.5), 45),
+    ],
+    "quarry": [
+        ("front-corner", (9.0, -11.0, 5.2), (0.3, 0.3, 1.9), 38),
+        ("back-corner", (-9.0, 11.0, 5.6), (0.3, 0.3, 1.9), 38),
+        ("front", (0.0, -13.0, 3.0), (0.3, 0.0, 2.0), 38),
+        ("right-side", (14.0, 0.0, 3.2), (0.0, -0.6, 2.0), 38),
+        ("back", (0.0, 12.5, 3.0), (0.0, 0.0, 1.9), 38),
+        ("rock-face", (-4.0, 8.0, 3.6), (0.0, 3.2, 1.5), 42),
+        ("derrick", (8.5, -5.5, 4.0), (3.0, -0.2, 2.2), 45),
     ],
     "dairy": [
         ("front-corner", (8.0, -10.0, 4.4), (0.3, 0.0, 1.5), 38),
