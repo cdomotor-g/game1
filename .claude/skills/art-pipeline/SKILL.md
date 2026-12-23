@@ -61,7 +61,14 @@ connector**. Before anything is drawn:
    on their word.
 4. Write every generation into the log's *Credits* table (what, credits, US cents at
    1,000 credits = about 18 US cents) and give the batch total at every stop.
-5. Save each picture outside the repository first (`%TEMP%\art-pipeline\` or
+5. **Reference pictures already on `main` go by their public address**, with
+   `creative_attach_reference_file` (`url`, plus the batch's `flow_id`), e.g.
+   `https://raw.githubusercontent.com/cdomotor-g/game1/main/docs/art/renders/<plate>.png`.
+   Never `creative_create_asset_upload`: it sends a file from this PC to an outside
+   service, which Auto mode's permission check refuses. A picture not yet on `main` is
+   committed and pushed first. If the address route is refused too, stop and report the
+   refusal's exact reason.
+6. Save each picture outside the repository first (`%TEMP%\art-pipeline\` or
    `/tmp/art-pipeline/`), look at it yourself, then copy it into place.
 
 ## 2. The sheet (per item) - then STOP A
