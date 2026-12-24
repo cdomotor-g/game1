@@ -9,7 +9,7 @@ after the wagon (VEH-07). Each is its engine and tender only. Sheets drawn from 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 24 Dec 2026 | Approved, all three: "Approve all three". |
-| B - models | 24 Dec 2026 | Built and pushed; waiting for the designer. |
+| B - models | 24 Dec 2026 | Approved, all three: "Yep" (to "are the models right to go in the game?"). |
 | Wired in | | |
 
 ## Credits
