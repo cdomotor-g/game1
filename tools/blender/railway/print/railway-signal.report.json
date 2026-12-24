@@ -1,0 +1,37 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 87.4,
+ "overhangAreaMm2": 0.0,
+ "overhangShare": 0.0,
+ "worstLeanDeg": 0,
+ "overhangSpots": [],
+ "sizeMm": [
+  9.89,
+  23.89,
+  1.58
+ ],
+ "heightMm": 1.58,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 20000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.0102,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/railway-signal.stl",
+ "bytes": 1000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "flatBackShare": 1.0,
+ "thinnestMm": 1.6,
+ "pegMm": [
+  1.2,
+  1.2,
+  3.2
+ ],
+ "note": "lies on its back with no base; check_solid takes the bed as the base (B=0), so it sees every overhang and the one-piece/watertight tests, but not the bed adhesion or warping: the flat back is checked here (flatBackShare)"
+}

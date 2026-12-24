@@ -1,0 +1,95 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 825.0,
+ "overhangAreaMm2": 2.17,
+ "overhangShare": 0.00306,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    4,
+    -2,
+    6
+   ],
+   0.52
+  ],
+  [
+   [
+    -6,
+    -2,
+    6
+   ],
+   0.51
+  ],
+  [
+   [
+    2,
+    -4,
+    6
+   ],
+   0.28
+  ],
+  [
+   [
+    -4,
+    -4,
+    6
+   ],
+   0.28
+  ],
+  [
+   [
+    -4,
+    -2,
+    6
+   ],
+   0.27
+  ],
+  [
+   [
+    2,
+    -2,
+    6
+   ],
+   0.26
+  ],
+  [
+   [
+    2,
+    -2,
+    8
+   ],
+   0.02
+  ],
+  [
+   [
+    -4,
+    -2,
+    8
+   ],
+   0.02
+  ]
+ ],
+ "sizeMm": [
+  14.1,
+  17.4,
+  9.98
+ ],
+ "heightMm": 9.98,
+ "minZ": -0.001,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 20000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.01819,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/buffer-stop.stl",
+ "bytes": 1000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "BUFFER / STOP cut under the base, 2.4 mm tall, letters condensed to 0.7"
+}

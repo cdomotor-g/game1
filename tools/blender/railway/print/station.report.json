@@ -1,0 +1,78 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2160.7,
+ "overhangAreaMm2": 0.04,
+ "overhangShare": 3e-05,
+ "worstLeanDeg": 68.0,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    6,
+    12
+   ],
+   0.02
+  ],
+  [
+   [
+    0,
+    8,
+    12
+   ],
+   0.01
+  ],
+  [
+   [
+    -8,
+    -10,
+    6
+   ],
+   0.0
+  ],
+  [
+   [
+    -8,
+    8,
+    6
+   ],
+   0.0
+  ],
+  [
+   [
+    -2,
+    -10,
+    6
+   ],
+   0.0
+  ]
+ ],
+ "sizeMm": [
+  13.6,
+  20.7,
+  15.18
+ ],
+ "heightMm": 15.18,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.013,
+ "triangles": 50446,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 0.797,
+ "thinResidueShare": 0.00054,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1478.2,
+ "prunedMm3": 0.0,
+ "seconds": 100.9,
+ "file": "tools/blender/railway/print/station.stl",
+ "bytes": 2522384,
+ "ok": true,
+ "scaleMmPerM": 2.0875,
+ "label": "STATION cut under the base, 2.4 mm tall, reading up the long side",
+ "note": "made by print_solid.py --scenery with OVERRIDES['station'] (platform, under-canopy solid with three pointed-arch recesses, raised clock disc and name plate)"
+}

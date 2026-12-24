@@ -64,6 +64,22 @@ OVERRIDES = {
     "well-stone": {"blocks": [{"x": [sx * 0.98 - 0.26, sx * 0.98 + 0.26], "z": [-0.26, 0.26], "h": [1.0, 2.75]} for sx in (-1, 1)]},
     # four posts 0.6 m (1.25 mm) square, so the roof stands on real legs
     "market-pavilion": {"blocks": [{"x": [sx * 2.0 - 0.3, sx * 2.0 + 0.3], "z": [sy * 2.0 - 0.3, sy * 2.0 + 0.3], "h": [0.1, 2.85]} for sx in (-1, 1) for sy in (-1, 1)]},
+    # the railway station (scenery, run with --scenery): the platform is one block, the space under its canopy solid (the canopy's slate is thinner
+    # than a layer) with three shallow pointed-arch recesses between the posts (45 degrees at the head, a touch steeper), the clock a raised disc and
+    # the name board a raised plate. gx is across the model (the platform side is -x), gz towards the front door.
+    "station": {
+        "solids": [
+            {"name": "platform", "along": "z", "z": [-4.0, 4.0], "poly": [(-3.4, -0.3), (-1.7, -0.3), (-1.7, 0.6), (-3.4, 0.6)]},
+            {"name": "under the canopy", "along": "z", "z": [-4.12, 4.12], "poly": [(-1.75, 0.5), (-3.45, 0.5), (-3.45, 2.2), (-1.75, 2.84)]},
+            {"name": "clock", "along": "z", "z": [3.9, 4.2], "cyl": {"c": [0.0, 3.68], "r": 0.31}},
+            {"name": "name board", "along": "z", "z": [3.9, 4.15], "poly": [(-0.9, 3.0), (0.9, 3.0), (0.9, 3.3), (-0.9, 3.3)]},
+        ],
+        "cuts": [
+            {"name": "recess %d" % i, "along": "x", "x": [-3.5, -3.12],
+             "poly": [(c - 0.85, 0.8), (c + 0.85, 0.8), (c + 0.85, 0.95), (c, 0.95 + 0.85 * 1.1), (c - 0.85, 0.95)]}
+            for i, c in enumerate((-2.2, 0.0, 2.2))
+        ],
+    },
     "town-hall-arcade": {
         "trim_across": {"m": 0.02, "above": 5.70},   # no eaves: above this height nothing stands out sideways past the walls (the tile is narrowest where its hexes meet)
         "stair": {"x": [-2.0, 0.0], "gz0": 5.80, "z_top": 3.10, "tread_mm": 0.65, "parapet": {"w": 0.5, "h": 0.55}},
@@ -190,7 +206,7 @@ def node_spec(bid, tmp):
 
 def read_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    a = {"solver": "MANIFOLD", "cache": None, "save_cache": None, "id": None, "out": None, "voxel": 0.10, "keep": False, "target_tris": 40000, "report": None}
+    a = {"solver": "MANIFOLD", "cache": None, "save_cache": None, "id": None, "out": None, "voxel": 0.10, "keep": False, "target_tris": 40000, "report": None, "scenery": None}
     i = 0
     while i < len(argv):
         t = argv[i]
@@ -201,6 +217,7 @@ def read_args():
         elif t == "--solver": a["solver"] = argv[i + 1]; i += 1
         elif t == "--cache": a["cache"] = argv[i + 1]; i += 1
         elif t == "--save-cache": a["save_cache"] = argv[i + 1]; i += 1
+        elif t == "--scenery": a["scenery"] = argv[i + 1]; i += 1
         elif t == "--keep-temp": a["keep"] = True
         else: a["id"] = t
         i += 1
@@ -214,7 +231,7 @@ def load_model(spec):
     """The hero glb as (triangles in stage-metre-free millimetres, STL frame), fitted the way world.js sculptOf fits it."""
     hero = spec["hero"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "docs/world/models/buildings", hero + ".glb"))
+    bpy.ops.import_scene.gltf(filepath=spec.get("modelPath") or os.path.join(ROOT, "docs/world/models/buildings", hero + ".glb"))
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     verts, tris = [], []
     n0 = 0
@@ -343,8 +360,14 @@ def main():
     a = read_args()
     t0 = time.time()
     tmp = tempfile.mkdtemp(prefix="print-")
-    spec, base_stl = node_spec(a["id"], tmp)
-    if not spec["hero"] or not (spec["room"] or (spec["heroSpec"] or {}).get("fit")):
+    if a["scenery"]:
+        # SCENERY (a thing with no tile or hall): the model's path, the scale, the base and the area it may stand on come from a JSON file
+        # instead of `build-models.mjs --print-base`: {hero, modelPath, mmPerM, baseMm, tops, baseHulls, baseStl, heroSpec: {fit, onto}, room: null}
+        spec = json.load(open(a["scenery"], encoding="utf8"))
+        base_stl = spec["baseStl"]
+    else:
+        spec, base_stl = node_spec(a["id"], tmp)
+    if not spec["hero"] or not (spec.get("room") or (spec["heroSpec"] or {}).get("fit")):
         raise SystemExit("%s has no Blender model with a hall to fit (hero %r)" % (a["id"], spec["hero"]))
     k = spec["mmPerM"]; B = spec["baseMm"]; v = a["voxel"]
     ov = OVERRIDES.get(spec["hero"], {})
@@ -472,6 +495,31 @@ def main():
             else:
                 S2 |= reg
             log("block", bk["x"], bk["z"], bk["h"], "columns", int(colm.sum()), "voxels now", int(S2.sum()))
+        # 5b. `solids` and `cuts` (scenery that no rule can read off a mesh): a convex polygon [(a, h), ...] in metres extruded along the other
+        #     horizontal axis. "along": "z" takes (gx, h) over the range "z"; "x" takes (gz, h) over the range "x". h is above the base's top. A
+        #     solid fills (a platform, the space under a canopy); a cut empties (a shallow pointed-arch recess); "cyl" is a disc {c: [a, h], r}.
+        for sd in ov.get("solids", []) + ov.get("cuts", []):
+            hh_b = ((zc - B) / k / fit["s"])[None, None, :]
+            across, rng_ax = (gx2, gz2) if sd.get("along", "z") == "z" else (gz2, gx2)
+            lo_r, hi_r = sd["z"] if sd.get("along", "z") == "z" else sd["x"]
+            colm = (rng_ax >= lo_r) & (rng_ax <= hi_r) & tile2d
+            a3 = across[:, :, None]
+            if "cyl" in sd:
+                cc, rr = sd["cyl"]["c"], sd["cyl"]["r"]
+                inside = (a3 - cc[0]) ** 2 + (hh_b - cc[1]) ** 2 <= rr * rr
+            else:
+                pts = sd["poly"]
+                if sum(p0[0] * p1[1] - p1[0] * p0[1] for p0, p1 in zip(pts, pts[1:] + pts[:1])) < 0:
+                    pts = pts[::-1]
+                inside = True
+                for p0, p1 in zip(pts, pts[1:] + pts[:1]):
+                    inside = inside & ((p1[0] - p0[0]) * (hh_b - p0[1]) - (p1[1] - p0[1]) * (a3 - p0[0]) >= 0)
+            reg = colm[:, :, None] & inside
+            if sd in ov.get("cuts", []):
+                S2 &= ~reg
+            else:
+                S2 |= reg
+            log("solid/cut", sd.get("name", ""), "voxels", int(reg.sum()))
         S2 &= tile2d[:, :, None]
 
         # 5. per-building merges
