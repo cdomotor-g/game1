@@ -57,6 +57,13 @@ SLOPE_EVERY = 6        # an overhang's wedge steps in one voxel a layer except e
 # block inside the walls (inset `inset`); `niches`: pointed-arch recesses cut back into it, `depth` deep, between
 # `z0` and `z1`, the arches springing at `spring` (metres).
 OVERRIDES = {
+    # the chimney's cap is thinner than a layer and hangs out past the stack, so it came out as a fork: one solid stack, cap cut off
+    "bakery-brick": {"blocks": [{"x": [-0.55, 0.55], "z": [-2.25, -1.15], "h": [3.8, 5.0], "cut": True},
+                                {"x": [-0.30, 0.30], "z": [-2.02, -1.38], "h": [3.3, 4.42]}]},
+    # the two posts, as thick as the printer wants (0.52 m = 1.1 mm), so the windlass and roof do not melt them into a lump
+    "well-stone": {"blocks": [{"x": [sx * 0.98 - 0.26, sx * 0.98 + 0.26], "z": [-0.26, 0.26], "h": [1.0, 2.75]} for sx in (-1, 1)]},
+    # four posts 0.6 m (1.25 mm) square, so the roof stands on real legs
+    "market-pavilion": {"blocks": [{"x": [sx * 2.0 - 0.3, sx * 2.0 + 0.3], "z": [sy * 2.0 - 0.3, sy * 2.0 + 0.3], "h": [0.1, 2.85]} for sx in (-1, 1) for sy in (-1, 1)]},
     "town-hall-arcade": {
         "trim_across": {"m": 0.02, "above": 5.70},   # no eaves: above this height nothing stands out sideways past the walls (the tile is narrowest where its hexes meet)
         "stair": {"x": [-2.0, 0.0], "gz0": 5.80, "z_top": 3.10, "tread_mm": 0.65, "parapet": {"w": 0.5, "h": 0.55}},
@@ -453,6 +460,19 @@ def main():
             S2 |= zone[:, :, None] & (zr_m[None, None, :] <= top2d[:, :, None])
             S2 &= tile2d[:, :, None]
             log("stair: %.2f m of run on the tile, %d steps of %.2f m" % (run, n, rise))
+
+        # 5a. `blocks`: boxes the model's own thin parts are rebuilt as (a chimney with its cap, a post), in the hall's own frame,
+        #     metres: x and z are the model's glTF x and z (z is towards the door), h the height above the base's top
+        for bk in ov.get("blocks", []):
+            zr_b = (zc - B) / k / fit["s"]
+            colm = (gx2 >= bk["x"][0]) & (gx2 <= bk["x"][1]) & (gz2 >= bk["z"][0]) & (gz2 <= bk["z"][1]) & tile2d
+            reg = colm[:, :, None] & ((zr_b >= bk["h"][0]) & (zr_b <= bk["h"][1]))[None, None, :]
+            if bk.get("cut"):
+                S2 &= ~reg                                   # `cut`: take away what the model has here (a cap that hangs out)
+            else:
+                S2 |= reg
+            log("block", bk["x"], bk["z"], bk["h"], "columns", int(colm.sum()), "voxels now", int(S2.sum()))
+        S2 &= tile2d[:, :, None]
 
         # 5. per-building merges
         pod = ov.get("podium")

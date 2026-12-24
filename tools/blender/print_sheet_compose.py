@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 prefix, report, out, name = sys.argv[1:5]
 r = json.load(open(report))
 titles = [("game", "1  Game model (Blender)"), ("old", "2  Today's STL"), ("new", "3  New STL"), ("back", "4  New STL, from behind")]
-titles += [(k, t) for k, t in (("seam", "5  Roof and wall, middle (was a groove)"), ("stair", "6  The stair"), ("edge", "7  Roof edges and gable"), ("columns", "8  Columns"), ("posts", "Thin posts"), ("door", "Door side"), ("roof", "Roof and far side")) if os.path.exists(f"{prefix}-{k}.png")]
+titles += [(k, t) for k, t in (("seam", "5  Roof and wall, middle (was a groove)"), ("stair", "6  The stair"), ("edge", "7  Roof edges and gable"), ("columns", "8  Columns"), ("posts", "Thin posts"), ("chimney", "Chimney"), ("door", "Door side"), ("roof", "Roof and far side")) if os.path.exists(f"{prefix}-{k}.png")]
 ims = [Image.open(f"{prefix}-{k}.png").convert("RGB") for k, _ in titles]
 w, h = ims[0].size
 head, foot = 70, 150
