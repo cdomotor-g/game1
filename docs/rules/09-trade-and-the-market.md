@@ -99,7 +99,7 @@ Adds the move it made last round: the figure in the move box on the row above, f
 The Mediterranean board has a port card for each harbour on it and a **town card** for each settlement with no harbour, so every settlement on it has one. None of them is dealt or played. A port card lies beside the board and is read when a ship ties up; a town card stands in the pocket of a mini-map, top left, and says which settlement that sheet is ([On the table](02-on-the-table.md)). A card says:
 
 - **What the place starts with.** When a printed settlement is first opened onto a mini-map, set its tracks from the card: its population by its rank — a village {{ports.start.populationByRank.village}}, a town {{ports.start.populationByRank.town}}, a city {{ports.start.populationByRank.city}}, a seat {{ports.start.populationByRank.seat}} — and unrest {{ports.start.unrest}}.
-- **What already stands there.** A printed settlement that no player claims at the start is a **free town**: its buildings are already up, more of them the higher its rank, with a dock if it lies by the water, and a harbour as well from town rank. Every free town has a market, so a trader can trade there from the first round. Its buildings belong to nobody. They are not scored, nobody works them, and nobody builds on them.
+- **What already stands there.** A printed settlement that no player claims at the start is a **free town**: its buildings are already up, more of them the higher its rank, with a dock if it lies by the water, and a harbour as well from town rank. Every free town has a market, so a trader can trade there from the first round. Its buildings belong to nobody. They are not scored, nobody works them, and nobody builds on them. A free town opens two more by itself: a rail depot when an unbroken line of rail reaches it, and a harbour when a town that the sea joins it to finishes a harbour of its own.
 - **The berth,** on a harbour's card only. What the quay charges a ship that lies at it. A port's rank gives a base figure; the berth starts on one of the six places along that base's printed row, and the card prints the figure it lands on. A quiet quay starts low on its row and a chokepoint at the top.
 - **Cheap and dear.** The goods the place makes and sells for little, and the goods it lacks and pays well for. Each is a starting place along that commodity's own printed row, and the card prints the price at that place. They are where the price begins at this place; from the first Market phase the ledger owns it, and moves it as it moves any other.
 - **A line about the place,** and the lanes and roads that start or end there.
@@ -152,15 +152,15 @@ A commodity moves between towns as cargo, on a route, by one of eight modes. Cap
 | Porter | {{kg:transport.modes[id=porter].capacity}} | a worker, gone for the whole journey; a donkey led carries {{kg:transport.modes[id=porter].upgrade.addsKg}} more | nothing | — |
 | Cart | {{kg:transport.modes[id=cart].capacity}} | nothing; a horse hitched adds 1 pace | {{transport.modes[id=cart].buyCost}} | — |
 | Caravan | {{kg:transport.modes[id=caravan].capacity}} | a road; two horses add 1 pace | {{transport.modes[id=caravan].buyCost}} | {{transport.modes[id=caravan].upkeep}} |
-| Barge | {{kg:transport.modes[id=barge].capacity}} | a dock | {{transport.modes[id=barge].buyCost}} | {{transport.modes[id=barge].upkeep}} |
-| Ship | {{kg:transport.modes[id=ship].capacity}} | a harbour | {{transport.modes[id=ship].buyCost}} | {{transport.modes[id=ship].upkeep}} |
-| Train | {{kg:transport.modes[id=train].capacity}} | a rail depot; {{transport.modes[id=train].fuelPerTile[0].qty}} coal a hex | {{transport.modes[id=train].buyCost}} | {{transport.modes[id=train].upkeep}} |
+| Barge | {{kg:transport.modes[id=barge].capacity}} | a dock at both ends | {{transport.modes[id=barge].buyCost}} | {{transport.modes[id=barge].upkeep}} |
+| Ship | {{kg:transport.modes[id=ship].capacity}} | a harbour at both ends | {{transport.modes[id=ship].buyCost}} | {{transport.modes[id=ship].upkeep}} |
+| Train | {{kg:transport.modes[id=train].capacity}} | a rail depot at both ends; {{transport.modes[id=train].fuelPerTile[0].qty}} coal a hex | {{transport.modes[id=train].buyCost}} | {{transport.modes[id=train].upkeep}} |
 | Sled | {{kg:transport.modes[id=sled].capacity}} | nothing; the team eats 2 meat a round on the road | {{transport.modes[id=sled].buyCost}} | {{transport.modes[id=sled].upkeep}} |
 | Airship | {{kg:transport.modes[id=airship].capacity}} | nothing; {{transport.modes[id=airship].fuelPerTile[0].qty}} charcoal a hex | {{transport.modes[id=airship].buyCost}} | {{transport.modes[id=airship].upkeep}} |
 
 **A porter is for light, dear goods.** A sack of grain is {{kg:commodities.commodities[id=grain].massKg}}, so once a trader's own food and sacks are packed a porter brings home a sack or two at most. Grain, the food a hungry town most wants, needs a cart.
 
-Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs as its mode with its own hull and hold: [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
+Upkeep is coin, paid each round the vehicle is in use, out of its town's purse. What the purse cannot pay is owed and settled as a toll is. A named vehicle card runs as its mode with its own hull and hold: [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
 ### Loading and routes
 
@@ -168,11 +168,13 @@ Upkeep is coin, paid each round the vehicle is in use. A named vehicle card runs
 
 1. **Load Cargo** is a job at the town hall: one hour, plus the mode's own loading effort — {{transport.modes[id=porter].effortToLoad}} for a porter or a cart, {{transport.modes[id=caravan].effortToLoad}} for a caravan, {{transport.modes[id=ship].effortToLoad}} for a ship. The goods leave the stockpile and go on the vehicle's board, or on a cargo token for a mode with no card.
 2. **Packaging goes with it.** Every mode needs crates or sacks from the stockpile — two sacks for a porter, two crates and two sacks for a cart, twelve crates for a ship; the full list is in Annex I, *Transport modes*. They travel with the cargo, weigh against the load like the cargo does, and come back with the empty vehicle.
-3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A road hex costs a cart or a caravan 1 whatever lies under it; a train needs rail on every hex. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
+3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A road hex costs a cart or a caravan 1 whatever lies under it; a train needs rail on every hex, a caravan a road on every hex, and a boat water it can enter the whole way. A galley loads at a dock and a submarine at a harbour, and both ends need one. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
 4. **Move it a leg a round.** Cargo in transit is on the map for everyone to see, and can be robbed by event cards and raided by players. Where it ends a leg it rolls for discovery like any traveller.
 5. **Arriving cargo goes into the destination's stockpile** at the Production Tick. If there is no room for it, it spoils.
 
 {{fig:plate:event-caravan-robbery|margin|Cargo in transit is on the map for everyone, and cards rob it; an escort drops the risk to nothing.}}
+
+**Fuel** for the whole journey, there and back, is packed before a train, an airship or a submarine sets out, and it weighs against the hold like the cargo.
 
 An escort — a soldier, or a hireling from an inn — drops a cargo's theft risk to nothing, and eats every round of the journey. A porter is a worker, and it rolls no effort until it is home.
 

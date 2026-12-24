@@ -121,6 +121,8 @@ A road, a rail line or a bridge is built onto a hex rather than into a town, and
 
 The ground multiplies the build points: a road through hills costs twice its points, through mountain four times, and rail six times through mountain. The multipliers are in Annex I, *Terrain*. A prospector's Plan Route job marks a surveyed line across up to three hexes, and road or rail built along it costs 1 build point a hex less. The construction jobs themselves are in [Effort and jobs](05-effort-and-jobs.md).
 
+**Laying a line.** A town at either end of a route lays it, one hex at a time and in any order, with its own hours, tool and goods. Rail may lie beside a road on the same hex. A **rail depot** needs rail first: a hex your town has laid, or anybody's rail on the hex beside your town.
+
 ### The toll
 
 Every hex of your road that another player's leg enters pays you {{rules.infrastructure.toll.roadPerHex}} coin; every hex of your rail, {{rules.infrastructure.toll.railPerHex}}. It is collected from the moving player the moment the leg ends, and no leg pays more than {{rules.infrastructure.toll.capPerLeg}} coin however long it is. Nobody pays for their own roads, for a hex where their own road shares the line with yours, or while carrying a quest you accepted. A player may decline to pay and go round; they may not decline to pay and go through.

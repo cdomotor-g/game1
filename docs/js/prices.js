@@ -182,8 +182,13 @@
 
   const transportMode = (id) => D.raw.transport.modes.find((m) => m.id === id);
 
-  /** The ways a trader can carry today: the modes a town can use without a building it cannot have yet (setOut's own test). */
-  function modes() { return D.raw.transport.modes.filter((m) => m.requires === 'none'); }
+  /**
+   * The ways a trader can carry: every mode on a table that plays them all
+   * (docs/js/table.js transport; what is missing for one is said in the plan),
+   * and those that need no building on a table kept before it. A boat that only
+   * fishes or dives is not a way to carry a trade between two towns.
+   */
+  function modes(t) { return D.raw.transport.modes.filter((m) => m.requires === 'none' || (t && t.transport)); }
 
   /**
    * A trade, planned for seat `i` (6.3): buy `good` at `buyAt`, carry it, sell it at
@@ -204,9 +209,10 @@
     out.far = far; out.outbound = outbound;
     const route = T().routeBetween(home, far);
     if (!route) { out.why.push(`No road joins ${nameOf(home)} and ${nameOf(far)}.`); return out; }
-    const roads = T().roadsOf(t, route.id);
-    const there = T().planLegs(route.id, mode.id, home, roads), back = T().planLegs(route.id, mode.id, far, roads);
-    if (!there || !back) { out.why.push(`A ${mode.name} cannot cross the ground between ${nameOf(home)} and ${nameOf(far)}.`); return out; }
+    const there = T().tripLegs(t, i, route.id, mode.id, home), back = T().tripLegs(t, i, route.id, mode.id, far);
+    const fuelled = T().fuelHexes(t, route);
+    const lacks = t.transport ? T().missing(t, i, mode.id, route) : [];
+    if (!there || !back) { out.why.push(lacks.length ? lacks.map((x) => x.text).join(' ') : `A ${mode.name} cannot cross the ground between ${nameOf(home)} and ${nameOf(far)}.`); return out; }
     out.route = route.id; out.daysThere = there.length; out.daysBack = back.length;
 
     const buySnap = snapshot(t, i, o.buyAt), sellSnap = snapshot(t, i, o.sellAt);
@@ -219,16 +225,16 @@
        food and packaging (setOut's own weighing); bought far away it goes out as
        coin and comes back as goods in the pack (tradeAway's room). */
     const fits = (q) => {
-      if (outbound) return T().tripLoad(mode.id, there.length, { [good.id]: q }, 0).weight <= mode.capacity;
+      if (outbound) return T().tripLoad(mode.id, there.length, { [good.id]: q }, 0, fuelled).weight <= mode.capacity;
       const coin = E.quote(trader(t, i, o.buyAt, { [good.id]: buySnap.bands[good.id] ?? startBand() }), good.id, q, 'buy');
-      return T().tripLoad(mode.id, there.length, {}, coin).weight <= mode.capacity && good.massKg * q + coin * R.currency.massKgEach <= mode.capacity;
+      return T().tripLoad(mode.id, there.length, {}, coin, fuelled).weight <= mode.capacity && good.massKg * q + coin * R.currency.massKgEach <= mode.capacity;
     };
     let perLoad = 0;
     while (perLoad < 10000 && fits(perLoad + 1)) perLoad += 1;
     out.perLoad = perLoad;
     if (!perLoad) {
-      const kit = T().tripLoad(mode.id, there.length, {}, 0);
-      out.why.push(`A ${mode.name} carries ${mode.capacity} kg. The food for the road and the packaging take ${Math.round((kit.foodKg + kit.wrap) * 10) / 10} kg of it, which leaves no room for one ${good.name} at ${good.massKg} kg. Choose a bigger way of carrying.`);
+      const kit = T().tripLoad(mode.id, there.length, {}, 0, fuelled);
+      out.why.push(`A ${mode.name} carries ${mode.capacity} kg. The food for the road${kit.fuelKg ? ', the fuel' : ''} and the packaging take ${Math.round((kit.foodKg + kit.wrap + kit.fuelKg) * 10) / 10} kg of it, which leaves no room for one ${good.name} at ${good.massKg} kg. Choose a bigger way of carrying.`);
       return out;
     }
     const want = o.qty === undefined || o.qty === null || o.qty === '' ? perLoad : Math.max(0, Math.floor(Number(o.qty) || 0));
@@ -244,14 +250,19 @@
     /* a card's toll at a gate, on the cargo, leaving the place it is bought and entering the one it is sold (R-76) */
     out.gateTolls = TE().tollFor(t, o.buyAt, load) + TE().tollFor(t, o.sellAt, load);
     /* another seat's road, every leg there and back (Law: roadPerHex, capPerLeg a leg) */
-    const roadToll = (legs) => legs.reduce((n, hexes) => n + Object.values(TE().legTollOwed(t, route.id, i, hexes)).reduce((a, x) => a + x, 0), 0);
+    const roadToll = (legs) => legs.reduce((n, hexes) => n + Object.values(TE().legTollOwed(t, route.id, i, hexes, mode.id)).reduce((a, x) => a + x, 0), 0);
     out.roadTolls = roadToll(there) + roadToll(back);
-    const trip = T().tripLoad(mode.id, there.length, outbound ? load : {}, outbound ? 0 : out.buyTotal);
+    const trip = T().tripLoad(mode.id, there.length, outbound ? load : {}, outbound ? 0 : out.buyTotal, fuelled);
     out.meals = trip.meals; out.meal = trip.meal;
     out.mealValue = E.quote(trader(t, i, home, { [trip.meal]: (t.markets[home].bands[trip.meal] ?? startBand()) }), trip.meal, trip.meals, 'sell');
+    /* Fuel at what it would sell for at home, like the food; upkeep for each night out and one at the market. */
+    out.fuel = Object.entries(trip.fuel).map(([id, qty]) => ({ id, qty, name: D.name('commodity', id) }));
+    out.fuelValue = out.fuel.reduce((n, f) => n + E.quote(trader(t, i, home, { [f.id]: (t.markets[home].bands[f.id] ?? startBand()) }), f.id, f.qty, 'sell'), 0);
+    out.upkeep = t.transport ? (mode.upkeep || 0) * (there.length + back.length + 1) : 0;
+    out.missing = lacks.map((x) => x.text);
     out.vehicle = mode.buyCost && !town.vehicles.includes(mode.id) ? mode.buyCost : 0;
     out.packaging = (mode.packaging || []).map((p) => ({ ...p, name: D.name('commodity', p.commodity) }));
-    out.profit = out.sellTotal - out.buyTotal - out.gateTolls - out.roadTolls - out.mealValue;
+    out.profit = out.sellTotal - out.buyTotal - out.gateTolls - out.roadTolls - out.mealValue - out.fuelValue - out.upkeep;
     out.profitAfterVehicle = out.profit - out.vehicle;
     out.hours = 1 + (mode.effortToLoad || 0);
 
@@ -267,7 +278,7 @@
     const ends = (legs) => legs.slice(0, -1).map((hexes) => hexes[hexes.length - 1]);
     const stops = ends(there).concat(ends(back));
     let safe = 1;
-    for (const h of stops) { const band = TE().monsterBand(t, route, h); if (band) safe *= 1 - band.chance; }
+    for (const h of stops) { const band = TE().monsterBand(t, route, h, undefined, mode.id); if (band) safe *= 1 - band.chance; }
     if (stops.length) out.risks.push({ kind: 'monster', text: `${stops.length} night${stops.length === 1 ? '' : 's'} on the road: about ${Math.round((1 - safe) * 100)}% chance of meeting a monster at least once (Law 11.1). If it wins, it scatters ${Math.round(R.conflict.lootFraction * 100)}% of the pack. An escort from the inn turns most away.` });
     const lairs = (t.lairs || []).filter((x) => x.route === route.id && stops.includes(x.hex));
     for (const l of lairs) out.risks.push({ kind: 'lair', bad: true, text: `A ${l.name}'s lair is where a day's walk ends, on hex ${l.hex + 1} of the road: it attacks.` });
@@ -279,13 +290,16 @@
     /* ---- whether the signpost can send it now */
     const can = [];
     if (town.trader) can.push('Your trader is already out.');
+    can.push(...out.missing);
     if (town.workers < 2) can.push('You cannot spare the worker.');
+    else if (t.household && town.workers - 1 < D.raw.transport.trader.keepHome) can.push(`A trader leaves only a town that keeps ${D.raw.transport.trader.keepHome} workers at home.`);
     if (E.remainingEffort(town) < out.hours) can.push(`Loading takes ${out.hours}h and you have ${E.remainingEffort(town)}h left today.`);
     if (outbound && !E.ownedBuilding(town, 'market')) can.push('You need a market of your own to buy here.');
     if (outbound && q > b.stock) can.push(`The board here has ${b.stock} ${good.name} today.`);
     const coinNeed = out.buyTotal + out.vehicle + (outbound ? TE().tollFor(t, home, load) : 0);
     if (town.coin < coinNeed) can.push(`That needs ${coinNeed}${R.currency.symbol} and you hold ${town.coin}${R.currency.symbol}.`);
     if ((town.stock[trip.meal] || 0) < trip.meals) can.push(`The trader packs ${trip.meals} ${D.name('commodity', trip.meal)} and you hold ${town.stock[trip.meal] || 0}.`);
+    for (const f of out.fuel) if ((town.stock[f.id] || 0) < f.qty) can.push(`The fuel there and back is ${f.qty} ${f.name} and you hold ${town.stock[f.id] || 0}.`);
     for (const p of mode.packaging || []) if ((town.stock[p.commodity] || 0) < p.qty) can.push(`A ${mode.name} goes in ${p.qty} ${D.name('commodity', p.commodity)} and you hold ${town.stock[p.commodity] || 0}.`);
     if (held) can.push('The road is held.');
     if (!q) can.push('Nothing to carry.');

@@ -149,6 +149,7 @@
 <script src="../js/scorenotes.js"></script>
 <script src="../js/paper.js"></script>
 <script src="../js/jobsheet.js"></script>
+<script src="../js/transportsheet.js"></script>
 <script src="../js/goals.js"></script>
 <script src="../boards/geometry.js"></script>
 <script src="../ledger/geometry.js"></script>
@@ -340,7 +341,7 @@
     const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kit: kitOfPage() } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, transport: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
@@ -352,7 +353,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, transport: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -360,7 +361,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
@@ -693,7 +694,7 @@
       return p.roundsLeft > 0 ? `${n} ripe in ${p.roundsLeft} round${p.roundsLeft === 1 ? '' : 's'}` : j && (j.runnable || !/^needs (a|an) /.test(j.blockers[0])) ? `${n} ripe - harvest it` : `${n} ripe, but nobody can harvest it (${esc(j ? j.blockers[0] : 'no harvest job')})`; });
     if (E.ownedBuilding(tw, 'farm') && !E.jobs(tw).some((j) => /^sow-/.test(j.recipe.id) && j.blockers.includes('no free field slot'))) crops.push('a field lies empty');
     const tr = tw.trader;
-    const trText = !tr ? '' : tr.at !== null ? `at ${esc(placeName(tr.at))}, waiting for you at the signpost` : `on the road to ${esc(placeName(tr.to))}, ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go`;
+    const trText = !tr ? '' : tr.fishing ? `out in the fishing boat, back in ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'}` : tr.at !== null ? `at ${esc(placeName(tr.at))}, waiting for you at the signpost` : `on the road to ${esc(placeName(tr.to))}, ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go`;
     /* written only when it changed, like the bar: rewriting it four times a second swapped its button out from under a finger
        and set the HUD laying every card out again (docs/js/hud.js) */
     const stockHtml = `<b data-tip="stock">Stockpile</b> (${Math.round(E.usedKg(tw))} of ${E.capacity(tw)} kg): ${stock.join(', ') || 'empty'}` +
@@ -807,8 +808,8 @@
       const hall = E.ownedBuilding(tw, 'town-hall'), id = what.kind === 'town' ? 'town-hall' : what.id;
       if (id === 'town-hall') {
         html += (what.kind === 'town' && !hall ? `<h2>Your town</h2><p>Your town hall is down: a storm has damaged it, and it stands as a site until its hours are put back in. The ground can still be worked and buildings founded.</p>` : `<h2>${what.kind === 'town' ? 'Your town' : esc(D.name('building', id))}</h2>` + side('building', id)) +
-          JobSheet.town({ D, E, tw, tips: { ground: 'data-tip="ground"', found: 'data-tip="found"' } });
-      } else html += `<h2>${esc(D.name('building', id))}</h2>` + side('building', id) + JobSheet.building({ D, E, tw, id });
+          JobSheet.town({ D, E, tw, transport: !!t.transport, tips: { ground: 'data-tip="ground"', found: 'data-tip="found"' } });
+      } else html += `<h2>${esc(D.name('building', id))}</h2>` + side('building', id) + JobSheet.building({ D, E, tw, id }) + (id === 'dock' ? TransportSheet.dock(transportOf(null, null)) : '');
       if (id === HBD().room.building && what.kind === 'building') {
         /* the pasture (data/husbandry.json): its room, what is on the rope, the new stock and how near each is to tame */
         const room = E.pastureRoom(tw), led = tw.led || [], tam = tw.taming || [];
@@ -999,23 +1000,17 @@
         html += `<p>The road home. You are looking round ${esc(placeName(view.at()))}; nothing you see here moves the game.</p><p><button class="go" data-visit="">Come home</button></p>` + rideButton() + walkButton(far);
       } else {
       html += `<p><button data-pv="plan:${esc(far)}" title="Buy here, sell there: the days, the tolls, the profit and the risks">Plan a trade</button> <button data-visit="${esc(far)}" title="Walk round ${esc(placeName(far))} and see who stands there - only the view moves, not the game">Look round ${esc(placeName(far))}</button></p>` + walkButton(far);
+      const ts = transportOf(far, rt);
       if (!tr) {
-        const modes = D.raw.transport.modes.filter((m) => m.requires === 'none');
-        const sendMode = load.mode || 'porter';
-        const days = T.legsFor(rt.id, sendMode, t.seats[me].place, T.roadsOf(t, rt.id));
-        const m = modes.find((x) => x.id === sendMode);
-        html += `<p class="key">A trader is one of your workers, gone for the whole journey with what you load. The road takes as many days as its ground and the way of carrying say; the trader eats food packed for there and back. At ${esc(placeName(far))} the trader trades with the board there - if somebody there has built a market.</p>` +
-          `<p>Carry it by <select id="r-mode" data-tip="mode">${modes.map((x) => `<option value="${x.id}" ${x.id === sendMode ? 'selected' : ''}>${esc(x.name)} (${x.capacity} kg${x.buyCost ? `, ${money(x.buyCost)} to buy` : ''})</option>`).join('')}</select> · <b>${days === null ? 'cannot cross this ground' : `${days} day${days === 1 ? '' : 's'} each way`}</b></p>` +
-          `<h3>Load</h3>` + Object.entries(tw.stock).filter(([, n]) => n > 0).map(([id, n]) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">you hold ${n}, ${D.byId.commodity.get(id).massKg} kg each</span></span><span><button data-lminus="${esc(id)}">−</button> <b>${load.goods[id] || 0}</b> <button data-lplus="${esc(id)}" ${(load.goods[id] || 0) >= n ? 'disabled' : ''}>+</button></span></div>`).join('') +
-          `<div class="row"><span>Coin to take <span class="key">you hold ${money(tw.coin)}</span></span><input type="number" min="0" step="1" id="r-coin" value="${load.coin}"></div>` +
-          /* setting out is a move with hours of its own (docs/js/table.js setOut): loading, and the worker leaving */
-          `<p class="key">Loading and setting out take <b>${m ? 1 + (m.effortToLoad || 0) : '?'}h</b>; you have ${E.remainingEffort(tw)}h left today.</p>` +
-          `<p><button class="go" data-send="1" ${m && E.remainingEffort(tw) >= 1 + (m.effortToLoad || 0) ? '' : 'disabled'}>Send the trader</button></p>`;
+        html += TransportSheet.trip(ts);
       } else if (tr.at !== null) {
         html += farTrade(tr);
+      } else if (tr.fishing) {
+        html += `<p>Your worker is out in the fishing boat: back in ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'}. A trader is sent when the boat is in.</p>`;
       } else {
         html += `<p>Your trader is on the road ${tr.to === t.seats[me].place ? 'home' : `to ${esc(placeName(tr.to))}`}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go. A day's leg is walked each night.</p>` + rideButton() + walkButton(far);
       }
+      html += TransportSheet.way(ts);
       }
     }
     if (p.style.display !== 'block') Looks.sound('open');
@@ -1071,6 +1066,10 @@
     if ($('r-mode')) $('r-mode').onchange = () => { load.mode = $('r-mode').value; show(what); };
     if ($('r-coin')) $('r-coin').onchange = () => { load.coin = Math.max(0, Math.floor(Number($('r-coin').value) || 0)); };
     p.querySelectorAll('[data-lplus]').forEach((b) => { b.onclick = () => { load.goods[b.dataset.lplus] = (load.goods[b.dataset.lplus] || 0) + 1; show(what); }; });
+    p.querySelectorAll('[data-lall]').forEach((b) => { b.onclick = () => { load.goods[b.dataset.lall] = tw.stock[b.dataset.lall] || 0; show(what); }; });
+    p.querySelectorAll('[data-layhex]').forEach((b) => { b.onclick = () => act({ kind: 'lay', route: roadTo(what.to), hex: Number(b.dataset.layhex), ...(b.dataset.what === 'rail' ? { what: 'rail' } : {}) }); });
+    p.querySelectorAll('[data-buildveh]').forEach((b) => { b.onclick = () => act({ kind: 'build-vehicle', mode: b.dataset.buildveh }); });
+    p.querySelectorAll('[data-fish]').forEach((b) => { b.onclick = () => act({ kind: 'fish', days: Number(b.dataset.fish) }); });
     p.querySelectorAll('[data-lminus]').forEach((b) => { b.onclick = () => { const k = b.dataset.lminus; load.goods[k] = Math.max(0, (load.goods[k] || 0) - 1); if (!load.goods[k]) delete load.goods[k]; show(what); }; });
     p.querySelectorAll('[data-send]').forEach((b) => { b.onclick = () => { const l = { ...load.goods }; if (load.coin) l.coin = load.coin; if (act({ kind: 'trip', to: what.to, mode: load.mode || 'porter', load: l })) load = { mode: load.mode, goods: {}, coin: 0 }; }; });
     p.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.fbuy, qty: 1, at: tw.trader.at }); });
@@ -1097,6 +1096,9 @@
   }
   /** The Trader's Eye at a stall: the board's prices with their moves, and where each good is dearer (docs/js/priceviews.js). */
   const priceLinks = (place) => `<p class="pv-links"><button data-pv="board:${esc(place)}" title="Every good's price here, this round's move and a small chart of the rounds you saw">Price board</button> <button data-pv="map:${esc(place)}" title="One good's price at every market you know, on the region board">Where is it dearer?</button></p>`;
+  const roadTo = (far) => (D.raw.places.routes.find((r) => r.between.includes(t.seats[me].place) && r.between.includes(far)) || {}).id;
+  /** What the transport sheet (docs/js/transportsheet.js) reads: the way to `far`, or the dock with neither. */
+  const transportOf = (far, route) => ({ D, E, t, me, tw: t.seats[me].town, far, route, load, money, placeName });
   /** Your trader's pack, traded against the board where they stand. */
   function farTrade(tr) {
     const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock };

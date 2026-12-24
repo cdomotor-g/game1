@@ -144,6 +144,10 @@
        leaves two workers at home. A game kept before it replays as it was. */
     t.household = !!o.household;
     if (t.household) for (const s of t.seats) s.town.household = true;
+    /* Every way of carrying (Law 9.7, Addendum I, P-116): roads and rails laid, docks, harbours and depots
+       at both ends, fuel, upkeep and the fishing boat. A game kept before it replays as it was. */
+    t.transport = !!o.transport;
+    if (t.transport) t.rails = {};
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
@@ -633,7 +637,9 @@
    *                       `at` set, the trader's pack trades at that place's
    *   trip {to, mode, load, escort}  send a trader with cargo to another place; `escort` is a hireling's id from the inn (Law 11.3.2A)
    *   return              the trader sets off for home
-   *   lay {route, hex}    lay one hex of road (Lay Roadbed) on a route, hex 1 being the end the route is written from
+   *   fish {days}         send the fishing boat onto the town's own water (Law 17)
+   *   build-vehicle {mode}  build a vehicle at the building that makes it, instead of buying it (Law 9.7)
+   *   lay {route, hex, what}  lay one hex of road (Lay Roadbed), or with what: 'rail' of rail (Lay Rail), on a route, hex 1 being the end the route is written from
 
    *   buy-tool {id, size} / craft-tool {id, size}
    *   train {id}          train a specialist
@@ -705,7 +711,10 @@
       case 'trip': ok = setOut(t, i, action); break;
       case 'deposit': case 'draw-out': case 'borrow': case 'repay': ok = banking(t, i, action); break;
       case 'return': ok = setHome(t, i); break;
-      case 'lay': ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); if (ok && t.quests) global.Quests.laid(t, i, action.route); break;
+      case 'fish': ok = fish(t, i, action); break;
+      case 'build-vehicle': ok = buildVehicle(t, i, action); break;
+      case 'lay': if (action.what === 'rail') { ok = t.transport ? TE.layRail(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set before rail was laid.'); break; }
+        ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); if (ok && t.quests) global.Quests.laid(t, i, action.route); break;
       case 'buy-tool': ok = E.buyTool(town, action.id, action.size); break;
       case 'craft-tool': ok = E.craftTool(town, action.id, action.size); break;
       case 'brew': ok = E.brew(town, action.id); break;
@@ -730,6 +739,7 @@
     }
     /* a delivery is done when the goods change hands where it is due (Law 15.1): any move may have brought them there */
     if (ok && t.quests) global.Quests.check(t);
+    if (ok) TE.freeBerths(t, (seat2, kind, text) => gap(t, seat2, kind, text));
     return { ok, lines: town.log.slice(before).map((l) => l.text) };
   }
 
@@ -944,21 +954,24 @@
    * pace may be entered as the whole of a leg begun with a full track. Returns
    * null where the mode cannot cross a hex of the ground at all.
    */
-  function planLegs(routeId, modeId, fromPlace, roads) {
+  function planLegs(routeId, modeId, fromPlace, roads, o = {}) {
     const route = D.raw.places.routes.find((r) => r.id === routeId);
     const tm = transportMode(modeId);
     const move = D.raw.travel.modes.list.find((m) => m.id === ((tm && tm.travels) || modeId));
     if (!route || !move) return null;
+    /* a boat goes by the water beside the road (data/places.json `water`), hex for hex */
+    const ground = TE.groundFor(route, modeId);
     const order = route.ground.map((_, k) => k);
     if (fromPlace && route.between[0] !== fromPlace) order.reverse();
-    const pace = move.pace;
+    const pace = move.pace + (o.pace || 0);
     const legs = [[]];
     let left = pace;
     for (const h of order) {
       /* A hex with a road on it costs the mode's road cost whatever lies under
          it - for a mode that has one (travel.json: "road"). */
       const laid = roads && roads[h] !== null && roads[h] !== undefined && move.road !== undefined;
-      const cost = laid ? move.road : move.hexCost[route.ground[h]];
+      const railed = move.rail !== undefined && o.rails && o.rails[h] !== null && o.rails[h] !== undefined;
+      const cost = laid ? move.road : railed ? move.rail : move.hexCost[ground[h]];
       if (cost === null || cost === undefined) return null;
       if (left < cost && left < pace) { legs.push([]); left = pace; }
       legs[legs.length - 1].push(h);
@@ -967,17 +980,33 @@
     return legs;
   }
 
+  /** What the town's own animals add to a mode's pace while they are hitched (transport.json upgrade.addsPace: a cart's horse, a caravan's pair). */
+  const hitched = (town, mode) => (mode.upgrade && mode.upgrade.addsPace && (town.stock[mode.upgrade.commodity] || 0) >= mode.upgrade.qty ? mode.upgrade.addsPace : 0);
+
+  /** The day legs of a trip as seat `i` would make it today: the roads and rails that are laid, and the team its town hitches. Null where the mode cannot go. */
+  function tripLegs(t, i, routeId, modeId, fromPlace) {
+    const o = t.transport ? { rails: TE.railsOf(t, routeId), pace: hitched(t.seats[i].town, transportMode(modeId)) } : {};
+    return planLegs(routeId, modeId, fromPlace, TE.roadsOf(t, routeId), o);
+  }
+
+  /** The hexes of a route a mode burns fuel for: all of them on a table that plays fuel, none on one kept before it. */
+  const fuelHexes = (t, route) => (t.transport ? route.ground.length : 0);
+
   /**
    * What a trip weighs, said once for setOut and for anything that plans one
    * (docs/js/prices.js): the cargo and coin, the food packed for `legs` days
-   * there and as many back (transport.json trader), and the mode's packaging.
+   * there and as many back (transport.json trader), the fuel for `hexes` hexes
+   * there and back, and the mode's packaging.
    */
-  function tripLoad(modeId, legs, load, coin = 0) {
+  function tripLoad(modeId, legs, load, coin = 0, hexes = 0) {
     const mode = transportMode(modeId), T = D.raw.transport.trader, meal = D.byId.commodity.get(T.meal);
     const meals = Math.ceil((2 * legs) / T.daysPerMeal), foodKg = meals * meal.massKg;
     const wrap = kgOf(Object.fromEntries((mode.packaging || []).map((p) => [p.commodity, p.qty])));
     const cargo = kgOf(load, coin);
-    return { meals, meal: T.meal, foodKg, wrap, cargo, weight: cargo + foodKg + wrap, capacity: mode.capacity };
+    /* Fuel is packed like the food: a hex's worth for every hex there and back (transport.json fuelPerTile). */
+    const fuel = hexes ? Object.fromEntries((mode.fuelPerTile || []).map((f) => [f.commodity, 2 * hexes * f.qty])) : {};
+    const fuelKg = kgOf(fuel);
+    return { meals, meal: T.meal, foodKg, wrap, cargo, fuel, fuelKg, weight: cargo + foodKg + wrap + fuelKg, capacity: mode.capacity };
   }
 
   function legsFor(routeId, modeId, fromPlace, roads) {
@@ -990,6 +1019,124 @@
   }
 
   const bad = (town, round, text) => { town.log.push({ round, kind: 'bad', text }); return false; };
+
+  /** Why a worker cannot leave the town as its trader today, or null. */
+  function keptHome(t, town) {
+    if (town.trader) return 'Your trader is already out.';
+    if (town.workers < 2) return 'You cannot spare the worker.';
+    /* R-90 (the designer agreed, 2026-12-14): a trader leaves only a town that keeps two workers at home. */
+    if (t.household && town.workers - 1 < D.raw.transport.trader.keepHome) return `A trader leaves only a town that keeps ${D.raw.transport.trader.keepHome} workers at home, and yours would keep ${town.workers - 1}.`;
+    return null;
+  }
+
+  /** A vehicle becomes the town's, and is dealt its card where the mode has cards with a model (dealCard). */
+  function takeVehicle(t, i, mode) {
+    const town = t.seats[i].town;
+    town.vehicles.push(mode.id);
+    const card = dealCard(t, i, mode);
+    if (!card) return;
+    town.vehicleCards[mode.id] = card.id;
+    town.log.push({ round: t.round, kind: '', text: `The ${mode.name} is ${card.name} (${card.cardCode}).` });
+    gap(t, i, 'vehicle-card', `Which vehicle card a bought ${mode.name.toLowerCase()} is is Open (Law 14.5.3); the twin dealt one from the seed and the seat so the 3D world can show it, and plays the mode's rules, not the card's numbers.`);
+  }
+
+  /** Buy a vehicle for the town, once (transport.json buyCost). The coin has been checked. */
+  function buyVehicle(t, i, mode) {
+    const town = t.seats[i].town, price = mode.buyCost;
+    town.coin -= price;
+    takeVehicle(t, i, mode);
+    town.log.push({ round: t.round, kind: 'bad', text: `Bought a ${mode.name} for ${price}${R.currency.symbol}; it is the town's from now on.` });
+    gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`);
+  }
+
+  /** Build a vehicle instead of buying it (Law 9.7, transport.json craft): its goods and its hours, at the building that makes it. */
+  function buildVehicle(t, i, a) {
+    const town = t.seats[i].town, r = t.round, mode = transportMode(a.mode);
+    if (!t.transport) return bad(town, r, 'This game was set before vehicles were built in town.');
+    if (!mode || !mode.craft) return bad(town, r, mode ? `Nobody builds a ${mode.name}; it is bought for ${mode.buyCost}${R.currency.symbol}.` : `No such mode: ${a.mode}.`);
+    if (town.vehicles.includes(mode.id)) return bad(town, r, `The town has a ${mode.name} already.`);
+    const c = mode.craft;
+    if (!E.ownedBuilding(town, c.building)) return bad(town, r, `A ${mode.name} is built at a ${D.name('building', c.building)}, and your town has none.`);
+    const short = c.inputs.filter((x) => (town.stock[x.commodity] || 0) < x.qty);
+    if (short.length) return bad(town, r, `A ${mode.name} takes ${c.inputs.map((x) => `${x.qty} ${D.name('commodity', x.commodity)}`).join(', ')}.`);
+    if (!E.spendHours(town, c.effortHours)) return false;
+    for (const x of c.inputs) { town.stock[x.commodity] -= x.qty; if (!town.stock[x.commodity]) delete town.stock[x.commodity]; }
+    takeVehicle(t, i, mode);
+    town.log.push({ round: r, kind: 'good', text: `Built a ${mode.name} at the ${D.name('building', c.building)} in ${c.effortHours}h.` });
+    return true;
+  }
+
+  /**
+   * The water a town's fishing boat works (data/sea.json catch): the richest of
+   * the waters it stands on that the boat can enter, as a terrain code, or null.
+   */
+  function fishingWater(town) {
+    const by = D.raw.sea.catch.byGround, move = D.raw.travel.modes.list.find((m) => m.id === D.raw.sea.catch.modes[0]);
+    const codes = (town.waters || []).map((w) => ((D.raw.terrain.terrains || []).find((x) => x.id === w) || {}).code).filter((c) => by[c] && move.hexCost[c]);
+    const sum = (c) => by[c].reduce((n, x) => n + x, 0);
+    return codes.sort((a, b) => sum(b) - sum(a))[0] || null;
+  }
+
+  /** The most days a boat may fish before the best luck there is would fill its hold. */
+  function fishingDays(code) {
+    const mode = transportMode(D.raw.sea.catch.modes[0]);
+    return Math.floor(mode.capacity / (Math.max(...D.raw.sea.catch.byGround[code]) * D.byId.commodity.get(D.raw.sea.catch.fish).massKg));
+  }
+
+  /**
+   * The fishing boat (Law 17, data/sea.json catch): one worker takes it out onto
+   * the town's own water for some days, rolls a die for the catch each night it
+   * lies there, and is home with the hold on the last. It is a trader's trip in
+   * every other way: the food, the packaging, the upkeep, the hour and the
+   * loading, the worker gone, and one at a time.
+   */
+  function fish(t, i, a) {
+    const s = t.seats[i], town = s.town, r = t.round, mode = transportMode(D.raw.sea.catch.modes[0]), T = D.raw.transport.trader;
+    if (!t.transport) return bad(town, r, 'This game was set before fishing boats.');
+    const kept = keptHome(t, town);
+    if (kept) return bad(town, r, kept);
+    const code = fishingWater(town);
+    if (!code) return bad(town, r, `A ${mode.name} works the water beside the town, and there is none here.`);
+    if (!E.ownedBuilding(town, mode.requires)) return bad(town, r, `A ${mode.name} puts out from a ${D.name('building', mode.requires)}, and your town has none.`);
+    const days = Number(a.days) || 1, most = fishingDays(code);
+    if (!(Number.isInteger(days) && days >= 1 && days <= most)) return bad(town, r, `A ${mode.name} stays out from 1 to ${most} days.`);
+    const water = TE.homeWater(s.place, code), stop = TE.stoppedBy(t, mode.id, water);
+    if (stop) return bad(town, r, `A ${mode.name} cannot put out: ${stop.from} holds it for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
+    const meals = Math.ceil(days / T.daysPerMeal), need = { [T.meal]: meals };
+    for (const p of mode.packaging || []) need[p.commodity] = (need[p.commodity] || 0) + p.qty;
+    const short = Object.entries(need).filter(([k, n]) => (town.stock[k] || 0) < n);
+    if (short.length) return bad(town, r, `Short of ${short.map(([k, n]) => `${n} ${D.name('commodity', k)}`).join(', ')}.`);
+    const price = town.vehicles.includes(mode.id) ? 0 : mode.buyCost;
+    if (price > town.coin) return bad(town, r, `A ${mode.name} costs ${price}${R.currency.symbol} to buy.`);
+    if (!E.spendHours(town, 1 + (mode.effortToLoad || 0))) return false;
+    for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
+    if (price) buyVehicle(t, i, mode);
+    town.trader = { mode: mode.id, route: null, fishing: code, seat: i, from: s.place, to: s.place, at: null, legsLeft: days, plan: Array.from({ length: days }, () => []), progress: 0, pack: { stock: {}, coin: 0 }, escort: null, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
+    town.log.push({ round: r, kind: 'good', text: `The ${mode.name} puts out to fish for ${days} day${days === 1 ? '' : 's'}, with ${meals} ${D.name('commodity', T.meal)} for the hand aboard.` });
+    return true;
+  }
+
+  /** A night on the fishing ground: the die, and the catch into the hold as far as there is room. */
+  function catchNight(t, town, tr) {
+    const S = D.raw.sea.catch, n = S.byGround[tr.fishing][Math.floor(t.rng() * 6)], kg = D.byId.commodity.get(S.fish).massKg;
+    const got = Math.min(n, Math.floor((transportMode(tr.mode).capacity - kgOf(tr.pack.stock)) / kg));
+    if (got > 0) tr.pack.stock[S.fish] = (tr.pack.stock[S.fish] || 0) + got;
+    town.log.push({ round: t.round, kind: got ? 'good' : '', text: got ? `The nets come up with ${got} ${D.name('commodity', S.fish)}.` : 'The nets come up empty.' });
+  }
+
+  /**
+   * Upkeep (Law 9.7.3): coin for each round a vehicle is on its way, out of the
+   * town's purse. What the purse cannot pay is owed and settled at Feeding, as a
+   * toll is under P-27.
+   */
+  function upkeepNight(t, town, tr) {
+    const mode = transportMode(tr.mode), owed = t.transport ? mode.upkeep || 0 : 0;
+    if (!owed) return;
+    const paid = Math.min(owed, Math.max(0, town.coin));
+    town.coin -= paid;
+    town.log.push({ round: t.round, kind: 'bad', text: `Upkeep of the ${mode.name}: ${paid}${R.currency.symbol}${paid < owed ? ` of ${owed}${R.currency.symbol}; the rest is owed` : ''}.` });
+    if (paid < owed) (town.tollDebts = town.tollDebts || []).push({ owner: null, coin: owed - paid, what: `Upkeep owed on the ${mode.name}` });
+  }
 
   /**
    * Phase "Load Cargo" and the first leg: one trader (a worker) leaves with
@@ -1009,28 +1156,32 @@
     if (!route) return bad(town, r, `No route joins ${s.place} and ${to}.`);
     const mode = transportMode(a.mode || 'porter');
     if (!mode) return bad(town, r, `No such mode: ${a.mode}.`);
-    if (mode.requires !== 'none') return bad(town, r, `A ${mode.name} needs a ${mode.requires}, and a town cannot build one yet.`);
+    if (mode.requires !== 'none') {
+      if (!t.transport) return bad(town, r, `A ${mode.name} needs a ${mode.requires}, and a town cannot build one yet.`);
+      const lacks = TE.missing(t, i, mode.id, route);
+      if (lacks.length) return bad(town, r, lacks.map((x) => x.text).join(' '));
+    }
     const stop = TE.stoppedBy(t, mode.id, route);
     if (stop) return bad(town, r, `A ${mode.name} cannot set out: ${stop.from} holds it for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
-    const plan = planLegs(route.id, mode.id, s.place, TE.roadsOf(t, route.id));
+    const plan = tripLegs(t, i, route.id, mode.id, s.place);
     if (plan === null) return bad(town, r, `A ${mode.name} cannot cross that ground.`);
     const legs = plan.length;
-    if (town.workers < 2) return bad(town, r, 'You cannot spare the worker.');
-    /* R-90 (the designer agreed, 2026-12-14): a trader leaves only a town that keeps two workers at home. */
-    if (t.household && town.workers - 1 < D.raw.transport.trader.keepHome) return bad(town, r, `A trader leaves only a town that keeps ${D.raw.transport.trader.keepHome} workers at home, and yours would keep ${town.workers - 1}.`);
+    const kept = keptHome(t, town);
+    if (kept) return bad(town, r, kept);
 
     const load = Object.fromEntries(bundle(a.load).filter(([k]) => k !== 'coin'));
     const coin = Number((a.load || {}).coin) || 0;
     const T = D.raw.transport.trader;
-    const { meals, foodKg, wrap, weight } = tripLoad(mode.id, legs, load, coin);
-    if (weight > mode.capacity) return bad(town, r, `That is ${kgText(kgOf(load, coin))} of cargo and coin, ${kgText(foodKg)} of food for ${2 * legs} days on the road there and back and ${kgText(wrap)} of packaging, ${kgText(weight)} in all, and a ${mode.name} carries ${kgText(mode.capacity)}.`);
+    const { meals, foodKg, wrap, fuel, fuelKg, weight } = tripLoad(mode.id, legs, load, coin, fuelHexes(t, route));
+    if (weight > mode.capacity) return bad(town, r, `That is ${kgText(kgOf(load, coin))} of cargo and coin, ${kgText(foodKg)} of food for ${2 * legs} days on the road there and back${fuelKg ? `, ${kgText(fuelKg)} of fuel` : ''} and ${kgText(wrap)} of packaging, ${kgText(weight)} in all, and a ${mode.name} carries ${kgText(mode.capacity)}.`);
     if (coin > town.coin) return bad(town, r, 'You do not hold that much coin.');
     const need = {};
     for (const [k, n] of Object.entries(load)) need[k] = (need[k] || 0) + n;
     need[T.meal] = (need[T.meal] || 0) + meals;
+    for (const [k, n] of Object.entries(fuel)) need[k] = (need[k] || 0) + n;
     for (const p of mode.packaging || []) need[p.commodity] = (need[p.commodity] || 0) + p.qty;
     const short = Object.entries(need).filter(([k, n]) => (town.stock[k] || 0) < n);
-    if (short.length) return bad(town, r, `Short of ${short.map(([k, n]) => `${n} ${D.name('commodity', k)}`).join(', ')} (packaging goes with the cargo).`);
+    if (short.length) return bad(town, r, `Short of ${short.map(([k, n]) => `${n} ${D.name('commodity', k)}`).join(', ')} (${fuelKg ? 'fuel there and back and ' : ''}packaging goes with the cargo).`);
     /* Law 11.3.2A: an escort is a hireling from the town's inn, for a flat fee, eating nothing; a soldier of the town is not played yet. */
     let escort = null;
     if (a.escort) {
@@ -1053,12 +1204,13 @@
     if (gate) town.log.push({ round: r, kind: 'bad', text: `Toll at the gate: ${gate}${R.currency.symbol}.` });
 
     for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
-    town.coin -= coin + price + (escort ? escort.coinPerJourney : 0);
-    if (price) { town.vehicles.push(mode.id); const card = dealCard(t, i, mode); if (card) { town.vehicleCards[mode.id] = card.id; town.log.push({ round: r, kind: '', text: `The ${mode.name} is ${card.name} (${card.cardCode}).` }); gap(t, i, 'vehicle-card', `Which vehicle card a bought ${mode.name.toLowerCase()} is is Open (Law 14.5.3); the twin dealt one from the seed and the seat so the 3D world can show it, and plays the mode's rules, not the card's numbers.`); } town.log.push({ round: r, kind: 'bad', text: `Bought a ${mode.name} for ${price}${R.currency.symbol}; it is the town's from now on.` }); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
+    town.coin -= coin + (escort ? escort.coinPerJourney : 0);
+    if (price) buyVehicle(t, i, mode);
     town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, escort: escort ? { id: escort.id, name: escort.name, strength: escort.strength } : null, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
     if (escort) town.log.push({ round: r, kind: '', text: `A ${escort.name} hired at the inn goes with the trader for ${escort.coinPerJourney}${R.currency.symbol} and eats nothing.` });
     town.log.push({ round: r, kind: '', text: `The trader packed ${meals} ${D.name('commodity', T.meal)} for the road there and back (${kgText(foodKg)}) and eats nothing at home while away.` });
+    if (fuelKg) town.log.push({ round: r, kind: '', text: `Fuel for ${2 * route.ground.length} hexes there and back: ${describe(fuel)} (${kgText(fuelKg)}).` });
     return true;
   }
 
@@ -1070,8 +1222,8 @@
     const route = D.raw.places.routes.find((x) => x.id === tr.route);
     const stop = TE.stoppedBy(t, tr.mode, route);
     if (stop) return bad(town, t.round, `Your trader cannot set off: ${stop.from} holds the road for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
-    const plan = planLegs(tr.route, tr.mode, from, TE.roadsOf(t, tr.route));
-    const legs = plan.length;
+    const plan = tripLegs(t, i, tr.route, tr.mode, from), legs = plan ? plan.length : 0;
+    if (!legs) return bad(town, t.round, `A ${transportMode(tr.mode).name} cannot go home along ${tr.route}.`);
     /* Leaving the far place by road pays any card's toll there, out of the pack (R-76). */
     cardToll(t, i, tr, from, 'leaving');
     /* The food for the way home was packed with the way out, so the trader needs nothing more to start. */
@@ -1136,16 +1288,26 @@
     for (const [i, s] of t.seats.entries()) {
       const town = s.town, tr = town.trader;
       if (s.quiet || !tr || tr.at !== null) continue;
-      const route = D.raw.places.routes.find((x) => x.id === tr.route);
+      const route = TE.wayOf(tr);
+      upkeepNight(t, town, tr);
       const stop = TE.stoppedBy(t, tr.mode, route);
       if (stop) { town.log.push({ round: t.round, kind: 'bad', text: `Trader held on the road to ${tr.to} by ${stop.from}: no leg tonight.` }); continue; }
       tr.progress = (tr.progress || 0) + TE.paceTonight(t, tr.mode, route, i);
       if (tr.progress < 1) { town.log.push({ round: t.round, kind: 'bad', text: `Trader slowed on the road to ${tr.to}: half a leg tonight.` }); continue; }
       tr.progress = 0;
+      if (tr.fishing) {
+        catchNight(t, town, tr);
+        tr.legsLeft -= 1;
+        TE.discover(t, i, tr, 0);
+        if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `The ${transportMode(tr.mode).name} is out fishing: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
+        unload(t, town, tr);
+        continue;
+      }
       const hexes = (tr.plan || [])[tr.plan.length - tr.legsLeft] || [];
+      const line = tr.mode === 'train' ? 'rail' : 'road';
       for (const p of TE.legToll(t, tr, hexes)) {
-        town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their road: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
-        t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} road toll from ${s.name}'s trader.` });
+        town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their ${line}: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
+        t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} ${line} toll from ${s.name}'s trader.` });
         /* P-27: what the pack could not pay is owed, and the town settles it at Feeding. */
         if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
       }
@@ -1156,12 +1318,17 @@
       /* The last leg enters the place: a card's toll there is paid on the way in (R-76). */
       cardToll(t, i, tr, tr.to, 'entering');
       if (tr.to !== s.place) { tr.at = tr.to; town.log.push({ round: t.round, kind: 'good', text: `Trader reaches ${tr.to}.` }); continue; }
-      for (const [k, n] of Object.entries(tr.pack.stock)) town.stock[k] = (town.stock[k] || 0) + n;
-      for (const p of tr.packaging) town.stock[p.commodity] = (town.stock[p.commodity] || 0) + p.qty;
-      town.coin += tr.pack.coin;
-      town.log.push({ round: t.round, kind: 'good', text: `Trader home with ${describe({ ...tr.pack.stock, coin: tr.pack.coin })}; packaging back in the stockpile.` });
-      town.trader = null;
+      unload(t, town, tr);
     }
+  }
+
+  /** Home: the pack and the packaging go into the stockpile, and the worker is a worker again. */
+  function unload(t, town, tr) {
+    for (const [k, n] of Object.entries(tr.pack.stock)) town.stock[k] = (town.stock[k] || 0) + n;
+    for (const p of tr.packaging) town.stock[p.commodity] = (town.stock[p.commodity] || 0) + p.qty;
+    town.coin += tr.pack.coin;
+    town.log.push({ round: t.round, kind: 'good', text: `${tr.fishing ? `${transportMode(tr.mode).name} in` : 'Trader home'} with ${describe({ ...tr.pack.stock, coin: tr.pack.coin })}; packaging back in the stockpile.` });
+    town.trader = null;
   }
 
   /**
@@ -1180,7 +1347,7 @@
       if (to) to.town.coin += paid;
       const unrest = Math.floor((d.coin - paid) / per);
       town.unrest += unrest;
-      town.log.push({ round: t.round, kind: 'bad', text: `Toll owed${to ? ` to ${to.name}` : ' at a gate'}: paid ${paid}${R.currency.symbol} of ${d.coin}${R.currency.symbol}${unrest ? `; ${unrest} unrest for the rest` : ''}.` });
+      town.log.push({ round: t.round, kind: 'bad', text: `${d.what || `Toll owed${to ? ` to ${to.name}` : ' at a gate'}`}: paid ${paid}${R.currency.symbol} of ${d.coin}${R.currency.symbol}${unrest ? `; ${unrest} unrest for the rest` : ''}.` });
       if (paid && to) to.town.log.push({ round: t.round, kind: 'good', text: `${paid}${R.currency.symbol} road toll owed by ${s.name}'s town, paid.` });
     }
     town.tollDebts = [];
@@ -1297,6 +1464,8 @@
     /* A quiet town ticks nothing, eats nothing, spoils nothing and pays nothing (the safety net). */
     const awake = t.seats.filter((s) => !s.quiet);
     for (const s of awake) E.productionTick(s.town);
+    /* a harbour finished overnight opens its other end in the morning (Law 9.5A.1.1A) */
+    TE.freeBerths(t, (seat, kind, text) => gap(t, seat, kind, text));
     for (const s of awake) settleTollDebts(t, s);
     for (const s of awake) soldiersNight(t, s);
     if (t.heroes) global.Heroes.beforeFeeding(t);
@@ -1355,5 +1524,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town), ...(s.town.bank && s.town.bank.unpaid ? { unpaid: s.town.bank.unpaid } : {}) }));
   }
 
-  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLegs, fuelHexes, fishingWater, fishingDays, missing: (t, i, m, r) => TE.missing(t, i, m, r), railsOf: (t, id) => TE.railsOf(t, id), tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

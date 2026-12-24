@@ -62,6 +62,15 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .panel h3 { margin: 14px 0 4px; }
 .panel .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; }
 .panel .row > span:last-child:not(:first-child) { white-space: nowrap; }
+/* the dock's fishing boat stands below the dock's own card, never beside it */
+.ts-dock { clear: both; padding-top: 6px; }
+/* the way to the far place, a hex at a time: its ground, and whether road and rail lie on it (docs/js/transportsheet.js) */
+.panel .ts-way { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.panel .ts-hex { flex: 1 1 58px; max-width: 96px; border: 1px solid currentColor; border-radius: 4px; padding: 4px 3px; text-align: center; font-size: 12px; line-height: 1.35; }
+.panel .ts-hex b { display: block; font-weight: 600; }
+.panel .ts-hex i { display: block; font-style: normal; opacity: .45; border-top: 1px dashed currentColor; margin-top: 2px; }
+.panel .ts-hex i.on { opacity: 1; font-weight: 700; border-top: 3px solid currentColor; }
+.panel .ts-needs { margin: 4px 0 8px; padding-left: 18px; }
 .panel .close { position: absolute; z-index: 2; right: 10px; top: 10px; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; }
 .panel input[type=number] { width: 4.5em; }
 .panel select { max-width: 12em; }

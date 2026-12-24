@@ -1815,6 +1815,13 @@ console.log(`\n${counts}`);
     for (const r of pl.routes) {
       if (r.between.length !== 2 || !r.between.every((x) => ids.has(x))) errors.push(`places: route ${r.id} must join two places that exist`);
       for (const g of r.ground) if (!tv.terrainCodes.includes(g)) errors.push(`places: route ${r.id} has ground "${g}", which is not a terrain code in travel.json`);
+      /* a water way beside the land way: a hex for each hex, waters only, between two places that both stand by water */
+      if (r.water) {
+        const wet = new Set((readJson('terrain.json')?.terrains ?? []).filter((x) => x.family === 'water').map((x) => x.code));
+        if (r.ground.length && r.water.length !== r.ground.length) errors.push(`places: route ${r.id} is ${r.ground.length} hexes by land and ${r.water.length} by water; a way is one length`);
+        for (const g of r.water) if (!wet.has(g)) errors.push(`places: route ${r.id} has water "${g}", which is not a water in terrain.json`);
+        for (const x of r.between) { const g = pl.places.find((p) => p.id === x)?.ground; if (g && !(g.waters ?? []).length) errors.push(`places: route ${r.id} goes by water to ${x}, which stands beside none`); }
+      }
       if (!r.ground.length && r.read && existsSync(join(ROOT, 'data/earth/roads', `${r.id}.samples.json`))) warnings.push(`places: road ${r.id} was read off the real ground and refused: a stretch of it is more than half water (data/ground.json roads.waterMax), so neither end is a start - it waits for the sea (P-63)`);
       else if (!r.ground.length && r.read) warnings.push(`places: road ${r.id} is read off the real ground and has not been read yet - python3 tools/earth/ground.py ${r.between.join(' ')}, then node tools/build-ground.mjs (P-51); neither end is offered as a start until it is`);
       else if (!r.ground.length) errors.push(`places: route ${r.id} has no ground to cross, so no journey would take any time`);

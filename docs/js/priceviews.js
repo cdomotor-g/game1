@@ -153,7 +153,7 @@
       const placeOpts = places.map((p) => [p, `${P.placeName(p)}${p === home ? ' (yours)' : k.some((x) => x.place === p) ? '' : ' (never seen)'}`]);
       let html = `<div class="pv-form"><label>Good ${sel('pv-pgood', state.good, goods.map((id) => [id, D.name('commodity', id)]))}</label>` +
         `<label>Buy at ${sel('pv-buy', state.buyAt, placeOpts)}</label><label>Sell at ${sel('pv-sell', state.sellAt, placeOpts)}</label>` +
-        `<label>Carry by ${sel('pv-mode', state.mode, P.modes().map((m) => [m.id, `${m.name} (${m.capacity} kg${m.buyCost ? `, ${money(m.buyCost)} to buy` : ''})`]))}</label>` +
+        `<label>Carry by ${sel('pv-mode', state.mode, P.modes(t()).map((m) => [m.id, `${m.name} (${m.capacity} kg${m.buyCost ? `, ${money(m.buyCost)} to buy` : ''})`]))}</label>` +
         `<label>How many <input type="number" min="0" step="1" id="pv-qty" placeholder="one load" value="${state.qty === undefined || state.qty === null ? '' : esc(state.qty)}"></label></div>`;
       const pl = P.plan(t(), me(), { good: state.good, buyAt: state.buyAt, sellAt: state.sellAt, mode: state.mode, qty: state.qty });
       if (pl.why.length) return html + `<p class="pv-why">${pl.why.map(esc).join(' ')}</p>`;
@@ -167,6 +167,8 @@
         (pl.gateTolls ? line('Tolls at the gates', `−${money(pl.gateTolls)}`, '', 'a card\'s toll on every unit of cargo') : '') +
         (pl.roadTolls ? line('Tolls on other players\' road', `−${money(pl.roadTolls)}`, '', 'there and back') : '') +
         line(`Food for the road: ${pl.meals} ${esc(D.name('commodity', pl.meal))}`, `−${money(pl.mealValue)}`, '', 'from your stockpile, at what it would sell for at home') +
+        (pl.fuelValue ? line(`Fuel there and back: ${pl.fuel.map((f) => `${f.qty} ${esc(f.name)}`).join(', ')}`, `−${money(pl.fuelValue)}`, '', 'from your stockpile, at what it would sell for at home') : '') +
+        (pl.upkeep ? line('Upkeep on the way', `−${money(pl.upkeep)}`, '', 'coin for every round it is out') : '') +
         line('Profit at the prices you know', `${pl.profit >= 0 ? '+' : '−'}${money(Math.abs(pl.profit))}`, `pv-profit ${pl.profit >= 0 ? 'good' : 'bad'}`) +
         (pl.vehicle ? line(`And a ${esc(pl.mode)} to buy, once`, `−${money(pl.vehicle)}`, '', `it is the town's from then on: ${pl.profitAfterVehicle >= 0 ? '+' : '−'}${money(Math.abs(pl.profitAfterVehicle))} on this first trip`) : '') +
         `</div>`;

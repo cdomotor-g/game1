@@ -1252,3 +1252,24 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **A gap in the twin.** At a settlement the digital game knows no terrain under the hero yet, so it gives no home-ground discount there; on a road, at sea or with a party it does.
 
+### P-116 · Every way of carrying (R-193, R-194) — amends Law 8.7, 9.5A, 9.7 and 17 · adopted
+
+**Adopted** as built, 2026-12-24. The designer: *Make the game have trains*, and then *Build it all*, choosing caravans and boats as well as trains. The designer left the details open, so each one below is the simplest that fits the rules already printed, and any of them can still be changed.
+
+**The rule.** A vehicle sets out when three things hold: the way will carry it from end to end, its building stands at both ends, and its fuel, packaging and food are in the stockpile.
+
+- **The way.** A caravan needs a road on every hex, a train rail on every hex, a boat water it can enter on every hex. A route between two towns the water joins has a water way beside its land way.
+- **Both ends.** A barge and a galley load at a dock, a ship and a submarine at a harbour, a train at a rail depot, there and here.
+- **A free town's end.** It opens a rail depot when an unbroken line reaches it, and a harbour when a town the sea joins it to finishes one.
+- **Another player's end.** Theirs to build. Anybody's rail on the hex beside a town lets that town found a depot.
+- **Laying.** Rail is laid as road is: from either end, a hex at a time, in any order, beside a road if there is one.
+- **Fuel** for there and back is packed at home and weighs against the hold.
+- **Upkeep** comes out of the town's purse each night the vehicle is out; what it cannot pay is owed like a toll.
+- **The fishing boat** is a trip that goes nowhere: one worker, some days on the town's own water, a roll for the catch each night.
+- **One trader.** A town still sends one at a time, whatever it goes by.
+
+**Not adopted.** Buying a depot in a free town with coin (one more price to set); refuelling at the far end (a train that arrives with no coal to buy would be stuck there).
+
+**Left for later.** A donkey led by a porter, the haulage price where your own road or rail reaches (Law 8.7), shoal tiles at a town's own water, and the numbers on a vehicle's own card: the digital table plays the mode's printed figures.
+
+**The data.** `places.json` routes gain `water`, a terrain code for each hex of the water way; `transport.json` says what a hitched team adds (`addsPace`). A game kept from before this plays on as it was.

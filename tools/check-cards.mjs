@@ -71,6 +71,7 @@ const SCREENS = {
   'docs/js/catalogue.js': 'every deck, browsed before a game',
   'docs/js/herocard.js': 'your hero, their kit and a merchant\'s shop',
   'docs/js/jobsheet.js': 'buildings you can found',
+  'docs/js/transportsheet.js': 'the vehicle your trader goes by',
   'docs/js/questsheet.js': 'quests on offer and held',
   'docs/js/battlescene.js': 'the monster you fight',
   'docs/js/atlassheet.js': 'your ship'

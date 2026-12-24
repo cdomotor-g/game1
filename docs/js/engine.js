@@ -885,10 +885,13 @@
     return cost;
   }
 
+  /** What a building may need first: another building in the town, or, for one laid by the hex (a rail depot needs rail), a hex the town has laid, or a line that has reached it (docs/js/tableevents.js). */
+  const standsFor = (state, id) => ((D.byId.building.get(id) || {}).perTile ? !!((state.laid || {})[id] || (state.reached || {})[id]) : !!ownedBuilding(state, id));
+
   function foundSite(state, buildingId) {
     const def = D.byId.building.get(buildingId);
     if (!def) return fail(state, 'No such building.');
-    if (def.requiresBuilding && !ownedBuilding(state, def.requiresBuilding)) {
+    if (def.requiresBuilding && !standsFor(state, def.requiresBuilding)) {
       return fail(state, `${def.name} needs a ${D.name('building', def.requiresBuilding)} first.`);
     }
     if (def.requiresDeposit && !state.deposits.includes(def.requiresDeposit)) {
@@ -1949,7 +1952,7 @@
       .filter((def) => !def.perTile)
       .map((def) => {
         const blockers = [];
-        if (def.requiresBuilding && !ownedBuilding(state, def.requiresBuilding)) blockers.push(`needs a ${D.name('building', def.requiresBuilding)}`);
+        if (def.requiresBuilding && !standsFor(state, def.requiresBuilding)) blockers.push(`needs a ${D.name('building', def.requiresBuilding)}`);
         if (def.requiresDeposit && !state.deposits.includes(def.requiresDeposit)) blockers.push(`needs a ${D.name('deposit', def.requiresDeposit)}`);
         if (def.requiresDepositAny && !def.requiresDepositAny.some((d) => state.deposits.includes(d))) blockers.push('needs a revealed deposit');
         if (def.terrain && !def.terrain.some((t) => state.terrain.includes(t)) &&

@@ -434,7 +434,8 @@
    * (the dearest per kilogram it holds) that the far board prices at half as
    * much again as the home board - or any price at all, when the town has no
    * market of its own to sell it in - carried by a porter as far as the porter's
-   * back allows, from a town of three workers or more with no unrest (so the
+   * back allows, or, on a table that plays every way of carrying, by the way that
+   * leaves it best off after its fuel, its upkeep and the vehicle it would buy, from a town of three workers or more with no unrest (so the
    * trader is never the town's last spare hand, R-90), food for a round left
    * behind it, and a market at the far end. Everything it reads is on the
    * table: both boards, its own stockpile.
@@ -443,50 +444,63 @@
     const s = t.seats[i], town = s.town, w = mindOf(t, i).w;
     if (!w.trades) return null;
     if (town.trader || town.workers < 3 || town.unrest > 0) return null;
-    const mode = D.raw.transport.modes.find((m) => m.id === 'porter');
-    if (!mode || (mode.packaging || []).some((p) => (town.stock[p.commodity] || 0) < p.qty)) return null;
     const meal = D.raw.transport.trader.meal, perMeal = D.raw.transport.trader.daysPerMeal;
     for (const r of D.raw.places.routes.filter((x) => x.between.includes(s.place))) {
       const to = r.between.find((x) => x !== s.place);
       if (!t.markets[to] || !global.Table.marketAt(t, to)) continue;
-      const legs = T.legsFor(r.id, mode.id, s.place, T.roadsOf(t, r.id));
-      if (!legs) continue;
-      /* A lair on the road (R-84): a leg that ends on one is met, so the trader goes with an escort or not at all. */
-      const lair = lairMet(T, t, r, mode.id, s.place);
-      const hire = lair ? escortFor(town, lair, w.reserve) : null;
-      if (lair && !hire) continue;
-      const meals = Math.ceil((2 * legs) / perMeal);
-      if ((town.stock[meal] || 0) < meals + foodNeeded(town)) continue;
-      const wrap = (mode.packaging || []).reduce((n, p) => n + p.qty * D.byId.commodity.get(p.commodity).massKg, 0);
-      const room = mode.capacity - wrap - meals * D.byId.commodity.get(meal).massKg;
-      const goods = Object.keys(town.stock).filter((id) => town.stock[id] > 0).map((id) => D.byId.commodity.get(id)).filter((c) => c && c.massKg > 0 && c.massKg <= room && c.category !== 'container')
-        .map((c) => {
-          /* a town with no market of its own cannot sell at home at all */
-          const home = E.ownedBuilding(town, 'market') ? E.priceOf({ market: t.markets[s.place] }, c.id).base : 0;
-          const far = E.priceOf({ market: t.markets[to] }, c.id).base;
-          return { c, home, far };
-        })
-        .filter((g) => g.far >= g.home * w.tripMarkup && g.far / g.c.massKg >= 2)
-        .sort((a, b) => b.far / b.c.massKg - a.far / a.c.massKg);
-      /* a delivery quest it holds goes first (docs/js/quests.js) */
-      const quest = global.Quests && global.Quests.wanted(t, i, to);
-      if (quest && Object.entries(quest).every(([id, q]) => q * D.byId.commodity.get(id).massKg <= room)) return { kind: 'trip', to, mode: mode.id, load: quest, ...(hire ? { escort: hire } : {}) };
-      const g = goods[0];
-      if (!g) continue;
-      const keep = g.c.category === 'food' ? foodNeeded(town) : 0;
-      const qty = Math.min(Math.floor(room / g.c.massKg), (town.stock[g.c.id] || 0) - keep - (g.c.id === meal ? meals : 0));
-      if (qty < 2) continue;
-      return { kind: 'trip', to, mode: mode.id, load: { [g.c.id]: qty }, ...(hire ? { escort: hire } : {}) };
+      const plans = D.raw.transport.modes.filter((m) => (t.transport ? !T.missing(t, i, m.id, r).length : m.id === 'porter')).map((m) => tripBy(T, t, i, r, to, m, w)).filter(Boolean);
+      /* a delivery quest goes before a trade, and the first of two equals is the plainer way */
+      plans.sort((a, b) => b.quest - a.quest || b.worth - a.worth);
+      if (plans.length) return plans[0].move;
     }
     return null;
   }
 
+  /** One trip of tripPlan's by one mode, with what it would leave the town better off by, or null where the town cannot make it. */
+  function tripBy(T, t, i, r, to, mode, w) {
+    const s = t.seats[i], town = s.town, meal = D.raw.transport.trader.meal, perMeal = D.raw.transport.trader.daysPerMeal;
+    const price = town.vehicles.includes(mode.id) ? 0 : mode.buyCost || 0;
+    if (price && town.coin < price + w.reserve) return null;
+    const legs = (T.tripLegs(t, i, r.id, mode.id, s.place) || []).length;
+    if (!legs) return null;
+    const kit = T.tripLoad(mode.id, legs, {}, 0, T.fuelHexes(t, r));
+    if (Object.entries(kit.fuel).some(([id, q]) => (town.stock[id] || 0) < q)) return null;
+    if ((mode.packaging || []).some((p) => (town.stock[p.commodity] || 0) < p.qty + (kit.fuel[p.commodity] || 0))) return null;
+    /* A lair on the road (R-84): a leg that ends on one is met, so the trader goes with an escort or not at all. */
+    const lair = lairMet(T, t, i, r, mode.id, s.place);
+    const hire = lair ? escortFor(town, lair, w.reserve) : null;
+    if (lair && !hire) return null;
+    const meals = Math.ceil((2 * legs) / perMeal);
+    if ((town.stock[meal] || 0) < meals + foodNeeded(town)) return null;
+    const wrap = (mode.packaging || []).reduce((n, p) => n + p.qty * D.byId.commodity.get(p.commodity).massKg, 0);
+    const room = mode.capacity - wrap - kit.fuelKg - meals * D.byId.commodity.get(meal).massKg;
+    const goods = Object.keys(town.stock).filter((id) => town.stock[id] > 0).map((id) => D.byId.commodity.get(id)).filter((c) => c && c.massKg > 0 && c.massKg <= room && c.category !== 'container')
+      .map((c) => {
+        /* a town with no market of its own cannot sell at home at all */
+        const home = E.ownedBuilding(town, 'market') ? E.priceOf({ market: t.markets[s.place] }, c.id).base : 0;
+        const far = E.priceOf({ market: t.markets[to] }, c.id).base;
+        return { c, home, far };
+      })
+      .filter((g) => g.far >= g.home * w.tripMarkup && g.far / g.c.massKg >= 2)
+      .sort((a, b) => b.far / b.c.massKg - a.far / a.c.massKg);
+    /* a delivery quest it holds goes first (docs/js/quests.js) */
+    const quest = global.Quests && global.Quests.wanted(t, i, to);
+    if (quest && Object.entries(quest).every(([id, q]) => q * D.byId.commodity.get(id).massKg <= room)) return { quest: 1, worth: -price, move: { kind: 'trip', to, mode: mode.id, load: quest, ...(hire ? { escort: hire } : {}) } };
+    const g = goods[0];
+    if (!g) return null;
+    const keep = g.c.category === 'food' ? foodNeeded(town) : 0;
+    const qty = Math.min(Math.floor(room / g.c.massKg), (town.stock[g.c.id] || 0) - keep - (g.c.id === meal ? meals : 0) - (kit.fuel[g.c.id] || 0) - (t.transport ? ((mode.packaging || []).find((p) => p.commodity === g.c.id) || { qty: 0 }).qty : 0));
+    if (qty < 2) return null;
+    const fuel = Object.entries(kit.fuel).reduce((n, [id, q]) => n + q * E.priceOf({ market: t.markets[s.place] }, id).base, 0);
+    return { quest: 0, worth: qty * (g.far - g.home) - price - fuel - (t.transport ? (mode.upkeep || 0) * (2 * legs + 1) : 0), move: { kind: 'trip', to, mode: mode.id, load: { [g.c.id]: qty }, ...(hire ? { escort: hire } : {}) } };
+  }
+
   /** The lair a day leg of this route ends on, going out or coming home, if any: the strongest. */
-  function lairMet(T, t, route, mode, from) {
+  function lairMet(T, t, i, route, mode, from) {
     const to = route.between.find((x) => x !== from);
     const met = [];
     for (const [place, at] of [[from, from], [to, to]]) {
-      const plan = T.planLegs(route.id, mode, at, T.roadsOf(t, route.id)) || [];
+      const plan = T.tripLegs(t, i, route.id, mode, at) || [];
       for (const leg of plan.slice(0, -1)) {
         const hex = leg[leg.length - 1];
         for (const l of t.lairs || []) if (l.route === route.id && l.hex === hex) met.push(l);
@@ -511,6 +525,39 @@
    * lair stands where a leg ends so the next trip can hire an escort. Every
    * move is a Table move; a refusal stops it for the day.
    */
+  /**
+   * The other end of a neighbour's line or landing (Addendum I, P-116): when
+   * rail has reached this town the whole way it builds a rail depot, and when a
+   * town the water joins it to has built a dock or a harbour it builds its own,
+   * trader or not, buying what it is short of off its own market. Without it no
+   * train or boat could ever be sent to a computer player.
+   */
+  function berthMoves(T, t, i, record) {
+    if (!t.transport) return 0;
+    const s = t.seats[i], town = s.town, w = mindOf(t, i).w;
+    if (foodHeld(town) < foodNeeded(town) * w.foodRounds || town.unrest > 0 || town.sites.length) return 0;
+    let n = 0;
+    const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
+    const has = (x, id) => E.ownedBuilding(x, id);
+    for (const r of D.raw.places.routes) {
+      if (!r.between.includes(s.place)) continue;
+      const far = r.between.find((x) => x !== s.place), there = t.seats.filter((x, k) => k !== i && x.place === far).map((x) => x.town);
+      const rails = T.railsOf(t, r.id), want = [];
+      if (rails.length && rails.every((x) => x !== null)) want.push('rail-depot');
+      if (r.water && there.some((x) => has(x, 'dock'))) want.push('dock');
+      if (r.water && there.some((x) => has(x, 'harbour'))) want.push('harbour');
+      const id = want.find((x) => !has(town, x));
+      if (!id) continue;
+      for (const x of (D.byId.building.get(id).cost || [])) {
+        const short = x.qty - (town.stock[x.commodity] || 0);
+        if (short > 0 && (!has(town, 'market') || town.coin < w.reserve + 2 * (D.byId.commodity.get(x.commodity).baseValue || 0) * short || !go({ kind: 'buy', id: x.commodity, qty: short }))) return n;
+      }
+      go({ kind: 'found', id });
+      return n;
+    }
+    return n;
+  }
+
   function roadMoves(T, t, i, record) {
     const s = t.seats[i], town = s.town, w = mindOf(t, i).w, reserve = w.reserve;
     if (!w.trades) return 0;
@@ -520,11 +567,16 @@
     let n = 0;
     const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
     const mode = 'porter';
-    if (lairMet(T, t, route, mode, s.place) && !E.ownedBuilding(town, 'inn') && !town.sites.some((x) => x.id === 'inn') && town.sites.length < w.sitesAtOnce) {
+    if (lairMet(T, t, i, route, mode, s.place) && !E.ownedBuilding(town, 'inn') && !town.sites.some((x) => x.id === 'inn') && town.sites.length < w.sitesAtOnce) {
       go({ kind: 'found', id: 'inn' });
       return n;
     }
     if (town.trader || foodHeld(town) < foodNeeded(town) * w.foodRounds || town.unrest > 0) return n;
+    /* a dock, where water joins the two towns and the town has a warehouse to fill a boat from */
+    if (t.transport && route.water && E.ownedBuilding(town, 'warehouse') && !E.ownedBuilding(town, 'dock') && !town.sites.some((x) => x.id === 'dock') && town.sites.length < w.sitesAtOnce) {
+      go({ kind: 'found', id: 'dock' });
+      return n;
+    }
     const roads = T.roadsOf(t, route.id);
     const order = route.between[0] === s.place ? roads.map((_, h) => h) : roads.map((_, h) => roads.length - 1 - h);
     const h = order.find((x) => roads[x] === null);
@@ -608,7 +660,7 @@
   function playDay(T, t, i, record, opts) {
     const s = t.seats[i], m = mindOf(t, i);
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + (global.Quests ? global.Quests.botMoves(T, t, i, record) : 0) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + roadMoves(T, t, i, record);
+    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + (global.Quests ? global.Quests.botMoves(T, t, i, record) : 0) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + berthMoves(T, t, i, record) + roadMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
       const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; }, m);
       if (!made) break;

@@ -1054,6 +1054,28 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return null;
     }
 
+    /**
+     * Where a boat floats: the nearest open water to a point - water all round the hull, not a puddle on the beach -
+     * then `out` metres further off the land, stopping short of the far shore. Null when no water in reach holds one.
+     */
+    function afloat(c, lo, hi, out) {
+      const room = D.raw.components.townLife.traffic.hullRoomM;
+      /* water you can see: a hex of the road your hero has not walked is laid over with blank parchment, and a boat never sails on that */
+      const blank = roadKnown.filter((r) => !r.known).map((r) => roadCentre(r.step));
+      const sea = (x, z) => coverHere(x, z) === 'water' && !blank.some((b) => Math.hypot(x - b.x, z - b.z) < R);
+      const wet = (x, z) => { for (let k = 0; k < 8; k++) if (!sea(x + Math.cos(k * Math.PI / 4) * room, z + Math.sin(k * Math.PI / 4) * room)) return false; return sea(x, z); };
+      for (let r = lo; r <= hi + 1e-6; r += 0.05) {
+        for (let k = 0; k < 36; k++) {
+          const a = roadAngle + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 18), ux = Math.cos(a), uz = Math.sin(a);
+          let x = c.x + ux * r * R, z = c.z + uz * r * R;
+          if (!wet(x, z)) continue;
+          for (let d = 1; d <= out && wet(x + ux, z + uz); d++) { x += ux; z += uz; }
+          return { x, z, a };
+        }
+      }
+      return null;
+    }
+
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
     const SL = global.SceneLife || null;
     let spots = new Map();
@@ -1528,17 +1550,18 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!TRF) return;
       const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
       const railX = -(w.road.width / 2 + w.road.width * 0.9);
-      const water = () => (spots.has(seat) ? waterNear(spots.get(seat).c, 0.4, 2.4) : waterNear(centreOf(null), 0.4, 2.4));
+      const water = (out) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out);
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
         const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
           : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
+          : x.fishing ? `${whose(i)} ${mode}, out fishing: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`
           : x.coming ? `${whose(i)} ${mode}, coming in: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}` : `${whose(i)} ${mode}, to ${placeName(x.to)}: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`;
         let pos, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
         const team = TRF.teamOf ? TRF.teamOf(D, x.mode.id, t.seats[i].town) : 0;
         if (x.where === 'stall') atStall++;
         if (x.where === 'stall') pos = { x: stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
-        else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
+        else if (boat) { pos = water(x.d * reach); if (!pos) continue; }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
         want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming, creep: x.where === 'road' });
@@ -1547,10 +1570,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* the ships and barges lying idle, by the towns that own them */
       for (const x of TRF.moored(D, t, at)) {
         const sp = spots.get(x.seat); if (!sp) continue;
-        const wt = waterNear(sp.c, 0.4, K.moorRing); if (!wt) continue;
-        if (life) holders.push({ kind: 'moored', x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 });
+        const wt = afloat(sp.c, 0.4, w.walkRadii, 0); if (!wt) continue;
+        if (life) holders.push({ kind: 'moored', x: wt.x, z: wt.z });
         const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
-        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: wt.x + Math.cos(wt.a) * 4, z: wt.z + Math.sin(wt.a) * 4 }, spec: x.spec, boat: true, craft: true, still: true });
+        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: wt.x, z: wt.z }, spec: x.spec, boat: true, craft: true, still: true });
       }
       for (const [k, f] of traders) if (!want.has(k) || want.get(k).sig !== f.sig) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
@@ -1574,12 +1597,16 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
       }
       /* a railway beside the road, for as long as a train is on it in view (docs/js/vehicleform.js track) */
-      const trainNear = [...want.values()].some((x) => x.rail);
-      if (!trainNear && railway) { actors.remove(railway); railway = null; }
+      /* and as far out as anybody has laid rail from this end, train or no train */
+      const laid = rt && t.transport && global.Table ? global.Table.railsOf(t, rt.id) : [], fromHere = rt && rt.between[0] !== at ? laid.slice().reverse() : laid;
+      const open = fromHere.findIndex((x) => x === null), share = fromHere.length ? (open < 0 ? fromHere.length : open) / fromHere.length : 0;
+      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0;
+      if (railway && railway.userData.far !== railFar) { actors.remove(railway); railway = null; }
       if (trainNear && !railway && global.VehicleForm) {
         const kit = D.raw.components.vehicleModel, step = kit.train.segmentM, pts = [];
-        for (let z = signAt.z - w.road.width * 2; z >= signAt.z - reach - R * 0.3; z -= step) pts.push({ x: railX, y: H(railX, z), z });
+        for (let z = signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: H(railX, z), z });
         railway = global.VehicleForm.track(THREE, kit, pts);
+        railway.userData.far = railFar;
         actors.add(railway);
       }
     }
@@ -2503,7 +2530,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** Riding your town's horse (components.json world.ride): riding() says whether you are up, setRide(on) gets you up or down, rideWhy() why you cannot get up, onRide(on) hears a change. */
       riding: () => ride.on, setRide, rideWhy, rideState: () => ({ on: ride.on, speed: ride.speed, gait: ride.gait ? ride.gait.id : null, eye: ride.on ? rideEye() : w.eyeHeight }), onRide: null,
       /** Every trader's vehicle in view, built (docs/js/vehicleform.js): for proofs. */
-      vehicles: () => [...traders.values()].filter((f) => f.vehicle).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
+      vehicles: () => [...traders.values()].filter((f) => f.vehicle || f.boat).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
       /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
       alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on && !along.foot),
       /** Walking the road with your hero (components.json world.walkRoad, P-113): footStart(leg) puts you on the road at the start of today's leg, footState() says how far you have come, alongStop() takes you back to the place on view. */

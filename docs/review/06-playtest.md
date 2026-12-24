@@ -1389,3 +1389,38 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 **Corrected** 2026-12-19. P-115 is adopted and built: *Mana, talismans, spells and potions* has a new *Elements* section, and the M track holds one number.
 
+### R-193 · A town can only ever send somebody on foot or with a cart
+
+**Severity** breaks play · **Where** Law 9.7, *Moving goods*, and Law 8.7, *Roads, rail and bridges*, in the digital game · **Status** Corrected · P-116
+
+**In play.** The table turned away every way of carrying that names a building or a road in its *Needs* column, whatever the town owned: a caravan with a road laid the whole way, a barge with a dock, a ship with a harbour, a train with a depot. Rail could not be laid at all, and a rail depot, which needs rail, could never be founded. The designer: *Make the game have trains.* (24 Dec 2026)
+
+**Fix.** P-116: the table checks what the town, the way and the far end really have, says what is missing, and sends the vehicle when nothing is.
+
+**Corrected** 2026-12-24. A trader goes by any of them, and a fishing boat puts out from a dock.
+
+### R-194 · The far end of a line, where nobody can build
+
+**Severity** breaks play · **Where** Law 9.5A, free towns; Law 9.7 · **Status** Corrected · P-116
+
+**In play.** A train runs depot to depot and a ship is unloaded at a harbour. A free town never builds and no player may build in it, so a line laid to one could never carry a train. The same line laid to a player's town left that player unable to build a depot, because a depot asked for a hex of rail the town itself had laid.
+
+**Fix.** P-116: a free town opens the depot or the harbour itself, and rail that reaches a town is rail for its depot, whoever laid it.
+
+**Corrected** 2026-12-24.
+
+### R-195 · A net at the dock feeds a town better than its boat
+
+**Severity** unclear · **Where** Law 17, *Fishing*; the dock's own jobs, Annex I · **Status** Open
+
+**In play.** On river and lake a day in the fishing boat brings home fewer fish for the hours than a worker with a net at the dock, and it costs upkeep, food and the worker's nights as well. On shallow water the two come out about level. Nothing is broken; the boat is a choice nobody by a river has reason to make.
+
+**Open.** Whether the boat should catch more, or the net less, is the designer's.
+
+### R-196 · A cart already carries everything two markets can trade
+
+**Severity** unclear · **Where** Law 9.7, *Moving goods*; Law 9, *Trade and the market* · **Status** Open
+
+**In play.** A market sells no more in a round than its supply roll. Measured over 96 days of trade between the real pairs of towns, the best load a purse of 400¤ could buy at one and sell at the other earned the same by cart, caravan, barge, ship or train, 16¤ on the average and 204¤ at best, because it never filled the cart. So the bigger ways of carrying make no new fortune, which is the safe side to be wrong on; but a caravan, a boat or a train pays for itself only for a town that sends out a great deal of its own heavy goods. What a line of rail does earn is its points, a hex at a time, and the tolls. In 180 games between computer players nothing moved: none of them grew rich enough in 24 days to want more than a cart.
+
+**Open.** Whether a town should buy and sell more at a dock, a harbour or a depot is the designer's, because it would change how much the whole game trades.

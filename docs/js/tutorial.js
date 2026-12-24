@@ -366,7 +366,7 @@
     function wayfind(v, s0) {
       if (!WF || !v) return;
       const t = page.table(), me = page.me ? page.me() : 0, s = t && t.seats[me];
-      if (s && s.town && s.town.trader && !prefs.sentTrader) { prefs.sentTrader = true; keep(); }
+      if (s && s.town && s.town.trader && !s.town.trader.fishing && !prefs.sentTrader) { prefs.sentTrader = true; keep(); }
       const home = v.home ? v.home() : true, now = Date.now();
       const beckon = !prefs.sentTrader && !watching() && home;
       if (v.beckon) v.beckon(beckon);

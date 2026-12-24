@@ -43,6 +43,8 @@ A galley is rowed, so the wind does not hold it back. A **Gale** halves the pace
 
 Each figure is crates of **fish** taken into the hold. On a hex with a **shoal** tile the boat takes {{sea.catch.shoal}} more, and when a catch roll there comes up 1 the tile comes off. Fish spoils fast, so a catch wants a market soon ([Trade and the market](09-trade-and-the-market.md)).
 
+**A town's boat.** A town with a dock may send one worker out in its fishing boat, as it sends a trader: the same food, packaging, hours and upkeep, and one of the two away at a time. Say how many days before it goes. It fishes the water beside the town each night, never longer than its hold could carry on the best rolls, and comes home with the catch.
+
 ## Under the sea
 
 {{fig:plate:monster-reef-serpent|margin|What the shelf may hold; a monster below is drawn for the hex's own water.}}

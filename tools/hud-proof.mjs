@@ -80,6 +80,8 @@ const clashes = (page) => page.evaluate(() => {
 });
 
 async function start(page, look, coach) {
+  /* the page's own check for a newer push (docs/js/fresh.js) would load it again halfway through a look: this server never has one */
+  await page.route('**/fresh.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   await page.goto(base);
   await page.evaluate(([look, coach]) => {
     localStorage.clear();
@@ -87,10 +89,12 @@ async function start(page, look, coach) {
     localStorage.setItem('game1.world.tutorial', JSON.stringify(coach ? { on: true, steps: true, tips: true, callouts: false, step: 0, seen: {} } : { on: true, steps: false, tips: true, callouts: false, step: 99, seen: {} }));
   }, [look, coach]);
   await page.goto(`${base}?seed=5&beside=1&far=1&heroes=1`);
-  await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   /* the morning's dice are put away first: while the tray is up it is furniture, and the cards stand aside for it (checked on its own below) */
   await page.evaluate(() => { const w = window.World.current; if (w && w.skipDice) { w.skipDice(); w.skipDice(); } });
+  /* a slow machine gets as far as the morning assembly opening by itself: put it away, the ring stands aside for a sheet */
+  await page.evaluate(() => { if (window.WorldPage.hide) window.WorldPage.hide(); });
   for (let i = 0; i < 4; i++) { const b = await page.$('.jr-dim [data-jr=close]'); if (!b || !(await b.isVisible())) break; await b.click(); await page.waitForTimeout(250); }
 }
 /* a toast, said over whatever is up; the HUD lays it out within a frame */

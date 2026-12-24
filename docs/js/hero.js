@@ -335,7 +335,7 @@
   function ride(t, i) {
     const s = t.seats[i], h = s.hero, town = s.town, tr = town.trader;
     if (h.road) return bad(town, t, `${h.name} is already on the road on foot.`);
-    if (!tr || tr.at !== null) return bad(town, t, 'Your trader is not setting out today.');
+    if (!tr || tr.at !== null || tr.fishing) return bad(town, t, 'Your trader is not setting out today.');
     if (h.at !== tr.from) return bad(town, t, `Your trader set out from ${placeOf(tr.from).name}, and ${h.name} is not there.`);
     if (tr.legsLeft !== (tr.plan || []).length || tr.progress) return bad(town, t, `Your trader has already gone on ahead of ${h.name}.`);
     h.with = { route: tr.route, from: tr.from, to: tr.to };

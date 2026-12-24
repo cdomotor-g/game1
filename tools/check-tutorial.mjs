@@ -72,7 +72,7 @@ const textsOf = (x) => [x.name, x.title, x.text, x.means, ...(x.body || [])].fil
   check('no rule number is typed where a token belongs', typed.length === 0, typed.join('; '));
 }
 { // the page: events it sends, conditions the tutorial knows, boxes that are there, tips both ways
-  const page = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8');
+  const page = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8') + readFileSync(join(ROOT, 'docs/js/transportsheet.js'), 'utf8');
   const badUntil = TUT.steps.flatMap((s) => (s.until || []).filter((u) => !TU.knownEvent(u)).map((u) => `${s.id}: ${u}`));
   check('every step waits for an event the page sends', badUntil.length === 0 && TUT.steps.every((s) => (s.until || []).length), badUntil.join('; '));
   check('the last step can always be passed by a button', (TUT.steps[TUT.steps.length - 1].until || []).includes('next'));

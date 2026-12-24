@@ -15,7 +15,7 @@
  * Usage:
  *   node tools/play.mjs new <game.json> [--seats human,dwarf] [--names Ada,Bo]
  *                         [--places vale,harbour] [--seed 7] [--mode simultaneous|turns]
- *                         [--minutes 5] [--heroes] [--household] [--chars corin-vale,berga-understone]
+ *                         [--minutes 5] [--heroes] [--household] [--transport] [--chars corin-vale,berga-understone]
  *                         [--grant "1:dock,harbour,coin=400"]   a playtest scenario: no rule prints this start
  *                         [--campaign homers-odyssey] [--from 13]   a campaign (Law 15.2); --from starts at a chapter, a playtest scenario
  *   (--heroes deals every seat a hero, docs/js/hero.js; --chars picks them instead of dealing)
@@ -36,6 +36,10 @@
  *   1 away                    gone from tomorrow: the town plays its standing orders each morning
  *   wait <days>               days go by with nobody at the table (the catch-up)
  *   1 pass                    time    (the hourglass runs out: everyone passes)
+ * A transport table (--transport; Addendum I, P-116) plays every way of carrying:
+ *   lay ROUTE HEX rail, fish DAYS, build-vehicle MODE, and a trip by any mode
+ *   whose road, rail or water, buildings, fuel and packaging the town has.
+ *
  * A household table (--household; Addendum I, P-111 and P-112):
  *   1 assembly forage:2 pull-weeds   the morning assembly: the day's jobs in one move, each n times (or while hours last)
  *   1 assembly same           the same assembly as yesterday
@@ -125,6 +129,7 @@ if (argv[0] === 'new') {
       ...(flag('minutes', '') ? { dayMinutes: Number(flag('minutes', '')) } : {}),
       ...(argv.includes('--heroes') || flag('chars', '') ? { heroes: true } : {}),
       ...(argv.includes('--household') ? { household: true } : {}),
+      ...(argv.includes('--transport') ? { transport: true } : {}),
       ...(flag('grant', '') ? { grant: parseGrant(flag('grant', '')) } : {}),
       ...(flag('campaign', '') ? { campaign: flag('campaign', '') } : {}),
       ...(flag('from', '') ? { from: Number(flag('from', '')) } : {}),
@@ -224,7 +229,7 @@ function grant(table, list) {
 }
 
 function build(g) {
-  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, household: g.setup.household, campaign: g.setup.campaign, from: g.setup.from });
+  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, household: g.setup.household, transport: g.setup.transport, campaign: g.setup.campaign, from: g.setup.from });
   grant(table, g.setup.grant);
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }
@@ -261,7 +266,9 @@ function parseAction(w) {
     case 'buy': case 'sell': return { kind: verb, id: a, qty: b, ...(w[3] === 'at' ? { at: w[4] } : {}) };
     case 'trip': return { kind: 'trip', to: a, mode: b || 'porter', load: parseBundle(w[3]) };
     case 'return': return { kind: 'return' };
-    case 'lay': return { kind: 'lay', route: a, hex: b };
+    case 'lay': return { kind: 'lay', route: a, hex: b, ...(w[3] ? { what: w[3] } : {}) };
+    case 'fish': return { kind: 'fish', days: Number(a) || 1 };
+    case 'build-vehicle': return { kind: 'build-vehicle', mode: a };
     case 'buy-tool': case 'craft-tool': return { kind: verb, id: a, size: b || 'small' };
     case 'offer': {
       const give = parseBundle((w.find((x) => x.startsWith('give=')) || '').slice(5));

@@ -50,6 +50,8 @@
         else if (at === home) out.push({ ...base, where: 'far', d: 1, coming: false, at: tr.at });
         return;
       }
+      /* a fishing boat goes nowhere (Law 9.7): it lies off the town's own water, a little further out the longer it has been gone */
+      if (tr.fishing) { if (at === home) out.push({ ...base, where: 'road', d: 0.25 + 0.1 * Math.min(1, dayShare || 0), coming: false, fishing: true }); return; }
       if (tr.route !== routeId) return;
       const total = Math.max(1, (tr.plan || []).length), today = tr.legsLeft > 0 ? Math.max(0, Math.min(1, dayShare || 0)) : 0;
       const done = Math.min(total, total - tr.legsLeft + today), away = tr.to !== home;

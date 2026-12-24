@@ -15046,6 +15046,7 @@ window.GAME_DATA = {
         "upgrade": {
           "commodity": "horse",
           "qty": 1,
+          "addsPace": 1,
           "effect": "+1 pace while the horse is hitched"
         },
         "craft": {
@@ -15090,6 +15091,7 @@ window.GAME_DATA = {
         "upgrade": {
           "commodity": "horse",
           "qty": 2,
+          "addsPace": 1,
           "effect": "+1 pace while the horses are hitched"
         },
         "upkeep": 2,
@@ -29541,8 +29543,8 @@ window.GAME_DATA = {
         },
         "escortGapM": 1.6,
         "otherSideM": 0.75,
-        "moorRing": 1.15,
-        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the water nearest the town, moorRing hex radii out; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns. A `wagon`, `sled`, `train` or `airship` is BUILT from parts by docs/js/vehicleform.js with the kit in vehicleModel below; `team` names what pulls it (vehicleModel.teams), and how many are drawn is read off the table: a cart or a caravan is drawn with as many horses as its mode's upgrade hitches (data/transport.json upgrade) and the town has in stock, and none when it has none."
+        "hullRoomM": 5,
+        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the open water nearest the town; a boat needs hullRoomM metres of water all round it, so none stands on the beach; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns. A `wagon`, `sled`, `train` or `airship` is BUILT from parts by docs/js/vehicleform.js with the kit in vehicleModel below; `team` names what pulls it (vehicleModel.teams), and how many are drawn is read off the table: a cart or a caravan is drawn with as many horses as its mode's upgrade hitches (data/transport.json upgrade) and the town has in stock, and none when it has none."
       },
       "aloft": {
         "heightR": 1.35,
@@ -33646,7 +33648,7 @@ window.GAME_DATA = {
     }
   },
   "places": {
-    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start. A place MAY carry `earth` - the real latitude and longitude it stands on, which is where the 3D world reads its hills and its ground (data/ground.json) and which way its road leaves - and `rank`, the size of the printed settlement it is when no player claims it at the start (data/ports.json start.buildingsByRank). The Vale stands in the Achelous plain below Agrinio and Saltmarsh Harbour on the Messolonghi lagoon, which really is meadow and salt marsh with salt pans. A place or route that carries `read` is a real place given its town by the rule (Addendum I, P-51 layer 1): its `ground` - a place's terrain and waters, a road's letters - is READ off the real ground by tools/build-ground.mjs from data/ground.json roads and placeGround, and written here; never type it. A read place names no deposits, which cannot be seen from above, so its town keeps the common ones.",
+    "$comment": "Where a town can stand and how far apart they are. A place is a market (docs/js/table.js keeps one board and one ledger per place) and a route between two places is the ground a traveller crosses, hex by hex, in travel.json terrain codes. How many days a journey takes is NEVER written here: it is worked out from the route's ground, the mode's pace and what each hex costs it (travel.json), so a faster cart or a road changes the journey without anything here changing. A playtest's second market, not yet a rule: Addendum I, P-24. A place MAY carry `ground` - the terrain, waters and deposits its town stands on, in terrain.json ids; a place without it gets the engine's common start. A place MAY carry `earth` - the real latitude and longitude it stands on, which is where the 3D world reads its hills and its ground (data/ground.json) and which way its road leaves - and `rank`, the size of the printed settlement it is when no player claims it at the start (data/ports.json start.buildingsByRank). The Vale stands in the Achelous plain below Agrinio and Saltmarsh Harbour on the Messolonghi lagoon, which really is meadow and salt marsh with salt pans. A place or route that carries `read` is a real place given its town by the rule (Addendum I, P-51 layer 1): its `ground` - a place's terrain and waters, a road's letters - is READ off the real ground by tools/build-ground.mjs from data/ground.json roads and placeGround, and written here; never type it. A read place names no deposits, which cannot be seen from above, so its town keeps the common ones. A route between two waterside towns MAY carry `water` - the water beside its road, hex for hex, in the same letters - which is the way a barge, a galley, a ship or any other boat goes between them (Addendum I, P-116); it is typed, because the ground reader reads the straight line over the land, and a route without it is not joined by water.",
     "version": "0.1.0",
     "places": [
       {
@@ -34587,6 +34589,14 @@ window.GAME_DATA = {
           "H",
           "G"
         ],
+        "water": [
+          "R",
+          "R",
+          "R",
+          "R",
+          "R",
+          "S"
+        ],
         "note": "Six hexes: two of meadow, a wood, meadow, a rise, meadow into the harbour."
       },
       {
@@ -34603,6 +34613,14 @@ window.GAME_DATA = {
           "H",
           "G",
           "F"
+        ],
+        "water": [
+          "L",
+          "L",
+          "R",
+          "S",
+          "S",
+          "S"
         ],
         "note": "Read off the real ground, never typed: the straight line over the mountains cut into stretches, each named by the cover most of it crosses."
       },
@@ -34706,6 +34724,13 @@ window.GAME_DATA = {
           "G",
           "G",
           "G"
+        ],
+        "water": [
+          "S",
+          "S",
+          "S",
+          "S",
+          "S"
         ],
         "note": "Read off the real ground, never typed (P-51 layer 1)."
       },
@@ -34815,6 +34840,13 @@ window.GAME_DATA = {
           "H",
           "F",
           "H"
+        ],
+        "water": [
+          "S",
+          "S",
+          "S",
+          "S",
+          "S"
         ],
         "note": "Read off the real ground, never typed (P-51 layer 1)."
       },

@@ -95,6 +95,9 @@
     }).join('');
   }
 
+  /* Road and rail are laid a hex at a time at the signpost (docs/js/transportsheet.js), never founded here; a harbour and a rail depot are. */
+  const LAID = ['road', 'rail'];
+
   /**
    * The town's sheet. o: { D, E, tw, hall, tips: { ground, found } } -> HTML.
    * Every job the town knows and every building it can found, the doable ones
@@ -103,7 +106,7 @@
   function town(o) {
     const { D, E, tw } = o, tips = o.tips || {};
     const jobs = E.jobs(tw).filter((j) => !(j.recipe.site && j.recipe.site.constructionSite));
-    const founds = E.buildOptions(tw).filter((x) => x.def.category !== 'infrastructure');
+    const founds = E.buildOptions(tw).filter((x) => x.def.category !== 'infrastructure' || (o.transport && !x.def.perTile && !LAID.includes(x.def.id)));
     const items = jobs.map((j) => ({ aim: aimOf(D, j), ok: j.runnable, html: jobRow(D, j, null) }))
       .concat(founds.map((x) => ({ aim: 'build', ok: x.runnable, html: foundRow(D, x) })));
     const now = items.filter((x) => x.ok), later = items.filter((x) => !x.ok);

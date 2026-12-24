@@ -175,6 +175,12 @@ jobs:
       - name: Check the price board, the price map and the route planner
         run: node tools/check-prices.mjs
 
+      # Every way of carrying (P-116): a trip there and home by cart, caravan,
+      # barge, galley, ship and train and a turn on the fishing boat, with the
+      # way laid, both ends built, the fuel packed and the upkeep paid.
+      - name: Check the trains, the caravans and the boats
+        run: node tools/check-transport.mjs
+
       # The boards on screen: the player and items boards' markers stand on the
       # notches the printed boards have, the ledger is pencilled in the way the
       # printed one is filled, and every building's model fits the mini-map.

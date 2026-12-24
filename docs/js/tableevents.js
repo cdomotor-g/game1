@@ -993,12 +993,9 @@
    * below and for anything that tells a player the odds (docs/js/prices.js).
    * Returns { bottom, top, chance } or null when the ground has no monster band.
    */
-  function monsterBand(t, route, hex, table) {
+  function monsterBand(t, route, hex, table, modeId) {
     state(t);
-    if (!table) {
-      const roads = roadsOf(t, route.id), code = roads[hex] !== null ? 'road' : route.ground[hex];
-      table = (D.raw.discovery.tables || []).find((x) => (code === 'road' ? x.id === 'road' : x.code === code));
-    }
+    if (!table) table = tableAt(t, route, modeId, hex);
     const band = table && table.entries.find((e) => e.result === 'monster');
     if (!band) return null;
     let shift = t.holds.filter((h) => h.kind === 'band').reduce((n, h) => n + h.value, 0);
@@ -1017,7 +1014,7 @@
    */
   function discover(t, i, tr, hex) {
     state(t);
-    const town = t.seats[i].town, route = routeOf(tr.route);
+    const town = t.seats[i].town, route = wayOf(tr), where = byWater(tr.mode) ? 'On the water' : 'On the road';
     if (hex === undefined || hex === null || !route) return;
     const lair = (t.lairs || []).find((x) => x.route === route.id && x.hex === hex);
     /* A monster this seat's hero befriended guards its hex for them (Law 12.1.3, docs/js/battle.js): their trader goes by. */
@@ -1025,40 +1022,38 @@
     let foe = null;
     if (lair) foe = { name: lair.name, strength: lair.strength, lair };
     else {
-      const roads = roadsOf(t, route.id);
-      const code = roads[hex] !== null ? 'road' : route.ground[hex];
-      const table = (D.raw.discovery.tables || []).find((x) => (code === 'road' ? x.id === 'road' : x.code === code));
+      const table = tableAt(t, route, tr.mode, hex);
       if (!table) return;
       const r = d(t, 20);
-      const band = monsterBand(t, route, hex, table);
+      const band = monsterBand(t, route, hex, table, tr.mode);
       let result = (table.entries.find((e) => { const [a, b] = String(e.roll).split('-').map(Number); return r >= a && r <= (b || a); }) || {}).result;
       if (band) {
         if (r >= band.bottom && r <= band.top && band.bottom <= band.top && r < 20) result = 'monster';
         else if (result === 'monster') result = 'nothing';
       }
       if (result !== 'monster') {
-        if (result && result !== 'nothing') town.log.push({ round: t.round, kind: '', text: `On the road (rolled ${r}): ${((D.raw.discovery.results || []).find((x) => x.id === result) || { name: result }).name}; the trader passes it by.` });
+        if (result && result !== 'nothing') town.log.push({ round: t.round, kind: '', text: `${where} (rolled ${r}): ${((D.raw.discovery.results || []).find((x) => x.id === result) || { name: result }).name}; the trader passes it by.` });
         return;
       }
-      const ground = (D.raw.terrain.terrains || []).find((x) => x.code === route.ground[hex]);
+      const ground = (D.raw.terrain.terrains || []).find((x) => x.code === groundFor(route, tr.mode)[hex]);
       const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && (m.terrains || []).includes(ground && ground.id));
       if (!deck.length) return;
       const m = deck[Math.floor(t.rng() * deck.length)];
       foe = { name: m.name, strength: m.strength, armour: m.armour };
       if (t.holds.some((h) => h.kind === 'band' && h.value > 0) && (town.items || []).includes('lantern')) {
-        town.log.push({ round: t.round, kind: '', text: `On the road under the blood moon: a ${m.name}, and the trader's lantern shows it in time to withdraw.` });
+        town.log.push({ round: t.round, kind: '', text: `${where} under the blood moon: a ${m.name}, and the trader's lantern shows it in time to withdraw.` });
         return;
       }
     }
     /* Law 11.3.2A: an escort turns the monster away before the fight begins; a thug refuses one of strength 4 or more, and then the trader fights alone. */
     if (tr.escort && !(tr.escort.id === 'thug' && foe.strength >= 4)) {
-      town.log.push({ round: t.round, kind: 'good', text: `On the road: a ${foe.name}${foe.lair ? ' in its lair' : ''} turns away from the ${tr.escort.name} the trader hired${foe.lair ? '; the lair stays' : ''}.` });
+      town.log.push({ round: t.round, kind: 'good', text: `${where}: a ${foe.name}${foe.lair ? ' in its lair' : ''} turns away from the ${tr.escort.name} the trader hired${foe.lair ? '; the lair stays' : ''}.` });
       return;
     }
     const res = E.battle(town, { strength: 0 }, { strength: foe.strength, armour: foe.armour || 0 });
     if (res.wounded !== 'you') {
       if (foe.lair) t.lairs = t.lairs.filter((x) => x !== foe.lair);
-      town.log.push({ round: t.round, kind: 'good', text: `On the road: a ${foe.name}${foe.lair ? ' in its lair' : ''}, and the trader gets the better of it, ${res.yours} to ${res.theirs}${foe.lair ? '. The lair is cleared' : ''}.` });
+      town.log.push({ round: t.round, kind: 'good', text: `${where}: a ${foe.name}${foe.lair ? ' in its lair' : ''}, and the trader gets the better of it, ${res.yours} to ${res.theirs}${foe.lair ? '. The lair is cleared' : ''}.` });
       return;
     }
     const tokens = Object.entries(tr.pack.stock).flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => valueOf(b) - valueOf(a));
@@ -1066,7 +1061,7 @@
     for (const id of tokens.slice(0, lost)) { gone[id] = (gone[id] || 0) + 1; tr.pack.stock[id] -= 1; if (!tr.pack.stock[id]) delete tr.pack.stock[id]; }
     const coin = Math.floor((tr.pack.coin || 0) * R.conflict.lootFraction); tr.pack.coin -= coin;
     const what = Object.entries(gone).map(([id, n]) => `${n} ${D.name('commodity', id)}`).concat(coin ? [`${coin}${R.currency.symbol}`] : []);
-    town.log.push({ round: t.round, kind: 'bad', text: `On the road: a ${foe.name}${foe.lair ? ' in its lair' : ''} falls on the trader, ${res.yours} to ${res.theirs}. ${what.length ? `Scattered: ${what.join(', ')}` : 'The pack was empty'}.` });
+    town.log.push({ round: t.round, kind: 'bad', text: `${where}: a ${foe.name}${foe.lair ? ' in its lair' : ''} falls on the trader, ${res.yours} to ${res.theirs}. ${what.length ? `Scattered: ${what.join(', ')}` : 'The pack was empty'}.` });
   }
 
 
@@ -1075,7 +1070,7 @@
   /** The hold that stops this mode on this route today, or null. */
   function stoppedBy(t, modeId, route) {
     state(t);
-    const codes = new Set(route.ground);
+    const codes = new Set(groundFor(route, modeId));
     return t.holds.find((h) => h.kind === 'block' &&
       (!h.places || route.between.some((p) => h.places.includes(p))) &&
       (h.modes ? h.modes.includes(modeId) : true) &&
@@ -1111,7 +1106,68 @@
     return was - (t.holds.length + t.tolls.length);
   }
 
-  /* ------------------------------------------------------------ a road */
+  /* ------------------------------------------------------------ the way a mode goes */
+
+  const travelsAs = (modeId) => { const m = D.raw.transport.modes.find((x) => x.id === modeId); return D.raw.travel.modes.list.find((x) => x.id === ((m && m.travels) || modeId)); };
+
+  /** Whether a mode goes by water: it can enter no land hex, and it is not a train (data/travel.json). */
+  function byWater(modeId) {
+    const move = travelsAs(modeId);
+    return !!move && move.rail === undefined && !(D.raw.terrain.terrains || []).some((x) => x.roadCostMultiplier && move.hexCost[x.code]);
+  }
+
+  /** The ground a mode crosses on a route, hex by hex: the water beside the road for a boat (data/places.json `water`), the road's own for everything else. */
+  const groundFor = (route, modeId) => (route.water && byWater(modeId) ? route.water : route.ground);
+
+  /** The water beside a town as a route of one hex, for what asks about a trader's way (the holds, the discovery roll) when it is out fishing. */
+  const homeWater = (place, code) => ({ id: `water-${place}`, between: [place], ground: [code], water: [code] });
+
+  /** The way a trader is on: its route, or the water it is fishing. */
+  const wayOf = (tr) => (tr.fishing ? homeWater(tr.from, tr.fishing) : routeOf(tr.route));
+
+  /** The discovery table read where a leg ends (Law 11.1): the rail's for a train, the water's for a boat, the road's or the rail's where one is laid, the ground's elsewhere. */
+  function tableAt(t, route, modeId, hex) {
+    const move = travelsAs(modeId), tables = D.raw.discovery.tables || [];
+    const line = move && move.rail !== undefined ? 'rail' : byWater(modeId) ? null
+      : roadsOf(t, route.id)[hex] !== null ? 'road' : ((t.rails || {})[route.id] || [])[hex] !== undefined && t.rails[route.id][hex] !== null ? 'rail' : null;
+    return line ? tables.find((x) => x.id === line) : tables.find((x) => x.code === groundFor(route, modeId)[hex]);
+  }
+
+  /** Whether a building stands at a place, whoever's it is: a seat's there, or a free town's. */
+  function standsAt(t, place, building) {
+    return t.seats.some((x) => x.place === place && E.ownedBuilding(x.town, building)) || !!(t.free && t.free[place] && t.free[place].buildings.some((b) => b.id === building));
+  }
+
+  const placeName = (id) => (D.raw.places.places.find((p) => p.id === id) || { name: id }).name;
+  const lower = (id) => D.name('building', id).toLowerCase();
+
+  /**
+   * What stands between seat `i` and sending a mode from its town to the other
+   * end of a route (Law 9.7, transport.json `requires`), said once for the
+   * move, the trade planner and the screens: a list of { need, text }, empty
+   * when it can go. A road or a rail line runs the whole way, whoever laid it;
+   * a boat wants water beside the route; and what a mode is loaded at (a dock,
+   * a harbour, a rail depot) stands at both ends, whoever's it is.
+   */
+  function missing(t, i, modeId, route) {
+    const mode = D.raw.transport.modes.find((x) => x.id === modeId), s = t.seats[i], out = [];
+    if (!mode || !mode.requires || mode.requires === 'none') return out;
+    const far = route.between.find((x) => x !== s.place), A = `A ${mode.name.toLowerCase()}`, n = route.ground.length;
+    const line = (what, slots) => {
+      const open = slots.map((o, k) => (o === null ? k + 1 : 0)).filter(Boolean);
+      if (open.length) out.push({ need: what, laid: n - open.length, of: n, text: `${A} needs ${an(what === 'rail' ? 'rail line' : what)} the whole way to ${placeName(far)}, and ${open.length} of the ${n} hexes ${open.length === 1 ? 'has' : 'have'} none yet.` });
+    };
+    if (mode.requires === 'road') { line('road', roadsOf(t, route.id)); return out; }
+    if (byWater(modeId) && !route.water) return [{ need: 'water', text: `${A} goes by water, and no water runs from ${placeName(s.place)} to ${placeName(far)}.` }];
+    const shut = byWater(modeId) ? [...new Set(route.water.filter((c) => travelsAs(modeId).hexCost[c] === null))] : [];
+    if (shut.length) return [{ need: 'water', text: `${A} cannot enter ${shut.map((c) => `a ${((D.raw.terrain.terrains || []).find((x) => x.code === c) || { name: c }).name.toLowerCase()}`).join(' or ')}, and the water from ${placeName(s.place)} to ${placeName(far)} runs through one.` }];
+    if (travelsAs(modeId).rail !== undefined) line('rail', railsOf(t, route.id));
+    if (!E.ownedBuilding(s.town, mode.requires)) out.push({ need: mode.requires, text: `${A} is loaded at ${an(lower(mode.requires))}, and your town has none.` });
+    if (!standsAt(t, far, mode.requires)) out.push({ need: mode.requires, far: true, text: `${A} is unloaded at ${an(lower(mode.requires))}, and ${placeName(far)} has none${t.free && t.free[far] ? ` and opens one when ${travelsAs(modeId).rail !== undefined ? 'your rails reach it' : `your ${lower(mode.requires)} is finished`}` : ''}.` });
+    return out;
+  }
+
+  /* ------------------------------------------------------------ a road, and a rail line */
 
   const roadDef = () => D.byId.building.get('road');
   const layRecipe = () => D.byId.recipe.get('lay-roadbed');
@@ -1123,11 +1179,97 @@
     return (t.roads[routeId] = t.roads[routeId] || route.ground.map(() => null));
   }
 
+  /** A route's rails, kept the same way: one slot per hex, null or the seat that owns the line there. */
+  function railsOf(t, routeId) {
+    t.rails = t.rails || {};
+    return (t.rails[routeId] = t.rails[routeId] || routeOf(routeId).ground.map(() => null));
+  }
+
   /** What laying one hex of road costs on that ground: stone, build points, hours. */
   function roadCost(code) {
     const def = roadDef(), ter = (D.raw.terrain.terrains || []).find((x) => x.code === code);
     const points = def.buildPoints * (def.terrainCostMultiplier ? ter.roadCostMultiplier : 1);
     return { stone: def.cost, points, hours: Math.ceil(points / layRecipe().buildPointsPerHour) };
+  }
+
+  /** The same for one hex of rail: { goods, points, hours, tool, needs }, off the building and the job Lay Rail. */
+  function railCost(code) {
+    const def = D.byId.building.get('rail'), rec = D.byId.recipe.get('lay-rail'), ter = (D.raw.terrain.terrains || []).find((x) => x.code === code);
+    const points = def.buildPoints * (def.terrainCostMultiplier ? ter.railCostMultiplier : 1);
+    return { goods: def.cost, points, hours: Math.ceil(points / rec.buildPointsPerHour), tool: rec.tool, needs: def.requiresBuilding };
+  }
+
+  /**
+   * Lay one hex of rail (Law 8.7): a road's own terms - either end of the
+   * route, any hex, one job, at once - with a steelworks of your own, steel and
+   * lumber for stone, and a score for every hex as it is laid. When the line
+   * runs the whole way, a free town at an end of it opens a rail depot of its
+   * own: nobody can build in a free town, and a line to it would be no use
+   * without one.
+   */
+  function layRail(t, i, a, bad, gap) {
+    const s = t.seats[i], town = s.town, r = t.round;
+    const route = routeOf(a.route);
+    if (!route) return bad(town, r, `No such route: ${a.route}.`);
+    if (!route.between.includes(s.place)) return bad(town, r, `${s.name} is not at either end of ${route.id}.`);
+    const hex = Number(a.hex) - 1;
+    if (!(hex >= 0 && hex < route.ground.length)) return bad(town, r, `Hex ${a.hex} of ${route.ground.length}.`);
+    const rails = railsOf(t, route.id);
+    if (rails[hex] !== null) return bad(town, r, `Hex ${a.hex} already carries ${t.seats[rails[hex]].name}'s rail.`);
+    const c = railCost(route.ground[hex]);
+    if (!E.ownedBuilding(town, c.needs)) return bad(town, r, `Rail is made at ${an(lower(c.needs))}, and your town has none.`);
+    const tool = E.findTool(town, c.tool);
+    if (!tool) return bad(town, r, `Lay Rail needs a ${D.name('tool', c.tool)}.`);
+    if (c.goods.some((x) => (town.stock[x.commodity] || 0) < x.qty)) return bad(town, r, `A rail hex needs ${c.goods.map((x) => `${x.qty} ${D.name('commodity', x.commodity)}`).join(', ')}.`);
+    if (!E.spendHours(town, c.hours)) return false;
+    for (const x of c.goods) { town.stock[x.commodity] -= x.qty; if (!town.stock[x.commodity]) delete town.stock[x.commodity]; }
+    tool.wear = Math.min(tool.max, tool.wear + R.tools.wearPerJob);
+    if (tool.wear >= tool.max) { town.tools = town.tools.filter((x) => x.uid !== tool.uid); town.log.push({ round: r, kind: 'bad', text: `The ${D.name('tool', c.tool)} breaks on the line.` }); }
+    rails[hex] = i;
+    /* a line anybody laid that stands at a town's edge is rail that town can build a depot on */
+    for (const x of t.seats) if (route.between.includes(x.place) && rails[x.place === route.between[0] ? 0 : rails.length - 1] !== null) (x.town.reached = x.town.reached || {}).rail = true;
+    town.laid = town.laid || {}; town.laid.rail = (town.laid.rail || 0) + 1;
+    town.log.push({ round: r, kind: 'good', text: `Laid rail on hex ${a.hex} of ${route.id} (${route.ground[hex]}): ${c.points} build points in ${c.hours}h, ${c.goods.map((x) => `${x.qty} ${x.commodity}`).join(', ')}.` });
+    E.addPoints(town, D.byId.building.get('rail').victoryPointsPerTile, 'network', 'a hex of rail');
+    joinedBy(s, i, route, rails, 'rail');
+    freeBerths(t, gap);
+    return true;
+  }
+
+  /**
+   * The far end of a line or a sea way at a free town, which never builds
+   * (Law 9.5A): it opens a rail depot when an unbroken line of rail reaches it,
+   * and a harbour when a town the sea joins it to has finished one (Addendum I,
+   * P-116). Each is opened once and belongs to nobody.
+   */
+  function freeBerths(t, gap) {
+    if (!t.transport || !t.free) return;
+    const open = (place, id, i, why) => {
+      const free = t.free[place];
+      if (!free || free.buildings.some((b) => b.id === id)) return;
+      free.buildings.push({ id, uid: `free-${id}` });
+      t.seats[i].town.log.push({ round: t.round, kind: 'good', text: `${why}, and ${placeName(place)} opens ${an(lower(id))}.` });
+      gap(i, 'free-berth', 'A train and a ship are boarded and left at a building at both ends (Law 9.7), and a free town never builds (Law 9.5A): the table lets it open a rail depot when a line reaches it the whole way, and a harbour when yours is finished and the sea joins you (Addendum I, P-116).');
+    };
+    t.seats.forEach((s, i) => {
+      for (const r of D.raw.places.routes) {
+        if (!r.between.includes(s.place)) continue;
+        const far = r.between.find((x) => x !== s.place), rails = (t.rails || {})[r.id];
+        if (rails && rails.length && rails.every((o) => o !== null)) open(far, 'rail-depot', i, 'The line runs through');
+        if (r.water && E.ownedBuilding(s.town, 'harbour')) open(far, 'harbour', i, 'Your harbour is finished');
+      }
+    });
+  }
+
+
+  /** score.json joined: the first time an unbroken line of this seat's own road, or of its own rail, runs from its town to another settlement, once for each settlement. */
+  function joinedBy(s, i, route, slots, what) {
+    const far = route.between.find((x) => x !== s.place);
+    s.joined = s.joined || [];
+    if (far && slots.every((o) => o === i) && !s.joined.includes(far)) {
+      s.joined.push(far);
+      E.addPoints(s.town, D.raw.score.points.find((p) => p.id === 'joined').scores, 'network', `your ${what} joins ${far}`);
+    }
   }
 
   /**
@@ -1158,14 +1300,8 @@
     if (tool.wear >= tool.max) { town.tools = town.tools.filter((x) => x.uid !== tool.uid); town.log.push({ round: r, kind: 'bad', text: `The ${D.name('tool', rec.tool)} breaks on the road.` }); }
     roads[hex] = i;
     town.log.push({ round: r, kind: 'good', text: `Laid road on hex ${a.hex} of ${route.id} (${route.ground[hex]}): ${c.points} build points in ${c.hours}h, ${c.stone.map((x) => `${x.qty} ${x.commodity}`).join(', ')}.` });
-    /* score.json joined: the first time an unbroken line of this seat's own road
-       runs from its town to another settlement, once for each settlement. */
-    const far = route.between.find((x) => x !== s.place);
-    s.joined = s.joined || [];
-    if (far && roads.every((o) => o === i) && !s.joined.includes(far)) {
-      s.joined.push(far);
-      E.addPoints(town, D.raw.score.points.find((p) => p.id === 'joined').scores, 'network', `your road joins ${far}`);
-    }
+    town.laid = town.laid || {}; town.laid.road = (town.laid.road || 0) + 1;
+    joinedBy(s, i, route, roads, 'road');
     gap(i, 'road', 'Book I does not say where the worker stands to lay a road hex, how it is joined to the last, or whether the minimum rounds of a construction site apply to one hex. The table let either end of the route lay any hex, in one job, at once.');
     return true;
   }
@@ -1176,24 +1312,26 @@
    * far as it goes. Returns [{ owner, paid }].
    */
   /** What one day leg owes in road tolls, { owner seat: coin }, paying nothing: said once for legToll and for a plan. */
-  function legTollOwed(t, routeId, seat, hexes) {
-    const roads = (t.roads || {})[routeId];
+  function legTollOwed(t, routeId, seat, hexes, modeId) {
+    /* a train pays for the rail it runs on, a boat for neither, everything else for the road */
+    const rail = modeId && (travelsAs(modeId) || {}).rail !== undefined;
+    const roads = modeId && byWater(modeId) ? null : ((rail ? t.rails : t.roads) || {})[routeId];
     const owed = {};
     if (!roads) return owed;
-    const T = R.infrastructure.toll;
+    const T = R.infrastructure.toll, per = rail ? T.railPerHex : T.roadPerHex;
     let total = 0;
     for (const h of hexes) {
       const o = roads[h];
       if (o === null || o === undefined || o === seat) continue;
       if (total >= T.capPerLeg) break;
-      owed[o] = (owed[o] || 0) + T.roadPerHex; total += T.roadPerHex;
+      const n = Math.min(per, T.capPerLeg - total);
+      owed[o] = (owed[o] || 0) + n; total += n;
     }
     return owed;
   }
 
   function legToll(t, tr, hexes) {
-    if (!(t.roads || {})[tr.route]) return [];
-    const owed = legTollOwed(t, tr.route, tr.seat, hexes);
+    const owed = legTollOwed(t, tr.route, tr.seat, hexes, tr.mode);
     const out = [];
     for (const [o, n] of Object.entries(owed)) {
       const paid = Math.min(n, tr.pack.coin);
@@ -1204,5 +1342,5 @@
     return out;
   }
 
-  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, roadCost, lay, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf };
+  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, railsOf, roadCost, railCost, lay, layRail, missing, freeBerths, wayOf, homeWater, byWater, groundFor, standsAt, placeName, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf };
 })(typeof window !== 'undefined' ? window : globalThis);
