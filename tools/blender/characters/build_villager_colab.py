@@ -168,10 +168,46 @@ def colour_high(npz):
         r = subprocess.run(["python", "-I", os.path.join(ROOT, "tools", "blender", "monsters", "colour_project.py"), npz, SHEET, outp,
                             "--front", ",".join(map(str, FRONT)), "--side", ",".join(map(str, SIDE)), "--back", ",".join(map(str, BACK)),
                             "--height", str(HEIGHT), "--align", "--sharp", "1.50,1.80,0.12,1.0", "--detail", "canvas,hide",
-                            "--detail-mode", "cloth", "--tile", "0.5", "--detail-k", "0.45", "--blur", "2.5", "--fallback", "0.45,0.40,0.32"],
+                            "--detail-mode", "cloth", "--tile", "0.5", "--detail-k", "0.45", "--blur", "2.5", "--power", "6", "--erode", "3", "--fallback", "0.45,0.40,0.32"],
                            capture_output=True, text=True)
         print(r.stdout.strip(), r.stderr.strip()[-500:])
-    return np.load(outp)
+    col = np.load(outp)
+    return col
+
+
+def paint_face(co, col):
+    """Eyes, brows, nostrils and mouth painted at the very coordinates face_features() shapes them at, so colour and geometry cannot disagree
+    (the sheet's face, projected, lands a few millimetres off and turns to mud). Symmetrical by construction."""
+    x, z, y = co[:, 0], co[:, 2], co[:, 1]
+    ax = np.abs(x)
+    front = (y < -0.02) & (z > 1.50) & (z < 1.82) & (ax < 0.12)
+    cheek = front & (z > 1.58) & (z < 1.66) & (ax > 0.03) & (ax < 0.07)
+    skin = np.median(col[cheek], axis=0) if cheek.any() else np.array([0.75, 0.58, 0.46])
+    skin = np.clip(skin * 1.12, 0, 1)
+    out = col.copy()
+    def lerp(mask, c, a=1.0):
+        w = np.clip(mask, 0, 1)[:, None] * a
+        out[:] = out * (1 - w) + np.array(c, np.float32) * w
+    skinzone = front & (z < 1.75) & (z > 1.54) & (ax < 0.095)
+    lerp(skinzone.astype(np.float32) * np.clip((0.095 - ax) / 0.02, 0, 1), skin, 0.85)       # the face's skin, its own colour (the hood and hair stay as they are)
+    ze = 1.683
+    e = ((ax - 0.034) / 0.0145) ** 2 + ((z - ze) / 0.0078) ** 2
+    lerp(front * np.clip((1.0 - e) * 6, 0, 1), (0.86, 0.82, 0.74))                          # the whites
+    iris = ((ax - 0.034) / 0.0068) ** 2 + ((z - ze) / 0.0068) ** 2
+    lerp(front * np.clip((1.0 - iris) * 6, 0, 1), (0.22, 0.14, 0.08))                       # the iris
+    lerp(front * np.clip((1.0 - iris * 5) * 6, 0, 1), (0.03, 0.02, 0.02))                   # the pupil
+    lid = np.exp(-((z - (ze + 0.0085 - 0.004 * ((ax - 0.034) / 0.014) ** 2)) / 0.0017) ** 2) * (np.abs(ax - 0.034) < 0.016)
+    lerp(front * lid, (0.20, 0.11, 0.08), 0.9)                                              # the upper lid's line
+    brow = np.exp(-((z - (ze + 0.027 + 0.006 * np.clip(1 - np.abs(ax - 0.036) / 0.025, 0, 1))) / 0.0038) ** 2) * ((ax > 0.012) & (ax < 0.060))
+    lerp(front * brow, (0.17, 0.10, 0.07))                                                  # the brows, arched
+    zm = 1.588 + 0.011 * np.clip(ax / 0.032, 0, 1.4) ** 2
+    lips = np.exp(-((z - zm) / 0.0105) ** 2) * np.clip(1 - ax / 0.034, 0, 1)
+    lerp(front * lips, (0.62, 0.34, 0.30), 0.75)
+    lerp(front * np.exp(-((z - zm) / 0.0017) ** 2) * np.clip(1 - ax / 0.038, 0, 1), (0.30, 0.12, 0.11))   # the line between the lips
+    for sx in (-1, 1):
+        d = ((x - sx * 0.011) / 0.0042) ** 2 + ((z - 1.617) / 0.0036) ** 2
+        lerp(front * np.clip((1 - d) * 4, 0, 1), (0.24, 0.13, 0.10))                         # the nostrils
+    return out
 
 
 def region_of(v):
@@ -307,7 +343,7 @@ def main():
         TC.mesh_from_arrays("villager_hi", co, tri)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SCR, "villager-hi.blend"))
         return
-    col = colour_high(os.path.join(SCR, "villager-hi.npz"))
+    col = paint_face(co, colour_high(os.path.join(SCR, "villager-hi.npz")))
     lo, png = make_low(co, tri, col)
     jpg = finish_atlas(png)
     import lib_finish as F

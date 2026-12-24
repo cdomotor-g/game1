@@ -205,7 +205,7 @@ def prep_high():
 
 
 # ------------------------------------------------------------------ 2. colour on the high mesh
-BRONZE = (0.52, 0.36, 0.14)
+BRONZE = (0.40, 0.27, 0.10)
 BROOCH = (-0.21, 1.85)            # the chest ring's hole centre (x, z) on the 2.6 m shape, and its outer radius
 BROOCH_R = 0.14
 PANELS = ("--front", "20,25,520,745", "--side", "530,25,850,745", "--back", "860,25,1345,745")
@@ -218,14 +218,25 @@ def colour_high(co, tri):
     outp = os.path.join(SCR, "troll-vcol.npy")
     if not ("--from-cache" in argv() and os.path.exists(outp)):
         r = subprocess.run(["python", "-I", os.path.join(HERE, "colour_project.py"), npz, SHEET, outp, *PANELS, "--fallback", "0.6,0.5,0.33",
-                            "--detail", "troll-skin,moss,bone", "--moss"], capture_output=True, text=True)
+                            "--detail", "troll-skin,moss,bone", "--moss", "--detail-k", "1.3"], capture_output=True, text=True)
         print(r.stdout.strip(), r.stderr.strip()[-400:])
     col = np.load(outp)
     d2 = (co[:, 0] - BROOCH[0]) ** 2 + (co[:, 2] - BROOCH[1]) ** 2
     brooch = (d2 < BROOCH_R ** 2) & (co[:, 1] < -0.31)
     moss = np.load(outp.replace(".npy", "-moss.npy"))
     moss = np.where(brooch, 0.0, moss)
-    print("BROOCH_VERTS", int(brooch.sum()), "MOSS mean", float(moss.mean()))
+    # round stony nodules (the spec: "pitted with small round stony nodules"): pale domes with a dark rim, on the bare skin below the face
+    r = np.random.RandomState(9003)
+    cand = np.where((moss < 0.3) & (co[:, 2] < 2.15) & (co[:, 2] > 0.15) & ~brooch)[0]
+    col = col.copy()
+    for ci in r.choice(cand, 260, replace=False):
+        rad = r.uniform(0.022, 0.05)
+        d = np.linalg.norm(co - co[ci], axis=1) / rad
+        m = d < 1.15
+        t = d[m]
+        shade = np.where(t < 0.72, 1.13, np.where(t < 1.0, 0.70, 0.90))
+        col[m] = np.clip(col[m] * shade[:, None], 0, 1)
+    print("BROOCH_VERTS", int(brooch.sum()), "MOSS mean", float(moss.mean()), "nodules 260")
     return col, (brooch.astype(np.float32), moss)
 
 
@@ -308,7 +319,7 @@ def make_low(co, tri, col, brooch):
     for ca in list(lo.data.color_attributes):
         lo.data.color_attributes.remove(ca)
     F.decimate_to(lo, 120000)
-    decimate_regions(lo, {"body": 4300, "head": 1900, "ext": 1500})
+    decimate_regions(lo, {"body": 3500, "head": 1800, "ext": 1200})
     for p in lo.data.polygons:
         p.use_smooth = True
     print("LOW_TRIS", F.tri_count(lo))
@@ -366,7 +377,7 @@ def swatch_rel(name):
 ROOT_C = (0.788, 0.706, 0.541)            # #C9B48A
 MOSS_C = (0.31, 0.32, 0.225)                      # #5E6A40 taken down and greyed: a lit render brings a swatch's green up
 PATCH_COLOURS = {"bronze": BRONZE, "rust": (0.36, 0.18, 0.09), "grip": (0.18, 0.13, 0.10), "roots": ROOT_C}
-BODY_K = 0.94
+BODY_K = 0.9
 PATCH_ORDER = ["bronze", "rust", "grip", "roots"]
 
 
@@ -636,7 +647,7 @@ def attach_mesh(arm, lo):
 
 
 # ------------------------------------------------------------------ 5. roots, dagger, sapling
-def tube(bm, uvl, uv, pts, radii, sides=3, jump=0.22):
+def tube(bm, uvl, uv, pts, radii, sides=3, jump=0.34):
     """A thin tube along `pts` (radius per point), tris, every corner at the swatch patch `uv`. Cut where the points jump (a ray that missed)."""
     cuts = [0] + [i for i in range(1, len(pts)) if (pts[i] - pts[i - 1]).length > jump] + [len(pts)]
     out = []
@@ -671,6 +682,15 @@ def _tube(bm, uvl, uv, pts, radii, sides=3):
     return out
 
 
+def moss_amount(p, n):
+    """The same sum colour_project.py paints the moss with, without its noise: shoulders, upper back, tops of the arms."""
+    sh = max(0.0, min(1.0, (p.z - 1.15) / 0.7))
+    top = max(0.0, min(1.0, n.z * 1.3 + 0.1))
+    back = max(0.0, min(1.0, n.y * 1.5 + 0.2))
+    arm = 1.0 if abs(p.x) > 0.45 else 0.0
+    return sh * max(top, back) * (0.7 + 0.3 * arm)
+
+
 def add_extras(arm, lo):
     """Pale roots over the chest and arms, a rusted dagger at the waist, and the dead sapling on one shoulder (a cutout card)."""
     import kit as K
@@ -688,42 +708,53 @@ def add_extras(arm, lo):
     uv_root, uv_rust, uv_grip = patch_uv("roots"), patch_uv("rust"), patch_uv("grip")
     r = random.Random(9002)
     root_v, rigid = [], []
-    # roots round the chest and back: spirals about the torso's axis, laid on the surface
-    for k in range(7):
-        pts, a0 = [], r.uniform(0, 2 * math.pi)
-        turns = r.uniform(0.3, 0.7) * (1 if k % 2 else -1)
-        t0, t1 = r.uniform(0.0, 0.35), r.uniform(0.7, 1.0)
-        for i in range(14):
-            f = i / 13
-            t = t0 + (t1 - t0) * f
-            ang = a0 + turns * 2 * math.pi * f
-            ax = Vector((0, 0, 1.35 + t * 0.7))
-            rd = Vector((math.cos(ang), math.sin(ang), 0))
-            loc, nrm = hit(ax + rd * 1.2, -rd)
-            if loc is not None and abs(loc.x) < 0.62:
-                pts.append(loc + nrm * 0.012)
-        if len(pts) > 5:
-            root_v += tube(bm, uvl, uv_root, pts, [0.017 - 0.008 * (i / len(pts)) for i in range(len(pts))])
-    for sx in (1, -1):                                   # and spiralling the arms
+
+    def walk(x, z, ang, steps, front=True):
+        """A root laid on the surface: ray-cast onto the chest (or back) at each step, wander a little, mostly downhill."""
+        pts = []
+        for i in range(steps):
+            loc, nrm = hit((x, -1.6 if front else 1.6, z), (0, 1 if front else -1, 0))
+            if loc is None or abs(x) > 0.85:
+                break
+            pts.append(loc + nrm * 0.013)
+            ang += r.uniform(-0.35, 0.35)
+            x += 0.065 * math.sin(ang)
+            z -= 0.065 * math.cos(ang)
+        return pts
+    paths = []
+    for k in range(8):                                      # across the chest and belly from the right shoulder (the sheet's roots run from there, down and across)
+        paths.append((-0.30 + r.uniform(-0.1, 0.55), 1.98 + r.uniform(0, 0.08), r.uniform(-0.1, 0.7), 15, True))
+    for k in range(5):                                      # down the back
+        paths.append((r.uniform(-0.55, 0.55), 2.15 + r.uniform(0, 0.1), r.uniform(-0.5, 0.5), 12, False))
+    for (x, z, ang, steps, front) in paths:
+        pts = walk(x, z, ang, steps, front)
+        if len(pts) > 4:
+            root_v += tube(bm, uvl, uv_root, pts, [0.019 - 0.009 * (i / len(pts)) for i in range(len(pts))])
+            if r.random() < 0.7 and len(pts) > 7:           # a branch off the middle
+                j = len(pts) // 2
+                bp = walk(pts[j].x, pts[j].z, r.choice((-1, 1)) * 0.9, 6, front)
+                if len(bp) > 3:
+                    root_v += tube(bm, uvl, uv_root, bp, [0.011 - 0.006 * (i / len(bp)) for i in range(len(bp))])
+    for sx in (1, -1):                                      # and spiralling the arms
         for k in range(2):
             pts, a0 = [], r.uniform(0, 2 * math.pi)
-            for i in range(12):
-                f = i / 11
+            for i in range(11):
+                f = i / 10
                 ax = Vector((0.62 * sx, 0.0, 1.95 - 1.1 * f))
                 ang = a0 + (2.4 + k) * f * (1 if k % 2 else -1)
                 rd = Vector((0, math.cos(ang), math.sin(ang)))
                 loc, nrm = hit(ax + rd * 0.6, -rd)
                 if loc is not None:
-                    pts.append(loc + nrm * 0.012)
+                    pts.append(loc + nrm * 0.013)
             if len(pts) > 5:
-                root_v += tube(bm, uvl, uv_root, pts, [0.016 - 0.007 * (i / len(pts)) for i in range(len(pts))])
+                root_v += tube(bm, uvl, uv_root, pts, [0.015 - 0.006 * (i / len(pts)) for i in range(len(pts))])
     # the dagger, stuck in the roots at the waist (the sheet: just right of the belly's top, blade down and across)
-    loc, nrm = hit(Vector((0.22, -1.2, 1.55)), Vector((0, 1, 0)))
+    loc, nrm = hit(Vector((0.16, -1.2, 1.62)), Vector((0, 1, 0)))
     dag = []
     if loc is not None:
         dd = (nrm * -0.55 + Vector((0, 0, -0.55)) + Vector((-0.3, 0, 0))).normalized()
-        dv, df = K.lathe(bm, cl, 3, loc + nrm * 0.015, -dd, Vector((1, 0, 0)), [(-0.05, 0.016, 0.018), (0.0, 0.018, 0.014), (0.0, 0.06, 0.016), (0.012, 0.06, 0.016),
-                         (0.013, 0.022, 0.009), (0.17, 0.018, 0.007), (0.23, 0.0, 0.0)], sides=4)
+        dv, df = K.lathe(bm, cl, 3, loc + nrm * 0.015, -dd, Vector((1, 0, 0)), [(-0.08, 0.024, 0.026), (0.0, 0.028, 0.02), (0.0, 0.09, 0.024), (0.016, 0.09, 0.024),
+                         (0.017, 0.034, 0.012), (0.26, 0.028, 0.010), (0.34, 0.0, 0.0)], sides=4)
         dag = dv
         for f in df:
             for l in f.loops:
@@ -741,9 +772,38 @@ def add_extras(arm, lo):
             vs = [bm.verts.new(sp - d * 0.14), bm.verts.new(sp + d * 0.14), bm.verts.new(sp + d * 0.14 + Vector((0, 0, 0.44))), bm.verts.new(sp - d * 0.14 + Vector((0, 0, 0.44)))]
             f = bm.faces.new(vs)
             f.material_index = 1
-            for l, q in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+            for l, q in zip(f.loops, [(0.76, 0.51), (0.99, 0.51), (0.99, 0.99), (0.76, 0.99)]):
                 l[uvl].uv = q
             sap_f.append(f)
+    # moss with hair: cutout tufts hanging off the moss (the sheet's fringe)
+    lo_faces = [(p.center, p.normal) for p in lo.data.polygons]
+    tuft_f = []
+    for _ in range(4000):
+        if len(tuft_f) >= 110:
+            break
+        c, nrm = r.choice(lo_faces)
+        if moss_amount(c, nrm) < 0.45 or c.z > 2.3:
+            continue
+        d = Vector((r.uniform(-0.25, 0.25), 0.15, -1)) - nrm * Vector((r.uniform(-0.25, 0.25), 0.15, -1)).dot(nrm)
+        if d.length < 1e-3:
+            continue
+        d.normalize()
+        t = nrm.cross(d).normalized()
+        ln, wd = r.uniform(0.11, 0.2), r.uniform(0.1, 0.16)
+        root = c - nrm * 0.015
+        tip = c + d * ln + nrm * ln * 0.2
+        vs = [bm.verts.new(root - t * wd / 2), bm.verts.new(root + t * wd / 2), bm.verts.new(tip + t * wd * 0.45), bm.verts.new(tip - t * wd * 0.45)]
+        f = bm.faces.new(vs)
+        f.material_index = 1
+        cell = r.randrange(0, 7)
+        cx, cy = cell % 4, cell // 4
+        u0, u1 = (cx * 0.25 + 0.004), ((cx + 1) * 0.25 - 0.004)
+        v0, v1 = (cy * 0.5 + 0.004), ((cy + 1) * 0.5 - 0.004)
+        if r.random() < 0.5:
+            u0, u1 = u1, u0
+        for l, q in zip(f.loops, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]):
+            l[uvl].uv = q
+        tuft_f.append(f)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     mesh = bpy.data.meshes.new("extras")
     bm.to_mesh(mesh)
@@ -786,17 +846,20 @@ def sapling_material(img):
 
 
 def sapling_image():
-    """The dead sapling (one cell of the shared cutout sheet), as its own small PNG with alpha."""
+    """The cutout sheet (moss tufts in cells 0-6, the dead sapling in cell 7), tinted: moss green for the tufts, grey-brown for the twigs."""
     import build_barrow_troll as T
     import build_cinder_wolf as W
-    full = T.cutout_image()
+    full = T.cutout_image().astype(np.float32)
+    h, w = full.shape[:2]
+    lum = full[..., :3] @ np.array([0.3, 0.55, 0.15], np.float32)
+    rgba = full.copy()
+    moss = np.array(MOSS_C, np.float32) * 1.15
+    rgba[..., :3] = moss[None, None, :] * (0.55 + 0.7 * lum[..., None])
     cx0, cy0 = 3 * W.CELL_W, 1 * W.CELL_H
-    cell = full[cy0:cy0 + W.CELL_H, cx0:cx0 + W.CELL_W]
-    img = bpy.data.images.new("troll_sapling", cell.shape[1], cell.shape[0], alpha=True)
+    rgba[cy0:cy0 + W.CELL_H, cx0:cx0 + W.CELL_W, :3] = np.array([0.45, 0.40, 0.33], np.float32)
+    img = bpy.data.images.new("troll_sapling", w, h, alpha=True)
     img.colorspace_settings.name = "sRGB"
-    rgba = cell.copy()
-    rgba[..., :3] = np.array([0.45, 0.40, 0.33])
-    img.pixels.foreach_set(rgba[::1].astype(np.float32).ravel())
+    img.pixels.foreach_set(np.clip(rgba, 0, 1).astype(np.float32).ravel())
     img.pack()
     img.file_format = "PNG"
     return img

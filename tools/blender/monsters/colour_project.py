@@ -33,7 +33,7 @@ def vnormals(co, tri):
     return n / np.maximum(l, 1e-12)
 
 
-def panel(sheet, bx, blur):
+def panel(sheet, bx, blur, erode=0):
     """The figure's colours in a sheet box: a blurred RGB array, a mask of where the figure is, and the figure's pixel bbox."""
     im = sheet.crop(bx).convert("RGB")
     a0 = np.asarray(im, np.float32) / 255
@@ -44,6 +44,8 @@ def panel(sheet, bx, blur):
     m_im = Image.fromarray((mask * 255).astype(np.uint8))
     m_im = m_im.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
     mask = np.asarray(m_im) > 127
+    if erode:
+        mask = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(2 * erode + 1))) > 127
     rows = np.where(mask.sum(1) >= 10)[0]
     cols = np.where(mask.sum(0) >= 10)[0]
     bb = (cols[0], rows[0], cols[-1], rows[-1])
@@ -111,7 +113,7 @@ def main():
     wsum = np.zeros(len(co), np.float32)
     P = {}
     for nm, bx in (("front", fb), ("side", sb), ("back", bb_)):
-        P[nm] = panel(sheet, bx, blur)
+        P[nm] = panel(sheet, bx, blur, int(opt("--erode", "0")))
     align_on = "--align" in a
     aligned = {}
 
@@ -161,9 +163,10 @@ def main():
         xc = head_centre(mask, (x0, y0, x1, y1), xrows) if (xrows and nm != "side") else (x0 + x1) / 2
         return s, xc, y1                           # centre column and the soles' row
     # facing weights: front looks at -Y, back at +Y, the side panel at the figure's right side (-X; the left side is its mirror)
-    wf = np.clip(-n[:, 1], 0, 1) ** 2
-    wb = np.clip(n[:, 1], 0, 1) ** 2
-    ws = np.clip(np.abs(n[:, 0]), 0, 1) ** 2
+    pw = float(opt("--power", "2"))
+    wf = np.clip(-n[:, 1], 0, 1) ** pw
+    wb = np.clip(n[:, 1], 0, 1) ** pw
+    ws = np.clip(np.abs(n[:, 0]), 0, 1) ** pw
     for nm, wgt in (("front", wf), ("back", wb), ("side", ws)):
         rgb, mask, _ = P[nm]
         s, xc, yb = fit(nm)
@@ -241,7 +244,7 @@ def main():
         th = np.clip((z - 2.0) / 0.2, 0, 1)
         amt = amt * (1 - th) + hamt * th
         nz = 0.5 + 0.17 * (np.sin(9.0 * co[:, 0] + 4.0 * co[:, 2]) + np.sin(13.0 * co[:, 1] - 6.0 * co[:, 0]) + np.sin(7.0 * co[:, 2] + 3.0 * co[:, 1]))
-        moss = np.clip((amt - 0.32) * 1.8 + (nz - 0.5) * 1.6, 0, 1)
+        moss = np.clip((amt - 0.20) * 1.9 + (nz - 0.5) * 1.6, 0, 1)
         moss = np.where((z > 1.9) & (n[:, 1] < -0.15) & (n[:, 2] < 0.6), 0.0, moss)       # none on the face, neck or the front of the chest's top
         np.save(out.replace(".npy", "-moss.npy"), moss.astype(np.float32))
     print("COLOUR_PROJECT", len(co), "verts, seen by a panel:", int((wsum > 1e-3).sum()), "mean", col.mean(0).round(3))
