@@ -32,7 +32,6 @@ def shapes():
     del pipe; gc.collect(); torch.cuda.empty_cache()
 
 def views(name, faces=80000):
-    import matplotlib; matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
     m = trimesh.load(f'/content/out/{name}-hunyuan-mini.glb', force='mesh')
@@ -62,7 +61,9 @@ def views(name, faces=80000):
             c = top - 0.12 * h; ax.set_xlim(-0.1 * h, 0.1 * h); ax.set_ylim(c - 0.13 * h, c + 0.13 * h)
         ax.set_title(f'{name} {label}', color='white')
     fig.tight_layout(); fig.savefig(f'/content/out/views/{name}.png', dpi=110, facecolor=fig.get_facecolor())
-    plt.show()
+    plt.close(fig)
+    from IPython.display import display, Image as IImage
+    display(IImage(filename=f'/content/out/views/{name}.png'))
 
 shapes()
 for n in NAMES: views(n)
