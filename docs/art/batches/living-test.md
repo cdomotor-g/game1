@@ -8,15 +8,16 @@ nothing wired into the game, no credits spent (ElevenLabs not used). Earlier tri
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | Test models and contact sheets | 24 Dec 2026 | waiting for the designer's pick |
+| Colab (method 2) run in the designer's Chrome | 25 Dec 2026 | shapes made, grey; files still in the Colab session |
 
 ## Results (honest ranking, both subjects)
 
 | Method | Troll | Villager | Triangles / size | Time | Rig |
 | --- | --- | --- | --- | --- | --- |
-| 3 TripoSR on this PC's CPU | **1st.** Face, brow, brooch, hunch and the root-matted back all read; back is a fur comb, paler than the sheet, hands blobby | **1st for the front only.** Reads as Corin; sides and back near black, face a smear | 7,295 / 0.58 MB; 8,989 / 0.46 MB | 4 min and 3 min of CPU, about 1 min cleanup | none yet |
-| 1 MPFB base body | 2nd. Right mass, rig kept, but a human face and smooth skin | 2nd. Clean, rigged, plain | 7,598 / 0.44 MB; 29,176 / 1.0 MB (not yet cut down) | about 2 min per build run, many tuning runs | MPFB `game_engine` rig |
-| 4 Blender sculpt (6-angle loop) | 3rd. Hulking silhouette, lumpy clay golem, crude face | 3rd. Right colours and kit, faceless mannequin | 7,597 / 0.43 MB; 9,000 / 0.36 MB | about 5 s per step, many tuning runs | none |
-| 2 Colab image-to-3D | not run: needs the designer's Google sign-in | not run | | | |
+| 2 Colab Hunyuan3D-2 mini (free T4) | **1st for shape.** Face, ears, brooch, belly, hands, toes, root-matted back and the spine furrow all read; a true back, not a guess. Grey only: no colour yet | **1st for shape.** Staff, satchel and strap, cuffs, boots, hood and a whole cloak from the back; face soft and a little lopsided. Grey only | 821,746 and 593,902 faces raw (needs cutting to about 8,000) | 92 s and 100 s on the free GPU | none yet |
+| 3 TripoSR on this PC's CPU | 2nd (was 1st). Face, brow, brooch, hunch and the root-matted back all read; back is a fur comb, paler than the sheet, hands blobby | 2nd: good from the front only. Reads as Corin; sides and back near black, face a smear | 7,295 / 0.58 MB; 8,989 / 0.46 MB | 4 min and 3 min of CPU, about 1 min cleanup | none yet |
+| 1 MPFB base body | 3rd. Right mass, rig kept, but a human face and smooth skin | 3rd. Clean, rigged, plain | 7,598 / 0.44 MB; 29,176 / 1.0 MB (not yet cut down) | about 2 min per build run, many tuning runs | MPFB `game_engine` rig |
+| 4 Blender sculpt (6-angle loop) | 4th. Hulking silhouette, lumpy clay golem, crude face | 4th. Right colours and kit, faceless mannequin | 7,597 / 0.43 MB; 9,000 / 0.36 MB | about 5 s per step, many tuning runs | none |
 
 The sculpt was rendered from six angles and held against the sheet after every step (troll: 4 steps, villager: 3), strips in
 `tools/blender/monsters/previews/living-test/steps/`. What the loop caught: arms and hands melting into the torso (join radius too soft), a head
@@ -29,7 +30,8 @@ nearest start, TripoSR output would be skinned to the Quaternius people skeleton
 
 - MPFB 2.0.18 (Blender extension): code GPL-3.0; the models it makes carry the add-on's asset licences. MakeHuman system assets pack: CC0.
 - TripoSR (VAST-AI / Stability AI), code and weights: MIT. DINO ViT inside it: Apache-2.0. rembg MIT, u2net weights Apache-2.0.
-- Hunyuan3D-2 mini (Colab, not run): Tencent Hunyuan 3D 2.0 Community License, not licensed for use in the EU, UK or South Korea.
+- Hunyuan3D-2 mini (Colab, run 25 Dec 2026): Tencent Hunyuan 3D 2.0 Community License. Not licensed in the EU, UK or South Korea, and a
+  product with over a million monthly users needs Tencent's own licence; outputs are the user's. Australia is outside those exclusions.
 - TRELLIS (Colab optional cell): MIT.
 - Quaternius and Poly Pizza packs: CC0 where free, but none was used; round 2 had already found the Giant, Orc, Yeti and Goleling chibi and the Ogre,
   Golem and Kaijyu CC-BY or paid.
@@ -42,7 +44,14 @@ transformers 4.46.3, rembg, scikit-image, trimesh and TripoSR source); downloads
 
 ## Colab (method 2), for the designer to run
 
-1. Open `tools/blender/living-test/colab_image_to_3d.ipynb` in Colab (upload it at colab.research.google.com, File, Upload notebook), Runtime, Change runtime type, T4 GPU.
-2. Run the cells top to bottom. When asked, upload `inputs/troll-front-grey.png` and `inputs/villager-front-grey.png` (or skip: it fetches them from the repo).
-3. Cell 3 makes the Hunyuan3D-2 mini shapes (about 5 minutes). Cell 4 (TRELLIS) is optional; skip it if the GPU runs out of memory.
-4. The last cell downloads `colab-out.zip`. Put it in `tools/blender/living-test/colab-out/` and tell me; I clean it up, render it and add its row to both sheets.
+1. Open `colab.research.google.com/github/cdomotor-g/game1/blob/main/tools/blender/living-test/colab_image_to_3d.ipynb`, Runtime, Change runtime type, T4 GPU (free tier; no Colab units needed).
+2. Run the GPU check, the inputs cell (press Cancel upload: it fetches the pictures from the repo) and the install cell.
+3. Runtime, Restart session (the install cell pins transformers below 5 and diffusers below 0.34; Colab's newer transformers renames
+   the picture encoder's weights and the model will not load).
+4. Run the shape cell. It runs `colab_shape.py`: no background remover (that one filled the free 12 GB and crashed the session), the
+   cut-out `*-front-rgba.png` inputs instead, about 1.5 minutes a subject, then four grey views of each drawn under the cell.
+5. The last cell downloads `colab-out.zip`. Put it in `tools/blender/living-test/colab-out/`; a fresh SilverDell session cleans the shapes up
+   (`finish_obj.py`: cut down, one atlas, colour from the sheet) and rigs whichever is picked.
+
+The 25 Dec run's views were captured from the notebook (`*-m2-*.png` in `tools/blender/monsters/previews/living-test/`), drawn flat-shaded by
+`colab_shape.py`, not in Blender, so the lighting differs from the other rows.
