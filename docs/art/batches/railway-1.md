@@ -11,7 +11,7 @@ All three are scenery beside a town's rail depot: no rule, no card, no tile.
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | Approved, all three, models and STLs: *Approve all three*. |
-| B - models | 25 Dec 2026 | Waiting. Built, previewed and printed; pictures in `tools/blender/railway/previews/`. |
+| B - models | 25 Dec 2026 | Approved: the three models and their prints (*Approved*). Not wired in yet. |
 | Wired in | | |
 
 ## Credits
