@@ -1,0 +1,99 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1251.1,
+ "overhangAreaMm2": 0.78,
+ "overhangShare": 0.00082,
+ "worstLeanDeg": 89.0,
+ "overhangSpots": [
+  [
+   [
+    -6,
+    -6,
+    4
+   ],
+   0.16
+  ],
+  [
+   [
+    2,
+    -6,
+    4
+   ],
+   0.16
+  ],
+  [
+   [
+    -6,
+    4,
+    4
+   ],
+   0.14
+  ],
+  [
+   [
+    2,
+    -4,
+    4
+   ],
+   0.07
+  ],
+  [
+   [
+    -6,
+    -4,
+    4
+   ],
+   0.05
+  ],
+  [
+   [
+    -4,
+    2,
+    10
+   ],
+   0.03
+  ],
+  [
+   [
+    -6,
+    -6,
+    6
+   ],
+   0.03
+  ],
+  [
+   [
+    2,
+    -6,
+    6
+   ],
+   0.02
+  ]
+ ],
+ "sizeMm": [
+  17.5,
+  19.9,
+  12.79
+ ],
+ "heightMm": 12.79,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 40360,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 0.734,
+ "thinResidueShare": 0.00121,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 605.9,
+ "prunedMm3": 0.002,
+ "seconds": 30.9,
+ "file": "docs/models/buildings/blender/bakery.stl",
+ "bytes": 2018084,
+ "ok": true
+}

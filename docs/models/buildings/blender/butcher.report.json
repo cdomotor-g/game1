@@ -1,0 +1,99 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1466.7,
+ "overhangAreaMm2": 0.7,
+ "overhangShare": 0.00068,
+ "worstLeanDeg": 76.8,
+ "overhangSpots": [
+  [
+   [
+    -6,
+    -6,
+    6
+   ],
+   0.23
+  ],
+  [
+   [
+    4,
+    -6,
+    6
+   ],
+   0.18
+  ],
+  [
+   [
+    4,
+    -4,
+    4
+   ],
+   0.11
+  ],
+  [
+   [
+    -4,
+    -6,
+    6
+   ],
+   0.06
+  ],
+  [
+   [
+    4,
+    -6,
+    4
+   ],
+   0.04
+  ],
+  [
+   [
+    -6,
+    -6,
+    4
+   ],
+   0.03
+  ],
+  [
+   [
+    -2,
+    -6,
+    6
+   ],
+   0.02
+  ],
+  [
+   [
+    -6,
+    -4,
+    4
+   ],
+   0.01
+  ]
+ ],
+ "sizeMm": [
+  17.5,
+  19.9,
+  14.0
+ ],
+ "heightMm": 14.0,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41340,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 0.345,
+ "thinResidueShare": 0.00042,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 828.0,
+ "prunedMm3": 0.002,
+ "seconds": 38.3,
+ "file": "docs/models/buildings/blender/butcher.stl",
+ "bytes": 2067084,
+ "ok": true
+}

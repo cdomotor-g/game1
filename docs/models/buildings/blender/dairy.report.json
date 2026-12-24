@@ -1,0 +1,99 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1383.2,
+ "overhangAreaMm2": 1.48,
+ "overhangShare": 0.00145,
+ "worstLeanDeg": 89.9,
+ "overhangSpots": [
+  [
+   [
+    4,
+    -6,
+    6
+   ],
+   0.88
+  ],
+  [
+   [
+    4,
+    -4,
+    4
+   ],
+   0.17
+  ],
+  [
+   [
+    -6,
+    4,
+    4
+   ],
+   0.16
+  ],
+  [
+   [
+    4,
+    4,
+    4
+   ],
+   0.13
+  ],
+  [
+   [
+    4,
+    -4,
+    6
+   ],
+   0.1
+  ],
+  [
+   [
+    4,
+    -6,
+    4
+   ],
+   0.03
+  ],
+  [
+   [
+    2,
+    -4,
+    4
+   ],
+   0.01
+  ],
+  [
+   [
+    0,
+    -4,
+    8
+   ],
+   0.0
+  ]
+ ],
+ "sizeMm": [
+  17.5,
+  19.9,
+  12.0
+ ],
+ "heightMm": 12.0,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 40436,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 0.585,
+ "thinResidueShare": 0.00079,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 737.4,
+ "prunedMm3": 0.0,
+ "seconds": 27.9,
+ "file": "docs/models/buildings/blender/dairy.stl",
+ "bytes": 2021884,
+ "ok": true
+}

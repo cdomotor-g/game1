@@ -233,6 +233,14 @@ def fit_to_tile(G, spec):
     """Model (glTF metres) -> the STL frame (millimetres, z up) exactly as the game stands it on the built model's hall."""
     k = spec["mmPerM"]; B = spec["baseMm"]
     room = spec["room"]; hs = spec["heroSpec"]
+    if not hs.get("walls"):
+        # no hall to fit by (a well, an open pavilion): `fit` is the part of the model that stands for the building (model metres)
+        # and `onto` the part of the built footprint it goes on (stage metres), as in world.js sculptOf
+        fx0, fx1, fz0, fz1 = hs["fit"]; ox0, ox1, oz0, oz1 = hs["onto"]
+        s = min((ox1 - ox0) / (fx1 - fx0), (oz1 - oz0) / (fz1 - fz0))
+        px = (ox0 + ox1) / 2 - (fx0 + fx1) / 2 * s; pz = (oz0 + oz1) / 2 - (fz0 + fz1) / 2 * s
+        P = np.stack([(G[:, 0] * s + px) * k, -(G[:, 2] * s + pz) * k, G[:, 1] * s * k + B], axis=1)
+        return P, s, dict(ww=fx1 - fx0, wd=fz1 - fz0, s=s, px=px, pz=pz, th=0.0, at=[0, 0])
     ww, wd = hs["walls"]; dx = hs.get("doorAt", 0)
     s = min(room["d"] / wd, room["w"] / ww)
     door = room["doors"][0]["x"] if room["doors"] else 0
@@ -329,7 +337,7 @@ def main():
     t0 = time.time()
     tmp = tempfile.mkdtemp(prefix="print-")
     spec, base_stl = node_spec(a["id"], tmp)
-    if not spec["hero"] or not spec["room"]:
+    if not spec["hero"] or not (spec["room"] or (spec["heroSpec"] or {}).get("fit")):
         raise SystemExit("%s has no Blender model with a hall to fit (hero %r)" % (a["id"], spec["hero"]))
     k = spec["mmPerM"]; B = spec["baseMm"]; v = a["voxel"]
     ov = OVERRIDES.get(spec["hero"], {})
@@ -501,6 +509,10 @@ def main():
                 near = dil4_2d(near)
             S2[:, :, z - 1] = below | ((S2[:, :, z] if z % SLOPE_EVERY == 0 else ero6_2d(S2[:, :, z])) & near)
         S2 &= tile2d[:, :, None]
+        # a room the walls enclose (its door gap closed up above) is a sealed void: the print is solid, interiors never go in
+        seed = np.zeros(shape, dtype=bool)
+        seed[0] = seed[-1] = True; seed[:, 0] = seed[:, -1] = True; seed[:, :, -1] = True
+        S2 |= ~grow_within(seed & ~S2, ~S2)
         # the ground layer: the body stands on the base and is sunk into it
         foot_layer = S2[:, :, gl:gl + 1].copy()
         S2[:, :, :gl] = foot_layer
