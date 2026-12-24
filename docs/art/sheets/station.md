@@ -5,7 +5,7 @@
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), from the written spec, with the approved rail depot
 sheet as the style and layout reference. Left to right: front, right side, back. First drawing.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026** (model and STL; brief `tools/blender/briefs/railway-1.md`).
 
 It is scenery, like the signpost: it stands beside the line on the road's side, a little further
 out than the rail depot so neither hides the other, from the day the depot is finished, and it changes no rule. It has no card, no tile and no room to walk into.
@@ -34,4 +34,8 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 - The bargeboards came out bare timber, not cream paint. The spec now follows the sheet.
 - The lantern shows in the front and back views but not in the side view. The spec wins: one at
   each end of the canopy.
+- The platform is drawn on the right. In the game the station stands between the road and the line
+  with its clock towards the town, and there the train is on its **left**, so the model is built turned over
+  like a reflection, platform and canopy on the left, and everything else as drawn. "Left side" above is
+  then the wall away from the train.
 - The left side is not on the sheet; the spec says what is there.

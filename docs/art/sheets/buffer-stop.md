@@ -5,7 +5,7 @@
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), from the written spec, with the approved rail depot
 sheet as the style reference. Left to right: front, right side, back. First drawing.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026** (model and STL; brief `tools/blender/briefs/railway-1.md`).
 
 It is scenery: it stands at the end of the rails beside the depot, where the line stops. It
 changes no rule.

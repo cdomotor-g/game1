@@ -10,7 +10,7 @@ All three are scenery beside a town's rail depot: no rule, no card, no tile.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 25 Dec 2026 | Waiting. |
+| A - sheets | 25 Dec 2026 | Approved, all three, models and STLs: *Approve all three*. |
 | B - models | | |
 | Wired in | | |
 
@@ -29,7 +29,9 @@ All three are scenery beside a town's rail depot: no rule, no card, no tile.
   the depot's own.
 - Slips are written into each spec. The signal's arm is a separate piece, so the game can drop it
   for a train.
-- After Stop A: a brief in `tools/blender/briefs/`, then one fresh session on the designer's PC
-  builds the three models and their STLs.
+- After Stop A: the brief is `tools/blender/briefs/railway-1.md`. One fresh session on the designer's PC
+  builds the three models and their STLs from it, and stops for Stop B before anything goes in the game.
+- The station's platform changes sides (left, seen from the front) so that it meets the train where the
+  station stands. The signal and the buffer stop print at twice the town's scale, being too thin at its own.
 - Where the picture service's own address is blocked, its status answer gives a second one
   (`fallback_download_url`) that works.
