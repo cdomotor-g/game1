@@ -1062,11 +1062,20 @@ page. Look at it before shipping a change to either.
 
 Every building is first a BUILT model: parts on the building
 (`data/buildings.json model`), the kit in `data/components.json buildingModel`,
-made by `docs/js/buildingform.js`. The built model is always the 3D print, the
-interior and the fallback on screen. `node tools/build-models.mjs` writes
+made by `docs/js/buildingform.js`. The built model is the interior and the
+fallback on screen, and the 3D print of a building not yet converted.
+`node tools/build-models.mjs` writes
 `docs/models/buildings/<id>.stl` and **fails** a model that leaves its tile, leans
 out more than 45 degrees over nothing, starts in mid-air, or is thinner than a
-printer makes. A model's size is its tile's: never type a footprint. Change the
+printer makes. **A building we make in Blender is not finished until its STL is made
+from that Blender model** with `tools/blender/print_solid.py`, passes the script's
+checks (`PRINT_REPORT` ok) and has a preview sheet (game model, old STL, new STL,
+close-ups of anything special) in `docs/models/buildings/blender/`; a long outside
+stair, an open undercroft or arcade or other part no rule reads off a mesh needs its own
+`OVERRIDES` entry in the script, and the job says so. `build-models` **keeps** an STL
+made that way (its header carries the script's mark): never overwritten, never stale.
+Town hall is the first; the rest convert a batch at a time (`docs/models/README.md`,
+`tools/blender/GUIDE.md`). A model's size is its tile's: never type a footprint. Change the
 parts, never add supports. `--proof` photographs them all. `docs/models/README.md`
 has the rules.
 
@@ -1075,9 +1084,11 @@ has the rules.
 
 **A building with no room to fit a hall by** (the well, the market's open pavilion) names the part of its sculpted model that stands for it, `fit: [x0, x1, z0, z1]` (the kerb, the paving) and optionally `onto` (the part of the built footprint it goes on), in `components.json buildingModel.heroes`; a trough or a pennant pole may stand outside the footprint.
 
-**On screen a building may wear a sculpted model instead, and the print stays
-built.** The designer agreed (17 Dec 2026) that the screen and the print need not
-be one model, so the screen can look real while the print stays printable. It is
+**On screen a building may wear a sculpted model instead; its print is made from
+that model.** The designer agreed (17 Dec 2026) that the screen and the print need not
+be one model, and then (24 Dec 2026) that a building's print should come from its
+Blender model after all, simplified to print by `print_solid.py`; until a building is
+converted its print stays the built one. It is
 the animals' bargain: a model named on the building as its `hero`
 (`data/buildings.json`), fitted by `components.json buildingModel.heroes`, is worn
 in place of the built one once its file arrives; until then the built one stands.
@@ -1085,7 +1096,8 @@ It keeps the built model's tile, room and door: it is scaled to the depth of the
 hall the door is in, its front on that hall's front and its door slid as near the
 built door as the hall allows (`docs/js/world.js` `sculptOf`), and the built model
 stays in place, hidden, as what you point at. `?sculpt=off` draws every building
-built. A building with no `hero` is built exactly as below, on screen and in print.
+built. A building with no `hero` is built exactly as below, on screen and in print,
+and a building not yet converted prints as built. The interior is never printed.
 
 **Two kinds of sculpted model, and only one keeps its own look.** A model **we make
 in Blender** (`tools/blender/`, marked `ownLook` in `buildingModel.heroes`) keeps

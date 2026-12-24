@@ -619,6 +619,7 @@ def main():
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT"); out.select_set(True); bpy.context.view_layer.objects.active = out
     bpy.ops.wm.stl_export(filepath=path, export_selected_objects=True, ascii_format=False, apply_modifiers=True, global_scale=1.0, forward_axis="Y", up_axis="Z")
+    stamp_header(path)
     report["file"] = os.path.relpath(path, ROOT).replace("\\", "/")
     report["bytes"] = os.path.getsize(path)
     report["ok"] = bool(report["watertight"] and report["pieces"] == 1 and report["offTilePoints"] == 0 and report["midAirLayers"] == 0 and report["minZ"] <= 0.001)
@@ -627,6 +628,16 @@ def main():
         json.dump(report, open(a["report"], "w"), indent=1)
     if not report["ok"]:
         raise SystemExit("PRINT_FAILED: see PRINT_REPORT")
+
+
+STL_MARK = b"game1 building - tools/blender/print_solid.py"   # build-models.mjs reads this to KEEP an STL made from a Blender model
+
+
+def stamp_header(path):
+    """Put the mark in the 80-byte binary-STL header (the exporter leaves it blank). tools/build-models.mjs keeps any STL that carries it."""
+    with open(path, "r+b") as f:
+        f.seek(0)
+        f.write(STL_MARK.ljust(80, b"\x00"))
 
 
 def prune_islands(S, gl):

@@ -2,7 +2,7 @@
 
 Every building in the game as a solid. The model is used in two places:
 
-- **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot. A building may instead wear a more realistic sculpted model on screen (a free CC0 model, painted with the game's own surfaces), the way the animals do; it keeps this model's tile, size and door, and this model is still what prints.
+- **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot. A building may instead wear a more realistic sculpted model on screen (a free CC0 model, painted with the game's own surfaces), the way the animals do; it keeps this model's tile, size and door. What prints is the building's **Blender model made printable** (below) once it has been converted; until then, this built model.
 - **On the table.** A 3D printer prints the `.stl` in `buildings/` to stand on the building's own tile. The base is the tile's own hexes, so the model sits exactly on the tile.
 
 **To download the files, open `index.html`** (on the site: `models/index.html`, also in the explorer's page list): one tap per building. `proof.html` shows them all drawn on one page.
@@ -18,6 +18,22 @@ How big a model is comes from the building's tile, never from the building. The 
 Every model stands on a base that is its tile's own hexes: one for a hut, two for a smithy, three or four for the big works. It is 3 mm thick. The bottom 0.6 mm stands straight up, which hides the little squash of the first layers; above that each outside edge leans in a touch (0.35 mm), so the top of the base is slightly smaller than the bottom. Where two hexes meet the edge does not lean, so the hexes join flush. The base's top is where the building stands, and its bottom still stops short of the printed tile's edge. All the numbers are `data/components.json buildingModel.print`.
 
 **The building's name is cut into the underside**, so a piece says what it is when you turn it over. It is cut in, never raised (raised letters would hold the base off the bed), and it reads the right way round from beneath. Cut letters on the bed face print cleanly: each letter is a gap in the first layers and its roof is a bridge one stroke wide, the shortest span a printer makes. The name is set as large as the base holds, up to 4.5 mm a letter: the full name where it fits, else the short word the tile prints; on one line or two, and a long word broken with a hyphen only when that sets it much larger. The letters are a plain stroke font in `tools/lib/stroke-font.mjs`. `build-models` fails a name that will not set at 2.4 mm.
+
+## A Blender building's STL is made from its Blender model
+
+**An STL is a required part of every Blender building job.** A building is not finished until `docs/models/buildings/<id>.stl` has been made from its Blender model by `tools/blender/print_solid.py`, has passed that script's own checks, and has been looked at on a **preview sheet**. The script turns the hero model into one simplified solid (thin sheets dropped, thin parts thickened to 0.6 mm, every overhang leaning no more than 45 degrees, the name cut under the base) standing on the tile's own base, and it reads every number from the repository. Its notes, at the top of the file, say what it does in order.
+
+```bash
+blender --background --python tools/blender/print_solid.py -- <id> --report docs/models/buildings/blender/<id>.report.json
+```
+
+- **It passes** when the printed `PRINT_REPORT` says `ok`: one watertight piece, nothing off the tile, nothing in mid-air, standing on the bed. A report with `ok` false is a failed building, not a note to write; change the model or its `OVERRIDES` entry and run it again.
+- **The preview sheet** (`tools/blender/print_sheet.py`, joined by `print_sheet_compose.py`) goes to `docs/models/buildings/blender/<id>-sheet.jpg`: the game model, the old STL, the new STL, and a close-up of anything special (a stair, an arcade, a roof edge, the name underneath).
+- **Needs its own `OVERRIDES` entry** (in `print_solid.py`, keyed by the hero model's id) any building the general rules cannot read off the mesh: a **long outside stair** (a stair up the outside wall is rebuilt as a solid ramp with its parapet), an **open undercroft or arcade** (a floor hung over nothing cannot print, so it becomes one block with arch recesses cut back in), eaves or galleries that stand out past the walls over the tile's notch, a building on stilts or piers. Look at the sheet; if a part of the model is missing, floating or lumpy, that is the sign. The town hall's entry is the worked example.
+- **Approved** by the designer from the sheet, the new STL is moved over today's `docs/models/buildings/<id>.stl`. `node tools/build-models.mjs` **keeps** it: an STL whose header carries the `print_solid.py` mark is never overwritten, `--check` never calls it stale, and `buildings/index.js` reports its own height and triangles. The built model still stands for the interior and the fallback on screen, and `build-models` still checks it.
+- **Not converted yet** means `build-models` still writes the STL it builds from the parts, exactly as before.
+
+The print and the screen are no longer kept apart for a Blender building: its screen model and its print come from the same Blender model. The other 44 Blender buildings, in the order to convert them: `stl-batches.md`.
 
 ## Printing with no supports
 
@@ -48,7 +64,7 @@ The pieces, their sizes and the clear floor kept in front of a door are `data/co
 
 At a building whose yard is `yard` or `works` (the trade needs open ground), a bench or a pen the room cannot take stands out in the yard. At a `walls` building everything must go in, and a bed, a bunk or a crate never goes outside. `build-models` fails a room that cannot hold what its building holds, and `validate-data` fails a holding that no piece of furniture stands for.
 
-**The printed model stays solid.** The interior is on screen only: `build-models` checks it and lists each room in `buildings/index.js`, and never writes it into an STL. `proof.html` shows every room from above with its roof off.
+**The printed model stays solid, a Blender building's included.** An interior never goes into an STL. The interior is on screen only: `build-models` checks it and lists each room in `buildings/index.js`, and never writes it into an STL. `proof.html` shows every room from above with its roof off.
 
 ## Surfaces on screen
 

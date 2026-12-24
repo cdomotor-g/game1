@@ -135,6 +135,21 @@ python tools/blender/contact_sheet.py --monster <id>    # creature
 preview yourself and fix what is wrong before anyone else sees it. Commit the script,
 the model and the previews; push.
 
+**A building also gets its printable STL, and it is not finished without it.** After the
+contact sheet, make it from the Blender model:
+
+```bash
+blender --background --python tools/blender/print_solid.py -- <id> --report docs/models/buildings/blender/<id>.report.json
+```
+
+The script's own checks must pass (`PRINT_REPORT` says `ok`: one watertight piece, on the
+tile, nothing in mid-air). Then `print_sheet.py` + `print_sheet_compose.py` make
+`docs/models/buildings/blender/<id>-sheet.jpg`: **game model, old STL, new STL,
+close-ups of anything special**. Look at it yourself. **Say whether the building needs
+its own `OVERRIDES` entry** in `print_solid.py` (a long outside stair, an open undercroft
+or arcade, eaves over the notch, stilts) and what it does. Interiors never go into an
+STL. `tools/blender/GUIDE.md`, *The printable STL*, has the detail.
+
 **Until it is wired in, a model waits in `staged/`**: `tools/blender/staged/`,
 `tools/blender/monsters/staged/` or `tools/blender/vehicles/staged/`, never in
 `docs/world/models/`. A file there that no `components.json` entry names fails
@@ -144,8 +159,8 @@ it to `docs/world/models/` and the entry goes in with it, in one commit.
 
 ## 6. STOP B - the models
 
-Reply with each item's contact sheet (the path in the repository and the picture
-itself), new swatches and any new card, one line each on what to look at, triangles
+Reply with each item's contact sheet **and, for a building, its print sheet** (paths and
+pictures; whether it passed the print checks; whether it has an `OVERRIDES` entry), new swatches and any new card, one line each on what to look at, triangles
 and file size, the batch's credits, and one question: are the models right to go in
 the game? Note the stop in the log and end the turn. Nothing is wired in before the
 designer says yes.
@@ -155,7 +170,8 @@ designer says yes.
 As the guide for the kind says (*Putting it in the game*): a building's `hero` in
 `data/buildings.json` plus `components.json buildingModel.heroes.models`; a creature's
 `figure.hero` plus `animalModel.heroes.models`; a vehicle's look `hero` plus
-`vehicleModel.heroes`. Move the model out of `staged/` (run its script again), then the checks below, the proofs that need Chromium where the
+`vehicleModel.heroes`. Move the model out of `staged/` (run its script again), move a building's approved STL
+over `docs/models/buildings/<id>.stl` (`build-models` keeps it), then the checks below, the proofs that need Chromium where the
 PC has it, commit, `git pull --rebase origin main`, push, and mark the item wired in
 the log. Report in two lines with the proof picture.
 

@@ -22,6 +22,11 @@
  *     building holds - a bed a housed worker, a bench a worker slot, crates
  *     for its storage (components.json buildingModel.interior).
  *
+ * AN STL MADE FROM A BLENDER MODEL IS KEPT. tools/blender/print_solid.py makes a building's STL from its Blender model and
+ * stamps its header with BLENDER_MARK. Where docs/models/buildings/<id>.stl carries it, this tool never overwrites it and
+ * --check never calls it stale (it still builds and checks the built model, which stays the interior and the fallback);
+ * index.js reports the kept file's own height and triangles. A building not converted yet keeps the STL built here.
+ *
  * THE PRINT STAYS SOLID. The interior is on screen only: it is checked here
  * and summed into index.js, and never written into an STL.
  */
@@ -176,6 +181,19 @@ const problems = [];
 /* the foot steps out from the top by the chamfer, and must still stop short of the tile's own edge */
 if ((kit.cellM / 2) * kit.print.footprintInset * mmPerM + kit.print.chamferMm > (hexMm / 2) - 1e-6) problems.push(`the base's foot (footprintInset ${kit.print.footprintInset} and chamferMm ${kit.print.chamferMm}) reaches past the tile's ${hexMm} mm edge`);
 if (kit.print.footMm >= kit.print.baseMm) problems.push('print.footMm must be less than print.baseMm, or there is no chamfer above it');
+const BLENDER_MARK = 'game1 building - tools/blender/print_solid.py';
+/** A kept STL's own numbers: its triangles and its top (mm), or null if the file is not one made from a Blender model. */
+function keptStl(path) {
+  if (!existsSync(path)) return null;
+  const f = readFileSync(path);
+  if (f.length < 84 || f.toString('ascii', 0, BLENDER_MARK.length) !== BLENDER_MARK) return null;
+  const n = f.readUInt32LE(80);
+  if (f.length !== 84 + n * 50) throw new Error(`${path}: a Blender-made STL whose size does not match its ${n} triangles`);
+  let top = -Infinity;
+  for (let i = 0; i < n; i++) for (let v = 0; v < 3; v++) top = Math.max(top, f.readFloatLE(84 + i * 50 + 12 + v * 12 + 8));
+  return { tris: n, heightMm: Math.round(top * 10) / 10 };
+}
+const kept = [];
 const index = {};
 let stale = 0, written = 0;
 mkdirSync(OUT, { recursive: true });
@@ -249,9 +267,10 @@ for (const b of buildings) {
   const { buf, tris, label: lab } = stl(solids, cells, [b.name, sub.label]);
   const top = Math.max(...solids.flatMap((s) => s.hull.verts.map((v) => v[1])));
   const room = inside ? { size: [inside.room.w, inside.room.d], high: round(inside.room.h), holds: Object.fromEntries(inside.wants.map((w) => [w.piece, w.n])), ...(inside.outside.length ? { inTheOpen: Object.fromEntries(inside.outside.map((w) => [w.piece, w.n])) } : {}) } : null;
-  index[b.id] = { shape: sub.shape, cells, heightM: round(top), heightMm: Math.round((top * mmPerM + kit.print.baseMm) * 10) / 10, triangles: tris, underside: { lines: lab.lines, letterMm: lab.heightMm }, room };
-  const path = join(OUT, `${b.id}.stl`);
-  if (check) { if (!existsSync(path) || !readFileSync(path).equals(buf)) { console.error(`stale: docs/models/buildings/${b.id}.stl`); stale++; } }
+  const path = join(OUT, `${b.id}.stl`), own = keptStl(path);
+  index[b.id] = { shape: sub.shape, cells, heightM: round(top), heightMm: own ? own.heightMm : Math.round((top * mmPerM + kit.print.baseMm) * 10) / 10, triangles: own ? own.tris : tris, underside: { lines: lab.lines, letterMm: lab.heightMm }, room };
+  if (own) kept.push(b.id); /* made from the Blender model: never overwritten, never stale */
+  else if (check) { if (!existsSync(path) || !readFileSync(path).equals(buf)) { console.error(`stale: docs/models/buildings/${b.id}.stl`); stale++; } }
   else { writeFileSync(path, buf); written++; }
 }
 if (baseId) process.exit(problems.length ? (problems.forEach((p) => console.error('  x ' + p)), 1) : 0);
@@ -265,7 +284,7 @@ if (missing.length) problems.push(`no model yet: ${missing.join(', ')} - every b
 for (const p of problems) console.error(`  x ${p}`);
 if (problems.length || stale) { console.error(`${problems.length} problem(s), ${stale} stale file(s)${stale ? ': run node tools/build-models.mjs' : ''}`); process.exit(1); }
 const rooms = Object.values(index).filter((x) => x.room).length;
-console.log(`models: ${Object.keys(index).length} buildings, ${mmPerM.toFixed(2)} mm to the stage metre, a cell ${hexMm} mm; ${rooms} with a room inside (on screen only)${check ? ', current' : `, ${written} STL written to docs/models/buildings/`}`);
+console.log(`models: ${Object.keys(index).length} buildings, ${mmPerM.toFixed(2)} mm to the stage metre, a cell ${hexMm} mm; ${rooms} with a room inside (on screen only)${check ? ', current' : `, ${written} STL written to docs/models/buildings/`}${kept.length ? `; ${kept.length} kept as made from the Blender model (${kept.join(', ')})` : ''}`);
 
 if (args.includes('--proof')) await proof();
 

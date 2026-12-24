@@ -158,11 +158,42 @@ Report the triangle count and file size with them.
 The game keeps our own Blender models' textures and materials as they are
 (`ownLook`); only a CC0 pack's model is repainted with the game's surfaces.
 The cutout loads as an alpha test with no blending, so nothing needs sorting.
-`?sculpt=off` still draws the built model, and the 3D print is always the
-built one.
+`?sculpt=off` still draws the built model, which also stays the interior and the
+fallback. The 3D print is made from this Blender model, below.
+
+## The printable STL: a required part of every building
+
+**A building is not finished until its STL is made from its Blender model.** The
+job has two more steps after the previews:
+
+1. **Make it.** `blender --background --python tools/blender/print_solid.py -- <building id> --report docs/models/buildings/blender/<id>.report.json`
+   (the notes at the top of the script say what it does). It stands the model on the
+   tile's own base, drops what cannot print, thickens what is too thin, leans every
+   overhang no more than 45 degrees and writes
+   `docs/models/buildings/blender/<id>.stl`. **It must pass its own checks**: the last
+   line, `PRINT_REPORT`, says `ok` (one watertight piece, nothing off the tile,
+   nothing in mid-air, on the bed). A building that fails is not done.
+2. **Look at it.** `print_sheet.py` and `print_sheet_compose.py` make
+   `docs/models/buildings/blender/<id>-sheet.jpg`: the **game model, the old STL, the
+   new STL, and a close-up of anything special** (a stair, an arcade, the roof edge, the
+   name under the base). Look at every panel yourself before the designer does.
+
+**Say when the building needs its own `OVERRIDES` entry** in `print_solid.py` (keyed by
+the model's id; the town hall's is the worked example). It needs one for a **long
+outside stair**, an **open undercroft or arcade** under a floor, eaves or galleries that
+stand out past the walls, or a building on stilts or piers: things no rule can read off
+a mesh. Say in the report which it has and why, or that it needs none. Plan for it while
+modelling: a stair up the outside wall or a hall on posts is cheaper to model solid than
+to rescue afterwards.
+
+At the designer's yes the new STL is moved over `docs/models/buildings/<id>.stl` and
+`node tools/build-models.mjs` keeps it (it never overwrites a file made from a Blender
+model, and `--check` never calls it stale). **Interiors never go into an STL.**
 
 ## Cost
 
 The house took about 2% of a week's allowance over its seven rounds. Planning
 from the built model's size and getting the lessons above right in the first
-round should bring the next one down.
+round should bring the next one down. The STL step adds one run of `print_solid.py`
+(the town hall's took about 95 seconds) and its sheet, more if the building needs an
+`OVERRIDES` entry worked out.
