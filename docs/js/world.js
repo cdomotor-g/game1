@@ -1541,7 +1541,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         else if (boat) { const wt = water(); if (!wt) continue; const d = 6 + x.d * reach; pos = { x: wt.x + Math.cos(wt.a) * d, z: wt.z + Math.sin(wt.a) * d }; }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, sig: `${label}|${team}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming, creep: x.where === 'road' });
+        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming, creep: x.where === 'road' });
         if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */

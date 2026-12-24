@@ -513,6 +513,23 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   tw.stock.horse = 5;
   check('a cart is drawn with as many horses as its upgrade hitches, and no more than the town keeps', TF.teamOf(D, 'cart', tw) === cart.upgrade.qty && TF.teamOf(D, 'caravan', tw) === cara.upgrade.qty && TF.teamOf(D, 'caravan', { stock: { horse: 1 } }) === 1, `cart ${TF.teamOf(D, 'cart', tw)}, caravan ${TF.teamOf(D, 'caravan', tw)}`);
   check('a sled always has its dogs, and a train, an airship and a porter pull with nothing', TF.teamOf(D, 'sled', {}) === D.raw.components.vehicleModel.teams.dog.count && ['train', 'airship', 'porter', 'ship'].every((m) => TF.teamOf(D, m, tw) === 0));
+  /* a bought train is one card of the train mode (Law 14.5.3, Open): dealt from the seed and the seat, never twice, and worn by the look (docs/js/table.js dealCard).
+     A town cannot send a train yet (a rail depot cannot be built), so the card is dealt as table.js deals it on a purchase and the trader set on the road by hand. */
+  {
+    const mk = () => T.newTable({ seed: 5, seats: [{ peopleId: 'human', name: 'A', place: 'vale' }, { peopleId: 'human', name: 'B', place: 'vale' }, { peopleId: 'human', name: 'C', place: 'vale' }] });
+    const train = D.raw.transport.modes.find((m) => m.id === 'train'), rtv = D.raw.places.routes.find((r) => r.between.includes('vale'));
+    const deal = (t) => t.seats.map((s, i) => { const c = T.dealCard(t, i, train); if (c) s.town.vehicleCards.train = c.id; s.town.vehicles.push('train'); s.town.trader = { mode: 'train', route: rtv.id, to: rtv.between.find((x) => x !== 'vale'), from: 'vale', legsLeft: 3, plan: [1, 2, 3], at: null }; return c && c.id; });
+    const t1 = mk(), cards = deal(t1), engines = D.raw.vehicles.vehicles.filter((v) => v.mode === 'train').map((v) => v.id);
+    check('a train is dealt a card of the train mode that a model is made for', cards.every((c) => engines.includes(c)), cards.join(','));
+    check('no two towns hold the same card', new Set(cards).size === 3, cards.join(','));
+    const t2 = mk();
+    check('the same seed and seats deal the same cards, so a game still replays', JSON.stringify(deal(t2)) === JSON.stringify(cards));
+    check('a fourth train finds no card left and keeps its built engine', T.dealCard(t1, 0, train) === null);
+    const seen = TF.onRoad(D, t1, 'vale', rtv.id).filter((x) => x.look === 'train');
+    check('the train on the road wears the engine of its own card', seen.length === 3 && seen.every((x) => x.spec.hero === t1.seats[x.seat].town.vehicleCards.train), JSON.stringify(seen.map((x) => [x.seat, x.spec.hero])));
+    for (const s of t1.seats) s.town.vehicleCards = {};
+    check('a train with no card keeps its built engine', !TF.onRoad(D, t1, 'vale', rtv.id).some((x) => x.spec.hero));
+  }
   check('a train runs on rails, beside the road; nothing else does', TF.onRails(K.looks.train) && Object.entries(K.looks).filter(([, L]) => TF.onRails(L)).length === 1);
 }
 

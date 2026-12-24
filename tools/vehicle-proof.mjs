@@ -67,7 +67,7 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   let n = 2;
   for (const id of ids.filter((x) => x !== 'all')) {
     const [look, team] = id.split(':');
-    const q = look === 'ride' ? `ride=${team}&view=side` : `look=${look}${team !== undefined ? `&team=${team}` : ''}&speed=${look === 'airship' ? 4 : 2.5}`;
+    const q = look === 'ride' ? `ride=${team}&view=side` : `look=${look}${team !== undefined ? (look === 'train' ? `&card=${team}` : `&team=${team}`) : ''}&speed=${look === 'airship' ? 4 : 2.5}`;
     await page.goto(`${root}/world/vehicles.html?panel=0&${q}`);
     await page.waitForFunction(() => window.Showroom, null, { timeout: 30000 });
     await page.waitForTimeout(1400);
@@ -77,7 +77,7 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
     });
     if (look === 'ride') check(`the horse ridden at a ${team} is built with you on it`, st.ride);
     else {
-      const want = team !== undefined ? Number(team) : look === 'sled' ? await page.evaluate(() => GameData.raw.components.vehicleModel.teams.dog.count) : 0;
+      const want = look === 'train' ? 0 : team !== undefined ? Number(team) : look === 'sled' ? await page.evaluate(() => GameData.raw.components.vehicleModel.teams.dog.count) : 0;
       check(`${id}: built, ${st.length.toFixed(1)} m long, with ${st.team} pulling`, st.length > 0 && st.team === want, JSON.stringify(st));
       if (st.wheels) check(`${id}: its wheels turn as it goes`, st.turned > 0.5, `${st.turned.toFixed(2)} radians`);
       if (look === 'train') check('the train smokes', st.smoke);
@@ -117,21 +117,45 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
   await shot(`${k++}-sculpt-off`);
 }
 
+{ // 2b. the three engines: each card's own sculpted model, its wheels rolling, its smoke from the chimney's mouth
+  const cards = await page.evaluate(() => GameData.raw.vehicles.vehicles.filter((v) => v.mode === 'train').map((v) => v.id));
+  let k = 60;
+  for (const id of cards) {
+    await page.goto(`${root}/world/vehicles.html?panel=0&look=train&card=${id}&speed=3&view=side`);
+    await page.waitForFunction(() => window.Showroom, null, { timeout: 30000 });
+    await page.waitForTimeout(3500);
+    const st = await page.evaluate((id) => {
+      const t = window.Showroom.thing(), v = t.userData.vehicle, m = GameData.raw.components.vehicleModel.heroes.models[id];
+      const rolling = v.wheels.filter((w) => /^wheel_/.test(w.name));
+      return { sculpted: !!t.userData.sculpted, wheels: v.wheels.length, named: rolling.length, expect: m.pieces.filter((p) => /^wheel_/.test(p)).length, rods: (v.rods || []).length, length: v.length, mouth: v.smoke.at.y };
+    }, id);
+    check(`${id}: the train look wears the card's sculpted engine, every wheel rolling and no built rods left`, st.sculpted && st.named === st.expect && st.rods === 0, JSON.stringify(st));
+    await shot(`${k++}-engine-${id}`);
+  }
+  await page.goto(`${root}/world/vehicles.html?panel=0&sculpt=off&look=train&card=${cards[0]}&speed=3&view=side`);
+  await page.waitForFunction(() => window.Showroom, null, { timeout: 30000 });
+  await page.waitForTimeout(2500);
+  check('?sculpt=off keeps the built engine', !(await page.evaluate(() => !!window.Showroom.thing().userData.sculpted)));
+}
+
 { // 3. the 3D world: a train and a caravan out on the road
   await page.goto(`${root}/world/index.html?seed=7&beside=0&far=1`);
   await page.waitForFunction(() => window.WorldPage && window.WorldPage.table() && window.World && window.World.current, null, { timeout: 30000 });
   await page.waitForTimeout(2500);
-  await page.addStyleTag({ content: 'body > *:not(canvas) { visibility: hidden !important; }' });
+  await page.waitForLoadState('load');
+  for (let k = 0; k < 5; k++) { try { await page.addStyleTag({ content: 'body > *:not(canvas) { visibility: hidden !important; }' }); break; } catch (e) { await page.waitForTimeout(1500); } }
   const st = await page.evaluate(() => {
     const v = window.World.current, t = window.WorldPage.table(), rt = GameData.raw.places.routes.find((r) => r.between.includes(t.seats[0].place));
     for (let k = 0; k < 20; k++) v.skipDice();
     const modes = ['train', 'caravan'];
-    t.seats.forEach((s, k) => { if (k < modes.length) { s.town.stock.horse = k === 1 ? 1 : 0; s.town.trader = { mode: modes[k], route: rt.id, to: rt.between.find((x) => x !== s.place), from: s.place, legsLeft: 3, plan: [1, 2, 3, 4], at: null }; } });
+    t.seats.forEach((s, k) => { if (k < modes.length) { s.town.stock.horse = k === 1 ? 1 : 0; if (k === 0) s.town.vehicleCards = { train: 'steppe-hauler' }; s.town.trader = { mode: modes[k], route: rt.id, to: rt.between.find((x) => x !== s.place), from: s.place, legsLeft: 3, plan: [1, 2, 3, 4], at: null }; } });
     v.refresh();
     const list = v.vehicles().map((x) => ({ look: x.look, team: x.vehicle.userData.vehicle.team.length }));
     const rails = v.scene.getObjectByProperty('type', 'Scene') && (() => { let n = 0; v.scene.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width === 0.07) n++; }); return n; })();
     return { list, rails, want: window.Traffic.teamOf(GameData, 'caravan', t.seats[1].town) };
   });
+  await page.waitForFunction(() => window.World.current.vehicles().some((x) => x.look === 'train' && x.vehicle.userData.sculpted), null, { timeout: 30000 }).catch(() => null);
+  check('the train on the road wears the engine of the card its town drew (the Steppe Hauler)', await page.evaluate(() => window.World.current.vehicles().some((x) => x.look === 'train' && x.vehicle.userData.sculpted)));
   const train = st.list.find((x) => x.look === 'train'), cara = st.list.find((x) => x.look === 'caravan');
   check('a train on the road in view is drawn, on rails laid beside the road', !!train && st.rails > 4, `${st.rails} lengths of rail`);
   check('a caravan is drawn with the one horse its town keeps, not the pair its upgrade could hitch', !!cara && cara.team === 1 && st.want === 1, JSON.stringify(cara));

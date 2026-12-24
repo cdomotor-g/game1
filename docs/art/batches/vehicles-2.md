@@ -10,7 +10,7 @@ after the wagon (VEH-07). Each is its engine and tender only. Sheets drawn from 
 | --- | --- | --- |
 | A - sheets | 24 Dec 2026 | Approved, all three: "Approve all three". |
 | B - models | 24 Dec 2026 | Approved, all three: "Yep" (to "are the models right to go in the game?"). |
-| Wired in | | |
+| Wired in | 24 Dec 2026 | Designer chose real ownership ("2."): a bought train is dealt a card, and the train look wears that card's engine. |
 
 ## Credits
 
@@ -36,3 +36,8 @@ after the wagon (VEH-07). Each is its engine and tender only. Sheets drawn from 
 - Palette gaps filled in the kit: Reach Flyer's palette has no `timber` box (steppe-hauler's is borrowed); Steppe Hauler's has no `paint` box (its slate is `iron` shifted toward blue).
 - The rails in the previews are the preview's own; the models carry none (the game lays the railway).
 - `tools/art-pipeline.mjs`: a `vehicle-*` brief now counts for any item whose id it names (the batch brief is called `vehicle-2-trains`).
+- Wired in 24 Dec 2026: models moved out of `staged/` to `docs/world/models/vehicles/` (the scripts write there now); `components.json vehicleModel.heroes.models` has the three engines
+  (the model id is the card id); `table.js dealCard` deals a card of the mode when a town first buys a train (Law 14.5.3 is Open; the interim is the ship's: draw until one of the mode turns up that
+  no town holds, here from the seed and the seat so no die is thrown and a game replays), kept on `town.vehicleCards`; `traffic.js` puts that card's model on the look; `vehicleform.js wearTrain`
+  wears it in place of the built engine and tender (wagons stay built), its wheels roll and its smoke leaves the `smoke` empty. The card's printed numbers are not played; the mode's rules are.
+- A town cannot send a train yet (`table.js`: a rail depot cannot be built), so no train reaches the road in a played game until that gate opens; the proofs set the trader by hand.

@@ -391,7 +391,10 @@
   }
 
   function train(THREE, spec, kit, opts) {
-    const T = kit.train, out = new THREE.Group(), L = spec.lengthM, black = spec.colour, trim = spec.trim, brass = spec.brass;
+    /* a look that names a sculpted engine (the card its town drew) is spaced by that model's own length - engine and tender as one -
+       so the built engine is drawn short enough to leave the wagons where the model will put them, and nothing moves when the file comes */
+    const T = kit.train, H = heroOf(spec, kit), out = new THREE.Group(), black = spec.colour, trim = spec.trim, brass = spec.brass;
+    const L = H ? (H.spec.lengthM - T.gapM) / (1 + T.tenderOfLength) : spec.lengthM;
     const wheels = [], rods = [], gauge = T.gaugeM, halfG = gauge / 2;
     const railTop = RAIL_BED + T.railM;
     /* ---- the engine */
@@ -461,11 +464,36 @@
       for (const wz of [-len * 0.2, -len * 0.8]) for (const sx of [-1, 1]) { const w = wheel(THREE, T.smallM, kit, darker(THREE, black, 1.15), 8); w.position.set(sx * halfG, railTop + T.smallM, wz); g.add(w); wheels.push(w); }
       for (const sx of [-1, 1]) { const b = cyl(THREE, 0.08, 0.1, 0.25, black, 'z', 8); b.position.set(sx * (gauge / 2 + 0.25), frameY + 0.05, 0.1); g.add(b); }
       z -= len + T.gapM;
+      return g;
     };
-    car(L * T.tenderOfLength, 0.8, black, 'coal');
-    for (let k = 0; k < (spec.count || 0); k++) car(L * T.wagonOfLength, k % 2 ? 0.5 : 1.3, spec.wagon, k % 2 ? 'load' : null);
+    const tenderG = car(L * T.tenderOfLength, 0.8, black, 'coal'), engineWheels = wheels.length;
+    for (let k = 0; k < (spec.count || 0); k++) car(spec.lengthM * T.wagonOfLength, k % 2 ? 0.5 : 1.3, spec.wagon, k % 2 ? 'load' : null);
     out.userData.vehicle = { kind: 'train', wheels, rods, team: [], lead: null, props: [], smoke, length: -z };
+    if (H) wearTrain(THREE, out, { eng, tender: tenderG, n: engineWheels, smoke, T }, H);
     return out;
+  }
+
+  /**
+   * A sculpted engine and tender (vehicleModel.heroes, docs/world/models/vehicles/<id>.glb, one model for both) worn in place of
+   * the built ones once the file is in; the wagons behind it stay built. Its wheels (wheel_F1_L, wheel_D1_R, wheel_T1_L ... each with
+   * its radius `r`) roll in place of the built ones, its coupling rods are part of its body, and the smoke leaves the chimney's mouth
+   * (its `smoke` empty). ?sculpt=off keeps the built engine.
+   */
+  function wearTrain(THREE, out, b, h) {
+    loadVehicle(THREE, h, (root) => {
+      const v = out.userData.vehicle;
+      if (!v || out.userData.sculpted) return;
+      const m = root.clone(true);
+      m.position.set(0, RAIL_BED + b.T.railM, -h.spec.frontM);
+      b.eng.visible = false; b.tender.visible = false;
+      out.add(m);
+      out.userData.sculpted = true;
+      v.wheels = v.wheels.slice(b.n);
+      v.rods = [];
+      m.traverse((o) => { if (/^wheel_/.test(o.name) && o.userData.r) v.wheels.push(o); });
+      const mouth = m.getObjectByName('smoke');
+      if (mouth) { out.updateMatrixWorld(true); const p = new THREE.Vector3(); mouth.getWorldPosition(p); out.worldToLocal(p); b.smoke.at.copy(p); }
+    });
   }
 
   /** Rails over sleepers on ballast, along `points` ({x, y, z}, the ground under the track's middle). */

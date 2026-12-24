@@ -28759,7 +28759,7 @@ window.GAME_DATA = {
         "bobS": 7
       },
       "heroes": {
-        "$comment": "Sculpted vehicles: a look in townLife.traffic.looks that names a `hero` wears this model in place of its built wagon once the file is in (docs/js/vehicleform.js wearWagon), the way an animal wears its body; ?sculpt=off keeps the built wagon. Each is our own Blender model (tools/blender/vehicles/README.md) with its own baked look, so nothing here paints it: docs/world/models/vehicles/<id>.glb, written by tools/blender/vehicles/build_<id>.py. lengthM is the model from the front of its footboard to the back of its bed and frontM how far the footboard stands ahead of the front of the bed; the rig is spaced by lengthM, built or sculpted, so nothing moves when the file comes. tools/check-vehicles.mjs measures both off the file and fails if they drift, or if a named piece is missing.",
+        "$comment": "Sculpted vehicles: a look in townLife.traffic.looks that names a `hero` wears this model in place of its built wagon once the file is in (docs/js/vehicleform.js wearWagon), the way an animal wears its body; ?sculpt=off keeps the built wagon. Each is our own Blender model (tools/blender/vehicles/README.md) with its own baked look, so nothing here paints it: docs/world/models/vehicles/<id>.glb, written by tools/blender/vehicles/build_<id>.py. lengthM is the model from the front of its footboard to the back of its bed and frontM how far the footboard stands ahead of the front of the bed; the rig is spaced by lengthM, built or sculpted, so nothing moves when the file comes. tools/check-vehicles.mjs measures both off the file and fails if they drift, or if a named piece is missing. A model named for a card of data/vehicles.json (the three engines) is worn by the train look of the town that holds that card (town.vehicleCards, docs/js/table.js), a tender and its engine as one model, with the wagons behind it.",
         "base": "models/vehicles/",
         "models": {
           "wagon": {
@@ -28775,6 +28775,90 @@ window.GAME_DATA = {
               "wheel_RR"
             ],
             "$note": "The covered wagon (docs/art/sheets/wagon.md), approved by the designer on 20 Dec 2026; worn by every wagon of a caravan."
+          },
+          "reach-flyer": {
+            "lengthM": 14.03,
+            "frontM": 0.03,
+            "pieces": [
+              "body",
+              "hitch_front",
+              "hitch_back",
+              "seat",
+              "cargo",
+              "smoke",
+              "light",
+              "wheel_F1_L",
+              "wheel_F1_R",
+              "wheel_F2_L",
+              "wheel_F2_R",
+              "wheel_D1_L",
+              "wheel_D1_R",
+              "wheel_D2_L",
+              "wheel_D2_R",
+              "wheel_D3_L",
+              "wheel_D3_R",
+              "wheel_T1_L",
+              "wheel_T1_R",
+              "wheel_T2_L",
+              "wheel_T2_R"
+            ],
+            "$note": "The Reach Flyer (docs/art/sheets/reach-flyer.md): engine and tender, a 4-6-0. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
+          },
+          "steppe-hauler": {
+            "lengthM": 17.01,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "hitch_front",
+              "hitch_back",
+              "seat",
+              "cargo",
+              "smoke",
+              "light",
+              "wheel_F1_L",
+              "wheel_F1_R",
+              "wheel_F2_L",
+              "wheel_F2_R",
+              "wheel_D1_L",
+              "wheel_D1_R",
+              "wheel_D2_L",
+              "wheel_D2_R",
+              "wheel_D3_L",
+              "wheel_D3_R",
+              "wheel_T1_L",
+              "wheel_T1_R",
+              "wheel_T2_L",
+              "wheel_T2_R",
+              "wheel_T3_L",
+              "wheel_T3_R",
+              "wheel_T4_L",
+              "wheel_T4_R"
+            ],
+            "$note": "The Steppe Hauler (docs/art/sheets/steppe-hauler.md): engine and tender, a 4-6-0. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
+          },
+          "old-smoke": {
+            "lengthM": 8.99,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "hitch_front",
+              "hitch_back",
+              "seat",
+              "cargo",
+              "smoke",
+              "light",
+              "wheel_F1_L",
+              "wheel_F1_R",
+              "wheel_D1_L",
+              "wheel_D1_R",
+              "wheel_R1_L",
+              "wheel_R1_R",
+              "wheel_T1_L",
+              "wheel_T1_R",
+              "wheel_T2_L",
+              "wheel_T2_R"
+            ],
+            "$note": "Old Smoke (docs/art/sheets/old-smoke.md): engine and tender, a 2-2-2. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
           }
         }
       },

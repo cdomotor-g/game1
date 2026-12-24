@@ -130,6 +130,7 @@
       town.place = place;
       town.trader = null;
       town.vehicles = [];
+      town.vehicleCards = {};
       town.log.length = 0;
       town.onGap = (kind, text) => gap(t, i, kind, text);
       /* orders: what the town does while its player is away (docs/js/clock.js);
@@ -167,6 +168,24 @@
   function note(t, text) { t.log.push({ round: t.round, text }); }
 
   /** A place where Book I could not be played as printed. Recorded once per kind per round. */
+  /**
+   * Law 14.5.3 (Open): which card a bought vehicle is. Where a mode has cards with a
+   * sculpted model (the three engines), the interim is the one a ship has - draw
+   * from the vehicle deck until a card of the mode turns up that no town holds - and
+   * it is dealt from the seed and the seat alone, so no die is thrown and a game
+   * still replays move for move. Looks only: the card's printed numbers are not
+   * played yet, and the town's rules stay the mode's. Returns the card or null.
+   */
+  function dealCard(t, i, mode) {
+    const models = (D.raw.components.vehicleModel.heroes || {}).models || {};
+    const taken = new Set(t.seats.flatMap((x) => Object.values((x.town && x.town.vehicleCards) || {})));
+    const deck = (D.raw.vehicles.vehicles || []).filter((v) => v.mode === mode.id && !v.campaign && models[v.id] && !taken.has(v.id));
+    if (!deck.length) return null;
+    let a = 2166136261 >>> 0;
+    for (const ch of `${t.seed}|card|${mode.id}|${i}`) { a ^= ch.charCodeAt(0); a = Math.imul(a, 16777619) >>> 0; }
+    return deck[(a >>> 8) % deck.length];
+  }
+
   function gap(t, seat, kind, text) {
     if (t.gaps.some((g) => g.kind === kind && g.round === t.round && g.text === text)) return;
     t.gaps.push({ round: t.round, seat, kind, text });
@@ -1035,7 +1054,7 @@
 
     for (const [k, n] of Object.entries(need)) { town.stock[k] -= n; if (town.stock[k] <= 0) delete town.stock[k]; }
     town.coin -= coin + price + (escort ? escort.coinPerJourney : 0);
-    if (price) { town.vehicles.push(mode.id); town.log.push({ round: r, kind: 'bad', text: `Bought a ${mode.name} for ${price}${R.currency.symbol}; it is the town's from now on.` }); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
+    if (price) { town.vehicles.push(mode.id); const card = dealCard(t, i, mode); if (card) { town.vehicleCards[mode.id] = card.id; town.log.push({ round: r, kind: '', text: `The ${mode.name} is ${card.name} (${card.cardCode}).` }); gap(t, i, 'vehicle-card', `Which vehicle card a bought ${mode.name.toLowerCase()} is is Open (Law 14.5.3); the twin dealt one from the seed and the seat so the 3D world can show it, and plays the mode's rules, not the card's numbers.`); } town.log.push({ round: r, kind: 'bad', text: `Bought a ${mode.name} for ${price}${R.currency.symbol}; it is the town's from now on.` }); gap(t, i, 'vehicle', `A ${mode.name} was bought on first use for ${price}${R.currency.symbol}; Book I gives its price and does not say where it is bought (interim: the town hall, once).`); }
     town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, escort: escort ? { id: escort.id, name: escort.name, strength: escort.strength } : null, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
     if (escort) town.log.push({ round: r, kind: '', text: `A ${escort.name} hired at the inn goes with the trader for ${escort.coinPerJourney}${R.currency.symbol} and eats nothing.` });
@@ -1336,5 +1355,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town), ...(s.town.bank && s.town.bank.unpaid ? { unpaid: s.town.bank.unpaid } : {}) }));
   }
 
-  global.Table = { bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

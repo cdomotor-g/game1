@@ -116,7 +116,7 @@ def prepare_palette(name, extra=None, desat_over=None):
 
 def run(cfg, body_fn):
     argv = C.argv()
-    out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(HERE, "staged", cfg["id"] + ".glb")
+    out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(ROOT, "docs", "world", "models", "vehicles", cfg["id"] + ".glb")
     pal = prepare_palette(cfg["palette"], cfg.get("palette_extra"), cfg.get("desat"))
     W.PAL.clear()
     W.PAL.update(pal)

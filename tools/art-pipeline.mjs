@@ -85,7 +85,7 @@ function steps({ kind, id }) {
       ['brief', !!briefFor(id)],
       ['model built', (has(`docs/world/models/vehicles/${id}.glb`) || has(`tools/blender/vehicles/staged/${id}.glb`)) && has(`tools/blender/vehicles/build_${u}.py`)],
       ['previews', has(`tools/blender/vehicles/previews/${id}-contact-sheet.png`)],
-      ['wired in', Object.values(looks).some((l) => l?.hero === id)],
+      ['wired in', Object.values(looks).some((l) => l?.hero === id) || !!components.vehicleModel?.heroes?.models?.[id]],
     ];
   }
   return [];

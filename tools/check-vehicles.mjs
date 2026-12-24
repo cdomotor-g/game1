@@ -34,6 +34,10 @@ function glb(file) {
   return JSON.parse(b.subarray(20, 20 + len).toString('utf8'));
 }
 
+/* every card of the train mode has its engine, named for the card (docs/js/table.js draws one when a town buys a train) */
+const V = JSON.parse(readFileSync(join(ROOT, 'data/vehicles.json'), 'utf8')).vehicles;
+for (const v of V.filter((x) => x.mode === 'train')) check(`train card ${v.id} has its model`, !!H.models[v.id]);
+
 for (const [id, m] of Object.entries(H.models)) {
   const file = join(ROOT, 'docs/world', H.base || 'models/vehicles/', `${id}.glb`);
   if (!existsSync(file)) { check(`${id}: file`, false, `${file} missing`); continue; }
@@ -48,7 +52,7 @@ for (const [id, m] of Object.entries(H.models)) {
     }
     return { lo, hi };
   };
-  for (const w of ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR']) {
+  for (const w of [...byName.keys()].filter((k) => /^wheel_/.test(k))) {
     const n = byName.get(w);
     if (!n) continue;
     const r = n.extras && n.extras.r, b = box(n);

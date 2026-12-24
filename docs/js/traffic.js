@@ -23,6 +23,11 @@
     const m = modeOf(D, id), L = TK(D).looks;
     return { mode: m, look: L[m.look] ? m.look : 'pack', spec: L[m.look] || L.pack };
   };
+  /** The look of a town's way of carrying: a train wears the engine of the card the town drew when it bought it (table.js dealCard; vehicleModel.heroes). */
+  const specOf = (D, L, town) => {
+    const card = town && town.vehicleCards && town.vehicleCards[L.mode.id], H = D.raw.components.vehicleModel.heroes;
+    return card && L.spec.shape === 'train' && H && H.models && H.models[card] ? { ...L.spec, hero: card } : L.spec;
+  };
   const onWater = (spec) => spec.shape === 'hull' || spec.shape === 'submarine';
 
   /**
@@ -39,7 +44,7 @@
     t.seats.forEach((s, seat) => {
       const tr = s.town && s.town.trader;
       if (!tr) return;
-      const home = s.place, L = lookOf(D, tr.mode), base = { seat, mode: L.mode, look: L.look, spec: L.spec, escort: tr.escort || null, to: tr.to, legsLeft: tr.legsLeft };
+      const home = s.place, L = lookOf(D, tr.mode), base = { seat, mode: L.mode, look: L.look, spec: specOf(D, L, s.town), escort: tr.escort || null, to: tr.to, legsLeft: tr.legsLeft };
       if (tr.at !== null && tr.at !== undefined) {
         if (tr.at === at && at !== home) out.push({ ...base, where: 'stall', d: 0, coming: false, at: tr.at });
         else if (at === home) out.push({ ...base, where: 'far', d: 1, coming: false, at: tr.at });

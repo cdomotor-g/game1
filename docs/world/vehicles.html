@@ -94,6 +94,12 @@
     const m = modeOf(id), hitch = m && m.upgrade && m.upgrade.commodity === 'horse' ? m.upgrade.qty : 0;
     const name = m ? m.name : id;
     if (hitch) { choices.push({ id: `${id}:${hitch}`, look: id, team: hitch, name: `${name}`, sub: `${hitch} horse${hitch > 1 ? 's' : ''}` }); choices.push({ id: `${id}:0`, look: id, team: 0, name, sub: 'no horse: pulled by hand' }); }
+    else if (spec.shape === 'train') {
+      /* one engine per card of the train mode: the one a town wears is the card it drew when it bought the train */
+      const cards = (raw.vehicles.vehicles || []).filter((v) => v.mode === (m ? m.id : id) && C.vehicleModel.heroes.models[v.id]);
+      for (const v of cards) choices.push({ id: `${id}:${v.id}`, look: id, card: v.id, team: undefined, name: v.name, sub: `${v.cardCode}: engine, tender and ${spec.count} wagons` });
+      if (!cards.length) choices.push({ id, look: id, team: undefined, name, sub: `engine, tender and ${spec.count} wagons` });
+    }
     else choices.push({ id, look: id, team: undefined, name, sub: spec.team ? `${(C.vehicleModel.teams[spec.team] || {}).count || ''} ${spec.team}s` : spec.shape === 'train' ? `engine, tender and ${spec.count} wagons` : '' });
   }
   choices.push({ id: 'all', all: true, name: 'All of them', sub: 'side by side, standing' });
@@ -140,7 +146,7 @@
       thing = g;
       speedIn.value = (cur.ride.speed * C.world.walkSpeed * 0.5).toFixed(1); speedV.textContent = speedIn.value;
     } else {
-      const spec = looks[cur.look], team = cur.team === undefined ? undefined : Number(q.get('team') !== null && q.get('look') === cur.look ? q.get('team') : cur.team);
+      const spec = cur.card ? { ...looks[cur.look], hero: cur.card } : looks[cur.look], team = cur.team === undefined ? undefined : Number(q.get('team') !== null && q.get('look') === cur.look ? q.get('team') : cur.team);
       thing = Traffic.vehicle(THREE, spec, { team });
       if (spec.shape === 'airship') thing.position.y = -(spec.altitudeM || 20) + 6;   /* brought down to look at */
       if (spec.shape === 'train') { const pts = []; for (let z = 140; z >= -180; z -= 2) pts.push({ x: 0, y: 0, z }); track = VehicleForm.track(THREE, C.vehicleModel, pts); scene.add(track); }
@@ -207,7 +213,7 @@
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
-  show(q.get('all') ? 'all' : q.get('look') ? (choices.find((c) => c.look === q.get('look') && (q.get('team') === null || String(c.team) === q.get('team'))) || choices.find((c) => c.look === q.get('look')) || choices[0]).id : q.get('ride') ? `ride:${q.get('ride')}` : choices[0].id);
+  show(q.get('all') ? 'all' : q.get('look') ? (choices.find((c) => c.look === q.get('look') && (q.get('card') === null || c.card === q.get('card')) && (q.get('team') === null || String(c.team) === q.get('team'))) || choices.find((c) => c.look === q.get('look')) || choices[0]).id : q.get('ride') ? `ride:${q.get('ride')}` : choices[0].id);
   requestAnimationFrame(frame);
   window.Showroom = { show, choices: () => choices.map((c) => c.id), current: () => cur && cur.id, thing: () => thing };
 })();
