@@ -6115,6 +6115,9 @@ window.GAME_DATA = {
           "tundra"
         ],
         "notes": "The cheapest way to add a worker, and the first thing every player builds.",
+        "sign": {
+          "mark": "home"
+        },
         "hero": "hut-log-thatch",
         "model": {
           "parts": [
@@ -6169,6 +6172,14 @@ window.GAME_DATA = {
           "hills",
           "tundra"
         ],
+        "sign": {
+          "mark": "home",
+          "wash": "verdigris",
+          "at": [
+            1.25,
+            2.75
+          ]
+        },
         "hero": "house-timber-thatch",
         "model": {
           "parts": [
@@ -6246,6 +6257,14 @@ window.GAME_DATA = {
           "tundra",
           "desert"
         ],
+        "sign": {
+          "mark": "home",
+          "wash": "oxide",
+          "at": [
+            -3.9,
+            1.9
+          ]
+        },
         "hero": "brick-house-terrace",
         "model": {
           "parts": [
@@ -6332,6 +6351,14 @@ window.GAME_DATA = {
           "hills"
         ],
         "victoryPoints": 5000,
+        "sign": {
+          "mark": "crown",
+          "scale": 0.76,
+          "at": [
+            2.6,
+            2.72
+          ]
+        },
         "hero": "manor-stone",
         "model": {
           "parts": [
@@ -6491,6 +6518,9 @@ window.GAME_DATA = {
         "terrain": [
           "forest"
         ],
+        "sign": {
+          "commodity": "logs"
+        },
         "hero": "lumber-camp-log",
         "model": {
           "parts": [
@@ -6572,6 +6602,10 @@ window.GAME_DATA = {
           "hills",
           "mountain"
         ],
+        "sign": {
+          "commodity": "stone",
+          "wash": "slate"
+        },
         "hero": "quarry-stone",
         "model": {
           "parts": [
@@ -6697,6 +6731,10 @@ window.GAME_DATA = {
           "grassland"
         ],
         "requiresDeposit": "clay-bed",
+        "sign": {
+          "commodity": "clay",
+          "wash": "oxide"
+        },
         "hero": "clay-pit-boards",
         "model": {
           "parts": [
@@ -6785,6 +6823,9 @@ window.GAME_DATA = {
         ],
         "orWaterside": "any",
         "$watersideNote": "Desert sand, OR the sand any water leaves on its bank - a sea shore, a lake rim, a river bar. `orWaterside` is an alternative to the terrain list, the way recipes.json site.orWaterside is; `waterside` on its own (the dock, the harbour) is a requirement on top of it. This is the pair of keys the coast terrain used to hide: coast was in the list and meant both things at once.",
+        "sign": {
+          "commodity": "sand"
+        },
         "hero": "sand-pit-planks",
         "model": {
           "parts": [
@@ -6895,6 +6936,10 @@ window.GAME_DATA = {
           "salt-dome"
         ],
         "notes": "One mine per deposit. A deposit is exhausted after its yield total is drawn; flip the deposit token.",
+        "sign": {
+          "mark": "pick",
+          "wash": "slate"
+        },
         "hero": "mine-hill",
         "model": {
           "parts": [
@@ -7009,6 +7054,9 @@ window.GAME_DATA = {
         "yard": "works",
         "workerSlots": 3,
         "requiresDeposit": "oil-field",
+        "sign": {
+          "commodity": "crude-oil"
+        },
         "hero": "oil-derrick-timber",
         "model": {
           "parts": [
@@ -7171,6 +7219,10 @@ window.GAME_DATA = {
           "tundra",
           "marsh"
         ],
+        "sign": {
+          "commodity": "water",
+          "wash": "slate"
+        },
         "hero": "well-stone",
         "model": {
           "parts": [
@@ -7257,6 +7309,9 @@ window.GAME_DATA = {
         "terrain": [
           "grassland"
         ],
+        "sign": {
+          "commodity": "grain"
+        },
         "hero": "farm-longhouse",
         "model": {
           "parts": [
@@ -7310,6 +7365,10 @@ window.GAME_DATA = {
           "hills",
           "tundra"
         ],
+        "sign": {
+          "commodity": "sheep",
+          "wash": "verdigris"
+        },
         "model": {
           "parts": [
             {
@@ -7474,6 +7533,10 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "sign": {
+          "commodity": "apples",
+          "wash": "oxide"
+        },
         "model": {
           "parts": [
             {
@@ -7586,6 +7649,15 @@ window.GAME_DATA = {
           "hills",
           "grassland"
         ],
+        "sign": {
+          "commodity": "grapes",
+          "wash": "bruise",
+          "scale": 0.64,
+          "at": [
+            1.17,
+            1.6
+          ]
+        },
         "model": {
           "parts": [
             {
@@ -7657,6 +7729,9 @@ window.GAME_DATA = {
           "forest",
           "hills"
         ],
+        "sign": {
+          "commodity": "honey"
+        },
         "model": {
           "parts": [
             {
@@ -7749,6 +7824,10 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 3,
         "waterside": "any",
+        "sign": {
+          "commodity": "fish",
+          "wash": "slate"
+        },
         "model": {
           "parts": [
             {
@@ -7844,6 +7923,14 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "sign": {
+          "commodity": "lumber",
+          "scale": 0.88,
+          "at": [
+            1.45,
+            2.85
+          ]
+        },
         "hero": "sawmill-timber",
         "model": {
           "parts": [
@@ -7974,6 +8061,9 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "sign": {
+          "commodity": "charcoal"
+        },
         "hero": "charcoal-kiln-timber",
         "model": {
           "parts": [
@@ -8052,6 +8142,10 @@ window.GAME_DATA = {
           "grassland",
           "mountain"
         ],
+        "sign": {
+          "commodity": "pig-iron",
+          "wash": "oxide"
+        },
         "hero": "smelter-stone",
         "model": {
           "parts": [
@@ -8185,6 +8279,10 @@ window.GAME_DATA = {
           "hills",
           "grassland"
         ],
+        "sign": {
+          "commodity": "steel",
+          "wash": "slate"
+        },
         "hero": "steelworks-brick",
         "model": {
           "parts": [
@@ -8291,6 +8389,10 @@ window.GAME_DATA = {
           "hills",
           "marsh"
         ],
+        "sign": {
+          "commodity": "brick",
+          "wash": "oxide"
+        },
         "hero": "brickworks-timber",
         "model": {
           "parts": [
@@ -8413,6 +8515,10 @@ window.GAME_DATA = {
           "hills",
           "desert"
         ],
+        "sign": {
+          "commodity": "glass",
+          "wash": "verdigris"
+        },
         "hero": "glassworks-stone",
         "model": {
           "parts": [
@@ -8525,6 +8631,11 @@ window.GAME_DATA = {
           "desert",
           "marsh"
         ],
+        "sign": {
+          "mark": "anvil",
+          "wash": "slate",
+          "scale": 0.64
+        },
         "hero": "smithy-stone",
         "model": {
           "parts": [
@@ -8648,6 +8759,9 @@ window.GAME_DATA = {
           "forest",
           "hills"
         ],
+        "sign": {
+          "mark": "saw"
+        },
         "hero": "carpenter-timber",
         "model": {
           "parts": [
@@ -8716,6 +8830,15 @@ window.GAME_DATA = {
           "forest",
           "hills"
         ],
+        "sign": {
+          "commodity": "yarn",
+          "wash": "bruise",
+          "scale": 0.64,
+          "at": [
+            1.42,
+            2.9
+          ]
+        },
         "hero": "weaver-stone",
         "model": {
           "parts": [
@@ -8792,6 +8915,9 @@ window.GAME_DATA = {
           "grassland",
           "marsh"
         ],
+        "sign": {
+          "commodity": "hide"
+        },
         "hero": "tannery-plaster",
         "model": {
           "parts": [
@@ -9061,6 +9187,15 @@ window.GAME_DATA = {
         "workerSlots": 2,
         "specialist": "tailor",
         "requiresBuilding": "weaver",
+        "sign": {
+          "mark": "shears",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.18,
+            1.5
+          ]
+        },
         "hero": "tailor-brick",
         "model": {
           "parts": [
@@ -9126,6 +9261,14 @@ window.GAME_DATA = {
           "grassland",
           "hills"
         ],
+        "sign": {
+          "commodity": "flour",
+          "scale": 0.64,
+          "at": [
+            1.25,
+            2.95
+          ]
+        },
         "hero": "mill-stone",
         "model": {
           "parts": [
@@ -9225,6 +9368,9 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 2,
+        "sign": {
+          "commodity": "bread"
+        },
         "hero": "bakery-brick",
         "model": {
           "parts": [
@@ -9294,6 +9440,10 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 2,
+        "sign": {
+          "commodity": "meat",
+          "wash": "oxide"
+        },
         "hero": "butcher-plaster",
         "model": {
           "parts": [
@@ -9489,6 +9639,9 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 2,
+        "sign": {
+          "commodity": "cheese"
+        },
         "hero": "dairy-stone",
         "model": {
           "parts": [
@@ -9601,6 +9754,13 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 3,
         "specialist": "brewer",
+        "sign": {
+          "commodity": "barrel",
+          "at": [
+            1.15,
+            2.85
+          ]
+        },
         "hero": "brewery-brick",
         "model": {
           "parts": [
@@ -9715,6 +9875,15 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 3,
         "requiresBuilding": "vineyard",
+        "sign": {
+          "commodity": "wine",
+          "wash": "bruise",
+          "scale": 0.64,
+          "at": [
+            1.3,
+            1.6
+          ]
+        },
         "hero": "winery-stone",
         "model": {
           "parts": [
@@ -9831,6 +10000,13 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "storage": 1200,
         "theftTarget": true,
+        "sign": {
+          "commodity": "crate",
+          "at": [
+            1.5,
+            3.1
+          ]
+        },
         "hero": "warehouse-timber",
         "model": {
           "parts": [
@@ -9930,6 +10106,9 @@ window.GAME_DATA = {
         ],
         "theftTarget": true,
         "notes": "This is the 'greenery' from the original brief: the building a town feeds itself out of.",
+        "sign": {
+          "commodity": "sack"
+        },
         "hero": "granary-staddle",
         "model": {
           "parts": [
@@ -9971,6 +10150,15 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 2,
         "notes": "Cheap on purpose. The market is the safety net: any player who has lost their tools can gather deadwood by hand, put up a stall, and buy a replacement.",
+        "sign": {
+          "commodity": "vegetables",
+          "wash": "oxide",
+          "post": true,
+          "stand": [
+            0.4,
+            4
+          ]
+        },
         "hero": "market-pavilion",
         "model": {
           "parts": [
@@ -10106,6 +10294,14 @@ window.GAME_DATA = {
         "specialist": "merchant",
         "requiresBuilding": "market",
         "victoryPoints": 4000,
+        "sign": {
+          "mark": "scales",
+          "scale": 0.88,
+          "at": [
+            -3.4,
+            2.7
+          ]
+        },
         "hero": "trading-house-brick",
         "model": {
           "parts": [
@@ -10154,6 +10350,15 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "storage": 600,
         "unique": "per-town",
+        "sign": {
+          "mark": "banner",
+          "wash": "oxide",
+          "scale": 0.76,
+          "at": [
+            -1.2,
+            3.7
+          ]
+        },
         "hero": "town-hall-arcade",
         "model": {
           "parts": [
@@ -10215,6 +10420,15 @@ window.GAME_DATA = {
         "minRounds": 3,
         "yard": "walls",
         "workerSlots": 1,
+        "sign": {
+          "mark": "hammer",
+          "wash": "bruise",
+          "scale": 0.64,
+          "at": [
+            0.05,
+            3.4
+          ]
+        },
         "hero": "guildhall-timber",
         "model": {
           "parts": [
@@ -10316,6 +10530,14 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "specialist": "banker",
         "requiresBuilding": "market",
+        "sign": {
+          "mark": "coins",
+          "scale": 0.88,
+          "at": [
+            1.25,
+            2.55
+          ]
+        },
         "hero": "bank-stone",
         "model": {
           "parts": [
@@ -10472,6 +10694,13 @@ window.GAME_DATA = {
           "toll": "At an inn owned by another player, the 5 coin goes to that player rather than to the board. At your own, it is waived."
         },
         "notes": "Resting, hireling costs and rumours are in rules.json under rest and hirelings. Every settlement printed on a map is assumed to contain an inn of its rank - those are the board's, not any player's.",
+        "sign": {
+          "commodity": "ale",
+          "at": [
+            1.32,
+            2.72
+          ]
+        },
         "hero": "inn-timber",
         "model": {
           "parts": [
@@ -10553,6 +10782,11 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 1,
         "specialist": "healer",
+        "sign": {
+          "mark": "cross",
+          "wash": "verdigris",
+          "post": true
+        },
         "hero": "infirmary-stone",
         "model": {
           "parts": [
@@ -10667,6 +10901,15 @@ window.GAME_DATA = {
         "yard": "yard",
         "workerSlots": 2,
         "garrison": 4,
+        "sign": {
+          "mark": "swords",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.4,
+            2.8
+          ]
+        },
         "hero": "barracks-stone",
         "model": {
           "parts": [
@@ -10830,6 +11073,11 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 1,
+        "sign": {
+          "mark": "tower",
+          "wash": "slate",
+          "scale": 0.88
+        },
         "hero": "watchtower-stone",
         "model": {
           "parts": [
@@ -10978,6 +11226,10 @@ window.GAME_DATA = {
         "minRounds": 2,
         "yard": "walls",
         "workerSlots": 0,
+        "sign": {
+          "mark": "shield",
+          "wash": "oxide"
+        },
         "model": {
           "parts": [
             {
@@ -11065,6 +11317,15 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 2,
         "specialist": "alchemist",
+        "sign": {
+          "mark": "flask",
+          "wash": "bruise",
+          "scale": 0.64,
+          "at": [
+            -1.12,
+            1.5
+          ]
+        },
         "hero": "alchemist-stone",
         "model": {
           "parts": [
@@ -11225,6 +11486,9 @@ window.GAME_DATA = {
         "yard": "walls",
         "workerSlots": 0,
         "victoryPoints": 3000,
+        "sign": {
+          "mark": "candle"
+        },
         "hero": "shrine-canopy",
         "model": {
           "parts": [
@@ -11407,6 +11671,13 @@ window.GAME_DATA = {
         "calm": 1,
         "victoryPoints": 8000,
         "$calmNote": "How much more the town's unrest eases each night it is fed (engine.js, Law: People, food and unrest). The two organists are town life, not worker slots: the cathedral is not a workplace.",
+        "sign": {
+          "mark": "bell",
+          "at": [
+            2.6,
+            1.2
+          ]
+        },
         "hero": "cathedral-stone",
         "model": {
           "parts": [
@@ -11604,6 +11875,10 @@ window.GAME_DATA = {
         "waterside": "sea",
         "requiresBuilding": "dock",
         "victoryPoints": 4000,
+        "sign": {
+          "mark": "anchor",
+          "wash": "slate"
+        },
         "model": {
           "parts": [
             {
@@ -11770,6 +12045,10 @@ window.GAME_DATA = {
         "yard": "works",
         "workerSlots": 2,
         "requiresBuilding": "rail",
+        "sign": {
+          "mark": "engine",
+          "wash": "oxide"
+        },
         "hero": "rail-depot-brick",
         "model": {
           "parts": [
@@ -11880,6 +12159,14 @@ window.GAME_DATA = {
         "workerSlots": 1,
         "requiresBuilding": "town-hall",
         "victoryPoints": 3000,
+        "sign": {
+          "mark": "scroll",
+          "scale": 0.64,
+          "at": [
+            1.15,
+            2.28
+          ]
+        },
         "hero": "embassy-stone",
         "model": {
           "parts": [
@@ -26980,7 +27267,7 @@ window.GAME_DATA = {
         }
       },
       "heroes": {
-        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. A building with no room to fit a hall by (a well, an open pavilion) gives `fit` (the region of the model that stands for the building, [x0, x1, z0, z1] in its own metres) and optionally `onto` (the region of the built footprint it goes on; all of it by default) instead of `walls`. `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
+        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. A building with no room to fit a hall by (a well, an open pavilion) gives `fit` (the region of the model that stands for the building, [x0, x1, z0, z1] in its own metres) and optionally `onto` (the region of the built footprint it goes on; all of it by default) instead of `walls`. `blankSign` is where a model made with a blank sign of its own carries it ([x0, x1, y0, y1, z0, z1], its own metres): that is left off on screen, because the world hangs the building's real sign (world.shingle). `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
         "base": "models/buildings/",
         "fillMin": 0.97,
         "models": {
@@ -27045,7 +27332,15 @@ window.GAME_DATA = {
               4.25,
               6.3
             ],
-            "doorAt": 0
+            "doorAt": 0,
+            "blankSign": [
+              -0.68,
+              0.68,
+              2.66,
+              3.46,
+              3.14,
+              3.7
+            ]
           },
           "smithy-stone": {
             "ownLook": true,
@@ -27648,7 +27943,15 @@ window.GAME_DATA = {
               3.4,
               4.4
             ],
-            "doorAt": 0
+            "doorAt": 0,
+            "blankSign": [
+              0.7,
+              1.7,
+              1.3,
+              2,
+              2.15,
+              2.65
+            ]
           },
           "bank-stone": {
             "ownLook": true,
@@ -29717,6 +30020,529 @@ window.GAME_DATA = {
         "$note": "How fast the walking ring at the bottom of the 3D page moves you, as times walkSpeed (docs/js/worldlooks.js steerFrom and paceFrom). Pushed up, a short drag is a slow walk (slowest), walkAt of the way up is a full walk, and reach rims above the middle is a run (run): the thumb runs on past the ring, so the speed builds over a long drag (the designer, Dec 2026: the speed changed too fast for a small thumb movement; keep the top speed, move it further up the screen). Pulled down, you step backwards, never faster than back, for getting off a wall or out of a corner (the designer, Dec 2026: 'we need to be able to walk backwards a little bit at least'). The keys still walk at 1."
       },
       "reach": 9,
+      "shingle": {
+        "$note": "The sign hung on the front of a building (docs/js/shingles.js): a painted board with a picture of the trade and the name, on iron arms over the door, or on a post where there is no front wall. Metres; board is [wide, high]. What is on a sign is the building's own `sign` in data/buildings.json: a good (commodity) or one of `marks` here (mark), a wash, and only where working it out is not enough a cap on its size (scale) or its place on the front (at: its middle across and its foot up, metres), or post: true for a sign on a post where the front has no clear wall, with stand [x, z] for where the post goes if not by the front corner. hang: how far over the door (overDoor) or beside it (besideDoor, its foot besideY up) the board goes, climb how much higher it may be tried, clear the gap between it and whatever stands proudest behind it, reachMax the longest arm; a gable too small to hang one from has it fixed flat to the wall, its foot fixedOver from the door's head. aimM: how far off the pop-up still names a building you point at.",
+        "noSign": [
+          "road",
+          "rail",
+          "bridge"
+        ],
+        "board": [
+          1.4,
+          1.35
+        ],
+        "scales": [
+          1,
+          0.88,
+          0.76,
+          0.64
+        ],
+        "aimM": 60,
+        "hang": {
+          "overDoor": 0.2,
+          "fixedOver": -0.25,
+          "climb": 0.9,
+          "besideDoor": 0.2,
+          "besideY": 1.5,
+          "besideCost": 0.9,
+          "drop": 0.16,
+          "clear": 0.22,
+          "armsAt": 0.36,
+          "brace": 0.4,
+          "reachMax": 1.9
+        },
+        "post": {
+          "high": 2.95,
+          "thick": 0.16,
+          "aside": 0.3,
+          "before": 0.5
+        },
+        "frame": {
+          "colour": "#4A3524",
+          "wide": 0.07,
+          "deep": 0.05
+        },
+        "iron": {
+          "colour": "#23201D",
+          "thick": 0.055
+        },
+        "paint": {
+          "px": 384,
+          "board": "#EDE4D1",
+          "grain": "#D9CBAF",
+          "ink": "#1A1714",
+          "line": 5,
+          "nameMax": 92,
+          "glow": 0.16,
+          "font": "Georgia, \"Times New Roman\", serif"
+        },
+        "wash": "ochre",
+        "washes": {
+          "ochre": "#C4882B",
+          "oxide": "#A33B26",
+          "verdigris": "#4C7A61",
+          "slate": "#3C5A6E",
+          "bruise": "#6B4C7D"
+        },
+        "marks": {
+          "anvil": [
+            {
+              "role": "body",
+              "d": "M24,34 L86,34 L86,44 C72,46 64,51 62,60 L62,66 L74,74 L74,84 L28,84 L28,74 L40,66 L40,60 C38,53 32,50 24,49 C15,48 8,43 5,37 L24,37 Z"
+            },
+            {
+              "role": "line",
+              "d": "M34,42 L78,42 M36,76 L66,76"
+            },
+            {
+              "role": "body",
+              "d": "M42,14 L68,14 L68,28 L42,28 Z"
+            },
+            {
+              "role": "stalk",
+              "d": "M68,21 L94,21"
+            }
+          ],
+          "scales": [
+            {
+              "role": "stalk",
+              "d": "M50,16 L50,82 M16,28 L84,28"
+            },
+            {
+              "role": "line",
+              "d": "M18,28 L6,56 M18,28 L30,56 M82,28 L70,56 M82,28 L94,56"
+            },
+            {
+              "role": "body",
+              "d": "M4,56 L32,56 C31,67 25,71 18,71 C11,71 5,67 4,56 Z"
+            },
+            {
+              "role": "body",
+              "d": "M68,56 L96,56 C95,67 89,71 82,71 C75,71 69,67 68,56 Z"
+            },
+            {
+              "role": "body",
+              "d": "M30,90 L70,90 L62,80 L38,80 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M56,16 A6,6 0 1 1 44,16 A6,6 0 1 1 56,16 Z"
+            }
+          ],
+          "home": [
+            {
+              "role": "body",
+              "d": "M66 18 H78 V36 L66 26 Z"
+            },
+            {
+              "role": "body",
+              "d": "M20 50 L50 26 L80 50 V88 H20 Z"
+            },
+            {
+              "role": "body",
+              "d": "M8 52 L50 16 L92 52 L84 60 L50 31 L16 60 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M42 88 V66 Q50 56 58 66 V88 Z"
+            },
+            {
+              "role": "line",
+              "d": "M28 62 H36 M64 62 H72 M28 72 H36 M64 72 H72"
+            }
+          ],
+          "crown": [
+            {
+              "role": "body",
+              "d": "M14 34 L32 54 L50 22 L68 54 L86 34 L80 74 H20 Z"
+            },
+            {
+              "role": "body",
+              "d": "M20 74 H80 V86 H20 Z"
+            },
+            {
+              "role": "body",
+              "d": "M8 31 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z"
+            },
+            {
+              "role": "body",
+              "d": "M44 18 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z"
+            },
+            {
+              "role": "body",
+              "d": "M80 31 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M32.4 80 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M47.4 80 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M62.4 80 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z"
+            }
+          ],
+          "pick": [
+            {
+              "role": "body",
+              "d": "M44 26 H56 V92 H44 Z"
+            },
+            {
+              "role": "body",
+              "d": "M6 46 Q24 14 50 14 Q76 14 94 46 Q72 30 50 32 Q28 30 6 46 Z"
+            },
+            {
+              "role": "line",
+              "d": "M50 42 V84"
+            }
+          ],
+          "saw": [
+            {
+              "role": "body",
+              "d": "M34 32 L94 58 L88 74 L82 65 L78 72 L72 63 L68 70 L62 61 L58 68 L52 59 L48 66 L42 57 L38 64 L32 58 Z"
+            },
+            {
+              "role": "body",
+              "d": "M8 26 Q8 18 18 18 L34 22 Q42 24 40 34 L36 58 Q34 68 24 66 L14 64 Q6 62 6 52 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M17 32 Q18 28 22 29 L27 31 Q30 32 29 36 L26 50 Q25 55 20 54 Q16 53 16 48 Z"
+            }
+          ],
+          "shears": [
+            {
+              "role": "body",
+              "d": "M46 54 L26 8 Q38 14 56 48 Z"
+            },
+            {
+              "role": "body",
+              "d": "M54 54 L74 8 Q62 14 44 48 Z"
+            },
+            {
+              "role": "body",
+              "d": "M50 46 L62 62 Q80 58 84 74 Q84 90 70 90 Q56 90 55 74 L50 62 L45 74 Q44 90 30 90 Q16 90 16 74 Q20 58 38 62 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M69 69 Q76 68 76 76 Q75 82 70 82 Q63 82 63 75 Q64 70 69 69 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M31 69 Q24 68 24 76 Q25 82 30 82 Q37 82 37 75 Q36 70 31 69 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M47 53 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z"
+            }
+          ],
+          "banner": [
+            {
+              "role": "stalk",
+              "d": "M12 14 H88"
+            },
+            {
+              "role": "body",
+              "d": "M22 16 H78 V84 L64 74 L50 88 L36 74 L22 84 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M50 28 L55.3 40.7 L69 41.8 L58.6 50.8 L61.8 64.2 L50 57 L38.2 64.2 L41.4 50.8 L31 41.8 L44.7 40.7 Z"
+            }
+          ],
+          "hammer": [
+            {
+              "role": "body",
+              "d": "M44 38 H56 V94 H44 Z"
+            },
+            {
+              "role": "body",
+              "d": "M22 14 H64 Q84 14 92 34 Q78 30 72 40 H22 Z"
+            },
+            {
+              "role": "line",
+              "d": "M32 14 V40 M50 50 V86"
+            }
+          ],
+          "coins": [
+            {
+              "role": "body",
+              "d": "M10 72 V84 Q10 92 32 92 Q54 92 54 84 V72 Z"
+            },
+            {
+              "role": "body",
+              "d": "M10 58 V70 Q10 78 32 78 Q54 78 54 70 V58 Z"
+            },
+            {
+              "role": "body",
+              "d": "M10 48 V56 Q10 64 32 64 Q54 64 54 56 V48 Q54 40 32 40 Q10 40 10 48 Z"
+            },
+            {
+              "role": "line",
+              "d": "M12 50 Q18 55 32 55 Q46 55 52 50"
+            },
+            {
+              "role": "body",
+              "d": "M44 34 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z"
+            },
+            {
+              "role": "line",
+              "d": "M52 34 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M68 24 L76 34 L68 44 L60 34 Z"
+            }
+          ],
+          "cross": [
+            {
+              "role": "body",
+              "d": "M36 12 H64 V36 H88 V64 H64 V88 H36 V64 H12 V36 H36 Z"
+            },
+            {
+              "role": "line",
+              "d": "M44 22 V44 H22 M78 56 H56 V78"
+            }
+          ],
+          "flask": [
+            {
+              "role": "body",
+              "d": "M40 14 H60 V42 L84 80 Q88 90 78 90 H22 Q12 90 16 80 L40 42 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M29 66 H71 L79 80 Q81 85 76 85 H24 Q19 85 21 80 Z"
+            },
+            {
+              "role": "stalk",
+              "d": "M35 13 H65"
+            },
+            {
+              "role": "solid",
+              "d": "M44.6 56 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M53.6 49 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M72 24 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M83.2 12 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0 Z"
+            }
+          ],
+          "bell": [
+            {
+              "role": "body",
+              "d": "M43 16 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M42 84 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"
+            },
+            {
+              "role": "body",
+              "d": "M50 20 Q74 22 74 50 Q75 68 88 76 H12 Q25 68 26 50 Q26 22 50 20 Z"
+            },
+            {
+              "role": "line",
+              "d": "M27 58 H73 M24 66 H76 M38 32 Q34 38 34 48"
+            }
+          ],
+          "candle": [
+            {
+              "role": "body",
+              "d": "M50 6 Q66 24 58 36 Q50 42 42 36 Q34 24 50 6 Z"
+            },
+            {
+              "role": "stalk",
+              "d": "M50 34 V46"
+            },
+            {
+              "role": "body",
+              "d": "M38 46 Q44 42 50 45 Q56 42 62 46 V82 H38 Z"
+            },
+            {
+              "role": "line",
+              "d": "M44 48 V62 M56 50 V58"
+            },
+            {
+              "role": "body",
+              "d": "M18 80 H82 Q80 92 66 92 H34 Q20 92 18 80 Z"
+            }
+          ],
+          "swords": [
+            {
+              "role": "body",
+              "d": "M10 8 L24 12 L74 64 L66 72 L14 22 Z"
+            },
+            {
+              "role": "body",
+              "d": "M90 8 L76 12 L26 64 L34 72 L86 22 Z"
+            },
+            {
+              "role": "stalk",
+              "d": "M58 78 L80 56 M42 78 L20 56"
+            },
+            {
+              "role": "stalk",
+              "d": "M72 70 L86 84 M28 70 L14 84"
+            },
+            {
+              "role": "solid",
+              "d": "M83 86 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M7 86 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z"
+            }
+          ],
+          "tower": [
+            {
+              "role": "body",
+              "d": "M34 40 H66 L72 92 H28 Z"
+            },
+            {
+              "role": "body",
+              "d": "M24 14 H36 V22 H44 V14 H56 V22 H64 V14 H76 V34 Q76 42 66 42 H34 Q24 42 24 34 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M44 92 V76 Q50 68 56 76 V92 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M47 50 H53 V62 H47 Z"
+            },
+            {
+              "role": "line",
+              "d": "M33 34 H67 M34 68 H42 M58 60 H65 M60 78 H68"
+            }
+          ],
+          "shield": [
+            {
+              "role": "body",
+              "d": "M50 8 Q66 18 84 18 V46 Q82 76 50 92 Q18 76 16 46 V18 Q34 18 50 8 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M50 18 Q62 25 75 26 V48 H50 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M50 48 V82 Q28 70 25 48 Z"
+            }
+          ],
+          "anchor": [
+            {
+              "role": "stalk",
+              "d": "M50 28 V84"
+            },
+            {
+              "role": "stalk",
+              "d": "M28 40 H72"
+            },
+            {
+              "role": "body",
+              "d": "M41 18 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z"
+            },
+            {
+              "role": "body",
+              "d": "M10 58 L28 60 L24 67 Q34 80 50 82 Q66 80 76 67 L72 60 L90 58 L88 76 L82 72 Q68 94 50 94 Q32 94 18 72 L12 76 Z"
+            }
+          ],
+          "engine": [
+            {
+              "role": "body",
+              "d": "M68 18 H80 V42 H68 Z"
+            },
+            {
+              "role": "stalk",
+              "d": "M63 17 H85"
+            },
+            {
+              "role": "body",
+              "d": "M34 42 H88 V70 H34 Z"
+            },
+            {
+              "role": "body",
+              "d": "M10 18 H42 V70 H10 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M18 28 H34 V44 H18 Z"
+            },
+            {
+              "role": "stalk",
+              "d": "M6 18 H46"
+            },
+            {
+              "role": "body",
+              "d": "M88 62 L97 78 H84 Z"
+            },
+            {
+              "role": "line",
+              "d": "M50 44 V70 M62 44 V70"
+            },
+            {
+              "role": "body",
+              "d": "M13 78 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z"
+            },
+            {
+              "role": "body",
+              "d": "M42 82 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"
+            },
+            {
+              "role": "body",
+              "d": "M64 82 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M21 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M47.6 82 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M69.6 82 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 Z"
+            }
+          ],
+          "scroll": [
+            {
+              "role": "body",
+              "d": "M24 16 H76 V80 H24 Z"
+            },
+            {
+              "role": "body",
+              "d": "M16 10 H84 V22 H16 Z"
+            },
+            {
+              "role": "body",
+              "d": "M16 74 H84 V86 H16 Z"
+            },
+            {
+              "role": "line",
+              "d": "M34 34 H66 M34 43 H66 M34 52 H54"
+            },
+            {
+              "role": "solid",
+              "d": "M56.5 61 a7.5 7.5 0 1 0 15.0 0 a7.5 7.5 0 1 0 -15.0 0 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M58 64 L56 78 L62 73 L66 79 L68 64 Z"
+            }
+          ]
+        }
+      },
       "shadows": {
         "radiusM": 30,
         "bias": -0.0006,

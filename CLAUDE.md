@@ -1129,6 +1129,17 @@ nothing changes colour with distance. How much the screen draws is
 add an image file for a surface: add a pattern to `surfaces.js` and say which
 material uses it.
 
+**A building says what it is with a shingle, never a floating label.** Its `sign`
+(`data/buildings.json`) names a picture - a good's own, or one of `marks` in
+`components.json world.shingle` - and `docs/js/shingles.js` draws the board and
+works out where it hangs on the front in view: over the door, beside it, or on a
+post. Only where the sign would cover a window does the building say `at` (its
+place on the front, in metres), `scale`, or `post`. A new building needs a `sign`
+(`validate-data` fails one without), and a sculpted model that carries a blank
+sign of its own has it left out by `blankSign` (`buildingModel.heroes`). On screen
+only: no print has one. Who owns a building, and how far a site has got, is in the
+pop-up that names what you point at (`#prompt` on the page).
+
 **The inside is the same parts made hollow, and it is on screen only.** Walking
 through a door in the 3D world goes into the building's first hall or tower with a
 door (`BuildingForm.interior`), furnished from what the building holds - the

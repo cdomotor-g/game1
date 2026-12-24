@@ -138,6 +138,7 @@
 <script src="../js/journey.js"></script>
 <script src="../js/magic.js"></script>
 <script src="../js/cathedral.js"></script>
+<script src="../js/shingles.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -1683,14 +1684,33 @@
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
   const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
+     A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
+  function namePlate(x) {
+    const u = x.kind === 'theirs' ? x.of : x, seat = x.kind === 'theirs' ? x.seat : me;
+    if (!u || !u.id || !['building', 'site', 'free'].includes(u.kind)) return null;
+    const lines = [u.kind === 'free' ? 'Free town' : seat === me ? 'Yours' : `${t.seats[seat].name}'s`];
+    if (u.kind === 'site') {
+      const s = t.seats[seat].town.sites.find((q) => q.uid === u.uid);
+      if (s) lines.push(`${s.repair ? 'repair' : 'being built'}, ${s.points} of ${s.need} done`);
+    }
+    return { name: D.name('building', u.id), under: lines.join(' \u00b7 '), pic: Shingles.svg(D, u.id) };
+  }
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
     const wp = here ? null : wildPrompt();
-    const said = here ? names[here.kind](here) : wp ? `${wp.key}|${wp.text}` : '';
+    const far = here || wp ? null : view.aimedAt();
+    let said = here ? names[here.kind](here) : wp ? `${wp.key}|${wp.text}` : '';
+    const plate = here || far ? namePlate(here || far) : null;
+    /* the pasture says what E does there while you lead a herd: that is the one building whose words are not its name */
+    const words = plate && (!here || here.kind !== 'building' || said === plate.name) ? plate : null;
+    if (words) said = `${far ? 'far' : 'near'}|${words.name}|${words.under}`;
     if (said !== $('prompt').dataset.said) {
-      $('prompt').dataset.said = said; $('prompt').style.display = here || wp ? 'flex' : 'none';
-      if (here) $('prompt').innerHTML = `<kbd>E</kbd><span>${esc(said)}</span><em>or Use</em>`;
+      $('prompt').dataset.said = said; $('prompt').style.display = here || wp || words ? 'flex' : 'none';
+      $('prompt').classList.toggle('plate', !!words);
+      if (words) $('prompt').innerHTML = `${here ? '<kbd>E</kbd>' : ''}${words.pic ? `<i class="trade">${words.pic}</i>` : ''}<span>${esc(words.name)}<small>${esc(words.under)}</small></span>${here ? '<em>or Use</em>' : ''}`;
+      else if (here) $('prompt').innerHTML = `<kbd>E</kbd><span>${esc(said)}</span><em>or Use</em>`;
       else if (wp) $('prompt').innerHTML = `${wp.key ? `<kbd>${wp.key}</kbd>` : ''}<span>${esc(wp.text)}</span>${wp.em ? `<em>${esc(wp.em)}</em>` : ''}`;
     }
     const seenNow = view.wild && !view.inside() && view.wild.watched(view.camera, 0.25);

@@ -158,6 +158,16 @@ const recipes = datasets.recipes?.recipes ?? [];
 const commodities = datasets.commodities?.commodities ?? [];
 const buildings = datasets.buildings?.buildings ?? [];
 
+// A building's sign (docs/js/shingles.js): every building with a face to put one on has one, off a picture and a wash that exist
+{
+  const SH = datasets.components?.world?.shingle, icons = new Set((datasets.commodities?.commodities ?? []).filter((c) => c.icon).map((c) => c.id));
+  for (const b of SH ? datasets.buildings?.buildings ?? [] : []) {
+    const s = b.sign;
+    if (!s) { if (!(SH.noSign ?? []).includes(b.id)) errors.push(`buildings: "${b.id}" has no sign - nothing in the 3D world says what it is until it is pointed at (components.json world.shingle)`); continue; }
+    if (s.commodity ? !icons.has(s.commodity) : !SH.marks?.[s.mark]) errors.push(`buildings: "${b.id}" sign shows "${s.commodity ?? s.mark}", which is neither a commodity with a picture nor one of world.shingle.marks`);
+    if (s.wash && !SH.paint?.washes?.[s.wash] && !SH.washes?.[s.wash]) errors.push(`buildings: "${b.id}" sign has the wash "${s.wash}", which world.shingle.washes does not have`);
+  }
+}
 // A building's sculpted model (its `hero`) is one components.json buildingModel.heroes fits, and its file is on the site.
 {
   const BH = datasets.components?.buildingModel?.heroes;

@@ -456,6 +456,18 @@
       if (keep.length < idx.length) o.geometry.setIndex(keep);
     });
   }
+  /** Leave out what of a model lies wholly inside a box [x0, x1, y0, y1, z0, z1], in the model's own metres. */
+  function trimBox(root, [x0, x1, y0, y1, z0, z1]) {
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)), p = new THREE.Vector3();
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.index) return;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index.array, keep = [];
+      const inside = (i) => box.containsPoint(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+      for (let t = 0; t < idx.length; t += 3) if (!(inside(idx[t]) && inside(idx[t + 1]) && inside(idx[t + 2]))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
+      if (keep.length < idx.length) o.geometry.setIndex(keep);
+    });
+  }
   function loadBuildingHero(h, cb) {
     let slot = buildingHeroes.get(h.mid);
     if (!slot) {
@@ -473,6 +485,8 @@
         });
         /* a model's flat ground patch is only for its preview picture: past its walls the world's own ground shows, so a patch cannot spill onto a neighbour */
         if (h.spec.walls) trimGround(gltf.scene, h.spec.walls, GROUND_MARGIN);
+        /* a model made with a blank sign of its own: the world hangs the real one (docs/js/shingles.js) */
+        if (h.spec.blankSign) trimBox(gltf.scene, h.spec.blankSign);
         Object.assign(slot, { root: gltf.scene, ready: true });
         const w = slot.wait; slot.wait = []; for (const f of w) f();
       }, undefined, () => { slot.failed = true; slot.wait = []; });
@@ -525,7 +539,7 @@
     return out;
   }
   /** Put the sculpted model on a placed building: the built body stays, hidden, for pointing at and for the room. */
-  function wearSculpt(id, g, body, tag) {
+  function wearSculpt(id, g, body) {
     const sc = sculptOf(id);
     if (!sc || g.userData.sculpt) return;
     const worn = sc.group.clone(true);
@@ -533,7 +547,23 @@
     body.traverse((o) => { if (o.isMesh || o.isLineSegments) o.visible = false; });
     g.add(worn);
     g.userData.sculpt = worn;
-    if (tag) tag.position.y = sc.top + 1.1;
+    hangShingle(id, g, sc.group);
+  }
+  /** The sign on a building's front (docs/js/shingles.js), worked out once a model: hung on what is on view, and hung again when the sculpted model comes. */
+  const shingles = new Map();
+  function hangShingle(id, g, solid) {
+    if (!global.Shingles || !global.Shingles.signOf(D, id)) return;
+    if (!shingles.has(solid)) { const R = roomOf(id); shingles.set(solid, global.Shingles.make(THREE, D, id, solid, R && R.I.room, modelOf(id).bounds)); }
+    if (g.userData.shingle) g.remove(g.userData.shingle);
+    g.userData.shingle = shingles.get(solid).clone(true);
+    g.add(g.userData.shingle);
+    /* a sign on a post stands clear of its building, so it can be pointed at itself */
+    const S = g.userData.signPick, b = S && g.userData.shingle.getObjectByName('post-board');
+    if (!b) return;
+    b.userData = Object.assign({}, S.data);
+    const k = S.pick.indexOf(S.on);
+    if (k < 0) S.pick.push(b); else S.pick[k] = b;
+    S.on = b;
   }
 
   /** How wide a thing stands, in stage metres: a model's footprint, or a cut-out's card. */
@@ -543,7 +573,7 @@
     if (view.as === 'person') return 1;
     return view.height * view.aspect;
   }
-  /** A building model stood on the ground, its door side towards `toward`, its name on a card above it. */
+  /** A building model stood on the ground, its door side towards `toward`, its sign on its front. */
   function model(view, at, data, toward) {
     const m = modelOf(view.id), g = new THREE.Group(), body = m.group.clone(true), pick = [];
     /* a site going up (townLife.site): the building drawn solid up to the share of its build points done, in stages, inside its scaffolding, and the rest of it a ghost */
@@ -570,9 +600,9 @@
       g.add(ghost);
     }
     if (staged) g.add(global.TownLife.scaffold(THREE, m.bounds, frac));
-    const tag = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(Math.max(m.width * 0.7, 4), 7), 0.75), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
-    tag.position.y = m.top + 1.1; tag.userData = Object.assign({}, data, { faceCamera: true }); pick.push(tag);
-    g.add(body, tag);
+    g.add(body);
+    /* its name is on the sign hung on its front; a site has none yet, and pointing at either names it (docs/world/index.html) */
+    if (!view.faint) { g.userData.signPick = { pick, data, on: null }; hangShingle(view.id, g, m.group); }
     g.position.set(at.x, at.y || 0, at.z);
     const f = toward || { x: 0, z: 0 };
     g.lookAt(f.x, at.y || 0, f.z);
@@ -581,7 +611,7 @@
     /* a finished building with a room is a doorway: world.mount looks for these */
     if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
     /* a finished building wears its sculpted model, now or when the file comes */
-    if (!view.faint) { const h = heroSpecOf(view.id); if (h) loadBuildingHero(h, () => wearSculpt(view.id, g, body, tag)); }
+    if (!view.faint) { const h = heroSpecOf(view.id); if (h) loadBuildingHero(h, () => wearSculpt(view.id, g, body)); }
     return { group: g, pick };
   }
 
@@ -1122,7 +1152,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       spots.set(i, mine);
       heard.towns++;
       const place = (thing, at, data) => {
-        const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, at.toward || c);
+        const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label, of: data }, at.toward || c);
         stage.add(cut.group); picks.push(...cut.pick);
         return cut;
       };
@@ -2423,6 +2453,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!hit) return null;
       return Math.hypot(hit.point.x - you.x, hit.point.z - you.z) <= w.reach ? hit.object.userData : null;
     }
+    /** The building or site the middle of the view rests on, out of reach but near enough to be named (components.json world.shingle.aimM). */
+    function aimedAt() {
+      if (aloft.on || inside || !w.shingle) return null;
+      ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+      ray.far = w.shingle.aimM;
+      const hit = ray.intersectObjects(picks, false)[0], u = hit && hit.object.userData;
+      return u && (u.kind === 'building' || u.kind === 'site' || u.kind === 'free' || (u.kind === 'theirs' && u.of && (u.of.kind === 'building' || u.of.kind === 'site'))) ? u : null;
+    }
 
     function size() {
       const r = canvas.getBoundingClientRect();
@@ -2563,7 +2601,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function refresh() { build(); seeCasts(); }
 
     const handle = { refresh, did, table: () => t, seat: () => seat, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
-      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
+      diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, aimedAt, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data, hall: inside.grand ? inside.grand.inst.state() : null } : null), goInside,
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
