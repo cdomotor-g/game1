@@ -341,7 +341,7 @@
     const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kit: kitOfPage() } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, transport: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, transport: true, freight: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
@@ -353,7 +353,7 @@
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, transport: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, transport: true, freight: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -361,7 +361,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true, ...(params.get('freight') === '0' ? {} : { freight: true }) }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
@@ -1072,8 +1072,8 @@
     p.querySelectorAll('[data-fish]').forEach((b) => { b.onclick = () => act({ kind: 'fish', days: Number(b.dataset.fish) }); });
     p.querySelectorAll('[data-lminus]').forEach((b) => { b.onclick = () => { const k = b.dataset.lminus; load.goods[k] = Math.max(0, (load.goods[k] || 0) - 1); if (!load.goods[k]) delete load.goods[k]; show(what); }; });
     p.querySelectorAll('[data-send]').forEach((b) => { b.onclick = () => { const l = { ...load.goods }; if (load.coin) l.coin = load.coin; if (act({ kind: 'trip', to: what.to, mode: load.mode || 'porter', load: l })) load = { mode: load.mode, goods: {}, coin: 0 }; }; });
-    p.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.fbuy, qty: 1, at: tw.trader.at }); });
-    p.querySelectorAll('[data-fsell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.fsell, qty: 1, at: tw.trader.at }); });
+    p.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => act({ kind: 'buy', id: b.dataset.fbuy, qty: Number(b.dataset.fqty) || 1, at: tw.trader.at }); });
+    p.querySelectorAll('[data-fsell]').forEach((b) => { b.onclick = () => act({ kind: 'sell', id: b.dataset.fsell, qty: Number(b.dataset.fqty) || 1, at: tw.trader.at }); });
     p.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => act({ kind: 'return' }); });
     p.querySelectorAll('[data-pv]').forEach((b) => { b.onclick = () => { const [tab, place] = b.dataset.pv.split(':'); prices.open(tab, tab === 'plan' ? { buyAt: t.seats[me].place, sellAt: place } : { place }); }; });
     p.querySelectorAll('[data-visit]').forEach((b) => { b.onclick = () => { visit(b.dataset.visit || null); hide(); }; });
@@ -1101,11 +1101,13 @@
   const transportOf = (far, route) => ({ D, E, t, me, tw: t.seats[me].town, far, route, load, money, placeName });
   /** Your trader's pack, traded against the board where they stand. */
   function farTrade(tr) {
-    const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock };
-    const ids = D.commodities.map((c) => c.id).filter((id) => (fm.stock[id] || 0) > 0 || (tr.pack.stock[id] || 0) > 0);
+    const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock, freight: T.freightAt(t, tr) };
+    /* what the dock, harbour or depot holds for the vehicle it came by, of every good on this ledger (Law 9.7) */
+    const kept = (id) => (E.isSeated(fake, id) ? E.freightLeft(fake, id) : 0), left = (id) => (fm.stock[id] || 0) + kept(id);
+    const ids = D.commodities.map((c) => c.id).filter((id) => left(id) > 0 || (tr.pack.stock[id] || 0) > 0);
     return `<p>Your trader stands at ${esc(placeName(tr.at))} with ${money(tr.pack.coin)} and ${Object.entries(tr.pack.stock).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ') || 'nothing'} in the pack.</p>` +
-      `<p class="key">These are ${esc(placeName(tr.at))}'s prices, not yours.</p>` +
-      ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(fake, id).base)} · board ${fm.stock[id] || 0} · pack ${tr.pack.stock[id] || 0}</span></span><span><button data-fbuy="${esc(id)}" ${(fm.stock[id] || 0) ? '' : 'disabled'}>Buy 1</button> <button data-fsell="${esc(id)}" ${(tr.pack.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button></span></div>`).join('') +
+      `<p class="key">These are ${esc(placeName(tr.at))}'s prices, not yours.${fake.freight ? ` The ${esc(D.name('building', fake.freight))} here keeps ${D.raw.transport.freight.extra[fake.freight]} more of each good every round, for what comes to it by ${esc(((D.raw.transport.modes.find((m) => m.id === tr.mode) || {}).name || tr.mode).toLowerCase())}.` : ''}</p>` +
+      ids.map((id) => `<div class="row"><span>${esc(D.name('commodity', id))} <span class="key">${money(E.priceOf(fake, id).base)} · board ${fm.stock[id] || 0}${kept(id) ? ` · freight ${kept(id)}` : ''} · pack ${tr.pack.stock[id] || 0}</span></span><span><button data-fbuy="${esc(id)}" ${left(id) ? '' : 'disabled'}>Buy 1</button> <button data-fbuy="${esc(id)}" data-fqty="10" ${left(id) >= 10 ? '' : 'disabled'}>10</button> <button data-fsell="${esc(id)}" ${(tr.pack.stock[id] || 0) ? '' : 'disabled'}>Sell 1</button> <button data-fsell="${esc(id)}" data-fqty="10" ${(tr.pack.stock[id] || 0) >= 10 ? '' : 'disabled'}>10</button></span></div>`).join('') +
       `<p><button class="go" data-home="1">Send the trader home</button></p>`;
   }
 

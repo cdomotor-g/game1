@@ -88,7 +88,7 @@
     function row(l) {
       return `<div class="pv-line"><button class="pv-name" data-good="${esc(l.id)}" title="Where is ${esc(l.name)} dearer?">${esc(l.name)}</button>` +
         `<b class="pv-price" title="The price on the ledger">${money(l.price)}</b>${arrow(l.move)}${spark(l.history)}` +
-        `<span class="pv-meta key">buy ${money(l.buy)} · sell ${money(l.sell)}${l.seated ? ` · board ${l.stock}` : ''}${l.held ? ` · yours ${l.held}` : ''}</span></div>`;
+        `<span class="pv-meta key">buy ${money(l.buy)} · sell ${money(l.sell)}${l.seated ? ` · board ${l.stock}` : ''}${l.freight ? ` · for your vehicle ${l.freight}` : ''}${l.held ? ` · yours ${l.held}` : ''}</span></div>`;
     }
 
     /* ---- 6.2 where is it dearer */

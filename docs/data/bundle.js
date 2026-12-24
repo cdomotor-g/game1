@@ -5370,7 +5370,7 @@ window.GAME_DATA = {
     "stockCap": {
       "$comment": "What stops a player emptying a market. The board will sell at most this round's supply roll, across everybody, and it is the reason the red dice are worth watching even when you are not buying.",
       "rule": "supply",
-      "means": "The board sells at most Supply tokens of that commodity before the next Market phase, first come first served in turn order through the Actions phase. It will buy any quantity - a market always has room for more of what nobody wants."
+      "means": "The board sells at most Supply tokens of that commodity before the next Market phase, first come first served in turn order through the Actions phase. It will buy any quantity - a market always has room for more of what nobody wants. A dock, a harbour or a rail depot puts more by for a trader who came by its own vehicle (transport.json freight)."
     },
     "round": {
       "$comment": "Where this sits in the round. It is the Market phase of rules.json round.phases, opened out, with the spoil check sitting one phase earlier because rot is a thing that happens to food and not a thing that happens to a market.\n\nThe Market phase does NOT contain a trading window, and that is deliberate. Trading is an action like any other and it happens in the Actions phase, against the price the ledger is already showing - so a player can see what a thing is worth before they spend the hours getting it to market. What this phase does is fix the price everybody will trade at NEXT round. You act on a known price and find out afterwards what your acting did to it, which is the only honest way round for a market to work.",
@@ -15473,6 +15473,15 @@ window.GAME_DATA = {
         "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends."
       }
     ],
+    "freight": {
+      "$comment": "Goods put by at the waterside or the railway for whoever comes to fetch them (P-117). Without it a cart already carries everything two markets can trade (R-196), so a bigger hull earned nothing. The amounts are tokens of each good; the key is the building a mode `requires`, so a mode is served by its own building and a mode that needs none is served by nothing. It never touches the price: the supply roll is still the supply roll. Settled by trading 240 pairs of boards there and back: about two and a half times a cart for a barge and four for a ship; four to six for a train, two to three and a half once its coal and upkeep are paid, and only with a full purse.",
+      "extra": {
+        "dock": 24,
+        "harbour": 48,
+        "rail-depot": 72
+      },
+      "means": "A dock, a harbour or a rail depot at a place with a market keeps more of every good that market trades, on top of what the board has, for a trader who came by that building's own vehicle: a barge at a dock, a ship at a harbour, a train at a depot. They pay the board's price. The freight fills again when the good's market is rolled, and everybody who comes that way in the round shares it. Nobody else can buy it."
+    },
     "routes": {
       "$comment": "A route is a chain of tiles between two towns. Cargo moves along it on its mode's pace, spending what each hex costs that mode (travel.json).",
       "rules": [
@@ -29814,6 +29823,17 @@ window.GAME_DATA = {
         "aspect": 0.62,
         "walkSpeed": 5,
         "$note": "A person - your hero, your trader, a computer player - is a sculpted person of their people (personModel.heroes; a hero dressed by characters.json figure). Only a page without docs/js/townlife.js stands them up as their character's plate, cut round the figure, `height` tall at `aspect`. They walk slower than you, so you can watch where they go."
+      },
+      "station": {
+        "$note": "Where the building a train is loaded at (data/transport.json, the requires of the mode drawn on rails) stands in the middle town, in metres from its middle, the road running out along -z: beside the road with its platform along the line, so the track runs straight in off the road to the platform's end (docs/js/world.js stationHere). trackX is the line; trackFromBuildingM how far the middle of the track lies from the building's own middle, clear of its platform's edge; z where the building's middle stands; endZ where the rails end; bufferGapM what a standing train leaves before that. roomM is the room a site keeps from it, ringRoomM the room the end of a ring of buildings keeps, and trackHalfM half the line's own width.",
+        "trackX": -9.5,
+        "trackFromBuildingM": 3.9,
+        "z": -12,
+        "endZ": -4.4,
+        "bufferGapM": 1.2,
+        "roomM": 7,
+        "ringRoomM": 5,
+        "trackHalfM": 2.2
       },
       "trader": {
         "roadReach": 3.2,

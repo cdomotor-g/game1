@@ -168,6 +168,44 @@ roundTrip('train', 'vale-harbour', 'vale', { bread: 50 }, (t, act) => {
     check(`neighbour: a computer player builds its own ${theirs}`, !!began, them.sites.map((x) => x.id).join(', '));
   }
 }
+{ // freight (Law 9.7, transport.json freight): what a dock, a harbour and a depot put by, for their own vehicles
+  const extra = D.raw.transport.freight.extra;
+  /* a trader standing at the far market with a full purse, come by `id` */
+  const there = (id, o = {}) => {
+    const t = rich('vale', { freight: true, ...o }), town = t.seats[0].town;
+    town.trader = { mode: id, route: 'vale-harbour', from: 'vale', to: 'harbour', at: 'harbour', legsLeft: 0, plan: [1], pack: { coin: 20000, stock: {} } };
+    town.vehicles = [id];
+    const m = t.markets.harbour, good = D.commodities.filter((c) => E.isSeated(m, c.id)).sort((a, b) => a.massKg - b.massKg || a.baseValue - b.baseValue)[0].id;
+    m.stock[good] = 5;
+    return { t, town, m, good, buy: (qty) => { rested(t); return T.act(t, 0, { kind: 'buy', id: good, qty, at: 'harbour' }).ok; } };
+  };
+  for (const [id, b] of [['barge', 'dock'], ['ship', 'harbour'], ['train', 'rail-depot']]) {
+    const x = there(id), good = x.good, price = E.priceOf({ market: x.m }, good).base;
+    check(`${id}: the ${b} keeps ${extra[b]} more of a good for it`, E.freightLeft({ market: x.m, freight: T.freightAt(x.t, x.town.trader) }, good) === extra[b]);
+    check(`${id}: buys the board's five and the freight, and no more`, !x.buy(extra[b] + 6) && x.buy(extra[b] + 5) && !x.buy(1), last(x.t));
+    check(`${id}: the freight never moves the price`, E.priceOf({ market: x.m }, good).base === price);
+  }
+  for (const id of ['cart', 'caravan']) { const x = there(id); x.town.trader.pack.coin = 1000; check(`${id}: is sold what the board has and nothing else`, !x.buy(6) && x.buy(5), last(x.t)); }
+  const first = there('barge'), good = first.good; first.buy(3);
+  check('barge: takes the freight before the board\'s own', first.m.stock[good] === 5 && E.freightLeft({ market: first.m, freight: 'dock' }, good) === extra.dock - 3);
+  check('and a ship\'s freight at the same place is its own', E.freightLeft({ market: first.m, freight: 'harbour' }, good) === extra.harbour);
+  let days = 0; const before = first.t.round;
+  while (E.freightLeft({ market: first.m, freight: 'dock' }, good) < extra.dock && days++ < 8) { first.t.holds = []; first.t.lairs = []; T.pass(first.t, 0); first.town.drawn = null; for (const s of first.t.seats) s.pending = []; first.m = first.t.markets.harbour; }
+  check('and it fills again when the good is rolled', days > 0 && days < 8, `${days} days, from day ${before}`);
+  const kept = there('barge', { freight: false });
+  check('a saved game from before freight plays as it did', !kept.buy(6) && kept.buy(5), last(kept.t));
+  if (shim.Bots) { // and a computer player's trader takes some home, when its own board pays for it
+    const t = rich('vale', { freight: true }), town = t.seats[0].town;
+    for (const c of D.raw.commodities.commodities) town.stock[c.id] = 0;
+    own(t, 'market'); own(t, 'warehouse'); own(t, 'dock');
+    for (const at of ['vale', 'harbour']) E.seatLine({ ...town, market: t.markets[at] }, 'bread');
+    for (const c of D.commodities) t.markets.vale.bands[c.id] = D.raw.rules.market.priceBands.length - 1; // the home board pays well for everything
+    town.trader = { mode: 'barge', route: 'vale-harbour', from: 'vale', to: 'harbour', at: 'harbour', legsLeft: 0, plan: [1], pack: { coin: 800, stock: {} } }; town.vehicles = ['barge'];
+    rested(t); T.act(t, 0, { kind: 'sell', id: 'bread', qty: 1, at: 'harbour' }); t.holds = []; shim.Bots.traderMoves(T, t, 0);
+    const took = town.trader && town.trader.at === null ? Object.values(town.trader.pack.stock).reduce((n, q) => n + q, 0) : 0;
+    check('a computer player\'s trader brings freight home', took > 0, `${took} tokens`);
+  }
+}
 { // a team hitched at home is a hex of pace more
   const t = rich('vale'), r = routeOf('vale-harbour'), town = t.seats[0].town;
   const paired = T.tripLegs(t, 0, r.id, 'cart', 'vale').length; town.stock.horse = 0;

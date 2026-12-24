@@ -63,7 +63,10 @@
   }
 
   /** The ships and barges the towns standing at `at` own and are not sailing: [{ seat, mode, look, spec }]. */
-  function moored(D, t, at) {
+  function moored(D, t, at) { return idle(D, t, at, onWater); }
+  /** The trains the towns standing at `at` own and are not running, the same way: they stand at the platform. */
+  function idleTrains(D, t, at) { return idle(D, t, at, onRails); }
+  function idle(D, t, at, sort) {
     const out = [];
     t.seats.forEach((s, seat) => {
       if (s.place !== at || !s.town) return;
@@ -71,7 +74,7 @@
       const seen = new Set();
       for (const v of s.town.vehicles || []) {
         const L = lookOf(D, v);
-        if (!onWater(L.spec) || v === busy || seen.has(v)) continue;
+        if (!sort(L.spec) || v === busy || seen.has(v)) continue;
         seen.add(v);
         out.push({ seat, mode: L.mode, look: L.look, spec: L.spec });
       }
@@ -181,5 +184,5 @@
   /** A way of carrying that runs on rails, and so is drawn on a track beside the road rather than walked along it. */
   const onRails = (spec) => spec.shape === 'train';
 
-  global.Traffic = { onRoad, moored, vehicle, lookOf, onWater, onRails, teamOf };
+  global.Traffic = { onRoad, moored, idleTrains, vehicle, lookOf, onWater, onRails, teamOf };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -736,6 +736,34 @@
 
     /* ---- the ground under the place on view */
     let ground = null;   // Ground.stage(), or null for the flat hexes
+    /*
+     * The station (components.json world.station): the building a train is loaded at, stood beside the road with
+     * its platform along the line, so the track runs straight in off the road, past the platform to its end.
+     * Only for the town in the middle, which is the one the road runs from; a town beside it keeps its depot in its ring.
+     */
+    const stationId = (() => {
+      const m = global.Traffic && w.station && (D.raw.transport.modes || []).find((x) => global.Traffic.onRails(global.Traffic.lookOf(D, x.id).spec));
+      return m ? m.requires : null;
+    })();
+    let station = null;
+    function stationHere() {
+      if (!stationId) return null;
+      const list = middle() !== undefined ? t.seats[middle()].town.buildings : (freeHere() || {}).buildings;
+      if (!list || !list.some((b) => b.id === stationId)) return null;
+      const S = w.station, m = modelOf(stationId), depot = { x: S.trackX - S.trackFromBuildingM, z: S.z };
+      return { depot, trackX: S.trackX, endZ: S.endZ,
+        boxes: [{ x0: depot.x + m.bounds.x0, x1: depot.x + m.bounds.x1, z0: depot.z + m.bounds.z0, z1: depot.z + m.bounds.z1 },
+          { x0: S.trackX - S.trackHalfM, x1: S.trackX + S.trackHalfM, z0: -R * (w.trader.roadReach + 2), z1: S.endZ + S.trackHalfM }] };
+    }
+    /** Whether a round thing `room` metres across its half, at a point, would stand on the station or its track. */
+    const onStation = (x, z, room) => !!station && station.boxes.some((b) => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), z - Math.max(b.z0, Math.min(b.z1, z))) < room);
+    /** A spot round a middle, moved round it until it is clear of the station: away from the road, the way the town has room. */
+    function clearOfStation(c, p, room) {
+      if (!onStation(p.x, p.z, room)) return p;
+      const r = Math.hypot(p.x - c.x, p.z - c.z), a0 = Math.atan2(p.z - c.z, p.x - c.x);
+      for (let k = 1; k < 80; k++) { const a = a0 - k * 0.06, q = { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }; if (!onStation(q.x, q.z, room)) return q; }
+      return p;
+    }
     const H = (x, z) => (ground ? ground.heightAt(x, z) : 0);
     function bearingHere() {
       const rt = route(), a = earthOf(at);
@@ -943,12 +971,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
     function wildPlants() {
       if (!FLR) return null;
-      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}`;
+      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${station ? 'station' : ''}`;
       if (floraMeshes.has(key)) return floraMeshes.get(key);
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
         where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
-        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
+        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
@@ -1094,7 +1122,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       spots.set(i, mine);
       heard.towns++;
       const place = (thing, at, data) => {
-        const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, c);
+        const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label }, at.toward || c);
         stage.add(cut.group); picks.push(...cut.pick);
         return cut;
       };
@@ -1104,6 +1132,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const views = bs.map((b) => look({ kind: 'building', id: b.id, label: '' }));
       const spotsOf = layout(c, views);
       treadDoors(c, views, spotsOf);
+      if (station && Math.hypot(c.x, c.z) < 1) for (let z = station.endZ; z > -R * 1.6; z -= 3) mine.taken.push({ x: station.trackX, z, r: w.station.trackHalfM });
       bs.forEach((b, n) => {
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
@@ -1126,13 +1155,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       });
       /* the sites, further out, faint until finished */
       tw.sites.forEach((x, n) => {
-        const at = ringAt(c, w.ring.sites, n, tw.sites.length, 0.5);
+        const at = clearOfStation(c, ringAt(c, w.ring.sites, n, tw.sites.length, 0.5), w.station.roomM);
         mine.site[x.uid] = at; mine.taken.push({ ...at, r: 6 });
         place({ kind: 'site', id: x.id, points: x.points, need: x.need, label: `${owner}${D.name('building', x.id)} ${x.points}/${x.need}${x.repair ? ' (repair)' : ''}` }, at, { kind: 'site', id: x.id, uid: x.uid });
       });
       /* the crops, close in */
       const crops = tw.pending.filter((p) => p.kind === 'crop');
-      crops.forEach((x, n) => { const at = ringAt(c, w.ring.crops, n, crops.length, 0.6); if (life && x.roundsLeft <= 0) holders.push({ kind: 'ripe', ...at }); mine.crop.push({ id: x.crop, ...at }); mine.taken.push({ ...at, r: 4 }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
+      crops.forEach((x, n) => { const at = clearOfStation(c, ringAt(c, w.ring.crops, n, crops.length, 0.6), 2); if (life && x.roundsLeft <= 0) holders.push({ kind: 'ripe', ...at }); mine.crop.push({ id: x.crop, ...at }); mine.taken.push({ ...at, r: 4 }); place({ kind: 'crop', id: x.crop, crop: x, label: `${D.name('commodity', x.crop)}: ${x.roundsLeft <= 0 ? 'ripe' : `${x.roundsLeft} to go`}` }, at, { kind: 'crop', id: x.crop }); });
       /* the town's own wood and weeds, as the rules count them */
       townPlants(i, c, usable);
       /* the things its jobs on the land are done to (docs/js/groundwork.js, 2.2) */
@@ -1200,25 +1229,35 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
      * way a town grows out from its first buildings.
      */
     function layout(c, views) {
-      const out = [], gap = 0.35;
-      let ring = 0, r = R * w.ring.buildings, used = 0, start = 0;
+      const out = [], gap = 0.35, main = station && Math.hypot(c.x, c.z) < 1;
+      /* the station has its own place beside the road, and every ring stops short of it */
+      const own = main ? views.findIndex((v) => v.id === stationId) : -1;
+      const spans = new Map();
+      const spanAt = (r) => {
+        if (own < 0) return Math.PI * 2 - 2 * gap;
+        if (!spans.has(r)) { let s = Math.PI * 2 - 2 * gap; while (s > Math.PI && onStation(Math.cos(roadAngle + gap + s) * r, Math.sin(roadAngle + gap + s) * r, w.station.ringRoomM)) s -= 0.02; spans.set(r, s); }
+        return spans.get(r);
+      };
+      let r = R * w.ring.buildings, used = 0, ids = [];
       const rows = [];
       for (let n = 0; n < views.length; n++) {
+        if (n === own) continue;
         const need = widthOf(views[n]) + 2;
-        if (used + need > (Math.PI * 2 - 2 * gap) * r && used > 0) { rows.push({ r, from: start, to: n, used }); ring++; r += R * 0.36; used = 0; start = n; }
-        used += need;
+        if (used + need > spanAt(r) * r && used > 0) { rows.push({ r, ids, used }); r += R * 0.36; used = 0; ids = []; }
+        used += need; ids.push(n);
       }
-      rows.push({ r, from: start, to: views.length, used });
+      rows.push({ r, ids, used });
       for (const row of rows) {
-        const span = Math.PI * 2 - 2 * gap, spare = (span * row.r - row.used) / Math.max(1, row.to - row.from);
+        const spare = (spanAt(row.r) * row.r - row.used) / Math.max(1, row.ids.length);
         let arc = spare / 2;
-        for (let n = row.from; n < row.to; n++) {
+        for (const n of row.ids) {
           const need = widthOf(views[n]) + 2, a = roadAngle + gap + (arc + need / 2) / row.r;
           out[n] = { x: c.x + Math.cos(a) * row.r, z: c.z + Math.sin(a) * row.r };
           arc += need + spare;
         }
       }
-      out.rows = rows.map((row) => ({ from: row.from, to: row.to }));
+      if (own >= 0) { const p = station.depot; out[own] = { x: p.x, z: p.z, toward: { x: p.x, z: p.z + 10 } }; rows.push({ ids: [own] }); }
+      out.rows = rows.map((row) => row.ids);
       return out;
     }
 
@@ -1233,10 +1272,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const P = w.paths;
       if (!P || !global.TownLife || !global.TownLife.paths) return;
       const door = (n) => {
-        const p = where[n], dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz) || 1, k = widthOf(views[n]) / 2 + P.doorStepM;
+        const p = where[n], q = p.toward || c, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1, k = widthOf(views[n]) / 2 + P.doorStepM;
         return { x: p.x + (dx / d) * k, z: p.z + (dz / d) * k };
       };
-      const rows = (where.rows || [{ from: 0, to: where.length }]).map((row) => { const list = []; for (let n = row.from; n < row.to; n++) list.push(door(n)); return list; });
+      const rows = (where.rows || [where.map((_, n) => n)]).map((row) => row.map(door));
       trodden.push({ c, onRoad: Math.hypot(c.x, c.z) < 1, rows });
     }
     /** A strip of worn ground along a polyline, draped on the land, its ends fading into the grass; pushed into `into`. */
@@ -1290,7 +1329,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       treadDoors(c, views, where);
       bs.forEach((b, n) => {
         const p = where[n];
-        const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, c);
+        const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, p.toward || c);
         heard.buildings.push({ id: b.id, x: p.x, z: p.z });
         stage.add(cut.group); picks.push(...cut.pick);
       });
@@ -1327,6 +1366,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           }
         }
       }
+      station = stationHere();
       /* what the land grows round the place */
       const wild = wildPlants();
       if (wild) stage.add(wild);
@@ -1549,7 +1589,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function placeTraffic() {
       if (!TRF) return;
       const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
-      const railX = -(w.road.width / 2 + w.road.width * 0.9);
+      /* the line: straight in to the platform where a station stands, and beside the road where none does yet */
+      const railX = station ? station.trackX : -(w.road.width / 2 + w.road.width * 0.9), outZ = signAt.z - reach;
+      /* a train at a station stands with its last wagon at the end of the line and its engine facing out, ready to leave; `d` is how far along the road it is */
+      const headOut = (d) => (len) => { const z = station.endZ - w.station.bufferGapM - len; return z + (outZ - z) * d; };
+      const headIn = (d) => () => { const z = station.endZ - w.station.bufferGapM; return z + (outZ - z) * d; };
       const water = (out) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out);
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
@@ -1557,14 +1601,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
           : x.fishing ? `${whose(i)} ${mode}, out fishing: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`
           : x.coming ? `${whose(i)} ${mode}, coming in: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}` : `${whose(i)} ${mode}, to ${placeName(x.to)}: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`;
-        let pos, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
+        let pos, noseZ = null, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
         const team = TRF.teamOf ? TRF.teamOf(D, x.mode.id, t.seats[i].town) : 0;
         if (x.where === 'stall') atStall++;
-        if (x.where === 'stall') pos = { x: stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
+        if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
+        else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
         else if (boat) { pos = water(x.d * reach); if (!pos) continue; }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, team, back: x.coming, creep: x.where === 'road' });
+        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, back: x.coming, creep: x.where === 'road' });
         if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
@@ -1574,6 +1619,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (life) holders.push({ kind: 'moored', x: wt.x, z: wt.z });
         const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
         want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: wt.x, z: wt.z }, spec: x.spec, boat: true, craft: true, still: true });
+      }
+      /* and a town's train, home between journeys, at its own platform when no other stands there */
+      if (station && TRF.idleTrains && ![...want.values()].some((x) => x.rail && !x.creep)) {
+        const x = TRF.idleTrains(D, t, at)[0];
+        if (x) { const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, at the platform`; want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: railX, z: 0 }, noseZ: headOut(0), spec: x.spec, craft: true, rail: true, still: true }); }
       }
       for (const [k, f] of traders) if (!want.has(k) || want.get(k).sig !== f.sig) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
@@ -1589,10 +1639,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
             if (lead) g.userData.body.position.set(lead.x, 0, lead.z);
           }
           if (!x.craft && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
+          if (x.noseZ) x.pos.z = x.noseZ(veh.userData.vehicle.length);
           g.position.set(x.pos.x, 0, x.pos.z);
           f = { group: g, label: x.label, sig: x.sig, look: x.escort ? null : x.look, fast: true, boat: x.boat, rail: x.rail, vehicle: veh && veh.userData.vehicle ? veh : null, still: !!x.still };
           traders.set(k, f);
         }
+        if (x.noseZ) x.pos.z = x.noseZ(f.vehicle.userData.vehicle.length);
         f.back = x.back; f.creep = !!x.creep;
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
       }
@@ -1600,13 +1652,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* and as far out as anybody has laid rail from this end, train or no train */
       const laid = rt && t.transport && global.Table ? global.Table.railsOf(t, rt.id) : [], fromHere = rt && rt.between[0] !== at ? laid.slice().reverse() : laid;
       const open = fromHere.findIndex((x) => x === null), share = fromHere.length ? (open < 0 ? fromHere.length : open) / fromHere.length : 0;
-      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0;
-      if (railway && railway.userData.far !== railFar) { actors.remove(railway); railway = null; }
+      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = `${railFar}|${railX}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
+      if (railway && railway.userData.line !== lineKey) { actors.remove(railway); railway = null; }
       if (trainNear && !railway && global.VehicleForm) {
         const kit = D.raw.components.vehicleModel, step = kit.train.segmentM, pts = [];
-        for (let z = signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: H(railX, z), z });
+        for (let z = station ? station.endZ : signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: railY(railX, z), z });
         railway = global.VehicleForm.track(THREE, kit, pts);
-        railway.userData.far = railFar;
+        railway.userData.line = lineKey;
         actors.add(railway);
       }
     }
@@ -1777,6 +1829,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
      */
     let roadKnown = [], roadHeard = [];
     const roadCentre = (step) => ({ x: 0, z: -(step + 1) * R * Math.sqrt(3) });
+    /* how high the line lies: on the ground, and over the blank parchment a hex you have not walked is covered with - whoever laid it has been there */
+    const railY = (x, z) => H(x, z) + (w.unknown && roadKnown.some((k) => !k.known && Math.abs(z - roadCentre(k.step).z) < R * Math.sqrt(3) / 2 + 0.5) ? w.unknown.lift : 0);
     function standUnknown() {
       roadKnown = []; roadHeard = [];
       const UG = global.UnknownGround, rt = route();
@@ -1917,11 +1971,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         /* a trader on the road creeps the hours' share of its leg at its own pace (townLife.traffic.creep); a fresh view or a long jump catches up fast */
         const st = f.creep && CR && d < CR.jumpOverM ? CR.paceMps * dt : w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
-        p.y = f.boat ? Math.max(H(p.x, p.z), ground ? ground.seaY : -0.6) : H(p.x, p.z);
+        p.y = f.rail ? railY(p.x, p.z) : f.boat ? Math.max(H(p.x, p.z), ground ? ground.seaY : -0.6) : H(p.x, p.z);
         /* a vehicle rolls, walks its team, turns its propellers and smokes at the pace it is going (docs/js/vehicleform.js) */
         if (f.vehicle && global.VehicleForm) global.VehicleForm.animate(f.vehicle, dt, d > 0.01 ? Math.min(st, d) / Math.max(dt, 1e-3) : 0);
         if (f.boat) { if (d > 0.3) f.group.lookAt(f.to.x, p.y, f.to.z); continue; }
-        if (f.rail) { f.group.lookAt(p.x, p.y, p.z + (d > 0.3 ? Math.sign(f.to.z - p.z) || 1 : f.back ? 1 : -1)); continue; }
+        if (f.rail) {
+          /* a train is one stiff length on the line, tipped the way the ground under its two ends is */
+          const way = d > 0.3 ? Math.sign(f.to.z - p.z) || 1 : f.back ? 1 : -1, len = (f.vehicle && f.vehicle.userData.vehicle.length) || 1;
+          f.group.lookAt(p.x, p.y + (p.y - railY(p.x, p.z - way * len)) / len, p.z + way); continue;
+        }
         /* a figure turns to face the way it walks, and when it stops, faces you - unless it walks a cart, wagons or a sled, which stand along the road */
         const look = d > 0.3 ? f.to : f.vehicle ? new THREE.Vector3(p.x, 0, p.z + (f.back ? 1 : -1)) : new THREE.Vector3(you.x, 0, you.z);
         f.group.lookAt(look.x, p.y, look.z);

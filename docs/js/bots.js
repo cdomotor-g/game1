@@ -592,13 +592,40 @@
     return n;
   }
 
-  /** A trader at the far place sells its whole pack there and sets off home. */
+  /**
+   * What a trader who came by barge, ship or train takes home (Law 9.7, the
+   * freight at a dock, a harbour or a depot): the good the home board pays most
+   * over the far price for, a quarter more at least since both boards roll again
+   * on the way, of the kinds this player sells, as much as there is, the pack's
+   * coin buys, the hold carries and the stores at home have room for.
+   */
+  function freightHome(T, t, i) {
+    const s = t.seats[i], town = s.town, tr = town.trader, w = mindOf(t, i).w, freight = global.Table.freightAt(t, tr);
+    if (!freight || !E.ownedBuilding(town, 'market')) return null;
+    const there = { market: t.markets[tr.at], buildings: [{ id: 'market' }], specialists: town.specialists, freight };
+    const kg = (id) => D.byId.commodity.get(id).massKg;
+    const inPack = Object.entries(tr.pack.stock).reduce((n, [id, q]) => n + q * kg(id), tr.pack.coin * D.rules.currency.massKgEach);
+    const room = Math.min(D.raw.transport.modes.find((m) => m.id === tr.mode).capacity - inPack, E.capacity(town) - E.usedKg(town) - inPack);
+    const best = D.commodities.filter((c) => E.isSeated(there.market, c.id) && E.isSeated(t.markets[s.place], c.id) && (c.category === 'food' || (w.sellsGoods && c.category !== 'container' && c.category !== 'drink')))
+      .map((c) => ({ c, buy: E.quote(there, c.id, 1, 'buy'), sell: E.quote({ ...town, market: t.markets[s.place] }, c.id, 1, 'sell') }))
+      .filter((g) => g.buy > 0 && g.sell >= g.buy * 1.25)
+      .sort((a, b) => b.sell / b.buy - a.sell / a.buy)[0];
+    if (!best) return null;
+    const qty = Math.min((there.market.stock[best.c.id] || 0) + E.freightLeft(there, best.c.id), Math.floor(tr.pack.coin / (best.buy + 1)), Math.floor(room / best.c.massKg));
+    return qty > 0 ? { kind: 'buy', id: best.c.id, qty, at: tr.at } : null;
+  }
+
+  /** A trader at the far place sells its whole pack there, takes home freight worth carrying, and sets off home. */
   function traderMoves(T, t, i, record) {
     const town = t.seats[i].town, tr = town.trader;
     let n = 0;
     const go = (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; };
     if (tr && tr.at !== null) {
       for (const [id, q] of Object.entries(tr.pack.stock)) if (q > 0) go({ kind: 'sell', id, qty: q, at: tr.at });
+      /* nothing is bought while a storm keeps the trader in port: it would be sold back at a loss the next day */
+      const held = global.TableEvents.stoppedBy(t, tr.mode, D.raw.places.routes.find((r) => r.id === tr.route));
+      const wares = held ? null : freightHome(T, t, i);
+      if (wares) go(wares);
       go({ kind: 'return' });
     } else if (!tr && E.remainingEffort(town) >= 2) {
       const plan = tripPlan(T, t, i);

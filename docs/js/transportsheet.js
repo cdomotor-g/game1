@@ -50,6 +50,12 @@
     return `<div class="row"><span>Or build one at your ${esc(place)} <span class="key">${goods(D, c.inputs)}; ${c.effortHours}h</span>${why ? `<br><span class="why">${esc(why)}</span>` : ''}</span><button data-buildveh="${esc(mode.id)}" ${why ? 'disabled' : ''}>Build</button></div>`;
   }
 
+  /** The freight waiting at the far end for this way of carrying (Law 9.7, transport.json freight): { name, qty } a good, or null. */
+  function kept(o, modeId) {
+    const at = T().freightOf(o.t, modeId, o.far);
+    return at ? { name: o.D.name('building', at), qty: o.D.raw.transport.freight.extra[at] } : null;
+  }
+
   /** The trip: how it is carried, what stops it, the load, and the button that sends it. `load` is the page's { mode, goods, coin }. */
   function trip(o) {
     const { D, tw, far, load, money } = o, list = ways(o);
@@ -62,6 +68,7 @@
       x.missing.length ? 'not yet' : x.days === null ? 'cannot cross this ground' : `${days(x.days)} each way`,
       !x.owned && m.buyCost ? `${money(m.buyCost)} to buy, once` : '',
       x.fuel ? `burns ${x.fuel.qty} ${esc(x.fuel.name)} there and back (you hold ${x.fuel.held})` : '',
+      kept(o, id) ? `the ${esc(kept(o, id).name)} at ${esc(o.placeName(far))} keeps ${kept(o, id).qty} more of every good for it` : '',
       m.upkeep && o.t.transport ? `${money(m.upkeep)} upkeep a day out` : '',
     ].filter(Boolean).join(' · ');
     return card(o, id) +
@@ -113,5 +120,5 @@
       (out ? `<p>${out}</p>` : `<p>Put out for ${pick.map((n) => `<button data-fish="${n}" ${cant ? 'disabled' : ''}>${days(n)}</button>`).join(' ')}${cant ? ` <span class="why">${esc(cant)}</span>` : ''}</p>`) + buildRow(o, mode) + '</div>';
   }
 
-  global.TransportSheet = { ways, terms, trip, way, dock };
+  global.TransportSheet = { ways, terms, kept, trip, way, dock };
 })(typeof window !== 'undefined' ? window : globalThis);

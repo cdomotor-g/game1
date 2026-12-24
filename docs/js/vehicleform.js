@@ -498,27 +498,28 @@
 
   /** Rails over sleepers on ballast, along `points` ({x, y, z}, the ground under the track's middle). */
   function track(THREE, kit, points) {
-    const T = kit.train, g = new THREE.Group(), half = T.gaugeM / 2;
-    const ballast = mat(THREE, T.ballast), sleeperM = mat(THREE, T.sleeper), railM = mat(THREE, T.rail, { metalness: 0.6, roughness: 0.4 });
+    const T = kit.train, g = new THREE.Group(), half = T.gaugeM / 2, beds = [], rails = [], sleepers = [], one = new THREE.Vector3(1, 1, 1);
+    const at = (x, y, z, q, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, one.clone().set(sx, sy, sz));
     let carry = 0;
     for (let i = 0; i < points.length - 1; i++) {
       const a = points[i], b = points[i + 1], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, len = Math.hypot(dx, dy, dz);
       if (len < 1e-3) continue;
-      const mid = new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), dir = new THREE.Vector3(dx, dy, dz).normalize();
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(T.sleeperM[0] + 0.8, 0.14, len + 0.05), ballast); bed.position.copy(mid); bed.position.y += 0.02; bed.quaternion.copy(q); bed.receiveShadow = true; g.add(bed);
-      for (const sx of [-1, 1]) {
-        const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, T.railM, len + 0.01), railM);
-        const th = Math.atan2(dx, dz);
-        r.position.set(mid.x + sx * half * Math.cos(th), mid.y + RAIL_BED + T.railM / 2, mid.z - sx * half * Math.sin(th));
-        r.quaternion.copy(q); r.castShadow = true; g.add(r);
-      }
-      for (let s = T.sleeperGapM - carry; s < len; s += T.sleeperGapM) {
-        const sl = new THREE.Mesh(new THREE.BoxGeometry(...T.sleeperM), sleeperM);
-        sl.position.set(a.x + (dx * s) / len, a.y + (dy * s) / len + 0.15, a.z + (dz * s) / len); sl.quaternion.copy(q); sl.receiveShadow = true; g.add(sl);
-        carry = len - s;
-      }
+      const mid = new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), th = Math.atan2(dx, dz);
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.atan2(dy, Math.hypot(dx, dz)), th, 0, 'YXZ'));
+      beds.push(at(mid.x, mid.y + 0.02, mid.z, q, T.sleeperM[0] + 0.8, 0.14, len + 0.05));
+      for (const sx of [-1, 1]) rails.push(at(mid.x + sx * half * Math.cos(th), mid.y + RAIL_BED + T.railM / 2, mid.z - sx * half * Math.sin(th), q, 0.07, T.railM, len + 0.01));
+      let s = T.sleeperGapM - carry;
+      for (; s < len; s += T.sleeperGapM) sleepers.push(at(a.x + (dx * s) / len, a.y + (dy * s) / len + 0.15, a.z + (dz * s) / len, q, ...T.sleeperM));
+      carry = len - (s - T.sleeperGapM);
     }
+    /* one mesh a kind, however long the line: a track of two hundred pieces is three things to draw */
+    const lay = (name, list, m, casts) => {
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), m, Math.max(1, list.length));
+      mesh.name = `track-${name}`; mesh.count = list.length; mesh.frustumCulled = false;
+      list.forEach((x, k) => mesh.setMatrixAt(k, x));
+      mesh.receiveShadow = !casts; mesh.castShadow = !!casts; g.add(mesh);
+    };
+    lay('bed', beds, mat(THREE, T.ballast)); lay('sleepers', sleepers, mat(THREE, T.sleeper)); lay('rails', rails, mat(THREE, T.rail, { metalness: 0.6, roughness: 0.4 }), true);
     return g;
   }
 

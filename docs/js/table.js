@@ -148,6 +148,8 @@
        at both ends, fuel, upkeep and the fishing boat. A game kept before it replays as it was. */
     t.transport = !!o.transport;
     if (t.transport) t.rails = {};
+    /* Freight at the docks, harbours and depots (Law 9.7, Addendum I, P-117). A game kept before it replays as it was. */
+    t.freight = !!o.freight;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
@@ -1253,12 +1255,24 @@
     }
     const proxy = {
       coin: tr.pack.coin, stock: tr.pack.stock, market: t.markets[a.at], rng: t.rng, round: t.round,
-      buildings: [{ id: 'market' }], specialists: town.specialists, log: [], onGap: town.onGap,
+      buildings: [{ id: 'market' }], specialists: town.specialists, log: [], onGap: town.onGap, freight: freightAt(t, tr),
     };
     const ok = E.trade(proxy, a.id, qty, a.kind);
     tr.pack.coin = proxy.coin;
     for (const l of proxy.log) town.log.push({ ...l, text: `${a.at}: ${l.text}` });
     return ok;
+  }
+
+  /** The building whose freight a trader may buy where they stand (transport.json freight): the one their vehicle needs, or null. */
+  function freightAt(t, tr) {
+    if (!t.freight || !tr || tr.at === null || tr.at === undefined) return null;
+    return freightOf(t, tr.mode, tr.at);
+  }
+
+  /** The same for a mode at a place nobody has reached yet, for a plan. */
+  function freightOf(t, mode, place) {
+    const m = t.freight && transportMode(mode), extra = D.raw.transport.freight.extra;
+    return m && extra[m.requires] && marketAt(t, place) ? m.requires : null;
   }
 
   const mode_capacity = (tr) => transportMode(tr.mode).capacity;
@@ -1524,5 +1538,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town), ...(s.town.bank && s.town.bank.unpaid ? { unpaid: s.town.bank.unpaid } : {}) }));
   }
 
-  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLegs, fuelHexes, fishingWater, fishingDays, missing: (t, i, m, r) => TE.missing(t, i, m, r), railsOf: (t, id) => TE.railsOf(t, id), tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLegs, fuelHexes, freightAt, freightOf, fishingWater, fishingDays, missing: (t, i, m, r) => TE.missing(t, i, m, r), railsOf: (t, id) => TE.railsOf(t, id), tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

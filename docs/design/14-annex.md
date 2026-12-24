@@ -334,7 +334,7 @@ actually reach has to land in a cell. (2−12) at the extremes, plus a volatilit
 A price at the top of its row that is told to go up stays where it is, and the same at the
 foot. A market can be at its ceiling; it cannot be above it.
 
-The board sells at most Supply tokens of that commodity before the next Market phase, first come first served in turn order through the Actions phase. It will buy any quantity - a market always has room for more of what nobody wants.
+The board sells at most Supply tokens of that commodity before the next Market phase, first come first served in turn order through the Actions phase. It will buy any quantity - a market always has room for more of what nobody wants. A dock, a harbour or a rail depot puts more by for a trader who came by its own vehicle (transport.json freight).
 
 ### What kind of good it is
 
@@ -994,19 +994,19 @@ Stores mana. Most peoples cannot hold mana in the body at all - see peoples.json
 
 ## Transport modes
 
-| Mode | Tier | Capacity | Pace | Needs | Buy | Upkeep | Theft risk |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Porter | 1 | 60 kg | 4 | — | free | 0 | ★ |
-| Cart | 1 | 400 kg | 6 | — | 35 | 0 | ★★ |
-| Caravan | 2 | 2,400 kg | 4 | road | 120 | 2 | ★ |
-| Barge | 2 | 30,000 kg | 3 | dock | 110 | 1 | ★★ |
-| Ship | 3 | 60,000 kg | 5 | harbour | 280 | 3 | ★★★ |
-| Train | 3 | 80,000 kg | 6 | rail-depot | 350 | 4 | ★★ |
-| Sled | 2 | 300 kg | 5 | — | 90 | 2 | ★ |
-| Airship | 4 | 3,000 kg | 5 | — | 520 | 5 | — |
-| Fishing Boat | 1 | 3,000 kg | 4 | dock | 45 | 1 | ★ |
-| Galley | 2 | 20,000 kg | 5 | dock | 220 | 4 | ★★ |
-| Submarine | 4 | 4,000 kg | 4 | harbour | 640 | 5 | — |
+| Mode | Tier | Capacity | Pace | Needs | Freight | Buy | Upkeep | Theft risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Porter | 1 | 60 kg | 4 | — | — | free | 0 | ★ |
+| Cart | 1 | 400 kg | 6 | — | — | 35 | 0 | ★★ |
+| Caravan | 2 | 2,400 kg | 4 | road | — | 120 | 2 | ★ |
+| Barge | 2 | 30,000 kg | 3 | dock | 24 | 110 | 1 | ★★ |
+| Ship | 3 | 60,000 kg | 5 | harbour | 48 | 280 | 3 | ★★★ |
+| Train | 3 | 80,000 kg | 6 | rail-depot | 72 | 350 | 4 | ★★ |
+| Sled | 2 | 300 kg | 5 | — | — | 90 | 2 | ★ |
+| Airship | 4 | 3,000 kg | 5 | — | — | 520 | 5 | — |
+| Fishing Boat | 1 | 3,000 kg | 4 | dock | 24 | 45 | 1 | ★ |
+| Galley | 2 | 20,000 kg | 5 | dock | 24 | 220 | 4 | ★★ |
+| Submarine | 4 | 4,000 kg | 4 | harbour | 48 | 640 | 5 | — |
 
 ## Vehicle deck
 

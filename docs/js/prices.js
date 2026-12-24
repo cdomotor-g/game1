@@ -78,7 +78,7 @@
   const startBand = () => R.market.startingBandIndex;
 
   /** One good at one market, as seat `i` knows it. */
-  function line(t, i, place, snap, id) {
+  function line(t, i, place, snap, id, freight) {
     const seated = Object.prototype.hasOwnProperty.call(snap.bands, id);
     const bands = { [id]: seated ? snap.bands[id] : startBand() };
     const who = trader(t, i, place, bands);
@@ -88,6 +88,8 @@
       buy: E.quote(who, id, 1, 'buy'), sell: E.quote(who, id, 1, 'sell'),
       move: seated ? snap.moves[id] || 0 : 0,
       stock: seated ? snap.stock[id] || 0 : 0,
+      /* what the dock, harbour or depot holds besides, for the vehicle that comes there (Law 9.7, transport.json freight) */
+      freight: freight ? E.freightLeft({ freight, market: snap.live ? t.markets[place] : {} }, id) : 0,
     };
   }
 
@@ -104,7 +106,7 @@
     const ids = Object.keys(snap.bands).concat(Object.keys(holding).filter((id) => holding[id] > 0 && !(id in snap.bands) && D.byId.commodity.get(id)));
     const rows = rowsSeen(t, i, place);
     const lines = ids.map((id) => {
-      const l = line(t, i, place, snap, id);
+      const l = line(t, i, place, snap, id, tr && tr.at === place ? T().freightAt(t, tr) : null);
       l.held = holding[id] || 0;
       l.history = rows.filter((r) => id in r.bands).map((r) => ({ round: r.round, price: E.priceOf({ market: { bands: r.bands } }, id).base }));
       /* live today, the last point is today's price as the board stands (a card may have moved it since the morning) */
@@ -217,9 +219,10 @@
 
     const buySnap = snapshot(t, i, o.buyAt), sellSnap = snapshot(t, i, o.sellAt);
     if (!buySnap || !sellSnap) { out.why.push(`You have never seen the market at ${nameOf(buySnap ? o.sellAt : o.buyAt)}: send a trader there first.`); return out; }
-    const b = line(t, i, o.buyAt, buySnap, o.good), sl = line(t, i, o.sellAt, sellSnap, o.good);
+    const b = line(t, i, o.buyAt, buySnap, o.good, outbound ? null : T().freightOf(t, mode.id, far)), sl = line(t, i, o.sellAt, sellSnap, o.good);
     out.buyPrice = b.buy; out.sellPrice = sl.sell; out.buyRound = buySnap.round; out.sellRound = sellSnap.round;
-    out.boardStock = b.stock;
+    out.boardStock = b.stock; out.freight = b.freight;
+    if (b.freight) out.freightAt = D.name('building', mode.requires);
 
     /* How much one load carries. Bought at home it goes out as cargo, with the
        food and packaging (setOut's own weighing); bought far away it goes out as
@@ -274,6 +277,8 @@
       const n = priceNights(snap);
       out.risks.push({ kind: 'price', text: `The ${verb} price at ${nameOf(snap.place)} is ${snap.live ? 'today\'s' : `from round ${snap.round}`}; every night the market rolls again, and it will have rolled ${n} time${n === 1 ? '' : 's'} by the time your trader can ${verb} there.` });
     }
+    /* what the far board has, and the freight its dock, harbour or depot keeps for this vehicle (Law 9.7) */
+    if (!outbound && q > b.stock + b.freight) out.risks.push({ kind: 'stock', text: `The board at ${nameOf(far)} ${buySnap.live ? 'has' : 'had'} ${b.stock} ${good.name}${b.freight ? `, and its ${out.freightAt} keeps ${b.freight} more for a ${mode.name}` : ''}: your trader can buy no more than there is.` });
     if (!T().marketAt(t, far)) out.risks.push({ kind: 'market', bad: true, text: `Nobody at ${nameOf(far)} has a market, so your trader has no board to trade with there.` });
     const ends = (legs) => legs.slice(0, -1).map((hexes) => hexes[hexes.length - 1]);
     const stops = ends(there).concat(ends(back));

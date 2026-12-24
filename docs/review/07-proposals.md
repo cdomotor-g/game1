@@ -1273,3 +1273,19 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 **Left for later.** A donkey led by a porter, the haulage price where your own road or rail reaches (Law 8.7), shoal tiles at a town's own water, and the numbers on a vehicle's own card: the digital table plays the mode's printed figures.
 
 **The data.** `places.json` routes gain `water`, a terrain code for each hex of the water way; `transport.json` says what a hitched team adds (`addsPace`). A game kept from before this plays on as it was.
+
+### P-117 · Freight at the dock, the harbour and the depot (R-196) — amends Law 9.7 · adopted
+
+**Adopted** as built, 2026-12-25. The designer: *Yes, trade more*. How much more was left open; the amounts below were settled by trying them.
+
+**The rule.** At a place with a market, a dock keeps {{transport.freight.extra.dock}} more of every good that market trades, a harbour {{transport.freight.extra.harbour}} and a rail depot {{transport.freight.extra.rail-depot}}, for a trader who came by that building's own vehicle. It sells at the board's price, is shared by everybody who comes that way in the round, and fills again when the good is next rolled. Nobody else may buy it.
+
+**What it earns.** 240 pairs of boards traded there and back with a purse of 800¤, the coin earned after coal and upkeep: a cart 47 and a caravan 37, as before; a barge 121, where it was 42; a ship 169, where it was 32; a train 88, where it lost 67. With 2,000¤ a train earns 170. With 300¤ it still loses 24: a train is for a rich town, and its coal and upkeep are the reason.
+
+**What it leaves alone.** The price, because the supply roll is still the supply roll. The cart, the caravan, the porter and the sled, because they need no building. In 180 games between computer players the towns finished as rich as before: they send porters, and none grew rich enough in 24 days to want freight.
+
+**Not adopted.** Raising the supply roll where a dock stands: it would push the price down for everybody in the town, whether they own a boat or not. A better price at the dock: it would pay the same for one crate as for a full hold, so a bigger hull would still earn nothing.
+
+**Left for later.** A caravan earns no more than a cart (Law 9.7), because a road needs no building to load at.
+
+**The data.** `transport.json freight.extra`, tokens of each good by the building a mode requires. A game kept from before this plays on without it.

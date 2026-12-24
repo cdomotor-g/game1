@@ -1419,8 +1419,8 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-196 · A cart already carries everything two markets can trade
 
-**Severity** unclear · **Where** Law 9.7, *Moving goods*; Law 9, *Trade and the market* · **Status** Open
+**Severity** unclear · **Where** Law 9.7, *Moving goods*; Law 9, *Trade and the market* · **Status** Corrected
 
 **In play.** A market sells no more in a round than its supply roll. Measured over 96 days of trade between the real pairs of towns, the best load a purse of 400¤ could buy at one and sell at the other earned the same by cart, caravan, barge, ship or train, 16¤ on the average and 204¤ at best, because it never filled the cart. So the bigger ways of carrying make no new fortune, which is the safe side to be wrong on; but a caravan, a boat or a train pays for itself only for a town that sends out a great deal of its own heavy goods. What a line of rail does earn is its points, a hex at a time, and the tolls. In 180 games between computer players nothing moved: none of them grew rich enough in 24 days to want more than a cart.
 
-**Open.** Whether a town should buy and sell more at a dock, a harbour or a depot is the designer's, because it would change how much the whole game trades.
+**Corrected** 2026-12-25 by P-117: a dock, a harbour and a rail depot keep freight for their own vehicles. The designer: *Yes, trade more*.

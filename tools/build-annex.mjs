@@ -856,11 +856,11 @@ for (const cls of items.classes) {
 say('## Transport modes');
 say();
 table(
-  ['Mode', 'Tier', 'Capacity', 'Pace', 'Needs', 'Buy', 'Upkeep', 'Theft risk'],
+  ['Mode', 'Tier', 'Capacity', 'Pace', 'Needs', 'Freight', 'Buy', 'Upkeep', 'Theft risk'],
   transport.modes.map((m) => [
     m.name, m.tier, kg(m.capacity),
     travel.modes.list.find((t) => t.id === (m.travels ?? m.id))?.pace ?? '—',
-    m.requires === 'none' ? '—' : m.requires, m.buyCost || 'free', m.upkeep, '★'.repeat(m.theftRisk || 0) || '—',
+    m.requires === 'none' ? '—' : m.requires, transport.freight.extra[m.requires] ?? '—', m.buyCost || 'free', m.upkeep, '★'.repeat(m.theftRisk || 0) || '—',
   ])
 );
 

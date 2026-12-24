@@ -151,7 +151,7 @@ const shot = (name) => page.screenshot({ path: join(OUT, `${name}.png`) });
     t.seats.forEach((s, k) => { if (k < modes.length) { s.town.stock.horse = k === 1 ? 1 : 0; if (k === 0) s.town.vehicleCards = { train: 'steppe-hauler' }; s.town.trader = { mode: modes[k], route: rt.id, to: rt.between.find((x) => x !== s.place), from: s.place, legsLeft: 3, plan: [1, 2, 3, 4], at: null }; } });
     v.refresh();
     const list = v.vehicles().map((x) => ({ look: x.look, team: x.vehicle.userData.vehicle.team.length }));
-    const rails = v.scene.getObjectByProperty('type', 'Scene') && (() => { let n = 0; v.scene.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width === 0.07) n++; }); return n; })();
+    const rails = v.scene.getObjectByProperty('type', 'Scene') && (() => { let n = 0; v.scene.traverse((o) => { if (o.name === 'track-rails') n += o.count; }); return n; })();
     return { list, rails, want: window.Traffic.teamOf(GameData, 'caravan', t.seats[1].town) };
   });
   await page.waitForFunction(() => window.World.current.vehicles().some((x) => x.look === 'train' && x.vehicle.userData.sculpted), null, { timeout: 30000 }).catch(() => null);

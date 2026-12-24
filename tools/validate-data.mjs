@@ -316,6 +316,13 @@ for (const [set, list] of [['monsters', datasets.monsters?.monsters ?? []], ['ve
     if (!tById.has(id)) errors.push(`transport: mode "${m.id}" travels as "${id}", which is not a travel.json mode`);
     if ('speed' in m || 'speedOnRoad' in m) errors.push(`transport: mode "${m.id}" carries a speed - pace and costs live in travel.json, once`);
   }
+  /* what a dock, a harbour or a depot puts by (Law 9.7): a building some vehicle loads at, and a whole number of tokens */
+  const freight = datasets.transport?.freight?.extra, loadsAt = new Set((datasets.transport?.modes ?? []).map((m) => m.requires).filter((x) => (datasets.buildings?.buildings ?? []).some((b) => b.id === x)));
+  if (!freight) errors.push('transport: no freight.extra - the table reads what each loading building puts by from it');
+  for (const [id, n] of Object.entries(freight ?? {})) {
+    if (!loadsAt.has(id)) errors.push(`transport: freight.extra names "${id}", which no way of carrying requires - nobody could ever buy it`);
+    if (!Number.isInteger(n) || n < 1) errors.push(`transport: freight.extra "${id}" is ${n} - a whole number of tokens, 1 or more`);
+  }
   for (const f of datasets.transport?.figures ?? []) {
     if (f.id !== 'hero' && !(Number.isInteger(f.pace) && f.pace >= 1)) errors.push(`transport: figure "${f.id}" has no pace - a hired figure with no card moves on it`);
   }

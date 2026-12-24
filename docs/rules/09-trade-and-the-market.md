@@ -160,6 +160,16 @@ A commodity moves between towns as cargo, on a route, by one of eight modes. Cap
 
 **A porter is for light, dear goods.** A sack of grain is {{kg:commodities.commodities[id=grain].massKg}}, so once a trader's own food and sacks are packed a porter brings home a sack or two at most. Grain, the food a hungry town most wants, needs a cart.
 
+**Freight.** A market sells only what its supply roll put on the board, and a cart carries all of that. A dock, a harbour and a rail depot put more by. At a place with a market, each keeps extra tokens of every good that market trades, for a trader who came by its own vehicle:
+
+| Loads at | Keeps of each good | For a trader who came by |
+| --- | --- | --- |
+| Dock | {{transport.freight.extra.dock}} | barge or galley |
+| Harbour | {{transport.freight.extra.harbour}} | ship or submarine |
+| Rail depot | {{transport.freight.extra.rail-depot}} | train |
+
+Freight sells at the board's price, and never moves it. A trader takes the freight first and the board's own goods after. Everybody who comes that way in the round shares it, and it fills again when the good is next rolled. Nobody else may buy it, the town it stands in included.
+
 Upkeep is coin, paid each round the vehicle is in use, out of its town's purse. What the purse cannot pay is owed and settled as a toll is. A named vehicle card runs as its mode with its own hull and hold: [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md).
 
 ### Loading and routes

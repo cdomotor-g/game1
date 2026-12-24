@@ -1132,6 +1132,8 @@
     /* The board sells no more than it has: this round's supply roll is the cap,
        and buying draws it down (pricing.json stockCap). */
     state.market.stock[commodityId] = supply;
+    /* and what the dock, the harbour or the depot put by is made up again (transport.json freight) */
+    for (const used of Object.values(state.market.shipped || {})) delete used[commodityId];
     return { id: commodityId, demand, supply, green, step, modifier, net, moved: now - was, was, now, faces };
   }
 
@@ -1345,15 +1347,26 @@
     return Math.round(base * (1 + spread) * qty);
   }
 
+  /**
+   * What a dock, a harbour or a depot still holds of a good for the vehicle this
+   * trader came by (Law 9.7, transport.json freight), on top of the board's stock.
+   * `state.freight` is that building's id, set by docs/js/table.js; without it, nothing.
+   */
+  function freightLeft(state, commodityId) {
+    const most = state.freight && D.raw.transport.freight.extra[state.freight];
+    if (!most) return 0;
+    return Math.max(0, most - (((state.market.shipped || {})[state.freight] || {})[commodityId] || 0));
+  }
+
   function trade(state, commodityId, qty, side) {
     if (!ownedBuilding(state, 'market')) return fail(state, 'You need a Market to trade with the board.');
     seatLine(state, commodityId);
     /* The board sells what it rolled and no more. It will buy any quantity — a
        market always has room for more of what nobody wants (pricing.stockCap). */
     if (side === 'buy') {
-      const stock = state.market.stock[commodityId] ?? 0;
-      if (qty > stock) {
-        return fail(state, `The board has ${stock} ${D.name('commodity', commodityId)} left this round — that was the supply roll.`);
+      const stock = state.market.stock[commodityId] ?? 0, freight = freightLeft(state, commodityId);
+      if (qty > stock + freight) {
+        return fail(state, `The board has ${stock} ${D.name('commodity', commodityId)} left this round — that was the supply roll.${freight ? ` The ${D.name('building', state.freight)} holds ${freight} more for you.` : ''}`);
       }
     }
     /* Merchant's Fortune (docs/js/arcana.js): the family's band stands its steps higher for this one sale, then the potion is spent. */
@@ -1368,7 +1381,13 @@
       if (state.coin < total) return fail(state, `Not enough coin: ${total} needed.`);
       state.coin -= total;
       give(state, commodityId, qty);
-      state.market.stock[commodityId] -= qty;
+      /* the freight goes first: nobody else can buy it, and what is on the board anybody can */
+      const shipped = Math.min(qty, freightLeft(state, commodityId));
+      if (shipped) {
+        const used = ((state.market.shipped = state.market.shipped || {})[state.freight] = state.market.shipped[state.freight] || {});
+        used[commodityId] = (used[commodityId] || 0) + shipped;
+      }
+      state.market.stock[commodityId] -= qty - shipped;
       /* No pip goes on any grid here. Trading moves a commodity; it does not
          spend one, and a seam only ever notices the spending - see spend(). */
       log(state, '', `Bought ${qty} ${D.name('commodity', commodityId)} for ${total}${R.currency.symbol}.`);
@@ -2049,7 +2068,7 @@
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed, feastTonight, larderFeeds,
     pen, letGo, pastureRoom, livestockHeld,
-    trade, quote, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
+    trade, quote, freightLeft, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, takeThrall, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,
     toolMax,

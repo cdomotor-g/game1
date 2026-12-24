@@ -502,7 +502,7 @@
       el('div.table-wrap', el('div.panel', el('table', [
         el('thead', el('tr', [
           el('th', 'Mode'), el('th.num', 'Capacity'), el('th.num', 'Pace'), el('th', 'Needs'),
-          el('th.num', 'Buy'), el('th.num', 'Upkeep'), el('th.num', 'Theft'),
+          el('th.num', { title: 'How many more of each good its dock, harbour or rail depot keeps for a trader who comes by it, on top of what the market has.' }, 'Freight'), el('th.num', 'Buy'), el('th.num', 'Upkeep'), el('th.num', 'Theft'),
         ])),
         el('tbody', D.modes.map((m) =>
           el('tr', { style: 'cursor:pointer', onclick: () => open('mode', m.id) }, [
@@ -510,6 +510,7 @@
             el('td.num', UI.kg(m.capacity)),
             el('td.num', String(travelOf(m)?.pace ?? '—')),
             el('td', m.requires === 'none' ? '—' : D.name('building', m.requires) || m.requires),
+            el('td.num', String(raw.transport.freight.extra[m.requires] ?? '—')),
             el('td.num', m.buyCost ? `${m.buyCost}${R.currency.symbol}` : '—'),
             el('td.num', String(m.upkeep)),
             el('td.num', '★'.repeat(m.theftRisk || 0)),

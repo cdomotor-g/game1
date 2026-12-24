@@ -142,7 +142,7 @@
   "stockCap": {
     "$comment": "What stops a player emptying a market. The board will sell at most this round's supply roll, across everybody, and it is the reason the red dice are worth watching even when you are not buying.",
     "rule": "supply",
-    "means": "The board sells at most Supply tokens of that commodity before the next Market phase, first come first served in turn order through the Actions phase. It will buy any quantity - a market always has room for more of what nobody wants."
+    "means": "The board sells at most Supply tokens of that commodity before the next Market phase, first come first served in turn order through the Actions phase. It will buy any quantity - a market always has room for more of what nobody wants. A dock, a harbour or a rail depot puts more by for a trader who came by its own vehicle (transport.json freight)."
   },
 
   "round": {

@@ -91,6 +91,11 @@
       "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends." }
 
   ],
+  "freight": {
+    "$comment": "Goods put by at the waterside or the railway for whoever comes to fetch them (P-117). Without it a cart already carries everything two markets can trade (R-196), so a bigger hull earned nothing. The amounts are tokens of each good; the key is the building a mode `requires`, so a mode is served by its own building and a mode that needs none is served by nothing. It never touches the price: the supply roll is still the supply roll. Settled by trading 240 pairs of boards there and back: about two and a half times a cart for a barge and four for a ship; four to six for a train, two to three and a half once its coal and upkeep are paid, and only with a full purse.",
+    "extra": { "dock": 24, "harbour": 48, "rail-depot": 72 },
+    "means": "A dock, a harbour or a rail depot at a place with a market keeps more of every good that market trades, on top of what the board has, for a trader who came by that building's own vehicle: a barge at a dock, a ship at a harbour, a train at a depot. They pay the board's price. The freight fills again when the good's market is rolled, and everybody who comes that way in the round shares it. Nobody else can buy it."
+  },
   "routes": {
     "$comment": "A route is a chain of tiles between two towns. Cargo moves along it on its mode's pace, spending what each hex costs that mode (travel.json).",
     "rules": [
