@@ -40,3 +40,6 @@ docs/minis/proof/
 __pycache__/
 docs/models/proofs/
 docs/world/proofs/
+
+# living-being test: raw Colab meshes stay off the repo
+tools/blender/living-test/colab-out/
