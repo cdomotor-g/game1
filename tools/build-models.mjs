@@ -45,6 +45,7 @@ const mmPerM = hexMm / kit.cellM;
 const OUT = join(ROOT, 'docs/models/buildings');
 const args = process.argv.slice(2);
 const check = args.includes('--check');
+const pbAt = args.indexOf('--print-base'), baseId = pbAt >= 0 ? args[pbAt + 1] : null, baseDir = pbAt >= 0 ? args[pbAt + 2] : null;
 
 /** Cell centres in stage metres, centroid at the origin: the tile's cells, a cell kit.cellM across flats. */
 function footprint(cells) {
@@ -147,7 +148,7 @@ function label(names, cells) {
 }
 
 /** The STL: the base (the tile's cells, chamfered, the name cut beneath) and every solid, millimetres, z up. */
-function stl(solids, cells, names) {
+function stl(solids, cells, names, baseOnly) {
   const tris = [];
   const B = kit.print.baseMm, F = kit.print.footMm;
   const toMm = ([x, y, z]) => [x * mmPerM, -z * mmPerM, y * mmPerM + B];
@@ -155,8 +156,9 @@ function stl(solids, cells, names) {
   const { solids: baseSolids } = BF.base(cells, kit, mmPerM, lab.hole);
   const pts = baseSolids.map((s) => s.pts);
   for (const [x0, x1, z0, z1] of lab.pieces) { const p = []; for (const x of [x0, x1]) for (const y of [-B / mmPerM, (-B + F) / mmPerM]) for (const z of [z0, z1]) p.push([x, y, z]); pts.push(p); }
-  for (const p of pts) { const h = BF.hull(p); for (const t of h.tris) tris.push(t.map((i) => toMm(h.verts[i]))); }
-  for (const s of solids) for (const t of s.hull.tris) tris.push(t.map((i) => toMm(s.hull.verts[i])));
+  const hullTris = [];
+  for (const p of pts) { const h = BF.hull(p); hullTris.push(h.tris.length); for (const t of h.tris) tris.push(t.map((i) => toMm(h.verts[i]))); }
+  if (!baseOnly) for (const s of solids) for (const t of s.hull.tris) tris.push(t.map((i) => toMm(s.hull.verts[i])));
   const buf = Buffer.alloc(84 + tris.length * 50);
   buf.write('game1 building - tools/build-models.mjs', 0, 'ascii');
   buf.writeUInt32LE(tris.length, 80);
@@ -167,7 +169,7 @@ function stl(solids, cells, names) {
     for (const x of [...n.map((k) => k / l), ...p, ...q, ...r]) { buf.writeFloatLE(Math.fround(x), o); o += 4; }
     buf.writeUInt16LE(0, o); o += 2;
   }
-  return { buf, tris: tris.length, label: lab };
+  return { buf, tris: tris.length, label: lab, hullTris };
 }
 
 const problems = [];
@@ -179,6 +181,7 @@ let stale = 0, written = 0;
 mkdirSync(OUT, { recursive: true });
 for (const b of buildings) {
   if (!b.model) continue;
+  if (baseId && b.id !== baseId) continue;
   const sub = subjects.get(b.id);
   if (!sub) { problems.push(`${b.id}: has a model but no tile, so no footprint`); continue; }
   const cells = footprint(sub.cells);
@@ -226,6 +229,23 @@ for (const b of buildings) {
       if (fw < kit.heroes.fillMin || fd < kit.heroes.fillMin) problems.push(`${b.id}: its sculpted model "${b.hero}" (walls ${ww} x ${wd} m) fills only ${Math.round(fw * 100)}% x ${Math.round(fd * 100)}% of its ${r.w} x ${r.d} m hall - build the Blender model's walls to the hall's size (tools/blender/GUIDE.md), or change the built model to match it`);
     }
   }
+  if (baseId) {
+    /* the hand-over to the Blender print script: the base as it prints, and what the script needs to stand a model on it */
+    const { buf: bb, hullTris } = stl(solids, cells, [b.name, sub.label], true);
+    writeFileSync(join(baseDir, `${b.id}.base.stl`), bb);
+    const mm = (v) => Math.round(v * 1e4) / 1e4;
+    writeFileSync(join(baseDir, `${b.id}.spec.json`), JSON.stringify({
+      id: b.id, hero: b.hero || null, heroSpec: heroSpec || null, mmPerM, hexMm, baseMm: kit.print.baseMm, footMm: kit.print.footMm, chamferMm: kit.print.chamferMm,
+      minFeatureMm: kit.print.minFeatureMm, overhang: kit.overhang, cells, shape: sub.shape,
+      room: inside ? { w: inside.room.w, d: inside.room.d, h: inside.room.h, at: inside.room.at, turn: inside.room.turn, doors: inside.room.doors } : null,
+      /* where a model may stand: the top of the base, as half-planes n.(x,z) <= d in stage metres, one set per hexagon */
+      tops: tops.map((t) => t.lines.map((l) => ({ n: l.n.map(mm), d: mm(l.d) }))),
+      baseHulls: hullTris,
+      builtHeightM: round(Math.max(...solids.flatMap((s) => s.hull.verts.map((v) => v[1])))),
+    }, null, 1));
+    console.log(`print base: ${baseDir}/${b.id}.base.stl and .spec.json`);
+    continue;
+  }
   const { buf, tris, label: lab } = stl(solids, cells, [b.name, sub.label]);
   const top = Math.max(...solids.flatMap((s) => s.hull.verts.map((v) => v[1])));
   const room = inside ? { size: [inside.room.w, inside.room.d], high: round(inside.room.h), holds: Object.fromEntries(inside.wants.map((w) => [w.piece, w.n])), ...(inside.outside.length ? { inTheOpen: Object.fromEntries(inside.outside.map((w) => [w.piece, w.n])) } : {}) } : null;
@@ -234,6 +254,7 @@ for (const b of buildings) {
   if (check) { if (!existsSync(path) || !readFileSync(path).equals(buf)) { console.error(`stale: docs/models/buildings/${b.id}.stl`); stale++; } }
   else { writeFileSync(path, buf); written++; }
 }
+if (baseId) process.exit(problems.length ? (problems.forEach((p) => console.error('  x ' + p)), 1) : 0);
 const idxText = `/* generated by tools/build-models.mjs - do not edit. Each building's footprint (its tile's cells, stage metres), its printed size, and its room on screen (null: no inside). */\nwindow.BuildingModels = ${JSON.stringify({ cellM: kit.cellM, mmPerM: round(mmPerM), hexMm, buildings: index })};\n`;
 const idxPath = join(OUT, 'index.js');
 if (check) { if (!existsSync(idxPath) || readFileSync(idxPath, 'utf8') !== idxText) { console.error('stale: docs/models/buildings/index.js'); stale++; } }

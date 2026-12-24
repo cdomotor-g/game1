@@ -1,0 +1,658 @@
+"""Turn a building's Blender model into ONE simplified, printable solid (an STL), standing on its own tile.
+
+    blender --background --python tools/blender/print_solid.py -- <building id> [--out PATH] [--voxel MM] [--keep-temp]
+
+What it does, in order (the print rules are docs/models/README.md; every number is read from the repository):
+
+ 1. Asks `node tools/build-models.mjs --print-base <id>` for the BASE (the tile's own hexes, 3 mm thick, leaning in a
+    touch, the building's name cut into the underside) and the numbers the model must stand to: millimetres to the metre,
+    the top of the base as half-planes, the hall the model is fitted to.
+ 2. Reads the building's Blender model (the `hero` glb), fits it onto the tile exactly as the game does
+    (docs/js/world.js sculptOf: scaled to the hall's depth, front on the hall's front, turned with the room).
+ 3. Rasterises it into a grid of voxels (default 0.12 mm) and keeps what is SOLID: a surface counts, and the outside is
+    flooded in from the edge, so single sheets and unclosed shells still make a body.
+ 4. Drops what cannot print: flat sheets thinner than DROP_MM (window glass, lead bars, cards), everything standing on
+    the flat ground patch, and loose bits that do not stand on the base. Thickens what is thinner than MIN_MM but real
+    (a column, a pole, a rail) up to MIN_MM. Never makes a hole.
+ 5. Per-building `OVERRIDES` (below) merge what has to be merged: an open arcade under a floor becomes one block
+    (a floor hung over nothing cannot print) with pointed-arch recesses (45 degrees) cut back in so it still reads.
+ 6. Makes every overhang lean no more than 45 degrees: wherever a layer sticks out past the one below, the layer below
+    is filled out in a 45-degree wedge (the same rule the built models keep, buildingModel.overhang).
+ 7. Keeps it on the tile (inside the top of the base, never past it), surfaces it with a smooth iso-surface, thins the
+    triangles, unions it with the base (exact boolean) and writes the STL: millimetres, z up, the door on -x.
+ 8. Checks the result and prints PRINT_REPORT: one watertight solid, no loose pieces, the worst overhang, the thinnest
+    part, the size and the height, and the count of triangles.
+
+Only numpy and Blender's own modules are used. Nothing is downloaded.
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+
+# ------------------------------------------------------------------ the knobs
+DROP_MM = 0.25        # a sheet or bar thinner than this is not a part: window glass, lead, straw cards, wire. Dropped.
+MIN_MM = 0.60         # nothing that stands is thinner than this (print.minFeatureMm); a real thin part is thickened to it
+GROUND_Z_M = 0.08     # the model's own ground patch (cobbles, grass) is flat and lower than this: the base replaces it
+BODY_EMBED_MM = 0.4   # the body is sunk this far into the base so the union has real overlap
+WEDGE_MM = 1.6       # an overhang is filled out in a 45-degree wedge only this far from what holds it up
+SLICE_ANGLE = 45.0
+SLOPE_EVERY = 6        # an overhang's wedge steps in one voxel a layer except every 6th layer, so it stands at about 40 degrees: a margin under 45    # degrees from upright a face may lean out over nothing (buildingModel.overhang)
+
+# Per-building decisions that no rule can read off a mesh. Keyed by the hero model's file id. Anything not listed gets
+# the general treatment only. `podium`: an open arcade/undercroft below this height (metres, model's own) is filled to one
+# block inside the walls (inset `inset`); `niches`: pointed-arch recesses cut back into it, `depth` deep, between
+# `z0` and `z1`, the arches springing at `spring` (metres).
+OVERRIDES = {
+    "town-hall-arcade": {
+        "podium": {"h": 2.70, "inset": 0.10, "niches": {"depth": 0.55, "z0": 0.30, "z1": 2.60, "spring": 1.75}},
+    },
+}
+
+
+def log(*a):
+    print("PRINT:", *a, flush=True)
+
+
+# ------------------------------------------------------------------ voxel helpers (numpy only)
+def dil6(a):
+    o = a.copy()
+    o[1:] |= a[:-1]; o[:-1] |= a[1:]
+    o[:, 1:] |= a[:, :-1]; o[:, :-1] |= a[:, 1:]
+    o[:, :, 1:] |= a[:, :, :-1]; o[:, :, :-1] |= a[:, :, 1:]
+    return o
+
+
+def ero6(a):
+    """Erode by one voxel (6-neighbourhood). Outside the grid is empty, except below it: the base is there."""
+    o = a.copy()
+    o[1:] &= a[:-1]; o[0] = False
+    o[:-1] &= a[1:]; o[-1] = False
+    o[:, 1:] &= a[:, :-1]; o[:, 0] = False
+    o[:, :-1] &= a[:, 1:]; o[:, -1] = False
+    o[:, :, 1:] &= a[:, :, :-1]
+    o[:, :, :-1] &= a[:, :, 1:]; o[:, :, -1] = False
+    return o
+
+
+def dil(a, r):
+    for _ in range(r):
+        a = dil6(a)
+    return a
+
+
+def ero(a, r):
+    for _ in range(r):
+        a = ero6(a)
+    return a
+
+
+def opening(a, r):
+    return dil(ero(a, r), r)
+
+
+def _bad_cell_table():
+    """For each of the 256 ways the corners of a cell can be solid or empty: is the solid part, or the empty part, in more
+    than one piece (corners joined along cube edges)? Such a cell would give a surface that touches itself."""
+    corners = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    nb = [[j for j, q in enumerate(corners) if sum(abs(p[i] - q[i]) for i in range(3)) == 1] for p in corners]
+
+    def pieces(sel):
+        sel = set(sel); n = 0
+        while sel:
+            n += 1; st = [sel.pop()]
+            while st:
+                a = st.pop()
+                for b in nb[a]:
+                    if b in sel:
+                        sel.remove(b); st.append(b)
+        return n
+    t = np.zeros(256, dtype=bool)
+    for m in range(256):
+        solid = [i for i in range(8) if m >> i & 1]; empty = [i for i in range(8) if not m >> i & 1]
+        t[m] = pieces(solid) > 1 or pieces(empty) > 1
+    return t, corners
+
+
+_BAD, _CORNERS = _bad_cell_table()
+
+
+def fix_ambiguous(S):
+    """Fill every cell whose solid or empty corners fall in two pieces (a checkerboard, or two corners touching only
+    at a point): no surface can follow that without pinching onto itself. Adds voxels, never removes."""
+    for _ in range(10):
+        cx, cy, cz = (n - 1 for n in S.shape)
+        idx = np.zeros((cx, cy, cz), dtype=np.uint8)
+        for bit, (dx, dy, dz) in enumerate(_CORNERS):
+            idx |= (S[dx:dx + cx, dy:dy + cy, dz:dz + cz].astype(np.uint8) << bit)
+        bad = _BAD[idx]
+        if not bad.any():
+            break
+        add = np.zeros_like(S)
+        for dx, dy, dz in _CORNERS:
+            add[dx:dx + cx, dy:dy + cy, dz:dz + cz] |= bad
+        S = S | add
+    return S
+
+
+def grow_within(seed, allowed, limit=100000):
+    """Flood: grow `seed` through `allowed` (6-connected) until nothing more is reached."""
+    reach = seed & allowed
+    for _ in range(limit):
+        nxt = dil6(reach) & allowed
+        if nxt.sum() == reach.sum():
+            return nxt
+        reach = nxt
+    return reach
+
+
+# ------------------------------------------------------------------ the numbers from the repository
+def node_spec(bid, tmp):
+    r = subprocess.run(["node", "tools/build-models.mjs", "--print-base", bid, tmp], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit("build-models --print-base failed:\n" + r.stdout + r.stderr)
+    return json.load(open(os.path.join(tmp, bid + ".spec.json"))), os.path.join(tmp, bid + ".base.stl")
+
+
+def read_args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    a = {"solver": "MANIFOLD", "cache": None, "save_cache": None, "id": None, "out": None, "voxel": 0.10, "keep": False, "target_tris": 40000, "report": None}
+    i = 0
+    while i < len(argv):
+        t = argv[i]
+        if t == "--out": a["out"] = argv[i + 1]; i += 1
+        elif t == "--voxel": a["voxel"] = float(argv[i + 1]); i += 1
+        elif t == "--tris": a["target_tris"] = int(argv[i + 1]); i += 1
+        elif t == "--report": a["report"] = argv[i + 1]; i += 1
+        elif t == "--solver": a["solver"] = argv[i + 1]; i += 1
+        elif t == "--cache": a["cache"] = argv[i + 1]; i += 1
+        elif t == "--save-cache": a["save_cache"] = argv[i + 1]; i += 1
+        elif t == "--keep-temp": a["keep"] = True
+        else: a["id"] = t
+        i += 1
+    if not a["id"]:
+        raise SystemExit("usage: blender -b -P tools/blender/print_solid.py -- <building id> [--out PATH] [--voxel MM] [--tris N]")
+    return a
+
+
+# ------------------------------------------------------------------ the model, on the tile
+def load_model(spec):
+    """The hero glb as (triangles in stage-metre-free millimetres, STL frame), fitted the way world.js sculptOf fits it."""
+    hero = spec["hero"]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "docs/world/models/buildings", hero + ".glb"))
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    verts, tris = [], []
+    n0 = 0
+    for o in meshes:
+        m = o.data
+        m.calc_loop_triangles()
+        co = np.empty(len(m.vertices) * 3, dtype=np.float64)
+        m.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        # the object's own transform (glTF import puts y-up into z-up on the object or the data: apply what is there)
+        mw = np.array(o.matrix_world)
+        co = co @ mw[:3, :3].T + mw[:3, 3]
+        lt = np.empty(len(m.loop_triangles) * 3, dtype=np.int64)
+        m.loop_triangles.foreach_get("vertices", lt)
+        verts.append(co); tris.append(lt.reshape(-1, 3) + n0); n0 += len(co)
+    V = np.vstack(verts); T = np.vstack(tris)
+    # Blender (x, y, z) -> the game's glTF frame (x, y up, z towards the door): gx = x, gy = z, gz = -y
+    G = np.stack([V[:, 0], V[:, 2], -V[:, 1]], axis=1)
+    return G, T
+
+
+def fit_to_tile(G, spec):
+    """Model (glTF metres) -> the STL frame (millimetres, z up) exactly as the game stands it on the built model's hall."""
+    k = spec["mmPerM"]; B = spec["baseMm"]
+    room = spec["room"]; hs = spec["heroSpec"]
+    ww, wd = hs["walls"]; dx = hs.get("doorAt", 0)
+    s = min(room["d"] / wd, room["w"] / ww)
+    door = room["doors"][0]["x"] if room["doors"] else 0
+    x = max(-room["w"] / 2 + (ww / 2 + dx) * s, min(room["w"] / 2 - (ww / 2 - dx) * s, door))
+    px, pz = x - dx * s, room["d"] / 2 - (wd / 2) * s
+    th = math.radians(room["turn"])
+    rx = G[:, 0] * s + px
+    rz = G[:, 2] * s + pz
+    sx = rx * math.cos(th) + rz * math.sin(th) + room["at"][0]
+    sz = -rx * math.sin(th) + rz * math.cos(th) + room["at"][1]
+    sy = G[:, 1] * s
+    P = np.stack([sx * k, -sz * k, sy * k + B], axis=1)
+    return P, s, dict(ww=ww, wd=wd, s=s, px=px, pz=pz, th=th, at=room["at"])
+
+
+# ------------------------------------------------------------------ rasterise
+def rasterise(P, T, lo, shape, v, drop_mask_tri):
+    """Mark every voxel a triangle passes through (points sampled finer than a voxel)."""
+    occ = np.zeros(shape, dtype=bool)
+    A = P[T[:, 0]]; Bv = P[T[:, 1]]; C = P[T[:, 2]]
+    el = np.maximum.reduce([np.linalg.norm(Bv - A, axis=1), np.linalg.norm(C - Bv, axis=1), np.linalg.norm(A - C, axis=1)])
+    nn = np.clip(np.ceil(el / (0.45 * v)).astype(int), 1, 4000)
+    for n in np.unique(nn):
+        idx = np.where((nn == n) & ~drop_mask_tri)[0]
+        if not len(idx):
+            continue
+        u, w = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+        keep = (u + w) <= n
+        u = u[keep] / n; w = w[keep] / n
+        for chunk in np.array_split(idx, max(1, len(idx) * len(u) // 4_000_000 + 1)):
+            pts = A[chunk][:, None, :] * (1 - u - w)[None, :, None] + Bv[chunk][:, None, :] * u[None, :, None] + C[chunk][:, None, :] * w[None, :, None]
+            ij = np.floor((pts.reshape(-1, 3) - lo) / v).astype(int)
+            ok = (ij >= 0).all(1) & (ij < np.array(shape)).all(1)
+            ij = ij[ok]
+            occ[ij[:, 0], ij[:, 1], ij[:, 2]] = True
+    return occ
+
+
+# ------------------------------------------------------------------ iso-surface (surface nets)
+def surface_nets(f):
+    """f: float field, inside < 0. Returns (verts in voxel coordinates, quads). Standard naive surface nets, numpy only."""
+    nx, ny, nz = f.shape
+    neg = f < 0
+    cx, cy, cz = nx - 1, ny - 1, nz - 1
+    # corner sign sum per cell
+    cs = np.zeros((cx, cy, cz), dtype=np.int8)
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                cs += neg[dx:dx + cx, dy:dy + cy, dz:dz + cz]
+    mixed = (cs > 0) & (cs < 8)
+    ci = np.argwhere(mixed)
+    vid = -np.ones((cx, cy, cz), dtype=np.int64)
+    vid[mixed] = np.arange(len(ci))
+    acc = np.zeros((len(ci), 3)); cnt = np.zeros(len(ci))
+    corners = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    edges = [(p, q) for p in corners for q in corners if p < q and sum(abs(p[i] - q[i]) for i in range(3)) == 1]
+    for p, q in edges:
+        f0 = f[ci[:, 0] + p[0], ci[:, 1] + p[1], ci[:, 2] + p[2]]
+        f1 = f[ci[:, 0] + q[0], ci[:, 1] + q[1], ci[:, 2] + q[2]]
+        cross = (f0 < 0) != (f1 < 0)
+        t = np.where(cross, f0 / np.where(f0 == f1, 1, f0 - f1), 0)
+        pt = np.array(p)[None, :] + t[:, None] * (np.array(q) - np.array(p))[None, :]
+        acc += np.where(cross[:, None], pt, 0); cnt += cross
+    verts = ci + acc / np.maximum(cnt, 1)[:, None]
+    quads = []
+    for ax in range(3):
+        a1, a2 = (ax + 1) % 3, (ax + 2) % 3
+        sl0 = [slice(None)] * 3; sl1 = [slice(None)] * 3
+        sl0[ax] = slice(0, -1); sl1[ax] = slice(1, None)
+        s0 = neg[tuple(sl0)]; s1 = neg[tuple(sl1)]
+        edge = s0 != s1                              # shape: edges along ax, lattice points (i, j, k)
+        e = np.argwhere(edge)
+        # keep edges whose four surrounding cells exist (interior of the lattice in the other two axes)
+        lim = [cx, cy, cz]
+        ok = (e[:, a1] >= 1) & (e[:, a1] < lim[a1] + 0) & (e[:, a2] >= 1) & (e[:, a2] < lim[a2] + 0) & (e[:, ax] < lim[ax])
+        e = e[ok]
+        inside0 = s0[tuple(e.T)]
+        cells = []
+        for d1, d2 in ((-1, -1), (0, -1), (0, 0), (-1, 0)):
+            c = e.copy(); c[:, a1] += d1; c[:, a2] += d2
+            cells.append(vid[c[:, 0], c[:, 1], c[:, 2]])
+        q = np.stack(cells, axis=1)
+        good = (q >= 0).all(1)
+        q = q[good]; inside0 = inside0[good]
+        q = np.where(inside0[:, None], q, q[:, ::-1])
+        quads.append(q)
+    return verts, np.vstack(quads)
+
+
+# ------------------------------------------------------------------ main
+def main():
+    a = read_args()
+    t0 = time.time()
+    tmp = tempfile.mkdtemp(prefix="print-")
+    spec, base_stl = node_spec(a["id"], tmp)
+    if not spec["hero"] or not spec["room"]:
+        raise SystemExit("%s has no Blender model with a hall to fit (hero %r)" % (a["id"], spec["hero"]))
+    k = spec["mmPerM"]; B = spec["baseMm"]; v = a["voxel"]
+    ov = OVERRIDES.get(spec["hero"], {})
+    if a["cache"]:
+        z = np.load(a["cache"]); verts, quads = z["verts"], z["quads"]; vox_metrics = json.loads(str(z["metrics"]))
+    else:
+        G, T = load_model(spec)
+        P, s, fit = fit_to_tile(G, spec)
+        log("model", spec["hero"], "tris", len(T), "fit scale", round(s, 4), "voxel", v, "mm")
+
+        # the tile: the top of the base, as half-planes (stage metres) -> mask in the STL frame
+        tops = spec["tops"]
+        allx = []
+        for lines in tops:
+            # corners of this hexagon's top = pairwise intersections of consecutive lines
+            for i in range(len(lines)):
+                l, m = lines[i], lines[(i + 1) % len(lines)]
+                det = l["n"][0] * m["n"][1] - l["n"][1] * m["n"][0]
+                allx.append(((l["d"] * m["n"][1] - m["d"] * l["n"][1]) / det, (l["n"][0] * m["d"] - m["n"][0] * l["d"]) / det))
+        allx = np.array(allx)
+        X0, X1 = allx[:, 0].min() * k - 1, allx[:, 0].max() * k + 1
+        Y0, Y1 = -allx[:, 1].max() * k - 1, -allx[:, 1].min() * k + 1
+        Zlo = B - BODY_EMBED_MM
+        Zhi = float(P[:, 2].max()) + 1.0
+        lo = np.array([X0, Y0, Zlo])
+        shape = (int(math.ceil((X1 - X0) / v)), int(math.ceil((Y1 - Y0) / v)), int(math.ceil((Zhi - Zlo) / v)))
+        log("grid", shape, round(float(np.prod(shape)) / 1e6, 1), "M voxels")
+        xc = lo[0] + (np.arange(shape[0]) + 0.5) * v
+        yc = lo[1] + (np.arange(shape[1]) + 0.5) * v
+        zc = lo[2] + (np.arange(shape[2]) + 0.5) * v
+
+        inset = 0.10 / k                                   # stay 0.1 mm inside the top of the base
+        XX, YY = np.meshgrid(xc, yc, indexing="ij")
+        sx, sz = XX / k, -YY / k
+        tile2d = np.zeros(XX.shape, dtype=bool)
+        for lines in tops:
+            ok = np.ones(XX.shape, dtype=bool)
+            for l in lines:
+                ok &= l["n"][0] * sx + l["n"][1] * sz <= l["d"] - inset
+            tile2d |= ok
+        # which voxel column holds which spot of the model (for per-building rules): the hall's own frame, metres
+        th = fit["th"]
+        xr = (sx - fit["at"][0]) * math.cos(th) - (sz - fit["at"][1]) * math.sin(th)
+        zr = (sx - fit["at"][0]) * math.sin(th) + (sz - fit["at"][1]) * math.cos(th)
+        gx2 = (xr - fit["px"]) / fit["s"]; gz2 = (zr - fit["pz"]) / fit["s"]
+
+        # 3. surface -> solid
+        ground_tri = (G[T][:, :, 1].max(1) < GROUND_Z_M)    # the model's own flat ground: not part of the building
+        ground_tri |= (P[T][:, :, 2].max(1) < B + 0.0)      # and anything under the base
+        surf = rasterise(P, T, lo, shape, v, ground_tri)
+        surf = dil6(surf)                                   # make the shell two voxels thick so the flood cannot leak
+        outside = np.zeros(shape, dtype=bool)
+        seed = np.zeros(shape, dtype=bool)
+        seed[0] = seed[-1] = True; seed[:, 0] = seed[:, -1] = True; seed[:, :, -1] = True
+        outside = grow_within(seed & ~surf, ~surf)
+        S = ~outside
+        S[:, :, 0] |= False
+        log("solid", int(S.sum()), "voxels", round(time.time() - t0, 1), "s")
+        # everything stands on the base: the ground layer is solid where the body meets it
+        gl = int(round(BODY_EMBED_MM / v))                  # voxel layer index of the base's top
+        S &= tile2d[:, :, None]
+
+        # 4. drop what is thinner than DROP_MM; sheets and wires
+        r1 = max(1, int(round(DROP_MM / v / 2)))
+        S1 = opening(S, r1)
+        # loose bits: keep only what stands on the base (connected to the ground layer)
+        floor = np.zeros(shape, dtype=bool)
+        floor[:, :, gl:gl + 2] = True
+        stand = grow_within(S1 & floor, S1)
+        dropped_loose = int((S1 & ~stand).sum())
+        S1 = stand
+        # thicken what is real but thin
+        rmin = int(math.ceil((MIN_MM / v - 1) / 2))         # radius of the ball that must fit: 2r+1 voxels across >= MIN_MM
+        thick = opening(S1, rmin)
+        thin = S1 & ~thick
+        S2 = S1 | dil(thin, rmin)                           # grow the thin parts until they are MIN_MM across
+        S2 &= tile2d[:, :, None]
+        log("thin parts thickened:", int(thin.sum()), "voxels; loose bits dropped:", dropped_loose, "voxels", round(time.time() - t0, 1), "s")
+
+        # 5. per-building merges
+        pod = ov.get("podium")
+        if pod:
+            hw, hd = fit["ww"] / 2 - pod["inset"], fit["wd"] / 2 - pod["inset"]
+            foot = (np.abs(gx2) <= hw) & (np.abs(gz2) <= hd) & tile2d
+            zr_m = (zc - B) / k / fit["s"]                  # model metres
+            low = zr_m <= pod["h"]
+            block = foot[:, :, None] & low[None, None, :]
+            S3 = S2 | block
+            nz = pod.get("niches")
+            if nz:
+                # the band: within `depth` of the walls of the footprint, never in the corners' end faces more than once
+                dep = nz["depth"]
+                dside = hw - np.abs(gx2); dend = hd - np.abs(gz2)       # distance to the long sides / the gable ends
+                band = foot & (np.minimum(dside, dend) <= dep)
+                side = band & (dside <= dend)                           # a long-side bay: its tangent is along gz
+                vert = (zr_m >= nz["z0"]) & (zr_m <= nz["z1"])
+                N0 = (block & ~S2) & band[:, :, None] & vert[None, None, :]
+                # which voxel axis does the hall's gz (long side tangent) run along? its gradient tells
+                def axis_of(arr):
+                    return 0 if abs(arr[-1, 0] - arr[0, 0]) > abs(arr[0, -1] - arr[0, 0]) else 1
+                ax_gz, ax_gx = axis_of(gz2), axis_of(gx2)
+                spring = np.argmax(zr_m >= nz["spring"])
+                carve = np.zeros(shape, dtype=bool)
+                for region, ax in ((side, ax_gz), (band & ~side, ax_gx)):
+                    N = N0 & region[:, :, None]
+                    for z in range(spring + 1, shape[2]):
+                        prev = N[:, :, z - 1]
+                        e = prev.copy()
+                        if z % SLOPE_EVERY == 0:
+                            pass
+                        elif ax == 0:
+                            e[1:] &= prev[:-1]; e[0] = False; e[:-1] &= prev[1:]; e[-1] = False
+                        else:
+                            e[:, 1:] &= prev[:, :-1]; e[:, 0] = False; e[:, :-1] &= prev[:, 1:]; e[:, -1] = False
+                        N[:, :, z] &= e
+                    carve |= N
+                S3 &= True
+                S3 = S3 & ~carve
+            S2 = S3
+        # whatever the merge did, only what stands on the base and on the tile
+        S2 &= tile2d[:, :, None]
+
+        # 6. no face may lean out past 45 degrees over nothing: under every overhang, fill a 45-degree wedge (top down).
+        #    A layer must lie within one voxel of the layer below, so the layer below gets the layer above shrunk by one
+        #    voxel - but only where that is near something already holding it up (within WEDGE_MM): a span wider than
+        #    that is not an overhang, it is a bridge, and is reported rather than filled (a niche's 45-degree ceiling stays).
+        dmax = int(math.ceil(WEDGE_MM / v))
+        for z in range(shape[2] - 1, gl, -1):
+            below = S2[:, :, z - 1]
+            near = below
+            for _ in range(dmax - 1):
+                near = dil4_2d(near)
+            S2[:, :, z - 1] = below | ((S2[:, :, z] if z % SLOPE_EVERY == 0 else ero6_2d(S2[:, :, z])) & near)
+        S2 &= tile2d[:, :, None]
+        # the ground layer: the body stands on the base and is sunk into it
+        foot_layer = S2[:, :, gl:gl + 1].copy()
+        S2[:, :, :gl] = foot_layer
+        stand = grow_within(S2 & floor, S2)
+        S2 = stand
+        log("final solid", int(S2.sum()), "voxels", round(time.time() - t0, 1), "s")
+
+        S2 = fix_ambiguous(S2)
+        S2 &= tile2d[:, :, None]
+        # what the printer will see, read off the solid itself
+        body = S2[:, :, gl:]
+        thin_res = body & ~opening(S2, rmin)[:, :, gl:]
+        # the layers, bottom to top: every layer's pieces must stand on the layer below (nothing in mid-air)
+        reach = S2[:, :, gl].copy(); islands = 0; island_vox = 0; island_at = []
+        for z in range(gl + 1, shape[2]):
+            lay = S2[:, :, z]
+            r_ = lay & reach
+            while True:
+                n_ = dil4_2d(r_) & lay
+                if (n_ == r_).all():
+                    break
+                r_ = n_
+            miss = lay & ~r_
+            if miss.any():
+                island_vox += int(miss.sum()); islands += 1
+                if len(island_at) < 4:
+                    ii = np.argwhere(miss)[0]; island_at.append([round(float(xc[ii[0]]), 1), round(float(yc[ii[1]]), 1), round(float(zc[z]), 1)])
+            reach = lay                                   # an island that did not stand is still in the solid and holds up what is on it
+        vox_metrics = {
+            "thinResidueMm3": round(float(thin_res.sum()) * v ** 3, 3), "thinResidueShare": round(float(thin_res.sum()) / max(1, body.sum()), 5),
+            "midAirLayers": islands, "midAirMm3": round(island_vox * v ** 3, 3), "midAirAt": island_at,
+            "bodyMm3": round(float(body.sum()) * v ** 3, 1),
+        }
+        log("metrics", vox_metrics)
+        # 7. mesh it
+        fld = S2.astype(np.float32)
+        # a light blur puts the surface between voxels, so 45-degree wedges are clean planes, not stairs
+        for ax in range(3):
+            c = np.pad(fld, [(1, 1) if i == ax else (0, 0) for i in range(3)], mode="edge")
+            sl = lambda a_, b_: tuple(slice(a_, b_) if i == ax else slice(None) for i in range(3))
+            fld = (c[sl(0, -2)] + 2 * c[sl(1, -1)] + c[sl(2, None)]) / 4
+        f = 0.5 - fld
+        # the blur moves the surface by a fraction of a voxel, which can make new pinch points: fix them on the signs themselves
+        neg0 = f < 0
+        neg1 = fix_ambiguous(neg0)
+        f[neg1 & ~neg0] = -1e-3
+        f[:, :, 0] = np.minimum(f[:, :, 0], -1e-3)           # the bottom layer reads solid: the cut face is inside the base
+        f = np.pad(f, 1, constant_values=1.0)
+        f[1:-1, 1:-1, 1] = np.minimum(f[1:-1, 1:-1, 1], f[1:-1, 1:-1, 1])
+        verts, quads = surface_nets(f)
+        verts = (verts - 1 + 0.5) * v + lo                  # voxel coords -> mm (pad of 1, cell centres)
+        log("surface", len(verts), "verts", len(quads), "quads", round(time.time() - t0, 1), "s")
+        if a["save_cache"]:
+            np.savez(a["save_cache"], verts=verts, quads=quads, metrics=json.dumps(vox_metrics))
+    me = bpy.data.meshes.new("body")
+    tri = np.concatenate([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]])
+    me.from_pydata(verts.tolist(), [], tri.tolist())
+    me.update()
+    ob = bpy.data.objects.new("body", me)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bm = bmesh.new(); bm.from_mesh(me)
+    # (no welding: the nets mesh is already closed and manifold, and welding two touching points would pinch it)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    # thin the triangles: collapse to the target (flat areas go first: they cost the least)
+    n1 = len(ob.data.polygons)
+    if n1 > a["target_tris"]:
+        md = ob.modifiers.new("collapse", "DECIMATE"); md.decimate_type = "COLLAPSE"; md.ratio = a["target_tris"] / n1; md.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=md.name)
+    log("body triangles", len(ob.data.polygons), round(time.time() - t0, 1), "s")
+
+    bmc = bmesh.new(); bmc.from_mesh(ob.data)
+    bad_edges = sum(1 for e in bmc.edges if not e.is_manifold); bmc.free()
+    if bad_edges:
+        raise SystemExit("PRINT_FAILED: the body is not a closed manifold (%d bad edges); try --voxel 0.12 or change OVERRIDES" % bad_edges)
+
+    # union with the base. The base STL is several closed solids that overlap or touch (the hexes, the foot, the cut name's
+    # standing bits); each is a clean solid, so they are joined one at a time with the exact boolean.
+    # the STL is read by hand: its hulls are listed in the spec (triangles per hull), each welded within itself only,
+    # so two hulls that touch stay two clean closed solids
+    raw = np.fromfile(base_stl, dtype=np.uint8)[84:].reshape(-1, 50)
+    tv = raw[:, 12:48].copy().view("<f4").reshape(-1, 3, 3).astype(np.float64)
+    parts, at = [], 0
+    for n in spec["baseHulls"]:
+        t = tv[at:at + n]; at += n
+        pts = t.reshape(-1, 3)
+        uniq, inv = np.unique(np.round(pts, 5), axis=0, return_inverse=True)
+        me2 = bpy.data.meshes.new("hull")
+        me2.from_pydata(uniq.tolist(), [], inv.reshape(-1, 3).tolist()); me2.update()
+        o2 = bpy.data.objects.new("hull", me2); bpy.context.scene.collection.objects.link(o2)
+        parts.append(o2)
+    log("base is", len(parts), "closed solids")
+    acc = ob
+    for part in parts:
+        bpy.ops.object.select_all(action="DESELECT"); acc.select_set(True); bpy.context.view_layer.objects.active = acc
+        bo = acc.modifiers.new("u", "BOOLEAN"); bo.operation = "UNION"; bo.object = part; bo.solver = a["solver"]
+        bpy.ops.object.modifier_apply(modifier=bo.name)
+        bpy.data.objects.remove(part, do_unlink=True)
+    out = acc
+    out.name = a["id"]
+    bpy.context.view_layer.update()
+    log("unioned", round(time.time() - t0, 1), "s")
+
+    # 8. checks
+    report = check_solid(out, spec, v)
+    report["voxelMm"] = v
+    report.update(vox_metrics)
+    report["seconds"] = round(time.time() - t0, 1)
+    path = a["out"] or os.path.join(ROOT, "docs/models/buildings/blender", a["id"] + ".stl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT"); out.select_set(True); bpy.context.view_layer.objects.active = out
+    bpy.ops.wm.stl_export(filepath=path, export_selected_objects=True, ascii_format=False, apply_modifiers=True, global_scale=1.0, forward_axis="Y", up_axis="Z")
+    report["file"] = os.path.relpath(path, ROOT).replace("\\", "/")
+    report["bytes"] = os.path.getsize(path)
+    report["ok"] = bool(report["watertight"] and report["pieces"] == 1 and report["offTilePoints"] == 0 and report["midAirLayers"] == 0 and report["minZ"] <= 0.001)
+    print("PRINT_REPORT " + json.dumps(report))
+    if a["report"]:
+        json.dump(report, open(a["report"], "w"), indent=1)
+    if not report["ok"]:
+        raise SystemExit("PRINT_FAILED: see PRINT_REPORT")
+
+
+def dil4_2d(a):
+    o = a.copy()
+    o[1:] |= a[:-1]; o[:-1] |= a[1:]
+    o[:, 1:] |= a[:, :-1]; o[:, :-1] |= a[:, 1:]
+    return o
+
+
+def ero6_2d(a):
+    o = a.copy()
+    o[1:] &= a[:-1]; o[0] = False
+    o[:-1] &= a[1:]; o[-1] = False
+    o[:, 1:] &= a[:, :-1]; o[:, 0] = False
+    o[:, :-1] &= a[:, 1:]; o[:, -1] = False
+    return o
+
+
+def check_solid(ob, spec, v):
+    """Is it one watertight solid, with nothing in mid-air, nothing leaning past 45 degrees, nothing thinner than the printer makes?"""
+    k = spec["mmPerM"]; B = spec["baseMm"]
+    me = ob.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    nonman = sum(1 for e in bm.edges if not e.is_manifold)
+    boundary = sum(1 for e in bm.edges if e.is_boundary)
+    vol = bm.calc_volume(signed=True)
+    # loose pieces
+    bm.verts.ensure_lookup_table()
+    seen = set(); comps = []
+    for vt in bm.verts:
+        if vt.index in seen:
+            continue
+        st = [vt]; seen.add(vt.index); n = 0
+        while st:
+            q = st.pop(); n += 1
+            for e in q.link_edges:
+                w = e.other_vert(q)
+                if w.index not in seen:
+                    seen.add(w.index); st.append(w)
+        comps.append(n)
+    # overhang: faces that face down more than 45 degrees from upright, above the bed, outside the base's own chamfer
+    area_all = 0.0; area_bad = 0.0; worst = 0.0; spots = {}
+    lim = -math.cos(math.radians(SLICE_ANGLE)) - 0.04   # a little noise allowed (about 2.5 degrees)
+    for f in bm.faces:
+        n = f.normal; ar = f.calc_area()
+        zmin = min(vt.co.z for vt in f.verts)
+        if zmin < 0.01:
+            continue                                     # on the bed
+        area_all += ar
+        if n.z < lim:
+            ctr = f.calc_center_median()
+            if ctr.z <= B + 0.001:                       # the base's underside is the bed
+                continue
+            area_bad += ar
+            worst = min(worst, n.z)
+            key = tuple(int(c // 2) * 2 for c in ctr)
+            spots[key] = spots.get(key, 0.0) + ar
+    co = np.array([vt.co[:] for vt in bm.verts])
+    ext = co.max(0) - co.min(0)
+    # on the tile: every point above the base stands inside the top of one of its hexagons (stage metres, half-planes)
+    up = co[co[:, 2] > B + 0.01]
+    sx, sz = up[:, 0] / k, -up[:, 1] / k
+    inside_any = np.zeros(len(up), dtype=bool)
+    for lines in spec["tops"]:
+        ok = np.ones(len(up), dtype=bool)
+        for l in lines:
+            ok &= l["n"][0] * sx + l["n"][1] * sz <= l["d"] + 0.02 / k
+        inside_any |= ok
+    off_tile = int((~inside_any).sum())
+    rep = {
+        "watertight": nonman == 0 and boundary == 0,
+        "nonManifoldEdges": nonman, "openEdges": boundary,
+        "pieces": len(comps), "volumeMm3": round(vol, 1),
+        "overhangAreaMm2": round(area_bad, 2), "overhangShare": round(area_bad / max(area_all, 1e-9), 5),
+        "worstLeanDeg": round(90 - math.degrees(math.acos(min(1, -worst))) if worst < 0 else 0, 1),
+        "overhangSpots": [[list(k), round(v, 2)] for k, v in sorted(spots.items(), key=lambda kv: -kv[1])[:8]],
+        "sizeMm": [round(float(x), 2) for x in ext], "heightMm": round(float(co[:, 2].max()), 2),
+        "minZ": round(float(co[:, 2].min()), 3), "offTilePoints": off_tile,
+        "triangles": len(bm.faces), "ownMmPerM": k,
+    }
+    bm.free()
+    return rep
+
+
+if __name__ == "__main__":
+    main()

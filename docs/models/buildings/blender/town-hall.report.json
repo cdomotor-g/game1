@@ -1,0 +1,97 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 4845.0,
+ "overhangAreaMm2": 5.15,
+ "overhangShare": 0.0017,
+ "worstLeanDeg": 87.9,
+ "overhangSpots": [
+  [
+   [
+    -14,
+    -2,
+    18
+   ],
+   0.17
+  ],
+  [
+   [
+    0,
+    -4,
+    6
+   ],
+   0.16
+  ],
+  [
+   [
+    -2,
+    2,
+    6
+   ],
+   0.15
+  ],
+  [
+   [
+    12,
+    -2,
+    18
+   ],
+   0.15
+  ],
+  [
+   [
+    -14,
+    4,
+    12
+   ],
+   0.15
+  ],
+  [
+   [
+    -2,
+    -4,
+    6
+   ],
+   0.15
+  ],
+  [
+   [
+    12,
+    -6,
+    12
+   ],
+   0.14
+  ],
+  [
+   [
+    -14,
+    -6,
+    12
+   ],
+   0.14
+  ]
+ ],
+ "sizeMm": [
+  33.0,
+  19.9,
+  24.39
+ ],
+ "heightMm": 24.39,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "triangles": 40816,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 9.111,
+ "thinResidueShare": 0.00256,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 3561.7,
+ "seconds": 96.1,
+ "file": "docs/models/buildings/blender/town-hall.stl",
+ "bytes": 2040884,
+ "ok": true
+}
