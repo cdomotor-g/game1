@@ -239,7 +239,7 @@ for (const b of buildings) {
       minFeatureMm: kit.print.minFeatureMm, overhang: kit.overhang, cells, shape: sub.shape,
       room: inside ? { w: inside.room.w, d: inside.room.d, h: inside.room.h, at: inside.room.at, turn: inside.room.turn, doors: inside.room.doors } : null,
       /* where a model may stand: the top of the base, as half-planes n.(x,z) <= d in stage metres, one set per hexagon */
-      tops: tops.map((t) => t.lines.map((l) => ({ n: l.n.map(mm), d: mm(l.d) }))),
+      tops: tops.map((t) => t.lines.map((l) => ({ n: l.n.map(mm), d: mm(l.d), inner: !!l.inner }))),
       baseHulls: hullTris,
       builtHeightM: round(Math.max(...solids.flatMap((s) => s.hull.verts.map((v) => v[1])))),
     }, null, 1));

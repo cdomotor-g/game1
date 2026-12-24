@@ -47,6 +47,9 @@ GROUND_Z_M = 0.08     # the model's own ground patch (cobbles, grass) is flat an
 BODY_EMBED_MM = 0.4   # the body is sunk this far into the base so the union has real overlap
 WEDGE_MM = 1.6       # an overhang is filled out in a 45-degree wedge only this far from what holds it up
 SLICE_ANGLE = 45.0
+CLOSE_R = 4            # voxels: gaps narrower than this (about 0.6 mm) are closed up
+OVER_TOL_MM = 0.10      # the smoothed surface may stand this far past the top of the base (it is 0.5 mm from the tile's edge)
+BLUR_SIGMA = 2.0      # voxels: how far edges are rounded (about 0.12 mm); the smoother the field, the fewer lumps
 SLOPE_EVERY = 6        # an overhang's wedge steps in one voxel a layer except every 6th layer, so it stands at about 40 degrees: a margin under 45    # degrees from upright a face may lean out over nothing (buildingModel.overhang)
 
 # Per-building decisions that no rule can read off a mesh. Keyed by the hero model's file id. Anything not listed gets
@@ -55,6 +58,8 @@ SLOPE_EVERY = 6        # an overhang's wedge steps in one voxel a layer except e
 # `z0` and `z1`, the arches springing at `spring` (metres).
 OVERRIDES = {
     "town-hall-arcade": {
+        "trim_across": {"m": 0.02, "above": 5.70},   # no eaves: above this height nothing stands out sideways past the walls (the tile is narrowest where its hexes meet)
+        "stair": {"x": [-2.0, 0.0], "gz0": 5.80, "z_top": 3.10, "tread_mm": 0.65, "parapet": {"w": 0.5, "h": 0.55}},
         "podium": {"h": 2.70, "inset": 0.10, "niches": {"depth": 0.55, "z0": 0.30, "z1": 2.60, "spring": 1.75}},
     },
 }
@@ -85,15 +90,27 @@ def ero6(a):
     return o
 
 
+def dil26(a):
+    o = a.copy()
+    o[1:] |= a[:-1]; o[:-1] |= a[1:]
+    a2 = o.copy()
+    o[:, 1:] |= a2[:, :-1]; o[:, :-1] |= a2[:, 1:]
+    a3 = o.copy()
+    o[:, :, 1:] |= a3[:, :, :-1]; o[:, :, :-1] |= a3[:, :, 1:]
+    return o
+
+
 def dil(a, r):
-    for _ in range(r):
-        a = dil6(a)
+    """Grow by r voxels, alternating the cube and the octahedron so the growth is round, not faceted."""
+    for i in range(r):
+        a = dil26(a) if i % 2 == 0 else dil6(a)
     return a
 
 
 def ero(a, r):
-    for _ in range(r):
-        a = ero6(a)
+    for i in range(r):
+        a = ~(dil26(~a) if i % 2 == 0 else dil6(~a))
+        a[0] = a[-1] = False; a[:, 0] = a[:, -1] = False; a[:, :, -1] = False
     return a
 
 
@@ -344,14 +361,15 @@ def main():
         yc = lo[1] + (np.arange(shape[1]) + 0.5) * v
         zc = lo[2] + (np.arange(shape[2]) + 0.5) * v
 
-        inset = 0.10 / k                                   # stay 0.1 mm inside the top of the base
+        inset = 0.02 / k                                   # stay 0.02 mm inside the top of the base (more would cut a groove where a hall fills the waist between two hexes)
         XX, YY = np.meshgrid(xc, yc, indexing="ij")
         sx, sz = XX / k, -YY / k
         tile2d = np.zeros(XX.shape, dtype=bool)
         for lines in tops:
             ok = np.ones(XX.shape, dtype=bool)
             for l in lines:
-                ok &= l["n"][0] * sx + l["n"][1] * sz <= l["d"] - inset
+                # the edge two hexes share is not an edge of the tile: pulling it in cut a 0.2 mm slot down the middle of the building
+                ok &= l["n"][0] * sx + l["n"][1] * sz <= l["d"] - (0.0 if l.get("inner") else inset)
             tile2d |= ok
         # which voxel column holds which spot of the model (for per-building rules): the hall's own frame, metres
         th = fit["th"]
@@ -374,6 +392,12 @@ def main():
         # everything stands on the base: the ground layer is solid where the body meets it
         gl = int(round(BODY_EMBED_MM / v))                  # voxel layer index of the base's top
         S &= tile2d[:, :, None]
+        ta = ov.get("trim_across")
+        if ta is not None:
+            # eaves, copings and quoins that stand out past the walls are cut flush: they would overhang, and where the tile
+            # narrows (the waist between two hexes) they would be sliced off in a step instead
+            zm = (zc - B) / k / fit["s"]
+            S &= ((np.abs(gx2) <= fit["ww"] / 2 + ta["m"])[:, :, None]) | (zm <= ta["above"])[None, None, :]
 
         # 4. drop what is thinner than DROP_MM; sheets and wires
         r1 = max(1, int(round(DROP_MM / v / 2)))
@@ -389,8 +413,38 @@ def main():
         thick = opening(S1, rmin)
         thin = S1 & ~thick
         S2 = S1 | dil(thin, rmin)                           # grow the thin parts until they are MIN_MM across
+        S2 = ero(dil(S2, CLOSE_R), CLOSE_R) | S2             # close hairline gaps (a row of coping stones becomes one rail)
         S2 &= tile2d[:, :, None]
         log("thin parts thickened:", int(thin.sum()), "voxels; loose bits dropped:", dropped_loose, "voxels", round(time.time() - t0, 1), "s")
+
+        # 4b. a stair that runs off the tile is folded up to fit: its steps are redrawn, fewer and bigger, in the room the tile has
+        sr = ov.get("stair")
+        if sr:
+            x0, x1 = sr["x"]; gz0 = sr["gz0"]; zt = sr["z_top"]
+            cols = (gx2 >= x0) & (gx2 <= x1)
+            mid = (gx2 >= (x0 + x1) / 2 - 0.25) & (gx2 <= (x0 + x1) / 2 + 0.25)      # how far the tile reaches along the stair's middle
+            run = 0.0
+            for g in np.arange(gz0, gz0 + 12, 0.05):
+                band = mid & (gz2 >= g) & (gz2 < g + 0.05)
+                if band.any() and tile2d[band].all():
+                    run = g + 0.05 - gz0
+                else:
+                    break
+            n = max(2, int(run * k / sr["tread_mm"]))
+            rise = zt / n
+            t = np.clip(np.floor((gz2 - gz0) / run * n), 0, n - 1)
+            step_h = zt - t * rise                                  # top of the tread under each spot
+            pw, ph = sr["parapet"]["w"], sr["parapet"]["h"]
+            slope_h = (zt + ph) - np.clip((gz2 - gz0) / run, 0, 1) * (zt - rise)
+            edge = ((gx2 - x0) < pw) | ((x1 - gx2) < pw)
+            top2d = np.where(edge, np.maximum(step_h, slope_h), step_h)
+            zone = cols & (gz2 > gz0) & tile2d
+            wide = (gx2 >= x0 - 0.15) & (gx2 <= x1 + 0.15) & (gz2 > gz0)
+            zr_m = (zc - B) / k / fit["s"]
+            S2 &= ~wide[:, :, None]                                       # what the model had out there (the part of its stair that fits the tile) goes
+            S2 |= zone[:, :, None] & (zr_m[None, None, :] <= top2d[:, :, None])
+            S2 &= tile2d[:, :, None]
+            log("stair: %.2f m of run on the tile, %d steps of %.2f m" % (run, n, rise))
 
         # 5. per-building merges
         pod = ov.get("podium")
@@ -454,6 +508,7 @@ def main():
         S2 = stand
         log("final solid", int(S2.sum()), "voxels", round(time.time() - t0, 1), "s")
 
+        pruned = prune_islands(S2, gl)
         S2 = fix_ambiguous(S2)
         S2 &= tile2d[:, :, None]
         # what the printer will see, read off the solid itself
@@ -478,16 +533,19 @@ def main():
         vox_metrics = {
             "thinResidueMm3": round(float(thin_res.sum()) * v ** 3, 3), "thinResidueShare": round(float(thin_res.sum()) / max(1, body.sum()), 5),
             "midAirLayers": islands, "midAirMm3": round(island_vox * v ** 3, 3), "midAirAt": island_at,
-            "bodyMm3": round(float(body.sum()) * v ** 3, 1),
+            "bodyMm3": round(float(body.sum()) * v ** 3, 1), "prunedMm3": round(pruned * v ** 3, 4),
         }
         log("metrics", vox_metrics)
         # 7. mesh it
         fld = S2.astype(np.float32)
-        # a light blur puts the surface between voxels, so 45-degree wedges are clean planes, not stairs
+        # a blur puts the surface between voxels: 45-degree wedges come out as clean planes and edges lose their stair-steps
+        ker = np.exp(-0.5 * (np.arange(-3, 4) / BLUR_SIGMA) ** 2); ker /= ker.sum()
         for ax in range(3):
-            c = np.pad(fld, [(1, 1) if i == ax else (0, 0) for i in range(3)], mode="edge")
-            sl = lambda a_, b_: tuple(slice(a_, b_) if i == ax else slice(None) for i in range(3))
-            fld = (c[sl(0, -2)] + 2 * c[sl(1, -1)] + c[sl(2, None)]) / 4
+            c = np.pad(fld, [(3, 3) if i == ax else (0, 0) for i in range(3)], mode="edge")
+            acc = np.zeros_like(fld)
+            for j, wgt in enumerate(ker):
+                acc += wgt * c[tuple(slice(j, j + fld.shape[ax]) if i == ax else slice(None) for i in range(3))]
+            fld = acc
         f = 0.5 - fld
         # the blur moves the surface by a fraction of a voxel, which can make new pinch points: fix them on the signs themselves
         neg0 = f < 0
@@ -571,6 +629,25 @@ def main():
         raise SystemExit("PRINT_FAILED: see PRINT_REPORT")
 
 
+def prune_islands(S, gl):
+    """Layer by layer, bottom to top: delete any piece of a layer that does not stand on the layer below (nothing in mid-air).
+    What stood on a deleted piece goes with it. Returns the voxels removed."""
+    reach = S[:, :, gl].copy(); gone = 0
+    for z in range(gl + 1, S.shape[2]):
+        lay = S[:, :, z]
+        r_ = lay & reach
+        while True:
+            n_ = dil4_2d(r_) & lay
+            if (n_ == r_).all():
+                break
+            r_ = n_
+        miss = lay & ~r_
+        if miss.any():
+            gone += int(miss.sum()); lay &= r_
+        reach = lay
+    return gone
+
+
 def dil4_2d(a):
     o = a.copy()
     o[1:] |= a[:-1]; o[:-1] |= a[1:]
@@ -638,7 +715,13 @@ def check_solid(ob, spec, v):
         for l in lines:
             ok &= l["n"][0] * sx + l["n"][1] * sz <= l["d"] + 0.02 / k
         inside_any |= ok
-    off_tile = int((~inside_any).sum())
+    # how far past the top of the base does anything stand? (the surface is smoothed, so a hair - far less than the chamfer under it)
+    over = np.full(len(up), 1e9)
+    for lines in spec["tops"]:
+        ex = np.max([l["n"][0] * sx + l["n"][1] * sz - l["d"] for l in lines], axis=0) * k
+        over = np.minimum(over, ex)
+    max_over = float(max(0.0, over.max())) if len(up) else 0.0
+    off_tile = int((over > OVER_TOL_MM).sum())
     rep = {
         "watertight": nonman == 0 and boundary == 0,
         "nonManifoldEdges": nonman, "openEdges": boundary,
@@ -647,7 +730,7 @@ def check_solid(ob, spec, v):
         "worstLeanDeg": round(90 - math.degrees(math.acos(min(1, -worst))) if worst < 0 else 0, 1),
         "overhangSpots": [[list(k), round(v, 2)] for k, v in sorted(spots.items(), key=lambda kv: -kv[1])[:8]],
         "sizeMm": [round(float(x), 2) for x in ext], "heightMm": round(float(co[:, 2].max()), 2),
-        "minZ": round(float(co[:, 2].min()), 3), "offTilePoints": off_tile,
+        "minZ": round(float(co[:, 2].min()), 3), "offTilePoints": off_tile, "maxOverTopMm": round(max_over, 3),
         "triangles": len(bm.faces), "ownMmPerM": k,
     }
     bm.free()

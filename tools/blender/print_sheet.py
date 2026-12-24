@@ -21,11 +21,13 @@ import print_solid as PS  # noqa: E402  (its main() runs only when it is the scr
 
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:]
-    a = {"id": None, "new": None, "old": None, "out": None, "close": None, "view": "-0.85,-1.0,0.62"}
+    a = {"id": None, "new": None, "old": None, "out": None, "close": [], "view": "-0.85,-1.0,0.62", "back": True}
     i = 0
     while i < len(argv):
         t = argv[i]
-        if t in ("--new", "--old", "--out", "--close", "--view"):
+        if t == "--close":
+            a["close"].append(argv[i + 1]); i += 1          # name:x,y,z,size  (millimetres, the STL frame)
+        elif t in ("--new", "--old", "--out", "--view"):
             a[t[2:]] = argv[i + 1]; i += 1
         else:
             a["id"] = t
@@ -66,7 +68,7 @@ def add_game(spec):
 def setup(frame_pts, view, size_pad=1.12, centre=None):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"
-    sc.render.resolution_x, sc.render.resolution_y = 900, 760
+    sc.render.resolution_x, sc.render.resolution_y = 700, 600
     sc.render.film_transparent = False
     sh = sc.display.shading
     sh.light = "STUDIO"; sh.color_type = "MATERIAL"; sh.show_cavity = True; sh.cavity_type = "BOTH"
@@ -85,7 +87,7 @@ def setup(frame_pts, view, size_pad=1.12, centre=None):
     r = co.matrix_world.to_3x3()
     right, up = r @ Vector((1, 0, 0)), r @ Vector((0, 1, 0))
     pr = frame_pts @ np.array(right); pu = frame_pts @ np.array(up)
-    cam.ortho_scale = max((pr.max() - pr.min()) * size_pad * 760 / 900 if False else (pr.max() - pr.min()) * size_pad, (pu.max() - pu.min()) * size_pad * 900 / 760)
+    cam.ortho_scale = max((pr.max() - pr.min()) * size_pad * 760 / 900 if False else (pr.max() - pr.min()) * size_pad, (pu.max() - pu.min()) * size_pad * 700 / 600)
     # shift the camera so the points are centred
     co.location += right * ((pr.max() + pr.min()) / 2 - ctr.dot(right)) + up * ((pu.max() + pu.min()) / 2 - ctr.dot(up))
     return co
@@ -126,13 +128,17 @@ def main():
         cam = setup(frame, view)
         sun = bpy.data.lights.new("s", "SUN"); so = bpy.data.objects.new("s", sun); bpy.context.scene.collection.objects.link(so)
         p = base + "-" + key + ".png"; render(p); panels[key] = p
-    if a["close"]:
-        cx, cy, cz, sz = [float(x) for x in a["close"].split(",")]
+    if a["back"]:
         clear(); ob = add_stl(a["new"]); paint(ob, (0.72, 0.62, 0.50))
-        pts = np.array([[cx - sz, cy - sz, cz - sz], [cx + sz, cy + sz, cz + sz]])
+        setup(frame, [-v for v in view[:2]] + [view[2]])
+        p = base + "-back.png"; render(p); panels["back"] = p
+    for spec_ in a["close"]:
+        name_, vals = spec_.split(":")
+        cx, cy, cz, sz = [float(x) for x in vals.split(",")]
+        clear(); ob = add_stl(a["new"]); paint(ob, (0.72, 0.62, 0.50))
         corners = np.array([[x, y, z] for x in (cx - sz, cx + sz) for y in (cy - sz, cy + sz) for z in (cz - sz, cz + sz)])
         setup(corners, view, size_pad=1.0, centre=(cx, cy, cz))
-        p = base + "-close.png"; render(p); panels["close"] = p
+        p = base + "-" + name_ + ".png"; render(p); panels[name_] = p
     print("SHEET_PANELS " + json.dumps(panels))
 
 
