@@ -508,6 +508,10 @@ def mesh_from_grid(name, P, uv, close_u=False):
 
 
 # ------------------------------------------------------------------ the figure
+CLOAK_ARC = (52, 308)          # the cloak's open front, degrees round the body (build_villager_rebuild.py closes it a little)
+HOOK = None                    # build_villager_rebuild.py: called with the armature just before the export (None: nothing changes)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=SRC)
@@ -636,7 +640,7 @@ def main():
                 t = (z1 - z) / (z1 - z0)
                 return rx1 + (rx0 - rx1) * t, ry1 + (ry0 - ry1) * t
         return (pts[0][1], pts[0][2]) if z > pts[0][0] else (pts[-1][1], pts[-1][2])
-    TH0, TH1 = math.radians(52), math.radians(308)
+    TH0, TH1 = math.radians(CLOAK_ARC[0]), math.radians(CLOAK_ARC[1])
     NC, NR = 34, 22
     ZC, ZH = 1.605, 0.42
     P, UV = [], []
@@ -903,6 +907,8 @@ def main():
     for o in bpy.data.objects:
         if o.type == "MESH":
             o.data.name = o.name
+    if HOOK:
+        HOOK(arm)
     # ---- export
     bpy.ops.object.select_all(action="DESELECT")
     for o in bpy.data.objects:
@@ -940,4 +946,5 @@ def finish(src, dst):
     open(dst, "wb").write(data[:8] + struct.pack("<I", total) + struct.pack("<I", len(js)) + data[16:20] + js + rest)
 
 
-main()
+if __name__ == "__main__":
+    main()
