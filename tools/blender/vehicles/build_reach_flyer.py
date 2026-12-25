@@ -14,7 +14,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import train_kit as K  # noqa: E402
-from train_kit import TIMBER, IRON, PAINT, BRASS, X, Y, Z, box, tube, beam, lathe, ycyl, zcyl, dome, band, chain, studs  # noqa: E402
+from train_kit import TIMBER, IRON, PAINT, BRASS, X, Y, Z, box, tube, beam, lathe, ycyl, zcyl, dome, band, chain, studs, guides, window_wall  # noqa: E402
 
 rng = K.rng
 AX = 2.12                                    # the boiler's axis height
@@ -32,7 +32,13 @@ CFG = {
                + [("T1", 10.6, RT, "T", PAINT), ("T2", 12.5, RT, "T", PAINT)]),
     "per_side": {"F": 2, "D": 3, "T": 2},
     "empties": {"hitch_front": (0, 0.78, 0.95), "hitch_back": (0, 14.0, 1.0), "seat": (-0.6, 7.5, 1.2), "cargo": (0, 11.5, 2.5),
-                "smoke": (0, 1.55, 3.6), "light": (0, 0.74, AX + BR + 0.32)},
+                "smoke": (0, 1.55, 3.6), "light": (0, 0.74, AX + BR + 0.32),
+                "steam_L": (0.97, 2.3, 0.76), "steam_R": (-0.97, 2.3, 0.76), "whistle": (0, 5.15, AX + BR + 0.66),
+                "eye": (-0.84, 7.75, 2.62), "lean": (-1.55, 7.1, 2.6), "backhead": (0, CAB_Y0 + 0.075, AX)},
+    # what moves: cylinder place, the crank's throw, the connecting rod's length, how far out each rod runs (README, Named pieces)
+    "motion": {"main": "D2", "coupled": ["D1", "D2", "D3"], "throw": 0.34, "len": 1.9, "cyl_x": 0.97, "cyl_z": 1.0, "cyl_back": 3.25, "gap": 0.05,
+               "x_side": 0.89, "x_main": 0.95, "cross": (0.1, 0.26, 0.15), "rod_h": 0.1, "rod_r": 0.04, "tone": 1.35},
+    "empty_props": {"backhead": {"scale": 1.0, "footplate": AX - 1.15}},
 }
 
 
@@ -82,15 +88,9 @@ def body(P):
         box(P, PAINT, (s * 0.85, 2.85, 1.5), (0.45, 0.8, 0.5))                                       # the cylinder saddle
         ycyl(P, IRON, s * 0.97, 1.0, 2.35, 3.25, 0.2, sides=12)
         ycyl(P, BRASS, s * 0.97, 1.0, 2.25, 2.35, 0.2, sides=12)                                      # the front cover
-        ycyl(P, BRASS, s * 0.97, 1.0, 3.25, 3.65, 0.045, sides=6)                                     # the piston rod
-        box(P, IRON, (s * 0.97, 3.8, 1.0), (0.1, 0.3, 0.14))                                          # the crosshead
-        d2 = Vector((s * 0.86, DRIVERS[1] - 0.34, RD))                                                # the main rod, to driver two's pin
-        beam(P, IRON, Vector((s * 0.9, 3.85, 1.0)), d2, 0.07, 0.03, up=X)
-        for y in DRIVERS:                                                                             # the coupling rod and its pins
-            box(P, BRASS, (s * 0.88, y - 0.34, RD), (0.06, 0.08, 0.08))
-        beam(P, IRON, Vector((s * 0.9, DRIVERS[0] - 0.34, RD)), Vector((s * 0.9, DRIVERS[2] - 0.34, RD)), 0.07, 0.03, up=X)
         for y, r in ((BOGIE[0], RB), (BOGIE[1], RB)):
             box(P, IRON, (s * 0.66, y, r), (0.04, 0.12, 0.12))                                        # the bogie axle boxes
+    guides(P, CFG, 1.76)
     box(P, PAINT, (0, 0.8, 0.88), (2.35, 0.16, 0.44))                                                 # the front buffer beam
     for s in (-1, 1):
         ycyl(P, IRON, s * 0.75, 0.88, 0.62, 0.8, 0.08, sides=8)
@@ -119,7 +119,7 @@ def body(P):
         box(P, TIMBER, (s * (CAB_HW - 0.03), (CAB_Y0 + CAB_Y1) / 2, 2.0), (0.06, CAB_Y1 - CAB_Y0, 0.05))          # window sill
         box(P, TIMBER, (s * (CAB_HW - 0.03), (CAB_Y0 + CAB_Y1) / 2, 2.78), (0.06, CAB_Y1 - CAB_Y0, 0.06))
         box(P, PAINT, (s * (CAB_HW - 0.03), CAB_Y0 + 0.15, 2.4), (0.05, 0.28, 0.75))                  # the front pillar panel
-    box(P, PAINT, (0, CAB_Y0 + 0.04, 2.3), (2.3, 0.06, 1.7))                                          # the front wall
+    window_wall(P, PAINT, CAB_Y0 + 0.04, 0.06, 1.15, 1.45, 3.15, (0.6, 1.08, 2.2, 2.98))              # the front wall, a window each side of the boiler
     box(P, TIMBER, (0, (CAB_Y0 + CAB_Y1) / 2, 3.18), (2.7, CAB_Y1 - CAB_Y0 + 0.3, 0.07))              # the roof
     box(P, TIMBER, (0, (CAB_Y0 + CAB_Y1) / 2, 3.25), (1.7, CAB_Y1 - CAB_Y0 + 0.1, 0.07))
     box(P, BRASS, (0, CAB_Y1 + 0.12, 3.1), (2.3, 0.03, 0.03))

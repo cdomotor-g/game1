@@ -15,7 +15,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import train_kit as K  # noqa: E402
-from train_kit import TIMBER, IRON, PAINT, BRASS, X, Y, Z, box, tube, beam, lathe, ycyl, zcyl, dome, band, chain, studs  # noqa: E402
+from train_kit import TIMBER, IRON, PAINT, BRASS, X, Y, Z, box, tube, beam, lathe, ycyl, zcyl, dome, band, chain, studs, guides, window_wall  # noqa: E402
 
 rng = K.rng
 AX = 1.62                                      # the boiler's axis height
@@ -33,7 +33,13 @@ CFG = {
                ("T1", T_WHEELS[0], RT, "T", IRON), ("T2", T_WHEELS[1], RT, "T", IRON)],
     "per_side": {"F": 1, "D": 1, "R": 1, "T": 2},
     "empties": {"hitch_front": (0, 0.32, 0.75), "hitch_back": (0, 9.0, 0.8), "seat": (-0.4, 5.1, 1.0), "cargo": (0, 7.3, 1.95),
-                "smoke": (0, 1.45, 3.5), "light": (0, 0.78, AX + 0.36)},
+                "smoke": (0, 1.45, 3.5), "light": (0, 0.78, AX + 0.36),
+                "steam_L": (0.93, 1.5, 0.6), "steam_R": (-0.93, 1.5, 0.6), "whistle": (0, 3.4, AX + BR + 0.18),
+                "eye": (-0.5, 5.15, 2.5), "lean": (-1.35, 4.95, 2.45), "backhead": (0, CAB_Y0 + 0.065, AX)},
+    # what moves: cylinder place, the crank's throw, the connecting rod's length, how far out each rod runs (README, Named pieces)
+    "motion": {"main": "D1", "coupled": ["D1"], "throw": 0.25, "len": 0.86, "cyl_x": 0.93, "cyl_z": 0.78, "cyl_back": 2.25, "gap": 0.04,
+               "x_side": 0.88, "x_main": 0.91, "cross": (0.1, 0.2, 0.13), "rod_h": 0.09, "rod_r": 0.035, "tone": 1.3},
+    "empty_props": {"backhead": {"scale": 0.74, "footplate": AX - 1.02}},
 }
 
 
@@ -96,16 +102,13 @@ def body(P):
         box(P, IRON, (s * 0.55, 3.0, 0.8), (0.07, 5.2, 0.42))                         # frames
         box(P, IRON, (s * 0.85, 3.0, 1.05), (0.4, 4.6, 0.06))                         # running plate, each side
         box(P, PAINT, (s * 0.85, 1.55, 1.08), (0.4, 0.7, 0.07))                       # a repaired length
-        ycyl(P, IRON, s * 0.8, 0.78, 1.55, 2.4, 0.15, sides=10)                       # the cylinder
-        ycyl(P, BRASS, s * 0.8, 0.78, 1.47, 1.55, 0.16, sides=10)
-        ycyl(P, IRON, s * 0.8, 0.78, 2.4, 2.78, 0.035, sides=6)
-        box(P, IRON, (s * 0.8, 2.9, 0.78), (0.1, 0.28, 0.12))
-        beam(P, IRON, Vector((s * 0.82, 2.95, 0.78)), Vector((s * 0.82, D_Y - 0.28, RD)), 0.07, 0.03, up=X)             # the main rod
-        box(P, BRASS, (s * 0.82, D_Y - 0.28, RD), (0.06, 0.09, 0.09))
+        ycyl(P, IRON, s * 0.93, 0.78, 1.55, 2.25, 0.15, sides=10)                       # the cylinder
+        ycyl(P, BRASS, s * 0.93, 0.78, 1.47, 1.55, 0.16, sides=10)
         box(P, IRON, (s * 0.66, F_Y, RS), (0.05, 0.12, 0.12))
         box(P, IRON, (s * 0.66, R_Y, RS), (0.05, 0.12, 0.12))
         box(P, IRON, (s * 0.7, D_Y, RD), (0.06, 0.16, 0.16))
         box(P, IRON, (s * 0.5, 3.0, 0.65), (0.04, 3.9, 0.07))
+    guides(P, CFG, 1.03)
     for y in (1.0, 2.4, 3.7):
         box(P, IRON, (0, y, 0.95), (1.1, 0.2, 0.2))
     # ---- the front buffer beam: one iron buffer, one timber, a hook and a chain
@@ -134,9 +137,9 @@ def body(P):
     patch(P, -(CAB_HW + 0.002), 5.5, 2.3, 0.02, 0.2, 0.4)
     patch(P, CAB_HW + 0.002, 4.5, 2.25, 0.02, 0.3, 0.5)
     patch(P, CAB_HW + 0.002, 5.35, 1.35, 0.02, 0.4, 0.3)
-    for z in (1.4, 2.3):
+    for z in (1.4, 2.06):
         box(P, IRON, (0, CAB_Y0 + 0.02, z), (1.9, 0.04, 0.04))
-    box(P, TIMBER, (0, CAB_Y0 + 0.03, 1.95), (1.8, 0.06, 1.9))                      # the front wall
+    window_wall(P, TIMBER, CAB_Y0 + 0.03, 0.06, 0.9, 1.0, 2.9, (0.24, 0.78, 2.1, 2.76))   # the front wall, a window each side
     patch(P, 0.45, CAB_Y0 - 0.002, 1.5, 0.45, 0.02, 0.4)
     box(P, IRON, (0, CAB_Y1 - 0.03, 2.0), (1.8, 0.06, 2.0))                          # the rear wall, with a coaling opening
     box(P, IRON, (0, (CAB_Y0 + CAB_Y1) / 2, 2.95), (2.2, CAB_Y1 - CAB_Y0 + 0.4, 0.08))     # the roof

@@ -15,7 +15,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import train_kit as K  # noqa: E402
-from train_kit import TIMBER, IRON, PAINT, BRASS, X, Y, Z, box, tube, beam, lathe, ycyl, zcyl, dome, band, chain, studs  # noqa: E402
+from train_kit import TIMBER, IRON, PAINT, BRASS, X, Y, Z, box, tube, beam, lathe, ycyl, zcyl, dome, band, chain, studs, guides, window_wall  # noqa: E402
 
 rng = K.rng
 AX = 2.4                                      # the boiler's axis height
@@ -34,7 +34,14 @@ CFG = {
                + [("T%d" % (i + 1), y, RT, "T", IRON) for i, y in enumerate(T_WHEELS)]),
     "per_side": {"F": 2, "D": 3, "T": 4},
     "empties": {"hitch_front": (0, 1.0, 1.05), "hitch_back": (0, 17.0, 1.1), "seat": (-0.6, 10.1, 1.4), "cargo": (0, 14.0, 2.85),
-                "smoke": (0, 1.5, 3.9), "light": (0, 1.1, AX + BR + 0.14)},
+                "smoke": (0, 1.5, 3.9), "light": (0, 1.1, AX + BR + 0.14),
+                "steam_L": (1.05, 3.04, 0.86), "steam_R": (-1.05, 3.04, 0.86), "whistle": (0, 8.3, 3.72),
+                "eye": (-0.93, 10.45, 2.82), "lean": (-1.62, 9.9, 2.75), "backhead": (0, CAB_Y0 + 0.08, AX)},
+    # what moves: cylinder place, the crank's throw, the connecting rod's length, how far out each rod runs (README, Named pieces)
+    "motion": {"main": "D2", "coupled": ["D1", "D2", "D3"], "throw": 0.3, "len": 1.95, "cyl_x": 1.05, "cyl_z": 1.15, "cyl_back": 4.15, "gap": 0.05,
+               "x_side": 0.895, "x_main": 1.0, "cross": (0.12, 0.3, 0.17), "rod_h": 0.12, "rod_r": 0.05, "tone": 1.35},
+    "empty_props": {"backhead": {"scale": 1.18, "footplate": AX - 1.35}},
+    "driver_segments": 24,
 }
 
 
@@ -100,15 +107,10 @@ def body(P):
         box(P, IRON, (s * 0.8, 3.5, 1.65), (0.5, 1.0, 0.55))                         # the saddle
         ycyl(P, IRON, s * 1.05, 1.15, 3.1, 4.15, 0.24, sides=12)
         ycyl(P, BRASS, s * 1.05, 1.15, 2.98, 3.1, 0.25, sides=12)
-        ycyl(P, IRON, s * 1.05, 1.15, 4.15, 4.6, 0.05, sides=6)
-        box(P, IRON, (s * 1.05, 4.7, 1.15), (0.12, 0.4, 0.16))
-        beam(P, IRON, Vector((s * 0.95, 4.75, 1.15)), Vector((s * 0.88, DRIVERS[1] - 0.3, RD)), 0.09, 0.035, up=X)       # the main rod
-        for y in DRIVERS:
-            box(P, BRASS, (s * 0.88, y - 0.3, RD), (0.07, 0.1, 0.1))
-        beam(P, IRON, Vector((s * 0.9, DRIVERS[0] - 0.3, RD)), Vector((s * 0.9, DRIVERS[2] - 0.3, RD)), 0.09, 0.035, up=X)   # the coupling rod
         for y in PONY:
             box(P, IRON, (s * 0.66, y, RP), (0.05, 0.14, 0.14))
         box(P, IRON, (s * 0.62, 2.2, 0.5), (0.05, 1.2, 0.1))                          # the pony truck frame
+    guides(P, CFG, 1.94)
     for y in (1.9, 4.7, 7.4, 10.0):
         box(P, IRON, (0, y, 1.05), (1.2, 0.22, 0.34))                                 # cross stretchers
     box(P, IRON, (0, 1.1, 1.0), (2.6, 0.2, 0.5))                                      # the front buffer beam
@@ -138,7 +140,8 @@ def body(P):
         box(P, IRON, (x, (CAB_Y0 + CAB_Y1) / 2 + 0.1, 2.66), (0.09, 0.05, 0.88))     # a window mullion
         planks(P, x, CAB_Y0 + 0.08, CAB_Y0 + 0.5, 2.25, 3.08, 2, 0.06, "y")           # the front boards beside the window
         planks(P, x, CAB_Y1 - 0.5, CAB_Y1 - 0.08, 2.25, 3.08, 2, 0.06, "y")
-    planks(P, CAB_Y0 + 0.04, -CAB_HW + 0.05, CAB_HW - 0.05, 1.35, 3.1, 5, 0.07, "x")  # the front wall
+    planks(P, CAB_Y0 + 0.04, -CAB_HW + 0.05, CAB_HW - 0.05, 1.35, 2.4, 3, 0.07, "x")  # the front wall, open each side of the boiler above
+    planks(P, CAB_Y0 + 0.04, -0.72, 0.72, 2.4, 3.1, 2, 0.07, "x")
     for s in (-1, 1):
         planks(P, CAB_Y1 - 0.04, s * 0.55 + (-0.35), s * 0.55 + 0.35, 1.35, 3.1, 5, 0.07, "x")   # the rear wall, two panels with a gap for the tender
     box(P, IRON, (0, (CAB_Y0 + CAB_Y1) / 2, 3.2), (2.7, CAB_Y1 - CAB_Y0 + 0.5, 0.09))   # the roof
@@ -161,7 +164,7 @@ def body(P):
     box(P, IRON, (0, (T_Y0 + T_Y1) / 2, 1.1), (2.5, T_Y1 - T_Y0, 0.08))
     # the coal heap
     P.tone = 0.28
-    nx, ny = 10, 10
+    nx, ny = 8, 10
     x0, x1, y0, y1 = -T_HW + 0.08, T_HW - 0.08, T_Y0 + 0.1, T_Y1 - 0.1
     grid = []
     for j in range(ny + 1):
