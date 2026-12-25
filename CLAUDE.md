@@ -1097,6 +1097,12 @@ the ship's own `helm` mark, never a place typed for one ship. `node tools/check-
 every wind; `docs/world/helm.html` shows the controls; `tools/nobrowser/fly-proof.cjs` flies one in the running game
 and photographs or films it (`hand` or `mate` presses the real keys and buttons instead of leaving it to the crew).
 
+**Fishing for yourself** is the third, `components.json world.fish`, and it is **off** until the designer has seen it
+(`live`; `?fish=on` turns it on for one screen): a day in your town's fishing boat, three casts with the net or the rod. The sums and the
+stage are `docs/js/fishing.js`, the controls `docs/js/tackle.js`. Unlike the other two the table does hear of it: a cast is a
+move (`cast`, `data/sea.json catch.byHand`), the table rolls the die and holds the limit, and only a game set with `hands` takes one.
+`node tools/check-fish.mjs` plays it; `tools/nobrowser/fish-proof.cjs` photographs or films a day (Addendum I, P-118).
+
 **Riding** is `components.json world.ride`: Q (or the bar's *Ride*) gets you up
 on your town's horse when it keeps one, and down again; going through a door
 gets you down. It is looks and feel only - not a move, and the table never hears
@@ -1316,6 +1322,7 @@ node tools/check-airfield.mjs  # the airships, the mast and the hangar: pieces, 
 node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length; the station, signal and buffer stop too (station-proof photographs them)
 node tools/check-drive.mjs    # driving a train: every railway, by the crew and by a player, always ends stopped at the platform
 node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
+node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

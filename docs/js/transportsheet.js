@@ -115,9 +115,10 @@
     const code = T().fishingWater(tw), own = (tw.vehicles || []).includes(id), tr = tw.trader;
     if (!code) return `<h3>${esc(mode.name)}</h3><p class="key">There is no water beside your town with fish in it.</p>`;
     const out = tr ? (tr.fishing ? `Your boat is out: back in ${days(tr.legsLeft)}, with ${tr.pack.stock[C.fish] || 0} ${esc(D.name('commodity', C.fish))} so far.` : 'Your trader is away, and the boat needs the same worker.') : '';
-    const most = T().fishingDays(code), pick = [1, 3, 5].filter((n) => n <= most), cant = !own && mode.buyCost > tw.coin ? `It costs ${o.money(mode.buyCost)}` : E.remainingEffort(tw) < 1 + (mode.effortToLoad || 0) ? 'Not enough hours left today' : '';
-    return `<div class="ts-dock">` + card(o, id) + `<h3>${esc(mode.name)}</h3><p class="key">One worker takes it out for as many days as you say, and each night draws its catch from the water: ${Math.min(...C.byGround[code])} to ${Math.max(...C.byGround[code])} ${esc(D.name('commodity', C.fish))}. ${own ? 'You own one.' : `${o.money(mode.buyCost)} to buy the first time it puts out.`}</p>` +
-      (out ? `<p>${out}</p>` : `<p>Put out for ${pick.map((n) => `<button data-fish="${n}" ${cant ? 'disabled' : ''}>${days(n)}</button>`).join(' ')}${cant ? ` <span class="why">${esc(cant)}</span>` : ''}</p>`) + buildRow(o, mode) + '</div>';
+    const most = T().fishingDays(code, t), line = t.hands && C.byHand && C.byHand.byGround[code] || C.byGround[code], go = o.outing, pick = [1, 3, 5].filter((n) => n <= most), cant = !own && mode.buyCost > tw.coin ? `It costs ${o.money(mode.buyCost)}` : E.remainingEffort(tw) < 1 + (mode.effortToLoad || 0) ? 'Not enough hours left today' : '';
+    return `<div class="ts-dock">` + card(o, id) + `<h3>${esc(mode.name)}</h3><p class="key">One worker takes it out for as many days as you say, and each night draws its catch from the water: ${Math.min(...line)} to ${Math.max(...line)} ${esc(D.name('commodity', C.fish))}. ${own ? 'You own one.' : `${o.money(mode.buyCost)} to buy the first time it puts out.`}</p>` +
+      (go && (tr ? tr.fishing : !cant) ? `<p><button class="go" data-gofish="1" title="${esc(go.hint)}" ${go.why ? 'disabled' : ''}>${esc(go.button)}</button>${go.why ? ` <span class="why">${esc(go.why)}</span>` : ''}</p><p class="key">${esc(go.hint)}</p>` : '') +
+      (out ? `<p>${out}</p>` : `<p>${go ? 'Or send the crew' : 'Put out'} for ${pick.map((n) => `<button data-fish="${n}" ${cant ? 'disabled' : ''}>${days(n)}</button>`).join(' ')}${cant ? ` <span class="why">${esc(cant)}</span>` : ''}</p>`) + buildRow(o, mode) + '</div>';
   }
 
   global.TransportSheet = { ways, terms, kept, trip, way, dock };

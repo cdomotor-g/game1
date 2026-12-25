@@ -135,6 +135,7 @@
 <script src="../js/drive.js"></script>
 <script src="../js/cab.js"></script>
 <script src="../js/fishing.js"></script>
+<script src="../js/tackle.js"></script>
 <script src="../js/fly.js"></script>
 <script src="../js/helm.js"></script>
 <script src="../js/vehicleform.js"></script>
@@ -352,19 +353,21 @@
     const seats = [{ name: $('s-name').value || 'You', people: $('s-people').value, place, who: 'person', ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kit: kitOfPage() } : {}) }, { name: $('s-name2').value || 'Friend', people: $('s-people2').value, place, who: 'person' }]
       .concat(theBots().map((b) => ({ ...b, who: 'computer' })));
     let made;
-    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, transport: true, freight: true, ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
+    try { made = await (await fetch(`${base}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seats, dayMinutes: Number($('s-day').value), heroes: true, quests: true, household: true, transport: true, freight: true, ...handsOn(), ...(kitsOn() ? { kits: true } : {}) }) })).json(); } catch (e) { out.textContent = 'The game server did not answer.'; return; }
     if (!made.id) { out.textContent = made.error || 'The server would not make a game.'; return; }
     const link = (c) => `${location.origin}${location.pathname}?server=${encodeURIComponent(base)}&game=${made.id}&seat=${c.seat}&code=${c.code}`;
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
+  /** A new table lets you fish with your own hands (P-118) only while fishing is switched on (components.json world.fish.live, or ?fish=on). */
+  function handsOn() { return window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
   $('s-look').onchange = () => Looks.apply($('s-look').value);
   $('s-new').onclick = () => {
     tut.setOn($('s-tut').checked);
-    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, transport: true, freight: true, ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
+    const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, transport: true, freight: true, ...handsOn(), ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
@@ -372,7 +375,7 @@
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
     /* after the whole script has run, so everything begin() reaches is defined */
-    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true, ...(params.get('freight') === '0' ? {} : { freight: true }) }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
+    const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true, ...handsOn(), ...(params.get('freight') === '0' ? {} : { freight: true }) }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
   }
@@ -396,7 +399,7 @@
     if (fresh.length) toast(`${t.seats[fresh[fresh.length - 1].s].name} makes you an offer: open Markets, Deals (M).`);
     if (t.phase === 'actions' && (t.choices || []).some((c) => c.seat === me) && !dayOver) { show({ kind: 'choices' }); }
     if (t.round !== watchFrom.round || t.phase !== 'actions') {
-      if (!dayOver || $('night').style.display !== 'flex') { dayOver = true; hide(); sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
+      if (!dayOver || $('night').style.display !== 'flex') { fishEnd(true); dayOver = true; hide(); sky('night'); nightSheet('The night', watchFrom.from, watchFrom.fromT); }
     }
   }
   const netPull = async (wait) => { const v = await netJson(netUrl(`?from=${game.moves.length}${wait ? `&wait=${wait}` : ''}`)); netApply(v); return v; };
@@ -1082,6 +1085,7 @@
     p.querySelectorAll('[data-lall]').forEach((b) => { b.onclick = () => { load.goods[b.dataset.lall] = tw.stock[b.dataset.lall] || 0; show(what); }; });
     p.querySelectorAll('[data-layhex]').forEach((b) => { b.onclick = () => act({ kind: 'lay', route: roadTo(what.to), hex: Number(b.dataset.layhex), ...(b.dataset.what === 'rail' ? { what: 'rail' } : {}) }); });
     p.querySelectorAll('[data-buildveh]').forEach((b) => { b.onclick = () => act({ kind: 'build-vehicle', mode: b.dataset.buildveh }); });
+    p.querySelectorAll('[data-gofish]').forEach((b) => { b.onclick = goFishing; });
     p.querySelectorAll('[data-fish]').forEach((b) => { b.onclick = () => act({ kind: 'fish', days: Number(b.dataset.fish) }); });
     p.querySelectorAll('[data-lminus]').forEach((b) => { b.onclick = () => { const k = b.dataset.lminus; load.goods[k] = Math.max(0, (load.goods[k] || 0) - 1); if (!load.goods[k]) delete load.goods[k]; show(what); }; });
     p.querySelectorAll('[data-send]').forEach((b) => { b.onclick = () => { const l = { ...load.goods }; if (load.coin) l.coin = load.coin; if (act({ kind: 'trip', to: what.to, mode: load.mode || 'porter', load: l })) load = { mode: load.mode, goods: {}, coin: 0 }; }; });
@@ -1111,7 +1115,7 @@
   const priceLinks = (place) => `<p class="pv-links"><button data-pv="board:${esc(place)}" title="Every good's price here, this round's move and a small chart of the rounds you saw">Price board</button> <button data-pv="map:${esc(place)}" title="One good's price at every market you know, on the region board">Where is it dearer?</button></p>`;
   const roadTo = (far) => (D.raw.places.routes.find((r) => r.between.includes(t.seats[me].place) && r.between.includes(far)) || {}).id;
   /** What the transport sheet (docs/js/transportsheet.js) reads: the way to `far`, or the dock with neither. */
-  const transportOf = (far, route) => ({ D, E, t, me, tw: t.seats[me].town, far, route, load, money, placeName });
+  const transportOf = (far, route) => ({ D, E, t, me, tw: t.seats[me].town, far, route, load, money, placeName, outing: far ? null : fishOffer() });
   /** Your trader's pack, traded against the board where they stand. */
   function farTrade(tr) {
     const fm = t.markets[tr.at], fake = { market: fm, stock: tr.pack.stock, freight: T.freightAt(t, tr) };
@@ -1192,7 +1196,7 @@
     /* the council finishes the town's day before you pass, so nothing it meant to do is left undone */
     if (!timeUp && council()) { let g = 0; while (t.phase === 'actions' && !t.seats[me].done && g++ < 80 && botStep(me, true)); game.round = t.round; save(); }
     loseWounded('Night falls on the trail. The wounded animal is lost, and the count takes it all the same.');
-    dayOver = true; hide();
+    fishEnd(true); dayOver = true; hide();
     sky('dusk');
     duskSnap = Paper.snap(E, t, me);
     const from = t.seats[me].town.log.length, fromT = t.log.length;
@@ -1217,7 +1221,7 @@
   function goAway(days) {
     if (!t || t.phase !== 'actions' || dayOver) return;
     if (council()) { toast(D.raw.residency.council.rule, true); return; }
-    dayOver = true; hide();
+    fishEnd(true); dayOver = true; hide();
     sky('dusk');
     duskSnap = Paper.snap(E, t, me);
     const from = t.seats[me].town.log.length, fromT = t.log.length;
@@ -1253,6 +1257,7 @@
   const fillIn = (text, o) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (o[k] !== undefined ? o[k] : m));
   const dayWord = (n) => `${n} day${n === 1 ? '' : 's'}`;
   let cab = null;      // the cab's controls while you drive a train (docs/js/cab.js)
+  let fishing = false; // you are out in your town's fishing boat (docs/js/fishing.js, docs/js/tackle.js)
   let riding = null;   // { from, fromT, to, total, days, first, busy, skip }
   /** Why you cannot ride along now, or null. */
   function rideAlongWhy() {
@@ -1275,6 +1280,53 @@
   const canFly = () => !!(window.Fly && Fly.on() && window.Helm);
   const byAir = (tp) => Traffic.lookOf(D, tp.mode).spec.shape === 'airship';
   const FLW = () => D.raw.tutorial.wayfinding.fly;
+  /* going out in your town's fishing boat yourself (docs/js/fishing.js, docs/js/tackle.js, components.json world.fish; P-118) */
+  const canFish = () => handsOn().hands && !!window.Tackle;
+  const FSW = () => D.raw.tutorial.wayfinding.fish;
+  /** What the dock's sheet offers: { button, hint, why } (why: what stops you now, or ''), or null when there is nothing to offer. */
+  function fishOffer() {
+    if (!canFish() || !t || !t.hands || t.phase !== 'actions' || dayOver || game.watch || riding || onFoot || fishing || council()) return null;
+    if (!view || (view.at() && view.at() !== t.seats[me].place)) return null;
+    const tw = t.seats[me].town, out = !!(tw.trader && tw.trader.fishing);
+    return { button: out ? FSW().buttonOut : FSW().button, hint: fillIn(FSW().hint, { casts: D.raw.sea.catch.byHand.casts }), why: view.fishBerth() ? T.castWhy(t, me, true) : FSW().noWater };
+  }
+  async function goFishing() {
+    const offer = fishOffer(); if (!offer) return;
+    if (offer.why) { toast(offer.why, true); return; }
+    if (!t.seats[me].town.trader) {
+      const a = { kind: 'fish', days: 1 };
+      if (!(net ? await netMove(a) : act(a))) return;
+      if (!fishOffer() || fishOffer().why) return;       // the day went on while a shared game's table answered
+    }
+    hide();
+    const crates = () => T.castsToday(t, me).crates;
+    const err = view.fishStart({
+      casts: T.castsToday(t, me).left, kind: (gear) => D.raw.sea.catch.byHand.fish[t.seats[me].town.trader.fishing][gear],
+      onMark: (mark, gear) => {
+        const a = { kind: 'cast', mark, gear }, up = (r) => {
+          if (!r.ok) { toast((r.lines || []).slice(-1)[0] || '', true); return null; }
+          tut.note('move:cast');
+          return mark === 'lost' || !fishing ? null : { ...T.castFish(t, me, gear, mark), crates: crates() };
+        };
+        /* in a shared game the server's table rolls the fish and counts the casts, and this page hears of it like any move */
+        if (net) return netJson(netUrl('/move'), { token: net.token, a }).then(async (r) => { await netPull(0); return up(r); }).catch(() => null);
+        const r = T.act(t, me, a); if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); }
+        return up(r);
+      },
+    });
+    if (err) { toast(err, true); return; }
+    fishing = true; document.body.classList.add('fishing');
+    cab = Tackle.create({ fish: view.fishing(), spec: D.raw.components.world.fish, casts: D.raw.sea.catch.byHand.casts, words: FSW(), crates, home: () => fishEnd() });
+    hud(); toast(FSW().start);
+  }
+  /** Ashore again: when you say so, or when the day ends (`quiet`: something else has the word). */
+  function fishEnd(quiet) {
+    if (!fishing) return;
+    fishing = false; if (cab) { cab.close(); cab = null; } document.body.classList.remove('fishing');
+    view.fishStop(); view.refresh(); hud();
+    const n = T.castsToday(t, me).crates, fish = D.name('commodity', D.raw.sea.catch.fish);
+    if (!quiet) toast(n ? fillIn(FSW().ended, { n: `${n} ${fish}` }) : FSW().endedNone);
+  }
   function rideButton() {
     if (rideAlongWhy()) return '';
     const tp = Journey.trip(D, t, me), home = tp.to === t.seats[me].place;
@@ -1483,7 +1535,7 @@
     if (h.battle !== undefined && h.battle !== null) { onFoot = null; walkCard(); hud(); battleScene.open(); return; }
     onFoot.camped = true; onFoot.busy = false; walkCard();
     loseWounded('Night falls on the trail. The wounded animal is lost, and the count takes it all the same.');
-    dayOver = true; hide();
+    fishEnd(true); dayOver = true; hide();
     sky('dusk');
     duskSnap = Paper.snap(E, t, me);
     toast(fillIn(WKW().camped, { hexes: st.n }));

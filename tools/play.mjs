@@ -130,6 +130,7 @@ if (argv[0] === 'new') {
       ...(argv.includes('--heroes') || flag('chars', '') ? { heroes: true } : {}),
       ...(argv.includes('--household') ? { household: true } : {}),
       ...(argv.includes('--transport') ? { transport: true, freight: true } : {}),
+      ...(argv.includes('--hands') ? { hands: true } : {}),
       ...(flag('grant', '') ? { grant: parseGrant(flag('grant', '')) } : {}),
       ...(flag('campaign', '') ? { campaign: flag('campaign', '') } : {}),
       ...(flag('from', '') ? { from: Number(flag('from', '')) } : {}),
@@ -229,7 +230,7 @@ function grant(table, list) {
 }
 
 function build(g) {
-  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, household: g.setup.household, transport: g.setup.transport, freight: g.setup.freight, campaign: g.setup.campaign, from: g.setup.from });
+  const table = T.newTable({ seed: g.setup.seed, mode: g.setup.mode, seats: g.setup.seats, dayMinutes: g.setup.dayMinutes, heroes: g.setup.heroes, household: g.setup.household, transport: g.setup.transport, freight: g.setup.freight, hands: g.setup.hands, campaign: g.setup.campaign, from: g.setup.from });
   grant(table, g.setup.grant);
   for (const m of g.moves) {
     if (m.time) { T.callTime(table); continue; }

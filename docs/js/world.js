@@ -2089,7 +2089,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const start = fishBerth(), mode = (D.raw.sea.catch.modes || [])[0]; if (!start || !TRF || !mode) return 'No water here is wide enough to fish.';
       const spec = TRF.lookOf(D, mode).spec, G = D.raw.components.townLife.life.birds.kinds.find((b) => b.id === 'gull') || D.raw.components.townLife.life.birds.kinds[0], ink = (q) => global.SceneLife.paint(D, q);
       const g = new THREE.Group(), v = TRF.vehicle(THREE, spec, {}); g.add(v); g.userData.vehicle = v; actors.add(g);
-      const air = dome || {}, wx = o && o.weather ? o.weather : { windy: !!(air.wind && air.wind > 0.6), rain: (air.rain || 0) > 0.3, mist: (air.mist || 0) > 0.3 };
+      const air = (dome && dome.state) || {}, wx = o && o.weather ? o.weather : { windy: (air.wind || 0) > w.fish.weather.from.wind, rain: (air.rain || 0) > w.fish.weather.from.rain, mist: (air.mist || 0) > w.fish.weather.from.mist };
+      leave(); setRide(false); if (aloft.on) setAloft(false);
       const was = { x: you.x, z: you.z, yaw: you.yaw, pitch: you.pitch };
       outing = global.Fishing.stage({
         THREE, spec: w.fish, you, fig: g, vehicle: v, driver: driverFigure(), gear: { id: w.fish.gear.model, base: D.raw.components.vehicleModel.heroes.base || 'models/vehicles/' }, load: (h, cb) => global.VehicleForm.load(THREE, h, cb),
@@ -2520,6 +2521,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     try { aloft.on = global.localStorage.getItem(ALOFT) === '1'; aloft.k = aloft.on ? 1 : 0; } catch (e) { /* on foot */ }
     function setAloft(on) {
       on = !!on;
+      if (on && outing) return;
       if (on && inside) leave();
       aloft.on = on; aloft.hover = null;
       try { global.localStorage.setItem(ALOFT, on ? '1' : '0'); } catch (e) { /* lasts as long as the tab */ }
@@ -2707,7 +2709,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     canvas.addEventListener('pointermove', (e) => {
       aloft.pointer = { x: e.clientX, y: e.clientY };
       if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pinch && touches.size === 2) {
+      if (pinch && !outing && touches.size === 2) {
         const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < pinch * 0.75) { setAloft(true); pinch = null; } else if (d > pinch * 1.33) { setAloft(false); pinch = null; }
         return;
@@ -2810,6 +2812,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const ray = new THREE.Raycaster();
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
     function inReach() {
+      if (outing) return null;
       /* from above, what the pointer rests on (2.4) */
       if (aloft.on) return aloft.k > 0.9 && aloft.pointer ? pickAt(aloft.pointer.x, aloft.pointer.y) : null;
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -2868,7 +2871,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);
-      const up = Math.max(1 + (AK().fogScale - 1) * aloft.k, along && along.air && along.drive ? w.fly.fog : 1);
+      const up = Math.max(1 + (AK().fogScale - 1) * aloft.k, along && along.air && along.drive ? w.fly.fog : 1, outing ? outing.fogScale : 1);
       scene.fog.far = R * w.fog.far * dome.fogScale * up;
       scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15) * up;
       /* the lights follow the sky: the sun or the moon where it is, dimmer under cloud */

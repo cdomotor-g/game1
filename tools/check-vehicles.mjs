@@ -142,7 +142,7 @@ for (const [id, m] of Object.entries(props.models)) {
   const wants = new Set([...(m.pieces || []), ...Object.keys(m.lamps || {}), ...(m.arm ? [m.arm.piece] : []), ...(m.board ? [m.board.at] : [])]);
   for (const p of wants) check(`${id}: ${p}`, names.has(p));
 }
-for (const kind of ['railway', 'ships']) for (const f of readdirSync(join(ROOT, `tools/blender/${kind}/print`)).filter((x) => x.endsWith('.stl'))) {
+for (const kind of ['railway', 'ships', 'boats']) for (const f of readdirSync(join(ROOT, `tools/blender/${kind}/print`)).filter((x) => x.endsWith('.stl'))) {
   const PRINTS = join(ROOT, `tools/blender/${kind}/print`), copy = join(ROOT, 'docs/models', kind, f);
   check(`${f}: the models page has this print`, existsSync(copy) && readFileSync(copy).equals(readFileSync(join(PRINTS, f))));
 }

@@ -342,11 +342,15 @@
   /**
    * The outing in the 3D world. `o`: THREE, spec (world.fish), you, fig (the boat's group on the stage), vehicle (docs/js/traffic.js
    * vehicle), driver (the person), gear { id, base } and load(h, cb) for the model of the gear, seaY, wet, half, start, wind, weather, casts,
-   * seed, onMark(mark, gear) -> what came up ({ fish, big, crates }), gull { spanM, col, wing }, hand (the hand bone's name), sound(id, x).
+   * seed, onMark(mark, gear) -> what came up ({ fish, big, crates }, or a promise of it), gull { spanM, col, wing }, hand (the hand bone's name), sound(id, x).
    */
   function stage(o) {
     const { THREE, spec, you } = o, v = o.vehicle.userData.vehicle, L = spec.look, V = spec.views, V3 = THREE.Vector3, group = new THREE.Group(); group.name = 'fishing-sea';
-    const r = run(spec, { wet: o.wet, half: o.half, start: o.start, wind: o.wind, weather: o.weather, casts: o.casts, seed: o.seed, onMark: (m, g, why) => { d.got = (o.onMark && o.onMark(m, g, why)) || null; land(m); } });
+    const r = run(spec, { wet: o.wet, half: o.half, start: o.start, wind: o.wind, weather: o.weather, casts: o.casts, seed: o.seed, onMark: (m, g, why) => {
+      /* what came up may take a moment to say, in a shared game */
+      const got = (o.onMark && o.onMark(m, g, why)) || null, up = (x) => { if (d.gone) return; d.got = x; land(m); };
+      d.got = null; if (got && got.then) got.then(up); else up(got);
+    } });
     const sea = water(THREE, { spec, level: o.level, shoals: r.shoals, gull: o.gull, onJump: (x, z, a) => { if (pieces && jumps.length < 3) leap(x, z, a); } }); group.add(sea.group);
     const thrown = net(THREE, spec); thrown.visible = false; group.add(thrown);
     const rope = tube(THREE, 18, L.ropeM, L.net.rope); rope.mesh.visible = false; group.add(rope.mesh);
@@ -356,13 +360,42 @@
     const say = (id, x, z) => { const s = spec.sounds[id]; if (s && o.sound) o.sound(s.voice, { x: x === undefined ? r.x : x, z: z === undefined ? r.z : z, moving: true, gain: s.gain || 1, pitch: s.pitch }); };
     const world = (n, out) => { const q = node(n); return q ? q.getWorldPosition(out) : out.set(r.x, d.y + 0.6, r.z); };
     /** Where the figure's hand is, or near enough while the body is still on its way. */
-    const bones = {}; function hand(side, out) {
-      const D = o.driver; if (!D) return world('cast', out); if (!bones[side] || !bones[side].parent) { bones[side] = null; D.traverse((m) => { if (!bones[side] && m.isBone && m.name.replace(/[.]/g, '').toLowerCase() === o.hand.replace(/[.]/g, '').toLowerCase().replace(/r$/, side)) bones[side] = m; }); }
-      if (bones[side]) return bones[side].getWorldPosition(out); D.getWorldPosition(out); out.y += 1.1; return out;
+    const bones = {}; function bone(name) {
+      const D = o.driver, key = name.replace(/[.]/g, '').toLowerCase(); if (!D) return null;
+      if (!bones[key] || !bones[key].parent) { bones[key] = null; D.traverse((m) => { if (!bones[key] && m.isBone && m.name.replace(/[.]/g, '').toLowerCase() === key) bones[key] = m; }); }
+      return bones[key];
+    }
+    const of = (side) => o.hand.replace(/r$/, side);
+    function hand(side, out) {
+      const D = o.driver, B = bone(of(side)); if (!D) return world('cast', out);
+      if (B) { /* the palm, a little past the wrist the bone stands at */ B.parent.getWorldPosition(h1); B.getWorldPosition(out); return out.addScaledVector(h1.subVectors(out, h1).normalize(), L.palmM); }
+      D.getWorldPosition(out); out.y += 1.1; return out;
+    }
+    /* An arm put where the work is, over whatever the body is doing: the shoulder and the elbow turned so the palm comes to `to`, the elbow hanging low. */
+    const h1 = new V3(), sh = new V3(), el0 = new V3(), wr = new V3(), aim = new V3(), pole = new V3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), held = { r: 0, l: 0 };
+    function swing(B, from, to) { qa.setFromUnitVectors(from.normalize(), to.normalize()); B.parent.getWorldQuaternion(qb); B.quaternion.premultiply(qb).premultiply(qa).premultiply(qb.invert()); B.updateMatrixWorld(true); }
+    function arm(side, to, k) {
+      const H = bone(of(side)), E = H && H.parent, S = E && E.parent; if (!S || !S.isBone || k < 0.01) return;
+      S.getWorldPosition(sh); E.getWorldPosition(el0); H.getWorldPosition(wr); const a = sh.distanceTo(el0), b = el0.distanceTo(wr);
+      aim.copy(to).sub(sh); aim.multiplyScalar(Math.max(0.1, 1 - L.palmM / Math.max(aim.length(), 0.1))).add(sh).lerp(wr, 1 - k).sub(sh);
+      const c = clamp(aim.length(), Math.abs(a - b) + 0.02, a + b - 0.005), x = (a * a - b * b + c * c) / (2 * c), y = Math.sqrt(Math.max(0, a * a - x * x)); aim.normalize();
+      pole.set(0, -1, 0).addScaledVector(aim, aim.y); if (pole.lengthSq() < 1e-4) pole.set(1, 0, 0); pole.normalize();
+      const elbow = h1.copy(sh).addScaledVector(aim, x).addScaledVector(pole, y); aim.multiplyScalar(c).add(sh);
+      swing(S, el0.sub(sh), pole.copy(elbow).sub(sh)); E.getWorldPosition(el0); H.getWorldPosition(wr); swing(E, wr.sub(el0), aim.sub(el0));
+    }
+    /** Both arms for what is in hand: the rod's grip and the line, or a fish held up by the tail beside them. */
+    const side3 = new V3(), fwd3 = new V3(), to3 = new V3(), rodAt = new V3();
+    function arms(dt) {
+      const R = bone(of('r')), U = R && R.parent && R.parent.parent, Lh = bone(of('l')), Ul = Lh && Lh.parent && Lh.parent.parent; if (!U || !Ul) return;
+      const up3 = fall.filter((f) => f.hold && f.t < 0 && f.hold + f.t > 0), rodding = rod && rod.visible && !up3.length, w = r.yaw + o.driver.rotation.y; fwd3.set(Math.sin(w), 0, Math.cos(w));
+      for (const s of ['r', 'l']) held[s] += ((rodding || up3[s === 'r' ? 0 : 1] ? 1 : 0) - held[s]) * Math.min(1, dt * 7);
+      U.getWorldPosition(sh); Ul.getWorldPosition(el0); side3.subVectors(sh, el0).setY(0).normalize(); const mid = rodAt.copy(sh).add(el0).multiplyScalar(0.5), X = L.arms;
+      if (rodding) { to3.copy(mid).addScaledVector(fwd3, X.rod[0]).addScaledVector(side3, X.rod[1]); to3.y += X.rod[2]; arm('r', to3, held.r); hand('r', to3).addScaledVector(b3.set(0, 0, 1).applyQuaternion(rod.quaternion), X.apart); arm('l', to3, held.l); return; }
+      for (const s of ['r', 'l']) { const q = s === 'r' ? 1 : -1; to3.copy(mid).addScaledVector(fwd3, X.up[0]).addScaledVector(side3, X.up[1] * q); to3.y += X.up[2]; if (up3[q > 0 ? 0 : 1]) arm(s, to3, held[s]); }
     }
     /** A fish leaps clear of the shoal and goes in again. */
     function leap(x, z, a) { const f = piece(L.leaper); if (!f) return; const q = { f, x, z, a, t: 0 }; group.add(f); jumps.push(q); sea.splash(x, z, 5, 1.8); say('leap', x, z); }
-    const toss = (id, from, wait, hold) => { const f = piece(`fish-${id}`); if (!f) return; f.position.copy(from); f.visible = false; group.add(f); global.VehicleForm.aboard(f); fall.push({ f, from: from.clone(), t: -(wait || 0) - (hold || 0), hold, spin: Math.random() * 6 }); };
+    const toss = (id, from, wait, hold) => { const f = piece(`fish-${id}`); if (!f) return; if (id === L.big && hold) f.scale.multiplyScalar(L.bigScale); const box = new THREE.Box3().setFromObject(f), long = box.max.z - box.min.z; f.position.copy(from); f.visible = false; group.add(f); global.VehicleForm.aboard(f); fall.push({ f, from: from.clone(), t: -(wait || 0) - (hold || 0), hold, long, spin: Math.random() * 6 }); };
     /** What a cast brought up: into the baskets, or an empty net shaken out. */
     function land(mark) {
       const G = d.got; if (mark === 'lost' || !G) return;
@@ -418,7 +451,7 @@
 
     /** The net, the rod, the line and the float, by where the cast has got to. */
     function casting(dt, ang) {
-      const ph = r.phase, T = r.thrown, F = r.float, k = r.at, N = spec.net, P = spec.rod, dx = Math.sin(ang), dz = Math.cos(ang), y = T ? o.level(T.x, T.z) : F ? o.level(F.x, F.z) : d.y; hand('r', a3);
+      const ph = r.phase, T = r.thrown, F = r.float, k = r.at, N = spec.net, P = spec.rod, dx = Math.sin(ang), dz = Math.cos(ang), y = T ? o.level(T.x, T.z) : F ? o.level(F.x, F.z) : d.y; arms(dt); hand('r', a3);
       const isNet = r.gear === 'net' && ph !== 'sail', isRod = r.gear === 'rod' && ph !== 'sail';
       if (bundle) { bundle.visible = isNet && ph === 'swing' && !d.walking; if (bundle.visible) { const s = Math.sin(k * TAU / N.swingS * 1) * 0.5; bundle.position.copy(a3); bundle.position.x += dx * s * 0.4; bundle.position.z += dz * s * 0.4; bundle.position.y -= 0.35; bundle.rotation.set(0, ang, 0); } }
       const S = thrown.userData.shape; let end = null; sea.gather = null;
@@ -470,8 +503,8 @@
       for (const j of [...jumps]) { j.t += dt; const u = j.t / 0.75; if (u >= 1) { group.remove(j.f); jumps.splice(jumps.indexOf(j), 1); sea.ring(j.x + Math.cos(j.a) * 0.9, j.z + Math.sin(j.a) * 0.9, 1.3, 1.1); sea.splash(j.x + Math.cos(j.a) * 0.9, j.z + Math.sin(j.a) * 0.9, 5, 1.7); continue; } j.f.position.set(j.x + Math.cos(j.a) * 0.9 * u, o.level(j.x, j.z) + Math.sin(u * Math.PI) * 0.6 - 0.05, j.z + Math.sin(j.a) * 0.9 * u); j.f.rotation.set(-(0.9 - 1.8 * u), Math.PI / 2 - j.a, 0, 'YXZ'); }
       for (const f of [...fall]) {
         f.t += dt;
-        if (f.t < 0) { /* the best of the rod's catch is held up to the view first, broadside, in both hands */
-          if (f.hold && o.driver) { const w = r.yaw + o.driver.rotation.y, up = smooth((f.hold + f.t) / 0.45), k = fall.indexOf(f); o.driver.getWorldPosition(f.from); f.from.x += Math.sin(w) * 0.42; f.from.z += Math.cos(w) * 0.42; f.from.y += mix(0.5, 0.98, up) - k * 0.22; f.f.visible = true; f.f.position.copy(f.from); f.f.rotation.set(Math.sin(d.t * 9) * 0.08, w - Math.PI / 2 + Math.sin(d.t * 13) * 0.05, 0, 'YXZ'); }
+        if (f.t < 0) { /* the best of the rod's catch is held up to the view first, by the tail, a fish to a hand */
+          if (f.hold && f.hold + f.t > 0 && o.driver) { const s = fall.indexOf(f) % 2 ? 'l' : 'r', w = r.yaw + o.driver.rotation.y; hand(s, f.from); f.from.y -= f.long / 2 - 0.06; f.f.visible = true; f.f.position.copy(f.from); f.f.rotation.set(Math.PI / 2 + Math.sin(d.t * 9) * 0.05, w + Math.PI / 2, Math.sin(d.t * 7) * 0.06, 'YXZ'); }
           continue;
         }
         f.f.visible = true; const u = f.t / 0.7; world(fall.indexOf(f) % 2 ? 'basket-2' : 'basket-1', tmp); if (u >= 1) { group.remove(f.f); fall.splice(fall.indexOf(f), 1); if (!d.thud || d.t - d.thud > 0.25) { say('basket'); d.thud = d.t; } continue; } f.f.position.lerpVectors(f.from, tmp, u); f.f.position.y += Math.sin(u * Math.PI) * 0.7; f.f.rotation.set(f.spin + u * 5, f.spin, 0); }

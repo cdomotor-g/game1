@@ -20105,7 +20105,7 @@ window.GAME_DATA = {
       "shoal": 2,
       "$shoalNote": "Fish more on a hex with a shoal tile on it (discovery.json shoal). The tile comes off when a catch roll there comes up 1.",
       "byHand": {
-        "$comment": "Fishing with your own hands (P-118), switched off until components.json world.fish.live. Going out yourself you throw up to `casts` casts a day, and each comes up lost, fair or clean; a cast nobody throws is the crew's, and theirs is a fair haul, so a day left to the crew is the die alone. The day's die is rolled with the first cast; the sum of the three marks over `parts` is the share of it that comes home, to the nearest crate and at least one when anything came up. byGround takes the place of catch.byGround on its waters. `fish` is what you see come up, net and rod; every one of them comes home as the same crate. `big` is the fish of a good day.",
+        "$comment": "Fishing with your own hands (P-118), switched off until components.json world.fish.live. Going out yourself you throw up to `casts` casts a day, and each comes up lost, fair or clean; a cast nobody throws is the crew's, and theirs is a fair haul, so a day left to the crew is the die alone. The day's die is rolled with the first cast; the sum of the three marks over `parts` is the share of it that comes home, to the nearest crate, and at least one whenever a cast came up with anything. byGround takes the place of catch.byGround on its waters. `fish` is what you see come up, net and rod; every one of them comes home as the same crate. `big` is the fish of a good day.",
         "casts": 3,
         "parts": 6,
         "marks": {
@@ -31462,7 +31462,7 @@ window.GAME_DATA = {
       },
       "fish": {
         "live": false,
-        "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: what wind, rain and mist do to all that.",
+        "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: how much of each (docs/js/sky.js) counts as wind, rain and mist (from), and what they do to all that.",
         "water": {
           "gridM": 4,
           "edgeM": 14,
@@ -31563,6 +31563,11 @@ window.GAME_DATA = {
           "cleanRedS": 0.25
         },
         "weather": {
+          "from": {
+            "wind": 0.55,
+            "rain": 0.15,
+            "mist": 0.35
+          },
           "windy": 1.25,
           "scatter": 2,
           "driftM": 2.2,
@@ -31636,6 +31641,21 @@ window.GAME_DATA = {
           "leaper": "fish-sardine",
           "gullTip": "#3B3A38",
           "big": "tunny",
+          "bigScale": 0.72,
+          "palmM": 0.07,
+          "arms": {
+            "rod": [
+              0.3,
+              0.27,
+              -0.24
+            ],
+            "apart": 0.26,
+            "up": [
+              0.12,
+              0.42,
+              0.3
+            ]
+          },
           "netFish": {
             "fair": 6,
             "clean": 10
@@ -43359,6 +43379,97 @@ window.GAME_DATA = {
         "noTrip": "Your trader is not on the road.",
         "landOnly": "You can ride along only with a trader going by road or by airship.",
         "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
+      },
+      "fish": {
+        "$note": "Out in your town's fishing boat (docs/js/fishing.js, docs/js/tackle.js; components.json world.fish; Addendum I, P-118). Shown only while fishing is on. `say` is the line of advice, `does` the big button's name for what it does now, and `why` what is said of a cast once it is over.",
+        "button": "Go fishing",
+        "buttonOut": "Go out with the boat",
+        "hint": "Take the boat out today and cast for yourself: {casts} casts, with the net or the rod. Any cast you leave is the crew's, and comes up as it always has.",
+        "start": "Sail out with the ring. The gulls circle where the fish are.",
+        "ended": "You are ashore. {n} so far today; the boat brings the catch home tonight.",
+        "endedNone": "You are ashore. The crew fish on, and the boat brings the catch home tonight.",
+        "noWater": "No water beside your town is wide enough to sail on.",
+        "space": "Space",
+        "toGo": "{m} m to the fish",
+        "big": "A tunny! There is no better fish in these waters.",
+        "gauges": {
+          "casts": {
+            "name": "Casts",
+            "hint": "The casts you have left today."
+          },
+          "shoal": {
+            "hint": "The way to the nearest fish, and how far."
+          },
+          "crates": {
+            "hint": "The crates of fish in your baskets so far today."
+          },
+          "gear": {
+            "name": "What you fish with"
+          }
+        },
+        "buttons": {
+          "go": {
+            "hint": "Throw, haul, strike or reel in: the button says which."
+          },
+          "net": {
+            "name": "Net",
+            "hint": "Hold to swing, let go in the green, and haul when it bulges. It lands a shoal, or misses it."
+          },
+          "rod": {
+            "name": "Rod",
+            "hint": "Drop a line, strike when the float goes under, and reel. Slower, and it seldom comes up empty."
+          },
+          "home": {
+            "name": "Leave it to the crew",
+            "spent": "Go ashore",
+            "hint": "Go ashore. The casts you leave are the crew's, and theirs come up as they always have."
+          }
+        },
+        "does": {
+          "cast": "Cast",
+          "drop": "Drop line",
+          "letGo": "Let go",
+          "haul": "Haul!",
+          "strike": "Strike!",
+          "reel": "Reel in",
+          "home": "Go ashore",
+          "wait": "Wait"
+        },
+        "say": {
+          "sail": "Sail where the arrow points. The gulls are over the fish.",
+          "closer": "Nearly there. Come within a throw.",
+          "cast": "Close enough! Hold Cast, and let go in the green.",
+          "drop": "Close enough. Drop your line.",
+          "gone": "The fish have gone down. Give them a moment.",
+          "tooFar": "Too far to throw. Sail closer.",
+          "swing": "Wait for the green...",
+          "letGo": "Now! Let go.",
+          "thrown": "There it goes.",
+          "sinking": "Let it sink. Haul when it bulges.",
+          "haulNow": "It is bulging. Haul!",
+          "hauling": "Heave!",
+          "waiting": "Watch the float. Wait until it goes under.",
+          "biteNow": "It is under. Strike!",
+          "early": "Too soon. Let the fish take it.",
+          "missed": "You missed the bite. Wait for the next.",
+          "reel": "Hold to reel in.",
+          "easeSoon": "Nearly in the red...",
+          "ease": "Let go, or the line will snap!",
+          "busy": "Bring this one in first.",
+          "spent": "That was your last cast today."
+        },
+        "why": {
+          "full": "A full net, thrown and hauled just right!",
+          "neat": "Neatly landed!",
+          "edge": "You caught the edge of the shoal.",
+          "early": "You hauled a little early, but there is fish in it.",
+          "late": "You hauled a little late, but there is fish in it.",
+          "second": "Landed, on another bite.",
+          "rough": "Landed, and it fought you all the way.",
+          "off": "The net came down clear of the fish.",
+          "bait": "The fish had your bait and left.",
+          "snap": "The line snapped."
+        }
       },
       "fly": {
         "$note": "Flying your trader's airship (docs/js/fly.js, docs/js/helm.js; components.json world.fly). Shown only while flying is on.",

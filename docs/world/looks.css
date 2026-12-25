@@ -611,6 +611,42 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .cab-buttons button { min-height: 40px; }
   .cab-way { top: 6px; padding: 11px 12px 6px; } .cab-way p { margin-top: 7px; } .cab-way .say { margin-top: 3px; }
 }
+/* ------------------------------------------------------------------ the tackle: out in your town's fishing boat (docs/js/tackle.js), the cab's look with these on top.
+   The walking ring stays, for it sails her, and everything else is placed off it: --ring is its size and --ring-low how high it stands. */
+.fishing { --ring: 160px; --ring-low: max(16px, env(safe-area-inset-bottom)); --throw: 96px; }
+.fishing .bar, .fishing .cross, .fishing .prompt, .fishing .pad .use, .fishing .hud-dock > :not(#toast) { display: none !important; }
+.fishing .pad { --pad: var(--ring); --pad-bottom: var(--ring-low); }
+.tackle-go, .tackle-gauge { position: fixed; z-index: 18; left: 50%; transform: translateX(-50%); box-sizing: border-box; color: var(--cab-ink); border: var(--cab-rim); box-shadow: var(--cab-shade); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tackle-go { bottom: calc(var(--ring-low) + var(--ring) + 14px); width: var(--throw); height: var(--throw); padding: 6px; border-radius: 50%; background: var(--cab-plate); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; touch-action: none; }
+.tackle .tackle-go b { font-size: 17px; text-align: center; }
+.tackle-go.idle b { opacity: .6; }
+.tackle-go.now { background: #3f8f4c; color: #fff; outline: 4px solid #3f8f4c; outline-offset: 3px; }
+.tackle-go:active, .tackle-go.held { transform: translateX(-50%) scale(.94); }
+.tackle-gauge { bottom: calc(var(--ring-low) + var(--ring) + var(--throw) + 32px); width: min(300px, calc(100vw - 40px)); height: 26px; border-radius: 13px; background: var(--cab-slot); overflow: hidden; pointer-events: none; }
+.tackle-gauge[hidden], .tackle-gauge i[hidden] { display: none; }
+.tackle-gauge i { position: absolute; top: 0; bottom: 0; }
+.tackle-gauge .on { background: #d9b04a; } .tackle-gauge .clean { background: #4fa35a; } .tackle-gauge .red { background: #b3402a; }
+.tackle-gauge .fill { left: 0; top: auto; height: 6px; background: #7fc0dc; }
+.tackle-gauge .now { width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #1a1714; }
+.tackle-gauge.over { outline: 4px solid #b3402a; outline-offset: 2px; }
+.tackle-gear, .tackle-home { position: fixed; z-index: 18; bottom: var(--low); width: min(150px, calc(50vw - var(--ring) / 2 - var(--edge) - 10px)); grid-template-columns: minmax(0, 1fr); }
+.tackle-gear { left: var(--edge); } .tackle-home { right: var(--edge); }
+.tackle-gear button, .tackle-home button { min-height: 48px; } .tackle .cab-buttons button b { font-size: 14px; }
+.tackle button:disabled { opacity: .55; }
+.tackle .cab-way { padding-top: 9px; } .tackle .cab-way p { margin: 0; align-items: center; min-height: 20px; }
+.tackle .casts { display: flex; align-items: center; gap: 5px; } .tackle .casts b { font-size: 14px; margin-right: 2px; }
+.tackle .casts i { width: 13px; height: 13px; border-radius: 50%; background: var(--cab-go); border: 1.5px solid var(--cab-edge); box-sizing: border-box; }
+.tackle .casts i.gone { background: transparent; } .tackle .casts i.fair { background: #d9b04a; opacity: .75; } .tackle .casts i.clean { background: #4fa35a; opacity: .75; }
+.tackle .bear { width: 17px; height: 17px; margin: -2px 7px -3px 0; fill: currentColor; }
+.tackle .crates { display: flex; align-items: center; gap: 5px; } .tackle .crates svg { width: 22px; height: 18px; fill: currentColor; } .tackle .crates b { font-size: 16px; }
+@media (max-width: 640px) { .fishing { --ring: 140px; --throw: 92px; } }
+/* a phone on its side: the ring keeps the middle and the big button stands beside it, under the other thumb */
+@media (max-height: 480px) {
+  .fishing { --ring: 120px; --throw: 88px; --ring-low: 10px; }
+  .tackle-go { left: auto; right: calc(var(--edge) + 122px); bottom: 26px; transform: none; } .tackle-go:active, .tackle-go.held { transform: scale(.94); }
+  .tackle-gauge { bottom: calc(var(--ring-low) + var(--ring) + 12px); height: 22px; }
+  .tackle-home { width: 108px; }
+}
 /* ------------------------------------------------------------------ the helm: flying your trader's airship (docs/js/helm.js), the cab's look with these on top */
 .helm { --wheel-w: 128px; --wheel: 104px; --ladder-h: 190px; }
 .helm-engine .fill { bottom: 30%; height: calc((var(--at, .3) - .3) * 100%); }

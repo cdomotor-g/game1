@@ -150,6 +150,8 @@
     if (t.transport) t.rails = {};
     /* Freight at the docks, harbours and depots (Law 9.7, Addendum I, P-117). A game kept before it replays as it was. */
     t.freight = !!o.freight;
+    /* Fishing with your own hands (Addendum I, P-118; the `cast` move, and the rivers' and lakes' own lines in sea.json catch.byHand). A game kept before it replays as it was. */
+    t.hands = !!o.hands;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
@@ -640,6 +642,7 @@
    *   trip {to, mode, load, escort}  send a trader with cargo to another place; `escort` is a hireling's id from the inn (Law 11.3.2A)
    *   return              the trader sets off for home
    *   fish {days}         send the fishing boat onto the town's own water (Law 17)
+   *   cast {mark, gear}   one cast of your own from the fishing boat today: mark is lost, fair or clean, gear net or rod (P-118)
    *   build-vehicle {mode}  build a vehicle at the building that makes it, instead of buying it (Law 9.7)
    *   lay {route, hex, what}  lay one hex of road (Lay Roadbed), or with what: 'rail' of rail (Lay Rail), on a route, hex 1 being the end the route is written from
 
@@ -718,6 +721,7 @@
       case 'deposit': case 'draw-out': case 'borrow': case 'repay': ok = banking(t, i, action); break;
       case 'return': ok = setHome(t, i); break;
       case 'fish': ok = fish(t, i, action); break;
+      case 'cast': ok = cast(t, i, action); break;
       case 'build-vehicle': ok = buildVehicle(t, i, action); break;
       case 'lay': if (action.what === 'rail') { ok = t.transport ? TE.layRail(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'This game was set before rail was laid.'); break; }
         ok = TE.lay(t, i, action, bad, (seat, kind, text) => gap(t, seat, kind, text)); if (ok && t.quests) global.Quests.laid(t, i, action.route); break;
@@ -1083,10 +1087,69 @@
     return codes.sort((a, b) => sum(b) - sum(a))[0] || null;
   }
 
-  /** The most days a boat may fish before the best luck there is would fill its hold. */
-  function fishingDays(code) {
-    const mode = transportMode(D.raw.sea.catch.modes[0]);
-    return Math.floor(mode.capacity / (Math.max(...D.raw.sea.catch.byGround[code]) * D.byId.commodity.get(D.raw.sea.catch.fish).massKg));
+  /** The six faces of the day's fishing on a ground: a table with hands on it reads the rivers and lakes off their own lines (P-118). */
+  const groundLine = (t, code) => { const C = D.raw.sea.catch; return (t && t.hands && C.byHand && C.byHand.byGround[code]) || C.byGround[code]; };
+
+  /** The most days a boat may fish before the best luck there is would fill its hold; with hands on the table, a perfect day of it. */
+  function fishingDays(code, t) {
+    const mode = transportMode(D.raw.sea.catch.modes[0]), best = Math.max(...groundLine(t, code));
+    return Math.floor(mode.capacity / ((t && t.hands ? handCatch(best, Array(D.raw.sea.catch.byHand.casts).fill('clean')) : best) * D.byId.commodity.get(D.raw.sea.catch.fish).massKg));
+  }
+
+  /**
+   * What a day's die is worth once you have thrown for it yourself (P-118): each cast is a share of it by how it came up, a cast you
+   * did not throw is the crew's fair haul, and the sum goes to the nearest crate, with at least one when anything came up at all.
+   */
+  function handCatch(n, marks) {
+    const H = D.raw.sea.catch.byHand;
+    return shareOf(n, marks.concat(Array(Math.max(0, H.casts - marks.length)).fill('fair')));
+  }
+  function shareOf(n, marks) {
+    const H = D.raw.sea.catch.byHand, parts = marks.reduce((k, m) => k + H.marks[m], 0);
+    return parts ? Math.max(1, Math.floor((n * parts) / H.parts + 0.5)) : 0;
+  }
+
+  /** Why you could not throw a cast from your town's boat now, or '' (P-118). `ahead` asks it of a boat still at the dock, before you put out. */
+  function castWhy(t, i, ahead) {
+    const town = t.seats[i].town, tr = town.trader, H = D.raw.sea.catch.byHand;
+    if (!t.hands || !H) return 'This game was set before you could fish for yourself';
+    if (tr ? !tr.fishing : !ahead) return tr ? 'Your trader is away, and the boat needs the same worker' : 'Your fishing boat is not out';
+    const mode = D.raw.sea.catch.modes[0], way = tr ? TE.wayOf(tr) : TE.homeWater(t.seats[i].place, fishingWater(town)), stop = TE.stoppedBy(t, mode, way);
+    if (stop) return `${stop.from} keeps the boat in`;
+    if (((tr && tr.progress) || 0) + TE.paceTonight(t, mode, way, i) < 1) return 'The weather keeps the nets aboard today';
+    if (!tr) return '';
+    if ((tr.hand || []).length >= H.casts) return `You have thrown all ${H.casts} casts today`;
+    return '';
+  }
+
+  /**
+   * One cast of your own from the boat that is out (the 3D world, docs/js/fishing.js). The table rolls the day's die with the first
+   * of them and keeps the count; how each came up is the thrower's word, held to the marks there are, so the most a day can ever be
+   * worth is three clean casts.
+   */
+  function cast(t, i, a) {
+    const town = t.seats[i].town, tr = town.trader, H = D.raw.sea.catch.byHand, why = castWhy(t, i);
+    if (why) return bad(town, t.round, `${why}.`);
+    if (!Object.prototype.hasOwnProperty.call(H.marks, a.mark)) return bad(town, t.round, `No such cast as "${a.mark}".`);
+    if (a.gear !== 'net' && a.gear !== 'rod') return bad(town, t.round, `Nothing aboard is called "${a.gear}".`);
+    if (!tr.hand || !tr.hand.length) { tr.hand = []; tr.face = Math.floor(t.rng() * 6) + 1; }
+    tr.hand.push(a.mark);
+    const left = H.casts - tr.hand.length;
+    town.log.push({ round: t.round, kind: a.mark === 'lost' ? '' : 'good', text: `Your own ${a.gear === 'net' ? 'net' : 'line'}: ${a.mark === 'clean' ? 'a clean haul' : a.mark === 'fair' ? 'a fair haul' : 'nothing'}. ${left ? `${left} cast${left === 1 ? '' : 's'} left today.` : 'That was the last cast today.'}` });
+    return true;
+  }
+
+  /** Your own casts today: how many are left, how each came up, the day's die once it is rolled, the crates in the baskets so far, and what comes home tonight with the crew throwing the rest. */
+  function castsToday(t, i) {
+    const tr = t.seats[i].town.trader, H = D.raw.sea.catch.byHand, marks = ((tr && tr.hand) || []).slice(), n = marks.length ? groundLine(t, tr.fishing)[tr.face - 1] : 0;
+    return { left: H.casts - marks.length, marks, face: marks.length ? tr.face : 0, crates: shareOf(n, marks), tonight: marks.length ? handCatch(n, marks) : 0 };
+  }
+
+  /** The fish you see come up with a cast today: { fish, big }. A big one is the good day's (byHand.big). */
+  function castFish(t, i, gear, mark) {
+    const tr = t.seats[i].town.trader, H = D.raw.sea.catch.byHand, G = H.big;
+    const big = gear === G.gear && mark === G.mark && tr.face >= G.face && G.grounds.includes(tr.fishing);
+    return { fish: big ? G.fish : H.fish[tr.fishing][gear], big };
   }
 
   /**
@@ -1104,7 +1167,7 @@
     const code = fishingWater(town);
     if (!code) return bad(town, r, `A ${mode.name} works the water beside the town, and there is none here.`);
     if (!E.ownedBuilding(town, mode.requires)) return bad(town, r, `A ${mode.name} puts out from a ${D.name('building', mode.requires)}, and your town has none.`);
-    const days = Number(a.days) || 1, most = fishingDays(code);
+    const days = Number(a.days) || 1, most = fishingDays(code, t);
     if (!(Number.isInteger(days) && days >= 1 && days <= most)) return bad(town, r, `A ${mode.name} stays out from 1 to ${most} days.`);
     const water = TE.homeWater(s.place, code), stop = TE.stoppedBy(t, mode.id, water);
     if (stop) return bad(town, r, `A ${mode.name} cannot put out: ${stop.from} holds it for ${stop.rounds} more round${stop.rounds === 1 ? '' : 's'}.`);
@@ -1124,7 +1187,9 @@
 
   /** A night on the fishing ground: the die, and the catch into the hold as far as there is room. */
   function catchNight(t, town, tr) {
-    const S = D.raw.sea.catch, n = S.byGround[tr.fishing][Math.floor(t.rng() * 6)], kg = D.byId.commodity.get(S.fish).massKg;
+    const S = D.raw.sea.catch, hand = tr.hand && tr.hand.length ? tr.hand : null, die = groundLine(t, tr.fishing)[hand ? tr.face - 1 : Math.floor(t.rng() * 6)];
+    const n = hand ? handCatch(die, hand) : die, kg = D.byId.commodity.get(S.fish).massKg;
+    delete tr.hand; delete tr.face;
     const got = Math.min(n, Math.floor((transportMode(tr.mode).capacity - kgOf(tr.pack.stock)) / kg));
     if (got > 0) tr.pack.stock[S.fish] = (tr.pack.stock[S.fish] || 0) + got;
     town.log.push({ round: t.round, kind: got ? 'good' : '', text: got ? `The nets come up with ${got} ${D.name('commodity', S.fish)}.` : 'The nets come up empty.' });
@@ -1542,5 +1607,5 @@
     return t.seats.map((s) => ({ name: s.name, ...E.score(s.town), ...(s.town.bank && s.town.bank.unpaid ? { unpaid: s.town.bank.unpaid } : {}) }));
   }
 
-  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLegs, fuelHexes, freightAt, freightOf, fishingWater, fishingDays, missing: (t, i, m, r) => TE.missing(t, i, m, r), railsOf: (t, id) => TE.railsOf(t, id), tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
+  global.Table = { dealCard, bank: { owes: (d) => owes(d), lendsBefore, account }, wild: { catchWhy, catchSpare, tameable, regionOf: wildRegionOf, regions: wildRegions, kinds: wildKinds, count: wildCount, game: wildGame, starting: wildStarting, heads: wildHeads, carrying: wildCarrying, share: wildShare, breedingStock, why: wildWhy, rangeKm2: wildRangeKm2 }, newTable, freeTown, marketAt, act, offersOf, dealProblem, describeDeal: describe, pass, callTime, wait, goAway, cannotAct, turnOrder, scores, leader, canReach, legsFor, planLegs, tripLegs, fuelHexes, freightAt, freightOf, fishingWater, fishingDays, handCatch, castWhy, castsToday, castFish, missing: (t, i, m, r) => TE.missing(t, i, m, r), railsOf: (t, id) => TE.railsOf(t, id), tripLoad, routeBetween, roadsOf: (t, id) => TE.roadsOf(t, id), roadCost: (c) => TE.roadCost(c), MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

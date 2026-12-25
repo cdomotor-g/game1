@@ -1,0 +1,105 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2025.0,
+ "overhangAreaMm2": 1.53,
+ "overhangShare": 0.00088,
+ "worstLeanDeg": 89.8,
+ "overhangSpots": [
+  [
+   [
+    2,
+    6,
+    4
+   ],
+   0.43
+  ],
+  [
+   [
+    0,
+    10,
+    6
+   ],
+   0.19
+  ],
+  [
+   [
+    -2,
+    10,
+    6
+   ],
+   0.18
+  ],
+  [
+   [
+    0,
+    -12,
+    6
+   ],
+   0.15
+  ],
+  [
+   [
+    0,
+    6,
+    4
+   ],
+   0.14
+  ],
+  [
+   [
+    0,
+    12,
+    6
+   ],
+   0.11
+  ],
+  [
+   [
+    0,
+    -10,
+    6
+   ],
+   0.1
+  ],
+  [
+   [
+    2,
+    4,
+    4
+   ],
+   0.09
+  ]
+ ],
+ "sizeMm": [
+  13.2,
+  34.08,
+  27.29
+ ],
+ "heightMm": 27.29,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 40000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.06,
+ "thinResidueShare": 0.00325,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/boats/print/old-tunny.stl",
+ "bytes": 2000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "OLD TUNNY cut under the base, 2.4 mm tall",
+ "looseDropped": 0,
+ "startsInAirVoxels": 0,
+ "solidMm3": 2033.0,
+ "leftOut": [
+  "old-tunny-far",
+  "lid",
+  "rod",
+  "oar-*",
+  "catch-*"
+ ]
+}

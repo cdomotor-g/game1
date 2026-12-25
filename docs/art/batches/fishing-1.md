@@ -40,4 +40,6 @@ wait for a yes.
 - A hidden lid at the waterline keeps the sea out of the open hull. A Blender preview has no such mask: put its ground at
   -0.27 (`preview.py --ground`) or the water shows over the floor boards.
 - Fish are cut from the gear sheet. The sheet's own paper at the fins' edges is painted out in `fish_kit.cut`.
-- **No 3D print yet:** the print tools need scipy, a free maths library, and the designer has not been asked to allow it.
+- **The 3D print:** `docs/models/boats/old-tunny.stl`, made from the Blender model by `tools/blender/boats/boat_print.py`: one piece, watertight, 13 x 34 x 27 mm, no supports.
+
+- **In hand:** the rod is held in both hands and a big fish hangs by the tail beside the fisher (`arms` in `docs/js/fishing.js`), after the first pictures showed the rod floating and the tunny hiding the man.
