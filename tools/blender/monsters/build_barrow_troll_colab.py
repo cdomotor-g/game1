@@ -727,7 +727,7 @@ def make_low(co, tri, col, brooch):
     decimate_regions(lo, {"body": 3000, "head": 2800, "ext": 1100})
     ear_tris = 0
     for side in (1, -1):
-        ev, et = ear_shell(side, nu=12, nv=9)
+        ev, et = ear_shell(side, nu=10, nv=7)
         bm = bmesh.new()
         vs = [bm.verts.new(v) for v in ev]
         for t in et:

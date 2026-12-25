@@ -49,7 +49,8 @@ for n in notes:
 FT = 440
 faces = os.path.exists(f"{prefix}-face-front.png")
 ears = os.path.exists(f"{prefix}-face-ear-r.png")          # round 4: a third and fourth row of large tiles, the ears and the back of the head
-H = 34 + (FT + lab) * (2 + 2 * ears) * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
+ear5 = os.path.exists(f"{prefix}-face-ear-3q.png")
+H = 34 + (FT + lab) * (2 + 2 * ears + ear5) * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
 img = Image.new("RGB", (tw * 4, H), (24, 24, 24)); dr = ImageDraw.Draw(img)
 dr.text((8, 6), title, fill=(255, 255, 255), font=big)
 y = 34
@@ -71,7 +72,9 @@ if faces:
     row3(["the approved sheet - face", "model face - front", "model face - three-quarter (left)"], [face_sheet_tile(), face_tile("front"), face_tile("3q")])
     row3(["model face - side", "model face - three-quarter (right)", "model - back of the head"], [face_tile("side"), face_tile("3q-r"), face_tile("back")])
 if faces and ears:
-    row3(["the approved sheet - ears (front)", "model - right ear", "model - left ear"], [sheet_box(EARS_BOX[subject]), face_tile("ear-r"), face_tile("ear-l")])
+    row3(["the approved sheet - ears (front)", "model - ears from the front", "model - right ear, side"], [sheet_box(EARS_BOX[subject]), face_tile("ear-front") if os.path.exists(f"{prefix}-face-ear-front.png") else face_tile("ear-l"), face_tile("ear-r")])
+    if os.path.exists(f"{prefix}-face-ear-3q.png"):       # round 5: the ear from the three-quarter, from behind, and the left one
+        row3(["model - right ear, three-quarter", "model - right ear, from behind", "model - left ear, side"], [face_tile("ear-3q"), face_tile("ear-back"), face_tile("ear-l")])
     row3(["the approved sheet - back of the head", "model - back of the head, three-quarter", "model - crown and back, from behind"], [sheet_box(BACKHEAD_BOX[subject]), face_tile("back-3q"), face_tile("back")])
 def row(labels, tiles):
     global y

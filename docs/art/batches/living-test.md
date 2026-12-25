@@ -86,3 +86,15 @@ Troll only. Face (eyes, brow, nose, mouth), body shape, roots, brooch, dagger an
 - Still wrong: the pitting is painted colour, not lit relief, so it reads softer than the sheet's deep stony pits; the head lumps are broader and fewer than the sheet's small round nodules;
   the ears are plain leaves with no inner folds or rim and a slightly ruddy cup; the back of the head still sits under moss fringe cards at the neck, so full-body back views stay green-dark.
 - Round 3b (designer: "villager head too narrow"): the new head is 24% wider (`WS` in `build_villager_colab.py`), face features widened with it.
+
+## Round 5: troll ears (25 Dec 2026)
+
+Ears only. Face, skin, body, roots, brooch, dagger and the villager untouched. Still staged only; nothing is in the game. Waiting for the designer's approval.
+
+- **Ears** (`build_barrow_troll_colab.py`: `ear_shell`, `ear_fold`, `ear_fold_vertices`): round 4's big flat blades are replaced by small gnarled ears standing close to the skull: about 6 cm out and 12 cm tall (was 21 cm out, 15 up),
+  leaning back, the width running fore and aft so they lie against the head. Each has a thick rolled rim, an inner ridge and a deep pit at the ear hole, and a lumpy outline.
+  The same fold function shapes the geometry and darkens the colour, so the paint sits in the grooves. The ruddy cup tint is gone: the ears take the head's own stony skin at full strength, rim paler, folds darker.
+- Budget: 7,908 triangles (ears 504, 252 each, up from 448 in total; the low ear is 10 x 7 points). `colab_contact_sheet.py` ear rows: sheet beside the ears from the front, right ear side, three-quarter, from behind, left ear.
+- Checked against the sheet from the front, side, three-quarter and back.
+- Still different from the sheet: its ears have a sharper point and are a little larger; our folds are painted dark and a few low-poly steps, not fine carved wrinkles; the side view reads as a curled shell more than a pointed ear;
+  from behind the ear sits under the moss fringe cards. Round 4's other gaps (pitting painted not lit, head lumps broader than the sheet's nodules) are unchanged.
