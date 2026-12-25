@@ -1838,6 +1838,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** The trip with one more hex past its far end, for the far station to stand in. */
     const farTrip = (tp) => ({ ...tp, n: tp.n + 1, hexes: at === tp.from ? [...tp.hexes, tp.hexes[tp.n - 1]] : [tp.hexes[0], ...tp.hexes] });
     const drivenS = () => Math.max(0, -along.drive.nose() / (SQ3 * R) - 0.5);
+    /** Your trader as the one driving, with no name board: it would hang in the cab's roof. */
+    function driverFigure() {
+      if (!TLF) return null;
+      const g = figure(seat, '', traderPlate(seat), 'worker');
+      actors.remove(g); for (const m of g.children) if (m.userData.faceCamera) m.visible = false;
+      return g;
+    }
     function driveStart() {
       const f = traders.get(`${seat}`), tp = along.trip;
       if (!f || !f.vehicle || !w.station) { along.wants = false; return; }
@@ -1849,7 +1856,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         line: { x: lineX(), near, far: -(tp.n + 1) * SQ3 * R - (station ? w.station.endZ - gap : near) }, heightAt: HA,
         props: w.station.props, bufferGapM: gap, stationEndZ: w.station.endZ, nearStands: !!station,
         names: { near: placeName(at), far: placeName(at === tp.from ? tp.to : tp.from) },
-        load: (h, cb) => global.VehicleForm.load(THREE, h, cb), sound: (id, x) => { if (ws) ws.play(id, x); },
+        driver: driverFigure(), load: (h, cb) => global.VehicleForm.load(THREE, h, cb), sound: (id, x) => { if (ws) ws.play(id, x); },
       });
       actors.add(along.drive.group);
       if (f.group.userData.tag) f.group.userData.tag.visible = false;      // its name board would hang in front of the driver

@@ -2026,6 +2026,7 @@
         "outside": { "yawDeg": -38, "pitchDeg": -13, "awayM": 15, "upM": 2.2, "backM": 7 },
         "rockM": 0.018, "widthDeg": 58, "tallestDeg": 88, "tallUnder": 0.8
       },
+      "driver": { "$note": "your trader on the footplate, seen from outside: how far their feet are under the engine's `eye` mark, and what they do, for how long, when coal goes on", "eyeM": 1.47, "motion": "craft", "busyS": 1.6 },
       "fittings": { "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",
         "model": "cab-fittings", "base": "models/vehicles/next/", "proudM": 0.02, "steamAtFull": 0.92, "speedAtFull": 15,
         "glass": { "colour": "#DCEBEA", "alpha": 0.28, "water": "#5B8FA8" },

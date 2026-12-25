@@ -31128,6 +31128,12 @@ window.GAME_DATA = {
           "tallestDeg": 88,
           "tallUnder": 0.8
         },
+        "driver": {
+          "$note": "your trader on the footplate, seen from outside: how far their feet are under the engine's `eye` mark, and what they do, for how long, when coal goes on",
+          "eyeM": 1.47,
+          "motion": "craft",
+          "busyS": 1.6
+        },
         "fittings": {
           "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",
           "model": "cab-fittings",

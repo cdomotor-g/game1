@@ -244,7 +244,7 @@
         p.set(line.x, y, n);
         o.fig.lookAt(line.x, y + (y - back) / len, n + way);
         v.works = Object.assign(v.works || {}, { regulator: r.c.regulator, whistle: r.c.whistle, blowing: r.e.blowing, slipping: r.e.slipping });
-        if (r.coaled) { v.works.coaled = true; r.coaled = false; say('coal'); }
+        if (r.coaled) { v.works.coaled = true; r.coaled = false; d.shovelled = d.t; say('coal'); }
         if (r.e.filling && !d.filling) say('water');
         d.filling = r.e.filling;
         if (r.e.blowing && (!was.blowing || (d.blow = (d.blow || 0) + dt) > spec.sounds.valve.everyS)) { d.blow = 0; say('valve'); }
@@ -253,6 +253,11 @@
         if (r.c.brake > 0.3 && Math.abs(r.e.v) > 0.05 && Math.abs(r.e.v) < 3 && (d.t - (d.squeal || -9)) > spec.sounds.brake.everyS) { d.squeal = d.t; say('brake', 0.5 * r.c.brake); }
         global.VehicleForm.animate(o.vehicle, dt, r.e.v);
         if (d.faced === false) d.face();
+        if (d.driver) {
+          d.driver.visible = d.view === 'outside';
+          const busy = d.t - (d.shovelled === undefined ? -99 : d.shovelled) < spec.driver.busyS;
+          if (d.driver.visible && d.driver.userData.body) global.TownLife.animate(d.driver.userData.body, { walking: false, motion: busy ? spec.driver.motion : null }, dt);
+        }
         const eye = seat();
         you.x = eye.x; you.z = eye.z;
         if (d.fittings) d.fittings.set(r, dt); else fit();
@@ -268,6 +273,7 @@
         v.works = null; v.onBeat = null; d.gone = true;
         if (d.cam) { d.cam.fov = d.fov; d.cam.updateProjectionMatrix(); }
         if (d.fittings) d.fittings.dispose();
+        if (d.driver && d.driver.parent) d.driver.parent.remove(d.driver);
         group.traverse((m) => { if (m.isInstancedMesh || m.name === 'bank') { m.geometry.dispose(); if (m.dispose) m.dispose(); } });
       },
     };
@@ -277,7 +283,15 @@
       const F = spec.fittings;
       if (asked || !F || !d.node('backhead')) return;
       asked = true;
+      if (o.driver) stand();
       o.load({ id: F.model, base: F.base }, (root) => { if (d.gone) return; d.fittings = fittings(THREE, root, d.node('backhead'), F); d.fittings.set(r, 0); });
+    }
+    /** Whoever is driving, stood on the footplate: seen from outside only, as in the cab their eyes are yours. */
+    function stand() {
+      const q = d.node('eye');
+      if (!q) return;
+      d.driver = o.driver; d.driver.position.set(q.position.x, q.position.y - spec.driver.eyeM, q.position.z); d.driver.rotation.set(0, 0, 0);
+      q.parent.add(d.driver);
     }
     const S = spec.sounds, at = (gain) => ({ x: o.fig.position.x, z: o.fig.position.z, gain, moving: true });
     /** A noise of the engine's, near your ear in the cab and over there from outside. */
