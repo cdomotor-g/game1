@@ -50,64 +50,163 @@ def arg(n, d=None):
     return TC.arg(n, d)
 
 
-# ------------------------------------------------------------------ the face
-def gauss(a, s):
-    return np.exp(-(a / s) ** 2)
+# ------------------------------------------------------------------ the head (round 3: rebuilt clean, the hair its own shape, apart from the hood)
+CX, CY = 0.012, -0.065              # the head's axis (x, y) on the 1.82 m shape
+CUT_Z = 1.575                       # the Colab head and hood top are cut off here; the collar below stays
+NECK_Z = 1.470                      # the new neck runs down into the collar
+ZE, EX = 1.683, 0.034               # the eyes' height and their distance from the middle
 
 
-def face_features(x, z, hh):
-    """Displacement in Y (negative = toward the viewer) of the face's features at (x, z) metres. hh = head height; eyes at the head's middle.
-    Everything is a function of |x|, so it is symmetrical."""
+def G(a):
+    return np.exp(-np.asarray(a, np.float32) ** 2)
+
+
+def S(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def face_masks(x, z):
+    """The face as one set of numbers: (dy, P). dy = displacement in Y (negative = toward the viewer), P = the masks the colour is laid with, both from
+    the same coordinates. x is measured from the head's axis, everything is a function of |x| so it is symmetrical."""
     ax = np.abs(x)
-    ze = 1.683                                    # eyes
-    d = np.zeros_like(x)
-    for_eye = gauss((ax - 0.034) / 0.021, 1) * gauss((z - ze) / 0.011, 1)
-    d += 0.012 * for_eye                                                        # the socket
-    d += -0.0045 * gauss((ax - 0.034) / 0.016, 1) * gauss((z - (ze + 0.012)) / 0.0045, 1)    # the upper lid
-    d += -0.003 * gauss((ax - 0.034) / 0.014, 1) * gauss((z - (ze - 0.011)) / 0.004, 1)      # the lower lid
-    d += -0.008 * gauss((z - (ze + 0.026)) / 0.009, 1) * np.clip(1 - ax / 0.075, 0, 1)       # the brow
-    d += -0.011 * gauss(x / 0.011, 1) * np.clip((z - 1.615) / 0.07, 0, 1) * np.clip((1.73 - z) / 0.04, 0, 1)   # the nose's bridge
-    d += -0.020 * gauss(x / 0.014, 1) * gauss((z - 1.626) / 0.013, 1)                                           # its tip
-    d += -0.009 * gauss((ax - 0.020) / 0.008, 1) * gauss((z - 1.630) / 0.009, 1)                                # its wings
-    zm = 1.588 + 0.011 * np.clip(ax / 0.032, 0, 1.4) ** 2                       # the mouth line, turned up at its corners (a smile)
-    d += -0.0065 * gauss((z - (zm + 0.011)) / 0.0065, 1) * np.clip(1 - ax / 0.036, 0, 1)                        # the upper lip
-    d += -0.0075 * gauss((z - (zm - 0.011)) / 0.0075, 1) * np.clip(1 - ax / 0.032, 0, 1)                        # the lower lip
-    d += 0.006 * gauss((z - zm) / 0.0028, 1) * np.clip(1 - ax / 0.040, 0, 1)                                    # the line between them
-    d += -0.006 * gauss(x / 0.022, 1) * gauss((z - 1.553) / 0.012, 1)                                           # the chin
-    return d
+    P = {}
+    sock = G((ax - EX) / 0.022) * G((z - ZE) / 0.0125)
+    ball = G((ax - EX) / 0.0135) * G((z - ZE) / 0.0085)
+    uplid = G((ax - EX) / 0.017) * G((z - (ZE + 0.0105)) / 0.0045)
+    lolid = G((ax - EX) / 0.015) * G((z - (ZE - 0.0105)) / 0.0042)
+    zb = ZE + 0.027 + 0.006 * np.clip(1 - np.abs(ax - 0.036) / 0.026, 0, 1)
+    brow = G((z - zb) / 0.0058) * np.clip(1 - ax / 0.072, 0, 1) ** 0.6 * (ax > 0.010)
+    d = 0.011 * sock - 0.004 * ball - 0.006 * uplid - 0.004 * lolid - 0.007 * brow
+    d += -0.008 * G(ax / 0.016) * np.clip((z - 1.615) / 0.07, 0, 1) * np.clip((1.735 - z) / 0.04, 0, 1)      # the nose's bridge
+    d += -0.026 * G(ax / 0.0145) * G((z - 1.627) / 0.0135)                                                  # its tip
+    d += -0.013 * G((ax - 0.021) / 0.009) * G((z - 1.630) / 0.010)                                          # its wings
+    nostril = G((ax - 0.0125) / 0.0055) * G((z - 1.6165) / 0.0038)
+    d += 0.006 * nostril
+    philt = G(ax / 0.006) * np.clip((z - 1.598) / 0.012, 0, 1) * np.clip((1.614 - z) / 0.010, 0, 1)
+    d += 0.003 * philt
+    zm = 1.588 + 0.011 * np.clip(ax / 0.032, 0, 1.4) ** 2                                                   # the mouth line, corners turned up
+    mline = G((z - zm) / 0.0030) * np.clip(1 - ax / 0.040, 0, 1) ** 0.4
+    upp = G((z - (zm + 0.0105)) / 0.0068) * np.clip(1 - ax / 0.036, 0, 1)
+    low = G((z - (zm - 0.0115)) / 0.0078) * np.clip(1 - ax / 0.031, 0, 1)
+    d += 0.007 * mline - 0.008 * upp - 0.009 * low
+    d += -0.008 * G((ax - 0.052) / 0.020) * G((z - 1.622) / 0.020)                                          # the cheeks, lifted by the smile
+    crease = G(((np.hypot(ax - 0.048, z - 1.600) - 0.030)) / 0.0040) * (z < 1.608) * (ax > 0.040)             # a smile line round each mouth corner
+    d += 0.004 * crease
+    d += -0.009 * G(ax / 0.020) * G((z - 1.5555) / 0.011)                                                   # the chin
+    d += 0.003 * G((z - 1.568) / 0.003) * np.clip(1 - ax / 0.03, 0, 1)                                      # the line above it
+    forehead = G((ax) / 0.055) * G((z - 1.742) / 0.022) * -0.003
+    d += forehead
+    P.update(sock=sock, ball=ball, uplid=uplid, lolid=lolid, brow=brow, zb=zb, nostril=nostril, mline=mline, upp=upp, low=low, crease=crease, zm=zm)
+    return d.astype(np.float32), P
 
 
-def fix_face(co):
-    """Make the head symmetrical (the surface's front, averaged with its mirror) and rebuild the eyes, lids, nose and mouth in it."""
-    out = co.copy()
-    reg = (co[:, 2] > 1.50) & (np.abs(co[:, 0]) < 0.16) & (co[:, 1] < 0.02)
-    CELL = 0.004
-    ix = np.round((co[:, 0] + 0.2) / CELL).astype(int)
-    iz = np.round((co[:, 2] - 1.4) / CELL).astype(int)
-    nx, nz = int(0.4 / CELL) + 1, int(0.5 / CELL) + 1
-    grid = np.full((nz, nx), np.nan, np.float32)
-    sel = np.where(reg)[0]
-    key = iz[sel] * nx + ix[sel]
-    order = np.lexsort((co[sel, 1], key))
-    ks, ys = key[order], co[sel, 1][order]
-    starts = np.r_[0, np.where(np.diff(ks) != 0)[0] + 1]
-    for s, e in zip(starts, np.r_[starts[1:], len(ks)]):
-        grid[ks[s] // nx, ks[s] % nx] = ys[s + int((e - s) * 0.25)]                # the front skin (the quarter-point: not a stray strand of hair)
-    for _ in range(2):                                                               # fill cell gaps
-        pad = np.pad(grid, 1, constant_values=np.nan)
-        nb = np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
-        fill = np.isnan(grid) & (~np.isnan(nb)).any(0)
-        grid = np.where(fill, np.nanmean(nb, axis=0), grid)
-    sym = np.where(np.isnan(grid), np.nan, 0.5 * (grid + grid[:, ::-1]))           # the mirror of column i is nx-1-i (the grid is centred on x = 0)
-    r = np.clip(iz, 0, nz - 1)
-    c = np.clip(ix, 0, nx - 1)
-    h0, h1 = grid[r, c], sym[r, c]
-    near = reg & np.isfinite(h0) & (np.abs(co[:, 1] - h0) < 0.025)               # only the face's own surface moves
-    w = np.clip((0.16 - np.abs(co[:, 0])) / 0.03, 0, 1) * np.clip((co[:, 2] - 1.50) / 0.03, 0, 1) * np.clip((1.80 - co[:, 2]) / 0.03, 0, 1)
-    dy = np.where(near, np.where(np.isfinite(h1), h1 - h0, 0.0) + face_features(co[:, 0], co[:, 2], 0.27), 0.0)
-    out[:, 1] = co[:, 1] + dy * w
-    print("FACE_FIXED", int(near.sum()), "vertices moved; mean asymmetry before", float(np.nanmean(np.abs(grid - grid[:, ::-1]))))
-    return out
+RY = ([1.470, 1.500, 1.525, 1.545, 1.553, 1.590, 1.630, 1.670, 1.730, 1.780, 1.806, 1.818], [0.100, 0.098, 0.090, 0.074, 0.088, 0.099, 0.104, 0.106, 0.098, 0.076, 0.040, 0.006])
+RX = ([1.470, 1.500, 1.525, 1.545, 1.553, 1.590, 1.630, 1.670, 1.730, 1.780, 1.806, 1.818], [0.100, 0.098, 0.090, 0.066, 0.054, 0.068, 0.076, 0.079, 0.074, 0.056, 0.030, 0.005])
+
+
+def build_head(co_rest):
+    """A new head, neck to crown, as a grid of rings (a clean surface, 192 points round): the skull and jaw, the face carved in by face_masks, the hair
+    a shell over the skull with its own locks, its own hairline and a ragged hem, and a hood collar flaring out to meet the cut edge of the Colab hood.
+    Returns (co, tri, colour, hair_mask)."""
+    NA = 192
+    zs = np.arange(NECK_Z, 1.8185, 0.0035)
+    th = np.arange(NA) * 2 * np.pi / NA
+    Z, T = np.meshgrid(zs, th, indexing="ij")
+    ry = np.interp(Z, *RY)
+    rx = np.interp(Z, *RX)
+    sn, cs = np.sin(T), np.cos(T)
+    xl = rx * sn                                   # x from the axis, y from the axis (negative = front)
+    yl = -ry * cs
+    ax = np.abs(xl)
+    ang = np.abs(np.arctan2(sn, cs))               # the angle off the face, 0 front, pi back
+    # the hair
+    lock = 0.5 + 0.5 * (0.65 * np.sin(22 * T + 2.2 * np.sin(Z * 38 + 3 * T)) + 0.35 * np.sin(13 * T + 1.7 + 3.0 * np.sin(Z * 23)))
+    hem = 1.646 + 0.010 * np.sin(23 * T) + 0.006 * np.sin(47 * T + 1)
+    hl_face = 1.755 - 0.022 * (np.minimum(ax, 0.056) / 0.056) ** 2 - 0.145 * S((ax - 0.056) / 0.012)
+    hl = np.where(ang < 1.9, np.maximum(hl_face, hem - 0.03 * 0 - 0.0) * 0 + hl_face, hem)
+    hl = np.where(ang >= 1.9, hem, np.where(ang > 1.35, hl_face * (1 - S((ang - 1.35) / 0.55)) + hem * S((ang - 1.35) / 0.55), hl_face))
+    hair = S((Z - hl) / 0.005)
+    t = hair * (0.011 + 0.0075 * lock)
+    # the flare of the hood collar, back and sides only
+    zr = co_rest[(co_rest[:, 2] > CUT_Z - 0.030) & (co_rest[:, 2] < CUT_Z + 0.001)]
+    angr = np.arctan2(zr[:, 0] - CX, -(zr[:, 1] - CY))
+    rr = np.hypot(zr[:, 0] - CX, zr[:, 1] - CY)
+    bins = np.linspace(-np.pi, np.pi, 33)
+    Rb = np.array([rr[(angr >= bins[i]) & (angr < bins[i + 1])].max() if ((angr >= bins[i]) & (angr < bins[i + 1])).any() else 0.0 for i in range(32)])
+    mid = (bins[:-1] + bins[1:]) / 2
+    Rb = np.where(Rb == 0, np.median(Rb[Rb > 0]), Rb)
+    Rb = np.convolve(np.r_[Rb[-3:], Rb, Rb[:3]], np.ones(5) / 5, "same")[3:-3]
+    sgn = np.where(sn >= 0, 1, -1) * ang
+    Rring = np.interp(sgn.ravel(), mid, Rb, period=2 * np.pi).reshape(sgn.shape)
+    rh = np.hypot(xl, yl)
+    flare_w = S((ang - 1.15) / 0.8)
+    fl = 1 - S((Z - 1.585) / 0.055)
+    dR = np.clip(Rring - rh, 0, 0.14) * flare_w * fl
+    # the face
+    wf = S((cs - 0.1) / 0.25)
+    dy, P = face_masks(xl, Z)
+    # positions: radial offsets (hair, flare) along the outward direction, the face along y
+    rad = rh + t + dR
+    scale = np.where(rh > 1e-6, rad / np.maximum(rh, 1e-6), 1.0)
+    X = CX + xl * scale
+    Y = CY + yl * scale + dy * wf
+    Zp = Z + 0.012 * hair * np.clip((Z - 1.74) / 0.07, 0, 1)
+    # the rings: quads to triangles; the pole closes the top
+    nz = len(zs)
+    idx = np.arange(nz * NA).reshape(nz, NA)
+    a, b = idx[:-1], idx[1:]
+    a2, b2 = np.roll(a, -1, axis=1), np.roll(b, -1, axis=1)
+    tri = np.concatenate([np.stack([a, a2, b2], -1).reshape(-1, 3), np.stack([a, b2, b], -1).reshape(-1, 3)])
+    co = np.stack([X.ravel(), Y.ravel(), Zp.ravel()], 1).astype(np.float32)
+    pole = len(co)
+    co = np.vstack([co, [[CX, CY + 0.004, 1.8225]]]).astype(np.float32)
+    last = idx[-1]
+    tri = np.concatenate([tri, np.stack([last, np.roll(last, -1), np.full(NA, pole)], -1)])
+    # the colour
+    skin = np.array([0.80, 0.60, 0.47], np.float32)
+    hair_dark = np.array([0.105, 0.068, 0.050], np.float32)
+    hair_lite = np.array([0.30, 0.205, 0.130], np.float32)
+    scarf = np.array([0.60, 0.27, 0.18], np.float32)
+    hood = np.array([0.36, 0.40, 0.37], np.float32)
+    strand = 0.5 + 0.5 * np.sin(57 * T + 9 * np.sin(Z * 61 + T * 4))
+    hl_mix = np.clip(0.18 + 0.62 * lock * (0.75 + 0.25 * strand), 0, 1)[..., None]
+    hair_c = hair_dark * (1 - hl_mix) + hair_lite * hl_mix
+    hair_c = hair_c * (0.62 + 0.38 * S((Z - 1.60) / 0.12))[..., None]                       # darker deep down in the locks
+    cheek = (G((ax - 0.050) / 0.022) * G((Z - 1.625) / 0.022))[..., None] * np.array([0.10, -0.02, -0.02], np.float32)
+    col = np.broadcast_to(skin, Z.shape + (3,)).copy() + cheek
+    wrap = (0.82 + 0.18 * np.sin(26 * T + 6 * np.sin(Z * 70)))[..., None]
+    col = np.where((Z < 1.549)[..., None], skin * (1 - S((1.549 - Z) / 0.005))[..., None] + scarf * wrap * S((1.549 - Z) / 0.005)[..., None], col)   # the scarf at the throat
+    col = col * (1 - 0.30 * S((1.56 - Z) / 0.05))[..., None] if False else col
+    def lerp(m, c, a_=1.0):
+        w = np.clip(m, 0, 1)[..., None] * a_
+        return col * (1 - w) + np.asarray(c, np.float32) * w
+    front = wf * (Z > 1.50) * (Z < 1.83)
+    col = lerp(front * np.clip(P["ball"] * 0.0, 0, 1), skin)
+    e = ((ax - EX) / 0.0150) ** 2 + ((Z - ZE) / 0.0078) ** 2
+    col = lerp(front * np.clip((1 - e) * 6, 0, 1), (0.88, 0.85, 0.78))
+    iris = ((ax - EX) / 0.0072) ** 2 + ((Z - ZE) / 0.0072) ** 2
+    col = lerp(front * np.clip((1 - iris) * 6, 0, 1), (0.30, 0.18, 0.09))
+    col = lerp(front * np.clip((1 - iris * 4.5) * 6, 0, 1), (0.03, 0.02, 0.02))
+    col = lerp(front * np.clip(G((Z - (ZE + 0.0085 - 0.004 * ((ax - EX) / 0.014) ** 2)) / 0.0017) * (np.abs(ax - EX) < 0.017), 0, 1), (0.16, 0.09, 0.06), 0.95)
+    col = lerp(front * G((Z - (ZE - 0.0085)) / 0.0013) * (np.abs(ax - EX) < 0.014), (0.55, 0.38, 0.30), 0.6)
+    col = lerp(front * P["brow"] * 1.2, (0.15, 0.09, 0.06), 0.9)
+    col = lerp(front * np.clip(P["low"] * 1.0 + P["upp"] * 0.85, 0, 1), (0.64, 0.34, 0.31), 0.85)
+    col = lerp(front * P["mline"] * 1.3, (0.28, 0.11, 0.10))
+    col = lerp(front * P["crease"] * 0.6, (0.62, 0.43, 0.34))
+    col = lerp(front * np.clip(P["nostril"] * 1.5, 0, 1), (0.25, 0.13, 0.10))
+    col = lerp(front * G((ax - 0.030) / 0.016) * G((Z - 1.6295) / 0.010) * 0.25, (0.66, 0.47, 0.37))
+    # the hood collar and the hair over it
+    hood_w = np.clip(dR / 0.012, 0, 1) * (1 - hair)
+    hood_c = hood * (0.78 + 0.22 * (0.5 + 0.5 * np.sin(31 * T + 5 * np.sin(Z * 29))))[..., None]
+    fold = G((Z - (hl - 0.006)) / 0.0045) * (ang > 1.2)                                      # a dark fold under the hair's hem
+    part = G(xl / 0.0035) * (Z > 1.73) * (cs > 0)
+    hair_c = hair_c * (1 - 0.55 * part)[..., None]                                          # the parting
+    col = col * (1 - hair[..., None]) + hair_c * hair[..., None]
+    col = lerp(hood_w * 0.95 * (ang > 1.1), hood_c, 1.0) if False else col * (1 - (hood_w * (ang > 1.0))[..., None]) + hood_c * (hood_w * (ang > 1.0))[..., None]
+    col = col * (1 - 0.45 * fold[..., None])
+    col = np.vstack([col.reshape(-1, 3), hair_dark[None]]).astype(np.float32)
+    return co, tri.astype(np.int32), np.clip(col, 0, 1), np.r_[hair.ravel(), 1.0].astype(np.float32)
 
 
 # ------------------------------------------------------------------ prep
@@ -150,7 +249,14 @@ def prep_high():
     pa = (np.array([STAFF_RAW(-1.0)[0], STAFF_RAW(-1.0)[1], -1.0]) - off) * k
     pb = (np.array([STAFF_RAW(0.2)[0], STAFF_RAW(0.2)[1], 0.2]) - off) * k
     staff = np.concatenate([pa, pb, [k]]).astype(np.float32)
-    co = fix_face(co)
+    cut = (co[:, 2] > CUT_Z) | ((co[:, 2] > 1.522) & (np.hypot(co[:, 0] - CX, co[:, 1] - CY) < 0.088)) | ((co[:, 2] > 1.525) & (co[:, 1] < -0.105) & (np.abs(co[:, 0] - CX) < 0.115))                                                         # the Colab head and the hood above the collar: replaced by build_head
+    tri = tri[~cut[tri].any(axis=1)]
+    used = np.zeros(len(co), bool)
+    used[tri.ravel()] = True
+    remap = -np.ones(len(co), np.int64)
+    remap[used] = np.arange(used.sum())
+    tri = remap[tri].astype(np.int32)
+    co = co[used]
     np.savez(cache, co=co, tri=tri, staff=staff)
     return co, tri, staff
 
@@ -175,41 +281,6 @@ def colour_high(npz):
     return col
 
 
-def paint_face(co, col):
-    """Eyes, brows, nostrils and mouth painted at the very coordinates face_features() shapes them at, so colour and geometry cannot disagree
-    (the sheet's face, projected, lands a few millimetres off and turns to mud). Symmetrical by construction."""
-    x, z, y = co[:, 0], co[:, 2], co[:, 1]
-    ax = np.abs(x)
-    front = (y < -0.02) & (z > 1.50) & (z < 1.82) & (ax < 0.12)
-    cheek = front & (z > 1.58) & (z < 1.66) & (ax > 0.03) & (ax < 0.07)
-    skin = np.median(col[cheek], axis=0) if cheek.any() else np.array([0.75, 0.58, 0.46])
-    skin = np.clip(skin * 1.12, 0, 1)
-    out = col.copy()
-    def lerp(mask, c, a=1.0):
-        w = np.clip(mask, 0, 1)[:, None] * a
-        out[:] = out * (1 - w) + np.array(c, np.float32) * w
-    skinzone = front & (z < 1.75) & (z > 1.54) & (ax < 0.095)
-    lerp(skinzone.astype(np.float32) * np.clip((0.095 - ax) / 0.02, 0, 1), skin, 0.85)       # the face's skin, its own colour (the hood and hair stay as they are)
-    ze = 1.683
-    e = ((ax - 0.034) / 0.0145) ** 2 + ((z - ze) / 0.0078) ** 2
-    lerp(front * np.clip((1.0 - e) * 6, 0, 1), (0.86, 0.82, 0.74))                          # the whites
-    iris = ((ax - 0.034) / 0.0068) ** 2 + ((z - ze) / 0.0068) ** 2
-    lerp(front * np.clip((1.0 - iris) * 6, 0, 1), (0.22, 0.14, 0.08))                       # the iris
-    lerp(front * np.clip((1.0 - iris * 5) * 6, 0, 1), (0.03, 0.02, 0.02))                   # the pupil
-    lid = np.exp(-((z - (ze + 0.0085 - 0.004 * ((ax - 0.034) / 0.014) ** 2)) / 0.0017) ** 2) * (np.abs(ax - 0.034) < 0.016)
-    lerp(front * lid, (0.20, 0.11, 0.08), 0.9)                                              # the upper lid's line
-    brow = np.exp(-((z - (ze + 0.027 + 0.006 * np.clip(1 - np.abs(ax - 0.036) / 0.025, 0, 1))) / 0.0038) ** 2) * ((ax > 0.012) & (ax < 0.060))
-    lerp(front * brow, (0.17, 0.10, 0.07))                                                  # the brows, arched
-    zm = 1.588 + 0.011 * np.clip(ax / 0.032, 0, 1.4) ** 2
-    lips = np.exp(-((z - zm) / 0.0105) ** 2) * np.clip(1 - ax / 0.034, 0, 1)
-    lerp(front * lips, (0.62, 0.34, 0.30), 0.75)
-    lerp(front * np.exp(-((z - zm) / 0.0017) ** 2) * np.clip(1 - ax / 0.038, 0, 1), (0.30, 0.12, 0.11))   # the line between the lips
-    for sx in (-1, 1):
-        d = ((x - sx * 0.011) / 0.0042) ** 2 + ((z - 1.617) / 0.0036) ** 2
-        lerp(front * np.clip((1 - d) * 4, 0, 1), (0.24, 0.13, 0.10))                         # the nostrils
-    return out
-
-
 def region_of(v):
     x, y, z = v.co
     if z > 1.50:
@@ -232,11 +303,12 @@ def make_low(co, tri, col):
     for ca in list(lo.data.color_attributes):
         lo.data.color_attributes.remove(ca)
     F.decimate_to(lo, 120000)
-    TC.decimate_regions(lo, {"body": 4000, "head": 2200, "ext": 700}, region_of)
+    TC.decimate_regions(lo, {"body": 3500, "head": 3300, "ext": 700}, region_of)
     for p in lo.data.polygons:
         p.use_smooth = True
     print("LOW_TRIS", F.tri_count(lo))
     F.uv_smart(lo, 0.004)
+    TC.boost_uv(lo, lambda c: c[2] > 1.545 and abs(c[0] - CX) < 0.11, 1.8)
     uvl = lo.data.uv_layers.active.data
     uv = np.empty(len(uvl) * 2, np.float32)
     uvl.foreach_get("uv", uv)
@@ -343,7 +415,11 @@ def main():
         TC.mesh_from_arrays("villager_hi", co, tri)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SCR, "villager-hi.blend"))
         return
-    col = paint_face(co, colour_high(os.path.join(SCR, "villager-hi.npz")))
+    col = colour_high(os.path.join(SCR, "villager-hi.npz"))
+    hco, htri, hcol, _ = build_head(co)                                  # the new head, neck to crown, joined to what is left of the Colab collar
+    tri = np.concatenate([tri, htri + len(co)]).astype(np.int32)
+    co = np.vstack([co, hco]).astype(np.float32)
+    col = np.vstack([col, hcol]).astype(np.float32)
     lo, png = make_low(co, tri, col)
     jpg = finish_atlas(png)
     import lib_finish as F

@@ -1,5 +1,8 @@
 """Contact sheet for a Colab-made model beside its approved look sheet.
 
+Round 3 adds a FACES section under the title: two rows of large tiles (440 px), the sheet's face beside the model's face from the front, the left
+three-quarter, the side, the right three-quarter and the back (<prefix>-face-{front,3q,side,3q-r,back}.png, from preview_colab.py --detail).
+
     python tools/blender/living-test/colab_contact_sheet.py troll|villager PREVIEW_PREFIX OUT.png --title "..." [--note "text" ...]
 
 PREVIEW_PREFIX is what preview_colab.py wrote: <prefix>-{front,front-3q,right-side,back,back-3q,face}.png, <prefix>-clip-N-<clip>-<frame>.png, and any
@@ -41,10 +44,27 @@ for n in notes:
         if len(line) + len(w) > 105: note_lines.append(line); line = ""
         line += w + " "
     note_lines.append(line)
-H = 34 + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
+FT = 440
+faces = os.path.exists(f"{prefix}-face-front.png")
+H = 34 + (FT + lab) * 2 * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
 img = Image.new("RGB", (tw * 4, H), (24, 24, 24)); dr = ImageDraw.Draw(img)
 dr.text((8, 6), title, fill=(255, 255, 255), font=big)
 y = 34
+def face_tile(name):
+    p = f"{prefix}-face-{name}.png"
+    if not os.path.exists(p): return Image.new("RGB", (FT, FT), (52, 52, 52))
+    return Image.open(p).convert("RGB").resize((FT, FT))
+def face_sheet_tile():
+    im = sheet.crop(panels["face"]); t = Image.new("RGB", (FT, FT), (226, 214, 190)); im = im.resize((FT, int(im.height * FT / im.width)))
+    t.paste(im, (0, (FT - im.height) // 2)); return t
+def row3(labels, tiles):
+    global y
+    for c, (l, t) in enumerate(zip(labels, tiles)):
+        dr.text((c * FT + 8, y + 4), l, fill=(235, 235, 235), font=font); img.paste(t, (c * FT, y + lab))
+    y += FT + lab
+if faces:
+    row3(["the approved sheet - face", "model face - front", "model face - three-quarter (left)"], [face_sheet_tile(), face_tile("front"), face_tile("3q")])
+    row3(["model face - side", "model face - three-quarter (right)", "model - back of the head"], [face_tile("side"), face_tile("3q-r"), face_tile("back")])
 def row(labels, tiles):
     global y
     for c, (l, t) in enumerate(zip(labels, tiles)):

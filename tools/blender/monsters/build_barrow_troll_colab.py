@@ -200,9 +200,144 @@ def prep_high():
     co = co[used]
     print("COLAB_SLIVER_CUT", int(bad.sum()), "verts")
     co = fill_crease(co)
+    co = face_relief(co, troll_face, (1.98, 2.62), 0.30, -0.15, cell=0.005, quarter=0.15, y_gate=0.035)
     np.savez(cache, co=co, tri=tri)
     return co, tri
 
+
+
+# ------------------------------------------------------------------ the face (round 3)
+def G(a):
+    return np.exp(-np.asarray(a, np.float32) ** 2)
+
+
+def line_dist(x, z, p0, p1):
+    """Distance from (x, z) to the segment p0-p1, and how far along it (0..1)."""
+    d = np.array(p1, np.float32) - np.array(p0, np.float32)
+    t = np.clip(((x - p0[0]) * d[0] + (z - p0[1]) * d[1]) / (d @ d), 0, 1)
+    return np.hypot(x - (p0[0] + t * d[0]), z - (p0[1] + t * d[1])), t
+
+
+def troll_face(x, z):
+    """The troll's face as one set of numbers: returns (dy, paint). dy = displacement in Y in metres (negative = toward the viewer) and `paint` the masks
+    (0..1) the colour is laid with, both worked out from the SAME coordinates so the dark of an eye socket is where the socket is. Symmetrical (|x|).
+    Metres on the 2.6 m body: eyes at z 2.40, nose tip 2.30, mouth 2.135, chin 2.04, brow 2.44-2.47."""
+    ax = np.abs(x)
+    P = {}
+    ze, ex = 2.40, 0.105
+    sock = G((ax - ex) / 0.050) * G((z - ze) / 0.028)
+    ball = G((ax - ex) / 0.030) * G((z - ze + 0.003) / 0.015)
+    zb = 2.428 + 0.048 * np.clip(ax / 0.17, 0, 1) ** 0.8                          # the brow line: low at the nose, up and out (a scowl)
+    brow = G((z - zb) / 0.024) * np.clip(1 - ax / 0.225, 0, 1) ** 0.6
+    under = G((z - (zb - 0.042)) / 0.013) * np.clip(1 - ax / 0.20, 0, 1)
+    d = 0.036 * sock - 0.014 * ball - 0.050 * brow + 0.012 * under
+    glab = G((ax - 0.016) / 0.007) * np.clip((z - 2.44) / 0.03, 0, 1) * np.clip((2.53 - z) / 0.03, 0, 1)
+    d += 0.012 * glab                                                               # frown lines between the brows
+    bag = G((ax - ex) / 0.055) * G((z - (ze - 0.048)) / 0.013)
+    bagline = G((ax - ex) / 0.055) * G((z - (ze - 0.075)) / 0.0075)
+    d += -0.012 * bag + 0.012 * bagline
+    d += -0.020 * G((ax - 0.165) / 0.055) * G((z - 2.315) / 0.045)                  # cheekbones
+    d += -0.022 * G((ax - 0.050) / 0.026) * G((z - 2.272) / 0.020)                  # nostril wings
+    nostril = G((ax - 0.030) / 0.014) * G((z - 2.247) / 0.009)
+    d += 0.016 * nostril
+    dist, t = line_dist(ax, z, (0.075, 2.285), (0.158, 2.115))
+    fold = G(dist / 0.0105) * np.clip(1.6 - np.abs(t - 0.5) * 2.2, 0, 1)            # nose-to-mouth folds
+    d += 0.022 * fold
+    zm = 2.138 - 0.034 * np.clip(ax / 0.15, 0, 1.25) ** 2                           # the mouth line, corners down
+    mline = G((z - zm) / 0.0065) * np.clip(1 - ax / 0.175, 0, 1) ** 0.5
+    d += 0.024 * mline
+    d += -0.015 * G((z - (zm + 0.028)) / 0.015) * np.clip(1 - ax / 0.14, 0, 1)      # the upper lip
+    d += -0.028 * G((z - (zm - 0.034)) / 0.021) * np.clip(1 - ax / 0.125, 0, 1)     # the heavy lower lip
+    d += -0.032 * G(x / 0.075) * G((z - 2.040) / 0.030)                             # the chin
+    chinline = G((z - 2.083) / 0.0065) * np.clip(1 - ax / 0.09, 0, 1)
+    d += 0.012 * chinline
+    d += -0.020 * G((ax - 0.185) / 0.040) * G((z - 2.095) / 0.035)                  # jowls
+    fw = np.clip(1 - ax / 0.23, 0, 1) ** 0.5
+    wr = np.zeros_like(x)
+    for zf, a in ((2.505, 1.0), (2.532, 0.85), (2.559, 0.6)):                       # forehead wrinkles, broken and wavy
+        zz = zf + 0.005 * np.sin(ax * 38 + zf * 90)
+        wr = np.maximum(wr, a * G((z - zz) / 0.0058) * fw * np.clip(np.sin(ax * 27 + zf * 51) * 1.6 + 1.1, 0, 1))
+    d += 0.010 * wr
+    crow = np.zeros_like(x)
+    for k in (-1, 0, 1):                                                            # crow's feet, three lines out from each eye
+        dd, tt = line_dist(ax, z, (ex + 0.040, ze + 0.004 * k), (ex + 0.095, ze + 0.034 * k + 0.002))
+        crow = np.maximum(crow, G(dd / 0.0042) * np.clip(1.4 - tt, 0, 1))
+    d += 0.007 * crow
+    P.update(sock=sock, ball=ball, brow=brow, glab=glab, bag=bagline, fold=fold, mline=mline, nostril=nostril, wr=wr, crow=crow,
+             chin=chinline, lowlip=G((z - (zm - 0.032)) / 0.019) * np.clip(1 - ax / 0.11, 0, 1), upplip=G((z - (zm + 0.026)) / 0.012) * np.clip(1 - ax / 0.12, 0, 1),
+             ze=ze, ex=ex, zb=zb, zm=zm)
+    return d.astype(np.float32), P
+
+
+def face_relief(co, feature_fn, zr, xr, ymax, cell=0.005, quarter=0.25, fade=0.03, y_gate=0.03):
+    """Make the face's front surface symmetrical (the surface heightfield averaged with its mirror) and carve feature_fn(x, z)'s displacement into it.
+    Only vertices on the face's own surface move (within y_gate of the heightfield), feathered at the edge of the box (zr, xr)."""
+    out = co.copy()
+    reg = (co[:, 2] > zr[0]) & (co[:, 2] < zr[1]) & (np.abs(co[:, 0]) < xr) & (co[:, 1] < ymax)
+    nx, nz = int(2 * (xr + 0.05) / cell) + 1, int((zr[1] - zr[0] + 0.1) / cell) + 1
+    ix = np.round((co[:, 0] + xr + 0.05) / cell).astype(int)
+    iz = np.round((co[:, 2] - zr[0] + 0.05) / cell).astype(int)
+    grid = np.full((nz, nx), np.nan, np.float32)
+    sel = np.where(reg)[0]
+    key = iz[sel] * nx + ix[sel]
+    order = np.lexsort((co[sel, 1], key))
+    ks, ys = key[order], co[sel, 1][order]
+    starts = np.r_[0, np.where(np.diff(ks) != 0)[0] + 1]
+    for s, e in zip(starts, np.r_[starts[1:], len(ks)]):
+        grid[ks[s] // nx, ks[s] % nx] = ys[s + int((e - s) * quarter)]
+    for _ in range(3):
+        pad = np.pad(grid, 1, constant_values=np.nan)
+        nb = np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
+        fill = np.isnan(grid) & (~np.isnan(nb)).any(0)
+        grid = np.where(fill, np.nanmean(nb, axis=0), grid)
+    sym = np.where(np.isnan(grid), np.nan, 0.5 * (grid + grid[:, ::-1]))
+    r, c = np.clip(iz, 0, nz - 1), np.clip(ix, 0, nx - 1)
+    h0, h1 = grid[r, c], sym[r, c]
+    near = reg & np.isfinite(h0) & (np.abs(co[:, 1] - h0) < y_gate)
+    w = (np.clip((xr - np.abs(co[:, 0])) / fade, 0, 1) * np.clip((co[:, 2] - zr[0]) / fade, 0, 1) * np.clip((zr[1] - co[:, 2]) / fade, 0, 1))
+    dy = np.where(near, np.where(np.isfinite(h1), h1 - h0, 0.0) + feature_fn(co[:, 0], co[:, 2])[0], 0.0)
+    out[:, 1] = co[:, 1] + dy * w
+    print("FACE_RELIEF", int(near.sum()), "vertices moved")
+    return out
+
+
+def paint_troll_face(co, col):
+    """Eyes, brow, mouth, wrinkles and shadow painted from the very masks troll_face() carves with."""
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    front = ((y < -0.20) & (z > 2.0) & (z < 2.62) & (np.abs(x) < 0.30)).astype(np.float32)
+    front *= np.clip((0.30 - np.abs(x)) / 0.04, 0, 1)
+    _, P = troll_face(x, z)
+    ax = np.abs(x)
+    out = col.copy()
+
+    def mul(m, k):
+        out[:] = out * (1 - (front * np.clip(m, 0, 1))[:, None] * (1 - np.array(k, np.float32)))
+
+    def lerp(m, c, a=1.0):
+        w = (front * np.clip(m, 0, 1) * a)[:, None]
+        out[:] = out * (1 - w) + np.array(c, np.float32) * w
+
+    g = np.minimum(out[:, 1], out[:, 0] * 0.96)                                      # the face is skin, not moss: no green over the lips and chin
+    out[:, 1] = out[:, 1] * (1 - front * (z < 2.46)) + g * front * (z < 2.46)
+    ze, ex = P["ze"], P["ex"]
+    mul(P["sock"] * 1.25, (0.48, 0.44, 0.42))                                       # the sockets in shadow
+    mul(P["brow"] * 0.8, (0.62, 0.58, 0.55))
+    lerp(P["brow"] * np.clip((z - (P["zb"] - 0.015)) / 0.03, 0, 1) * 0.7, (0.20, 0.16, 0.10))   # a fringe of dark brow hair on the ridge
+    e = ((ax - ex) / 0.031) ** 2 + ((z - ze + 0.002) / 0.0125) ** 2
+    lerp(np.clip((1 - e) * 5, 0, 1), (0.66, 0.60, 0.40))                             # the whites, yellowed
+    iris = ((ax - ex + 0.004) / 0.0105) ** 2 + ((z - ze + 0.002) / 0.0105) ** 2
+    lerp(np.clip((1 - iris) * 5, 0, 1), (0.34, 0.20, 0.06))
+    lerp(np.clip((1 - iris * 4) * 5, 0, 1), (0.03, 0.02, 0.02))                      # the pupil
+    lid = G((z - (ze + 0.012 - 0.006 * ((ax - ex) / 0.03) ** 2)) / 0.0032) * (np.abs(ax - ex) < 0.036)
+    lerp(lid, (0.10, 0.07, 0.04), 0.95)                                               # the heavy upper lid
+    lerp(G((z - (ze - 0.016)) / 0.0025) * (np.abs(ax - ex) < 0.034), (0.20, 0.14, 0.09), 0.6)
+    for k, m in (("bag", 0.45), ("fold", 0.5), ("glab", 0.45), ("wr", 0.55), ("crow", 0.5), ("chin", 0.5)):
+        mul(P[k] * 1.2, (m + 0.1, m + 0.06, m + 0.05))                               # the creases darkened
+    lerp(P["lowlip"] * 0.55, (0.36, 0.24, 0.17))                                       # lips a shade ruddier than the skin
+    lerp(P["upplip"] * 0.45, (0.34, 0.23, 0.17))
+    lerp(np.clip(P["mline"] * 1.6, 0, 1), (0.06, 0.035, 0.03), 0.97)                                 # the mouth line
+    lerp(P["nostril"] * 1.2, (0.08, 0.05, 0.04), 0.95)
+    return out
 
 # ------------------------------------------------------------------ 2. colour on the high mesh
 BRONZE = (0.40, 0.27, 0.10)
@@ -225,6 +360,7 @@ def colour_high(co, tri):
     brooch = (d2 < BROOCH_R ** 2) & (co[:, 1] < -0.31)
     moss = np.load(outp.replace(".npy", "-moss.npy"))
     moss = np.where(brooch, 0.0, moss)
+    moss = np.where((co[:, 2] > 1.98) & (co[:, 1] < -0.20) & (np.abs(co[:, 0]) < 0.32), 0.0, moss)       # round 3: no moss on the face
     # round stony nodules (the spec: "pitted with small round stony nodules"): pale domes with a dark rim, on the bare skin below the face
     r = np.random.RandomState(9003)
     cand = np.where((moss < 0.3) & (co[:, 2] < 2.15) & (co[:, 2] > 0.15) & ~brooch)[0]
@@ -236,6 +372,7 @@ def colour_high(co, tri):
         t = d[m]
         shade = np.where(t < 0.72, 1.13, np.where(t < 1.0, 0.70, 0.90))
         col[m] = np.clip(col[m] * shade[:, None], 0, 1)
+    col = paint_troll_face(co, col)
     print("BROOCH_VERTS", int(brooch.sum()), "MOSS mean", float(moss.mean()), "nodules 260")
     return col, (brooch.astype(np.float32), moss)
 
@@ -305,6 +442,52 @@ def decimate_regions(lo, want, region_fn=None):
     lo.vertex_groups.clear()
 
 
+def boost_uv(lo, is_face, k, margin=0.004):
+    """Give the face more of the atlas: scale the UV islands whose faces are_face(centre) by k about their own centres, then pack every island again
+    (relative sizes kept), so the eyes, brows and lips get k times the texels the body has."""
+    me = lo.data
+    uvl = me.uv_layers.active.data
+    parent = list(range(len(me.polygons)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    seen = {}
+    for p in me.polygons:
+        for li in p.loop_indices:
+            u = uvl[li].uv
+            key = (me.loops[li].vertex_index, round(u[0], 5), round(u[1], 5))
+            if key in seen:
+                parent[find(p.index)] = find(seen[key])
+            else:
+                seen[key] = p.index
+    isl = {}
+    for p in me.polygons:
+        isl.setdefault(find(p.index), []).append(p.index)
+    n = 0
+    for polys in isl.values():
+        zc = np.mean([me.polygons[i].center for i in polys], axis=0)
+        if not is_face(zc):
+            continue
+        loops = [li for i in polys for li in me.polygons[i].loop_indices]
+        uvs = np.array([uvl[li].uv[:] for li in loops], np.float32)
+        c = (uvs.min(0) + uvs.max(0)) / 2
+        for li, u in zip(loops, uvs):
+            uvl[li].uv = tuple(c + (u - c) * k)
+        n += 1
+    import lib_finish as F
+    F.select_only(lo)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=False, margin=margin)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("UV_BOOST", n, "face islands of", len(isl), "x", k)
+
+
 def make_low(co, tri, col, brooch):
     import lib_finish as F
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -319,11 +502,12 @@ def make_low(co, tri, col, brooch):
     for ca in list(lo.data.color_attributes):
         lo.data.color_attributes.remove(ca)
     F.decimate_to(lo, 120000)
-    decimate_regions(lo, {"body": 3500, "head": 1800, "ext": 1200})
+    decimate_regions(lo, {"body": 3200, "head": 2700, "ext": 1100})
     for p in lo.data.polygons:
         p.use_smooth = True
     print("LOW_TRIS", F.tri_count(lo))
     F.uv_smart(lo, 0.004)
+    boost_uv(lo, lambda c: c[2] > 2.0 and c[1] < 0.05, 1.9)
     uvl = lo.data.uv_layers.active.data
     uv = np.empty(len(uvl) * 2, np.float32)
     uvl.foreach_get("uv", uv)
@@ -783,6 +967,8 @@ def add_extras(arm, lo):
             break
         c, nrm = r.choice(lo_faces)
         if moss_amount(c, nrm) < 0.45 or c.z > 2.3:
+            continue
+        if c.z > 1.88 and abs(c.x) < 0.40 and nrm.y < 0.3:        # round 3: none hanging in front of the face and chin
             continue
         d = Vector((r.uniform(-0.25, 0.25), 0.15, -1)) - nrm * Vector((r.uniform(-0.25, 0.25), 0.15, -1)).dot(nrm)
         if d.length < 1e-3:

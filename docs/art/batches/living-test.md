@@ -9,6 +9,7 @@ nothing wired into the game, no credits spent (ElevenLabs not used). Earlier tri
 | --- | --- | --- |
 | Test models and contact sheets | 24 Dec 2026 | waiting for the designer's pick |
 | Colab (method 2) run in the designer's Chrome | 25 Dec 2026 | shapes made, grey; files still in the Colab session |
+| Colab troll and villager, round 3 (faces only) | 25 Dec 2026 | staged, waiting for the designer's look at the two contact sheets |
 
 ## Results (honest ranking, both subjects)
 
@@ -55,3 +56,18 @@ transformers 4.46.3, rembg, scikit-image, trimesh and TripoSR source); downloads
 
 The 25 Dec run's views were captured from the notebook (`*-m2-*.png` in `tools/blender/monsters/previews/living-test/`), drawn flat-shaded by
 `colab_shape.py`, not in Blender, so the lighting differs from the other rows.
+
+## Round 3: faces only (25 Dec 2026)
+
+Bodies, clothes, roots, brooch and dagger untouched. Still staged only; nothing is in the game.
+
+- **Troll** (`build_barrow_troll_colab.py`: `troll_face`, `face_relief`, `paint_troll_face`): the face is made symmetrical and carved with deep eye sockets, a heavy
+  scowling brow, nose wings and folds, a down-turned mouth with a heavy lower lip, a chin, jowls, forehead wrinkles and crow's feet. The same masks paint the
+  eyes, brow hair, lips, mouth line and creases. Moss and the fringe cards are kept off the face. Head budget 2,700 triangles (body 3,200, hands and feet 1,100).
+- **Villager** (`build_villager_colab.py`: `build_head`): the lumpy Colab head and hood top are cut away and a clean head is built (192 points round): eyes
+  with lids, brows, nose, smiling mouth, chin, cheeks. The hair is its own shell (parting, hairline, locks, ragged hem), apart from a grey-green hood collar
+  that flares out to the old collar. Head budget 3,300 triangles; the front throat flap is cut and a red neckerchief collar covers the join.
+- Both: `boost_uv` gives the face islands 1.8 to 1.9 times the atlas. Contact sheets (`colab_contact_sheet.py`) now open with two rows of large face views:
+  sheet, front, left and right three-quarter, side, back.
+- Still wrong: villager hair is a short bowl, not the sheet's long waves; neckerchief plain; cloak collar edge ragged by the neck. Troll skin is smoother than the
+  sheet's stony pitting and the ears are plain.
