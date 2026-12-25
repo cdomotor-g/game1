@@ -4,7 +4,7 @@
 
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from the approved rail depot sheet. Left to right: front, right side, back.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026.**
 
 ## Spec
 
@@ -20,7 +20,7 @@ The spec wins over the sheet.
 | Roof | Blue-grey slate, red ridge, plain bargeboards, three slatted vents along the ridge. |
 | Back | One large round window in the peak, two tall windows under it, boards below. |
 | Inside | Earth floor, two padded timber cradles that a ship's skids rest between, a chain hoist on a roof beam, ladder, rope and spare sandbags along the walls. Open to walk into. |
-| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; brick, slate and the rest tinted from the palette, which is made once the sheet is approved. |
+| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; brick, slate and the rest tinted from the palette, `docs/art/palettes/airship-hangar.json`. |
 | Moving pieces | `door-l`, `door-r`, `hoist-hook`. Empties: `berth` (where a ship stands), `lantern-l`, `lantern-r`. |
 
 ## Slips in the sheet (the spec wins)

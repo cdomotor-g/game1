@@ -11,7 +11,27 @@ models with prints, then the game, then players flying them against the wind.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 25 Dec 2026 | Waiting. |
+| A - sheets | 25 Dec 2026 | *Build all four*: all four sheets approved, models and prints. |
+| B - models and prints | 25 Dec 2026 | Waiting. |
+
+## Models
+
+Built from [the brief](../../../tools/blender/briefs/airships-1.md) in `tools/blender/airships/`, staged there and in nothing the game reads.
+
+| | Triangles | File | Print, 4.175 mm to the metre |
+| --- | --- | --- | --- |
+| The Pilgrim's Patience | 12,858 | 1.22 MB | 77 x 20 x 37 mm |
+| The Sweep of Vossgard | 10,738 | 1.12 MB | 61 x 20 x 37 mm |
+| Mooring mast | 6,102 | 0.63 MB | 21 x 18 x 45 mm |
+| Airship hangar | 15,155 | 1.40 MB | 114 x 52 x 52 mm |
+
+![True scale](../../../tools/blender/airships/previews/airfield-fit.jpg)
+![Prints](../../../tools/blender/airships/previews/airfield-prints.jpg)
+
+What is still off: the gondola's windows are open frames with bars, no glass; the hangar's boards are browner than the
+sheet's grey and its arch rounder than the drawing's point; the prints leave out rigging, rope ladders, levers and the windsock, and the
+ships stand on posts, because a printer cannot hang a gasbag in the air. The printed Pilgrim has half a millimetre of
+room in the printed hangar: a tight fit on a filament printer.
 
 ## Credits
 

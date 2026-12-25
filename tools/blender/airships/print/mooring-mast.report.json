@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3467.0,
+ "overhangAreaMm2": 12.46,
+ "overhangShare": 0.00443,
+ "worstLeanDeg": 88.9,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    2,
+    12
+   ],
+   0.69
+  ],
+  [
+   [
+    2,
+    -4,
+    12
+   ],
+   0.63
+  ],
+  [
+   [
+    2,
+    2,
+    12
+   ],
+   0.59
+  ],
+  [
+   [
+    0,
+    -6,
+    2
+   ],
+   0.56
+  ],
+  [
+   [
+    -4,
+    -4,
+    12
+   ],
+   0.49
+  ],
+  [
+   [
+    0,
+    -2,
+    10
+   ],
+   0.47
+  ],
+  [
+   [
+    4,
+    -6,
+    20
+   ],
+   0.47
+  ],
+  [
+   [
+    -2,
+    -2,
+    10
+   ],
+   0.42
+  ]
+ ],
+ "sizeMm": [
+  17.9,
+  21.4,
+  44.86
+ ],
+ "heightMm": 44.86,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 40000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00383,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/airships/print/mooring-mast.stl",
+ "bytes": 2000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "MOORING / MAST cut under the base, 2.4 mm tall",
+ "looseDropped": 9519,
+ "startsInAirVoxels": 0,
+ "solidMm3": 3486.5,
+ "leftOut": [
+  "haul-rope",
+  "sock"
+ ]
+}

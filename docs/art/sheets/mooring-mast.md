@@ -4,7 +4,7 @@
 
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from the approved railway signal sheet. Left to right: front, right side, back.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026.**
 
 ## Spec
 
@@ -21,8 +21,8 @@ The spec wins over the sheet. It is where an airship ties up by its nose. A tied
 | Ladder | Timber, up the back to the gallery. Rope handrail on posts. |
 | Wind signs | Black iron arrow vane; brass lantern under it, lit at night; a striped ochre and rust-red windsock, 2 m long, which shows a player the wind before they fly. |
 | Ground | 20 m clear all round, so an 18 m ship can swing. It stands outside the ring of buildings. |
-| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; brick, red paint, brass, cloth and rope tinted from the palette, which is made once the sheet is approved. |
-| Moving pieces | `swivel` (ring, arm and cup), `winch-drum`, `vane`, `sock`. Empties: `cup` (where the nose goes, child of `swivel`), `lantern`. |
+| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; brick, red paint, brass, cloth and rope tinted from the palette, `docs/art/palettes/mooring-mast.json`. |
+| Moving pieces | `swivel` (ring, arm and cup), `winch-drum`, `haul-rope`, `vane`, `sock`. Empties: `cup` (where the nose goes, child of `swivel`), `lantern`. |
 
 ## Slips in the sheet (the spec wins)
 

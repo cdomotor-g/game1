@@ -4,7 +4,7 @@
 
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from its own card plate (`docs/art/renders/vehicle-veh-16.png`). Left to right: front, side (nose to the left), back.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026.**
 
 ## Spec
 
@@ -21,8 +21,8 @@ The spec wins over the sheet.
 | Engine | A small charcoal stove in the stern bay, its iron pipe out at the back corner (1 charcoal a hex). |
 | Outrigger | A timber boom on an iron pivot at the stern, carrying the two-bladed rust-red propeller, 1.8 m across. Two ropes from a small winch drum swing it 35 degrees to either side: that is how the ship steers. It has no rudder, as on the card. |
 | Under it | Two timber landing skids, 5 m long; a row of canvas sandbags along each lower rail; a brass lantern under the bow; a rope ladder from the doorway. |
-| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; ochre silk, wicker, rope and rust-red leather tinted from the palette, which is made once the sheet is approved. |
-| Moving pieces | `propeller` (child of `outrigger`), `outrigger`, `wheel`, `lever-engine`, `lever-gas`, `lever-ballast`, `winch-drum`, `sandbag-1` to `sandbag-8`, `rope-ladder`. Empties: `helm` (where the player stands), `nose` (the ring), `door`, `lantern`, `pipe` (smoke). |
+| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; ochre silk, wicker, rope and rust-red leather tinted from the palette, `docs/art/palettes/pilgrims-patience.json`. |
+| Moving pieces | `propeller` (child of `outrigger`), `outrigger`, `wheel`, `lever-engine`, `lever-gas`, `lever-ballast`, `winch-drum`, `steer-rope-l`, `steer-rope-r`, `sandbag-1` to `sandbag-8`, `rope-ladder`. Empties: `helm` (where the player stands), `nose` (the ring), `door`, `lantern`, `pipe` (smoke), `boom-eye` (child of `outrigger`, where the steering ropes end). |
 
 ## Slips in the sheet (the spec wins)
 

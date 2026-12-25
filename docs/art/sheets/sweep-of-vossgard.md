@@ -4,7 +4,7 @@
 
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from its own card plate (`docs/art/renders/vehicle-veh-17.png`). Left to right: front, side (nose to the left), back.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026.**
 
 ## Spec
 
@@ -21,7 +21,7 @@ The spec wins over the sheet.
 | Helm | A small steering deck at the stern, raised 0.6 m, with a tiller and three levers beside it (engine, gas valve, ballast). The player stands here and looks forward down the length of the boat. |
 | Stern | A plank rudder on the sternpost, worked by the tiller; a slate-blue two-bladed propeller, 1.2 m across, above it on a short iron shaft. |
 | Under it | Two timber landing skids, 4 m long, running fore and aft; six canvas sandbags inside the rail; a rope ladder at the side. |
-| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; the ochre, blue and green and the rope tinted from the palette, which is made once the sheet is approved. |
+| Materials | Swatches in `docs/art/swatches/`: `timber`, `iron`, `canvas`; the ochre, blue and green and the rope tinted from the palette, `docs/art/palettes/sweep-of-vossgard.json`. |
 | Moving pieces | `propeller`, `rudder`, `tiller`, `lever-engine`, `lever-gas`, `lever-ballast`, `oar-l1` to `oar-l4`, `oar-r1` to `oar-r4`, `spar-lower`, `sail` (follows the spar), `sandbag-1` to `sandbag-6`, `rope-ladder`. Empties: `helm`, `nose`, `door`. |
 
 ## Slips in the sheet (the spec wins)

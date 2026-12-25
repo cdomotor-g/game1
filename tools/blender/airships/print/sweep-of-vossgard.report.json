@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 18507.7,
+ "overhangAreaMm2": 32.03,
+ "overhangShare": 0.00414,
+ "worstLeanDeg": 89.8,
+ "overhangSpots": [
+  [
+   [
+    -6,
+    16,
+    4
+   ],
+   1.31
+  ],
+  [
+   [
+    4,
+    -18,
+    14
+   ],
+   1.23
+  ],
+  [
+   [
+    6,
+    -24,
+    28
+   ],
+   1.22
+  ],
+  [
+   [
+    4,
+    -16,
+    14
+   ],
+   1.17
+  ],
+  [
+   [
+    8,
+    22,
+    22
+   ],
+   1.09
+  ],
+  [
+   [
+    -8,
+    18,
+    4
+   ],
+   0.94
+  ],
+  [
+   [
+    8,
+    20,
+    22
+   ],
+   0.87
+  ],
+  [
+   [
+    8,
+    -22,
+    28
+   ],
+   0.83
+  ]
+ ],
+ "sizeMm": [
+  20.4,
+  60.84,
+  37.26
+ ],
+ "heightMm": 37.26,
+ "minZ": -0.002,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 39994,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.12,
+ "thinResidueShare": 0.0008,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/airships/print/sweep-of-vossgard.stl",
+ "bytes": 1999784,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "SWEEP OF / VOSSGARD cut under the base, 2.4 mm tall",
+ "looseDropped": 1275,
+ "startsInAirVoxels": 0,
+ "solidMm3": 18534.6,
+ "leftOut": [
+  "rope-ladder",
+  "lever*"
+ ]
+}

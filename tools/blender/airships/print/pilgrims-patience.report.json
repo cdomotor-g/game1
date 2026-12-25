@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 24833.1,
+ "overhangAreaMm2": 18.89,
+ "overhangShare": 0.00228,
+ "worstLeanDeg": 86.8,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -24,
+    4
+   ],
+   0.56
+  ],
+  [
+   [
+    4,
+    -12,
+    6
+   ],
+   0.54
+  ],
+  [
+   [
+    2,
+    -20,
+    8
+   ],
+   0.49
+  ],
+  [
+   [
+    0,
+    -20,
+    6
+   ],
+   0.46
+  ],
+  [
+   [
+    -6,
+    -10,
+    6
+   ],
+   0.44
+  ],
+  [
+   [
+    -6,
+    6,
+    6
+   ],
+   0.42
+  ],
+  [
+   [
+    4,
+    -10,
+    6
+   ],
+   0.42
+  ],
+  [
+   [
+    -6,
+    -12,
+    6
+   ],
+   0.42
+  ]
+ ],
+ "sizeMm": [
+  20.4,
+  76.68,
+  37.39
+ ],
+ "heightMm": 37.39,
+ "minZ": -0.002,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.04,
+ "triangles": 39934,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.12,
+ "thinResidueShare": 0.00079,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/airships/print/pilgrims-patience.stl",
+ "bytes": 1996784,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "PILGRIMS / PATIENCE cut under the base, 2.4 mm tall",
+ "looseDropped": 0,
+ "startsInAirVoxels": 0,
+ "solidMm3": 24861.9,
+ "leftOut": [
+  "rope-ladder",
+  "steer-rope*",
+  "lever*"
+ ]
+}
