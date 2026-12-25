@@ -1158,24 +1158,26 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function afloat(c, lo, hi, out, lengthM, others) {
       /* a sculpted ship asks for room to her own length first, and lies closer in where the water is too narrow for that */
       const least = D.raw.components.townLife.traffic.hullRoomM, room = Math.max(least, (lengthM || 0) / 2);
-      if (room > least) { const at = afloatIn(room, c, lo, hi, out, lengthM, others); if (at) return at;
-        /* a narrow river or a pond: at rest she takes the berth with the most of her in the water */
+      if (room > least) { const at = afloatIn(room, c, lo, hi, out, lengthM, others, false, true); if (at) return at;
+        /* a narrow river, a pond or a steep shore: at rest she takes the berth with the most of her in level water */
         if (!out) {
           const all = afloatIn(least, c, lo, hi, 0, lengthM, others, true), step = Math.max(1, all.length / 40); let best = null;
           for (let k = 0; k < all.length; k += step) { const q = all[Math.floor(k)], dry = lies(q, lengthM).cost; if (!best || dry < best.dry - 0.5) best = { q, dry }; }
           if (best) return best.q;
         }
+        const near = afloatIn(room, c, lo, hi, out, lengthM, others); if (near) return near;
       }
       return afloatIn(least, c, lo, hi, out, lengthM, others);
     }
-    function afloatIn(room, c, lo, hi, out, lengthM, others, every) {
+    function afloatIn(room, c, lo, hi, out, lengthM, others, every, flat) {
       const found = [];
       /* clear of every other boat's berth, by half the two of them and a little */
       const clear = (x, z) => !(others || []).some((b) => Math.hypot(b.x - x, b.z - z) < ((lengthM || 0) + b.lengthM) / 2 + 1.5);
       /* water you can see: a hex of the road your hero has not walked is laid over with blank parchment, and a boat never sails on that */
       const blank = roadKnown.filter((r) => !r.known).map((r) => roadCentre(r.step));
       const sea = (x, z) => coverHere(x, z) === 'water' && !blank.some((b) => Math.hypot(x - b.x, z - b.z) < R);
-      const wet = (x, z) => { for (let k = 0; k < 8; k++) if (!sea(x + Math.cos(k * Math.PI / 4) * room, z + Math.sin(k * Math.PI / 4) * room)) return false; return sea(x, z); };
+      /* the water is drawn on the ground, which climbs to the shore: `flat` asks for water level enough that none of it stands over her deck */
+      const wet = (x, z) => { const h = H(x, z); for (let k = 0; k < 8; k++) { const px = x + Math.cos(k * Math.PI / 4) * room, pz = z + Math.sin(k * Math.PI / 4) * room; if (!sea(px, pz) || (flat && Math.abs(H(px, pz) - h) > UNLEVEL)) return false; } return sea(x, z); };
       for (let r = lo; r <= hi + 1e-6; r += 0.05) {
         for (let k = 0; k < 36; k++) {
           const a = roadAngle + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 18), ux = Math.cos(a), uz = Math.sin(a);
@@ -1188,12 +1190,23 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       return every ? found : null;
     }
+    /** How much the water may climb under a sculpted boat, in metres, before it is not level enough for her. */
+    const UNLEVEL = 0.3;
+    /**
+     * The height a boat rides at: the water under its middle, or higher where the water climbs to the shore under
+     * one side, so that the sea is never drawn over its deck.
+     */
+    function rides(x, z, yaw, L, beam) {
+      const s = Math.sin(yaw), c = Math.cos(yaw), low = ground ? ground.seaY : -0.6; let top = -Infinity;
+      if (L) for (const d of [-0.4, 0, 0.4]) for (const b of [-0.4, 0.4]) top = Math.max(top, H(x + s * d * L + c * b * beam, z + c * d * L - s * b * beam));
+      return Math.max(H(x, z), low, top - UNLEVEL / 2);
+    }
     /** The way a boat lies at rest at `p`: along the water, its whole length of it wet, and side on to the town where there is a choice. */
     function lies(p, lengthM) {
-      const L = (lengthM || 8) / 2, side = Math.atan2(-Math.sin(p.a), Math.cos(p.a)); let best = null;
+      const L = (lengthM || 8) / 2, side = Math.atan2(-Math.sin(p.a), Math.cos(p.a)), h = H(p.x, p.z); let best = null;
       for (let k = 0; k < 24; k++) {
         const y = side + (k * Math.PI) / 12, s = Math.sin(y), c = Math.cos(y); let dry = 0;
-        for (let d = -L - 1; d <= L + 1; d += 1) for (const w1 of [-2, 0, 2]) if (!p.wet(p.x + s * d + c * w1, p.z + c * d - s * w1)) dry++;
+        for (let d = -L - 1; d <= L + 1; d += 1) for (const w1 of [-2, 0, 2]) { const px = p.x + s * d + c * w1, pz = p.z + c * d - s * w1; if (!p.wet(px, pz)) dry++; else if (lengthM && Math.abs(H(px, pz) - h) > UNLEVEL) dry += 0.5; }
         const cost = dry + Math.abs(Math.sin(y - side)) * 0.5;
         if (!best || cost < best.cost - 1e-6) best = { y, cost };
       }
@@ -1789,6 +1802,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (x.noseZ) x.pos.z = x.noseZ(f.vehicle.userData.vehicle.length);
         f.back = x.back; f.creep = !!x.creep;
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
+        if (x.boat && !x.air) f.hull = hullOf(x.spec);
         if (x.air) { f.berth = x.berth || null; f.hover = !x.creep; if (!f.fly) flyStep(f, 0); else if (f.group.position.x !== f.fly.x) flyStep(f, 0.001); }
       }
       /* a railway beside the road, for as long as a train is on it in view (docs/js/vehicleform.js track) */
@@ -2263,7 +2277,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         /* a trader on the road creeps the hours' share of its leg at its own pace (townLife.traffic.creep); a fresh view or a long jump catches up fast */
         const st = f.creep && CR && d < CR.jumpOverM ? CR.paceMps * dt : w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
         if (d > 0.01) { const k = Math.min(1, st / d); p.x += (f.to.x - p.x) * k; p.z += (f.to.z - p.z) * k; }
-        p.y = f.rail ? railY(p.x, p.z) : f.boat ? Math.max(H(p.x, p.z), ground ? ground.seaY : -0.6) : H(p.x, p.z);
+        p.y = f.rail ? railY(p.x, p.z) : f.boat ? rides(p.x, p.z, 2 * Math.atan2(f.group.quaternion.y, f.group.quaternion.w), (f.hull || {}).lengthM, (f.hull || {}).beamM || 0) : H(p.x, p.z);
         /* a vehicle rolls, walks its team, turns its propellers and smokes at the pace it is going (docs/js/vehicleform.js) */
         if (f.vehicle && global.VehicleForm) global.VehicleForm.animate(f.vehicle, dt, d > 0.01 ? Math.min(st, d) / Math.max(dt, 1e-3) : 0);
         if (f.boat) { if (d > 0.3) f.group.lookAt(f.to.x, p.y, f.to.z); continue; }

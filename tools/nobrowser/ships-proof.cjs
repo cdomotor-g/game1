@@ -33,7 +33,10 @@ let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
   const near = (b, side, fore, up, aim) => [{ x: b.x + Math.cos(b.yaw) * side + Math.sin(b.yaw) * fore, z: b.z - Math.sin(b.yaw) * side + Math.cos(b.yaw) * fore, y: b.y + up }, { x: b.x, z: b.z, y: b.y + (aim === undefined ? 3 : aim) }];
   /* how well it sits: the ground under it, end to end */
   const sits = (id, say) => { const b = of(id); check(`${id} ${say}`, !!b); if (!b) return null; const L = C.vehicleModel.heroes.models[id].lengthM / 2, g = cur().heightAt ? [-1, -0.5, 0, 0.5, 1].map((k) => cur().heightAt(b.x + Math.sin(b.yaw) * L * k, b.z + Math.cos(b.yaw) * L * k) - b.y) : [];
-    console.log(`     bed under it, stern to bow, against its water line: ${g.map((n) => n.toFixed(2)).join(' ')}`); check(`${id} ${say}: nothing of it on the bank`, g.every((n) => n < 0.45)); return b; };
+    console.log(`     bed under it, stern to bow, against its water line: ${g.map((n) => n.toFixed(2)).join(' ')}`); check(`${id} ${say}: nothing of it on the bank`, g.every((n) => n < 0.45));
+    /* the water is drawn on the ground, which climbs to the shore: none of it may stand over her deck, under either side */
+    const M = C.vehicleModel.heroes.models[id], hw = (M.beamM || 3) * 0.4, side = [-0.4, -0.2, 0, 0.2, 0.4].flatMap((k) => [-hw, hw].map((w) => cur().heightAt(b.x + Math.sin(b.yaw) * M.lengthM * k + Math.cos(b.yaw) * w, b.z + Math.cos(b.yaw) * M.lengthM * k - Math.sin(b.yaw) * w) - b.y)), most = Math.max(...side);
+    check(`${id} ${say}: no water over her deck`, most <= (M.deckM === undefined ? 0.3 : M.deckM), `the highest under her sides is ${most.toFixed(2)} m over her water line`); return b; };
   let b = card === 'none' ? null : sits(card, 'moored');
   if (b) { await look('moored-side', ...near(b, 20, 6, 4)); await look('moored-other', ...near(b, -18, 12, 5)); await look('moored-top', ...near(b, 16, 0, 26, 0)); await look('moored-stern', ...near(b, 7, -19, 3)); }
   b = sits(BARGE, 'moored');
