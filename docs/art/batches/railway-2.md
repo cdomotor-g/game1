@@ -1,0 +1,47 @@
+# railway-2: what the engines pull
+
+Kind: vehicles. Started 25 Dec 2026. The designer asked for better-looking train carriages. Today all three
+engines pull the same three plain boxes, made in `train()` of `docs/js/vehicleform.js`. These five kinds
+replace them. Boats are not in it.
+
+![The five look sheets](railway-2-sheets.png)
+
+![Each engine with its own train, cut from the sheets](railway-2-trains.jpg)
+
+The two big engines' sheets are drawn shorter than the engines are, so they look short here beside their trains.
+
+| Engine | Its train, front to back |
+| --- | --- |
+| Reach Flyer | mail van, carriage, carriage |
+| Steppe Hauler | goods van, goods truck, guard's van |
+| Old Smoke | goods truck, goods van, guard's van |
+
+## Stops
+
+| Stop | Date | Designer's word |
+| --- | --- | --- |
+| A - sheets | 25 Dec 2026 | waiting |
+| B - models | | |
+| Wired in | | |
+
+## Credits
+
+| Picture | Credits | US cents |
+| --- | --- | --- |
+| Sheet: passenger carriage (Krea 3, 21:9 1K, two references) | 441 | 8 |
+| Sheet: mail van | 441 | 8 |
+| Sheet: goods van | 441 | 8 |
+| Sheet: goods truck | 441 | 8 |
+| Sheet: guard's van | 441 | 8 |
+| **Total** | 2,206 | 40 |
+
+## Notes
+
+- References: the carriage and mail van from the Reach Flyer and Old Smoke sheets, the other three from the Steppe
+  Hauler and Old Smoke. A second reference costs half as much again (441 against 294).
+- Still three behind each engine, so a train stays near its present length and still fits its platform. With the buffers
+  touching, the Reach Flyer's three are 21.9 m, the goods trains' 17.2 m, against 19.5 m today. The wiring has to check the
+  Reach Flyer at the depot and at the far town.
+- Buffers, coupling, wheels and springs are one shared kit, drawn once.
+- Slips are written into each spec.
+- After Stop A: write `tools/blender/briefs/railway-2.md`; one fresh session on the designer's PC builds them and stops for Stop B.
