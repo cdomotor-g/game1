@@ -536,6 +536,9 @@
       const slot = heroSlots.get(id);
       if (!slot || !slot.ready || g.userData.hero) return;
       const p = g.userData.person, b = PM().builds[f.build] || 1;
+      /* a hero with a height of their own (models[id].heightM): theirs, not their people's; what is held is sized to match */
+      const own = Hd.models[id].heightM;
+      if (own) { p.legH *= own / p.H; p.H = own; f = Object.assign({}, f, { height: own }); }
       const scale = (f.height * Hd.height.of) / slot.size.y, bw = Math.sqrt(b);
       const root = THREE.SkeletonUtils.clone(slot.root);
       root.scale.set(scale * bw, scale, scale * bw);

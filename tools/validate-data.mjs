@@ -287,6 +287,16 @@ for (const c of characters) {
     if (!PH.models?.[fg.model]) errors.push(`characters: "${c.id}" figure.model "${fg.model}" is not one of personModel.heroes.models`);
     if (fg.cloak !== undefined && !/^#[0-9A-Fa-f]{6}$/.test(fg.cloak)) errors.push(`characters: "${c.id}" figure.cloak "${fg.cloak}" is not a #RRGGBB colour`);
     if (fg.held !== undefined && !(dress.held ?? []).includes(fg.held)) errors.push(`characters: "${c.id}" figure.held "${fg.held}" is not one of personModel.heroes.dress.held (${(dress.held ?? []).join(', ')})`);
+    // the other looks a hero can change to (docs/js/formchange.js)
+    if (fg.forms === undefined) continue;
+    if (fg.forms.length < 2) errors.push(`characters: "${c.id}" figure.forms has ${fg.forms.length} - a hero who changes has two or more`);
+    if (new Set(fg.forms.map((f) => f.id)).size !== fg.forms.length) errors.push(`characters: "${c.id}" figure.forms names a form twice`);
+    if (!PH.forms?.effects?.[fg.change]) errors.push(`characters: "${c.id}" figure.change "${fg.change}" is not one of personModel.heroes.forms.effects`);
+    for (const f of fg.forms) {
+      for (const k of ['id', 'name', 'as']) if (!f[k]) errors.push(`characters: "${c.id}" has a form with no ${k}`);
+      if (!PH.models?.[f.model]) errors.push(`characters: "${c.id}" form "${f.id}" model "${f.model}" is not one of personModel.heroes.models`);
+      if (f.held !== undefined && !(dress.held ?? []).includes(f.held)) errors.push(`characters: "${c.id}" form "${f.id}" held "${f.held}" is not one of personModel.heroes.dress.held`);
+    }
   }
 }
 for (const [set, list] of [['monsters', datasets.monsters?.monsters ?? []], ['vehicles', datasets.vehicles?.vehicles ?? []]]) {

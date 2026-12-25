@@ -1613,12 +1613,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
      * colour and what is in their hand, characters.json figure; a player without one
      * wears their people's colour as a cloak, a trader dressed as the worker they are.
      */
+    const FCH = global.FormChange || null;
     function figure(i, label, plateId, role) {
       const s = t.seats[i], pid = plateId === undefined ? plateOfSeat(i) : plateId;
       const hero = !!(pid && s.hero && pid === s.hero.plate);
       const ch = hero ? (D.raw.characters.characters || []).find((c) => c.cardCode === s.hero.cardCode || c.id === s.hero.id) : null;
       const people = hero ? (s.hero.people || s.peopleId) : s.peopleId;
-      const g = stand(look({ kind: 'figure', plateId: pid, people, role: hero ? 'leader' : role, dress: ch ? ch.figure || null : null, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
+      const g = stand(look({ kind: 'figure', plateId: pid, people, role: hero ? 'leader' : role, dress: ch ? (FCH ? FCH.dress(D, ch.figure, s.hero) : ch.figure) || null : null, label }), { x: 0, z: 0 }, { kind: 'figure', seat: i }).group;
       actors.add(g);
       return g;
     }
@@ -2197,6 +2198,61 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
     }
 
+    /*
+     * A hero's other form (docs/js/formchange.js, characters.json figure.forms): the table says which one each
+     * hero stands in, and when it changes, the figure on the stage changes in its own mist - yours and any
+     * other player's. Where your hero is not a figure (you walk the road as them), the mist is round you.
+     */
+    const formOf = new Map(), changes = [];
+    function seeForms() {
+      if (!FCH || !FCH.on(D)) return;
+      t.seats.forEach((s, i) => {
+        const f = s.hero ? FCH.of(D, s.hero) : null, was = formOf.get(i);
+        if (!f) return;
+        formOf.set(i, f.now.id);
+        if (was === undefined || was === f.now.id) return;
+        const recs = [walkers.get(i), i === seat ? heroFig : null].filter((r) => r && r.group.visible);
+        if (!recs.length && i === seat && !inside && !aloft.on) recs.push(null);
+        for (const rec of recs) changeForm(i, rec, f);
+      });
+    }
+    function changeForm(i, rec, f) {
+      const FM = FCH.spec(D), M = D.raw.components.personModel.heroes.models[f.now.model] || {};
+      const c = { i, rec, fx: FCH.create(THREE, D, FM.effects[f.change], M.heightM), next: null, at: rec ? rec.group.position : new THREE.Vector3(you.x, H(you.x, you.z), you.z) };
+      if (rec) {
+        c.next = figure(i, rec.label || `${t.seats[i].name}${t.seats[i].person ? '' : ' (computer)'}`, rec.hero ? t.seats[i].hero.plate : undefined);
+        c.next.visible = false;
+        /* the change is made to be seen: turn to your own hero, if they are near and out of the picture */
+        if (i === seat && !aloft.on && !inside && !(along && along.on)) c.turn = 0.7;
+      }
+      actors.add(c.fx.group); changes.push(c);
+      if (ws) ws.deed('change', rec ? { x: c.at.x, z: c.at.z } : null);
+    }
+    function stepForms(dt) {
+      for (const c of changes.slice()) {
+        const cur = !c.rec || c.rec === heroFig || walkers.get(c.i) === c.rec;
+        if (!c.rec) c.at.set(you.x, H(you.x, you.z), you.z); else if (cur) c.at = c.rec.group.position;
+        c.fx.group.position.copy(c.at); c.fx.group.visible = !inside && (!c.rec || !cur || c.rec.group.visible);
+        if (c.turn > 0) {
+          c.turn -= dt;
+          const want = Math.atan2(c.at.x - you.x, c.at.z - you.z), off = Math.atan2(Math.sin(want - you.yaw), Math.cos(want - you.yaw));
+          if (Math.abs(off) > 0.3) you.yaw += off * Math.min(1, dt * 7);
+        }
+        /* the new figure stands into its pose unseen before the mist shows it: a model starts with its arms held out */
+        const body = c.next && c.next.userData.body, here = !body || !!body.userData.hero || sculptAsked === 'off';
+        if (body && here) { TLF.animate(body, { walking: false }, dt); c.posed = (c.posed || 0) + dt; }
+        const step = c.fx.update(dt, !c.next || (here && (!body || c.posed > 0.4)), camera);
+        if (step.swap && c.next) {
+          if (cur) {
+            c.next.position.copy(c.rec.group.position); c.next.quaternion.copy(c.rec.group.quaternion); c.next.visible = c.rec.group.visible;
+            actors.remove(c.rec.group); c.rec.group = c.next;
+          } else actors.remove(c.next);   // the figure was put away or stood afresh meanwhile, and that one already wears the form
+          c.next = null;
+        }
+        if (step.done) { actors.remove(c.fx.group); c.fx.dispose(); changes.splice(changes.indexOf(c), 1); }
+      }
+    }
+
     /* ---- going inside: through a door, into the building's own room (roomOf) */
     let inside = null;    // { key, id, room, toRoom, fromRoom, I, floorY, picks, data }
     const doorKey = (g) => `${g.userData.doorway.id}@${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`;
@@ -2662,6 +2718,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       poseRide(dt);
       clock = now / 1000;
       stepActors(dt);
+      if (changes.length) stepForms(dt);
       stepLairs(dt, now);
       beckonStep(now);
       if (wild) {
@@ -2747,7 +2804,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     /** The page made move `a` for seat i: the next hours spent go to where it is done, and it leaves its mark there. */
     function did(i, a) {
-      if (!crew) return;
+      if (!crew || a.kind === 'form') return;   // a hero's look is nobody's work
       crew.did(i, a);
       if (spots.has(i)) crew.sync(i, t.seats[i].town, placeOf(i));
     }
@@ -2785,7 +2842,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       castsSeen = list.length;
     }
-    function refresh() { build(); seeCasts(); }
+    function refresh() { build(); seeCasts(); seeForms(); }
 
     const handle = { refresh, did, table: () => t, seat: () => seat, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, aimedAt, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
@@ -2804,6 +2861,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** The world's sound (docs/js/worldsound.js): the page plays a move's coins and deeds through it. Null without data/sound.json. */
       sound3: () => ws,
       /** Magic (docs/js/magic.js): castMagic('spell'|'potion', id) shows and sounds it; magicState() is what is showing, for a proof. */
+      /** A hero's other form (docs/js/formchange.js): changing() is true while seat i (yours) has the mist round them. */
+      changing: (i) => changes.some((c) => c.i === (i === undefined ? seat : i) && c.next), forms: () => ({ on: !!(FCH && FCH.on(D)), stands: Object.fromEntries(formOf), playing: changes.length }),
       castMagic, magicState: () => (magic ? magic.state() : []),
       /** The scene's life (docs/js/scenelife.js): what smokes, what is lit, which birds fly. For proofs and checks. */
       life: () => (life ? life.state() : null),

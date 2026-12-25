@@ -184,7 +184,8 @@
     "loose": ["bowshot"],
     "catch": ["rope", "thud"],
     "muster": ["rope", "hooves"],
-    "door": ["door"]
+    "door": ["door"],
+    "change": ["spell-air", "owl"]
   },
 
   "alarm": {

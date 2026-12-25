@@ -354,5 +354,18 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   check('a game kept before heroes replays without them', !old.heroes);
 }
 
+{ // a hero with more than one look (characters.json figure.forms, docs/js/formchange.js): changing is looks only, and is kept with the game
+  const flat = (t) => JSON.stringify(t, (k, v) => (k === 'form' ? undefined : v));
+  const t = fresh('athena', 'corin-vale'), was = flat(t), first = act(t, 0, { kind: 'form', id: 'goddess' });
+  check('a hero with two forms changes to the other, and nothing else on the table moves', first && t.seats[0].hero.form === 'goddess' && flat(t) === was);
+  check('the form they stand in, one nobody has, and a hero with one look are refused', !act(t, 0, { kind: 'form', id: 'goddess' }) && !act(t, 0, { kind: 'form', id: 'owl' }) && !act(t, 1, { kind: 'form', id: 'mentor' }) && flat(t) === was);
+  act(t, 0, { kind: 'pass' });
+  const passed = flat(t);
+  check('it is allowed when your day is done, and does not open it again', act(t, 0, { kind: 'form', id: 'mentor' }) && t.seats[0].done && flat(t) === passed);
+  const g = { seed: 8, heroes: true, name: 'You', people: 'human', place: 'vale', character: 'athena', bots: G.botsFor('vale', 1, true), moves: [{ a: { kind: 'form', id: 'goddess' } }, { a: { kind: 'pass' } }] };
+  const plain = { ...g, moves: g.moves.slice(1) }, a = G.replay(g), b = G.replay(plain);
+  check('a kept game remembers the form, and plays the same without it', a.seats[0].hero.form === 'goddess' && b.seats[0].hero.form === undefined && flat(a) === flat(b));
+}
+
 console.log(failed ? `\n${failed} check(s) failed.` : '\nAll hero checks pass.');
 process.exit(failed ? 1 : 0);

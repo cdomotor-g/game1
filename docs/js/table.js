@@ -666,9 +666,13 @@
    *   assembly {jobs, same}  the morning assembly (P-112, docs/js/clock.js): the day's jobs in one move
    *   feast               tonight's Feeding is a feast (Law 7.2, *A feast*; P-111)
    *   forage              forage by hand (P-111): Forage, which a resident may do too
+   *   form {id}           your hero stands in another of their forms (characters.json figure.forms): looks only
    *   pass                done for this round
    */
   function act(t, i, action) {
+    /* A hero's other form (docs/js/formchange.js) is looks only: it is kept with the game like any move, and
+       touches nothing else - not the hours, not a passed day, not a town left to its orders. */
+    if (action.kind === 'form') return global.Heroes && t.heroes ? global.Heroes.setForm(t, i, action.id) : { ok: false, lines: ['This game was set without heroes.'] };
     /* Any move is the player at the table: it wakes a quiet town (which then rolls
        this morning's labour), brings an away player back unless the move is to
        leave again, and resets the days the safety net is counting. */

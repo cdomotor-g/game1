@@ -142,6 +142,7 @@
 <script src="../js/unknownground.js"></script>
 <script src="../js/journey.js"></script>
 <script src="../js/magic.js"></script>
+<script src="../js/formchange.js"></script>
 <script src="../js/cathedral.js"></script>
 <script src="../js/shingles.js"></script>
 <script src="../js/world.js"></script>
@@ -510,8 +511,8 @@
     /* foraging by hand is its own move on a household table, so a resident may do it too (P-111, R-189) */
     if (t.household && a.kind === 'job' && a.id === 'forage') a = { kind: 'forage' };
     if (game.watch) { toast('You are watching: this town is a computer player\'s.', true); return false; }
-    if (onFoot && !onFoot.camped && a.kind !== 'hero' && !(window.Arcana && Arcana.speakingHome(t, me))) { toast(WKW().refused, true); return false; }
-    if (council() && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
+    if (onFoot && !onFoot.camped && a.kind !== 'hero' && a.kind !== 'form' && !(window.Arcana && Arcana.speakingHome(t, me))) { toast(WKW().refused, true); return false; }
+    if (council() && a.kind !== 'form' && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
     if (net) { netMove(a); return true; }
     const c0 = t.seats[me].town.coin;
     const r = T.act(t, me, a);
@@ -638,6 +639,7 @@
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, the hunter's code, and every lesson you have met (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
         `<button class="act" id="b-magic" title="Magic: cast a spell or drink a potion and see and hear it, as big as it is (K)">${I('magic')}<span>Magic</span>${kb('K')}</button>` +
         `<button class="act" id="b-above" title="${view && view.aloft() ? 'Come down and walk (V)' : 'Bird\'s-eye view: lift up over your town and click what you want to open (V)'}" aria-pressed="${view && view.aloft() ? 'true' : 'false'}">${I('above')}<span>${view && view.aloft() ? 'On foot' : 'From above'}</span>${kb('V')}</button>` +
+        (formNow() ? `<button class="act" id="b-form" title="${t.seats[me].hero.name} changes to stand ${formNow().next.as}: looks only, the card and its numbers are the same (${formKey()})">${I('form')}<span>${formNow().next.name}</span>${kb(formKey())}</button>` : '') +
         (rideKey() && view && (view.riding() || (tw.stock[D.raw.components.world.ride.needs] || 0) > 0) ? `<button class="act" id="b-ride" title="${view.riding() ? 'Get down off your horse (Q)' : 'Get up on your town\'s horse: forward trots, held it canters, Shift walks, left and right turn (Q)'}" aria-pressed="${view.riding() ? 'true' : 'false'}">${I('ride')}<span>${view.riding() ? 'Get down' : 'Ride'}</span>${kb('Q')}</button>` : '') +
         `<button class="act" id="b-away" data-tip="away" title="Write standing orders and leave the town to run on them (G)">${I('away')}<span>Going away…</span>${kb('G')}</button>`) +
       `<button class="act small" id="b-atlas" title="The Atlas: where you are on the whole Earth, the roads and the sea lanes (${atlasSheet.key.toUpperCase()})">${I('atlas')}<span>Atlas</span>${kb(atlasSheet.key.toUpperCase())}</button>` +
@@ -661,6 +663,7 @@
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     if ($('b-magic')) $('b-magic').onclick = () => show({ kind: 'magic' });
     if ($('b-above')) $('b-above').onclick = () => view && view.setAloft(!view.aloft());
+    if ($('b-form')) $('b-form').onclick = () => formToggle();
     if ($('b-ride')) $('b-ride').onclick = () => rideToggle();
     if ($('b-markets')) $('b-markets').onclick = () => prices.open(marketsTab());
     if ($('b-boards')) $('b-boards').onclick = () => boards.toggle();
@@ -1659,6 +1662,13 @@
 
   /* ---- up on your town's horse, and down again (components.json world.ride): looks and feel, never a move */
   function rideKey() { return D.raw.components.world.ride ? D.raw.components.world.ride.key : null; }
+  /** A hero's other form (docs/js/formchange.js): the forms of yours, or null when they have one look or it is switched off. */
+  function formNow() { return t && !game.watch && window.FormChange && FormChange.on(D) && t.seats[me].hero ? FormChange.of(D, t.seats[me].hero) : null; }
+  function formKey() { const s = window.FormChange && FormChange.spec(D); return s ? s.key : null; }
+  function formToggle() {
+    const f = formNow();
+    if (f && view && !view.changing()) act({ kind: 'form', id: f.next.id });
+  }
   function rideToggle() {
     if (!view || !view.setRide) return;
     if (view.riding()) { view.setRide(false); toast('You get down.'); return; }
@@ -1692,6 +1702,7 @@
     if (k === 'r' && !dayOver) { lasso('one'); e.preventDefault(); return; }
     if (k === 'u' && !dayOver) { lasso('herd'); e.preventDefault(); return; }
     if (k === 'l' && !dayOver && (t.seats[me].town.led || []).length) { act({ kind: 'let-go' }); return; }
+    if (k === formKey() && formNow()) { formToggle(); return; }
     if (rideKey() && k === rideKey()) { rideToggle(); return; }
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g' || k === 'x')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away', x: 'b-dig' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);

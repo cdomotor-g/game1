@@ -22623,7 +22623,7 @@ window.GAME_DATA = {
   "characters": {
     "$comment": "The character deck: named adventurers a player's hero figure can be. Each player deals or picks one at setup; the card gives the hero a face, a summary of their numbers and a story.\n\nCard layout: name and card code at the top, then a SUMMARY STRIP across the card - one lettered box per number, the letter the same one the player board's track carries, so H 10 on the card and the H track on the board are obviously the same thing. The strip prints the MAXIMUM and nothing else: there is no bar to walk on a card any more, because the board took the walking over and a card in a recess is a card whose edges you cannot reach. Under the strip the portrait runs the full width the frame allows, and the story sits low.\n\nThe strip is two rows: a starting value for every track on the player board (health, strength, burden, charisma, thirst, pace, mana, wisdom, level, renown) and then coin. `start` holds the ones a character has no field of their own for; the rest are read off health, strength, manaCapacity and startingGold. Burden is a printed number of kilograms - not a sum - and the coin in the purse counts against it like everything else (rules.json carrying.coin). Thirst starts at 0; level and renown start at 0 on the card and at whatever the character record sheet says for a hero who has played before (rules.json career). PACE is the hexes of easy ground the hero walks in a round - the P track is set to it at the start of every round and each hex entered takes its cost off (travel.json pace). It used to print 0 here, because the number was read off a table of the ground once a leg began; the card now carries it and the ground is what it costs to spend. DEFENCE has gone off the strip along with the to-hit roll it existed to shift: a battle is one opposed total now (rules.json conflict.battle), and what a character brings to it besides strength is the gear in their kit slots. A character at 0 health is carried to the nearest settlement and mends only under medical aid (rules.json rest); a character at 0 strength does not fight and carries nothing, and one night's sleep puts all of it back. Art prompts in docs/art/prompts/characters.md.",
     "$manaElementNote": "manaElement is the element a character is born to. Mana has one kind (19 Dec 2026), so it is not a kind of mana: a spell of the hero's own element costs arcana.json mana.affinity.own less to cast. Every hero still gains arcana.json mana.dawn.n mana at dawn (P-84), held like any mana gained. It is printed on the card beside the people and the calling.",
-    "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead.",
+    "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead. `forms`, when given, are the looks this hero can change between in the 3D world (docs/js/formchange.js): each is an `id`, the `name` on its button, how the hero then stands (`as`), a `model` and what is `held`; the first is the one they start in, the one their card draws. `change` names the effect they change in (personModel.heroes.forms.effects). Looks only: the card and its numbers are the same in every form.",
     "version": "0.3.0",
     "characters": [
       {
@@ -23325,7 +23325,24 @@ window.GAME_DATA = {
         "cardCode": "CHR-21",
         "figure": {
           "model": "ranger-man",
-          "cloak": "#6B7378"
+          "cloak": "#6B7378",
+          "change": "owl-mist",
+          "forms": [
+            {
+              "id": "mentor",
+              "name": "As Mentor",
+              "as": "as old Mentor",
+              "model": "athena-mentor",
+              "held": "staff"
+            },
+            {
+              "id": "goddess",
+              "name": "As herself",
+              "as": "as herself",
+              "model": "athena-goddess",
+              "held": "staff"
+            }
+          ]
         },
         "name": "Athena",
         "people": "immortal",
@@ -29677,6 +29694,24 @@ window.GAME_DATA = {
             "source": "ranger-woman.glb",
             "hair": "woman"
           },
+          "athena-mentor": {
+            "source": "athena-mentor.glb",
+            "hair": "man",
+            "heightM": 1.78,
+            "carries": {
+              "staff": "staff"
+            },
+            "$note": "Athena (CHR-21) as her card draws her, disguised as old Mentor (docs/art/sheets/character-athena-mentor.md, tools/blender/characters/)."
+          },
+          "athena-goddess": {
+            "source": "athena-goddess.glb",
+            "hair": "woman",
+            "heightM": 1.82,
+            "carries": {
+              "staff": "staff"
+            },
+            "$note": "Athena as herself, in the goatskin and helmet (docs/art/sheets/character-athena-herself.md, tools/blender/characters/)."
+          },
           "corin-vale": {
             "source": "corin-vale.glb",
             "hair": "man",
@@ -29711,10 +29746,50 @@ window.GAME_DATA = {
           "peasant-man": "peasant-man-bearded",
           "ranger-man": "ranger-man"
         },
+        "forms": {
+          "$note": "A hero with more than one look (characters.json figure.forms) changes between them from the bar or with `key` (docs/js/formchange.js). It is a move on the table that touches nothing but the look, so it is kept with the game and every player sees it. `live` turns it on for everybody; until then ?forms=on in the address tries it, and each hero stands in the plain figure they always had. An effect: mist winds up round the figure for `gatherS`, holds up to `waitS` for the new model to arrive, and blows off in `clearS`; `feathers` come down after. Colours are palette names (docs/art/palette.json).",
+          "live": false,
+          "key": "1",
+          "effects": {
+            "owl-mist": {
+              "gatherS": 0.9,
+              "clearS": 1.1,
+              "waitS": 6,
+              "mist": {
+                "colour": "paper.tallow",
+                "puffs": 34,
+                "sizeM": [
+                  0.9,
+                  1.4
+                ],
+                "ringM": 0.5,
+                "opacity": 0.85,
+                "turnsPerS": 0.55,
+                "blowM": 0.9
+              },
+              "motes": {
+                "colour": "ochre",
+                "count": 40,
+                "sizeM": 0.09,
+                "opacity": 0.9,
+                "riseMps": 1.1
+              },
+              "feathers": {
+                "count": 8,
+                "lengthM": 0.32,
+                "outM": 0.75,
+                "fallS": 2.6,
+                "fadeS": 1.2,
+                "vane": "paper.foxing",
+                "bar": "soot-tint-60"
+              }
+            }
+          }
+        },
         "height": {
           "of": 1
         },
-        "$heightNote": "The model is sized so its body stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall.",
+        "$heightNote": "The model is sized so its body stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall. A hero with a height of their own says it on their model (`models[id].heightM`, in metres), and nobody else moves.",
         "skin": {
           "base": "#C9A27E",
           "materials": [
@@ -44427,6 +44502,10 @@ window.GAME_DATA = {
       ],
       "door": [
         "door"
+      ],
+      "change": [
+        "spell-air",
+        "owl"
       ]
     },
     "alarm": {

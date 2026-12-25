@@ -33,5 +33,9 @@ clips by `tools/blender/characters/build_villager_rebuild.py` (round 8, approved
 `tools/blender/characters/staged/living-test-villager-colab.glb`. Everything he is made from is CC0 or made in this
 repository.
 
+**`athena-mentor.glb` and `athena-goddess.glb` are ours too**, on the packs' `ranger-man` and `ranger-woman` bodies,
+skeletons and clips: Athena's two forms, by `tools/blender/characters/build_athena_mentor.py` and `build_athena_goddess.py`,
+copied here from `tools/blender/characters/staged/`. They are worn only while `personModel.heroes.forms` is switched on.
+
 The packs' earlier stand-ins, six chunky RPG characters, stay in
 `../quaternius-rpg-characters/`, kept and unused.

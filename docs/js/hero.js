@@ -80,6 +80,20 @@
     gap(null, 'hero-feet', 'A hero walks on the bare pace of its card: a people\'s feet (Law 8.4.4B), its kit and its traits are printed as words and nowhere in the data, so the table cannot apply them (R-110).');
   }
 
+  /**
+   * Stand in another of the hero's forms (characters.json figure.forms). Looks only: the card and every
+   * number on it are the same whichever form they wear, so this is allowed at any time and costs nothing.
+   */
+  function setForm(t, i, id) {
+    const h = t.seats[i] && t.seats[i].hero, c = h && charOf(h.id);
+    const forms = (c && c.figure && c.figure.forms) || [], f = forms.find((x) => x.id === id);
+    if (!h) return { ok: false, lines: ['You have no hero.'] };
+    if (!f) return { ok: false, lines: [`${h.name} has only the one form.`] };
+    if ((h.form || forms[0].id) === f.id) return { ok: false, lines: [`${h.name} already stands ${f.as}.`] };
+    h.form = f.id;
+    return { ok: true, lines: [`${h.name} stands ${f.as}.`] };
+  }
+
   function newHero(t, s, c, record, opts = {}) {
     const rec = record || { level: 0, deeds: 0, rises: [] };
     const box = {
@@ -1071,7 +1085,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, newHero, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
+  global.Heroes = { deal, newHero, setForm, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

@@ -1663,6 +1663,8 @@
         "peasant-woman":       { "source": "peasant-woman.glb",       "hair": "woman" },
         "ranger-man":          { "source": "ranger-man.glb",          "hair": "man" },
         "ranger-woman":        { "source": "ranger-woman.glb",        "hair": "woman" },
+        "athena-mentor":       { "source": "athena-mentor.glb",       "hair": "man", "heightM": 1.78, "carries": { "staff": "staff" }, "$note": "Athena (CHR-21) as her card draws her, disguised as old Mentor (docs/art/sheets/character-athena-mentor.md, tools/blender/characters/)." },
+        "athena-goddess":      { "source": "athena-goddess.glb",      "hair": "woman", "heightM": 1.82, "carries": { "staff": "staff" }, "$note": "Athena as herself, in the goatskin and helmet (docs/art/sheets/character-athena-herself.md, tools/blender/characters/)." },
         "corin-vale":          { "source": "corin-vale.glb",          "hair": "man", "carries": { "staff": "staff" }, "$note": "Corin Vale (CHR-01), the first hero modelled in Blender (tools/blender/characters/build_villager_rebuild.py, round 8, in the game since 25 Dec 2026), on the ranger-man body and clips. It has its own colours, so its figure names no cloak. `carries` is what the model brings for a hand, by node name: a hero dressed to hold one of these holds the model's own, stood upright at the hand as the build's previews show it, never the drawn one; a hero not holding it never shows it. It is left out of the model's measured height (townlife.js loadPerson)." }
       },
       "clips": { "idle": "Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop", "bend": "Fixing_Kneeling", "swing": "Sword_Attack", "work": "Interact", "pick": "PickUp_Table" },
@@ -1671,8 +1673,21 @@
       "leader": ["ranger-man", "ranger-woman"],
       "$pickNote": "A worker's model is the list's entry for their seed (a people with a `beard` is given the bearded model whenever the list has one: heroes.bearded); a leader (a player, or their trader) wears the hooded ranger's outfit, picked by seat, so a town's leader is never mistaken for one of its hands.",
       "bearded": { "peasant-man": "peasant-man-bearded", "ranger-man": "ranger-man" },
+      "forms": {
+        "$note": "A hero with more than one look (characters.json figure.forms) changes between them from the bar or with `key` (docs/js/formchange.js). It is a move on the table that touches nothing but the look, so it is kept with the game and every player sees it. `live` turns it on for everybody; until then ?forms=on in the address tries it, and each hero stands in the plain figure they always had. An effect: mist winds up round the figure for `gatherS`, holds up to `waitS` for the new model to arrive, and blows off in `clearS`; `feathers` come down after. Colours are palette names (docs/art/palette.json).",
+        "live": false,
+        "key": "1",
+        "effects": {
+          "owl-mist": {
+            "gatherS": 0.9, "clearS": 1.1, "waitS": 6,
+            "mist": { "colour": "paper.tallow", "puffs": 34, "sizeM": [0.9, 1.4], "ringM": 0.5, "opacity": 0.85, "turnsPerS": 0.55, "blowM": 0.9 },
+            "motes": { "colour": "ochre", "count": 40, "sizeM": 0.09, "opacity": 0.9, "riseMps": 1.1 },
+            "feathers": { "count": 8, "lengthM": 0.32, "outM": 0.75, "fallS": 2.6, "fadeS": 1.2, "vane": "paper.foxing", "bar": "soot-tint-60" }
+          }
+        }
+      },
       "height": { "of": 1.0 },
-      "$heightNote": "The model is sized so its body stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall.",
+      "$heightNote": "The model is sized so its body stands the people's own height times `of`: a dwarf is a short sculpted person, an orc a tall one. Width follows the people's build (builds), so a broad people are broad as well as tall. A hero with a height of their own says it on their model (`models[id].heightM`, in metres), and nobody else moves.",
       "skin": { "base": "#C9A27E", "materials": ["Regular", "Superhero"], "$note": "The painted skin is one human tone, and `base` is the colour a human people's form.skin has: a people's own skin (peoples.json form.skin) is laid on it as the ratio of the two, so a human is the painting as it is, a darker people darkens it, an orc tints it green and an elf lightens it. `materials` names the models' skin materials, by a word in their name." },
       "hair": { "materials": ["Hair"], "$note": "A people's hair colour (form.hair) multiplies the model's hair and eyebrow material, which is painted light grey for the purpose." },
       "dress": { "materials": ["Ranger"], "green": [0.15, 0.35], "held": ["axe", "hammer", "spade", "blade", "staff"], "$note": "How a hero is dressed in the sculpted people (characters.json figure). `figure.model` is the body their card draws; `figure.cloak` dyes the outfit's cloth: on a material whose name has a word in `materials`, a pixel whose green stands above its red and blue by more than `green[0]` of its own brightness starts taking the cloak's colour and by `green[1]` has it all (measured on the ranger's texture: its cloth is 0.4 and more, its leather and buckles below 0.05), at the painting's own brightness, so the leather, buckles and shading stay as painted. Only the ranger's outfit is painted green; a peasant's browns are left as they are. `figure.held` is one of `held`, the things a hand can hold. A hero with no figure is dressed as any leader is." },
