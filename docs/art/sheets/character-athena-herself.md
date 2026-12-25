@@ -25,7 +25,7 @@ same cloak, whole again, and the same staff with its point back on.
 | Who | Athena (CHR-21) with no disguise on. Ageless, about thirty; calm, level, thinking. |
 | Size and build | 1.82 m, half a head taller than an ordinary human figure in the game (1.7 m). Strong-shouldered, straight-backed, natural and human. On the woman's ranger body (`ranger-woman`). |
 | Face | Sun-browned olive skin, straight nose, strong dark brows, **clear pale grey eyes**. No smile, no frown. |
-| Hair | Dark brown, parted in the middle, in two thick plaits wound round the head and pinned at the back. The neck is bare. |
+| Hair | Dark brown, parted in the middle, in two thick plaits that run over the temples, behind the ears and hang to the neck, clear of the goatskin. |
 | Gown | Sleeveless undyed cream wool, pinned at both shoulders with small bronze pins, long simple pleats to the middle of the shin. **Open down the right side from the hip to the hem**, so the leg can stride. |
 | Girdle | A broad woven band of dull rust-red wool with a small zigzag, flat at the waist. |
 | Goatskin | A short cape of tawny shaggy goatskin over the shoulders, ending above the elbows, coming to a point between the shoulder blades. The only hint of the goddess of war: no scales, no face on it. |
@@ -53,7 +53,7 @@ and bronze are not in `docs/art/swatches/` and would have to be made.
 
 ## Slips in the drawing
 
-- The plaits hang in loops behind the ears. The spec pins them up, which also keeps them out of the goatskin.
+- The plaits hang in loops behind the ears. The model follows the drawing (round two, 26 Dec 2026): they hang to the neck and stop above the goatskin.
 - The brooch sits off to her left and nothing meets at the throat. It goes in the middle and holds both sides.
 - The girdle is drawn too bright a red, and the brooch and pins too bright a gold. Dull rust and dull bronze.
 - The shaft is pale and smooth, and leans. It is Mentor's staff: brown, knotty and upright.

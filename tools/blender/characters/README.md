@@ -176,13 +176,30 @@ Each is new work for the next person who needs it. Put what you learn back on th
 | **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Use the cloak's way (drape, then teach) with the leg shapes; never half the weight to each leg by hand. A full jog stretches it most |
 | **Beard and moustache** | Not made. `peasant-man-bearded` has a flat-card one to start from; solid locks like the hair are the better bet. Fix it to the head and check it against the collar |
 | **Short, wild, thinning or grey hair** | `locks` lays shoulder-length parted hair. The hairline and the lengths need their own tables |
-| **Plaits, pinned hair** | Not made. Solid tubes fixed to the head, clear of the shoulders |
+| **Plaits, pinned hair** | Made (`athena_goddess_hair.py`). See *Plaits, brows and gowns* below. They ride on the head and do not swing |
 | **Bare arms and legs** | The ranger's skin is only modelled where it shows. Take limbs from a peasant body, or model them, and match the hands' skin |
 | **Sandals, bare feet** | Every body wears boots. Feet are new modelling |
 | **Fur, goatskin** | A swatch exists (`docs/art/swatches/fur.png`). On a person, try solid tufts at the edge first; cards failed for hair |
 | **Rope belt, pouch, brooch** | Small and new. Rigid, riding the hips or chest |
 | **A spear or anything longer than a staff** | Works like the staff. Look at its foot against the ground, and at doorways |
 | **Dwarf, elf, orc, halfling** | The game reshapes ears, tusks and build on the pack's own face. Not tried on a repainted one |
+
+
+## Plaits, brows and gowns: what the goddess taught
+
+- **A cap of hair needs relief.** A smooth cap reads as a helmet. Raise and sink the locks from the parting (5 to 16 mm), low at the
+  forehead, so light catches every lock. No loose hairs on the crown: they look like sticks.
+- **A plait is three thick strands that cross**, not a twisted tube. Start it over the temple, pass close behind the ear, and hang it clear
+  of the neck and the collar. Stop above the shoulders, because it moves with the head.
+- **Brows: the inner end is never the high one**, or she looks sad. Low inside, highest at two thirds, down a little outside. Paint the hairs
+  on the face, and lay a thin strip over them. A thick strip alone looks stuck on.
+- **Tired eyes** are often dark lids. Lighten the lids toward the skin and lift the iris a little.
+- **A gown that bulges in front** is standing off the knees too far. Let it hang close, and draw the leg under it in (nobody sees it).
+- **Pleats that vanish over one shin** are cloth stretched between two legs' weights. Widen the handover from leg to leg, share the cloth
+  out evenly along each row, and give it more between the legs.
+- **Count the skin that comes through, in every motion**, instead of hunting for it in pictures. Compare the count with the last build.
+- **A sleeveless armhole**: the skin in front of the armpit swells when the arm hangs down. Sink it 2 to 3 cm and cut the hole round.
+- **Look at the shoulder close up inside the game**, not only in Blender. That is where the torn edge showed.
 
 ## How Corin got here
 

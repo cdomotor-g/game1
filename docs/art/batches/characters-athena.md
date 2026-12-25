@@ -33,3 +33,7 @@ are two sheets and the designer picks one.
   to be passed. They go in together, with a button that changes between them.
 - Where the goddess still differs from her sheet: her plaits are pinned up instead of hanging to the neck, the
   spearhead is slimmer, the goatskin browner, and the gown flares wider at the hem.
+- **The change between them** (25 Dec) is built and switched off: `personModel.heroes.forms.live` in `data/components.json`.
+- **The goddess, round two** (26 Dec, asked for by the designer): hanging three-strand plaits and locks with relief, calmer brows, lifted
+  lids, a gown that hangs flat with its pleats down to the hem, a collar turned in at the neck and a round armhole. 32,459 triangles.
+  Still off: the plaits do not swing, the gown billows in a run and in the spear stroke, and the armhole's edge is a little rough close up.

@@ -295,6 +295,12 @@ def goatskin(base, W, B):
     G, w = lay(z, 0.010 + 0.008 * np.sin(np.pi * np.clip(q * 1.0, 0, 1)) + 0 * z)
     uv = np.stack(np.broadcast_arrays(s[None, :], 1.0 - 0.5 * q), 2)
     out.append(grid_mesh("Goddess_Goat", G, w, B, uv))
+    # the hide turned in at her neck, so that no one looks down inside the collar
+    a, wa = G[0], w[0]
+    mid = np.array([0.0, 0.036, 0.0])
+    lip = np.stack([a, (a - mid) * [0.86, 0.88, 1] + mid + [0, 0, 0.002], (a - mid) * [0.66, 0.70, 1] + mid - [0, 0, 0.012]])
+    uv = np.stack(np.broadcast_arrays(s[None, :], np.array([[1.0], [0.92], [0.80]])), 2)
+    out.append(grid_mesh("Goddess_Collar", lip, np.stack([wa] * 3), B, uv))
     # the tufts: strips rooted on the hide, tips standing off it; the lowest hangs past the hide's edge
     K2 = 57
     for k, (q0, dq, lift) in enumerate(((0.0, 0.20, 0.012), (0.16, 0.24, 0.017), (0.36, 0.26, 0.019), (0.58, 0.26, 0.020), (0.80, 0.27, 0.018))):
@@ -313,22 +319,30 @@ PLEATS = 17
 def over_knees(G, W, B):
     """the front of the gown rides the leg that lifts it, by the leg's own weights, so that no knee can come through"""
     t = np.clip((0.985 - G[..., 2]) / 0.15, 0, 1)                                # how far down from the hip
-    knee = np.clip((0.60 - G[..., 2]) / 0.13, 0, 1)
+    knee = np.clip((0.64 - G[..., 2]) / 0.26, 0, 1)                            # cloth turns over a knee slowly: a short bend puts a kink in every pleat
     knee = knee * knee * (3 - 2 * knee)
     front = np.clip((0.09 - G[..., 1]) / 0.07, 0, 1)
     low = np.interp(-G[..., 2], [-0.50, -0.30], [1.0, 0.90])                     # the hem swings more on its own
+    wide = np.interp(-G[..., 2], [-0.80, -0.30], [0.095, 0.20])                  # low down the cloth is shared between the two legs over a hand's breadth or more, or all of the stretch lands in one place
     out, all_a = W.copy(), 0
     for s, q in (("l", 1), ("r", -1)):
-        near = np.clip((q * G[..., 0] + 0.040) / 0.095, 0, 1)
+        near = np.clip((q * G[..., 0] - 0.0075) / wide + 0.5, 0, 1)
         a = 0.88 * low * t * front * near * near * (3 - 2 * near)
         L = np.zeros_like(W)
         L[..., B.index("thigh_" + s)], L[..., B.index("calf_" + s)] = 1 - knee, knee
         out = out * (1 - a[..., None]) + L * a[..., None]
         all_a = np.maximum(all_a, a)
+    for i in range(10):
+        S = out.copy()
+        S[1:-1] = (out[:-2] + 2 * out[1:-1] + out[2:]) / 4
+        if i % 3 == 0:
+            S[:, 1:-1] = (S[:, :-2] + 2 * S[:, 1:-1] + S[:, 2:]) / 4
+        k = np.clip(all_a / 0.3, 0, 1)[..., None]
+        out = out * (1 - k) + S * k
     slim = skirt_cut() * [0.90, 1, 1]                                           # and hangs close there: the drape let it out to clear knees it now moves with
-    slim[..., 1] = np.where(slim[..., 1] < 0, slim[..., 1] * 1.14, slim[..., 1])
+    slim[..., 1] = np.where(slim[..., 1] < 0, slim[..., 1] * np.interp(-slim[..., 2], [-0.95, -0.75, -0.50, -0.28], [1.12, 1.00, 0.88, 0.84]), slim[..., 1])      # it falls straight from the hips: any more and she stands with a belly at her knees
     b = 0.85 * np.clip(all_a / 0.6, 0, 1)[..., None]
-    slim[..., 1] -= 0.018 * np.clip(-slim[..., 1] / 0.08, 0, 1) * np.clip((0.55 - slim[..., 2]) / 0.12, 0, 1)      # a little more room at the shin
+    slim[..., 1] -= 0.010 * np.clip(-slim[..., 1] / 0.08, 0, 1) * np.clip((0.55 - slim[..., 2]) / 0.12, 0, 1)      # a little more room at the shin
     H = G * (1 - b) + slim * b
     for _ in range(14):                                                          # the folds of the drape and the cut do not lie on each other: ease one into the other, or a pleat turns inside out
         S = H.copy()
@@ -347,7 +361,14 @@ def skirt(arm, src, tile):
     K = SNC * 2 + 1
     s = np.linspace(0, 1, K)
     r = np.arange(len(Z), dtype=float)[:, None]
-    c = s[None, :] * SNC
+    # the drape leaves the cloth stretched over the front and bunched at the sides: share it out evenly along each row, or the pleats vanish over her shins
+    mid = (G[:, 1:] + G[:, :-1]) / 2                                             # with more of it between her legs, which stand apart and pull it wide
+    give = 1 + 1.6 * np.exp(-((mid[..., 0] + 0.02) / 0.10) ** 2) * np.clip((0.06 - mid[..., 1]) / 0.06, 0, 1) * np.clip((1.00 - mid[..., 2]) / 0.65, 0, 1)
+    arc = np.r_["1", np.zeros((G.shape[0], 1)), np.cumsum(np.linalg.norm(np.diff(G, axis=1), axis=2) * give, axis=1)]
+    arc /= arc[:, -1:]
+    for _ in range(16):
+        arc[1:-1] = (arc[:-2] + 2 * arc[1:-1] + arc[2:]) / 4
+    c = np.stack([np.interp(s, a, np.arange(SNC + 1)) for a in arc])
     r2, c2 = np.broadcast_arrays(r, c)
     P, n, w = resample(G, r2, c2), resample(normals(G), r2, c2), resample(W, r2, c2)
     n /= np.linalg.norm(n, axis=2, keepdims=True)

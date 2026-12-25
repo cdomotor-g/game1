@@ -20,12 +20,14 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import athena_goddess_body as B
 import athena_goddess_cloth as K
+import athena_goddess_hair as H  # noqa: E402
 import athena_goddess_paint as P
 import build_corin_vale as C
 import villager_cloak as VK
 
 SRC = "assets/models/quaternius-universal-people/ranger-woman.glb"
 OUT = "tools/blender/characters/staged/athena-goddess.glb"
+EYES_UP = 0.07                                                                    # she bows her head as she stands: her eyes look out from under it, not at the ground
 TMP = os.environ.get("TEMP", "/tmp")
 D = lambda n: bpy.data.objects[n]
 tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -126,107 +128,38 @@ def head(tex):
     e = D("Eyes")
     lay = e.data.uv_layers.active
     for l in lay.data:
-        l.uv = P.at("eye", 0.5 + (l.uv[0] - 0.5) * 2, 0.5 + (l.uv[1] - 0.5) * 2, 0.5)
-    b = D("Eyebrows")                                                            # her brows, and below them her lashes: kept short and brown, not painted black
+        l.uv = P.at("eye", 0.5 + (l.uv[0] - 0.5) * 2, 0.5 + (l.uv[1] - 0.5) * 2 + EYES_UP, 0.5)
+    b = D("Eyebrows")                                                            # of the pack's brows only the lashes are kept, short and brown; her own brows are athena_goddess_hair.brows
+    bm = bmesh.new()
+    bm.from_mesh(b.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 1.666], context="VERTS")
+    bm.to_mesh(b.data)
+    bm.free()
     lay = b.data.uv_layers.active
-    for p in b.data.polygons:
-        lash = b.data.vertices[p.vertices[0]].co.z < 1.666
-        for l in p.loop_indices:
-            u = lay.data[l].uv
-            lay.data[l].uv = P.at("leather", 0.2 + 0.1 * u[0], 0.2 + 0.1 * u[1]) if lash else P.at("brow", u[0], u[1])
+    for l in lay.data:
+        l.uv = P.at("leather", 0.2 + 0.1 * l.uv[0], 0.2 + 0.1 * l.uv[1])
     for v in b.data.vertices:
         x = abs(v.co.x)
-        if v.co.z < 1.666 and x > 0.050:
+        if x > 0.050:
             v.co.x = math.copysign(0.050 + (x - 0.050) * 0.25, v.co.x)
             v.co.y += (x - 0.050) * -0.3
-    for v in b.data.vertices:                                                    # strong and level, no frown: the inner ends up a touch
-        x = abs(v.co.x)
-        v.co.z += 0.0022 * math.exp(-((x - 0.012) / 0.016) ** 2) * 2.5 if v.co.z > 1.666 else 0
     return o, e, b
 
 
-# ------------------------------------------------------------------ hair
-SK = Vector((0, 0.012, 1.655))
-
-
-def hair(ho):
-    """a cap combed from a middle parting to the plaits; the plaits run from the temples over the ears and cross, pinned, low at the back"""
-    bv = BVHTree.FromObject(ho, bpy.context.evaluated_depsgraph_get())
-
-    def hit(d, off):
-        d = Vector(d).normalized()
-        p, n, *_ = bv.ray_cast(SK + d * 0.35, -d)
-        return (p if p else SK + d * 0.09) + d * off
-    NU, NV = 22, 8
-    V, F, U = [], [], []
-    part = [(-0.088, 0.064), (-0.082, 0.080), (-0.070, 0.098), (-0.035, 0.118), (0.010, 0.124), (0.055, 0.112), (0.090, 0.080), (0.110, 0.035), (0.108, -0.010), (0.104, -0.036), (0.097, -0.056)]      # y, z off the skull's middle: the parting, brow to nape
-    edge = [(0.010, -0.090, 0.060), (0.036, -0.084, 0.052), (0.056, -0.066, 0.034), (0.066, -0.045, 0.014), (0.076, -0.022, 0.014), (0.080, 0.004, 0.026), (0.080, 0.028, 0.012), (0.072, 0.052, -0.022), (0.060, 0.072, -0.046), (0.040, 0.092, -0.052), (0.012, 0.096, -0.052)]
-    q = np.linspace(0, len(part) - 1, NU)
-    I = np.arange(len(part))
-    pa = np.stack([0 * q, np.interp(q, I, [a for a, _ in part]), np.interp(q, I, [b for _, b in part])], 1)
-    ed = np.stack([np.interp(q, I, [e[i] for e in edge]) for i in range(3)], 1)
-    for s in (1, -1):
-        b0 = len(V)
-        for i in range(NU):
-            a, e = pa[i] / np.linalg.norm(pa[i]), ed[i] / np.linalg.norm(ed[i])
-            for j in range(NV):
-                t = j / (NV - 1)
-                d = a * (1 - t) + e * t
-                lift = 0.0035 + 0.0095 * math.sin(math.pi * min(1, t * 0.75 + 0.10)) + 0.0016 * math.sin(i * 2.1 + 3 * t) * math.sin(math.pi * t)
-                lift *= min(1.0, 0.25 + i / 4)
-                if j == NV - 1:
-                    lift = -0.001
-                p = hit((d[0] * s, d[1], d[2]), lift)
-                if j == 0:
-                    p.x = 0
-                V.append(p[:])
-        for i in range(NU - 1):
-            for j in range(NV - 1):
-                a, b = b0 + i * NV + j, b0 + (i + 1) * NV + j
-                f = (a, a + 1, b + 1, b)
-                F.append(f if s < 0 else f[::-1])
-                uv = [((i) / (NU - 1), 1 - j / (NV - 1)), (i / (NU - 1), 1 - (j + 1) / (NV - 1)), ((i + 1) / (NU - 1), 1 - (j + 1) / (NV - 1)), ((i + 1) / (NU - 1), 1 - j / (NV - 1))]
-                uv = [P.at("cap", (0.5 * u if s > 0 else 0.5 + 0.5 * u), v) for u, v in uv]
-                U.append(uv if s < 0 else uv[::-1])
-    cap = B.new_mesh("Goddess_HairCap", np.array(V), F)
-    lay = cap.data.uv_layers.new(name="UVMap")
-    for p in cap.data.polygons:
-        for l, a in zip(p.loop_indices, U[p.index]):
-            lay.data[l].uv = a
-    runs = []
-    for s in (1, -1):
-        way = [(0.040, -0.074, 0.058, .002), (0.062, -0.046, 0.040, .008), (0.080, -0.014, 0.036, .012), (0.084, 0.020, 0.032, .013), (0.076, 0.052, 0.006, .013), (0.054, 0.076, -0.026, .014), (0.022, 0.090, -0.050, .016 + (0.012 if s > 0 else 0)),
-               (-0.016, 0.092, -0.056, .016 + (0.014 if s > 0 else 0)), (-0.046, 0.080, -0.040, .010), (-0.056, 0.074, -0.026, .001)]
-        pts = np.array([hit((s * x, y, z), o)[:] for x, y, z, o in way])
-        # an even, smooth middle line
-        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-        L = t[-1]
-        n = 46
-        tt = np.linspace(0, L, n)
-        m = np.stack([np.interp(tt, t, pts[:, k]) for k in range(3)], 1)
-        for _ in range(6):
-            m[1:-1] = (m[:-2] + 2 * m[1:-1] + m[2:]) / 4
-        tg = np.gradient(m, axis=0)
-        tg /= np.linalg.norm(tg, axis=1, keepdims=True)
-        out = m - np.array(SK)
-        out -= tg * (out * tg).sum(1, keepdims=True)
-        out /= np.linalg.norm(out, axis=1, keepdims=True)
-        up = np.cross(tg, out)
-        size = np.interp(tt / L, [0, 0.12, 0.8, 1], [0.45, 1, 0.95, 0.45])
-        for k in range(3):
-            a = 2 * math.pi * (tt / 0.052 + k / 3)
-            c = m + (up * np.sin(a)[:, None] * 0.0125 + out * np.sin(2 * a)[:, None] * 0.0056) * size[:, None]
-            runs.append((c, 0.0088 * size, 3))
-    pl = tubes("Goddess_Plaits", runs, 5, "plait")
-    pin = [hit((0.0 + dx, 0.092, -0.053 + dz), 0.036)[:] for dx, dz in ((-0.034, 0.012), (0.034, -0.010))]
-    pin = tubes("Goddess_HairPin", [(np.linspace(pin[0], pin[1], 5), [0.0042, 0.0026, 0.0024, 0.0022, 0.0016], 1)], 6, "bronze")
-    for o in (cap, pl, pin):
-        C.set_weights(o, lambda i, p: {"Head": 1.0})
-    print("HAIR", tris(cap), tris(pl))
-    return [cap, pl, pin]
-
-
 # ------------------------------------------------------------------ gown
+def under_gown(V, s):
+    """the leg drawn in a little where the gown lies on it (its front and its inner side), so that the cloth can hang close and still clear it"""
+    V = np.array(V, float)
+    z = V[:, 2]
+    k = np.interp(z, [0.32, 0.44, 0.86, 0.95], [0, 1, 1, 0])
+    cx = np.interp(z, [0.30, 0.53, 0.95], [0.105, 0.100, 0.095]) * s             # the middle of the leg
+    cy = np.array([np.median(V[abs(z - q) < 0.05, 1]) for q in z])
+    dx, dy = (V[:, 0] - cx) * s, V[:, 1] - cy
+    V[:, 0] -= s * np.minimum(dx, 0) * 0.24 * k
+    V[:, 1] -= np.minimum(dy, 0) * 0.24 * k * np.clip(1.4 - np.maximum(dx, 0) / 0.05, 0, 1)      # not where the slit shows it
+    return V
+
+
 def hull_r(pts, th, c):
     """how far the points reach from c in each direction (the convex outline)"""
     p = np.asarray(pts)[:, :2] - c
@@ -260,7 +193,8 @@ def bodice(up, ref):
     # above the armpits: a front and a back that follow her, meeting on the shoulders, level across the breast
     a = np.abs(((th + math.pi) % (2 * math.pi)) - math.pi)                       # 0 in front, pi behind
     front = a < math.pi / 2
-    side = np.clip(np.where(front, (1.50 - a) / 0.15, (a - 1.66) / 0.15), 0, 1)
+    side = np.clip(np.where(front, (1.52 - a) / 0.30, (a - 1.66) / 0.15), 0, 1)
+    side = np.where(front, side * side * (3 - 2 * side), side)                   # a round armhole in front
     fx = np.abs(np.sin(a))
     top = np.where(front, 1.408 + 0.058 * np.clip((fx - 0.50) / 0.30, 0, 1) ** 1.2, 1.415 + 0.051 * np.clip((fx - 0.50) / 0.30, 0, 1))
     b = G[-1]
@@ -280,6 +214,9 @@ def bodice(up, ref):
             q[i] = (x, y, z)
         G.append(q)
     G = np.array(G)
+    rim = np.exp(-((np.abs(a - 1.42)) / 0.16) ** 2)                              # and the front edge of the armhole stands a little off her
+    for j in range(7, len(G)):
+        G[j, :, 1] -= 0.006 * rim * min(1, (j - 6) / 3)
     for _ in range(2):
         G[8:-1, 1:-1] = (G[8:-1, :-2] + 2 * G[8:-1, 1:-1] + G[8:-1, 2:]) / 4
     # gathers from the girdle, and small pleats down from the pins
@@ -316,11 +253,15 @@ def bodice(up, ref):
     sheet = BVHTree.FromPolygons([v.co[:] for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])
     sunk = 0
     for v in up.data.vertices:
-        n = v.normal
-        h = sheet.ray_cast(v.co - n * 0.004, n, 0.05)[0]
-        if h:
-            v.co = v.co - n * 0.010
+        n, p = v.normal, v.co.copy()
+        f = Vector((0, -1 if p.y < 0.03 else 1, 0))
+        h = sheet.ray_cast(p - n * 0.004, n, 0.05)[0]
+        g = p.z > 1.28 and sheet.ray_cast(p - f * 0.012, f, 0.05)[0]              # by the armholes she bulges when her arm hangs, and her normals look past the cloth
+        if h or g:
+            v.co = p - (n * 0.010 if h else Vector()) - (f * 0.012 if g else Vector())
             sunk += 1
+        k = math.exp(-((abs(p.x) - 0.140) / 0.024) ** 2 - ((p.z - 1.402) / 0.042) ** 2) * min(1, max(0, (0.02 - p.y) / 0.03))
+        v.co.y += 0.030 * k                                                       # the fold in front of the armpit, which would swell through the armhole's edge
     print("SUNK", sunk, "of", len(up.data.vertices))
     return o, G
 
@@ -459,7 +400,7 @@ def main():
     lo, hi = np.maximum(lo, 0), np.minimum(hi, 1)
     for l in lay.data:
         l.uv = P.at("hands", (l.uv[0] - lo[0]) / (hi[0] - lo[0]), (l.uv[1] - lo[1]) / (hi[1] - lo[1]), 0.5)
-    atlas = P.atlas(skin, htex, (lo[0], lo[1], hi[0], hi[1]), neck_mask(D("Superhero_Female")))
+    atlas = P.atlas(skin, htex, (lo[0], lo[1], hi[0], hi[1]), neck_mask(D("Superhero_Female")), H.brow_hairs(D("Superhero_Female")), H.lids(D("Superhero_Female")))
     A = C.make_material("Goddess_Atlas", C.save_image("goddess_atlas", atlas, os.path.join(TMP, "goddess_atlas.jpg"), "JPEG"), 0.85)
     CL = C.make_material("Goddess_Cloak", C.save_image("goddess_cloak", P.cloak(), os.path.join(TMP, "goddess_cloak.png"), "PNG"))
     GO = C.make_material("Goddess_Goat", C.save_image("goddess_goat", P.goat(), os.path.join(TMP, "goddess_goat.png"), "PNG"))
@@ -483,6 +424,7 @@ def main():
     B.apply(hands, "DECIMATE", ratio=0.74)
     for s in (1, -1):
         V, F, T = B.lower(s)
+        V = under_gown(V, s)
         if s > 0:                                                                # her left leg is always inside the gown above the knee, and is left out there
             F = [f for f in F if max(V[i][2] for i in f) < 0.60]
         o = B.new_mesh("Goddess_Leg_%s" % "rl"[s > 0], V, F)
@@ -500,7 +442,10 @@ def main():
     ho, e, b = head(None)
     arm.data.pose_position = "REST"                                              # rays are cast on her standing in the bind pose, not in a movement
     bpy.context.view_layer.update()
-    pieces += hair(ho)
+    pieces += H.hair(ho, tubes, C.set_weights)
+    br = H.brows(ho)
+    C.set_weights(br, lambda i, p: {"Head": 1.0})
+    pieces.append(br)
     bod, G = bodice(up, ref)
     pieces += [bod, girdle(G, ref)]
     arm.data.pose_position = "POSE"

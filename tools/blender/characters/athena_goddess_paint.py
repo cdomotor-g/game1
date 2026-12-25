@@ -52,7 +52,7 @@ def strands(h, w, base, seed, along=0, spread=0.30, cells=((2, 0.5), (5, 0.3), (
     return np.clip(base * k[..., None] + glint * 0.35, 0, 1)
 
 
-def atlas(head, hands, hands_box, plain=None):
+def atlas(head, hands, hands_box, plain=None, brow=None, lids=None):
     """plain: how far (0 to 1) each dot of the face tile gives way to bare skin, for the foot of her neck"""
     A = np.zeros((N, N, 3), np.float32) + SKIN
     px = {k: tuple(int(round(q * N)) for q in v) for k, v in TILES.items()}
@@ -68,6 +68,11 @@ def atlas(head, hands, hands_box, plain=None):
     a = to_skin(crop(head, 0, .34, .449, .996, w, h), mean, 1.05, 0.62)
     if plain is not None:
         a = a * (1 - plain[..., None]) + SKIN * plain[..., None]
+    if lids is not None:                                                         # her eyelids: the pack's dark shadow lifted half way to skin
+        t = SKIN * 0.98
+        a = a + (np.maximum(t, a) - a) * 0.62 * lids[..., None]
+    if brow is not None:                                                         # the fine hairs round her brows
+        a = a * (1 - 0.85 * brow[..., None]) + HAIR * 0.85 * 0.85 * brow[..., None]
     put("face", a)
     h, w = size("scalp")
     put("scalp", to_skin(crop(head, .45, .575, .995, .856, w, h), mean))
@@ -90,7 +95,7 @@ def atlas(head, hands, hands_box, plain=None):
     a = a * (1 - 0.25 * np.clip((v - 0.86) / 0.1, 0, 1)) * (1 - part) + SKIN * 0.82 * part
     put("cap", a)
     h, w = size("brow")
-    put("brow", strands(h, w, HAIR * 0.72, 41, spread=0.2))
+    put("brow", strands(h, w, HAIR * 1.15, 41, spread=0.3))
     # the eye: white, a pale grey iris with a dark rim, the pupil
     h, w = size("eye")
     y, x = (np.mgrid[0:h, 0:w].astype(np.float32) + 0.5) / h
