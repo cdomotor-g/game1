@@ -6,7 +6,7 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), one drawing. The approved Stone Boar
 (`monster-stone-boar.png`) was its reference, for the drawing hand and the layout only. Left to right:
 front, right side, back. The first farm animal to get a sheet, with the [cow](animal-cow.md).
 
-**Status: waiting for the designer's approval.** No model is made until then.
+**Status: approved by the designer, 26 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_sheep.py`; the model waits in `tools/blender/monsters/staged/animal-sheep.glb` for the designer's word before it goes into the game.
 
 ## Spec
 

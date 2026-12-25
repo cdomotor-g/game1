@@ -1,7 +1,7 @@
 # Painted material swatches
 
-Twenty-two square textures, painted in the card style: twelve for the Blender buildings, nine
-for the monsters and one for the vehicles (`tools/blender/`). Each one repeats edge to edge with no visible join, except
+Twenty-four square textures, painted in the card style: twelve for the Blender buildings, nine
+for the monsters, one for the vehicles and two for the farm animals (`tools/blender/`). Each one repeats edge to edge with no visible join, except
 `endgrain.png`, which is one log end to lay on each cut face.
 
 ![The first six swatches, each repeated four times](preview.png)
@@ -11,6 +11,8 @@ for the monsters and one for the vehicles (`tools/blender/`). Each one repeats e
 ![The nine creature swatches, each repeated four times](preview-creatures.png)
 
 ![The canvas swatch: as drawn, repeated four times, and the corner where the copies meet at full size](preview-canvas.jpg)
+
+![The two farm animal swatches, each repeated four times](preview-farm.jpg)
 
 | File | Material | Used for | Average colour |
 |---|---|---|---|
@@ -36,8 +38,10 @@ for the monsters and one for the vehicles (`tools/blender/`). Each one repeats e
 | `troll-skin.png` | Wrinkled earthy skin with stony nodules | Barrow Troll's skin | #877a61 |
 | `scales.png` | Overlapping shingle scales with ember cracks | Ash Drake's body | #887462 |
 | `canvas.png` | Pale unbleached canvas, a coarse plain weave | The covered wagon's tilt; awnings, sails, tents | #eddeca |
+| `wool.png` | Dense curled sheep's fleece | The sheep's fleece; any woolly beast | #d6c8b1 |
+| `coat.png` | Short russet cow hair, combed down | The cow's coat, and the sheep's bare face and legs; any short-haired beast | #a06b48 |
 
-All twenty-two are 1024 x 1024 PNG.
+All twenty-four are 1024 x 1024 PNG.
 
 ## How they were made
 
@@ -133,6 +137,16 @@ offset test, the meeting corner checked at full size.
 
 At full size the weave is open, more like sacking than sailcloth. Scale it so a swatch covers
 about a metre of tilt: at game distance the threads go and the cloth reads as plain canvas.
+
+## The two farm animal swatches (26 Dec 2026)
+
+`wool.png` and `coat.png` were drawn the same way as the others, one generation each (302 credits each, about 5.5 US cents), for the sheep and the cow in `tools/blender/monsters/build_sheep.py` and `build_cow.py`. The reference picture was the animal's own approved look sheet. The material lines were:
+
+> A close-up of a stretch of dense sheep's fleece, cut from the middle of the side of a woolly sheep like the one in the reference picture: small tight curled locks of thick cream wool packed closely together, each lock a soft S or comma shaped curl, of uneven size and turned at slightly different angles, with darker tan gaps between the locks. Not in rows, not a grid, no stripes, no parting, no bare skin.
+
+> A close-up of a stretch of short smooth cow hair, cut from the middle of the flank of a russet brown cow like the one in the reference picture: very short fine hairs lying flat and close, all combed downwards from top to bottom, with small soft changes of direction and a few faintly lighter and darker patches, warm russet brown. Not shaggy, no tufts, no long fur, no stripes, no spots, no folds.
+
+The coat came back with broad lighter and darker patches that showed when it repeated. Its slow changes of brightness and contrast were evened out first, then both went through `swatch_tile.py`. Repeated four times, neither shows a hard join.
 
 ## Using them on a monster
 

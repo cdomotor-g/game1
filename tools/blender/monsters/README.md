@@ -98,6 +98,26 @@ started from, at the same scale. Put them in one contact sheet
 `/mnt/project-files/game1-look-mockups/monsters/` if that folder is there, and report the
 triangle count and file size.
 
+## The farm animals: sculpted by script (sheep and cow, 26 Dec 2026)
+
+`build_sheep.py` and `build_cow.py` keep the pack's skeleton and clips like the monsters, but
+grow the body from soft shapes that melt into each other instead of dressing the pack's mesh.
+`sculpt.py` holds the kit: the shapes, the skin over them, the texture sheet, a normal map of
+the wool or hide, and the weights. Look sheets: `docs/art/sheets/animal-sheep.md`,
+`animal-cow.md`.
+
+    ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_sheep.py
+    ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_cow.py
+
+Both write to `staged/`, never to `docs/world/models/animals/`: nothing the game reads changes
+until the designer says yes. `preview_animals.py` draws the stills and the film of the moves
+(`-- stills OUTDIR`, `-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`).
+
+To wire them in, follow the steps below, but the bodies are named in `data/husbandry.json`
+(farm) and `data/wildlife.json` (the mouflon and feral cattle borrow the pack's sheep and cow).
+The sheep's pack has `Run` and no eating clip; the cow has `Gallop` and `Eating`. These are the
+first bodies with a normal map, so look at one in the running game before shipping.
+
 ## Wire it in (only after the designer approves the previews)
 
 1. `data/components.json animalModel.heroes.models`: add
