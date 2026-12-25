@@ -28,12 +28,13 @@ are two sheets and the designer picks one.
   goddess (the drawing hand and the layout only). A second reference would have cost half as much again.
 - Slips are written into each spec.
 - No swatch here is wool, leather, rope or bronze.
-- **Both are modelled** (25 Dec 2026), in `tools/blender/characters/staged/`, and neither is in the game yet:
-  old Mentor (32,929 triangles; the designer passed him, asking only for grey eyes) and the goddess (28,775), waiting
-  to be passed. They go in together, with a button that changes between them.
-- Where the goddess still differs from her sheet: her plaits are pinned up instead of hanging to the neck, the
+- **Both are modelled** (25 Dec 2026), in `tools/blender/characters/staged/`, and in the game since 26 Dec 2026:
+  old Mentor (32,929 triangles; the designer passed him, asking only for grey eyes) and the goddess (32,459), passed
+  on 26 Dec. They went in together, with a button that changes between them.
+- Where the goddess still differs from her sheet: the plaits do not swing, the
   spearhead is slimmer, the goatskin browner, and the gown flares wider at the hem.
-- **The change between them** (25 Dec) is built and switched off: `personModel.heroes.forms.live` in `data/components.json`.
+- **The change between them** (25 Dec) is on in the game since 26 Dec, both forms passed by the designer: `personModel.heroes.forms.live` in `data/components.json`.
 - **The goddess, round two** (26 Dec, asked for by the designer): hanging three-strand plaits and locks with relief, calmer brows, lifted
   lids, a gown that hangs flat with its pleats down to the hem, a collar turned in at the neck and a cleaner armhole. 32,459 triangles.
   Still off: the plaits do not swing, the gown billows in a run and in the spear stroke, and the front of the armhole has a small crease close up.
+- Not tried yet in a real browser or on a phone.

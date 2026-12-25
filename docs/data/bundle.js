@@ -29745,7 +29745,7 @@ window.GAME_DATA = {
         },
         "forms": {
           "$note": "A hero with more than one look (characters.json figure.forms) changes between them from the bar or with `key` (docs/js/formchange.js). It is a move on the table that touches nothing but the look, so it is kept with the game and every player sees it. `live` turns it on for everybody; until then ?forms=on in the address tries it, and each hero stands in the plain figure they always had. An effect: mist winds up round the figure for `gatherS`, holds up to `waitS` for the new model to arrive, and blows off in `clearS`; `feathers` come down after. Colours are palette names (docs/art/palette.json).",
-          "live": false,
+          "live": true,
           "key": "1",
           "effects": {
             "owl-mist": {

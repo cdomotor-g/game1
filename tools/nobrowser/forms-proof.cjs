@@ -30,11 +30,12 @@ async function start(query, store, size) {
   const table = () => cur().table(), hero = (i = 0) => table().seats[i].hero;
   return { p, W, D: W.document, cur, wears, until, stand, head, table, hero };
 }
+const ON = FM.live === true ? '' : 'forms=on';   // live: the page as everybody has it, with nothing asked for
 const flat = (t) => JSON.stringify(t, (k, v) => (k === 'form' ? undefined : v));
 
 (async () => {
   const Q = `?seed=6&hero=${id}&far=1&beside=1`;
-  let g = await start(`${Q}&forms=on`);
+  let g = await start(`${Q}&${ON}`);
   check(`${who.name} starts ${A.as}`, !!await g.until(() => g.wears(A.model)));
   const label = () => (g.D.getElementById('b-form') || { textContent: '' }).textContent;
   check('the bar offers the other form', label().includes(B.name), label());
@@ -52,7 +53,7 @@ const flat = (t) => JSON.stringify(t, (k, v) => (k === 'form' ? undefined : v));
   const hB = g.head(g.wears(B.model));
   /* kept with the game: the same browser opened again */
   const kept = g.W.localStorage.getItem('game1.world');
-  let r = await start('?forms=on', { 'game1.world': kept });
+  let r = await start(`?${ON}`, { 'game1.world': kept });
   check('opened again, the game remembers the form', r.hero().form === B.id && !!await r.until(() => r.wears(B.model)));
   check('and plays no change on opening', !r.cur().forms().playing);
   /* back, with the key, at night */
@@ -67,7 +68,7 @@ const flat = (t) => JSON.stringify(t, (k, v) => (k === 'form' ? undefined : v));
 
   /* another player's hero, seen from yours */
   { const s = JSON.parse(kept); s.moves = []; s.character = 'corin-vale'; s.bots[0].character = id;
-    const o = await start('?forms=on', { 'game1.world': JSON.stringify(s) });
+    const o = await start(`?${ON}`, { 'game1.world': JSON.stringify(s) });
     check('another player has the hero', o.hero(1).id === id && o.hero(0).id === 'corin-vale');
     check('a hero with one look has no button', !o.D.getElementById('b-form'));
     o.cur().walkTo(1, { kind: 'pass' }); await o.until(() => o.wears(A.model));
@@ -79,8 +80,8 @@ const flat = (t) => JSON.stringify(t, (k, v) => (k === 'form' ? undefined : v));
     await shots(6);
     check('no page errors there', !o.p.errs.length, o.p.errs.slice(0, 3).join(' | ')); }
 
-  /* as it is for everybody until `live` says so */
-  if (FM.live !== true) { const n = await start(Q);
+  /* switched off: as it is for everybody until `live` says so, and on one screen with ?forms=off after */
+  { const n = await start(`${Q}&forms=off`);
     check('switched off: no button, and the hero stands as they always did', !n.D.getElementById('b-form') && !!await n.until(() => n.wears(who.figure.model)) && !n.wears(A.model));
     n.W.dispatchEvent(new n.W.KeyboardEvent('keydown', { key: FM.key, bubbles: true }));
     check('switched off: the key does nothing', n.hero().form === undefined);
