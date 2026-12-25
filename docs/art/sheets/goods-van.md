@@ -4,7 +4,7 @@
 
 Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from the approved sheets of the Steppe Hauler and Old Smoke. Left to right: front, right side, back. The front is the end towards the engine.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 25 Dec 2026** (model and STL; brief `tools/blender/briefs/railway-2.md`).
 
 ## Spec
 

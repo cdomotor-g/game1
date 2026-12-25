@@ -1,0 +1,295 @@
+{
+  "building": "goods-truck",
+  "sheet": "docs/art/sheets/goods-truck.png",
+  "about": "Measured by tools/blender/sheet_palette.py from the boxes in regions.json. base is the middle tone, dark and light the shadowed and sunlit ends of the same material. linear is for Blender colour sockets, srgb/hex for images.",
+  "paper": "#dcc09c",
+  "materials": {
+    "timber": {
+      "dark": {
+        "hex": "#83694e",
+        "srgb": [
+          131,
+          105,
+          78
+        ],
+        "linear": [
+          0.226,
+          0.1411,
+          0.0766
+        ]
+      },
+      "base": {
+        "hex": "#a78563",
+        "srgb": [
+          167,
+          133,
+          99
+        ],
+        "linear": [
+          0.3852,
+          0.2344,
+          0.1235
+        ]
+      },
+      "light": {
+        "hex": "#c09b74",
+        "srgb": [
+          192,
+          155,
+          116
+        ],
+        "linear": [
+          0.5293,
+          0.3281,
+          0.1737
+        ]
+      }
+    },
+    "iron": {
+      "dark": {
+        "hex": "#5c564d",
+        "srgb": [
+          92,
+          86,
+          77
+        ],
+        "linear": [
+          0.1074,
+          0.0928,
+          0.0744
+        ]
+      },
+      "base": {
+        "hex": "#6e655a",
+        "srgb": [
+          110,
+          101,
+          90
+        ],
+        "linear": [
+          0.1555,
+          0.131,
+          0.1029
+        ]
+      },
+      "light": {
+        "hex": "#7e7466",
+        "srgb": [
+          126,
+          116,
+          102
+        ],
+        "linear": [
+          0.2089,
+          0.1732,
+          0.1325
+        ]
+      }
+    },
+    "stone": {
+      "dark": {
+        "hex": "#8b7153",
+        "srgb": [
+          139,
+          113,
+          83
+        ],
+        "linear": [
+          0.2593,
+          0.1661,
+          0.0868
+        ]
+      },
+      "base": {
+        "hex": "#b6936b",
+        "srgb": [
+          182,
+          147,
+          107
+        ],
+        "linear": [
+          0.4657,
+          0.2939,
+          0.1471
+        ]
+      },
+      "light": {
+        "hex": "#d0b086",
+        "srgb": [
+          208,
+          176,
+          134
+        ],
+        "linear": [
+          0.6312,
+          0.4318,
+          0.2389
+        ]
+      }
+    },
+    "bark": {
+      "dark": {
+        "hex": "#604e3b",
+        "srgb": [
+          96,
+          78,
+          59
+        ],
+        "linear": [
+          0.1163,
+          0.0767,
+          0.0438
+        ]
+      },
+      "base": {
+        "hex": "#997d5d",
+        "srgb": [
+          153,
+          125,
+          93
+        ],
+        "linear": [
+          0.3208,
+          0.2046,
+          0.1093
+        ]
+      },
+      "light": {
+        "hex": "#c0a27f",
+        "srgb": [
+          192,
+          162,
+          127
+        ],
+        "linear": [
+          0.5295,
+          0.3627,
+          0.2109
+        ]
+      }
+    },
+    "endgrain": {
+      "dark": {
+        "hex": "#ad8456",
+        "srgb": [
+          173,
+          132,
+          86
+        ],
+        "linear": [
+          0.4177,
+          0.23,
+          0.0932
+        ]
+      },
+      "base": {
+        "hex": "#c09665",
+        "srgb": [
+          192,
+          150,
+          101
+        ],
+        "linear": [
+          0.5287,
+          0.3056,
+          0.1311
+        ]
+      },
+      "light": {
+        "hex": "#cea573",
+        "srgb": [
+          206,
+          165,
+          115
+        ],
+        "linear": [
+          0.6165,
+          0.3766,
+          0.1729
+        ]
+      }
+    },
+    "rope": {
+      "dark": {
+        "hex": "#4d4032",
+        "srgb": [
+          77,
+          64,
+          50
+        ],
+        "linear": [
+          0.0744,
+          0.0506,
+          0.0322
+        ]
+      },
+      "base": {
+        "hex": "#927b5e",
+        "srgb": [
+          146,
+          123,
+          94
+        ],
+        "linear": [
+          0.2881,
+          0.1986,
+          0.1117
+        ]
+      },
+      "light": {
+        "hex": "#c7ab85",
+        "srgb": [
+          199,
+          171,
+          133
+        ],
+        "linear": [
+          0.5684,
+          0.405,
+          0.2336
+        ]
+      }
+    },
+    "ground": {
+      "dark": {
+        "hex": "#4a4238",
+        "srgb": [
+          74,
+          66,
+          56
+        ],
+        "linear": [
+          0.0678,
+          0.0542,
+          0.0391
+        ]
+      },
+      "base": {
+        "hex": "#725f4a",
+        "srgb": [
+          114,
+          95,
+          74
+        ],
+        "linear": [
+          0.1692,
+          0.1155,
+          0.0691
+        ]
+      },
+      "light": {
+        "hex": "#a88a69",
+        "srgb": [
+          168,
+          138,
+          105
+        ],
+        "linear": [
+          0.3896,
+          0.2529,
+          0.1405
+        ]
+      }
+    }
+  }
+}

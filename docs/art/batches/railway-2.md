@@ -20,8 +20,8 @@ The two big engines' sheets are drawn shorter than the engines are, so they look
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 25 Dec 2026 | waiting |
-| B - models | | |
+| A - sheets | 25 Dec 2026 | Approved, all five, models and STLs: *All five kinds* |
+| B - models | | brief written: `tools/blender/briefs/railway-2.md` |
 | Wired in | | |
 
 ## Credits
@@ -39,9 +39,12 @@ The two big engines' sheets are drawn shorter than the engines are, so they look
 
 - References: the carriage and mail van from the Reach Flyer and Old Smoke sheets, the other three from the Steppe
   Hauler and Old Smoke. A second reference costs half as much again (441 against 294).
-- Still three behind each engine, so a train stays near its present length and still fits its platform. With the buffers
-  touching, the Reach Flyer's three are 21.9 m, the goods trains' 17.2 m, against 19.5 m today. The wiring has to check the
-  Reach Flyer at the depot and at the far town.
+- Still three behind each engine. With the buffers touching, the Reach Flyer's three are 21.9 m, the goods trains' 17.2 m,
+  against 19.5 m today.
+- **The longest train fits** (worked out from the game's own numbers, 25 Dec 2026; the wiring photographs it): standing at the
+  depot, the Reach Flyer's two carriages are at the platforms, its mail van and engine beyond, as now. Its nose ends about 1.5 m past the signal, so
+  the signal moves out about 3 m at the wiring.
 - Buffers, coupling, wheels and springs are one shared kit, drawn once.
 - Slips are written into each spec.
-- After Stop A: write `tools/blender/briefs/railway-2.md`; one fresh session on the designer's PC builds them and stops for Stop B.
+- Palettes for all five are in `docs/art/palettes/`. The guard's van's blue samples as grey off the warm paper; the brief gives it by hand.
+- One fresh session on the designer's PC builds them from the brief and stops for Stop B.
