@@ -113,6 +113,9 @@ approved sheet with the *Card* prompt in `prompts.md` (2K; the aspect its brief 
 - never `git add` a plate. Its framing entry goes in `docs/art/framing.json` in the
 same commit. Cards are shown at Stop B with the models.
 
+Never draw a card back. A new deck gives its `back` a word, a motif and an ink, and
+`tools/build-cards.mjs` draws the one standard back (`docs/art/06-components.md`, *Card backs*).
+
 ## 4. Swatches, palette, brief (per item, no stop)
 
 - **Swatches.** Use the 21 in `docs/art/swatches/` wherever one fits. A material none

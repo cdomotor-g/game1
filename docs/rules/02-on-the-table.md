@@ -94,7 +94,7 @@ A figure's strip is two rows, and every box in it but M is a starting value: set
 
 ### The decks and their backs
 
-Each deck has its own back: the deck's name, mirrored so it reads either way up, with a motif in a roundel at the centre. The word is the identification; the ink and the motif are how you tell a face-down stack from across the table.
+Each deck has its own back: the deck's name, turned so it reads either way up, with a motif in a roundel at the centre. The word is the identification; the ink and the motif are how you tell a face-down stack from across the table.
 
 | Deck | Code | Motif | Ink |
 | --- | --- | --- | --- |

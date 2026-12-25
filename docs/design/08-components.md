@@ -134,9 +134,10 @@ which is why it has a letter and no column. **W** went the other way in the same
 it was the one printed maximum with no track under it and now has four.
 
 **The backs.** One per deck, so a face-down stack is identifiable across the table without
-turning a card over. Each is a single word — the deck's name — mirrored across the card's
-horizontal centre line over an engine-turned ground, with a motif in a roundel on the axis
-of symmetry. The word is the identification; the ink and the motif are the fast read at
+turning a card over. Each carries its deck's name over an engine-turned ground,
+above a roundel holding the deck's motif and again below it turned half round, small along
+every edge once each way up, with the motif in the four corners; the whole back is the same
+either way round (`docs/art/06-components.md`, *Card backs*, has the rules). The word is the identification; the ink and the motif are the fast read at
 arm's length, before anybody is close enough to spell anything.
 
 | Deck | Word | Motif | Ink |
@@ -168,7 +169,7 @@ falling on the middle of the stretchers above and below it. It is the second mot
 set built out of *repeats* rather than out of one figure — the mail is the other — and for
 the same reason: a wall is a thing made of many identical small pieces, and at roundel size
 that is what it should look like. It is symmetric about both axes by construction, so the
-mirror costs it nothing.
+half turn costs it nothing.
 
 Oxide gives it a third deck, which is one more than any other ink carries, and the choice
 was between that and slate. Slate is the more obvious colour for masonry and is the wrong
@@ -180,8 +181,8 @@ stacks lying side by side, so the pairing to avoid is the one with the decks you
 
 **The two backs before it are new because the decks are.** WEAPONS is a **double-ended blade
 through a crossguard** in oxide; ARMOUR is **five interlocked mail rings** in slate. Both are
-top-to-bottom symmetric, and both had to be, because the back mirrors across the card's
-centre line — a motif that is not symmetric is mirrored into nonsense. A sword is the one
+top-to-bottom symmetric, and both had to be, because the back reads the same
+turned half round — a motif that is not the same turned round says which way up the card is. A sword is the one
 object in this game *improved* by that constraint: point up, point down, quillons through
 the middle, no way up, and it comes out reading as a court card. The guard is the widest
 thing on the grid, so the silhouette is a cross before it is a sword, and a cross is what

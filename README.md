@@ -445,10 +445,11 @@ strip is set, what its deck's back looks like — is declared once in
 content at all: no card says anything in it. Change the corner radius there and the
 fronts, the backs, the print sheet and the explorer previews all move together.
 
-**The backs** carry their deck's name mirrored across the card's horizontal centre line,
-over engine turning struck from the card's own centre, with a roundel on the axis. A back
-with an up and a down is a back that gives the card away, so the symmetry is built rather
-than drawn: one half is composed and the other is that same markup under a flip.
+**The backs** carry their deck's name above a roundel and again below it turned half round,
+small along every edge once each way up, and the deck's mark in the four corners, so a card
+is known from either side of the table with only one edge showing. A back with an up and a
+down is a back that gives the card away, so the symmetry is built rather than drawn: one
+half is composed and the other is that same markup turned about the card's centre.
 
 **No card carries a bar.** Every number a card has is printed once, as a maximum, in a
 row of lettered boxes across the top: `H 10  S 3  D 3  M 0  ¤ 45  KG 9`. The letters are

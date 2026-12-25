@@ -693,23 +693,25 @@ function card(spec, geom) {
 /* ---------------------------------------------------------------- the back */
 
 /**
- * One deck's back.
+ * One deck's back - the standard for every deck, made and to come.
  *
- * A face-down stack has to be identifiable across a table, and there will be
- * many stacks: characters, vehicles, monsters, talismans, modifications, spells,
- * events, quests, items. So the back carries the deck's name — and carries it
- * twice, mirrored across the card's horizontal centre line, so the back has no
- * up and no down. A card dealt either way round reads the same, which is the one
- * thing a back must never fail at.
+ * A back has two jobs. It says which deck a face-down stack is, from any seat
+ * and with only a strip of it showing; and it never says which way up the card
+ * is, or it gives the card away. So nothing on it is ever mirrored and
+ * everything on it is there twice, the second time turned half round:
  *
- * The symmetry is built rather than drawn: the top half is composed once and the
- * bottom half is that same markup under a vertical flip, so the two can never
- * drift apart. The roundel sits on the axis and is drawn once — every motif in
- * components.json is itself symmetrical about that line.
+ *   - the deck's word, large, above the roundel and turned below it;
+ *   - the word small, twice along each of the four edges, once each way up, so
+ *     an edge sticking out from under another card is read from either side;
+ *   - the deck's motif in the roundel, and small in each corner.
  *
- * Everything else is engine turning: rings and rays struck from the card's own
- * centre, on the ink plate at hairline weight, the way a playing card or a
- * banknote has a ground. It costs the black-and-white edition nothing.
+ * The half turn is built rather than drawn: one half is composed - the big word,
+ * the top edge, the left edge and the two top corners - and the other is that
+ * same markup turned about the card's centre, so the two can never drift apart.
+ *
+ * What is behind it is engine turning: rings and rays struck from the card's own
+ * centre, on the ink plate at hairline weight. It stops at the band the edge
+ * words stand in, because nothing that small is read over a pattern.
  */
 function back(deck) {
   const ink = inkHex(deck.back.ink);
@@ -718,9 +720,15 @@ function back(deck) {
   const cy = H / 2;
   const motif = B.motifs[deck.back.motif];
   if (!motif) throw new Error(`components.json declares no motif "${deck.back.motif}"`);
+  const word = deck.back.word;
+
+  /* ---- the band round the edge, and the panel inside it ---- */
+  const E = B.edge;
+  const inner = inset(FRAME.inner.inset);
+  const panel = { ...inset(E.bandMm * U), r: 0 };
+  const corner = E.cornerMm * U;                       // a corner's square, from the trim
 
   /* ---- engine-turned ground, struck from the centre ---- */
-  const inner = inset(FRAME.inner.inset);
   const rMax = Math.hypot(inner.w, inner.h) / 2;
   const lathe = [];
   for (let i = 1; i <= B.lathe.rings; i++) {
@@ -733,51 +741,95 @@ function back(deck) {
     );
   }
 
-  /* ---- the word, fitted to the card rather than hoped to fit ---- */
-  const word = deck.back.word;
-  const avail = TRIM.w - 96;
+  /* ---- a word set to a width: by the space between its letters, never by their shape ---- */
+  const setWord = (x, y, turn, size, span) => {
+    /* middled on its capitals (0.72 of the size), so a half turn lands it on the same line */
+    return `<text transform="translate(${num(x)} ${num(y)}) rotate(${turn})" y="${num(size * 0.36)}" font-size="${num(size)}" ` +
+      `text-anchor="middle" textLength="${num(span)}" lengthAdjust="spacing" font-weight="bold" font-family="${SANS}">${esc(word)}</text>`;
+  };
+  const mark = (x, y, size, turn, sw) => {
+    const k = size / 24;
+    return `<path d="${motif}" transform="translate(${num(x)} ${num(y)}) rotate(${turn}) scale(${num(k)}) translate(-12 -12)" ` +
+      `fill="none" stroke="${SOOT}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  };
+
+  /* ---- the big word, fitted to the panel rather than hoped to fit ---- */
+  const roundelR = B.roundelMm * U;
+  const avail = panel.w - 2 * B.wordClearMm * U;
   const size = Math.min(B.wordFontSizeMm * U, avail / (word.length * 0.80));
   const span = Math.min(avail, word.length * size * 0.95);
+  const ruleY = cy - roundelR - 14;
 
-  /* ---- one half, then that same half flipped ---- */
-  const roundelR = 78;
-  const half =
-    `<text x="${cx}" y="${num(cy - roundelR - 30)}" font-size="${num(size)}" text-anchor="middle" ` +
-    `textLength="${num(span)}" lengthAdjust="spacing" font-weight="bold" font-family="${SANS}">${esc(word)}</text>` +
-    `<path d="M ${num(cx - span / 2)},${num(cy - roundelR - 14)} H ${num(cx + span / 2)}" stroke="${SOOT}" stroke-width="1.4" fill="none"/>`;
+  /* ---- the edge words. An edge's room is what the two corners leave, halved ---- */
+  const half = (len) => (len - 2 * corner) / 2 - E.gapMm * U;
+  const roomX = half(TRIM.w);
+  const roomY = half(TRIM.h);
+  const small = Math.max(E.floorMm * U, Math.min(E.wordFontSizeMm * U, roomX * E.fill / (word.length * E.tracking)));
+  if (word.length * small * E.tightest > roomX * E.fill) {
+    throw new Error(`"${word}" will not stand twice along a card's short edge at the ${E.floorMm} mm print floor - give the deck a shorter back.word.`);
+  }
+  const smallSpan = Math.min(roomX * E.fill, word.length * small * E.tracking);  // the same length on all four edges
+  const line = (FRAME.inner.inset + E.bandMm * U) / 2;  // the band's middle, from the trim
+  const qx = E.gapMm * U + roomX / 2;                   // each word's middle, from the edge's middle
+  const qy = E.gapMm * U + roomY / 2;
+  const icon = E.iconAtMm * U;
+  const pip = (x, y) => `<path d="M ${num(x)},${num(y - 4)} L ${num(x + 4)},${num(y)} L ${num(x)},${num(y + 4)} L ${num(x - 4)},${num(y)} Z" fill="${SOOT}"/>`;
 
-  const k = (roundelR * 1.16) / 24;
+  const oneHalf = [
+    setWord(cx, ruleY - 16 - size * 0.36, 0, size, span),
+    `<path d="M ${num(cx - span / 2)},${num(ruleY)} H ${num(cx + span / 2)}" stroke="${SOOT}" stroke-width="1.4" fill="none"/>`,
+    /* top edge: the near side's word on the left, the far side's on the right */
+    setWord(cx - qx, TRIM.y + line, 0, small, smallSpan),
+    setWord(cx + qx, TRIM.y + line, 180, small, smallSpan),
+    pip(cx, TRIM.y + line),
+    /* left edge: one word reads up the card, one down it */
+    setWord(TRIM.x + line, cy + qy, -90, small, smallSpan),
+    setWord(TRIM.x + line, cy - qy, 90, small, smallSpan),
+    pip(TRIM.x + line, cy),
+    /* the two top corners */
+    mark(TRIM.x + icon, TRIM.y + icon, E.iconMm * U, 0, E.iconStroke),
+    mark(TRIM.x + TRIM.w - icon, TRIM.y + icon, E.iconMm * U, 0, E.iconStroke),
+  ].join('\n    ');
+
+  /* The band's inner line, stepped in at each corner to give the mark its square. */
+  const c = corner - E.bandMm * U;
+  const { x: px, y: py, w: pw, h: ph } = panel;
+  const step = `M ${num(px + c)},${num(py)} H ${num(px + pw - c)} V ${num(py + c)} H ${num(px + pw)} V ${num(py + ph - c)} H ${num(px + pw - c)} ` +
+    `V ${num(py + ph)} H ${num(px + c)} V ${num(py + ph - c)} H ${num(px)} V ${num(py + c)} H ${num(px + c)} Z`;
+
   const roundel =
     `<circle cx="${cx}" cy="${cy}" r="${roundelR}" fill="${TALLOW}"/>` +
     `<circle cx="${cx}" cy="${cy}" r="${roundelR}" fill="none" stroke="${SOOT}" stroke-width="2.6"/>` +
     `<circle cx="${cx}" cy="${cy}" r="${num(roundelR - 7)}" fill="none" stroke="${SOOT}" stroke-width="1"/>` +
-    `<g transform="translate(${num(cx - 12 * k)} ${num(cy - 12 * k)}) scale(${num(k)})" fill="none" stroke="${SOOT}" ` +
-    `stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${motif}"/></g>`;
-
-  const flip = `matrix(1 0 0 -1 0 ${H})`;
+    mark(cx, cy, roundelR * 1.16, 0, 1.7);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${SERIF}">
 <title>${esc(deck.name)} — the card back</title>
-<desc>The back of the ${esc(deck.name.toLowerCase())} deck: the deck's name mirrored across the card's horizontal centre line, over engine turning struck from the centre, with the ${esc(deck.back.motif)} roundel on the axis. Generated by tools/build-cards.mjs from data/components.json - do not edit. ${CARD_MM.w} x ${CARD_MM.h} mm at ${U} units/mm, ${CARD_MM.bleed} mm bleed, ${CARD_MM.corner} mm corner. The ink plate alone is the black-and-white edition.</desc>
+<desc>The back of the ${esc(deck.name.toLowerCase())} deck, the same either way round: the deck's name above the ${esc(deck.back.motif)} roundel and again below it turned half round, small along every edge once each way up, and the roundel's mark in each corner, over engine turning struck from the centre. Nothing on it is mirrored. Generated by tools/build-cards.mjs from data/components.json - do not edit. ${CARD_MM.w} x ${CARD_MM.h} mm at ${U} units/mm, ${CARD_MM.bleed} mm bleed, ${CARD_MM.corner} mm corner. The ink plate alone is the black-and-white edition.</desc>
 <defs>
-  <clipPath id="card-inside">${rounded(inner, '')}</clipPath>
+  <clipPath id="card-inside"><path d="${step}"/></clipPath>
 </defs>
 
 <!-- ============================================================ WASH -->
 <g id="wash">
   <rect x="0" y="0" width="${W}" height="${H}" fill="${TALLOW}"/>
-  ${rounded(inset(FRAME.outer.inset), `fill="${ink}" opacity="0.30"`)}
+  ${rounded(inset(FRAME.outer.inset), `fill="${ink}" opacity="${E.bandWash}"`)}
+  <path d="${step}" fill="${ink}" opacity="${E.panelWash}"/>
 </g>
 
 <!-- ============================================================ INK -->
 <g id="ink" fill="${SOOT}">
-  <g clip-path="url(#card-inside)" fill="none" stroke="${SOOT}" stroke-width="${components.back.lathe.strokeWidth}" opacity="${components.back.lathe.opacity}">
+  <g clip-path="url(#card-inside)" fill="none" stroke="${SOOT}" stroke-width="${B.lathe.strokeWidth}" opacity="${B.lathe.opacity}">
     ${lathe.join('\n    ')}
   </g>
   ${frameRules()}
-  ${rivets()}
-  <g>${half}</g>
-  <g transform="${flip}">${half}</g>
+  <path d="${step}" fill="none" stroke="${SOOT}" stroke-width="${FRAME.inner.strokeWidth}"/>
+  <g>
+    ${oneHalf}
+  </g>
+  <g transform="rotate(180 ${cx} ${cy})">
+    ${oneHalf}
+  </g>
   ${roundel}
 </g>
 
@@ -1568,8 +1620,8 @@ ${DECKS.map(({ prefix, name: title }) => {
 }).join('\n')}
 <h2>The backs</h2>
 <p class="note">One per deck, so a face-down stack is identifiable across the table. Each carries its deck's
-name mirrored across the card's horizontal centre line — a back with an up and a down is a back that gives
-the card away. Described in <code>data/components.json</code> under <code>back</code>, and generated with
+name the right way up and again turned half round, and twice along every edge, so it reads from either side of the table
+with only a strip of it showing — and a back with an up and a down is a back that gives the card away. Described in <code>data/components.json</code> under <code>back</code>, and generated with
 the fronts.</p>
 <div class="deck">
 ${DECKS.map((d) => `  <object data="web/back-${d.prefix}.svg" type="image/svg+xml" aria-label="${esc(d.name)} — the card back"></object>`).join('\n')}

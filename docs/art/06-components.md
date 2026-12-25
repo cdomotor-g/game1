@@ -212,6 +212,30 @@ width out — every box in the game is the size a full strip's box would be, or 
 vehicle card would print boxes three times the size of a six-stat character's and the eye
 would read that as three times as important.
 
+## Card backs — one design for every deck
+
+**This is the standard for every deck, made and to come.** `tools/build-cards.mjs` draws
+it (`back()`), every size is in `data/components.json` under `back`, and no back is drawn
+or edited by hand. A new deck gives its entry three things — a `word`, a `motif` and an
+`ink` — and gets the rest.
+
+- **The deck's name, large**, above the roundel, and again below it turned half round.
+  Turned, never mirrored: every word on a back is a word somebody at the table can read.
+- **The name twice along every edge**, once each way up, so a card with one edge showing
+  is known from either side of the table.
+- **The deck's motif** in the roundel, and small in the four corners.
+- **The same back turned 180 degrees.** A back with an up and a down gives the card away.
+  The script composes one half and turns it, so the only thing to check is the motif: it
+  must look the same turned half round.
+- **The deck's name, never the card's own**, and nothing else that differs between two
+  cards of a deck: a back that varies is a marked card.
+- **6 pt at the least, 4 mm in from the cut.** A long name is set smaller, then closer;
+  one that still will not stand twice on a short edge fails the build. Thirteen letters
+  (MODIFICATIONS) is about the limit.
+
+The building tiles are not cards and do not use it: a tile's back is its own picture
+with the colour dropped (above).
+
 ## Tokens, cubes and meeples
 
 - **Commodity chits:** 18mm, category hatch fills the frame, icon on top, value numeral in

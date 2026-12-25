@@ -215,6 +215,14 @@ else. `build-cards.mjs` reads it rather than carrying the numbers, which is the
 point: change the corner radius in one place and the fronts, the backs, the print
 sheet and the explorer previews all move together.
 
+**Every deck wears the one card back** (the designer's standard, 26 Dec 2026): the
+deck's name above the roundel and again below it turned half round, never mirrored;
+twice along every edge, once each way up; the deck's motif small in the four corners;
+the whole back the same turned 180 degrees. It is `back()` in `tools/build-cards.mjs`,
+and a new deck only gives its `back` a `word`, a `motif` and an `ink`. Never draw a back
+by hand, and never put a card's own name on one. `docs/art/06-components.md`, *Card
+backs*, has the rules.
+
 **No card carries a bar.** Every number a card has is printed once, as a maximum,
 in the lettered strip across its top, and the letters are the player board's own
 track letters — `validate-data.mjs` fails the build if the two ever disagree, in
