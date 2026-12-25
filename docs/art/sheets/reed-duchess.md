@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from a written spec, with the approved sheets of the river barge and Old Smoke for the style. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.** The card does not exist yet: its name, numbers and quirk are a proposal in [the batch log](../batches/vehicles-3.md).
+**Status: approved by the designer, 26 Dec 2026.** The card does not exist yet: its name, numbers and quirk are a proposal in [the batch log](../batches/vehicles-3.md).
 
 ## Spec
 
@@ -16,7 +16,7 @@ The spec wins over the sheet.
 | Size | Hull 14 m long and 3.4 m wide, 6.0 m across the paddle boxes, 1.8 m from the bottom to the rail. 6.6 m from the bottom to the top of the funnel. |
 | Waterline | 0.8 m up from the bottom. Origin on the waterline, amidships. |
 | Hull | Planks painted slate blue, one cream strake under the rail, honey-timber stem and stern post. |
-| Paddle wheels | 3.4 m across and 1.0 m wide, two iron rims, twelve spokes, twelve wooden paddle boards. The lowest board goes 0.6 m under the water. |
+| Paddle wheels | 3.4 m across and 1.0 m wide, two iron rims, fourteen spokes and fourteen wooden paddle boards, set a little across the wheel. The lowest board goes 0.6 m under the water. |
 | Paddle boxes | Half-round rust red housings with riveted edges and a fan of nine slots; a narrow walkway round the foot of each. |
 | Cabin | Cream boards, four small-paned windows a side and three at the front, an ochre roof. The front end is the wheelhouse. |
 | Funnel | Tall and black, two thin copper bands and a flared top, standing in front of the cabin. A brass whistle on the roof beside it. |
@@ -30,7 +30,7 @@ The spec wins over the sheet.
 ## Slips in the sheet (the spec wins)
 
 1. **Paddle boxes**: a small carved figure sits at the front corner of each. Leave them off.
-2. **Side**: the paddle boards fan out unevenly. They are twelve, evenly spaced, flat to the water.
+2. **Side**: the paddle boards fan out unevenly. They are fourteen, evenly spaced.
 3. **Paddle wheel**: drawn small under its box. It fills the box and shows through the slots.
 4. **Stern**: no lantern is drawn. She has one, on the after awning post.
 

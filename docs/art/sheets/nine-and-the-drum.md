@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from its own card plate (`docs/art/renders/vehicle-veh-13.png`), with the approved wagon sheet as the layout; second drawing (the first had no driver's handlebar from the side). Left to right: front, side, back, and one dog in harness.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 26 Dec 2026.**
 
 ## Spec
 

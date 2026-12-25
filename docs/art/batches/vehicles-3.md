@@ -8,8 +8,8 @@ Kind: vehicles. Two have cards already (Nine and the Drum VEH-13, The Concordia 
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets, and the two proposed cards | | waiting |
-| B - models, prints and videos | | |
+| A - sheets, and the two proposed cards | 26 Dec 2026 | *Yes, all four* |
+| B - models, prints and videos | | waiting |
 | C - in the running game | | |
 
 ## The two new vehicles (proposed, not in `data/`)

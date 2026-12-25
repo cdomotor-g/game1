@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from her card's brief (`docs/art/prompts/vehicles.md`; she has no card picture yet), with the approved sheet of Gullwing as the layout; second drawing (the first had one bank of oars and her sail set). Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 26 Dec 2026.**
 
 ## Spec
 

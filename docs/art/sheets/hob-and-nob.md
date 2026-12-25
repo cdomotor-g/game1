@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved sheet of the goods truck as the layout; second drawing (the first stood too tall to pump). Left to right: front, side, back.
 
-**Status: waiting for the designer.** The card does not exist yet: its name, numbers and quirk are a proposal in [the batch log](../batches/vehicles-3.md).
+**Status: approved by the designer, 26 Dec 2026.** The card does not exist yet: its name, numbers and quirk are a proposal in [the batch log](../batches/vehicles-3.md).
 
 ## Spec
 
