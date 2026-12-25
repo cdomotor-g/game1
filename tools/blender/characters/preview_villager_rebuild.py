@@ -1,7 +1,9 @@
-"""Previews of the rebuilt villager (staged GLB): whole figure front / right / back (transparent, to sit beside the look sheet), the head from four sides,
-a frame of each of the seven clips, and round 4's villager beside this one at the same scale.
+"""Previews of the rebuilt villager (staged GLB), round 6: whole figure front / right / back (transparent, to sit beside the look sheet), the head from four sides,
+close-ups (cloak, hood, hem, front edge, leather, boots and wraps), a frame of each of the seven clips, round 5 beside round 6 at the same scale, and the
+GAME-LIGHT pass: the figure lit the way docs/js/world.js lights people (a hemisphere light, white sky over a dark-earth ground, intensity 0.55, and a white sun,
+0.5, from (30, 60, 20)), with the same view drawn flat (albedo) and as a part-ID map, so the colour table can be sampled by part.
 
-    blender --background --python tools/blender/characters/preview_villager_rebuild.py -- [--glb PATH] [--round4 PATH] [--outdir DIR] [--samples 24]
+    blender --background --python tools/blender/characters/preview_villager_rebuild.py -- [--glb PATH] [--round5 PATH] [--outdir DIR] [--samples 24]
 
 Writes <outdir>/living-test-villager-colab-<view>.png. Then: python tools/blender/characters/villager_rebuild_sheet.py
 """
@@ -26,7 +28,7 @@ def arg(n, d):
 
 
 GLB = os.path.abspath(arg("--glb", os.path.join(HERE, "staged", "living-test-villager-colab.glb")))
-ROUND4 = os.path.abspath(arg("--round4", os.path.join(os.environ.get("TEMP", "."), "villager-round4.glb")))
+ROUND5 = os.path.abspath(arg("--round5", os.path.join(os.environ.get("TEMP", "."), "villager-round5.glb")))
 OUTDIR = os.path.abspath(arg("--outdir", os.path.join(HERE, "previews")))
 P.NAME = "living-test-villager-colab"
 P.OUTDIR = OUTDIR
@@ -92,18 +94,178 @@ def clips():
 
 def versus():
     sc, cam = scene()
-    old, sold, _ = P.load(ROUND4, dx=-0.55)              # loaded first: its clips keep their plain names; the new one's get ".001"
+    old, sold, _ = P.load(ROUND5, dx=-0.55)              # loaded first: its clips keep their plain names; the new one's get ".001"
     new, snew, _ = P.load(GLB, dx=0.55)
     P.pose(old, "Idle_Loop", 8)
     P.pose(new, "Idle_Loop.001", 8)
     P.hold(old, sold)
     P.hold(new, snew)
-    P.shoot(cam, "vs-round4", (0.0, -6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
-    P.shoot(cam, "vs-round4-faces", (0.0, -3.0, 1.66), (0.0, 0.0, 1.66), lens=60, res=(900, 520))
+    P.shoot(cam, "vs-round5", (0.0, -6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
+    P.shoot(cam, "vs-round5-faces", (0.0, -3.0, 1.66), (0.0, 0.0, 1.66), lens=60, res=(900, 520))
+    P.shoot(cam, "vs-round5-back", (0.0, 6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
+
+
+# ------------------------------------------------------------------ close-ups
+def closeups():
+    sc, cam = scene(ground=False)
+    sc.render.film_transparent = False
+    arm, staff, _ = P.load(GLB)
+    P.pose(arm, "Idle_Loop", 8)
+    P.hold(arm, staff)
+    P.shoot(cam, "closeup-cloak-back", (0.55, 1.05, 1.34), (0.0, 0.10, 1.20), lens=60, res=(640, 640))        # the weave, the hood lying on the back, the patches
+    P.shoot(cam, "closeup-hood", (-0.35, 0.75, 1.62), (0.0, 0.12, 1.46), lens=70, res=(640, 640))
+    P.shoot(cam, "closeup-hem", (-0.9, 1.1, 0.55), (0.0, 0.1, 0.5), lens=60, res=(640, 640))                    # the ragged hem, dust and mud
+    P.shoot(cam, "closeup-front-edge", (0.85, -0.95, 1.05), (0.22, -0.12, 1.0), lens=60, res=(640, 640))       # the clean, turned, stitched front edge
+    P.shoot(cam, "closeup-leather", (-0.55, -1.15, 1.18), (-0.05, -0.1, 1.12), lens=60, res=(640, 640))         # waistcoat, belt, satchel
+    P.shoot(cam, "closeup-satchel", (-0.95, -0.55, 1.05), (-0.25, -0.10, 1.0), lens=60, res=(640, 640))
+    P.shoot(cam, "closeup-boots", (-1.0, -1.25, 0.40), (0.0, -0.02, 0.28), lens=55, res=(640, 640))
+    P.shoot(cam, "closeup-boots-back", (1.0, 1.25, 0.40), (0.0, 0.0, 0.28), lens=55, res=(640, 640))
+
+
+# ------------------------------------------------------------------ the game's light
+TILES = {"linen": (0.0, 0.75, 0.5, 1.0), "vest": (0.5, 0.75, 1.0, 1.0), "breeches": (0.0, 0.5, 0.5, 0.75), "wrap": (0.5, 0.5, 1.0, 0.75),
+         "boot": (0.5, 0.3125, 1.0, 0.5), "satchel": (0.5, 0.1875, 1.0, 0.3125), "scarf": (0.5, 0.0, 0.625, 0.1875), "staff": (0.625, 0.0, 0.75, 0.1875),
+         "belt": (0.75, 0.0, 0.875, 0.1875), "paper": (0.875, 0.0, 1.0, 0.1875), "skinface": (0.0, 0.0625, 0.5, 0.5), "eyes": (0.0, 0.0, 0.125, 0.0625)}
+PARTS = list(TILES) + ["cloak", "hair", "hands"]
+ID_RGB = {n: (40 + 14 * i, 250 - 11 * i, (30 + 37 * i) % 256) for i, n in enumerate(PARTS)}   # distinct colours, one per part
+
+
+def game_lights(sc):
+    """world.js: HemisphereLight(0xffffff, 0x444033, 0.55) and DirectionalLight(0xffffff, 0.5) at (30, 60, 20) (three's y up, z toward the viewer = Blender -y).
+    three's lights are not physical: diffuse = albedo x (hemisphere mix x 0.55 + sun x 0.5 x cos). In Blender that is a world gradient of radiance 0.55 (white above,
+    0x444033 below) and a sun of strength 0.5 x pi."""
+    for n in ("sun", "fill"):
+        if n in bpy.data.objects:
+            bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+    w = sc.world
+    nt = w.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_WORLD":
+            nt.nodes.remove(n)
+    out = nt.nodes["World Output"]
+    bg = nt.nodes.new("ShaderNodeBackground")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["A"].default_value = (0x44 / 255, 0x40 / 255, 0x33 / 255, 1)       # the ground colour (three uses these numbers as they are)
+    mix.inputs["B"].default_value = (1, 1, 1, 1)
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = -1.0, 1.0
+    nt.links.new(mr.outputs["Result"], mix.inputs["Factor"])
+    nt.links.new(mix.outputs["Result"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.55
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    sun = bpy.data.lights.new("gsun", "SUN")
+    sun.energy = 0.5 * math.pi
+    sun.angle = math.radians(3)
+    so = bpy.data.objects.new("gsun", sun)
+    sc.collection.objects.link(so)
+    from mathutils import Vector
+    so.rotation_euler = Vector((30, -20, 60)).to_track_quat("Z", "Y").to_euler()       # +Z points at the sun, light travels down -Z
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+
+
+def mat_flat(m, idrgb=None, id_image=None):
+    """Turn a material into 'what colour is this paint': emission of its base colour (kept cutout alpha); for the ID pass the atlas is swapped for a flat-coloured
+    copy read with nearest sampling, and the other materials get one colour each."""
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    out = nt.nodes.get("Material Output")
+    if bsdf is None or out is None:
+        return
+    col_in = bsdf.inputs["Base Color"]
+    src = col_in.links[0].from_socket if col_in.links else None
+    emit = nt.nodes.new("ShaderNodeEmission")
+    if idrgb is not None:
+        # the ID colours are sRGB numbers: Standard view sends them out unchanged once linearised
+        lin = lambda c: (c / 255) / 12.92 if c / 255 <= 0.04045 else (((c / 255) + 0.055) / 1.055) ** 2.4
+        emit.inputs["Color"].default_value = tuple(lin(c) for c in idrgb) + (1,)
+    elif src is not None:
+        nt.links.new(src, emit.inputs["Color"])
+    else:
+        emit.inputs["Color"].default_value = col_in.default_value
+    a_in = bsdf.inputs["Alpha"]
+    if a_in.links:
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(a_in.links[0].from_socket, mx.inputs["Fac"])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(emit.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    else:
+        nt.links.new(emit.outputs[0], out.inputs["Surface"])
+
+
+def id_atlas():
+    """A 1024 px copy of the atlas laid out as flat tiles of ID colour."""
+    import numpy as np
+    img = bpy.data.images.new("id_atlas", 1024, 1024, alpha=False)
+    arr = np.zeros((1024, 1024, 4), np.float32)
+    arr[..., 3] = 1
+    for n, (u0, v0, u1, v1) in TILES.items():
+        arr[int(v0 * 1024):int(v1 * 1024), int(u0 * 1024):int(u1 * 1024), :3] = [c / 255 for c in ID_RGB[n]]
+    img.colorspace_settings.name = "sRGB"
+    img.pixels.foreach_set(arr.ravel())
+    img.update()
+    return img
+
+
+def game_scene(transparent=True, ground=True):
+    sc, cam = scene(transparent=transparent, ground=ground)
+    game_lights(sc)
+    return sc, cam
+
+
+def game_views():
+    """front and back, lit (the game's light), flat (albedo) and as a part-ID map; plus the front/back lit on the plane for the look."""
+    import numpy as np
+    for mode in ("lit", "flat", "id"):
+        sc, cam = game_scene(transparent=True, ground=False)
+        if mode == "lit":
+            P.NAME = "living-test-villager-colab"
+        arm, staff, new = P.load(GLB)
+        P.pose(arm, "Idle_Loop", 8)
+        P.hold(arm, staff)
+        if mode != "lit":
+            sc.cycles.samples = 1
+            sc.cycles.use_denoising = False
+            sc.render.filter_size = 0.01
+            idimg = id_atlas() if mode == "id" else None
+            for m in bpy.data.materials:
+                if not m.use_nodes or m.name in ("ground",):
+                    continue
+                if mode == "flat":
+                    mat_flat(m)
+                else:
+                    nm = m.name
+                    if nm in ("Corin_Atlas", "MI_Superhero_Male"):
+                        tex = next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"), None)
+                        if tex:
+                            tex.image = idimg
+                            tex.interpolation = "Closest"
+                        mat_flat(m)
+                    else:
+                        part = "cloak" if "Cloak" in nm else "hair" if "Hair" in nm else "hands" if ("Regular" in nm or "Eyes" in nm) else "hair"
+                        mat_flat(m, idrgb=ID_RGB[part])
+        tag = {"lit": "game", "flat": "flat", "id": "id"}[mode]
+        ctr, D = (0, 0.02, 0.95), 4.6
+        P.shoot(cam, tag + "-front", (0, -D, 1.0), ctr, res=(560, 760))
+        P.shoot(cam, tag + "-back", (0, D, 1.0), ctr, res=(560, 760))
+        P.shoot(cam, tag + "-right", (-D, 0, 1.0), ctr, res=(560, 760))
+    # a small legend of the ID colours for the sheet script
+    import json
+    with open(os.path.join(OUTDIR, "part-ids.json"), "w") as f:
+        json.dump(ID_RGB, f)
 
 
 figure_views()
 faces()
+closeups()
 clips()
-if os.path.exists(ROUND4):
+game_views()
+if os.path.exists(ROUND5):
     versus()

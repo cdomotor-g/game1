@@ -34,6 +34,7 @@ HOLE = (CX, -0.088, 0.130)                   # the hole where the Colab chin and
 TOP = 1.815                                  # the crown of the hair
 
 SKIN = np.array([0.80, 0.60, 0.47], np.float32)
+SKIN6 = np.array([0.76, 0.56, 0.43], np.float32)      # round 6: weathered, ruddier and duller (the game tints it by the people's colour)
 SCARF = np.array([0.60, 0.27, 0.18], np.float32)
 HOOD = np.array([0.36, 0.40, 0.37], np.float32)
 HAIR_DARK = np.array([0.125, 0.078, 0.050], np.float32)
@@ -107,8 +108,40 @@ def subdivide(co, tri, levels=2):
 
 
 # ------------------------------------------------------------------ the face: carved and painted (one set of numbers)
+FACE6 = False                                # round 6 (build_villager_rebuild.py sets it): an older, weathered man's face, see shape6
+
+
+def shape6(co):
+    """Round 6: the nose shorter, broader and soft at the tip; a definite chin and a firm jaw; cheekbones; a heavier brow. Moves vertices only
+    (the same function reshapes the low head and the twice-subdivided one, so the bake follows it)."""
+    ax = np.abs(co[:, 0] - CX)
+    z = co[:, 2]
+    sg = np.sign(co[:, 0] - CX)
+    front = S((CY_H - co[:, 1]) / 0.03 + 0.5)
+    out = co.copy()
+    # the nose: its tip brought back and rounded, the wings spread, so it is wider and shorter and not a point
+    tip = G((z - 1.634) / 0.011) * G(ax / 0.020) * front
+    out[:, 1] += 0.0085 * tip
+    bz = G((z - 1.630) / 0.016) * front * S((0.050 - ax) / 0.022)
+    out[:, 0] = CX + (co[:, 0] - CX) * (1 + 0.34 * bz)
+    out[:, 2] += 0.0025 * G((z - 1.640) / 0.008) * G(ax / 0.016) * front                # the tip a touch lower: blunt, not hooked
+    # the chin: forward and a little lower, squared; the jaw wider and firmer
+    ch = G((z - 1.583) / 0.016) * G(ax / 0.027) * front
+    out[:, 1] -= 0.0125 * ch
+    out[:, 2] -= 0.0045 * G((z - 1.560) / 0.009) * G(ax / 0.032) * front
+    jw = G((z - 1.585) / 0.015) * S((ax - 0.028) / 0.02) * (1 - S((ax - 0.080) / 0.02)) * front
+    out[:, 0] += sg * 0.0040 * jw
+    out[:, 1] -= 0.0040 * jw * S((ax - 0.04) / 0.02)
+    # cheekbones, and the brow ridge
+    out[:, 1] -= 0.0040 * G((ax - 0.056) / 0.014) * G((z - 1.640) / 0.014) * front
+    out[:, 1] -= 0.0032 * G((z - 1.708) / 0.009) * (1 - S((ax - 0.062) / 0.02)) * front
+    return out
+
+
 def smile_warp(co):
     """The mouth's corners lifted a few millimetres, the cheeks pushed out: moves vertices (z, and out along y) before the colour is laid."""
+    if FACE6:
+        co = shape6(co)
     ax = np.abs(co[:, 0] - CX)
     z = co[:, 2]
     front = S((CY_H - co[:, 1]) / 0.03 + 0.5)
@@ -124,18 +157,19 @@ def face_dn(co):
     z = co[:, 2]
     front = S((CY_H - co[:, 1]) / 0.03 + 0.5)
     d = np.zeros(len(co), np.float32)
+    k6 = 1.0 + 0.9 * FACE6                                                              # round 6: the lines cut deeper
     d += 0.0040 * G((ax - 0.050) / 0.017) * G((z - 1.628) / 0.015)                       # the cheeks, lifted by the smile
     # the smile lines, nose wing to mouth corner, bowed outward
     t = np.clip((1.642 - z) / 0.040, 0, 1)
     xc = 0.025 + 0.020 * np.sin(t * np.pi * 0.62)
-    d += -0.0024 * G((ax - xc) / 0.0032) * (z < 1.644) * (z > 1.600)
+    d += -0.0024 * k6 * G((ax - xc) / 0.0032) * (z < 1.644) * (z > 1.600)
     # the crease at the mouth's corner
     d += -0.0014 * G((np.hypot(ax - 0.039, z - (ZM + 0.003)) - 0.008) / 0.0030) * (ax > 0.034)
     # the forehead lines (two, a little arched)
     for zf, a in ((1.724, 0.0010), (1.7365, 0.0009)):
         zz = zf + 0.003 * (1 - np.clip(ax / 0.05, 0, 1) ** 2)
-        d += -a * G((z - zz) / 0.0022) * (ax < 0.052)
-    d += -0.0016 * G((z - (ZB + 0.0045)) / 0.0022) * G(ax / 0.006)                       # the frown's line, a hint
+        d += -a * k6 * G((z - zz) / 0.0022) * (ax < 0.052)
+    d += -0.0016 * k6 * G((z - (ZB + 0.0045)) / 0.0022) * G(ax / 0.006)                       # the frown's line, a hint
     # crow's feet: three lines from the outer corner of each eye
     for ang in (0.45, 0.0, -0.45):
         for r0 in (0.0,):
@@ -143,10 +177,13 @@ def face_dn(co):
             dx, dz = ax - ox, z - oz
             along = dx * np.cos(ang) + dz * np.sin(ang)
             perp = -dx * np.sin(ang) + dz * np.cos(ang)
-            d += -0.0011 * G(perp / 0.0016) * ((along > 0.002) & (along < 0.020))
+            d += -0.0011 * k6 * G(perp / 0.0016) * ((along > 0.002) & (along < 0.020))
     # eye bags: a soft ridge under each eye
-    d += -0.0014 * G((z - (ZE - 0.0165 - 0.003 * np.clip((ax - EX) / 0.02, -1, 1))) / 0.0030) * G((ax - EX) / 0.022)
+    d += -0.0014 * k6 * G((z - (ZE - 0.0165 - 0.003 * np.clip((ax - EX) / 0.02, -1, 1))) / 0.0030) * G((ax - EX) / 0.022)
     d += -0.0016 * G((z - (1.5905)) / 0.0035) * G(ax / 0.014)                              # the line above the chin
+    if FACE6:                                                                           # a third forehead line, the mouth's bracket, the cheek's hollow under the bone
+        d += -0.0008 * G((z - (1.748 + 0.002 * (1 - np.clip(ax / 0.05, 0, 1) ** 2))) / 0.0022) * (ax < 0.050)
+        d += -0.0020 * G((ax - 0.052) / 0.010) * G((z - 1.606) / 0.011)
     return d * front
 
 
@@ -156,9 +193,14 @@ def paint_skin(co):
     z = co[:, 2]
     front = S((CY_H - co[:, 1]) / 0.03 + 0.5) * (z > 1.55)
     n = noise3(co * 1.0, 3)
-    col = np.broadcast_to(SKIN, (len(co), 3)).copy()
-    col *= (1 + 0.035 * n)[:, None]
-    col += (G((ax - 0.050) / 0.022) * G((z - 1.625) / 0.022))[:, None] * np.array([0.09, -0.02, -0.025], np.float32)       # the cheeks' flush
+    col = np.broadcast_to(SKIN6 if FACE6 else SKIN, (len(co), 3)).copy()
+    col *= (1 + (0.07 if FACE6 else 0.035) * n)[:, None]
+    if FACE6:                                                                           # sun and wind: blotchy ruddy patches, warmer cheeks, nose and ears
+        col += (0.5 + 0.5 * noise3(co * 3.0, 11))[:, None] * np.array([0.03, -0.008, -0.014], np.float32)
+        col += (G((ax - 0.046) / 0.020) * G((z - 1.622) / 0.020) * front)[:, None] * np.array([0.045, -0.018, -0.022], np.float32)
+        col += (G(ax / 0.020) * G((z - 1.634) / 0.016) * front)[:, None] * np.array([0.04, -0.015, -0.02], np.float32)
+        col += (S((ax - 0.070) / 0.010) * (z > 1.60) * (z < 1.70))[:, None] * np.array([0.04, -0.015, -0.018], np.float32)
+    col += (G((ax - 0.050) / 0.022) * G((z - 1.625) / 0.022))[:, None] * np.array([0.09, -0.02, -0.025], np.float32) * (0.30 if FACE6 else 1.0)       # the cheeks' flush
     col += (G(ax / 0.016) * G((z - 1.636) / 0.014) * front)[:, None] * np.array([0.05, -0.015, -0.015], np.float32)        # the nose
     col *= (1 - 0.10 * G((z - 1.568) / 0.012))[:, None]                                                                    # the underside of the jaw
 
@@ -169,7 +211,7 @@ def paint_skin(co):
     # the ears
     col = lerp(S((ax - 0.072) / 0.010) * (z > 1.55) * (z < 1.70), (0.74, 0.50, 0.40), 0.55)
     # the forehead lines, smile lines and crow's feet were carved; their shadow is painted
-    col = col * (1 - 0.10 * np.clip(-face_dn(co) / 0.002, 0, 1))[:, None]
+    col = col * (1 - (0.24 if FACE6 else 0.10) * np.clip(-face_dn(co) / 0.002, 0, 1))[:, None]
     # the brows: thick, dark brown, arched, the outer end thinner (the sheet), with some hairs in them
     zb = ZB + 0.0045 * np.clip(1 - np.abs(ax - 0.040) / 0.030, 0, 1) - 0.0030 * np.clip((ax - 0.052) / 0.012, 0, 1)
     brow = G((z - zb) / (0.0042 - 0.0018 * np.clip((ax - 0.040) / 0.025, 0, 1))) * ((ax > 0.012) & (ax < 0.066)) * front
@@ -189,6 +231,11 @@ def paint_skin(co):
     col = lerp(front * G((ax - 0.0105) / 0.0042) * G((z - 1.6375 + 0.0005) / 0.0030) * 0.9, (0.27, 0.14, 0.11))
     # a hint of beard shadow, none of a beard
     col = lerp(front * S((ax - 0.0) / 0.01) * S((1.598 - z) / 0.01) * (z > 1.555) * 0.10, (0.45, 0.33, 0.27))
+    if FACE6:                                                                           # stubble: a grey-brown shadow on the jaw and upper lip, speckled
+        jaw = front * S((1.600 - z) / 0.012) * S((z - 1.552) / 0.010) * S((0.078 - ax) / 0.012)
+        lip6 = front * G((z - 1.6165) / 0.0060) * S((0.030 - ax) / 0.008) * S((ax - 0.0) / 0.004 + 0.4) * 0.9
+        speck = np.clip(noise3(co * 85.0, 17) * 0.9 + 0.55, 0, 1) ** 1.5
+        col = lerp((jaw + lip6) * (0.07 + 0.30 * speck), (0.36, 0.27, 0.22), 0.85)
     # the neck: lit, then in the scarf's shadow
     col *= (1 - 0.35 * S((1.55 - z) / 0.02))[:, None]
     return np.clip(col, 0, 1).astype(np.float32)
@@ -196,7 +243,7 @@ def paint_skin(co):
 
 def skin_hi(base):
     co, tri = base
-    sub_co, sub_tri, nrm = subdivide(co, tri, 2)
+    sub_co, sub_tri, nrm = subdivide(co, tri, 3 if FACE6 else 2)                          # round 6: a third level, so the 2 mm lines are not sampled into dashes
     sub_co = smile_warp(sub_co)
     sub_co = (sub_co + nrm * face_dn(sub_co)[:, None]).astype(np.float32)
     col = paint_skin(sub_co)

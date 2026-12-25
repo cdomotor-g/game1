@@ -25,7 +25,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +36,7 @@ sys.path.insert(0, HERE)
 import build_barrow_troll_colab as TC  # noqa: E402
 import build_corin_vale as C  # noqa: E402
 import villager_head as VH  # noqa: E402
+import villager_paint as VP  # noqa: E402
 
 OUT = os.path.join(HERE, "staged", "living-test-villager-colab.glb")
 TMP = os.path.join(os.environ.get("TEMP", "."), "villager-rebuild")
@@ -52,8 +53,9 @@ TILES = {
     "boot": (0.5, 0.3125, 1.0, 0.5), "satchel": (0.5, 0.1875, 1.0, 0.3125),
     "scarf": (0.5, 0.0, 0.625, 0.1875), "staff": (0.625, 0.0, 0.75, 0.1875), "belt": (0.75, 0.0, 0.875, 0.1875), "paper": (0.875, 0.0, 1.0, 0.1875),
 }
-BUDGET = {"Corin_Belt": 120, "Corin_Boots": 900, "Corin_Breeches": 620, "Corin_Cloak": 900, "Corin_Sleeves": 1100,
-          "Corin_Waistcoat": 800, "Eyes": 160, "SuperHero_Male": 1600}
+BUDGET = {"Corin_Belt": 100, "Corin_Boots": 1060, "Corin_Breeches": 540, "Corin_Sleeves": 780,
+          "Corin_Waistcoat": 700, "Eyes": 120, "SuperHero_Male": 1560}
+BOOT_ISLAND_MIN = 40                              # round 6: the boots' islands under this many triangles are dropped before the cut (see drop_small_islands)
 STATE = {}
 SCARF_DROP = 0.022                                # how far the neckerchief sits below where the collar's top would put it (the chin's room)
 
@@ -229,19 +231,18 @@ def patched_paint_atlas():
     f = face_atlas()
     x0, y0, x1, y1 = [int(v * 1024) for v in FACE]
     A[y0:y1, x0:x1] = f[y0:y1, x0:x1]
-    return np.clip(A, 0, 1)
+    A = np.clip(A, 0, 1)
+    STATE["atlas"] = A.copy()
+    return A
 
 
-ORIG_PAINT = C.paint_atlas
-ORIG_CLOAK = C.paint_cloak
+ORIG_PAINT = VP.paint_atlas
 
 
 def small_cloak():
     """The cloak's cutout at 256 x 512 (the file is under 1.5 MB): the same painting, boxed down."""
-    a = ORIG_CLOAK()
-    h, w = a.shape[:2]
-    a = a.reshape(h // 2, 2, w // 2, 2, 4).mean((1, 3))
-    a[:, :, 3] = (a[:, :, 3] > 0.5).astype(np.float32)
+    a = VP.small_cloak()
+    STATE["cloak"] = a.copy()
     return a
 
 
@@ -355,10 +356,109 @@ def neckerchief(arm):
     return sc
 
 
-# ------------------------------------------------------------------ the hair: layered cards of locks, swept back, no cap, no fringe
+# ------------------------------------------------------------------ the hood and the cloak's own table (shared by the cloak, the hood and the hair that drapes over them)
+CL_TABLE = [(1.605, 0.15, 0.135), (1.535, 0.265, 0.175), (1.45, 0.295, 0.195), (1.25, 0.325, 0.225), (1.05, 0.365, 0.255), (0.80, 0.415, 0.295), (0.42, 0.48, 0.34)]
+HOOD_Z0, HOOD_Z1 = 1.575, 1.330                   # the hood lies on the back from the collar to here
+HOOD_HALF = 46.0                                  # degrees either side of the back at the collar (it narrows to a bag's point)
+
+
+def cl_radius(z):
+    for (z1, rx1, ry1), (z0, rx0, ry0) in zip(CL_TABLE, CL_TABLE[1:]):
+        if z0 <= z <= z1:
+            t = (z1 - z) / (z1 - z0)
+            return rx1 + (rx0 - rx1) * t, ry1 + (ry0 - ry1) * t
+    return (CL_TABLE[0][1], CL_TABLE[0][2]) if z > CL_TABLE[0][0] else (CL_TABLE[-1][1], CL_TABLE[-1][2])
+
+
+def hood_narrow(t):
+    """the hood's half-width as a fraction of its width at the collar, down its length: a bag that comes to a rounded point"""
+    return 1.0 - 0.80 * t ** 1.4
+
+
+def hood_bulge(th, z):
+    """How far the hood stands off the cloak at azimuth th (radians, pi = the back) and height z: a soft bag, thickest in the middle, flush at its edges."""
+    t = (HOOD_Z0 - z) / (HOOD_Z0 - HOOD_Z1)
+    if t < 0 or t > 1:
+        return 0.0
+    half = math.radians(HOOD_HALF) * hood_narrow(t)
+    s = (th - math.pi) / half
+    if abs(s) >= 1:
+        return 0.0
+    return (0.014 * (1 - t) ** 0.8 + 0.062 * math.sin(math.pi * min(1.0, 0.15 + 0.85 * t))) * (1 - s * s) ** 0.6
+
+
+# ------------------------------------------------------------------ the cloak, rebuilt: clean front edges, and the hood lying ON the back
+def build_cloak(arm, ref):
+    """Replaces build_corin_vale.py's cloak. The same grid (u round the back, v up the height) so the painting fits, but the hood is no longer inside the cloak:
+    it is a bag of cloth lying on the back below the collar, its own surface standing off the cloak (hood_bulge). The cloak is built at its final density."""
+    old = bpy.data.objects.get("Corin_Cloak")
+    if old is not None:
+        bpy.data.objects.remove(old, do_unlink=True)
+    TH0, TH1 = math.radians(C.CLOAK_ARC[0]), math.radians(C.CLOAK_ARC[1])
+    NC, NR = 30, 15
+    ZC, ZH = 1.605, 0.42
+    P, UV = [], []
+    for i in range(NC + 1):
+        s = i / NC
+        th = TH0 + (TH1 - TH0) * s
+        colP, colU = [], []
+        for j in range(NR + 1):
+            t = j / NR
+            t2 = t ** 0.85                                          # denser near the shoulders, where it bends
+            z = ZC + (ZH - ZC) * t2
+            rx_, ry_ = cl_radius(z)
+            back = max(0.0, -math.cos(th))
+            k = 1.0 + 0.10 * back * t2 + 0.02 * math.sin(th * 5 + t2 * 3) + 0.022 * math.sin(th * 9 + 1.3) * t2 ** 1.5       # folds that open toward the hem
+            colP.append(Vector((rx_ * k * math.sin(th), -ry_ * k * math.cos(th) + 0.02, z)))
+            colU.append((s, 1.0 - t2))
+        P.append(colP)
+        UV.append(colU)
+    cloak = C.mesh_from_grid("Corin_Cloak", P, UV)
+    # the hood
+    NH, NJ = 12, 7
+    HP, HUV = [], []
+    for i in range(NH + 1):
+        s = i / NH
+        col, colu = [], []
+        for j in range(NJ + 1):
+            t = j / NJ
+            z = HOOD_Z0 + (HOOD_Z1 - HOOD_Z0) * t
+            half = math.radians(HOOD_HALF) * hood_narrow(t)
+            th = math.pi + (s - 0.5) * 2 * half
+            rx_, ry_ = cl_radius(z)
+            k = 1.0 + 0.10 * max(0.0, -math.cos(th)) * ((1.605 - z) / 1.185) + 0.02 * math.sin(th * 5 + (1.605 - z) * 2.5)
+            off = hood_bulge(th, z) + 0.004 * math.sin(s * 11 + t * 4)
+            r_ = (rx_ * k, ry_ * k)
+            x_ = r_[0] * math.sin(th) + math.sin(th) * off
+            y_ = -r_[1] * math.cos(th) + 0.02 - math.cos(th) * off
+            col.append(Vector((x_, y_, z)))
+            colu.append((0.34 + 0.32 * s, 0.97 - 0.25 * t))
+        HP.append(col)
+        HUV.append(colu)
+    hood = C.mesh_from_grid("Corin_Hood", HP, HUV)
+    bpy.ops.object.select_all(action="DESELECT")
+    cloak.select_set(True)
+    hood.select_set(True)
+    bpy.context.view_layer.objects.active = cloak
+    bpy.ops.object.join()
+    cloak = bpy.context.view_layer.objects.active
+    cloak.name = "Corin_Cloak"
+    cloak.data.name = "Corin_Cloak"
+    cloak.data.materials.append(bpy.data.materials["Corin_Cloak"])
+    C.transfer_weights(cloak, ref, smooth=3, pelvis_below=(1.08, 0.88))
+    cloak.parent = arm
+    cloak.parent_type = "OBJECT"
+    md = cloak.modifiers.new("Armature", "ARMATURE")
+    md.object = arm
+    print("CLOAK", tri_count(cloak), "hood rows", NH, NJ)
+    return cloak
+
+
+# ------------------------------------------------------------------ the hair: layered cards of locks, swept back off the brow, parted off centre, to the shoulders
 def hair_cards(arm):
-    """Shoulder-length, loose, wavy, parted a little off centre, swept back from the hairline over the crown and behind the ears. Locks are cutout cards
-    (the hair PNG: roots opaque, ragged tips) on three layers; a dark scalp underlay sits beneath them so no skin shows through the gaps."""
+    """Loose, wavy, shoulder-length, dark brown. Locks are cutout cards on three layers; each card takes its own window of the strand texture, curls as it
+    falls and narrows to a point, so the outline breaks into locks. The hairline is set by height on the head (a clear forehead): no fringe. A dark scalp
+    underlay sits beneath, from a little behind the roots."""
     for o in list(bpy.data.objects):
         if o.name.startswith("Corin_Hair"):
             bpy.data.objects.remove(o, do_unlink=True)
@@ -368,14 +468,12 @@ def hair_cards(arm):
     cx, cy = (band[:, 0].min() + band[:, 0].max()) / 2, (band[:, 1].min() + band[:, 1].max()) / 2
     rx, ry = (band[:, 0].max() - band[:, 0].min()) / 2, (band[:, 1].max() - band[:, 1].min()) / 2
     zc, rz = 1.69, (hv[:, 2].max() - 1.69) * 1.10
-    rng = np.random.default_rng(1225)
+    rng = np.random.default_rng(1226)
     S = VH.S
-
     hbvh = surface_bvh(["SuperHero_Male"])
     axis = Vector((cx, cy, zc))
 
     def skull(az, el, off):
-        """the point `off` above the head's own surface in the direction (az, el) from its centre, and the outward normal there"""
         a, e = math.radians(az), math.radians(el)
         d = Vector((math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e)))
         hit = hbvh.ray_cast(axis + d * 0.30, -d, 0.40)
@@ -385,103 +483,116 @@ def hair_cards(arm):
         n = hit[1] if hit[1].dot(d) > 0 else -hit[1]
         return hit[0] + n.normalized() * off, n.normalized()
 
-    def hairline(az):
-        return 50.0 - 24.0 * (min(abs(az), 70.0) / 70.0) ** 1.6
+    def el_for_z(az, z):
+        """the elevation at which the skull's surface (azimuth az) is at height z"""
+        lo, hi = 0.0, 88.0
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            if skull(az, mid, 0.0)[0].z < z:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
 
-    CL = [(1.605, 0.15, 0.135), (1.535, 0.265, 0.175), (1.45, 0.295, 0.195), (1.25, 0.325, 0.225), (1.05, 0.365, 0.255)]
+    ztop = hv[:, 2].max()
+    zh0 = ztop - 0.043                                             # the hairline's height at the middle of the brow: a clear forehead
+    def hairline_el(az, jit=0.0):
+        return el_for_z(az, zh0 + 0.004 - 0.034 * (min(abs(az), 78.0) / 78.0) ** 1.5 + (0.006 if az < -2 and az > -22 else 0.0) + jit)
 
     def cloak_xy(az, z):
-        """the cloak's surface (build_corin_vale.py's table) at azimuth az and height z"""
-        for (z1, rx1, ry1), (z0, rx0, ry0) in zip(CL, CL[1:]):
-            if z0 <= z <= z1:
-                t = (z1 - z) / (z1 - z0)
-                rxc, ryc = rx1 + (rx0 - rx1) * t, ry1 + (ry0 - ry1) * t
-                break
-        else:
-            rxc, ryc = (CL[0][1], CL[0][2]) if z > CL[0][0] else (CL[-1][1], CL[-1][2])
+        rxc, ryc = cl_radius(z)
         th = math.radians(az)
         return Vector((rxc * math.sin(th), -ryc * math.cos(th) + 0.02))
 
     PART = -6.0
     locks = []
-    for i in range(18):                                              # over the top, from the hairline to the nape
-        locks.append(("top", -64 + 128 * (i + rng.random() * 0.6) / 18, None))
-    for i in range(10):                                              # the sides, back behind the ear
+    for i in range(20):                                              # over the top: from the hairline up, over the crown, back to the nape
+        locks.append(("top", -78 + 156 * (i + rng.random() * 0.7) / 20, None))
+    for i in range(8):                                               # the sides, above the ear and back behind it
         sg = -1 if i % 2 else 1
         locks.append(("side", sg * (66 + 36 * rng.random()), 26 + 14 * rng.random()))
-    for i in range(14):                                              # the upper sides, from over the temple up to the crown, then back
+    for i in range(8):                                               # the upper sides, from the temple up to the crown, then back
         sg = -1 if i % 2 else 1
-        locks.append(("side", sg * (52 + 44 * rng.random()), 44 + 18 * rng.random()))
+        locks.append(("side", sg * (60 + 36 * rng.random()), 44 + 16 * rng.random()))
     for i in range(12):                                              # the back, down over the hood
-        locks.append(("back", 120 + 120 * (i + rng.random() * 0.7) / 12, None))
+        locks.append(("back", 118 + 124 * (i + rng.random() * 0.7) / 12, None))
     P, UVS, FACES = [], [], []
     for k, (kind, az0, e0side) in enumerate(locks):
         layer = k % 3
-        off = 0.010 + 0.0060 * layer + 0.002 * rng.random()
-        width = 0.044 + 0.022 * rng.random()
-        ztip = 1.51 - 0.085 * rng.random() ** 0.8 - (0.03 if kind == "back" else 0.0)
-        ph = rng.random() * 6.28
-        pts, nrm = [], []
-        n_sk, n_fall = 5, 4
+        off = 0.010 + 0.0055 * layer + 0.002 * rng.random()
+        width = 0.048 + 0.044 * rng.random() ** 1.3
+        ztip = 1.510 - 0.110 * rng.random() ** 0.85 - (0.01 if kind == "back" else 0.0)
+        ph = az0 * 0.07 + rng.random() * 1.0                         # neighbouring locks wave together, so they flow side by side and do not cross
+        wave_a = math.radians(1.2 + 1.6 * rng.random())                # the waviness on the head
+        curl = (0.012 + 0.010 * rng.random()) * (1 if math.sin(az0 * 0.045) > 0 else -1)
+        pts, nrm, tpar = [], [], []
+        n_sk, n_fall = 7, 5
         for r in range(n_sk + n_fall + 1):
             if r <= n_sk:
                 t = r / n_sk
                 if kind == "top":
-                    e0 = hairline(az0)
+                    e0 = hairline_el(az0, (rng.random() - 0.5) * 0.014)
                     a = e0 + (180 + 8 - e0) * t
                     el = a if a <= 90 else 180 - a
                     az = az0 + (az0 * 0.55 + 180 - az0) * float(S((a - 80) / 40))
-                    az += (-4.0 if az0 < PART else 4.0) * math.sin(math.pi * min(1.0, max(0.0, (a - 20) / 140.0)))
+                    az += (-5.0 if az0 < PART else 5.0) * math.sin(math.pi * min(1.0, max(0.0, (a - 20) / 140.0)))        # parted: the two sides sweep apart
+                    az += math.degrees(wave_a) * math.sin(ph + t * 8.5) * (0.4 + t)
                 elif kind == "side":
                     sg = 1 if az0 > 0 else -1
-                    e0 = e0side
                     az = az0 + (sg * 176 - az0) * t
-                    el = e0 - (e0 + 8) * float(S((abs(az) - 100) / 70))
+                    el = e0side * (1 - float(S(t * 1.1))) - 8.0 * t                          # sweeps back AND down behind the ear, a diagonal, not a ring
+                    el += math.degrees(wave_a) * 0.6 * math.sin(ph + t * 7.0)
                 else:
-                    el0 = 50.0
-                    az = az0
-                    el = el0 - (el0 + 8) * t
-                p, nn = skull(az, el, off)
-                if r == 0 and kind == "top":
-                    pass
+                    az = az0 + math.degrees(wave_a) * 0.8 * math.sin(ph + t * 6.0)
+                    el = 50.0 - 58.0 * t
+                p, nn = skull(az, el, off * min(1.0, 0.30 + 0.70 * r / 2.0))          # the roots hug the skull and lift as they go: a soft hairline, no wall
             else:
                 t = (r - n_sk) / n_fall
                 p0, nn = skull(az, el, off)
                 z = p0.z + (ztip - p0.z) * t
                 out = Vector((p0.x - cx, p0.y - cy, 0)).normalized()
-                spread = 0.006 + (0.075 if kind == 'back' else 0.045) * t ** 1.2
-                wob = 0.009 * math.sin(ph + t * 7.5)
+                spread = 0.006 + (0.030 if kind == "back" else 0.036) * t ** 1.2
+                wob = curl * math.sin(ph + t * 9.0) + 0.006 * math.sin(ph * 2 + t * 17)
                 p = Vector((p0.x, p0.y, z)) + out * spread + Vector((-out.y, out.x, 0)) * wob
-                if z < 1.62 and abs(az) > 85:                       # it drapes over the cloak's shoulders and the hood, not inside them
-                    cxy = cloak_xy(az, z) * 1.05
+                if z < 1.63 and abs(az) > 80:                                  # it drapes over the cloak's shoulders and the hood, not inside them
+                    th = math.radians(az if az > 0 else az + 360)
+                    cxy = cloak_xy(az, z) * 1.04
+                    hb = hood_bulge(th % (2 * math.pi), z) + 0.010
+                    cxy = Vector((cxy.x + math.sin(th) * hb, cxy.y - math.cos(th) * hb))
                     b = float(S((p0.z - z) / 0.10))
                     p.x, p.y = p.x * (1 - b) + cxy.x * b + (-out.y) * wob * 0.5, p.y * (1 - b) + cxy.y * b + out.x * wob * 0.5
                 nn = Vector((out.x, out.y, 0.2)).normalized()
             pts.append(p)
             nrm.append(nn)
+            tpar.append(r / (n_sk + n_fall))
         rows = []
         for r, (p, nn) in enumerate(zip(pts, nrm)):
             tdir = (pts[min(r + 1, len(pts) - 1)] - pts[max(r - 1, 0)]).normalized()
             w = tdir.cross(nn)
-            w = w.normalized() * (width * (1.0 if r < n_sk else 1.0 + 0.45 * (r - n_sk) / n_fall) / 2)
+            fall_t = max(0.0, (r - n_sk) / n_fall)
+            taper = ((0.70 + 0.30 * min(1.0, r / 2.0)) * (1 - 0.42 * float(S((r / n_sk - 0.5) / 0.5)) * (kind == "top"))) if r <= n_sk else (1.0 + 0.18 * fall_t - 0.62 * fall_t ** 1.6)       # narrow roots, wider mid-lock, a point at the tip
+            w = w.normalized() * (width * taper / 2)
             rows.append((p - w, p + w))
         base = len(P)
+        wu = 0.38 + 0.42 * rng.random()
+        u0 = (0.02 + (0.96 - wu) * rng.random())
+        flip = rng.random() < 0.5
+        ua, ub = (u0 + wu, u0) if flip else (u0, u0 + wu)
         for r, (a_, b_) in enumerate(rows):
             if r <= n_sk:
-                v = (0.30 + 0.70 * min(1.0, r / 2.0)) if kind != "back" else 1.0     # a soft, ragged hairline at the front, opaque over the skull
+                v = (0.40 + 0.60 * min(1.0, r / 2.0)) if kind != "back" else 1.0
             else:
-                v = 0.96 - 0.84 * (r - n_sk) / n_fall
+                v = 0.97 - 0.85 * (r - n_sk) / n_fall
             P += [a_, b_]
-            UVS += [(0.04 + 0.92 * 0.0, v), (0.04 + 0.92, v)]
+            UVS += [(ua, v), (ub, v)]
         for r in range(len(rows) - 1):
             i0 = base + 2 * r
             FACES.append((i0, i0 + 1, i0 + 3, i0 + 2))
-    # the scalp underlay: a dark skin of the same skull, from a hairline a little behind the cards' roots, so the gaps between locks are hair, not scalp
     NA, NE = 16, 4
     cap_p, cap_f, cap_uv = [], [], []
     for i in range(NA):
         az = 360.0 * i / NA - 180
-        e0 = hairline(az) + 6.0 if abs(az) < 90 else 14.0
+        e0 = hairline_el(az) + 9.0 if abs(az) < 90 else 14.0
         for j in range(NE + 1):
             el = e0 + (82 - e0) * j / NE if abs(az) < 150 else (-4.0 + (82 + 4.0) * j / NE)
             cap_p.append(skull(az, el, 0.0065)[0])
@@ -493,7 +604,7 @@ def hair_cards(arm):
     n0 = len(P)
     P += cap_p
     UVS += cap_uv
-    for f in cap_f:                                                  # the underlay's faces look outward (lit from outside, never black)
+    for f in cap_f:
         q = [P[n0 + x] for x in f]
         nrm_ = (q[1] - q[0]).cross(q[3] - q[0])
         mid = sum(q, Vector()) / 4
@@ -521,7 +632,9 @@ def hair_cards(arm):
     o.parent_type = "OBJECT"
     md = o.modifiers.new("Armature", "ARMATURE")
     md.object = arm
-    print("HAIR", tri_count(o), "locks", len(locks))
+    fr = [(i, q) for i, q in enumerate(P) if q.y < cy - 0.05 and q.z < zh0 - 0.01]
+    print("HAIR", tri_count(o), "locks", len(locks), "hairline z", round(zh0, 3), "front verts below hairline:", len(fr), [(i, tuple(round(c, 3) for c in q)) for i, q in fr[:6]],
+          "cards end at", n0, "hairline el az0", round(hairline_el(0), 1), "az60", round(hairline_el(60), 1), "az-60", round(hairline_el(-60), 1))
     return o
 
 
@@ -566,6 +679,340 @@ def chin_check(arm, scarf):
     return worst
 
 
+# ------------------------------------------------------------------ the satchel: a rounded bag that sags, and a flap that drapes over it
+def rebuild_satchel(ref):
+    """build_corin_vale.py's satchel is two bevelled boxes, a strap and two letters. The two boxes are replaced here by a rounded, sagging bag and a flap
+    that curves over its top and down its outer face; the strap and the letters stay as they were."""
+    o = bpy.data.objects["Corin_Satchel"]
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    seen, isl = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        st, comp = [f], []
+        seen.add(f.index)
+        while st:
+            c = st.pop()
+            comp.append(c)
+            for e in c.edges:
+                for g in e.link_faces:
+                    if g.index not in seen:
+                        seen.add(g.index)
+                        st.append(g)
+        isl.append(comp)
+    isl.sort(key=lambda c: -sum(len(f.verts) - 2 for f in c))
+    bmesh.ops.delete(bm, geom=[f for c in isl[:2] for f in c], context="FACES")
+    for v in [v for v in bm.verts if not v.link_faces]:
+        bm.verts.remove(v)
+    SB = Vector((-0.255, -0.14, 0.98))
+    R = Matrix.Translation(SB) @ Matrix.Rotation(math.radians(-14), 4, "Z")
+    uvl = bm.loops.layers.uv.verify()
+
+    def uv_of(p):
+        return C.tile_uv("satchel", 0.5 + (p.y - SB.y) * 1.2, 0.5 + (p.z - SB.z) * 1.6)
+    # the bag: a superellipsoid (a soft box), thicker toward the bottom where the letters and the day's bread sag it
+    NU, NV = 10, 7
+    HX, HY, HZ = 0.0425, 0.118, 0.098
+    rows = []
+    for j in range(NV + 1):
+        th = math.pi * j / NV                                   # 0 top .. pi bottom
+        row = []
+        for i in range(NU):
+            ph = 2 * math.pi * i / NU
+            cz, rr = math.cos(th), math.sin(th)
+            cx_, cy_ = rr * math.cos(ph), rr * math.sin(ph)
+            e = 0.55
+            sx = math.copysign(abs(cx_) ** e, cx_)
+            sy = math.copysign(abs(cy_) ** e, cy_)
+            sz = math.copysign(abs(cz) ** e, cz)
+            sag = 1.0 + 0.42 * max(0.0, -sz) + 0.10 * (1 - abs(sy))               # thicker below, a little belly
+            p = Vector((sx * HX * sag, sy * HY * (1 + 0.06 * max(0.0, -sz)), sz * HZ - 0.008 * max(0.0, -sz)))
+            row.append(R @ p)
+        rows.append(row)
+    vs = [[bm.verts.new(p) for p in row] for row in rows]
+    for j in range(NV):
+        for i in range(NU):
+            a, b = vs[j][i], vs[j][(i + 1) % NU]
+            c, d = vs[j + 1][(i + 1) % NU], vs[j + 1][i]
+            if j == 0:
+                if a is not b:
+                    bm.faces.new([a, b, c, d]) if len({a, b, c, d}) == 4 else None
+            else:
+                bm.faces.new([a, b, c, d])
+    # the flap: from the back of the top, over it, down the outer face (the -x side) to a little below the middle
+    prof = [(0.020, 0.096), (-0.010, 0.108), (-0.048, 0.094), (-0.062, 0.050), (-0.066, 0.000), (-0.067, -0.040), (-0.066, -0.062)]
+    fv = []
+    NW = 5
+    for (px_, pz_) in prof:
+        row = []
+        for k in range(NW + 1):
+            yy = (-0.5 + k / NW) * 0.236
+            edge = 1.0 - 0.10 * (abs(yy) / 0.118) ** 2                       # the flap's corners round away
+            row.append(bm.verts.new(R @ Vector((px_ * edge, yy, pz_ - 0.006 * (abs(yy) / 0.118) ** 2 * (pz_ < 0.0)))))
+        fv.append(row)
+    for j in range(len(prof) - 1):
+        for k in range(NW):
+            bm.faces.new([fv[j][k], fv[j][k + 1], fv[j + 1][k + 1], fv[j + 1][k]])
+    for f in bm.faces:
+        for l in f.loops:
+            if all(abs(l[uvl].uv[i]) < 1e-9 for i in (0, 1)):
+                l[uvl].uv = uv_of(l.vert.co)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.to_mesh(o.data)
+    bm.free()
+    for p in o.data.polygons:
+        p.use_smooth = True
+    C.transfer_weights(o, ref, smooth=1)
+    print("SATCHEL", tri_count(o))
+
+
+# ------------------------------------------------------------------ cutting the ranger's meshes down without tearing them
+def drop_small_islands(o, min_tris):
+    """The ranger's boots are 1,192 separate islands (eyelets, lace tips, stitches). Cutting that to a budget shreds the small ones into loose shards, so the
+    islands under `min_tris` triangles are dropped first; the lacing is painted on the boot tile instead."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    seen, kill = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        st, comp = [f], []
+        seen.add(f.index)
+        while st:
+            c = st.pop()
+            comp.append(c)
+            for e in c.edges:
+                for g in e.link_faces:
+                    if g.index not in seen:
+                        seen.add(g.index)
+                        st.append(g)
+        if sum(len(c.verts) - 2 for c in comp) < min_tris:
+            kill += comp
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    for v in [v for v in bm.verts if not v.link_faces]:
+        bm.verts.remove(v)
+    bm.to_mesh(o.data)
+    bm.free()
+    print("ISLANDS dropped from", o.name, len(kill), "faces; left", tri_count(o))
+
+
+def decimate_free(o, target):
+    """The collapse cut with no UV delimit (the UVs are laid again afterwards from position, as build_corin_vale.py laid them)."""
+    n = tri_count(o)
+    if n <= target:
+        return
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    md = o.modifiers.new("Dec", "DECIMATE")
+    md.decimate_type = "COLLAPSE"
+    md.ratio = target / n
+    md.use_collapse_triangulate = True
+    bpy.ops.object.modifier_move_to_index(modifier=md.name, index=0)
+    bpy.ops.object.modifier_apply(modifier=md.name)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    print("DECIMATE", o.name, n, "->", tri_count(o))
+
+
+def reuv(o, kind):
+    """Lay an object's UVs again, from position, exactly as build_corin_vale.py main() did before the cut."""
+    if kind == "waistcoat":
+        def fn(f):
+            front = f.normal.y < 0
+            return "vest", [((0.25 if front else 0.75) + l.vert.co.x * 0.9, (l.vert.co.z - 0.909) / (1.60 - 0.909) * 0.9 + 0.05) for l in f.loops]
+        C.set_uvs(o, fn)
+    elif kind == "breeches":
+        C.set_uvs(o, lambda f: ("breeches", [(0.5 + l.vert.co.x * 1.4, (l.vert.co.z - 0.423) / 0.628 * 0.9 + 0.05) for l in f.loops]))
+    elif kind == "belt":
+        C.set_uvs(o, lambda f: ("belt", [(0.5 + l.vert.co.x * 1.2, 0.5 + (l.vert.co.z - 1.21) * 9.0) for l in f.loops]))
+    elif kind == "boots":
+        def fn(f):
+            c = f.calc_center_median()
+            wrap = c.z > 0.32
+            front = f.normal.y < 0
+            out = []
+            for l in f.loops:
+                p = l.vert.co
+                a = (0.25 if front else 0.75) + p.x * 1.2
+                b = ((p.z - 0.30) / 0.28 * 0.9 + 0.05) if wrap else (p.z / 0.32 * 0.9 + 0.05)
+                out.append((a, b))
+            return ("wrap" if wrap else "boot"), out
+        C.set_uvs(o, fn)
+    elif kind == "sleeves":
+        skin_uv = STATE["skin_uv"]
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        uvl = bm.loops.layers.uv.active
+        for f in bm.faces:
+            for l in f.loops:
+                if f.material_index == 0:
+                    p = l.vert.co
+                    l[uvl].uv = C.tile_uv("linen", 0.75 + (p.y - 0.07) * 1.4, 0.55 + (abs(p.x) - 0.2) * 1.1)
+                else:
+                    l[uvl].uv = skin_uv
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+UV_KIND = {"Corin_Waistcoat": "waistcoat", "Corin_Breeches": "breeches", "Corin_Belt": "belt", "Corin_Boots": "boots", "Corin_Sleeves": "sleeves"}
+
+
+# ------------------------------------------------------------------ ambient occlusion, baked into the atlas and the cloak
+def eval_world(o):
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = o.evaluated_get(dg)
+    me = e.to_mesh()
+    mw = e.matrix_world
+    verts = [mw @ v.co for v in me.vertices]
+    tris = [tuple(t.vertices) for t in me.loop_triangles] if me.loop_triangles else []
+    me.calc_loop_triangles()
+    tris = [tuple(t.vertices) for t in me.loop_triangles]
+    nrm = [(mw.to_3x3() @ v.normal).normalized() for v in me.vertices]
+    e.to_mesh_clear()
+    return verts, tris, nrm
+
+
+def vertex_ao(objs, occluders, rays=48, dist=0.13, seed=5):
+    """Per-vertex ambient occlusion (1 = open, 0 = shut) of each object in the posed scene: cosine-weighted rays from just above the surface, the normal turned to face
+    away from the body's axis for thin cloth, hits counted within `dist` metres of any occluder."""
+    verts, polys = [], []
+    for n in occluders:
+        v, t, _ = eval_world(bpy.data.objects[n])
+        base = len(verts)
+        verts += v
+        polys += [tuple(base + i for i in tr) for tr in t]
+    bvh = BVHTree.FromPolygons([tuple(v) for v in verts], polys)
+    r = np.random.default_rng(seed)
+    u1, u2 = r.random(rays), r.random(rays)
+    loc = np.stack([np.sqrt(u1) * np.cos(2 * math.pi * u2), np.sqrt(u1) * np.sin(2 * math.pi * u2), np.sqrt(1 - u1)], 1)
+    out = {}
+    for name in objs:
+        o = bpy.data.objects[name]
+        v, t, nrm = eval_world(o)
+        ao = []
+        for p, n in zip(v, nrm):
+            if name in ("Corin_Cloak", "Corin_Hair") and (n.x * p.x + n.y * (p.y - 0.02)) < 0:
+                n = -n                                          # thin cloth: the side that faces away from the body
+            up = Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0))
+            tx = n.cross(up).normalized()
+            ty = n.cross(tx)
+            hit = 0.0
+            for lx, ly, lz in loc:
+                d = tx * lx + ty * ly + n * lz
+                h = bvh.ray_cast(p + n * 0.004, d, dist)
+                if h[0] is not None:
+                    hit += 1.0 - (h[3] / dist) ** 0.5 * 0.35          # near hits shut the light more than far ones
+            ao.append(1.0 - hit / rays)
+        out[name] = (ao, [tuple(x.vertices) for x in o.data.polygons], o)
+        print("AO", name, round(float(np.mean(ao)), 3))
+    return out
+
+
+def raster_ao(res, o, ao, size, skip_faces=None, uv_box=None):
+    """Rasterise vertex AO into an array (size[1] x size[0], row 0 = v 0) through the object's UVs; texels shared by two faces take their mean."""
+    me = o.data
+    uvl = me.uv_layers.active.data
+    acc = np.zeros(size[::-1], np.float32)
+    cnt = np.zeros(size[::-1], np.float32)
+    W, H = size
+    for p in me.polygons:
+        if skip_faces and skip_faces(p):
+            continue
+        idx = list(p.loop_indices)
+        for k in range(1, len(idx) - 1):
+            ls = (idx[0], idx[k], idx[k + 1])
+            uv = np.array([uvl[l].uv[:] for l in ls], np.float32) * [W, H]
+            a = np.array([ao[me.loops[l].vertex_index] for l in ls], np.float32)
+            area = (uv[1, 0] - uv[0, 0]) * (uv[2, 1] - uv[0, 1]) - (uv[2, 0] - uv[0, 0]) * (uv[1, 1] - uv[0, 1])
+            if abs(area) < 1.5:
+                continue
+            x0, x1 = int(max(0, math.floor(uv[:, 0].min()))), int(min(W - 1, math.ceil(uv[:, 0].max())))
+            y0, y1 = int(max(0, math.floor(uv[:, 1].min()))), int(min(H - 1, math.ceil(uv[:, 1].max())))
+            if x1 < x0 or y1 < y0:
+                continue
+            gy, gx = np.mgrid[y0:y1 + 1, x0:x1 + 1]
+            px_, py_ = gx + 0.5, gy + 0.5
+            w0 = ((uv[1, 0] - px_) * (uv[2, 1] - py_) - (uv[2, 0] - px_) * (uv[1, 1] - py_)) / area
+            w1 = ((uv[2, 0] - px_) * (uv[0, 1] - py_) - (uv[0, 0] - px_) * (uv[2, 1] - py_)) / area
+            w2 = 1 - w0 - w1
+            m = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+            val = w0 * a[0] + w1 * a[1] + w2 * a[2]
+            acc[y0:y1 + 1, x0:x1 + 1][m] += val[m]
+            cnt[y0:y1 + 1, x0:x1 + 1][m] += 1
+    return acc, cnt
+
+
+def apply_ao(arm):
+    """Bake the occlusion of the posed figure into the atlas (not the face's square) and the cloak, and write both files again."""
+    sc = bpy.context.scene
+    arm.animation_data_create()
+    arm.animation_data.action = bpy.data.actions["Idle_Loop"]
+    sc.frame_set(8)
+    bpy.context.view_layer.update()
+    names = [o.name for o in bpy.data.objects if o.type == "MESH" and o.name != "Eyes"]
+    on_atlas = ["Corin_Waistcoat", "Corin_Sleeves", "Corin_Breeches", "Corin_Boots", "Corin_Belt", "Corin_Satchel"]
+    res = vertex_ao(on_atlas + ["Corin_Cloak"], [n for n in names if n not in ("staff",)])
+    # the atlas
+    A = STATE["atlas"].copy()
+    acc = np.zeros((C.ATLAS, C.ATLAS), np.float32)
+    cnt = np.zeros((C.ATLAS, C.ATLAS), np.float32)
+    for n in on_atlas:
+        ao, _, o = res[n]
+        skip = (lambda p: p.material_index != 0) if n == "Corin_Sleeves" else None
+        a_, c_ = raster_ao(res, o, ao, (C.ATLAS, C.ATLAS), skip)
+        acc += a_
+        cnt += c_
+    occ = np.where(cnt > 0, acc / np.maximum(cnt, 1), 1.0)
+    occ = np.minimum(occ + 0.0, 1.0)
+    fx0, fy0, fx1, fy1 = [int(v * C.ATLAS) for v in FACE]
+    occ[fy0:fy1, fx0:fx1] = 1.0
+    # grow it a few texels into the empty margin so a seam never shows a pale rim, and soften it
+    for _ in range(3):
+        grown = occ.copy()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = np.roll(occ, (dy, dx), (0, 1))
+            shc = np.roll(cnt, (dy, dx), (0, 1))
+            grown = np.where((cnt == 0) & (shc > 0), np.minimum(grown, sh), grown)
+        occ = grown
+        cnt = np.where((cnt == 0) & (occ < 1.0), 1, cnt)
+    k = 0.55
+    A *= (1.0 - k * (1.0 - occ))[:, :, None]
+    STATE["atlas_ao"] = A
+    # the cloak
+    cao, cc = None, None
+    ao, _, o = res["Corin_Cloak"]
+    cw, ch = STATE["cloak"].shape[1], STATE["cloak"].shape[0]
+    a_, c_ = raster_ao(res, o, ao, (cw, ch))
+    occ_c = np.where(c_ > 0, a_ / np.maximum(c_, 1), 1.0)
+    for _ in range(3):
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = np.roll(occ_c, (dy, dx), (0, 1))
+            shc = np.roll(c_, (dy, dx), (0, 1))
+            occ_c = np.where((c_ == 0) & (shc > 0), np.minimum(occ_c, sh), occ_c)
+            c_ = np.where((c_ == 0) & (shc > 0), 1, c_)
+    cl = STATE["cloak"].copy()
+    cl[:, :, :3] *= (1.0 - 0.60 * (1.0 - occ_c))[:, :, None]
+    STATE["cloak_ao"] = cl
+    arm.animation_data.action = None
+    sc.frame_set(0)
+    # write both files again over the first ones and reload the images the materials use
+    ap = os.path.join(C.TMP, "corin_atlas.jpg")
+    cp = os.path.join(C.TMP, "corin_cloak.png")
+    C.save_image("ao_atlas_tmp", np.clip(A, 0, 1), ap, "JPEG")
+    C.save_image("ao_cloak_tmp", np.clip(cl, 0, 1), cp, "PNG")
+    for nm in ("corin_atlas.jpg", "corin_cloak.png"):
+        bpy.data.images[nm].reload()
+    for im in list(bpy.data.images):
+        if im.name.endswith(".001") or im.name.endswith(".002"):
+            bpy.data.images.remove(im)
+    print("AO_BAKED atlas", round(float((1 - occ).mean()), 3), "cloak", round(float((1 - occ_c).mean()), 3))
+
+
 # ------------------------------------------------------------------ the hook
 def hook(arm):
     for n in ("Eyebrows",):
@@ -580,11 +1027,40 @@ def hook(arm):
     head.data.materials.append(m)
     eyes.data.materials.clear()
     eyes.data.materials.append(bpy.data.materials["Corin_Atlas"])
+    # the weights' reference: the bodice, sleeves and breeches as they were, before the cut (build_corin_vale.py made one and threw it away)
+    refs = []
+    for n in ("Corin_Waistcoat", "Corin_Sleeves", "Corin_Breeches"):
+        c = bpy.data.objects[n].copy()
+        c.data = bpy.data.objects[n].data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        refs.append(c)
+    bpy.ops.object.select_all(action="DESELECT")
+    for c in refs:
+        c.select_set(True)
+    bpy.context.view_layer.objects.active = refs[0]
+    bpy.ops.object.join()
+    ref = bpy.context.view_layer.objects.active
+    ref.name = "ref_body6"
+    sl = bpy.data.objects["Corin_Sleeves"]
+    skin_uv = None
+    uvl = sl.data.uv_layers.active.data
+    for p in sl.data.polygons:
+        if p.material_index == 1:
+            skin_uv = tuple(uvl[p.loop_indices[0]].uv)
+            break
+    STATE["skin_uv"] = skin_uv
     scarf = neckerchief(arm)
+    build_cloak(arm, ref)
     hair_cards(arm)
+    rebuild_satchel(ref)
+    bpy.data.objects.remove(ref, do_unlink=True)
+    drop_small_islands(bpy.data.objects["Corin_Boots"], BOOT_ISLAND_MIN)
     for n, t in BUDGET.items():
-        if n in bpy.data.objects and n not in ("SuperHero_Male", "Eyes"):
-            decimate(bpy.data.objects[n], t)
+        if n in bpy.data.objects and n not in ("SuperHero_Male", "Eyes", "Corin_Cloak"):
+            decimate_free(bpy.data.objects[n], t)
+            if n in UV_KIND:
+                reuv(bpy.data.objects[n], UV_KIND[n])
+    apply_ao(arm)
     chin_check(arm, scarf)
     total = 0
     for o in bpy.data.objects:
@@ -594,7 +1070,6 @@ def hook(arm):
             print("TRIS", o.name, t)
     print("FIGURE_TRIANGLES", total)
     STATE["total"] = total
-    # the group weights must have survived the cut: every vertex still has some
     bad = 0
     for o in bpy.data.objects:
         if o.type == "MESH" and o.vertex_groups:
@@ -609,8 +1084,10 @@ def main():
     C.OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else OUT
     C.TILES = TILES
     C.CLOAK_ARC = (42, 318)
+    VH.FACE6 = True
     C.paint_atlas = patched_paint_atlas
     C.paint_cloak = small_cloak
+    C.paint_hair = VP.paint_hair
     C.HOOK = hook
     C.main()
     print("VILLAGER_OUT", C.OUT, os.path.getsize(C.OUT), "bytes")
