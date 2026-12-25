@@ -6,10 +6,10 @@ a sheet first, the designer's word, then a model judged in the game's own light.
 
 ## The short version
 
-1. **One model serves many species.** A model is a SHAPE; the species in `data/flora.json` brings its own height, width and colours. The first five dress 39 of the 128.
+1. **One model serves many species.** A model is a SHAPE; the species in `data/flora.json` brings its own height, width and colours. Fifteen models dress 88 of the 128.
 2. A spec and a look sheet, `docs/art/sheets/plant-<id>`. No approved sheet, no model.
 3. A **recipe** in `plants.py`: where the leaf lumps sit, where the trunk divides, which twig it wears.
-4. `build.py` grows it: branches that reach for the light, and cards painted with twigs. No Blender, no download, no credits. A minute for all five.
+4. `build.py` grows it: branches that reach for the light, and cards painted with twigs. No Blender, no download, no credits. About ten seconds a plant.
 5. Photograph it **in the game beside the plant it replaces**, alone and as a wood, and weigh it.
 6. Into the game once it passes the list below, with pictures to the designer (their word, 26 Dec 2026). Hold it and ask if it looks wrong or would slow the game.
 
@@ -29,12 +29,13 @@ It all runs in a cloud session.
 | Colouring leaves off the sheet's picture | The species' own colour, pulled a little toward the sheet (`models[id].leaf`), judged in the game | The game's light is bluer and darker. A quarter of the way to ochre went khaki, a tenth was right |
 | Adding that pull to a species that is already yellowish | Only the difference is added (`tinted` in `docs/js/flora.js`) | Aleppo pines went autumn gold |
 | Judging from one plant close up | Four views of a wood as well: inside, its edge, far off, from a town | The faults that show in a wood (khaki, bald, repeated) don't show in one tree |
-
 | Scattering twigs on a fir | Whole boughs painted from the side and from above, laid along the branches (`above`, `boughs` in `grow.py`) | Twigs hid the tiers, and the tiers are the tree |
 | Blossom only on the highest leaves | Scatter it over the outer ones (`some_cards`), and pull its colour to the sheet as well as the leaf's | Flowers on top alone read as a hat |
 | Leaving a card that is seen along its edge | Fade it out (`edgeOn`), but not on a fir, whose boughs need theirs | Edge on, a painted twig is a streak |
 | One distance at which leaves in your face fade | Scale it to the plant | A knee-high bush went bare whenever you walked up to it |
 | Judging a model by its own species | `species`: all the species that wear it, near and far, summer and winter | The fir's top broke into floating clumps from further off, and only the line-up showed it |
+| Loading every plant's full pictures | A small copy of each (`<id>-s.glb`) and a limit on the total (`pictures`) | The first ten took 24 MB, and an older iPhone closes a page that takes too much |
+| One flat picture shape for every far-off plant | A picture as tall and narrow as the plant (`FAR` in `build.py`) | Young spruces on a phone were green blobs |
 
 ## The order
 
@@ -69,6 +70,12 @@ Heights and widths are fractions of the plant's height, so 1 is the top.
 | `bloom` | the share of leaf cards that carry blossom, painted by `leaves.py` on their own picture |
 | `stub`, `warm` | dead stubs on the stem; bark that warms toward the top (pines) |
 
+| `dark` | how dark the bark's crevices are, for a pale trunk |
+| `swell`, `sides`, `roots` | a trunk that bellies, how round it is, how far its roots stand out (baobab) |
+| `twig.hang` | twigs that hang (birch) |
+| `form: 'palm'` | a stem and a head of fronds: `tall`, `reach`, `wide`, `fronds` near and further off |
+| `form: 'tuft'` | cards standing from the ground: `straw`, `lean`, `wide`, `foot` |
+
 A new kind of twig or bark is a new function in `leaves.py`, painted in grey: the game colours it.
 
 ### 4. Build
@@ -77,7 +84,7 @@ A new kind of twig or bark is a new function in `leaves.py`, painted in grey: th
 python3 tools/plants/build.py <id> --look /tmp/look   # the .glb, and what was painted, to look at
 ```
 
-It writes `docs/world/models/plants/<id>.glb` and `index.json`. Each file has three different plants, so a wood does not
+It writes `docs/world/models/plants/<id>.glb`, its small copy `<id>-s.glb`, and `index.json`. Each file has three different plants, so a wood does not
 repeat, and three distances: near, mid, and far (two flat pictures that turn to face you).
 
 ### 5. Give it to its species
@@ -94,7 +101,15 @@ xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> wood    # four views 
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> close   # a leaf's length away, for streaks
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> species # every species in each waiting model, and in winter
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> weigh   # triangles and pictures at low, normal, high
+xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> small   # young trees and bushes at the phone setting
 ```
+
+`ONLY=beech,baobab` in front looks at those models alone.
+
+`pictures` in `world.flora.sculpted` is the most picture memory a place may take at each setting (16 MB low, 24 normal,
+48 high), with each model's own figure in `mb`, copied from `index.json`. The game loads only what grows near the player,
+and takes the small copy of a model when the whole one would pass the limit; `node tools/check-flora.mjs` fails a place
+whose small copies alone are over.
 
 ### 7. Before the designer sees it
 
@@ -132,8 +147,11 @@ counted here, and see-through leaves cost a phone more than solid ones. **Nobody
 With the second batch as well (68 species), the same wood is 11,000 / 113,000 / 504,000 triangles, but more pictures are
 loaded: 11 / 23 / 24 MB. The ten files are about 8.6 MB to download, and a game fetches only the ones its land grows.
 
+With the third batch and the limit, the same wood is 10,000 / 63,000 / 253,000 triangles and 3.4 / 20.6 / 25.1 MB of
+pictures. The richest place there is takes 14 of the 16 MB on a phone's setting.
+
 ## Still to do
 
-- Species with no model stay built and look plainer beside the grown ones: palms, birches and willows, poplars, baobabs, cactus, bamboo, tree ferns, most weeds.
+- Species with no model stay built and look plainer beside the grown ones: willows, wattles, coconut palms, kapok and the tall tropical trees, cactus, bamboo, tree ferns, most weeds.
 - Oak crowns are a little solid, with small spiky tips.
 - The crops in a town's fields are still built.

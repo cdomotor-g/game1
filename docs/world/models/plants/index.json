@@ -1,57 +1,149 @@
 {
+ "baobab": {
+  "form": "bottle",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1952,
+    "leaf": 520,
+    "twig": 331
+   },
+   "mid": {
+    "wood": 518,
+    "leaf": 190,
+    "twig": 110
+   }
+  },
+  "kB": 1195,
+  "pictureMB": [
+   4.69,
+   1.31
+  ]
+ },
+ "beech": {
+  "form": "ovoid",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1276,
+    "leaf": 1120,
+    "twig": 490
+   },
+   "mid": {
+    "wood": 132,
+    "leaf": 300,
+    "twig": 110
+   }
+  },
+  "kB": 1389,
+  "pictureMB": [
+   4.69,
+   1.31
+  ]
+ },
+ "creeping-thistle": {
+  "form": "tuft",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "leaf": 48,
+    "bloom": 48
+   },
+   "mid": {
+    "leaf": 6,
+    "bloom": 6
+   }
+  },
+  "kB": 460,
+  "pictureMB": [
+   3.79,
+   1.04
+  ]
+ },
+ "date-palm": {
+  "form": "palm",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 86,
+    "leaf": 1200
+   },
+   "mid": {
+    "wood": 20,
+    "leaf": 168
+   }
+  },
+  "kB": 628,
+  "pictureMB": [
+   2.79,
+   0.79
+  ]
+ },
  "english-oak": {
   "form": "spreading",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 2229,
+    "wood": 2280,
     "leaf": 1040,
     "twig": 340
    },
    "mid": {
-    "wood": 188,
+    "wood": 195,
     "leaf": 260,
     "twig": 110
    }
   },
-  "kB": 1397
+  "kB": 1453,
+  "pictureMB": [
+   4.69,
+   1.31
+  ]
  },
  "italian-cypress": {
   "form": "column",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 18,
+    "wood": 36,
     "leaf": 576
    },
    "mid": {
-    "wood": 10,
+    "wood": 16,
     "leaf": 190
    }
   },
-  "kB": 572
+  "kB": 601,
+  "pictureMB": [
+   2.67,
+   0.75
+  ]
  },
  "lentisk": {
   "form": "shrub",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 1582,
+    "wood": 1624,
     "leaf": 774
    },
    "mid": {
-    "wood": 270,
+    "wood": 269,
     "leaf": 220
    }
   },
-  "kB": 832
+  "kB": 898,
+  "pictureMB": [
+   2.92,
+   0.83
+  ]
  },
  "norway-spruce": {
   "form": "cone",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 814,
+    "wood": 896,
     "leaf": 600,
     "twig": 480
    },
@@ -61,26 +153,34 @@
     "twig": 110
    }
   },
-  "kB": 1303
+  "kB": 1375,
+  "pictureMB": [
+   4.5,
+   1.25
+  ]
  },
  "oleander": {
   "form": "shrub",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 1003,
+    "wood": 1069,
     "leaf": 658,
     "bloom": 157,
     "twig": 117
    },
    "mid": {
-    "wood": 190,
+    "wood": 236,
     "leaf": 190,
     "bloom": 44,
     "twig": 110
    }
   },
-  "kB": 1350
+  "kB": 1411,
+  "pictureMB": [
+   6.58,
+   1.83
+  ]
  },
  "river-red-gum": {
   "form": "gum",
@@ -95,24 +195,32 @@
     "leaf": 196
    }
   },
-  "kB": 605
+  "kB": 622,
+  "pictureMB": [
+   2.79,
+   0.79
+  ]
  },
  "rosemary": {
   "form": "shrub",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 1199,
+    "wood": 1492,
     "leaf": 660,
     "bloom": 170
    },
    "mid": {
-    "wood": 290,
+    "wood": 313,
     "leaf": 190,
     "bloom": 48
    }
   },
-  "kB": 1095
+  "kB": 1204,
+  "pictureMB": [
+   4.88,
+   1.38
+  ]
  },
  "scots-pine": {
   "form": "pine",
@@ -127,7 +235,32 @@
     "leaf": 220
    }
   },
-  "kB": 622
+  "kB": 656,
+  "pictureMB": [
+   2.79,
+   0.79
+  ]
+ },
+ "silver-birch": {
+  "form": "weeping",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 934,
+    "leaf": 740,
+    "twig": 372
+   },
+   "mid": {
+    "wood": 221,
+    "leaf": 250,
+    "twig": 110
+   }
+  },
+  "kB": 1374,
+  "pictureMB": [
+   4.5,
+   1.25
+  ]
  },
  "stone-pine": {
   "form": "umbrella",
@@ -142,7 +275,11 @@
     "leaf": 250
    }
   },
-  "kB": 782
+  "kB": 803,
+  "pictureMB": [
+   2.79,
+   0.79
+  ]
  },
  "wild-oat": {
   "form": "tuft",
@@ -155,6 +292,10 @@
     "leaf": 6
    }
   },
-  "kB": 407
+  "kB": 422,
+  "pictureMB": [
+   1.9,
+   0.52
+  ]
  }
 }

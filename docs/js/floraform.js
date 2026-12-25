@@ -15,6 +15,13 @@
  * bloom colour, left out when it is not in flower. Nothing here names a species
  * or a model.
  *
+ * A model comes in two files: `<model>.glb`, and `<model>-s.glb`, its first
+ * variant alone with pictures half the size. `choose` says which of the two each
+ * model at a place is worn from, so that all the pictures of all its plants stay
+ * inside what the detail level allows (sculpted.pictures): a phone's level wears
+ * the small ones, and anywhere else a plant there is little of does when room
+ * runs short. What the last place wore and this one does not is let go.
+ *
  * `?plants=built` shows the built ones instead. A model marked `waiting` is
  * still to be approved: only `?plants=new` shows it. One marked `next` is live
  * with a new version waiting (`<model>-next.glb`), which `?plants=new` shows.
@@ -33,18 +40,55 @@
     return m && on() && (!m.waiting || asked === 'new') && global.THREE && global.THREE.GLTFLoader ? sp.model : null;
   };
 
-  /** The file a model is read from: its next version, where one waits and was asked for. */
-  const fileOf = (id) => (asked === 'new' && ((SPEC().models || {})[id] || {}).next ? `${id}-next` : id);
+  /** The file a model is read from: its next version, where one waits and was asked for, and the small one where that was chosen. */
+  const fileOf = (id) => (asked === 'new' && ((SPEC().models || {})[id] || {}).next ? `${id}-next` : id) + (here.get(id) ? '-s' : '');
+
+  /* ---------------------------------------------------------------- which file, and how much memory */
+
+  const here = new Map(); // the models worn at this place -> is it the small file
+  let place = null;
+  const weight = (id, small) => (((SPEC().models || {})[id] || {}).mb || [0, 0])[small ? 1 : 0];
+  /** Come to a place (or a detail level): the room is counted from nothing again. */
+  function arrive(key) { if (key !== place) { place = key; here.clear(); } }
+  /**
+   * Choose a file for each of `models` ({ id: how many plants wear it }) not chosen here yet. The most
+   * numerous come first; one is worn whole while there is room for it and for the small file of every
+   * model after it. Returns the megabytes of pictures the whole place now wears.
+   */
+  function choose(models, level) {
+    const P = (SPEC().pictures || {})[level] || {}, room = P.limitMB || Infinity;
+    const fresh = Object.keys(models).filter((id) => !here.has(id)).sort((a, b) => models[b] - models[a] || (a < b ? -1 : 1));
+    let worn = 0, rest = 0; for (const [id, small] of here) worn += weight(id, small);
+    for (const id of fresh) rest += weight(id, true);
+    for (const id of fresh) {
+      rest -= weight(id, true);
+      const small = !!P.small || worn + weight(id, false) + rest > room;
+      here.set(id, small); worn += weight(id, small);
+    }
+    return worn;
+  }
+  /** Let go of every file this place does not wear: its pictures, shapes and paints leave the graphics card. */
+  function settle() {
+    const keep = new Set([...here.keys()].map(fileOf));
+    for (const [file, f] of files) {
+      if (keep.has(file) || !f.ready) continue;
+      files.delete(file);
+      for (const v of f.ready) for (const lv of Object.values(v)) for (const { geo, map } of Object.values(lv)) {
+        geo.dispose(); map.dispose();
+        for (const set of paints) for (const [key, m] of set) if (m.map === map) { m.dispose(); set.delete(key); }
+      }
+    }
+  }
 
   /* ---------------------------------------------------------------- the files */
 
-  const files = new Map(); // id -> { ready, parts, failed, waiting }
+  const files = new Map(); // file -> { ready, parts, failed, waiting }
   /** Fetch a model once. `then` is called when it can be stood up, at once if it already can. */
   function load(THREE, id, then) {
-    let f = files.get(id);
+    const file = fileOf(id); let f = files.get(file);
     if (!f) {
-      f = { ready: null, waiting: [] }; files.set(id, f);
-      new THREE.GLTFLoader().load(`${SPEC().base || 'models/plants/'}${fileOf(id)}.glb`, (gltf) => {
+      f = { ready: null, waiting: [] }; files.set(file, f);
+      new THREE.GLTFLoader().load(`${SPEC().base || 'models/plants/'}${file}.glb`, (gltf) => {
         const variants = [];
         gltf.scene.traverse((o) => {
           const m = o.isMesh && /^(\d+)(near|mid|far)([a-z]+)$/.exec(o.name.replace(/[^a-z0-9]/g, ''));
@@ -53,17 +97,17 @@
           (v[m[2]] = v[m[2]] || {})[m[3]] = { geo: o.geometry, map: o.material.map };
         });
         f.ready = variants.filter(Boolean);
-        f.waiting.splice(0).forEach((w) => w());
+        f.waiting.splice(0).forEach((w) => w(f));
       }, undefined, () => { f.failed = true; f.waiting.length = 0; });
     }
-    if (f.ready) then(); else if (!f.failed) f.waiting.push(then);
+    if (f.ready) then(f); else if (!f.failed) f.waiting.push(then);
     return f;
   }
-  const isReady = (id) => !!(files.get(id) && files.get(id).ready);
+  const isReady = (id) => { const f = files.get(fileOf(id)); return !!(f && f.ready); };
 
   /* ---------------------------------------------------------------- the paint */
 
-  const materials = new WeakMap(); // uniforms -> { key: material }
+  const materials = new WeakMap(), paints = []; // uniforms -> { key: material }
   /**
    * One material a part. Leaves are lit as the mass they belong to (their
    * normals point out of the crown), so neither side of a card is darkened for
@@ -71,8 +115,8 @@
    * copies of its picture would thin it away; a far picture is turned to the eye.
    */
   function paint(THREE, uniforms, part, level, map, id) {
-    let set = materials.get(uniforms); if (!set) materials.set(uniforms, (set = new Map()));
-    const leafy = part === 'leaf' || part === 'bloom', bloom = part === 'bloom', cut = part !== 'wood' || level === 'far', key = `${map.uuid}|${cut}|${leafy}|${bloom}|${level === 'far'}`;
+    let set = materials.get(uniforms); if (!set) { materials.set(uniforms, (set = new Map())); paints.push(set); }
+    const leafy = part === 'leaf' || part === 'bloom', bloom = part === 'bloom', cut = part !== 'wood' || level === 'far', key = `${map.uuid}|${part}|${level === 'far'}`;
     if (set.has(key)) return set.get(key);
     const S = SPEC(), gain = (S.gain || 1.4) * (bloom ? S.bloomLight || 1 : leafy ? S.leafLight || 1 : 1);
     const E = S.edgeOn && (!S.edgeOn.waiting || asked === 'new') ? S.edgeOn : null, edge = E && (S.models[id] || {}).edgeOn !== false && cut && level !== 'far' ? E : null;
@@ -80,6 +124,7 @@
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.42 : 0 });
     m.color.setRGB(gain, gain, gain);
     m.extensions = { derivatives: true };
+    if (level === 'far' && part === 'wood') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } // the leaf's flat picture stands in front of the wood's
     if (bloom) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; } // the blossom is drawn on its spray's own card
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
@@ -129,19 +174,21 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
   const dressOf = (p, parts) => (p.bare ? 'bare' : p.bloom && parts.bloom ? 'bloom' : 'leaf');
   /**
    * Stand up a list of { item, leaf, wood, bloom, scale, bare } that all wear model `id`,
-   * whose file is here. Returns a group that sorts its own plants into near, mid
+   * whose file `f` is here. Returns a group that sorts its own plants into near, mid
    * and far as the eye moves; `userData.tally()` counts what it draws.
    */
-  function stand(THREE, id, list, uniforms, level, hash) {
-    const S = SPEC(), far = (S.lod || {})[level] || S.lod.normal, variants = files.get(id).ready, group = new THREE.Group();
+  function stand(THREE, id, f, list, uniforms, level, hash) {
+    const S = SPEC(), far = (S.lod || {})[level] || S.lod.normal, variants = f.ready, group = new THREE.Group();
     const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4(), size = new THREE.Vector3();
     const count = Math.min(variants.length, far.variants || variants.length);
+    /* a tall tree keeps its shape further off than a bush: it is that much bigger in the eye */
+    const T = S.lod.tall || {}, reach = (h) => (T.asM ? Math.max(T.least, Math.min(T.most, Math.sqrt(h / T.asM))) : 1);
     const stands = variants.slice(0, count).map(() => []);
     for (const p of list) {
       const it = p.item, h = it.h * p.scale, wide = 0.92 + 0.16 * hash(it.x, it.z, 21);
       q.setFromAxisAngle(up, it.turn || 0);
       m4.compose(new THREE.Vector3(it.x, it.y, it.z), q, size.set(h * wide, h, h * wide));
-      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bloom: p.bloom ? linear(THREE, p.bloom).toArray() : null, bare: !!p.bare, level: -1 });
+      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bloom: p.bloom ? linear(THREE, p.bloom).toArray() : null, bare: !!p.bare, level: -1, reach: reach(it.h) });
     }
     const sets = [];
     stands.forEach((plants, v) => {
@@ -170,7 +217,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
     /* a plant on the line between two levels stays as it is until the eye is well past the line */
     const want = (d, was) => { const s = 0.08; const n = far.nearM * (was === 0 ? 1 + s : 1 - s), m = far.midM * (was >= 0 && was <= 1 ? 1 + s : 1 - s); return d < n ? 0 : d < m ? 1 : 2; };
     function sort(ex, ez) {
-      for (const plants of stands) for (const p of plants) p.level = want(Math.hypot(p.x - ex, p.z - ez), p.level);
+      for (const plants of stands) for (const p of plants) p.level = want(Math.hypot(p.x - ex, p.z - ez) / p.reach, p.level);
       for (const s of sets) {
         let n = 0;
         for (const p of s.plants) {
@@ -198,5 +245,8 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
     return group;
   }
 
-  global.FloraForm = { on, modelOf, load, isReady, stand };
+  /** What the pictures of the plants on view may take, what they are counted at, and what is really held. */
+  const memory = () => { const seen = new Set(); let held = 0; for (const f of files.values()) for (const v of f.ready || []) for (const lv of Object.values(v)) for (const { map } of Object.values(lv)) if (!seen.has(map)) { seen.add(map); held += (map.image.width * map.image.height * 16) / 3 / 1048576; } return { worn: Object.fromEntries(here), counted: choose({}, ''), held }; };
+
+  global.FloraForm = { on, modelOf, arrive, choose, settle, memory, load, isReady, stand };
 })(typeof window !== 'undefined' ? window : globalThis);

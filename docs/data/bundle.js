@@ -32699,8 +32699,25 @@ window.GAME_DATA = {
             "whole": 0.5
           },
           "shadows": true,
+          "pictures": {
+            "low": {
+              "small": true,
+              "limitMB": 16
+            },
+            "normal": {
+              "limitMB": 24
+            },
+            "high": {
+              "limitMB": 48
+            },
+            "$note": "The most memory the pictures of all the plants at one place may take on the graphics card, in megabytes, at each detail level; low and normal are what an older iPhone can spare. A model's `mb` is what its two files take, [whole, small]: check-flora holds it to the files, and adds up the plants of every zone and realm. `small` wears the small file always; otherwise a model has the whole one while there is room (floraform.js choose)."
+          },
           "models": {
             "english-oak": {
+              "mb": [
+                4.69,
+                1.31
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.11,
@@ -32708,6 +32725,10 @@ window.GAME_DATA = {
               }
             },
             "scots-pine": {
+              "mb": [
+                2.79,
+                0.79
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.17,
@@ -32715,6 +32736,10 @@ window.GAME_DATA = {
               }
             },
             "river-red-gum": {
+              "mb": [
+                2.79,
+                0.79
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.22,
@@ -32722,6 +32747,10 @@ window.GAME_DATA = {
               }
             },
             "lentisk": {
+              "mb": [
+                2.92,
+                0.83
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.13,
@@ -32729,6 +32758,10 @@ window.GAME_DATA = {
               }
             },
             "wild-oat": {
+              "mb": [
+                1.9,
+                0.52
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.1,
@@ -32736,6 +32769,10 @@ window.GAME_DATA = {
               }
             },
             "norway-spruce": {
+              "mb": [
+                4.5,
+                1.25
+              ],
               "edgeOn": false,
               "leaf": {
                 "toward": "ochre",
@@ -32744,6 +32781,10 @@ window.GAME_DATA = {
               }
             },
             "stone-pine": {
+              "mb": [
+                2.79,
+                0.79
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.14,
@@ -32756,6 +32797,10 @@ window.GAME_DATA = {
               }
             },
             "italian-cypress": {
+              "mb": [
+                2.67,
+                0.75
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.14,
@@ -32763,6 +32808,10 @@ window.GAME_DATA = {
               }
             },
             "rosemary": {
+              "mb": [
+                4.88,
+                1.38
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.08,
@@ -32775,6 +32824,10 @@ window.GAME_DATA = {
               }
             },
             "oleander": {
+              "mb": [
+                6.58,
+                1.83
+              ],
               "leaf": {
                 "toward": "ochre",
                 "by": 0.1,
@@ -32789,6 +32842,86 @@ window.GAME_DATA = {
                 "toward": "paper",
                 "by": 0.42,
                 "tone": 0
+              }
+            },
+            "beech": {
+              "mb": [
+                4.69,
+                1.31
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.03
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.35,
+                "tone": 0.2
+              }
+            },
+            "silver-birch": {
+              "mb": [
+                4.5,
+                1.25
+              ],
+              "leaf": {
+                "toward": "verdigris",
+                "by": 0.1,
+                "tone": 0.08
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.55,
+                "tone": 0.1
+              }
+            },
+            "date-palm": {
+              "mb": [
+                2.79,
+                0.79
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.12,
+                "tone": 0.08
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.12,
+                "tone": 0.12
+              }
+            },
+            "creeping-thistle": {
+              "mb": [
+                3.79,
+                1.04
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.06,
+                "tone": 0.08
+              },
+              "bloom": {
+                "toward": "paper",
+                "by": 0.25,
+                "tone": 0
+              }
+            },
+            "baobab": {
+              "mb": [
+                4.69,
+                1.31
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.06
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.15,
+                "tone": 0.1
               }
             }
           },
@@ -32807,9 +32940,14 @@ window.GAME_DATA = {
               "variants": 3,
               "nearM": 40,
               "midM": 110
+            },
+            "tall": {
+              "asM": 10,
+              "least": 0.6,
+              "most": 1.5
             }
           },
-          "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` puts them on; a page opened with ?plants=built shows the built ones. A model that is `waiting` has not been approved yet, and only ?plants=new shows it; one marked `next` is live with a new version of its file waiting the same way. `bloomLight` is the leaves' light for blossom, and `edgeOn` fades a card of leaves seen along its edge, where it would be a streak: `gone` and `whole` are how squarely it must face you to be drawn at all, and whole. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf`, `wood` and `bloom` pull its species' colours toward its look sheet. `shadows` lets a plant near you cast one."
+          "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` puts them on; a page opened with ?plants=built shows the built ones. A model that is `waiting` has not been approved yet, and only ?plants=new shows it; one marked `next` is live with a new version of its file waiting the same way. `bloomLight` is the leaves' light for blossom, and `edgeOn` fades a card of leaves seen along its edge, where it would be a streak: `gone` and `whole` are how squarely it must face you to be drawn at all, and whole. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; those distances are for a plant `tall.asM` metres high, and are longer for a taller one and shorter for a bush, between `least` and `most` times; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf`, `wood` and `bloom` pull its species' colours toward its look sheet. `shadows` lets a plant near you cast one."
         },
         "leafKinds": [
           "broad",
@@ -39899,6 +40037,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 25,
         "leaf": {
           "toward": "slate",
@@ -39929,6 +40068,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "palm",
+        "model": "date-palm",
         "heightM": 20,
         "leaf": {
           "toward": "slate",
@@ -40019,6 +40159,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 30,
         "leaf": {
           "toward": "ochre",
@@ -40046,6 +40187,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 28,
         "leaf": {
           "toward": "ochre",
@@ -40099,6 +40241,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "weeping",
+        "model": "silver-birch",
         "heightM": 22,
         "leaf": {
           "toward": "ochre",
@@ -40159,6 +40302,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 18,
         "leaf": {
           "toward": "verdigris",
@@ -40255,6 +40399,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 30,
         "leaf": {
           "toward": "oxide",
@@ -40443,6 +40588,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "weeping",
+        "model": "silver-birch",
         "heightM": 22,
         "leaf": {
           "toward": "ochre",
@@ -40546,6 +40692,7 @@ window.GAME_DATA = {
           "sand"
         ],
         "form": "bottle",
+        "model": "baobab",
         "heightM": 22,
         "leaf": {
           "toward": "ochre",
@@ -40596,6 +40743,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "palm",
+        "model": "date-palm",
         "heightM": 18,
         "leaf": {
           "toward": "verdigris",
@@ -40621,6 +40769,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 35,
         "leaf": {
           "toward": "ochre",
@@ -40644,6 +40793,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 35,
         "leaf": {
           "toward": "verdigris",
@@ -40895,6 +41045,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 30,
         "leaf": {
           "toward": "verdigris",
@@ -41050,6 +41201,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 35,
         "leaf": {
           "toward": "verdigris",
@@ -41195,6 +41347,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "bottle",
+        "model": "baobab",
         "heightM": 15,
         "leaf": {
           "toward": "ochre",
@@ -41464,6 +41617,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "palm",
+        "model": "date-palm",
         "heightM": 25,
         "leaf": {
           "toward": "slate",
@@ -41641,6 +41795,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "ovoid",
+        "model": "beech",
         "heightM": 22,
         "leaf": {
           "toward": "slate",
@@ -41710,6 +41865,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "weeping",
+        "model": "silver-birch",
         "heightM": 20,
         "leaf": {
           "toward": "ochre",
@@ -42953,6 +43109,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "tuft",
+        "model": "creeping-thistle",
         "heightM": 1,
         "leaf": {
           "toward": "slate",
@@ -42983,6 +43140,7 @@ window.GAME_DATA = {
           "sand"
         ],
         "form": "tuft",
+        "model": "creeping-thistle",
         "heightM": 1.5,
         "leaf": {
           "toward": "slate",

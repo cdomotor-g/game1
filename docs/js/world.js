@@ -1038,6 +1038,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const realHeightHere = (x, z) => (ground ? (H(x, z) * groundSpec().stage.realMetresPerStageMetre) / groundSpec().stage.verticalExaggeration + ground.base : 0);
     const plotCentres = () => [centreOf(null), ...besideYou().map((_, k) => centreOf(k + 1))];
     const floraMeshes = new Map();
+    let florasAt = null;   // the place and detail level whose plants floraMeshes holds: another's are let go
     /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
     function wildPlants() {
       if (!FLR) return null;
@@ -1050,6 +1051,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           fields.some((f) => [f.mast, f.hangar].some((p) => p && global.Airfield.outside(p.room, x, z) < 2)) || Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
+      if (global.FloraForm) global.FloraForm.settle();
       g.userData.count = list.length;
       floraMeshes.set(key, g);
       return g;
@@ -1455,6 +1457,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       groundHeard = null;
       station = stationHere();
       standGround();
+      if (global.FloraForm && florasAt !== `${at}|${detailLevel}`) { florasAt = `${at}|${detailLevel}`; floraMeshes.clear(); global.FloraForm.arrive(florasAt); }
       const tw = town();
       if (ground) {
         stage.add(groundMesh());

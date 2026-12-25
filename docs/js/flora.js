@@ -494,6 +494,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     const group = new THREE.Group(), lod = lodOf(level || 'normal');
     const buckets = new Map(), FF = global.FloraForm, worn = new Map(); // worn: model -> the plants that wear it
     let wears = null;
+    if (FF) { const many = {}; for (const it of items) { const id = !it.stump && FF.modelOf(it.sp); if (id) many[id] = (many[id] || 0) + 1; } FF.choose(many, level || 'normal'); }
     const add = (key, geo, item, colour, scale, leafKind) => {
       if (!geo) return;
       if (wears) key = `${wears}>${key}`;
@@ -544,9 +545,9 @@ gl_Position = projectionMatrix * mvPosition;`);
       mesh.userData.standsFor = b.wears;
       group.add(mesh);
     }
-    for (const [id, list] of worn) FF.load(THREE, id, () => {
+    for (const [id, list] of worn) FF.load(THREE, id, (file) => {
       group.children.filter((m) => m.userData.standsFor === id).forEach((m) => { group.remove(m); m.dispose(); });
-      group.add(FF.stand(THREE, id, list, uniforms, level || 'normal', hash));
+      group.add(FF.stand(THREE, id, file, list, uniforms, level || 'normal', hash));
     });
     return group;
   }

@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/flora.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/bots.js', 'docs/js/flora.js', 'docs/js/floraform.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { Engine: E, GameData: D, Table: T, Flora: FL } = shim;
+const { Engine: E, GameData: D, Table: T, Flora: FL, FloraForm: FF } = shim;
 const F = D.raw.flora, WOODS = F.woods, WEEDS = F.weeds;
 const TOKENS = D.byId.terrain.get(WOODS.fromTerrain).treeTokens;
 
@@ -195,6 +195,17 @@ const fellN = (s, n) => { for (let k = 0; k < n; k++) E.runJob(s, 'fell-timber')
   const names = (id) => { try { const b = readFileSync(join(ROOT, `docs/world/models/plants/${id}.glb`)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).nodes.map((n) => n.name || ''); } catch { return []; } };
   const bad = ids.filter((id) => !ix[id] && !(ix.plants || {})[id] || !['near', 'mid', 'far'].every((l) => names(id).some((n) => n.split('.')[1] === l)));
   check('every grown model is built, near, mid and far', !bad.length, bad.join(', '));
+  /* the memory its pictures take, read off the files themselves, and added up for the plants of every part of the Earth */
+  const weigh = (file) => { const b = readFileSync(join(ROOT, `docs/world/models/plants/${file}.glb`)), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n).toString()); return J.images.reduce((m, im) => { const at = 28 + n + (J.bufferViews[im.bufferView].byteOffset || 0); return m + (b.readUInt32BE(at + 16) * b.readUInt32BE(at + 20) * 16) / 3 / 1048576; }, 0); };
+  const off = ids.filter((id) => !Array.isArray(S.models[id].mb) || ['', '-s'].some((f, k) => { try { return Math.abs(weigh(id + f) - S.models[id].mb[k]) > 0.011; } catch { return true; } }));
+  check('every grown model says what its two files take in memory, and says it right', !off.length, off.join(', '));
+  const most = {};
+  for (let lat = -55; lat <= 75; lat += 5) for (let lon = -180; lon < 180; lon += 10) {
+    const many = {};
+    for (const heightM of [0, 800, 1600, 2400]) for (const c of D.raw.ground.covers) for (const kind of ['tree', 'shrub', 'weed']) for (const wild of [false, true]) for (const sp of FL.candidates({ lat, lon, heightM }, c.id, kind, wild)) if (sp.model) many[sp.model] = (many[sp.model] || 0) + 1;
+    for (const level of Object.keys(S.pictures).filter((k) => !k.startsWith('$'))) { FF.arrive(`${lat}|${lon}|${level}`); const mb = FF.choose(many, level); if (!most[level] || mb > most[level].mb) most[level] = { mb, lat, lon, n: Object.keys(many).length }; }
+  }
+  check('the pictures of all the plants of any place, from the shore to the snow, stay inside the room for them', Object.entries(most).every(([l, m]) => m.mb <= S.pictures[l].limitMB), Object.entries(most).map(([l, m]) => `${l} ${m.mb.toFixed(1)} of ${S.pictures[l].limitMB} MB (${m.n} models)`).join(', '));
 }
 
 { // every plant can be BUILT in the page, never downloaded: each form, full and far, inside its own height and a phone's budget

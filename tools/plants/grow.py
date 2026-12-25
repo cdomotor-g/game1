@@ -142,7 +142,7 @@ class Mesh:
     def tris(s): return sum(len(f) for f in s.f)
 
 
-def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, end_at=None, roots=5, phase=0.):
+def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, end_at=None, roots=5, phase=0., dome=None):
     """Round wood along the skeleton: smooth normals, bark laid along it, a flare at the foot."""
     m = Mesh()
     for line in chains(pos, par, r):
@@ -151,7 +151,7 @@ def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, en
         if len(idx) < 2 or idx[0] != first: continue
         P, R = pos[idx], r[idx].copy()
         if par[first] >= 0 or len(line) > 1 and par[line[1]] == first and first != line[1] and par[first] != -1: R[0] = min(R[0], R[1] * 1.15)  # a branch starts at its own thickness, inside its parent
-        end = np.r_[np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1)[::-1])[::-1], 0]; R *= np.clip(end / (9 * R[-1]), .12, 1)  # it runs out to a point where the thinner wood it carries is not drawn, never to a sawn end
+        end = np.r_[np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1)[::-1])[::-1], 0]; R *= np.sqrt(np.clip(end / (1.9 * R[-1]), .02, 1)) if dome and R[0] > dome else np.clip(end / (9 * R[-1]), .12, 1)  # a bottle closes in a dome; for the rest, it runs out to a point where the thinner wood it carries is not drawn, never to a sawn end
         keep = thin_line(np.c_[P, R * 2], tol)
         P, R = P[keep], R[keep]
         n_side = sides(R.max())

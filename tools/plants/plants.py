@@ -123,6 +123,35 @@ def vase(rand):
     return L, T
 
 
+def beech(rand):
+    """An egg on a bare trunk, widest a third of the way up it: steep leaders inside, and level shelves of leaf outside with shade between."""
+    a0 = rand.uniform(0, 6.28); fork = V(rand.normal() * .012, .33, rand.normal() * .012); T = [line(rand, [(0, 0, 0), fork * V(.5, .5, .5), fork], .006), np.r_[[fork * V(1, .97, 1)], line(rand, [fork, fork * V(1, 0, 1) + V(0, .64, 0), V(0, .93, 0)], .02, 12)[1:]]]; L = []
+    for k in range(5): a = a0 + k * 6.28 / 5 + rand.normal() * .15; d = V(np.cos(a), 0, np.sin(a)); y0 = .27 + .05 * (k % 3); up = rand.uniform(.70, .84); p = V(0, y0, 0) + fork * V(y0 / .33, 0, y0 / .33); T.append(line(rand, [p, p + d * .055 + V(0, .13, 0), p + d * .11 + V(0, .27, 0), p + d * .16 + V(0, up - y0, 0)], .018, 14))
+    egg = lambda t: .295 * np.sin(np.pi * min(1, .20 + t * .80) ** 1.25) ** .85 + .012; a = a0
+    for k in range(46): t = (k + .5) / 46; a += 2.4 + rand.normal() * .2; y = .30 + .665 * t; R = egg(t); r = R * (.80 if k % 4 else .42) * rand.uniform(.86, 1.10); w = (.105 - .035 * t) * rand.uniform(.85, 1.15); L.append((V(np.cos(a) * r, y, np.sin(a) * r), V(w, w * .42, w)))
+    return L, T
+
+
+def birch(rand):
+    """One slender stem to the very top; boughs that climb, arch over, and let their ends fall in long curtains."""
+    lean = V(rand.normal() * .02, 0, rand.normal() * .02); stem = line(rand, [(0, 0, 0), lean * .4 + V(0, .5, 0), lean + V(0, .975, 0)], .012, 36); T = [stem]; L = []; a = rand.uniform(0, 6.28); n = 24
+    for k in range(n):
+        t = k / (n - 1); a += 2.4 + rand.normal() * .25; y0 = .24 + .64 * t; p = np.array([np.interp(y0, stem[:, 1], stem[:, i]) for i in range(3)]); d = V(np.cos(a), 0, np.sin(a)); R = (.220 * np.sin(np.pi * (.30 + .66 * t)) ** .8 + .015) * rand.uniform(.78, 1.12); rise = R * (.75 + .55 * t); fall = min(R * rand.uniform(.75, 1.15), y0 + rise - .16)
+        q = [p, p + d * R * .45 + V(0, rise * .72, 0), p + d * R * .82 + V(0, rise, 0), p + d * R * 1.02 + V(0, rise - fall * .35, 0)]; T.append(line(rand, q, .010, 12))
+        for f, dy, h in ((.52, rise * .62, .050), (.80, rise * .72, .062), (1.02, rise - fall * .62, .075)): L.append((p + d * R * f + V(0, dy, 0), V(.036, h, .036) * rand.uniform(.85, 1.2)))
+    L.append((stem[-1] - V(0, .03, 0), V(.035, .05, .035))); return L, T
+
+
+def baobab(rand):
+    """A bottle for more than half its height, then a few thick crooked limbs held up like roots, with leaf only at their ends."""
+    top = V(rand.normal() * .015, .52, rand.normal() * .015); T = [line(rand, [(0, 0, 0), top * V(.5, .5, .5), top], .004, 20)]; L = []; a0 = rand.uniform(0, 6.28)
+    for k in range(7):
+        a = a0 + k * 6.28 / 7 + rand.normal() * .18; d = V(np.cos(a), 0, np.sin(a)); out = rand.uniform(.24, .37) if k % 3 else rand.uniform(.10, .17); up = rand.uniform(.70, .84) if k % 3 else rand.uniform(.88, .955); s = top * V(1, .94, 1) + d * .02; e = V(0, up, 0) + d * out + top * V(1, 0, 1)
+        T.append(line(rand, [s, s + (e - s) * V(.45, .22, .45), s + (e - s) * V(.72, .58, .72), e], .05, 14)); L.append((e, V(.065, .040, .065)))
+        for j in range(4): b = a + (j - 1.5) * .9 + rand.normal() * .2; m = s + (e - s) * (.70 + .09 * j); L.append((m + V(np.cos(b), 0, np.sin(b)) * rand.uniform(.08, .16) + V(0, rand.uniform(-.01, .07), 0), V(.062, .036, .062) * rand.uniform(.85, 1.25)))
+    return L, T
+
+
 def airy(shape, k):
     """The same plant with smaller lumps, so the sky shows between them."""
     def f(rand): L, T = shape(rand); return [(c, q * k) for c, q in L], T
@@ -148,6 +177,14 @@ PLANTS = {
                           clear=.40, leaf=dict(near=330, size=(.090, .138), out=.55, up=-.62, spin=1.8), mid=dict(cards=98, size=1.6), crown=(V(0, .58, 0), V(.5, .44, .5))),
     'lentisk': dict(form='shrub', shape=shrub, sheet='lentisk_spray', bark='cracked', trunk=.026, flare=0, goals=520, kill=.10, wander=.6, droop=0., step=.05,
                     leaf=dict(near=440, size=(.19, .29), out=.9, up=.4, spin=1.2), mid=dict(cards=110, size=1.75), crown=(V(0, .28, 0), V(.92, .72, .92))),
+    'beech': dict(form='ovoid', shape=beech, sheet='beech_spray', bark='rings', trunk=.024, flare=.6, goals=900, kill=.034, wander=.35, droop=-.05, fine=.0030, mid_fine=.0065, clear=.27, bark_v=3.2,
+                  leaf=dict(near=560, size=(.100, .145), out=.75, up=.10, spin=.7, lay=.30), mid=dict(cards=150, size=1.7), twig=dict(near=300, size=(.09, .15)), crown=(V(0, .56, 0), V(.33, .46, .33))),
+    'silver-birch': dict(form='weeping', shape=birch, sheet='birch_spray', bark='birch', trunk=.0175, flare=.35, goals=620, kill=.030, wander=.3, droop=.30, step=.024, fine=.0030, mid_fine=.0042, clear=.13, bark_v=5, dark=(.0060, .40),
+                         leaf=dict(near=370, size=(.090, .150), out=.16, up=-1.0, spin=1.5, along=.2), mid=dict(cards=125, size=1.6), twig=dict(near=200, size=(.09, .14), hang=1), crown=(V(0, .55, 0), V(.30, .50, .30))),
+    'baobab': dict(form='bottle', shape=baobab, sheet='baobab_spray', bark='folds', trunk=.052, swell=((0, .118), (.10, .118), (.24, .128), (.38, .112), (.47, .094), (.53, .074)), sides=15, flare=.34, roots=7, goals=980, kill=.022, wander=.45, droop=-.1, fine=.0028, mid_fine=.0075, bark_v=2.2, clear=.45,
+                   leaf=dict(near=260, size=(.070, .105), out=.7, up=.45, spin=1.), mid=dict(cards=95, size=1.55), twig=dict(near=230, size=(.05, .085)), crown=(V(0, .70, 0), V(.42, .30, .42))),
+    'date-palm': dict(form='palm', sheet='palm_frond', bark='stubs', trunk=.0205, tall=.64, reach=.36, wide=.30, fronds=dict(near=50, mid=28), over=.02),
+    'creeping-thistle': dict(form='tuft', sheet='thistle_card', grass=dict(near=4, mid=3), straw=0, lean=.5, wide=.80, foot=.72),
     'wild-oat': dict(form='tuft', sheet='grass_card', grass=dict(near=7, mid=3)),
 }
 # a live plant's next version is a recipe of its own, `<id>-next`, until it is right; then it takes the live one's place

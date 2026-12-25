@@ -22,6 +22,11 @@ def shape(kind):
     if kind == 'lance': return np.c_[t, .085 * np.sin(np.pi * t ** .85) ** .85 + .004]
     if kind == 'needle': return np.c_[t, .085 * np.sin(np.pi * np.clip(t * .96 + .04, 0, 1)) ** .45 + .004]
     if kind == 'petal': return np.c_[t, .36 * np.sin(np.pi * t ** 1.25) ** .8 + .01]
+    if kind == 'oval': return np.c_[t, .29 * np.sin(np.pi * t ** .92) ** .72 * (1 - .10 * t) + .006]
+    if kind == 'triangle': return np.c_[t, np.where(t < .22, .36 * (t / .22) ** .7, .36 * ((1 - t) / .78) ** .85) * (1 + .10 * np.cos(t * 44)) + .004]
+    if kind == 'finger': return np.c_[t, .155 * np.sin(np.pi * t ** 1.35) ** .85 + .006]
+    if kind == 'spiny':  # a thistle's leaf: deep lobes, each drawn out to a spine
+        k = np.abs((t * 5.5) % 1 - .5) * 2; return np.c_[t, np.sin(np.pi * np.clip(t * .97 + .02, 0, 1)) ** .6 * (.045 + .20 * k ** 2.2) + .006]
     raise KeyError(kind)
 
 
@@ -150,6 +155,71 @@ def grass_card(rand, px, heads):
     return s.done()
 
 
+def beech_spray(rand, px):
+    """A flat fan: a zigzag twig, side twigs to left and right, and oval leaves in two ranks that hardly overlap."""
+    s = Sheet(px); jobs = []; twigs = [(np.array([.5, 1.]), np.array([.5 + rand.uniform(-.05, .05), .20]))]
+    for k in range(8):
+        t = .10 + .78 * k / 7; sd = -1 if k % 2 else 1; p = twigs[0][0] + (twigs[0][1] - twigs[0][0]) * t; a = -np.pi / 2 + sd * rand.uniform(.70, 1.05); twigs.append((p, p + np.array([np.cos(a), np.sin(a)]) * (.42 - .20 * t) * rand.uniform(.85, 1.1)))
+    for i, (p, q) in enumerate(twigs):
+        s.line([p, q], .008 if i == 0 else .005, 120); ax = np.arctan2(*(q - p)[::-1]); n = max(4, int(np.linalg.norm(q - p) / .052))
+        for j in range(n + 1): t = .12 + .88 * j / n; jobs.append((p + (q - p) * t, ax + (0 if j == n else (-1 if j % 2 else 1) * rand.uniform(.55, .95)), rand.uniform(.115, .150)))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): s.leaf('oval', p, a, L, 152 + 103 * (k / len(jobs)) ** .8, rand.uniform(-.35, .35), wide=1.02)
+    return s.done()
+
+
+def birch_spray(rand, px):
+    """Drawn hanging from its stalk: long threads that fall side by side, small leaves on short stalks all the way down."""
+    s = Sheet(px); jobs = []; s.line([(.5, 1.), (.5, .86)], .009, 90)
+    for k in range(9):
+        x = .5 + (k - 4) * .098 + rand.normal() * .02; end = rand.uniform(.04, .34); P = [np.array([.5 + (x - .5) * .30, .985]), np.array([.5 + (x - .5) * .85, .86 + rand.uniform(-.03, .05)]), np.array([x, (end + .8) / 2]), np.array([x + rand.normal() * .02, end])]; s.line(P, .0040, 125); n = int((.93 - end) / .030)
+        for j in range(n):
+            t = .35 + 2.65 * j / max(1, n - 1); q = np.array([np.interp(t, range(4), [p[i] for p in P]) for i in (0, 1)]); sd = -1 if j % 2 else 1; a = -np.pi / 2 + sd * rand.uniform(.35, 1.15); m = q + np.array([np.cos(a), np.sin(a)]) * .022; s.line([q, m], .0028, 110); jobs.append((m, a * .6 - np.pi / 2 * .4 + rand.normal() * .25, rand.uniform(.066, .092)))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): s.leaf('triangle', p, a, L, 158 + 97 * (k / len(jobs)) ** .8, rand.uniform(-.4, .4))
+    return s.done()
+
+
+def baobab_spray(rand, px):
+    """A stubby twig and, at its end and sides, whole hands of five to seven fingers."""
+    s = Sheet(px); s.line([(.5, 1.), (.5, .55)], .022, 130); hands = []
+    for x, y in ((.5, .30), (.28, .42), (.73, .40), (.36, .64), (.66, .66), (.50, .52), (.20, .66), (.82, .64)): p = np.array([x, y]) + rand.normal(size=2) * .025; s.line([(.5, max(.6, y + .18)), p], .007, 150); hands.append((p, np.arctan2(p[1] - .85, p[0] - .5)))
+    rand.shuffle(hands); m = len(hands)
+    for k, (p, ax) in enumerate(hands):
+        n = int(rand.integers(5, 8))
+        for j in sorted(range(n), key=lambda j: -abs(j - (n - 1) / 2)): s.leaf('finger', p, ax + (j - (n - 1) / 2) * .62 + rand.normal() * .08, rand.uniform(.17, .215) * (1.08 - .10 * abs(j - (n - 1) / 2)), (165 + 90 * k / m) * rand.uniform(.9, 1.), rand.uniform(-.3, .3))
+    return s.done()
+
+
+def palm_frond(rand, px):
+    """One feather frond, foot at the bottom, drawn as wide as it is long: the game narrows it, and folds it along its rib."""
+    s = Sheet(px); jobs = []; n = 40
+    for j in range(n):
+        t = .10 + .88 * j / (n - 1); y = 1 - t * .97; L = .47 * np.sin(np.pi * np.clip(t * .86 + .14, 0, 1)) ** .75 * rand.uniform(.82, 1.06) + .02
+        for sd in (-1, 1): a = -np.pi / 2 + sd * (1.02 - .55 * t + rand.normal() * .07); jobs.append((np.array([.5, y]), a, min(L / max(.5, abs(np.cos(a))), (y - .01) / max(.05, -np.sin(a)))))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): s.leaf('needle', p, a, L, 140 + 112 * (k / len(jobs)), rand.uniform(-.12, .12), wide=.40)
+    s.line([(.5, 1.), (.5, .90)], .16, 150); s.line([(.5, .92), (.5, .80)], .085, 175)  # the broad foot of the stalk closes the heart of the head
+    s.line([(.5, 1.), (.5, .5)], .030, 205); s.line([(.5, .5), (.5, .03)], .016, 215); return s.done()
+
+
+def thistle_card(rand, px, k):
+    """A whole plant from the side: stems that fork near the top, spiny leaves, and a brush of a flower on every scaly cup. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs, heads = [], []
+    for x1, y1 in ((.5 + rand.normal() * .03, .13), (.33 + rand.normal() * .03, .27), (.69 + rand.normal() * .03, .24))[:3 if k % 2 == 0 else 2]:
+        P = [np.array([.5 + (x1 - .5) * .25, 1.]), np.array([.5 + (x1 - .5) * .7, .58]), np.array([x1, y1])]; s.line(P, .013, 150); at = lambda t: np.array([np.interp(t, (0, .5, 1), [p[i] for p in P]) for i in (0, 1)]); heads.append(P[2])
+        for j in range(3): t = .74 + .09 * j; sd = -1 if j % 2 else 1; p = at(t); q = p + np.array([sd * rand.uniform(.07, .13), -rand.uniform(.09, .15)]); s.line([p, q], .007, 150); heads.append(q)
+        for j in range(10): t = .03 + .80 * j / 9; sd = -1 if j % 2 else 1; jobs.append((at(t), -np.pi / 2 + sd * rand.uniform(.55, 1.2), rand.uniform(.17, .25) * (1.15 - .75 * t)))
+    rand.shuffle(jobs)
+    for i, (p, a, L) in enumerate(jobs): s.leaf('spiny', p, a, L, (150 + 100 * (i / len(jobs))) * (.86 + .14 * min(1, 1.6 * (1 - p[1]))), rand.uniform(-.7, .7) + .35 * np.sign(np.cos(a)), wide=1.1)
+    for h in heads:
+        w = rand.uniform(.019, .026); h = np.clip(h, .09, .93)
+        for i in range(26): a = -np.pi / 2 + rand.uniform(-.95, .95); b.line([h + np.array([0, -w * .5]), h + np.array([np.cos(a) * w * 1.5, np.sin(a) * w * 2.5 - w * .3])], .0070, int(rand.uniform(165, 255)))
+        s.d.ellipse([tuple((h + [-w, -w * .9]) * s.S), tuple((h + [w, w * 1.25]) * s.S)], fill=(120, 120, 120, 255))
+        for i in range(12): a = rand.uniform(0, 3.14); s.leaf('leaflet', h + np.array([np.cos(a) * w * .7, np.sin(a) * w * .8]), -np.pi / 2 + np.cos(a) * .5, w * 1.1, rand.uniform(105, 165), 0, wide=.8)
+    return s.done(), b.done()
+
+
 def flower(s, at, r, v, rand, n=5):
     """One open flower, on the blossom's own sheet: pale petals and a dark throat."""
     a0 = rand.uniform(0, 6.28); q = rand.uniform(.62, 1)
@@ -276,6 +346,17 @@ def bark(rand, kind, n=256):
         i = np.argmin(d, 0); d = np.sort(np.array(d), 0); ton = rand.uniform(-1, 1, 170)[i]; g = 158 + 56 * np.clip((d[1] - d[0]) / .022, 0, 1) ** .6 + ton * 13 + _noise(rand, n, 18, 18) * 6
     elif kind == 'strips':    # cypress, rosemary: long thin strips, peeling
         r = np.abs(np.sin(np.pi * 11 * (x + _noise(rand, n, 3, 2) * .012 + _noise(rand, n, 9, 5) * .006))); g = 128 + 92 * np.clip(r * 1.3, 0, 1) ** .8 + _noise(rand, n, 26, 3) * 12 + _noise(rand, n, 5, 7) * 6
+    elif kind == 'birch':     # white paper, thin dark lines across it, and black diamonds
+        g = 232 + _noise(rand, n, 3, 3) * 5 + _noise(rand, n, 5, 26) * 4
+        for _ in range(46): px, py, w = rand.random(), rand.random(), rand.uniform(.03, .11); dx = np.abs(x - px); dx = np.minimum(dx, 1 - dx); dy = np.abs(y - py); dy = np.minimum(dy, 1 - dy); g -= rand.uniform(45, 100) * np.exp(-(dx / w) ** 4 - (dy / .005) ** 2)
+        for _ in range(5): px, py, w = rand.random(), rand.random(), rand.uniform(.07, .13); dx = np.abs(x - px); dx = np.minimum(dx, 1 - dx); dy = np.abs(y - py); dy = np.minimum(dy, 1 - dy); g -= 195 * np.clip((1.15 - dx / w - dy / (w * .8) + _noise(rand, n, 12, 12) * .06) * 3, 0, 1)
+    elif kind == 'rings':     # beech: smooth, clouded, with fine rings across it
+        g = 208 + _noise(rand, n, 3, 3) * 9 + _noise(rand, n, 7, 5) * 5; g -= 26 * np.clip(np.abs(np.sin(np.pi * 9 * (y + _noise(rand, n, 3, 2) * .006))) ** 14 * (.5 + .5 * _noise(rand, n, 4, 3)), 0, 1.2)
+        for _ in range(2): px, py = rand.random(), rand.random(); dx = np.abs(x - px); dx = np.minimum(dx, 1 - dx); dy = np.abs(y - py); dy = np.minimum(dy, 1 - dy); d = np.hypot(dx / 1.7, dy); g -= 55 * np.exp(-((d - .035) / .008) ** 2) + 30 * np.exp(-(d / .02) ** 2)
+    elif kind == 'stubs':     # palm: the cut feet of old fronds, in a spiral of diamonds
+        u, v = x * 7 + y * 9, x * 7 - y * 9; a, b = u % 1 - .5, v % 1 - .5; e = np.maximum(np.abs(a), np.abs(b)); g = 172 + 46 * np.clip((.5 - e) / .20, 0, 1) - 34 * np.clip((a - b) * 1.3 + .1, 0, 1) + _noise(rand, n, 22, 5) * 9 + _noise(rand, n, 4, 4) * 5
+    elif kind == 'folds':     # baobab: a smooth hide, creased and dimpled
+        w = _noise(rand, n, 3, 4) * .02; r = np.abs(np.sin(np.pi * 2 * (x + w * 2))); q = np.abs(np.sin(np.pi * 6 * (y + _noise(rand, n, 4, 3) * .025))); g = 200 + 16 * r ** .7 + _noise(rand, n, 3, 5) * 7 - 24 * np.exp(-(q / .10) ** 2) * np.clip(_noise(rand, n, 3, 5), 0, 1.5) + _noise(rand, n, 9, 9) * 5 + _noise(rand, n, 26, 26) * 3
     else:                     # cracked: small scales
         g = 165 + 40 * np.tanh(_noise(rand, n, 12, 14) * 1.4) + _noise(rand, n, 24, 20) * 10
     return Image.fromarray(np.clip(g, 30, 255).astype('u1')).convert('RGB')
