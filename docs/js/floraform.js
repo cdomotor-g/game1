@@ -13,8 +13,8 @@
  * the season and its own small shade tint it, exactly as they tint the built
  * plants. Nothing here names a species or a model.
  *
- * `?plants=new` shows them while `live` is false; `?plants=built` shows the
- * built ones once it is true.
+ * `?plants=built` shows the built ones instead. A model marked `waiting` is
+ * still to be approved: only `?plants=new` shows it.
  */
 (function (global) {
   'use strict';
@@ -25,7 +25,10 @@
   const asked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('plants'); } catch (e) { return null; } })();
   const on = () => (asked === 'new' ? true : asked === 'built' || asked === 'old' ? false : !!SPEC().live);
   /** The model a species wears, or null when it is built in the page as before. */
-  const modelOf = (sp) => (on() && global.THREE && global.THREE.GLTFLoader && sp.model && (SPEC().models || {})[sp.model] ? sp.model : null);
+  const modelOf = (sp) => {
+    const m = sp.model && (SPEC().models || {})[sp.model];
+    return m && on() && (!m.waiting || asked === 'new') && global.THREE && global.THREE.GLTFLoader ? sp.model : null;
+  };
 
   /* ---------------------------------------------------------------- the files */
 

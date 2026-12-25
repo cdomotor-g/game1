@@ -5,7 +5,7 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs). The orchard card `docs/book/art/tile-orchard.jpg` was
 its reference, for the drawing hand only. Left to right: in leaf, showing its limbs, a hanging twig, the bark. It stands for the `gum` form.
 
-**Status: approved 26 Dec 2026, with the changes listed in [the batch log](../batches/plants-1.md). Built the same day; not in the game yet.**
+**Status: approved 26 Dec 2026, with the changes listed in [the batch log](../batches/plants-1.md). Built the same day and in the game, on the designer's yes to the pictures.**
 
 ## Spec
 

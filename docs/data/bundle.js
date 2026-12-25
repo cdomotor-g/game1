@@ -32210,7 +32210,7 @@ window.GAME_DATA = {
           "$note": "How much a detail level (buildingModel.detail) spends on plants. Each form is built `variants` times over with a different seed, so a wood is not one tree copied. A plant within `nearM` metres is built FULL: forked limbs, lumpy leaf masses, and leaf cards painted `texturePx` square with leaves, needles, scales or a frond; past it, and everywhere at a level with no `cards`, it is built LITE - fewer sides, no forks, no cards, bigger masses. A sapling is always lite."
         },
         "sculpted": {
-          "live": false,
+          "live": true,
           "base": "models/plants/",
           "gain": 1.4,
           "leafLight": 1.6,
@@ -32271,7 +32271,7 @@ window.GAME_DATA = {
               "midM": 110
             }
           },
-          "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` false keeps them off for everybody but a page opened with ?plants=new; ?plants=built is the way back once it is true. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf` pulls its species' colour toward its look sheet. `shadows` lets a plant near you cast one."
+          "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` puts them on; a page opened with ?plants=built shows the built ones. A model that is `waiting` has not been approved yet, and only ?plants=new shows it. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf` pulls its species' colour toward its look sheet. `shadows` lets a plant near you cast one."
         },
         "leafKinds": [
           "broad",

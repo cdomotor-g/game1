@@ -99,8 +99,9 @@ xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> weigh   # triangles a
 
 ### 8. Into the game
 
-`?plants=new` shows the grown plants on one screen, `?plants=built` today's. `world.flora.sculpted.live` puts them on
-for everybody, on the designer's yes only.
+The grown plants are on (`world.flora.sculpted.live`, approved 26 Dec 2026); `?plants=built` shows the built ones on one
+screen. A new model goes in as `"waiting": true` in `world.flora.sculpted.models`: only `?plants=new` shows it. Take the
+word off on the designer's yes only.
 
 ## What the first five weigh
 

@@ -959,8 +959,9 @@ Every worker, and every player's figure, wears an animated, realistically propor
 Every plant is built in the page from one of the `forms` in `components.json world.flora` (`docs/js/flora.js`).
 A species that names a `model` (`data/flora.json`) can wear a grown one instead: real branches and leaf cards, made by
 `python3 tools/plants/build.py` from a recipe in `tools/plants/plants.py` into `docs/world/models/plants/`, and stood by
-`docs/js/floraform.js` with the species' own height, width and colours. **It is off until the designer says yes**
-(`world.flora.sculpted.live`; `?plants=new` shows it on one screen, `?plants=built` never). A model is a shape and never
+`docs/js/floraform.js` with the species' own height, width and colours. **It is on** (the designer approved the
+first five, 26 Dec 2026; `world.flora.sculpted.live`; `?plants=built` shows the built ones on one screen). A model waiting for the designer's yes
+is `waiting: true` in `world.flora.sculpted.models`, and only `?plants=new` shows it. A model is a shape and never
 one species; never hand-edit a `.glb`, and never download a plant. **`tools/plants/README.md` is the guide, sheet to
 wood**; `tools/nobrowser/plants-proof.cjs` photographs and weighs them beside the built ones. `check-flora` fails a
 species whose model is not there.

@@ -5,7 +5,7 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs). The orchard card `docs/book/art/tile-orchard.jpg` was
 its reference, for the drawing hand only. Left to right: one tuft, a patch of it, a seed head, three blades. It grows in Europe, North America and Australia, and stands for the `tuft` form.
 
-**Status: approved 26 Dec 2026, with the changes listed in [the batch log](../batches/plants-1.md). Built the same day; not in the game yet.**
+**Status: approved 26 Dec 2026, with the changes listed in [the batch log](../batches/plants-1.md). Built the same day and in the game, on the designer's yes to the pictures.**
 
 ## Spec
 

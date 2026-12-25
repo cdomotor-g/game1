@@ -5,7 +5,7 @@
  * the game's own light; the land's own wood, before and after, from the same spots; and
  * what each costs to draw at every detail level. Look at every picture before showing anybody.
  *
- *   xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder for the pictures> [pairs|wood|weigh ...]
+ *   xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder for the pictures> [live|pairs|wood|weigh ...]
  */
 const { open } = require('./page.cjs'), fs = require('fs'), path = require('path');
 const out = process.argv[2] || path.join(__dirname, '../../docs/world/proofs/plants'), jobs = process.argv.slice(3);
@@ -16,12 +16,12 @@ const DATA = path.join(__dirname, '../../data'), json = (f) => JSON.parse(fs.rea
 const EYE = json('components.json').world.eyeHeight, MODELS = Object.keys(json('components.json').world.flora.sculpted.models);
 
 async function game(plants, detail) {
-  const p = await open(`?seed=6&hero=athena&plants=${plants}`, { w: 1280, h: 800, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': detail || 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(`?seed=6&hero=athena${plants ? `&plants=${plants}` : ''}`, { w: 1280, h: 800, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': detail || 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, cur = () => W.World.current;
   for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);
   for (let k = 0; k < 40; k++) { if (cur().skipDice) cur().skipDice(); await p.pump(1, 60); }
   const woods = () => { const l = []; cur().scene.traverse((o) => { if (o.userData.sculpted) l.push(o); }); return l; };
-  if (plants === 'new') for (let k = 0; k < 100 && new Set(woods().map((g) => g.userData.sculpted)).size < 3; k++) await p.pump(1, 100);
+  if (plants !== 'built') for (let k = 0; k < 100 && new Set(woods().map((g) => g.userData.sculpted)).size < 3; k++) await p.pump(1, 100);
   await p.pump(5, 50);
   const look = async (x, z, yaw, up, pitch, fov, file) => {
     const put = () => { cur().camera.fov = fov; cur().camera.updateProjectionMatrix(); Object.assign(cur().you, { x, z, yaw, pitch: pitch || 0, lift: (up || EYE) - EYE }); };
@@ -41,6 +41,12 @@ function open_(at, x, z) {
 }
 
 (async () => {
+  if (doing('live')) { // the game exactly as a player gets it: no word after the address
+    const g = await game(''), at = g.woods().flatMap((w) => w.userData.at), ids = [...new Set(g.woods().map((w) => w.userData.sculpted))], waiting = json('components.json').world.flora.sculpted.models;
+    check('a player sees the grown plants', at.length > 0, `${at.length} plants: ${ids.join(', ')}`); check('and none still waiting for a yes', !ids.some((id) => waiting[id].waiting));
+    await g.look(0, 26, 0, 1.7, 0.06, 62, 'live-town.png'); const [x, z, yaw] = open_(at, 60, 30); await g.look(x, z, yaw, 1.7, 0.06, 62, 'live-wood.png');
+    check('no page errors (live)', !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
+  }
   if (doing('wood')) {
     const near = { wood: [60, 30], edge: [-40, 60], far: [10, 90] }; let spots = null;
     for (const which of ['new', 'built']) {

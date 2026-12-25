@@ -20,7 +20,7 @@ with no picture on any of them, and lights each flat face by itself.
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 26 Dec 2026 | approved, with the changes offered: oak wider and splitting lower, pine grey-green, gum half the lean, mastic lower and wilder, oats as drawn |
-| B - models, in the game's light beside today's | 26 Dec 2026 | waiting; built and switched off |
+| B - models, in the game's light beside today's | 26 Dec 2026 | "Fantastic. Please put these in and continue with others." In the game |
 
 ## Credits
 
