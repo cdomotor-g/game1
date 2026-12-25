@@ -10,6 +10,7 @@ nothing wired into the game, no credits spent (ElevenLabs not used). Earlier tri
 | Test models and contact sheets | 24 Dec 2026 | waiting for the designer's pick |
 | Colab (method 2) run in the designer's Chrome | 25 Dec 2026 | shapes made, grey; files still in the Colab session |
 | Colab troll and villager, round 3 (faces only) | 25 Dec 2026 | staged, waiting for the designer's look at the two contact sheets |
+| Colab troll, round 4 (skin and ears only) | 25 Dec 2026 | staged, waiting for the designer's look at the troll contact sheet |
 
 ## Results (honest ranking, both subjects)
 
@@ -71,3 +72,16 @@ Bodies, clothes, roots, brooch and dagger untouched. Still staged only; nothing 
   sheet, front, left and right three-quarter, side, back.
 - Still wrong: villager hair is a short bowl, not the sheet's long waves; neckerchief plain; cloak collar edge ragged by the neck. Troll skin is smoother than the
   sheet's stony pitting and the ears are plain.
+
+## Round 4: troll skin and ears (25 Dec 2026)
+
+Troll only. Face (eyes, brow, nose, mouth), body shape, roots, brooch, dagger and the villager untouched. Still staged only; nothing is in the game.
+
+- **Skin** (`build_barrow_troll_colab.py`: `worley`, `stony_skin`, `head_lumps`, `colour_high`): three scales of cellular noise on the colour over the whole body (pebbles with dark cracks, pits, fine grit; about
+  60% strength on the face so round 3's features stay clear). 69 raised stony lumps, 1 to 2 cm high, are carved on the crown, sides and back of the head and painted (pale dome, dark rim)
+  from the same list. Moss on the head cut to 30% and the sheet's green back-panel colour blended toward the face skin, so the back of the head is no longer plain green.
+- **Ears** (`flatten_ear_stubs`, `ear_shell`): the generator's stubs are pressed back to the skull; each ear is a new thin pointed, cupped leaf flared out and up, tip near brow height.
+  The high mesh carries a dense copy for the bake; the low mesh gets a clean 224-triangle copy joined after the cut-down (a decimated thin shell went to slivers with no atlas room), with its own UV share.
+- Budget: 7,852 triangles (body 3,000, head 2,800, hands and feet 1,100, ears 448, extras). `preview_colab.py` lights a view named `*back*` from behind. `colab_contact_sheet.py` adds two rows: ears and back of the head beside the sheet's.
+- Still wrong: the pitting is painted colour, not lit relief, so it reads softer than the sheet's deep stony pits; the head lumps are broader and fewer than the sheet's small round nodules;
+  the ears are plain leaves with no inner folds or rim and a slightly ruddy cup; the back of the head still sits under moss fringe cards at the neck, so full-body back views stay green-dark.

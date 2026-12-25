@@ -36,7 +36,10 @@ for spec in (arg("--detail", "") or "").split(";"):          # name,x,y,z,distan
     if not spec: continue
     nm, x, y, z, d, az = spec.split(","); az = math.radians(float(az)); tgt = Vector((float(x), float(y), float(z))); d = float(d)
     cam.location = (tgt.x + math.sin(az) * d, tgt.y - math.cos(az) * d, tgt.z); cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+    sun = bpy.data.objects.get("sun")                       # a view from behind (a name with 'back') is lit from behind, so the back is seen and not only its shadow
+    if sun: sun.rotation_euler[2] = math.radians(35 + (180 if "back" in nm else 0))
     sc.render.filepath = f"{prefix}-{nm}.png"; bpy.ops.render.render(write_still=True)
+    if sun: sun.rotation_euler[2] = math.radians(35)
 n = 0
 for spec in (arg("--clips", "") or "").split(";"):
     if not spec: continue

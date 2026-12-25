@@ -169,6 +169,8 @@ def prep_high():
     cache = os.path.join(SCR, "troll-hi.npz")
     if "--from-cache" in argv() and os.path.exists(cache):
         d = np.load(cache)
+        global NBODY, LUMPS
+        NBODY, LUMPS = int(d["nbody"]), d["lumps"]
         return d["co"], d["tri"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=GLB)
@@ -201,9 +203,131 @@ def prep_high():
     print("COLAB_SLIVER_CUT", int(bad.sum()), "verts")
     co = fill_crease(co)
     co = face_relief(co, troll_face, (1.98, 2.62), 0.30, -0.15, cell=0.005, quarter=0.15, y_gate=0.035)
-    np.savez(cache, co=co, tri=tri)
+    co = flatten_ear_stubs(co)
+    co = head_lumps(co)
+    co, tri = add_ears(co, tri)
+    np.savez(cache, co=co, tri=tri, nbody=NBODY, lumps=LUMPS)
     return co, tri
 
+
+
+# ------------------------------------------------------------------ the skin and the ears (round 4)
+NBODY = 0                           # vertices before the ears were added (the ears are the vertices from here on)
+LUMPS = np.zeros((0, 4), np.float32)  # the head's stony lumps: x, y, z, radius (carved in head_lumps, painted in colour_high from the same list)
+HEAD_C = np.array([0.0, -0.05, 2.30], np.float32)
+
+
+def head_lumps(co, n=95, seed=4004):
+    """Round stony lumps raised on the head's skin (crown, sides and back; never the round-3 face or the ears), a few centimetres across, 1 to 2 cm high.
+    Moved radially from the head's centre. The centres are kept in LUMPS so the colour is laid on the same ones."""
+    global LUMPS
+    r = np.random.RandomState(seed)
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    face = (y < -0.12) & (np.abs(x) < 0.27) & (z < 2.58)
+    ear = (np.abs(x) > 0.20) & (np.abs(x) < 0.36) & (np.abs(y + 0.04) < 0.11) & (z > 2.30) & (z < 2.58)
+    cand = np.where((z > 2.27) & (z < 2.66) & ~face & ~ear & (np.hypot(x - HEAD_C[0], y - HEAD_C[1]) > 0.17) | ((z > 2.58) & ~face))[0]
+    # surface only: keep the vertices that are the outermost in their direction from the head's centre
+    d = co[cand] - HEAD_C
+    ang = np.stack([np.round(np.arctan2(d[:, 1], d[:, 0]) * 14), np.round(np.arctan2(d[:, 2], np.hypot(d[:, 0], d[:, 1])) * 14)], 1)
+    key = ang[:, 0] * 1000 + ang[:, 1]
+    rad = np.linalg.norm(d, axis=1)
+    order = np.lexsort((-rad, key))
+    first = np.r_[True, np.diff(key[order]) != 0]
+    cand = cand[order][first]
+    cand = cand[r.permutation(len(cand))]
+    chosen = []
+    for ci in cand:
+        rr = r.uniform(0.026, 0.050)
+        if all(np.linalg.norm(co[ci] - c[:3]) > (rr + c[3]) * 0.85 for c in chosen):
+            chosen.append(np.r_[co[ci], rr])
+        if len(chosen) >= n:
+            break
+    LUMPS = np.array(chosen, np.float32)
+    out = co.copy()
+    dirv = co - HEAD_C
+    dirv /= np.linalg.norm(dirv, axis=1)[:, None] + 1e-9
+    # only the skin: a vertex well inside the head (below the surface) is left; the lump lifts the surface vertices near its centre
+    lift = np.zeros(len(co), np.float32)
+    for c in LUMPS:
+        dd = np.linalg.norm(co - c[:3], axis=1) / c[3]
+        m = dd < 1.0
+        lift[m] = np.maximum(lift[m], (0.012 + 0.010 * (c[3] - 0.026) / 0.024) * (1 - dd[m] ** 2) ** 1.3)
+    out += dirv * lift[:, None]
+    print("HEAD_LUMPS", len(LUMPS), "raised,", int((lift > 0).sum()), "vertices")
+    return out
+
+
+def flatten_ear_stubs(co):
+    """The generator's ears are rounded stubs on the side of the head; press them back to the skull so the new ears stand on a clean side."""
+    out = co.copy()
+    ax = np.abs(co[:, 0])
+    w = G((co[:, 1] + 0.04) / 0.10) * G((co[:, 2] - 2.42) / 0.11) * np.clip((ax - 0.20) / 0.03, 0, 1) * (ax < 0.42)
+    target = 0.245 - 0.5 * np.maximum(co[:, 2] - 2.40, 0)                           # the skull's side narrows going up
+    out[:, 0] = np.where(ax > target, np.sign(co[:, 0]) * (ax - w * (ax - target) * 0.95), co[:, 0])
+    print("EAR_STUBS flattened", int((w > 0.1).sum()), "vertices")
+    return out
+
+
+def ear_shell(side, nu=15, nv=9):
+    """One pointed troll ear (side = +1 right of the body, -1 left): a thin curled leaf rising and out from the side of the head, the tip above the eye line
+    and a little behind, the cup facing forward. Returns (verts, tris) with the base buried in the skull."""
+    u = np.linspace(0, 1, nu)[:, None]
+    v = np.linspace(-1, 1, nv)[None, :]
+    base = np.array([0.225, -0.035, 2.385], np.float32)
+    # the spine of the ear: out, up and a touch back, curving so the tip leans out
+    C = np.stack([base[0] + 0.215 * u ** 1.1, base[1] - 0.035 * u ** 1.5, base[2] - 0.03 + 0.150 * u ** 1.1], -1)[:, 0, :]
+    T = np.gradient(C, axis=0)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    W = np.array([0.62, 0.78, 0], np.float32)[None, :].repeat(nu, 0)             # the leaf's width runs forward-and-back, tilted out, so its face looks forward and out
+    W = W - T * (W * T).sum(1)[:, None]
+    W /= np.linalg.norm(W, axis=1)[:, None]
+    N = np.cross(W, T)
+    N *= np.where((N @ np.array([0.55, -0.83, 0], np.float32)) < 0, -1.0, 1.0)[:, None]     # +N is the cupped side, facing forward and out
+    uu = u[:, 0]
+    hw = 0.095 * np.sin(np.pi * np.clip(0.20 + 0.80 * uu, 0, 1) ** 0.9) ** 0.8 * (1 - uu) ** 0.25 + 0.012
+    hw = np.where(uu > 0.97, hw * (1 - uu) / 0.03, hw)
+    th = 0.012 * (1 - 0.6 * u[:, 0])
+    vv = v[0]
+    P = C[:, None, :] + hw[:, None, None] * vv[None, :, None] * W[:, None, :]
+    cup = (-0.022 * (1 - vv ** 2) + 0.020 * vv ** 2 * (vv > 0) + 0.010 * vv ** 2 * (vv <= 0))[None, :] * (hw[:, None] / 0.07)
+    rim = 0.003 * (np.abs(vv) > 0.8)[None, :]
+    front = P + (N[:, None, :] * (cup + th[:, None] / 2 + rim)[:, :, None])
+    back = P + (N[:, None, :] * (cup - th[:, None] / 2)[:, :, None])
+    verts = np.concatenate([front.reshape(-1, 3), back.reshape(-1, 3)], 0)
+    idx = np.arange(nu * nv).reshape(nu, nv)
+    tris = []
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            a, b, c, d = idx[i, j], idx[i, j + 1], idx[i + 1, j + 1], idx[i + 1, j]
+            tris += [(a, b, c), (a, c, d)]                                        # the +N face
+            o = nu * nv
+            tris += [(o + a, o + c, o + b), (o + a, o + d, o + c)]                # the -N face, flipped
+    for j in (0, nv - 1):                                                         # the rim joins the two faces
+        for i in range(nu - 1):
+            a, d = idx[i, j], idx[i + 1, j]
+            o = nu * nv
+            tris += [(a, o + a, o + d), (a, o + d, d)] if j == 0 else [(a, d, o + d), (a, o + d, o + a)]
+    tris = np.array(tris, np.int32)
+    verts = verts.astype(np.float32)
+    ev = verts[tris]
+    vol = np.einsum("ij,ij->i", ev[:, 0], np.cross(ev[:, 1], ev[:, 2])).sum()
+    if vol < 0:
+        tris = tris[:, ::-1]
+    if side < 0:
+        verts = verts * np.array([-1, 1, 1], np.float32)
+        tris = tris[:, ::-1]
+    return verts, np.ascontiguousarray(tris)
+
+
+def add_ears(co, tri):
+    global NBODY
+    NBODY = len(co)
+    for side in (1, -1):
+        v, t = ear_shell(side, nu=64, nv=34)
+        tri = np.concatenate([tri, t + len(co)], 0).astype(np.int32)
+        co = np.concatenate([co, v], 0)
+    print("EARS", len(co) - NBODY, "vertices")
+    return co, tri
 
 
 # ------------------------------------------------------------------ the face (round 3)
@@ -346,6 +470,47 @@ BROOCH_R = 0.14
 PANELS = ("--front", "20,25,520,745", "--side", "530,25,850,745", "--back", "860,25,1345,745")
 
 
+def worley(co, cell, seed):
+    """Cellular noise at points co: (F1, F2 distances in cell units, a random 0..1 per nearest cell). Jittered grid, 27 neighbours."""
+    g = np.floor(co / cell).astype(np.int64)
+    best = np.full((len(co), 2), 9.0, np.float32)
+    rid = np.zeros(len(co), np.float32)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = g + np.array([dx, dy, dz])
+                h = (c[:, 0] * 73856093 ^ c[:, 1] * 19349663 ^ c[:, 2] * 83492791 ^ seed * 2654435761) & 0xFFFFFFFF
+                r = [((h * m + k) & 0xFFFF) / 65535.0 for m, k in ((1103515245, 12345), (214013, 2531011), (22695477, 1))]
+                fp = (c + np.stack(r, 1)) * cell
+                d = np.linalg.norm(co - fp, axis=1) / cell
+                rr = (((h * 1664525 + 1013904223) & 0xFFFF) / 65535.0).astype(np.float32)
+                closer = d < best[:, 0]
+                second = (~closer) & (d < best[:, 1])
+                best[:, 1] = np.where(closer, best[:, 0], np.where(second, d, best[:, 1]))
+                best[:, 0] = np.where(closer, d, best[:, 0])
+                rid = np.where(closer, rr, rid)
+    return best[:, 0], best[:, 1], rid
+
+
+def stony_skin(co, col, face_k):
+    """Round 4: the sheet's stony, pitted skin. Three scales of cellular noise on the colour: pebbles (a tone each, dark cracks between), small pits and
+    a fine grit. Gentler on the face (face_k) so the round-3 features stay clear."""
+    out = col.copy()
+    f1, f2, rid = worley(co.astype(np.float64), 0.034, 11)
+    crack = np.clip(1 - (f2 - f1) / 0.16, 0, 1) ** 1.5
+    dome = np.clip(1 - f1 / 0.75, 0, 1)
+    tone = (0.86 + 0.30 * rid) * (0.92 + 0.12 * dome)
+    g1, g2, rid2 = worley(co.astype(np.float64), 0.015, 23)
+    pit = np.clip(1 - g1 / 0.30, 0, 1)
+    crack2 = np.clip(1 - (g2 - g1) / 0.22, 0, 1) ** 1.5
+    h1, _, rid3 = worley(co.astype(np.float64), 0.0065, 37)
+    grit = (rid3 - 0.5) * 0.22 + np.clip(1 - h1 / 0.35, 0, 1) * -0.14
+    shade = tone * (1 - 0.46 * crack) * (1 - 0.36 * pit) * (1 - 0.14 * crack2) * (1 + grit)
+    shade = 1 + (shade - 1) * face_k
+    out = np.clip(out * shade[:, None], 0, 1)
+    return out
+
+
 def colour_high(co, tri):
     """Vertex colours for every high-mesh vertex, from the sheet (colour_project.py) plus a mask of the brooch's vertices."""
     import subprocess
@@ -361,9 +526,10 @@ def colour_high(co, tri):
     moss = np.load(outp.replace(".npy", "-moss.npy"))
     moss = np.where(brooch, 0.0, moss)
     moss = np.where((co[:, 2] > 1.98) & (co[:, 1] < -0.20) & (np.abs(co[:, 0]) < 0.32), 0.0, moss)       # round 3: no moss on the face
+    moss = np.where(co[:, 2] > 2.22, moss * 0.30, moss)                                                  # round 4: the head is mostly bare skin, as on the sheet
     # round stony nodules (the spec: "pitted with small round stony nodules"): pale domes with a dark rim, on the bare skin below the face
     r = np.random.RandomState(9003)
-    cand = np.where((moss < 0.3) & (co[:, 2] < 2.15) & (co[:, 2] > 0.15) & ~brooch)[0]
+    cand = np.where((moss < 0.3) & (co[:, 2] < 2.15) & (co[:, 2] > 0.15) & ~brooch & (np.arange(len(co)) < NBODY))[0]
     col = col.copy()
     for ci in r.choice(cand, 260, replace=False):
         rad = r.uniform(0.022, 0.05)
@@ -372,7 +538,32 @@ def colour_high(co, tri):
         t = d[m]
         shade = np.where(t < 0.72, 1.13, np.where(t < 1.0, 0.70, 0.90))
         col[m] = np.clip(col[m] * shade[:, None], 0, 1)
+    # round 4: the head's stony lumps (the same ones head_lumps raised), pale domes with a dark rim; less moss on the head so the bumps show
+    for c in LUMPS:
+        d = np.linalg.norm(co - c[:3], axis=1) / (c[3] * 1.25)
+        m = d < 1.15
+        t = d[m]
+        shade = np.where(t < 0.70, 1.16, np.where(t < 0.92, 0.66, 0.88))
+        col[m] = np.clip(col[m] * shade[:, None], 0, 1)
+    fx, fy, fz = co[:, 0], co[:, 1], co[:, 2]
+    in_face = (fy < -0.12) & (np.abs(fx) < 0.27) & (fz > 1.98) & (fz < 2.62)
+    face_k = np.where(in_face, 0.6, 1.0).astype(np.float32)
+    col = stony_skin(co, col, face_k)
     col = paint_troll_face(co, col)
+    ear = np.arange(len(co)) >= NBODY
+    fskin = np.median(col[(fy < -0.2) & (fz > 2.15) & (fz < 2.45) & (np.abs(fx) < 0.2)], axis=0)
+    if ear.any():                                    # the ears: the head's own skin, the cup a ruddier, darker shade, the rim paler
+        head = (~ear) & (fz > 2.25) & (fz < 2.5) & (np.abs(fx) < 0.3) & (fy > -0.1)
+        ratio = fskin / np.maximum(np.median(col[head], axis=0), 1e-3)                      # the ears keep the projected colour and its swatch grain, brought to the face's skin tone
+        e = co[ear]
+        k = (1.0 - 0.10 * np.exp(-((np.abs(e[:, 2] - 2.45)) / 0.07) ** 2))[:, None]
+        col[ear] = np.clip(col[ear] * ratio[None, :] * k * np.array([1.01, 0.98, 0.95], np.float32), 0, 1)
+        col[ear] = stony_skin(co[ear], col[ear], np.float32(0.8))
+    # the back and sides of the head are the face's skin with the sheet's pale nodules, not the moss-green the back panel gives
+    backw = np.clip((fz - 2.15) / 0.08, 0, 1) * np.clip((fy + 0.10) / 0.15, 0, 1) * (~ear)
+    col = col * (1 - 0.65 * backw[:, None]) + fskin[None, :] * (0.65 * backw[:, None]) * (0.85 + 0.3 * (col.mean(1, keepdims=True) / max(col.mean(), 1e-3)) ** 0.5)
+    bk = (fz > 2.3) & (fy > 0.05) & ~ear
+    print('BACKHEAD col', col[bk].mean(0).round(3), 'moss', float(moss[bk].mean()))
     print("BROOCH_VERTS", int(brooch.sum()), "MOSS mean", float(moss.mean()), "nodules 260")
     return col, (brooch.astype(np.float32), moss)
 
@@ -494,20 +685,46 @@ def make_low(co, tri, col, brooch):
     hi = hi_object(co, tri, col, brooch)
     hi.data.materials.append(emit_material("hi_col", "c"))
     hi_mask_mat = emit_material("hi_mask", "m")
-    lo = hi.copy()
-    lo.data = hi.data.copy()
-    lo.name = "barrow_troll"
-    bpy.context.scene.collection.objects.link(lo)
-    lo.data.materials.clear()
-    for ca in list(lo.data.color_attributes):
-        lo.data.color_attributes.remove(ca)
+    # round 4: the low mesh is the body only; the ears are added after the cut-down as their own clean low-poly leaves (a decimated thin shell goes to
+    # slivers with no room for colour). The high mesh keeps the full ears for the bake.
+    body_tri = tri[~(tri >= NBODY).any(axis=1)]
+    used = np.zeros(NBODY, bool)
+    used[body_tri.ravel()] = True
+    remap = -np.ones(NBODY, np.int64)
+    remap[used] = np.arange(used.sum())
+    lo = mesh_from_arrays("barrow_troll", co[:NBODY][used], remap[body_tri].astype(np.int32))
     F.decimate_to(lo, 120000)
-    decimate_regions(lo, {"body": 3200, "head": 2700, "ext": 1100})
+    decimate_regions(lo, {"body": 3000, "head": 2800, "ext": 1100})
+    ear_tris = 0
+    for side in (1, -1):
+        ev, et = ear_shell(side, nu=9, nv=7)
+        bm = bmesh.new()
+        vs = [bm.verts.new(v) for v in ev]
+        for t in et:
+            try:
+                bm.faces.new([vs[i] for i in t])
+            except ValueError:
+                pass
+        ebm = bpy.data.meshes.new("ear")
+        bm.to_mesh(ebm)
+        bm.free()
+        eo = bpy.data.objects.new("ear", ebm)
+        bpy.context.scene.collection.objects.link(eo)
+        bpy.ops.object.select_all(action="DESELECT")
+        eo.select_set(True)
+        lo.select_set(True)
+        bpy.context.view_layer.objects.active = lo
+        bpy.ops.object.join()
+        lo = bpy.context.active_object
+        ear_tris += len(et)
+    lo.name = "barrow_troll"
+    print("EAR_LOW_TRIS", ear_tris)
     for p in lo.data.polygons:
         p.use_smooth = True
     print("LOW_TRIS", F.tri_count(lo))
     F.uv_smart(lo, 0.004)
     boost_uv(lo, lambda c: c[2] > 2.0 and c[1] < 0.05, 1.9)
+    boost_uv(lo, lambda c: abs(c[0]) > 0.27 and c[2] > 2.3 and abs(c[1] + 0.04) < 0.12, 1.7)      # the ears get a share of their own
     uvl = lo.data.uv_layers.active.data
     uv = np.empty(len(uvl) * 2, np.float32)
     uvl.foreach_get("uv", uv)

@@ -21,6 +21,8 @@ CFG = {"troll": (os.path.join(REPO, "docs", "art", "sheets", "monster-barrow-tro
        "villager": (os.path.join(REPO, "docs", "art", "sheets", "character-corin-vale.png"),
                     {"front": (80, 30, 470, 745), "right-side": (540, 35, 800, 745), "back": (900, 35, 1290, 745), "face": (225, 40, 355, 175)},
                     (150, 230, 400, 520), "gear")}
+EARS_BOX = {"troll": (190, 60, 360, 150), "villager": (225, 40, 355, 175)}
+BACKHEAD_BOX = {"troll": (1010, 30, 1210, 190), "villager": (900, 35, 1290, 300)}
 subject, prefix, out = sys.argv[1], sys.argv[2], sys.argv[3]; args = sys.argv[4:]
 def opt(n, d=None): return args[args.index(n) + 1] if n in args else d
 title = opt("--title", subject); notes = [args[i + 1] for i, a in enumerate(args) if a == "--note"]
@@ -46,7 +48,8 @@ for n in notes:
     note_lines.append(line)
 FT = 440
 faces = os.path.exists(f"{prefix}-face-front.png")
-H = 34 + (FT + lab) * 2 * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
+ears = os.path.exists(f"{prefix}-face-ear-r.png")          # round 4: a third and fourth row of large tiles, the ears and the back of the head
+H = 34 + (FT + lab) * (2 + 2 * ears) * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
 img = Image.new("RGB", (tw * 4, H), (24, 24, 24)); dr = ImageDraw.Draw(img)
 dr.text((8, 6), title, fill=(255, 255, 255), font=big)
 y = 34
@@ -62,9 +65,14 @@ def row3(labels, tiles):
     for c, (l, t) in enumerate(zip(labels, tiles)):
         dr.text((c * FT + 8, y + 4), l, fill=(235, 235, 235), font=font); img.paste(t, (c * FT, y + lab))
     y += FT + lab
+def sheet_box(box):
+    im = sheet.crop(box); t = Image.new("RGB", (FT, FT), (226, 214, 190)); k = min(FT / im.width, FT / im.height); im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS); t.paste(im, ((FT - im.width) // 2, (FT - im.height) // 2)); return t
 if faces:
     row3(["the approved sheet - face", "model face - front", "model face - three-quarter (left)"], [face_sheet_tile(), face_tile("front"), face_tile("3q")])
     row3(["model face - side", "model face - three-quarter (right)", "model - back of the head"], [face_tile("side"), face_tile("3q-r"), face_tile("back")])
+if faces and ears:
+    row3(["the approved sheet - ears (front)", "model - right ear", "model - left ear"], [sheet_box(EARS_BOX[subject]), face_tile("ear-r"), face_tile("ear-l")])
+    row3(["the approved sheet - back of the head", "model - back of the head, three-quarter", "model - crown and back, from behind"], [sheet_box(BACKHEAD_BOX[subject]), face_tile("back-3q"), face_tile("back")])
 def row(labels, tiles):
     global y
     for c, (l, t) in enumerate(zip(labels, tiles)):
