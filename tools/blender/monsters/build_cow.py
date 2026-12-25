@@ -60,9 +60,9 @@ def shape(h):
     for y in (1.10, 1.50):
         F.loft([(0.18, y, 1.55), (0.195, y - 0.01, 1.38), (0.20, y - 0.01, 1.27)], [0.085, 0.056, 0.045], 0.05, mirror=True)
     # ---- tail
-    F.loft([(0, 2.35, 4.32), (0, 2.76, 4.22), (0, 2.95, 3.85), (0, 3.00, 3.2), (0, 2.99, 2.5), (0, 3.00, 1.95)],
-           [(0.15, 0.13), (0.125, 0.11), (0.095, 0.085), (0.075, 0.07), (0.062, 0.06), (0.06, 0.06)], 0.05, samples=64)
-    F.loft([(0, 3.00, 2.1), (0, 3.02, 1.72), (0, 3.02, 1.35), (0, 3.0, 0.98)], [(0.06, 0.06), (0.125, 0.11), (0.115, 0.10), (0.03, 0.03)], 0.03)
+    F.loft([(0, 2.35, 4.32), (0, 2.80, 4.24), (0, 3.06, 3.90), (0, 3.12, 3.45), (0, 3.09, 2.5), (0, 3.06, 1.95)],
+           [(0.15, 0.13), (0.125, 0.11), (0.095, 0.085), (0.075, 0.07), (0.062, 0.06), (0.06, 0.06)], 0.035, samples=64)
+    F.loft([(0, 3.06, 2.1), (0, 3.06, 1.72), (0, 3.05, 1.35), (0, 3.03, 0.98)], [(0.06, 0.06), (0.125, 0.11), (0.115, 0.10), (0.03, 0.03)], 0.03)
     # ---- head
     F.loft([(0, -3.70, 3.88), (0, -4.05, 3.80), (0, -4.42, 3.56), (0, -4.72, 3.34), (0, -4.86, 3.24)],
            [(0.40, 0.50, 0.56), (0.43, 0.46, 0.55), (0.315, 0.35, 0.36), (0.31, 0.25, 0.28), (0.30, 0.22, 0.25)], 0.06, power=2.35)
@@ -101,7 +101,7 @@ def shape(h):
     lump += rib * 0.022 * np.sin((y + 0.22 * z) * 2 * np.pi / 0.34)
     fold = sm(-3.55, -3.3, y) * sm(-2.1, -2.5, y) * sm(4.3, 3.9, z) * sm(1.9, 2.4, z)
     lump += fold * 0.030 * np.sin((y + 0.30 * np.sin(z * 1.7) + 0.05 * S.noise(p, 0.5, 8, 1)) * 2 * np.pi / 0.27)
-    ang = np.arctan2(p[:, 0], y - 3.04)
+    ang = np.arctan2(p[:, 0], y - 3.06)
     brush = sm(1.95, 1.75, z) * sm(2.75, 2.85, y) * sm(0.35, 0.25, ax)
     lump += brush * 0.030 * np.sin(ang * 7 + z * 3 + 2 * S.noise(p, 0.3, 11, 1))
     lock = sm(1.25, 0.95, np.linalg.norm((p - (0, -3.92, 4.36)) / (0.30, 0.34, 0.24), axis=1))
@@ -114,6 +114,14 @@ def shape(h):
     F.horn = H
     F.d = np.maximum(F.d, -F.points()[2][None, None, :])
     return F
+
+
+def on_tail(p):
+    """1 on the tail, 0 on the rump behind it."""
+    z = p[:, 2]
+    cy = np.interp(z, [0.98, 1.95, 2.5, 3.45, 3.90, 4.24], [3.03, 3.06, 3.09, 3.12, 3.06, 2.80])
+    wide = np.interp(z, [1.7, 2.1, 3.2, 3.90, 4.24], [0.16, 0.09, 0.09, 0.11, 0.14])
+    return sm(1.75, 1.25, np.hypot(p[:, 0], p[:, 1] - cy) / wide)
 
 
 def keep(co):
@@ -167,7 +175,7 @@ def paint(P, N, F, ao):
     m = np.maximum(m, sm(0.10, -0.10, z - (2.42 - 0.35 * np.clip(ax - 0.3, 0, 1)) + 1.3 * edge) * sm(-1.6, -2.15, y + 0.3 * n1))    # chest
     m = np.maximum(m, sm(0.10, -0.10, z - 2.02 + 1.4 * edge) * sm(-2.2, -1.4, y) * sm(2.0, 1.4, y))             # belly
     m = np.maximum(m, sm(0.10, -0.10, z - 1.42 + 1.3 * edge) * sm(1.5, 1.7, y))                                 # hind legs
-    m = np.maximum(m, sm(0.12, -0.12, ax - 0.40 - 0.24 * sm(2.9, 1.7, z) + 0.9 * edge) * sm(1.3, 1.6, y) * sm(3.95, 3.5, z) * (1 - sm(2.86, 2.92, y) * sm(0.2, 0.14, ax)))  # between them
+    m = np.maximum(m, sm(0.12, -0.12, ax - 0.40 - 0.24 * sm(2.9, 1.7, z) + 0.9 * edge) * sm(1.3, 1.6, y) * sm(3.95, 3.5, z) * (1 - on_tail(p)))  # between them
     m = m * (1 - sm(-1.3, -1.5, y) * sm(-2.6, -2.4, y) * sm(1.12, 1.24, z + 1.2 * edge) * sm(0.32, 0.42, ax) * sm(2.7, 2.4, z))
     m = np.maximum(m, sm(1.24, 1.12, z + 1.2 * edge) * (y < -1))                                                # front legs
     w = CREAM * (0.35 + 0.65 * (0.45 + 0.55 * c / 1.0))
@@ -179,7 +187,7 @@ def paint(P, N, F, ao):
     col = lay(col, r * 0.92, ear)
     col = lay(col, rgb("#C79A78") * (0.5 + 0.5 * hair)[:, None], ear * sm(-0.35, -0.8, N[:, 1]) * 0.7)
     # tail: a brown rope with a dark brush
-    rope = sm(2.80, 2.88, y) * sm(0.24, 0.18, ax) * sm(1.7, 1.9, z)
+    rope = on_tail(p) * sm(1.7, 1.9, z)
     col = lay(col, r * 0.95, rope)
     col = lay(col, rgb("#3A2C22") * (1 + 0.45 * strands)[:, None], brush)
     col = lay(col, rgb("#CDB48C") * (1 + 0.30 * strands)[:, None], tuft * 0.95)
@@ -233,7 +241,11 @@ def fix(W, co, names):
         up = mid[k - 1] if k else 99
         T[:, i[n]] = np.where(z >= mid[k], np.clip((up - z) / (up - mid[k]), 0, 1), np.clip((z - lo) / (mid[k] - lo), 0, 1) if lo > -9 else 1)
     T /= T.sum(1, keepdims=True)
-    W = give(W, sm(2.86, 2.95, y) * sm(0.30, 0.24, ax) * sm(4.25, 4.0, z), T)
+    B = W.copy()                                                    # the rump stays on the hips when the tail lifts
+    tails = [k for k, n in enumerate(names) if n.startswith("Tail")]
+    B[:, i["Back"]] += B[:, tails].sum(1)
+    B[:, tails] = 0
+    W = give(B, on_tail(co) * sm(4.25, 4.0, z), T)
     U = np.zeros_like(W)
     U[:, i["Torso"]] = 1
     return give(W, sm(1.0, 0.85, np.linalg.norm((co - (0, 1.30, 1.75)) / (0.50, 0.66, 0.62), axis=1)) * sm(2.35, 2.05, z), U)
