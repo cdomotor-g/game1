@@ -21,7 +21,7 @@ The two big engines' sheets are drawn shorter than the engines are, so they look
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | Approved, all five, models and STLs: *All five kinds* |
-| B - models | | brief written: `tools/blender/briefs/railway-2.md` |
+| B - models | | *Waiting*: five models, nine STLs and the pictures staged in `tools/blender/railway/` (not in the game); brief `tools/blender/briefs/railway-2.md` |
 | Wired in | | |
 
 ## Credits

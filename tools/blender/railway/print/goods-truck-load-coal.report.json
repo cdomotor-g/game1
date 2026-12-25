@@ -1,0 +1,48 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 684.4,
+ "overhangAreaMm2": 0.01,
+ "overhangShare": 2e-05,
+ "worstLeanDeg": 52.0,
+ "overhangSpots": [
+  [
+   [
+    0,
+    0,
+    4
+   ],
+   0.01
+  ]
+ ],
+ "sizeMm": [
+  7.1,
+  18.0,
+  6.58
+ ],
+ "heightMm": 6.58,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 59972,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00022,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/goods-truck-load-coal.stl",
+ "bytes": 2998684,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "holeMm": [
+  7.6,
+  18.45
+ ],
+ "fitsInMm": [
+  7.1,
+  17.95
+ ],
+ "clearanceMm": 0.25,
+ "note": "flat bottom on the truck's floor; a block to the rim with the load modelled above it; 0.25 mm smaller all round than the hole"
+}

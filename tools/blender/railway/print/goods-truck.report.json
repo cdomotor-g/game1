@@ -1,0 +1,98 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2165.9,
+ "overhangAreaMm2": 4.93,
+ "overhangShare": 0.00338,
+ "worstLeanDeg": 88.5,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    0,
+    6
+   ],
+   0.45
+  ],
+  [
+   [
+    2,
+    0,
+    6
+   ],
+   0.44
+  ],
+  [
+   [
+    -4,
+    2,
+    4
+   ],
+   0.39
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.35
+  ],
+  [
+   [
+    2,
+    22,
+    6
+   ],
+   0.35
+  ],
+  [
+   [
+    -4,
+    22,
+    6
+   ],
+   0.32
+  ],
+  [
+   [
+    2,
+    20,
+    4
+   ],
+   0.25
+  ],
+  [
+   [
+    0,
+    0,
+    6
+   ],
+   0.25
+  ]
+ ],
+ "sizeMm": [
+  10.7,
+  25.4,
+  13.29
+ ],
+ "heightMm": 13.29,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 20000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00989,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/goods-truck.stl",
+ "bytes": 1000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "GOODS / TRUCK cut under the base, 2.4 mm tall, reading along the base",
+ "lengthMm": 24.63,
+ "looseDropped": 0,
+ "solidMm3": 2168.7
+}

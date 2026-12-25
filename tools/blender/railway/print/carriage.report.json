@@ -1,0 +1,98 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 4913.4,
+ "overhangAreaMm2": 7.0,
+ "overhangShare": 0.00326,
+ "worstLeanDeg": 89.6,
+ "overhangSpots": [
+  [
+   [
+    2,
+    32,
+    6
+   ],
+   0.64
+  ],
+  [
+   [
+    -4,
+    32,
+    6
+   ],
+   0.63
+  ],
+  [
+   [
+    -4,
+    0,
+    6
+   ],
+   0.46
+  ],
+  [
+   [
+    2,
+    0,
+    6
+   ],
+   0.45
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.36
+  ],
+  [
+   [
+    -4,
+    2,
+    4
+   ],
+   0.35
+  ],
+  [
+   [
+    0,
+    30,
+    10
+   ],
+   0.27
+  ],
+  [
+   [
+    -2,
+    2,
+    10
+   ],
+   0.27
+  ]
+ ],
+ "sizeMm": [
+  10.7,
+  34.2,
+  19.18
+ ],
+ "heightMm": 19.18,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 60000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.0082,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/carriage.stl",
+ "bytes": 3000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "CARRIAGE cut under the base, 2.4 mm tall, reading along the base",
+ "lengthMm": 33.4,
+ "looseDropped": 0,
+ "solidMm3": 4921.4
+}

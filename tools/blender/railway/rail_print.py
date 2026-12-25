@@ -26,6 +26,7 @@ MM_PER_M_BIG = 2 * MM_PER_M_TOWN       # the two small things, doubled: 4.175
 BASE_MM, FOOT_MM, CHAMFER_MM = 3.0, 0.6, 0.35
 MIN_MM = 0.6
 STROKE_MM, SPACE_MM, LABEL_MIN_MM = 0.5, 0.45, 2.4
+MAX_TRIS = 20000                       # the mesher thins to about this many triangles
 
 
 class Grid:
@@ -180,9 +181,32 @@ def mesh_and_check(S, g, spec, out, report_path, name):
     bm.free()
     md = ob.modifiers.new("collapse", "DECIMATE")
     md.decimate_type = "COLLAPSE"
-    md.ratio = min(1.0, 20000 / max(1, len(me.polygons)))
+    md.ratio = min(1.0, MAX_TRIS / max(1, len(me.polygons)))
     md.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=md.name)
+    bml = bmesh.new()                                                       # loose specks the thinning leaves floating (a few dozen triangles) go
+    bml.from_mesh(ob.data)
+    seen, comps = set(), []
+    for f0 in bml.faces:
+        if f0.index in seen:
+            continue
+        stack, comp = [f0], []
+        seen.add(f0.index)
+        while stack:
+            f1 = stack.pop()
+            comp.append(f1)
+            for e in f1.edges:
+                for f2 in e.link_faces:
+                    if f2.index not in seen:
+                        seen.add(f2.index)
+                        stack.append(f2)
+        comps.append(comp)
+    if len(comps) > 1:
+        comps.sort(key=len, reverse=True)
+        bmesh.ops.delete(bml, geom=[f for c in comps[1:] if len(c) < 400 for f in c], context="FACES")
+        bmesh.ops.delete(bml, geom=[v for v in bml.verts if not v.link_faces], context="VERTS")
+        bml.to_mesh(ob.data)
+    bml.free()
     bmc = bmesh.new()
     bmc.from_mesh(ob.data)
     bad = sum(1 for e in bmc.edges if not e.is_manifold)

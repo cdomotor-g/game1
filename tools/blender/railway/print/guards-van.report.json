@@ -1,0 +1,98 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3131.3,
+ "overhangAreaMm2": 6.34,
+ "overhangShare": 0.00419,
+ "worstLeanDeg": 86.2,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    20,
+    12
+   ],
+   0.56
+  ],
+  [
+   [
+    0,
+    20,
+    12
+   ],
+   0.51
+  ],
+  [
+   [
+    -4,
+    18,
+    4
+   ],
+   0.48
+  ],
+  [
+   [
+    -4,
+    0,
+    6
+   ],
+   0.42
+  ],
+  [
+   [
+    2,
+    0,
+    6
+   ],
+   0.42
+  ],
+  [
+   [
+    -4,
+    20,
+    6
+   ],
+   0.38
+  ],
+  [
+   [
+    2,
+    20,
+    6
+   ],
+   0.34
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.33
+  ]
+ ],
+ "sizeMm": [
+  10.7,
+  23.3,
+  19.77
+ ],
+ "heightMm": 19.77,
+ "minZ": -0.001,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 19980,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00867,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/guards-van.stl",
+ "bytes": 999084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "GUARDS / VAN cut under the base, 2.4 mm tall, reading along the base",
+ "lengthMm": 22.55,
+ "looseDropped": 0,
+ "solidMm3": 3134.9
+}

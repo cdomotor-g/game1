@@ -31,8 +31,13 @@ b = mat.node_tree.nodes["Principled BSDF"]
 b.inputs["Base Color"].default_value = (0.62, 0.60, 0.56, 1)
 b.inputs["Roughness"].default_value = 0.75
 for p in many("--stl"):
+    at = (0.0, 0.0, 0.0)
+    if "@" in p:                                            # path@x,y,z: placed at this offset in mm (a load seated in its truck)
+        p, a = p.split("@")
+        at = tuple(float(x) for x in a.split(","))
     bpy.ops.wm.stl_import(filepath=os.path.abspath(p), global_scale=S)
     o = bpy.context.selected_objects[0]
+    o.location = (at[0] * S, at[1] * S, at[2] * S)
     o.data.materials.append(mat)
     for poly in o.data.polygons:
         poly.use_smooth = False

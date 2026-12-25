@@ -1,0 +1,98 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3636.9,
+ "overhangAreaMm2": 6.13,
+ "overhangShare": 0.00392,
+ "worstLeanDeg": 88.4,
+ "overhangSpots": [
+  [
+   [
+    2,
+    22,
+    6
+   ],
+   0.58
+  ],
+  [
+   [
+    -4,
+    22,
+    6
+   ],
+   0.55
+  ],
+  [
+   [
+    -4,
+    22,
+    10
+   ],
+   0.5
+  ],
+  [
+   [
+    -4,
+    0,
+    6
+   ],
+   0.44
+  ],
+  [
+   [
+    2,
+    0,
+    6
+   ],
+   0.43
+  ],
+  [
+   [
+    0,
+    0,
+    6
+   ],
+   0.26
+  ],
+  [
+   [
+    -4,
+    2,
+    4
+   ],
+   0.25
+  ],
+  [
+   [
+    -2,
+    0,
+    6
+   ],
+   0.24
+  ]
+ ],
+ "sizeMm": [
+  10.7,
+  25.4,
+  18.26
+ ],
+ "heightMm": 18.26,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.001,
+ "triangles": 20000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00461,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/goods-van.stl",
+ "bytes": 1000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "GOODS / VAN cut under the base, 2.4 mm tall, reading along the base",
+ "lengthMm": 24.63,
+ "looseDropped": 0,
+ "solidMm3": 3641.6
+}

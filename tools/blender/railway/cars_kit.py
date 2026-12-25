@@ -49,6 +49,15 @@ def trio(base, dark=0.8, light=1.14):
     return {"dark": tuple(c * dark for c in b), "base": b, "light": tuple(min(1.0, c * light) for c in b)}
 
 
+def soften(pal, desat=0.32, gain=1.0):
+    """A palette entry taken greyer (the painted swatches light up more orange than the drawn sheet's weathered timber): desat 0..1 toward its own luminance."""
+    out = {}
+    for tone, c in pal.items():
+        lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+        out[tone] = tuple(min(1.0, (x + (lum - x) * desat) * gain) for x in c)
+    return out
+
+
 def hexes(dark, base, light):
     return {"dark": hexc(dark), "base": hexc(base), "light": hexc(light)}
 
@@ -342,7 +351,10 @@ def check(cfg, path, tris, emp, names_wanted):
     lo = Vector((1e9, 1e9, 1e9))
     hi = Vector((-1e9, -1e9, -1e9))
     for n, i in names.items():
-        if "mesh" in nodes[i] and not n.startswith("wheel"):
+        if n.startswith("load_"):
+            a, b = bounds(i)
+            report("%s no higher than %.1f m and inside the sides" % (n, cfg["load_top"]), b.y <= cfg["load_top"] + 0.01 and max(abs(a.x), abs(b.x)) <= 1.1, "top %.3f, x %.3f..%.3f" % (b.y, a.x, b.x))
+        if "mesh" in nodes[i] and not n.startswith("wheel") and not n.startswith("load_"):
             a, b = bounds(i)
             lo = Vector(map(min, lo, a))
             hi = Vector(map(max, hi, b))
@@ -353,8 +365,11 @@ def check(cfg, path, tris, emp, names_wanted):
     report("%.1f m over the buffers" % L, abs(-lo.z - L) < 0.02, "%.3f" % -lo.z)
     report("nothing more than %.1f m from the middle of the track" % REACH, max(abs(lo.x), abs(hi.x)) <= REACH + 1e-3, "x %.3f .. %.3f" % (lo.x, hi.x))
     report("body top %.2f m" % cfg["top"], abs(hi.y - cfg["top"]) < 0.05, "%.3f" % hi.y)
-    total = sum(tris.values())
-    report("under %d triangles" % cfg["tris"], total < cfg["tris"], str(total))
+    loads = {k: v for k, v in tris.items() if k.startswith("load_")}
+    total = sum(v for k, v in tris.items() if k not in loads)
+    report("under %d triangles%s" % (cfg["tris"], " (empty)" if loads else ""), total < cfg["tris"], str(total))
+    for k, v in loads.items():
+        report("%s under %d triangles" % (k, cfg["load_tris"]), v < cfg["load_tris"], str(v))
     size = os.path.getsize(path)
     report("file under 1 MB", size < 1_000_000, "%.2f MB" % (size / 1e6))
     imgs = j.get("images", [])

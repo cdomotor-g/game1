@@ -1,0 +1,98 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3638.2,
+ "overhangAreaMm2": 5.29,
+ "overhangShare": 0.00338,
+ "worstLeanDeg": 89.7,
+ "overhangSpots": [
+  [
+   [
+    2,
+    22,
+    6
+   ],
+   0.61
+  ],
+  [
+   [
+    -4,
+    22,
+    6
+   ],
+   0.59
+  ],
+  [
+   [
+    2,
+    0,
+    6
+   ],
+   0.48
+  ],
+  [
+   [
+    -4,
+    0,
+    6
+   ],
+   0.48
+  ],
+  [
+   [
+    -4,
+    2,
+    4
+   ],
+   0.28
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.27
+  ],
+  [
+   [
+    -2,
+    0,
+    6
+   ],
+   0.22
+  ],
+  [
+   [
+    0,
+    0,
+    6
+   ],
+   0.21
+  ]
+ ],
+ "sizeMm": [
+  10.7,
+  25.4,
+  18.97
+ ],
+ "heightMm": 18.97,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 60000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00424,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/mail-van.stl",
+ "bytes": 3000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "MAIL / VAN cut under the base, 2.4 mm tall, reading along the base",
+ "lengthMm": 24.63,
+ "looseDropped": 0,
+ "solidMm3": 3643.5
+}

@@ -1,0 +1,88 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 675.3,
+ "overhangAreaMm2": 0.13,
+ "overhangShare": 0.00024,
+ "worstLeanDeg": 81.0,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    6,
+    4
+   ],
+   0.07
+  ],
+  [
+   [
+    -2,
+    10,
+    4
+   ],
+   0.03
+  ],
+  [
+   [
+    0,
+    6,
+    2
+   ],
+   0.03
+  ],
+  [
+   [
+    0,
+    6,
+    4
+   ],
+   0.0
+  ],
+  [
+   [
+    -2,
+    0,
+    2
+   ],
+   0.0
+  ],
+  [
+   [
+    -2,
+    10,
+    2
+   ],
+   0.0
+  ]
+ ],
+ "sizeMm": [
+  7.1,
+  18.0,
+  6.66
+ ],
+ "heightMm": 6.66,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 20000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00982,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/railway/print/goods-truck-load-crates.stl",
+ "bytes": 1000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "holeMm": [
+  7.6,
+  18.45
+ ],
+ "fitsInMm": [
+  7.1,
+  17.95
+ ],
+ "clearanceMm": 0.25,
+ "note": "flat bottom on the truck's floor; a block to the rim with the load modelled above it; 0.25 mm smaller all round than the hole"
+}
