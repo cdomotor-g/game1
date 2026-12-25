@@ -311,10 +311,12 @@
     return t;
   }
   /** The road's track, in its own wash, frayed at the edges: one repeat is the strip's width along it. */
-  function roadSurface(surface, colour, wide) {
-    const px = levelNow().px, key = `road|${px}|${colour}|${wide}`;
+  function roadSurface(surface, colour, wide, soft) {
+    const px = levelNow().px, key = `road|${px}|${colour}|${wide}|${soft || 0}`;
     if (groundTex.has(key)) return groundTex.get(key);
     const out = global.Surfaces.draw({ ...surface, tileM: wide }, colour, px, { soot: W().sky.night, hatch: false });
+    /* `soft` draws every fleck that share of the way back to the wash, for country with no painting under it to do it */
+    if (soft) { const c = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)); for (let i = 0; i < out.colour.length; i++) if (i % 4 < 3) out.colour[i] += (c[i % 4] - out.colour[i]) * soft; }
     const t = new THREE.DataTexture(out.colour, px, px, THREE.RGBAFormat);
     t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
     t.anisotropy = levelNow().anisotropy; t.needsUpdate = true;
@@ -1777,7 +1779,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         THREE, list, radius: R, heightAt: HA, spec: A, rock: A.props.mountain.colour,
         centreOf: (k) => ({ x: 0, z: zOf(k + 0.5) }),
         real: (x, z) => (ground ? Math.abs(x) < ground.half && Math.abs(z) < ground.half : Math.hypot(x, z) < R * SQ3 * 1.05),
-        terrain: (code) => { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}; return { id: tr.id, colour: tr.colour || terrainColour(code) }; },
+        terrain: (code) => { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}; const colour = tr.colour || terrainColour(code); return { id: tr.id, colour, ...(along.wants ? underfoot(tr.id, colour) : {}) }; },
         road: { colour: w.road.colour, width: w.road.width, end: roadEnd },
       });
       stage.add(along.pieces);
@@ -1788,6 +1790,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         stage.add(along.gate);
       }
       const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = false;
+    }
+    /** The grass, litter or stones a terrain wears close up, in its own wash: from the footplate the country goes by at your elbow. */
+    function underfoot(id, colour) {
+      const cv = global.Surfaces && (D.raw.ground.covers || []).find((x) => x.terrain === id && x.surface);
+      return cv ? { map: roadSurface(cv.surface, colour, cv.surface.tileM, 0.5), tileM: cv.surface.tileM } : {};
     }
     /** A frame of the ride: the cart where the trip says, the camera behind it, the road laid ahead. */
     function alongStep(dt) {
@@ -1838,6 +1845,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       along.figs = [f]; along.figs.sig = f.sig;
       along.drive = global.Drive.stage({
         THREE, tp, along: JR().along, legs: along.legs, spec: DRV(), out: at === tp.from, fig: f.group, vehicle: f.vehicle, kit: D.raw.components.vehicleModel, you,
+        stones: global.Surfaces ? roadSurface(DRV().line.surface, DRV().line.colour, DRV().line.surface.tileM) : null,
         line: { x: lineX(), near, far: -(tp.n + 1) * SQ3 * R - (station ? w.station.endZ - gap : near) }, heightAt: HA,
         props: w.station.props, bufferGapM: gap, stationEndZ: w.station.endZ, nearStands: !!station,
         names: { near: placeName(at), far: placeName(at === tp.from ? tp.to : tp.from) },

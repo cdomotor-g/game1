@@ -31087,7 +31087,12 @@ window.GAME_DATA = {
           "halfM": 1.9,
           "batter": 1.4,
           "clearM": 5,
-          "colour": "#8A7B5C"
+          "colour": "#8A8172",
+          "surface": {
+            "pattern": "scree",
+            "tileM": 1.6,
+            "course": 0.075
+          }
         },
         "views": {
           "cab": {
@@ -31104,7 +31109,12 @@ window.GAME_DATA = {
             "yawDeg": -3,
             "pitchDeg": -4,
             "outM": 0.18,
-            "foreM": 0.35
+            "foreM": 0.35,
+            "tall": {
+              "yawDeg": 13,
+              "pitchDeg": -14,
+              "outM": 0.5
+            }
           },
           "outside": {
             "yawDeg": -38,
@@ -31115,7 +31125,8 @@ window.GAME_DATA = {
           },
           "rockM": 0.018,
           "widthDeg": 58,
-          "tallestDeg": 88
+          "tallestDeg": 88,
+          "tallUnder": 0.8
         },
         "fittings": {
           "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",

@@ -594,8 +594,8 @@
     }
   }
 
-  /** Rails over sleepers on ballast, along `points` ({x, y, z}, the ground under the track's middle). */
-  function track(THREE, kit, points) {
+  /** Rails over sleepers on ballast, along `points` ({x, y, z}, the ground under the track's middle). `stones` is the material the ballast wears, for a line seen close to. */
+  function track(THREE, kit, points, stones) {
     const T = kit.train, g = new THREE.Group(), half = T.gaugeM / 2, beds = [], rails = [], sleepers = [], one = new THREE.Vector3(1, 1, 1);
     const at = (x, y, z, q, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, one.clone().set(sx, sy, sz));
     let carry = 0;
@@ -617,7 +617,7 @@
       list.forEach((x, k) => mesh.setMatrixAt(k, x));
       mesh.receiveShadow = !casts; mesh.castShadow = !!casts; g.add(mesh);
     };
-    lay('bed', beds, mat(THREE, T.ballast)); lay('sleepers', sleepers, mat(THREE, T.sleeper)); lay('rails', rails, mat(THREE, T.rail, { metalness: 0.6, roughness: 0.4 }), true);
+    lay('bed', beds, stones || mat(THREE, T.ballast)); lay('sleepers', sleepers, mat(THREE, T.sleeper)); lay('rails', rails, mat(THREE, T.rail, { metalness: 0.6, roughness: 0.4 }), true);
     return g;
   }
 

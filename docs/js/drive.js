@@ -76,8 +76,25 @@
     return { n, z, y: even, at, high };
   }
 
+  /**
+   * Loose stones for the bank and the bed. The texture is laid from above by where a point
+   * stands in the world, so it runs straight on from one piece of the line to the next.
+   */
+  function stonesOf(THREE, map, tileM) {
+    if (!map) return null;
+    const m = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', `vec4 stoneAt = vec4( position, 1.0 );
+#ifdef USE_INSTANCING
+  stoneAt = instanceMatrix * stoneAt;
+#endif
+  vUv = ( modelMatrix * stoneAt ).xz / ${Number(tileM).toFixed(3)};`);
+    };
+    return m;
+  }
+
   /** The bank the line stands on, wherever the rails are above the ground: a flat top and two sides down to the grass. */
-  function bank(THREE, pr, heightAt, x, L) {
+  function bank(THREE, pr, heightAt, x, L, stones) {
     const pos = [], idx = [], foot = (sx, i) => { const y = pr.y[i]; let w = L.halfM; for (let k = 0; k < 4; k++) w = L.halfM + Math.max(0, y - heightAt(x + sx * w, pr.z(i))) * L.batter; return { x: x + sx * w, y: Math.min(y, heightAt(x + sx * w, pr.z(i))) - 0.12 }; };
     for (let i = 0; i < pr.n; i++) {
       const a = foot(-1, i), b = foot(1, i), y = pr.y[i], z = pr.z(i);
@@ -87,7 +104,7 @@
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
     const flat = g.toNonIndexed(); flat.computeVertexNormals();
-    const m = new THREE.Mesh(flat, new THREE.MeshLambertMaterial({ color: L.colour, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(flat, stones || new THREE.MeshLambertMaterial({ color: L.colour, side: THREE.DoubleSide }));
     m.name = 'bank'; m.receiveShadow = true;
     return m;
   }
@@ -179,7 +196,8 @@
     const nose = (x) => (o.out ? line.near - len - x : line.far + len + x);
     const r = run({ tp: o.tp, along: o.along, legs: o.legs, room, length: len, spec, slopeAt: (x) => (pr.at(nose(x) + way * 2) - pr.at(nose(x) - way * len)) / (len + 2) });
     const pts = []; for (let i = 0; i < pr.n; i++) pts.push({ x: line.x, y: pr.y[i], z: pr.z(i) });
-    group.add(global.VehicleForm.track(THREE, o.kit, pts)); group.add(bank(THREE, pr, o.heightAt, line.x, spec.line));
+    const stones = stonesOf(THREE, o.stones, spec.line.surface.tileM);
+    group.add(global.VehicleForm.track(THREE, o.kit, pts, stones)); group.add(bank(THREE, pr, o.heightAt, line.x, spec.line, stones));
     /* a station at each end that has none */
     const sides = [], stood = (props, end, name) => {
       const s = global.Trackside.create(THREE, props, { H: o.heightAt, load: o.load });
@@ -202,9 +220,11 @@
         d.face();
         return d.view;
       },
+      /** The numbers of the view you are in; an upright phone has its own for some, as it sees so little to either side. */
+      looks() { const V = spec.views[d.view], a = d.cam ? d.cam.aspect : (global.innerWidth || 1) / (global.innerHeight || 1); return V.tall && a < spec.views.tallUnder ? { ...V, ...V.tall } : V; },
       /** Look the way that view looks when you come to it. */
       face() {
-        const V = spec.views[d.view], ahead = o.out ? Math.PI : 0;
+        const V = d.looks(), ahead = o.out ? Math.PI : 0;
         you.yaw = ahead + (V.yawDeg || 0) * Math.PI / 180; you.pitch = (V.pitchDeg || 0) * Math.PI / 180;
         /* in the cab, part of the way from the line ahead to the middle of the boiler's back, wherever this engine has it */
         const eye = V.towards && d.node('eye'), bh = V.towards && d.node('backhead');
@@ -268,7 +288,7 @@
     const tmp = new THREE.Vector3(), mid = new THREE.Vector3();
     function seat() {
       const q = d.view === 'outside' ? null : d.node(d.view === 'lean' ? 'lean' : 'eye');
-      if (q) { const V = spec.views[d.view]; o.fig.updateMatrixWorld(true); return q.parent.localToWorld(tmp.copy(q.position).add(mid.set(Math.sign(q.position.x) * (V.outM || 0), 0, V.foreM || 0))); }
+      if (q) { const V = d.looks(); o.fig.updateMatrixWorld(true); return q.parent.localToWorld(tmp.copy(q.position).add(mid.set(Math.sign(q.position.x) * (V.outM || 0), 0, V.foreM || 0))); }
       return tmp.set(line.x, 0, nose(r.x) - way * 5);
     }
     function camera(cam) {
@@ -279,7 +299,7 @@
         const k = spec.views.rockM * Math.min(1, Math.abs(r.e.v) / spec.move.topMps), t = d.t || 0;
         cam.position.set(p.x + Math.sin(t * 7.3) * k, p.y + Math.abs(Math.sin(t * 9.1)) * k * 0.7, p.z);
       } else {
-        const V = spec.views.outside, ny = pr.at(nose(r.x));
+        const V = d.looks(), ny = pr.at(nose(r.x));
         mid.set(line.x, ny + V.upM, nose(r.x) - way * V.backM);
         cam.position.copy(mid).addScaledVector(dir, -V.awayM);
         cam.position.y = Math.max(cam.position.y, o.heightAt(cam.position.x, cam.position.z) + 0.6);

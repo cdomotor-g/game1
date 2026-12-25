@@ -42,8 +42,8 @@
       <div class="cab-mid" data-hud-furniture>
         <div class="cab-dials">
           <div class="cab-dial" title="${esc(W.gauges.steam.hint)}"><i class="red"></i><i class="needle"></i><b>${esc(W.gauges.steam.name)}</b></div>
-          <div class="cab-tube cab-water" title="${esc(W.gauges.water.hint)}"><i class="glass"><i></i><u></u></i><b>${esc(W.gauges.water.name)}</b></div>
-          <div class="cab-tube cab-fire" title="${esc(W.gauges.fire.hint)}"><i class="glass"><i></i></i><b>${esc(W.gauges.fire.name)}</b></div>
+          <div class="cab-tube cab-water" title="${esc(W.gauges.water.hint)}"><i class="tube"><i></i><u></u></i><b>${esc(W.gauges.water.name)}</b></div>
+          <div class="cab-tube cab-fire" title="${esc(W.gauges.fire.hint)}"><i class="tube"><i></i></i><b>${esc(W.gauges.fire.name)}</b></div>
         </div>
         <div class="cab-buttons">${btn('coal', 'C')}${btn('water', 'F')}${btn('whistle', 'Q')}${btn('view', 'V')}${btn('reverse', 'R')}${btn('crew', 'G')}</div>
       </div>
@@ -87,7 +87,7 @@
     let told = null, until = 0;
     function say(id) { told = id; until = Date.now() + 2500; }
     const set = (n, p, v) => { if (n.style[p] !== v) n.style[p] = v; }, text = (n, v) => { if (n.textContent !== v) n.textContent = v; };
-    const N = { run: $('.run'), train: $('.train'), mark: $('.mark'), far: $('.far'), speed: $('.speed'), say: $('.say'), needle: $('.needle'), dial: $('.cab-dial'), water: $('.cab-water .glass i'), waterBox: $('.cab-water'), fire: $('.cab-fire .glass i'), fireBox: $('.cab-fire') };
+    const N = { run: $('.run'), train: $('.train'), mark: $('.mark'), far: $('.far'), speed: $('.speed'), say: $('.say'), needle: $('.needle'), dial: $('.cab-dial'), water: $('.cab-water .tube i'), waterBox: $('.cab-water'), fire: $('.cab-fire .tube i'), fireBox: $('.cab-fire') };
     set(N.mark, 'left', `${(100 * d.run.mark) / d.run.X}%`);
     function draw() {
       const s = d.state(), at = clamp((100 * s.x) / d.run.X, 0, 100);

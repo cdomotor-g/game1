@@ -8,6 +8,8 @@
 <style>
   /* The controls for driving a train (docs/js/cab.js) on their own: on a phone's screen, upright and on its side, in every look.
      ?one=1 is a single screen of them to work with, run by the real sums and with no 3D; without it, a wall of framed screens.
+     states= is a list of such lines, each shown twice (over black and over white, so what is see-through can be worked out) with only the
+     strips the controls are in: strips= how deep the top and bottom ones are, zoom= how much bigger. For laying the controls over a film.
      set= is a line of numbers to stand them at (what Drive.stage state() gives), bg= a colour behind, looks= and sizes= pick the wall's. */
   html, body { margin: 0; min-height: 100%; }
   body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
@@ -27,6 +29,22 @@
   'use strict';
   const q = new URLSearchParams(location.search), D = window.GAME_DATA || window.DATA || {}, raw = D.raw || D;
   const spec = raw.components.world.drive, words = raw.tutorial.wayfinding.drive;
+  if (q.has('states')) {
+    const list = JSON.parse(q.get('states')), Z = Number(q.get('zoom') || 1), [w, h] = (q.get('sizes') || '390x844').split('x').map(Number), [top, foot] = (q.get('strips') || '96,226').split(',').map(Number);
+    document.body.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-start;background:#777';
+    for (const bg of ['#000000', '#ffffff']) for (const st of list) {
+      const cell = document.createElement('div'); cell.style.width = `${w * Z}px`;
+      for (const [y, deep] of [[0, top], [h - foot, foot]]) {
+        const cut = document.createElement('div'), f = document.createElement('iframe');
+        cut.style.cssText = `position:relative;overflow:hidden;width:${w * Z}px;height:${deep * Z}px`;
+        f.style.cssText = `position:absolute;left:0;top:${-y * Z}px;border:0;transform-origin:0 0;transform:scale(${Z})`;
+        f.width = w; f.height = h; f.src = `cab.html?one=1&look=${q.get('looks') || 'brass'}&bg=${encodeURIComponent(bg)}&set=${encodeURIComponent(JSON.stringify(st))}`;
+        cut.appendChild(f); cell.appendChild(cut);
+      }
+      document.body.appendChild(cell);
+    }
+    return;
+  }
   if (!q.has('one')) {
     document.body.className = 'wall';
     const looks = (q.get('looks') || 'brass,table,pop').split(','), sizes = (q.get('sizes') || '390x844,844x390').split(','), keep = ['set', 'bg'].filter((k) => q.has(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('');

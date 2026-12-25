@@ -2019,12 +2019,12 @@
         "waterPerS": 0.0088, "fillPerS": 0.05, "fillCools": 0.007, "fillStopsAt": 0.85, "lowWater": 0.25, "primesAbove": 0.93, "plugFire": 0.2, "plugClearsAt": 0.2 },
       "crew": { "coalAt": 0.5, "waterAt": 0.45, "pace": 0.85, "brakeEase": 0.4 },
       "platform": { "starsWithinM": [1.5, 5], "markFromBuffersM": 3, "hardHitMps": 1.5, "roomPastM": 9, "settleS": 1.2 },
-      "line": { "evenOverM": 14, "halfM": 1.9, "batter": 1.4, "clearM": 5, "colour": "#8A7B5C" },
+      "line": { "evenOverM": 14, "halfM": 1.9, "batter": 1.4, "clearM": 5, "colour": "#8A8172", "surface": { "pattern": "scree", "tileM": 1.6, "course": 0.075 } },
       "views": {
         "cab": { "yawDeg": 15, "pitchDeg": -12, "towards": [0.55, 0.62], "belowM": 0.12, "downMostDeg": 19 },
-        "lean": { "yawDeg": -3, "pitchDeg": -4, "outM": 0.18, "foreM": 0.35 },
+        "lean": { "yawDeg": -3, "pitchDeg": -4, "outM": 0.18, "foreM": 0.35, "tall": { "yawDeg": 13, "pitchDeg": -14, "outM": 0.5 } },
         "outside": { "yawDeg": -38, "pitchDeg": -13, "awayM": 15, "upM": 2.2, "backM": 7 },
-        "rockM": 0.018, "widthDeg": 58, "tallestDeg": 88
+        "rockM": 0.018, "widthDeg": 58, "tallestDeg": 88, "tallUnder": 0.8
       },
       "fittings": { "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",
         "model": "cab-fittings", "base": "models/vehicles/next/", "proudM": 0.02, "steamAtFull": 0.92, "speedAtFull": 15,

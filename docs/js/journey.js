@@ -163,7 +163,7 @@
    *   THREE, list (from pieces()), centreOf(step) -> { x, z }, radius (the
    *   stage's hex radius), heightAt(x, z), real(x, z) -> true where the stage
    *   has real ground already (data/ground.json), spec (world.rideAlong),
-   *   terrain(code) -> { id, colour }, road { colour, width }, rock (a hex colour).
+   *   terrain(code) -> { id, colour } (and a `map` with its `tileM` for one seen close to), road { colour, width }, rock (a hex colour).
    * Where the stage has real ground the real ground shows, and only the
    * track and what grows on it are added; past it, the piece is the board's
    * own terrain, painted in its wash. The track starts where the stage's own
@@ -178,7 +178,9 @@
       const piece = new THREE.Group();
       piece.userData = { kind: 'journey', step: x.step, hex: x.hex, code: x.code };
       if (!o.real(c.x, c.z)) {
-        const m = new THREE.Mesh(sheet(THREE, radius, c, heightAt, spec.lift, spec.cuts), new THREE.MeshLambertMaterial({ color: tr.colour }));
+        const g = sheet(THREE, radius, c, heightAt, spec.lift, spec.cuts);
+        if (tr.map) { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / tr.tileM; uv[i * 2 + 1] = p.getZ(i) / tr.tileM; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+        const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial(tr.map ? { map: tr.map } : { color: tr.colour }));
         m.receiveShadow = true;
         piece.add(m);
       }
