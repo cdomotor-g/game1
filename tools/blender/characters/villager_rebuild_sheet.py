@@ -1,6 +1,6 @@
-"""The contact sheet of the rebuilt villager (round 6), whole-figure rows first: each view beside the look sheet's matching view at the same height, the same
-beside the sheet under the GAME'S light, the head from four sides, close-ups (cloak, hood, hem, front edge, leather, satchel, boots), a frame of each clip, round 5
-beside round 6, and the colour table (sheet colour, albedo, colour as lit in the game). Under 1.5 MB.
+"""The contact sheet of the rebuilt villager (round 7), whole-figure rows first: each view beside the look sheet's matching view at the same height, the same
+beside the sheet under the GAME'S light, the head from four sides, close-ups (cloak, hood, hem, front edge, leather, satchel, boots), a frame of each clip, the
+round before beside this one, him beside two people already in the game, and the colour table (sheet colour, albedo, colour as lit in the game). Under 1.5 MB.
 
     python tools/blender/characters/villager_rebuild_sheet.py        (after preview_villager_rebuild.py)
 
@@ -164,16 +164,18 @@ def main():
                         [labelled(sheet.crop(SIDE), "look sheet, right side", H), labelled(figure(p("game-right")), "in the game's light, right", H)] +
                         [labelled(sheet.crop(BACK), "look sheet, back", H), labelled(figure(p("game-back")), "in the game's light, back", H)]))
         h2 = H * 4 // 10
-        rows.append(row([labelled(Image.open(p("face-" + v)).convert("RGB"), "head, " + v.replace("-", " "), h2 * 7 // 4) for v in ("front", "side", "three-quarter", "back")]))
+        rows.append(row([labelled(Image.open(p("face-" + v)).convert("RGB"), "head, " + v.replace("-", " "), h2 * 7 // 4) for v in ("front", "side", "left", "three-quarter", "back")]))
         h2c = H * 3 // 10
         rows.append(row([labelled(Image.open(p("closeup-" + v)).convert("RGB"), v.replace("-", " "), h2c * 7 // 4) for v in ("cloak-back", "hood", "hem", "front-edge")]))
         rows.append(row([labelled(Image.open(p("closeup-" + v)).convert("RGB"), v.replace("-", " "), h2c * 7 // 4) for v in ("leather", "satchel", "boots", "boots-back")]))
         h3 = H * 5 // 12
         rows.append(row([labelled(Image.open(p("clip-" + c)).convert("RGB"), c, h3) for c in CLIPS]))
-        if os.path.exists(p("vs-round5")):
-            rows.append(row([labelled(Image.open(p("vs-round5")).convert("RGB"), "round 5 (left) beside round 6 (right), same scale", H * 6 // 10),
-                             labelled(Image.open(p("vs-round5-back")).convert("RGB"), "the same from behind", H * 6 // 10),
-                             labelled(Image.open(p("vs-round5-faces")).convert("RGB"), "the faces: round 5, round 6", H * 6 // 10)]))
+        if os.path.exists(p("vs-older")):
+            rows.append(row([labelled(Image.open(p("vs-older")).convert("RGB"), "round 6 (left) beside round 7 (right), same scale", H * 6 // 10),
+                             labelled(Image.open(p("vs-older-back")).convert("RGB"), "the same from behind", H * 6 // 10),
+                             labelled(Image.open(p("vs-older-faces")).convert("RGB"), "the faces: round 6, round 7", H * 6 // 10)]))
+        rows.append(row([labelled(Image.open(p(n)).convert("RGB"), t, H * 6 // 10) for n, t in
+                         (("company", "in the game's light, between the game's peasant and ranger"), ("company-back", "from behind"), ("company-far", "at a player's distance"))]))
         rows.append(labelled(tab, "colour table", tab.height * 7 // 10))
         W = max(r.width for r in rows)
         out = Image.new("RGB", (W, sum(r.height for r in rows) + 6 * len(rows)), (24, 24, 24))

@@ -28,7 +28,8 @@ def arg(n, d):
 
 
 GLB = os.path.abspath(arg("--glb", os.path.join(HERE, "staged", "living-test-villager-colab.glb")))
-ROUND5 = os.path.abspath(arg("--round5", os.path.join(os.environ.get("TEMP", "."), "villager-round5.glb")))
+OLDER = os.path.abspath(arg("--older", os.path.join(os.environ.get("TEMP", "."), "villager-round6.glb")))       # the round before, to stand beside
+SETS = arg("--sets", "figure,faces,closeups,clips,game,versus,company").split(",")                              # split them to run several at once
 OUTDIR = os.path.abspath(arg("--outdir", os.path.join(HERE, "previews")))
 P.NAME = "living-test-villager-colab"
 P.OUTDIR = OUTDIR
@@ -53,6 +54,7 @@ def figure_views():
     ctr, D = (0, 0.02, 0.95), 4.6
     P.shoot(cam, "front", (0, -D, 1.0), ctr, res=(560, 760))
     P.shoot(cam, "right", (-D, 0, 1.0), ctr, res=(560, 760))
+    P.shoot(cam, "left", (D, 0, 1.0), ctr, res=(560, 760))
     P.shoot(cam, "back", (0, D, 1.0), ctr, res=(560, 760))
     a = math.radians(38)
     P.shoot(cam, "three-quarter", (-D * math.sin(a), -D * math.cos(a), 1.1), ctr, res=(560, 760))
@@ -74,6 +76,7 @@ def faces():
     t, d = (c[0], c[1], c[2] - 0.02), 0.95
     P.shoot(cam, "face-front", (c[0], c[1] - d, c[2] - 0.01), t, lens=85, res=(560, 560))
     P.shoot(cam, "face-side", (c[0] - d, c[1], c[2] - 0.01), t, lens=85, res=(560, 560))
+    P.shoot(cam, "face-left", (c[0] + d, c[1], c[2] - 0.01), t, lens=85, res=(560, 560))
     a = math.radians(40)
     P.shoot(cam, "face-three-quarter", (c[0] - d * math.sin(a), c[1] - d * math.cos(a), c[2] + 0.04), t, lens=85, res=(560, 560))
     P.shoot(cam, "face-back", (c[0], c[1] + d, c[2] + 0.02), (c[0], c[1], c[2] - 0.05), lens=85, res=(560, 560))
@@ -94,15 +97,15 @@ def clips():
 
 def versus():
     sc, cam = scene()
-    old, sold, _ = P.load(ROUND5, dx=-0.55)              # loaded first: its clips keep their plain names; the new one's get ".001"
+    old, sold, _ = P.load(OLDER, dx=-0.55)              # loaded first: its clips keep their plain names; the new one's get ".001"
     new, snew, _ = P.load(GLB, dx=0.55)
     P.pose(old, "Idle_Loop", 8)
     P.pose(new, "Idle_Loop.001", 8)
     P.hold(old, sold)
     P.hold(new, snew)
-    P.shoot(cam, "vs-round5", (0.0, -6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
-    P.shoot(cam, "vs-round5-faces", (0.0, -3.0, 1.66), (0.0, 0.0, 1.66), lens=60, res=(900, 520))
-    P.shoot(cam, "vs-round5-back", (0.0, 6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
+    P.shoot(cam, "vs-older", (0.0, -6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
+    P.shoot(cam, "vs-older-faces", (0.0, -3.0, 1.66), (0.0, 0.0, 1.66), lens=60, res=(900, 520))
+    P.shoot(cam, "vs-older-back", (0.0, 6.4, 1.0), (0, 0.0, 0.92), res=(900, 760))
 
 
 # ------------------------------------------------------------------ close-ups
@@ -125,8 +128,8 @@ def closeups():
 # ------------------------------------------------------------------ the game's light
 TILES = {"linen": (0.0, 0.75, 0.5, 1.0), "vest": (0.5, 0.75, 1.0, 1.0), "breeches": (0.0, 0.5, 0.5, 0.75), "wrap": (0.5, 0.5, 1.0, 0.75),
          "boot": (0.5, 0.3125, 1.0, 0.5), "satchel": (0.5, 0.1875, 1.0, 0.3125), "scarf": (0.5, 0.0, 0.625, 0.1875), "staff": (0.625, 0.0, 0.75, 0.1875),
-         "belt": (0.75, 0.0, 0.875, 0.1875), "paper": (0.875, 0.0, 1.0, 0.1875), "skinface": (0.0, 0.0625, 0.5, 0.5), "eyes": (0.0, 0.0, 0.125, 0.0625)}
-PARTS = list(TILES) + ["cloak", "hair", "hands"]
+         "belt": (0.75, 0.0, 0.875, 0.1875), "paper": (0.875, 0.0, 1.0, 0.1875), "hood": (0.0, 0.0, 0.5, 0.5)}
+PARTS = list(TILES) + ["cloak", "hair", "hands", "skinface", "eyes"]
 ID_RGB = {n: (40 + 14 * i, 250 - 11 * i, (30 + 37 * i) % 256) for i, n in enumerate(PARTS)}   # distinct colours, one per part
 
 
@@ -242,14 +245,14 @@ def game_views():
                     mat_flat(m)
                 else:
                     nm = m.name
-                    if nm in ("Corin_Atlas", "MI_Superhero_Male"):
+                    if nm.startswith("Corin_Atlas"):
                         tex = next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"), None)
                         if tex:
                             tex.image = idimg
                             tex.interpolation = "Closest"
                         mat_flat(m)
                     else:
-                        part = "cloak" if "Cloak" in nm else "hair" if "Hair" in nm else "hands" if ("Regular" in nm or "Eyes" in nm) else "hair"
+                        part = "cloak" if "Cloak" in nm else "eyes" if "Eyes" in nm else "hands" if "Regular" in nm else "skinface" if "Superhero" in nm else "hair"
                         mat_flat(m, idrgb=ID_RGB[part])
         tag = {"lit": "game", "flat": "flat", "id": "id"}[mode]
         ctr, D = (0, 0.02, 0.95), 4.6
@@ -262,10 +265,26 @@ def game_views():
         json.dump(ID_RGB, f)
 
 
-figure_views()
-faces()
-closeups()
-clips()
-game_views()
-if os.path.exists(ROUND5):
-    versus()
+def company():
+    """In the game's own light beside people already in it: the peasant and the ranger from docs/world/models/people/.
+    Each stands in its idle (P.load tints their hair as the page does)."""
+    PEOPLE = os.path.join(HERE, "..", "..", "..", "docs", "world", "models", "people")
+    sc, cam = game_scene(transparent=False, ground=True)
+    who = [(os.path.join(PEOPLE, "peasant-man.glb"), -0.95), (GLB, 0.0), (os.path.join(PEOPLE, "ranger-man.glb"), 0.95)]
+    for path, dx in who:
+        before = set(bpy.data.actions)
+        arm, staff, new = P.load(path, dx=dx)
+        idle = next(a for a in bpy.data.actions if a not in before and a.name.startswith("Idle_Loop"))
+        P.pose(arm, idle.name, 8)
+        if staff is not None:
+            P.hold(arm, staff)
+    P.shoot(cam, "company", (0.0, -6.2, 1.25), (0, 0.0, 0.98), res=(1000, 760))
+    P.shoot(cam, "company-back", (0.0, 6.2, 1.25), (0, 0.0, 0.98), res=(1000, 760))
+    P.shoot(cam, "company-far", (-4.5, -12.5, 3.2), (0, 0.0, 0.9), res=(1000, 560))                              # about as far off as a player sees him
+    P.shoot(cam, "company-heads", (0.0, -3.4, 1.66), (0.0, 0.0, 1.62), lens=52, res=(1000, 520))
+
+
+RUN = {"figure": figure_views, "faces": faces, "closeups": closeups, "clips": clips, "game": game_views, "versus": versus, "company": company}
+for n in SETS:
+    if n != "versus" or os.path.exists(OLDER):
+        RUN[n]()

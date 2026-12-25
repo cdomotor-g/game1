@@ -26,7 +26,7 @@ def hexc(h):
 
 # ------------------------------------------------------------------ the palette (albedo, sRGB). Judged against the sheet and the swatches.
 PAL = {
-    "cloak": hexc("#6A7C6E"), "wrap": hexc("#7A8F7C"), "olive": hexc("#68694A"), "rust": hexc("#8C4D39"),
+    "cloak": hexc("#7C8067"), "wrap": hexc("#7A8F7C"), "olive": hexc("#68694A"), "rust": hexc("#8C4D39"),
     "linen": hexc("#D8CBA8"), "vest": hexc("#8C6444"), "belt": hexc("#6A4C30"), "breeches": hexc("#B49B70"),
     "boot": hexc("#92683F"), "satchel": hexc("#8A6848"), "scarf": hexc("#8E503B"), "staff": hexc("#A38158"),
     "paper": hexc("#DDD2B6"), "dust": hexc("#8E8873"), "mud": hexc("#4E3E2A"), "hair": hexc("#CFCBC4"),
@@ -273,21 +273,10 @@ def paint_cloak():
     rgb = rgb * (1 - 0.18 * sun) + luma(rgb) * 1.08 * 0.18 * sun
     rgb = dirt(rgb, 0.60, 14, power=1.55)                                                    # dust and mud, thick at the hem
     # the hood's square (u .34 .. .66, v .72 .. .97) stays plain wool; patches go on the back and the right side around it
-    for (cu, cv, pw_, ph_, col, sd) in ((0.60, 0.55, 0.10, 0.10, P["olive"], 1), (0.47, 0.48, 0.11, 0.09, P["rust"] * 0.92, 2), (0.78, 0.66, 0.09, 0.11, P["olive"], 3),
-                                        (0.42, 0.28, 0.09, 0.08, P["rust"] * 0.86, 4), (0.86, 0.38, 0.10, 0.09, P["olive"] * 0.96, 5), (0.30, 0.46, 0.08, 0.10, P["olive"], 6),
-                                        (0.58, 0.16, 0.10, 0.06, P["rust"] * 0.82, 7), (0.92, 0.70, 0.07, 0.08, P["rust"] * 0.8, 8)):
+    # round 7: four, in worn tan and brown like the sheet's (two on the back, one on each side), not eight in red and olive
+    tan = np.array(hexc("#94795A"), np.float32)
+    for (cu, cv, pw_, ph_, col, sd) in ((0.66, 0.50, 0.10, 0.13, tan, 1), (0.60, 0.68, 0.07, 0.08, tan * 0.90, 2), (0.10, 0.62, 0.08, 0.10, tan * 0.95, 3), (0.36, 0.27, 0.09, 0.08, tan * 0.86, 5)):
         patch(rgb, int((cu - pw_ / 2) * W), int((cv - ph_ / 2) * H), int((cu + pw_ / 2) * W), int((cv + ph_ / 2) * H), col, 200 + sd)
-    hx0, hx1 = int(0.34 * W), int(0.66 * W)                                                 # the hood's square: a darker, stitched rim along its mouth, a fold or two
-    hy1 = int(0.97 * H)
-    rgb[hy1 - 26:hy1, hx0:hx1, :] *= 0.80
-    rgb[hy1 - 26:hy1 - 24, hx0:hx1, :] *= 0.60
-    for x in range(hx0, hx1, 8):
-        rgb[hy1 - 13:hy1 - 12, x:x + 4, :] *= 0.55
-    for fx in (0.42, 0.50, 0.58):
-        xs = int(fx * W)
-        for yy in range(int(0.74 * H), hy1 - 28):
-            xo = xs + int(5 * math.sin(yy / 23.0 + fx * 9))
-            rgb[yy, xo:xo + 2, :] *= 0.86
     sy = int(H * 0.13)                                                                      # a hem seam and its stitches
     for x in range(0, W, 6):
         rgb[sy:sy + 1, x:x + 3, :] *= 0.60
@@ -306,7 +295,7 @@ def paint_cloak():
     for y in (H - 16,):
         for x in range(0, W, 8):
             rgb[y:y + 1, x:x + 4, :] *= 0.55
-    img[:, :, :3] = np.clip(rgb, 0, 1)
+    img[:, :, :3] = np.clip(rgb * 1.10, 0, 1)
     # alpha: only the hem is ragged. Strands of different length, a few long threads hanging from the lowest.
     col_cut = (0.012 + 0.07 * noise(1, W, 5, 29)[0] + 0.045 * np.random.default_rng(31).random(W)) * H
     fray = np.arange(H)[:, None]
@@ -315,6 +304,26 @@ def paint_cloak():
     img[:, :, :3] = img[:, :, :3] * (1 - 0.45 * edge[:, :, None]) + np.array([0.50, 0.48, 0.38], np.float32)[None, None, :] * 0.45 * edge[:, :, None]
     img[:, :, 3] = a
     return np.clip(img, 0, 1)
+
+
+def paint_hood(size):
+    """The hood's own square: the cloak's wool, u round the neck, v from the lining at the neck (1) over the rim to the tuck (0); the crease between its two rolls darker, the
+    rim's stitches, worn pale along the crests, a small patch."""
+    W = H = size
+    rgb = cloth(H, W, PAL["cloak"], 5, period=5, thread=0.22, mottle=0.12, slub=0.14, twill=True)
+    v = ((np.arange(H) + 0.5) / H)[:, None]
+    u = ((np.arange(W) + 0.5) / W)[None, :]
+    wob = 0.012 * np.sin(u * 40) + 0.008 * np.sin(u * 95 + 1)
+    g = lambda c, w: np.exp(-((v + wob - c) / w) ** 2)
+    k = 1 - 0.30 * g(0.47, 0.030) - 0.25 * np.clip((v - 0.86) / 0.14, 0, 1) - 0.20 * np.clip((0.10 - v) / 0.10, 0, 1) + 0.12 * g(0.70, 0.07) + 0.08 * g(0.34, 0.06)
+    for c, a in ((0.27, 0.12), (0.17, 0.12)):                                                # folds sagging across the bag
+        k = k - a * np.exp(-((v - c - 0.05 * np.cos((u - 0.5) * 9)) / 0.012) ** 2) * np.exp(-((u - 0.5) / 0.22) ** 2)
+    rgb = rgb * k[:, :, None]
+    y = int(0.60 * H)
+    for x in range(0, W, 9):
+        rgb[y:y + 2, x:x + 5] *= 0.62
+    patch(rgb, int(0.60 * W), int(0.20 * H), int(0.67 * W), int(0.32 * H), np.array(hexc("#94795A"), np.float32) * 0.95, 231)
+    return np.clip(rgb, 0, 1)
 
 
 def small_cloak():

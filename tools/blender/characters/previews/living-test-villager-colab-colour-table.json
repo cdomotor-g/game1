@@ -3,104 +3,104 @@
   "part": "cloak (back)",
   "sheet": "#777363",
   "spec": "#5F7773",
-  "albedo": "#676F61",
-  "lit": "#41453C",
-  "step": 16
+  "albedo": "#808069",
+  "lit": "#515140",
+  "step": 13
  },
  {
   "part": "cloak (front panel)",
   "sheet": "#735F4A",
   "spec": "#5F7773",
-  "albedo": "#646D5F",
-  "lit": "#40463C",
-  "step": 21
+  "albedo": "#7B7C66",
+  "lit": "#4B4B3D",
+  "step": 29
  },
  {
   "part": "leg wraps",
   "sheet": "#625D4F",
   "spec": "#5F7773",
-  "albedo": "#495044",
-  "lit": "#272921",
-  "step": 25
+  "albedo": "#52594C",
+  "lit": "#2C2E25",
+  "step": 16
  },
  {
   "part": "shirt",
   "sheet": "#C7AB88",
   "spec": null,
-  "albedo": "#ACA286",
-  "lit": "#68614E",
-  "step": 27
+  "albedo": "#B8AD8F",
+  "lit": "#6F6753",
+  "step": 15
  },
  {
   "part": "waistcoat",
   "sheet": "#765A43",
   "spec": null,
-  "albedo": "#644933",
-  "lit": "#312316",
-  "step": 18
+  "albedo": "#694D36",
+  "lit": "#342418",
+  "step": 13
  },
  {
   "part": "breeches",
   "sheet": "#A58763",
   "spec": null,
-  "albedo": "#988360",
-  "lit": "#4D402D",
-  "step": 13
+  "albedo": "#A08A64",
+  "lit": "#52442F",
+  "step": 5
  },
  {
   "part": "neckerchief",
   "sheet": "#996E52",
   "spec": null,
-  "albedo": "#874B37",
-  "lit": "#542D21",
-  "step": 35
+  "albedo": "#7D4835",
+  "lit": "#532E21",
+  "step": 38
  },
  {
   "part": "belt",
   "sheet": "#85694E",
   "spec": null,
-  "albedo": "#483522",
-  "lit": "#1E160C",
-  "step": 61
+  "albedo": "#543D26",
+  "lit": "#261B10",
+  "step": 49
  },
  {
   "part": "boots",
   "sheet": "#846B52",
   "spec": null,
-  "albedo": "#533E27",
-  "lit": "#342618",
-  "step": 48
+  "albedo": "#61482E",
+  "lit": "#3D2D1C",
+  "step": 36
  },
  {
   "part": "satchel",
   "sheet": "#82654C",
   "spec": null,
-  "albedo": "#6E573F",
-  "lit": "#413224",
-  "step": 20
+  "albedo": "#7D6348",
+  "lit": "#4A3928",
+  "step": 5
  },
  {
   "part": "staff",
   "sheet": "#B69876",
   "spec": null,
-  "albedo": "#987852",
-  "lit": "#4C3B27",
-  "step": 36
+  "albedo": "#AA875C",
+  "lit": "#56432C",
+  "step": 26
  },
  {
   "part": "skin (face)",
   "sheet": "#C6A27C",
   "spec": null,
-  "albedo": "#BF8766",
-  "lit": "#6D4A36",
-  "step": 27
+  "albedo": "#AD7451",
+  "lit": "#64422D",
+  "step": 46
  },
  {
   "part": "hair",
   "sheet": "#BE9C76",
   "spec": null,
-  "albedo": "#453626",
-  "lit": "#201912",
-  "step": 121
+  "albedo": "#513C2C",
+  "lit": "#271B13",
+  "step": 109
  }
 ]
