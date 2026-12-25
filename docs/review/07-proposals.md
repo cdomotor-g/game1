@@ -1292,11 +1292,11 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 ### P-118 · A day's fishing by your own hand (R-195) — amends Law 17 · proposed
 
-**The rule.** A player whose boat is out may fish a day by hand. The day's d6 is rolled first, and the catch for that face stays the water's own. The player then makes three casts, each with the net or with the rod. A fair haul brings a third of the catch, a clean haul half of it, and a lost cast nothing. Add them and round to the nearest crate; a day with any haul brings at least one crate if there were any fish. Three clean hauls are half as much again as the die, and nothing brings more. A player who would rather not lets the crew fish, and the die alone decides, as now.
+**The rule.** A player whose boat is out may fish a day by hand. The day's d6 is rolled first, and the catch for that face stays the water's own. The player then makes three casts, each with the net or with the rod. A fair haul brings a third of the catch, a clean haul half of it, and a lost cast nothing. A cast the player leaves to the crew counts as a fair one, so a day left to them is the die. Add them and round to the nearest crate; a day with any haul brings at least one crate if there were any fish. Three clean hauls are half as much again as the die, and nothing brings more. A player who would rather not lets the crew fish, and the die alone decides, as now.
 
 **The river and the lake.** They catch more, by hand or by the die: 1, 2, 2, 3, 4 and 4 crates on a river for a roll of 1 to 6, and 1, 2, 3, 4, 4 and 5 on a lake. The shallow water and the open sea keep the catch they have.
 
-**What it earns.** Worked out from every roll and every mix of casts, in crates a day, for a poor hand (half the casts lost), a middling hand (one in five) and a good one (one in ten, and most of the rest clean): river 1.5, 2.6 and 3.2; lake 1.8, 3.1 and 3.9; shallow water 2.0, 3.4 and 4.3; open sea 2.8, 4.8 and 6.0. The die alone gives 2.7, 3.2, 3.5 and 5.0. A worker with a net at the dock gets 3.5 or so. So a middling hand does about as well as the die, and a good one earns the walk to the dock. These are sums, not played games: it is to be simulated, for food and for the price of fish, before it is adopted.
+**What it earns.** Worked out from every roll and every mix of casts, in crates a day, for a poor hand (half the casts lost), a middling hand (one in five) and a good one (one in ten, and most of the rest clean): river 1.5, 2.6 and 3.2; lake 1.8, 3.1 and 3.9; shallow water 2.0, 3.4 and 4.3; open sea 2.8, 4.8 and 6.0. The die alone gives 2.7, 3.2, 3.5 and 5.0. A worker with a net at the dock gets 3.5 or so. So a middling hand does about as well as the die, and a good one earns the walk to the dock. Then it was played: 2,400 games of {{rules.victory.gameLengthRounds}} days between computer players (`tools/fish-balance.mjs`), a hundred for each water and each way of fishing. The catch came out within about a quarter of a crate of the sums everywhere: river 1.6, 2.6 and 3.2; lake 1.9, 3.1 and 3.8; shallow water 2.0, 3.4 and 4.2; open sea 3.0, 4.9 and 6.2. The price of fish stayed between 8.7 and 9.1¤ whichever way the town fished, against 8.8 with no fishing at all. Hungry nights, people and points at the end moved by no more than they do between one hundred games and the next. So a good hand brings home more fish, and nobody wins the game with a rod.
 
 **What it leaves alone.** The order from the menu, the boat's price and upkeep, the worker who goes and what they eat, the days it takes, the shoal tile and the storm cards. The kinds of fish a player sees, carp, trout, sardine, sea bream and tunny, are all landed as the one good, Fish. The weather on the screen makes a cast easier or harder and is never a rule. In a shared game the table rolls the die and holds the limit, so a screen can only say how three casts went.
 
@@ -1304,7 +1304,7 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **Left for later.** The table with no screen, which keeps the die.
 
-**The data.** `sea.json catch.byGround` for the river and the lake, and a new `sea.json catch.byHand`: the casts in a day, and what a fair and a clean haul are worth.
+**The data.** `sea.json catch.byHand`: the casts in a day, what a fair and a clean haul are worth, and the river's and the lake's new lines. `catch.byGround` moves to match when this is adopted.
 
 ### P-119 · A card for every plant (R-197) — amends Law 6.4.4, 6.4.5 and 11 · proposed
 

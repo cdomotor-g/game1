@@ -1323,6 +1323,7 @@ node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its piec
 node tools/check-drive.mjs    # driving a train: every railway, by the crew and by a player, always ends stopped at the platform
 node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
 node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
+node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

@@ -1415,6 +1415,8 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 **In play.** On river and lake a day in the fishing boat brings home fewer fish for the hours than a worker with a net at the dock, and it costs upkeep, food and the worker's nights as well. On shallow water the two come out about level. Nothing is broken; the boat is a choice nobody by a river has reason to make.
 
+**Played.** In 2,400 games (`tools/fish-balance.mjs`) a net at the dock brought home 2.3 or 2.4 crates a day, short of its sum because a worker runs out of hours, and the boat with P-118's catch 2.5 on a river, 3.0 on a lake, 3.3 in shallow water and 4.8 in open sea on the days it went out.
+
 **Proposed.** P-118: the river and the lake catch more, and a player may fish the day by hand. Whether the boat should catch more, or the net less, is the designer's.
 
 ### R-196 · A cart already carries everything two markets can trade
