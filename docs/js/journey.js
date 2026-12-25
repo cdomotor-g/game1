@@ -98,13 +98,13 @@
   function sheet(THREE, radius, c, heightAt, lift, cuts) {
     const pos = [];
     const corner = (k) => ({ x: c.x + Math.cos((k * Math.PI) / 3) * radius, z: c.z + Math.sin((k * Math.PI) / 3) * radius });
-    const at = (p) => [p.x, heightAt(p.x, p.z) + lift, p.z];
+    const at = (p) => [p.x, heightAt(p.x, p.z) + lift, p.z];      // each triangle is wound to face up, or the country is not drawn at all
     for (let k = 0; k < 6; k++) {
       const a = corner(k), b = corner(k + 1);
       const p = (i, j) => ({ x: c.x + ((a.x - c.x) * i + (b.x - c.x) * j) / cuts, z: c.z + ((a.z - c.z) * i + (b.z - c.z) * j) / cuts });
       for (let i = 0; i < cuts; i++) for (let j = 0; i + j < cuts; j++) {
-        pos.push(...at(p(i, j)), ...at(p(i + 1, j)), ...at(p(i, j + 1)));
-        if (i + j + 1 < cuts) pos.push(...at(p(i + 1, j)), ...at(p(i + 1, j + 1)), ...at(p(i, j + 1)));
+        pos.push(...at(p(i, j)), ...at(p(i, j + 1)), ...at(p(i + 1, j)));
+        if (i + j + 1 < cuts) pos.push(...at(p(i + 1, j)), ...at(p(i, j + 1)), ...at(p(i + 1, j + 1)));
       }
     }
     const g = new THREE.BufferGeometry();
@@ -120,14 +120,14 @@
   function mat(THREE, hex) { if (!mats.has(hex)) mats.set(hex, new THREE.MeshLambertMaterial({ color: hex, flatShading: true })); return mats.get(hex); }
 
   /** What grows or lies on a piece of country, from its terrain's props (world.rideAlong.props). */
-  function scatter(THREE, P, c, radius, heightAt, seed, clearM, colours) {
+  function scatter(THREE, P, c, radius, heightAt, seed, clearM, colours, rail) {
     const g = new THREE.Group();
     if (!P || !P.perHex) return g;
     const r = rng(seed);
     const span = (a) => a[0] + r() * (a[1] - a[0]);
     for (let k = 0; k < P.perHex; k++) {
       const a = r() * Math.PI * 2, d = Math.sqrt(r()) * radius * 0.92, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
-      if (Math.abs(x) < clearM) continue;              // the road itself stays clear
+      if (Math.abs(x) < clearM || (rail && Math.abs(x - rail.x) < rail.clearM)) continue;              // the road itself stays clear, and a railway beside it
       const y = heightAt(x, z);
       let m;
       if (P.kind === 'tree') {
@@ -194,7 +194,7 @@
           piece.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: o.road.colour, polygonOffset: true, polygonOffsetFactor: -2 })));
         }
       }
-      piece.add(scatter(THREE, (spec.props || {})[tr.id], c, radius, heightAt, (x.hex + 1) * 131 + x.step * 7, spec.clearM, { rock: o.rock }));
+      piece.add(scatter(THREE, (spec.props || {})[tr.id], c, radius, heightAt, (x.hex + 1) * 131 + x.step * 7, spec.clearM, { rock: o.rock }, o.rail));
       group.add(piece);
     }
     return group;
