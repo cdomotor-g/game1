@@ -30,6 +30,7 @@ It all runs in a cloud session. No PC, no Blender program, no fresh SilverDell s
 | Fat shapes for the shoulders when draping | The body's own measured sizes | Fat ones gave him shoulder pads |
 | Choosing colours in a neutral preview, or off the sheet's picture | The spec's colours, judged in the game's light beside the peasant and ranger | Grey-green came out teal; then too dark. The sheet is washed over warm paper, so every colour measured off it is too brown |
 | Reporting from one frame of each movement, from the front | Four moments of each, front and back (`moves`) | The arms had come through the cloak for two rounds before anybody looked from behind |
+| Repainting a person who looks pale in the running-game pictures | Look at the peasant and ranger beside them first | Corin looked washed out in the game. So did both of the others: the camera was wrong, not his paint (`tools/nobrowser/README.md`). Darkening him would have spoilt him for real browsers |
 | Fixing one thing and re-sending | Fix everything the checklist finds, then send once | A round costs the designer an evening |
 
 ## The order
@@ -114,6 +115,9 @@ Every line, on the **final** file, in full-quality pictures. If one fails, fix i
 
 - [ ] `check_person.py` passes: bones, movements, no loose points, triangles, size.
 - [ ] Beside the peasant and the ranger in the game's light: same size of head and hands, as bright, as detailed.
+- [ ] **The preview agrees with the running game.** Lay `company` beside `beside-front`, `beside-dusk` and `beside-night` from `hero-proof.cjs`
+      (it photographs a person from a local copy of the game, before anything is pushed): the peasant and the ranger must look the same in both. If they
+      do not, fix whichever is wrong before judging anybody. Checked 25 Dec 2026: they agree.
 - [ ] At playing distance (`company-far`) you can still tell who it is.
 - [ ] Each colour named in the spec, seen in the game's light, is that colour.
 - [ ] Face from the front, both sides and three-quarter: eyes level, nothing smeared, the look the spec asks for.
@@ -136,7 +140,7 @@ Until then the file waits in `staged/`.
    A held thing left out of `carries` counts as height: Corin's staff did, and he stood 1.1 m tall instead of 1.7.
 3. `data/characters.json`: `figure` = `{"model": "<id>", "held": "staff"}`. No `cloak`, or the game dyes the clothes.
 4. `node tools/build-people.mjs`, `node tools/build-data.mjs`, then the checks in `CLAUDE.md`.
-5. **Photograph them in the running game**, from the cloud (`tools/nobrowser/README.md`), and look at all 18:
+5. **Photograph them in the running game**, from the cloud (`tools/nobrowser/README.md`), and look at all 20:
    `xvfb-run -a node tools/nobrowser/hero-proof.cjs <id> <folder>`.
 6. Push, wait for the site, and look that it serves the new file. A phone and a real browser are still the designer's to try: say so.
 

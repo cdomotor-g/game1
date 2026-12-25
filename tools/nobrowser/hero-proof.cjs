@@ -2,14 +2,14 @@
 /*
  * A hero standing and walking in the running 3D game, photographed with no browser
  * (page.cjs): day, dusk and night, from every side, close up, on the move, and beside
- * a plain worker and a plain ranger. Look at every picture before showing anybody.
+ * a plain worker and a plain ranger in all three lights. Look at every picture before showing anybody.
  *
  *   xvfb-run -a node tools/nobrowser/hero-proof.cjs <character id> <folder for the pictures>
  *
  * It fails when the hero never wears the model data/characters.json names, when what
  * they carry is not stood upright at the hand, or when the page throws.
  */
-const { open } = require('./page.cjs'), fs = require('fs'), path = require('path');
+const page = require('./page.cjs'), { open } = page, fs = require('fs'), path = require('path');
 const id = process.argv[2] || 'corin-vale', out = process.argv[3] || path.join(__dirname, '../../docs/world/proofs/hero');
 const DATA = path.join(__dirname, '../../data');
 const who = JSON.parse(fs.readFileSync(path.join(DATA, 'characters.json'))).characters.find((c) => c.id === id);
@@ -52,6 +52,11 @@ let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
   { const b = new T.Vector3(), top = []; g.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) { o.getWorldPosition(b); top.push(b.y - g.getWorldPosition(new T.Vector3()).y); } });
     const people = JSON.parse(fs.readFileSync(path.join(DATA, 'peoples.json'))).peoples.find((x) => x.id === who.people), H = (people.form || { height: 1.7 }).height;
     if (top.length) check('stands as tall as their people', top[0] > H * 0.78 && top[0] < H * 0.97, `head bone (they stand with a stoop) at ${top[0].toFixed(2)} m of ${H} m`); }
+  /* the camera itself: a model file's paint has to be turned into light here as a browser does it, or everybody comes out pale and misted over */
+  { let map = null; g.traverse((o) => { if (!map && o.isMesh) map = [].concat(o.material).map((m) => m.map).find((m) => m && m.image) || null; });
+    const mean = (i) => { const c = i.__cv || i, r = page.C.createCanvas(i.width, i.height), x = r.getContext('2d'); if (i.data && i.data.length) return i.data.reduce((n, v, k) => n + (k % 4 === 1 ? v : 0), 0) / (i.data.length / 4); x.drawImage(c, 0, 0); return x.getImageData(0, 0, i.width, i.height).data.reduce((n, v, k) => n + (k % 4 === 1 ? v : 0), 0) / (i.width * i.height); };
+    const before = map && mean(map.image), after = map && mean(T.ImageUtils.sRGBToLinear(map.image));
+    check('a model file\'s paint is read as a browser reads it', !!map && map.encoding === T.sRGBEncoding && after < before * 0.8, map ? `green ${before.toFixed(0)} as painted, ${after.toFixed(0)} as light` : 'no picture'); }
   hold(true);
   if (P.hero.carried) { const n = P.hero.carried.node, h = new T.Vector3(), s = new T.Vector3(); P.hero.carried.hand.getWorldPosition(h); n.getWorldPosition(s);
     const up = new T.Vector3(0, 1, 0).applyQuaternion(n.getWorldQuaternion(new T.Quaternion()));
@@ -69,6 +74,7 @@ let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
   for (let k = 0; k < 6; k++) { others.forEach((m) => W.TownLife.animate(m, { walking: false }, 0.05)); await p.pump(1, 20); }
   check('a worker and a ranger stand beside', others.every((m) => m.userData.hero), others.map((m) => m.userData.hero).join(', '));
   await shot('beside-front', 0, 4.4, 0.95, 38); await shot('beside-back', 180, 4.4, 0.95, 38);
+  await sky('dusk'); await shot('beside-dusk', 0, 4.4, 0.95, 38); await sky('night'); await shot('beside-night', 0, 4.4, 0.95, 38); await sky('day');
   others.forEach((m) => cur().scene.remove(m)); hold(false);
   /* on the move: put back a way, and the game takes the hero home by itself, at a jog */
   const home = mover.position.clone();

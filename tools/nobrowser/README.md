@@ -15,12 +15,20 @@ ln -s ~/shot/node_modules <the folder above the repository>/node_modules
 It needs a display: run everything under `xvfb-run -a` (without it the page gets no WebGL and draws nothing).
 
 ```bash
-xvfb-run -a node tools/nobrowser/hero-proof.cjs corin-vale /tmp/corin    # a hero, 18 pictures, about a minute
+xvfb-run -a node tools/nobrowser/hero-proof.cjs corin-vale /tmp/corin    # a hero, 20 pictures, about two minutes
 ```
 
 `hero-proof.cjs` starts a game as that hero and photographs the figure standing, close up, by day, dusk and night,
-beside a plain worker and ranger, jogging home and walking. It fails when the hero never wears their model, stands
-the wrong height for their people, has their staff off the hand, or the page throws. **Look at every picture.**
+beside a plain worker and ranger in all three lights, jogging home and walking. It fails when the hero never wears their
+model, stands the wrong height for their people, has their staff off the hand, when a model file's paint is not read the
+way a browser reads it, or the page throws. **Look at every picture.**
 
 For another subject, `require('./page.cjs')` and use `World.current`: `you {x,z,yaw,pitch,lift}` is the eye, `camera`,
 `scene`, `sky('day'|'dusk'|'night')`, `skipDice()`. Call `pump(frames, ms)` to let the page run and `png(file)` to keep a frame.
+
+**Colours here are now a browser's.** Until 25 Dec 2026 they were not, for anything painted by a model file (people, animals,
+sculpted buildings, vehicles): this WebGL cannot turn sRGB paint into light by itself, three.js does it only for a kind of
+picture it knows, and it did not know this one. So all of them came out about twice too bright, pale and misted over, while
+the ground and everything drawn in the page looked right. Corin was called washed out on the strength of it. `page.cjs` now
+converts every picture. If something ever looks pale **here** but not in the Blender preview, suspect the camera first: put a
+model that has been in the game for months beside it, and see whether that one is pale too.

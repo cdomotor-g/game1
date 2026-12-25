@@ -55,7 +55,14 @@ async function open(query,{w=1280,h=800,dpr=1,touch=false,store={},page='world/i
   for(const m of['appendChild','insertBefore']){const o=W.Node.prototype[m];W.Node.prototype[m]=function(n,...r){const x=o.call(this,n,...r);if(isScript(n))run(n);return x}}
   /* XHR for loaders: three uses fetch through FileLoader */
   let now=0;
-  for(const s of scripts){if(s.src&&/fresh/.test(s.src))continue;const code=s.src?fs.readFileSync(path.join(dir,s.src.split('?')[0]),'utf8'):s.code;try{W.eval(code+`\n//# sourceURL=${s.src||'inline'}`)}catch(e){errs.push(`${s.src||'inline'}: ${e.stack.slice(0,500)}`)}}
+  /* A browser's WebGL 2 turns a texture's sRGB paint into light as it is read. This WebGL cannot, so three converts the picture
+   * itself, but only a picture whose type it knows: a model file's pictures came through as they were, and everybody painted by a
+   * file looked pale and misted over (Corin, the peasant and the ranger alike) while everything drawn in the page looked right.
+   * Every picture is converted here, whatever it is, and its alpha is left alone, as a browser leaves it. */
+  const LIN=Uint8ClampedArray.from({length:256},(_,i)=>{const v=i/255;return Math.round(255*(v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4))});
+  const linear=i=>{if(i.data&&i.data.length){const q=i.data.slice(0);for(let k=0;k<q.length;k++)if(k%4<3)q[k]=LIN[q[k]];return{data:q,width:i.width,height:i.height}}const c=back(i),r=C.createCanvas(c.width,c.height),x=r.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,c.width,c.height),q=d.data;for(let k=0;k<q.length;k+=4){q[k]=LIN[q[k]];q[k+1]=LIN[q[k+1]];q[k+2]=LIN[q[k+2]]}x.putImageData(d,0,0);return{width:c.width,height:c.height,__cv:r}};
+  for(const s of scripts){if(s.src&&/fresh/.test(s.src))continue;const code=s.src?fs.readFileSync(path.join(dir,s.src.split('?')[0]),'utf8'):s.code;try{W.eval(code+`\n//# sourceURL=${s.src||'inline'}`)}catch(e){errs.push(`${s.src||'inline'}: ${e.stack.slice(0,500)}`)}
+    if(s.src&&/three\.min/.test(s.src)&&W.THREE)W.THREE.ImageUtils.sRGBToLinear=linear}
   const pump=async(n=1,ms=30)=>{for(let k=0;k<n;k++){const l=raf.splice(0);if(glc){const E=glc.g.getExtension('STACKGL_resize_drawingbuffer');if(glc.g.drawingBufferWidth!==glc.el.width||glc.g.drawingBufferHeight!==glc.el.height)E.resize(glc.el.width,glc.el.height)}const t=W.performance.now();for(const x of l)try{x.f(t)}catch(e){errs.push('raf '+e.stack.slice(0,500))}await new Promise(r=>setTimeout(r,ms))}};
   const png=(out)=>{const g=glc.g,ww=g.drawingBufferWidth,hh=g.drawingBufferHeight,b=new Uint8Array(ww*hh*4);g.readPixels(0,0,ww,hh,g.RGBA,g.UNSIGNED_BYTE,b);const c=C.createCanvas(ww,hh),x=c.getContext('2d'),d=x.createImageData(ww,hh);for(let y=0;y<hh;y++)d.data.set(b.subarray((hh-1-y)*ww*4,(hh-y)*ww*4),y*ww*4);for(let i=3;i<d.data.length;i+=4)d.data[i]=255;x.putImageData(d,0,0);if(out)fs.writeFileSync(out,c.toBuffer('image/png'));return c};
   return{W,D,errs,pump,png,raf,gl:()=>glc};
