@@ -1,0 +1,238 @@
+"""Grow a plant: a skeleton that reaches for its own leaves, wood round it, leaf cards on it.
+
+Pure numpy, no Blender. Everything is at UNIT HEIGHT (the plant is 1 tall, y up, foot at 0,0,0),
+because the game scales one model to every species' own height. A plant is told by a recipe:
+
+  lumps(rand)   where its leaves gather: a list of (centre, radii) ellipsoids. This IS the crown's shape.
+  trunk(rand)   the line of the trunk (or trunks), as a list of polylines, up to where it divides.
+
+Points are scattered in the lumps and the wood grows toward them a step at a time (space colonisation),
+so every bough is there because leaves are there, forks where a tree forks, and thins the way wood
+thins (a branch's area is the sum of what it carries). Nothing is placed by hand.
+"""
+import numpy as np
+
+UP = np.array([0., 1., 0.])
+unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+
+
+def points_in(rand, lumps, n, shell=.55):
+    """n points in the lumps, kept off their middles (leaves are on the outside of a billow)."""
+    vol = np.array([np.prod(r) for _, r in lumps]) ** .8
+    pick = rand.choice(len(lumps), n, p=vol / vol.sum())
+    d = unit(rand.normal(size=(n, 3))) * (shell + (1 - shell) * rand.random((n, 1)) ** .6)
+    C, R = np.array([c for c, _ in lumps]), np.array([r for _, r in lumps])
+    p = C[pick] + d * R[pick]
+    keep = p[:, 1] > .015
+    return p[keep], pick[keep]
+
+
+def skeleton(rand, trunks, goals, step=.028, kill=.05, wander=.25, droop=0., reach=9.):
+    """Nodes and their parents, grown from the trunks to the goals."""
+    pos, par = [], []
+    for line in trunks:
+        line = np.asarray(line, float)
+        seg = np.linalg.norm(np.diff(line, axis=0), axis=1)
+        s = np.r_[0, np.cumsum(seg)]
+        t = np.arange(0, s[-1] + step * .5, step)
+        prev = -1
+        if pos:                                  # a limb is joined to the stem it starts on
+            d = np.linalg.norm(np.array(pos) - line[0], axis=1)
+            if d.min() < step * 1.2 and line[0][1] > .05: prev = int(d.argmin()); t = t[1:]
+        for q in np.c_[[np.interp(t, s, line[:, k]) for k in range(3)]].T:
+            pos.append(q); par.append(prev); prev = len(pos) - 1
+    pos = [np.array(p) for p in pos]
+    G = goals.copy()
+    P = np.array(pos)
+    d = np.linalg.norm(G[:, None] - P[None], axis=2)
+    near, dist = d.argmin(1), d.min(1)
+    grown = {}
+    for _ in range(400):
+        live = dist < reach
+        if not live.any(): break
+        new = []
+        for i in np.unique(near[live]):
+            v = unit(G[live & (near == i)] - pos[i]).sum(0)
+            v = unit(unit(v) + rand.normal(size=3) * wander * .5 + np.array([0, -droop, 0]))
+            q = pos[i] + v * step
+            key = (i, tuple(np.round(v, 1)))
+            if grown.get(i, 0) >= 3 or q[1] < .01: near_i = live & (near == i); dist[near_i] = 1e9 if grown.get(i, 0) >= 3 else dist[near_i]; continue
+            grown[i] = grown.get(i, 0) + 1
+            new.append((q, i))
+        if not new: break
+        base = len(pos)
+        for q, i in new: pos.append(q); par.append(i)
+        Q = np.array([q for q, _ in new])
+        dn = np.linalg.norm(G[:, None] - Q[None], axis=2)
+        b, bd = dn.argmin(1), dn.min(1)
+        better = bd < dist
+        near[better], dist[better] = base + b[better], bd[better]
+        keep = dist > kill
+        G, near, dist = G[keep], near[keep], dist[keep]
+        if not len(G): break
+    return np.array(pos), np.array(par)
+
+
+def radii(pos, par, trunk_r, tip=.0022, power=2.3):
+    """How thick each node is: what it carries, added up, and the whole scaled to the trunk."""
+    n = len(pos); a = np.zeros(n); kids = np.zeros(n, int)
+    for i in range(n):
+        if par[i] >= 0: kids[par[i]] += 1
+    for i in range(n - 1, -1, -1):
+        if kids[i] == 0: a[i] += tip ** power
+        if par[i] >= 0: a[par[i]] += a[i]
+    r = a ** (1 / power)
+    big = r.max()
+    return tip + (r - tip) * (trunk_r - tip) / max(big - tip, 1e-9), kids
+
+
+def stub(pos, par, r, lines, thick):
+    """Dead stubs carry nothing, so they are told how thick they are."""
+    r = r.copy()
+    for l in lines:
+        d = np.linalg.norm(pos[:, None] - np.asarray(l)[None, 1:], axis=2).min(1); r[d < .02] = np.maximum(r[d < .02], thick)
+    return r
+
+
+def settle(pos, par, r, turns=2):
+    """Take the zigzag of growing a step at a time out of the wood."""
+    n = len(pos); kid = np.full(n, -1); pos = pos.copy()
+    for i in range(n):
+        p = par[i]
+        if p >= 0 and (kid[p] < 0 or r[i] > r[kid[p]]): kid[p] = i
+    ok = np.where((par >= 0) & (kid >= 0))[0]
+    for _ in range(turns): pos[ok] = pos[ok] * .5 + (pos[par[ok]] + pos[kid[ok]]) * .25
+    return pos
+
+
+def chains(pos, par, r):
+    """The skeleton as lines: each follows its thickest child to a tip, so a fork is one line leaving another."""
+    n = len(pos); kids = [[] for _ in range(n)]
+    for i, p in enumerate(par):
+        if p >= 0: kids[p].append(i)
+    out, stack = [], [(i, -1) for i in range(n) if par[i] < 0]
+    while stack:
+        i, frm = stack.pop()
+        line = ([frm] if frm >= 0 else []) + [i]
+        while kids[i]:
+            ks = sorted(kids[i], key=lambda k: -r[k])
+            stack += [(k, i) for k in ks[1:]]
+            i = ks[0]; line.append(i)
+        out.append(line)
+    return out
+
+
+def thin_line(P, tol):
+    """Drop the points of a line that hardly bend it."""
+    if len(P) < 3: return list(range(len(P)))
+    a, b = P[0], P[-1]; ab = b - a; L = np.linalg.norm(ab)
+    d = np.linalg.norm((P - a) - ((P - a) @ ab)[:, None] * ab / L ** 2, axis=1) if L > 1e-9 else np.linalg.norm(P - a, axis=1)
+    k = int(d.argmax())
+    if d[k] < tol: return [0, len(P) - 1]
+    return thin_line(P[:k + 1], tol)[:-1] + [k + q for q in thin_line(P[k:], tol)]
+
+
+class Mesh:
+    def __init__(s): s.p, s.n, s.uv, s.c, s.f, s.k = [], [], [], [], [], 0
+    def add(s, p, n, uv, c, f):
+        s.p.append(np.asarray(p, 'f4')); s.n.append(np.asarray(n, 'f4')); s.uv.append(np.asarray(uv, 'f4')); s.c.append(np.asarray(c, 'f4'))
+        s.f.append(np.asarray(f, 'i4') + s.k); s.k += len(p)
+    def arrays(s): return tuple(np.concatenate(x) for x in (s.p, s.n, s.uv, s.c, s.f))
+    @property
+    def tris(s): return sum(len(f) for f in s.f)
+
+
+def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, end_at=None, roots=5, phase=0.):
+    """Round wood along the skeleton: smooth normals, bark laid along it, a flare at the foot."""
+    m = Mesh()
+    for line in chains(pos, par, r):
+        first = line[0]
+        idx = [i for i in line if r[i] >= min_r]
+        if len(idx) < 2 or idx[0] != first: continue
+        P, R = pos[idx], r[idx].copy()
+        if par[first] >= 0 or len(line) > 1 and par[line[1]] == first and first != line[1] and par[first] != -1: R[0] = min(R[0], R[1] * 1.15)  # a branch starts at its own thickness, inside its parent
+        keep = thin_line(np.c_[P, R * 2], tol)
+        P, R = P[keep], R[keep]
+        n_side = sides(R.max()); R[-1] *= .4
+        T = unit(np.gradient(P, axis=0)) if len(P) > 2 else unit(np.repeat((P[-1:] - P[:1]), len(P), 0))
+        ref = np.array([1., 0, 0]) if abs(T[0][0]) < .9 else np.array([0, 0, 1.])
+        u = unit(ref - T[0] * (ref @ T[0]))
+        ring, nor, uv, col = [], [], [], []
+        s, reps = 0., max(1, round(R[0] / .015)) if R[0] > .008 else 1
+        th = np.linspace(0, 2 * np.pi, n_side + 1)
+        for k in range(len(P)):
+            u = unit(u - T[k] * (u @ T[k])); w = np.cross(T[k], u)
+            if k: s += np.linalg.norm(P[k] - P[k - 1])
+            rr = np.full(n_side + 1, R[k])
+            if flare and par[first] < 0 and P[k][1] < .12:
+                g = (1 - P[k][1] / .12) ** 2.2
+                rr = rr * (1 + flare * g * (.55 + .45 * np.cos(roots * th + phase)))
+            d = np.cos(th)[:, None] * u + np.sin(th)[:, None] * w
+            ring.append(P[k] + d * rr[:, None]); nor.append(d)
+            uv.append(np.c_[th / (2 * np.pi) * reps, np.full(n_side + 1, s * bark_v)])
+            c = np.ones((n_side + 1, 3)) * (.72 + .28 * min(1, P[k][1] / .1 + .35))
+            if tint is not None: c = c * tint(P[k], R[k])
+            col.append(c)
+        f = []
+        for k in range(len(P) - 1):
+            for j in range(n_side):
+                a = k * (n_side + 1) + j; b = a + n_side + 1
+                f += [[a, b, a + 1], [a + 1, b, b + 1]]
+        m.add(np.concatenate(ring), np.concatenate(nor), np.concatenate(uv), np.concatenate(col), f)
+    # wind the faces outward
+    p, n, uv, c, f = m.arrays()
+    fn = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
+    bad = (fn * n[f[:, 0]]).sum(1) < 0
+    f[bad] = f[bad][:, ::-1]
+    out = Mesh(); out.add(p, n, uv, c, f)
+    return out
+
+
+def tips(pos, par, r, kids, max_r):
+    """Where leaves can sit: every thin node, and the way its twig points."""
+    i = np.where((r <= max_r) & (par >= 0))[0]
+    return i, unit(pos[i] - pos[par[i]])
+
+
+def cards(rand, at, along, face, size, cells, crown, lumps, own, bend=.18, base=.05, dark=.52, aspect=1., normal_lump=.72, m=None, grid=2, tint=None, spin=1.):
+    """
+    Leaf cards: a picture of a spray, held at its stalk, pointing `along`, its flat toward `face`.
+    Each is lit as part of its billow and not as a flat square: its normals point out from the billow's
+    middle and the crown's, and it is darker the deeper in and the lower down it sits.
+    """
+    m = m or Mesh()
+    C, Rr = np.array([c for c, _ in lumps]), np.array([q for _, q in lumps])
+    cc, cr = crown
+    for k in range(len(at)):
+        v = unit(along[k]); s = size[k]
+        nn = face[k] - v * (face[k] @ v)
+        nn = unit(nn + rand.normal(size=3) * .35 * spin); nn = unit(nn - v * (nn @ v)); side = np.cross(v, nn)
+        cell = cells[rand.integers(len(cells))]; flip = rand.random() < .5
+        rows = np.linspace(0, 1, grid + 1); P, UV = [], []
+        for t in rows:
+            for e in (-.5, .5):
+                P.append(at[k] + v * s * (t - base) + side * s * aspect * e + nn * s * bend * (t * (1 - t) * 2 - t * .6))
+                UV.append([cell[0] + cell[2] * ((e + .5) if not flip else (.5 - e)), cell[1] + cell[3] * (1 - t)])
+        P = np.array(P)
+        L = own[k]
+        a = unit((P - C[L]) / Rr[L]); b = unit((P - cc) / cr)
+        n = unit(a * normal_lump + b * (1 - normal_lump) + UP * .22)
+        deep = np.clip(np.linalg.norm((P - C[L]) / Rr[L], axis=1), 0, 1.15) / 1.15
+        out = np.clip(np.linalg.norm((P - cc) / cr, axis=1), 0, 1.1) / 1.1
+        light = dark + (1 - dark) * (deep ** 1.5 * .55 + out ** 2 * .45)
+        light = light * (.80 + .24 * a[:, 1]) * rand.uniform(.92, 1.08)
+        c = np.repeat(light[:, None], 3, 1)
+        if tint is not None: c = c * tint(P)
+        f = []
+        for q in range(grid): i = q * 2; f += [[i, i + 1, i + 2], [i + 1, i + 3, i + 2]]
+        m.add(P, n, UV, c, f)
+    return m
+
+
+def spread_pick(rand, P, n):
+    """n of the points, spaced as evenly as they allow."""
+    if len(P) <= n: return np.arange(len(P))
+    out = [int(rand.integers(len(P)))]; d = np.linalg.norm(P - P[out[0]], axis=1)
+    for _ in range(n - 1):
+        i = int((d * rand.uniform(.75, 1, len(P))).argmax()); out.append(i); d = np.minimum(d, np.linalg.norm(P - P[i], axis=1))
+    return np.array(out)

@@ -5,7 +5,7 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs). The orchard card `docs/book/art/tile-orchard.jpg` was
 its reference, for the drawing hand only. Left to right: in summer leaf, in winter, a twig, the bark. It stands for the `spreading` form.
 
-**Status: waiting for the designer.**
+**Status: approved 26 Dec 2026, with the changes listed in [the batch log](../batches/plants-1.md). Built the same day; not in the game yet.**
 
 ## Spec
 

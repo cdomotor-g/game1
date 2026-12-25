@@ -1,0 +1,186 @@
+"""The pictures on a plant, drawn here and in GREY: the game tints them with the species' own colours.
+
+A leaf sheet is a square of four cells, each one spray of leaves on its stalk, held at the middle of its
+bottom edge. Bark is a square that repeats both ways. Drawn four times over size and shrunk, so an edge is soft.
+"""
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+OVER = 4
+
+
+def shape(kind):
+    """Half an outline, stalk (0,0) to tip (1,0): (along, out) pairs."""
+    t = np.linspace(0, 1, 40)
+    if kind == 'oak':
+        w = .30 * np.sin(np.pi * np.clip(t * .93 + .05, 0, 1)) ** .7 * (.55 + .55 * t)
+        w = w * (1 - .42 * (.5 + .5 * np.cos(t * 2 * np.pi * 4.2 + .6)))
+        return np.c_[t, np.maximum(w, .012)]
+    if kind == 'sickle':
+        return np.c_[t, .075 * np.sin(np.pi * t ** .75) + .004]
+    if kind == 'leaflet':
+        return np.c_[t, .20 * np.sin(np.pi * t ** .9) ** .8 + .01]
+    raise KeyError(kind)
+
+
+class Sheet:
+    def __init__(s, px):
+        s.px, s.S = px, px * OVER
+        s.im = Image.new('RGBA', (s.S, s.S), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im)
+    def line(s, pts, w, v):
+        q = [tuple(np.asarray(p) * s.S) for p in pts]
+        s.d.line(q, fill=(v, v, v, 255), width=max(1, int(w * s.S)), joint='curve')
+    def leaf(s, kind, at, ang, L, v, curl=0., ink=.45, wide=1.):
+        h = shape(kind); t, w = h[:, 0], h[:, 1] * wide
+        a = ang + curl * (t - .3); dx, dy = np.cos(a), np.sin(a)
+        mx, my = np.r_[0, np.cumsum(dx[:-1] * np.diff(t))], np.r_[0, np.cumsum(dy[:-1] * np.diff(t))]
+        mid = np.asarray(at) + np.c_[mx, my] * L
+        nrm = np.c_[-dy, dx] * (w * L)[:, None]
+        A, B = mid + nrm, mid - nrm
+        P = lambda q: [tuple(x) for x in q * s.S]
+        g = lambda k: (int(np.clip(v * k, 0, 255)),) * 3 + (255,)
+        s.d.polygon(P(np.r_[mid, A[::-1]]), fill=g(1.0)); s.d.polygon(P(np.r_[mid, B[::-1]]), fill=g(.86))
+        e = max(1, int(s.S * .0016))
+        s.d.line(P(np.r_[A, B[::-1], A[:1]]), fill=g(ink), width=e); s.d.line(P(mid), fill=g(.62), width=e)
+    def done(s): return s.im.resize((s.px, s.px), Image.LANCZOS)
+
+
+def bleed(im):
+    """Fill the clear parts with the nearest leaf's grey, so no dark line rings a leaf when it is seen small."""
+    a = np.asarray(im).astype('f4'); al = a[..., 3:] / 255; c = a[..., :3] * al; w = al.copy()
+    acc, tot = c.copy(), w.copy()
+    for r in (1, 2, 4, 8, 16, 32):
+        def blur(x):
+            for ax in (0, 1):
+                q = np.pad(x, [(r + 1, r) if k == ax else (0, 0) for k in range(3)], mode='edge').cumsum(ax, dtype='f8'); m = x.shape[ax]
+                x = (np.take(q, range(2 * r + 1, m + 2 * r + 1), ax) - np.take(q, range(m), ax)) / (2 * r + 1)
+            return x
+        b, bw = blur(c), blur(w); need = (tot < .02) & (bw > 1e-4)
+        acc = np.where(need, b / np.maximum(bw, 1e-6), acc); tot = np.where(need, 1, tot)
+    solid = np.where(al > .02, a[..., :3], acc)
+    rest = tot < .02
+    solid = np.where(rest, 170, solid)
+    return Image.fromarray(np.concatenate([solid, a[..., 3:]], -1).round().astype('u1'), 'RGBA')
+
+
+def sheet(cells, px):
+    """Four cells in a square."""
+    out = Image.new('RGBA', (px * 2, px * 2))
+    for k, c in enumerate(cells): out.paste(c, ((k % 2) * px, (k // 2) * px))
+    return bleed(out)
+CELLS = [(.004 + .5 * (k % 2), .004 + .5 * (k // 2), .492, .492) for k in range(4)]
+
+
+def oak_spray(rand, px):
+    s = Sheet(px); main = [(.5, 1.0), (.5 + rand.uniform(-.03, .03), .68), (.5 + rand.uniform(-.06, .06), .30)]
+    s.line(main, .009, 135)
+    ends = [(np.array(main[2]), -np.pi / 2 + rand.uniform(-.2, .2)), (np.array([.5, .52]), -np.pi / 2)]
+    for y, sd in ((.84, -1), (.80, 1), (.70, -1), (.66, 1), (.56, -1), (.52, 1), (.42, -1), (.38, 1), (.32, -1)):
+        a = -np.pi / 2 + sd * rand.uniform(.8, 1.3); L = rand.uniform(.24, .38); p = np.array([.5, y + rand.uniform(-.03, .03)])
+        q = p + np.array([np.cos(a), np.sin(a)]) * L; s.line([p, q], .005, 135); ends += [(q, a), (p + (q - p) * .66, a), (p + (q - p) * .33, a)]
+    jobs = []
+    for q, a in ends:
+        for k in range(rand.integers(7, 11)): jobs.append((q, a + rand.uniform(-1.9, 1.9), rand.uniform(.080, .118)))
+    rand.shuffle(jobs)
+    for k, (q, a, L) in enumerate(jobs): s.leaf('oak', np.array(q) + rand.normal(size=2) * .03, a, L, 158 + 97 * (k / len(jobs)) ** .8, rand.uniform(-.5, .5), wide=1.15)
+    return s.done()
+
+
+def needle_spray(rand, px):
+    """A pine's shoot: a forked twig, and at every end a tuft of stiff needles with sky between the tufts."""
+    s = Sheet(px); jobs = []; hub = np.array([.5 + rand.uniform(-.04, .04), .60]); s.line([(.5, 1.0), hub], .011, 125); ends = [(hub, np.array([.5 + rand.uniform(-.08, .08), .30]))]
+    for y, sd in ((.88, -1), (.82, 1), (.72, -1), (.66, 1), (.58, -1), (.54, 1)):
+        p = np.array([.5, y]); a = -np.pi / 2 + sd * rand.uniform(.55, 1.05); ends.append((p, p + np.array([np.cos(a), np.sin(a)]) * rand.uniform(.22, .36)))
+    for a, b in ends:
+        s.line([a, b], .007, 125); ax = np.arctan2(*(b - a)[::-1])
+        for _ in range(64):
+            t = 1 - rand.random() ** 1.6 * .62; jobs.append((a + (b - a) * t, ax + rand.normal() * (.62 if t > .85 else .5) + (0 if t > .85 else rand.choice([-1, 1]) * .55), rand.uniform(.085, .135)))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs):
+        e = p + np.array([np.cos(a), np.sin(a)]) * L; s.line([p, e], .0052, int(125 + 130 * (k / len(jobs))))
+    return s.done()
+
+
+def gum_spray(rand, px):
+    """Drawn hanging from its stalk: sickle leaves, all falling."""
+    s = Sheet(px); main = [(.5, 1.0), (.5 + rand.uniform(-.08, .08), .8), (.5 + rand.uniform(-.1, .1), .52)]; s.line(main, .009, 120); jobs = []
+    for k in range(8):
+        t = .02 + .93 * k / 7; p = np.array([np.interp(t, [0, .5, 1], [m[0] for m in main]), np.interp(t, [0, .5, 1], [m[1] for m in main])]); sd = -1 if k % 2 else 1
+        q = p + np.array([sd * rand.uniform(.16, .40), -rand.uniform(.0, .14)]); s.line([p, q], .006, 125)
+        for _ in range(15): u = rand.uniform(.15, 1.05); jobs.append((p + (q - p) * u, -np.pi / 2 + rand.normal() * .34, rand.uniform(.17, .28)))
+    for _ in range(16): jobs.append((np.array(main[2]), -np.pi / 2 + rand.normal() * .5, rand.uniform(.18, .30)))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): s.leaf('sickle', p, a, L, 160 + 95 * (k / len(jobs)) ** .8, rand.uniform(-.9, .9), wide=1.05)
+    return s.done()
+
+
+def lentisk_spray(rand, px):
+    """Stalks of paired blunt leaflets."""
+    s = Sheet(px); stalks = []
+    s.line([(.5, 1), (.5, .5)], .011, 100)
+    for k in range(34):
+        y = rand.uniform(.34, .92); a = -np.pi / 2 + rand.uniform(-1.35, 1.35) * (1 if y > .55 else .8); stalks.append((np.array([.5 + rand.normal() * .03, y]), a, rand.uniform(.22, .32)))
+    for k, (p, a, L) in enumerate(stalks):
+        v = 155 + 100 * (k / len(stalks)); e = p + np.array([np.cos(a), np.sin(a)]) * L; s.line([p, e], .006, int(v * .7))
+        for j in range(5):
+            q = p + (e - p) * (.2 + .19 * j)
+            for sd in (-1, 1): s.leaf('leaflet', q, a + sd * rand.uniform(.75, 1.05), L * rand.uniform(.30, .38), v * rand.uniform(.92, 1.03), 0, wide=.95)
+    return s.done()
+
+
+def grass_card(rand, px, heads):
+    """A fan of long thin blades from the middle of the bottom edge, and nodding seed sprays above them."""
+    s = Sheet(px); jobs = []
+    for k in range(46):
+        x = .5 + rand.normal() * .13; lean = rand.normal() * .42 + (x - .5) * 1.4; L = rand.uniform(.45, .86) * (1 - .25 * min(1, abs(lean))); jobs.append((x, lean, L))
+    def blade(x, lean, L, w, v0, v1, flop):
+        t = np.linspace(0, 1, 18); px_ = x + lean * L * t ** 1.8 * .9; py = 1 - L * (t - flop * t ** 3.2 * .5); ww = w * np.sin(np.pi * (t * .86 + .12)) ** .6 * (1 - t ** 3)
+        c = np.c_[px_, py]; n = np.gradient(c, axis=0); n = np.c_[-n[:, 1], n[:, 0]]; n /= np.linalg.norm(n, axis=1, keepdims=True); A, B = c + n * ww[:, None], c - n * ww[:, None]
+        for i in range(17):
+            v = int(v0 + (v1 - v0) * t[i]); s.d.polygon([tuple(q * s.S) for q in (A[i], A[i + 1], c[i + 1], c[i])], fill=(v, v, v, 255)); v = int(v * .84); s.d.polygon([tuple(q * s.S) for q in (B[i], B[i + 1], c[i + 1], c[i])], fill=(v, v, v, 255))
+        return c
+    for k, (x, lean, L) in enumerate(jobs): f = k / len(jobs); blade(x, lean, L, rand.uniform(.0075, .0115), 70 + 60 * f, 165 + 88 * f, rand.uniform(0, .75))
+    for _ in range(heads):
+        x = .5 + rand.normal() * .07; lean = rand.normal() * .3; c = blade(x, lean, rand.uniform(.82, .97), .0035, 120, 225, .12)
+        for t in np.linspace(.62, .99, 9):
+            p = np.array([np.interp(t, np.linspace(0, 1, 18), c[:, 0]), np.interp(t, np.linspace(0, 1, 18), c[:, 1])]); sd = rand.choice([-1, 1]); w = (1.05 - t) * .28 + .02
+            q = p + np.array([sd * w * rand.uniform(.6, 1.1), rand.uniform(-.02, .02)]); e = q + np.array([sd * .008, .022]); s.line([p, q, e], .0025, 200); s.leaf('leaflet', e, np.pi / 2 + rand.normal() * .15, .062, rand.uniform(215, 255), 0, wide=.7)
+    return s.done()
+
+
+def _noise(rand, n, fx, fy):
+    """Smooth noise that repeats: a few waves of whole-number turns."""
+    y, x = np.mgrid[0:n, 0:n] / n; out = np.zeros((n, n))
+    for _ in range(26):
+        kx, ky = rand.integers(-fx, fx + 1), rand.integers(-fy, fy + 1); out += np.cos(2 * np.pi * (kx * x + ky * y) + rand.uniform(0, 6.28)) / (1 + .25 * (abs(kx) + abs(ky)))
+    return out / out.std()
+
+
+def bark(rand, kind, n=256):
+    y, x = np.mgrid[0:n, 0:n] / n
+    if kind == 'ridged':      # oak: upright ridges, dark cracks that wander and join
+        w = _noise(rand, n, 2, 6) * .022 + _noise(rand, n, 7, 14) * .010; r = np.abs(np.sin(np.pi * 9 * (x + w))) ; cut = np.abs(np.sin(np.pi * 5 * (y + .5 * x * 0 + _noise(rand, n, 4, 3) * .06)))
+        g = 142 + 84 * np.clip(r * 1.25, 0, 1) ** .9; g *= np.where(cut < .16, .84 + 1.0 * cut, 1); g += _noise(rand, n, 24, 7) * 11 + _noise(rand, n, 4, 4) * 7
+    elif kind == 'plates':    # pine: long flat plates with dark seams
+        P = np.c_[rand.random((46, 1)), rand.random((46, 1))]; d = []
+        for px, py in P:
+            dx = np.abs(x - px + _noise(rand, n, 3, 3) * 0); dx = np.minimum(dx, 1 - dx); dy = np.abs(y - py); dy = np.minimum(dy, 1 - dy); d.append(np.hypot(dx * 1.9, dy))
+        d = np.sort(np.array(d), 0); e = d[1] - d[0] + _noise(rand, n, 14, 14) * .004; ton = _noise(rand, n, 5, 5)
+        g = 140 + 85 * np.clip(e / .035, 0, 1) ** .7 + ton * 9 + _noise(rand, n, 22, 8) * 7
+    elif kind == 'smooth':    # gum: large soft patches, a few hanging threads
+        a = _noise(rand, n, 3, 3); g = 226 + 12 * np.tanh(a * 2.2) + 12 * np.tanh(_noise(rand, n, 5, 4) * 3) + _noise(rand, n, 20, 4) * 3
+        e = np.abs(a); g -= 34 * np.exp(-(e / .07) ** 2)
+    else:                     # cracked: small scales
+        g = 165 + 40 * np.tanh(_noise(rand, n, 12, 14) * 1.4) + _noise(rand, n, 24, 20) * 10
+    return Image.fromarray(np.clip(g, 30, 255).astype('u1')).convert('RGB')
+
+
+def twig_spray(rand, px):
+    """Bare twigs for a tree in winter: a branching spray, no leaves."""
+    s = Sheet(px)
+    def go(p, a, L, w, k):
+        q = p + np.array([np.cos(a), np.sin(a)]) * L; m = (p + q) / 2 + rand.normal(size=2) * L * .08; s.line([p, m, q], w, int(rand.uniform(170, 235)))
+        if k: 
+            for sd in (-1, 1): go(q, a + sd * rand.uniform(.2, .55), L * rand.uniform(.62, .85), w * .72, k - 1)
+            if k > 1: go(m, a + rand.choice([-1, 1]) * rand.uniform(.5, .9), L * .6, w * .6, k - 1)
+    go(np.array([.5, 1.0]), -np.pi / 2, .27, .017, 5)
+    return s.done()

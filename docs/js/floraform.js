@@ -1,0 +1,186 @@
+/*
+ * The plants we grow ourselves (tools/plants/), worn in place of the ones
+ * flora.js builds from cones and lumps.
+ *
+ * A species that names a `model` (data/flora.json) wears
+ * docs/world/models/plants/<model>.glb, off the settings in components.json
+ * world.flora.sculpted. The file holds a few variants of one plant, each three
+ * times over: NEAR (limbs, bark and leaf cards), MID (the same, thinned) and FAR
+ * (a flat picture of itself, turned to face the eye). Which one a plant wears is
+ * worked out from where the eye is, again each time it has walked a few metres.
+ *
+ * Every picture in the file is grey, so a species' own bark and leaf colours,
+ * the season and its own small shade tint it, exactly as they tint the built
+ * plants. Nothing here names a species or a model.
+ *
+ * `?plants=new` shows them while `live` is false; `?plants=built` shows the
+ * built ones once it is true.
+ */
+(function (global) {
+  'use strict';
+  const D = () => global.GameData;
+  const SPEC = () => D().raw.components.world.flora.sculpted || {};
+  const LEVELS = ['near', 'mid', 'far'];
+
+  const asked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('plants'); } catch (e) { return null; } })();
+  const on = () => (asked === 'new' ? true : asked === 'built' || asked === 'old' ? false : !!SPEC().live);
+  /** The model a species wears, or null when it is built in the page as before. */
+  const modelOf = (sp) => (on() && global.THREE && global.THREE.GLTFLoader && sp.model && (SPEC().models || {})[sp.model] ? sp.model : null);
+
+  /* ---------------------------------------------------------------- the files */
+
+  const files = new Map(); // id -> { ready, parts, failed, waiting }
+  /** Fetch a model once. `then` is called when it can be stood up, at once if it already can. */
+  function load(THREE, id, then) {
+    let f = files.get(id);
+    if (!f) {
+      f = { ready: null, waiting: [] }; files.set(id, f);
+      new THREE.GLTFLoader().load(`${SPEC().base || 'models/plants/'}${id}.glb`, (gltf) => {
+        const variants = [];
+        gltf.scene.traverse((o) => {
+          const m = o.isMesh && /^(\d+)(near|mid|far)([a-z]+)$/.exec(o.name.replace(/[^a-z0-9]/g, ''));
+          if (!m) return;
+          const v = (variants[+m[1]] = variants[+m[1]] || {});
+          (v[m[2]] = v[m[2]] || {})[m[3]] = { geo: o.geometry, map: o.material.map };
+        });
+        f.ready = variants.filter(Boolean);
+        f.waiting.splice(0).forEach((w) => w());
+      }, undefined, () => { f.failed = true; f.waiting.length = 0; });
+    }
+    if (f.ready) then(); else if (!f.failed) f.waiting.push(then);
+    return f;
+  }
+  const isReady = (id) => !!(files.get(id) && files.get(id).ready);
+
+  /* ---------------------------------------------------------------- the paint */
+
+  const materials = new WeakMap(); // uniforms -> { key: material }
+  /**
+   * One material a part. Leaves are lit as the mass they belong to (their
+   * normals point out of the crown), so neither side of a card is darkened for
+   * facing away; a cut-out is kept as thick far off as near, where the smaller
+   * copies of its picture would thin it away; a far picture is turned to the eye.
+   */
+  function paint(THREE, uniforms, part, level, map) {
+    let set = materials.get(uniforms); if (!set) materials.set(uniforms, (set = new Map()));
+    const leafy = part === 'leaf', cut = part !== 'wood' || level === 'far', key = `${map.uuid}|${cut}|${leafy}|${level === 'far'}`;
+    if (set.has(key)) return set.get(key);
+    const S = SPEC(), gain = (S.gain || 1.4) * (leafy ? S.leafLight || 1 : 1);
+    map.anisotropy = 4;
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.42 : 0 });
+    m.color.setRGB(gain, gain, gain);
+    m.extensions = { derivatives: true };
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, uniforms);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', `#include <common>
+varying float vFNear;
+uniform float uFTime; uniform vec2 uFWind; uniform float uFAmount; uniform float uFSpeed;
+${level === 'far' ? `mat3 fFace() {
+  vec3 eye = -(viewMatrix[3].xyz * mat3(viewMatrix));
+  vec3 d = (eye - instanceMatrix[3].xyz) * mat3(instanceMatrix);
+  vec2 n = normalize(d.xz + vec2(1e-5, 0.0));
+  return mat3(n.y, 0.0, -n.x, 0.0, 1.0, 0.0, n.x, 0.0, n.y);
+}` : ''}`)
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>${level === 'far' ? '\nobjectNormal = fFace() * objectNormal;' : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${level === 'far' ? '\ntransformed = fFace() * transformed;' : ''}
+{
+  float fY = clamp(transformed.y, 0.0, 1.2), fPh = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23;
+  float fSw = (0.6 + 0.4 * sin(uFTime * uFSpeed + fPh)) + 0.25 * sin(uFTime * uFSpeed * 2.7 + fPh * 1.7);
+  vec3 fBy = vec3(uFWind.x, 0.0, uFWind.y) * mat3(instanceMatrix) / dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz);
+  transformed += fBy * (fY * fY) * length(instanceMatrix[1].xyz) * uFAmount * fSw;
+}`)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvFNear = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFNear;').replace('#include <map_fragment>', `#include <map_fragment>
+${cut ? `{
+  vec2 fDx = dFdx(vUv) * ${(map.image && map.image.width) || 512}.0, fDy = dFdy(vUv) * ${(map.image && map.image.height) || 512}.0;
+  diffuseColor.a *= 1.0 + 0.16 * clamp(0.5 * log2(max(dot(fDx, fDx), dot(fDy, fDy))), 0.0, 5.0);
+  diffuseColor.a *= smoothstep(0.5, 1.7, vFNear); // a spray in your face draws back
+}` : ''}`);
+      /* sun through the leaves: the side turned from the sun is not dark, it glows a little */
+      if (leafy) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+  reflectedLight.directDiffuse += directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb * vec3(1.06, 1.05, 0.72)) * ${(S.through || 0).toFixed(3)} * (1.0 - saturate(dot(geometry.normal, directionalLights[0].direction)));
+#endif`);
+      if (cut) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;');
+    };
+    m.customProgramCacheKey = () => `flora-form|${cut}|${leafy}|${level === 'far'}|${map.image && map.image.width}`;
+    set.set(key, m);
+    return m;
+  }
+
+  /* ---------------------------------------------------------------- standing them up */
+
+  const linear = (THREE, c) => new THREE.Color().setRGB(c[0], c[1], c[2]).convertSRGBToLinear();
+  /**
+   * Stand up a list of { item, leaf, wood, scale, bare } that all wear model `id`,
+   * whose file is here. Returns a group that sorts its own plants into near, mid
+   * and far as the eye moves; `userData.tally()` counts what it draws.
+   */
+  function stand(THREE, id, list, uniforms, level, hash) {
+    const S = SPEC(), far = (S.lod || {})[level] || S.lod.normal, variants = files.get(id).ready, group = new THREE.Group();
+    const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4(), size = new THREE.Vector3();
+    const count = Math.min(variants.length, far.variants || variants.length);
+    const stands = variants.slice(0, count).map(() => []);
+    for (const p of list) {
+      const it = p.item, h = it.h * p.scale, wide = 0.92 + 0.16 * hash(it.x, it.z, 21);
+      q.setFromAxisAngle(up, it.turn || 0);
+      m4.compose(new THREE.Vector3(it.x, it.y, it.z), q, size.set(h * wide, h, h * wide));
+      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bare: !!p.bare, level: -1 });
+    }
+    const sets = [];
+    stands.forEach((plants, v) => {
+      if (!plants.length) return;
+      for (const lv of LEVELS) {
+        const parts = variants[v][lv]; if (!parts) continue;
+        /* the leafy and the bare of one variant are two sets: a bare tree has no leaves and shows its twigs */
+        for (const bare of [false, true]) {
+          const n = plants.filter((p) => p.bare === bare).length; if (!n) continue;
+          const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), tint = {};
+          const meshes = Object.entries(parts).filter(([part]) => (bare ? part !== 'leaf' : part !== 'twig')).map(([part, { geo, map }]) => {
+            const mesh = new THREE.InstancedMesh(geo, paint(THREE, uniforms, part, lv, map), 0), ink = part === 'leaf' ? 'leaf' : 'wood';
+            mesh.instanceMatrix = at;
+            mesh.instanceColor = tint[ink] = tint[ink] || new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+            mesh.frustumCulled = false; mesh.count = 0;
+            mesh.castShadow = lv === 'near' && S.shadows !== false; mesh.receiveShadow = lv === 'near' && part === 'wood';
+            mesh.name = `${id}.${v}.${lv}.${part}`;
+            group.add(mesh); return mesh;
+          });
+          sets.push({ plants, lv: LEVELS.indexOf(lv), bare, at, tint, meshes });
+        }
+      }
+    });
+    let eye = null, sorted = null;
+    /* a plant on the line between two levels stays as it is until the eye is well past the line */
+    const want = (d, was) => { const s = 0.08; const n = far.nearM * (was === 0 ? 1 + s : 1 - s), m = far.midM * (was >= 0 && was <= 1 ? 1 + s : 1 - s); return d < n ? 0 : d < m ? 1 : 2; };
+    function sort(ex, ez) {
+      for (const plants of stands) for (const p of plants) p.level = want(Math.hypot(p.x - ex, p.z - ez), p.level);
+      for (const s of sets) {
+        let n = 0;
+        for (const p of s.plants) {
+          if (p.level !== s.lv || p.bare !== s.bare) continue;
+          s.at.array.set(p.m, n * 16);
+          for (const ink of Object.keys(s.tint)) s.tint[ink].array.set(p[ink], n * 3);
+          n++;
+        }
+        s.at.needsUpdate = true; for (const ink of Object.keys(s.tint)) s.tint[ink].needsUpdate = true;
+        for (const m of s.meshes) { m.count = n; m.visible = n > 0; }
+      }
+      sorted = [ex, ez];
+    }
+    sort(0, 0);
+    /* the eye is read as the wood is drawn, and the plants sorted before the next picture, so a picture never shows half a sort */
+    const probe = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    probe.geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)); probe.geometry.setDrawRange(0, 0);
+    probe.frustumCulled = false; probe.name = 'the eye';
+    probe.onBeforeRender = (r, s, camera) => { const e = camera.matrixWorld.elements; eye = [e[12], e[14]]; };
+    const moved = group.updateMatrixWorld;
+    group.updateMatrixWorld = function (force) { if (eye && Math.hypot(eye[0] - sorted[0], eye[1] - sorted[1]) > (S.resortM || 3)) sort(eye[0], eye[1]); moved.call(this, force); };
+    group.add(probe);
+    group.userData.sculpted = id; group.userData.at = list.map((p) => [p.item.x, p.item.z]);
+    group.userData.tally = () => group.children.filter((m) => m.isInstancedMesh && m.count).map((m) => ({ name: m.name, plants: m.count, triangles: (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 }));
+    return group;
+  }
+
+  global.FloraForm = { on, modelOf, load, isReady, stand };
+})(typeof window !== 'undefined' ? window : globalThis);

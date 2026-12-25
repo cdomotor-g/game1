@@ -485,16 +485,21 @@ gl_Position = projectionMatrix * mvPosition;`);
    * variants of each form, how near a plant must be to get its leaf cards, and
    * how fine their texture (components.json world.flora.lod).
    */
+  /** A grown plant's leaves: the species' own colour, taken as far toward its look sheet as its model says (sculpted.models[id].leaf), less what the species already leans that way itself. */
+  const tinted = (leaf, sp, id) => { const l = ((KIT().sculpted.models || {})[id] || {}).leaf, own = sp.leaf || {}; return l ? tone(l.toward ? mix(leaf, ink(l.toward), Math.max(0, (l.by || 0) - (own.toward === l.toward ? own.by || 0 : 0))) : leaf, l.tone || 0) : leaf; };
   function plant(THREE, items, uniforms, season, level) {
     const group = new THREE.Group(), lod = lodOf(level || 'normal');
-    const buckets = new Map();
+    const buckets = new Map(), FF = global.FloraForm, worn = new Map(); // worn: model -> the plants that wear it
+    let wears = null;
     const add = (key, geo, item, colour, scale, leafKind) => {
       if (!geo) return;
-      if (!buckets.has(key)) buckets.set(key, { geo, leafKind, list: [] });
+      if (wears) key = `${wears}>${key}`;
+      if (!buckets.has(key)) buckets.set(key, { geo, leafKind, wears, list: [] });
       buckets.get(key).list.push({ item, colour, scale });
     };
     for (const it of items) {
       const col = colours(it.sp), shade = it.shade || 0;
+      wears = null;
       if (it.stump) { add('stump', stumpOf(THREE), it, tone(col.bark, 0.18 + shade), 1); continue; }
       const form = it.sp.form, def = KIT().forms[form] || {}, g = it.grow === undefined ? 1 : it.grow;
       const d = it.d !== undefined ? it.d : Math.hypot(it.x, it.z);
@@ -502,6 +507,13 @@ gl_Position = projectionMatrix * mvPosition;`);
       const f = formOf(THREE, form, v, lite), at = `${form}|${v}|${lite ? 'l' : 'f'}`;
       const sc = g < 1 ? { leaf: col.leaf, bare: false, bloom: null } : inSeason(it.sp, col, season);
       const leaf = tone(sc.leaf, shade + (g < 1 ? 0.08 : 0));
+      /* a species with a model of its own wears it once its file is here (floraform.js); until then it stands as built */
+      wears = FF ? FF.modelOf(it.sp) : null;
+      if (wears) {
+        if (!worn.has(wears)) worn.set(wears, []);
+        worn.get(wears).push({ item: it, leaf: tinted(leaf, it.sp, wears), wood: tone(col.bark, shade), scale: g, bare: sc.bare });
+        if (FF.isReady(wears)) continue;
+      }
       /* a cactus is built all of leaf mass, so its body takes the leaf colour */
       add(`${at}|wood`, f.wood, it, tone(col.bark, shade), g);
       const kind = (it.sp.leaf && it.sp.leaf.kind) || def.leaf || 'broad';
@@ -526,8 +538,13 @@ gl_Position = projectionMatrix * mvPosition;`);
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.frustumCulled = false;
+      mesh.userData.standsFor = b.wears;
       group.add(mesh);
     }
+    for (const [id, list] of worn) FF.load(THREE, id, () => {
+      group.children.filter((m) => m.userData.standsFor === id).forEach((m) => { group.remove(m); m.dispose(); });
+      group.add(FF.stand(THREE, id, list, uniforms, level || 'normal', hash));
+    });
     return group;
   }
 

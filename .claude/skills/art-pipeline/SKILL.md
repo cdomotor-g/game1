@@ -16,6 +16,7 @@ says where to stop. Read what each step names; do not restate it to the designer
 | `tools/blender/monsters/README.md` | how a creature is modelled on its pack skeleton |
 | `tools/blender/vehicles/README.md` | how a vehicle is built from named pieces |
 | `tools/blender/characters/README.md` | how a person is made, from the body to the running game, and the checklist before Stop B |
+| `tools/plants/README.md` | how a plant is made, from the sheet to a wood in the game, and the checklist before Stop B |
 | `docs/art/swatches/README.md` | every swatch, and how a new one is drawn and fixed |
 | `prompts.md` (beside this file) | the picture prompts, settings and what each costs |
 

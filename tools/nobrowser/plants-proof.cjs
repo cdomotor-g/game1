@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/*
+ * The grown plants (tools/plants/) in the running 3D game beside the ones built in the
+ * page, photographed with no browser (page.cjs): each plant beside today's, standing in
+ * the game's own light; the land's own wood, before and after, from the same spots; and
+ * what each costs to draw at every detail level. Look at every picture before showing anybody.
+ *
+ *   xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder for the pictures> [pairs|wood|weigh ...]
+ */
+const { open } = require('./page.cjs'), fs = require('fs'), path = require('path');
+const out = process.argv[2] || path.join(__dirname, '../../docs/world/proofs/plants'), jobs = process.argv.slice(3);
+const doing = (j) => !jobs.length || jobs.includes(j);
+fs.mkdirSync(out, { recursive: true });
+let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${x ? ` - ${x}` : ''}`); if (!ok) bad++; };
+const DATA = path.join(__dirname, '../../data'), json = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f)));
+const EYE = json('components.json').world.eyeHeight, MODELS = Object.keys(json('components.json').world.flora.sculpted.models);
+
+async function game(plants, detail) {
+  const p = await open(`?seed=6&hero=athena&plants=${plants}`, { w: 1280, h: 800, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': detail || 'normal', 'game1.world.weather': 'clear' } });
+  const W = p.W, cur = () => W.World.current;
+  for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);
+  for (let k = 0; k < 40; k++) { if (cur().skipDice) cur().skipDice(); await p.pump(1, 60); }
+  const woods = () => { const l = []; cur().scene.traverse((o) => { if (o.userData.sculpted) l.push(o); }); return l; };
+  if (plants === 'new') for (let k = 0; k < 100 && new Set(woods().map((g) => g.userData.sculpted)).size < 3; k++) await p.pump(1, 100);
+  await p.pump(5, 50);
+  const look = async (x, z, yaw, up, pitch, fov, file) => {
+    const put = () => { cur().camera.fov = fov; cur().camera.updateProjectionMatrix(); Object.assign(cur().you, { x, z, yaw, pitch: pitch || 0, lift: (up || EYE) - EYE }); };
+    for (let k = 0; k < 4; k++) { put(); await p.pump(1, 40); } put(); await p.pump(1, 20);
+    if (file) p.png(path.join(out, file));
+  };
+  return { p, W, T: W.THREE, cur, woods, look };
+}
+
+/* Somewhere open near a point, and the way to look from it that sees furthest between the trunks. */
+function open_(at, x, z) {
+  let best = null;
+  for (let k = 0; k < 400; k++) { const a = k * 2.4, r = 0.9 * Math.sqrt(k), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, d = Math.min(...at.map(([u, v]) => Math.hypot(u - px, v - pz))) - r * 0.08; if (!best || d > best.d) best = { d, x: px, z: pz }; }
+  let way = null;
+  for (let k = 0; k < 48; k++) { const yaw = (k / 48) * Math.PI * 2, fx = Math.sin(yaw), fz = Math.cos(yaw); let clear = 30; for (const [u, v] of at) { const f = (u - best.x) * fx + (v - best.z) * fz, s = Math.abs((u - best.x) * fz - (v - best.z) * fx); if (f > 0 && f < clear && s < 0.22 * f + 1.6) clear = f; } if (!way || clear > way.clear) way = { clear, yaw }; }
+  return [best.x, best.z, way.yaw];
+}
+
+(async () => {
+  if (doing('wood')) {
+    const near = { wood: [60, 30], edge: [-40, 60], far: [10, 90] }; let spots = null;
+    for (const which of ['new', 'built']) {
+      const g = await game(which);
+      if (!spots) { const at = g.woods().flatMap((w) => w.userData.at); spots = Object.entries(near).map(([n, p]) => [n, ...open_(at, ...p)]).concat([['town', 0, 26, 0]]); }
+      for (const [name, x, z, yaw] of spots) await g.look(x, z, yaw, 1.7, 0.06, 62, `${name}-${which}.png`);
+      if (which === 'new') { const t = g.woods().flatMap((w) => w.userData.tally()); check('the grown plants stand', t.length > 0, `${t.length} draws, ${Math.round(t.reduce((n, m) => n + m.plants * m.triangles, 0) / 1000)}k triangles`); }
+      check(`no page errors (${which})`, !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
+    }
+  }
+  if (doing('pairs')) {
+    const g = await game('new'), F = g.W.Flora, flora = json('flora.json').species, x0 = -4, z0 = 28, evergreen = (id) => { const sp = flora.find((s) => s.id === id); return sp.evergreen || sp.kind === 'weed'; };
+    /* every one in the first round's leaf, and those that lose their leaves again in winter */
+    const years = Array.from({ length: json('rules.json').victory.gameLengthRounds }, (_, k) => F.seasonOf(k + 1, 40)), summer = years[0], winter = years.find((s) => s.id === 'winter');
+    for (const [id, season] of [...MODELS.map((id) => [id, summer]), ...MODELS.filter((id) => !evergreen(id)).map((id) => [id, winter])]) {
+      const sp = flora.find((s) => s.id === id), h = F.stageHeight(sp), U = F.swayUniforms(g.T);
+      const wide = Math.max(h, 0.7) * (id === 'lentisk' ? 1.75 : 1.02), dist = wide * 2.05, eye = Math.max(0.5, Math.min(1.7, h * 0.55));
+      const item = (s, k) => ({ sp: s, x: x0 + k * wide * 0.52, z: z0, y: 0, h, turn: 0.7, d: 5 }), group = new g.T.Group();
+      group.add(F.plant(g.T, [item({ ...sp, model: undefined }, -1)], U, season, 'normal'), F.plant(g.T, [item(sp, 1)], U, season, 'normal'));
+      await g.look(x0, z0, 0, eye, 0, 44); group.position.y = g.cur().camera.position.y - eye; // on the ground there
+      g.cur().scene.add(group); for (let k = 0; k < 10; k++) await g.p.pump(1, 60);
+      await g.look(x0, z0 - dist, 0, eye, Math.atan((h * 0.5 - eye) / dist), 44, `pair-${id}${season === winter ? '-winter' : ''}.png`); g.cur().scene.remove(group);
+    }
+    check('no page errors (pairs)', !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
+  }
+  if (doing('weigh')) for (const detail of ['low', 'normal', 'high']) for (const which of ['built', 'new']) {
+    const g = await game(which, detail); let count = 0, tri = 0, draws = 0, pic = new Set(); const plants = new Set();
+    g.cur().scene.traverse((o) => { if (o.userData.count && o.type === 'Group') { count = o.userData.count; plants.add(o); } });
+    await g.look(0, 26, 0, 1.7, 0, 62);
+    for (const p of plants) p.traverse((m) => { if (!m.isInstancedMesh || !m.count) return; draws++; tri += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; const t = m.material.map; if (t) pic.add(t); });
+    const bytes = [...pic].reduce((n, t) => n + t.image.width * t.image.height * 4 * 1.33, 0);
+    const t0 = process.hrtime.bigint(); for (let k = 0; k < 5; k++) await g.p.pump(1, 16); const ms = Number(process.hrtime.bigint() - t0) / 5e6;
+    console.log(`${detail.padEnd(6)} ${which.padEnd(5)} ${count} plants, ${draws} draws, ${Math.round(tri / 1000)}k triangles, ${(bytes / 1048576).toFixed(1)} MB of pictures, ${ms.toFixed(0)} ms a picture here (no graphics card)`);
+    check(`no page errors (${detail} ${which})`, !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
+  }
+  console.log(`pictures in ${out}`); process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

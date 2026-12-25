@@ -5,7 +5,7 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs). The orchard card `docs/book/art/tile-orchard.jpg` was
 its reference, for the drawing hand only. Left to right: in leaf, showing its stems, a sprig, the bark. It grows round the Vale, the first town, and stands for the `shrub` form.
 
-**Status: waiting for the designer.**
+**Status: approved 26 Dec 2026, with the changes listed in [the batch log](../batches/plants-1.md). Built the same day; not in the game yet.**
 
 ## Spec
 

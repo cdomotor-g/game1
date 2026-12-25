@@ -1,0 +1,77 @@
+{
+ "english-oak": {
+  "form": "spreading",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 2229,
+    "leaf": 1040,
+    "twig": 340
+   },
+   "mid": {
+    "wood": 188,
+    "leaf": 260,
+    "twig": 110
+   }
+  },
+  "kB": 1397
+ },
+ "lentisk": {
+  "form": "shrub",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1582,
+    "leaf": 774
+   },
+   "mid": {
+    "wood": 270,
+    "leaf": 220
+   }
+  },
+  "kB": 832
+ },
+ "river-red-gum": {
+  "form": "gum",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 766,
+    "leaf": 720
+   },
+   "mid": {
+    "wood": 183,
+    "leaf": 210
+   }
+  },
+  "kB": 668
+ },
+ "scots-pine": {
+  "form": "pine",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 238,
+    "leaf": 860
+   },
+   "mid": {
+    "wood": 30,
+    "leaf": 240
+   }
+  },
+  "kB": 637
+ },
+ "wild-oat": {
+  "form": "tuft",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "leaf": 84
+   },
+   "mid": {
+    "leaf": 6
+   }
+  },
+  "kB": 407
+ }
+}

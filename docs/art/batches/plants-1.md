@@ -19,7 +19,8 @@ with no picture on any of them, and lights each flat face by itself.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 26 Dec 2026 | waiting |
+| A - sheets | 26 Dec 2026 | approved, with the changes offered: oak wider and splitting lower, pine grey-green, gum half the lean, mastic lower and wilder, oats as drawn |
+| B - models, in the game's light beside today's | 26 Dec 2026 | waiting; built and switched off |
 
 ## Credits
 
@@ -32,3 +33,5 @@ with no picture on any of them, and lights each flat face by itself.
 - One drawing each, none redrawn. Slips are written into each spec.
 - A plant looks much the same from every side, so its sheet has no front, side and back: it shows the plant
   in leaf, the same plant bare, one twig (what a leaf card is made from) and the bark.
+- Built by `tools/plants/build.py`, not Blender. The guide, the lessons and the weights are in `tools/plants/README.md`.
+- 39 of the 128 species wear one of the five.

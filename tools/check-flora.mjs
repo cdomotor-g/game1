@@ -188,7 +188,16 @@ const fellN = (s, n) => { for (let k = 0; k < n; k++) E.runJob(s, 'fell-timber')
   const high = FL.zoneAt(38.585, 2000);
   check('high ground counts colder', high !== 'warm', high);
 }
-{ // every plant is BUILT in the page, never downloaded: each form, full and far, inside its own height and a phone's budget
+{ // a species may wear a grown model (tools/plants): it must be one we have, on disk, with every level in it
+  const S = D.raw.components.world.flora.sculpted, ix = JSON.parse(readFileSync(join(ROOT, 'docs/world/models/plants/index.json'), 'utf8'));
+  const worn = [...new Set(F.species.map((sp) => sp.model).filter(Boolean))], ids = Object.keys(S.models);
+  check('every grown model a plant names is one we have', worn.every((id) => ids.includes(id)), worn.filter((id) => !ids.includes(id)).join(', '));
+  const names = (id) => { try { const b = readFileSync(join(ROOT, `docs/world/models/plants/${id}.glb`)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).nodes.map((n) => n.name || ''); } catch { return []; } };
+  const bad = ids.filter((id) => !ix[id] && !(ix.plants || {})[id] || !['near', 'mid', 'far'].every((l) => names(id).some((n) => n.split('.')[1] === l)));
+  check('every grown model is built, near, mid and far', !bad.length, bad.join(', '));
+}
+
+{ // every plant can be BUILT in the page, never downloaded: each form, full and far, inside its own height and a phone's budget
   const src = readFileSync(join(ROOT, 'docs/world/vendor/three.min.js'), 'utf8'), m = { exports: {} };
   new Function('exports', 'module', 'define', src)(m.exports, m, undefined);
   const THREE = m.exports, K = D.raw.components.world.flora, leafKinds = new Set(K.leafKinds);
