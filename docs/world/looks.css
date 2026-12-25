@@ -611,3 +611,43 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .cab-buttons button { min-height: 40px; }
   .cab-way { top: 6px; padding: 11px 12px 6px; } .cab-way p { margin-top: 7px; } .cab-way .say { margin-top: 3px; }
 }
+/* ------------------------------------------------------------------ the helm: flying your trader's airship (docs/js/helm.js), the cab's look with these on top */
+.helm { --wheel-w: 128px; --wheel: 104px; --ladder-h: 190px; }
+.helm-engine .fill { bottom: 30%; height: calc((var(--at, .3) - .3) * 100%); }
+.helm-engine.back .fill { bottom: auto; top: 70%; height: calc((.3 - var(--at, .3)) * 100%); background: var(--cab-stop); }
+.helm-engine .notch { position: absolute; left: -6px; right: -6px; bottom: 30%; height: 3px; margin-bottom: -1.5px; border-radius: 2px; background: var(--cab-edge); }
+.helm-engine .grip { bottom: calc(var(--at, .3) * 100%); }
+.helm-wheel, .helm-ladder, .helm-rope { position: fixed; z-index: 18; background: var(--cab-plate); color: var(--cab-ink); border: var(--cab-rim); border-radius: var(--cab-round); box-shadow: var(--cab-shade); user-select: none; -webkit-user-select: none; touch-action: none; font: 13px/1.2 var(--cab-face); }
+.helm-wheel { right: var(--edge); bottom: var(--low); width: var(--wheel-w); height: var(--lever-h); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 8px 4px; box-sizing: border-box; cursor: ew-resize; }
+.helm-wheel svg { width: var(--wheel); height: var(--wheel); overflow: visible; }
+.helm-wheel .spokes { transition: transform .1s linear; }
+.helm-wheel path { stroke: var(--cab-bezel); stroke-width: 6; stroke-linecap: round; }
+.helm-wheel circle { fill: none; stroke: var(--cab-bezel); stroke-width: 8; }
+.helm-wheel .hub { fill: var(--cab-bezel); stroke: none; } .helm-wheel .top { fill: var(--cab-stop); stroke: none; }
+.helm-ladder { left: var(--edge); bottom: calc(var(--low) + var(--lever-h) + var(--gap)); width: var(--lever-w); height: var(--ladder-h); box-sizing: border-box; padding: 9px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.helm-ladder .tape { position: relative; flex: 1; width: 12px; margin-right: 28px; border-radius: 6px; background: var(--cab-slot); }
+.helm-ladder .tape > * { position: absolute; }
+.helm-ladder .ship { left: -7px; width: 26px; height: 12px; margin-bottom: -6px; border-radius: 50%; background: var(--cab-grip); border: 1.5px solid var(--cab-edge); box-sizing: border-box; }
+.helm-ladder .aim { left: -3px; right: -3px; height: 2px; background: var(--cab-ink); opacity: .7; }
+.helm-ladder .cup { left: -4px; right: -4px; height: 4px; margin-bottom: -2px; border-radius: 2px; background: var(--cab-stop); }
+.helm-ladder .blow { left: 21px; width: 24px; height: 24px; margin-bottom: -12px; }
+.helm-ladder .blow svg { display: block; width: 24px; height: 24px; fill: var(--cab-ink); transition: transform .3s; }
+.helm-ladder .with svg { fill: #6cc08b; } .helm-ladder .against svg { fill: #e8735a; }
+.look-table .helm-ladder .with svg, .look-pop .helm-ladder .with svg { fill: #1f7a49; } .look-table .helm-ladder .against svg, .look-pop .helm-ladder .against svg { fill: #b5361f; }
+.helm .cab-mid { right: calc(var(--edge) + var(--wheel-w) + var(--gap)); justify-content: center; box-sizing: border-box; }
+.helm .cab-buttons { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.helm .cab-buttons [data-cab=row] { grid-column: 1 / -1; background: linear-gradient(90deg, var(--cab-go) calc(var(--breath, 1) * 100%), transparent 0) no-repeat 0 100% / 100% 5px, var(--cab-key); }
+.helm .cab-buttons [data-cab=row].on { background: linear-gradient(90deg, var(--cab-go) calc(var(--breath, 1) * 100%), transparent 0) no-repeat 0 100% / 100% 5px, var(--cab-key-on); }
+.helm button:disabled { opacity: .55; }
+.helm .bear { width: 17px; height: 17px; margin: -2px 7px -3px 0; fill: var(--cab-ink); }
+.helm-rope { left: 50%; transform: translateX(-50%); bottom: calc(var(--low) + var(--lever-h) + var(--gap)); min-width: 168px; min-height: 50px; padding: 6px 18px; display: flex; gap: 8px; align-items: center; justify-content: center; opacity: .75; }
+.helm-rope[hidden] { display: none; } .helm-rope b { font-size: 16px; }
+.helm-rope.on { opacity: 1; background: var(--cab-key-on); color: var(--cab-key-on-ink); }
+@media (max-width: 480px) { .helm { --wheel-w: 108px; --wheel: 90px; } .helm .cab-mid { padding: 6px; } }
+@media (max-height: 480px) {
+  .helm { --ladder-h: 168px; --wheel: 92px; }
+  .helm-ladder { left: calc(var(--edge) + var(--lever-w) + var(--gap)); bottom: var(--low); }
+  .helm .cab-mid { left: calc(var(--edge) + 2 * var(--lever-w) + 2 * var(--gap)); height: auto; max-width: 460px; }
+  .helm .cab-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); } .helm-sweeps .cab-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)); } .helm .cab-buttons [data-cab=row] { grid-column: auto; }
+  .helm-rope { bottom: calc(var(--low) + 76px); }
+}

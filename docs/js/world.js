@@ -1715,8 +1715,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (x) { const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, at the platform`; want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: railX, z: 0 }, noseZ: headOut(0), spec: x.spec, load: {}, craft: true, rail: true, still: true }); }
       }
       /* while you drive, your train is the drive's to place, and the line is clear of every other */
-      const driven = along && along.drive ? `${seat}` : null;
-      if (driven) for (const [k, x] of [...want]) if (x.rail || k === driven) want.delete(k);
+      const driven = along && along.drive ? `${seat}` : null, onLine = driven && !along.air;
+      if (driven) for (const [k, x] of [...want]) if (k === driven || (onLine ? x.rail : x.berth && x.berth.where === 'mast' && x.berth.seat === along.mast)) want.delete(k);
       /* a ship that turns from calling to home, or from home to away, flies on from where it was */
       const airs = new Map();
       for (const f of traders.values()) if (f.air && f.fly) airs.set(f.air, f.fly);
@@ -1750,12 +1750,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const laid = rt && t.transport && global.Table ? global.Table.railsOf(t, rt.id) : [], fromHere = rt && rt.between[0] !== at ? laid.slice().reverse() : laid;
       const open = fromHere.findIndex((x) => x === null), share = fromHere.length ? (open < 0 ? fromHere.length : open) / fromHere.length : 0;
       /* the signal drops for a train out on the line, going or coming, and stands level when none is */
-      if (trackside) trackside.signal(!!driven || [...want.values()].some((x) => x.rail && x.creep));
+      if (trackside) trackside.signal(!!onLine || [...want.values()].some((x) => x.rail && x.creep));
       /* a buffer stop brings the last of the rails with it, so the line is laid up to those */
       const lineEnd = station ? station.endZ - (trackside ? trackside.railsFrom() : 0) : 0;
-      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = driven ? 'driven' : `${railFar}|${railX}|${lineEnd}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
+      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = onLine ? 'driven' : `${railFar}|${railX}|${lineEnd}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
       if (railway && railway.userData.line !== lineKey) { actors.remove(railway); railway = null; }
-      if (trainNear && !railway && !driven && global.VehicleForm) {
+      if (trainNear && !railway && !onLine && global.VehicleForm) {
         const kit = D.raw.components.vehicleModel, step = kit.train.segmentM, pts = [];
         for (let z = station ? lineEnd : signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: railY(railX, z), z });
         railway = global.VehicleForm.track(THREE, kit, pts);
@@ -1835,7 +1835,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const SQ3 = Math.sqrt(3);
     let roadEnd = -R * 5;
     /** The ground's height, held flat past the edge of the real ground so the road goes on into the haze. */
-    const HA = (x, z) => { if (!ground) return 0; const m = ground.half - 1; return H(Math.max(-m, Math.min(m, x)), Math.max(-m, Math.min(m, z))); };
+    const HA = (x, z) => {
+      if (!ground) return 0;
+      const m = ground.half - 1, cx = Math.max(-m, Math.min(m, x)), cz = Math.max(-m, Math.min(m, z)), h = H(cx, cz), past = Math.hypot(x - cx, z - cz);
+      /* past the edge is the road's own country, which is dry land even where the place's real edge is sea */
+      return past ? h + Math.max(0, ground.seaY + 0.6 - h) * Math.min(1, past / 10) : h;
+    };
     /** The middle of the road at `s` hexes out from the place on view: the first hex past yours starts at its edge. */
     const zOf = (s) => -(s + 0.5) * SQ3 * R;
     function alongS() { const J = JR(); return along && along.drive ? drivenS() : along && along.foot ? along.d : along && along.trip ? J.fromHere(along.trip, at, J.along(along.trip, along.legs)) : 0; }
@@ -1848,9 +1853,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (inside) leave();
       if (ride.on) setRide(false);
       if (aloft.on) setAloft(false);
-      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null, wants: !!(o && o.drive) };
+      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null, wants: !!(o && o.drive), air: !!(o && o.air) };
       build();
-      if (along.wants) driveStart();
+      if (along.wants) (along.air ? flyStart : driveStart)();
       return null;
     }
     /** Creep the cart to `legs` (legs done of the trip) over `ms`; `done` hears it get there. */
@@ -1888,11 +1893,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* driving, the line runs on into a last hex past the road's own, where the far station stands */
       const list = along.wants ? J.pieces(farTrip(along.trip), at, s, A.piecesBehind, A.piecesAhead) : J.pieces(along.trip, at, s, A.piecesBehind, A.piecesAhead);
       along.pieces = J.stand({
-        rail: along.wants ? { x: lineX(), clearM: DRV().line.clearM } : null,
-        THREE, list, radius: R, heightAt: HA, spec: A, rock: A.props.mountain.colour,
+        rail: !along.wants ? null : along.air ? { x: w.fly.mast.offRoadM, clearM: w.fly.mast.clearM } : { x: lineX(), clearM: DRV().line.clearM },
+        THREE, list, radius: R, heightAt: HA, seaY: ground ? ground.seaY : undefined, spec: A, rock: A.props.mountain.colour,
         centreOf: (k) => ({ x: 0, z: zOf(k + 0.5) }),
-        real: (x, z) => (ground ? Math.abs(x) < ground.half && Math.abs(z) < ground.half : Math.hypot(x, z) < R * SQ3 * 1.05),
-        terrain: (code) => { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}; const colour = tr.colour || terrainColour(code); return { id: tr.id, colour, ...(along.wants ? underfoot(tr.id, colour) : {}) }; },
+        real: realHere, terrain: countryOf,
         road: { colour: w.road.colour, width: w.road.width, end: roadEnd },
       });
       stage.add(along.pieces);
@@ -1904,6 +1908,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = false;
     }
+    /** Is this spot on the real ground the place on view stands on? */
+    const realHere = (x, z) => (ground ? Math.abs(x) < ground.half && Math.abs(z) < ground.half : Math.hypot(x, z) < R * SQ3 * 1.05);
+    /** A terrain as the country beside the road wears it: its wash, and close up too while you drive or fly. */
+    function countryOf(code) { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}, colour = tr.colour || terrainColour(code); return { id: tr.id, colour, ...(along.wants ? underfoot(tr.id, colour) : {}) }; }
     /** The grass, litter or stones a terrain wears close up, in its own wash: from the footplate the country goes by at your elbow. */
     function underfoot(id, colour) {
       const cv = global.Surfaces && (D.raw.ground.covers || []).find((x) => x.terrain === id && x.surface);
@@ -1973,6 +1981,33 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       });
       actors.add(along.drive.group);
       if (f.group.userData.tag) f.group.userData.tag.visible = false;      // its name board would hang in front of the driver
+      placeTraffic();
+    }
+    /*
+     * ---- flying your trader's airship (components.json world.fly, docs/js/fly.js): the same ride and the same trip, from
+     * the mast beside the place on view to the mast at the road's other end, or back. The mast here is the town's own where
+     * it has one (docs/js/airfield.js); one that is not there is stood beside the road for the trip.
+     */
+    function flyStart() {
+      const f = traders.get(`${seat}`), tp = along.trip, FL = w.fly;
+      if (!f || !f.vehicle || !f.air || !FL) { along.wants = false; return; }
+      const out = at === tp.from, M = w.airfield.mast, own = airfield && (fields.find((x) => x.seat === seat) || fields.find((x) => x.seat === middle())), b = own && airfield.berth(own.seat, 'mast', clock);
+      const beside = (x, s, yaw) => ({ x, z: zOf(s), yaw }), cup = (m) => ({ x: m.x + Math.sin(m.yaw) * M.cupM[0], z: m.z + Math.cos(m.yaw) * M.cupM[0], y: HA(m.x, m.z), yaw: m.yaw + Math.PI });
+      const lee = Math.atan2(windDir.x, windDir.y), nearMast = own ? own.mast : beside(FL.mast.offRoadM, FL.mast.nearHexes, lee), farMast = beside(FL.mast.offRoadM, tp.n + FL.mast.farHexes, lee);
+      /* a hangar behind the far mast, the side the ship does not lie, and never across the road */
+      const HG = FL.mast.hangarM, side = [0, 1, 2, 3, 4].map((k) => (k * Math.PI) / 4).sort((a, b) => Math.cos(a - lee) - Math.cos(b - lee))[0];
+      farMast.hangar = { x: farMast.x + Math.sin(side) * HG + HG * 0.35, z: farMast.z + Math.cos(side) * HG, yaw: side + Math.PI };
+      const here = cup(own ? { ...nearMast, yaw: b.yaw - Math.PI } : nearMast), there = cup(farMast);
+      along.mast = own ? own.seat : null; along.figs = [f]; along.figs.sig = f.sig;
+      along.drive = global.Fly.stage({
+        THREE, tp, along: JR().along, legs: along.legs, spec: FL, out, fig: f.group, vehicle: f.vehicle, you, start: out ? here : there, target: out ? there : here, cupM: M.cupM[1],
+        stand: own ? [farMast] : [nearMast, farMast], field: w.airfield, heightAt: HA, real: realHere, radius: R, rock: RA().props.mountain.colour,
+        terrain: (k) => { const n = Math.max(0, Math.min(tp.n - 1, k)), c = countryOf(tp.hexes[at === tp.from ? n : tp.n - 1 - n].code); return { ...c, props: RA().props[c.id] }; },
+        seaY: ground ? ground.seaY : -0.6, seed: `${tp.route}|${tp.to}|${tp.total}|${t.round}`, sweeps: !!f.vehicle.userData.vehicle.oars,
+        driver: driverFigure(), load: (h, cb) => global.VehicleForm.load(THREE, h, cb), sound: (id, x) => { if (ws) ws.play(id, x); },
+      });
+      actors.add(along.drive.group);
+      if (f.group.userData.tag) f.group.userData.tag.visible = false;
       placeTraffic();
     }
     function driveStop() { actors.remove(along.drive.group); along.drive.dispose(); traders.delete(`${seat}`); actors.remove(along.figs[0].group); you.keys.clear(); }
@@ -2637,7 +2672,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         you: { x: you.x, z: you.z, yaw: you.yaw }, moving: riding ? Math.abs(ride.speed) > 0.3 : moving, creeping: creep && !riding,
         speed: riding ? Math.abs(ride.speed) : w.walkSpeed * (inside ? 0.5 : 1) * padPush() * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
         riding: riding && ride.gait ? { gait: ride.gait.id, beats: ride.gait.beats } : null,
-        vehicles: inside ? [] : [...traders].filter(([k, f]) => f.look && !(along && along.drive && k === `${seat}`)).map(([, f]) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!(f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
+        vehicles: inside ? [] : [...traders].filter(([k, f]) => f.look && !(along && along.drive && !along.air && k === `${seat}`)).map(([k, f]) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!((along && along.air && along.drive && k === `${seat}` && !along.drive.run.moored) || f.to && f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
         underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),
         inside: inside ? (inside.grand ? inside.grand.inst.room : inside.I.room) : null,
         organ: !!(inside && inside.grand),
@@ -2740,7 +2775,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);
-      const up = 1 + (AK().fogScale - 1) * aloft.k;
+      const up = Math.max(1 + (AK().fogScale - 1) * aloft.k, along && along.air && along.drive ? w.fly.fog : 1);
       scene.fog.far = R * w.fog.far * dome.fogScale * up;
       scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15) * up;
       /* the lights follow the sky: the sun or the moon where it is, dimmer under cloud */

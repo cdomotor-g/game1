@@ -129,6 +129,7 @@
       const a = r() * Math.PI * 2, d = Math.sqrt(r()) * radius * 0.92, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
       if (Math.abs(x) < clearM || (rail && Math.abs(x - rail.x) < rail.clearM)) continue;              // the road itself stays clear, and a railway beside it
       const y = heightAt(x, z);
+      if (colours.seaY !== undefined && y < colours.seaY + 0.2) continue;               // nothing grows out of the sea
       let m;
       if (P.kind === 'tree') {
         const h = span(P.heightM), trunk = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.035, h * 0.05, h * 0.3, 5), mat(THREE, P.trunk));
@@ -196,7 +197,7 @@
           piece.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: o.road.colour, polygonOffset: true, polygonOffsetFactor: -2 })));
         }
       }
-      piece.add(scatter(THREE, (spec.props || {})[tr.id], c, radius, heightAt, (x.hex + 1) * 131 + x.step * 7, spec.clearM, { rock: o.rock }, o.rail));
+      piece.add(scatter(THREE, (spec.props || {})[tr.id], c, radius, heightAt, (x.hex + 1) * 131 + x.step * 7, spec.clearM, { rock: o.rock, seaY: o.seaY }, o.rail));
       group.add(piece);
     }
     return group;

@@ -31264,6 +31264,200 @@ window.GAME_DATA = {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
       },
+      "fly": {
+        "$note": "Flying your own trader's airship (docs/js/fly.js, docs/js/helm.js, docs/js/world.js along; the same ride as rideAlong). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you fly. live false: only with ?fly=on. move: metres and seconds. lift: heights of the ship's NOSE over the country; a ship rides at the height it is light enough for, so a sandbag dropped lifts it bagM and the gas valve lets it down gasMps, and it can never be stranded: off a mast its trail rope holds it up at trailM. wind: one day's wind for every day of the trip, thrown on the same six faces as data/travel.json wind; `along` is with you and `cross` is from the side, metres a second at midM, weaker low down and stronger high up (lowTimes to highTimes); within easeM of a mast it drops to easeTo. mast: how near, how low and how slow the ground crew can catch your rope, and what earns the stars. way: how far off the road the country goes. country: the land laid beside the road, `rows` hexes each side of it. fog: how much further you see from up here.",
+        "live": false,
+        "move": {
+          "topMps": 9.5,
+          "backTimes": 0.55,
+          "engineS": 3.2,
+          "turnDegPerS": 17,
+          "turnS": 0.9,
+          "steerFrom": 0.35,
+          "steerFullMps": 4,
+          "rowMps": 2.6,
+          "rowS": 14,
+          "restS": 22
+        },
+        "lift": {
+          "startM": 22,
+          "bagM": 5,
+          "gasMps": 2.6,
+          "climbMps": 3.2,
+          "climbS": 1.6,
+          "trailM": 15,
+          "mastOverM": 0.6,
+          "nearMastM": 45,
+          "ceilingM": 58,
+          "bags": 8
+        },
+        "wind": {
+          "kinds": {
+            "foul": {
+              "faces": [
+                1
+              ],
+              "along": -4.2,
+              "cross": 2.6
+            },
+            "contrary": {
+              "faces": [
+                2,
+                3
+              ],
+              "along": -2.6,
+              "cross": 1.6
+            },
+            "fair": {
+              "faces": [
+                4,
+                5
+              ],
+              "along": 0.8,
+              "cross": -1.4
+            },
+            "following": {
+              "faces": [
+                6
+              ],
+              "along": 3.4,
+              "cross": 0.9
+            }
+          },
+          "lowM": 15,
+          "midM": 30,
+          "highM": 52,
+          "lowTimes": 0.45,
+          "highTimes": 1.55,
+          "gust": 0.22,
+          "gustS": 7,
+          "easeM": 80,
+          "easeTo": 0.3,
+          "settleS": 4
+        },
+        "mast": {
+          "reachM": 14,
+          "overM": 9,
+          "mps": 3.2,
+          "winchMps": 2.2,
+          "winchTurnDegPerS": 26,
+          "touchM": 1.6,
+          "bumpMps": 1.4,
+          "stars": [
+            1.1,
+            2.1
+          ],
+          "offRoadM": 15,
+          "nearHexes": 0.3,
+          "clearM": 12,
+          "hangarM": 34,
+          "farHexes": 0.45
+        },
+        "way": {
+          "halfM": 46,
+          "nearMastM": 130,
+          "pastM": 70,
+          "pushMps": 7
+        },
+        "crew": {
+          "lowM": 19,
+          "midM": 26,
+          "highM": 38,
+          "approachM": 80,
+          "keepBags": 2
+        },
+        "country": {
+          "rows": 6,
+          "ahead": 8,
+          "behind": 2,
+          "cuts": 4,
+          "perHexTimes": 0.55,
+          "deepenPerRow": 0.03
+        },
+        "fog": 2,
+        "body": {
+          "pitchDegPerMps": 1.6,
+          "pitchMostDeg": 5,
+          "rollMostDeg": 4,
+          "idleRps": 0.3,
+          "fullRps": 6,
+          "wheelDeg": 200,
+          "tillerDeg": 34,
+          "rudderDeg": 30,
+          "leverDeg": 38,
+          "bagFallS": 1.6
+        },
+        "views": {
+          "helm": {
+            "pitchDeg": -9,
+            "eyeM": 1.62,
+            "backM": 1.15,
+            "sweep": {
+              "eyeM": 2.35,
+              "pitchDeg": -8
+            },
+            "tall": {
+              "pitchDeg": -14
+            }
+          },
+          "over": {
+            "yawDeg": 0,
+            "pitchDeg": -31,
+            "eyeM": 1.6,
+            "outM": 2,
+            "sweep": {
+              "outM": 3.4,
+              "eyeM": 2.1,
+              "yawDeg": 6
+            },
+            "tall": {
+              "pitchDeg": -38
+            }
+          },
+          "outside": {
+            "yawDeg": 28,
+            "pitchDeg": -11,
+            "awayM": 27,
+            "tall": {
+              "awayM": 36
+            }
+          },
+          "widthDeg": 66,
+          "tallestDeg": 86,
+          "tallUnder": 0.8
+        },
+        "driver": {
+          "$note": "your trader at the helm, seen from outside; stood on the `helm` mark, holding on",
+          "motion": "craft",
+          "busyS": 1.4
+        },
+        "sounds": {
+          "onBoard": 0.6,
+          "bag": {
+            "voice": "shovel",
+            "gain": 0.6,
+            "pitch": 0.7
+          },
+          "gas": {
+            "voice": "steam-hiss",
+            "gain": 0.45,
+            "everyS": 1.4
+          },
+          "rope": {
+            "voice": "handbell",
+            "gain": 0.9
+          },
+          "fast": {
+            "voice": "bell",
+            "gain": 0.8
+          },
+          "bump": {
+            "voice": "anvil",
+            "gain": 0.7,
+            "pitch": 0.5
+          }
+        }
+      },
       "drive": {
         "$note": "Driving your own trader's train (docs/js/steam.js, docs/js/cab.js, docs/js/world.js drive). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you drive. live false: only with ?drive=on. move: metres and seconds; pull at full steam, the slip when the regulator is opened too far at a crawl. boiler: everything 0 to 1, per second. The engine cannot burst and cannot be stranded: too much steam blows off at the safety valve, too little (floor) still crawls, and a dry boiler only damps the fire until water is put back. crew: what the fireman and the driver do when you leave it to them. platform: stars for stopping within so many metres of the mark, and the speed at the buffers that counts as a bump.",
         "live": false,
@@ -42518,6 +42712,111 @@ window.GAME_DATA = {
         "noTrip": "Your trader is not on the road.",
         "landOnly": "You can ride along only with a trader going by land.",
         "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
+      },
+      "fly": {
+        "$note": "Flying your trader's airship (docs/js/fly.js, docs/js/helm.js; components.json world.fly). Shown only while flying is on.",
+        "button": "Fly the airship to {to}",
+        "buttonHome": "Fly the airship home",
+        "hint": "Take the helm yourself. Each day's country you cross is a night, just as if you had waited, and the trip takes the same days however you fly.",
+        "start": "You are moored. Cast off, then push the engine up.",
+        "arrived": "You have moored at {to}. It took {days}, the same as sending it.",
+        "arrivedHome": "You have brought the airship home. It took {days}.",
+        "stops": {
+          "soft": "As soft as a feather on the mast.",
+          "fair": "A fair mooring, with a tug on the rope.",
+          "hard": "You came in fast. The ground crew hung on.",
+          "bumped": "You bumped the mast. Nothing is broken but the crockery."
+        },
+        "toGo": "{m} m to {to}",
+        "near": "{m} m to the mast",
+        "speed": "{n} km/h · {wind}",
+        "metres": "{n} m",
+        "castOff": "Cast off",
+        "throwIt": "Throw the rope",
+        "levers": {
+          "engine": {
+            "name": "Engine",
+            "hint": "Up drives you on. Down past the notch holds you back."
+          },
+          "wheel": {
+            "name": "Helm",
+            "hint": "Slide it left or right to turn. It swings back when you let go."
+          }
+        },
+        "gauges": {
+          "height": {
+            "name": "Height",
+            "hint": "How high you are. The arrows are the wind low down, where you are and high up: green helps you on your way, red holds you back."
+          },
+          "mast": {
+            "name": "Mast",
+            "hint": "The height of the mast's cup."
+          }
+        },
+        "buttons": {
+          "bag": {
+            "name": "Sandbag",
+            "hint": "Drop a sandbag to rise. The number is how many are left."
+          },
+          "gas": {
+            "name": "Let gas out",
+            "hint": "Hold it down to sink."
+          },
+          "rope": {
+            "name": "Rope",
+            "hint": "Cast off from the mast, or throw your rope to the crew under the next one."
+          },
+          "row": {
+            "name": "Row",
+            "hint": "Hold it down and the crew pull on the sweeps. They tire, and they rest when you let go."
+          },
+          "view": {
+            "name": "View",
+            "hint": "Look from the helm, lean over the rail, or watch from outside."
+          },
+          "crew": {
+            "name": "Crew",
+            "hint": "Who does the work: you alone, a mate who minds the height, or the crew fly while you watch."
+          }
+        },
+        "views": {
+          "helm": "At the helm",
+          "over": "Over the rail",
+          "outside": "Outside"
+        },
+        "crews": {
+          "me": "Just you",
+          "mate": "Mate helps",
+          "crew": "Crew flies"
+        },
+        "winds": {
+          "foul": "foul wind",
+          "contrary": "contrary wind",
+          "fair": "fair wind",
+          "following": "following wind"
+        },
+        "say": {
+          "start": "Cast off when you are ready.",
+          "crew": "The crew have her. Touch the helm to take over.",
+          "hauling": "They have your rope. They are hauling you in.",
+          "ropeNow": "Slow and close enough. Throw the rope!",
+          "comeDown": "You are too high for the rope. Let gas out.",
+          "slowDown": "Too fast for the crew to catch. Hold back.",
+          "turnMast": "Turn to put the arrow straight up.",
+          "approach": "Ease in to the mast.",
+          "startDown": "The mast is near. Start coming down.",
+          "stray": "You are drifting off the way. Steer back.",
+          "blown": "The crew are puffed. Let them rest.",
+          "engine": "Push the engine up, or you go where the wind goes.",
+          "goLow": "The wind is against you. It is weaker low down.",
+          "rowNow": "The engine is not enough. Row!",
+          "goHigh": "The wind is with you. It is stronger high up.",
+          "noBags": "No sandbags left.",
+          "ropeFar": "Too far to throw. Come closer.",
+          "ropeHigh": "Too high to throw. Let gas out.",
+          "ropeFast": "Too fast to catch. Hold back first.",
+          "arrived": "You are moored."
+        }
       },
       "drive": {
         "$note": "Driving your trader's train (docs/js/drive.js, docs/js/cab.js; components.json world.drive). Shown only while driving is on.",

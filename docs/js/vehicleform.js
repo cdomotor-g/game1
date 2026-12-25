@@ -707,7 +707,7 @@
   }
   /** The oars: out and pulling under way, swept back along the hull at a berth. Every oar of a side pulls together. */
   function row(v, dt) {
-    const O = v.oars, S = O.spec, want = v.berth ? 0 : 1, d = Math.PI / 180, t = (v.time / S.strokeS) * Math.PI * 2;
+    const O = v.oars, S = O.spec, want = v.helm ? v.helm.row : v.berth ? 0 : 1, d = Math.PI / 180, t = (v.time / S.strokeS) * Math.PI * 2;
     O.out += Math.max(-dt / 2, Math.min(dt / 2, want - O.out));
     const k = O.out * O.out * (3 - 2 * O.out);
     for (const { o, side } of O.list) {
@@ -764,13 +764,13 @@
       }
     }
     if (v.props.length) {
-      const A = kit.airship, rps = v.berth ? 0 : moving ? A.flyRps : A.idleRps;
+      const A = kit.airship, rps = v.helm ? v.helm.rps : v.berth ? 0 : moving ? A.flyRps : A.idleRps;     // `helm`: somebody is flying it (docs/js/fly.js)
       for (const p of v.props) p.rotation.z += rps * Math.PI * 2 * dt;
     }
     if (v.oars) row(v, dt);
     if (v.ship) {
       const A = kit.airship, b = v.berth === 'hangar' ? 0 : v.berth ? v.berthBobM || 0 : A.bobM, a = (v.time / A.bobS) * Math.PI * 2;
-      v.ship.position.y = v.alt + Math.sin(a) * b; v.ship.rotation.x = v.berth ? 0 : Math.sin(a + 1) * 0.012;
+      v.ship.position.y = v.alt + Math.sin(a) * b; v.ship.rotation.x = (v.berth ? 0 : Math.sin(a + 1) * 0.012) + (v.helm ? v.helm.pitch : 0); v.ship.rotation.z = v.helm ? v.helm.roll : 0;
     }
     if (v.smoke) {
       const S = v.smoke.spec;

@@ -1069,6 +1069,14 @@ the views), the controls `docs/js/cab.js`; the table never hears of any of it, s
 takes the days it always took. Nothing in it names one engine. `node tools/check-drive.mjs`
 drives every railway; `docs/world/cab.html` shows the controls at a phone's size.
 
+**Flying an airship** is its twin, `components.json world.fly`, and it is **off until the designer approves it**
+(`live`; `?fly=on` turns it on): on your own trader's airship trip you stand at the helm. The sums are
+`docs/js/fly.js` (the ship, the wind by height, the crew who fly it for you, the mast at each end, the views), the
+controls `docs/js/helm.js`; the table never hears of it, so a trip takes the days it always took. Where you stand is
+the ship's own `helm` mark, never a place typed for one ship. `node tools/check-fly.mjs` flies every airship route in
+every wind; `docs/world/helm.html` shows the controls; `tools/nobrowser/fly-proof.cjs` flies one in the running game
+and photographs or films it.
+
 **Riding** is `components.json world.ride`: Q (or the bar's *Ride*) gets you up
 on your town's horse when it keeps one, and down again; going through a door
 gets you down. It is looks and feel only - not a move, and the table never hears
@@ -1287,6 +1295,7 @@ node tools/check-transport.mjs # every way of carrying played there and home: ro
 node tools/check-airfield.mjs  # the airships, the mast and the hangar: pieces, prints, and a spot beside every town (tools/nobrowser/airfield-proof.cjs flies one out and home and photographs it)
 node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length; the station, signal and buffer stop too (station-proof photographs them)
 node tools/check-drive.mjs    # driving a train: every railway, by the crew and by a player, always ends stopped at the platform
+node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

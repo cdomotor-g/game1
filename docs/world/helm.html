@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Helm's Controls</title>
+<link rel="stylesheet" href="looks.css">
+<style>
+  /* The controls for flying an airship (docs/js/helm.js) on their own: on a phone's screen, upright and on its side, in every look.
+     ?one=1 is a single screen of them to work with, run by the real sums and with no 3D; without it, a wall of framed screens.
+     states= is a list of such lines, each shown twice (over black and over white, so what is see-through can be worked out) with only the
+     strips the controls are in: strips= how deep the top and bottom ones are, zoom= how much bigger. For laying the controls over a film.
+     set= is a line of numbers to stand them at (what Fly.stage state() gives), bg= a colour behind, looks= and sizes= pick the wall's. */
+  html, body { margin: 0; min-height: 100%; }
+  body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
+  body.wall h1 { font-size: 1.2em; margin: 0 0 4px; } body.wall p { margin: 0 0 12px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .screens iframe { border: 0; border-radius: 26px; box-shadow: 0 0 0 6px #1a1714; background: #9fb7a5; display: block; }
+</style>
+</head>
+<body>
+<script src="../data/bundle.js"></script>
+<script src="../js/journey.js"></script>
+<script src="../js/fly.js"></script>
+<script src="../js/helm.js"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), D = window.GAME_DATA || window.DATA || {}, raw = D.raw || D;
+  const spec = raw.components.world.fly, words = raw.tutorial.wayfinding.fly;
+  if (q.has('states')) {
+    const list = JSON.parse(q.get('states')), Z = Number(q.get('zoom') || 1), [w, h] = (q.get('sizes') || '390x844').split('x').map(Number), [top, foot] = (q.get('strips') || '96,226').split(',').map(Number);
+    document.body.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-start;background:#777';
+    for (const bg of ['#000000', '#ffffff']) for (const st of list) {
+      const cell = document.createElement('div'); cell.style.width = `${w * Z}px`;
+      for (const [y, deep] of [[0, top], [h - foot, foot]]) {
+        const cut = document.createElement('div'), f = document.createElement('iframe');
+        cut.style.cssText = `position:relative;overflow:hidden;width:${w * Z}px;height:${deep * Z}px`;
+        f.style.cssText = `position:absolute;left:0;top:${-y * Z}px;border:0;transform-origin:0 0;transform:scale(${Z})`;
+        f.width = w; f.height = h; f.src = `helm.html?one=1&look=${q.get('looks') || 'brass'}&bg=${encodeURIComponent(bg)}${q.has('ship') ? `&ship=${q.get('ship')}` : ''}&set=${encodeURIComponent(JSON.stringify(st))}`;
+        cut.appendChild(f); cell.appendChild(cut);
+      }
+      document.body.appendChild(cell);
+    }
+    return;
+  }
+  if (!q.has('one')) {
+    document.body.className = 'wall';
+    const looks = (q.get('looks') || 'brass,table,pop').split(','), sizes = (q.get('sizes') || '390x844,844x390').split(','), keep = ['set', 'bg', 'ship'].filter((k) => q.has(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('');
+    document.body.innerHTML = '<h1>The helm\'s controls</h1><p>What you fly an airship with, on a phone\'s screen, in each look. They work: slide the engine and the helm.</p><div class="screens"></div>';
+    const wall = document.querySelector('.screens');
+    for (const s of sizes) for (const l of looks) { const f = document.createElement('iframe'), [w, h] = s.split('x'); f.width = w; f.height = h; f.title = `${l}, ${s}`; f.src = `helm.html?one=1&look=${l}${keep}`; wall.appendChild(f); }
+    return;
+  }
+  document.body.classList.add(`look-${q.get('look') || 'brass'}`, 'driving');
+  document.documentElement.style.background = document.body.style.background = q.get('bg') || '#9fb7a5';
+  /* a trip of two days between two masts, and a ship on it: ship=sweep for the one with oars */
+  const hex = Math.sqrt(3) * raw.components.world.hexRadius, sweeps = q.get('ship') === 'sweep', tp = { n: 3, plan: [2, 1], total: 2, legsLeft: 2 };
+  const run = Fly.run({ tp, along: Journey.along, legs: 0, spec, seed: 'helm', sweeps, bags: sweeps ? 6 : 8, noseM: 8, start: { u: 0, w: -16, psi: 0, h: 6.8, cup: true }, target: { u: 3.2 * hex, w: 15, h: 6.8 }, heading: 0 });
+  run.crew = 'mate';
+  let view = 'helm';
+  const fixed = q.has('set') ? JSON.parse(q.get('set')) : null;
+  const fly = {
+    run, setView: () => (view = Fly.VIEWS[(Fly.VIEWS.indexOf(view) + 1) % Fly.VIEWS.length]),
+    setCrew(n) { run.setCrew(n || Fly.CREWS[(Fly.CREWS.indexOf(run.crew) + 1) % Fly.CREWS.length]); if (run.crew === 'me') { run.c.gas = false; run.c.row = false; } return run.crew; },
+    state: () => ({ ...Fly.stateOf(run, spec, { sweeps, view }), ...(fixed || {}) }),
+  };
+  if (fixed) { for (const k of ['engine', 'back', 'wheel', 'gas', 'row']) if (k in fixed) run.c[k] = fixed[k]; if (fixed.crew) run.crew = fixed.crew; if (fixed.view) view = fixed.view; }
+  const helm = Helm.create({ fly, spec, words, to: 'Saltmarsh Harbour', still: !!fixed });
+  addEventListener('keydown', (e) => { if (helm.key(e, true)) e.preventDefault(); }); addEventListener('keyup', (e) => helm.key(e, false));
+  if (!fixed) setInterval(() => { run.step(0.05); while (run.due(tp) && tp.legsLeft > 0) tp.legsLeft--; }, 50);
+})();
+</script>
+</body>
+</html>
