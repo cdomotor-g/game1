@@ -716,6 +716,45 @@
     }
   }
 
+  /* ------------------------------------------------------------ what floats */
+
+  /**
+   * A sculpted boat worn over the hull docs/js/traffic.js draws, once its file is in (vehicleModel.heroes). Its water line is
+   * y = 0. Past `farM` its light copy (`<id>-far`, in the same file) is drawn in its place, for a boat seen across the water;
+   * `loads` names the pile that lies in it for a heavy load and a light one, and an empty boat shows neither. Its lamps come up
+   * after dark. ?sculpt=off keeps the built hull.
+   */
+  function wearBoat(THREE, out, spec, opts) {
+    const kit = KIT(), h = kit && heroOf(spec, kit), B = kit && kit.boat;
+    if (!h || !B) return out;
+    const hull = new THREE.Group();
+    for (const c of [...out.children]) hull.add(c);
+    out.add(hull);
+    out.userData.vehicle = { kind: 'boat', wheels: [], team: [], lead: null, props: [], smoke: null, glows: [], lamps: [], hull, length: h.spec.lengthM, noseZ: h.spec.lengthM / 2, time: (spec.lengthM || 1) * 1.7 };
+    loadVehicle(THREE, h, (root) => {
+      const v = out.userData.vehicle, m = root.clone(true), far = m.getObjectByName(`${h.id}-far`), L = h.spec.loads, hold = opts && opts.hold;
+      for (const c of hull.children) c.visible = false;
+      if (L) for (const id of new Set(Object.values(L))) { const o = m.getObjectByName(id); if (o) o.visible = L[hold] === id; }
+      if (far) {
+        far.removeFromParent();
+        const lod = new THREE.LOD(); lod.addLevel(m, 0); lod.addLevel(far, B.farM); hull.add(lod); v.lod = lod;
+      } else hull.add(m);
+      out.userData.sculpted = true;
+      lights(THREE, v, root, m, h);
+      v.worn = (v.worn || []).concat(h.id);
+    });
+    return out;
+  }
+  /** A boat on the water: a slow lift, a slower roll and a nod, more of each under way. */
+  function float(v, dt, speed) {
+    const B = KIT().boat, a = ((v.time += dt) / B.rollS) * Math.PI * 2, d = Math.PI / 180;
+    v.way = (v.way || 0) + Math.max(-dt / 3, Math.min(dt / 3, (speed > 0.05 ? 1 : 0) - (v.way || 0)));
+    const k = B.stillShare + (1 - B.stillShare) * v.way;
+    v.hull.position.y = B.liftM * k * Math.sin(a * 1.31);
+    v.hull.rotation.z = B.rollDeg * d * k * Math.sin(a);
+    v.hull.rotation.x = B.nodDeg * d * k * Math.sin(a * 1.31 + 1.2);
+  }
+
   /* ------------------------------------------------------------ the one door */
 
   function build(THREE, spec, opts) {
@@ -732,6 +771,7 @@
   function animate(g, dt, speed) {
     const v = g && g.userData.vehicle;
     if (!v) return;
+    if (v.kind === 'boat') { float(v, dt, speed || 0); return; }
     const kit = KIT(), G = kit.gait, s = v.steam ? speed || 0 : Math.max(0, speed || 0), moving = Math.abs(s) > 0.05;
     v.time = (v.time || 0) + dt;
     const slip = v.works && v.works.slipping ? kit.train.steam.slipMps : 0;      // the driving wheels spin where they stand
@@ -816,5 +856,5 @@
     return person;
   }
 
-  global.VehicleForm = { build, animate, light, track, rider, teamForm, load: loadVehicle };
+  global.VehicleForm = { build, animate, light, track, rider, teamForm, wearBoat, load: loadVehicle };
 })(typeof window !== 'undefined' ? window : globalThis);

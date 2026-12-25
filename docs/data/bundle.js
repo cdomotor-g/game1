@@ -29159,6 +29159,16 @@ window.GAME_DATA = {
           }
         }
       },
+      "boat": {
+        "farM": 75,
+        "fullFrom": 0.25,
+        "liftM": 0.07,
+        "rollDeg": 1.6,
+        "nodDeg": 0.7,
+        "rollS": 6.5,
+        "stillShare": 0.45,
+        "$note": "A sculpted boat on the water (heroes with a waterline: gullwing, river-barge). Past farM metres its light copy, `<id>-far` in the same file, is drawn instead. It is `full` from fullFrom of what its mode carries, `half` for less. It lifts liftM, rolls rollDeg and nods nodDeg, once in rollS seconds; stillShare of that at rest."
+      },
       "airship": {
         "fatness": 0.17,
         "seams": 9,
@@ -29311,6 +29321,67 @@ window.GAME_DATA = {
               "wheel_T2_R"
             ],
             "$note": "Old Smoke (docs/art/sheets/old-smoke.md): engine and tender, a 2-2-2. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
+          },
+          "gullwing": {
+            "lengthM": 16.3,
+            "heightM": 10.1,
+            "beamM": 3.4,
+            "loads": {
+              "full": "cargo",
+              "half": "cargo"
+            },
+            "lamps": {
+              "lantern-1": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              },
+              "lantern-2": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              }
+            },
+            "pieces": [
+              "gullwing",
+              "gullwing-far",
+              "cargo",
+              "sail-main",
+              "sail-fore",
+              "jib-1",
+              "jib-2",
+              "staysail",
+              "rudder",
+              "tiller",
+              "helm",
+              "gangway",
+              "bow",
+              "stern",
+              "lantern-1",
+              "lantern-2"
+            ],
+            "$note": "Gullwing (docs/art/sheets/gullwing.md). Approved by the designer on 26 Dec 2026. A ship wears the vessel of the card its town drew when it bought it, as an airship does; the `ship` look's own `hero` is worn where there is no card. A boat's water line is y = 0 and it faces +z; heightM is how far its mast stands above the water; `loads` names the pile shown in it for a full load and a half one (an empty boat shows neither)."
+          },
+          "river-barge": {
+            "lengthM": 11.1,
+            "heightM": 3.4,
+            "beamM": 3.6,
+            "loads": {
+              "full": "cargo-full",
+              "half": "cargo-half"
+            },
+            "pieces": [
+              "river-barge",
+              "river-barge-far",
+              "cargo-full",
+              "cargo-half",
+              "sweep",
+              "pole-1",
+              "pole-2",
+              "helm",
+              "gangway",
+              "bow",
+              "stern"
+            ],
+            "$note": "The river barge (docs/art/sheets/river-barge.md). Approved by the designer on 26 Dec 2026. No card: every barge is this one, by the `barge` look's `hero`."
           },
           "pilgrims-patience": {
             "nose": "nose",
@@ -30210,13 +30281,15 @@ window.GAME_DATA = {
             "shape": "hull",
             "lengthM": 7,
             "colour": "#6E5236",
-            "sail": null
+            "sail": null,
+            "hero": "river-barge"
           },
           "ship": {
             "shape": "hull",
             "lengthM": 11,
             "colour": "#5E4630",
-            "sail": "#E6DCC4"
+            "sail": "#E6DCC4",
+            "hero": "gullwing"
           },
           "train": {
             "shape": "train",
@@ -30268,7 +30341,7 @@ window.GAME_DATA = {
         "escortGapM": 1.6,
         "otherSideM": 0.75,
         "hullRoomM": 5,
-        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the open water nearest the town; a boat needs hullRoomM metres of water all round it, so none stands on the beach; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns. A `wagon`, `sled`, `train` or `airship` is BUILT from parts by docs/js/vehicleform.js with the kit in vehicleModel below; `team` names what pulls it (vehicleModel.teams), and how many are drawn is read off the table: a cart or a caravan is drawn with as many horses as its mode's upgrade hitches (data/transport.json upgrade) and the town has in stock, and none when it has none."
+        "$note": "Every trader on the road in view, yours and every other player's, drawn as the way it carries (data/transport.json `look`): a fishing smack is a small hull with a tan sail and a net heaped aft (net); a galley a long low hull with a bank of oars down each side (oars, a side) and a beak at the bow (ram); a submarine a brass cigar lying awash with a tower and glass ports, awashM above the water, its own shape because nothing else afloat sits that low; a porter is a person with a pack, a cart or a caravan a person walking with one, a hireling escort a second person a step behind. Traders heading out keep to one side of the road and those coming in to the other (otherSideM, in road widths). A ship or barge a town owns and is not using is moored on the open water nearest the town; a boat needs hullRoomM metres of water all round it, so none stands on the beach (a sculpted ship looks for half her own length first), and lies along the water; one under way is drawn on the water at the share of its voyage. Nothing is drawn that the table does not hold: no ship comes or goes that nobody owns. A `wagon`, `sled`, `train` or `airship` is BUILT from parts by docs/js/vehicleform.js with the kit in vehicleModel below; `team` names what pulls it (vehicleModel.teams), and how many are drawn is read off the table: a cart or a caravan is drawn with as many horses as its mode's upgrade hitches (data/transport.json upgrade) and the town has in stock, and none when it has none."
       },
       "aloft": {
         "heightR": 1.35,

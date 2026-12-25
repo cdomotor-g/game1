@@ -23,12 +23,20 @@
     const m = modeOf(D, id), L = TK(D).looks;
     return { mode: m, look: L[m.look] ? m.look : 'pack', spec: L[m.look] || L.pack };
   };
-  /** The look of a town's way of carrying: a train wears the engine, and an airship the ship, of the card the town drew when it bought it (table.js dealCard; vehicleModel.heroes). */
+  /**
+   * The look of a town's way of carrying: a train wears the engine, and an airship or a ship the vessel, of the card the town
+   * drew when it bought it (table.js dealCard; vehicleModel.heroes). A look's own `hero` is worn where there is no card.
+   */
   const specOf = (D, L, town) => {
     const card = town && town.vehicleCards && town.vehicleCards[L.mode.id], H = D.raw.components.vehicleModel.heroes;
-    return card && (onRails(L.spec) || inAir(L.spec)) && H && H.models && H.models[card] ? { ...L.spec, hero: card } : L.spec;
+    return card && (onRails(L.spec) || inAir(L.spec) || onWater(L.spec)) && H && H.models && H.models[card] ? { ...L.spec, hero: card } : L.spec;
   };
   const onWater = (spec) => spec.shape === 'hull' || spec.shape === 'submarine';
+  /** How deep a boat is laden, for the pile that lies in it: 'full' from `fullFrom` of what its mode carries, 'half' for less, null for nothing (vehicleModel.boat, heroes `loads`). */
+  function holdOf(D, mode, load) {
+    const kg = Object.entries(load || {}).reduce((n, [id, q]) => n + (Number(q) || 0) * ((D.byId.commodity.get(id) || {}).massKg || 0), 0);
+    return kg <= 0 ? null : kg >= mode.capacity * D.raw.components.vehicleModel.boat.fullFrom ? 'full' : 'half';
+  }
 
   /**
    * Every trader the view of place `at` can see, on route `routeId`:
@@ -62,15 +70,15 @@
     return out;
   }
 
-  /** The ships and barges the towns standing at `at` own and are not sailing: [{ seat, mode, look, spec }]. */
-  function moored(D, t, at) { return idle(D, t, at, onWater); }
+  /** The ships and barges the towns standing at `at` own and are not sailing: [{ seat, mode, look, spec }]; with `all`, those out sailing too, marked `away`. */
+  function moored(D, t, at, all) { return idle(D, t, at, onWater, all); }
   /** The trains the towns standing at `at` own and are not running, the same way: they stand at the platform. */
   function idleTrains(D, t, at) { return idle(D, t, at, onRails); }
   /** And the airships, home between journeys: they lie at the town's own airfield (docs/js/airfield.js). */
   function idleAirships(D, t, at) { return idle(D, t, at, inAir); }
   /** Whether a town owns an airship, home or away: its airfield stands as long as it does. */
   const ownsAirship = (D, town) => (town.vehicles || []).some((v) => inAir(lookOf(D, v).spec));
-  function idle(D, t, at, sort) {
+  function idle(D, t, at, sort, all) {
     const out = [];
     t.seats.forEach((s, seat) => {
       if (s.place !== at || !s.town) return;
@@ -78,9 +86,9 @@
       const seen = new Set();
       for (const v of s.town.vehicles || []) {
         const L = lookOf(D, v);
-        if (!sort(L.spec) || v === busy || seen.has(v)) continue;
+        if (!sort(L.spec) || (v === busy && !all) || seen.has(v)) continue;
         seen.add(v);
-        out.push({ seat, mode: L.mode, look: L.look, spec: specOf(D, L, s.town) });
+        out.push({ seat, mode: L.mode, look: L.look, spec: specOf(D, L, s.town), away: v === busy });
       }
     });
     return out;
@@ -182,11 +190,12 @@
       const gon = box(THREE, L * 0.12, L * 0.07, L * 0.3, spec.load || '#6E5236'); gon.position.y = (spec.altitudeM || 20) - L * 0.24; g.add(gon);
       for (const sz of [-1, 1]) { const rope = box(THREE, 0.03, L * 0.1, 0.03, '#3A3A3A'); rope.position.set(0, (spec.altitudeM || 20) - L * 0.17, sz * L * 0.1); g.add(rope); }
     }
+    if (VF && VF.wearBoat && spec.hero && onWater(spec)) VF.wearBoat(THREE, g, spec, opts);
     return g;
   }
 
   /** A way of carrying that runs on rails, and so is drawn on a track beside the road rather than walked along it. */
   const onRails = (spec) => spec.shape === 'train', inAir = (spec) => spec.shape === 'airship';
 
-  global.Traffic = { onRoad, moored, idleTrains, idleAirships, ownsAirship, inAir, vehicle, lookOf, onWater, onRails, teamOf };
+  global.Traffic = { onRoad, moored, idleTrains, idleAirships, ownsAirship, inAir, vehicle, lookOf, onWater, onRails, teamOf, holdOf };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,7 +31,7 @@
 <h1>Building models to print</h1>
 <p><button class="big" id="zip" type="button">Download all as one zip</button> <span id="zipnote"></span></p>
 
-<p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a> · <a href="#railway">Railway pieces</a></p>
+<p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a> · <a href="#railway">Railway pieces</a> · <a href="#ships">Ships and boats</a></p>
 <input type="search" id="q" placeholder="Find a building…" aria-label="Find a building">
 <p id="count"></p>
 <ul id="list"></ul>
@@ -41,6 +41,9 @@
 <h2 id="airfield">Airships and airfield</h2>
 <p>Both airships, and the mooring mast and hangar that stand beside a town that owns one. All four are at the town's own scale, and either ship goes in through the hangar's open doors. The thinnest ropes are left off, because at this size they would not print.</p>
 <ul id="air"></ul>
+<h2 id="ships">Ships and boats</h2>
+<p>At the airships’ scale, 4.175 mm to the metre. Each floats in a small slab of water, which is what she stands on. Ropes and ladders are left off, because at this size they would not print.</p>
+<ul id="boats"></ul>
 </main>
 <script src="../data/bundle.js"></script>
 <script src="../js/data.js"></script>
@@ -76,7 +79,12 @@
     { id: 'mooring-mast', name: 'Mooring mast', note: '45 mm tall' },
     { id: 'airship-hangar', name: 'Airship hangar', note: '114 mm long, 52 mm tall' },
   ];
-  const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`), AIR.map((r) => `airfield/${r.id}.stl`));
+  /* the ships and the river barge: made in tools/blender/ships/ */
+  const BOATS = [
+    { id: 'gullwing', name: 'Gullwing', note: '70 mm long, 45 mm tall' },
+    { id: 'river-barge', name: 'River barge', note: '48 mm long' },
+  ];
+  const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`), AIR.map((r) => `airfield/${r.id}.stl`), BOATS.map((r) => `ships/${r.id}.stl`));
   const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q');
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function draw() {
@@ -86,6 +94,7 @@
       `<b>${esc(r.name)}</b><span>${esc(r.i.shape)}, ${r.i.heightMm} mm tall · ${esc(r.id)}.stl</span></a></li>`).join('');
     count.textContent = `${shown.length} of ${rows.length} buildings`;
     document.getElementById('rail').innerHTML = RAIL.map((r) => `<li><a href="railway/${esc(r.id)}.stl" download><b>${esc(r.name)}</b><span>${esc(r.note)} · ${esc(r.id)}.stl</span></a></li>`).join('');
+    document.getElementById('boats').innerHTML = BOATS.map((r) => `<li><a href="ships/${esc(r.id)}.stl" download><b>${esc(r.name)}</b><span>${esc(r.note)} · ${esc(r.id)}.stl</span></a></li>`).join('');
     document.getElementById('air').innerHTML = AIR.map((r) => `<li><a href="airfield/${esc(r.id)}.stl" download><b>${esc(r.name)}</b><span>${esc(r.note)} · ${esc(r.id)}.stl</span></a></li>`).join('');
   }
 

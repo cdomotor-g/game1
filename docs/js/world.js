@@ -1155,8 +1155,23 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
      * Where a boat floats: the nearest open water to a point - water all round the hull, not a puddle on the beach -
      * then `out` metres further off the land, stopping short of the far shore. Null when no water in reach holds one.
      */
-    function afloat(c, lo, hi, out) {
-      const room = D.raw.components.townLife.traffic.hullRoomM;
+    function afloat(c, lo, hi, out, lengthM, others) {
+      /* a sculpted ship asks for room to her own length first, and lies closer in where the water is too narrow for that */
+      const least = D.raw.components.townLife.traffic.hullRoomM, room = Math.max(least, (lengthM || 0) / 2);
+      if (room > least) { const at = afloatIn(room, c, lo, hi, out, lengthM, others); if (at) return at;
+        /* a narrow river or a pond: at rest she takes the berth with the most of her in the water */
+        if (!out) {
+          const all = afloatIn(least, c, lo, hi, 0, lengthM, others, true), step = Math.max(1, all.length / 40); let best = null;
+          for (let k = 0; k < all.length; k += step) { const q = all[Math.floor(k)], dry = lies(q, lengthM).cost; if (!best || dry < best.dry - 0.5) best = { q, dry }; }
+          if (best) return best.q;
+        }
+      }
+      return afloatIn(least, c, lo, hi, out, lengthM, others);
+    }
+    function afloatIn(room, c, lo, hi, out, lengthM, others, every) {
+      const found = [];
+      /* clear of every other boat's berth, by half the two of them and a little */
+      const clear = (x, z) => !(others || []).some((b) => Math.hypot(b.x - x, b.z - z) < ((lengthM || 0) + b.lengthM) / 2 + 1.5);
       /* water you can see: a hex of the road your hero has not walked is laid over with blank parchment, and a boat never sails on that */
       const blank = roadKnown.filter((r) => !r.known).map((r) => roadCentre(r.step));
       const sea = (x, z) => coverHere(x, z) === 'water' && !blank.some((b) => Math.hypot(x - b.x, z - b.z) < R);
@@ -1165,12 +1180,24 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         for (let k = 0; k < 36; k++) {
           const a = roadAngle + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 18), ux = Math.cos(a), uz = Math.sin(a);
           let x = c.x + ux * r * R, z = c.z + uz * r * R;
-          if (!wet(x, z)) continue;
+          if (!wet(x, z) || !clear(x, z)) continue;
           for (let d = 1; d <= out && wet(x + ux, z + uz); d++) { x += ux; z += uz; }
-          return { x, z, a };
+          if (!every) return { x, z, a, wet: sea };
+          found.push({ x, z, a, wet: sea });
         }
       }
-      return null;
+      return every ? found : null;
+    }
+    /** The way a boat lies at rest at `p`: along the water, its whole length of it wet, and side on to the town where there is a choice. */
+    function lies(p, lengthM) {
+      const L = (lengthM || 8) / 2, side = Math.atan2(-Math.sin(p.a), Math.cos(p.a)); let best = null;
+      for (let k = 0; k < 24; k++) {
+        const y = side + (k * Math.PI) / 12, s = Math.sin(y), c = Math.cos(y); let dry = 0;
+        for (let d = -L - 1; d <= L + 1; d += 1) for (const w1 of [-2, 0, 2]) if (!p.wet(p.x + s * d + c * w1, p.z + c * d - s * w1)) dry++;
+        const cost = dry + Math.abs(Math.sin(y - side)) * 0.5;
+        if (!best || cost < best.cost - 1e-6) best = { y, cost };
+      }
+      return best;
     }
 
     /* Where a seat's things stand: one map per seat, filled by build(), read by spotOf(). */
@@ -1636,12 +1663,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* With heroes the trader is one of the town's workers, so it wears its people's plate rather than the hero's face. */
     const traderPlate = (i) => (t.seats[i].hero ? (art()[`people-${t.seats[i].peopleId}`] ? `people-${t.seats[i].peopleId}` : null) : undefined);
     const whose = (i) => (i === seat ? 'Your' : `${t.seats[i].name}'s`);
+    /** The sculpted boat a way of carrying on the water wears, or null (components.json vehicleModel.heroes). */
+    const hullOf = (spec) => (spec.hero && TRF.onWater(spec) && D.raw.components.vehicleModel.heroes.models[spec.hero]) || null;
     /** A boat or an airship on the stage with its name over it: { group } facing +z. */
     function craft(i, spec, label, opts) {
       const g = new THREE.Group(), v = TRF.vehicle(THREE, spec, opts);
       g.add(v); g.userData.vehicle = v;
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), new THREE.MeshBasicMaterial({ map: labelTexture(label, true), side: THREE.DoubleSide }));
-      tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : TRF.onRails && TRF.onRails(spec) ? 4.6 : spec.shape === 'submarine' ? 3 : (spec.lengthM || 8) * 0.85;
+      const boat = hullOf(spec);
+      tag.position.y = boat ? boat.heightM + 0.7 : spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : TRF.onRails && TRF.onRails(spec) ? 4.6 : spec.shape === 'submarine' ? 3 : (spec.lengthM || 8) * 0.85;
       tag.userData = { kind: 'figure', seat: i, faceCamera: true };
       g.add(tag); g.userData.tag = tag;
       actors.add(g);
@@ -1672,15 +1702,31 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         for (const where of f ? ['mast', ...(own && f.hangar ? ['hangar'] : [])] : []) if (!taken.has(`${f.seat}:${where}`)) { taken.add(`${f.seat}:${where}`); return { seat: f.seat, where }; }
         return null;
       };
-      const water = (out) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out);
+      const water = (out, lengthM, others) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out, lengthM, others);
+      const longOf = (spec) => { const h = hullOf(spec); return h ? h.lengthM : spec.lengthM; }, beamOf = (spec) => { const h = hullOf(spec); return (h && h.beamM) || longOf(spec) * 0.3; };
+      /* a berth for every ship and barge the towns here own, kept while she is away, so no two lie in one place and none is shuffled when another sails */
+      const berths = [];
+      for (const x of TRF.moored(D, t, at, true)) {
+        const sp = spots.get(x.seat), L = longOf(x.spec); if (!sp) continue;
+        let p = afloat(sp.c, 0.4, w.walkRadii, 0, hullOf(x.spec) ? L : 0, berths), yaw = p && lies(p, L).y;
+        if (!p) {
+          /* no open water left for her: she ties up alongside one that has a berth, on the side with the deeper room */
+          for (const b of berths) for (const k of [1, -1]) {
+            const d = (beamOf(b.boat.spec) + beamOf(x.spec)) / 2 + 0.6, q = { x: b.x + Math.cos(b.yaw) * d * k, z: b.z - Math.sin(b.yaw) * d * k };
+            if (!p && b.wet(q.x, q.z) && !berths.some((o) => o !== b && Math.hypot(o.x - q.x, o.z - q.z) < d - 0.5)) { p = { ...b, ...q }; yaw = b.yaw; }
+          }
+        }
+        if (p) berths.push({ ...p, yaw, lengthM: L, boat: x });
+      }
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
         const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
           : x.where === 'far' ? `${whose(i)} trader, at ${placeName(x.at)}`
           : x.fishing ? `${whose(i)} ${mode}, out fishing: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`
           : x.coming ? `${whose(i)} ${mode}, coming in: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}` : `${whose(i)} ${mode}, to ${placeName(x.to)}: ${x.legsLeft} day${x.legsLeft === 1 ? '' : 's'}`;
-        let pos, noseZ = null, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
+        let pos, yaw, noseZ = null, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
         const team = TRF.teamOf ? TRF.teamOf(D, x.mode.id, t.seats[i].town) : 0;
+        const hold = boat ? TRF.holdOf(D, x.mode, x.load) : null;
         if (x.where === 'stall') atStall++;
         if (air && x.where === 'stall') {
           const b = berthOf(i);
@@ -1689,19 +1735,18 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
         else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
-        else if (boat) { pos = water(x.d * reach); if (!pos) continue; }
+        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id))); if (!pos) continue; yaw = Math.atan2(Math.cos(pos.a), Math.sin(pos.a)) + (x.coming ? Math.PI : 0); }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * (air ? x.spec.lengthM * 0.45 : w.road.width * K.otherSideM * 0.5); pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}|${rail ? Object.keys(x.load || {}).join() : ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, load: x.load, back: x.coming, creep: x.where === 'road', air });
+        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}|${rail ? Object.keys(x.load || {}).join() : hold || ''}`, look: x.look, pos, yaw, hold, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, load: x.load, back: x.coming, creep: x.where === 'road', air });
         if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
-      for (const x of TRF.moored(D, t, at)) {
-        const sp = spots.get(x.seat); if (!sp) continue;
-        const wt = afloat(sp.c, 0.4, w.walkRadii, 0); if (!wt) continue;
+      for (const wt of berths) {
+        const x = wt.boat; if (x.away) continue;
         if (life) holders.push({ kind: 'moored', x: wt.x, z: wt.z });
         const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
-        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: wt.x, z: wt.z }, spec: x.spec, boat: true, craft: true, still: true });
+        want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: wt.x, z: wt.z }, yaw: wt.yaw, spec: x.spec, boat: true, craft: true, still: true });
       }
       /* the airships home between journeys: at their own mast, in the hangar when a visitor has the mast, or over the town that has no room for a field */
       if (airfield) for (const x of TRF.idleAirships(D, t, at)) {
@@ -1724,7 +1769,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const [k, x] of want) {
         let f = traders.get(k);
         if (!f) {
-          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team, load: x.load }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
+          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team, load: x.load, hold: x.hold }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
           let veh = x.craft ? g.userData.vehicle : null;
           if (!x.craft && x.spec && x.spec.shape !== 'pack' && g.userData.body) {
             /* the cart, the wagons or the sled behind the person who walks it - or, with a team, the person at the lead animal's head */
@@ -1736,6 +1781,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           if (!x.craft && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
           if (x.noseZ) x.pos.z = x.noseZ(veh.userData.vehicle.length);
           g.position.set(x.pos.x, 0, x.pos.z);
+          if (x.yaw !== undefined) g.rotation.y = x.yaw;
           f = { group: g, label: x.label, sig: x.sig, look: x.escort ? null : x.look, fast: true, boat: x.boat, rail: x.rail, vehicle: veh && veh.userData.vehicle ? veh : null, still: !!x.still };
           if (x.air) { f.air = `${x.i}`; f.spec = x.spec; f.fly = airs.get(f.air) || null; }
           traders.set(k, f);
@@ -2799,7 +2845,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (airfield) airfield.update(clock, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
       if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);
-      if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
+      if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air || f.boat) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }

@@ -11,7 +11,8 @@ The Carrion Queen VEH-15), and the river barge, which has no card. Started 26 De
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 26 Dec 2026 | *Barge and Gullwing*: those two first, models and prints. The other four wait. |
-| B - models and prints | 26 Dec 2026 | |
+| B - models and prints | 26 Dec 2026 | *These are great. Wire in as they are if not already and continue with next lot*: Gullwing and the barge go live as they are; the other four are built next. |
+| C - Gullwing and the barge in the running game | 26 Dec 2026 | Live, on the word at stop B. |
 
 ## Sizes
 
@@ -27,9 +28,17 @@ The Carrion Queen VEH-15), and the river barge, which has no card. Started 26 De
 They are toy-sized for what they carry, as the whole world is: the harbour's quay is 12.9 m long, and today's
 drawn ship is 11 m and the barge 7 m (`components.json townLife.traffic.looks`).
 
+## In the game
+
+A ship card wears its own model, the moment its file and its entry in `components.json vehicleModel.heroes.models` are
+there (`docs/js/vehicleform.js wearBoat`); a town is dealt one of the ship cards when it buys a ship. Until all five
+are in, a ship with no model of its own wears Gullwing. Every barge is the river barge. The hold shows full from a
+quarter of what she carries, half from anything less, and bare when empty. At rest a boat lies along the water in a berth of her own.
+
 ## Models
 
-Built from [the brief](../../../tools/blender/briefs/ships-1.md) in `tools/blender/ships/`, staged there and in nothing the game reads.
+Built from [the brief](../../../tools/blender/briefs/ships-1.md) in `tools/blender/ships/`, staged there and copied to `docs/world/models/vehicles/` when it goes live. `node tools/check-vehicles.mjs` checks it, and
+`tools/nobrowser/ships-proof.cjs` photographs it in the running game (moored, laden, coming home, far off, dusk, night).
 
 | | Triangles, near | Far copy | File | Print, 4.175 mm to the metre |
 | --- | --- | --- | --- | --- |

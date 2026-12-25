@@ -1069,7 +1069,7 @@ a train, the buffer stop) is `components.json world.station.props`, stood by
 town's card (`heroes.models`, `wearAirship`), and a town that owns one has a mast and a hangar beside it, free
 (`components.json world.airfield`): `docs/js/airfield.js` finds the spot, clear of everything and out of the
 water, `Ground.stage`'s `pads` level it, and where nothing fits the ship hovers over its town. Scenery, never a
-building: no plot, no tile, no rule. `node tools/check-airfield.mjs` looks beside every town. Each look has a sound in
+building: no plot, no tile, no rule. `node tools/check-airfield.mjs` looks beside every town. **A ship or a barge** wears its Blender model afloat (`vehicleModel.boat`, `wearBoat`; the near one, or its light copy past `farM`): the waterline is y = 0, the pile on deck follows the load (`loads`), and `placeTraffic` gives every town's boat a berth of its own (`tools/blender/ships/`, `tools/nobrowser/ships-proof.cjs`). Each look has a sound in
 `sound.json vehicles` (or null for silence); `validate-data` fails a look with
 none, and a team or a ride that names an animal the game cannot draw.
 

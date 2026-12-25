@@ -43,6 +43,10 @@ The print and the screen are no longer kept apart for a Blender building: its sc
 
 `airfield/` holds the prints of both airships, the mooring mast and the hangar, all four at the town's own scale (4.175 mm to the metre), so either ship goes in through the hangar's open doors. They are made by `tools/blender/airships/` and copied from its `print/` folder; `node tools/check-airfield.mjs` fails a copy that has gone stale. The thinnest rigging is left off, and nobody has printed them yet.
 
+## The ships and boats
+
+`ships/` holds the prints of Gullwing and the river barge, at the airships' scale (4.175 mm to the metre). Each floats in a slab of water, sails are slabs braced to their masts, and ropes and ladders are left off. They are made by `tools/blender/ships/ship_print.py` and copied from its `print/` folder; `node tools/check-vehicles.mjs` fails a copy that has gone stale. Nobody has printed them yet.
+
 ## Printing with no supports
 
 Every model prints straight off the bed with no supports. This is checked, not hoped for: `build-models` fails a building that breaks any of these rules.

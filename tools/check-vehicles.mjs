@@ -9,7 +9,8 @@
  * Every look that names a `hero` must name one that is here, and every engine's
  * `cars` too; a car's loads, lamps and last-only pieces must be in its file, its
  * hitches at its two ends and as high as its engine's, and the longest train at
- * the platform must stand short of the signal.
+ * the platform must stand short of the signal. A ship or a barge must have its
+ * piles and its light copy, and show the pile that suits its load.
  *
  * Pure node: it reads the glTF's JSON chunk, and puts each train together from
  * those names and places through the page's own code, with no picture drawn.
@@ -103,6 +104,16 @@ for (const [id, m] of Object.entries(H.models)) for (const l of Object.keys(m.la
   check('the longest train at the platform stands short of the signal', nose - G.z >= 1, `${longest.toFixed(1)} m of train, nose at ${nose.toFixed(1)}, signal at ${G.z}`);
 }
 
+/* what floats: its piles and its light copy are in the file, the pile it shows follows the load, and with ?sculpt=off it is the built hull */
+const BOATS = [...new Set([...Object.values(looks).filter((l) => l.shape === 'hull').map((l) => l.hero), ...V.filter((x) => ['ship', 'barge'].includes(x.mode)).map((x) => x.id)])].filter((id) => H.models[id]);
+for (const id of BOATS) {
+  const m = H.models[id], j = glb(join(ROOT, 'docs/world', H.base, `${id}.glb`)), at = (n) => j.nodes.find((x) => x.name === n);
+  const tris = (n) => (n.mesh === undefined ? 0 : j.meshes[n.mesh].primitives.reduce((k, p) => k + j.accessors[p.indices].count / 3, 0)) + (n.children || []).reduce((k, i) => k + tris(j.nodes[i]), 0);
+  for (const p of new Set(Object.values(m.loads || {}))) check(`${id}: ${p}`, !!at(p));
+  check(`${id}: a light copy for far off`, !!at(`${id}-far`) && tris(at(`${id}-far`)) < 1500, at(`${id}-far`) ? `${tris(at(`${id}-far`))} triangles` : '');
+  check(`${id}: how long, high and wide it is`, m.lengthM > 0 && m.heightM > 0 && m.beamM > 0);
+}
+
 /* what stands beside the railway (docs/js/trackside.js): every file, every piece and point the data names, and its print */
 const props = C.world.station.props;
 for (const [id, m] of Object.entries(props.models)) {
@@ -112,9 +123,8 @@ for (const [id, m] of Object.entries(props.models)) {
   const wants = new Set([...(m.pieces || []), ...Object.keys(m.lamps || {}), ...(m.arm ? [m.arm.piece] : []), ...(m.board ? [m.board.at] : [])]);
   for (const p of wants) check(`${id}: ${p}`, names.has(p));
 }
-const PRINTS = join(ROOT, 'tools/blender/railway/print');
-for (const f of readdirSync(PRINTS).filter((x) => x.endsWith('.stl'))) {
-  const copy = join(ROOT, 'docs/models/railway', f);
+for (const kind of ['railway', 'ships']) for (const f of readdirSync(join(ROOT, `tools/blender/${kind}/print`)).filter((x) => x.endsWith('.stl'))) {
+  const PRINTS = join(ROOT, `tools/blender/${kind}/print`), copy = join(ROOT, 'docs/models', kind, f);
   check(`${f}: the models page has this print`, existsSync(copy) && readFileSync(copy).equals(readFileSync(join(PRINTS, f))));
 }
 
@@ -165,6 +175,20 @@ for (const lateFirst of [false, true]) {
   const g = y.ctx.Traffic.vehicle(y.T, { ...looks.train, hero: 'old-smoke' }, { load: {} }); y.arrive(); let pile = 0;
   g.traverse((o) => { if (/^load_/.test(o.name) && o.visible) pile++; });
   check('an empty truck shows its floor', pile === 0);
+}
+{
+  const y = yard('', false), off = yard('?sculpt=off', false);
+  const spec = (id) => ({ ...(Object.values(looks).find((l) => l.hero === id) || looks.ship), hero: id }), seen = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  for (const id of BOATS) {
+    const L = H.models[id].loads || {}, piles = [...new Set(Object.values(L))];
+    for (const hold of [null, 'half', 'full']) {
+      const g = y.ctx.Traffic.vehicle(y.T, spec(id), { hold }); y.arrive(); const out = [];
+      g.traverse((o) => { if (piles.includes(o.name) && seen(o)) out.push(o.name); });
+      check(`${id}: ${hold || 'empty'}, it wears its model and shows the right pile`, (g.userData.vehicle.worn || []).join() === id && out.join() === (hold && L[hold] ? L[hold] : ''), out.join() || 'bare deck');
+    }
+    const g = off.ctx.Traffic.vehicle(off.T, spec(id), { hold: 'full' }); off.arrive();
+    check(`${id}: ?sculpt=off keeps the built hull`, !(g.userData.vehicle && (g.userData.vehicle.worn || []).length));
+  }
 }
 {
   const y = yard('?sculpt=off'), g = y.ctx.Traffic.vehicle(y.T, { ...looks.train, hero: 'reach-flyer' }, {}); y.arrive();
