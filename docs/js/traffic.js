@@ -11,7 +11,7 @@
  * moored ship off `town.vehicles`. How each way of carrying LOOKS is the
  * mode's own `look` (data/transport.json) drawn by components.json
  * townLife.traffic, built from parts by docs/js/vehicleform.js. The logic half
- * (onRoad, moored, teamOf) needs no THREE, so tools/check-world.mjs reads it;
+ * (onRoad, moored, idleAirships, teamOf) needs no THREE, so tools/check-world.mjs reads it;
  * vehicle() draws.
  */
 (function (global) {
@@ -23,10 +23,10 @@
     const m = modeOf(D, id), L = TK(D).looks;
     return { mode: m, look: L[m.look] ? m.look : 'pack', spec: L[m.look] || L.pack };
   };
-  /** The look of a town's way of carrying: a train wears the engine of the card the town drew when it bought it (table.js dealCard; vehicleModel.heroes). */
+  /** The look of a town's way of carrying: a train wears the engine, and an airship the ship, of the card the town drew when it bought it (table.js dealCard; vehicleModel.heroes). */
   const specOf = (D, L, town) => {
     const card = town && town.vehicleCards && town.vehicleCards[L.mode.id], H = D.raw.components.vehicleModel.heroes;
-    return card && L.spec.shape === 'train' && H && H.models && H.models[card] ? { ...L.spec, hero: card } : L.spec;
+    return card && (onRails(L.spec) || inAir(L.spec)) && H && H.models && H.models[card] ? { ...L.spec, hero: card } : L.spec;
   };
   const onWater = (spec) => spec.shape === 'hull' || spec.shape === 'submarine';
 
@@ -66,6 +66,10 @@
   function moored(D, t, at) { return idle(D, t, at, onWater); }
   /** The trains the towns standing at `at` own and are not running, the same way: they stand at the platform. */
   function idleTrains(D, t, at) { return idle(D, t, at, onRails); }
+  /** And the airships, home between journeys: they lie at the town's own airfield (docs/js/airfield.js). */
+  function idleAirships(D, t, at) { return idle(D, t, at, inAir); }
+  /** Whether a town owns an airship, home or away: its airfield stands as long as it does. */
+  const ownsAirship = (D, town) => (town.vehicles || []).some((v) => inAir(lookOf(D, v).spec));
   function idle(D, t, at, sort) {
     const out = [];
     t.seats.forEach((s, seat) => {
@@ -182,7 +186,7 @@
   }
 
   /** A way of carrying that runs on rails, and so is drawn on a track beside the road rather than walked along it. */
-  const onRails = (spec) => spec.shape === 'train';
+  const onRails = (spec) => spec.shape === 'train', inAir = (spec) => spec.shape === 'airship';
 
-  global.Traffic = { onRoad, moored, idleTrains, vehicle, lookOf, onWater, onRails, teamOf };
+  global.Traffic = { onRoad, moored, idleTrains, idleAirships, ownsAirship, inAir, vehicle, lookOf, onWater, onRails, teamOf };
 })(typeof window !== 'undefined' ? window : globalThis);

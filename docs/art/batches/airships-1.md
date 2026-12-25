@@ -13,7 +13,8 @@ models with prints, then the game, then players flying them against the wind.
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | *Build all four*: all four sheets approved, models and prints. |
 | B - models and prints | 25 Dec 2026 | *Fix models first.* |
-| B, round 2 | 25 Dec 2026 | Waiting. |
+| B, round 2 | 25 Dec 2026 | *Free. Wire them in.* |
+| C - the flying | | Being built; stays off until the designer has seen it. |
 
 ## Models
 
@@ -63,7 +64,18 @@ been printed on a real printer yet.
 - Everything the flying needs is in the specs: a helm for the player to stand at (`helm`), levers for engine,
   gas and ballast, sandbags that drop, a swinging outrigger or a rudder and tiller to steer, oars that row, and
   a nose ring (`nose`) that goes into the mast's cup (`cup`). One cup height, 6.8 m, takes both ships.
-- Open, for the designer: whether the mast and hangar are scenery that comes with owning an airship, or a
-  building with a cost. The rules let an airship moor at any settlement (`requires: "none"`), so scenery changes
-  no rule.
-- Nothing here is in the game, and no code was touched.
+- Settled by the designer (*Free. Wire them in*): the mast and hangar are scenery that comes with owning an
+  airship. No cost, no rule: an airship may still moor at any settlement (`requires: "none"`).
+
+## In the game
+
+- A trader's airship wears the ship on its town's dealt card, as an engine does (`docs/js/vehicleform.js wearAirship`).
+- A town that owns an airship gets a field of its own beside it: the mast, and the hangar where there is room
+  (`docs/js/airfield.js`, numbers in `components.json world.airfield`). The spot is looked for clear of buildings,
+  plots, roads, the railway, neighbours, steep ground and water, and the ground under it is levelled and cleared.
+- **No room for both:** the hangar goes first and the mast stands alone. **No room for either:** nothing is built
+  and the ship hovers over its town, nose to the wind.
+- At home a ship rides at the mast by its nose ring. When a visitor calls, the visitor has the mast and the
+  town's own ship goes into the hangar. Leaving, it backs off, climbs, turns onto its road and flies on.
+- `node tools/check-airfield.mjs` looks for a field beside every town on the map; `tools/nobrowser/airfield-proof.cjs`
+  plays a trip out and home in the running game with no browser and photographs it.

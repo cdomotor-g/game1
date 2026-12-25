@@ -807,15 +807,50 @@
     }
     function standGround() {
       const g = groundOf(at);
-      if (!g) { ground = null; return; }
+      if (!g) { ground = null; fields = fieldsHere(); return; }
       const plots = [{ x: 0, z: 0 }];
       for (let k = 0; k < besideYou().length; k++) plots.push(centreOf(k + 1));
-      ground = G().stage(g, groundSpec(), { bearing: bearingHere(), hexRadius: R, plots });
+      const o = { bearing: bearingHere(), hexRadius: R, plots };
+      ground = G().stage(g, groundSpec(), o);
+      /* the ground under an airfield is levelled once its place is found on the ground as it lies */
+      fields = fieldsHere();
+      if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: fields.flatMap((f) => f.pads) });
+    }
+    /*
+     * The airfield beside a town that owns an airship (components.json world.airfield, docs/js/airfield.js): where its
+     * mooring mast and its hangar stand, clear of every town on view, their woods, the road and the station.
+     * A place's answer is kept, so nothing is looked for twice. A town with no room has none, and its ship hovers.
+     */
+    const AF = () => (global.Airfield && global.Traffic && global.Traffic.ownsAirship && w.airfield) || null;
+    let fields = [];
+    const fieldSites = new Map(), fieldKey = () => fields.map((f) => `${f.seat}:${f.mast.x.toFixed(1)},${f.mast.z.toFixed(1)}${f.hangar ? 'h' : ''}`).join();
+    function fieldsHere() {
+      const P = AF(); if (!P) return [];
+      const towns = [...(middle() !== undefined ? [middle()] : []), ...besideYou()].map((i) => ({ i, c: centreOf(hexOfSeat(i)), town: t.seats[i].town }));
+      const mine = towns.filter((x) => global.Traffic.ownsAirship(D, x.town));
+      if (!mine.length) return [];
+      /* a town is as wide as its outermost ring of buildings */
+      const wide = (x) => { const rows = layout(x.c, x.town.buildings.map((b) => look({ kind: 'building', id: b.id, label: '' }))).rows.length; return Math.max(P.townM, R * (w.ring.buildings + 0.36 * (rows - 1)) + 8); };
+      const circles = [{ x: 0, z: 0, r: P.townM }, { ...stallAt, r: 6 }, { ...signAt, r: 4 }, ...towns.map((x) => ({ ...x.c, r: wide(x) })),
+        ...(FLR ? towns.flatMap((x) => grovesOf(x.town, x.c).map((g) => ({ x: g.x, z: g.z, r: FK().grove.spread + 1 }))) : [])];
+      const far = R * (w.trader.roadReach + 2), square = (b) => global.Airfield.box((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2, 0);
+      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : [])];
+      const key = JSON.stringify([at, ground ? ground.bearing : null, mine.map((x) => x.i), circles.map((c) => [c.x, c.z, c.r].map((v) => Math.round(v * 10))), !!station]);
+      if (!fieldSites.has(key)) {
+        const sea = ground ? ground.seaY + 0.3 : -Infinity, out = [];
+        for (const x of mine) {
+          const f = global.Airfield.site({ c: x.c, away: x.i === middle() ? roadAngle + Math.PI : Math.atan2(x.c.z, x.c.x), edge: x.i === middle() ? R * w.walkRadii - P.edgeM : R * P.besideRadii,
+            wind: { x: windDir.x, z: windDir.y }, circles, boxes, H, wet: (px, pz) => H(px, pz) < sea || coverHere(px, pz) === 'water', props: P });
+          if (f) { out.push({ seat: x.i, ...f }); boxes.push(...f.pads); }
+        }
+        fieldSites.set(key, out);
+      }
+      return fieldSites.get(key);
     }
     const groundMeshes = new Map();
     function groundMesh() {
       const season = FLR ? FLR.seasonOf(t.round, whereHere().lat) : null;
-      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}`;
+      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${fieldKey()}`;
       if (groundMeshes.has(key)) return groundMeshes.get(key);
       const half = ground.half, segs = 192;
       const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
@@ -1005,18 +1040,27 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
     function wildPlants() {
       if (!FLR) return null;
-      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${station ? 'station' : ''}`;
+      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${station ? 'station' : ''}|${fieldKey()}`;
       if (floraMeshes.has(key)) return floraMeshes.get(key);
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
         where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
         clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
-          Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
+          fields.some((f) => [f.mast, f.hangar].some((p) => p && global.Airfield.outside(p.room, x, z) < 2)) || Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
       g.userData.count = list.length;
       floraMeshes.set(key, g);
       return g;
+    }
+    /** Where the groves of a town's own wood stand, a grove a tree token: outside its plot, away from the middle of the place, a camp's woods either side. */
+    function grovesOf(tw, c) {
+      const gv = FK().grove, out = Math.hypot(c.x, c.z) < 1 ? roadAngle + Math.PI : Math.atan2(c.z, c.x), span = (gv.arcDeg * Math.PI) / 180, list = [];
+      const lay = (w, radius, centre, arc) => w.slots.forEach((st, slot) => { const a = centre + arc * ((slot + 0.5) / w.slots.length - 0.5); list.push({ w, st, slot, x: c.x + Math.cos(a) * radius * R, z: c.z + Math.sin(a) * radius * R }); });
+      const woods = tw.woods || [];
+      woods.filter((w) => !w.camp).forEach((w, n) => lay(w, gv.radius + n * 0.22, out, span));
+      woods.filter((w) => w.camp).forEach((w, n) => lay(w, gv.campRadius, out + (n % 2 ? -1 : 1) * span * (0.75 + 0.5 * Math.floor(n / 2)), span * 0.8));
+      return list;
     }
     /**
      * A town's own wood and weeds, read off the rules: one grove for every tree
@@ -1026,18 +1070,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function townPlants(i, c, usable) {
       if (!FLR) return;
       const tw = t.seats[i].town, k = FK(), gv = k.grove, where = whereHere(), items = [];
-      const out = Math.hypot(c.x, c.z) < 1 ? roadAngle + Math.PI : Math.atan2(c.z, c.x);
       const rounds = (((D.raw.flora.zones || []).find((z) => z.id === tw.zone)) || {}).saplingRounds || 3;
       const proxy = (x, z, r, data) => {
         const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 3.2, 8), new THREE.MeshBasicMaterial({ visible: false }));
         m.position.set(x, H(x, z) + 1.6, z); m.userData = usable ? data : { kind: 'theirs', seat: i, label: data.label };
         stage.add(m); picks.push(m);
       };
-      const woods = tw.woods || [], own = woods.filter((w) => !w.camp), camp = woods.filter((w) => w.camp);
-      const lay = (w, radius, centre, span) => {
-        const n = w.slots.length;
-        w.slots.forEach((st, slot) => {
-          const a = centre + span * ((slot + 0.5) / n - 0.5), cx = c.x + Math.cos(a) * radius * R, cz = c.z + Math.sin(a) * radius * R;
+      for (const { w, st, slot, x: cx, z: cz } of grovesOf(tw, c)) {
           let first = null;
           for (let j = 0; j < gv.trees; j++) {
             const ja = (j / gv.trees) * Math.PI * 2 + slot, jr = j ? gv.spread : gv.spread * 0.25;
@@ -1051,11 +1090,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           const what = st === 0 ? 'a grown tree' : st > 0 ? `a sapling, ${st} round${st === 1 ? '' : 's'} to grow` : 'a felled tree';
           const sp2 = spots.get(i); if (sp2) sp2.grove[`${w.uid}|${slot}`] = { x: cx, z: cz };
           proxy(cx, cz, gv.spread, { kind: 'tree', seat: i, wood: w.uid, slot, state: st, species: first && first.name, learn: first && first.learn, label: `${t.seats[i].name === me().name ? 'Your' : `${t.seats[i].name}'s`} wood: ${what}` });
-        });
-      };
-      const span = (gv.arcDeg * Math.PI) / 180;
-      own.forEach((w, n) => lay(w, gv.radius + n * 0.22, out, span));
-      camp.forEach((w, n) => lay(w, gv.campRadius, out + (n % 2 ? -1 : 1) * span * (0.75 + 0.5 * Math.floor(n / 2)), span * 0.8));
+      }
       /* the weeds: a patch for each, between the buildings and the sites */
       const wk = k.weeds;
       for (let n = 0; n < (tw.weeds || 0); n++) {
@@ -1377,6 +1412,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (magic) magic.clear();
       holders = []; atStall = 0; trodden = [];
       groundHeard = null;
+      station = stationHere();
       standGround();
       const tw = town();
       if (ground) {
@@ -1400,8 +1436,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           }
         }
       }
-      station = stationHere();
       if (trackside) trackside.stand(station, placeName(at));
+      if (airfield) standFields();
       /* what the land grows round the place */
       const wild = wildPlants();
       if (wild) stage.add(wild);
@@ -1629,6 +1665,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* a train at a station stands with its last wagon at the end of the line and its engine facing out, ready to leave; `d` is how far along the road it is */
       const headOut = (d) => (len) => { const z = station.endZ - w.station.bufferGapM - len; return z + (outZ - z) * d; };
       const headIn = (d) => () => { const z = station.endZ - w.station.bufferGapM; return z + (outZ - z) * d; };
+      /* the masts and hangars taken as the ships are placed: a ship at the stall has its own town's mast, or as a guest the mast of the town in the middle */
+      const taken = new Set(), berthOf = (i, own) => {
+        const f = airfield && (fields.find((x) => x.seat === i) || (own ? null : fields.find((x) => x.seat === middle())));
+        for (const where of f ? ['mast', ...(own && f.hangar ? ['hangar'] : [])] : []) if (!taken.has(`${f.seat}:${where}`)) { taken.add(`${f.seat}:${where}`); return { seat: f.seat, where }; }
+        return null;
+      };
       const water = (out) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out);
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
@@ -1639,12 +1681,17 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         let pos, noseZ = null, boat = TRF.onWater(x.spec), air = x.spec.shape === 'airship', rail = !!(TRF.onRails && TRF.onRails(x.spec));
         const team = TRF.teamOf ? TRF.teamOf(D, x.mode.id, t.seats[i].town) : 0;
         if (x.where === 'stall') atStall++;
+        if (air && x.where === 'stall') {
+          const b = berthOf(i);
+          want.set(`${i}`, { i, label, sig: `${label}|${x.spec.hero || ''}`, look: x.look, pos: { x: stallAt.x - 9 - i * 6, z: stallAt.z + 3 }, spec: x.spec, boat: true, craft: true, air: true, berth: b });
+          continue;
+        }
         if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
         else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
         else if (boat) { pos = water(x.d * reach); if (!pos) continue; }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
-        else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}|${rail ? Object.keys(x.load || {}).join() : ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, load: x.load, back: x.coming, creep: x.where === 'road' });
+        else { const side = (x.coming ? 1 : -1) * (air ? x.spec.lengthM * 0.45 : w.road.width * K.otherSideM * 0.5); pos = { x: side, z: signAt.z - x.d * reach }; }
+        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}|${rail ? Object.keys(x.load || {}).join() : ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, load: x.load, back: x.coming, creep: x.where === 'road', air });
         if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
@@ -1655,6 +1702,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
         want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: wt.x, z: wt.z }, spec: x.spec, boat: true, craft: true, still: true });
       }
+      /* the airships home between journeys: at their own mast, in the hangar when a visitor has the mast, or over the town that has no room for a field */
+      if (airfield) for (const x of TRF.idleAirships(D, t, at)) {
+        const sp = spots.get(x.seat); if (!sp) continue;
+        const b = berthOf(x.seat, true), lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, ${b ? (b.where === 'mast' ? 'at its mast' : 'in its hangar') : 'riding over the town'}`;
+        want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: sp.c.x + 12, z: sp.c.z + 8 }, spec: x.spec, boat: true, craft: true, air: true, berth: b, still: true });
+      }
       /* and a town's train, home between journeys, at its own platform when no other stands there */
       if (station && TRF.idleTrains && ![...want.values()].some((x) => x.rail && !x.creep)) {
         const x = TRF.idleTrains(D, t, at)[0];
@@ -1663,6 +1716,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* while you drive, your train is the drive's to place, and the line is clear of every other */
       const driven = along && along.drive ? `${seat}` : null;
       if (driven) for (const [k, x] of [...want]) if (x.rail || k === driven) want.delete(k);
+      /* a ship that turns from calling to home, or from home to away, flies on from where it was */
+      const airs = new Map();
+      for (const f of traders.values()) if (f.air && f.fly) airs.set(f.air, f.fly);
       for (const [k, f] of traders) if (k !== driven && (!want.has(k) || want.get(k).sig !== f.sig)) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
         let f = traders.get(k);
@@ -1680,11 +1736,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           if (x.noseZ) x.pos.z = x.noseZ(veh.userData.vehicle.length);
           g.position.set(x.pos.x, 0, x.pos.z);
           f = { group: g, label: x.label, sig: x.sig, look: x.escort ? null : x.look, fast: true, boat: x.boat, rail: x.rail, vehicle: veh && veh.userData.vehicle ? veh : null, still: !!x.still };
+          if (x.air) { f.air = `${x.i}`; f.spec = x.spec; f.fly = airs.get(f.air) || null; }
           traders.set(k, f);
         }
         if (x.noseZ) x.pos.z = x.noseZ(f.vehicle.userData.vehicle.length);
         f.back = x.back; f.creep = !!x.creep;
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
+        if (x.air) { f.berth = x.berth || null; f.hover = !x.creep; if (!f.fly) flyStep(f, 0); else if (f.group.position.x !== f.fly.x) flyStep(f, 0.001); }
       }
       /* a railway beside the road, for as long as a train is on it in view (docs/js/vehicleform.js track) */
       /* and as far out as anybody has laid rail from this end, train or no train */
@@ -1709,6 +1767,60 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const trackside = global.Trackside && global.VehicleForm && w.station && w.station.props
       ? global.Trackside.create(THREE, w.station.props, { H: (x, z) => H(x, z), load: (h, cb) => global.VehicleForm.load(THREE, h, cb), onLoad: () => setTimeout(() => { if (spots) placeTraffic(); }, 0) }) : null;
     if (trackside) actors.add(trackside.group);
+    /* the mooring mast and hangar beside a town that owns an airship (docs/js/airfield.js) */
+    const airfield = AF() && global.VehicleForm
+      ? global.Airfield.create(THREE, w.airfield, { H: (x, z) => H(x, z), load: (h, cb) => global.VehicleForm.load(THREE, h, cb) }) : null;
+    if (airfield) actors.add(airfield.group);
+    /** The fields on view, and what you point at to be told whose they are. */
+    function standFields() {
+      airfield.stand(fields);
+      for (const f of fields) for (const part of ['mast', 'hangar']) {
+        const p = f[part], M = w.airfield[part]; if (!p) continue;
+        const [hw, hl] = part === 'hangar' ? M.halfM : [2, 2], tall = part === 'hangar' ? 11 : 9;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, tall, hl * 2), new THREE.MeshBasicMaterial({ visible: false }));
+        m.position.set(p.x, H(p.x, p.z) + tall / 2, p.z); m.rotation.y = p.yaw;
+        m.userData = { kind: 'airfield', part, seat: f.seat, label: M.name };
+        stage.add(m); picks.push(m);
+      }
+    }
+    /**
+     * An airship in the air (world.airfield.flight): to its berth, or along the road at its height. `f.fly` is where its
+     * middle is, the way it heads and how high its nose is; a ship just come into view starts where it belongs.
+     * At its mast the nose stays in the cup and the ship lies down the wind from it; coming in it sinks and slows, nose to
+     * the wind; in the hangar it stands on its keel. Into and out of the hangar it is simply put: nobody walks it.
+     */
+    const turned = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    function flyStep(f, dt) {
+      const v = f.vehicle && f.vehicle.userData.vehicle, F = w.airfield.flight, high = v ? (f.spec.altitudeM || 20) : 20;
+      if (!v) return;
+      const b = f.berth && airfield ? airfield.berth(f.berth.seat, f.berth.where, clock) : null, floor = (x, z) => Math.max(H(x, z), ground ? ground.seaY : -0.6);
+      const upwind = Math.atan2(-windDir.x, -windDir.y), noseOut = b && b.where === 'mast' ? v.noseZ : 0;
+      const to = b ? { x: b.x - Math.sin(b.yaw) * noseOut, z: b.z - Math.cos(b.yaw) * noseOut, yaw: b.yaw, y: b.where === 'mast' ? b.y : b.y + v.keelM } : { x: f.to.x, z: f.to.z, yaw: f.hover ? upwind : null, y: null };
+      const housed = b && b.where === 'hangar';
+      let a = f.fly;
+      if (!a || housed || a.housed) { a = f.fly = { x: to.x, z: to.z, yaw: to.yaw === null ? (f.back ? 0 : Math.PI) : to.yaw, y: to.y === null ? floor(to.x, to.z) + high : to.y, home: !!b, housed: !!housed }; }
+      const dx = to.x - a.x, dz = to.z - a.z, d = Math.hypot(dx, dz), CR = D.raw.components.townLife.traffic.creep;
+      if (a.home && b && d < 3) { Object.assign(a, { x: to.x, z: to.z, yaw: to.yaw, y: to.y }); f.speed = 0; }   // made fast: it swings with the cup
+      else {
+        a.home = false;
+        const near = Math.min(1, d / F.climbOverM), low = floor(a.x, a.z) + high, aim = b ? to.y + (low - to.y) * near * near * (3 - 2 * near) : low;
+        a.y += Math.max(-F.climbMps * dt, Math.min(F.climbMps * dt, aim - a.y));
+        /* it climbs before it hurries away, and slows as it comes in */
+        const up = b ? 1 : Math.max(0.12, Math.min(1, 1 - (low - a.y) / high)), most = f.creep && CR && d < CR.jumpOverM ? CR.paceMps : F.mps, sp = Math.min(most * up, 0.35 + d * 0.3), go = Math.min(d, sp * dt);
+        if (d > 0.01) { a.x += (dx / d) * go; a.z += (dz / d) * go; }
+        f.speed = d > 0.05 ? sp : 0;
+        const want = to.yaw !== null && d < F.climbOverM * 0.4 ? to.yaw : d > 0.3 ? Math.atan2(dx, dz) : to.yaw !== null ? to.yaw : f.back ? 0 : Math.PI;
+        const turn = turned(want - a.yaw), lim = (F.turnDegPerS * Math.PI / 180) * dt;
+        a.yaw = turned(a.yaw + Math.max(-lim, Math.min(lim, turn)));
+        if (b && d < 0.06 && Math.abs(turned(to.yaw - a.yaw)) < 0.03 && Math.abs(a.y - to.y) < 0.08) a.home = true;
+      }
+      const g = f.group, y0 = floor(a.x, a.z);
+      g.position.set(a.x, y0, a.z); g.rotation.set(0, a.yaw, 0);
+      v.alt = a.y - y0; v.berth = a.home && b ? b.where : null; v.berthBobM = F.mooredBobM;
+      f.still = !!v.berth;
+      if (g.userData.tag) g.userData.tag.position.y = housed ? 12.6 : v.alt + v.length * 0.25;
+    }
+    let clock = 0;
 
     /*
      * ---- riding along with your trader (components.json world.rideAlong,
@@ -2064,6 +2176,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const f of movers) {
         if (!f.to) continue;
         if (along && along.on && along.figs.includes(f)) continue;   // the cart you ride with is moved by alongStep
+        if (f.air) { flyStep(f, dt); if (f.vehicle) global.VehicleForm.animate(f.vehicle, dt, f.speed || 0); continue; }
         const p = f.group.position, d = Math.hypot(p.x - f.to.x, p.z - f.to.z), CR = D.raw.components.townLife.traffic.creep;
         /* a trader on the road creeps the hours' share of its leg at its own pace (townLife.traffic.creep); a fresh view or a long jump catches up fast */
         const st = f.creep && CR && d < CR.jumpOverM ? CR.paceMps * dt : w.figure.walkSpeed * dt * (f.fast || f.hero ? 3 : 1);
@@ -2527,7 +2640,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
       ray.far = w.shingle.aimM;
       const hit = ray.intersectObjects(picks, false)[0], u = hit && hit.object.userData;
-      return u && (u.kind === 'building' || u.kind === 'site' || u.kind === 'free' || (u.kind === 'theirs' && u.of && (u.of.kind === 'building' || u.of.kind === 'site'))) ? u : null;
+      return u && (u.kind === 'building' || u.kind === 'site' || u.kind === 'airfield' || u.kind === 'free' || (u.kind === 'theirs' && u.of && (u.of.kind === 'building' || u.of.kind === 'site'))) ? u : null;
     }
 
     function size() {
@@ -2547,6 +2660,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       walk(dt);
       poseRide(dt);
+      clock = now / 1000;
       stepActors(dt);
       stepLairs(dt, now);
       beckonStep(now);
@@ -2590,13 +2704,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       if (tray) tray.update(dt);
       if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
+      if (airfield) airfield.update(clock, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
       if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);
-      if (global.VehicleForm) for (const f of traders.values()) if (f.rail && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
+      if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
-      stage.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
+      for (const part of [stage, actors]) part.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       if (now - grandScan > 2000) { grandScan = now; for (const g of doorways()) { const p = g.position; if (Math.hypot(p.x - you.x, p.z - you.z) < R * 0.6) grandOf(g.userData.doorway.id, true); } }
       if (inside && inside.waitGrand && !inside.grand) {
         const gc = grandOf(inside.id, false);
@@ -2700,6 +2815,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** Every trader's vehicle in view, built (docs/js/vehicleform.js): for proofs. */
       /** What stands beside the line (docs/js/trackside.js): for proofs. */
       trackside: () => (trackside ? trackside.state() : null),
+      /** The airfields on view (docs/js/airfield.js), and every airship and how it lies: for proofs. */
+      airfield: () => (airfield ? { ...airfield.state(), ships: [...traders].filter(([, f]) => f.air).map(([key, f]) => ({ key, berth: f.berth, fly: { ...f.fly }, at: f.vehicle.userData.vehicle.berth, worn: f.vehicle.userData.vehicle.worn || null })) } : null),
       vehicles: () => [...traders.values()].filter((f) => f.vehicle || f.boat).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
       /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
       alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on && !along.foot),

@@ -135,6 +135,7 @@
 <script src="../js/cab.js"></script>
 <script src="../js/vehicleform.js"></script>
 <script src="../js/trackside.js"></script>
+<script src="../js/airfield.js"></script>
 <script src="../js/groundwork.js"></script>
 <script src="../js/scenelife.js"></script>
 <script src="../js/traffic.js"></script>
@@ -442,7 +443,7 @@
     if (music && view.organClock) view.organClock(() => music.state());
     view.onWild = wildEvent;
     /* the bird's-eye view (2.4): a click from above opens what it lands on, as E does on foot; the bar's button follows */
-    view.onPick = (x) => { if (x && names[x.kind]) show(x); };
+    view.onPick = (x) => { if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
     view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
@@ -1137,7 +1138,7 @@
     const here = view && view.inReach();
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
-    if (here) show(here);
+    if (here && here.kind !== 'airfield') show(here);
   }
 
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
@@ -1701,11 +1702,13 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {
     const u = x.kind === 'theirs' ? x.of : x, seat = x.kind === 'theirs' ? x.seat : me;
+    /* the mooring mast and the hangar of a town's airship: a name and whose, and nothing to do there */
+    if (u && u.kind === 'airfield') return { name: u.label, under: u.seat === me ? 'Yours' : `${t.seats[u.seat].name}'s`, pic: '', idle: true };
     if (!u || !u.id || !['building', 'site', 'free'].includes(u.kind)) return null;
     const lines = [u.kind === 'free' ? 'Free town' : seat === me ? 'Yours' : `${t.seats[seat].name}'s`];
     if (u.kind === 'site') {
@@ -1727,7 +1730,7 @@
     if (said !== $('prompt').dataset.said) {
       $('prompt').dataset.said = said; $('prompt').style.display = here || wp || words ? 'flex' : 'none';
       $('prompt').classList.toggle('plate', !!words);
-      if (words) $('prompt').innerHTML = `${here ? '<kbd>E</kbd>' : ''}${words.pic ? `<i class="trade">${words.pic}</i>` : ''}<span>${esc(words.name)}<small>${esc(words.under)}</small></span>${here ? '<em>or Use</em>' : ''}`;
+      if (words) $('prompt').innerHTML = `${here && !words.idle ? '<kbd>E</kbd>' : ''}${words.pic ? `<i class="trade">${words.pic}</i>` : ''}<span>${esc(words.name)}<small>${esc(words.under)}</small></span>${here && !words.idle ? '<em>or Use</em>' : ''}`;
       else if (here) $('prompt').innerHTML = `<kbd>E</kbd><span>${esc(said)}</span><em>or Use</em>`;
       else if (wp) $('prompt').innerHTML = `${wp.key ? `<kbd>${wp.key}</kbd>` : ''}<span>${esc(wp.text)}</span>${wp.em ? `<em>${esc(wp.em)}</em>` : ''}`;
     }

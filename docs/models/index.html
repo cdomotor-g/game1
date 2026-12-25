@@ -38,6 +38,9 @@
 <h2 id="railway">Railway pieces</h2>
 <p>The station, what stands beside its line, and the five carriages and wagons. The station is at the town's own scale. Everything else is twice that size, because at the town's scale they are too thin to print. The signal's post prints lying on its back, and its peg goes into the hole in its base. The goods truck prints empty: print one of its four loads and lay it in.</p>
 <ul id="rail"></ul>
+<h2 id="airfield">Airships and airfield</h2>
+<p>Both airships, and the mooring mast and hangar that stand beside a town that owns one. All four are at the town's own scale, and either ship goes in through the hangar's open doors. The thinnest ropes are left off, because at this size they would not print.</p>
+<ul id="air"></ul>
 </main>
 <script src="../data/bundle.js"></script>
 <script src="../js/data.js"></script>
@@ -66,7 +69,14 @@
     { id: 'goods-truck-load-crates', name: 'Truck load: crates', note: 'lies in the truck, 18 mm long' },
     { id: 'guards-van', name: 'Guard’s van', note: '23 mm long' },
   ];
-  const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`));
+  /* the airships and their field: made in tools/blender/airships/ */
+  const AIR = [
+    { id: 'pilgrims-patience', name: 'The Pilgrim’s Patience', note: '77 mm long' },
+    { id: 'sweep-of-vossgard', name: 'The Sweep of Vossgard', note: '61 mm long' },
+    { id: 'mooring-mast', name: 'Mooring mast', note: '45 mm tall' },
+    { id: 'airship-hangar', name: 'Airship hangar', note: '114 mm long, 52 mm tall' },
+  ];
+  const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`), AIR.map((r) => `airfield/${r.id}.stl`));
   const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q');
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function draw() {
@@ -76,6 +86,7 @@
       `<b>${esc(r.name)}</b><span>${esc(r.i.shape)}, ${r.i.heightMm} mm tall · ${esc(r.id)}.stl</span></a></li>`).join('');
     count.textContent = `${shown.length} of ${rows.length} buildings`;
     document.getElementById('rail').innerHTML = RAIL.map((r) => `<li><a href="railway/${esc(r.id)}.stl" download><b>${esc(r.name)}</b><span>${esc(r.note)} · ${esc(r.id)}.stl</span></a></li>`).join('');
+    document.getElementById('air').innerHTML = AIR.map((r) => `<li><a href="airfield/${esc(r.id)}.stl" download><b>${esc(r.name)}</b><span>${esc(r.note)} · ${esc(r.id)}.stl</span></a></li>`).join('');
   }
 
   /* one zip of every file, made here (stored, not squeezed: an STL is already compact enough) */

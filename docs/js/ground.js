@@ -201,7 +201,10 @@
    * The ground as the stage sees it. `o.bearing` is the real compass direction
    * the stage's -z (the road) points; `o.plots` are [{ x, z }] stage points a
    * town levels; `o.hexRadius` is world.hexRadius. Heights are stage metres
-   * with the town's own middle at 0.
+   * with the town's own middle at 0. `o.pads` are boxes levelled for a thing
+   * that stands on them (docs/js/airfield.js): { x, z, s, c, hw, hl, blend,
+   * level } - the way it is turned as a sine and cosine, its half sizes, and
+   * the stage height it is level at, blending out over `blend` metres.
    */
   function stage(g, spec, o) {
     const st = spec.stage, k = st.realMetresPerStageMetre, ex = st.verticalExaggeration;
@@ -215,11 +218,14 @@
     const sea = st.seaLevel;
     const realAt = (x, z) => { const [cx, cy] = toGrid(x, z, g.hn); return bilinear(g.height, g.hn, cx, cy); };
     const rawCover = (x, z) => { const [cx, cy] = toGrid(x, z, g.cn); return g.cover[Math.max(0, Math.min(g.cn - 1, Math.round(cy))) * g.cn + Math.max(0, Math.min(g.cn - 1, Math.round(cx)))]; };
+    /** How far a point is outside a pad, 0 on it. */
+    const offPad = (p, x, z) => { const dx = x - p.x, dz = z - p.z; return Math.hypot(Math.max(0, Math.abs(dx * p.s + dz * p.c) - p.hl), Math.max(0, Math.abs(dx * p.c - dz * p.s) - p.hw)); };
     /* a town clears the ground it stands on */
     const clearCover = idx.get(st.plotCover), cleared = new Set(['forest', 'scrub', 'rock'].map((c) => idx.get(c)));
     const coverAt = (x, z) => {
       const c = rawCover(x, z);
       if (clearCover === undefined || !cleared.has(c)) return c;
+      for (const p of o.pads || []) if (offPad(p, x, z) < p.blend * (0.2 + 0.4 * vnoise(x * 0.3, z * 0.3))) return clearCover;
       for (const p of o.plots || []) if (Math.hypot(x - p.x, z - p.z) < st.plotRadius * o.hexRadius * (0.8 + 0.4 * vnoise(x * 0.06, z * 0.06))) return clearCover;
       return c;
     };
@@ -235,7 +241,16 @@
         const w = d <= st.plotRadius ? 1 : d >= st.plotRadius + st.plotBlend ? 0 : 1 - smooth((d - st.plotRadius) / st.plotBlend);
         if (w > 0) h = h + (p.level - h) * w;
       }
-      return ((h - base) * ex) / k;
+      let y = ((h - base) * ex) / k, most = 0, sum = 0, level = 0;
+      /* two pads side by side share the ground between them, the nearer having the more say */
+      for (const p of o.pads || []) {
+        const d = offPad(p, x, z);
+        if (d >= p.blend) continue;
+        const near = 1 / (d * d + 1e-4);
+        most = Math.max(most, 1 - smooth(d / p.blend)); sum += near; level += near * p.level;
+      }
+      if (sum) y += (level / sum - y) * most;
+      return y;
     }
     const seaY = ((sea - 1 - base) * ex) / k;
     return { heightAt, coverAt, half, seaY, base, bearing: o.bearing || 0, covers: spec.covers, spec, ground: g };

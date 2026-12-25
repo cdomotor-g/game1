@@ -1053,7 +1053,11 @@ end to end, the tail lamps on the last alone (`lastOnly`), the trader's load pic
 pile in the goods truck (`loads`); `node tools/check-vehicles.mjs` puts every train together. What stands beside that line in a
 town with a depot (the station with the town's name, the signal whose arm drops for
 a train, the buffer stop) is `components.json world.station.props`, stood by
-`docs/js/trackside.js`; scenery only, our own Blender models. Each look has a sound in
+`docs/js/trackside.js`; scenery only, our own Blender models. **An airship** wears the ship on its
+town's card (`heroes.models`, `wearAirship`), and a town that owns one has a mast and a hangar beside it, free
+(`components.json world.airfield`): `docs/js/airfield.js` finds the spot, clear of everything and out of the
+water, `Ground.stage`'s `pads` level it, and where nothing fits the ship hovers over its town. Scenery, never a
+building: no plot, no tile, no rule. `node tools/check-airfield.mjs` looks beside every town. Each look has a sound in
 `sound.json vehicles` (or null for silence); `validate-data` fails a look with
 none, and a team or a ride that names an animal the game cannot draw.
 
@@ -1280,6 +1284,7 @@ node tools/build-mint.mjs      # regenerate docs/mint/ from MINT*.md + QUEUE.md
 node tools/simulate.mjs        # check it still plays
 node tools/check-cards.mjs     # every deck and every carded screen goes through the card viewer
 node tools/check-transport.mjs # every way of carrying played there and home: road, rail, water and the fishing boat (transport-proof photographs the sheets)
+node tools/check-airfield.mjs  # the airships, the mast and the hangar: pieces, prints, and a spot beside every town (tools/nobrowser/airfield-proof.cjs flies one out and home and photographs it)
 node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length; the station, signal and buffer stop too (station-proof photographs them)
 node tools/check-drive.mjs    # driving a train: every railway, by the crew and by a player, always ends stopped at the platform
 node tools/validate-art.mjs    # palette and layer contract

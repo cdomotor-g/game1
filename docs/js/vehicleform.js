@@ -493,10 +493,10 @@
     m.traverse((o) => { if (/^wheel_/.test(o.name) && o.userData.r) v.wheels.push(o); });
   }
 
-  /** The pieces of a model that glow after dark (`glows`, a colour a piece) and the lamps at its named points (`lamps`), lit by light(). */
+  /** The pieces of a model that glow after dark (`glows`, a colour a piece or a material) and the lamps at its named points (`lamps`), lit by light(). */
   function lights(THREE, v, root, m, h) {
     for (const [id, colour] of Object.entries(h.spec.glows || {})) m.traverse((o) => {
-      if (!o.isMesh || !o.material.emissive || !(o.name === id || (o.parent && o.parent.name === id))) return;
+      if (!o.isMesh || !o.material.emissive || !(o.name === id || (o.parent && o.parent.name === id) || o.material.name === id)) return;
       const made = root.userData.glows = root.userData.glows || {};     // one material a piece, however many of this model are on view
       if (!made[id]) { made[id] = o.material.clone(); made[id].emissive = new THREE.Color(colour); made[id].emissiveMap = made[id].map; made[id].emissiveIntensity = 0; }
       o.material = made[id]; v.glows.push(made[id]);
@@ -675,9 +675,46 @@
       for (let b = 0; b < 3; b++) { const blade = box(THREE, 0.14, A.propM, 0.03, darker(THREE, spec.load, 0.8)); blade.position.y = A.propM / 2; const holder = new THREE.Group(); holder.rotation.z = (b * Math.PI * 2) / 3; blade.rotation.y = 0.35; holder.add(blade); hubG.add(holder); }
       props.push(hubG);
     }
-    /* the rudder line: a small flag-staff of a pennant on the nose */
-    out.userData.vehicle = { kind: 'airship', wheels: [], team: [], lead: null, props, smoke: null, ship, alt, length: L, bob: { t: 0 } };
+    /* `alt` is how high its middle rides, which the page moves as it climbs and comes down; `berth` says it is moored ('mast') or housed ('hangar') */
+    out.userData.vehicle = { kind: 'airship', wheels: [], team: [], lead: null, props, smoke: null, ship, alt, length: L, noseZ: L / 2, keelM: R + hang + gW * 0.4, berth: null, glows: [], lamps: [] };
+    const H = heroOf(spec, kit);
+    if (H) wearAirship(THREE, out, H);
     return out;
+  }
+
+  /**
+   * A sculpted airship worn in place of the built one once its file is in. It hangs with its `nose` point at the height the
+   * built one's middle rode, so a ship is moored by saying how high its nose is; its `props` turn, its `oars` are rowed under
+   * way and stowed at a berth, and its lamps and windows come up after dark. ?sculpt=off keeps the built ship.
+   */
+  function wearAirship(THREE, out, h) {
+    loadVehicle(THREE, h, (root) => {
+      const v = out.userData.vehicle;
+      if (!v || out.userData.sculpted) return;
+      const m = root.clone(true), nose = m.getObjectByName(h.spec.nose);
+      m.position.y = -nose.position.y;
+      for (const x of v.ship.children) x.visible = false;
+      v.ship.add(m);
+      out.userData.sculpted = true;
+      v.length = h.spec.lengthM; v.noseZ = nose.position.z; v.keelM = nose.position.y;
+      v.props = (h.spec.props || []).map((id) => m.getObjectByName(id)).filter(Boolean);
+      const O = h.spec.oars;
+      v.oars = O ? { spec: O, out: 0, list: O.pieces.map((id) => m.getObjectByName(id)).filter(Boolean).map((o) => ({ o, side: Math.sign(o.position.x) || 1 })) } : null;
+      lights(THREE, v, root, m, h);
+      v.worn = (v.worn || []).concat(h.id);
+      if (out.userData.onWorn) out.userData.onWorn();
+    });
+  }
+  /** The oars: out and pulling under way, swept back along the hull at a berth. Every oar of a side pulls together. */
+  function row(v, dt) {
+    const O = v.oars, S = O.spec, want = v.berth ? 0 : 1, d = Math.PI / 180, t = (v.time / S.strokeS) * Math.PI * 2;
+    O.out += Math.max(-dt / 2, Math.min(dt / 2, want - O.out));
+    const k = O.out * O.out * (3 - 2 * O.out);
+    for (const { o, side } of O.list) {
+      o.rotation.order = 'YXZ';
+      o.rotation.y = side * d * (S.stowDeg * (1 - k) + S.sweepDeg * k * Math.sin(t));
+      o.rotation.z = side * d * S.liftDeg * k * Math.cos(t);
+    }
   }
 
   /* ------------------------------------------------------------ the one door */
@@ -727,10 +764,14 @@
       }
     }
     if (v.props.length) {
-      const A = kit.airship, rps = moving ? A.flyRps : A.idleRps;
+      const A = kit.airship, rps = v.berth ? 0 : moving ? A.flyRps : A.idleRps;
       for (const p of v.props) p.rotation.z += rps * Math.PI * 2 * dt;
     }
-    if (v.ship) { const A = kit.airship; v.ship.position.y = v.alt + Math.sin((v.time / A.bobS) * Math.PI * 2) * A.bobM; v.ship.rotation.x = Math.sin((v.time / A.bobS) * Math.PI * 2 + 1) * 0.012; }
+    if (v.oars) row(v, dt);
+    if (v.ship) {
+      const A = kit.airship, b = v.berth === 'hangar' ? 0 : v.berth ? v.berthBobM || 0 : A.bobM, a = (v.time / A.bobS) * Math.PI * 2;
+      v.ship.position.y = v.alt + Math.sin(a) * b; v.ship.rotation.x = v.berth ? 0 : Math.sin(a + 1) * 0.012;
+    }
     if (v.smoke) {
       const S = v.smoke.spec;
       v.smoke.t += dt;

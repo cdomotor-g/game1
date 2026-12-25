@@ -39,6 +39,10 @@ The print and the screen are no longer kept apart for a Blender building: its sc
 
 `railway/` holds the prints of the station, the railway signal (a post that lies on its back, and a base its peg goes into) and the buffer stop, and of the five carriages and wagons (the goods truck empty, with its four loads as pieces that lie in it). They are scenery, so they have no tile and no card, and `build-models` does not make them: they come from the Blender models in `tools/blender/railway/` (`print/`, with a report each). The station is at the town's scale (2.0875 mm to the metre); all the others are at twice that (4.175), being too thin to print at the town's. Each file here is a copy of the one in `print/`, and `node tools/check-vehicles.mjs` fails when the two differ.
 
+## The airships and their field
+
+`airfield/` holds the prints of both airships, the mooring mast and the hangar, all four at the town's own scale (4.175 mm to the metre), so either ship goes in through the hangar's open doors. They are made by `tools/blender/airships/` and copied from its `print/` folder; `node tools/check-airfield.mjs` fails a copy that has gone stale. The thinnest rigging is left off, and nobody has printed them yet.
+
 ## Printing with no supports
 
 Every model prints straight off the bed with no supports. This is checked, not hoped for: `build-models` fails a building that breaks any of these rules.
