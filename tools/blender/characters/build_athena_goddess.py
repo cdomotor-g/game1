@@ -193,8 +193,7 @@ def bodice(up, ref):
     # above the armpits: a front and a back that follow her, meeting on the shoulders, level across the breast
     a = np.abs(((th + math.pi) % (2 * math.pi)) - math.pi)                       # 0 in front, pi behind
     front = a < math.pi / 2
-    side = np.clip(np.where(front, (1.52 - a) / 0.30, (a - 1.66) / 0.15), 0, 1)
-    side = np.where(front, side * side * (3 - 2 * side), side)                   # a round armhole in front
+    side = np.clip(np.where(front, (1.50 - a) / 0.15, (a - 1.66) / 0.15), 0, 1)
     fx = np.abs(np.sin(a))
     top = np.where(front, 1.408 + 0.058 * np.clip((fx - 0.50) / 0.30, 0, 1) ** 1.2, 1.415 + 0.051 * np.clip((fx - 0.50) / 0.30, 0, 1))
     b = G[-1]

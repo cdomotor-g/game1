@@ -198,7 +198,7 @@ Each is new work for the next person who needs it. Put what you learn back on th
 - **Pleats that vanish over one shin** are cloth stretched between two legs' weights. Widen the handover from leg to leg, share the cloth
   out evenly along each row, and give it more between the legs.
 - **Count the skin that comes through, in every motion**, instead of hunting for it in pictures. Compare the count with the last build.
-- **A sleeveless armhole**: the skin in front of the armpit swells when the arm hangs down. Sink it 2 to 3 cm and cut the hole round.
+- **A sleeveless armhole**: the skin in front of the armpit swells when the arm hangs down. Sink it 2 to 3 cm, and look at more than one cut: a round hole tore along the edge, a plain slanted one did not.
 - **Look at the shoulder close up inside the game**, not only in Blender. That is where the torn edge showed.
 
 ## How Corin got here
