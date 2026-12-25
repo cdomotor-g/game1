@@ -3,7 +3,7 @@
     python tools/blender/airships/build_pilgrims_patience.py            # writes staged/pilgrims-patience.glb and checks it
 
 Pieces that move: `outrigger` swings about Z through its origin (35 degrees either way) and carries `propeller` (turns about Y); `wheel` and
-`winch-drum` turn about Y and X; the `lever-*` lean about X; `sandbag-1` to `-8` (a pair of bags each) and `rope-ladder` drop away. The two
+`winch-drum` turn about Y and X; the `lever-*` lean about X; `sandbag-1` to `-8` (three bags each) and `rope-ladder` drop away. The two
 `steer-rope-*` run from a pulley on the stern corner (their origin) to `boom-eye`, a child of the outrigger: the game re-aims and stretches them.
 """
 import math
@@ -17,22 +17,24 @@ from air_kit import CAT, Part, Vector, X, Y, Z, beam, box, lathe, tube, sweep, p
 CFG = {
     "id": "pilgrims-patience", "seed": 16, "glow": ("glow",),
     "materials": {
-        "silk": (A.tex_net(2, 2, 0.045), "#d9aa60", 1.0, 256),
-        "wicker": (A.tex_wicker, "#a08055", 0.8, 256),
-        "timber": ("timber", "#a9814f", 1.1),
-        "leather": ("hide", "#8a4a33", 0.8),
-        "red": ("timber", "#9c4a35", 1.0),
-        "iron": ("iron", "#4d4640", 0.7),
-        "canvas": ("canvas", "#c2a273", 0.8),
-        "rope": (A.C.tex_rope, "#7a6044", 0.35),
+        "silk": (A.tex_net(2, 2, 0.045), "#e2ab5c", 1.0, 256),
+        "wicker": (A.tex_wicker, "#92704a", 0.8, 256),
+        "timber": (A.tex_grain(1.8), "#9c7347", 1.1),
+        "leather": ("hide", "#935c3c", 0.8),
+        "red": (A.tex_grain(1.3, 22), "#ab5e44", 1.0),
+        "iron": ("iron", "#4a4743", 0.7),
+        "canvas": ("canvas", "#cfa671", 0.8),
+        "rope": (A.C.tex_rope, "#6e5740", 0.35),
         "brass": ("iron", "#b08a4c", 0.5, 64),
-        "glow": (None, "#ffd58a", 1.0, 64),
+        "glow": (A.tex_glass, "#e8d9b4", 1.0, 64),
+        "glass": (A.tex_glass, "#d2cdc0", 1.0, 64),
         "coal": (None, "#1c1a19", 1.0, 64),
     },
+    "stain": {"silk": (.20, 3.1), "wicker": (.18, 1.3), "timber": (.16, 1.7), "canvas": (.22, .25)}, "clear": ("glass",),
     "floor": .55, "tris": 13000, "mb": 1.25, "sizes": [("nose to tail", "hi.y - lo.y", 18.0, 0.08), ("bag across", "hi.x - lo.x", 4.5, 0.12), ("skids to top", "hi.z", 8.2, 0.06), ("on the ground", "lo.z", 0.0, 0.01)],
 }
 A.begin(CFG)
-SI, WI, TI, LE, RE, IR, CA, RO, BR, GL, CO = (CAT[n] for n in ("silk", "wicker", "timber", "leather", "red", "iron", "canvas", "rope", "brass", "glow", "coal"))
+SI, WI, TI, LE, RE, IR, CA, RO, BR, GL, CO, GS = (CAT[n] for n in ("silk", "wicker", "timber", "leather", "red", "iron", "canvas", "rope", "brass", "glow", "coal", "glass"))
 B = Part("pilgrims-patience")
 CZ = 6.0
 YM = 0.1                                                                       # the middle of the gondola
@@ -42,7 +44,7 @@ FLOOR = 0.70
 rr = A.rng
 panel_tone = [rr.uniform(0.94, 1.06) for _ in range(24)]
 r, at = A.bag(B, SI, (0, 0, CZ), 8.95, 2.2, 24, 20, power=2.9, rot=math.pi / 24, tone=lambda i, k: panel_tone[k] * rr.uniform(0.97, 1.03))
-ys = [-8.2 + 16.4 * i / 16 for i in range(17)]
+ys = [-8.5 + 17.0 * i / 16 for i in range(17)]
 for a in (0, math.pi):                                                          # the rope band along the waist: two ropes, whipped together
     for dz in (-.028, .028):
         tube(B, RO, [at(y, a, .015) + Z * dz for y in ys], [.032] * len(ys), sides=4)
@@ -61,14 +63,15 @@ for y in STATIONS[1:5]:                                                         
             box(B, IR, p, (.03, .29, .06), None)
 for sg, y0 in ((-1, -8.95), (1, 8.95)):                                          # nose cone and tail cap
     if sg < 0:
-        rows = [(0, .10, .10), (.10, .135, .135), (.13, .20, .20), (.40, .345, .345), (.74, .475, .475), (.80, .50, .50), (.84, .47, .47)]
+        q = lambda d, k=.02: r(y0 + .05 + d) + k                                    # a small iron cap that sits close on the silk
+        rows = [(0, .10, .10), (.09, .135, .135), (.12, .17, .17)] + [(d, max(.18, q(d - .05, k)), max(.18, q(d - .05, k))) for d, k in ((.26, .02), (.42, .02), (.46, .045), (.50, .01))]
         lathe(B, IR, (0, y0, CZ), Y, X, rows, sides=16, caps=(True, False))
         for k in range(8):
             t = 2 * math.pi * k / 8
-            A.rivet(B, IR, (.42 * math.cos(t), y0 + .575, CZ + .42 * math.sin(t)), (math.cos(t), -.42, math.sin(t)), .06, .03)
+            A.rivet(B, IR, ((r(y0 + .36) + .02) * math.cos(t), y0 + .36, CZ + (r(y0 + .36) + .02) * math.sin(t)), (math.cos(t), -.42, math.sin(t)), .045, .025)
         A.ring_bar(B, IR, (0, y0 - .005, CZ), Z, .075, .022, seg=10, sides=4)
     else:
-        lathe(B, IR, (0, y0 + .05, CZ), -Y, X, [(0, .05, .05), (.06, .09, .09), (.12, .10, .10), (.45, .29, .29), (.55, .34, .34), (.58, .31, .31)], sides=14, caps=(True, False))
+        lathe(B, IR, (0, y0 + .05, CZ), -Y, X, [(0, .05, .05), (.06, .09, .09), (.12, .10, .10), (.40, r(y0 - .35) + .02, r(y0 - .35) + .02), (.45, r(y0 - .40) + .045, r(y0 - .40) + .045), (.48, r(y0 - .43) + .01, r(y0 - .43) + .01)], sides=14, caps=(True, False))
 
 
 # ------------------------------------------------------------------ the gondola: a long eight-sided basket, its sides leaning in above and below the rail
@@ -199,13 +202,17 @@ B.tone = 1.0
 
 
 def window(P, a, b, c_, d, n, mull=1):
-    """A frame round an open bay: a, b along the bottom, c_, d along the top (b under c_), with a bar or two."""
+    """A glazed bay: a, b along the bottom, c_, d along the top (b under c_), a frame, a bar or two, and a pane between each pair of bars. The panes are seen
+    from outside only, so whoever stands at the helm looks straight out through them."""
     n = Vector(n)
     for p, q in ((a, b), (b, c_), (c_, d), (d, a)):
         beam(P, TI, p, q, .05, .10, up=n, ends=False)
     for k in range(1, mull + 1):
         t = k / (mull + 1)
         beam(P, TI, a.lerp(b, t), d.lerp(c_, t), .03, .04, up=n, ends=False)
+    for k in range(mull + 1):
+        s, t = k / (mull + 1), (k + 1) / (mull + 1)
+        A.uvquad(P, GS, [q + n * .004 for q in (a.lerp(b, s), a.lerp(b, t), d.lerp(c_, t), d.lerp(c_, s))], [(0, 0), (1, 0), (1, 1), (0, 1)], n, A.rng.uniform(.94, 1.10))
 
 
 def wall_pt(i, s, z):
@@ -368,14 +375,14 @@ for nm, sg in (("steer-rope-l", 1), ("steer-rope-r", -1)):                      
 
 # ------------------------------------------------------------------ ballast and the ladder
 bags = {}
-pairs = [(-4.02, -3.52), (-2.62, -2.02), (1.62, 2.32), (3.68, 4.22)]
+trios = [(-4.17, -3.75, -3.33), (-2.70, -2.18, -1.66), (1.66, 2.18, 2.70), (3.54, 3.94, 4.34)]
 for si, sg in enumerate((1, -1)):
-    for k, (ya, yb) in enumerate(pairs):
+    for k, ys3 in enumerate(trios):
         P = Part("sandbag-%d" % (si * 4 + k + 1))
-        for y in (ya, yb):
+        for y in ys3:
             tp = Vector((sg * 1.30, y, 1.42))
-            A.sandbag(P, tp, .155, .44, tone=A.rng.uniform(.86, 1.08), sides=7)
-        P_o = (sg * 1.30, (ya + yb) / 2, 1.42)
+            A.sandbag(P, tp, .165, .46, tone=A.rng.uniform(.80, 1.06), sides=6)
+        P_o = (sg * 1.30, ys3[1], 1.42)
         bags[P.name] = (P, P_o)
 LD, lo = A.rope_ladder("rope-ladder", (1.22, -.36, .82), .76)
 

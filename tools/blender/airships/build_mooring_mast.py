@@ -16,18 +16,18 @@ from air_kit import CAT, Part, Vector, X, Y, Z, beam, box, lathe, tube, panel, q
 CFG = {
     "id": "mooring-mast", "seed": 8, "floor": .5,
     "materials": {
-        "timber": ("timber", "#83705a", 1.2, 256),
-        "brick": (A.tex_brick, "#86483a", 1.0, 256),
-        "ladder": ("timber", "#a58763", 1.0),
-        "iron": ("iron", "#46413c", 0.7),
-        "red": ("iron", "#7d382b", 0.8),
+        "timber": (A.tex_grain(2.0), "#83705b", 1.2, 256),
+        "brick": (A.tex_brick, "#a4664a", 1.0, 256),
+        "ladder": (A.tex_grain(1.6, 22), "#927858", 1.0),
+        "iron": ("iron", "#3b3c40", 0.7),
+        "red": ("iron", "#964434", 0.8),
         "rope": (A.C.tex_rope, "#8a714c", 0.35),
-        "ochre": ("canvas", "#b98d4a", 0.7),
-        "stripe": ("canvas", "#96483a", 0.7),
+        "ochre": ("canvas", "#c29a4b", 0.7),
+        "stripe": ("canvas", "#a3523f", 0.7),
         "brass": ("iron", "#b08a4c", 0.5, 64),
-        "glow": (None, "#ffd9a0", 1.0, 64),
+        "glow": (A.tex_glass, "#eadfc4", 1.0, 64),
     },
-    "glow": ("glow",), "tris": 9000, "mb": 0.9,
+    "stain": {"timber": (.18, 1.4), "brick": (.2, .8), "red": (.18, .5)}, "glow": ("glow",), "tris": 9000, "mb": 0.9,
     "sizes": [("vane top", "hi.z", 10.0, 0.08), ("foot across", "hi.x - lo.x", 5.05, 0.4), ("on the ground", "lo.z", 0.0, 0.01)],
 }
 A.begin(CFG)
@@ -164,15 +164,15 @@ S.tone = 1.0
 SW = Part("swivel")
 ZR = 7.70
 CUP = V(0, -1.80, 6.80)
-A.ring_bar(SW, IR, (0, 0, ZR), Z, .66, .055, seg=24, sides=6)
+A.ring_bar(SW, IR, (0, 0, ZR), Z, .80, .055, seg=24, sides=6)
 lathe(SW, IR, (0, 0, ZR - .09), Z, X, [(0, .345, .345), (0, .43, .43), (.18, .43, .43), (.18, .345, .345)], sides=16)
 for k in range(4):
     a = math.pi / 4 + k * math.pi / 2
     d = V(math.cos(a), math.sin(a), 0)
-    tube(SW, IR, [d * .40 + Z * ZR, d * .66 + Z * ZR], [.04] * 2, sides=5)
+    tube(SW, IR, [d * .40 + Z * ZR, d * .80 + Z * ZR], [.04] * 2, sides=5)
 back = CUP + V(0, .52, 0)
 for s in (1, -1):
-    tube(SW, IR, [V(s * .22, -.62, ZR), V(s * .20, -.98, ZR - .22), back + V(s * .12, 0, .10)], [.05] * 3, sides=6, caps=(True, True))
+    tube(SW, IR, [V(s * .22, -.76, ZR), V(s * .20, -.98, ZR - .22), back + V(s * .12, 0, .10)], [.05] * 3, sides=6, caps=(True, True))
 tube(SW, IR, [V(0, -.64, ZR), V(0, -.98, 6.98), back + V(0, .0, -.06)], [.045] * 3, sides=6, caps=(True, True))
 box(SW, IR, (0, -.67, ZR), (.60, .16, .16))
 lathe(SW, IR, back + Y * .08, -Y, X, [(0, .13, .13), (.07, .20, .20), (.14, .20, .20)], sides=10, caps=(True, False))

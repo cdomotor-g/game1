@@ -9,7 +9,8 @@ so a printed ship on its own 3 mm base slides in at the bed's level (`fit` in th
 
 How a floating gasbag prints: below its widest part it is carried down at 45 degrees to a keel, and the keel stands on posts that flare at 45 degrees (`webs`).
 The model (staged/<id>.glb) is rasterised, what is thinner than 0.25 mm is dropped (rigging, glass bars, wire), what is thin but real is thickened to 0.6 mm,
-every overhang is wedged back, and what would still start in mid-air is counted and fails the piece.
+every overhang is wedged back, and what would still start in mid-air is counted and fails the piece. Last, the skin is drawn back onto the model's own (`true_skin`),
+so a round thing is round.
 """
 import json
 import math
@@ -134,25 +135,74 @@ def in_air(S, gl, fix=False):
     return n, spots
 
 
-ARCH = [(-3.25, -1.0), (3.25, -1.0), (3.25, 6.2), (0.0, 10.1), (-3.25, 6.2)]
-VAULT = [(-4.3, -1.0), (4.3, -1.0), (4.3, 5.0), (0.0, 10.16), (-4.3, 5.0)]
+def true_skin(P, T, g, off):
+    """Surface nets, then every point that lies on the model's own skin put back exactly `off` mm outside it: a gasbag comes out round, not in steps of a voxel.
+    Points the rules made (keels, flares, thickened rails) have no skin to go to and are only smoothed."""
+    from mathutils.bvhtree import BVHTree
+    tree, nets, v = BVHTree.FromPolygons(P.tolist(), T.tolist()), PS.surface_nets, g.v
+
+    def smooth(X, E, deg, lam):
+        acc = np.zeros_like(X)
+        for k in range(3):
+            acc[:, k] = np.bincount(E[:, 0], X[E[:, 1], k], len(X)) + np.bincount(E[:, 1], X[E[:, 0], k], len(X))
+        return X + lam * (acc / deg[:, None] - X)
+
+    def f(field):
+        X, Q = nets(field)
+        W = (X - 1 + .5) * v + g.lo
+        W0 = W.copy()
+        E = np.unique(np.sort(np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]), axis=1), axis=0)
+        deg = np.maximum(1, np.bincount(E.ravel(), minlength=len(W))).astype(float)
+        free = np.clip((W[:, 2] - B - .15) / .5, 0, 1)[:, None]                      # the base, its edges and its name stay as they are
+        for _ in range(10):                                                       # Taubin: evens out the steps without shrinking anything
+            for lam in (.5, -.52):
+                W = W + free * (smooth(W, E, deg, lam) - W)
+        push = np.zeros_like(W)
+        for i in np.where(free[:, 0] > 0)[0]:
+            q, _, _, d = tree.find_nearest(W[i].tolist(), off + 2.2 * v)
+            if q is not None and d > 1e-4:
+                e, n = off - d, (W[i] - np.array(q)) / d
+                push[i] = n * e * min(1.0, max(0.0, (n[2] + .72) / .2)) * min(1.0, max(0.0, (2.2 * v - abs(e)) / (1.0 * v)))
+        for _ in range(3):
+            push = smooth(push, E, deg, .5)
+        W = W + free * push
+        for lam in (.5, -.52):
+            W = W + free * (smooth(W, E, deg, lam) - W)
+        keep = np.ones(len(W))
+        for _ in range(12):                                                       # where the evening-out would lean something past 45 degrees over nothing, the rules' own steps stay
+            Y = W0 + keep[:, None] * (W - W0)
+            n = np.cross(Y[Q[:, 2]] - Y[Q[:, 0]], Y[Q[:, 3]] - Y[Q[:, 1]])
+            nz = n[:, 2] / np.maximum(1e-12, np.linalg.norm(n, axis=1))
+            bad = np.zeros(len(W))
+            bad[Q[(nz < -.68) & (Y[Q].mean(1)[:, 2] > B)].ravel()] = 1
+            for _ in range(2):
+                np.maximum.at(bad, E[:, 0], .7 * bad[E[:, 1]])
+                np.maximum.at(bad, E[:, 1], .7 * bad[E[:, 0]])
+            keep = np.minimum(keep, 1 - bad)
+        W = W0 + keep[:, None] * (W - W0)
+        return (W - g.lo) / v + .5, Q
+    return f
+
+
+ARCH = [(-3.25, -1.0), (3.25, -1.0), (3.25, 5.4), (2.75, 7.0), (1.8, 8.5), (0.0, 10.45), (-1.8, 8.5), (-2.75, 7.0), (-3.25, 5.4)]      # the pointed doorway, never flatter than a printer can close
+VAULT = [(-4.3, -1.0), (4.3, -1.0), (4.3, 5.9), (0.0, 10.5), (-4.3, 5.9)]
 KINDS = {
     "pilgrims-patience": dict(
-        label=["PILGRIMS", "PATIENCE"], v=0.12, half=(2.35, -9.1, 9.1), drop=("rope-ladder", "steer-rope*", "lever*"),
+        label=["PILGRIMS", "PATIENCE"], v=0.08, tris=70000, half=(2.35, -9.1, 9.1), drop=("rope-ladder", "steer-rope*", "lever*"),
         ops=[{"op": "add", "box": (-1.0, 1.0, -4.3, 4.5, .75, 3.1)}, {"op": "add", "box": (-.8, .8, -4.1, 4.3, -.1, .8)},
              {"op": "add", "box": (-.42, .42, -7.7, -7.0, -.1, 3.4)}, {"op": "add", "box": (-.2, .2, 4.4, 8.85, -.1, 1.75)}, {"op": "add", "box": (-.42, .42, 7.0, 7.7, -.1, 3.4)}],
         webs=[dict(half=.3, z=(2.6, 6.0), posts=[(-4.7, 4.9, 2.6), (-7.7, -7.0, 2.6), (7.0, 7.7, 2.6)])]),
     "sweep-of-vossgard": dict(
-        label=["SWEEP OF", "VOSSGARD"], v=0.12, half=(2.35, -7.2, 7.2), drop=("rope-ladder", "lever*"), pose={"oar-l": 75, "oar-r": -75},
+        label=["SWEEP OF", "VOSSGARD"], v=0.10, tris=70000, half=(2.35, -7.2, 7.2), drop=("rope-ladder", "lever*"), pose={"oar-l": 75, "oar-r": -75},
         ops=[{"op": "add", "box": (-.8, .8, -4.4, 4.9, .7, 1.9)}]
             + [{"op": "add", "box": (-.3, .3, y - .3, y + .3, 1.5, 3.6)} for y in (-4.6, -1.55, 1.5, 4.55)]
             + [{"op": "add", "box": (-.55, .55, -4.2, 4.7, -.1, .9)}],
         webs=[dict(half=.3, z=(1.8, 6.4), posts=[(y - .3, y + .3, 1.9) for y in (-4.6, -1.55, 1.5, 4.55)]),
               dict(half=.18, z=(-.1, 2.3), posts=[(-4.4, 6.25, -.1)])], sail=dict(x=(1.0, 2.2), y=(-4.1, 6.6), z=(3.0, 6.4))),
     "mooring-mast": dict(
-        label=["MOORING", "MAST"], v=0.10, half=(2.05, -2.05, 2.9), drop=("haul-rope", "sock"), core=dict(inset=.17, z=(.3, 7.3))),
+        label=["MOORING", "MAST"], v=0.08, tris=64000, half=(2.05, -2.05, 2.9), drop=("haul-rope", "sock"), core=dict(inset=.17, z=(.3, 7.3))),
     "airship-hangar": dict(
-        label=["AIRSHIP", "HANGAR"], v=0.16, half=(6.15, -15.0, 12.1), drop=("hoist-hook",), tris=60000,
+        label=["AIRSHIP", "HANGAR"], v=0.12, half=(6.15, -15.0, 12.1), drop=("hoist-hook",), tris=80000,
         ops=[{"op": "add", "when": "before", "xz": [(-4.7, -.1), (4.7, -.1), (4.7, 7.0), (0, 10.6), (-4.7, 7.0)], "y": (-11.3, 11.2)},
              {"op": "add", "xz": [(-3.6, 0), (3.6, 0), (3.6, 6.35), (0, 10.6), (-3.6, 6.35)], "y": (-11.62, -11.2)},
              {"op": "add", "box": (3.06, 3.43, -11.8, -11.2, -.1, 6.0)}, {"op": "add", "box": (-3.43, -3.06, -11.8, -11.2, -.1, 6.0)},
@@ -181,6 +231,12 @@ def make(kind):
     S = PS.opening(g.S, r1)
     rmin = int(math.ceil((MINMM / v - 1) / 2))
     thin = S & ~PS.opening(S, rmin)
+    lab, n = ND.label(thin, np.ones((3, 3, 3)))                                    # a crumb left on a curved skin is no part of the ship: only what is a rope's or a bar's length is thickened
+    real = np.array([False] + [max(b.stop - b.start for b in s) * v >= 1.6 for s in ND.find_objects(lab)])
+    thin = real[lab]
+    near = ND.distance_transform_edt(~thin) * v < 1.4                              # and the crumbs that close the gaps in one
+    thin = thin | ((lab > 0) & near)
+    say("%d thin parts thickened, %d crumbs left alone" % (real.sum(), n - real.sum()))
     S |= PS.dil(thin, rmin)
     S |= PS.ero(PS.dil(S, 3), 3)
     g.S = S
@@ -230,8 +286,10 @@ def make(kind):
                 note = "%s cut under the base, 2.4 mm tall" % " / ".join(sk["label"])
                 break
     RP.MAX_TRIS = sk.get("tris", 40000)
+    nets, PS.surface_nets = PS.surface_nets, true_skin(P, T, g, 1.0 * v)
     out = os.path.join(PRINT, kind + ".stl")
     rep = RP.mesh_and_check(g.S, g, {"mmPerM": K, "baseMm": B, "tops": RP.rect_tops(X0, X1, Y0, Y1, K)}, out, None, kind)
+    PS.surface_nets = nets
     rep.update(scaleMmPerM=K, label=note, looseDropped=lost, startsInAirVoxels=air, solidMm3=round(float(g.S.sum()) * v ** 3, 1), leftOut=list(sk.get("drop", ())))
     rep["ok"] = bool(rep["ok"] and air == 0)
     json.dump(rep, open(os.path.join(PRINT, kind + ".report.json"), "w"), indent=1)

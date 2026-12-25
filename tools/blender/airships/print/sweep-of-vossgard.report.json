@@ -3,42 +3,18 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 18507.7,
- "overhangAreaMm2": 32.03,
- "overhangShare": 0.00414,
- "worstLeanDeg": 89.8,
+ "volumeMm3": 19024.8,
+ "overhangAreaMm2": 26.67,
+ "overhangShare": 0.00339,
+ "worstLeanDeg": 89.5,
  "overhangSpots": [
   [
    [
-    -6,
-    16,
-    4
-   ],
-   1.31
-  ],
-  [
-   [
-    4,
-    -18,
-    14
-   ],
-   1.23
-  ],
-  [
-   [
-    6,
-    -24,
+    8,
+    -20,
     28
    ],
-   1.22
-  ],
-  [
-   [
-    4,
-    -16,
-    14
-   ],
-   1.17
+   1.04
   ],
   [
    [
@@ -46,23 +22,7 @@
     22,
     22
    ],
-   1.09
-  ],
-  [
-   [
-    -8,
-    18,
-    4
-   ],
-   0.94
-  ],
-  [
-   [
-    8,
-    20,
-    22
-   ],
-   0.87
+   0.98
   ],
   [
    [
@@ -70,31 +30,71 @@
     -22,
     28
    ],
-   0.83
+   0.86
+  ],
+  [
+   [
+    8,
+    20,
+    20
+   ],
+   0.74
+  ],
+  [
+   [
+    6,
+    16,
+    20
+   ],
+   0.73
+  ],
+  [
+   [
+    4,
+    16,
+    2
+   ],
+   0.72
+  ],
+  [
+   [
+    6,
+    -12,
+    14
+   ],
+   0.7
+  ],
+  [
+   [
+    8,
+    -24,
+    28
+   ],
+   0.68
   ]
  ],
  "sizeMm": [
   20.4,
-  60.84,
-  37.26
+  60.9,
+  37.31
  ],
- "heightMm": 37.26,
- "minZ": -0.002,
+ "heightMm": 37.31,
+ "minZ": -0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 39994,
+ "triangles": 70000,
  "ownMmPerM": 4.175,
- "voxelMm": 0.12,
- "thinResidueShare": 0.0008,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00143,
  "nonManifoldAtMesh": 0,
  "file": "tools/blender/airships/print/sweep-of-vossgard.stl",
- "bytes": 1999784,
+ "bytes": 3500084,
  "ok": true,
  "scaleMmPerM": 4.175,
  "label": "SWEEP OF / VOSSGARD cut under the base, 2.4 mm tall",
- "looseDropped": 1275,
+ "looseDropped": 2830,
  "startsInAirVoxels": 0,
- "solidMm3": 18534.6,
+ "solidMm3": 19115.7,
  "leftOut": [
   "rope-ladder",
   "lever*"

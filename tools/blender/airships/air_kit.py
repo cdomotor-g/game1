@@ -19,7 +19,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -173,6 +173,8 @@ def begin(cfg):
     img = bh.make_image(C.atlas(makers))
     W.MAT.clear()
     W.MAT.append(C._atlas_material("airfield", img)[0])
+    W.MAT.append(C._atlas_material("glazing", img)[0])                            # the same picture, seen from the front only: a pane shows its streaks from outside and is clear from within
+    W.MAT[1].use_backface_culling = True
     rng.seed(cfg.get("seed", 5))
 
 
@@ -203,11 +205,46 @@ def _seamless(a, m=24):
     return out
 
 
+def _blotch(h, w, k, seed, amount):
+    """Damp stains and sun-bleached patches that repeat with the tile: slow noise round 1."""
+    a = _seamless(bh.fbm(h, w, k, k, 3, seed), max(8, h // 8))
+    return 1.0 + (a - a.mean()) / max(1e-6, a.std()) * amount
+
+
+def tex_grain(k=1.7, seed=21, dark=0.10):
+    """Weathered timber: the timber swatch with its grain drawn as hard as the look sheets ink it, and a few long dark checks."""
+    def f(h, w, inset):
+        g = _swatch("timber", h, w, k)
+        yy, xx = np.mgrid[0:h, 0:w].astype(float)
+        a = np.clip(g, 0.45, 1.35) * _blotch(h, w, 3, seed, 0.05)
+        r = np.random.default_rng(seed)
+        horiz = np.abs(np.diff(g, axis=0)).mean() > np.abs(np.diff(g, axis=1)).mean()          # which way the swatch's own grain runs
+        across, along = (yy / h, xx / w) if horiz else (xx / w, yy / h)
+        for _ in range(9):
+            c, m, L = r.random(), r.random(), r.uniform(.18, .5)
+            near = np.abs(((across - c + 0.004 * np.sin(along * 19 + c * 9)) + .5) % 1 - .5) < 0.0035
+            span = np.abs(((along - m) + .5) % 1 - .5) < L / 2
+            a = np.where(near & span, a * (0.62 - dark), a)
+        return a[..., None] * np.ones(3)
+    return f
+
+
+def tex_glass(h, w, inset):
+    """A pane with the sky in it: pale, with three slanting streaks and a darker foot."""
+    u, v = _uv(h, w, inset)
+    a = 0.90 + 0.10 * v
+    s = u * 0.9 + v * 0.55
+    for c, t, k in ((.36, .060, .20), (.52, .022, .15), (1.02, .085, .22), (1.18, .02, .12)):
+        a = a + k * np.clip(1.4 - np.abs(s - c) / t, 0, 1)
+    a = a * (1 - 0.16 * np.clip(1 - np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)) / .07, 0, 1))
+    return a[..., None] * np.array((0.985, 1.0, 1.0))
+
+
 def tex_net(across=2, along=1, width=0.050):
     """Silk under a net of tarred rope: `across` x `along` diamonds a tile. v runs along the bag."""
     def f(h, w, inset):
         u, v = _uv(h, w, inset)
-        silk = _seamless(_swatch("canvas", h, w, 0.55))
+        silk = _seamless(_swatch("canvas", h, w, 0.9)) * _blotch(h, w, 4, 33, 0.055)
         a, b = u * across, v * along
         d = np.minimum(np.abs(((a + b) % 1.0) - 0.5), np.abs(((a - b) % 1.0) - 0.5))     # distance to the nearest of the two sets of diagonals
         d = np.abs(d)
@@ -217,7 +254,7 @@ def tex_net(across=2, along=1, width=0.050):
         s = s * (1.04 - 0.30 * soft ** 1.5)[..., None]
         k = np.clip(rope * 2.2, 0, 1)[..., None]
         tw = (0.8 + 0.35 * np.sin((u + v) * 2 * np.pi * 18))[..., None]
-        return s * (1 - k) + np.array((0.30, 0.27, 0.27)) * tw * k
+        return s * (1 - k) + np.array((0.34, 0.31, 0.31)) * tw * k
     return f
 
 
@@ -247,11 +284,11 @@ def tex_stitched(h, w, inset):
     seam = d < 0.010
     a = np.where(st, 0.34, a)
     a = np.where(seam, 0.42, a)
-    streak = 0.93 + 0.14 * bh.fbm(h, w, 3, 14, 3, 77)
+    streak = (0.94 + 0.12 * bh.fbm(h, w, 3, 14, 3, 77)) * _blotch(h, w, 3, 78, 0.03)
     return (a * streak)[..., None] * np.ones(3)
 
 
-def tex_boards(n=6, gap=0.022, seed=9, nails=True):
+def tex_boards(n=6, gap=0.022, seed=9, nails=True, vary=0.15, joint=0.30, grain=1.15):
     """`n` upright boards a tile, each its own tone, with dark joints. v runs up the board."""
     def f(h, w, inset):
         u, v = _uv(h, w, inset)
@@ -259,10 +296,10 @@ def tex_boards(n=6, gap=0.022, seed=9, nails=True):
         k = np.floor(u * n).astype(int) % n
         fu = (u * n) % 1.0
         g = _seamless(np.rot90(C.swatch_cell("timber", w, h, (0.5, 0.5, 0.5)).mean(axis=2) / 0.5)[:h, :w])
-        g = np.clip(1 + (g - 1) * 1.15, 0.5, 1.4)
-        a = g * r.uniform(0.84, 1.12, n)[k]
-        a = np.where(np.minimum(fu, 1 - fu) < gap * n / 2, 0.30, a)
-        a = np.where((fu > gap * n / 2) & (fu < gap * n * 0.95), a * 1.12, a)
+        g = np.clip(1 + (g - 1) * grain, 0.45, 1.4)
+        a = g * r.uniform(1 - vary, 1 + vary * 0.8, n)[k]
+        a = np.where(np.minimum(fu, 1 - fu) < gap * n / 2, joint, a)
+        a = np.where((fu > gap * n / 2) & (fu < gap * n * 0.95), a * 1.06, a)
         if nails:
             nail = (np.abs(((v * 2) % 1.0) - 0.5) < 0.012) & (np.abs(np.abs(fu - 0.5) - 0.22) < 0.05)
             a = np.where(nail, 0.35, a)
@@ -280,11 +317,11 @@ def tex_brick(h, w, inset):
     s = np.floor(uu).astype(int)
     fv, fu = (v * rows) % 1.0, uu % 1.0
     rr = np.random.default_rng(5)
-    t = rr.uniform(0.72, 1.22, (rows, per))[r % rows, s % per]
+    t = rr.uniform(0.80, 1.16, (rows, per))[r % rows, s % per]
     a = t * (0.9 + 0.2 * bh.fbm(h, w, 14, 14, 3, 61)) * (1.08 - 0.22 * (1 - fv))
     col = a[..., None] * np.array((1.0, 1.0, 1.0))
     joint = (np.minimum(fv, 1 - fv) < 0.075) | (np.minimum(fu, 1 - fu) < 0.028)
-    return np.where(joint[..., None], np.array((0.92, 1.35, 1.70)) * 0.92, col)
+    return np.where(joint[..., None], np.array((1.02, 1.36, 1.62)) * 0.92, col)
 
 
 def tex_slate(h, w, inset):
@@ -296,8 +333,8 @@ def tex_slate(h, w, inset):
     s = np.floor(uu).astype(int)
     fv, fu = (v * rows) % 1.0, uu % 1.0
     rr = np.random.default_rng(8)
-    t = rr.uniform(0.74, 1.24, (rows, per))[r % rows, s % per]
-    blue = rr.uniform(-0.05, 0.05, (rows, per))[r % rows, s % per]
+    t = rr.uniform(0.88, 1.10, (rows, per))[r % rows, s % per]
+    blue = rr.uniform(-0.03, 0.03, (rows, per))[r % rows, s % per]
     a = t * (0.88 + 0.24 * bh.fbm(h, w, 20, 10, 3, 62)) * (1.10 - 0.28 * fv)
     a = np.where(fv < 0.10, a * 0.45, a)                                                   # the shadow under the course above is at each slate's foot
     a = np.where(np.minimum(fu, 1 - fu) < 0.035, a * 0.5, a)
@@ -469,10 +506,10 @@ def sandbag(P, top, r=0.13, h=0.36, c="canvas", neck="rope", tone=1.0, sides=7):
     """A canvas ballast bag hanging by its neck from `top`."""
     t = Vector(top)
     P.tone = tone
-    rows = [(-h, 0, 0), (-h * .96, r * .62, r * .55), (-h * .72, r, r * .9), (-h * .45, r * .86, r * .78), (-h * .17, r * .24, r * .22), (-h * .04, r * .42, r * .36)]
+    rows = [(-h, 0, 0), (-h * .95, r * .66, r * .6), (-h * .66, r, r * .92), (-h * .17, r * .24, r * .22), (-h * .04, r * .42, r * .36)]
     lathe(P, CAT[c], t, Z, X, rows, sides=sides, rot=rng.random())
     P.tone = 1.0
-    lathe(P, CAT[neck], t - Z * h * .17, Z, X, [(-.016, r * .22, r * .22), (0, r * .34, r * .34), (.016, r * .22, r * .22)], sides=5)
+    lathe(P, CAT[neck], t - Z * h * .17, Z, X, [(-.016, r * .22, r * .22), (0, r * .34, r * .34), (.016, r * .22, r * .22)], sides=4)
 
 
 def lantern(P, foot, s=1.0, glass="glow", metal="brass", G=None, sides=8):
@@ -502,22 +539,24 @@ def rope_ladder(name, top, length, width=0.42, rung="timber", along=Y):
     return P, tuple(t)
 
 
-def propeller(name, centre, R, c, hub="iron", twist=32, along=Y):
-    """Two carved blades across the shaft, twisted, on an iron hub. Turns about Y."""
+def propeller(name, centre, R, c, hub="iron", twist=32, along=Y, blades=2, width=1.0):
+    """Carved blades across the shaft, twisted, on an iron hub. Turns about Y."""
     P = Part(name)
     o = Vector(centre)
     prof = [(.10, .030), (.18, .050), (.34, .088), (.55, .112), (.75, .104), (.90, .076), (.98, .040), (1.0, .012)]
-    for sg in (-1, 1):
+    for b in range(blades):
+        q = 2 * math.pi * b / blades
+        out, side = Z * math.cos(q) + X * math.sin(q), X * math.cos(q) - Z * math.sin(q)
         rings = []
         for t, w in prof:
-            a = math.radians(twist * (1.25 - .8 * t)) * sg
-            ch = (X * math.cos(a) + Y * math.sin(a)) * w * R * 1.18
-            th = (Y * math.cos(a) - X * math.sin(a)) * (0.030 * (1 - .7 * t)) * R
-            m = o + Z * sg * t * R
+            a = math.radians(twist * (1.25 - .8 * t))
+            ch = (side * math.cos(a) + Y * math.sin(a)) * w * R * 1.18 * width
+            th = (Y * math.cos(a) - side * math.sin(a)) * (0.030 * (1 - .7 * t)) * R
+            m = o + out * t * R
             rings.append([P.bm.verts.new(m + ch), P.bm.verts.new(m + th), P.bm.verts.new(m - ch), P.bm.verts.new(m - th)])
         for r0, r1 in zip(rings, rings[1:]):
             for k in range(4):
-                P.face([r0[k], r0[(k + 1) % 4], r1[(k + 1) % 4], r1[k]], CAT[c], lambda q: Vector((o.x, o.y, q.z)))
+                P.face([r0[k], r0[(k + 1) % 4], r1[(k + 1) % 4], r1[k]], CAT[c], lambda q, out=out: o + out * (q - o).dot(out))
         P.face(rings[-1], CAT[c], o)
     lathe(P, CAT[hub], o - Y * .09, Y, X, [(0, .085, .085), (.18, .085, .085), (.22, .06, .06), (.27, 0, 0)], sides=8, caps=(True, False))
     return P, tuple(o)
@@ -567,12 +606,15 @@ def finish(P, origin, parent, at, cfg):
     bm = P.bm
     bm.normal_update()
     grime = cfg.get("grime", 0.0)
+    stain, clear = cfg.get("stain", {}), cfg.get("clear", ())
     for f in bm.faces:
         c = f[P.cl]
         if not f[P.keep]:
             W.assign_uv(f, P.uv, c)
         COUNT[W.TILE[c]] = COUNT.get(W.TILE[c], 0) + len(f.verts) - 2
         mid = f.calc_center_median()
+        f.material_index = 1 if W.TILE[c] in clear else 0
+        dirt, reach = stain.get(W.TILE[c], (0.0, 1.0))
         glow = W.TILE[c] in cfg.get("glow", ())
         for l in f.loops:
             p = l.vert.co.lerp(mid, 0.12)
@@ -580,6 +622,9 @@ def finish(P, origin, parent, at, cfg):
             tone = f[P.tl]
             if grime and p.z < 0.9:
                 tone *= 1 - grime * (1 - max(p.z, 0) / 0.9)
+            if dirt:                                                              # weather: slow stains over the whole piece, so no two metres of it are the same colour
+                q = l.vert.co / reach
+                tone *= 1 - dirt * W.clamp(0.5 + 1.1 * noise.noise(q) + 0.5 * noise.noise(q * 2.7 + Vector((7, 3, 1))))
             nz = f.normal.z if not f.smooth else l.vert.normal.z
             pal = W.PAL[W.TILE[c]]
             t = 1.0 if glow else W.clamp(0.72 + 0.42 * nz)
@@ -597,6 +642,8 @@ def finish(P, origin, parent, at, cfg):
             mesh.attributes.remove(a)
     tris = len(mesh.polygons)
     mesh.materials.append(W.MAT[0])
+    if any(p.material_index for p in mesh.polygons):
+        mesh.materials.append(W.MAT[1])
     obj = bpy.data.objects.new(P.name, mesh)
     bpy.context.scene.collection.objects.link(obj)
     if parent is not None:

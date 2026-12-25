@@ -3,58 +3,50 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 55702.8,
- "overhangAreaMm2": 75.9,
- "overhangShare": 0.00252,
- "worstLeanDeg": 85.5,
+ "volumeMm3": 45000.3,
+ "overhangAreaMm2": 68.06,
+ "overhangShare": 0.0022,
+ "worstLeanDeg": 90.0,
  "overhangSpots": [
   [
    [
-    -2,
-    14,
-    44
-   ],
-   17.93
-  ],
-  [
-   [
-    -2,
+    0,
     -16,
-    44
+    46
    ],
-   17.91
+   15.83
   ],
   [
    [
     0,
     14,
-    44
+    46
    ],
-   12.59
+   15.82
   ],
   [
    [
-    0,
+    -2,
     -16,
-    44
+    46
    ],
-   12.56
+   10.87
   ],
   [
    [
-    -18,
-    -50,
-    18
+    -2,
+    14,
+    46
    ],
-   1.36
+   10.85
   ],
   [
    [
     -24,
-    48,
+    -50,
     28
    ],
-   1.22
+   0.86
   ],
   [
    [
@@ -62,7 +54,15 @@
     -50,
     28
    ],
-   1.21
+   0.7
+  ],
+  [
+   [
+    -24,
+    48,
+    28
+   ],
+   0.68
   ],
   [
    [
@@ -70,36 +70,36 @@
     -50,
     18
    ],
-   1.2
+   0.63
   ]
  ],
  "sizeMm": [
-  52.0,
-  113.91,
-  51.95
+  52.08,
+  113.88,
+  51.89
  ],
- "heightMm": 51.95,
+ "heightMm": 51.89,
  "minZ": -0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 60000,
+ "triangles": 80000,
  "ownMmPerM": 4.175,
- "voxelMm": 0.16,
- "thinResidueShare": 0.00132,
+ "voxelMm": 0.12,
+ "thinResidueShare": 0.00094,
  "nonManifoldAtMesh": 0,
  "file": "tools/blender/airships/print/airship-hangar.stl",
- "bytes": 3000084,
+ "bytes": 4000084,
  "ok": true,
  "scaleMmPerM": 4.175,
  "label": "no room for a name under a frame",
  "looseDropped": 0,
  "startsInAirVoxels": 0,
- "solidMm3": 55801.6,
+ "solidMm3": 45867.0,
  "leftOut": [
   "hoist-hook"
  ],
  "fit": {
-  "pilgrims-patience": 0.57,
-  "sweep-of-vossgard": 1.12
+  "pilgrims-patience": 1.92,
+  "sweep-of-vossgard": 2.4
  }
 }

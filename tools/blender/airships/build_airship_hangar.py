@@ -16,19 +16,19 @@ from air_kit import CAT, Part, Vector, X, Y, Z, beam, box, lathe, tube, panel, q
 CFG = {
     "id": "airship-hangar", "seed": 23, "floor": .5, "reach": 3.0,
     "materials": {
-        "boards": (A.tex_boards(6, .022, 31, True), "#70604f", 1.0, 256),
-        "slate": (A.tex_slate, "#6d7175", 1.0, 256),
-        "timber": ("timber", "#86715a", 1.2, 256),
-        "brick": (A.tex_brick, "#7f4f40", 1.0, 128),
-        "iron": ("iron", "#403b36", 0.7, 64),
-        "ridge": ("tile", "#86503f", 1.0, 64),
+        "boards": (A.tex_boards(7, .016, 31, False, vary=.06, joint=.45, grain=1.5), "#6e6152", 1.0, 256),
+        "slate": (A.tex_slate, "#687079", 1.0, 256),
+        "timber": (A.tex_grain(1.7), "#7c6751", 1.2, 256),
+        "brick": (A.tex_brick, "#8e553d", 1.0, 128),
+        "iron": ("iron", "#3c3b3a", 0.7, 64),
+        "ridge": ("tile", "#8b5240", 1.0, 64),
         "canvas": ("canvas", "#c1a88a", 0.7, 64),
         "rope": (A.C.tex_rope, "#8a714c", 0.35, 64),
         "brass": ("iron", "#a98348", 0.5, 64),
-        "glow": (None, "#ffd9a0", 1.0, 64),
+        "glow": (A.tex_glass, "#eadfc4", 1.0, 64),
         "earth": ("clay", "#9c8261", 3.0, 64),
     },
-    "glow": ("glow",), "tris": 15500, "mb": 1.45,
+    "stain": {"boards": (.20, 2.2), "slate": (.14, 2.6), "brick": (.22, 1.1), "timber": (.14, 1.9)}, "glow": ("glow",), "tris": 15500, "mb": 1.45,
     "sizes": [("over the roof", "b['airship-hangar'][1].y + 11.5", 23.35, .15), ("ridge vents", "hi.z", 11.65, .1), ("half across the eaves", "b['airship-hangar'][1].x", 5.6, .1), ("on the ground", "lo.z", 0.0, 0.02)],
 }
 A.begin(CFG)
@@ -42,8 +42,8 @@ BASE = .90
 WX, WY = 4.86, 11.36                                                            # the outer face of the boards
 TW, TH = 1.30, 2.60                                                             # a tile of boards: six boards wide
 ZR = lambda x: RIDGE - .16 - abs(x) * SLOPE                                       # the underside of the roof
-AW, SPR = 3.25, 5.2
-AR = (AW * AW + 3.6 ** 2) / (2 * AW)
+AW, SPR, RISE = 3.25, 4.6, 5.0                                                 # half the opening, where the arch springs, and how far its point stands above that
+AR = (AW * AW + RISE ** 2) / (2 * AW)
 arch = lambda x: SPR + math.sqrt(max(0, AR * AR - (abs(x) + AR - AW) ** 2)) if abs(x) < AW else 0
 
 
@@ -181,7 +181,7 @@ pts = [V(AW, 0, 0)] + [V(x, 0, arch(x)) for x in (AW - 1e-6, 3.12, 2.86, 2.45, 1
 pts[1].z = SPR
 frame = [V(-p.x, -WY + .04, p.z) for p in pts] + [V(p.x, -WY + .04, p.z) for p in pts[-2::-1]]
 A.bent(B, TI, frame, .30, .52, -Y)
-box(B, TI, (0, -WY + .03, arch(0) + .04), (.30, .56, .42))
+box(B, TI, (0, -WY + .03, arch(0) + .16), (.20, .56, .34))
 for x0 in (-7 * CC, 4 * CC):
     x1 = x0 + 3 * CC
     for z in (3.94, 6.06):

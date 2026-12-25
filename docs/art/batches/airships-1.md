@@ -12,7 +12,8 @@ models with prints, then the game, then players flying them against the wind.
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | *Build all four*: all four sheets approved, models and prints. |
-| B - models and prints | 25 Dec 2026 | Waiting. |
+| B - models and prints | 25 Dec 2026 | *Fix models first.* |
+| B, round 2 | 25 Dec 2026 | Waiting. |
 
 ## Models
 
@@ -28,10 +29,21 @@ Built from [the brief](../../../tools/blender/briefs/airships-1.md) in `tools/bl
 ![True scale](../../../tools/blender/airships/previews/airfield-fit.jpg)
 ![Prints](../../../tools/blender/airships/previews/airfield-prints.jpg)
 
-What is still off: the gondola's windows are open frames with bars, no glass; the hangar's boards are browner than the
-sheet's grey and its arch rounder than the drawing's point; the prints leave out rigging, rope ladders, levers and the windsock, and the
-ships stand on posts, because a printer cannot hang a gasbag in the air. The printed Pilgrim has half a millimetre of
-room in the printed hangar: a tight fit on a filament printer.
+The designer asked for the models to be fixed before the game (25 Dec 2026). What changed, all four rebuilt:
+
+- **Colours** sampled off the sheets and matched patch by patch (`colour_check.py`), and pictured in the game's own light
+  (`preview.py`): the first pictures were lit brighter than the game is.
+- **Glass** in the Pilgrim's cabin, seen from outside and clear from the helm (a one-sided second material, `glazing`).
+- **Hangar**: greyer boards, bluer slate, orange brick, and a pointed doorway arch, 9.6 m to the point.
+- **Smaller things nearer the sheets**: both nose caps, four blue propeller blades on the Sweep, 24 sandbags in threes on
+  the Pilgrim (eight pieces still drop), a wider ring on the mast's head.
+- **Prints**: finer, and drawn back onto the model's own skin (`true_skin` in `air_print.py`), so a gasbag is no longer lumpy.
+  Same scale for all four. Room each side in the printed hangar: 1.9 mm for the Pilgrim (was 0.6), 2.4 mm for the Sweep (was 1.1).
+
+What is still off: the Sweep's bag is cleaner than the sheet's worn, patched one; the Pilgrim's bag narrows more evenly than the
+drawing's blunt nose; some print ropes still have a small knob where a thin rope was thickened; the prints leave out rigging, rope
+ladders, levers and the windsock, and the ships stand on posts, because a printer cannot hang a gasbag in the air. Nothing has
+been printed on a real printer yet.
 
 ## Credits
 

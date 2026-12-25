@@ -21,19 +21,20 @@ boards = A.tex_boards(3, 0.02, 21, False)
 CFG = {
     "id": "sweep-of-vossgard", "seed": 17,
     "materials": {
-        "sailcloth": (A.tex_stitched, "#cf9f5e", 1.0, 256),
-        "planks": (lambda h, w, i: np.rot90(boards(w, h, i)).copy(), "#988570", 1.0, 256),
-        "sail": (A.tex_stitched, "#928c74", 1.0, 128),
-        "patch": (A.tex_stitched, "#b09a78", 1.0, 64),
-        "blue": (A.tex_stitched, "#68717a", 1.0, 64),
-        "timber": ("timber", "#87694d", 1.1),
-        "red": ("timber", "#874536", 1.0),
-        "iron": ("iron", "#4a443e", 0.7),
+        "sailcloth": (A.tex_stitched, "#dca55e", 1.0, 256),
+        "planks": (lambda h, w, i: np.rot90(boards(w, h, i)).copy(), "#99836a", 1.0, 256),
+        "sail": (A.tex_stitched, "#827c65", 1.0, 128),
+        "patch": (A.tex_stitched, "#9b8a6d", 1.0, 64),
+        "blue": (A.tex_stitched, "#6b7279", 1.0, 64),
+        "timber": (A.tex_grain(1.8), "#93775a", 1.1),
+        "red": (A.tex_grain(1.4, 22), "#8d5040", 1.0),
+        "iron": ("iron", "#46423d", 0.7),
         "ironblue": ("iron", "#626a71", 0.7),
-        "canvas": ("canvas", "#ad9a7c", 0.8, 64),
+        "canvas": ("canvas", "#96876d", 0.8, 64),
         "rope": (A.C.tex_rope, "#75624a", 0.35),
         "brass": ("iron", "#a58452", 0.5, 64),
     },
+    "stain": {"sailcloth": (.20, 1.9), "planks": (.24, 1.2), "sail": (.20, 1.1), "patch": (.2, .6), "timber": (.16, 1.7)},
     "floor": .55, "tris": 13000, "mb": 1.25,
     "sizes": [("nose to tail", "hi.y - lo.y", 14.1, 0.1), ("oars out", "hi.x - lo.x", 9.0, 0.25), ("skids to top", "hi.z", 8.2, 0.08), ("on the ground", "lo.z", 0.0, 0.01)],
 }
@@ -89,7 +90,7 @@ for k in (0, 2, 4, 6, 8, 10):                                                   
     for y in GIRTH[1:-1:2]:
         if k in (2, 10):
             A.knot(B, bagpt(y, k, .02), .045)
-lathe(B, IR, (0, -6.99, CZ), Y, X, [(0, .10, .10), (.08, .13, .13), (.11, .17, .17), (.20, .20, .20), (.42, .33, .33), (.46, .35, .35), (.50, .31, .31)], sides=12, caps=(True, False))
+lathe(B, IR, (0, -6.99, CZ), Y, X, [(0, .10, .10), (.08, .13, .13), (.11, .16, .16), (.17, .17, .17), (.32, .255, .255), (.35, .275, .275), (.38, .23, .23)], sides=12, caps=(True, False))
 A.ring_bar(B, IR, (0, -6.99, CZ), Z, .075, .022, seg=10, sides=4)
 lathe(B, IR, (0, 7.02, CZ), -Y, X, [(0, .0, .0), (.02, .05, .05), (.07, .06, .06), (.11, .03, .03), (.14, .12, .12), (.30, .19, .19), (.50, .27, .27), (.53, .24, .24)], sides=12, caps=(False, False))
 
@@ -273,7 +274,7 @@ for sg in (1, -1):                                                              
 lathe(B, IR, (0, 5.40, PZ), Y, X, [(0, .17, .17), (.04, .17, .17), (.06, .09, .09), (.52, .06, .06)], sides=8, caps=(False, True))
 for x, z in ((-.12, .12), (.12, .12), (-.12, -.12), (.12, -.12)):
     A.rivet(B, IR, (x * .9, 5.445, PZ + z * .9), (0, 1, 0), .04, .016)
-PR, po = A.propeller("propeller", (0, 6.02, PZ), .60, "ironblue", twist=30)
+PR, po = A.propeller("propeller", (0, 6.02, PZ), .60, "ironblue", twist=30, blades=4, width=1.5)
 
 # ------------------------------------------------------------------ the bow hinge, the spars and the one sail, on the left side only
 H = V(.80, -5.05, 2.62)

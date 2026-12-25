@@ -81,15 +81,6 @@ def render(names):
     return bad
 
 
-def lit(p):
-    """The previews' sun is low; the sheet shows them one stop and a bit brighter, whites eased so nothing burns out. Colours keep their hue."""
-    import numpy as np
-    from PIL import Image
-    a = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32) / 255.0
-    a = a ** 2.2 * 2.1; k = a.max(2, keepdims=True); a = a / np.maximum(1.0, k)
-    return Image.fromarray((np.clip(a, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8))
-
-
 def sheet():
     from PIL import Image, ImageDraw, ImageFont
     font = lambda n: ImageFont.truetype("DejaVuSans.ttf", n)
@@ -98,7 +89,7 @@ def sheet():
     def grid(im, cells, y):
         d = ImageDraw.Draw(im)
         for i, (p, label) in enumerate(cells):
-            a = lit(p).resize((C - G, 424), Image.LANCZOS)
+            a = Image.open(p).convert("RGB").resize((C - G, 424), Image.LANCZOS)
             x, yy = i % 3 * C + G // 2, y + i // 3 * 456
             im.paste(a, (x, yy))
             d.rectangle((x, yy + 424, x + C - G, yy + 452), fill=(38, 36, 34))
@@ -116,7 +107,7 @@ def sheet():
         grid(im, cells, 92 + look.height)
         im.save(os.path.join(PREV, i + "-contact-sheet.jpg"), quality=86)
     im = Image.new("RGB", (W, 1002 + 456), (38, 36, 34))
-    im.paste(lit(os.path.join(PREV, "fit-wide.png")), (0, 0))
+    im.paste(Image.open(os.path.join(PREV, "fit-wide.png")).convert("RGB"), (0, 0))
     lab = {n: l for _, shots in JOBS["fit"] for n, _, l in shots}
     grid(im, [(os.path.join(PREV, "fit-%s.png" % n), lab[n]) for n in ("arch", "pilgrim", "sweep")], 1002)
     im.save(os.path.join(PREV, "airfield-fit.jpg"), quality=86)

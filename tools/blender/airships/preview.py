@@ -1,11 +1,12 @@
 """Lit preview renders of the airships, the mast and the hangar, alone or standing together.
 
-    python tools/blender/airships/preview.py -- --put FILE[:x,y,z[:turn]] ... --prefix NAME [--samples 20]
+    python tools/blender/airships/preview.py -- --put FILE[:x,y,z[:turn]] ... --prefix NAME [--samples 20] [--flat]
         [--pose PIECE:axis:degrees ...] [--slide PIECE:x,y,z ...] [--hide PIECE ...] [--person x,y,z,turn ...] [--lamp x,y,z,watts ...]
         --shot NAME:tx,ty,tz:dist:az:el[:lens[:w,h]] ...
 
 FILE is a name in staged/ (pilgrims-patience) or a path. az 0 is in front (looking along +Y), 90 off the +X side. Writes previews/<prefix>-<shot>.png.
-The light, the ground and the colour handling are the railway previews' own.
+The light is the game's own (docs/js/world.js: a hemisphere light and one sun, straight to sRGB), so a colour here is the colour the game will show. --flat shows the
+paint alone: each surface's own colour with no light on it.
 """
 import math
 import os
@@ -77,23 +78,62 @@ def flat(name, col):
 
 bpy.ops.mesh.primitive_circle_add(vertices=64, radius=160, fill_type="NGON", location=(0, 0, -0.012))
 bpy.context.active_object.data.materials.append(flat("ground", (0.36, 0.34, 0.27)))
-sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-sun.data.energy = 2.6
-sun.data.angle = math.radians(4)
-sun.rotation_euler = (math.radians(55), 0, math.radians(35))
-sc.collection.objects.link(sun)
-sc.world = bpy.data.worlds.new("sky")
-sc.world.use_nodes = True
-bg = sc.world.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.58, 0.58, 0.60, 1)
-bg.inputs["Strength"].default_value = 0.7
+bpy.context.active_object.visible_diffuse = False                                # the game's ground throws no light back and hides no sky
+
+
+def game_lights():
+    """world.js: HemisphereLight(0xffffff, 0x444033, 0.55) and DirectionalLight(0xffffff, 0.5) from (30, 60, 20) (three's y up, z toward the viewer = Blender -y): diffuse =
+    paint x (sky-to-ground mix x 0.55 + sun x 0.5 x cos). Here: a world gradient of strength 0.55 and a sun of 0.5 x pi (../characters/preview_villager_rebuild.py)."""
+    sc.world = bpy.data.worlds.new("sky")
+    sc.world.use_nodes = True
+    nt = sc.world.node_tree
+    N, L = nt.nodes.new, nt.links.new
+    bg = nt.nodes["Background"]
+    tc, sep, mr, mix, lp, seen = N("ShaderNodeTexCoord"), N("ShaderNodeSeparateXYZ"), N("ShaderNodeMapRange"), N("ShaderNodeMix"), N("ShaderNodeLightPath"), N("ShaderNodeMix")
+    mix.data_type = seen.data_type = "RGBA"
+    mix.inputs["A"].default_value, mix.inputs["B"].default_value = (0x44 / 255, 0x40 / 255, 0x33 / 255, 1), (1, 1, 1, 1)
+    seen.inputs["B"].default_value = (1.05, 1.12, 1.16, 1)                       # what the camera sees behind the model: a pale sky, no part of the light
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = -1.0, 1.0
+    L(tc.outputs["Generated"], sep.inputs["Vector"])
+    L(sep.outputs["Z"], mr.inputs["Value"])
+    L(mr.outputs["Result"], mix.inputs["Factor"])
+    L(lp.outputs["Is Camera Ray"], seen.inputs["Factor"])
+    L(mix.outputs["Result"], seen.inputs["A"])
+    L(seen.outputs["Result"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.55
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy, sun.data.angle = 0.5 * math.pi, math.radians(3)
+    sun.rotation_euler = Vector((30, -20, 60)).to_track_quat("Z", "Y").to_euler()
+    sc.collection.objects.link(sun)
+
+
+game_lights()
+if "--flat" in argv:
+    for m in bpy.data.materials:
+        nt = m.node_tree
+        if not m.use_nodes or "Principled BSDF" not in nt.nodes or not nt.nodes["Principled BSDF"].inputs["Base Color"].links:
+            continue
+        em = nt.nodes.new("ShaderNodeEmission")
+        nt.links.new(nt.nodes["Principled BSDF"].inputs["Base Color"].links[0].from_socket, em.inputs["Color"])
+        nt.links.new(em.outputs["Emission"], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+for m in bpy.data.materials:                                                     # a one-sided pane is not there at all from behind, as in the game
+    if m.use_backface_culling and m.name.startswith("glazing"):
+        nt = m.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"]
+        mix, back, clear = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeBsdfTransparent")
+        face = out.links[0].from_socket
+        nt.links.new(back.outputs["Backfacing"], mix.inputs[0])
+        nt.links.new(face, mix.inputs[1])
+        nt.links.new(clear.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out)
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.cycles.samples = int(one("--samples", "20"))
 sc.cycles.use_denoising = True
 sc.render.threads_mode = "FIXED"
 sc.render.threads = int(one("--threads", "4"))
-sc.view_settings.view_transform = "Khronos PBR Neutral"
+sc.cycles.diffuse_bounces = 0                                                    # the game has no bounced light
+sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 cam.data.clip_start = 0.05
