@@ -1305,3 +1305,17 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 **Left for later.** The table with no screen, which keeps the die.
 
 **The data.** `sea.json catch.byGround` for the river and the lake, and a new `sea.json catch.byHand`: the casts in a day, and what a fair and a clean haul are worth.
+
+### P-119 · A card for every plant (R-197) — amends Law 6.4.4, 6.4.5 and 11 · proposed
+
+**The rule.** *Find it.* The plant cards are sorted into six piles by the part of the Earth each grows in. Once a round, a hero on a land hex may spend 1 hour looking round: turn over that region's pile until a plant grows in the hex's climate, keep it face up, and put the rest back underneath. Each player looks once in a hex. On a screen, a player walks up to a plant they have not met and picks it out. *Use it.* Once a round a player turns one plant card sideways and does its USE; the cards stand up again at dawn. *Plant it.* A town job: 2 hours and 1 water, on grassland beside the town, with a tree or a shrub the player has found. In its own climate a tree starts a wood as one sapling, on ground that never had one or where the last was felled; a shrub keeps one weed a round off the town. In the wrong climate it dies. A plant whose card says WILD, set where its card warns of, adds one weed a round to the town until somebody spends a Pull Weeds job on it. *Name it.* One player reads a card's clues, hardest first: named on the first it is worth 3 points of this small game, on the second 2, on the last 1. Little ones choose between three pictures. Alone, name ten and beat your best.
+
+**What it earns.** Five cards from one region are 1,000 points, once for each region: what a cheap building is worth. Naming a plant on the 3D page before its card turns puts a gold leaf on the card and nothing else. The five powers drawn so far (oak, Scots pine, river red gum, mastic, wild oat) are staged and their sizes are guesses: they are to be simulated before any is adopted.
+
+**What it leaves alone.** Felling, seeding and growing, weeds coming up by themselves, prices, goods and every other deck. A table can leave the plant cards in the box.
+
+**The designer's.** One plant a round, or every plant found: one is proposed, because a player with twenty cards would otherwise stop the table to read them. A gold leaf, or a stronger power, for naming: the leaf, so a child who cannot yet name plants is not playing with weaker cards. Which plants run wild: only the ones known to, because most plants taken abroad do no harm.
+
+**Not adopted.** Medicine as a power: a card says so where a plant was used as one, and never what to take. A poisonous plant's card says so plainly.
+
+**The data.** `data/staged/plantcards.json`, which nothing in the live game reads, until it moves into `data/` as its own file with a deck in `components.json`.

@@ -2102,6 +2102,67 @@ for (const deck of DECKS) {
 wanted.set('index.html', index);
 wanted.set('print.html', print);
 
+/* A DECK WAITING FOR A YES. data/staged/plantcards.json holds a deck the designer
+   has not said yes to, so it is in no list the game, the book or the gallery
+   reads. Its cards are set here with the same card() and back() as every other
+   card, into docs/cards/staged/, so what is approved is what will be printed.
+   When the deck goes live this block goes with the file. */
+const STAGED = join(DATA, 'staged', 'plantcards.json');
+if (existsSync(STAGED)) {
+  const staged = JSON.parse(readFileSync(STAGED, 'utf8'));
+  const flora = read('flora.json');
+  const nameIn = (list, id) => flora[list].find((x) => x.id === id).name;
+  const artOf = (id) => `card-plant-${id}`;
+  const specOf = (c) => {
+    const s = flora.species.find((x) => x.id === c.id);
+    if (!s) throw new Error(`data/staged/plantcards.json: no plant "${c.id}" in data/flora.json`);
+    const home = s.realms.filter((r) => !(s.introduced || []).includes(r)).map((r) => nameIn('realms', r));
+    return {
+      code: c.cardCode, name: s.name, portrait: artOf(c.id),
+      kicker: `${nameIn('kinds', s.kind)} of ${home.map((h) => (h === 'Old World' ? 'the Old World' : h)).join(', ')} · about ${s.heightM} m tall`,
+      zones: s.zones,
+      desc: 'Plant card, waiting for the designer.', stats: [],
+      facts: [`USE  ${c.use[0].toUpperCase()}${c.use.slice(1)}`, c.wild && `WILD  ${c.wild}`, ...c.clues.map((q, i) => `${i ? '' : 'CLUES  '}${i + 1} ${q}`)].filter(Boolean),
+      story: c.story,
+    };
+  };
+  components.back.motifs[staged.deck.back.motif] = staged.motif.leaf;
+  const cards = staged.cards.map(specOf);
+  for (const c of staged.cards) {
+    const file = join(ROOT, 'docs/art/sheets', `${artOf(c.id)}.png`);
+    if (pngProblem(file)) throw new Error(`${file}: ${pngProblem(file)}`);
+    plateSizes.set(artOf(c.id), pngSize(file));
+    framing.plates[artOf(c.id)] = c.framing;
+  }
+  const geom = deckGeometry(cards, staged.deck);
+  /* The five climates across the top, where another deck has its figures: washed
+     where the plant grows, bare where it dies. And each line's own word in bold. */
+  const climates = (spec) => {
+    const gap = STRIP.cells.rowGap * U;
+    const cw = (PORTRAIT.w - gap * (flora.zones.length - 1)) / flora.zones.length;
+    return flora.zones.map((z, i) => {
+      const on = spec.zones.includes(z.id);
+      const x = PORTRAIT.x + i * (cw + gap);
+      return `<g opacity="${on ? 1 : 0.4}"><rect x="${num(x)}" y="${num(STRIP_Y)}" width="${num(cw)}" height="${num(STRIP_H)}" rx="${STRIP.cells.cornerRadius}" ` +
+        `fill="${on ? inkHex(staged.deck.back.ink) : 'none'}" fill-opacity="0.45" stroke="${SOOT}" stroke-width="${STRIP.rule.strokeWidth}"/>` +
+        `<text x="${num(x + cw / 2)}" y="${num(STRIP_Y + STRIP_H / 2 + 5)}" font-size="14" text-anchor="middle" font-family="${SANS}"${on ? ' font-weight="bold"' : ''}>${esc(z.name)}</text></g>`;
+    }).join('');
+  };
+  const setCard = (spec) => card(spec, geom)
+    .replace('<!-- portrait window rule', `${climates(spec)}\n  <!-- portrait window rule`)
+    .replace(/>(USE|WILD|CLUES) /g, '><tspan font-weight="bold">$1</tspan> ')
+    .replace('../art/renders/', '../../art/sheets/');
+  for (const spec of cards) wanted.set(`staged/${spec.code}.svg`, setCard(spec));
+  /* The same card before its picture is drawn: the deck's leaf, and a line. */
+  const w = geom.window;
+  const k = (w.h * 0.5) / 24;
+  const empty = `<g><rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="${inkHex(staged.deck.back.ink)}" opacity="0.22"/>` +
+    `<path d="${staged.motif.leaf}" transform="translate(${num(w.x + w.w / 2 - 12 * k)} ${num(w.y + w.h * 0.12)}) scale(${num(k)})" fill="none" stroke="${SOOT}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>` +
+    `<text x="${num(w.x + w.w / 2)}" y="${num(w.y + w.h * 0.84)}" font-size="20" text-anchor="middle" font-style="italic" fill="${T85}">${esc(staged.waiting.line)}</text></g>`;
+  wanted.set('staged/waiting.svg', setCard(cards[0]).replace(/<image [^>]*\/>/, empty));
+  wanted.set(`staged/back-${staged.deck.prefix}.svg`, back(staged.deck));
+}
+
 if (unframed.length) {
   console.warn(`warning  no entry in docs/art/framing.json for ${[...new Set(unframed)].join(', ')} ` +
     '- those cards are framed on the middle of the plate, which is what framing.json exists to stop.');
@@ -2159,6 +2220,7 @@ if (checkOnly) {
   console.log(`docs/cards/ is up to date (${specs.length} cards)`);
 } else {
   mkdirSync(join(OUT_DIR, WEB_DIR), { recursive: true });
+  if (existsSync(STAGED)) mkdirSync(join(OUT_DIR, 'staged'), { recursive: true });
   for (const f of generated()) if (!wanted.has(f)) unlinkSync(join(OUT_DIR, f));
   for (const [name, content] of wanted) writeFileSync(join(OUT_DIR, name), content, 'utf8');
   console.log(`wrote ${specs.length} cards + index.html + print.html to docs/cards/` +

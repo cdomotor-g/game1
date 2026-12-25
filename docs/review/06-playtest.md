@@ -1424,3 +1424,11 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 **In play.** A market sells no more in a round than its supply roll. Measured over 96 days of trade between the real pairs of towns, the best load a purse of 400¤ could buy at one and sell at the other earned the same by cart, caravan, barge, ship or train, 16¤ on the average and 204¤ at best, because it never filled the cart. So the bigger ways of carrying make no new fortune, which is the safe side to be wrong on; but a caravan, a boat or a train pays for itself only for a town that sends out a great deal of its own heavy goods. What a line of rail does earn is its points, a hex at a time, and the tolls. In 180 games between computer players nothing moved: none of them grew rich enough in 24 days to want more than a cart.
 
 **Corrected** 2026-12-25 by P-117: a dock, a harbour and a rail depot keep freight for their own vehicles. The designer: *Yes, trade more*.
+
+### R-197 · A plant is only ever looked at
+
+**Severity** unclear · **Where** Law 6.4.4 and 6.4.5, *Woods* and *Weeds*; Annex I, *Plants* · **Status** Proposed · P-119
+
+**In play.** The world grows 128 real plants, each named for where it lives, and a player has no reason to stop at one. Nothing is earned by meeting it, nothing it was ever used for helps a town, and a wood felled to its last tree can never be planted again, which is not how a wood works.
+
+**Proposed.** P-119: a card for every plant, to find, to use, to plant and to name.

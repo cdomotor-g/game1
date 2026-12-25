@@ -39535,7 +39535,7 @@ window.GAME_DATA = {
           "by": 0.1,
           "tone": -0.04
         },
-        "learn": "One old oak is home to more kinds of insect than any other tree in Europe. Its timber built every warship until iron."
+        "learn": "In Britain more than 2,300 kinds of living thing are linked to oaks. Its timber built wooden warships."
       },
       {
         "id": "beech",
@@ -39673,7 +39673,7 @@ window.GAME_DATA = {
           "by": 0.25
         },
         "evergreen": true,
-        "learn": "Orange bark high on the trunk. The commonest pine on Earth, from Spain to Siberia."
+        "learn": "Orange bark high on the trunk. The most widespread pine on Earth, from Spain to Siberia."
       },
       {
         "id": "alder",
@@ -41303,7 +41303,7 @@ window.GAME_DATA = {
           "tone": -0.12
         },
         "evergreen": true,
-        "learn": "Its resin is the oldest chewing gum, and the island of Chios still taps it."
+        "learn": "People have chewed its resin since ancient times, and the island of Chios still taps it."
       },
       {
         "id": "myrtle",

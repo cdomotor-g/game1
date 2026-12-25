@@ -1,0 +1,211 @@
+{
+  "$comment": "THE PLANT DECK, WAITING FOR THE DESIGNER'S YES. Nothing in the game, the book, the Law, the gallery or the mint reads this file: it is not in data/manifest.json and its deck is not in components.json decks. tools/build-cards.mjs sets these cards, with the same code as every other card, into docs/cards/staged/. On the yes, `deck` moves to components.json, the cards to data/plantcards.json, and the pictures land with ship-art. The rule is P-119, proposed. Height, region and climate are read from data/flora.json and never copied here. A card's number is its place in that file.",
+  "version": "0.1.0",
+  "live": false,
+  "deck": {
+    "id": "plants",
+    "name": "Plants",
+    "prefix": "PLT",
+    "plateId": "plant-{id}",
+    "plateFormat": "A4 landscape, 3:2",
+    "back": {
+      "word": "PLANTS",
+      "motif": "leaf",
+      "ink": "verdigris"
+    }
+  },
+  "motif": {
+    "$note": "A leaf standing on the axis, its veins turned about the middle so that it has no top and no bottom.",
+    "leaf": "M12 2.2C6.2 6.6 6.2 17.4 12 21.8C17.8 17.4 17.8 6.6 12 2.2zM12 2.2V21.8M12 9.4L8.6 6.8M12 9.4L15.4 6.8M12 14.6L8.6 17.2M12 14.6L15.4 17.2M12 12H7.7M12 12H16.3M4.6 12H2.4M19.4 12H21.6"
+  },
+  "waiting": {
+    "line": "Picture to come",
+    "$note": "What stands in the window of a card whose picture has not been drawn: the deck's own leaf and this line. docs/cards/staged/waiting.svg is that card, set as a sample."
+  },
+  "cards": [
+    {
+      "id": "english-oak",
+      "cardCode": "PLT-013",
+      "use": "your Tan Leather job pays 1 more leather.",
+      "clues": [
+        "My leaves have round edges.",
+        "My acorns hang on long stalks.",
+        "My bark turns hides into leather."
+      ],
+      "story": "Ground oak bark has tanned leather since Roman times or before. In Britain more than 2,300 kinds of living thing are linked to oaks, and 326 of them live on nothing else.",
+      "features": [
+        "leaves nearly stalkless, bunched at the twig tip",
+        "4 to 5 deep rounded lobes a side, smooth edge",
+        "two small ear-shaped lobes at the leaf base",
+        "acorns on a long bare stalk",
+        "broad crown, fissured grey-brown bark"
+      ],
+      "check": "Passes, third picture.",
+      "framing": {
+        "subject": [
+          0.14,
+          0.02,
+          0.84,
+          0.96
+        ],
+        "focal": [
+          0.6,
+          0.45
+        ]
+      },
+      "sources": [
+        "https://www.ucc.ie/en/tree-explorers/trees/a-z/quercusrobur/",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak",
+        "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/pedunculate-oak"
+      ]
+    },
+    {
+      "id": "scots-pine",
+      "cardCode": "PLT-018",
+      "use": "mend 1 rung of a ship's hull at your dock or harbour, free.",
+      "clues": [
+        "My needles grow in twos.",
+        "High up, my bark is orange.",
+        "My tar kept sailing ships dry."
+      ],
+      "story": "Tar cooked out of pine roots kept ships' hulls dry and their ropes from rotting. Sweden sold it all over the world, in barrels marked Stockholm Tar.",
+      "features": [
+        "needles in twisted pairs, 3 to 8 cm, dull grey-green",
+        "upper trunk thin, flaky and orange",
+        "lower bark thick, plated, grey-brown",
+        "small cones, young green and older grey-brown together",
+        "open, irregular, flat-tiered crown"
+      ],
+      "check": "Passes, second picture.",
+      "framing": {
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "sources": [
+        "https://www.ucc.ie/en/tree-explorers/trees/a-z/pinussylvestris/",
+        "https://www.nationalhistoricships.org.uk/sites/default/files/pine_tar_history_and_its_uses_-_april_2011.pdf"
+      ]
+    },
+    {
+      "id": "river-red-gum",
+      "cardCode": "PLT-042",
+      "use": "one person on foot crosses 1 river or lake hex with no boat.",
+      "wild": "It can spread as a weed outside Australasia.",
+      "clues": [
+        "My buds wear pointed caps.",
+        "My bark peels off white and grey.",
+        "One sheet of my bark made a canoe."
+      ],
+      "story": "Aboriginal people of the Murray River, the Ngarrindjeri among them, make a canoe from one sheet of its bark. Old trees still carry the scar where a canoe was cut.",
+      "features": [
+        "smooth bark shedding white and grey, rough at the base",
+        "hanging, lance-shaped, stalked, dull green leaves",
+        "buds in bunches of 7, each with a beaked cap",
+        "white to cream flowers with no petals",
+        "small gumnuts with 4 pointed teeth sticking out"
+      ],
+      "check": "Passes in every form, third picture. One count is off: the bunch shows 6 buds where the flora says 7. Buds do drop, so it was let stand.",
+      "framing": {
+        "subject": [
+          0.1,
+          0.02,
+          0.84,
+          0.96
+        ],
+        "focal": [
+          0.55,
+          0.45
+        ]
+      },
+      "sources": [
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/b81ef7c6-89a0-45d7-9b2b-cebb16c7033a",
+        "https://apps.lucidcentral.org/plants_se_nsw/text/entities/eucalyptus_camaldulensis_subsp._camaldulensis.htm",
+        "https://sea.museum/2016/12/15/australias-first-watercraft/canoes",
+        "https://collections.sea.museum/objects/33588/murray-river-indigenous-bark-canoe",
+        "https://en.wikipedia.org/wiki/Eucalyptus_camaldulensis (where it runs wild)"
+      ]
+    },
+    {
+      "id": "lentisk",
+      "cardCode": "PLT-074",
+      "use": "a sale at any market brings you 3¤ more.",
+      "clues": [
+        "My leaflets pair up, with none at the tip.",
+        "My berries turn from red to black.",
+        "People chew my dried drops."
+      ],
+      "story": "On the island of Chios growers cut the bark in summer and gather the drops, called tears. Genoa guarded the trade from the 1300s with walled villages. People still chew it.",
+      "features": [
+        "evergreen, leathery, alternate leaves",
+        "leaflets in even pairs with no end leaflet, winged stalk",
+        "tiny flowers and berries in tight clusters where leaf meets twig",
+        "berries peppercorn-sized, red then black",
+        "low dense bush of dry Mediterranean slopes"
+      ],
+      "check": "Passes, third picture.",
+      "framing": {
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "sources": [
+        "https://www.beanstreesandshrubs.org/browse/pistacia/pistacia-lentiscus-l/",
+        "https://ich.unesco.org/en/RL/mastiha-cultivation-in-chios-00993",
+        "https://www.nationalgeographic.com/travel/article/fascinating-chios-island-only-home-of-healing-plant",
+        "https://en.wikipedia.org/wiki/Mastic_(plant_resin)"
+      ]
+    },
+    {
+      "id": "wild-oat",
+      "cardCode": "PLT-119",
+      "use": "your Pull Weeds job also gives you 1 grain.",
+      "wild": "It spreads as a weed wherever it is planted.",
+      "clues": [
+        "Each of my seeds has a bent bristle.",
+        "My bristle twists when it gets wet.",
+        "Farmers pull me out of their wheat."
+      ],
+      "story": "The Cahuilla and Kumeyaay people of California ground its seeds into flour. It drops most of its seed before the wheat is cut, so it is back the next year.",
+      "features": [
+        "open, nodding, pyramid-shaped flower head",
+        "spikelets hanging singly, papery husks longer than the seeds",
+        "dark brown hairy seeds",
+        "one bent bristle a seed, twisted in its lower part",
+        "grass 30 to 150 cm tall"
+      ],
+      "check": "Passes, third picture. The bristles start a little low on the seed rather than at mid-back.",
+      "framing": {
+        "subject": [
+          0.09,
+          0.02,
+          0.84,
+          0.96
+        ],
+        "focal": [
+          0.52,
+          0.45
+        ]
+      },
+      "sources": [
+        "https://static1.kew.org/data/grasses-db/www/imp01107.htm",
+        "https://cals.cornell.edu/weed-science/weed-profiles/wild-oat",
+        "https://nathistoc.bio.uci.edu/Plants%20of%20Upper%20Newport%20Bay%20%28Robert%20De%20Ruff%29/Poaceae/Avena%20fatua.htm"
+      ]
+    }
+  ]
+}
