@@ -132,7 +132,7 @@ def airy(shape, k):
 PLANTS = {
     'norway-spruce': dict(form='cone', shape=spruce, sheet='spruce_bough', above='spruce_spray', bark='scales', trunk=.0165, flare=.35, goals=1150, kill=.018, wander=.35, droop=.05, step=.021, thin=.0060, warm=(-9, (1.10, .98, .92)), fine=.0027, mid_fine=.0042, bark_v=6,
                           leaf=dict(near=600, size=(.085, .125), out=.30, up=-.20, spin=1.1, along=1.3, lay=.12, by_height=.38), mid=dict(cards=170, size=1.6), twig=dict(near=240, size=(.06, .10)), crown=(V(0, .36, 0), V(.17, .62, .17))),
-    'stone-pine': dict(form='umbrella', shape=umbrella, sheet='tuft_spray', bark='plates', trunk=.031, flare=.4, goals=640, kill=.034, wander=.35, droop=0., fine=.0042, clear=.60, warm=(.02, (1.22, .99, .80)),
+    'stone-pine': dict(form='umbrella', shape=umbrella, sheet='tuft_spray', bark='plates', trunk=.031, flare=.4, goals=640, kill=.034, wander=.35, droop=0., fine=.0042, mid_fine=.0075, clear=.60, warm=(.02, (1.22, .99, .80)),
                        leaf=dict(near=420, size=(.085, .120), out=.45, up=.95, spin=1.), mid=dict(cards=125, size=1.65), crown=(V(0, .80, 0), V(.46, .17, .46))),
     'italian-cypress': dict(form='column', shape=spindle, sheet='cypress_spray', bark='strips', trunk=.0145, flare=.5, goals=620, kill=.022, wander=.3, droop=-.35, step=.022, thin=.0075, fine=.0050, bark_v=7, clear=.075,
                             leaf=dict(near=340, size=(.075, .115), out=.14, up=1.25, spin=.8, along=.3, by_height=.35), mid=dict(cards=95, size=1.6), crown=(V(0, .45, 0), V(.082, .56, .082))),
@@ -142,14 +142,12 @@ PLANTS = {
                      leaf=dict(near=330, size=(.19, .27), out=.60, up=.62, spin=1.1), mid=dict(cards=95, size=1.6), twig=dict(near=130, size=(.15, .24)), crown=(V(0, .56, 0), V(.56, .48, .56))),
     'english-oak': dict(form='spreading', shape=oak, sheet='oak_spray', bark='ridged', trunk=.046, flare=.55, goals=900, kill=.045, wander=.55, droop=-.05,
                         clear=.42, fine=.0032, leaf=dict(near=520, size=(.135, .185), out=.55, up=.25, spin=1.2), mid=dict(cards=130, size=1.75), twig=dict(near=170, size=(.13, .20)), crown=(V(0, .5, 0), V(.62, .5, .62))),
-    'scots-pine': dict(form='pine', shape=pine, sheet='needle_spray', bark='plates', trunk=.024, flare=.3, goals=620, kill=.035, wander=.35, droop=.0, stub=.0075, warm=(.5, (1.38, .98, .66)),
-                       leaf=dict(near=430, size=(.095, .135), out=.8, up=.75, spin=.7), mid=dict(cards=120, size=1.7), crown=(V(0, .66, 0), V(.40, .36, .40))),
-    'river-red-gum': dict(form='gum', shape=gum, sheet='gum_spray', bark='smooth', trunk=.034, flare=.3, goals=560, kill=.045, wander=.5, droop=.06,
-                          clear=.40, leaf=dict(near=360, size=(.10, .155), out=.55, up=-.62, spin=1.8), mid=dict(cards=105, size=1.6), crown=(V(0, .58, 0), V(.5, .44, .5))),
+    'scots-pine': dict(form='pine', seed='scots-pine-next', shape=airy(pine, .84), sheet='needle_spray', bark='plates', trunk=.024, flare=.3, goals=620, kill=.035, wander=.35, droop=.0, stub=.0075, warm=(.5, (1.38, .98, .66)),
+                       leaf=dict(near=380, size=(.082, .118), out=.8, up=.75, spin=.7), mid=dict(cards=110, size=1.65), crown=(V(0, .66, 0), V(.40, .36, .40))),
+    'river-red-gum': dict(form='gum', seed='river-red-gum-next', mid_fine=.0095, shape=airy(gum, .84), sheet='gum_spray', bark='smooth', trunk=.034, flare=.3, goals=560, kill=.045, wander=.5, droop=.06,
+                          clear=.40, leaf=dict(near=330, size=(.090, .138), out=.55, up=-.62, spin=1.8), mid=dict(cards=98, size=1.6), crown=(V(0, .58, 0), V(.5, .44, .5))),
     'lentisk': dict(form='shrub', shape=shrub, sheet='lentisk_spray', bark='cracked', trunk=.026, flare=0, goals=520, kill=.10, wander=.6, droop=0., step=.05,
                     leaf=dict(near=440, size=(.19, .29), out=.9, up=.4, spin=1.2), mid=dict(cards=110, size=1.75), crown=(V(0, .28, 0), V(.92, .72, .92))),
     'wild-oat': dict(form='tuft', sheet='grass_card', grass=dict(near=7, mid=3)),
 }
-# the next version of a live plant is a recipe of its own until the designer's yes; then it takes the live one's place
-PLANTS['scots-pine-next'] = dict(PLANTS['scots-pine'], shape=airy(pine, .84), leaf=dict(PLANTS['scots-pine']['leaf'], near=380, size=(.082, .118)), mid=dict(cards=110, size=1.65))
-PLANTS['river-red-gum-next'] = dict(PLANTS['river-red-gum'], shape=airy(gum, .84), leaf=dict(PLANTS['river-red-gum']['leaf'], near=330, size=(.090, .138)), mid=dict(cards=98, size=1.6))
+# a live plant's next version is a recipe of its own, `<id>-next`, until it is right; then it takes the live one's place

@@ -11,13 +11,13 @@ plants, and a batch goes into the game only on their yes.
 They dress 29 more species, so 68 of the 128 have a grown model.
 
 With them, two mends to the first five: leaf clumps seen along their edge no longer smear into streaks, and the pine and
-the gum have more sky in their crowns (`scots-pine-next.glb`, `river-red-gum-next.glb`).
+the gum have more sky in their crowns. Boughs that ended in sawn stubs (gum, stone pine) now run out to a point.
 
 ## Stops
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| Models, in the game's light beside today's | 26 Dec 2026 | waiting |
+| Models, in the game's light beside today's | 26 Dec 2026 | *Yes all round*: in the game, and later batches of plants and crops go straight in once they pass the same checks, with pictures of each |
 
 ## Credits
 
@@ -29,4 +29,3 @@ the gum have more sky in their crowns (`scots-pine-next.glb`, `river-red-gum-nex
 
 - One drawing each, none redrawn. Slips are written into each spec.
 - The spruce was built twice. Scattered twigs made a ragged tree with no tiers; whole boughs laid along the branches made a spruce.
-- To put it in: take `waiting` off the five and off `edgeOn` in `data/components.json`, take `next` off the pine and the gum, move their recipes and files into place of the old ones.

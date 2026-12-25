@@ -151,9 +151,10 @@ def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, en
         if len(idx) < 2 or idx[0] != first: continue
         P, R = pos[idx], r[idx].copy()
         if par[first] >= 0 or len(line) > 1 and par[line[1]] == first and first != line[1] and par[first] != -1: R[0] = min(R[0], R[1] * 1.15)  # a branch starts at its own thickness, inside its parent
+        end = np.r_[np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1)[::-1])[::-1], 0]; R *= np.clip(end / (9 * R[-1]), .12, 1)  # it runs out to a point where the thinner wood it carries is not drawn, never to a sawn end
         keep = thin_line(np.c_[P, R * 2], tol)
         P, R = P[keep], R[keep]
-        n_side = sides(R.max()); R[-1] *= .4
+        n_side = sides(R.max())
         T = unit(np.gradient(P, axis=0)) if len(P) > 2 else unit(np.repeat((P[-1:] - P[:1]), len(P), 0))
         ref = np.array([1., 0, 0]) if abs(T[0][0]) < .9 else np.array([0, 0, 1.])
         u = unit(ref - T[0] * (ref @ T[0]))

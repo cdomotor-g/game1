@@ -5,7 +5,7 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs). The orchard card `docs/book/art/tile-orchard.jpg` was
 its reference, for the drawing hand only. Left to right: with its needles, showing its branches, a tuft and a cone, the bark.
 
-**Status: checked against the real plant and built 26 Dec 2026. Waiting for the designer's word on the pictures; only `?plants=new` shows it ([batch log](../batches/plants-2.md)).**
+**Status: checked against the real plant and built 26 Dec 2026. Approved by the designer and in the game since 26 Dec 2026. ([batch log](../batches/plants-2.md)).**
 
 ## Spec
 

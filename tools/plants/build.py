@@ -135,7 +135,7 @@ def look(name, all_v, S, folder):
 def main(argv):
     folder = argv[argv.index('--look') + 1] if '--look' in argv else None; ids = [a for a in argv if a in PLANTS] or list(PLANTS); os.makedirs(OUT, exist_ok=True); ix = os.path.join(OUT, 'index.json'); index = json.load(open(ix)) if os.path.exists(ix) else {}
     for name in ids:
-        R = PLANTS[name]; seed = SEED + sum(map(ord, name)); S = sheets(name, R, np.random.default_rng(seed)); nodes, V, pics = [], [], []
+        R = PLANTS[name]; seed = SEED + sum(map(ord, R.get('seed', name))); S = sheets(name, R, np.random.default_rng(seed)); nodes, V, pics = [], [], []
         for v in range(VARIANTS):
             rand = np.random.default_rng(seed * 10 + v); T = tuft(R, rand) if R['form'] == 'tuft' else tree(R, rand); V.append(T); hw, pic = far(T['near'], S); pics.append((hw, pic))
             for lv, parts in T.items():

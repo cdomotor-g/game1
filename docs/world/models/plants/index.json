@@ -87,30 +87,15 @@
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 766,
-    "leaf": 720
-   },
-   "mid": {
-    "wood": 183,
-    "leaf": 210
-   }
-  },
-  "kB": 668
- },
- "river-red-gum-next": {
-  "form": "gum",
-  "variants": 3,
-  "triangles": {
-   "near": {
-    "wood": 745,
+    "wood": 756,
     "leaf": 637
    },
    "mid": {
-    "wood": 183,
+    "wood": 196,
     "leaf": 196
    }
   },
-  "kB": 604
+  "kB": 605
  },
  "rosemary": {
   "form": "shrub",
@@ -134,45 +119,30 @@
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 238,
-    "leaf": 860
-   },
-   "mid": {
-    "wood": 30,
-    "leaf": 240
-   }
-  },
-  "kB": 637
- },
- "scots-pine-next": {
-  "form": "pine",
-  "variants": 3,
-  "triangles": {
-   "near": {
-    "wood": 283,
+    "wood": 315,
     "leaf": 760
    },
    "mid": {
-    "wood": 26,
+    "wood": 33,
     "leaf": 220
    }
   },
-  "kB": 621
+  "kB": 622
  },
  "stone-pine": {
   "form": "umbrella",
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 1093,
+    "wood": 1113,
     "leaf": 840
    },
    "mid": {
-    "wood": 106,
+    "wood": 230,
     "leaf": 250
    }
   },
-  "kB": 771
+  "kB": 782
  },
  "wild-oat": {
   "form": "tuft",

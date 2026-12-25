@@ -32658,7 +32658,6 @@ window.GAME_DATA = {
           "through": 0.22,
           "resortM": 3,
           "edgeOn": {
-            "waiting": true,
             "gone": 0.2,
             "whole": 0.5
           },
@@ -32672,7 +32671,6 @@ window.GAME_DATA = {
               }
             },
             "scots-pine": {
-              "next": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.17,
@@ -32680,7 +32678,6 @@ window.GAME_DATA = {
               }
             },
             "river-red-gum": {
-              "next": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.22,
@@ -32702,7 +32699,6 @@ window.GAME_DATA = {
               }
             },
             "norway-spruce": {
-              "waiting": true,
               "edgeOn": false,
               "leaf": {
                 "toward": "ochre",
@@ -32711,7 +32707,6 @@ window.GAME_DATA = {
               }
             },
             "stone-pine": {
-              "waiting": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.14,
@@ -32724,7 +32719,6 @@ window.GAME_DATA = {
               }
             },
             "italian-cypress": {
-              "waiting": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.14,
@@ -32732,7 +32726,6 @@ window.GAME_DATA = {
               }
             },
             "rosemary": {
-              "waiting": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.08,
@@ -32745,7 +32738,6 @@ window.GAME_DATA = {
               }
             },
             "oleander": {
-              "waiting": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.1,

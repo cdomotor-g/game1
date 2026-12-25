@@ -11,7 +11,7 @@ a sheet first, the designer's word, then a model judged in the game's own light.
 3. A **recipe** in `plants.py`: where the leaf lumps sit, where the trunk divides, which twig it wears.
 4. `build.py` grows it: branches that reach for the light, and cards painted with twigs. No Blender, no download, no credits. A minute for all five.
 5. Photograph it **in the game beside the plant it replaces**, alone and as a wood, and weigh it.
-6. Into the game only on the designer's yes.
+6. Into the game once it passes the list below, with pictures to the designer (their word, 26 Dec 2026). Hold it and ask if it looks wrong or would slow the game.
 
 It all runs in a cloud session.
 
@@ -113,7 +113,7 @@ xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> weigh   # triangles a
 
 The grown plants are on (`world.flora.sculpted.live`, approved 26 Dec 2026); `?plants=built` shows the built ones on one
 screen. A new model goes in as `"waiting": true` in `world.flora.sculpted.models`: only `?plants=new` shows it. Take the
-word off on the designer's yes only. A live model gets a new version the same way: a recipe `<id>-next`, built beside the
+word off once every check in 7 is ticked, and send the designer the pictures. A live model gets a new version the same way: a recipe `<id>-next`, built beside the
 old file, and `"next": true` on its entry.
 
 ## What the first five weigh
