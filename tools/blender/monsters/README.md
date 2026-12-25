@@ -113,3 +113,15 @@ triangle count and file size.
    `node tools/build-data.mjs`, `node tools/check-world.mjs`, then
    `node tools/monster-proof.mjs` and look at it.
 4. Push straight to `main`, no pull request.
+
+## The barrow troll, started fresh (plain shape, staged, not in the game)
+
+The villager's own head and hands did not suit him, so the body is a new sculpt on the same skeleton, with the live
+troll's seven moves carried over. Three steps, run with a Python that has `bpy`, `numpy`, `scipy`, `scikit-image` and `libigl`:
+
+1. `build_barrow_troll_body.py - body.npz` sculpts one closed skin (about 2.2 million triangles).
+2. `thin_barrow_troll_body.py body.npz mid.npz low.npz 8000` thins it, keeping most triangles for face, hands and feet.
+3. `rig_barrow_troll_body.py body.npz mid.npz low.npz ../../../docs/world/models/animals/barrow-troll.glb out.glb` adds bones and moves.
+
+`staged/barrow-troll-body.glb` is the light copy, in one flat colour. Known faults: the chest creases beside a raised
+arm, sharp folds at elbows and armpits on the light copy, a small knob on the outer edge of each foot, a nose slightly too long in profile.
