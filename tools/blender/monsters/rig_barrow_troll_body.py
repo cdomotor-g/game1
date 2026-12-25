@@ -8,7 +8,7 @@ and moves.glb the troll whose bone names and clips are carried over. Only turns 
 carried over, as the change from each skeleton's own rest, so nothing of the old
 troll's shape comes with them; the fingers have a curl of their own, and the hips are
 set each frame so the soles stand on the same height the old ones did."""
-import bpy, sys, os, math, numpy as np
+import json, struct, bpy, sys, os, math, numpy as np
 import igl, scipy.sparse as sp
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
@@ -79,9 +79,9 @@ for j, n in enumerate(names):
     if n in MID: cols.append(W0[:,j]); order.append(n)
     else: cols.append(W0[:,j]*side); order.append(nm(n,1)); cols.append(W0[:,j]*(1-side)); order.append(nm(n,-1))
 W = np.array(cols).T
-big, small, tiny = spread(W, .095), spread(W, .045), spread(W, .012)
+big, small, tiny = spread(W, .115), spread(W, .055), spread(W, .012)
 hz = np.linalg.norm(P - A(J["upperarm_l"]), axis=1); th = np.linalg.norm(P - A(J["thigh_l"]), axis=1)
-b = np.maximum.reduce([1-ss(.30,.52,hz), 1-ss(.25,.45,th), ((~arm)&(~leg)&(zz<2.15)).astype(float)])
+b = np.maximum.reduce([1-ss(.36,.62,hz), 1-ss(.25,.45,th), ((~arm)&(~leg)&(zz<2.15)).astype(float)])
 t_ = np.maximum(ss(1.0,.90,zz)*0 + (1-ss(.86,.97,zz))*arm, (1-ss(.10,.20,zz))*leg)
 W = big*b[:,None] + small*(1-b)[:,None]; W = W*(1-t_[:,None]) + tiny*t_[:,None]
 print("weights", W.shape, "heaviest share median", np.median(W.max(1)/W.sum(1)).round(3))
@@ -129,13 +129,35 @@ q = np.load(mesh); MV, MF = q["V"], q["F"]
 me = bpy.data.meshes.new("barrow-troll"); me.vertices.add(len(MV)); me.vertices.foreach_set("co", MV.astype(np.float32).ravel()); me.loops.add(len(MF)*3)
 me.loops.foreach_set("vertex_index", MF.astype(np.int32).ravel()); me.polygons.add(len(MF)); me.polygons.foreach_set("loop_start", np.arange(len(MF))*3); me.update(calc_edges=True); me.shade_smooth()
 sk = bpy.data.objects.new("barrow-troll", me); sc.collection.objects.link(sk); sk.parent = ar; feet.clear()
-mt = bpy.data.materials.new("plain"); mt.use_nodes = True; bs = mt.node_tree.nodes["Principled BSDF"]; bs.inputs["Base Color"].default_value = (.30,.235,.13,1); bs.inputs["Roughness"].default_value = .9; me.materials.append(mt)
-d, ix = cKDTree(V).query(MV, k=4); kk = 1/(d+1e-4); kk /= kk.sum(1)[:,None]; w = (W[ix]*kk[:,:,None]).sum(1)
+DR = "UV" in q.files                                        # dressed: unwrapped, with an atlas, a bump picture and the see-through cards
+if DR:
+    base = mesh[:-4]; uvl = me.uv_layers.new(name="UVMap"); uvl.data.foreach_set("uv", q["UV"].astype(np.float32).ravel())
+    from PIL import Image as PI
+    for n_, ql in (("colour", 86), ("bump", 72)):
+        if os.path.exists(f"{base}_{n_}.png"): PI.open(f"{base}_{n_}.png").convert("RGB").save(f"{base}_{n_}.jpg", quality=ql, subsampling=2)
+    for o_ in list(bpy.data.materials): o_.name = "old"                    # the live troll's own, whose moves are borrowed
+    for n_ in ("atlas", "sapling") if (q["mat"] == 1).any() else ("atlas",):
+        mt = bpy.data.materials.new(n_); mt.use_nodes = True; nt = mt.node_tree; bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = .94; bs.inputs["Metallic"].default_value = 0
+        im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.abspath(f"{base}_colour.jpg" if n_ == "atlas" else f"{base}_cut.png")); nt.links.new(im.outputs[0], bs.inputs["Base Color"])
+        if n_ == "atlas" and not os.path.exists(f"{base}_bump.png"): mt.use_backface_culling = True
+        elif n_ == "atlas":
+            b2 = nt.nodes.new("ShaderNodeTexImage"); b2.image = bpy.data.images.load(os.path.abspath(f"{base}_bump.jpg")); b2.image.colorspace_settings.name = "Non-Color"
+            nm_ = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(b2.outputs[0], nm_.inputs["Color"]); nt.links.new(nm_.outputs[0], bs.inputs["Normal"]); mt.use_backface_culling = True
+        else:
+            gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = .42; nt.links.new(im.outputs[1], gt.inputs[0]); nt.links.new(gt.outputs[0], bs.inputs["Alpha"]); mt.use_backface_culling = True
+        me.materials.append(mt)
+    me.polygons.foreach_set("material_index", q["mat"].astype(np.int32)); me.update()
+mt = bpy.data.materials.new("plain"); mt.use_nodes = True; bs = mt.node_tree.nodes["Principled BSDF"]; bs.inputs["Base Color"].default_value = (.30,.235,.13,1); bs.inputs["Roughness"].default_value = .9; 
+if not DR: me.materials.append(mt)
+# what hangs on him moves with the skin it grows from
+d, ix = cKDTree(V).query(q["WP"] if DR else MV, k=4); kk = 1/(d+1e-4); kk /= kk.sum(1)[:,None]; w = (W[ix]*kk[:,:,None]).sum(1)
+w /= w.sum(1)[:,None]; w = np.clip(w - np.sort(w, 1)[:,-5][:,None], 0, None)     # the fifth bone's share taken off all: four bones a point, and no jump where the four change
 top = np.argsort(-w, 1)[:,:4]; keep = np.zeros_like(w); np.put_along_axis(keep, top, np.take_along_axis(w, top, 1), 1); keep[keep < .01*keep.max(1)[:,None]] = 0; keep /= keep.sum(1)[:,None]
 for j, n in enumerate(order):
     vg = sk.vertex_groups.new(name=n)
     for i in np.where(keep[:,j] > 0)[0]: vg.add([int(i)], float(keep[i,j]), "REPLACE")
-if len(MV) < 20000:                                         # the light copy is shaded by the full shape's own slopes
+if DR: me.normals_split_custom_set_from_vertices(q["N"].tolist())
+elif len(MV) < 20000:                                         # the light copy is shaded by the full shape's own slopes
     z = np.load(body); BV, BF = z["V"].astype(float), z["F"]; n = np.cross(BV[BF[:,1]]-BV[BF[:,0]], BV[BF[:,2]]-BV[BF[:,0]]); vn = np.zeros_like(BV)
     for i in range(3): np.add.at(vn, BF[:,i], n)
     _, i8 = cKDTree(BV).query(MV, k=12); nn = vn[i8]; nn /= np.linalg.norm(nn, axis=2)[:,:,None]+1e-12; nn = nn.sum(1); nn /= np.linalg.norm(nn, axis=1)[:,None]
@@ -179,6 +201,12 @@ for cn, fr in clips.items():
                 turn = Matrix.Rotation(cu*(.8 if f == "thumb" else 1), 3, ax)
                 world = (X[pa].to_3x3() @ NR[pa].to_3x3().inverted()) @ turn
             else: world = pose[n].to_3x3() @ REST[n].to_3x3().inverted()
+            if n.startswith("clavicle"):                 # a raised arm lifts its shoulder with it, so the armpit never folds
+                u = "upperarm" + n[-2:]; d0 = (NR["lowerarm"+n[-2:]].translation - NR[u].translation).normalized()
+                d1 = pose[u].to_3x3() @ REST[u].to_3x3().inverted() @ d0; d0 = X[pa].to_3x3() @ NR[pa].to_3x3().inverted() @ d0
+                q_ = d0.rotation_difference(d1); k_ = min(q_.angle*.24, .50)
+                if q_.angle > 1e-3: world = Matrix.Rotation(k_*float(ss(.5,1.3,q_.angle)), 3, q_.axis) @ X[pa].to_3x3() @ NR[pa].to_3x3().inverted()
+                else: world = X[pa].to_3x3() @ NR[pa].to_3x3().inverted()
             if n == "pelvis": loc = NR[n].translation + (pose[n].translation - REST[n].translation)*SC
             X[n] = Matrix.Translation(loc) @ (world @ R).to_4x4()
         if cn in STAND:
@@ -201,5 +229,35 @@ for cn, fr in clips.items():
     act.use_fake_user = True
 print("hips moved to keep the soles down, most per clip", {k: round(v,3) for k, v in worst.items()})
 ar.animation_data.action = bpy.data.actions["Idle_Loop"]; sc.frame_set(0)
-bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_animation_mode="ACTIONS", export_force_sampling=True, export_yup=True)
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_animation_mode="ACTIONS", export_force_sampling=True, export_yup=True, export_image_format="AUTO", export_tangents=False)
+def slim(path):
+    """The same model in fewer bytes: weights as bytes, and no track for a bone that never leaves its rest."""
+    d = open(path, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; j = json.loads(d[20:20+n]); B = d[28+n:]; bv, ac = j["bufferViews"], j["accessors"]; new = {}
+    raw = lambda i: B[bv[i].get("byteOffset",0):bv[i].get("byteOffset",0)+bv[i]["byteLength"]]
+    for m in j["meshes"]:
+        for q in m["primitives"]:
+            a = ac[q["attributes"]["WEIGHTS_0"]]; w = np.frombuffer(raw(a["bufferView"]), np.float32).reshape(-1,4); w = w/w.sum(1)[:,None]*255; f = np.floor(w).astype(int); o = np.argsort(f-w, axis=1); need = 255-f.sum(1)
+            for k in range(4): f[np.arange(len(f)), o[:,k]] += (need > k)
+            assert (f.sum(1) == 255).all(); new[a["bufferView"]] = f.astype(np.uint8).tobytes(); a["componentType"] = 5121; a["normalized"] = True; a.pop("min", 0); a.pop("max", 0)
+    for an in j["animations"]:
+        keep = []
+        for c in an["channels"]:
+            v = ac[an["samplers"][c["sampler"]]["output"]]; k = {"VEC3":3,"VEC4":4}[v["type"]]; x = np.frombuffer(raw(v["bufferView"]), np.float32)[v.get("byteOffset",0)//4:][:v["count"]*k].reshape(-1,k); nd = j["nodes"][c["target"]["node"]]
+            rest = nd.get(c["target"]["path"], {"translation":[0,0,0],"scale":[1,1,1],"rotation":[0,0,0,1]}[c["target"]["path"]])
+            if abs(x-np.array(rest)).max() > 2e-4: keep.append(c)
+        old = an["samplers"]; an["samplers"] = [old[c["sampler"]] for c in keep]; an["channels"] = [dict(c, sampler=i) for i, c in enumerate(keep)]
+    # what nothing points at any more goes
+    ua = sorted({v for m in j["meshes"] for q in m["primitives"] for v in [*q["attributes"].values(), q["indices"]]} | {v for a in j["animations"] for q in a["samplers"] for v in (q["input"], q["output"])} | {k["inverseBindMatrices"] for k in j["skins"]}); ma = {o: i for i, o in enumerate(ua)}
+    for m in j["meshes"]:
+        for q in m["primitives"]: q["attributes"] = {k: ma[v] for k, v in q["attributes"].items()}; q["indices"] = ma[q["indices"]]
+    for a in j["animations"]:
+        for q in a["samplers"]: q["input"], q["output"] = ma[q["input"]], ma[q["output"]]
+    for k in j["skins"]: k["inverseBindMatrices"] = ma[k["inverseBindMatrices"]]
+    j["accessors"] = ac = [ac[i] for i in ua]; ub = sorted({a["bufferView"] for a in ac} | {i["bufferView"] for i in j.get("images", [])}); mb = {o: i for i, o in enumerate(ub)}; blob = b""; nb = []
+    for i in ub: v = dict(bv[i]); b = new.get(i) or raw(i); v["byteOffset"] = len(blob); v["byteLength"] = len(b); v.pop("byteStride", 0); nb.append(v); blob += b + b"\0"*(-len(b) % 4)
+    for a in ac: a["bufferView"] = mb[a["bufferView"]]
+    for i in j.get("images", []): i["bufferView"] = mb[i["bufferView"]]
+    j["bufferViews"] = nb; j["buffers"] = [{"byteLength": len(blob)}]; t = json.dumps(j, separators=(",",":")).encode(); t += b" "*(-len(t) % 4)
+    open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 28+len(t)+len(blob)) + struct.pack("<II", len(t), 0x4E4F534A) + t + struct.pack("<II", len(blob), 0x004E4942) + blob)
+slim(out)
 print("wrote", out, os.path.getsize(out)//1024, "KB", len(MF), "triangles")

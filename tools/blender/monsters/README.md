@@ -114,14 +114,24 @@ triangle count and file size.
    `node tools/monster-proof.mjs` and look at it.
 4. Push straight to `main`, no pull request.
 
-## The barrow troll, started fresh (plain shape, staged, not in the game)
+## The barrow troll, started fresh (dressed, staged, not in the game)
 
 The villager's own head and hands did not suit him, so the body is a new sculpt on the same skeleton, with the live
-troll's seven moves carried over. Three steps, run with a Python that has `bpy`, `numpy`, `scipy`, `scikit-image` and `libigl`:
+troll's seven moves carried over. Run with a Python that has `bpy`, `numpy`, `scipy`, `scikit-image`, `pillow` and `libigl`:
 
 1. `build_barrow_troll_body.py - body.npz` sculpts one closed skin (about 2.2 million triangles).
-2. `thin_barrow_troll_body.py body.npz mid.npz low.npz 8000` thins it, keeping most triangles for face, hands and feet.
-3. `rig_barrow_troll_body.py body.npz mid.npz low.npz ../../../docs/world/models/animals/barrow-troll.glb out.glb` adds bones and moves.
+2. `dress_barrow_troll.py grow body.npz rock.npz` pushes stones, cracks, moss and fine roots out of the skin itself.
+3. `thin_barrow_troll_body.py rock.npz rockmid.npz rlow.npz 5800 bumpy` thins it, keeping most triangles for face, hands and feet.
+4. `dress_barrow_troll.py paint body.npz rlow.npz dressed.npz` unwraps him, adds the moss tufts, roots, sapling, dagger and ring, and paints the one atlas.
+5. `rig_barrow_troll_body.py body.npz mid.npz dressed.npz ../../../docs/world/models/animals/barrow-troll.glb out.glb` adds bones and moves
+   (`mid.npz` is the plain body thinned: step 3 on `body.npz`, without `bumpy`).
+6. `dress_barrow_troll.py far dressed.npz dfar.npz`, then step 5 on it, makes the light far version.
 
-`staged/barrow-troll-body.glb` is the light copy, in one flat colour. Known faults: the chest creases beside a raised
-arm, sharp folds at elbows and armpits on the light copy, a small knob on the outer edge of each foot, a nose slightly too long in profile.
+`staged/barrow-troll-body.glb` is the plain shape. `staged/barrow-troll-dressed.glb` is the finished figure (8,782 triangles,
+1.34 MB) and `staged/barrow-troll-dressed-far.glb` the light one (1,788 triangles, 0.48 MB), which nothing in the game can use yet:
+the animals have no far-version switch. Pictures: `previews/barrow-troll-dressed-*`.
+
+Known faults: a hard fold where the left upper arm meets the shoulder when his arms go up, and the skin stretches there in the
+big swing; his death leaves him doubled over, not lying down (the live troll's move does the same); ears small, face softer than
+the sheet, nose a little proud from the side; moss greyer and flatter than the sheet's; a stone on the left knee sticks out;
+a little over the 8,000 triangles asked for. Drawn in Blender only, not yet looked at in the running game.
