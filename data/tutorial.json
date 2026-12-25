@@ -28,7 +28,7 @@
       "council": "While the council runs your town you stay in it.",
       "notNow": "Not now: finish what is under way first.",
       "noTrip": "Your trader is not on the road.",
-      "landOnly": "You can ride along only with a trader going by land.",
+      "landOnly": "You can ride along only with a trader going by road or by airship.",
       "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
     },
     "fly": {

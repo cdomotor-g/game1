@@ -31265,8 +31265,8 @@ window.GAME_DATA = {
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
       },
       "fly": {
-        "$note": "Flying your own trader's airship (docs/js/fly.js, docs/js/helm.js, docs/js/world.js along; the same ride as rideAlong). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you fly. live false: only with ?fly=on. move: metres and seconds. lift: heights of the ship's NOSE over the country; a ship rides at the height it is light enough for, so a sandbag dropped lifts it bagM and the gas valve lets it down gasMps, and it can never be stranded: off a mast its trail rope holds it up at trailM. wind: one day's wind for every day of the trip, thrown on the same six faces as data/travel.json wind; `along` is with you and `cross` is from the side, metres a second at midM, weaker low down and stronger high up (lowTimes to highTimes); within easeM of a mast it drops to easeTo. mast: how near, how low and how slow the ground crew can catch your rope, and what earns the stars. way: how far off the road the country goes. country: the land laid beside the road, `rows` hexes each side of it. fog: how much further you see from up here.",
-        "live": false,
+        "$note": "Flying your own trader's airship (docs/js/fly.js, docs/js/helm.js, docs/js/world.js along; the same ride as rideAlong). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you fly. live: on since the designer approved it (?fly=off turns it off). move: metres and seconds. lift: heights of the ship's NOSE over the country; a ship rides at the height it is light enough for, so a sandbag dropped lifts it bagM and the gas valve lets it down gasMps, and it can never be stranded: off a mast its trail rope holds it up at trailM. wind: one day's wind for every day of the trip, thrown on the same six faces as data/travel.json wind; `along` is with you and `cross` is from the side, metres a second at midM, weaker low down and stronger high up (lowTimes to highTimes); within easeM of a mast it drops to easeTo. mast: how near, how low and how slow the ground crew can catch your rope, and what earns the stars. way: how far off the road the country goes. country: the land laid beside the road, `rows` hexes each side of it. fog: how much further you see from up here.",
+        "live": true,
         "move": {
           "topMps": 9.5,
           "backTimes": 0.55,
@@ -42710,7 +42710,7 @@ window.GAME_DATA = {
         "council": "While the council runs your town you stay in it.",
         "notNow": "Not now: finish what is under way first.",
         "noTrip": "Your trader is not on the road.",
-        "landOnly": "You can ride along only with a trader going by land.",
+        "landOnly": "You can ride along only with a trader going by road or by airship.",
         "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
       },
       "fly": {

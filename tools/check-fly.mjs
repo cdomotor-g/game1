@@ -15,11 +15,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const C = JSON.parse(read('data/components.json')), W = C.world, spec = W.fly, places = JSON.parse(read('data/places.json'));
 const words = JSON.parse(read('data/tutorial.json')).wayfinding.fly || null;
-const g = { D: { raw: { components: C } }, location: { search: '' } }; g.window = g;
+const g = { GameData: { raw: { components: C } }, location: { search: '' } }; g.window = g;
 for (const f of ['docs/data/bundle.js', 'docs/js/journey.js', 'docs/js/fly.js', ...(existsSync(join(ROOT, 'docs/js/helm.js')) ? ['docs/js/helm.js'] : [])]) new Function('window', 'globalThis', 'document', read(f))(g, g, undefined);
 const { Fly, Journey, Helm } = g;
 let failed = 0, passed = 0;
 const check = (name, ok, extra = '') => { if (ok) passed++; else { failed++; if (failed < 25) console.log(`FAIL ${name}${extra ? ` - ${extra}` : ''}`); } };
+
+check('flying is switched on by the data, and the address can refuse it', Fly.on() === !!spec.live && (g.location.search = '?fly=off', !Fly.on()) && (g.location.search = '?fly=on', Fly.on()));
+g.location.search = '';
+if (Helm) check('a hand on the lever leaves the mate minding the height', /r\.crew === 'crew'\) d\.setCrew\('mate'\)/.test(read('docs/js/helm.js')));
 
 const HEX = Math.sqrt(3) * W.hexRadius, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const steer = (r, T) => {              // a plain player: points the ship at the mast, or down the road

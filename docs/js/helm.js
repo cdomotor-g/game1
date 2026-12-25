@@ -58,7 +58,7 @@
     const $ = (s) => el.querySelector(s), B = Object.fromEntries([...el.querySelectorAll('[data-cab]')].map((b) => [b.dataset.cab, b]));
     const lever = $('.helm-engine'), slot = $('.slot'), wheel = $('.helm-wheel');
 
-    const own = () => { if (r.crew === 'crew') d.setCrew('me'); };      // a hand on the lever or the wheel is you taking over
+    const own = () => { if (r.crew === 'crew') d.setCrew('mate'); };    // a hand on the lever or the wheel is you taking over, the mate still minding the height
     const hands = () => { if (r.crew !== 'me') d.setCrew('me'); };      // and one on the bags or the gas takes the height off the mate
     /** The lever's place, 0 to 1 up its slot, and the engine from it. */
     const at = () => (c.back ? NOTCH * (1 - c.engine) : NOTCH + (1 - NOTCH) * c.engine);

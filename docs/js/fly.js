@@ -4,7 +4,7 @@
  *
  * Looks and feel only. The trip is the order you gave: every day's line you pass is the same night the table turns when
  * you wait, so however you fly, a trip takes the days it always took. Every number is data/components.json `world.fly`;
- * the words are data/tutorial.json `wayfinding.fly`. Off until the designer approves it (`live`; ?fly=on turns it on).
+ * the words are data/tutorial.json `wayfinding.fly`. On since the designer approved it (`live`; ?fly=off turns it off).
  *
  * `run` is the flying with no picture in it (tools/check-fly.mjs flies every route with it). It works on a flat chart:
  * `u` metres along the road from where the trip starts, `w` metres to the right of it, `psi` the heading (0 along the
@@ -16,7 +16,7 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, wrap = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
   const DEG = Math.PI / 180;
   const CREWS = ['me', 'mate', 'crew'], VIEWS = ['helm', 'over', 'outside'];
-  const settings = () => { const D = global.D; return (((D && D.raw.components.world) || {}).fly) || {}; };
+  const settings = () => { const D = global.GameData; return (((D && D.raw.components.world) || {}).fly) || {}; };
   /** Is flying switched on? data says so, and the address can ask for it (?fly=on) or refuse it (?fly=off). */
   function on() { const q = new RegExp('[?&]fly=(on|off)').exec((global.location && global.location.search) || ''); return q ? q[1] === 'on' : !!settings().live; }
 
