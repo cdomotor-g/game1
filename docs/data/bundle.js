@@ -29196,7 +29196,6 @@ window.GAME_DATA = {
             "$note": "The covered wagon (docs/art/sheets/wagon.md), approved by the designer on 20 Dec 2026; worn by every wagon of a caravan."
           },
           "reach-flyer": {
-            "next": "next/",
             "lengthM": 14.03,
             "frontM": 0.03,
             "cars": [
@@ -29236,7 +29235,6 @@ window.GAME_DATA = {
             "$note": "The Reach Flyer (docs/art/sheets/reach-flyer.md): engine and tender, a 4-6-0. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
           },
           "steppe-hauler": {
-            "next": "next/",
             "lengthM": 17.01,
             "frontM": 0,
             "cars": [
@@ -29280,7 +29278,6 @@ window.GAME_DATA = {
             "$note": "The Steppe Hauler (docs/art/sheets/steppe-hauler.md): engine and tender, a 4-6-0. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
           },
           "old-smoke": {
-            "next": "next/",
             "lengthM": 8.99,
             "frontM": 0,
             "cars": [
@@ -31459,8 +31456,8 @@ window.GAME_DATA = {
         }
       },
       "drive": {
-        "$note": "Driving your own trader's train (docs/js/steam.js, docs/js/cab.js, docs/js/world.js drive). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you drive. live false: only with ?drive=on. move: metres and seconds; pull at full steam, the slip when the regulator is opened too far at a crawl. boiler: everything 0 to 1, per second. The engine cannot burst and cannot be stranded: too much steam blows off at the safety valve, too little (floor) still crawls, and a dry boiler only damps the fire until water is put back. crew: what the fireman and the driver do when you leave it to them. platform: stars for stopping within so many metres of the mark, and the speed at the buffers that counts as a bump.",
-        "live": false,
+        "$note": "Driving your own trader's train (docs/js/steam.js, docs/js/cab.js, docs/js/world.js drive). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you drive. live true: on for everyone; ?drive=off is without it. move: metres and seconds; pull at full steam, the slip when the regulator is opened too far at a crawl. boiler: everything 0 to 1, per second. The engine cannot burst and cannot be stranded: too much steam blows off at the safety valve, too little (floor) still crawls, and a dry boiler only damps the fire until water is put back. crew: what the fireman and the driver do when you leave it to them. platform: stars for stopping within so many metres of the mark, and the speed at the buffers that counts as a bump.",
+        "live": true,
         "key": "x",
         "start": {
           "steam": 0.78,
@@ -31578,7 +31575,7 @@ window.GAME_DATA = {
         "fittings": {
           "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",
           "model": "cab-fittings",
-          "base": "models/vehicles/next/",
+          "base": "models/vehicles/",
           "proudM": 0.02,
           "steamAtFull": 0.92,
           "speedAtFull": 15,

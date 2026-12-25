@@ -1061,8 +1061,8 @@ building: no plot, no tile, no rule. `node tools/check-airfield.mjs` looks besid
 `sound.json vehicles` (or null for silence); `validate-data` fails a look with
 none, and a team or a ride that names an animal the game cannot draw.
 
-**Driving a train** is `components.json world.drive`, and it is **off until the designer
-approves it** (`live`; `?drive=on` turns it on): on your own trader's train trip you stand
+**Driving a train** is `components.json world.drive`, and it is on (`live`;
+the designer approved it, 26 Dec 2026; `?drive=off` is without it): on your own trader's train trip you stand
 in the cab with the throttle, brake, whistle, fire and water, and stop it at the platform.
 The sums are `docs/js/steam.js` (rods, puffs) and `docs/js/drive.js` (the engine, the line,
 the views), the controls `docs/js/cab.js`; the table never hears of any of it, so a trip

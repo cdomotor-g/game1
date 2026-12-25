@@ -59,7 +59,7 @@ the model never holds the things themselves.
 | `cargo` | the middle of the bed floor, on its top face | the load (sacks, crates) |
 | `light` | inside the lantern | a small warm light at night |
 
-A steam engine is a vehicle with more of them (`train_kit.py`; staged in `docs/world/models/vehicles/next/`):
+A steam engine is a vehicle with more of them (`train_kit.py`; in `docs/world/models/vehicles/`):
 
 | Piece or empty | What it is | How the game moves it |
 | --- | --- | --- |

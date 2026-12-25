@@ -302,8 +302,7 @@
   function heroOf(spec, kit) {
     const Hs = kit.heroes, m = spec.hero && Hs && Hs.models && Hs.models[spec.hero];
     if (!m) return null;
-    /* `next`: the same model with its rods and pistons apart, worn while driving is being tried (Steam.on) */
-    return { id: spec.hero, spec: m, base: (Hs.base || 'models/vehicles/') + (m.next && ST() ? m.next : '') };
+    return { id: spec.hero, spec: m, base: Hs.base || 'models/vehicles/' };
   }
   function loadVehicle(THREE, h, cb) {
     if (sculptAsked === 'off' || sculptAsked === 'built' || !THREE.GLTFLoader || typeof document === 'undefined') return;

@@ -13,7 +13,7 @@
  *   driving wheels, so it is in time with the rods; steam jets from the cylinders as it pulls away, from the whistle
  *   and from the safety valve. How much and how big is components.json vehicleModel.train.steam.
  *
- * It is on only with ?drive=on until components.json world.drive says `live` (Steam.on).
+ * It is on while components.json world.drive says `live` (Steam.on); ?drive=off is without it.
  */
 (function (global) {
   'use strict';

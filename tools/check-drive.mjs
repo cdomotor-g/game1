@@ -65,7 +65,7 @@ check('the cab fittings are there', existsSync(cab));
 if (existsSync(cab)) { const has = names(cab); for (const p of ['body', 'regulator', 'brake', 'reverser', 'whistle', 'needle_steam', 'needle_speed', 'door_L', 'door_R', 'fire', 'water', 'glass']) check(`cab fittings: ${p}`, has.has(p)); }
 const H = C.vehicleModel.heroes, V = JSON.parse(read('data/vehicles.json')).vehicles.filter((x) => x.mode === 'train');
 for (const v of V) {
-  const m = H.models[v.id], f = m && join(ROOT, 'docs/world', H.base || 'models/vehicles/', m.next ? 'next/' : '', `${v.id}.glb`);
+  const m = H.models[v.id], f = m && join(ROOT, 'docs/world', H.base || 'models/vehicles/', `${v.id}.glb`);
   if (!f || !existsSync(f)) { check(`${v.id}: model`, false, String(f)); continue; }
   const has = names(f); for (const p of ['eye', 'lean', 'backhead']) check(`${v.id}: ${p}`, has.has(p));
 }

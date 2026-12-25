@@ -63,7 +63,7 @@ for (const rt of places.routes.filter((x) => x.ground && x.ground.length > 1).sl
 const glb = (file) => { const b = readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
 const H = C.vehicleModel.heroes;
 for (const v of JSON.parse(read('data/vehicles.json')).vehicles.filter((x) => x.mode === 'airship')) {
-  const m = H.models[v.id], f = m && join(ROOT, 'docs/world', H.base || 'models/vehicles/', m.next ? 'next/' : '', `${v.id}.glb`);
+  const m = H.models[v.id], f = m && join(ROOT, 'docs/world', H.base || 'models/vehicles/', `${v.id}.glb`);
   if (!f || !existsSync(f)) { check(`${v.id}: model`, false, String(f)); continue; }
   const has = new Set(glb(f).nodes.map((x) => x.name)); for (const p of ['helm', 'nose', 'propeller', 'lever-engine', 'lever-ballast', 'lever-gas', 'sandbag-1']) check(`${v.id}: ${p}`, has.has(p));
   check(`${v.id}: something to steer with`, has.has('wheel') || has.has('tiller'));
