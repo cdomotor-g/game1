@@ -3,7 +3,7 @@
     blender --background --python tools/blender/monsters/build_barrow_troll_colab.py -- [--out PATH] [--from-cache] [--until prep|low|fit]
 
 Input : tools/blender/living-test/colab-out/troll-hunyuan-mini.glb (git-ignored; the notebook's grey shape, 821,746 faces).
-Output: tools/blender/monsters/staged/barrow-troll-colab.glb (STAGED ONLY: nothing is wired into the game).
+Output: docs/world/models/animals/barrow-troll.glb (in the game since 25 Dec 2026, round 5, the designer's "Use the troll now").
 Steps (each a function below):
   1. prep_high  : keep the body (drop the 54 loose scraps and the floor sliver), 2.6 m tall, feet on Z=0, centred, facing -Y;
                   FILL THE CREASE down the middle of the back (the approved sheet's back is one broad hump).
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..")))
 sys.path.insert(0, os.path.join(HERE, "..", "living-test"))
 
 GLB = os.path.join(ROOT, "tools", "blender", "living-test", "colab-out", "troll-hunyuan-mini.glb")
-OUT = os.path.join(HERE, "staged", "barrow-troll-colab.glb")
+OUT = os.path.join(ROOT, "docs", "world", "models", "animals", "barrow-troll.glb")
 SHEET = os.path.join(ROOT, "docs", "art", "sheets", "monster-barrow-troll.png")
 SWATCH_DIR = os.path.join(ROOT, "docs", "art", "swatches")
 SCR = os.path.join(os.environ.get("TEMP", "."), "living-test", "troll-colab")

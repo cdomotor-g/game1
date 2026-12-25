@@ -21456,6 +21456,16 @@ window.GAME_DATA = {
           "mana": 0,
           "coin": 0
         },
+        "figure": {
+          "hero": "barrow-troll",
+          "form": {
+            "plan": "primate",
+            "length": 1.6,
+            "height": 2.6,
+            "coat": "#6F6E58",
+            "belly": "#A88A55"
+          }
+        },
         "cardCode": "MON-04",
         "name": "Barrow Troll",
         "element": "earth",
@@ -28905,6 +28915,21 @@ window.GAME_DATA = {
               "graze": "Idle_Loop",
               "down": "Death",
               "attack": "Sword_Attack",
+              "hit": "Hit"
+            }
+          },
+          "barrow-troll": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_barrow_troll_colab.py",
+            "fit": "height",
+            "bodyShare": 0.4,
+            "clips": {
+              "idle": "Idle_Loop",
+              "walk": "Walk_Loop",
+              "run": "Jog_Fwd_Loop",
+              "graze": "Idle_Loop",
+              "down": "Death",
+              "attack": "Attack",
               "hit": "Hit"
             }
           },

@@ -62,7 +62,7 @@
       "befriendedDoes": { "kind": "mend", "wear": "half", "of": "tools", "where": "town" },
       "figure": { "hero": "forge-wight", "form": { "plan": "primate", "length": 1.4, "height": 1.9, "coat": "#5A5650", "belly": "#3A3532" }, "extras": ["smoke"] } },
 
-    { "id": "barrow-troll", "start": { "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "mana": 0, "coin": 0 }, "cardCode": "MON-04", "name": "Barrow Troll", "element": "earth",
+    { "id": "barrow-troll", "start": { "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "mana": 0, "coin": 0 }, "figure": { "hero": "barrow-troll", "form": { "plan": "primate", "length": 1.6, "height": 2.6, "coat": "#6F6E58", "belly": "#A88A55" } }, "cardCode": "MON-04", "name": "Barrow Troll", "element": "earth",
       "strength": 4, "armour": 2, "pace": 3, "health": 10, "manaYield": 3,
       "terrains": ["hills", "grassland"],
       "options": { "enslave": true, "befriend": false, "domesticate": false },
