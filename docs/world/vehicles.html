@@ -53,6 +53,7 @@
 <script src="../js/wildlife.js"></script>
 <script src="../js/townlife.js"></script>
 <script src="../js/traffic.js"></script>
+<script src="../js/steam.js"></script>
 <script src="../js/vehicleform.js"></script>
 <script>
 (function () {
@@ -108,7 +109,7 @@
   const picks = document.getElementById('picks');
   for (const c of choices) { const b = document.createElement('button'); b.dataset.id = c.id; b.innerHTML = `<b>${c.name}</b><span class="faint">${c.sub}</span>`; b.onclick = () => show(c.id); picks.appendChild(b); }
 
-  let thing = null, track = null, cur = null, dist = 0, yaw = -0.9, pitch = 0.32, zoom = 1, view = q.get('view') || 'chase';
+  let thing = null, track = null, cur = null, dist = 0, yaw = Number(q.get('yaw') || -0.9), pitch = Number(q.get('pitch') || 0.32), zoom = Number(q.get('zoom') || 1), view = q.get('view') || 'chase';
   const speedIn = document.getElementById('speed'), speedV = document.getElementById('speedV');
   if (q.get('speed') !== null) speedIn.value = q.get('speed');
   speedV.textContent = speedIn.value; speedIn.oninput = () => { speedV.textContent = speedIn.value; };
@@ -202,6 +203,7 @@
       }
       const len = thing.userData.vehicle ? thing.userData.vehicle.length : 3, alt = thing.userData.vehicle && thing.userData.vehicle.ship ? thing.userData.vehicle.alt + thing.position.y : 0;
       const mid = new THREE.Vector3(0, alt + (thing.userData.vehicle && thing.userData.vehicle.ship ? 0 : 1), dist - (thing.userData.vehicle && thing.userData.vehicle.kind !== 'airship' ? len / 2 : 0));
+      if (q.get('near')) mid.z = dist - Number(q.get('near'));     // ?near=5: look at the engine, 5 m back from its front, not the middle of the train
       const r = Math.max(7, len * 1.15) * zoom;
       let pos;
       if (view === 'side') pos = new THREE.Vector3(r, mid.y + r * 0.12, mid.z);

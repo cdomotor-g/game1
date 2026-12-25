@@ -25,11 +25,11 @@ ROOT = W.ROOT
 X, Y, Z = W.X, W.Y, W.Z
 Part, tube, box, beam, lathe, sweep, empty = W.Part, W.tube, W.box, W.beam, W.lathe, W.sweep, W.empty
 TIMBER, IRON, CANVAS, ROPE = W.TIMBER, W.IRON, W.CANVAS, W.ROPE
-PAINT, BRASS = 4, 5
+PAINT, BRASS, STEEL = 4, 5, 6
 rng = W.rng
 
 GAUGE_X = 0.75                       # the plane of each wheel (gauge 1.435 m between the flanges)
-TILES = {"timber": (0, 256, 256, 512), "iron": (256, 384, 384, 512), "paint": (256, 256, 384, 384), "brass": (384, 256, 512, 384)}
+TILES = {"timber": (0, 256, 256, 512), "iron": (256, 384, 384, 512), "paint": (256, 256, 384, 384), "brass": (384, 256, 512, 384), "steel": (384, 384, 512, 512)}
 
 
 def ycyl(P, cat, x, z, y0, y1, r, sides=12, caps=(True, True), r1=None):
@@ -137,7 +137,7 @@ def motion(cfg):
             P = Part("rod_side_" + side)
             P.tone = M["tone"]
             ys = [hub[k][0] - y0 for k in M["coupled"]]
-            beam(P, IRON, Vector((0, 0, 0)), Vector((0, ys[-1], 0)), h, t, up=X)
+            beam(P, STEEL, Vector((0, 0, 0)), Vector((0, ys[-1], 0)), h, t, up=X)
             for y in ys:
                 box(P, BRASS, (0, y, 0), (t + 0.012, 0.17, h * 1.5))
             o, tris[P.name] = W.finish(P, Vector((s * M["x_side"], y0, z0)) + off, props={"wheel": "wheel_%s_%s" % (M["coupled"][0], side)}, built_at_origin=True)
@@ -146,15 +146,15 @@ def motion(cfg):
         cross_y = pin.y - math.sqrt(L * L - (cz - pin.z) ** 2)
         P = Part("rod_main_" + side)
         P.tone = M["tone"]
-        beam(P, IRON, Vector((0, 0, 0)), Vector((0, -L, 0)), h * 1.1, t, up=X)
+        beam(P, STEEL, Vector((0, 0, 0)), Vector((0, -L, 0)), h * 1.1, t, up=X)
         box(P, BRASS, (0, 0, 0), (t + 0.02, 0.2, h * 1.7))
         o, tris[P.name] = W.finish(P, pin, props={"wheel": "wheel_%s_%s" % (M["main"], side), "len": L}, built_at_origin=True)
         o.rotation_euler = (math.atan2(-(cz - pin.z), -(cross_y - pin.y)), 0, 0)
         P = Part("piston_" + side)
         P.tone = M["tone"]
         w, ln, hh = M["cross"]
-        box(P, IRON, (0, 0, 0), (w, ln, hh))
-        ycyl(P, BRASS, 0, 0, -ln / 2 - 2 * throw - M["gap"] - 0.06, -ln / 2, M["rod_r"], sides=6, caps=(False, False))
+        box(P, STEEL, (0, 0, 0), (w, ln, hh))
+        ycyl(P, STEEL, 0, 0, -ln / 2 - 2 * throw - M["gap"] - 0.06, -ln / 2, M["rod_r"], sides=6, caps=(False, False))
         o, tris[P.name] = W.finish(P, Vector((s * cx, cross_y, cz)), built_at_origin=True)
     return tris
 
@@ -179,6 +179,7 @@ def prepare_palette(name, extra=None, desat_over=None):
         pal["paint"] = {t: tuple(min(1.0, c * k) for c, k in zip(pal["iron"][t], (0.96, 1.03, 1.14))) for t in ("dark", "base", "light")}
     if extra:
         pal.update(extra(pal))
+    pal["steel"] = {t: tuple(min(0.92, 0.3 + 0.86 * c) for c in pal["iron"][t]) for t in ("dark", "base", "light")}      # the working rods: the iron rubbed bright, so the eye can follow them round
     gain = {"timber": 1.0, "iron": 1.0, "paint": 1.0, "brass": 1.0}
     desat = {"timber": 0.32, "iron": 0.0, "paint": 0.0, "brass": 0.0}
     desat.update(desat_over or {})
@@ -191,16 +192,22 @@ def prepare_palette(name, extra=None, desat_over=None):
     return pal
 
 
+def polished(cell):
+    """A swatch with most of its grain rubbed out: on a rod ten centimetres deep the iron's grain reads as the lay of a rope."""
+    m = cell.reshape(-1, cell.shape[-1]).mean(axis=0)
+    return m + (cell - m) * 0.25
+
+
 def run(cfg, body_fn):
     argv = C.argv()
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(ROOT, "docs", "world", "models", "vehicles", cfg["id"] + ".glb")
     pal = prepare_palette(cfg["palette"], cfg.get("palette_extra"), cfg.get("desat"))
     W.PAL.clear()
     W.PAL.update(pal)
-    W.TILE.update({PAINT: "paint", BRASS: "brass"})
-    W.REF.update({PAINT: 0.6, BRASS: 0.5})
-    W.PALKEY.update({PAINT: "paint", BRASS: "brass"})
-    W.LOOK_K.update({"paint": 1.0, "brass": 1.0})
+    W.TILE.update({PAINT: "paint", BRASS: "brass", STEEL: "steel"})
+    W.REF.update({PAINT: 0.6, BRASS: 0.5, STEEL: 0.6})
+    W.PALKEY.update({PAINT: "paint", BRASS: "brass", STEEL: "steel"})
+    W.LOOK_K.update({"paint": 1.0, "brass": 1.0, "steel": 1.0})
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, W.SWATCHES)
     tint = lambda key: tuple(pal[key]["light"])
@@ -209,6 +216,7 @@ def run(cfg, body_fn):
         "iron": lambda h, w: C.swatch_cell("iron", h, w, tint("iron")),
         "paint": lambda h, w: C.swatch_cell("iron", h, w, tint("paint")),
         "brass": lambda h, w: C.swatch_cell("iron", h, w, tint("brass")),
+        "steel": lambda h, w: polished(C.swatch_cell("iron", h, w, tint("steel"))),
     })
     img = bh.make_image(arr)
     W.MAT.append(C._atlas_material("house", img)[0])

@@ -32,12 +32,12 @@ CFG = {
                + [("T1", 10.6, RT, "T", PAINT), ("T2", 12.5, RT, "T", PAINT)]),
     "per_side": {"F": 2, "D": 3, "T": 2},
     "empties": {"hitch_front": (0, 0.78, 0.95), "hitch_back": (0, 14.0, 1.0), "seat": (-0.6, 7.5, 1.2), "cargo": (0, 11.5, 2.5),
-                "smoke": (0, 1.55, 3.6), "light": (0, 0.74, AX + BR + 0.32),
+                "smoke": (0, 1.55, 3.6), "light": (0, 0.84, AX + BR + 0.2),
                 "steam_L": (0.97, 2.3, 0.76), "steam_R": (-0.97, 2.3, 0.76), "whistle": (0, 5.15, AX + BR + 0.66),
                 "eye": (-0.84, 7.75, 2.62), "lean": (-1.55, 7.1, 2.6), "backhead": (0, CAB_Y0 + 0.075, AX)},
     # what moves: cylinder place, the crank's throw, the connecting rod's length, how far out each rod runs (README, Named pieces)
     "motion": {"main": "D2", "coupled": ["D1", "D2", "D3"], "throw": 0.34, "len": 1.9, "cyl_x": 0.97, "cyl_z": 1.0, "cyl_back": 3.25, "gap": 0.05,
-               "x_side": 0.89, "x_main": 0.95, "cross": (0.1, 0.26, 0.15), "rod_h": 0.1, "rod_r": 0.04, "tone": 1.35},
+               "x_side": 0.89, "x_main": 0.95, "cross": (0.1, 0.26, 0.15), "rod_h": 0.1, "rod_r": 0.04, "tone": 1.0},
     "empty_props": {"backhead": {"scale": 1.0, "footplate": AX - 1.15}},
 }
 
@@ -70,9 +70,9 @@ def body(P):
     dome(P, BRASS, 0, 5.15, AX + BR - 0.05, 0.3, 0.55)                                               # whistle dome
     zcyl(P, BRASS, 0, 5.15, AX + BR + 0.5, [(0, 0.045), (0.1, 0.03), (0.14, 0.04)], sides=6)         # the whistle
     zcyl(P, BRASS, 0, 5.82, AX + BR - 0.02, [(0, 0.1), (0.05, 0.12), (0.18, 0.2), (0.26, 0.14), (0.3, 0.0)], sides=10)   # the bell
-    box(P, BRASS, (0, 0.74, AX + BR + 0.22), (0.3, 0.3, 0.4))                                        # the headlamp lantern
-    box(P, IRON, (0, 0.74, AX + BR + 0.46), (0.34, 0.34, 0.04))
-    box(P, BRASS, (0, 0.57, AX + BR + 0.22), (0.2, 0.02, 0.28))
+    box(P, BRASS, (0, 1.0, AX + BR + 0.17), (0.3, 0.3, 0.4))                                        # the headlamp lantern
+    box(P, IRON, (0, 1.0, AX + BR + 0.38), (0.34, 0.34, 0.04))
+    box(P, BRASS, (0, 0.84, AX + BR + 0.18), (0.2, 0.02, 0.26))
     # ---- running board, handrails, sand pipes
     P.tone = 0.9
     for s in (-1, 1):

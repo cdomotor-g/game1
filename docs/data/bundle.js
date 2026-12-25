@@ -29083,6 +29083,63 @@ window.GAME_DATA = {
           "lifeS": 3.2,
           "growTo": 3.2,
           "most": 14
+        },
+        "steam": {
+          "$note": "The smoke and steam of a train while driving is on (docs/js/steam.js; world.drive). The chimney puffs once a stroke, four to a turn of the driving wheels, harder the more steam is let on; fresh coal darkens it for sootS; the cylinders blow steam at the rails below cocksBelowMps. Each kind of cloud: how many billows a time, how fast it leaves and how soon the air slows it, how it spreads, how big it is new and old, how long it lasts and how thick it is. unattended is how hard a train nobody is driving works. slipMps is how fast the wheels spin when they slip.",
+          "most": 240,
+          "light": "#FFFFFF",
+          "shade": "#8E919C",
+          "soot": "#4A443E",
+          "sootAlways": 0.16,
+          "sootS": 7,
+          "unattended": 0.6,
+          "idleEveryS": 0.55,
+          "cocksBelowMps": 3.2,
+          "jetEveryS": 0.07,
+          "slipMps": 5,
+          "puff": {
+            "many": 3,
+            "speedMps": 6.5,
+            "slow": 2.6,
+            "spreadM": 0.2,
+            "jitter": 1.5,
+            "riseMps": 0.7,
+            "fromM": 0.8,
+            "toM": 5.2,
+            "lifeS": 4.6,
+            "alpha": 1
+          },
+          "cocks": {
+            "speedMps": 4.2,
+            "slow": 2.2,
+            "spreadM": 0.1,
+            "jitter": 0.9,
+            "riseMps": 0.35,
+            "fromM": 0.25,
+            "toM": 2.2,
+            "lifeS": 1.5,
+            "alpha": 0.7
+          },
+          "whistle": {
+            "speedMps": 6.5,
+            "spreadM": 0.04,
+            "jitter": 0.5,
+            "riseMps": 0.4,
+            "fromM": 0.1,
+            "toM": 1.1,
+            "lifeS": 0.9,
+            "alpha": 0.7
+          },
+          "valve": {
+            "speedMps": 9,
+            "spreadM": 0.06,
+            "jitter": 0.9,
+            "riseMps": 0.4,
+            "fromM": 0.14,
+            "toM": 1.7,
+            "lifeS": 1.2,
+            "alpha": 0.6
+          }
         }
       },
       "airship": {
@@ -29122,6 +29179,7 @@ window.GAME_DATA = {
             "$note": "The covered wagon (docs/art/sheets/wagon.md), approved by the designer on 20 Dec 2026; worn by every wagon of a caravan."
           },
           "reach-flyer": {
+            "next": "next/",
             "lengthM": 14.03,
             "frontM": 0.03,
             "cars": [
@@ -29161,6 +29219,7 @@ window.GAME_DATA = {
             "$note": "The Reach Flyer (docs/art/sheets/reach-flyer.md): engine and tender, a 4-6-0. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
           },
           "steppe-hauler": {
+            "next": "next/",
             "lengthM": 17.01,
             "frontM": 0,
             "cars": [
@@ -29204,6 +29263,7 @@ window.GAME_DATA = {
             "$note": "The Steppe Hauler (docs/art/sheets/steppe-hauler.md): engine and tender, a 4-6-0. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
           },
           "old-smoke": {
+            "next": "next/",
             "lengthM": 8.99,
             "frontM": 0,
             "cars": [
@@ -30956,6 +31016,71 @@ window.GAME_DATA = {
       "trader": {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
+      },
+      "drive": {
+        "$note": "Driving your own trader's train (docs/js/steam.js, docs/js/cab.js, docs/js/world.js drive). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you drive. live false: only with ?drive=on. move: metres and seconds; pull at full steam, the slip when the regulator is opened too far at a crawl. boiler: everything 0 to 1, per second. The engine cannot burst and cannot be stranded: too much steam blows off at the safety valve, too little (floor) still crawls, and a dry boiler only damps the fire until water is put back. crew: what the fireman and the driver do when you leave it to them. platform: stars for stopping within so many metres of the mark, and the speed at the buffers that counts as a bump.",
+        "live": false,
+        "key": "x",
+        "start": {
+          "steam": 0.78,
+          "water": 0.72,
+          "fire": 0.6,
+          "coal": 24
+        },
+        "move": {
+          "topMps": 12,
+          "pull": 0.62,
+          "fullPullTo": 6.5,
+          "roll": 0.02,
+          "air": 0.0012,
+          "brake": 0.85,
+          "slopeFelt": 0.35,
+          "slopeMost": 0.06,
+          "backMps": 3,
+          "slipOver": 0.72,
+          "slipBelow": 1.1,
+          "slipSteam": 0.5,
+          "slipPull": 0.3,
+          "primingPull": 0.6
+        },
+        "boiler": {
+          "ember": 0.12,
+          "burnPerS": 0.0095,
+          "burnIdle": 0.35,
+          "shovel": 0.16,
+          "catchPerS": 0.05,
+          "raisePerS": 0.021,
+          "steamPerS": 0.0165,
+          "drawStart": 0.35,
+          "leakPerS": 0.0012,
+          "whistlePerS": 0.012,
+          "blowPerS": 0.03,
+          "blowStopsAt": 0.95,
+          "floor": 0.22,
+          "waterPerS": 0.0088,
+          "fillPerS": 0.05,
+          "fillCools": 0.007,
+          "fillStopsAt": 0.85,
+          "lowWater": 0.25,
+          "primesAbove": 0.93,
+          "plugFire": 0.2,
+          "plugClearsAt": 0.2
+        },
+        "crew": {
+          "coalAt": 0.5,
+          "waterAt": 0.45,
+          "pace": 0.85,
+          "brakeEase": 0.4
+        },
+        "platform": {
+          "starsWithinM": [
+            1.5,
+            5
+          ],
+          "markFromBuffersM": 3,
+          "hardHitMps": 1.5,
+          "roomPastM": 9
+        }
       },
       "rideAlong": {
         "$note": "Riding along with your trader (docs/js/journey.js, docs/js/world.js along, docs/world/index.html rideAlong; design note 17, 'Going between towns'). Looks only: the trip is still the order you gave, and every night that passes is the same night the table turns when you wait (Table.wait). One day of the road is played in secondsPerDay seconds, the cart creeping today's share of today's leg, then the night turns in nightMs; Skip turns the nights left at once, so the same days go by. The camera rides behindM behind the cart and sideM beside it, eyeLiftM above the ground. piecesBehind and piecesAhead are how many hexes of the road are laid round the cart, each the region board's own terrain in its wash (data/terrain.json), lifted `lift` over the ground and cut `cuts` times so it follows the hills; `props` is what grows or lies on each kind of country, and nothing stands within clearM of the road. Where the stage has real ground (data/ground.json) the real ground shows. The far town's gate (`gate`) stands where the road reaches it. slackDays caps a ride at the nights left plus this many, in case the road is held. `skipKey` presses Skip.",

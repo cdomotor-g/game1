@@ -38,7 +38,7 @@ CFG = {
                 "eye": (-0.5, 5.15, 2.5), "lean": (-1.35, 4.95, 2.45), "backhead": (0, CAB_Y0 + 0.065, AX)},
     # what moves: cylinder place, the crank's throw, the connecting rod's length, how far out each rod runs (README, Named pieces)
     "motion": {"main": "D1", "coupled": ["D1"], "throw": 0.25, "len": 0.86, "cyl_x": 0.93, "cyl_z": 0.78, "cyl_back": 2.25, "gap": 0.04,
-               "x_side": 0.88, "x_main": 0.91, "cross": (0.1, 0.2, 0.13), "rod_h": 0.09, "rod_r": 0.035, "tone": 1.3},
+               "x_side": 0.88, "x_main": 0.91, "cross": (0.1, 0.2, 0.13), "rod_h": 0.09, "rod_r": 0.035, "tone": 1.0},
     "empty_props": {"backhead": {"scale": 0.74, "footplate": AX - 1.02}},
 }
 

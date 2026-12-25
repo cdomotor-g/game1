@@ -297,11 +297,13 @@
    * shafts. Its front (the footboard) stands where the built wagon's front was.
    */
   const sculptAsked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('sculpt'); } catch (e) { return null; } })();
+  const ST = () => (global.Steam && global.Steam.on() ? global.Steam : null);
   const vheroes = new Map();   // model id -> { ready, failed, root, wait }
   function heroOf(spec, kit) {
     const Hs = kit.heroes, m = spec.hero && Hs && Hs.models && Hs.models[spec.hero];
     if (!m) return null;
-    return { id: spec.hero, spec: m, base: Hs.base || 'models/vehicles/' };
+    /* `next`: the same model with its rods and pistons apart, worn while driving is being tried (Steam.on) */
+    return { id: spec.hero, spec: m, base: (Hs.base || 'models/vehicles/') + (m.next && ST() ? m.next : '') };
   }
   function loadVehicle(THREE, h, cb) {
     if (sculptAsked === 'off' || sculptAsked === 'built' || !THREE.GLTFLoader || typeof document === 'undefined') return;
@@ -450,8 +452,9 @@
       bar.position.set(sx * (halfG + 0.1), railTop + T.driveM, (dZ[0] + dZ[dZ.length - 1]) / 2); eng.add(bar);
       rods.push({ m: bar, y: railTop + T.driveM, z: (dZ[0] + dZ[dZ.length - 1]) / 2, r: T.driveM * 0.45, phase: sx > 0 ? 0 : Math.PI / 2 });
     }
-    const smoke = smokePool(THREE, kit, V(THREE, 0, chimneyY + 0.65, -0.22));
-    out.add(smoke.g);
+    const mouth = V(THREE, 0, chimneyY + 0.65, -0.22), smoke = ST() ? null : smokePool(THREE, kit, mouth);
+    const steam = ST() ? { pl: ST().plume(THREE, T.steam), at: { smoke: mouth } } : null;
+    out.add(smoke ? smoke.g : steam.pl.mesh);
     /* ---- the tender: coal heaped in a tank on two pairs of wheels */
     let z = -L - T.gapM;
     const car = (len, h, hex, what, gap) => {
@@ -466,7 +469,7 @@
       z -= len + (gap === undefined ? T.gapM : gap);
       return { g, wheels: wheels.slice(first) };
     };
-    const v = out.userData.vehicle = { kind: 'train', wheels, rods, team: [], lead: null, props: [], smoke, length: 0, glows: [], lamps: [] };
+    const v = out.userData.vehicle = { kind: 'train', wheels, rods, team: [], lead: null, props: [], smoke, steam, length: 0, glows: [], lamps: [] };
     const engineWheels = wheels.slice(), tender = car(L * T.tenderOfLength, 0.8, black, 'coal');
     /* ---- what it pulls: the engine's own train (vehicleModel.heroes `cars`), each as long as its model with the buffers touching; or, with no engine named, plain wagons */
     const cars = H && H.spec.cars ? H.spec.cars.map((id) => heroOf({ hero: id }, kit)).filter(Boolean) : null;
@@ -533,7 +536,8 @@
   /**
    * A sculpted engine and tender (vehicleModel.heroes, docs/world/models/vehicles/<id>.glb, one model for both) worn in place of
    * the built ones once the file is in; what it pulls is its own `cars` (wearCar). Its wheels (wheel_F1_L, wheel_D1_R, wheel_T1_L ... each with
-   * its radius `r`) roll in place of the built ones, its coupling rods are part of its body, and the smoke leaves the chimney's mouth
+   * its radius `r`) roll in place of the built ones, its rods and pistons run with them where
+   * the model has them apart (motionOf) and are part of its body where it has not, and the smoke leaves the chimney's mouth
    * (its `smoke` empty). ?sculpt=off keeps the built engine.
    */
   function wearTrain(THREE, out, b, h) {
@@ -549,9 +553,45 @@
       rollOn(v, b.wheels, m);
       lights(THREE, v, root, m, h);
       v.worn = (v.worn || []).concat(h.id);
-      const mouth = m.getObjectByName('smoke');
-      if (mouth) { out.updateMatrixWorld(true); const p = new THREE.Vector3(); mouth.getWorldPosition(p); out.worldToLocal(p); b.smoke.at.copy(p); }
+      v.engine = m; v.motion = motionOf(m);
+      const at = v.steam ? v.steam.at : { smoke: b.smoke.at };
+      out.updateMatrixWorld(true);
+      const point = (id) => { const e = m.getObjectByName(id); return e ? out.worldToLocal(e.getWorldPosition(new THREE.Vector3())) : null; };
+      const mouth = point('smoke');
+      if (mouth) at.smoke.copy(mouth);
+      if (v.steam) Object.assign(at, { left: point('steam_L'), right: point('steam_R'), whistle: point('whistle') });
+      if (v.onWorn) v.onWorn(m, root);
     });
+  }
+
+  /**
+   * An engine's moving parts, where its model has them apart: `rod_side_*` couples the driving wheels, `rod_main_*` runs from its
+   * `wheel`'s crank pin to the crosshead `len` metres ahead, `piston_*` is the crosshead and its rod. A wheel says where its pin is:
+   * `crank` metres from the hub, `crank_at` round from the back at rest.
+   */
+  function motionOf(m) {
+    const list = [];
+    m.traverse((o) => {
+      const k = /^(rod_side|rod_main|piston)_([LR])$/.exec(o.name);
+      if (k) list.push({ o, kind: k[1], side: k[2], x: o.position.x, y: o.position.y, z: o.position.z });
+    });
+    for (const p of list) {
+      const main = p.kind === 'piston' ? list.find((q) => q.kind === 'rod_main' && q.side === p.side) : p;
+      p.main = main; p.w = main && m.getObjectByName(main.o.userData.wheel); p.len = main && main.o.userData.len;
+    }
+    for (const p of list) if (p.kind === 'rod_main') { const q = list.find((x) => x.kind === 'piston' && x.side === p.side); p.head = q ? q.y : p.y; }
+    for (const p of list) if (p.kind === 'piston' && p.main) p.head = p.main.head;
+    return list.filter((p) => p.w && p.w.userData.crank);
+  }
+  /** Put the rods and pistons where the wheels have come to: the pin goes round, the crosshead only to and fro. */
+  function runMotion(list) {
+    for (const p of list) {
+      const u = p.w.userData, a = p.w.rotation.x, y0 = u.crank * Math.sin(u.crank_at), z0 = -u.crank * Math.cos(u.crank_at);
+      const y = y0 * Math.cos(a) - z0 * Math.sin(a), z = y0 * Math.sin(a) + z0 * Math.cos(a);
+      if (p.kind === 'rod_side') { p.o.position.y = p.y + y - y0; p.o.position.z = p.z + z - z0; continue; }
+      const py = p.w.position.y + y, pz = p.w.position.z + z, dy = p.head - py, dz = Math.sqrt(Math.max(0, p.len * p.len - dy * dy));
+      if (p.kind === 'rod_main') { p.o.position.y = py; p.o.position.z = pz; p.o.rotation.x = -Math.atan2(dy, dz); } else p.o.position.z = pz + dz;
+    }
   }
 
   /** Rails over sleepers on ballast, along `points` ({x, y, z}, the ground under the track's middle). */
@@ -656,9 +696,15 @@
   function animate(g, dt, speed) {
     const v = g && g.userData.vehicle;
     if (!v) return;
-    const kit = KIT(), G = kit.gait, s = Math.max(0, speed || 0), moving = s > 0.05;
+    const kit = KIT(), G = kit.gait, s = v.steam ? speed || 0 : Math.max(0, speed || 0), moving = Math.abs(s) > 0.05;
     v.time = (v.time || 0) + dt;
-    for (const w of v.wheels) w.rotation.x += (s * dt) / (w.userData.r || 0.5);
+    const slip = v.works && v.works.slipping ? kit.train.steam.slipMps : 0;      // the driving wheels spin where they stand
+    for (const w of v.wheels) w.rotation.x += ((s + (w.userData.crank ? slip : 0)) * dt) / (w.userData.r || 0.5);
+    if (v.motion) runMotion(v.motion);
+    if (v.steam) {
+      const w = v.wheels.find((x) => x.userData.crank) || v.wheels.find((x) => Math.abs(x.userData.r - kit.train.driveM) < 1e-6) || v.wheels[0];
+      global.Steam.breathe(v, dt, Math.abs(s), w ? w.rotation.x : 0, s);
+    }
     if (v.rods && v.wheels.length) {
       const drive = v.wheels.find((w) => Math.abs(w.userData.r - kit.train.driveM) < 1e-6) || v.wheels[0], a = drive.rotation.x;
       for (const r of v.rods) { r.m.position.y = r.y + Math.cos(a + r.phase) * r.r; r.m.position.z = r.z + Math.sin(a + r.phase) * r.r; }
