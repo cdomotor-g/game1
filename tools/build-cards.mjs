@@ -2169,9 +2169,13 @@ if (existsSync(STAGED)) {
     const s = flora.species.find((x) => x.id === c.id);
     if (!s) throw new Error(`data/staged/plantcards.json: no plant "${c.id}" in data/flora.json`);
     const home = s.realms.filter((r) => !(s.introduced || []).includes(r)).map((r) => nameIn('realms', r));
+    /* a grass is not a shrub: `is` says what the plant is, and the card still says which of the three kinds it plays as */
+    const kind = nameIn('kinds', s.kind);
+    const parts = home.map((h) => (h === 'Old World' ? 'the Old World' : h)).join(', ').replace('South America, North America', 'the Americas');
+    const from = home.length > (c.is ? 2 : 3) ? `${home.length} parts of the world` : parts;
     return {
       code: c.cardCode, name: s.name, portrait: artOf(c.id),
-      kicker: `${nameIn('kinds', s.kind)} of ${home.map((h) => (h === 'Old World' ? 'the Old World' : h)).join(', ')} · about ${s.heightM} m tall`,
+      kicker: `${c.is ? `${c.is}, plays as a ${kind.toLowerCase()}, from` : `${kind} of`} ${from} · about ${s.heightM} m tall`,
       zones: s.zones,
       desc: 'Plant card, waiting for the designer.', stats: [],
       facts: [`USE  ${c.use[0].toUpperCase()}${c.use.slice(1)}`, c.wild && `WILD  ${c.wild}`, 'CLUES  hardest first', ...c.clues.map((q, i) => `${i + 1}  ${q}`)].filter(Boolean),

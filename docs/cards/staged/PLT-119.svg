@@ -29,7 +29,7 @@
   <!-- name and card code, maker's-mark small -->
   <text x="48" y="80" font-size="31" font-weight="bold">Wild oat</text>
   <text x="482" y="52" font-size="15" text-anchor="end" letter-spacing="2" font-family="Helvetica, Arial, sans-serif">PLT-119</text>
-  <text x="48" y="98" font-size="15.5" font-style="italic" fill="#3D3630">Weed of the Old World · about 1 m tall</text>
+  <text x="48" y="98" font-size="15.5" font-style="italic" fill="#3D3630">Grass, plays as a weed, from the Old World · about 1 m tall</text>
 
   <!-- the summary strip: every number this card has, and none of them moves -->
   

@@ -1,5 +1,5 @@
 {
-  "$comment": "THE PLANT DECK, WAITING FOR THE DESIGNER'S YES. Nothing in the game, the book, the Law, the gallery or the mint reads this file: it is not in data/manifest.json and its deck is not in components.json decks. tools/build-cards.mjs sets these cards, with the same code as every other card, into docs/cards/staged/. On the yes, `deck` moves to components.json, the cards to data/plantcards.json, and the pictures land with ship-art. The rule is P-119, proposed. Height, region and climate are read from data/flora.json and never copied here. A card's number is its place in that file.",
+  "$comment": "THE PLANT DECK, WAITING FOR THE DESIGNER'S YES. Nothing in the game, the book, the Law, the gallery or the mint reads this file: it is not in data/manifest.json and its deck is not in components.json decks. tools/build-cards.mjs sets these cards, with the same code as every other card, into docs/cards/staged/. On the yes, `deck` moves to components.json, the cards to data/plantcards.json, and the pictures land with ship-art. The rule is P-119, proposed. Height, region and climate are read from data/flora.json and never copied here. `is` is what the plant is where its kind in play would mislead (a grass that plays as a shrub). A card's number is its place in that file.",
   "version": "0.1.0",
   "live": false,
   "deck": {
@@ -69,7 +69,8 @@
         "https://kosmossociety.org/trees-and-wood-part-2-theophrastus-on-the-uses-of-timber",
         "https://plantpono.org/hpwra/quercus-ilex/",
         "https://www.nationaltrust.org.uk/visit/isle-of-wight/ventnor-downs/goats-on-ventnor-downs"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "cork-oak",
@@ -97,7 +98,8 @@
         "https://treesandshrubsonline.org/articles/quercus/quercus-suber/",
         "https://arboretum.harvard.edu/arnoldia-stories/cork-structure-properties-applications/",
         "https://en.wikipedia.org/wiki/Cork_oak"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "aleppo-pine",
@@ -127,7 +129,8 @@
         "https://conifers.org/pi/Pinus_halepensis.php",
         "https://en.wikipedia.org/wiki/Retsina",
         "https://www.fabinet.up.ac.za/publication/pdfs/4937-martin_2024_managing_wildinling_pines.pdf"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "stone-pine",
@@ -155,7 +158,8 @@
       "sources": [
         "https://www-archiv.fdm.uni-hamburg.de/b-online/earle/pi/pin/pinea.htm",
         "https://www.fabinet.up.ac.za/publication/pdfs/4937-martin_2024_managing_wildinling_pines.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "italian-cypress",
@@ -181,7 +185,8 @@
       "art": "At one side a single tall Italian cypress stands on a dry, rocky Mediterranean hill: a dense, narrow, dark green column tapering to a point, with a broader, wild-shaped cypress further off. At the other side a large sprig: cord-like twigs branching in every direction, covered in tiny, blunt, overlapping dark green scales pressed flat. On it two round green cones and two older grey-brown ones, each 2 to 4 cm, made of about ten shield-shaped scales fitted together like a football, each with a tiny point; one is open. Small yellow pollen cones, 3 to 5 mm, at some twig tips. No needles, no flat fern-like sprays, no berries.",
       "sources": [
         "https://forest.jrc.ec.europa.eu/media/atlas/Cupressus_sempervirens.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "wild-olive",
@@ -211,7 +216,8 @@
         "https://en.wikipedia.org/wiki/Olive",
         "https://en.wikipedia.org/wiki/Olea_oleaster",
         "https://kosmossociety.org/trees-and-wood-part-2-theophrastus-on-the-uses-of-timber"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "carob",
@@ -239,7 +245,8 @@
         "https://en.wikipedia.org/wiki/Carob",
         "https://scalar.usc.edu/works/plants-and-people/carob-tree-vegetative-morphology",
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC1686184"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "greek-fir",
@@ -267,7 +274,8 @@
       "sources": [
         "https://conifers.org/pi/Abies_cephalonica.php",
         "https://kosmossociety.org/trees-and-wood-part-2-theophrastus-on-the-uses-of-timber"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "oriental-plane",
@@ -293,7 +301,8 @@
       "sources": [
         "https://www.treesandshrubsonline.org/articles/platanus/platanus-orientalis/",
         "https://greekreporter.com/2026/09/03/greek-village-plane-tree-square/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "white-poplar",
@@ -321,7 +330,8 @@
         "https://en.wikipedia.org/wiki/Populus_alba",
         "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/white-poplar/",
         "https://chestofbooks.com/architecture/Building-Construction-3-3/Poplar-Populus.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "date-palm",
@@ -352,7 +362,8 @@
         "https://www.nparks.gov.sg/florafaunaweb/flora/3/4/3414",
         "https://cdu.edu.au/news/ecologist-links-more-weeds-camels",
         "https://www.nhm.ac.uk/discover/date-palm-the-cornerstone-of-civilisation.html"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "umbrella-thorn",
@@ -382,7 +393,8 @@
         "https://winrock.org/factnet/fact-net-fact-sheets/acacia-tortilis-fodder-tree-for-desert-sands/",
         "https://apps.worldagroforestry.org/treedb/AFTPDFS/Acacia_tortilis.PDF",
         "https://feedipedia.review.fao.org/node/339"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "english-oak",
@@ -447,7 +459,8 @@
         "https://forest.jrc.ec.europa.eu/media/atlas/Fagus_sylvatica.pdf",
         "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/common-beech",
         "https://en.wikipedia.org/wiki/Forest_glass"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "ash",
@@ -476,7 +489,8 @@
         "https://ies-ows.jrc.ec.europa.eu/efdac/download/Atlas/pdf/Fraxinus_excelsior.pdf",
         "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/ash",
         "https://www.ecan.govt.nz/pest-search/european-ash"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "sweet-chestnut",
@@ -504,7 +518,8 @@
         "https://ies-ows.jrc.ec.europa.eu/efdac/download/Atlas/pdf/Castanea_sativa.pdf",
         "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/sweet-chestnut",
         "https://www.medievalists.net/2016/04/when-bread-grew-on-trees/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "silver-birch",
@@ -534,7 +549,8 @@
         "https://en.wikipedia.org/wiki/Birch_sap",
         "https://nzflora.info/factsheet/Taxon/Betula-pendula.html",
         "https://core.ac.uk/download/386369625.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "scots-pine",
@@ -600,7 +616,8 @@
         "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/alder/",
         "https://www.ucc.ie/en/tree-explorers/trees/a-z/alnusglutinosa",
         "https://www.iucngisd.org/gisd/speciesname/Alnus+glutinosa"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "white-willow",
@@ -631,7 +648,8 @@
         "https://www.treesandshrubsonline.org/articles/salix/salix-alba",
         "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/white-willow/",
         "https://weeds.org.au/profiles/willows-except-weeping"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "norway-spruce",
@@ -660,7 +678,8 @@
         "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/norway-spruce",
         "https://www-archiv.fdm.uni-hamburg.de/b-online/earle/pi/pic/abies.htm",
         "https://en.wikipedia.org/wiki/Picea_abies"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "siberian-larch",
@@ -690,7 +709,8 @@
         "https://www.conifers.org/pi/Larix_sibirica.php",
         "https://journal.archaeology.nsc.ru/jour/article/download/1022/734",
         "https://cyberleninka.ru/article/n/the-indigenous-watercraft-of-northern-eurasia"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "sugar-maple",
@@ -717,7 +737,8 @@
       "sources": [
         "https://www.minnesotawildflowers.info/tree/sugar-maple",
         "https://www.thecanadianencyclopedia.ca/en/article/maple"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "white-oak",
@@ -745,7 +766,8 @@
         "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=35",
         "https://research.fs.usda.gov/silvics/white-oak",
         "https://www.fpl.fs.usda.gov/documnts/usda/amwood/247oak.pdf"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "eastern-white-pine",
@@ -774,7 +796,8 @@
         "https://dendro.cnre.vt.edu/DENDROLOGY/carddetail.cfm?ID=111",
         "https://arboretum.psu.edu/?p=18678",
         "https://www.worldatlas.com/forests/the-tallest-tree-east-of-the-mississippi.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "douglas-fir",
@@ -802,7 +825,8 @@
       "sources": [
         "https://landscapeplants.oregonstate.edu/plants/pseudotsuga-menziesii",
         "https://en.wikipedia.org/wiki/Douglas-fir"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "live-oak",
@@ -830,7 +854,8 @@
         "https://en.wikipedia.org/wiki/Quercus_virginiana",
         "https://www.nps.gov/guis/learn/historyculture/the-live-oak-story.htm",
         "https://usnhistory.navylive.dodlive.mil/Recent/Article-View/Article/3114710/to-procure-the-most-durable-wood-in-the-world-the-live-oak-of-georgia-building"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "bald-cypress",
@@ -859,7 +884,8 @@
         "https://tpwd.texas.gov/huntwild/wild/species/baldcypress",
         "https://libraryexhibits.uvm.edu/omeka/exhibits/show/uvmtrees/bald-cypress-intro/uses-bald-cypress",
         "https://arboretum.harvard.edu/stories/cypress-knees-an-enduring-enigma/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "black-spruce",
@@ -888,7 +914,8 @@
         "https://en.wikipedia.org/wiki/Black_spruce",
         "https://en.wikipedia.org/wiki/Spruce_beer",
         "https://colonialbrewer.com/2023/07/12/why-spruce-beer/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "paper-birch",
@@ -916,7 +943,8 @@
         "https://en.wikipedia.org/wiki/Paper_Birch",
         "https://dnr.state.mn.us/trees/paper-birch.html",
         "https://thecanadianencyclopedia.ca/en/article/birchbark-canoe"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "big-leaf-mahogany",
@@ -948,7 +976,8 @@
         "https://nparks.gov.sg/florafaunaweb/flora/3/1/3150",
         "https://en.wikipedia.org/wiki/Swietenia_macrophylla",
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC3076449"
-      ]
+      ],
+      "check": "Passes, third picture."
     },
     {
       "id": "kapok",
@@ -975,7 +1004,8 @@
       "sources": [
         "https://www.floridamuseum.ufl.edu/caribarch/education/ceiba/",
         "https://www.nparks.gov.sg/florafaunaweb/flora/2/7/2797"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "brazil-nut",
@@ -1005,7 +1035,8 @@
         "https://sweetgum.nybg.org/science/projects/lp/monograph-details/?irn=28468",
         "https://en.wikipedia.org/wiki/Brazil_nut",
         "https://www.smithsonianmag.com/science-nature/tasty-brazil-nuts-stun-harvesters-and-scientists-165792030/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "baobab",
@@ -1032,7 +1063,8 @@
       "sources": [
         "https://pza.sanbi.org/node/9652",
         "https://en.wikipedia.org/wiki/Adansonia_digitata"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "african-mahogany",
@@ -1060,7 +1092,8 @@
         "https://apps.worldagroforestry.org/treedb2/AFTPDFS/Khaya_ivorensis.PDF",
         "https://cites.org/sites/default/files/eng/cop/19/prop/as_received/E-Khaya_spp.pdf",
         "https://en.wikipedia.org/wiki/Khaya_ivorensis"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "oil-palm",
@@ -1091,7 +1124,8 @@
         "https://gracesguide.co.uk/Engineers_and_Mechanics_Encyclopedia_1839:_Railways:_Henry_Booth",
         "https://www.africanhistoryextra.com/p/the-oil-economies-of-pre-colonial",
         "https://www.iucngisd.org/gisd/pdf.php?sc=377"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "teak",
@@ -1120,7 +1154,8 @@
         "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=1104",
         "https://www.nparks.gov.sg/FloraFaunaWeb/Flora/3/1/3178",
         "https://en.wikipedia.org/wiki/HMS_Trincomalee"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "sal",
@@ -1149,7 +1184,8 @@
         "https://en.wikipedia.org/wiki/Shorea_robusta",
         "https://www.nparks.gov.sg/florafaunaweb/flora/6/7/6720",
         "https://ucost.uk.gov.in/plants/409"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "banyan",
@@ -1179,7 +1215,8 @@
         "https://en.wikipedia.org/wiki/Banyan",
         "https://www.nparks.gov.sg/florafaunaweb/flora/2/8/2899",
         "https://plant-directory.ifas.ufl.edu/plant-directory/ficus-benghalensis"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "coconut-palm",
@@ -1207,11 +1244,13 @@
         "https://nparks.gov.sg/florafaunaweb/flora/5/6/5618",
         "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:666160-1/general-information",
         "https://source.washu.edu/2011/06/deep-history-of-coconuts-decoded/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "bamboo",
       "cardCode": "PLT-041",
+      "is": "Giant grass",
       "latin": "Dendrocalamus strictus",
       "effect": "build 1",
       "use": "a building site gets 1 build point.",
@@ -1236,7 +1275,8 @@
         "https://en.wikipedia.org/wiki/Dendrocalamus_strictus",
         "https://www.guaduabamboo.com/blog/dendrocalamus-strictus",
         "https://www.discoverwildlife.com/plant-facts/whats-the-fastest-growing-plant"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "river-red-gum",
@@ -1306,7 +1346,8 @@
         "https://www.woodsolutions.com.au/wood-species/hardwood/ash-mountain",
         "https://en.wikipedia.org/wiki/Menara_(tree)",
         "https://www.guinnessworldrecords.com/world-records/572236-tallest-flowering-plant-angiosperm"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "golden-wattle",
@@ -1335,7 +1376,8 @@
         "https://en.wikipedia.org/wiki/Acacia_pycnantha",
         "https://anbg.gov.au/acacia/species/A-pycnantha.html",
         "https://austehc.unimelb.edu.au/tia/236.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "she-oak",
@@ -1365,7 +1407,8 @@
         "https://apps.worldagroforestry.org/treedb2/AFTPDFS/Casuarina_equisetifolia.PDF",
         "https://pursuit.unimelb.edu.au/articles/restoring-australias-she-oaks-means-listening-to-indigenous-knowledges",
         "https://en.wikipedia.org/wiki/Filao_tree"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "kauri",
@@ -1393,7 +1436,8 @@
         "https://nzpcn.org.nz/flora/species/agathis-australis",
         "https://www.teara.govt.nz/en/kauri-forest/print",
         "https://teara.govt.nz/en/zoomify/33222/kauri-spars"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "southern-beech",
@@ -1421,7 +1465,8 @@
         "https://flora.tmag.tas.gov.au/pdf/Nothofagaceae_2019_1.pdf",
         "https://pft.tas.gov.au/tree-species/myrtle-beech",
         "https://en.wikipedia.org/wiki/Nothofagus_cunninghamii"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "snow-gum",
@@ -1449,7 +1494,8 @@
         "https://en.wikipedia.org/wiki/Eucalyptus_pauciflora",
         "https://keys.lucidcentral.com/euclid/pdf/entities/eucalyptus_pauciflora_subsp._niphophila.pdf",
         "https://koala.nsw.gov.au/sites/default/files/research-results-catchment-hydrology-1965.pdf"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "monkey-puzzle",
@@ -1476,7 +1522,8 @@
       "sources": [
         "https://threatenedconifers.rbge.org.uk/conifers/araucaria-araucana",
         "https://www.culturalsurvival.org/node/4330"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "parana-pine",
@@ -1503,7 +1550,8 @@
       "sources": [
         "https://conifers.org/ar/Araucaria_angustifolia.php",
         "https://threatenedconifers.rbge.org.uk/conifers/araucaria-angustifolia"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "polylepis",
@@ -1533,7 +1581,8 @@
         "https://www.govinfo.gov/content/pkg/GOVPUB-SI-PURL-gpo112202/pdf/GOVPUB-SI-PURL-gpo112202.pdf",
         "https://en.wikipedia.org/wiki/Polylepis",
         "https://geographical.co.uk/science-environment/how-polylepis-forests-are-reshaping-the-andes"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "yellowwood",
@@ -1560,7 +1609,8 @@
       "doubt": "The page I read calls the leaves long and narrow without a length; the 7 cm in the art is from general knowledge.",
       "sources": [
         "https://pza.sanbi.org/node/10807"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "african-juniper",
@@ -1588,7 +1638,8 @@
         "https://apps.worldagroforestry.org/treedb/AFTPDFS/Juniperus_procera.PDF",
         "https://apps.worldagroforestry.org/usefultrees/pdflib/Juniperus_procera_KEN.pdf",
         "https://api.parliament.uk/historic-hansard/commons/1926/feb/08/pencil-cedar-industry"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "deodar",
@@ -1615,7 +1666,8 @@
       "sources": [
         "https://conifers.org/pi/Cedrus_deodara.php",
         "https://en.wikipedia.org/wiki/Cedrus_deodara"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "tamarisk",
@@ -1644,11 +1696,13 @@
         "https://data.environment.sa.gov.au/Content/Publications/FSA_Tamaricaceae_01.pdf",
         "https://en.wikipedia.org/wiki/Tamarix_aphylla",
         "https://www.fao.org/4/t0122e/t0122e0f.htm"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "tree-fern",
       "cardCode": "PLT-056",
+      "is": "Fern",
       "latin": "Alsophila dealbata",
       "effect": "pace: first forest hex a round costs 1 less",
       "use": "the first forest hex costs 1 less pace.",
@@ -1672,7 +1726,8 @@
         "https://www.nzpcn.org.nz/flora/species/alsophila-dealbata/",
         "https://blog.tepapa.govt.nz/2014/02/02/the-silver-fern-what-is-it/",
         "https://www.tepapa.govt.nz/discover-collections/read-watch-play/maori/significance-silver-fern"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "boab",
@@ -1699,7 +1754,8 @@
         "https://en.wikipedia.org/wiki/Adansonia_gregorii",
         "https://florabase.dbca.wa.gov.au/browse/profile/4995",
         "https://anpsa.org.au/?p=9332"
-      ]
+      ],
+      "check": "Passes, first picture. Note: shows 6 to 7 leaflets a leaf; the most is 9."
     },
     {
       "id": "paperbark",
@@ -1728,7 +1784,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Melaleuca_quinquenervia",
         "https://fieldofmar-e.schools.nsw.gov.au/fact-sheets/plants/paper-bark-tea-tree-fact-sheet"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "pandanus",
@@ -1755,7 +1812,8 @@
         "https://ntbg.org/database/plants/detail/pandanus-tectorius",
         "https://en.wikipedia.org/wiki/Pandanus_tectorius",
         "https://umaine.edu/hudsonmuseum/oceania/outrigger-canoe-models/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "ponderosa-pine",
@@ -1783,7 +1841,8 @@
       "sources": [
         "https://foresthistory.org/wp-content/uploads/2016/11/clow_Timber-Users-Timber-Savers.pdf",
         "https://ucanr.edu/sites/forestry/Ecology/Identification/Ponderosa_Pine_Pinus_ponderosa/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "longleaf-pine",
@@ -1811,11 +1870,13 @@
         "https://plants.ces.ncsu.edu/plants/all/pinus-palustris/",
         "https://www.srs.fs.usda.gov/pubs/misc/ag_654/volume_1/pinus/palustris.htm",
         "https://www.ncanchor.org/anchor/naval-stores-and-longleaf"
-      ]
+      ],
+      "check": "Passes, first picture. Note: needles too crowded to count three to a bundle."
     },
     {
       "id": "saguaro",
       "cardCode": "PLT-062",
+      "is": "Cactus",
       "latin": "Carnegiea gigantea",
       "effect": "hunger 1",
       "use": "take your hunger down 1.",
@@ -1838,7 +1899,8 @@
         "https://www.nps.gov/sagu/learn/nature/saguaro.htm",
         "https://home.nps.gov/sagu/learn/historyculture/upload/Saguaro-Fruit-A-Traditional-Harvest-Brief.pdf",
         "https://en.wikipedia.org/wiki/Saguaro"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "quebracho",
@@ -1868,7 +1930,8 @@
         "https://en.wikipedia.org/wiki/Schinopsis",
         "https://rjb.revistas.csic.es/index.php/rjb/article/download/346/341/344",
         "https://billiken.lat/interesante/sabias-que-el-quebracho-colorado-chaqueno-es-el-arbol-forestal-nacional-argentino/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "ombu",
@@ -1896,7 +1959,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Phytolacca_dioica",
         "https://apps.worldagroforestry.org/treedb/AFTPDFS/Phytolacca_dioica.PDF"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "chilean-palm",
@@ -1924,7 +1988,8 @@
         "https://hortflora.rbg.vic.gov.au/taxon/adad4bbe-5340-11e7-b82b-005056b0018f",
         "https://www.treesandshrubsonline.org/articles/jubaea/jubaea-chilensis/",
         "https://www.nationalarboretum.act.gov.au/living-collections/forests-and-trees/forest-26"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "alerce",
@@ -1954,7 +2019,8 @@
         "https://revistas.ucm.es/index.php/RASO/article/download/95182/4564456569162/4564456709512",
         "https://en.wikipedia.org/wiki/Real_de_alerce",
         "https://en.wikipedia.org/wiki/Fitzroya"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "hagenia",
@@ -1980,7 +2046,8 @@
       "art": "At one side a gnarled, umbrella-crowned hagenia about 20 m tall stands in misty high mountain woodland on Mount Kenya, trunk with pale red-brown flaking bark, limbs hung with grey-green lichen. At the other side a large close-up branch end: thick hairy twig, alternate feather leaves of about 13 to 17 narrow toothed leaflets with one at the tip, leafy wings sheathing the stalk bases, and one female flower cluster hanging down, long, loose, many-branched, dusty pink-red, made of hundreds of tiny papery four- or five-lobed flowers. The tiny dry fruits stay hidden inside. Do not draw roses, large petals, berries, pods or upright flower spikes.",
       "sources": [
         "https://uses.plantnet-project.org/en/Hagenia_abyssinica_(PROTA)"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "chir-pine",
@@ -2008,7 +2075,8 @@
         "https://en.wikipedia.org/wiki/Pinus_roxburghii",
         "https://temperate.theferns.info/plant/Pinus+roxburghii",
         "https://www.fao.org/4/XII/0060-A1.htm"
-      ]
+      ],
+      "check": "Passes, first picture. Note: needles too crowded to count three to a bundle."
     },
     {
       "id": "camphor-laurel",
@@ -2037,7 +2105,8 @@
       "sources": [
         "https://weeds.dpi.nsw.gov.au/Weed?id=28",
         "https://www3.ctahr.hawaii.edu/gsp/doc/Forestry/Little_Skolmen_CFT/CFT_Cinnamomum_camphora.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "himalayan-oak",
@@ -2066,7 +2135,8 @@
         "https://en.wikipedia.org/wiki/Quercus_leucotrichophora",
         "https://feedipedia.org/node/108",
         "https://www.downtoearth.org.in/coverage/magnificient-no-more-12039"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "blue-pine",
@@ -2093,7 +2163,8 @@
       "sources": [
         "https://conifers.org/pi/Pinus_wallichiana.php",
         "https://stories.rbge.org.uk/archives/25642"
-      ]
+      ],
+      "check": "Passes, first picture. Note: needles too crowded to count five to a bundle."
     },
     {
       "id": "himalayan-birch",
@@ -2120,7 +2191,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Betula_utilis",
         "https://stories.rbge.org.uk/archives/25197"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "himalayan-fir",
@@ -2148,7 +2220,8 @@
         "https://mail.conifers.org/pi/Abies_spectabilis.php",
         "https://threatenedconifers.rbge.org.uk/conifers/abies-spectabilis",
         "https://stories.rbge.org.uk/archives/25230"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "lentisk",
@@ -2213,7 +2286,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Myrtus",
         "https://treesandshrubsonline.org/articles/myrtus/myrtus-communis/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "rosemary",
@@ -2240,7 +2314,8 @@
       "sources": [
         "https://www.treesandshrubsonline.org/articles/salvia/salvia-rosmarinus/",
         "https://en.wikipedia.org/wiki/Rosemary"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "spanish-broom",
@@ -2268,7 +2343,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Spartium",
         "https://www.fs.usda.gov/database/feis/plants/shrub/spajun/all.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "oleander",
@@ -2295,7 +2371,8 @@
       "sources": [
         "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:80460-1/general-information",
         "https://en.wikipedia.org/wiki/Nerium"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "hazel",
@@ -2323,7 +2400,8 @@
         "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/hazel/",
         "https://victorianweb.org/victorian/history/work/13.html",
         "https://cdn.forestresearch.gov.uk/2004/01/fcin056.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "hawthorn",
@@ -2352,7 +2430,8 @@
         "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/hawthorn/",
         "https://en.wikipedia.org/wiki/Crataegus_monogyna",
         "https://en.wikipedia.org/wiki/List_of_invasive_plant_species_in_Oregon"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "holly",
@@ -2381,7 +2460,8 @@
         "https://www.woodlands.co.uk/?p=335",
         "https://www.ucc.ie/en/tree-explorers/trees/a-z/ilexaquifolium/",
         "https://en.wikipedia.org/wiki/Ilex_aquifolium"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "gorse",
@@ -2410,7 +2490,8 @@
         "https://fermanagh.bsbi.org/ulex-europaeus-l",
         "https://treesandshrubsonline.org/articles/ulex/ulex-europaeus/",
         "https://www.massey.ac.nz/massey/learning/colleges/college-of-sciences/clinics-and-services/weeds-database/gorse.cfm"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "juniper",
@@ -2439,14 +2520,15 @@
         "https://ies-ows.jrc.ec.europa.eu/efdac/download/Atlas/pdf/Juniperus_communis.pdf",
         "https://en.wikipedia.org/wiki/Juniper_berry",
         "https://en.wikipedia.org/wiki/Tiroler_Speck"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "bilberry",
       "cardCode": "PLT-084",
       "latin": "Vaccinium myrtillus",
       "effect": "take 1 berries",
-      "use": "take 1 berries for the stockpile.",
+      "use": "add 1 load of berries to the stockpile.",
       "why": "Its sweet dark berries are gathered from the wild every summer across northern Europe.",
       "clues": [
         "My bare twigs stay green and ridged.",
@@ -2465,7 +2547,8 @@
       "art": "At one side a wide low carpet of bilberry bushes, about knee high, covers the mossy floor of an open northern pine wood in late summer light. At the other side a large close-up sprig in fruit: bright green, sharply ridged, branching twigs, thin alternate oval light green leaves 1 to 3 cm long with tiny teeth, a few tinged red, and round, slightly flattened blue-black berries with a grey bloom and a flat round rim on top, each hanging singly from its own leaf joint, one split to show dark purple flesh. Fruit season only, no flowers. Never draw berries in bunches, pale flesh or thick leathery leaves.",
       "sources": [
         "https://en.wikipedia.org/wiki/Vaccinium_myrtillus"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "dwarf-willow",
@@ -2495,7 +2578,8 @@
         "https://en.wikipedia.org/wiki/Salix_herbacea",
         "https://core.ac.uk/download/302229132.pdf",
         "https://dn721907.ca.archive.org/0/items/biostor-200308/biostor-200308.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "heather",
@@ -2522,7 +2606,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Calluna",
         "https://treesandshrubsonline.org/articles/calluna/calluna-vulgaris/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "saw-palmetto",
@@ -2551,7 +2636,8 @@
         "https://plants.sc.egov.usda.gov/DocumentLibrary/plantguide/pdf/cs_sere2.pdf",
         "https://en.wikipedia.org/wiki/Serenoa",
         "https://digitalcommons.bucknell.edu/fac_journ/280"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "sumac",
@@ -2582,7 +2668,8 @@
         "https://research.fs.usda.gov/feis/species-reviews/RHUTYP",
         "https://plants.ces.ncsu.edu/plants/rhus-typhina",
         "https://ageconsearch.umn.edu/record/355625/files/ProdResearchReport8.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "creosote-bush",
@@ -2609,7 +2696,8 @@
       "sources": [
         "http://www.texasbeyondhistory.net/trans-p/nature/images/creosotebush.html",
         "https://en.wikipedia.org/wiki/Larrea_tridentata"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "lantana",
@@ -2637,7 +2725,8 @@
       "sources": [
         "https://plants.ces.ncsu.edu/plants/lantana-camara/",
         "https://www.thenewsminute.com/karnataka/tribal-craftsmen-mm-hills-turn-harmful-forest-weed-handcrafted-furniture-49350"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "saltbush",
@@ -2665,7 +2754,8 @@
         "https://vicflora.rbg.vic.gov.au/flora/taxon/1c3973ea-5147-4b9a-9009-f089bd793e6f",
         "https://anbg.gov.au/gnp/interns-2007/atriplex-nummularia.html",
         "https://www.csiro.au/en/news/all/articles/2018/october/saltbush"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "banksia",
@@ -2693,11 +2783,13 @@
       "sources": [
         "https://fieldofmar-e.schools.nsw.gov.au/fact-sheets/plants/old-man-banksia-fact-sheet",
         "https://en.wikipedia.org/wiki/Banksia_serrata"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "elephant-grass",
       "cardCode": "PLT-093",
+      "is": "Grass",
       "latin": "Cenchrus purpureus",
       "effect": "job milk-cattle +1 milk",
       "use": "Milk Cattle makes 1 more milk.",
@@ -2721,11 +2813,13 @@
       "doubt": "'Riverbanks and wet savanna' in the learnFix is general knowledge; my pages give only sub-Saharan tropical Africa and its waterway and wetland habit elsewhere.",
       "sources": [
         "https://feedipedia.review.fao.org/node/395"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "spinifex",
       "cardCode": "PLT-094",
+      "is": "Grass",
       "latin": "Triodia pungens",
       "effect": "mend tool 1",
       "use": "mend 1 rung of one of your tools.",
@@ -2750,7 +2844,8 @@
         "https://static1.kew.org/data/grasses-db/www/imp10485.htm",
         "https://florabase.dbca.wa.gov.au/browse/profile/696",
         "https://en.wikipedia.org/wiki/Spinifex_resin"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "grevillea",
@@ -2777,7 +2872,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Grevillea_pteridifolia",
         "https://anpsa.org.au/?p=2209"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "mountain-plum-pine",
@@ -2809,11 +2905,13 @@
         "https://www.anbg.gov.au/apu/plants/podolawr.html",
         "https://www2.environment.nsw.gov.au/sites/default/files/studies-catchment-hydrology-australian-alps-1959.pdf",
         "https://www.environment.nsw.gov.au/sites/default/files/2024-09/sc-mountain-pygmy-possum-burramys-parvus-review-report.pdf"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "snow-tussock",
       "cardCode": "PLT-097",
+      "is": "Grass",
       "latin": "Chionochloa rigida",
       "effect": "job draw-water +1 water",
       "use": "Draw Water makes 1 more water.",
@@ -2838,7 +2936,8 @@
         "https://floraseries.landcareresearch.co.nz/taxa/bcc16960-5496-473d-ab5c-849f50c95da9",
         "https://www.landcareresearch.co.nz/assets/Publications/Ecosystem-services-in-New-Zealand/1_1_Mark.pdf",
         "https://teara.govt.nz/en/grasslands/print"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "sagebrush",
@@ -2865,7 +2964,8 @@
         "https://www.fs.usda.gov/wildflowers/plant-of-the-week/artemisia_tridentata.shtml",
         "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=431",
         "https://oregonencyclopedia.org/articles/fort_rock_sandals"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "dwarf-birch",
@@ -2893,11 +2993,13 @@
         "https://en.wikipedia.org/wiki/Betula_nana",
         "https://treesforlife.org.uk/into-the-forest/trees-plants-animals/trees/birch/dwarf-birch-facts/",
         "https://www.fs.usda.gov/database/feis/plants/shrub/betnan/all.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "heliconia",
       "cardCode": "PLT-100",
+      "is": "Tall herb",
       "latin": "Heliconia rostrata",
       "effect": "sell fish +2",
       "use": "each fish you sell brings 2¤ more.",
@@ -2924,11 +3026,13 @@
         "https://en.wikipedia.org/wiki/Heliconia_rostrata",
         "https://en.wikipedia.org/wiki/Heliconia",
         "https://maya-archaeology.org/mayan-archaeology-guatemala-belize-mexico-honduras-el-salvador/heliconia-platanillo-roof-thatch-mayan-house-architecture.php"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "pampas-grass",
       "cardCode": "PLT-101",
+      "is": "Grass",
       "latin": "Cortaderia selloana",
       "effect": "job graze-livestock needs 1 less grain",
       "use": "Graze Livestock needs 1 less grain.",
@@ -2954,14 +3058,15 @@
         "https://portal.fagro.edu.uy/wp-content/uploads/2026/07/Cola-de-zorro-Cortaderia-selloana.pdf",
         "https://en.wikipedia.org/wiki/Cortaderia_selloana",
         "https://teara.govt.nz/en/comment/167562"
-      ]
+      ],
+      "check": "Passes, second picture."
     },
     {
       "id": "calafate",
       "cardCode": "PLT-102",
       "latin": "Berberis microphylla",
       "effect": "take 1 berries",
-      "use": "take 1 berries for the stockpile.",
+      "use": "add 1 load of berries to the stockpile.",
       "why": "Its blue-black berries are picked in Patagonia to eat fresh and for jam.",
       "clues": [
         "My wood and roots dye wool yellow.",
@@ -2982,11 +3087,13 @@
         "https://temperate.theferns.info/plant/Berberis+microphylla",
         "https://www.curriculumnacional.cl/estudiante/621/articles-255601_recurso_pdf.pdf",
         "https://revistanothofagus.ulagos.cl/index.php/nothofagus/article/download/93/91"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "yareta",
       "cardCode": "PLT-103",
+      "is": "Cushion plant",
       "latin": "Azorella compacta",
       "effect": "job smelt-copper needs 1 less fuel",
       "use": "Smelt Copper needs 1 less fuel.",
@@ -3011,11 +3118,13 @@
         "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Azorella_compacta_FINAL.pdf",
         "https://temperate.theferns.info/plant/Azorella+compacta",
         "https://en.wikipedia.org/wiki/Yareta"
-      ]
+      ],
+      "check": "Passes, first picture. Note: the leaves are drawn far larger than life."
     },
     {
       "id": "ichu",
       "cardCode": "PLT-104",
+      "is": "Grass",
       "latin": "Jarava ichu",
       "effect": "cross 1 water hex",
       "use": "one person on foot crosses 1 river or lake hex.",
@@ -3042,7 +3151,8 @@
         "https://www.neh.gov/humanities/2017/fall/feature/building-bridge-without-plan",
         "https://publicacoes.softaliza.com.br/cilamce/article/download/8120/7008/5611",
         "https://www.lifeder.com/ichu/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "protea",
@@ -3072,7 +3182,8 @@
         "https://hortflora.rbg.vic.gov.au/taxon/ad9902e4-5340-11e7-b82b-005056b0018f",
         "https://en.wikipedia.org/wiki/Protea_cynaroides",
         "https://pza.sanbi.org/node/10838"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "spekboom",
@@ -3101,7 +3212,8 @@
         "https://treesa.org/portulacaria-afra/",
         "https://hortflora.rbg.vic.gov.au/taxon/ad90282c-5340-11e7-b82b-005056b0018f",
         "https://en.wikipedia.org/wiki/Portulacaria_afra"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "sickle-bush",
@@ -3128,7 +3240,8 @@
       "sources": [
         "https://pza.sanbi.org/node/10042",
         "https://uses.plantnet-project.org/en/Dichrostachys_cinerea_(PROTA)"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "tree-heath",
@@ -3157,11 +3270,13 @@
         "https://en.wikipedia.org/wiki/Erica_arborea",
         "https://www.treesandshrubsonline.org/articles/erica/erica-arborea/",
         "https://uol.de/en/icbm/geoecology/lehre/giglio-flora/species-list/erica-arborea"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "giant-groundsel",
       "cardCode": "PLT-109",
+      "is": "Giant daisy",
       "latin": "Dendrosenecio kilimanjari",
       "effect": "job draw-water +1 water",
       "use": "Draw Water makes 1 more water.",
@@ -3186,11 +3301,13 @@
         "https://www.livescience.com/planet-earth/plants/kilimanjaros-giant-groundsels-the-strange-plants-that-thrive-on-africas-tallest-mountain",
         "https://www.newssniffer.co.uk/articles/2803911/versions/16267200",
         "https://en.wikipedia.org/wiki/Dendrosenecio_kilimanjari"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "kans-grass",
       "cardCode": "PLT-110",
+      "is": "Grass",
       "latin": "Saccharum spontaneum",
       "effect": "build 1",
       "use": "a building site gets 1 build point.",
@@ -3216,7 +3333,8 @@
         "https://giasipartnership.myspecies.info/en/taxonomy/term/30725/descriptions",
         "https://efloraofindia.com/?p=1226620",
         "https://ethnobotanyjournal.org/index.php/era/article/download/5918/1919/56147"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "rhododendron",
@@ -3244,7 +3362,8 @@
         "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=18106",
         "https://temperate.theferns.info/plant/Rhododendron+arboreum",
         "https://en.wikipedia.org/wiki/Burans"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "dwarf-rhododendron",
@@ -3273,7 +3392,8 @@
         "https://beanstreesandshrubs.org/browse/rhododendron/rhododendron-anthopogon-d-don/",
         "https://temperate.theferns.info/plant/Rhododendron+anthopogon",
         "https://journals.rbge.org.uk/notes/article/download/2412/2232/12400"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "stinging-nettle",
@@ -3302,7 +3422,8 @@
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC3460533",
         "https://fermanagh.bsbi.org/urtica-dioica-l",
         "https://nzpcn.org.nz/flora/species/urtica-dioica-subsp-dioica/"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "dock",
@@ -3331,7 +3452,8 @@
         "https://weedguide.cfaes.osu.edu/singlerecord.asp?id=38",
         "https://vicflora.rbg.vic.gov.au/flora/taxon/c6cf41ea-b3f7-4e83-ba63-3e9f6bd85fd4",
         "https://en.wikipedia.org/wiki/Broad-leaved_dock"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "dandelion",
@@ -3359,7 +3481,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Taraxacum",
         "https://mdc.mo.gov/discover-nature/field-guide/common-dandelion"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "creeping-thistle",
@@ -3390,7 +3513,8 @@
         "https://cals.cornell.edu/weed-science/weed-profiles/canada-thistle",
         "https://botanical.com/botanical/mgmh/t/thistl11.html",
         "https://chestofbooks.com/flora-plants/weeds/Wild/Thistle-Carduus-Part-2.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "milk-thistle",
@@ -3421,7 +3545,8 @@
         "https://botanical.com/botanical/mgmh/t/thistl11.html",
         "https://cornellbotanicgardens.org/plant/milk-thistle",
         "https://garden.rcplondon.ac.uk/Plant/Details/1194"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "corn-poppy",
@@ -3451,11 +3576,13 @@
         "https://en.wikipedia.org/wiki/Papaver_rhoeas",
         "https://www.gardenorganic.org.uk/weeds/common-poppy",
         "https://temperate.theferns.info/plant/Papaver+rhoeas"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "wild-oat",
       "cardCode": "PLT-119",
+      "is": "Grass",
       "effect": "job pull-weeds +1 grain",
       "use": "your Pull Weeds job also gives you 1 grain.",
       "wild": "Spreads as a weed away from its home.",
@@ -3472,7 +3599,7 @@
         "one bent bristle a seed, twisted in its lower part",
         "grass 30 to 150 cm tall"
       ],
-      "check": "Passes, third picture. The bristles start a little low on the seed rather than at mid-back.",
+      "check": "Passes, third picture. The bristles start a little low on the seed rather than at mid-back. Its paper was tinted to match the deck.",
       "framing": {
         "subject": [
           0.09,
@@ -3517,7 +3644,8 @@
         "https://fs.usda.gov/wildflowers/plant-of-the-week/chamerion_angustifolium.shtml",
         "https://en.wikipedia.org/wiki/Chamaenerion_angustifolium",
         "https://friendsofeloisebutler.org/pages/plants/fireweed.html"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "ragweed",
@@ -3546,7 +3674,8 @@
       "sources": [
         "https://mdc.mo.gov/discover-nature/field-guide/common-ragweed",
         "https://www.usbg.gov/sites/default/files/images/ragweed_science_page.pdf"
-      ]
+      ],
+      "check": "Passes, first picture. Note: the little burs are drawn larger than life."
     },
     {
       "id": "pattersons-curse",
@@ -3579,7 +3708,8 @@
         "https://cdn.environment.sa.gov.au/landscape/docs/hf/salvation-jane-fact-sheet.pdf",
         "https://en.wikipedia.org/wiki/Echium_plantagineum",
         "https://en.wikipedia.org/wiki/Echium_plantagineum_in_Australia"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "siam-weed",
@@ -3609,7 +3739,8 @@
         "https://weeds.dpi.nsw.gov.au/Weed/siamweed",
         "https://www.business.qld.gov.au/industries/farms-fishing-forestry/agriculture/land-management/health-pests-weeds-diseases/weeds-diseases/invasive-plants/restricted/siam-weed",
         "https://journals.ug.edu.gh/index.php/wajae/article/download/902/578"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "camelthorn",
@@ -3640,7 +3771,8 @@
         "https://weeds.dpi.nsw.gov.au/Weed?id=27",
         "https://agric.wa.gov.au/declared-plants/camelthorn-declared-pest",
         "https://en.wikipedia.org/wiki/Alhagi"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "blackjack",
@@ -3667,7 +3799,8 @@
       "art": "Rainy season. At one side, an upright, branching plant about 1 m tall by a red-earth field in Africa. In the foreground opposite, one large stem top: a four-angled green stem with leaves in opposite pairs, each split into 3 or 5 oval, saw-toothed leaflets, the end one largest. On long bare stalks stand one small head with a yellow button centre and five short, blunt white rays, one with no rays at all, and one ripe seed head: an open, spiky ball of thin black seeds, each tipped with 2 or 3 barbed prongs. Do not draw large daisies, yellow rays, alternate leaves or fluffy seed down.",
       "sources": [
         "https://uses.plantnet-project.org/en/Bidens_pilosa_(PROTA)"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "chickweed",
@@ -3697,11 +3830,13 @@
         "https://fermanagh.bsbi.org/stellaria-media-vill",
         "https://en.wikipedia.org/wiki/Stellaria_media",
         "https://en.wikipedia.org/wiki/Flora_of_South_Georgia"
-      ]
+      ],
+      "check": "Passes, third picture."
     },
     {
       "id": "kangaroo-grass",
       "cardCode": "PLT-127",
+      "is": "Grass",
       "latin": "Themeda triandra",
       "effect": "job bake-bread needs 1 less flour",
       "use": "Bake Bread needs 1 less flour.",
@@ -3726,11 +3861,13 @@
         "https://vicflora.rbg.vic.gov.au/flora/taxon/5c4beccd-3eef-434d-9769-4d187abb91e9",
         "https://www.dpi.nsw.gov.au/agriculture/pastures-and-rangelands/species-varieties/kangaroo-grass",
         "https://en.wikipedia.org/wiki/Themeda_triandra"
-      ]
+      ],
+      "check": "Passes, first picture."
     },
     {
       "id": "paper-daisy",
       "cardCode": "PLT-128",
+      "is": "Wildflower",
       "latin": "Xerochrysum bracteatum",
       "effect": "unrest 1",
       "use": "your town's unrest goes down 1.",
@@ -3753,7 +3890,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Xerochrysum_bracteatum",
         "https://resources.austplants.com.au/plant/xerochrysum-bracteatumgolden-everlasting-daisy/"
-      ]
+      ],
+      "check": "Passes, first picture."
     }
   ]
 }

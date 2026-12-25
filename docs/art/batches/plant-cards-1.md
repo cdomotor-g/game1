@@ -3,7 +3,7 @@
 Kind: a new deck, staged. Nothing the live game reads. Started 26 Dec 2026.
 The designer asked for board-game cards for all 128 plants in `data/flora.json`, for all four ways to play them (find
 it, use it, plant it, name it), and for *botanically correct rasters for every card*, drawn with ElevenLabs. The rule
-is P-119, proposed. The other 123 pictures, and anything going live, each wait for a yes.
+is P-119, proposed. The other 123 pictures had their yes the same day and are in [plant-cards-2](plant-cards-2.md); anything going live waits for one.
 
 ![The plan on one page](plant-cards-1-plan.png)
 
@@ -11,7 +11,7 @@ is P-119, proposed. The other 123 pictures, and anything going live, each wait f
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - plan and five sample cards | 26 Dec 2026 | |
+| A - plan and five sample cards | 26 Dec 2026 | "Yes, draw the rest" |
 
 ## What is here
 

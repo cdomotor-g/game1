@@ -9,7 +9,7 @@
 <g id="wash">
   <rect x="0" y="0" width="552" height="752" fill="#EDE4D1"/>
   <g clip-path="url(#portrait-window)">
-    <g><rect x="48" y="156" width="456" height="302" fill="#4C7A61" opacity="0.22"/><path d="M12 2.2C6.2 6.6 6.2 17.4 12 21.8C17.8 17.4 17.8 6.6 12 2.2zM12 2.2V21.8M12 9.4L8.6 6.8M12 9.4L15.4 6.8M12 14.6L8.6 17.2M12 14.6L15.4 17.2M12 12H7.7M12 12H16.3M4.6 12H2.4M19.4 12H21.6" transform="translate(200.5 192.24) scale(6.29)" fill="none" stroke="#1A1714" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/><text x="276" y="409.68" font-size="20" text-anchor="middle" font-style="italic" fill="#3D3630">Picture to come</text></g>
+    <image href="../../art/sheets/card-plant-date-palm.png" x="48" y="156" width="456" height="304" preserveAspectRatio="xMidYMid slice"/>
   </g>
   
   <rect x="24" y="629" width="504" height="101" fill="#D8CEBE" opacity="0.5"/>
