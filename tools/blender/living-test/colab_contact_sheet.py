@@ -50,7 +50,7 @@ FT = 440
 faces = os.path.exists(f"{prefix}-face-front.png")
 ears = os.path.exists(f"{prefix}-face-ear-r.png")          # round 4: a third and fourth row of large tiles, the ears and the back of the head
 ear5 = os.path.exists(f"{prefix}-face-ear-3q.png")
-H = 34 + (FT + lab) * (2 + 2 * ears + ear5) * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
+H = 34 + (FT + lab) * (2 + 2 * ears + ear5 + (subject == "villager" and os.path.exists(f"{prefix}-face-side.png"))) * faces + (th + lab) * 3 + (cth + lab if clips else 0) + 24 * len(note_lines) + 14
 img = Image.new("RGB", (tw * 4, H), (24, 24, 24)); dr = ImageDraw.Draw(img)
 dr.text((8, 6), title, fill=(255, 255, 255), font=big)
 y = 34
@@ -70,7 +70,12 @@ def sheet_box(box):
     im = sheet.crop(box); t = Image.new("RGB", (FT, FT), (226, 214, 190)); k = min(FT / im.width, FT / im.height); im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS); t.paste(im, ((FT - im.width) // 2, (FT - im.height) // 2)); return t
 if faces:
     row3(["the approved sheet - face", "model face - front", "model face - three-quarter (left)"], [face_sheet_tile(), face_tile("front"), face_tile("3q")])
-    row3(["model face - side", "model face - three-quarter (right)", "model - back of the head"], [face_tile("side"), face_tile("3q-r"), face_tile("back")])
+    if subject == "villager" and os.path.exists(f"{prefix}-face-side.png"):   # round 4: each close-up beside the sheet's matching view
+        row3(["the approved sheet - side", "model face - side", "model face - three-quarter (right)"], [sheet_box((600, 35, 800, 235)), face_tile("side"), face_tile("3q-r")])
+        row3(["the approved sheet - back of the head", "model - back of the head", "model - back of the head, three-quarter"],
+             [sheet_box((980, 30, 1180, 230)), face_tile("back"), face_tile("back-3q") if os.path.exists(f"{prefix}-face-back-3q.png") else face_tile("back")])
+    else:
+        row3(["model face - side", "model face - three-quarter (right)", "model - back of the head"], [face_tile("side"), face_tile("3q-r"), face_tile("back")])
 if faces and ears:
     row3(["the approved sheet - ears (front)", "model - ears from the front", "model - right ear, side"], [sheet_box(EARS_BOX[subject]), face_tile("ear-front") if os.path.exists(f"{prefix}-face-ear-front.png") else face_tile("ear-l"), face_tile("ear-r")])
     if os.path.exists(f"{prefix}-face-ear-3q.png"):       # round 5: the ear from the three-quarter, from behind, and the left one

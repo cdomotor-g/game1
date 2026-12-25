@@ -27,7 +27,9 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender", "monsters"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender", "living-test"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender"))
+sys.path.insert(0, HERE)
 import build_barrow_troll_colab as TC  # noqa: E402
+import villager_head as VH  # noqa: E402
 
 GLB = os.path.join(ROOT, "tools", "blender", "living-test", "colab-out", "villager-hunyuan-mini.glb")
 OUT = os.path.join(HERE, "staged", "living-test-villager-colab.glb")
@@ -50,166 +52,8 @@ def arg(n, d=None):
     return TC.arg(n, d)
 
 
-# ------------------------------------------------------------------ the head (round 3: rebuilt clean, the hair its own shape, apart from the hood)
 CX, CY = 0.012, -0.065              # the head's axis (x, y) on the 1.82 m shape
 CUT_Z = 1.575                       # the Colab head and hood top are cut off here; the collar below stays
-NECK_Z = 1.470                      # the new neck runs down into the collar
-ZE, EX = 1.683, 0.034               # the eyes' height and their distance from the middle
-
-
-def G(a):
-    return np.exp(-np.asarray(a, np.float32) ** 2)
-
-
-def S(t):
-    t = np.clip(t, 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def face_masks(x, z):
-    """The face as one set of numbers: (dy, P). dy = displacement in Y (negative = toward the viewer), P = the masks the colour is laid with, both from
-    the same coordinates. x is measured from the head's axis, everything is a function of |x| so it is symmetrical."""
-    ax = np.abs(x)
-    P = {}
-    sock = G((ax - EX) / 0.022) * G((z - ZE) / 0.0125)
-    ball = G((ax - EX) / 0.0135) * G((z - ZE) / 0.0085)
-    uplid = G((ax - EX) / 0.017) * G((z - (ZE + 0.0105)) / 0.0045)
-    lolid = G((ax - EX) / 0.015) * G((z - (ZE - 0.0105)) / 0.0042)
-    zb = ZE + 0.027 + 0.006 * np.clip(1 - np.abs(ax - 0.036) / 0.026, 0, 1)
-    brow = G((z - zb) / 0.0058) * np.clip(1 - ax / 0.072, 0, 1) ** 0.6 * (ax > 0.010)
-    d = 0.011 * sock - 0.004 * ball - 0.006 * uplid - 0.004 * lolid - 0.007 * brow
-    d += -0.008 * G(ax / 0.016) * np.clip((z - 1.615) / 0.07, 0, 1) * np.clip((1.735 - z) / 0.04, 0, 1)      # the nose's bridge
-    d += -0.026 * G(ax / 0.0145) * G((z - 1.627) / 0.0135)                                                  # its tip
-    d += -0.013 * G((ax - 0.021) / 0.009) * G((z - 1.630) / 0.010)                                          # its wings
-    nostril = G((ax - 0.0125) / 0.0055) * G((z - 1.6165) / 0.0038)
-    d += 0.006 * nostril
-    philt = G(ax / 0.006) * np.clip((z - 1.598) / 0.012, 0, 1) * np.clip((1.614 - z) / 0.010, 0, 1)
-    d += 0.003 * philt
-    zm = 1.588 + 0.011 * np.clip(ax / 0.032, 0, 1.4) ** 2                                                   # the mouth line, corners turned up
-    mline = G((z - zm) / 0.0030) * np.clip(1 - ax / 0.040, 0, 1) ** 0.4
-    upp = G((z - (zm + 0.0105)) / 0.0068) * np.clip(1 - ax / 0.036, 0, 1)
-    low = G((z - (zm - 0.0115)) / 0.0078) * np.clip(1 - ax / 0.031, 0, 1)
-    d += 0.007 * mline - 0.008 * upp - 0.009 * low
-    d += -0.008 * G((ax - 0.052) / 0.020) * G((z - 1.622) / 0.020)                                          # the cheeks, lifted by the smile
-    crease = G(((np.hypot(ax - 0.048, z - 1.600) - 0.030)) / 0.0040) * (z < 1.608) * (ax > 0.040)             # a smile line round each mouth corner
-    d += 0.004 * crease
-    d += -0.009 * G(ax / 0.020) * G((z - 1.5555) / 0.011)                                                   # the chin
-    d += 0.003 * G((z - 1.568) / 0.003) * np.clip(1 - ax / 0.03, 0, 1)                                      # the line above it
-    forehead = G((ax) / 0.055) * G((z - 1.742) / 0.022) * -0.003
-    d += forehead
-    P.update(sock=sock, ball=ball, uplid=uplid, lolid=lolid, brow=brow, zb=zb, nostril=nostril, mline=mline, upp=upp, low=low, crease=crease, zm=zm)
-    return d.astype(np.float32), P
-
-
-RY = ([1.470, 1.500, 1.525, 1.545, 1.553, 1.590, 1.630, 1.670, 1.730, 1.780, 1.806, 1.818], [0.100, 0.098, 0.090, 0.074, 0.088, 0.099, 0.104, 0.106, 0.098, 0.076, 0.040, 0.006])
-WS = 1.24                           # the head's width over the first build's (round 3 asked for a broader head)
-RX = ([1.470, 1.500, 1.525, 1.545, 1.553, 1.590, 1.630, 1.670, 1.730, 1.780, 1.806, 1.818], [0.100, 0.098, 0.090, 0.066, 0.054, 0.068, 0.076, 0.079, 0.074, 0.056, 0.030, 0.005])
-RX = (RX[0], [v * (WS if z >= 1.553 else 1.0) for z, v in zip(*RX)])
-
-
-def build_head(co_rest):
-    """A new head, neck to crown, as a grid of rings (a clean surface, 192 points round): the skull and jaw, the face carved in by face_masks, the hair
-    a shell over the skull with its own locks, its own hairline and a ragged hem, and a hood collar flaring out to meet the cut edge of the Colab hood.
-    Returns (co, tri, colour, hair_mask)."""
-    NA = 192
-    zs = np.arange(NECK_Z, 1.8185, 0.0035)
-    th = np.arange(NA) * 2 * np.pi / NA
-    Z, T = np.meshgrid(zs, th, indexing="ij")
-    ry = np.interp(Z, *RY)
-    rx = np.interp(Z, *RX)
-    sn, cs = np.sin(T), np.cos(T)
-    xl = rx * sn                                   # x from the axis, y from the axis (negative = front)
-    yl = -ry * cs
-    xs = xl / WS                                   # the face's own x: features and paint keep their proportions on the wider head
-    ax = np.abs(xs)
-    ang = np.abs(np.arctan2(sn, cs))               # the angle off the face, 0 front, pi back
-    # the hair
-    lock = 0.5 + 0.5 * (0.65 * np.sin(22 * T + 2.2 * np.sin(Z * 38 + 3 * T)) + 0.35 * np.sin(13 * T + 1.7 + 3.0 * np.sin(Z * 23)))
-    hem = 1.646 + 0.010 * np.sin(23 * T) + 0.006 * np.sin(47 * T + 1)
-    hl_face = 1.755 - 0.022 * (np.minimum(ax, 0.056) / 0.056) ** 2 - 0.145 * S((ax - 0.056) / 0.012)
-    hl = np.where(ang < 1.9, np.maximum(hl_face, hem - 0.03 * 0 - 0.0) * 0 + hl_face, hem)
-    hl = np.where(ang >= 1.9, hem, np.where(ang > 1.35, hl_face * (1 - S((ang - 1.35) / 0.55)) + hem * S((ang - 1.35) / 0.55), hl_face))
-    hair = S((Z - hl) / 0.005)
-    t = hair * (0.011 + 0.0075 * lock)
-    # the flare of the hood collar, back and sides only
-    zr = co_rest[(co_rest[:, 2] > CUT_Z - 0.030) & (co_rest[:, 2] < CUT_Z + 0.001)]
-    angr = np.arctan2(zr[:, 0] - CX, -(zr[:, 1] - CY))
-    rr = np.hypot(zr[:, 0] - CX, zr[:, 1] - CY)
-    bins = np.linspace(-np.pi, np.pi, 33)
-    Rb = np.array([rr[(angr >= bins[i]) & (angr < bins[i + 1])].max() if ((angr >= bins[i]) & (angr < bins[i + 1])).any() else 0.0 for i in range(32)])
-    mid = (bins[:-1] + bins[1:]) / 2
-    Rb = np.where(Rb == 0, np.median(Rb[Rb > 0]), Rb)
-    Rb = np.convolve(np.r_[Rb[-3:], Rb, Rb[:3]], np.ones(5) / 5, "same")[3:-3]
-    sgn = np.where(sn >= 0, 1, -1) * ang
-    Rring = np.interp(sgn.ravel(), mid, Rb, period=2 * np.pi).reshape(sgn.shape)
-    rh = np.hypot(xl, yl)
-    flare_w = S((ang - 1.15) / 0.8)
-    fl = 1 - S((Z - 1.585) / 0.055)
-    dR = np.clip(Rring - rh, 0, 0.14) * flare_w * fl
-    # the face
-    wf = S((cs - 0.1) / 0.25)
-    dy, P = face_masks(xs, Z)
-    # positions: radial offsets (hair, flare) along the outward direction, the face along y
-    rad = rh + t + dR
-    scale = np.where(rh > 1e-6, rad / np.maximum(rh, 1e-6), 1.0)
-    X = CX + xl * scale
-    Y = CY + yl * scale + dy * wf
-    Zp = Z + 0.012 * hair * np.clip((Z - 1.74) / 0.07, 0, 1)
-    # the rings: quads to triangles; the pole closes the top
-    nz = len(zs)
-    idx = np.arange(nz * NA).reshape(nz, NA)
-    a, b = idx[:-1], idx[1:]
-    a2, b2 = np.roll(a, -1, axis=1), np.roll(b, -1, axis=1)
-    tri = np.concatenate([np.stack([a, a2, b2], -1).reshape(-1, 3), np.stack([a, b2, b], -1).reshape(-1, 3)])
-    co = np.stack([X.ravel(), Y.ravel(), Zp.ravel()], 1).astype(np.float32)
-    pole = len(co)
-    co = np.vstack([co, [[CX, CY + 0.004, 1.8225]]]).astype(np.float32)
-    last = idx[-1]
-    tri = np.concatenate([tri, np.stack([last, np.roll(last, -1), np.full(NA, pole)], -1)])
-    # the colour
-    skin = np.array([0.80, 0.60, 0.47], np.float32)
-    hair_dark = np.array([0.105, 0.068, 0.050], np.float32)
-    hair_lite = np.array([0.30, 0.205, 0.130], np.float32)
-    scarf = np.array([0.60, 0.27, 0.18], np.float32)
-    hood = np.array([0.36, 0.40, 0.37], np.float32)
-    strand = 0.5 + 0.5 * np.sin(57 * T + 9 * np.sin(Z * 61 + T * 4))
-    hl_mix = np.clip(0.18 + 0.62 * lock * (0.75 + 0.25 * strand), 0, 1)[..., None]
-    hair_c = hair_dark * (1 - hl_mix) + hair_lite * hl_mix
-    hair_c = hair_c * (0.62 + 0.38 * S((Z - 1.60) / 0.12))[..., None]                       # darker deep down in the locks
-    cheek = (G((ax - 0.050) / 0.022) * G((Z - 1.625) / 0.022))[..., None] * np.array([0.10, -0.02, -0.02], np.float32)
-    col = np.broadcast_to(skin, Z.shape + (3,)).copy() + cheek
-    wrap = (0.82 + 0.18 * np.sin(26 * T + 6 * np.sin(Z * 70)))[..., None]
-    col = np.where((Z < 1.549)[..., None], skin * (1 - S((1.549 - Z) / 0.005))[..., None] + scarf * wrap * S((1.549 - Z) / 0.005)[..., None], col)   # the scarf at the throat
-    col = col * (1 - 0.30 * S((1.56 - Z) / 0.05))[..., None] if False else col
-    def lerp(m, c, a_=1.0):
-        w = np.clip(m, 0, 1)[..., None] * a_
-        return col * (1 - w) + np.asarray(c, np.float32) * w
-    front = wf * (Z > 1.50) * (Z < 1.83)
-    col = lerp(front * np.clip(P["ball"] * 0.0, 0, 1), skin)
-    e = ((ax - EX) / 0.0150) ** 2 + ((Z - ZE) / 0.0078) ** 2
-    col = lerp(front * np.clip((1 - e) * 6, 0, 1), (0.88, 0.85, 0.78))
-    iris = ((ax - EX) / 0.0072) ** 2 + ((Z - ZE) / 0.0072) ** 2
-    col = lerp(front * np.clip((1 - iris) * 6, 0, 1), (0.30, 0.18, 0.09))
-    col = lerp(front * np.clip((1 - iris * 4.5) * 6, 0, 1), (0.03, 0.02, 0.02))
-    col = lerp(front * np.clip(G((Z - (ZE + 0.0085 - 0.004 * ((ax - EX) / 0.014) ** 2)) / 0.0017) * (np.abs(ax - EX) < 0.017), 0, 1), (0.16, 0.09, 0.06), 0.95)
-    col = lerp(front * G((Z - (ZE - 0.0085)) / 0.0013) * (np.abs(ax - EX) < 0.014), (0.55, 0.38, 0.30), 0.6)
-    col = lerp(front * P["brow"] * 1.2, (0.15, 0.09, 0.06), 0.9)
-    col = lerp(front * np.clip(P["low"] * 1.0 + P["upp"] * 0.85, 0, 1), (0.64, 0.34, 0.31), 0.85)
-    col = lerp(front * P["mline"] * 1.3, (0.28, 0.11, 0.10))
-    col = lerp(front * P["crease"] * 0.6, (0.62, 0.43, 0.34))
-    col = lerp(front * np.clip(P["nostril"] * 1.5, 0, 1), (0.25, 0.13, 0.10))
-    col = lerp(front * G((ax - 0.030) / 0.016) * G((Z - 1.6295) / 0.010) * 0.25, (0.66, 0.47, 0.37))
-    # the hood collar and the hair over it
-    hood_w = np.clip(dR / 0.012, 0, 1) * (1 - hair)
-    hood_c = hood * (0.78 + 0.22 * (0.5 + 0.5 * np.sin(31 * T + 5 * np.sin(Z * 29))))[..., None]
-    fold = G((Z - (hl - 0.006)) / 0.0045) * (ang > 1.2)                                      # a dark fold under the hair's hem
-    part = G(xs / 0.0035) * (Z > 1.73) * (cs > 0)
-    hair_c = hair_c * (1 - 0.55 * part)[..., None]                                          # the parting
-    col = col * (1 - hair[..., None]) + hair_c * hair[..., None]
-    col = lerp(hood_w * 0.95 * (ang > 1.1), hood_c, 1.0) if False else col * (1 - (hood_w * (ang > 1.0))[..., None]) + hood_c * (hood_w * (ang > 1.0))[..., None]
-    col = col * (1 - 0.45 * fold[..., None])
-    col = np.vstack([col.reshape(-1, 3), hair_dark[None]]).astype(np.float32)
-    return co, tri.astype(np.int32), np.clip(col, 0, 1), np.r_[hair.ravel(), 1.0].astype(np.float32)
 
 
 # ------------------------------------------------------------------ prep
@@ -284,6 +128,9 @@ def colour_high(npz):
     return col
 
 
+BODY_TRIS, SKIN_TRIS, EYE_TRIS = 2700, 2000, 200            # the rest: hair about 1,100, neckerchief and collar about 450, hands and feet 600
+
+
 def region_of(v):
     x, y, z = v.co
     if z > 1.50:
@@ -293,35 +140,145 @@ def region_of(v):
     return "body"
 
 
-def make_low(co, tri, col):
+def unwrap_parts(lo, angles, kfun, margin):
+    """Unwrap each part on its own (its own angle limit), give every island the texel density its part wants (kfun(part, centre) times the body's), then
+    pack the lot. The face's islands get several times the body's density; what is hidden (the back of the head under the hair) gets less."""
     import lib_finish as F
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    hi = TC.hi_object(co, tri, col, (np.zeros(len(co), np.float32), np.zeros(len(co), np.float32)))
-    hi.data.materials.append(TC.emit_material("hi_col", "c"))
-    lo = hi.copy()
-    lo.data = hi.data.copy()
-    lo.name = "villager"
-    bpy.context.scene.collection.objects.link(lo)
-    lo.data.materials.clear()
-    for ca in list(lo.data.color_attributes):
-        lo.data.color_attributes.remove(ca)
-    F.decimate_to(lo, 120000)
-    TC.decimate_regions(lo, {"body": 3500, "head": 3300, "ext": 700}, region_of)
-    for p in lo.data.polygons:
+    me = lo.data
+    part = np.zeros(len(me.polygons), np.int32)
+    me.attributes["part"].data.foreach_get("value", part)
+    F.select_only(lo)
+    for pi, ang in angles.items():
+        bpy.ops.object.mode_set(mode="EDIT")
+        bm = bmesh.from_edit_mesh(me)
+        lay = bm.faces.layers.int.get("part")
+        for f in bm.faces:
+            f.select_set(f[lay] == pi)
+        bm.select_flush(True)
+        bmesh.update_edit_mesh(me)
+        bpy.ops.uv.smart_project(angle_limit=math.radians(ang), island_margin=0.003)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    uvl = me.uv_layers.active.data
+    parent = list(range(len(me.polygons)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    seen = {}
+    for p in me.polygons:
+        for li in p.loop_indices:
+            u = uvl[li].uv
+            key = (me.loops[li].vertex_index, round(u[0], 5), round(u[1], 5))
+            if key in seen:
+                parent[find(p.index)] = find(seen[key])
+            else:
+                seen[key] = p.index
+    isl = {}
+    for p in me.polygons:
+        isl.setdefault(find(p.index), []).append(p.index)
+    for polys in isl.values():
+        loops = [li for i in polys for li in me.polygons[i].loop_indices]
+        uvs = np.array([uvl[li].uv[:] for li in loops], np.float32)
+        a3 = sum(me.polygons[i].area for i in polys)
+        au = 0.0
+        for i in polys:
+            lp = [uvl[li].uv for li in me.polygons[i].loop_indices]
+            au += abs((lp[1][0] - lp[0][0]) * (lp[2][1] - lp[0][1]) - (lp[2][0] - lp[0][0]) * (lp[1][1] - lp[0][1])) / 2
+        cen = np.mean([me.polygons[i].center for i in polys], axis=0)
+        k = kfun(int(part[polys[0]]), cen)
+        sc = k / max(np.sqrt(au / max(a3, 1e-12)), 1e-9)
+        c = (uvs.min(0) + uvs.max(0)) / 2
+        for li, u in zip(loops, uvs):
+            uvl[li].uv = tuple(c + (u - c) * sc)
+    F.select_only(lo)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=False, margin=margin)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("UV islands", len(isl))
+
+
+PARTS = {"body": 0, "skin": 1, "eyes": 2, "hair": 3, "neck": 4}
+
+
+def tag_part(ob, idx):
+    me = ob.data
+    at = me.attributes.new("part", "INT", "FACE")
+    at.data.foreach_set("value", np.full(len(me.polygons), idx, np.int32))
+    for p in me.polygons:
         p.use_smooth = True
-    print("LOW_TRIS", F.tri_count(lo))
-    F.uv_smart(lo, 0.004)
-    TC.boost_uv(lo, lambda c: c[2] > 1.545 and abs(c[0] - CX) < 0.11, 1.8)
+
+
+def make_low(co, tri, col, H):
+    import lib_finish as F
+    VH = sys.modules["villager_head"]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    zero = np.zeros(len(co), np.float32)
+    hi_body = TC.hi_object(co, tri, col, (zero, zero))
+    hi_body.data.materials.append(TC.emit_material("hi_col", "c"))
+    his = {"body": hi_body}
+    for nm in ("skin", "eyes", "hair", "neck"):
+        c, t, cl = H[nm + "_hi"]
+        z = np.zeros(len(c), np.float32)
+        ob = TC.hi_object(c, t, cl, (z, z))
+        ob.name = "hi_" + nm
+        ob.data.materials.append(TC.emit_material("hi_" + nm, "c"))
+        his[nm] = ob
+    # the low body: the Colab shape cut down (its head and hood top are already gone)
+    lo_body = hi_body.copy()
+    lo_body.data = hi_body.data.copy()
+    lo_body.name = "lo_body"
+    bpy.context.scene.collection.objects.link(lo_body)
+    lo_body.data.materials.clear()
+    for ca in list(lo_body.data.color_attributes):
+        lo_body.data.color_attributes.remove(ca)
+    F.decimate_to(lo_body, 120000)
+    TC.decimate_regions(lo_body, {"body": BODY_TRIS, "head": 150, "ext": 600}, region_of)
+    los = {"body": lo_body}
+    sc, st = H["skin_base"]
+    lo_skin = TC.mesh_from_arrays("lo_skin", VH.smile_warp(sc), st)
+    F.decimate_to(lo_skin, SKIN_TRIS)
+    los["skin"] = lo_skin
+    ec, et = H["eyes_base"]
+    lo_eyes = TC.mesh_from_arrays("lo_eyes", ec, et)
+    F.decimate_to(lo_eyes, EYE_TRIS)
+    los["eyes"] = lo_eyes
+    for nm in ("hair", "neck"):
+        c, t = H[nm + "_lo"]
+        a_ = c[t[:, 0]]
+        b_ = c[t[:, 1]]
+        c_ = c[t[:, 2]]
+        ok = np.linalg.norm(np.cross(b_ - a_, c_ - a_), axis=1) > 1e-9              # the dome's pole closes up: its slivers go
+        los[nm] = TC.mesh_from_arrays("lo_" + nm, c, t[ok])
+    for nm, ob in los.items():
+        tag_part(ob, PARTS[nm])
+    F.select_only(lo_body)
+    for ob in los.values():
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = lo_body
+    bpy.ops.object.join()
+    lo = lo_body
+    lo.name = "villager"
+    print("LOW_TRIS", F.tri_count(lo), {nm: ob for nm, ob in []})
+    def want(p, c):
+        if p == 1:                                           # the head: the face (in front, above the neckerchief) most, the hidden back little
+            return 3.2 if (c[1] < VH.CY_H - 0.02 and c[2] > 1.56) else 1.0
+        return {0: 1.0, 2: 3.2, 3: 1.1, 4: 1.0}[p]
+    unwrap_parts(lo, {0: 89, 1: 88, 2: 88, 3: 88, 4: 88}, want, 0.008)
     uvl = lo.data.uv_layers.active.data
     uv = np.empty(len(uvl) * 2, np.float32)
     uvl.foreach_get("uv", uv)
     uv = uv.reshape(-1, 2)
     uv[:, 1] *= STRIP
     uvl.foreach_set("uv", uv.ravel())
-    sc = bpy.context.scene
-    sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
-    sc.cycles.samples = 1
+    sc_ = bpy.context.scene
+    sc_.render.engine = "CYCLES"
+    sc_.cycles.device = "CPU"
+    sc_.cycles.samples = 1
     img = bpy.data.images.new("atlas_colour", 1024, 1024, alpha=False)
     lm = bpy.data.materials.new("lo_colour")
     lm.use_nodes = True
@@ -329,17 +286,40 @@ def make_low(co, tri, col):
     tex.image = img
     lm.node_tree.nodes.active = tex
     lo.data.materials.append(lm)
-    for o in bpy.context.scene.objects:
-        o.select_set(False)
-    hi.select_set(True)
-    lo.select_set(True)
-    bpy.context.view_layer.objects.active = lo
-    bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=0.03, max_ray_distance=0.15, margin=10, use_clear=True)
+    bake = [("body", 0.03, 0.15), ("skin", 0.012, 0.04), ("eyes", 0.008, 0.03), ("hair", 0.020, 0.07), ("neck", 0.012, 0.05)]
+    for i, (nm, ext, dist) in enumerate(bake):
+        dup = lo.copy()
+        dup.data = lo.data.copy()
+        sc_.collection.objects.link(dup)
+        bm = bmesh.new()
+        bm.from_mesh(dup.data)
+        lay = bm.faces.layers.int.get("part")
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] != PARTS[nm]], context="FACES")
+        bm.to_mesh(dup.data)
+        bm.free()
+        for o in sc_.objects:
+            o.select_set(False)
+        his[nm].select_set(True)
+        dup.select_set(True)
+        bpy.context.view_layer.objects.active = dup
+        bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=ext, max_ray_distance=dist, margin=8, use_clear=(i == 0))
+        bpy.data.objects.remove(dup, do_unlink=True)
+        print("BAKED", nm)
+        if nm == "body":                                   # the Colab body is pulled toward the sheet's palette; the head, hair and neckerchief are painted from the sheet already
+            pb = os.path.join(SCR, "atlas-body.png")
+            img.filepath_raw = pb
+            img.file_format = "PNG"
+            img.save()
+            F.palette_pull(pb, SHEET, FRONT)
+            img.filepath = pb
+            img.reload()
+            img.colorspace_settings.name = "sRGB"
     p = os.path.join(SCR, "atlas-colour.png")
     img.filepath_raw = p
     img.file_format = "PNG"
     img.save()
-    bpy.data.objects.remove(hi, do_unlink=True)
+    for ob in his.values():
+        bpy.data.objects.remove(ob, do_unlink=True)
     lo.data.materials.clear()
     return lo, p
 
@@ -349,7 +329,6 @@ def finish_atlas(path_png):
     import lib_finish as F
     atl = os.path.join(SCR, "atlas.png")
     shutil.copy(path_png, atl)
-    F.palette_pull(atl, SHEET, FRONT)
     im = bpy.data.images.load(atl)
     im.colorspace_settings.name = "Non-Color"
     a = np.array(im.pixels[:], np.float32).reshape(1024, 1024, 4)
@@ -410,6 +389,49 @@ def make_staff(staff):
     return ob
 
 
+def head_weights(lo):
+    """The head, its eyes and its hair follow the Head bone (the skin and the hair's fall share it with neck_01), the neckerchief and collar follow the neck:
+    set by hand, so nothing the bone-heat map made between the shells (hair on skin on collar) decides how the head turns."""
+    me = lo.data
+    part = np.zeros(len(me.polygons), np.int32)
+    me.attributes["part"].data.foreach_get("value", part)
+    vpart = np.zeros(len(me.vertices), np.int32)
+    for p in me.polygons:
+        for v in p.vertices:
+            vpart[v] = part[p.index]
+    vg = {g.name: g for g in lo.vertex_groups}
+    for nm in ("Head", "neck_01", "spine_03"):
+        assert nm in vg, nm
+    S = VH.S
+    n = 0
+    for v in me.vertices:
+        pt = vpart[v.index]
+        if pt in (0,):
+            continue
+        z = v.co[2]
+        if pt == 1:
+            w = {"Head": float(S((z - 1.540) / 0.040))}
+            w["neck_01"] = 1 - w["Head"]
+        elif pt == 2:
+            w = {"Head": 1.0}
+        elif pt == 3:
+            h = float(S((z - 1.52) / 0.10))
+            w = {"Head": h, "neck_01": (1 - h) * 0.6, "spine_03": (1 - h) * 0.4}
+        else:
+            nk = float(S((z - 1.47) / 0.05))
+            w = {"neck_01": nk, "spine_03": 1 - nk}
+        for g in lo.vertex_groups:
+            try:
+                g.remove([v.index])
+            except RuntimeError:
+                pass
+        for k, x in w.items():
+            if x > 1e-4:
+                vg[k].add([v.index], x, "REPLACE")
+        n += 1
+    print("HEAD_WEIGHTS", n, "vertices set by hand")
+
+
 def main():
     co, tri, staff = prep_high()
     print("HIGH", co.shape, tri.shape, co.min(0), co.max(0))
@@ -419,11 +441,8 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SCR, "villager-hi.blend"))
         return
     col = colour_high(os.path.join(SCR, "villager-hi.npz"))
-    hco, htri, hcol, _ = build_head(co)                                  # the new head, neck to crown, joined to what is left of the Colab collar
-    tri = np.concatenate([tri, htri + len(co)]).astype(np.int32)
-    co = np.vstack([co, hco]).astype(np.float32)
-    col = np.vstack([col, hcol]).astype(np.float32)
-    lo, png = make_low(co, tri, col)
+    H = VH.prepare(co)                                                   # the grafted head, the new hair, the neckerchief and collar
+    lo, png = make_low(co, tri, col, H)
     jpg = finish_atlas(png)
     import lib_finish as F
     F.atlas_material(lo, jpg, 0.95)
@@ -436,6 +455,7 @@ def main():
     TC.rebase_arms(arm)
     TC.scale_skeleton(arm, float(arg("--skel-scale", "1.06")))
     TC.attach_mesh(arm, lo)
+    head_weights(lo)
     tris = sum(len(p.vertices) - 2 for p in lo.data.polygons)
     print("VILLAGER_TRIANGLES", tris, "+ staff", sum(len(p.vertices) - 2 for p in sob.data.polygons))
     assert tris < 8000, tris
