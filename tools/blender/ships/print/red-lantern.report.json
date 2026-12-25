@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 19830.6,
+ "overhangAreaMm2": 2.92,
+ "overhangShare": 0.00029,
+ "worstLeanDeg": 89.5,
+ "overhangSpots": [
+  [
+   [
+    -8,
+    10,
+    6
+   ],
+   0.45
+  ],
+  [
+   [
+    -4,
+    6,
+    14
+   ],
+   0.23
+  ],
+  [
+   [
+    4,
+    8,
+    8
+   ],
+   0.22
+  ],
+  [
+   [
+    -6,
+    10,
+    6
+   ],
+   0.2
+  ],
+  [
+   [
+    0,
+    38,
+    4
+   ],
+   0.14
+  ],
+  [
+   [
+    -6,
+    14,
+    6
+   ],
+   0.12
+  ],
+  [
+   [
+    -2,
+    -2,
+    6
+   ],
+   0.11
+  ],
+  [
+   [
+    -2,
+    6,
+    14
+   ],
+   0.1
+  ]
+ ],
+ "sizeMm": [
+  21.2,
+  83.6,
+  51.78
+ ],
+ "heightMm": 51.78,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 90000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00126,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/ships/print/red-lantern.stl",
+ "bytes": 4500084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "THE RED LANTERN cut under the base, 2.4 mm tall",
+ "looseDropped": 220,
+ "startsInAirVoxels": 0,
+ "solidMm3": 20003.6,
+ "leftOut": [
+  "red-lantern-far",
+  "tiller"
+ ]
+}

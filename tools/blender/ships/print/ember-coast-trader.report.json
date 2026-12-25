@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 7314.5,
+ "overhangAreaMm2": 2.34,
+ "overhangShare": 0.00054,
+ "worstLeanDeg": 89.3,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    20,
+    8
+   ],
+   0.36
+  ],
+  [
+   [
+    0,
+    20,
+    8
+   ],
+   0.32
+  ],
+  [
+   [
+    0,
+    18,
+    8
+   ],
+   0.19
+  ],
+  [
+   [
+    -2,
+    18,
+    8
+   ],
+   0.18
+  ],
+  [
+   [
+    -6,
+    -22,
+    4
+   ],
+   0.14
+  ],
+  [
+   [
+    -2,
+    -30,
+    10
+   ],
+   0.13
+  ],
+  [
+   [
+    0,
+    -30,
+    10
+   ],
+   0.13
+  ],
+  [
+   [
+    6,
+    -8,
+    6
+   ],
+   0.09
+  ]
+ ],
+ "sizeMm": [
+  19.92,
+  57.92,
+  38.63
+ ],
+ "heightMm": 38.63,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 70000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.08,
+ "thinResidueShare": 0.00258,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/ships/print/ember-coast-trader.stl",
+ "bytes": 3500084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "EMBER COAST TRADER cut under the base, 2.4 mm tall",
+ "looseDropped": 413,
+ "startsInAirVoxels": 0,
+ "solidMm3": 7369.6,
+ "leftOut": [
+  "ember-coast-trader-far",
+  "washing",
+  "goat"
+ ]
+}

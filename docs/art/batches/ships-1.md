@@ -70,6 +70,27 @@ show their flat sides close up. The prints leave out ropes, the oar's trail and 
   and the hull sits in a base from 0.5 m below the water. A wide bow flare needs a straight first 2 mm and a steeper wedge.
 - Cargo reads as cargo when a bundle is a square, creased parcel with a rope each way. Rounded ones read as gourds.
 
+## The other four ships (26 Dec 2026)
+
+Built from their sheets, **not in the game yet**: `docs/world` and `data/` do not have them until the designer says yes
+to the pictures. Builders `tools/blender/ships/build_<id>.py` on a shared `hull.py`; models in `staged/`, sheets in `previews/<id>-contact-sheet.jpg`.
+
+| Ship | Long, tall (m) | Triangles near, far | File |
+| --- | --- | --- | --- |
+| Saltreach Pride | 20.8, 12.7 | 12,732 shown at once | 1.41 MB |
+| Ember Coast Trader | 13.5, 8.5 | 8,640, 787 | 0.95 MB |
+| The Red Lantern | 19.7, 11.7 | 12,755 | 1.36 MB |
+| The Carrion Queen | 22.0, 13.8 | 13,828, 942 | 1.36 MB |
+
+- **Saltreach Pride has two sets of sails**, `sails-rolled` (moored, as drawn) and `sails-set` (away). The page shows one of them.
+- **The Carrion Queen's rags are cut as shape**, not as a see-through picture, so nothing has to be sorted on a phone.
+- Three files are over the 1.25 MB the first two kept to; the rigging is the weight.
+- **Prints:** one watertight piece each, nothing starting in mid-air. An open-planked hull printed as bare ribs until `hold()` in
+  `ship_print.py` filled it; yards and bows stand on thin webs. The STLs go to `docs/models/ships/` when the ships go live.
+- Tried in a private copy of the game at Istanbul, Venice and the harbour with `ships-proof.cjs`: moored, away, near and far, dusk and night.
+- **Still off:** the Red Lantern's hull is browner than drawn, and the Carrion Queen's red bottom hides below the water.
+  A berth does not look out for fishing rocks or a building site at the water's edge.
+
 ## Credits
 
 | Picture | Credits | US cents |

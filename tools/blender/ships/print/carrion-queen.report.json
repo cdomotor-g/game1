@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 20759.1,
+ "overhangAreaMm2": 21.67,
+ "overhangShare": 0.00154,
+ "worstLeanDeg": 87.9,
+ "overhangSpots": [
+  [
+   [
+    6,
+    24,
+    14
+   ],
+   0.4
+  ],
+  [
+   [
+    -6,
+    -36,
+    6
+   ],
+   0.38
+  ],
+  [
+   [
+    0,
+    14,
+    36
+   ],
+   0.37
+  ],
+  [
+   [
+    0,
+    22,
+    8
+   ],
+   0.35
+  ],
+  [
+   [
+    -2,
+    -30,
+    10
+   ],
+   0.35
+  ],
+  [
+   [
+    0,
+    4,
+    46
+   ],
+   0.33
+  ],
+  [
+   [
+    0,
+    8,
+    48
+   ],
+   0.33
+  ],
+  [
+   [
+    -4,
+    -26,
+    20
+   ],
+   0.32
+  ]
+ ],
+ "sizeMm": [
+  22.0,
+  93.9,
+  60.73
+ ],
+ "heightMm": 60.73,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 99848,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00235,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/ships/print/carrion-queen.stl",
+ "bytes": 4992484,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "THE CARRION QUEEN cut under the base, 2.4 mm tall",
+ "looseDropped": 25395,
+ "startsInAirVoxels": 0,
+ "solidMm3": 21021.3,
+ "leftOut": [
+  "carrion-queen-far",
+  "wheel"
+ ]
+}
