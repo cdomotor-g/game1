@@ -2,9 +2,9 @@
 
     python tools/blender/airships/preview.py -- --put FILE[:x,y,z[:turn]] ... --prefix NAME [--samples 20] [--flat]
         [--pose PIECE:axis:degrees ...] [--slide PIECE:x,y,z ...] [--hide PIECE ...] [--person x,y,z,turn ...] [--lamp x,y,z,watts ...]
-        --shot NAME:tx,ty,tz:dist:az:el[:lens[:w,h]] ...
+        --shot NAME:tx,ty,tz:dist:az:el[:lens[:w,h]] ... [--water]
 
-FILE is a name in staged/ (pilgrims-patience) or a path. az 0 is in front (looking along +Y), 90 off the +X side. Writes previews/<prefix>-<shot>.png.
+--water paints the ground as the sea, for a boat. FILE is a name in staged/ (pilgrims-patience) or a path. az 0 is in front (looking along +Y), 90 off the +X side. Writes previews/<prefix>-<shot>.png.
 The light is the game's own (docs/js/world.js: a hemisphere light and one sun, straight to sRGB), so a colour here is the colour the game will show. --flat shows the
 paint alone: each surface's own colour with no light on it.
 """
@@ -77,7 +77,7 @@ def flat(name, col):
 
 
 bpy.ops.mesh.primitive_circle_add(vertices=64, radius=160, fill_type="NGON", location=(0, 0, -0.012))
-bpy.context.active_object.data.materials.append(flat("ground", (0.36, 0.34, 0.27)))
+bpy.context.active_object.data.materials.append(flat("ground", (0.17, 0.33, 0.36) if "--water" in argv else (0.36, 0.34, 0.27)))
 bpy.context.active_object.visible_diffuse = False                                # the game's ground throws no light back and hides no sky
 
 

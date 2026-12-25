@@ -563,8 +563,8 @@ def propeller(name, centre, R, c, hub="iron", twist=32, along=Y, blades=2, width
 
 
 # ------------------------------------------------------------------ finishing: texture coordinates, light and shade, the objects
-def occlusion(parts, rays=40, reach=2.2, floor=0.42, soft=None):
-    """How open each corner of each face is to the sky and its surroundings, 1 (open) down to `floor`; the ground counts."""
+def occlusion(parts, rays=40, reach=2.2, floor=0.42, soft=None, ground=0.0):
+    """How open each corner of each face is to the sky and its surroundings, 1 (open) down to `floor`; the ground counts, at height `ground`."""
     verts, faces = [], []
     for P in parts:
         P.bm.verts.ensure_lookup_table()
@@ -573,7 +573,7 @@ def occlusion(parts, rays=40, reach=2.2, floor=0.42, soft=None):
         verts += [v.co.copy() for v in P.bm.verts]
         faces += [[base + v.index for v in f.verts] for f in P.bm.faces]
     g = len(verts)
-    verts += [Vector((-60, -60, 0)), Vector((60, -60, 0)), Vector((60, 60, 0)), Vector((-60, 60, 0))]
+    verts += [Vector((-60, -60, ground)), Vector((60, -60, ground)), Vector((60, 60, ground)), Vector((-60, 60, ground))]
     faces.append([g, g + 1, g + 2, g + 3])
     tree = BVHTree.FromPolygons(verts, faces)
     dirs = []

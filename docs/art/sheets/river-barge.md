@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), second drawing (in the first, the stern view had the cargo where the shelter stands). No card has a barge yet, so it was designed from the rules (`data/transport.json`) and the dock's look, with the approved sheet of The Pilgrim's Patience as the layout. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 26 Dec 2026.**
 
 ## Spec
 

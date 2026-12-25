@@ -1,0 +1,104 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 7180.2,
+ "overhangAreaMm2": 3.24,
+ "overhangShare": 0.00102,
+ "worstLeanDeg": 89.7,
+ "overhangSpots": [
+  [
+   [
+    0,
+    4,
+    10
+   ],
+   0.77
+  ],
+  [
+   [
+    -2,
+    14,
+    8
+   ],
+   0.54
+  ],
+  [
+   [
+    0,
+    14,
+    8
+   ],
+   0.53
+  ],
+  [
+   [
+    -4,
+    -4,
+    10
+   ],
+   0.22
+  ],
+  [
+   [
+    0,
+    6,
+    10
+   ],
+   0.14
+  ],
+  [
+   [
+    2,
+    4,
+    10
+   ],
+   0.13
+  ],
+  [
+   [
+    4,
+    10,
+    4
+   ],
+   0.12
+  ],
+  [
+   [
+    0,
+    -8,
+    10
+   ],
+   0.11
+  ]
+ ],
+ "sizeMm": [
+  19.52,
+  47.92,
+  17.59
+ ],
+ "heightMm": 17.59,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 70000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.08,
+ "thinResidueShare": 0.00174,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/ships/print/river-barge.stl",
+ "bytes": 3500084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "RIVER BARGE cut under the base, 2.4 mm tall",
+ "looseDropped": 624,
+ "startsInAirVoxels": 0,
+ "solidMm3": 7201.9,
+ "leftOut": [
+  "river-barge-far",
+  "cargo-half",
+  "sweep",
+  "pole-*"
+ ]
+}

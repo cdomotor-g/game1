@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from its own card plate (`docs/art/renders/vehicle-veh-04.png`), with the approved sheet of The Pilgrim's Patience as the layout. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 26 Dec 2026.**
 
 ## Spec
 
