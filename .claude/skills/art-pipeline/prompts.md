@@ -9,6 +9,7 @@ spec; never send the spec's table itself.
 | --- | --- | --- | --- | --- | --- |
 | Building or vehicle sheet | 21:9 | 1K | the item's own card plate, then `docs/art/sheets/bakery.png` | 294 | 5 |
 | Creature sheet | 16:9 | 1K | `docs/book/art/monster-<id>.jpg` | 302 | 5.5 |
+| Plant sheet | 16:9 | 1K | `docs/book/art/tile-orchard.jpg` | 302 | 5.5 |
 | Swatch | 1:1 | 1K | the timber-house card (buildings, vehicles) or the monster's own plate | 303 | 5.5 |
 | Card, one cell or triad or rhombus | 1:1 | 2K | the approved sheet, then the timber-house card | 975 | 18 |
 | Card, pair or four cells | 3:2 | 2K | the same | 980 | 18 |
@@ -51,6 +52,26 @@ exactly: [SKIN], [MARKINGS AND GROWTHS], [EYES, GLOWS]. Soft light from the uppe
 Front: [WHAT SHOWS]. Right side: [WHAT SHOWS]. Back: [WHAT SHOWS].
 Plain paper around the views, nothing else on the page.
 ```
+
+## Plant sheet
+
+```
+A botanical study sheet of one mature [PLANT], on one warm cream page. Two large views of the same
+[tree] stand side by side at the same scale on one level ground line, seen straight on from the side,
+each whole from its roots to its topmost leaf, with clear space between them. Down the right-hand edge
+of the page, two smaller close-up studies, one above the other.
+Drawn in fine pen-and-ink with hatching, tinted with thin translucent watercolour washes, in the same
+hand-drawn style as the trees in the reference picture. Soft light from the upper left.
+First large view, the [tree] in leaf: [CROWN SHAPE, HOW THE LEAVES BUNCH, WHERE SKY SHOWS, TRUNK].
+Second large view, the same [tree] with every leaf taken away to show how it is built: [TRUNK, BOUGHS, TWIGS].
+Upper close-up: one leafy twig with [LEAF SHAPE, HOW MANY, FRUIT].
+Lower close-up: a patch of the bark, [BARK].
+Colours: [LEAVES, BARK]. Each large [tree] stands on a small patch of [GROUND] fading into bare paper.
+Plain paper around the studies, nothing else on the page.
+```
+
+A plant needs no front, side and back. Grass has a tuft, a patch, a seed head and three blades instead.
+Krea leaves some leaves on the bare view of an evergreen and draws blue-green as turquoise: say dull grey-green.
 
 ## Swatch
 
