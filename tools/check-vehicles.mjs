@@ -81,6 +81,25 @@ for (const [id, m] of Object.entries(H.models)) {
   }
 }
 
+/* the fishing boat (docs/js/fishing.js): the marks people stand and climb at, and her own length, stem to stern, in the hull's own mesh */
+for (const [id, m] of Object.entries(H.models)) {
+  const file = join(ROOT, 'docs/world', H.base, `${id}.glb`);
+  if (!m.marks || !existsSync(file)) continue;
+  const j = glb(file), names = new Set(j.nodes.map((n) => n.name));
+  for (const p of m.marks) check(`${id}: mark ${p}`, names.has(p));
+  const hull = j.nodes.find((n) => n.name === id && n.mesh !== undefined);
+  if (hull) {
+    let lo = Infinity, hi = -Infinity;
+    for (const p of j.meshes[hull.mesh].primitives) { const a = j.accessors[p.attributes.POSITION]; lo = Math.min(lo, a.min[2]); hi = Math.max(hi, a.max[2]); }
+    check(`${id}: lengthM`, near(hi - lo, m.lengthM, 0.25), `file ${(hi - lo).toFixed(2)}, data ${m.lengthM}`);
+  }
+}
+const FISH = C.world.fish, sea = JSON.parse(readFileSync(join(ROOT, 'data/sea.json'), 'utf8')).catch.byHand;
+if (FISH) {
+  const tray = new Set((H.models[FISH.gear.model] || {}).pieces || []);
+  for (const f of new Set([...Object.values(sea.fish).flatMap((g) => Object.values(g)), sea.big.fish])) check(`fishing: ${f} is on the gear tray`, tray.has(`fish-${f}`));
+}
+
 /* what each engine pulls (`cars`), and what a carriage or wagon names of itself */
 const goods = new Set(JSON.parse(readFileSync(join(ROOT, 'data/commodities.json'), 'utf8')).commodities.map((x) => x.id));
 const nodeOf = (id, name) => { const f = join(ROOT, 'docs/world', H.base, `${id}.glb`); return existsSync(f) ? glb(f).nodes.find((n) => n.name === name) : null; };
@@ -177,12 +196,14 @@ for (const lateFirst of [false, true]) {
   check('an empty truck shows its floor', pile === 0);
 }
 {
-  const y = yard('', false), off = yard('?sculpt=off', false);
+  const y = yard('', false), off = yard('?sculpt=off', false), trial = yard('?fish=on', false);
   const spec = (id) => ({ ...(Object.values(looks).find((l) => l.hero === id) || looks.ship), hero: id }), seen = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   for (const id of BOATS) {
-    const L = H.models[id].loads || {}, piles = [...new Set(Object.values(L))];
+    const w = H.models[id].with;                                       // a boat waiting for a yes sails only on the screen that asks for it
+    if (w && !C.world[w].live) { const g = y.ctx.Traffic.vehicle(y.T, spec(id), {}); y.arrive(); check(`${id}: put away until ${w} is on`, !(g.userData.vehicle && g.userData.vehicle.worn)); }
+    const yy = w ? trial : y, L = H.models[id].loads || {}, piles = [...new Set(Object.values(L))];
     for (const hold of [null, 'half', 'full']) {
-      const g = y.ctx.Traffic.vehicle(y.T, spec(id), { hold }); y.arrive(); const out = [];
+      const g = yy.ctx.Traffic.vehicle(yy.T, spec(id), { hold }); yy.arrive(); const out = [];
       g.traverse((o) => { if (piles.includes(o.name) && seen(o)) out.push(o.name); });
       check(`${id}: ${hold || 'empty'}, it wears its model and shows the right pile`, (g.userData.vehicle.worn || []).join() === id && out.join() === (hold && L[hold] ? L[hold] : ''), out.join() || 'bare deck');
     }

@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from her brief (VEH-20, `docs/art/prompts/vehicles.md`), with the approved layout of the ship sheets. Her card has no plate yet. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 26 Dec 2026; built and staged, not in the live game.**
 
 ## Spec
 

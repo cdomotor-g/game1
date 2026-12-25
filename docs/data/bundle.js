@@ -20103,7 +20103,63 @@ window.GAME_DATA = {
         ]
       },
       "shoal": 2,
-      "$shoalNote": "Fish more on a hex with a shoal tile on it (discovery.json shoal). The tile comes off when a catch roll there comes up 1."
+      "$shoalNote": "Fish more on a hex with a shoal tile on it (discovery.json shoal). The tile comes off when a catch roll there comes up 1.",
+      "byHand": {
+        "$comment": "Fishing with your own hands (P-118), switched off until components.json world.fish.live. Going out yourself you throw up to `casts` casts a day, and each comes up lost, fair or clean; a cast nobody throws is the crew's, and theirs is a fair haul, so a day left to the crew is the die alone. The day's die is rolled with the first cast; the sum of the three marks over `parts` is the share of it that comes home, to the nearest crate and at least one when anything came up. byGround takes the place of catch.byGround on its waters. `fish` is what you see come up, net and rod; every one of them comes home as the same crate. `big` is the fish of a good day.",
+        "casts": 3,
+        "parts": 6,
+        "marks": {
+          "lost": 0,
+          "fair": 2,
+          "clean": 3
+        },
+        "byGround": {
+          "R": [
+            1,
+            2,
+            2,
+            3,
+            4,
+            4
+          ],
+          "L": [
+            1,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        },
+        "fish": {
+          "R": {
+            "net": "carp",
+            "rod": "trout"
+          },
+          "L": {
+            "net": "carp",
+            "rod": "trout"
+          },
+          "S": {
+            "net": "sardine",
+            "rod": "bream"
+          },
+          "O": {
+            "net": "sardine",
+            "rod": "tunny"
+          }
+        },
+        "big": {
+          "fish": "tunny",
+          "grounds": [
+            "S",
+            "O"
+          ],
+          "gear": "rod",
+          "mark": "clean",
+          "face": 6
+        }
+      }
     }
   },
   "discovery": {
@@ -29458,6 +29514,58 @@ window.GAME_DATA = {
             ],
             "$note": "The Sweep of Vossgard (VEH-17, docs/art/sheets/sweep-of-vossgard.md). Approved by the designer on 25 Dec 2026. Its `oars` are rowed under way and stowed, turned back by stowDeg, when it is moored."
           },
+          "fishing-gear": {
+            "with": "fish",
+            "lengthM": 2,
+            "pieces": [
+              "fishing-gear",
+              "rod",
+              "float",
+              "hook",
+              "basket",
+              "bundle",
+              "fish-carp",
+              "fish-trout",
+              "fish-bream",
+              "fish-sardine",
+              "fish-tunny"
+            ],
+            "gear": true,
+            "$note": "What goes aboard her (docs/art/sheets/fishing-gear.md): a tray of loose pieces, each taken by name and its place set to nought (docs/js/fishing.js), never stood as a vehicle. tools/blender/boats/build_fishing_gear.py."
+          },
+          "old-tunny": {
+            "lengthM": 7,
+            "heightM": 5.9,
+            "beamM": 2.4,
+            "with": "fish",
+            "lid": "lid",
+            "sleep": [
+              "rod"
+            ],
+            "pieces": [
+              "old-tunny",
+              "sail",
+              "rudder",
+              "net-heap",
+              "basket-1",
+              "basket-2",
+              "catch-1",
+              "catch-2",
+              "rod",
+              "oar-1",
+              "oar-2",
+              "lid"
+            ],
+            "marks": [
+              "helm",
+              "cast",
+              "haul",
+              "gangway",
+              "bow",
+              "stern"
+            ],
+            "$note": "VEH-21 Old Tunny, the fishing boat (docs/art/sheets/old-tunny.md); its size is the model's own, tools/blender/boats/build_old_tunny.py. Origin on the waterline amidships, bow forward. `with`: worn only when components.json world.fish is on. `lid`: a sheet under the rail that keeps the sea out of her (docs/js/vehicleform.js wearBoat)."
+          },
           "carriage": {
             "lengthM": 8,
             "frontM": 0,
@@ -30315,7 +30423,8 @@ window.GAME_DATA = {
             "lengthM": 6,
             "colour": "#6A4E34",
             "sail": "#B8945E",
-            "net": "#4A5A52"
+            "net": "#4A5A52",
+            "hero": "old-tunny"
           },
           "galley": {
             "shape": "hull",
@@ -31333,6 +31442,264 @@ window.GAME_DATA = {
       "trader": {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
+      },
+      "fish": {
+        "live": false,
+        "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: what wind, rain and mist do to all that.",
+        "water": {
+          "gridM": 4,
+          "edgeM": 14,
+          "needM2": 6000
+        },
+        "boat": {
+          "roomM": 3.4,
+          "topMps": 5.2,
+          "windTimes": 0.22,
+          "backTimes": 0.3,
+          "gatherS": 1.8,
+          "brakeS": 0.7,
+          "steerFrom": 0.5,
+          "steerFullMps": 2,
+          "turnDegPerS": 48,
+          "turnS": 0.45,
+          "heelDeg": 5,
+          "roundDegPerS": 62,
+          "furled": [
+            1.5,
+            0.14
+          ]
+        },
+        "shoals": {
+          "count": 3,
+          "firstM": [
+            22,
+            34
+          ],
+          "nearM": 28,
+          "farM": 62,
+          "apartM": 20,
+          "lostM": 130,
+          "radiusM": 3.4,
+          "driftMps": 0.35,
+          "diveS": 1.6,
+          "goneS": [
+            6,
+            10
+          ],
+          "fish": 46,
+          "gulls": 3
+        },
+        "net": {
+          "aimM": 30,
+          "reachM": [
+            3,
+            15
+          ],
+          "swingS": 2.6,
+          "scatterM": 0.8,
+          "onM": 3.6,
+          "cleanM": 1.7,
+          "flyS": 0.9,
+          "bulgeS": [
+            1.5,
+            2.6
+          ],
+          "goodS": 1.5,
+          "longestS": 5.5,
+          "haulS": 2.9,
+          "radiusM": 1.5
+        },
+        "rod": {
+          "castM": 9,
+          "lobS": 0.8,
+          "nearM": 7,
+          "biteS": [
+            2.5,
+            6
+          ],
+          "slowS": [
+            7,
+            14
+          ],
+          "againS": [
+            2,
+            4.5
+          ],
+          "dipS": 0.95,
+          "misses": 3,
+          "lineM": 9,
+          "reelMps": 1.7,
+          "takeMps": 0.8,
+          "tight": 0.36,
+          "slack": 0.5,
+          "runTimes": 2,
+          "runS": [
+            0.7,
+            1.3
+          ],
+          "restS": [
+            1.2,
+            2.4
+          ],
+          "red": 0.78,
+          "snapS": 1.3,
+          "cleanRedS": 0.25
+        },
+        "weather": {
+          "windy": 1.25,
+          "scatter": 2,
+          "driftM": 2.2,
+          "rain": 0.6
+        },
+        "showS": 2.6,
+        "gear": {
+          "model": "fishing-gear"
+        },
+        "fog": 1.6,
+        "views": {
+          "$note": "Where you look from: roundDeg round from dead astern (sailing) or from behind the fisher (fishing: towards the stern on whichever side they fish; show: the catch, seen from the water), awayM off, upM over the water, lookM the height looked at. aheadM is how far ahead that point is; shareOut puts it that share of the way to the cast, and aftM moves it towards the stern. tall is a phone held upright. widthDeg is how wide the view is, tallestDeg the most it opens upright.",
+          "widthDeg": 58,
+          "tallestDeg": 74,
+          "sail": {
+            "roundDeg": -14,
+            "awayM": 11,
+            "upM": 4.6,
+            "aheadM": 6,
+            "lookM": 0.9,
+            "tall": {
+              "awayM": 10.5,
+              "upM": 5.4,
+              "aheadM": 4
+            }
+          },
+          "fish": {
+            "roundDeg": 16,
+            "awayM": 5,
+            "upM": 3.4,
+            "shareOut": 0.55,
+            "lookM": 0.2,
+            "tall": {
+              "awayM": 5.6,
+              "upM": 4.2
+            }
+          },
+          "show": {
+            "roundDeg": 128,
+            "awayM": 4.6,
+            "upM": 2.3,
+            "aheadM": 0.2,
+            "lookM": 1,
+            "aftM": 0.9,
+            "tall": {
+              "awayM": 5
+            }
+          }
+        },
+        "look": {
+          "net": {
+            "colour": "#4A3E2A",
+            "rope": "#9B855A",
+            "meshM": 0.11,
+            "leads": 24,
+            "lead": "#5B5E61",
+            "leadM": 0.03,
+            "hemM": 0.016
+          },
+          "ropeM": 0.012,
+          "rodM": 3.62,
+          "shoal": "#16323B",
+          "shoalFish": 0.85,
+          "shoalShade": 0.4,
+          "shoalLenM": [
+            0.5,
+            0.85
+          ],
+          "foam": "#F4F1E6",
+          "drop": "#EAF0EE",
+          "leaper": "fish-sardine",
+          "gullTip": "#3B3A38",
+          "big": "tunny",
+          "netFish": {
+            "fair": 6,
+            "clean": 10
+          },
+          "rodFish": {
+            "fair": 1,
+            "clean": 2
+          },
+          "sackFish": 26,
+          "sackScale": 1.5,
+          "holdS": 1.5,
+          "haulAftM": 1.15,
+          "haulOutM": 1.25,
+          "haulUpM": 2.1,
+          "windySea": 1.7
+        },
+        "driver": {
+          "cast": "chop",
+          "haul": "craft"
+        },
+        "sounds": {
+          "swing": {
+            "voice": "rope",
+            "gain": 0.7
+          },
+          "throw": {
+            "voice": "net"
+          },
+          "splash": {
+            "voice": "step-splash",
+            "gain": 1.3,
+            "pitch": 0.8
+          },
+          "bulge": {
+            "voice": "step-splash",
+            "gain": 0.9,
+            "pitch": 1.3
+          },
+          "haul": {
+            "voice": "rope"
+          },
+          "line": {
+            "voice": "net",
+            "gain": 0.4,
+            "pitch": 1.6
+          },
+          "plop": {
+            "voice": "step-splash",
+            "gain": 0.4,
+            "pitch": 1.8
+          },
+          "bite": {
+            "voice": "step-splash",
+            "gain": 0.7,
+            "pitch": 1.5
+          },
+          "strike": {
+            "voice": "rope",
+            "gain": 0.8,
+            "pitch": 1.4
+          },
+          "runs": {
+            "voice": "rigging",
+            "gain": 0.6,
+            "pitch": 1.5
+          },
+          "leap": {
+            "voice": "step-splash",
+            "gain": 0.35,
+            "pitch": 1.7
+          },
+          "basket": {
+            "voice": "thud",
+            "gain": 0.4,
+            "pitch": 1.4
+          },
+          "shore": {
+            "voice": "thud",
+            "gain": 0.8
+          }
+        }
       },
       "fly": {
         "$note": "Flying your own trader's airship (docs/js/fly.js, docs/js/helm.js, docs/js/world.js along; the same ride as rideAlong). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the days it always took however you fly. live: on since the designer approved it (?fly=off turns it off). move: metres and seconds. lift: heights of the ship's NOSE over the country; a ship rides at the height it is light enough for, so a sandbag dropped lifts it bagM and the gas valve lets it down gasMps, and it can never be stranded: off a mast its trail rope holds it up at trailM. wind: one day's wind for every day of the trip, thrown on the same six faces as data/travel.json wind; `along` is with you and `cross` is from the side, metres a second at midM, weaker low down and stronger high up (lowTimes to highTimes); within easeM of a mast it drops to easeTo. mast: how near, how low and how slow the ground crew can catch your rope, and what earns the stars. way: how far off the road the country goes. country: the land laid beside the road, `rows` hexes each side of it. fog: how much further you see from up here.",

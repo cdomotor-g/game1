@@ -76,8 +76,9 @@ def flat(name, col):
     return m
 
 
-bpy.ops.mesh.primitive_circle_add(vertices=64, radius=160, fill_type="NGON", location=(0, 0, -0.012))
-bpy.context.active_object.data.materials.append(flat("ground", (0.17, 0.33, 0.36) if "--water" in argv else (0.36, 0.34, 0.27)))
+GZ, *GC = [float(q) for q in one("--ground", "-0.012,0.17,0.33,0.36" if "--water" in argv else "-0.012,0.36,0.34,0.27").split(",")]     # --ground z,r,g,b: water at 0, or the hard under a keel
+bpy.ops.mesh.primitive_circle_add(vertices=64, radius=160, fill_type="NGON", location=(0, 0, GZ))
+bpy.context.active_object.data.materials.append(flat("ground", tuple(GC)))
 bpy.context.active_object.visible_diffuse = False                                # the game's ground throws no light back and hides no sky
 
 

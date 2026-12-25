@@ -299,9 +299,16 @@
   const sculptAsked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('sculpt'); } catch (e) { return null; } })();
   const ST = () => (global.Steam && global.Steam.on() ? global.Steam : null);
   const vheroes = new Map();   // model id -> { ready, failed, root, wait }
+  /** A model that comes with a way of playing (`with`: a key of components.json world) is worn when that is on: its `live`, or ?<key>=on or off on one screen. */
+  function allowed(m) {
+    if (!m.with) return true;
+    const W = D().components.world[m.with] || {}; let q = null;
+    try { q = new URLSearchParams(global.location ? global.location.search : '').get(m.with); } catch (e) { /* no page */ }
+    return q === 'on' || (q !== 'off' && !!W.live);
+  }
   function heroOf(spec, kit) {
     const Hs = kit.heroes, m = spec.hero && Hs && Hs.models && Hs.models[spec.hero];
-    if (!m) return null;
+    if (!m || !allowed(m)) return null;
     return { id: spec.hero, spec: m, base: Hs.base || 'models/vehicles/' };
   }
   function loadVehicle(THREE, h, cb) {
@@ -723,36 +730,50 @@
    * y = 0. Past `farM` its light copy (`<id>-far`, in the same file) is drawn in its place, for a boat seen across the water;
    * `loads` names the pile that lies in it for a heavy load and a light one, and an empty boat shows neither. Its lamps come up
    * after dark. ?sculpt=off keeps the built hull.
+   *
+   * The sea is a flat floor in this world, so an open boat you look down into (`lid`, the name of a sheet just under her rail)
+   * would show it inside her: the lid is never drawn, only marked in the depth buffer after the boat and before the sea, and the
+   * sea behind it is left out. Whatever stands in her has to be drawn before it too: `aboard`. `sleep`: the pieces put away.
    */
+  const FIRST = -3, MASK = -2;
+  function aboard(o) { o.traverse((m) => { if (m.isMesh && m.name !== 'lid') m.renderOrder = FIRST; }); return o; }
   function wearBoat(THREE, out, spec, opts) {
     const kit = KIT(), h = kit && heroOf(spec, kit), B = kit && kit.boat;
     if (!h || !B) return out;
-    const hull = new THREE.Group();
+    const hull = new THREE.Group(); hull.name = 'afloat';
     for (const c of [...out.children]) hull.add(c);
     out.add(hull);
     out.userData.vehicle = { kind: 'boat', wheels: [], team: [], lead: null, props: [], smoke: null, glows: [], lamps: [], hull, length: h.spec.lengthM, noseZ: h.spec.lengthM / 2, time: (spec.lengthM || 1) * 1.7 };
     loadVehicle(THREE, h, (root) => {
+      if (out.userData.sculpted) return;
       const v = out.userData.vehicle, m = root.clone(true), far = m.getObjectByName(`${h.id}-far`), L = h.spec.loads, hold = opts && opts.hold;
       for (const c of hull.children) c.visible = false;
       if (L) for (const id of new Set(Object.values(L))) { const o = m.getObjectByName(id); if (o) o.visible = L[hold] === id; }
+      const lid = h.spec.lid && m.getObjectByName(h.spec.lid);
+      if (lid) {
+        aboard(m);
+        lid.traverse((x) => { if (x.isMesh) { x.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.DoubleSide }); x.renderOrder = MASK; x.castShadow = x.receiveShadow = false; } });
+      }
+      for (const id of h.spec.sleep || []) { const o = m.getObjectByName(id); if (o) o.visible = false; }
       if (far) {
         far.removeFromParent();
         const lod = new THREE.LOD(); lod.addLevel(m, 0); lod.addLevel(far, B.farM); hull.add(lod); v.lod = lod;
       } else hull.add(m);
-      out.userData.sculpted = true;
+      out.userData.sculpted = true; v.model = m;
       lights(THREE, v, root, m, h);
       v.worn = (v.worn || []).concat(h.id);
+      if (out.userData.onWorn) out.userData.onWorn();
     });
     return out;
   }
-  /** A boat on the water: a slow lift, a slower roll and a nod, more of each under way. */
+  /** A boat on the water: a slow lift, a slower roll and a nod, more of each under way, `sea` times over in a wind; and she leans as the hand on her helm says (`helm`, docs/js/fishing.js). */
   function float(v, dt, speed) {
     const B = KIT().boat, a = ((v.time += dt) / B.rollS) * Math.PI * 2, d = Math.PI / 180;
     v.way = (v.way || 0) + Math.max(-dt / 3, Math.min(dt / 3, (speed > 0.05 ? 1 : 0) - (v.way || 0)));
-    const k = B.stillShare + (1 - B.stillShare) * v.way;
+    const k = (B.stillShare + (1 - B.stillShare) * v.way) * (v.sea || 1), H = v.helm || {};
     v.hull.position.y = B.liftM * k * Math.sin(a * 1.31);
-    v.hull.rotation.z = B.rollDeg * d * k * Math.sin(a);
-    v.hull.rotation.x = B.nodDeg * d * k * Math.sin(a * 1.31 + 1.2);
+    v.hull.rotation.z = B.rollDeg * d * k * Math.sin(a) + (H.roll || 0);
+    v.hull.rotation.x = B.nodDeg * d * k * Math.sin(a * 1.31 + 1.2) + (H.pitch || 0);
   }
 
   /* ------------------------------------------------------------ the one door */
@@ -856,5 +877,5 @@
     return person;
   }
 
-  global.VehicleForm = { build, animate, light, track, rider, teamForm, wearBoat, load: loadVehicle };
+  global.VehicleForm = { build, animate, light, track, rider, teamForm, wearBoat, aboard, wears: (spec) => { const k = KIT(); return (k && heroOf(spec, k)) || null; }, load: loadVehicle };
 })(typeof window !== 'undefined' ? window : globalThis);

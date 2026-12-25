@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), first drawing, with the approved Fishing Line plate as the style.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer, 26 Dec 2026; built and staged, not in the live game.**
 
 ## Gear
 
