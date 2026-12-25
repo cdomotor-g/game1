@@ -268,31 +268,49 @@ def flatten_ear_stubs(co):
     return out
 
 
+def _smooth(a, lo, hi):
+    t = np.clip((a - lo) / (hi - lo), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def ear_fold(uu, vv):
+    """How deep in the ear's folds a point is (0 = raised rim or outer skin, 1 = the bottom of a groove), at spine position uu and width vv (both 0..1 / -1..1).
+    The same numbers shape the geometry and darken the colour, so the paint sits in the grooves."""
+    groove = np.exp(-(((vv + 0.30 - 0.55 * (1 - uu)) / 0.17) ** 2)) * _smooth(uu, 0.08, 0.2) * (1 - _smooth(uu, 0.72, 0.92))   # the groove inside the rim
+    pit = np.exp(-(((vv - 0.05) / 0.28) ** 2 + ((uu - 0.22) / 0.14) ** 2))                                                      # the deep pit at the ear hole
+    return np.clip(0.75 * groove + pit, 0, 1)
+
+
 def ear_shell(side, nu=15, nv=9):
-    """One pointed troll ear (side = +1 right of the body, -1 left): a thin curled leaf rising and out from the side of the head, the tip above the eye line
-    and a little behind, the cup facing forward. Returns (verts, tris) with the base buried in the skull."""
+    """One small gnarled troll ear (side = +1 right of the body, -1 left): a thick-rimmed leaf with a ridge and a pit inside, standing a hand's width from the
+    skull, tilted back and tucked close, the tip a little above the eye line. Returns (verts, tris) with the base buried in the skull."""
     u = np.linspace(0, 1, nu)[:, None]
     v = np.linspace(-1, 1, nv)[None, :]
-    base = np.array([0.225, -0.035, 2.385], np.float32)
-    # the spine of the ear: out, up and a touch back, curving so the tip leans out
-    C = np.stack([base[0] + 0.215 * u ** 1.1, base[1] - 0.035 * u ** 1.5, base[2] - 0.03 + 0.150 * u ** 1.1], -1)[:, 0, :]
+    base = np.array([0.228, -0.030, 2.385], np.float32)
+    # the spine: mostly up the side of the head, leaning out a little and back, with a gnarled wobble
+    C = np.stack([base[0] + 0.060 * u ** 1.3 + 0.006 * np.sin(5.0 * u),
+                  base[1] - 0.040 * u ** 1.2 + 0.006 * np.sin(7.0 * u + 1.0),
+                  base[2] - 0.02 + 0.115 * u], -1)[:, 0, :]
     T = np.gradient(C, axis=0)
     T /= np.linalg.norm(T, axis=1)[:, None]
-    W = np.array([0.62, 0.78, 0], np.float32)[None, :].repeat(nu, 0)             # the leaf's width runs forward-and-back, tilted out, so its face looks forward and out
+    W = np.array([0.30, 0.95, 0], np.float32)[None, :].repeat(nu, 0)             # the width runs fore-and-aft, only a little out, so the ear lies close to the head
     W = W - T * (W * T).sum(1)[:, None]
     W /= np.linalg.norm(W, axis=1)[:, None]
     N = np.cross(W, T)
-    N *= np.where((N @ np.array([0.55, -0.83, 0], np.float32)) < 0, -1.0, 1.0)[:, None]     # +N is the cupped side, facing forward and out
+    N *= np.where((N @ np.array([0.85, -0.5, 0], np.float32)) < 0, -1.0, 1.0)[:, None]      # +N is the cupped side, facing out and a little forward
     uu = u[:, 0]
-    hw = 0.095 * np.sin(np.pi * np.clip(0.20 + 0.80 * uu, 0, 1) ** 0.9) ** 0.8 * (1 - uu) ** 0.25 + 0.012
-    hw = np.where(uu > 0.97, hw * (1 - uu) / 0.03, hw)
-    th = 0.012 * (1 - 0.6 * u[:, 0])
     vv = v[0]
+    gnarl = 1.0 + 0.16 * np.sin(9.0 * uu + 0.7) + 0.08 * np.sin(17.0 * uu + 2.0)               # a lumpy outline
+    hw = 0.044 * np.sin(np.pi * np.clip(0.12 + 0.88 * uu, 0, 1) ** 0.85) ** 0.75 * (1 - uu) ** 0.15 * gnarl + 0.010
+    hw = np.where(uu > 0.96, hw * (1 - uu) / 0.04, hw)
+    th = 0.030 * (1 - 0.45 * uu)                                                               # a thick leaf
     P = C[:, None, :] + hw[:, None, None] * vv[None, :, None] * W[:, None, :]
-    cup = (-0.022 * (1 - vv ** 2) + 0.020 * vv ** 2 * (vv > 0) + 0.010 * vv ** 2 * (vv <= 0))[None, :] * (hw[:, None] / 0.07)
-    rim = 0.003 * (np.abs(vv) > 0.8)[None, :]
-    front = P + (N[:, None, :] * (cup + th[:, None] / 2 + rim)[:, :, None])
-    back = P + (N[:, None, :] * (cup - th[:, None] / 2)[:, :, None])
+    UU, VV = np.broadcast_arrays(uu[:, None], vv[None, :])
+    fold = ear_fold(UU, VV)
+    edge = _smooth(np.abs(VV), 0.62, 0.95) * (1 - 0.5 * _smooth(UU, 0.85, 1.0))                # the thick rolled rim
+    cup = -0.020 * (1 - VV ** 2) * (hw[:, None] / 0.05) - 0.016 * fold + 0.003 * np.sin(23 * UU + 4 * VV)
+    front = P + N[:, None, :] * (cup + th[:, None] / 2 + 0.020 * edge)[:, :, None]
+    back = P + N[:, None, :] * (-0.004 * (1 - VV ** 2) - th[:, None] / 2 - 0.012 * edge)[:, :, None]
     verts = np.concatenate([front.reshape(-1, 3), back.reshape(-1, 3)], 0)
     idx = np.arange(nu * nv).reshape(nu, nv)
     tris = []
@@ -319,11 +337,23 @@ def ear_shell(side, nu=15, nv=9):
     return verts, np.ascontiguousarray(tris)
 
 
+EAR_HI = (64, 34)
+
+
+def ear_fold_vertices():
+    """Per-vertex fold depth for the high ears, in the order add_ears lays them down (right ear, then left; front face then back face)."""
+    nu, nv = EAR_HI
+    UU, VV = np.broadcast_arrays(np.linspace(0, 1, nu)[:, None], np.linspace(-1, 1, nv)[None, :])
+    f = ear_fold(UU, VV).reshape(-1)
+    one = np.concatenate([f, f * 0.5])                                          # the back face is only a little dark
+    return np.concatenate([one, one]).astype(np.float32)
+
+
 def add_ears(co, tri):
     global NBODY
     NBODY = len(co)
     for side in (1, -1):
-        v, t = ear_shell(side, nu=64, nv=34)
+        v, t = ear_shell(side, nu=EAR_HI[0], nv=EAR_HI[1])
         tri = np.concatenate([tri, t + len(co)], 0).astype(np.int32)
         co = np.concatenate([co, v], 0)
     print("EARS", len(co) - NBODY, "vertices")
@@ -552,13 +582,13 @@ def colour_high(co, tri):
     col = paint_troll_face(co, col)
     ear = np.arange(len(co)) >= NBODY
     fskin = np.median(col[(fy < -0.2) & (fz > 2.15) & (fz < 2.45) & (np.abs(fx) < 0.2)], axis=0)
-    if ear.any():                                    # the ears: the head's own skin, the cup a ruddier, darker shade, the rim paler
+    if ear.any():                                    # the ears: the head's own stony skin, a paler rim, the folds darkened
         head = (~ear) & (fz > 2.25) & (fz < 2.5) & (np.abs(fx) < 0.3) & (fy > -0.1)
         ratio = fskin / np.maximum(np.median(col[head], axis=0), 1e-3)                      # the ears keep the projected colour and its swatch grain, brought to the face's skin tone
-        e = co[ear]
-        k = (1.0 - 0.10 * np.exp(-((np.abs(e[:, 2] - 2.45)) / 0.07) ** 2))[:, None]
-        col[ear] = np.clip(col[ear] * ratio[None, :] * k * np.array([1.01, 0.98, 0.95], np.float32), 0, 1)
-        col[ear] = stony_skin(co[ear], col[ear], np.float32(0.8))
+        col[ear] = np.clip(col[ear] * ratio[None, :], 0, 1)
+        col[ear] = stony_skin(co[ear], col[ear], np.float32(1.0))
+        fold = ear_fold_vertices()[:, None]
+        col[ear] = np.clip(col[ear] * (1 - 0.45 * fold), 0, 1)
     # the back and sides of the head are the face's skin with the sheet's pale nodules, not the moss-green the back panel gives
     backw = np.clip((fz - 2.15) / 0.08, 0, 1) * np.clip((fy + 0.10) / 0.15, 0, 1) * (~ear)
     col = col * (1 - 0.65 * backw[:, None]) + fskin[None, :] * (0.65 * backw[:, None]) * (0.85 + 0.3 * (col.mean(1, keepdims=True) / max(col.mean(), 1e-3)) ** 0.5)
@@ -697,7 +727,7 @@ def make_low(co, tri, col, brooch):
     decimate_regions(lo, {"body": 3000, "head": 2800, "ext": 1100})
     ear_tris = 0
     for side in (1, -1):
-        ev, et = ear_shell(side, nu=9, nv=7)
+        ev, et = ear_shell(side, nu=12, nv=9)
         bm = bmesh.new()
         vs = [bm.verts.new(v) for v in ev]
         for t in et:
@@ -724,7 +754,7 @@ def make_low(co, tri, col, brooch):
     print("LOW_TRIS", F.tri_count(lo))
     F.uv_smart(lo, 0.004)
     boost_uv(lo, lambda c: c[2] > 2.0 and c[1] < 0.05, 1.9)
-    boost_uv(lo, lambda c: abs(c[0]) > 0.27 and c[2] > 2.3 and abs(c[1] + 0.04) < 0.12, 1.7)      # the ears get a share of their own
+    boost_uv(lo, lambda c: abs(c[0]) > 0.255 and 2.32 < c[2] < 2.55 and abs(c[1] + 0.04) < 0.12, 1.7)      # the ears get a share of their own
     uvl = lo.data.uv_layers.active.data
     uv = np.empty(len(uvl) * 2, np.float32)
     uvl.foreach_get("uv", uv)

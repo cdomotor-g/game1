@@ -102,7 +102,9 @@ def face_masks(x, z):
 
 
 RY = ([1.470, 1.500, 1.525, 1.545, 1.553, 1.590, 1.630, 1.670, 1.730, 1.780, 1.806, 1.818], [0.100, 0.098, 0.090, 0.074, 0.088, 0.099, 0.104, 0.106, 0.098, 0.076, 0.040, 0.006])
+WS = 1.24                           # the head's width over the first build's (round 3 asked for a broader head)
 RX = ([1.470, 1.500, 1.525, 1.545, 1.553, 1.590, 1.630, 1.670, 1.730, 1.780, 1.806, 1.818], [0.100, 0.098, 0.090, 0.066, 0.054, 0.068, 0.076, 0.079, 0.074, 0.056, 0.030, 0.005])
+RX = (RX[0], [v * (WS if z >= 1.553 else 1.0) for z, v in zip(*RX)])
 
 
 def build_head(co_rest):
@@ -118,7 +120,8 @@ def build_head(co_rest):
     sn, cs = np.sin(T), np.cos(T)
     xl = rx * sn                                   # x from the axis, y from the axis (negative = front)
     yl = -ry * cs
-    ax = np.abs(xl)
+    xs = xl / WS                                   # the face's own x: features and paint keep their proportions on the wider head
+    ax = np.abs(xs)
     ang = np.abs(np.arctan2(sn, cs))               # the angle off the face, 0 front, pi back
     # the hair
     lock = 0.5 + 0.5 * (0.65 * np.sin(22 * T + 2.2 * np.sin(Z * 38 + 3 * T)) + 0.35 * np.sin(13 * T + 1.7 + 3.0 * np.sin(Z * 23)))
@@ -145,7 +148,7 @@ def build_head(co_rest):
     dR = np.clip(Rring - rh, 0, 0.14) * flare_w * fl
     # the face
     wf = S((cs - 0.1) / 0.25)
-    dy, P = face_masks(xl, Z)
+    dy, P = face_masks(xs, Z)
     # positions: radial offsets (hair, flare) along the outward direction, the face along y
     rad = rh + t + dR
     scale = np.where(rh > 1e-6, rad / np.maximum(rh, 1e-6), 1.0)
@@ -200,7 +203,7 @@ def build_head(co_rest):
     hood_w = np.clip(dR / 0.012, 0, 1) * (1 - hair)
     hood_c = hood * (0.78 + 0.22 * (0.5 + 0.5 * np.sin(31 * T + 5 * np.sin(Z * 29))))[..., None]
     fold = G((Z - (hl - 0.006)) / 0.0045) * (ang > 1.2)                                      # a dark fold under the hair's hem
-    part = G(xl / 0.0035) * (Z > 1.73) * (cs > 0)
+    part = G(xs / 0.0035) * (Z > 1.73) * (cs > 0)
     hair_c = hair_c * (1 - 0.55 * part)[..., None]                                          # the parting
     col = col * (1 - hair[..., None]) + hair_c * hair[..., None]
     col = lerp(hood_w * 0.95 * (ang > 1.1), hood_c, 1.0) if False else col * (1 - (hood_w * (ang > 1.0))[..., None]) + hood_c * (hood_w * (ang > 1.0))[..., None]

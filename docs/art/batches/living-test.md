@@ -85,3 +85,4 @@ Troll only. Face (eyes, brow, nose, mouth), body shape, roots, brooch, dagger an
 - Budget: 7,852 triangles (body 3,000, head 2,800, hands and feet 1,100, ears 448, extras). `preview_colab.py` lights a view named `*back*` from behind. `colab_contact_sheet.py` adds two rows: ears and back of the head beside the sheet's.
 - Still wrong: the pitting is painted colour, not lit relief, so it reads softer than the sheet's deep stony pits; the head lumps are broader and fewer than the sheet's small round nodules;
   the ears are plain leaves with no inner folds or rim and a slightly ruddy cup; the back of the head still sits under moss fringe cards at the neck, so full-body back views stay green-dark.
+- Round 3b (designer: "villager head too narrow"): the new head is 24% wider (`WS` in `build_villager_colab.py`), face features widened with it.
