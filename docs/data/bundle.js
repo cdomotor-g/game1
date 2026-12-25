@@ -29098,7 +29098,13 @@ window.GAME_DATA = {
         "bobS": 7
       },
       "heroes": {
-        "$comment": "Sculpted vehicles: a look in townLife.traffic.looks that names a `hero` wears this model in place of its built wagon once the file is in (docs/js/vehicleform.js wearWagon), the way an animal wears its body; ?sculpt=off keeps the built wagon. Each is our own Blender model (tools/blender/vehicles/README.md) with its own baked look, so nothing here paints it: docs/world/models/vehicles/<id>.glb, written by tools/blender/vehicles/build_<id>.py. lengthM is the model from the front of its footboard to the back of its bed and frontM how far the footboard stands ahead of the front of the bed; the rig is spaced by lengthM, built or sculpted, so nothing moves when the file comes. tools/check-vehicles.mjs measures both off the file and fails if they drift, or if a named piece is missing. A model named for a card of data/vehicles.json (the three engines) is worn by the train look of the town that holds that card (town.vehicleCards, docs/js/table.js), a tender and its engine as one model, with the wagons behind it.",
+        "$comment": "Sculpted vehicles: a look in townLife.traffic.looks that names a `hero` wears this model in place of its built wagon once the file is in (docs/js/vehicleform.js wearWagon), the way an animal wears its body; ?sculpt=off keeps the built wagon. Each is our own Blender model (tools/blender/vehicles/README.md) with its own baked look, so nothing here paints it: docs/world/models/vehicles/<id>.glb, written by tools/blender/vehicles/build_<id>.py. lengthM is the model from the front of its footboard to the back of its bed and frontM how far the footboard stands ahead of the front of the bed; the rig is spaced by lengthM, built or sculpted, so nothing moves when the file comes. tools/check-vehicles.mjs measures both off the file and fails if they drift, or if a named piece is missing. A model named for a card of data/vehicles.json (the three engines) is worn by the train look of the town that holds that card (town.vehicleCards, docs/js/table.js), a tender and its engine as one model. `cars` is the train that engine pulls, front to back, each a model named here (docs/art/batches/railway-2.md): they stand buffer to buffer, each as long as its own lengthM, so an engine's train is as long before the files come as after. On a carriage or wagon: `lastOnly` pieces show on the last of the train alone; `loads` are the piles that can lie in an open truck and the goods each stands for (the pile most of the load belongs to is shown, `*` is every good no other pile names, and an empty truck shows its floor); `glows` are pieces that glow after dark, each in its colour; `lamps` are points that light, as beside the track. `light` says when they come up (0 day, 1 night), how bright, and how far a glow stands out towards you.",
+        "light": {
+          "from": 0.35,
+          "glass": 0.75,
+          "lamp": 0.85,
+          "lampOutM": 0.35
+        },
         "base": "models/vehicles/",
         "models": {
           "wagon": {
@@ -29118,6 +29124,17 @@ window.GAME_DATA = {
           "reach-flyer": {
             "lengthM": 14.03,
             "frontM": 0.03,
+            "cars": [
+              "mail-van",
+              "carriage",
+              "carriage"
+            ],
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 1.1
+              }
+            },
             "pieces": [
               "body",
               "hitch_front",
@@ -29146,6 +29163,17 @@ window.GAME_DATA = {
           "steppe-hauler": {
             "lengthM": 17.01,
             "frontM": 0,
+            "cars": [
+              "goods-van",
+              "goods-truck",
+              "guards-van"
+            ],
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 1.1
+              }
+            },
             "pieces": [
               "body",
               "hitch_front",
@@ -29178,6 +29206,17 @@ window.GAME_DATA = {
           "old-smoke": {
             "lengthM": 8.99,
             "frontM": 0,
+            "cars": [
+              "goods-truck",
+              "goods-van",
+              "guards-van"
+            ],
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 1.1
+              }
+            },
             "pieces": [
               "body",
               "hitch_front",
@@ -29198,6 +29237,147 @@ window.GAME_DATA = {
               "wheel_T2_R"
             ],
             "$note": "Old Smoke (docs/art/sheets/old-smoke.md): engine and tender, a 2-2-2. Approved by the designer on 24 Dec 2026. A train look wears the engine of the card its town drew when it bought the train (data/vehicles.json, the model id is the card id)."
+          },
+          "carriage": {
+            "lengthM": 8,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "wheel_F",
+              "wheel_B",
+              "hitch_front",
+              "hitch_back",
+              "glass",
+              "tail_lamps"
+            ],
+            "lastOnly": [
+              "tail_lamps"
+            ],
+            "glows": {
+              "glass": "#FFC873",
+              "tail_lamps": "#FF5A48"
+            },
+            "lamps": {
+              "light_front": {
+                "colour": "#FFC873",
+                "sizeM": 0.7
+              },
+              "light_back": {
+                "colour": "#FFC873",
+                "sizeM": 0.7
+              }
+            },
+            "$note": "The passenger carriage (docs/art/sheets/carriage.md). Approved by the designer on 25 Dec 2026."
+          },
+          "mail-van": {
+            "lengthM": 5.9,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "wheel_F",
+              "wheel_B",
+              "hitch_front",
+              "hitch_back"
+            ],
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 0.7
+              }
+            },
+            "$note": "The mail van (docs/art/sheets/mail-van.md). Approved by the designer on 25 Dec 2026."
+          },
+          "goods-van": {
+            "lengthM": 5.9,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "wheel_F",
+              "wheel_B",
+              "hitch_front",
+              "hitch_back"
+            ],
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 0.7
+              }
+            },
+            "$note": "The goods van (docs/art/sheets/goods-van.md). Approved by the designer on 25 Dec 2026."
+          },
+          "goods-truck": {
+            "lengthM": 5.9,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "wheel_F",
+              "wheel_B",
+              "hitch_front",
+              "hitch_back",
+              "load_coal",
+              "load_logs",
+              "load_stone",
+              "load_crates"
+            ],
+            "loads": {
+              "load_coal": [
+                "coal",
+                "peat",
+                "charcoal"
+              ],
+              "load_logs": [
+                "logs",
+                "lumber"
+              ],
+              "load_stone": [
+                "stone",
+                "clay",
+                "sand",
+                "salt",
+                "brick",
+                "iron-ore",
+                "copper-ore",
+                "gold-ore"
+              ],
+              "load_crates": [
+                "*"
+              ]
+            },
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 0.7
+              }
+            },
+            "$note": "The goods truck (docs/art/sheets/goods-truck.md): an open truck whose pile follows the load. Approved by the designer on 25 Dec 2026."
+          },
+          "guards-van": {
+            "lengthM": 5.4,
+            "frontM": 0,
+            "pieces": [
+              "body",
+              "wheel_F",
+              "wheel_B",
+              "hitch_front",
+              "hitch_back",
+              "glass",
+              "tail_lamps",
+              "smoke"
+            ],
+            "lastOnly": [
+              "tail_lamps"
+            ],
+            "glows": {
+              "glass": "#FFC873",
+              "tail_lamps": "#FF5A48"
+            },
+            "lamps": {
+              "light": {
+                "colour": "#FFC873",
+                "sizeM": 0.7
+              }
+            },
+            "$note": "The guard's van (docs/art/sheets/guards-van.md). Approved by the designer on 25 Dec 2026."
           }
         }
       },
@@ -30728,7 +30908,7 @@ window.GAME_DATA = {
             },
             "railway-signal": {
               "fromTrackM": -3,
-              "z": -40,
+              "z": -43,
               "halfM": [
                 1.4,
                 1.4

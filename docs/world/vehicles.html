@@ -97,7 +97,8 @@
     else if (spec.shape === 'train') {
       /* one engine per card of the train mode: the one a town wears is the card it drew when it bought the train */
       const cards = (raw.vehicles.vehicles || []).filter((v) => v.mode === (m ? m.id : id) && C.vehicleModel.heroes.models[v.id]);
-      for (const v of cards) choices.push({ id: `${id}:${v.id}`, look: id, card: v.id, team: undefined, name: v.name, sub: `${v.cardCode}: engine, tender and ${spec.count} wagons` });
+      const called = (e) => (C.vehicleModel.heroes.models[e].cars || []).map((c) => c.replace(/^(\w+)-/, (_, w) => `${w === 'guards' ? 'guard\'s' : w} `));
+      for (const v of cards) choices.push({ id: `${id}:${v.id}`, look: id, card: v.id, team: undefined, name: v.name, sub: `${v.cardCode}: engine, tender, ${called(v.id).join(', ') || `${spec.count} wagons`}` });
       if (!cards.length) choices.push({ id, look: id, team: undefined, name, sub: `engine, tender and ${spec.count} wagons` });
     }
     else choices.push({ id, look: id, team: undefined, name, sub: spec.team ? `${(C.vehicleModel.teams[spec.team] || {}).count || ''} ${spec.team}s` : spec.shape === 'train' ? `engine, tender and ${spec.count} wagons` : '' });

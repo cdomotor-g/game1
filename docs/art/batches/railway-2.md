@@ -22,8 +22,8 @@ The two big engines' sheets are drawn shorter than the engines are, so they look
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | Approved, all five, models and STLs: *All five kinds* |
 | B - models | 25 Dec 2026 | *Approved* at first look; then, shown the faults, *Fix them first* (`tools/blender/briefs/railway-3.md`) |
-| B2 - mended models | 25 Dec 2026 | Fixed, waiting: the five mended, prints remade, all pictures retaken (`tools/blender/briefs/railway-3.md`) |
-| Wired in | | |
+| B2 - mended models | 25 Dec 2026 | Approved as they are: *They are great like that*. The five mended, prints remade, all pictures retaken (`tools/blender/briefs/railway-3.md`) |
+| Wired in | 25 Dec 2026 | On the table above; the nine prints are on the models page |
 
 ## Credits
 
@@ -44,7 +44,9 @@ The two big engines' sheets are drawn shorter than the engines are, so they look
   against 19.5 m today.
 - **The longest train fits** (worked out from the game's own numbers, 25 Dec 2026; the wiring photographs it): standing at the
   depot, the Reach Flyer's two carriages are at the platforms, its mail van and engine beyond, as now. Its nose ends about 1.5 m past the signal, so
-  the signal moves out about 3 m at the wiring.
+  the signal moved out 3 m at the wiring.
+- Two small flaws were left in, on the designer's word: a dark gap under each end of the mail van's roof, and tiny black squares on the
+  goods truck's ends.
 - Buffers, coupling, wheels and springs are one shared kit, drawn once.
 - Slips are written into each spec.
 - Palettes for all five are in `docs/art/palettes/`. The guard's van's blue samples as grey off the warm paper; the brief gives it by hand.

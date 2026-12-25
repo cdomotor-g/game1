@@ -1047,7 +1047,10 @@ model's own neck bone; `?sculpt=off` keeps it built), and so is the horse you
 ride. Between days a trader on the road **creeps**: it stands today's share of
 the way through today's leg, the share being your own hours spent
 (`components.json townLife.traffic.creep`), so dusk leaves it where dawn puts it. A train runs on a railway
-laid beside the road while it is in view. What stands beside that line in a
+laid beside the road while it is in view. **What an engine pulls is its
+`cars`** (`components.json vehicleModel.heroes`): our own Blender carriages and wagons,
+end to end, the tail lamps on the last alone (`lastOnly`), the trader's load picking the
+pile in the goods truck (`loads`); `node tools/check-vehicles.mjs` puts every train together. What stands beside that line in a
 town with a depot (the station with the town's name, the signal whose arm drops for
 a train, the buffer stop) is `components.json world.station.props`, stood by
 `docs/js/trackside.js`; scenery only, our own Blender models. Each look has a sound in

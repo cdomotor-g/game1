@@ -454,8 +454,8 @@
     out.add(smoke.g);
     /* ---- the tender: coal heaped in a tank on two pairs of wheels */
     let z = -L - T.gapM;
-    const car = (len, h, hex, what) => {
-      const g = new THREE.Group(); g.position.z = z; out.add(g);
+    const car = (len, h, hex, what, gap) => {
+      const g = new THREE.Group(), first = wheels.length; g.position.z = z; out.add(g);
       const deck = box(THREE, gauge + 0.6, 0.12, len, darker(THREE, black, 1.3)); deck.position.set(0, frameY + 0.05, -len / 2); g.add(deck);
       const body = box(THREE, gauge + 0.6, h, len - 0.1, hex); body.position.set(0, frameY + 0.12 + h / 2, -len / 2); g.add(body);
       const lip2 = box(THREE, gauge + 0.66, 0.05, len - 0.05, darker(THREE, hex, 0.7)); lip2.position.set(0, frameY + 0.12 + h, -len / 2); g.add(lip2);
@@ -463,19 +463,76 @@
       else if (what === 'load') { for (let k = 0; k < 3; k++) { const c = box(THREE, gauge * 0.8, 0.45, len * 0.25, spec.load); c.position.set(0, frameY + 0.12 + h + 0.2, -len * (0.2 + k * 0.3)); g.add(c); } }
       for (const wz of [-len * 0.2, -len * 0.8]) for (const sx of [-1, 1]) { const w = wheel(THREE, T.smallM, kit, darker(THREE, black, 1.15), 8); w.position.set(sx * halfG, railTop + T.smallM, wz); g.add(w); wheels.push(w); }
       for (const sx of [-1, 1]) { const b = cyl(THREE, 0.08, 0.1, 0.25, black, 'z', 8); b.position.set(sx * (gauge / 2 + 0.25), frameY + 0.05, 0.1); g.add(b); }
-      z -= len + T.gapM;
-      return g;
+      z -= len + (gap === undefined ? T.gapM : gap);
+      return { g, wheels: wheels.slice(first) };
     };
-    const tenderG = car(L * T.tenderOfLength, 0.8, black, 'coal'), engineWheels = wheels.length;
-    for (let k = 0; k < (spec.count || 0); k++) car(spec.lengthM * T.wagonOfLength, k % 2 ? 0.5 : 1.3, spec.wagon, k % 2 ? 'load' : null);
-    out.userData.vehicle = { kind: 'train', wheels, rods, team: [], lead: null, props: [], smoke, length: -z };
-    if (H) wearTrain(THREE, out, { eng, tender: tenderG, n: engineWheels, smoke, T }, H);
+    const v = out.userData.vehicle = { kind: 'train', wheels, rods, team: [], lead: null, props: [], smoke, length: 0, glows: [], lamps: [] };
+    const engineWheels = wheels.slice(), tender = car(L * T.tenderOfLength, 0.8, black, 'coal');
+    /* ---- what it pulls: the engine's own train (vehicleModel.heroes `cars`), each as long as its model with the buffers touching; or, with no engine named, plain wagons */
+    const cars = H && H.spec.cars ? H.spec.cars.map((id) => heroOf({ hero: id }, kit)).filter(Boolean) : null;
+    if (cars) {
+      z = -H.spec.lengthM;
+      cars.forEach((c, k) => {
+        const at = z;
+        z -= T.gapM / 2;
+        const what = c.spec.loads ? 'load' : null, b = car(c.spec.lengthM - T.gapM, what ? 0.5 : 1.3, spec.wagon, what, T.gapM / 2);
+        wearCar(THREE, out, b, c, { z: at, last: k === cars.length - 1, load: opts.load });
+      });
+    } else for (let k = 0; k < (spec.count || 0); k++) car(spec.lengthM * T.wagonOfLength, k % 2 ? 0.5 : 1.3, spec.wagon, k % 2 ? 'load' : null);
+    v.length = -z;
+    if (H) wearTrain(THREE, out, { eng, tender: tender.g, wheels: engineWheels.concat(tender.wheels), smoke, T }, H);
     return out;
+  }
+
+  /** The model's own turning wheels in place of the built ones (each carries its radius `r`). */
+  function rollOn(v, built, m) {
+    v.wheels = v.wheels.filter((x) => !built.includes(x));
+    m.traverse((o) => { if (/^wheel_/.test(o.name) && o.userData.r) v.wheels.push(o); });
+  }
+
+  /** The pieces of a model that glow after dark (`glows`, a colour a piece) and the lamps at its named points (`lamps`), lit by light(). */
+  function lights(THREE, v, root, m, h) {
+    for (const [id, colour] of Object.entries(h.spec.glows || {})) m.traverse((o) => {
+      if (!o.isMesh || !o.material.emissive || !(o.name === id || (o.parent && o.parent.name === id))) return;
+      const made = root.userData.glows = root.userData.glows || {};     // one material a piece, however many of this model are on view
+      if (!made[id]) { made[id] = o.material.clone(); made[id].emissive = new THREE.Color(colour); made[id].emissiveMap = made[id].map; made[id].emissiveIntensity = 0; }
+      o.material = made[id]; v.glows.push(made[id]);
+    });
+    if (!global.Trackside) return;
+    for (const [id, l] of Object.entries(h.spec.lamps || {})) { const e = m.getObjectByName(id); if (e) { const s = global.Trackside.glow(THREE, l); e.add(s); v.lamps.push(s); } }
+  }
+
+  /** Which pile lies in an open truck: the one (`loads`, piece -> its goods, `*` the rest) most of what the trader carries belongs to; none for an empty one, and the first where nobody says. */
+  function pileOf(loads, load) {
+    const ids = Object.keys(loads), rest = ids.find((id) => loads[id].includes('*')), sum = {};
+    if (!load) return ids[0];
+    for (const [good, q] of Object.entries(load)) { const id = ids.find((x) => loads[x].includes(good)) || rest; if (id) sum[id] = (sum[id] || 0) + (Number(q) || 0); }
+    return ids.reduce((a, id) => ((sum[id] || 0) > (a ? sum[a] : 0) ? id : a), null);
+  }
+
+  /**
+   * A sculpted carriage or wagon behind a sculpted engine, worn in place of its built box once its file is in. Its wheels roll;
+   * a `lastOnly` piece (the tail lamps) shows only on the last of the train, and a truck shows the pile that suits its load.
+   */
+  function wearCar(THREE, out, b, h, o) {
+    loadVehicle(THREE, h, (root) => {
+      const v = out.userData.vehicle, m = root.clone(true);
+      m.position.set(0, RAIL_BED + KIT().train.railM, o.z - h.spec.frontM);
+      m.traverse((n) => {
+        if ((h.spec.lastOnly || []).includes(n.name) && !o.last) n.visible = false;
+        if (h.spec.loads && h.spec.loads[n.name]) n.visible = n.name === pileOf(h.spec.loads, o.load);
+      });
+      b.g.visible = false;
+      out.add(m);
+      rollOn(v, b.wheels, m);
+      lights(THREE, v, root, m, h);
+      v.worn = (v.worn || []).concat(h.id);
+    });
   }
 
   /**
    * A sculpted engine and tender (vehicleModel.heroes, docs/world/models/vehicles/<id>.glb, one model for both) worn in place of
-   * the built ones once the file is in; the wagons behind it stay built. Its wheels (wheel_F1_L, wheel_D1_R, wheel_T1_L ... each with
+   * the built ones once the file is in; what it pulls is its own `cars` (wearCar). Its wheels (wheel_F1_L, wheel_D1_R, wheel_T1_L ... each with
    * its radius `r`) roll in place of the built ones, its coupling rods are part of its body, and the smoke leaves the chimney's mouth
    * (its `smoke` empty). ?sculpt=off keeps the built engine.
    */
@@ -488,9 +545,10 @@
       b.eng.visible = false; b.tender.visible = false;
       out.add(m);
       out.userData.sculpted = true;
-      v.wheels = v.wheels.slice(b.n);
       v.rods = [];
-      m.traverse((o) => { if (/^wheel_/.test(o.name) && o.userData.r) v.wheels.push(o); });
+      rollOn(v, b.wheels, m);
+      lights(THREE, v, root, m, h);
+      v.worn = (v.worn || []).concat(h.id);
       const mouth = m.getObjectByName('smoke');
       if (mouth) { out.updateMatrixWorld(true); const p = new THREE.Vector3(); mouth.getWorldPosition(p); out.worldToLocal(p); b.smoke.at.copy(p); }
     });
@@ -651,6 +709,18 @@
     }
   }
 
+  /** After dark: a sculpted train's windows and lamps come up (vehicleModel.heroes `light`). night 0 to 1; eye is where you look from. */
+  function light(THREE, g, night, eye) {
+    const v = g && g.userData.vehicle, K = (KIT().heroes || {}).light;
+    if (!v || !K || !(v.glows && (v.glows.length || v.lamps.length))) return;
+    const k = Math.max(0, Math.min(1, (night - K.from) / (1 - K.from)));
+    for (const m of v.glows) m.emissiveIntensity = k * K.glass;
+    for (const s of v.lamps) {
+      s.visible = k > 0.01; s.material.opacity = k * K.lamp;
+      if (eye && s.visible) s.position.copy(s.parent.worldToLocal(eye.clone()).setLength(K.lampOutM));
+    }
+  }
+
   /** Sit a person (TownLife.person) astride: thighs forward and apart, shins hanging. */
   function rider(THREE, person) {
     const p = person.userData.person;
@@ -660,5 +730,5 @@
     return person;
   }
 
-  global.VehicleForm = { build, animate, track, rider, teamForm, load: loadVehicle };
+  global.VehicleForm = { build, animate, light, track, rider, teamForm, load: loadVehicle };
 })(typeof window !== 'undefined' ? window : globalThis);

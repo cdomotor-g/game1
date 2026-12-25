@@ -41,13 +41,19 @@
     return halo;
   }
 
+  /** A lamp's glow, unlit: { colour, sizeM }. */
+  function glow(THREE, spec) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(THREE), color: spec.colour, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    s.scale.set(spec.sizeM, spec.sizeM, 1); s.visible = false;
+    return s;
+  }
+
   function create(THREE, props, o) {
     const group = new THREE.Group(), lamps = [], loaded = new Set();
     let arm = null, go = false, key = null, stood = 0;
 
     function lamp(at, spec) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(THREE), color: spec.colour, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      s.scale.set(spec.sizeM, spec.sizeM, 1); s.visible = false;
+      const s = glow(THREE, spec);
       at.add(s); lamps.push({ s, spec });
     }
 
@@ -96,5 +102,5 @@
       state: () => ({ stood: group.children.length, lamps: lamps.length, go, arm: arm ? +(arm.a.rotation.z * 180 / Math.PI).toFixed(1) : null }) };
   }
 
-  global.Trackside = { create };
+  global.Trackside = { create, glow };
 })(typeof window !== 'undefined' ? window : globalThis);

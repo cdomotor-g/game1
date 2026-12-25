@@ -36,7 +36,7 @@
 <p id="count"></p>
 <ul id="list"></ul>
 <h2 id="railway">Railway pieces</h2>
-<p>To stand beside a rail depot. The station is at the town's own scale. The signal and the buffer stop are twice that size, because at the town's scale they are too thin to print. The signal's post prints lying on its back, and its peg goes into the hole in its base.</p>
+<p>The station, what stands beside its line, and the five carriages and wagons. The station is at the town's own scale. Everything else is twice that size, because at the town's scale they are too thin to print. The signal's post prints lying on its back, and its peg goes into the hole in its base. The goods truck prints empty: print one of its four loads and lay it in.</p>
 <ul id="rail"></ul>
 </main>
 <script src="../data/bundle.js"></script>
@@ -56,6 +56,15 @@
     { id: 'railway-signal', name: 'Signal post', note: 'lies flat, 24 mm long' },
     { id: 'railway-signal-base', name: 'Signal base', note: '11 mm square' },
     { id: 'buffer-stop', name: 'Buffer stop', note: '10 mm tall' },
+    { id: 'carriage', name: 'Carriage', note: '34 mm long' },
+    { id: 'mail-van', name: 'Mail van', note: '25 mm long' },
+    { id: 'goods-van', name: 'Goods van', note: '25 mm long' },
+    { id: 'goods-truck', name: 'Goods truck, empty', note: '25 mm long' },
+    { id: 'goods-truck-load-stone', name: 'Truck load: stone', note: 'lies in the truck, 18 mm long' },
+    { id: 'goods-truck-load-logs', name: 'Truck load: logs', note: 'lies in the truck, 18 mm long' },
+    { id: 'goods-truck-load-coal', name: 'Truck load: coal', note: 'lies in the truck, 18 mm long' },
+    { id: 'goods-truck-load-crates', name: 'Truck load: crates', note: 'lies in the truck, 18 mm long' },
+    { id: 'guards-van', name: 'Guard’s van', note: '23 mm long' },
   ];
   const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`));
   const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q');

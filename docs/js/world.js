@@ -1642,7 +1642,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         else if (boat) { pos = water(x.d * reach); if (!pos) continue; }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * w.road.width * K.otherSideM * 0.5; pos = { x: side, z: signAt.z - x.d * reach }; }
-        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, back: x.coming, creep: x.where === 'road' });
+        want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}|${rail ? Object.keys(x.load || {}).join() : ''}`, look: x.look, pos, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, load: x.load, back: x.coming, creep: x.where === 'road' });
         if (x.escort && !boat && !air && !rail) want.set(`${i}:escort`, { i, label: `${x.escort.name}, escorting`, pos: { x: pos.x, z: pos.z + (x.coming ? -1 : 1) * K.escortGapM }, escort: true });
       }
       /* the ships and barges lying idle, by the towns that own them */
@@ -1656,13 +1656,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* and a town's train, home between journeys, at its own platform when no other stands there */
       if (station && TRF.idleTrains && ![...want.values()].some((x) => x.rail && !x.creep)) {
         const x = TRF.idleTrains(D, t, at)[0];
-        if (x) { const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, at the platform`; want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: lbl, look: x.look, pos: { x: railX, z: 0 }, noseZ: headOut(0), spec: x.spec, craft: true, rail: true, still: true }); }
+        if (x) { const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, at the platform`; want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: railX, z: 0 }, noseZ: headOut(0), spec: x.spec, load: {}, craft: true, rail: true, still: true }); }
       }
       for (const [k, f] of traders) if (!want.has(k) || want.get(k).sig !== f.sig) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
         let f = traders.get(k);
         if (!f) {
-          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
+          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team, load: x.load }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
           let veh = x.craft ? g.userData.vehicle : null;
           if (!x.craft && x.spec && x.spec.shape !== 'pack' && g.userData.body) {
             /* the cart, the wagons or the sled behind the person who walks it - or, with a team, the person at the lead animal's head */
@@ -2533,6 +2533,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       if (tray) tray.update(dt);
       if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
+      if (global.VehicleForm) for (const f of traders.values()) if (f.rail && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }

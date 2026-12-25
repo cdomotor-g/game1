@@ -44,7 +44,7 @@
     t.seats.forEach((s, seat) => {
       const tr = s.town && s.town.trader;
       if (!tr) return;
-      const home = s.place, L = lookOf(D, tr.mode), base = { seat, mode: L.mode, look: L.look, spec: specOf(D, L, s.town), escort: tr.escort || null, to: tr.to, legsLeft: tr.legsLeft };
+      const home = s.place, L = lookOf(D, tr.mode), base = { seat, mode: L.mode, look: L.look, spec: specOf(D, L, s.town), escort: tr.escort || null, to: tr.to, legsLeft: tr.legsLeft, load: tr.load || {} };
       if (tr.at !== null && tr.at !== undefined) {
         if (tr.at === at && at !== home) out.push({ ...base, where: 'stall', d: 0, coming: false, at: tr.at });
         else if (at === home) out.push({ ...base, where: 'far', d: 1, coming: false, at: tr.at });
@@ -76,7 +76,7 @@
         const L = lookOf(D, v);
         if (!sort(L.spec) || v === busy || seen.has(v)) continue;
         seen.add(v);
-        out.push({ seat, mode: L.mode, look: L.look, spec: L.spec });
+        out.push({ seat, mode: L.mode, look: L.look, spec: specOf(D, L, s.town) });
       }
     });
     return out;
