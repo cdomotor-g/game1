@@ -95,6 +95,9 @@ What is there to reuse:
 | `villager_face.py` | `warp`, `make_brows`, `paint`, `make`: a man's face from the pack's head |
 | `villager_hair.py` | `locks`: parting, lengths, waves; `paint_locks` |
 | `villager_cloak.py` | `solids` (the body as simple shapes), `drape`, `teach`, `skin`, `refine`: any cloth that hangs |
+| `athena_mentor_*.py`, `build_athena_mentor.py` | An old man in plain clothes: tunic, scarf, rope belt, leg wraps, ragged cloak, all over the ranger's hull |
+| `athena_goddess_body.py` | Bare arms, chest, legs and feet from closed simple shapes; laced sandals; plaits and a parted cap of hair on a woman's head |
+| `athena_goddess_cloth.py` | A long gown open at one side (`skirt`, `over_knees`), a sleeveless top on bare skin (`bodice`), a fur cape, a cloak over a gown |
 | `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody |
 
 ### 5. Check it, then look at it
@@ -108,6 +111,20 @@ python3 tools/blender/characters/check_person.py <person.glb>
 `company` first (beside three people, in the game's light), then `moves` (seven movements, four moments, front and
 back). 8 samples while working, 48 or more for what the designer sees: a grainy picture hides faults. Its `game` set and
 its close-ups are aimed at Corin.
+
+### What Athena's two forms taught
+
+- **Plain clothes need their own shell.** The ranger's straps and buckles are modelled into the chest and boots. Lay a new
+  shell over the hull of the old piece, and give it the old piece's weights (`transfer_weights`).
+- **No outfit has bare chest, upper arms, legs or feet.** Build them from closed simple shapes melted into one skin, smoothed.
+- **Cloth lying on bare skin takes its weights from that skin**, and the skin under it is sunk 10 mm. Weights from the
+  dressed body let skin through when a shoulder drops.
+- **A long gown:** its front panels follow the leg's own weights (`over_knees`), or a knee comes through. Then pull those
+  panels back to the original cut, or the gown balloons, and smooth the join, or a pleat folds inside out at the shin.
+- **Drape the cloak over the finished gown**, given to it as simple shapes, not over the bare legs.
+- **Greys read blue in the game**, because the sky lights them. Paint a grey cloth a little warm and olive.
+- **A woman's lashes read as eye liner.** Shorten and recolour them.
+- **A hero of no people** (an immortal) has no height of their people's to take: give the model its own `heightM`.
 
 ## Before the designer sees it
 

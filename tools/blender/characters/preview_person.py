@@ -50,7 +50,7 @@ CLIPS = ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Fixing_Kneeling", "Sword_Att
 
 def head_mesh():
     """the head: the skinned mesh wearing the pack's head skin (MI_Superhero_...), whatever it is called"""
-    return next(o for o in bpy.data.objects if o.type == "MESH" and any(m and "Superhero" in m.name for m in o.data.materials))
+    return next(o for o in bpy.data.objects if o.type == "MESH" and ("Superhero" in o.name or any(m and "Superhero" in m.name for m in o.data.materials)))
 
 
 def scene(transparent=False, ground=True):

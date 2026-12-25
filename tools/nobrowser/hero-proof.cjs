@@ -50,8 +50,9 @@ let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
   /* a figure standing still turns to face you: hold this one, so it can be seen from behind */
   const turnTo = mover.lookAt; const hold = (on) => { mover.lookAt = on ? () => {} : turnTo; };
   { const b = new T.Vector3(), top = []; g.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) { o.getWorldPosition(b); top.push(b.y - g.getWorldPosition(new T.Vector3()).y); } });
-    const people = JSON.parse(fs.readFileSync(path.join(DATA, 'peoples.json'))).peoples.find((x) => x.id === who.people), H = (people.form || { height: 1.7 }).height;
-    if (top.length) check('stands as tall as their people', top[0] > H * 0.78 && top[0] < H * 0.97, `head bone (they stand with a stoop) at ${top[0].toFixed(2)} m of ${H} m`); }
+    const people = JSON.parse(fs.readFileSync(path.join(DATA, 'peoples.json'))).peoples.find((x) => x.id === who.people), own = JSON.parse(fs.readFileSync(path.join(DATA, 'components.json'))).personModel.heroes.models[who.figure.model],
+      H = (own && own.heightM) || ((people && people.form) || { height: 1.7 }).height; // an immortal is of no people; a hero may have a height of their own
+    if (top.length) check('stands as tall as they should', top[0] > H * 0.78 && top[0] < H * 0.97, `head bone (they stand with a stoop) at ${top[0].toFixed(2)} m of ${H} m`); }
   /* the camera itself: a model file's paint has to be turned into light here as a browser does it, or everybody comes out pale and misted over */
   { let map = null; g.traverse((o) => { if (!map && o.isMesh) map = [].concat(o.material).map((m) => m.map).find((m) => m && m.image) || null; });
     const mean = (i) => { const c = i.__cv || i, r = page.C.createCanvas(i.width, i.height), x = r.getContext('2d'); if (i.data && i.data.length) return i.data.reduce((n, v, k) => n + (k % 4 === 1 ? v : 0), 0) / (i.data.length / 4); x.drawImage(c, 0, 0); return x.getImageData(0, 0, i.width, i.height).data.reduce((n, v, k) => n + (k % 4 === 1 ? v : 0), 0) / (i.width * i.height); };

@@ -154,9 +154,9 @@ def finish_face(img):
         yy, xx = np.mgrid[0:VF.EYE_PX, 0:VF.EYE_PX]
         sat = e.max(2) - e.min(2)
         lum = e @ np.array([0.30, 0.59, 0.11])
-        w = np.clip((sat - 0.10) / 0.08, 0, 1) * (np.hypot(yy - c, xx - c) < VF.EYE_PX * 0.36)
+        w = np.clip((sat - 0.05) / 0.06, 0, 1) * (np.hypot(yy - c, xx - c) < VF.EYE_PX * 0.36)
         w = w[..., None]
-        grey = np.clip(lum * 1.55 + 0.10, 0, 1)[..., None] * np.array([0.80, 0.90, 0.97])
+        grey = np.clip(lum * 1.55 + 0.10, 0, 1)[..., None] * np.array([0.93, 0.93, 0.90])
         e[:] = e * (1 - w) + grey * w
     x0, y0, x1, y1 = SWATCH
     gy, gx = np.mgrid[y0:y1, x0:x1]

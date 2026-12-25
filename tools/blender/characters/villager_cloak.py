@@ -22,6 +22,7 @@ CLEAR = 0.012
 HOLD = 0.6
 FOLD = 0.024
 EDGE_R = None                                    # a table like `edge` in cut(), for a right side drawn back further so that a staff or spear in that hand stands clear of the cloth
+SHOULDER, ELBOW, WRIST = (0.205, 0.062, 1.450), (0.300, 0.085, 1.195), (0.33, -0.04, 0.95)      # the left arm of a figure standing with the arms down, for the cut and the start of the drape
 COUNT = {"Idle_Loop": 5, "Walk_Loop": 5, "Interact": 3, "Jog_Fwd_Loop": 2.5, "PickUp_Table": 2, "Fixing_Kneeling": 1, "Sword_Attack": 1}      # how much each clip counts: he stands and walks most
 
 
@@ -54,7 +55,7 @@ def cut(old_top):
     Z = rows_z()
     P = np.zeros((NR + 1, NC + 1, 3))
     S = np.linspace(0, 1, NC + 1)
-    sh, el = np.array([0.205, 0.062, 1.450]), np.array([0.300, 0.085, 1.195])
+    sh, el = np.array(SHOULDER), np.array(ELBOW)
     c = np.array([0.0, 0.055])
     edge = [(1.60, 42), (1.53, 44), (1.47, 50), (1.40, 60), (1.30, 76), (1.20, 86), (1.05, 88), (0.80, 82), (0.40, 74)]
     for j, z in enumerate(Z):
@@ -327,7 +328,8 @@ def drape(arm, old_top, old_w, every=3):
     eye = {n: np.eye(4) for n in BONES}
     H0 = {}
     for s, q in (("l", 1), ("r", -1)):
-        H0.update({"upperarm_" + s: np.array([q * 0.205, 0.062, 1.450]), "lowerarm_" + s: np.array([q * 0.300, 0.085, 1.195]), "hand_" + s: np.array([q * 0.33, -0.04, 0.95]),
+        side = np.array([q, 1.0, 1.0])
+        H0.update({"upperarm_" + s: side * SHOULDER, "lowerarm_" + s: side * ELBOW, "hand_" + s: side * WRIST,
                    "thigh_" + s: restm["thigh_" + s][:3, 3], "calf_" + s: restm["calf_" + s][:3, 3], "foot_" + s: restm["foot_" + s][:3, 3]})
 
     def mix(a, b, t):
@@ -367,7 +369,7 @@ def drape(arm, old_top, old_w, every=3):
     W = np.zeros((V, len(BONES)))
     z = ref.reshape(-1, 3)[:, 2]
     t = np.clip((z - 1.0) / 0.35, 0, 1)
-    W[:, BONES.index("spine_03")], W[:, BONES.index("pelvis")] = t, 1 - t
+    W[:, BONES.index("spine_03" if "spine_03" in BONES else "spine_01")], W[:, BONES.index("pelvis")] = t, 1 - t      # a skirt has no use for the upper back
     W[:PIN * (NC + 1)] = old_w[:PIN * (NC + 1)]
     rest, W = teach(T.copy(), Ms, ref.reshape(-1, 3).copy(), W, solid=So, count=[COUNT.get(t, 1) / tag.count(t) for t in tag])
     return rest, W, T, Ms, So, tag

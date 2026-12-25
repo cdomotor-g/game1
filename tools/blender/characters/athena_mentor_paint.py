@@ -10,8 +10,8 @@ from villager_paint import cloth, dirt, hexc, hide, luma, patch, rubbed, stitch
 
 noise, fbm = C.noise, C.fbm
 PAL = {
-    "cloak": hexc("#5C6462"), "rust": hexc("#8C4A36"), "brown": hexc("#7B6247"), "tunic": hexc("#7A6248"), "breeches": hexc("#6E5A42"),
-    "linen": hexc("#D8CCB4"), "rag": hexc("#64696A"), "patch": hexc("#7C5341"), "leather": hexc("#5A4230"), "scarf": hexc("#8C4A36"), "staff": hexc("#8A6A48"),
+    "cloak": hexc("#62645A"), "rust": hexc("#8C4A36"), "brown": hexc("#7B6247"), "tunic": hexc("#7A6248"), "breeches": hexc("#6E5A42"),
+    "linen": hexc("#D8CCB4"), "rag": hexc("#6B6A60"), "patch": hexc("#7C5341"), "leather": hexc("#5A4230"), "scarf": hexc("#8C4A36"), "staff": hexc("#8A6A48"),
     "rope": hexc("#8E7A58"), "dust": hexc("#857E70"), "mud": hexc("#4A3C2C"), "hair": hexc("#A39C90"),
 }
 # hood: bottom-left 512 px. "satchel" is only there because build_corin_vale.py's main() asks for it (that satchel is thrown away)

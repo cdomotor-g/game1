@@ -28,4 +28,8 @@ are two sheets and the designer picks one.
   goddess (the drawing hand and the layout only). A second reference would have cost half as much again.
 - Slips are written into each spec.
 - No swatch here is wool, leather, rope or bronze.
-- Nothing is modelled, and nothing here is in the game.
+- **Both are modelled** (25 Dec 2026), in `tools/blender/characters/staged/`, and neither is in the game yet:
+  old Mentor (32,929 triangles; the designer passed him, asking only for grey eyes) and the goddess (28,775), waiting
+  to be passed. They go in together, with a button that changes between them.
+- Where the goddess still differs from her sheet: her plaits are pinned up instead of hanging to the neck, the
+  spearhead is slimmer, the goatskin browner, and the gown flares wider at the hem.
