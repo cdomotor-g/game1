@@ -2174,19 +2174,36 @@ if (existsSync(STAGED)) {
       kicker: `${nameIn('kinds', s.kind)} of ${home.map((h) => (h === 'Old World' ? 'the Old World' : h)).join(', ')} · about ${s.heightM} m tall`,
       zones: s.zones,
       desc: 'Plant card, waiting for the designer.', stats: [],
-      facts: [`USE  ${c.use[0].toUpperCase()}${c.use.slice(1)}`, c.wild && `WILD  ${c.wild}`, ...c.clues.map((q, i) => `${i ? '' : 'CLUES  '}${i + 1} ${q}`)].filter(Boolean),
+      facts: [`USE  ${c.use[0].toUpperCase()}${c.use.slice(1)}`, c.wild && `WILD  ${c.wild}`, 'CLUES  hardest first', ...c.clues.map((q, i) => `${i + 1}  ${q}`)].filter(Boolean),
       story: c.story,
     };
   };
   components.back.motifs[staged.deck.back.motif] = staged.motif.leaf;
   const cards = staged.cards.map(specOf);
+  const undrawn = new Set();
   for (const c of staged.cards) {
     const file = join(ROOT, 'docs/art/sheets', `${artOf(c.id)}.png`);
+    if (!existsSync(file)) { /* no picture yet: the deck's leaf stands in the window */
+      undrawn.add(c.cardCode);
+      plateSizes.set(artOf(c.id), { width: 1536, height: 1024 });
+      framing.plates[artOf(c.id)] = staged.deck.framing;
+      continue;
+    }
     if (pngProblem(file)) throw new Error(`${file}: ${pngProblem(file)}`);
     plateSizes.set(artOf(c.id), pngSize(file));
-    framing.plates[artOf(c.id)] = c.framing;
+    framing.plates[artOf(c.id)] = c.framing || staged.deck.framing;
   }
   const geom = deckGeometry(cards, staged.deck);
+  /* One line to a use, a warning and a clue, so the deck can afford bigger type
+     than the rules text of a wordier one: the picture moves up a little and the
+     lines spread over what is left. */
+  const type = staged.deck.type;
+  geom.window.y -= Math.round(GAP / 2);
+  geom.factY = geom.window.y + geom.window.h + GAP;
+  const most = Math.max(...cards.map((s) => s.facts.length));
+  const lead = Math.min(type.maxLead, (geom.panelTop - FACT.lead * 0.75 - geom.factY) / (most - 1));
+  const facts = (spec) => `<g font-size="${type.size}">` + spec.facts.map((f, k) =>
+    `<text x="${PORTRAIT.x + 2}" y="${num(geom.factY + k * lead)}">${esc(f)}</text>`).join('') + '</g>';
   /* The five climates across the top, where another deck has its figures: washed
      where the plant grows, bare where it dies. And each line's own word in bold. */
   const climates = (spec) => {
@@ -2200,18 +2217,23 @@ if (existsSync(STAGED)) {
         `<text x="${num(x + cw / 2)}" y="${num(STRIP_Y + STRIP_H / 2 + 5)}" font-size="14" text-anchor="middle" font-family="${SANS}"${on ? ' font-weight="bold"' : ''}>${esc(z.name)}</text></g>`;
     }).join('');
   };
+  /* The number stands clear of the corner rivet. */
   const setCard = (spec) => card(spec, geom)
+    .replace(/<text x="([\d.]+)"([^>]*>)(PLT-\d+<\/text>)/, (m, x, rest, code) => `<text x="${num(Number(x) - 22)}"${rest}${code}`)
     .replace('<!-- portrait window rule', `${climates(spec)}\n  <!-- portrait window rule`)
+    .replace(new RegExp(`<g font-size="${FACT.size}">\\s*<text[\\s\\S]*?</g>`), () => facts(spec))
     .replace(/>(USE|WILD|CLUES) /g, '><tspan font-weight="bold">$1</tspan> ')
     .replace('../art/renders/', '../../art/sheets/');
-  for (const spec of cards) wanted.set(`staged/${spec.code}.svg`, setCard(spec));
   /* The same card before its picture is drawn: the deck's leaf, and a line. */
   const w = geom.window;
   const k = (w.h * 0.5) / 24;
   const empty = `<g><rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="${inkHex(staged.deck.back.ink)}" opacity="0.22"/>` +
     `<path d="${staged.motif.leaf}" transform="translate(${num(w.x + w.w / 2 - 12 * k)} ${num(w.y + w.h * 0.12)}) scale(${num(k)})" fill="none" stroke="${SOOT}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>` +
     `<text x="${num(w.x + w.w / 2)}" y="${num(w.y + w.h * 0.84)}" font-size="20" text-anchor="middle" font-style="italic" fill="${T85}">${esc(staged.waiting.line)}</text></g>`;
-  wanted.set('staged/waiting.svg', setCard(cards[0]).replace(/<image [^>]*\/>/, empty));
+  for (const spec of cards) {
+    const svg = setCard(spec);
+    wanted.set(`staged/${spec.code}.svg`, undrawn.has(spec.code) ? svg.replace(/<image [^>]*\/>/, empty) : svg);
+  }
   wanted.set(`staged/back-${staged.deck.prefix}.svg`, back(staged.deck));
 }
 

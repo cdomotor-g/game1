@@ -39641,7 +39641,7 @@ window.GAME_DATA = {
           "tone": -0.12
         },
         "evergreen": true,
-        "learn": "An oak that keeps its leaves all year. Its acorns fed the pigs of the Mediterranean for three thousand years."
+        "learn": "An oak that keeps its leaves all year. Its acorns still fatten pigs in the oak pastures of Spain and Portugal."
       },
       {
         "id": "cork-oak",
@@ -39696,7 +39696,7 @@ window.GAME_DATA = {
           "tone": 0.02
         },
         "evergreen": true,
-        "learn": "The first tree back after a fire: its cones open in the heat and sow the ash."
+        "learn": "One of the first trees back after a fire: the heat opens its cones and they sow the ash."
       },
       {
         "id": "stone-pine",
@@ -39776,7 +39776,7 @@ window.GAME_DATA = {
           "tone": 0.18
         },
         "evergreen": true,
-        "learn": "Silver-grey leaves that turn their backs to the sun to save water. An olive tree can live two thousand years."
+        "learn": "Silver-grey leaves that turn their backs to the sun to save water. An olive tree can live for many hundreds of years."
       },
       {
         "id": "carob",
@@ -39801,7 +39801,7 @@ window.GAME_DATA = {
           "tone": -0.1
         },
         "evergreen": true,
-        "learn": "Its seeds are so even in weight that jewellers used them as weights - the carat is named after them."
+        "learn": "The carat, the jewellers' weight, is named after its seeds. People thought they all weighed the same, but they vary like other seeds."
       },
       {
         "id": "greek-fir",
@@ -39862,7 +39862,7 @@ window.GAME_DATA = {
         "bark": {
           "tone": 0.3
         },
-        "learn": "Grows where its roots find water - every village square in Greece has one by the spring."
+        "learn": "Grows where its roots find water - many a village square in Greece has one by the spring."
       },
       {
         "id": "white-poplar",
@@ -40088,7 +40088,7 @@ window.GAME_DATA = {
         "bark": {
           "tone": 0.75
         },
-        "learn": "The first tree to come back to cleared ground. It grows fast, lives short, and makes room for oak and pine."
+        "learn": "One of the first trees to come back to cleared ground. It grows fast, lives short, and makes room for oak and pine."
       },
       {
         "id": "scots-pine",
@@ -40145,7 +40145,7 @@ window.GAME_DATA = {
           "by": 0.2,
           "tone": -0.12
         },
-        "learn": "Its wood does not rot under water - Venice stands on alder piles."
+        "learn": "Its wood lasts for centuries under water - parts of Venice stand on alder piles."
       },
       {
         "id": "white-willow",
@@ -40168,7 +40168,7 @@ window.GAME_DATA = {
           "by": 0.2,
           "tone": 0.18
         },
-        "learn": "Grows from a cutting pushed into wet ground. Its bark gave the world aspirin."
+        "learn": "Grows from a cutting pushed into wet ground. Chemists found salicin in willow bark, an early step on the road to aspirin."
       },
       {
         "id": "norway-spruce",
@@ -40218,7 +40218,7 @@ window.GAME_DATA = {
           "by": 0.25,
           "tone": 0.12
         },
-        "learn": "A conifer that drops its needles every autumn, which is how it survives the coldest winters on Earth."
+        "learn": "A conifer that drops its needles every autumn, which helps it live through the long, bitter winters of Siberia."
       },
       {
         "id": "sugar-maple",
@@ -40294,7 +40294,7 @@ window.GAME_DATA = {
           "tone": -0.05
         },
         "evergreen": true,
-        "learn": "The tallest tree in the east. The king of England once claimed every big one for his navy's masts."
+        "learn": "One of the tallest trees in the east. Britain's king once kept the biggest for his navy's masts."
       },
       {
         "id": "douglas-fir",
@@ -40377,7 +40377,7 @@ window.GAME_DATA = {
           "by": 0.15,
           "tone": 0
         },
-        "learn": "Stands in swamp water on a swollen base, with knees of root poking up round it to breathe."
+        "learn": "Stands in swamp water on a swollen base, with knees of root poking up round it. Nobody is yet sure what the knees are for."
       },
       {
         "id": "black-spruce",
@@ -40404,7 +40404,7 @@ window.GAME_DATA = {
           "tone": -0.25
         },
         "evergreen": true,
-        "learn": "Thin as a pencil in the bogs of the north, because the ground under it is frozen half the year."
+        "learn": "Thin as a pencil in the bogs of the north, where the cold wet ground lets it grow only very slowly."
       },
       {
         "id": "paper-birch",
@@ -40508,7 +40508,7 @@ window.GAME_DATA = {
           "tone": -0.12
         },
         "evergreen": true,
-        "learn": "Only bears nuts in wild forest, because only wild forest has the bees and the rodents it needs. A crop that needs the forest left standing."
+        "learn": "Nearly all its nuts come from wild forest, where the strong bees that open its flowers live. A crop that needs the forest left standing."
       },
       {
         "id": "baobab",
@@ -40535,7 +40535,7 @@ window.GAME_DATA = {
         "bark": {
           "tone": 0.4
         },
-        "learn": "A trunk swollen with stored water, as wide as a room. Some are older than the pyramids."
+        "learn": "A trunk swollen with stored water, as wide as a room. One in Zimbabwe lived for about 2,450 years."
       },
       {
         "id": "african-mahogany",
@@ -40558,7 +40558,7 @@ window.GAME_DATA = {
           "tone": -0.1
         },
         "evergreen": true,
-        "learn": "The timber of West Africa's rainforest, and as overcut as its American cousin."
+        "learn": "A great timber tree of West Africa's rainforest, sold as mahogany when the American kind ran short, and now overcut as well."
       },
       {
         "id": "oil-palm",
@@ -40630,7 +40630,7 @@ window.GAME_DATA = {
           "by": 0.15,
           "tone": -0.04
         },
-        "learn": "The great timber tree of the Indian plains. The Buddha was born under one."
+        "learn": "A great timber tree of India and Nepal. Buddhist tradition says the Buddha was born under one."
       },
       {
         "id": "banyan",
@@ -40683,7 +40683,7 @@ window.GAME_DATA = {
           "tone": 0.04
         },
         "evergreen": true,
-        "learn": "A coconut floats for months at sea, which is how this palm reached nearly every tropical beach on Earth."
+        "learn": "A coconut floats, so it can drift across the sea. Sailors carried it even further, until it grew on tropical beaches round the world."
       },
       {
         "id": "bamboo",
@@ -40709,7 +40709,7 @@ window.GAME_DATA = {
           "tone": 0.12
         },
         "evergreen": true,
-        "learn": "A grass, not a tree - and the fastest-growing plant there is. Cut a cane and the clump sends up another."
+        "learn": "A grass, not a tree. Some bamboos are the fastest-growing plants there are. Cut a cane and the clump sends up another."
       },
       {
         "id": "river-red-gum",
@@ -40769,7 +40769,7 @@ window.GAME_DATA = {
           "tone": 0.55
         },
         "evergreen": true,
-        "learn": "The tallest flowering plant on Earth. It needs a fire to seed, and a fire too often kills it before it can."
+        "learn": "One of the two tallest kinds of flowering plant on Earth. It needs a fire to seed, and a fire too often kills it before it can."
       },
       {
         "id": "golden-wattle",
@@ -40856,7 +40856,7 @@ window.GAME_DATA = {
             177
           ]
         ],
-        "learn": "New Zealand's giant. Nineteen of every twenty kauri forests were felled in a hundred years; it takes a thousand to grow one back."
+        "learn": "New Zealand's giant. Most of its old forest was cut down in about a hundred years, and the oldest trees left have stood for well over a thousand."
       },
       {
         "id": "southern-beech",
@@ -40927,7 +40927,7 @@ window.GAME_DATA = {
           "tone": 0.7
         },
         "evergreen": true,
-        "learn": "The gum tree of the Australian Alps, twisted and white-trunked, the highest-growing eucalyptus there is."
+        "learn": "The gum tree of the Australian Alps, twisted and white-trunked, growing as high up those mountains as any tree can."
       },
       {
         "id": "monkey-puzzle",
@@ -41012,7 +41012,7 @@ window.GAME_DATA = {
           "by": 0.35
         },
         "evergreen": true,
-        "learn": "Grows higher up a mountain than any other tree on Earth, five thousand metres up in the Andes, wrapped in papery red bark against the cold."
+        "learn": "Its cousins grow higher up a mountain than any other tree on Earth, near five thousand metres in the Andes, wrapped in papery red bark against the cold."
       },
       {
         "id": "yellowwood",
@@ -41066,7 +41066,7 @@ window.GAME_DATA = {
           "tone": -0.12
         },
         "evergreen": true,
-        "learn": "The great juniper of the Ethiopian and Kenyan highlands, its scented wood once cut for every pencil in Europe."
+        "learn": "The great juniper of the Ethiopian and Kenyan highlands. Its scented wood was once cut into slats and shipped to Britain to make pencils."
       },
       {
         "id": "deodar",
@@ -41123,7 +41123,7 @@ window.GAME_DATA = {
           "tone": 0.1
         },
         "bloom": "paper",
-        "learn": "Drinks salty water and sweats the salt out through its leaves. It holds the sand down along every desert river."
+        "learn": "Drinks salty water and sweats the salt out through its leaves. Its deep roots hold down the sand beside desert rivers."
       },
       {
         "id": "tree-fern",
@@ -41184,7 +41184,7 @@ window.GAME_DATA = {
         "bark": {
           "tone": 0.38
         },
-        "learn": "Australia's own baobab, found only in the Kimberley. Its hollow trunk holds water through the dry season."
+        "learn": "Australia's own baobab, found in the Kimberley and just across into the Northern Territory. Its fat trunk stores water for the dry season."
       },
       {
         "id": "paperbark",
@@ -41312,7 +41312,7 @@ window.GAME_DATA = {
           "tone": -0.04
         },
         "evergreen": true,
-        "learn": "Needles as long as your forearm. Its tar and pitch once caulked every wooden ship in the Atlantic."
+        "learn": "Needles as long as your forearm. Its tar and pitch once kept the wooden ships of the British Navy watertight."
       },
       {
         "id": "saguaro",
@@ -41418,7 +41418,7 @@ window.GAME_DATA = {
           "tone": 0.2
         },
         "evergreen": true,
-        "learn": "The lone giant of the pampas, a huge soft-wooded herb rather than a true tree. Gauchos rested in its shade."
+        "learn": "The lone giant of the pampas. Most of its cousins are soft herbs, and its own spongy wood can be cut with a knife. Gauchos rested in its shade."
       },
       {
         "id": "chilean-palm",
@@ -41454,7 +41454,7 @@ window.GAME_DATA = {
           "tone": 0.1
         },
         "evergreen": true,
-        "learn": "The fattest palm trunk on Earth. Its sweet sap was boiled down into palm honey."
+        "learn": "One of the most massive palms on Earth, with a trunk over a metre thick. Its sweet sap is boiled down into palm honey."
       },
       {
         "id": "alerce",
@@ -41595,7 +41595,7 @@ window.GAME_DATA = {
           "tone": 0.06
         },
         "evergreen": true,
-        "learn": "Crush a leaf and it smells of camphor, which was boiled out of its wood. Some in Japan are two thousand years old."
+        "learn": "Crush a leaf and it smells of camphor, which was boiled out of its wood. Some in Japan are over a thousand years old."
       },
       {
         "id": "himalayan-oak",
@@ -41628,7 +41628,7 @@ window.GAME_DATA = {
           "tone": -0.05
         },
         "evergreen": true,
-        "learn": "The evergreen oak of the middle Himalaya, lopped for fodder and firewood by every hill village."
+        "learn": "The evergreen oak of the middle Himalaya, lopped for fodder and firewood by hill villages."
       },
       {
         "id": "blue-pine",
@@ -41787,7 +41787,7 @@ window.GAME_DATA = {
         },
         "bloom": "paper",
         "evergreen": true,
-        "learn": "Sacred to Aphrodite. Brides in Greece still wear it."
+        "learn": "Sacred to Aphrodite. Brides in parts of Europe still carry a sprig of it."
       },
       {
         "id": "rosemary",
@@ -41869,7 +41869,7 @@ window.GAME_DATA = {
         },
         "bloom": "oxide",
         "evergreen": true,
-        "learn": "Lines every dry riverbed in Greece with pink. Every part of it is poisonous."
+        "learn": "Lines many dry riverbeds in Greece with pink. Every part of it is poisonous."
       },
       {
         "id": "hazel",
@@ -42002,7 +42002,7 @@ window.GAME_DATA = {
           "tone": -0.15
         },
         "evergreen": true,
-        "learn": "Its berries flavour gin. The only conifer that grows all round the northern world."
+        "learn": "Its berries flavour gin. No other conifer grows across so much of the northern world."
       },
       {
         "id": "bilberry",
@@ -42109,7 +42109,7 @@ window.GAME_DATA = {
           "tone": 0
         },
         "evergreen": true,
-        "learn": "A palm that never grows a trunk above ground. Some clumps are ten thousand years old."
+        "learn": "A palm whose trunk mostly creeps along the ground. Some plants in Florida are thought to be over 500 years old."
       },
       {
         "id": "sumac",
@@ -42160,7 +42160,7 @@ window.GAME_DATA = {
           "tone": 0.05
         },
         "evergreen": true,
-        "learn": "Smells of rain in the desert. One ring of clones in California is twelve thousand years old."
+        "learn": "Smells of rain in the desert. One ring of clones in California is thought to be nearly twelve thousand years old."
       },
       {
         "id": "lantana",
@@ -42188,7 +42188,7 @@ window.GAME_DATA = {
         },
         "bloom": "oxide",
         "evergreen": true,
-        "learn": "Wild in the forest edges of Central and South America. Gardeners later carried it round the world, where it escaped to choke every tropical clearing."
+        "learn": "Wild in the forest edges of Central and South America. Gardeners later carried it round the world, where it escaped and now chokes many warm woods and pastures."
       },
       {
         "id": "saltbush",
@@ -42216,7 +42216,7 @@ window.GAME_DATA = {
           "tone": 0.15
         },
         "evergreen": true,
-        "learn": "Grey and salty: sheep graze it where nothing else grows."
+        "learn": "Grey and salty: sheep graze it through dry months when grass is scarce."
       },
       {
         "id": "banksia",
@@ -42244,7 +42244,7 @@ window.GAME_DATA = {
         },
         "bloom": "ochre",
         "evergreen": true,
-        "learn": "Its cones stay shut until a fire opens them."
+        "learn": "Its woody seed pods can stay shut for years, until the heat of a bushfire opens them."
       },
       {
         "id": "elephant-grass",
@@ -42269,7 +42269,7 @@ window.GAME_DATA = {
           "by": 0.15,
           "tone": 0.1
         },
-        "learn": "A grass taller than a person, the cover of the African savanna."
+        "learn": "A grass taller than a person that grows in dense clumps on riverbanks and wet savanna in tropical Africa."
       },
       {
         "id": "spinifex",
@@ -42296,7 +42296,7 @@ window.GAME_DATA = {
           "tone": 0.08
         },
         "evergreen": true,
-        "learn": "Spiky hummocks that cover a fifth of Australia. Its resin was the first people's glue for fixing stone blades to handles."
+        "learn": "Spiky hummocks: spinifex grasses cover over a quarter of Australia. Its resin was the first people's glue for fixing stone blades to handles."
       },
       {
         "id": "grevillea",
@@ -42351,7 +42351,7 @@ window.GAME_DATA = {
           "tone": -0.1
         },
         "evergreen": true,
-        "learn": "A conifer that lies low in the boulders of the Australian Alps. Some are over six hundred years old."
+        "learn": "A conifer that lies low in the boulders of the Australian Alps. Some are hundreds of years old."
       },
       {
         "id": "snow-tussock",
@@ -42379,7 +42379,7 @@ window.GAME_DATA = {
           "tone": 0.06
         },
         "evergreen": true,
-        "learn": "The golden grass of the high mountains of New Zealand and Australia, in tussocks that can live for centuries."
+        "learn": "The golden grass of the mountains of southern New Zealand, in tussocks that can live for a very long time."
       },
       {
         "id": "sagebrush",
@@ -42542,7 +42542,7 @@ window.GAME_DATA = {
           "tone": 0.08
         },
         "evergreen": true,
-        "learn": "Looks like a mossy green boulder but is one plant, packed hard, growing a centimetre a year high in the Andes."
+        "learn": "Looks like a mossy green boulder but is one plant, packed hard, growing a centimetre or so a year, or much less, high in the Andes."
       },
       {
         "id": "ichu",
@@ -42877,7 +42877,7 @@ window.GAME_DATA = {
           "nearctic",
           "australasia"
         ],
-        "learn": "Rub a dock leaf on a nettle sting. Its root goes down a metre, so pulling it is a job."
+        "learn": "People have long rubbed dock leaves on nettle stings. Its root goes down a metre, so pulling it is a job."
       },
       {
         "id": "dandelion",
@@ -42911,7 +42911,7 @@ window.GAME_DATA = {
           "australasia",
           "neotropic"
         ],
-        "learn": "Each clock of seeds carries a hundred parachutes a mile on the wind."
+        "learn": "Most of a clock's parachutes land a few metres away. A very few fly over a kilometre."
       },
       {
         "id": "creeping-thistle",
@@ -43055,7 +43055,7 @@ window.GAME_DATA = {
           "tone": 0
         },
         "bloom": "bruise",
-        "learn": "The first flower on burnt or cleared ground. London's bombsites were purple with it."
+        "learn": "Among the first flowers on burnt or cleared ground. London's bombsites were purple with it."
       },
       {
         "id": "ragweed",
@@ -43080,7 +43080,7 @@ window.GAME_DATA = {
           "by": 0.1,
           "tone": 0.04
         },
-        "learn": "One plant shakes out a billion grains of pollen: hay fever."
+        "learn": "One plant can shake out a billion grains of pollen: hay fever."
       },
       {
         "id": "pattersons-curse",
@@ -43144,7 +43144,7 @@ window.GAME_DATA = {
           "afrotropic",
           "australasia"
         ],
-        "learn": "Grows a metre a month across any tropical clearing left alone."
+        "learn": "Can grow 2 centimetres a day across any tropical clearing left alone."
       },
       {
         "id": "camelthorn",
@@ -43168,7 +43168,7 @@ window.GAME_DATA = {
           "by": 0.2,
           "tone": 0.06
         },
-        "learn": "Roots fifteen metres deep to find water under the desert, so it comes back however often it is cut."
+        "learn": "Roots metres deep to find water under the desert, so it comes back however often it is cut."
       },
       {
         "id": "blackjack",
@@ -43206,7 +43206,7 @@ window.GAME_DATA = {
           "australasia",
           "palearctic"
         ],
-        "learn": "Its seeds are tiny forks that hook into socks and fur, and so it has walked to every warm country on Earth."
+        "learn": "Its seeds are tiny forks that hook into socks and fur, and so it has walked to warm countries all over the world."
       },
       {
         "id": "chickweed",
@@ -43246,7 +43246,7 @@ window.GAME_DATA = {
           "afrotropic",
           "indomalaya"
         ],
-        "learn": "Grows on every continent, Antarctica included, and seeds five times a year."
+        "learn": "Grows almost everywhere, even on South Georgia near Antarctica, and can seed three times a year."
       },
       {
         "id": "kangaroo-grass",
@@ -43302,7 +43302,7 @@ window.GAME_DATA = {
           "tone": 0.02
         },
         "bloom": "ochre",
-        "learn": "Its petals are dry as paper, so the flowers keep their colour for years after they are picked."
+        "learn": "Its 'petals' are papery scales, already dry, so the flowers keep their colour for years after they are picked."
       }
     ],
     "$speciesNote": "A species grows wherever its realms, its zones and one of its covers (data/ground.json covers) all hold; `range`, where given, is a list of [latMin, latMax, lonMin, lonMax] boxes it is also confined to, for a plant of one corner of its realm (the date palm keeps to the oasis belt, the Douglas fir to the rainy north-west). `form` is how it is drawn (components.json world.flora.forms) and `heightM` its real height when grown, which the 3D world scales like everything else on its stage. `leaf` is its colour as a change from the forest wash (data/terrain.json forest colour): pulled `toward` one of the five inks (docs/art/palette.json) `by` so much and lightened or darkened by `tone`, so a plant never owns a colour; `leaf.kind`, where given, is what its leaf cards are painted with when it differs from its form's (components.json world.flora.leafKinds: a stone pine is umbrella-shaped but has needles); `bark` is toned from the bark wash the same way; `bloom` names the ink or paper its flowers are. `evergreen` says it keeps its leaves. A tree or shrub is listed only in the realms where it is native, as the land was before anyone farmed it. A weed may also be listed where farming carried it, and `introduced` names those realms: wild ground away from a town grows only that realm's native weeds where it has any, and a town's own weeds may be either. `learn` is a sentence for the reader - true, and short - shown when a plant is looked at.",
