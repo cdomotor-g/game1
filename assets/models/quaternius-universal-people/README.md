@@ -28,5 +28,10 @@ roughness maps of 5 to 14 MB each). The meshes, bones, weights and clips are the
 maker's, unchanged. CI never runs the prep; `tools/build-people.mjs` takes these
 files and writes `docs/world/models/people/`, and CI checks that.
 
+**`corin-vale.glb` is ours, not a pack's.** Corin Vale, modelled in Blender on `ranger-man`'s body, skeleton and
+clips by `tools/blender/characters/build_villager_rebuild.py` (round 8, approved 25 Dec 2026), and copied here from
+`tools/blender/characters/staged/living-test-villager-colab.glb`. Everything he is made from is CC0 or made in this
+repository.
+
 The packs' earlier stand-ins, six chunky RPG characters, stay in
 `../quaternius-rpg-characters/`, kept and unused.

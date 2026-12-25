@@ -243,7 +243,12 @@
       slot = { ready: false, wait: [] };
       heroSlots.set(id, slot);
       new THREE.GLTFLoader().load(base + id + '.glb', (gltf) => {
+        /* what the model carries (models[id].carries: a staff, a spear) is no part of how tall it stands: counted in, a staff hanging
+           from the origin made Corin 1.1 m tall beside everybody's 1.7 */
+        const kit = Object.values((PM().heroes.models[id] || {}).carries || {}).map((n) => gltf.scene.getObjectByName(n)).filter(Boolean).map((n) => [n, n.parent]);
+        for (const [n, up] of kit) up.remove(n);
         const sz = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
+        for (const [n, up] of kit) up.add(n);
         gltf.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material && o.material.map) o.material.map.anisotropy = 4; } });
         Object.assign(slot, { root: gltf.scene, clips: gltf.animations, size: sz, ready: true });
         const w = slot.wait; slot.wait = []; for (const f of w) f();

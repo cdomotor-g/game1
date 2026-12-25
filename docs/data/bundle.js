@@ -29608,7 +29608,7 @@ window.GAME_DATA = {
             "carries": {
               "staff": "staff"
             },
-            "$note": "Corin Vale (CHR-01), the first hero modelled in Blender (tools/blender/characters/build_corin_vale.py), on the ranger-man body and clips. It has its own colours, so its figure names no cloak. `carries` is what the model brings for a hand, by node name: a hero dressed to hold one of these holds the model's own, stood upright at the hand as the build's previews show it, never the drawn one; a hero not holding it never shows it."
+            "$note": "Corin Vale (CHR-01), the first hero modelled in Blender (tools/blender/characters/build_villager_rebuild.py, round 8, in the game since 25 Dec 2026), on the ranger-man body and clips. It has its own colours, so its figure names no cloak. `carries` is what the model brings for a hand, by node name: a hero dressed to hold one of these holds the model's own, stood upright at the hand as the build's previews show it, never the drawn one; a hero not holding it never shows it. It is left out of the model's measured height (townlife.js loadPerson)."
           }
         },
         "clips": {

@@ -1,10 +1,14 @@
-# Staged character models (not in the game)
+# Staged character models
+
+A model waits here until the designer approves it. `living-test-villager-colab.glb` is **Corin Vale and is in the game**
+(the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
+`assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
 ## living-test-villager-colab.glb: round 8, cloak, back hair and leg wraps (25 Dec 2026; round 7 is in git, 0f724787)
 
-Round 8 keeps round 7's face, hood, front hair and brightness. New: the cloak lies over both arms in all seven clips, because its cloth is draped on the body in every clip's frames and then skinned to match (`villager_cloak.py`); loose uneven waves at the back of the hair, resting on the hood; grey-green leg wraps; a thinner neckerchief over an open linen collar. 29,425 triangles (the game's people are 18,800 to 32,600), 2.04 MB, 65 bones, seven clips. Not in the game: waiting for the designer.
+Round 8 keeps round 7's face, hood, front hair and brightness. New: the cloak lies over both arms in all seven clips, because its cloth is draped on the body in every clip's frames and then skinned to match (`villager_cloak.py`); loose uneven waves at the back of the hair, resting on the hood; grey-green leg wraps; a thinner neckerchief over an open linen collar. 29,425 triangles (the game's people are 18,800 to 32,600), 2.04 MB, 65 bones, seven clips. Approved and in the game, 25 Dec 2026.
 
-Still off: the hair is chunkier than the look sheet's fine curls; the cloak's patches are smaller than the sheet's; the neckerchief's loose ends hardly show; the bare forearm shows from behind when an arm is raised (jogging, striking, picking up). Not tried in the live game or on a phone.
+Still off: the hair is chunkier than the look sheet's fine curls; the cloak's patches are smaller than the sheet's; the neckerchief's loose ends hardly show; the bare forearm shows from behind when an arm is raised (jogging, striking, picking up). Checked in the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
 
 ### Round 7 notes
 

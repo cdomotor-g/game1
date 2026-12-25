@@ -32,7 +32,9 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 SRC = os.path.join(ROOT, "assets", "models", "quaternius-universal-people", "ranger-man.glb")
-DEFAULT_OUT = os.path.join(ROOT, "assets", "models", "quaternius-universal-people", "corin-vale.glb")
+# The Corin in the game is build_villager_rebuild.py's, which runs this file with hooks. Run on its own this
+# makes the first Corin (Dec 19), so it never writes over the game's model unless --out says so.
+DEFAULT_OUT = os.path.join(ROOT, "tools", "blender", "characters", "staged", "corin-vale-first.glb")
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else DEFAULT_OUT
 TMP = os.path.join(os.environ.get("TEMP", "/tmp"), "corin_vale_tex")
