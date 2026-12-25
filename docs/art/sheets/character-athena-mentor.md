@@ -8,7 +8,7 @@ takes its card as the sheet's reference). Left to right: front, right side, back
 sheets for the same hero; the other is [Athena as herself](character-athena-herself.md), and
 the designer picks one.
 
-**Status: waiting for the designer.** Nothing is modelled from it until they approve it.
+**Status: approved by the designer, 25 December 2026** ("Can we do both? That would allow the play to change between the two"). Both sheets were approved together; Mentor is modelled first.
 
 ## Spec
 

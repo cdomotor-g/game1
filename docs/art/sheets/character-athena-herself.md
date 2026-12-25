@@ -7,7 +7,7 @@ Drawn 25 Dec 2026 with Krea 3 (ElevenLabs), with the approved sheet of Corin Val
 the layout only. Left to right: front, right side, back. One of two sheets for the same hero;
 the other is [Athena as old Mentor](character-athena-mentor.md), and the designer picks one.
 
-**Status: waiting for the designer.** Nothing is modelled from it until they approve it.
+**Status: approved by the designer, 25 December 2026** ("Can we do both? That would allow the play to change between the two"). Both sheets were approved together; Mentor is modelled first.
 Her card, her card's brief and her printed figure all show old Mentor. If this one is chosen, the
 card and the game show two different people until somebody decides what to do about that.
 

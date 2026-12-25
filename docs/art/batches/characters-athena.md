@@ -12,7 +12,7 @@ are two sheets and the designer picks one.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | 25 Dec 2026 | Waiting. |
+| A - sheets | 25 Dec 2026 | **Approved, both** ("Can we do both? That would allow the play to change between the two"). Order: old Mentor, then the goddess, then the change between them in the game. |
 
 ## Credits
 
