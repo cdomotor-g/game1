@@ -59,6 +59,15 @@ the model never holds the things themselves.
 | `cargo` | the middle of the bed floor, on its top face | the load (sacks, crates) |
 | `light` | inside the lantern | a small warm light at night |
 
+A steam engine is a vehicle with more of them (`train_kit.py`; staged in `docs/world/models/vehicles/next/`):
+
+| Piece or empty | What it is | How the game moves it |
+| --- | --- | --- |
+| `rod_side_L/R` | The bar joining the big wheels | goes round with the crank pin, always level |
+| `rod_main_L/R`, `piston_L/R` | The connecting rod; the piston rod and its crosshead | the piston slides, the rod joins it to the pin (`docs/js/steam.js`); the right side runs a quarter turn after the left |
+| `smoke`, `steam_L/R`, `whistle` | Empties: the chimney, the cylinder cocks, the whistle | the puffs, four to a turn of the wheels |
+| `backhead`, `eye`, `lean` | Empties: the boiler's back, where the driver looks from, and where they lean out | the cab fittings (`cab-fittings.glb`, one set for every engine: dials, levers, fire door, water glass) and the driver's views (`docs/js/drive.js`) |
+
 Empties have no size in the file and cost nothing. Add one wherever the game might later
 want a person or a thing; a missing empty is a later round trip.
 

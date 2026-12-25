@@ -41,3 +41,6 @@ after the wagon (VEH-07). Each is its engine and tender only. Sheets drawn from 
   no town holds, here from the seed and the seat so no die is thrown and a game replays), kept on `town.vehicleCards`; `traffic.js` puts that card's model on the look; `vehicleform.js wearTrain`
   wears it in place of the built engine and tender (wagons stay built), its wheels roll and its smoke leaves the `smoke` empty. The card's printed numbers are not played; the mode's rules are.
 - A town cannot send a train yet (`table.js`: a rail depot cannot be built), so no train reaches the road in a played game until that gate opens; the proofs set the trader by hand.
+- 25 Dec 2026, moving parts and the cab: rods and pistons split off the three engines as pieces of their own, empties for steam, whistle and the driver, and one set of cab fittings
+  (`build_cab_fittings.py`), all staged in `docs/world/models/vehicles/next/`. The motion is `docs/js/steam.js`, the driving `docs/js/drive.js`, the controls `docs/js/cab.js`, the numbers
+  `components.json world.drive`. Off until the designer approves it (`world.drive.live`); `?drive=on` shows it. `node tools/check-drive.mjs` drives every railway; `docs/world/cab.html` shows the controls alone.

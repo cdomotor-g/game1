@@ -1057,6 +1057,14 @@ a train, the buffer stop) is `components.json world.station.props`, stood by
 `sound.json vehicles` (or null for silence); `validate-data` fails a look with
 none, and a team or a ride that names an animal the game cannot draw.
 
+**Driving a train** is `components.json world.drive`, and it is **off until the designer
+approves it** (`live`; `?drive=on` turns it on): on your own trader's train trip you stand
+in the cab with the throttle, brake, whistle, fire and water, and stop it at the platform.
+The sums are `docs/js/steam.js` (rods, puffs) and `docs/js/drive.js` (the engine, the line,
+the views), the controls `docs/js/cab.js`; the table never hears of any of it, so a trip
+takes the days it always took. Nothing in it names one engine. `node tools/check-drive.mjs`
+drives every railway; `docs/world/cab.html` shows the controls at a phone's size.
+
 **Riding** is `components.json world.ride`: Q (or the bar's *Ride*) gets you up
 on your town's horse when it keeps one, and down again; going through a door
 gets you down. It is looks and feel only - not a move, and the table never hears
@@ -1273,6 +1281,7 @@ node tools/simulate.mjs        # check it still plays
 node tools/check-cards.mjs     # every deck and every carded screen goes through the card viewer
 node tools/check-transport.mjs # every way of carrying played there and home: road, rail, water and the fishing boat (transport-proof photographs the sheets)
 node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length; the station, signal and buffer stop too (station-proof photographs them)
+node tools/check-drive.mjs    # driving a train: every railway, by the crew and by a player, always ends stopped at the platform
 node tools/validate-art.mjs    # palette and layer contract
 ```
 
