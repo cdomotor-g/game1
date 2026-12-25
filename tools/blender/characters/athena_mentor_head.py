@@ -11,7 +11,7 @@ import villager_face as VF
 import villager_hair as VR
 from villager_face import G, S, ZB, ZE, ZM, ZN, YF, EX, noise
 
-SKIN = np.array([0.93, 0.845, 0.775])          # what the pack's pale skin is multiplied by: weathered brown
+SKIN = np.array([0.88, 0.835, 0.80])          # what the pack's pale skin is multiplied by: weathered brown
 SWATCH = (900, 60, 1010, 170)                  # a square of plain skin on the face's picture, for his bare forearms and hands
 
 
@@ -69,7 +69,7 @@ def beard_mask(p):
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     ax = np.abs(x)
     top = 1.608 + 0.052 * S((ax - 0.024) / 0.040)                        # low under the lip, up the cheek to the ear
-    jaw = S((top - z) / 0.008 + 0.5) * S((z - 1.566) / 0.010) * S((0.030 - y) / 0.02)
+    jaw = S((top - z) / 0.022) * S((z - 1.566) / 0.010) * S((0.030 - y) / 0.02)
     lip = G((z - 1.6375) / 0.0060) * S((0.036 - ax) / 0.008) * S((YF - y) / 0.03 + 0.3)
     side = G((ax - 0.036) / 0.010) * S((1.640 - z) / 0.006) * S((z - 1.60) / 0.01) * S((YF - y) / 0.03 + 0.3)
     return np.clip(np.maximum(np.maximum(jaw, lip), side), 0, 1)
@@ -115,7 +115,7 @@ def paint(col, p):
     for z0, a in ((1.7395, 0.46), (1.7485, 0.52), (1.7580, 0.46), (1.7680, 0.34), (1.7780, 0.20)):
         zz = z0 + 0.0030 * np.cos(ax / 0.045 * math.pi / 2) + 0.0008 * np.sin(x * 120 + z0 * 900)
         g = S((0.052 - ax) / 0.016) * f
-        col = shade(a * G((z - zz) / 0.0016) * g, warm)
+        col = shade(0.66 * a * (0.75 + 0.5 * noise(p, 90, 31)) * G((z - zz) / 0.0015) * g, warm)
         col = np.clip(col * (1 + 0.08 * G((z - zz + 0.0040) / 0.0022) * g)[..., None], 0, 1)
     col = shade(0.50 * G((ax - 0.0065 - 0.05 * (z - 1.722)) / 0.0013) * G((z - 1.722) / 0.009) * f, warm)
     # cheeks: a hollow and thin creases
@@ -130,7 +130,7 @@ def paint(col, p):
     # the beard's roots: its own grey, so no skin shows between the locks
     sp = np.clip(0.5 + 0.6 * noise(p, 1300, 17) + 0.35 * noise(p, 2300, 4), 0, 1)[..., None]
     grey = np.array([0.36, 0.33, 0.29]) * (1 - sp) + np.array([0.56, 0.53, 0.48]) * sp
-    col = lerp(beard_mask(p) * (0.80 + 0.2 * sp[..., 0]), grey, 0.94)
+    col = lerp(beard_mask(p) * (0.80 + 0.2 * sp[..., 0]), grey, 0.80)
     # the scalp: thin at the front, so the skin shows through between the hairs
     az = np.degrees(np.arctan2(x, -(y - 0.004)))
     el = np.degrees(np.arctan2(z - 1.69, np.hypot(x, y - 0.004)))
@@ -244,8 +244,8 @@ class Strands:
                 h = hood.ray_cast(p + Vector((0, 0, 0.12)), Vector((0, 0, -1)), 0.30)
                 if h[0] is not None:
                     up[i] = max(0.0, h[0].z + 0.6 * thick - p.z)
-            for i in range(n + 1):
-                up[i] = max(up[i], 0.6 * max(up[max(i - 1, 0)], up[min(i + 1, n)]))
+            for _ in range(4):                                                            # lifted as a whole, so it never kinks where it meets the hood
+                up = [max(up[i], 0.82 * max(up[max(i - 1, 0)], up[min(i + 1, n)])) for i in range(n + 1)]
             pts = [p + Vector((0, 0, u)) for p, u in zip(pts, up)]
         u0 = float(self.rng.integers(0, 4)) / 4
         P, UV, F, bi = self.P, self.UV, self.F, len(self.P)
@@ -290,7 +290,7 @@ class Strands:
         return ctl
 
     def lock(self, root, end, ztip, width, thick, lift, flare, wave, n, base, curl=1.0, hood=None):
-        self.strand(self.over(root, end, ztip, lift, flare, base), width, thick, wave, math.radians(end[0]) * 2.2 + self.R(-1.6, 1.6), self.R(0.070, 0.105) * curl, n, hood=hood)
+        self.strand(self.over(root, end, ztip, lift, flare, base), width, thick, wave, math.radians(end[0]) * 2.2 + self.R(-1.6, 1.6), self.R(0.105, 0.150) * curl, n, hood=hood)
 
     def cap(self, NA=40, NE=7):
         """The scalp under the locks."""
@@ -316,25 +316,25 @@ def hair(head, hood):
     for i in range(12):                                                                     # the back, underneath, to the collar
         a = half(108 + 144 * (i + R(0.1, 0.9)) / 12)
         s.lock((a, R(38, 52)), (a, R(-2, 6)), R(1.550, 1.580), R(0.036, 0.046), R(0.013, 0.017), 0.004, R(0.014, 0.034), R(0.006, 0.010), 9, 0.002)
-    for i in range(26):                                                                     # the back over that, wild: no two the same length
-        a = half(108 + 144 * (i + R(0.0, 1.0)) / 26)
+    for i in range(20):                                                                     # the back over that, wild: no two the same length
+        a = half(108 + 144 * (i + R(0.0, 1.0)) / 20)
         k = i % 3
         s.lock((a * 0.92, R(44, 82)), (a + R(-10, 10), R(0, 20)), R(1.562, 1.585) if k == 0 else R(1.590, 1.622) if k == 1 else R(1.625, 1.660), R(0.020, 0.034), R(0.009, 0.013),
-               R(0.008, 0.017), R(0.030, 0.072), R(0.010, 0.017), 15, R(0.008, 0.015), curl=R(0.8, 1.15), hood=hood)
+               R(0.008, 0.017), R(0.026, 0.052), R(0.009, 0.014), 12, R(0.008, 0.015), curl=R(0.8, 1.15), hood=hood)
     for sg in (-1, 1):                                                                      # the sides: from the bald front's edge down past the ear, standing out
         for i in range(10):
             f = (i + R(0.1, 0.9)) / 10
-            s.lock((sg * (56 + 66 * f), 44 + 38 * f), (sg * (84 + 50 * f + R(-6, 6)), R(8, 20)), R(1.566, 1.622), R(0.024, 0.038), R(0.011, 0.016), 0.012, R(0.022, 0.056), R(0.010, 0.016), 14,
+            s.lock((sg * (56 + 66 * f), 44 + 38 * f), (sg * (84 + 50 * f + R(-6, 6)), R(8, 20)), R(1.566, 1.622), R(0.024, 0.038), R(0.011, 0.016), 0.012, R(0.022, 0.056), R(0.010, 0.016), 11,
                    R(0.006, 0.011))
         for i in range(6):                                                                  # short curls that stand off over the ear
             f = (i + R(0.1, 0.9)) / 6
-            s.lock((sg * (66 + 40 * f), R(20, 34)), (sg * (76 + 40 * f + R(-6, 8)), R(-2, 10)), R(1.615, 1.650), R(0.017, 0.026), R(0.009, 0.012), 0.010, R(0.030, 0.058), R(0.008, 0.013), 9, 0.010)
+            s.lock((sg * (66 + 40 * f), R(20, 34)), (sg * (76 + 40 * f + R(-6, 8)), R(-2, 10)), R(1.615, 1.650), R(0.017, 0.026), R(0.009, 0.012), 0.010, R(0.022, 0.042), R(0.008, 0.012), 9, 0.010)
     for i in range(14):                                                                     # the top: thin strands combed back off the forehead
         a = -52 + 104 * (i + R(0.1, 0.9)) / 14
-        s.lock((a, hairline_el(a) + R(0, 5)), (math.copysign(R(118, 172), a), R(24, 44)), R(1.640, 1.690), R(0.016, 0.026), R(0.007, 0.010), R(0.006, 0.013), R(0.020, 0.044), R(0.005, 0.010), 13, 0.004)
-    for i in range(12):                                                                     # flyaways
-        a = half(100 + 160 * (i + R(0.1, 0.9)) / 12)
-        s.lock((a, R(46, 70)), (a + R(-8, 8), R(12, 30)), R(1.600, 1.670), R(0.009, 0.014), R(0.006, 0.008), 0.016, R(0.050, 0.082), R(0.010, 0.016), 11, 0.012, hood=hood)
+        s.lock((a, hairline_el(a) + R(0, 5)), (math.copysign(R(118, 172), a), R(24, 44)), R(1.640, 1.690), R(0.016, 0.026), R(0.007, 0.010), R(0.006, 0.013), R(0.020, 0.044), R(0.005, 0.010), 11, 0.004)
+    for i in range(5):                                                                      # flyaways
+        a = half(100 + 160 * (i + R(0.1, 0.9)) / 5)
+        s.lock((a, R(46, 70)), (a + R(-8, 8), R(12, 30)), R(1.600, 1.670), R(0.012, 0.017), R(0.007, 0.009), 0.014, R(0.036, 0.056), R(0.009, 0.013), 11, 0.011, hood=hood)
     s.cap()
     return s
 

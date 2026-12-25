@@ -21,6 +21,7 @@ BONES = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "clavicle_l", 
 CLEAR = 0.012
 HOLD = 0.6
 FOLD = 0.024
+EDGE_R = None                                    # a table like `edge` in cut(), for a right side drawn back further so that a staff or spear in that hand stands clear of the cloth
 COUNT = {"Idle_Loop": 5, "Walk_Loop": 5, "Interact": 3, "Jog_Fwd_Loop": 2.5, "PickUp_Table": 2, "Fixing_Kneeling": 1, "Sword_Attack": 1}      # how much each clip counts: he stands and walks most
 
 
@@ -70,7 +71,8 @@ def cut(old_top):
         tw, tb = np.interp(z, [0.4, 0.95, 1.18, 1.38, 1.50, 1.60], [0.16, 0.16, 0.15, 0.17, 0.11, 0.08]), np.interp(z, [0.4, 0.95, 1.18, 1.38, 1.50, 1.60], [0.15, 0.15, 0.13, 0.15, 0.11, 0.08])
         discs += [(s * max(0.0, tw - tb), 0.045 + 0.06 * low, tb + 0.015 + 0.05 * low) for s in (1, -1)]
         e = math.radians(lerp_table(edge, z))
-        th = e + (2 * math.pi - 2 * e) * S
+        er = math.radians(lerp_table(EDGE_R, z)) if EDGE_R else e
+        th = e + (2 * math.pi - e - er) * S
         R = hull_radius(discs, c, th)
         f = max(0.0, (1.42 - z) / (1.42 - ZHEM))                        # folds that open toward the hem
         R = R * (1 + (0.030 * np.sin(th * 7 + 0.6) + 0.024 * np.sin(th * 11 + 1.9 + f)) * f ** 1.1)

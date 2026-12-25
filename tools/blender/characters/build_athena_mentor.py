@@ -33,7 +33,9 @@ src = open(os.path.join(HERE, "build_villager_rebuild.py")).read()
 assert src.rstrip().endswith("\nmain()")
 src = swap(src.rstrip()[:-len("main()")], [
     # the scarf: wool, thicker, one long frayed tail on his left
-    ("for sg, length, width, lean in ((-1, 0.088, 0.046, 0.036), (1, 0.124, 0.048, 0.022)):", "for sg, length, width, lean in ((1, 0.285, 0.066, 0.052),):"),
+    ("for sg, length, width, lean in ((-1, 0.088, 0.046, 0.036), (1, 0.124, 0.048, 0.022)):", "for sg, length, width, lean in ((1, 0.285, 0.088, 0.050),):"),
+    ("y = y + (kn.y - y) * max(0.0, 1 - t * 4)", "y = min(y - 0.010 * max(0.25, 1 - t), y + (kn.y - y) * max(0.0, 1 - t * 4))"),
+    ("r = r0 + 0.085 * k / nr", "r = r0 + 0.032 * k / nr"),
     ("(1.0 if t < 0.62 else max(0.04, 1 - (t - 0.62) / 0.38))", "1.0"),
     ("row.append(Vector((x, y, z + 0.010 * abs(s) * t)))", "row.append(Vector((x, y, z + ((0.020 if k % 2 else -0.004) if j == n else 0.0))))"),
     ("n, m = 7, 4", "n, m = 10, 6"),
@@ -154,6 +156,160 @@ def tube(bm, uvl, path, rad, sides, tile, close=False, rep=4, cap=True):
                 l[uvl].uv = C.tile_uv(tile, 0.5, 0.5)
 
 
+# ------------------------------------------------------------------ the tunic's bodice, the shin rags, the boots cut down
+def shell(name, rings, uv, closed_top=False, material="Corin_Atlas"):
+    """A tube of rings (lists of Vectors, bottom ring first); uv(ring, column, point) gives an atlas place, column running one past the end."""
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    V = [[bm.verts.new(p) for p in r] for r in rings]
+    n = len(V[0])
+    for j in range(len(V) - 1):
+        for i in range(n):
+            k = (i + 1) % n
+            f = bm.faces.new([V[j][i], V[j][k], V[j + 1][k], V[j + 1][i]])
+            for l, (jj, ii) in zip(f.loops, ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))):
+                l[uvl].uv = uv(jj, ii, l.vert.co)
+    return mesh_object(name, bm, material)
+
+
+def bodice(arm):
+    """The ranger's chest carries straps and buckles in its shape, so the tunic gets a plain one of its own, laid over the hull of the old."""
+    old = bpy.data.objects["Corin_Waistcoat"]
+    pts = points(["Corin_Waistcoat"])
+    bvh = R.surface_bvh(["Corin_Waistcoat", "SuperHero_Male"])
+    NT = 44
+    th = np.linspace(0, 2 * math.pi, NT, endpoint=False)
+    rings, tab = [], []
+    zs = [1.075, 1.105, 1.14, 1.18, 1.22, 1.26, 1.30, 1.34, 1.38, 1.415, 1.445]
+    for z in zs:
+        q = pts[(abs(pts[:, 2] - z) < 0.028) & (abs(pts[:, 0]) < 0.170)][:, :2]
+        tab.append(np.minimum(hull_r(q, th), 0.25))
+    tab = np.array(tab)
+    for _ in range(3):
+        tab = 0.5 * tab + 0.25 * (np.roll(tab, 1, 1) + np.roll(tab, -1, 1))
+        tab[1:-1] = 0.6 * tab[1:-1] + 0.2 * (tab[:-2] + tab[2:])
+    tab += 0.003
+    rng = np.random.default_rng(8)
+
+    def fold(z, a):                                                                       # soft wool: folds that run down from the crossing to the rope
+        k = max(0.0, min(1.0, (1.36 - z) / 0.10))
+        return 0.0045 * k * math.sin(9 * a + 14 * (z - 1.1)) + 0.006 * k * math.exp(-((z - 1.15) / 0.035) ** 2)
+    for z, row in zip(zs, tab):
+        rings.append([Vector((CEN[0] + (r + fold(z, a)) * math.sin(a), CEN[1] - (r + fold(z, a)) * math.cos(a), z)) for r, a in zip(row, th)])
+    last = rings[-1]
+    for t in (0.25, 0.5, 0.75, 1.0):                                                      # over the shoulders to the neck
+        ring = []
+        for i, a in enumerate(th):
+            e = Vector((0.082 * math.sin(a), 0.028 - 0.078 * math.cos(a), 0))
+            x, y = last[i].x * (1 - t) + e.x * t, last[i].y * (1 - t) + e.y * t
+            h = bvh.ray_cast(Vector((x, y, 1.75)), Vector((0, 0, -1)), 0.40) if math.hypot(x, y - 0.028) > 0.075 else (None,)
+            z = h[0].z + 0.004 if h[0] is not None and h[0].z < 1.56 else 1.445 + 0.085 * t
+            ring.append(Vector((x, y, max(z, last[i].z + 0.012 * t))))
+        zz = [p.z for p in ring]
+        for _ in range(3):
+            zz = [0.5 * zz[i] + 0.25 * (zz[i - 1] + zz[(i + 1) % NT]) for i in range(NT)]
+        for p, z in zip(ring, zz):
+            p.z = min(z, 1.545)
+        rings.append(ring)
+    for ring in rings:                                                                    # the shirt shows in the V, a cloth's thickness behind the wool
+        for p in ring:
+            if p.y < 0.02 and p.z > 1.24:
+                d = min(0.095 - (1.50 - p.z) * 0.62 - p.x, p.x + 0.085 - (1.50 - p.z) * 0.50)
+                p.y += 0.007 * max(0.0, min(1.0, d / 0.012 + 0.5))
+
+    def uv(j, i, p):
+        return C.tile_uv("vest", (0.25 if p.y < 0.03 else 0.75) + p.x * 0.9, (p.z - 0.909) / (1.60 - 0.909) * 0.9 + 0.05)
+    o = shell("bodice_new", rings, uv)
+    C.transfer_weights(o, old, 4)
+    bpy.data.objects.remove(old, do_unlink=True)
+    o.name = "Corin_Waistcoat"
+    return bind(o, arm)
+
+
+BOOT_TOP = 0.185
+
+
+def shins(arm):
+    """The ranger's tall boots cut down to the ankle, and in their place rags wound up to the gather below the knee, a band lapped over the band beneath."""
+    o = bpy.data.objects["Corin_Boots"]
+    pts = points(["Corin_Boots"])
+    ref = o.copy()
+    ref.data = o.data.copy()
+    bpy.context.scene.collection.objects.link(ref)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    M, Mi = o.matrix_world, o.matrix_world.inverted()
+    left = set(bm.verts)
+    kill = []
+    while left:                                                                           # straps and buckles above the ankle go whole
+        st = [left.pop()]
+        isl = list(st)
+        while st:
+            for e in st.pop().link_edges:
+                for b in e.verts:
+                    if b in left:
+                        left.discard(b)
+                        st.append(b)
+                        isl.append(b)
+        if max((M @ v.co).z for v in isl) > 0.13 and min((M @ v.co).z for v in isl) > 0.05 or (max((M @ v.co).z for v in isl) > 0.3 and min((M @ v.co).z for v in isl) > 0.05):
+            kill += isl
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Mi @ Vector((0, 0, BOOT_TOP)), plane_no=(Mi.to_3x3() @ Vector((0, 0, 1))).normalized(), clear_outer=True)
+    bm.to_mesh(o.data)
+    bm.free()
+    NT, zs = 18, np.linspace(0.165, 0.475, 18)
+    allr = []
+    for sg in (-1, 1):
+        rings = []
+        for z in zs:
+            q = pts[(pts[:, 0] * sg > 0) & (abs(pts[:, 2] - z) < 0.045)][:, :2]
+            c = (q.max(0) + q.min(0)) / 2
+            half = (q.max(0) - q.min(0)) / 2
+            allr.append((sg, z, c, half))
+            ring = []
+            for i in range(NT):
+                a = 2 * math.pi * i / NT
+                turn = ((z - 0.165) / 0.052 + sg * i / NT) % 1.0
+                lap = 0.0065 * turn + 0.0015 * math.sin(3 * a + 40 * z)
+                k = 0.80 + 0.03 * math.sin(9 * z + sg)
+                ring.append(Vector((c[0] + (half[0] * k + lap) * math.sin(a), c[1] - (half[1] * k + lap) * math.cos(a), z)))
+            rings.append(ring)
+        w = shell("rag%d" % sg, rings, lambda j, i, p: C.tile_uv("wrap", 0.5 + 0.48 * math.cos(math.pi * i / NT) * sg, (zs[j] - 0.165) / 0.052 / 7 + ((sg * i / NT) + (sg < 0)) / 7))
+        C.transfer_weights(w, ref, 4)
+        bpy.ops.object.select_all(action="DESELECT")
+        if sg > 0:
+            w.select_set(True)
+            keep.select_set(True)
+            bpy.context.view_layer.objects.active = keep
+            bpy.ops.object.join()
+        else:
+            keep = w
+    keep.name = "Corin_Rags"
+    bind(keep, arm)
+    # the boot's turned-down top and its laces
+    bvh = R.surface_bvh(["Corin_Boots"])
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    for sg in (-1, 1):
+        q = pts[(pts[:, 0] * sg > 0) & (abs(pts[:, 2] - BOOT_TOP) < 0.03)][:, :2]
+        c, half = (q.max(0) + q.min(0)) / 2, (q.max(0) - q.min(0)) / 2
+        tube(bm, uvl, [Vector((c[0] + half[0] * 0.93 * math.sin(a), c[1] - half[1] * 0.93 * math.cos(a), BOOT_TOP - 0.003 + 0.004 * math.cos(2 * a)))
+                       for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)], 0.0085, 5, "paper", close=True, rep=16)
+        for k in range(4):
+            z = 0.092 + 0.024 * k
+            for m in (-1, 1):
+                path = []
+                for t in np.linspace(-1, 1, 5):
+                    x = c[0] + 0.024 * t * m
+                    h = bvh.ray_cast(Vector((x, -0.40, z + 0.010 * t)), Vector((0, 1, 0)), 0.6)
+                    path.append(Vector((x, (h[0].y if h[0] is not None else c[1] - half[1]) - 0.002, z + 0.010 * t)))
+                tube(bm, uvl, path, 0.0026, 3, "belt", cap=False)
+    l = mesh_object("Corin_Laces", bm)
+    C.transfer_weights(l, ref, 1)
+    bind(l, arm)
+    bpy.data.objects.remove(ref, do_unlink=True)
+
+
 # ------------------------------------------------------------------ the tunic's skirt
 def skirt_table():
     """radius of the skirt at (z, angle): the hull of what is under it, never narrower than above, and a flare"""
@@ -165,7 +321,7 @@ def skirt_table():
         q = pts[abs(pts[:, 2] - z) < 0.03][:, :2]
         r = np.minimum(hull_r(q, th), 0.30) + 0.007
         if out:
-            r = np.maximum(r, out[-1] + (0.0035 if z > 0.95 else 0.0045))
+            r = np.maximum(r, out[-1] + (0.003 if z > 0.95 else 0.0015))
         out.append(r)
     out = np.array(out)
     for _ in range(3):
@@ -178,7 +334,7 @@ def skirt(arm):
     STATE["skirt"] = (zs, th0, tab)
     rng = np.random.default_rng(21)
     NT = 60
-    fray = rng.uniform(-0.013, 0.013, NT) + np.where(np.arange(NT) % 2, 0.007, -0.005)
+    fray = rng.uniform(-0.012, 0.012, NT) + np.where(np.arange(NT) % 2, 0.015, -0.012)
     ph = rng.uniform(-0.25, 0.25, 15)
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
@@ -191,7 +347,7 @@ def skirt(arm):
             r = float(np.interp(th, np.append(th0, 2 * math.pi), np.append(tab[j], tab[j][0])))
             a = th * 15 / (2 * math.pi)
             pleat = 2 * abs(((a + ph[int(a) % 15] * t) % 1.0) - 0.5) - 0.5            # -0.5 to 0.5: folds, sharp both ways
-            r += (0.004 + 0.022 * t) * pleat + 0.010 * t - (0.006 if inside else 0)
+            r += (0.004 + 0.020 * t) * pleat + 0.002 * t - (0.006 if inside else 0)
             z = zs[j] + (fray[i] if j == len(zs) - 1 else 0.0)
             row.append(Vector((CEN[0] + r * math.sin(th), CEN[1] - r * math.cos(th), z)))
         return row
@@ -204,7 +360,7 @@ def skirt(arm):
         for i in range(NT):
             k = (i + 1) % NT
             f = bm.faces.new([V[j][i], V[j + 1][i], V[j + 1][k], V[j][k]])
-            u = [(i * 2 / NT) % 1.0, (i * 2 / NT) % 1.0 + 2 / NT]
+            u = [1 - abs(1 - (q * 4 / NT) % 2) for q in (i, i + 1)]                       # there and back, twice round: no seam
             for l, (uu, jj) in zip(f.loops, ((u[0], j), (u[0], j + 1), (u[1], j + 1), (u[1], j))):
                 l[uvl].uv = C.tile_uv("skirt", uu, v_of(lev[jj]))
     o = mesh_object("Corin_Skirt", bm)
@@ -362,6 +518,8 @@ def staff():
     for i in range(N + 1):
         t = i / N
         z = lo + (hi - lo) * t
+        if i >= N - 2:
+            z = hi - (0.030, 0.007, 0.0)[i - N + 2]
         free = min(1.0, max(0.0, (abs(z) - 0.09) / 0.25))
         cx, cy = 0.012 * free * math.sin(4.1 * z + 0.5), 0.010 * free * math.sin(5.3 * z + 2.0)
         for k in range(S + 1):
@@ -371,7 +529,7 @@ def staff():
                 r += kr * math.exp(-((z - kz) / 0.022) ** 2) * (0.35 + 0.65 * max(0.0, math.cos(a - ka)))
             r += 0.010 * math.exp(-((z - (hi - 0.035)) / 0.030) ** 2)
             if i in (0, N):
-                r *= 0.55
+                r *= 0.72
             V.append((cx + r * math.cos(a), cy + r * math.sin(a), z))
             UV.append(C.tile_uv("staff", 0.1 + 0.8 * k / S, 0.05 + 0.9 * t))
     for i in range(N):
@@ -396,13 +554,15 @@ old_reuv, old_solids = R.reuv, VK.solids
 
 
 def reuv(o, kind):
+    if kind == "waistcoat":
+        return                                                                            # laid when it was made
     if kind != "boots":
         return old_reuv(o, kind)
     M = o.matrix_world
 
     def fn(f):
         c = M @ f.calc_center_median()
-        wrap = c.z > 0.185
+        wrap = False
         a0 = 0.25 if (M.to_3x3() @ f.normal).y < 0 else 0.75
         out = []
         for l in f.loops:
@@ -419,6 +579,8 @@ def solids(M, HJ):
     for s in "lr":
         t, k = HJ["thigh_" + s], HJ["calf_" + s]
         out.append(np.concatenate([t, t + (k - t) * 0.92, [0.135, 0.150]]))
+        u, e, h = HJ["upperarm_" + s], HJ["lowerarm_" + s], HJ["hand_" + s]
+        out.append(np.concatenate([u + (e - u) * 0.45, e + (h - e) * 0.25, [0.100, 0.104]]))      # his rolled sleeve is thicker than Corin's at the elbow
     c = M["pelvis"] @ np.array([0, 0.05, 1.00, 1.0])
     d = M["pelvis"] @ np.array([0, 0.05, 0.84, 1.0])
     out.append(np.concatenate([c[:3], d[:3], [0.175, 0.180]]))
@@ -436,6 +598,8 @@ def clothes(ref):
 def hook(arm):
     brown_hands()
     loosen_breeches()
+    bodice(arm)
+    shins(arm)
     skirt(arm)
     R0_hook(arm)
 
@@ -453,6 +617,7 @@ def rename(path):
 
 R0_hook = R.hook
 R.reuv, VK.solids = reuv, solids
+VK.EDGE_R = [(1.60, 42), (1.53, 46), (1.47, 62), (1.40, 82), (1.30, 104), (1.20, 116), (1.05, 120), (0.80, 118), (0.40, 110)]      # his staff arm comes out whole, as drawn
 R.rebuild_satchel, R.build_locks = clothes, build_hair
 VR.paint_locks = H.paint_locks
 H.install()

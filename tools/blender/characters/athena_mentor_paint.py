@@ -10,9 +10,9 @@ from villager_paint import cloth, dirt, hexc, hide, luma, patch, rubbed, stitch
 
 noise, fbm = C.noise, C.fbm
 PAL = {
-    "cloak": hexc("#6B7378"), "rust": hexc("#8C4A36"), "brown": hexc("#7B6247"), "tunic": hexc("#7A6248"), "breeches": hexc("#6E5A42"),
-    "linen": hexc("#D8CCB4"), "rag": hexc("#71797E"), "leather": hexc("#5A4230"), "scarf": hexc("#8C4A36"), "staff": hexc("#8A6A48"),
-    "rope": hexc("#A58A5E"), "dust": hexc("#857E70"), "mud": hexc("#4A3C2C"), "hair": hexc("#A39C90"),
+    "cloak": hexc("#5C6462"), "rust": hexc("#8C4A36"), "brown": hexc("#7B6247"), "tunic": hexc("#7A6248"), "breeches": hexc("#6E5A42"),
+    "linen": hexc("#D8CCB4"), "rag": hexc("#64696A"), "patch": hexc("#7C5341"), "leather": hexc("#5A4230"), "scarf": hexc("#8C4A36"), "staff": hexc("#8A6A48"),
+    "rope": hexc("#8E7A58"), "dust": hexc("#857E70"), "mud": hexc("#4A3C2C"), "hair": hexc("#A39C90"),
 }
 # hood: bottom-left 512 px. "satchel" is only there because build_corin_vale.py's main() asks for it (that satchel is thrown away)
 TILES = {
@@ -103,9 +103,9 @@ def paint_atlas():
     x0, y0, x1, y1, h, w = tile("wrap")
     t = cloth(h, w, P["rag"], 41, period=5, thread=0.28, mottle=0.16, slub=0.18)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    s = (yy / h * 7.5 + np.where(xx < w / 2, 1, -1) * (xx / w - 0.25) * 2.4 + 0.12 * noise(h, w, 24, 43)) % 1.0
+    s = (yy / h * 7 + 0.05 * noise(h, w, 24, 43)) % 1.0                    # seven turns, each darker where it goes under the next (build_athena_mentor.py shins)
     t *= (1.04 - 0.48 * np.exp(-s / 0.10) + 0.14 * np.exp(-((s - 0.86) / 0.08) ** 2))[:, :, None]
-    tint = (np.floor(yy / h * 7.5 + np.where(xx < w / 2, 1, -1) * (xx / w - 0.25) * 2.4) % 3)[:, :, None]
+    tint = (np.floor(yy / h * 7) % 3)[:, :, None]
     t *= np.where(tint == 1, 1.08, np.where(tint == 2, 0.93, 1.0))
     A[y0:y1, x0:x1] = dirt(t, 0.55, 42, dust=P["mud"] * 1.4, power=1.4)
 
@@ -171,7 +171,7 @@ def paint_cloak():
     sun = np.clip(fbm(H, W, 9, (80, 30, 10)) * 1.5 - 0.55, 0, 1)[:, :, None]
     rgb = rgb * (1 - 0.18 * sun) + luma(rgb) * 1.08 * 0.18 * sun
     rgb = dirt(rgb, 0.60, 14, power=1.55)
-    rust, br = PAL["rust"], PAL["brown"]
+    rust, br = PAL["patch"], PAL["brown"]
     for cu, cv, pw, ph, col, sd in ((0.80, 0.90, 0.10, 0.085, rust, 1), (0.44, 0.63, 0.085, 0.085, rust, 2), (0.57, 0.49, 0.10, 0.09, br, 3),
                                     (0.40, 0.36, 0.09, 0.10, br * 0.9, 4), (0.56, 0.24, 0.10, 0.10, rust * 0.92, 5)):
         patch(rgb, int((cu - pw / 2) * W), int((cv - ph / 2) * H), int((cu + pw / 2) * W), int((cv + ph / 2) * H), col, 200 + sd)
@@ -195,5 +195,5 @@ def paint_hood(size):
     img = VP.paint_hood(size)
     VP.PAL = keep
     s = size
-    patch(img, int(0.42 * s), int(0.19 * s), int(0.54 * s), int(0.36 * s), PAL["rust"], 231)
+    patch(img, int(0.42 * s), int(0.19 * s), int(0.54 * s), int(0.36 * s), PAL["patch"], 231)
     return np.clip(img, 0, 1)
