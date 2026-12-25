@@ -1411,11 +1411,11 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-195 · A net at the dock feeds a town better than its boat
 
-**Severity** unclear · **Where** Law 17, *Fishing*; the dock's own jobs, Annex I · **Status** Open
+**Severity** unclear · **Where** Law 17, *Fishing*; the dock's own jobs, Annex I · **Status** Proposed · P-118
 
 **In play.** On river and lake a day in the fishing boat brings home fewer fish for the hours than a worker with a net at the dock, and it costs upkeep, food and the worker's nights as well. On shallow water the two come out about level. Nothing is broken; the boat is a choice nobody by a river has reason to make.
 
-**Open.** Whether the boat should catch more, or the net less, is the designer's.
+**Proposed.** P-118: the river and the lake catch more, and a player may fish the day by hand. Whether the boat should catch more, or the net less, is the designer's.
 
 ### R-196 · A cart already carries everything two markets can trade
 

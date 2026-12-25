@@ -1289,3 +1289,19 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 **Left for later.** A caravan earns no more than a cart (Law 9.7), because a road needs no building to load at.
 
 **The data.** `transport.json freight.extra`, tokens of each good by the building a mode requires. A game kept from before this plays on without it.
+
+### P-118 · A day's fishing by your own hand (R-195) — amends Law 17 · proposed
+
+**The rule.** A player whose boat is out may fish a day by hand. The day's d6 is rolled first, and the catch for that face stays the water's own. The player then makes three casts, each with the net or with the rod. A fair haul brings a third of the catch, a clean haul half of it, and a lost cast nothing. Add them and round to the nearest crate; a day with any haul brings at least one crate if there were any fish. Three clean hauls are half as much again as the die, and nothing brings more. A player who would rather not lets the crew fish, and the die alone decides, as now.
+
+**The river and the lake.** They catch more, by hand or by the die: 1, 2, 2, 3, 4 and 4 crates on a river for a roll of 1 to 6, and 1, 2, 3, 4, 4 and 5 on a lake. The shallow water and the open sea keep the catch they have.
+
+**What it earns.** Worked out from every roll and every mix of casts, in crates a day, for a poor hand (half the casts lost), a middling hand (one in five) and a good one (one in ten, and most of the rest clean): river 1.5, 2.6 and 3.2; lake 1.8, 3.1 and 3.9; shallow water 2.0, 3.4 and 4.3; open sea 2.8, 4.8 and 6.0. The die alone gives 2.7, 3.2, 3.5 and 5.0. A worker with a net at the dock gets 3.5 or so. So a middling hand does about as well as the die, and a good one earns the walk to the dock. These are sums, not played games: it is to be simulated, for food and for the price of fish, before it is adopted.
+
+**What it leaves alone.** The order from the menu, the boat's price and upkeep, the worker who goes and what they eat, the days it takes, the shoal tile and the storm cards. The kinds of fish a player sees, carp, trout, sardine, sea bream and tunny, are all landed as the one good, Fish. The weather on the screen makes a cast easier or harder and is never a rule. In a shared game the table rolls the die and holds the limit, so a screen can only say how three casts went.
+
+**Not adopted.** A good for each kind of fish: five more cards, prices and rows on the ledger for the same dinner. Skill worth twice the die: a perfect hand on the open sea would bring home ten crates a day from one worker. The net at the dock made worse: it is what a poor town eats.
+
+**Left for later.** The table with no screen, which keeps the die.
+
+**The data.** `sea.json catch.byGround` for the river and the lake, and a new `sea.json catch.byHand`: the casts in a day, and what a fair and a clean haul are worth.
