@@ -279,8 +279,9 @@ def cut_box(v):
 
 
 # the carriage: the porches filled behind their posts and railings with a shallow pointed-arch recess where each opening is; seven round-topped windows a side cut 0.1 m (0.4 mm) in
-_car = [add_box((-1.05, 1.05, 0.72, 1.6, 1.2, 3.0)), add_box((-1.05, 1.05, 6.4, 7.28, 1.2, 3.0))]
-for _yo, _sg in ((0.72, 1), (7.28, -1)):
+# (the fill reaches the posts and railings, which are thickened to 0.6 mm about their lines at X +-1.2 and Y 0.62: so it stops 0.6 mm short of their outer faces and no slit stands beside a post)
+_car = [add_box((-1.13, 1.13, 0.69, 1.6, 1.2, 3.0)), add_box((-1.13, 1.13, 6.4, 7.31, 1.2, 3.0))]
+for _yo, _sg in ((0.69, 1), (7.31, -1)):
     _a, _b = sorted((_yo, _yo + _sg * 0.11))
     _car.append({"op": "cut", "shape": "xz", "pts": arch_xz(0.5, 1.5, 2.2), "y": (_a - 0.02 if _sg < 0 else _a - 0.02, _b + 0.02)})
 for _yc in (1.11, 8.0 - 1.11):
@@ -296,10 +297,10 @@ KINDS["carriage"]["ops"] = _car
 KINDS["mail-van"]["ops"] = [cut_box((-1.5, -1.15, 1.5, 3.1, 1.3, 2.8))]
 
 # the guard's van: the back porch filled, with its arch recesses; the stovepipe a post 1.6 mm thick; the windows and the right door cut in
-_gv = [add_box((-1.0, 1.0, 4.0, 4.93, 1.2, 2.9)), add_box((-0.19, 0.19, 2.81, 3.19, 2.8, 3.62)),
-       {"op": "cut", "shape": "xz", "pts": arch_xz(0.5, 1.5, 2.1), "y": (4.8, 4.95)}]
+_gv = [add_box((-1.07, 1.07, 4.0, 4.86, 1.2, 2.9)), add_box((-0.19, 0.19, 2.81, 3.19, 2.8, 3.62)),             # the porch fill reaches the posts (X +-1.14) and the railing (Y 4.93)
+       {"op": "cut", "shape": "xz", "pts": arch_xz(0.5, 1.5, 2.1), "y": (4.74, 4.88)}]
 for _sx in (-1, 1):
-    _gv.append({"op": "cut", "shape": "yz", "pts": arch_yz(4.4, 0.25, 1.5, 2.0), "x": ((0.9, 1.05) if _sx > 0 else (-1.05, -0.9))})
+    _gv.append({"op": "cut", "shape": "yz", "pts": arch_yz(4.4, 0.25, 1.5, 2.0), "x": ((0.95, 1.1) if _sx > 0 else (-1.1, -0.95))})
     for _y0, _y1 in ((0.7, 1.3), (3.1, 3.7)):
         _gv.append(cut_box(((1.1, 1.5) if _sx > 0 else (-1.5, -1.1)) + (_y0, _y1, 1.8, 2.4)))
 _gv.append(cut_box((-1.5, -1.1, 1.8, 2.6, 1.3, 2.6)))

@@ -3,9 +3,9 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 3636.9,
- "overhangAreaMm2": 6.13,
- "overhangShare": 0.00392,
+ "volumeMm3": 3638.8,
+ "overhangAreaMm2": 6.18,
+ "overhangShare": 0.00394,
  "worstLeanDeg": 88.4,
  "overhangSpots": [
   [
@@ -30,7 +30,7 @@
     22,
     10
    ],
-   0.5
+   0.47
   ],
   [
    [
@@ -85,7 +85,7 @@
  "triangles": 20000,
  "ownMmPerM": 4.175,
  "voxelMm": 0.1,
- "thinResidueShare": 0.00461,
+ "thinResidueShare": 0.00487,
  "nonManifoldAtMesh": 0,
  "file": "tools/blender/railway/print/goods-van.stl",
  "bytes": 1000084,
@@ -94,5 +94,5 @@
  "label": "GOODS / VAN cut under the base, 2.4 mm tall, reading along the base",
  "lengthMm": 24.63,
  "looseDropped": 0,
- "solidMm3": 3641.6
+ "solidMm3": 3643.5
 }

@@ -33,11 +33,11 @@ def materials():
     return {
         "red": ("timber", red, 1.0), "varnish": ("timber", P["varnish"], 1.0), "iron": ("iron", P["iron"], 0.6), "roof": ("iron", P["roof"], 0.8),
         "brass": ("iron", brass, 0.5), "timber": ("timber", P["timber"], 1.0), "curtain": ("canvas", P["curtain"], 0.8),
-        "glass": (None, K.hexes("#2e343a", "#3d454d", "#566069"), 1.0), "redglass": (None, K.hexes("#7a130d", "#a01c14", "#d4372b"), 1.0),
+        "glass": (None, K.hexes("#2e343a", "#3d454d", "#566069"), 1.0), "redglass": (None, K.hexes("#7a130d", "#a01c14", "#b8281c"), 1.0),
     }
 
 
-CFG = {"id": "carriage", "length": L, "axles": AX, "top": 3.6, "tris": 9000, "seed": 41}
+CFG = {"tint": {"iron": "base", "varnish": "base"}, "id": "carriage", "length": L, "axles": AX, "top": 3.6, "tris": 9000, "seed": 41}
 
 
 def arch_poly(cy, hw, z0, zs, rise, n=3):
@@ -72,12 +72,12 @@ def windows(P, G):
                 quad(G, c["curtain"], [xs((y_in, 2.19), 0.012), xs((y_in - s * 0.11, 2.19), 0.012), xs((y_in - s * 0.06, 2.66), 0.012), xs((y_in, 2.75 if abs(s) else 2.7), 0.012)], (sx, 0, 0))
 
 
-def saloon(P):
+def saloon(P, G):
     c = K.CAT
     P.smooth = False
     for sx in (-1, 1):
-        box(P, c["red"], (sx * (HW - 0.056), YM, 1.6), (0.088, SY1 - SY0, 0.8))
-        box(P, c["varnish"], (sx * (HW - 0.056), YM, 2.5), (0.088, SY1 - SY0, 1.0))
+        box(P, c["red"], (sx * (HW - 0.055), YM, 1.6), (0.05, SY1 - SY0 - 0.06, 0.8))                  # the core: 3 cm back from the joints, 3 cm short of the ends
+        box(P, c["varnish"], (sx * (HW - 0.055), YM, 2.49), (0.05, SY1 - SY0 - 0.06, 0.98))             # and 2 cm under the eave
         boarded(P, c["red"], (sx * HW, SY0, DECK), Z, Y, (sx, 0, 0), 0.8, SY1 - SY0, 22, groove=0.012)
         boarded(P, c["varnish"], (sx * HW, SY0, 2.0), Z, Y, (sx, 0, 0), 1.0, SY1 - SY0, 30, groove=0.01, tones=(0.95, 1.08))
         box(P, c["brass"], (sx * (HW + 0.012), YM, 2.01), (0.03, SY1 - SY0 + 0.04, 0.03))             # the thin brass line between
@@ -86,15 +86,15 @@ def saloon(P):
             box(P, c["varnish"], (sx * (HW + 0.02), yy, 2.1), (0.05, 0.1, 1.8))
     # the saloon's ends, facing the porches, each with a glazed door and a brass lamp over it
     for yy, sg in ((SY0, -1), (SY1, 1)):
-        box(P, c["red"], (0, yy - sg * 0.056, 1.6), (2 * HW, 0.088, 0.8))
-        box(P, c["varnish"], (0, yy - sg * 0.056, 2.5), (2 * HW, 0.088, 1.0))
+        box(P, c["red"], (0, yy - sg * 0.06, 1.6), (2 * (HW - 0.04), 0.05, 0.8))
+        box(P, c["varnish"], (0, yy - sg * 0.06, 2.49), (2 * (HW - 0.04), 0.05, 0.98))
         boarded(P, c["varnish"], (-HW, yy, DECK), Z, X, (0, sg, 0), 1.8, 2 * HW, 14, groove=0.01)
         box(P, c["timber"], (0, yy + sg * 0.03, 2.03), (0.84, 0.05, 1.7))
         box(P, c["varnish"], (0, yy + sg * 0.06, 2.03), (0.66, 0.03, 1.52))
         P.tone = 1.0
         yl = yy + sg * 0.5
         tube(P, c["brass"], [Vector((0, yl, 3.02)), Vector((0, yl, 2.9))], [0.012, 0.012], sides=3)
-        lathe(P, c["brass"], (0, yl, 2.64), Z, X, [(0, 0.06, 0.06), (0.03, 0.08, 0.08), (0.2, 0.08, 0.08), (0.26, 0.04, 0.04), (0.3, 0.0, 0.0)], sides=6, caps=(True, False))
+        K.round_lamp(P, c["brass"], c["glass"], c["brass"], (0, yl, 2.64), (0, sg, 0), r=0.075, h=0.2, G=G)
 
 
 def porch(P, y_out, sg):
@@ -159,19 +159,45 @@ def roof(P):
     P.smooth = False
     P.tone = 0.62
     roof_shell(P, c["roof"], 0.4, L - 0.4, 1.36, EAVE, 0.12, 0.05)
-    # the raised middle: a short clerestory with louvred openings along both sides and its own curved roof
-    CY0, CY1, CHW = 1.9, 6.1, 0.56
-    box(P, c["varnish"], (0, YM, 3.15), (2 * CHW - 0.04, CY1 - CY0, 0.2))
-    roof_shell(P, c["roof"], CY0 - 0.08, CY1 + 0.08, CHW + 0.06, 3.26, 0.14, 0.04, n=6)
-    for sx in (-1, 1):
-        box(P, c["brass"], (sx * (CHW - 0.015), YM, 3.255), (0.03, CY1 - CY0, 0.025))
-        for k in range(9):                                                                          # the louvred openings
-            y = CY0 + 0.25 + k * (CY1 - CY0 - 0.5) / 8
-            quad(P, c["iron"], [(sx * (CHW - 0.015 + 0.0), y - 0.14, 3.08), (sx * (CHW - 0.015), y + 0.14, 3.08), (sx * (CHW - 0.015), y + 0.14, 3.22),
-                                (sx * (CHW - 0.015), y - 0.14, 3.22)], (sx, 0, 0))
+    raised_roof(P)
     P.tone = 1.0
-    for y in (1.9, 2.95, 4.0, 5.05, 6.1):                                                           # five brass ventilators
-        lathe(P, c["brass"], (0, y, 3.36), Z, X, [(0, 0.07, 0.07), (0.03, 0.1, 0.1), (0.08, 0.1, 0.1), (0.12, 0.06, 0.06), (0.17, 0.04, 0.04), (0.22, 0.0, 0.0)], sides=6, caps=(True, False))
+    for y in (2.4, 3.2, 4.0, 4.8, 5.6):                                                             # five brass ventilators along the crest
+        K.brass_vent(P, c["brass"], 0, y, 3.385, 0.65)
+
+
+RW = 0.62                                                       # the raised roof's half width
+RY0, RFY0, RFY1, RY1 = 1.2, 2.0, 6.0, 6.8                         # 5.6 m: a straight 4 m with a curved, sloping end of 0.8 m each way
+
+
+def raised_roof(P):
+    """The raised middle: a solid ridge on the main roof, its sides varnished with louvred openings, its top curved, and at each end it sweeps down
+    (smoothly, along its length) to the main roof's own surface, so it is closed at both ends and reaches past the saloon."""
+    c = K.CAT
+    zmain = lambda x: EAVE + 0.12 * (1 - (x / 1.36) ** 2)
+    zfull = lambda x: 3.26 + 0.14 * (1 - (x / RW) ** 2)
+    ys = [RY0 + 0.16 * k for k in range(6)] + [RFY1 + 0.16 * k for k in range(6)]
+    def sm(y):
+        t = 1.0 if RFY0 <= y <= RFY1 else ((y - RY0) / (RFY0 - RY0) if y < RFY0 else (RY1 - y) / (RY1 - RFY1))
+        t = max(0.0, min(1.0, t))
+        return t * t * (3 - 2 * t)
+    zt = lambda x, y: zmain(x) + 0.015 + sm(y) * (zfull(x) - zmain(x) - 0.015)
+    xs = [-RW + 2 * RW * i / 6 for i in range(7)]
+    P.tone = 0.62
+    for j in range(len(ys) - 1):
+        for i in range(6):
+            quad(P, c["roof"], [(xs[i], ys[j], zt(xs[i], ys[j])), (xs[i + 1], ys[j], zt(xs[i + 1], ys[j])), (xs[i + 1], ys[j + 1], zt(xs[i + 1], ys[j + 1])),
+                                (xs[i], ys[j + 1], zt(xs[i], ys[j + 1]))], (0, 0, 1))
+    P.tone = 1.0
+    for sx in (-1, 1):
+        x = sx * RW
+        for j in range(len(ys) - 1):
+            quad(P, c["varnish"], [(x, ys[j], zmain(x) - 0.01), (x, ys[j + 1], zmain(x) - 0.01), (x, ys[j + 1], zt(x, ys[j + 1])), (x, ys[j], zt(x, ys[j]))], (sx, 0, 0))
+        P.tone = 0.35
+        for k in range(12):                                                                          # the louvred openings, dark slots
+            y = RFY0 + 0.15 + k * (RFY1 - RFY0 - 0.3) / 11
+            quad(P, c["iron"], [(sx * (RW + 0.004), y - 0.12, 3.12), (sx * (RW + 0.004), y + 0.12, 3.12), (sx * (RW + 0.004), y + 0.12, 3.22), (sx * (RW + 0.004), y - 0.12, 3.22)], (sx, 0, 0))
+        P.tone = 1.0
+        box(P, c["brass"], (sx * (RW + 0.006), (RFY0 + RFY1) / 2, 3.258), (0.02, RFY1 - RFY0, 0.025))
 
 
 def body(G):
@@ -179,9 +205,9 @@ def body(G):
     P.tone = 1.0
     P.smooth = False
     c = K.CAT
-    box(P, c["timber"], (0, YM, DECK - 0.05), (2 * HW + 0.02, L - 0.9, 0.1))                          # the deck, running right through both porches
+    box(P, c["timber"], (0, YM, DECK - 0.07), (2 * HW + 0.02, L - 0.9, 0.1))                          # its top 2 cm under the floor boards                          # the deck, running right through both porches
     boarded(P, c["timber"], (-HW + 0.05, 0.48, DECK), Y, X, (0, 0, 1), L - 0.96, 2 * HW - 0.1, 12, groove=0.01)
-    saloon(P)
+    saloon(P, G)
     windows(P, G)
     porch(P, 0.62, -1)
     porch(P, L - 0.62, 1)
@@ -197,9 +223,7 @@ def tail_lamps():
     P = Part("tail_lamps")
     c = K.CAT
     for sx in (-1, 1):
-        x, y, z = sx * 0.7, L - 0.52, DECK
-        lathe(P, c["brass"], (x, y, z), Z, X, [(0, 0.075, 0.075), (0.03, 0.09, 0.09), (0.22, 0.09, 0.09), (0.27, 0.05, 0.05), (0.33, 0.0, 0.0)], sides=6, caps=(True, False))
-        box(P, c["redglass"], (x, y + 0.095, z + 0.14), (0.09, 0.03, 0.14))
+        K.round_lamp(P, c["brass"], c["redglass"], c["brass"], (sx * 0.7, L - 0.52, DECK), (0, 1, 0), r=0.075, h=0.2, spot=1.25, sides=8)
     return P
 
 

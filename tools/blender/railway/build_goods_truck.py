@@ -34,33 +34,33 @@ def materials():
     P = K.C.palette("goods-truck")
     rope = lambda h, w, col: K.C.tint(K.C.tex_rope(h, w), col)
     return dict([
-        S("timber", "timber", K.soften(P["timber"], 0.4)), S("iron", "iron", P["iron"], 0.6), S("stone", "rock", P["stone"], 1.2), S("bark", "timber", K.soften(P["bark"], 0.3), 0.8),
+        S("timber", "timber", K.soften(P["timber"], 0.2)), S("iron", "iron", P["iron"], 0.6), S("stone", "rock", P["stone"], 1.2), S("bark", "timber", K.soften(P["bark"], 0.3), 0.8),
         S("endgrain", "endgrain", P["endgrain"], 0.5), S("rope", rope, P["rope"], 0.5), S("coal", "iron", K.hexes("#12100e", "#24211f", "#4b4742"), 0.6),
-        S("canvas", "canvas", K.trio("#b89871", 0.7, 1.12), 0.8), S("plank", "timber", K.soften(K.hexes("#8a6a47", "#b08d62", "#c7a577"), 0.4), 1.0),
+        S("canvas", "canvas", K.trio("#b89871", 0.7, 1.12), 0.8), S("plank", "timber", K.soften(K.hexes("#8a6a47", "#b08d62", "#c7a577"), 0.2), 1.0),
         S("brass", "iron", K.C.palette("reach-flyer")["brass"], 0.5),
     ])
 
 
-CFG = {"id": "goods-truck", "length": L, "axles": AX, "top": RIM + 0.0, "tris": 6000, "load_tris": 1500, "load_top": 2.7, "seed": 31, "materials": None}
+CFG = {"tint": {"iron": "base", "stone": "base", "timber": "base", "plank": "base"}, "id": "goods-truck", "length": L, "axles": AX, "top": RIM + 0.0, "tris": 6000, "load_tris": 1500, "load_top": 2.7, "seed": 31, "materials": None}
 
 
 def side_walls(P):
     c = K.CAT
     for sx in (-1, 1):
-        box(P, c["timber"], (sx * 1.15, YM, (DECK + RIM) / 2), (0.076, Y1 - Y0, RIM - DECK))                  # the core
+        box(P, c["timber"], (sx * 1.15, YM, (DECK - 0.04 + RIM - 0.02) / 2), (0.05, Y1 - Y0 - 0.05, RIM - 0.02 - DECK + 0.04))   # the core: 1.1 cm behind both joints, 2.5 cm short of the ends, 2 cm under the top
         P.smooth = False
         boarded(P, c["timber"], (sx * HW, Y0, DECK), Y, Z, (sx, 0, 0), Y1 - Y0, RIM - DECK, 5, groove=0.014)       # outside, five thick boards
         boarded(P, c["timber"], (sx * IN, Y0, DECK), Y, Z, (-sx, 0, 0), Y1 - Y0, RIM - DECK, 5, groove=0.014)      # and the inside
         box(P, c["timber"], (sx * 1.15, YM, RIM + 0.015), (0.12, Y1 - Y0, 0.03))                                  # the top edge
     # the end walls: plain boards, the two sides' inner faces and outer faces
     for yo, sg in ((Y0, -1), (Y1, 1)):
-        box(P, c["timber"], (0, yo - sg * 0.05 + sg * 0.0, (DECK + RIM) / 2), (2 * IN, 0.076, RIM - DECK))
+        box(P, c["timber"], (0, yo - sg * 0.05, (DECK - 0.04 + RIM - 0.02) / 2), (2 * 1.13, 0.05, RIM - 0.02 - DECK + 0.04))   # between the outer joints and the inner ones
         yf = yo if sg < 0 else yo
         boarded(P, c["timber"], (-IN, yf, DECK), X, Z, (0, sg, 0), 2 * IN, RIM - DECK, 5, groove=0.014)             # outside
         yi = yo - sg * 0.1
         boarded(P, c["timber"], (-IN, yi, DECK), X, Z, (0, -sg, 0), 2 * IN, RIM - DECK, 5, groove=0.014)           # inside
     # the board floor, planks running along the truck
-    box(P, c["timber"], (0, YM, DECK - 0.06), (2 * HW, Y1 - Y0, 0.12))
+    box(P, c["timber"], (0, YM, DECK - 0.08), (2 * HW, Y1 - Y0, 0.12))                  # its top 2 cm under the floor boards
     boarded(P, c["timber"], (-IN, Y0 + 0.1, DECK), Y, X, (0, 0, 1), Y1 - Y0 - 0.2, 2 * IN, 11, groove=0.012)
     boarded(P, c["timber"], (-HW, Y0, DECK - 0.1), Y, X, (0, 0, 1), Y1 - Y0, HW - IN, 1, groove=0.0)
     boarded(P, c["timber"], (IN, Y0, DECK - 0.1), Y, X, (0, 0, 1), Y1 - Y0, HW - IN, 1, groove=0.0)
@@ -76,10 +76,11 @@ def ironwork(P):
         xo = sx * (HW + 0.02)
         # the corner plates: a plate up the side and a plate round the end, at each end
         for yo, sg in ((Y0, -1), (Y1, 1)):
-            yc = yo - sg * 0.11
-            box(P, iron, (xo, yc, zc), (0.045, 0.22, h + 0.02))
+            yc = yo - sg * 0.09
+            box(P, iron, (xo, yc, zc), (0.045, 0.22, h + 0.02))                                                  # the plate wraps the corner: up the side ...
             rivets(P, iron, [(sx * (HW + 0.0425), yc, DECK + 0.1 + k * 0.2) for k in range(5)], (sx, 0, 0), 0.045, 0.014)
-            box(P, iron, (xo - sx * 0.02 - sx * 0.0, yc, DECK + 0.06), (0.045, 0.22, 0.12))
+            box(P, iron, (sx * (HW - 0.0575), yo + sg * 0.02, zc), (0.2, 0.045, h + 0.02))                        # ... and round the end, over the raw core ends
+            rivets(P, iron, [(sx * (HW - 0.1), yo + sg * 0.0425, DECK + 0.1 + k * 0.2) for k in range(5)], (0, sg, 0), 0.045, 0.014)
         # the uprights each side of the door, a pair a side
         for yd in (D0, D1):
             for dy in (-0.07, 0.07):
@@ -102,7 +103,7 @@ def ironwork(P):
         box(P, iron, (sx * (HW + 0.05), (D0 + D1) / 2, RIM - 0.12), (0.03, 0.06, 0.1))
         # the chain with a ring at each end's top corner
         for yo, sg in ((Y0, -1), (Y1, 1)):
-            yc = yo - sg * 0.11
+            yc = yo - sg * 0.09
             ring = [Vector((sx * (HW + 0.08), yc + 0.05 * math.sin(a), RIM - 0.05 + 0.05 * math.cos(a))) for a in [k * math.pi / 3 for k in range(7)]]
             tube(P, iron, ring, [0.012] * 7, sides=3)
             K.hanging_chain(P, [(sx * (HW + 0.08), yc, RIM - 0.1), (sx * (HW + 0.1), yc + sg * 0.03, RIM - 0.25), (sx * (HW + 0.08), yc, RIM - 0.4),
@@ -110,9 +111,9 @@ def ironwork(P):
     # the front and back: two uprights each and a plate along the top of the corner
     for yo, sg in ((Y0, -1), (Y1, 1)):
         for xx in (-0.4, 0.4):
-            box(P, iron, (xx, yo - sg * 0.025, zc), (0.07, 0.04, h + 0.02))
-            rivets(P, iron, [(xx, yo - sg * 0.045, DECK + 0.12 + k * 0.28) for k in range(3)], (0, -sg, 0), 0.04, 0.012)
-        box(P, iron, (0, yo - sg * 0.02, DECK + 0.03), (2 * IN, 0.04, 0.06))
+            box(P, iron, (xx, yo + sg * 0.0225, zc), (0.07, 0.04, h + 0.02))                                     # standing out from the boards
+            rivets(P, iron, [(xx, yo + sg * 0.0425, DECK + 0.12 + k * 0.28) for k in range(3)], (0, sg, 0), 0.04, 0.012)
+        box(P, iron, (0, yo + sg * 0.0225, DECK + 0.03), (2 * IN, 0.04, 0.06))
     # the brake lever along the right side
     xr = RIGHT * (HW + 0.1)
     box(P, iron, (RIGHT * (HW + 0.05), 1.2, 1.1), (0.08, 0.1, 0.36))
@@ -160,6 +161,37 @@ def lump(P, c, ctr, size, jit=0.2, r=None):
         P.face([v[i] for i in idx], c, Vector(ctr))
 
 
+def block(P, c, ctr, size, jit=0.08, cut=0.2, r=None):
+    """A blunt block: a box with its eight corners knocked off (a truncated cube, 44 triangles), a little out of true, rotated."""
+    sx, sy, sz = size
+    m = r if r is not None else rot(rng.uniform(-.25, .25), rng.uniform(-.25, .25), rng.uniform(0, 6.28))
+    ext = (sx / 2, sy / 2, sz / 2)
+    corner = {}
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            for dz in (-1, 1):
+                q = [d * e * (1 + rng.uniform(-jit, jit)) for d, e in zip((dx, dy, dz), ext)]
+                vs = []
+                for ax in range(3):                                         # the vertex on the corner's edge along axis ax, knocked in
+                    v = list(q)
+                    v[ax] -= (dx, dy, dz)[ax] * 2 * ext[ax] * cut
+                    vs.append(P.bm.verts.new(Vector(ctr) + m @ Vector(v)))
+                corner[(dx, dy, dz)] = vs
+    cen = Vector(ctr)
+    for a in range(3):
+        b, c2 = (a + 1) % 3, (a + 2) % 3
+        for sgn in (-1, 1):
+            ring = []
+            for db, dc in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                d = [0, 0, 0]
+                d[a], d[b], d[c2] = sgn, db, dc
+                vs = corner[tuple(d)]
+                ring += [vs[c2], vs[b]] if (db, dc) in ((-1, -1), (1, 1)) else [vs[b], vs[c2]]
+            P.face(ring, c, cen)
+    for k, vs in corner.items():
+        P.face(vs, c, cen)
+
+
 def fill(P, c, h, tone=0.9):
     """The load's body inside the truck, from the floor to the height h: one block, the load's own material."""
     P.tone = tone
@@ -175,26 +207,28 @@ def load_stone():
     n = 0
     # cut blocks and rough ore in a heap above the rim (up to 2.7 m)
     spots = []
-    for iy in range(11):
-        for ix in range(5):
-            x = -0.85 + ix * 0.425 + rng.uniform(-0.08, 0.08)
-            y = LY0 + 0.3 + iy * (LY1 - LY0 - 0.6) / 10 + rng.uniform(-0.1, 0.1)
+    for iy in range(8):
+        for ix in range(4):
+            x = -0.8 + ix * 0.53 + rng.uniform(-0.06, 0.06)
+            y = LY0 + 0.3 + iy * (LY1 - LY0 - 0.6) / 7 + rng.uniform(-0.08, 0.08)
             e = max(0.0, 1 - ((x / LX) ** 2 * 0.8 + ((y - YM) / 2.35) ** 2))
             spots.append((x, y, e))
     for x, y, e in spots:
-        if e < 0.1:
+        if e < 0.12:
             continue
         top = 0.95 + 0.5 * e                                    # the heap's top there: the rim is 0.9 above the floor, the highest point 1.5
-        size = rng.uniform(0.35, 0.6)
-        P.tone = rng.uniform(0.82, 1.12)
-        if rng.random() < 0.45:
-            lump(P, c, (x, y, top - 0.25), (size * 1.1, size * 1.2, 0.5), jit=0.05)           # a cut block, squarer
+        size = rng.uniform(0.48, 0.66)
+        x = max(-(LX - size * 0.6 - 0.02), min(LX - size * 0.6 - 0.02, x))                      # whole inside the sides: nothing is clipped flat against them
+        y = max(LY0 + size * 0.6 + 0.02, min(LY1 - size * 0.6 - 0.02, y))
+        P.tone = rng.uniform(0.8, 1.05)
+        if rng.random() < 0.5:
+            block(P, c, (x, y, top - 0.25), (size * 1.1, size * 1.15, 0.5), jit=0.04, cut=0.16)  # a cut block, squarer
         else:
-            lump(P, c, (x, y, top - 0.25), (size, size * 1.15, 0.5), jit=0.28)               # a rough lump
+            block(P, c, (x, y, top - 0.25), (size, size * 1.1, 0.5), jit=0.09, cut=0.26)         # a rough one, corners well off
         n += 1
-    for k in range(5):                                           # a few big ones on the top
-        P.tone = rng.uniform(0.95, 1.15)
-        lump(P, c, (rng.uniform(-0.6, 0.6), rng.uniform(YM - 1.6, YM + 1.6), 1.2), (0.7, 0.65, 0.5), jit=0.1)
+    for k in range(4):                                           # a few big ones on the top
+        P.tone = rng.uniform(0.9, 1.08)
+        block(P, c, (rng.uniform(-0.55, 0.55), rng.uniform(YM - 1.5, YM + 1.5), 1.2), (0.7, 0.65, 0.5), jit=0.05, cut=0.22)
     P.tone = 1.0
     return P
 
@@ -271,7 +305,7 @@ def crate(P, x, y, z0, sx, sy, sz, ang):
     for off in (-sx / 2 + 0.07, sx / 2 - 0.07):
         v = m @ Vector((off, 0, 0))
         box(P, iron_like, (x + v.x, y + v.y, z0 + sz / 2), (0.1, sy + 0.04, sz + 0.04), m)
-    box(P, iron_like, (x, y, z0 + sz / 2), (sx + 0.04, 0.1, sz + 0.04), m)
+    box(P, iron_like, (x, y, z0 + sz / 2), (sx + 0.04, 0.1, sz + 0.03), m)
     P.tone = 1.0
 
 

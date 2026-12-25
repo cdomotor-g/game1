@@ -22,7 +22,7 @@ The two big engines' sheets are drawn shorter than the engines are, so they look
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | Approved, all five, models and STLs: *All five kinds* |
 | B - models | 25 Dec 2026 | *Approved* at first look; then, shown the faults, *Fix them first* (`tools/blender/briefs/railway-3.md`) |
-| B2 - mended models | | New pictures wait for the designer |
+| B2 - mended models | 25 Dec 2026 | Fixed, waiting: the five mended, prints remade, all pictures retaken (`tools/blender/briefs/railway-3.md`) |
 | Wired in | | |
 
 ## Credits

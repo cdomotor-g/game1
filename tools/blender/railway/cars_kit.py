@@ -101,7 +101,7 @@ def begin(cfg):
     C.layout(tiles, W.SWATCHES)
     makers = {}
     for name, (swatch, pal, ref) in mats.items():
-        light = tuple(pal["light"])
+        light = tuple(pal[cfg.get("tint", {}).get(name, "light")])                     # cfg["tint"]: a material tinted with its base or dark tone, not the light one
         if swatch is None:                                                     # a plain colour (glass, a lit window)
             makers[name] = (lambda col: (lambda h, w: np.tile(np.array(col, float), (h, w, 1))))(light)
         elif callable(swatch):                                                 # a generated texture, tinted: swatch(h, w, light colour)
@@ -249,7 +249,7 @@ def underframe(P, L, axles, beam_cat=None, beam_w=2.3, sole_x=0.92, deck_top=1.2
             buffer_at(P, sx * BUF_X, yb, sg)
         coupling(P, yb, sg)
     for sx in (-1, 1):
-        box(P, iron, (sx * sole_x, L / 2, 0.99), (0.09, L - 0.7, 0.3))                       # the solebars
+        box(P, iron, (sx * sole_x, L / 2, 1.0), (0.09, L - 0.7, 0.28))                       # the solebars
         for y in (axles[0], axles[1]):
             box(P, iron, (sx * 0.985, y, 0.4), (0.12, 0.24, 0.22))                           # the axle box
             for k, (ln, z) in enumerate(((1.4, 0.64), (1.1, 0.69), (0.8, 0.74))):         # the leaf spring, three leaves
@@ -269,6 +269,52 @@ def underframe(P, L, axles, beam_cat=None, beam_w=2.3, sole_x=0.92, deck_top=1.2
             box(P, iron, (sx * 0.7, L / 2 - 0.5, 0.8), (0.04, 0.05, 0.22))
             box(P, iron, (sx * 0.7, L / 2 + 0.5, 0.8), (0.04, 0.05, 0.22))
     return P
+
+
+# ------------------------------------------------------------------ round fittings shared by several kinds (railway 3)
+def arch_plate(P, c, y, sg, hw, z0, ze, rise, n=8, xr=None):
+    """A flat plate closing the end of a curved roof: flat foot at z0, top following the roof's arch ze + rise * (1 - (x/hw)^2), facing sg along Y."""
+    xr = xr or hw                                                                  # the plate spans -xr..xr; the arch itself is hw wide
+    xs = [-xr + 2 * xr * i / n for i in range(n + 1)]
+    zt = [max(z0 + 1e-4, ze + rise * (1 - (x / hw) ** 2)) for x in xs]
+    for i in range(n):
+        quad(P, c, [(xs[i], y, z0), (xs[i + 1], y, z0), (xs[i + 1], y, zt[i + 1]), (xs[i], y, zt[i])], (0, sg, 0))
+
+
+def brass_vent(P, c, x, y, z0, scale=1.0):
+    """The sheet's ventilator: a round brass base, a louvred drum, a small cap and a knob."""
+    s = scale
+    rows = [(0, .15, .15), (.03, .15, .15), (.05, .105, .105), (.065, .11, .11), (.09, .125, .125), (.11, .105, .105), (.14, .125, .125), (.16, .105, .105),
+            (.19, .125, .125), (.2, .125, .125), (.215, .18, .18), (.25, .165, .165), (.27, .06, .06), (.29, .05, .05), (.31, .05, .05), (.33, 0.0, 0.0)]
+    lathe(P, c, (x, y, z0), Z, X, [(t * s, a * s, b * s) for t, a, b in rows], sides=8, caps=(True, False))
+
+
+def sack(P, c, base, r, h, lean=(0.0, 0.0), tone=1.0, sides=8):
+    """A slumped sack: wider than tall, a tied neck, leaning by `lean` (x, y metres of top over its foot)."""
+    w = Vector((lean[0], lean[1], 1.0)).normalized()
+    P.tone = tone
+    rows = [(0, .5 * r, .45 * r), (.13 * h, .95 * r, .88 * r), (.42 * h, r, .94 * r), (.7 * h, .78 * r, .72 * r), (.84 * h, .3 * r, .28 * r),
+            (.88 * h, .36 * r, .34 * r), (.92 * h, .22 * r, .2 * r), (h, .34 * r, .3 * r), (1.04 * h, 0, 0)]
+    lathe(P, c, Vector(base), w, X, rows, sides=sides, caps=(True, False))
+    P.tone = 1.0
+
+
+def round_lamp(P, body_c, glass_c, cap_c, pos, out, r=0.075, h=0.2, sides=8, G=None, spot=None):
+    """A round lamp: an upright drum, a round glass facing `out` (a unit vector across the drum), a cap and a ring handle. pos is the drum's foot."""
+    pos, out = Vector(pos), Vector(out).normalized()
+    lathe(P, body_c, pos, Z, X, [(0, r * .85, r * .85), (.03, r, r), (h, r, r), (h + .015, r * .75, r * .75)], sides=sides, caps=(False, True))
+    ctr = pos + Vector((0, 0, h * 0.5))
+    GP = G or P                                                                     # the glass can be a piece of its own (the game lights it)
+    lathe(GP, glass_c, ctr + out * (r - 0.01), out, Z, [(0, r * .62, r * .62), (0.022, r * .5, r * .5), (0.022, 0, 0)], sides=sides, caps=(True, False))
+    if spot:                                                                        # a small bright spot on the lens
+        GP.tone = spot
+        lathe(GP, glass_c, ctr + out * (r + 0.008), out, Z, [(0, r * .2, r * .2), (0.004, r * .2, r * .2), (0.004, 0, 0)], sides=6, caps=(True, False))
+        GP.tone = 1.0
+    lathe(P, cap_c, pos + Vector((0, 0, h + .01)), Z, X, [(0, r * 1.18, r * 1.18), (.025, r * 1.1, r * 1.1), (.07, 0, 0)], sides=sides, caps=(False, False))
+    side = out.cross(Z).normalized()
+    top = pos + Vector((0, 0, h + .07))
+    ring = [top + side * (math.cos(a) * .04) + Vector((0, 0, math.sin(a) * .04 + .03)) for a in [k * math.pi / 3 for k in range(6)]]
+    tube(P, cap_c, ring + [ring[0]], [0.008] * 7, sides=3)
 
 
 # ------------------------------------------------------------------ export, report, check

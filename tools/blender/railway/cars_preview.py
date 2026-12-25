@@ -5,7 +5,7 @@
 
 kind: writes previews/<id>-{front,right-side,left-side,back,front-corner,back-corner,with-person}.jpg (the truck: also -empty and -load-<name>; --lit: also
 -lit-right-side and -lit-back-corner, the glass and the lamps glowing at dusk). Looking at the vehicle's right side is from Blender -X, the side the town sees.
-train: writes previews/train-<id>.jpg (a long right-side view), train-<id>-corner.jpg (a front corner), train-<id>-join.jpg (the join behind the engine).
+train: writes previews/train-<id>.jpg (a long right-side view), train-<id>-corner.jpg (a front corner), train-<id>-join.jpg (the join behind the engine), train-<id>-back-corner.jpg (the last vehicle's back corner).
 Two rails lie under it for the eye (the preview's, not the model's).
 """
 import math
@@ -86,10 +86,8 @@ def setup(dusk=False):
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
-    try:
-        sc.view_settings.view_transform = "Khronos PBR Neutral"
-    except TypeError:
-        sc.view_settings.view_transform = "Standard"
+    sc.view_settings.view_transform = "Standard"                      # the game uses no tone mapping; Khronos PBR Neutral took the colour out of dim faces
+    sc.view_settings.look = "None"
     sc.render.image_settings.file_format = "JPEG"
     sc.render.image_settings.quality = 90
     cam_data = bpy.data.cameras.new("cam")
@@ -102,8 +100,8 @@ def setup(dusk=False):
 def day(is_day=True):
     bg = sc.world.node_tree.nodes["Background"]
     if is_day:
-        bg.inputs["Color"].default_value = (0.58, 0.58, 0.60, 1)
-        bg.inputs["Strength"].default_value = 0.7
+        bg.inputs["Color"].default_value = (0.66, 0.67, 0.70, 1)
+        bg.inputs["Strength"].default_value = 1.1
         sun.data.energy = 2.6
     else:
         bg.inputs["Color"].default_value = (0.20, 0.23, 0.36, 1)
@@ -125,11 +123,23 @@ def track(y0, y1):
         y += 0.7
 
 
+SUN_DAY = True
+
+
+def face_sun(loc, tgt, shoulder=28.0, elev=52.0):
+    """Turn the sun for this view so it stands behind the camera's left shoulder and well up: every face the picture is about is lit, none is photographed in shade."""
+    d = Vector(tgt) - Vector(loc)
+    h = math.atan2(d.y, d.x) + math.radians(shoulder)
+    e = math.radians(elev)
+    sun.rotation_euler = Vector((math.cos(h) * math.cos(e), math.sin(h) * math.cos(e), -math.sin(e))).to_track_quat("-Z", "Y").to_euler()
+
+
 def shot(name, loc, tgt, lens=45, w=1200, h=800):
     sc.render.resolution_x, sc.render.resolution_y = w, h
     cam.location = loc
     cam_data.lens = lens
     cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    face_sun(loc, tgt)
     sc.render.filepath = os.path.join(OUT, name + ".jpg")
     bpy.ops.render.render(write_still=True)
     print("PREVIEW", sc.render.filepath)
@@ -214,10 +224,10 @@ def kind():
         day(False)
         for n in ("glass",):
             if n in O:
-                emissive(O[n], (1.0, 0.72, 0.36, 1), 9.0)
+                emissive(O[n], (1.0, 0.55, 0.20, 1), 1.8)
         for n in O:
             if n.startswith("tail_lamps"):
-                emissive(O[n], (1.0, 0.12, 0.08, 1), 8.0)
+                emissive(O[n], (0.72, 0.05, 0.03, 1), 1.6)
         shot(f"{vid}-lit-right-side", *around(tgt, -90, 8, d))
         shot(f"{vid}-lit-back-corner", *around(tgt, 142, 20, d))
         day(True)
@@ -257,6 +267,7 @@ def train():
     mid = end / 2
     shot(f"train-{vid}", *around((0, mid, 1.5), -90, 4, end * 1.75 + 4, lens=50), w=1800, h=620)
     shot(f"train-{vid}-corner", *around((0, mid * 0.5, 1.6), -35, 14, end * 0.85 + 5, lens=40), w=1500, h=800)
+    shot(f"train-{vid}-back-corner", *around((0, end - end * 0.22, 1.5), 142, 16, end * 0.5 + 6, lens=40), w=1500, h=800)
     j = joins[1]
     shot(f"train-{vid}-join", *around((-0.3, j, 1.1), -55, 14, 5.2, lens=50), w=1200, h=800)
     print("TRAIN", vid, "length", round(end, 2), [c[0] for c in cars])

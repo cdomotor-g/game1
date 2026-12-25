@@ -3,18 +3,50 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 684.4,
- "overhangAreaMm2": 0.01,
- "overhangShare": 2e-05,
- "worstLeanDeg": 52.0,
+ "volumeMm3": 682.6,
+ "overhangAreaMm2": 0.03,
+ "overhangShare": 6e-05,
+ "worstLeanDeg": 55.9,
  "overhangSpots": [
   [
    [
     0,
-    0,
+    16,
     4
    ],
    0.01
+  ],
+  [
+   [
+    -4,
+    6,
+    4
+   ],
+   0.01
+  ],
+  [
+   [
+    -4,
+    2,
+    4
+   ],
+   0.0
+  ],
+  [
+   [
+    0,
+    14,
+    4
+   ],
+   0.0
+  ],
+  [
+   [
+    -2,
+    4,
+    4
+   ],
+   0.0
   ]
  ],
  "sizeMm": [
@@ -26,13 +58,13 @@
  "minZ": -0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 59972,
+ "triangles": 60000,
  "ownMmPerM": 4.175,
  "voxelMm": 0.1,
- "thinResidueShare": 0.00022,
+ "thinResidueShare": 0.00017,
  "nonManifoldAtMesh": 0,
  "file": "tools/blender/railway/print/goods-truck-load-coal.stl",
- "bytes": 2998684,
+ "bytes": 3000084,
  "ok": true,
  "scaleMmPerM": 4.175,
  "holeMm": [

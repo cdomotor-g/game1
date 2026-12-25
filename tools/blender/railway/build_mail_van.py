@@ -24,7 +24,9 @@ WALL_TOP = 3.0
 Y0, Y1 = 0.45, L - 0.45
 YM = L / 2
 HW = 1.25
-CORE = 1.235                         # the wall's solid face, just under the boards
+CORE = 1.22                          # the wall's solid face, 1.8 cm behind the bottom of the joints
+SH = 0.03                            # a core slab stops this short of every boarded end
+TOPC = WALL_TOP - 0.02               # and 2 cm under the wall-top plane
 D0, D1 = 1.5, 3.1                    # the door's opening
 OZ0, OZ1 = 1.3, 2.8                  # its sill and header
 LS = -RIGHT                          # the left side's sign in x
@@ -45,7 +47,7 @@ def materials():
     }
 
 
-CFG = {"id": "mail-van", "length": L, "axles": AX, "top": 3.5, "tris": 7000, "seed": 41, "materials": None}
+CFG = {"tint": {"iron": "base"}, "id": "mail-van", "length": L, "axles": AX, "top": 3.5, "tris": 7000, "seed": 41, "materials": None}
 
 
 def roof_prism(P, c, y0, y1, hw, ze, rise, thick, n=10):
@@ -65,10 +67,7 @@ def roof_prism(P, c, y0, y1, hw, ze, rise, thick, n=10):
 
 
 def vent(P, y):
-    br = K.CAT["brass"]
-    z0 = 3.2
-    lathe(P, br, (0, y, z0), Z, X, [(0, 0.13, 0.13), (0.04, 0.13, 0.13), (0.08, 0.07, 0.07), (0.16, 0.07, 0.07), (0.2, 0.16, 0.16), (0.26, 0.15, 0.15), (0.3, 0.0, 0.0)],
-          sides=8, caps=(True, False))
+    K.brass_vent(P, K.CAT["brass"], 0, y, 3.2)
 
 
 def window(P, sx, y, zc):
@@ -94,9 +93,9 @@ def fittings(P, sx):
     box(P, K.CAT["glass"], (sx * (HW + 0.025), 0.9, 1.78), (0.01, 0.24, 0.025))
     xl = sx * 1.31
     beam(P, iron, Vector((sx * HW, 1.28, 2.05)), Vector((xl, 1.28, 2.05)), 0.03, 0.03, up=Z)           # the lantern on its bracket
-    lathe(P, br, (xl, 1.28, 1.78), Z, X, [(0, 0.05, 0.05), (0.02, 0.065, 0.065), (0.2, 0.065, 0.065), (0.25, 0.04, 0.04), (0.29, 0.0, 0.0)], sides=6, caps=(True, False))
+    K.round_lamp(P, br, K.CAT["glass"], br, (xl, 1.28, 1.78), (sx, 0, 0), r=0.065, h=0.2)
     ys = (D0 + D1) / 2
-    box(P, iron, (sx * 1.265, ys, 0.96), (0.26, 1.9, 0.05))                                   # the long step under the door
+    box(P, iron, (sx * 1.265, ys, 0.96), (0.24, 1.9, 0.05))                                   # the long step under the door
     for dy in (-0.8, 0.8):
         box(P, iron, (sx * 1.1, ys + dy, 1.04), (0.05, 0.05, 0.2))
         box(P, iron, (sx * 1.23, ys + dy, 0.99), (0.2, 0.05, 0.04))
@@ -123,10 +122,10 @@ def body_walls(P):
     c = K.CAT
     R = RIGHT
     # the core: the whole van but the right side's wall, then the right wall in pieces round the opening
-    box(P, c["red"], ((R * 0.8 + LS * CORE) / 2, YM, (DECK + WALL_TOP) / 2), (abs(R * 0.8 - LS * CORE), Y1 - Y0, WALL_TOP - DECK))
+    box(P, c["red"], ((R * 0.8 + LS * CORE) / 2, YM, (DECK + TOPC) / 2), (abs(R * 0.8 - LS * CORE), Y1 - Y0 - 2 * SH, TOPC - DECK))
     xc = R * (0.8 + CORE) / 2
     wid = CORE - 0.8
-    for ya, yb, za, zb in ((Y0, D0, DECK, WALL_TOP), (D1, Y1, DECK, WALL_TOP), (D0, D1, DECK, OZ0), (D0, D1, OZ1, WALL_TOP)):
+    for ya, yb, za, zb in ((Y0 + SH, D0, DECK, TOPC), (D1, Y1 - SH, DECK, TOPC), (D0, D1, DECK, OZ0), (D0, D1, OZ1, TOPC)):
         box(P, c["red"], (xc, (ya + yb) / 2, (za + zb) / 2), (wid, yb - ya, zb - za))
     P.tone = 0.4
     box(P, c["iron"], (R * 0.795, (D0 + D1) / 2, (OZ0 + OZ1) / 2), (0.02, D1 - D0, OZ1 - OZ0))        # the dark back of the opening
@@ -152,15 +151,15 @@ def body_walls(P):
         box(P, c["iron"], (sx * (HW + 0.06), (D1 + (D1 - D0) - 0.2) if sx == R else D1 - 0.1, OZ1 + 0.06), (0.1, 0.04, 0.1))
     # the ends
     for yo, sg in ((Y0, -1), (Y1, 1)):
-        box(P, c["red"], (0, yo - sg * 0.06, (DECK + WALL_TOP) / 2), (2 * CORE, 0.1, WALL_TOP - DECK))
+        box(P, c["red"], (0, yo - sg * 0.09, (DECK + TOPC - 0.01) / 2), (2 * CORE, 0.1, TOPC - 0.01 - DECK))         # 3 cm behind the end boards
         boarded(P, c["red"], (-HW, yo, DECK), Z, X, (0, sg, 0), WALL_TOP - DECK, 2 * HW, 12, groove=0.012)
     # the golden corner posts, the brass line at the foot, the floor
     for sx in (-1, 1):
         for yo, sg in ((Y0, -1), (Y1, 1)):
-            box(P, c["gold"], (sx * (HW - 0.02), yo - sg * 0.06, (DECK + WALL_TOP) / 2), (0.1, 0.1, WALL_TOP - DECK))
+            box(P, c["gold"], (sx * (HW - 0.02), yo - sg * 0.035, (DECK + WALL_TOP) / 2), (0.1, 0.1, WALL_TOP - DECK))      # 1.5 cm proud of the end boards too
         box(P, c["brass"], (sx * (HW + 0.012), YM, 1.26), (0.02, Y1 - Y0 - 0.1, 0.035))
     for yo, sg in ((Y0, -1), (Y1, 1)):
-        box(P, c["brass"], (0, yo - sg * 0.09, 1.26), (2 * HW - 0.1, 0.02, 0.035))
+        box(P, c["brass"], (0, yo + sg * 0.012, 1.26), (2 * HW - 0.1, 0.02, 0.035))
     box(P, c["iron"], (0, YM, DECK - 0.05), (2 * HW, Y1 - Y0, 0.1))
     # the roof: dark grey, curved, overhanging
     roof_prism(P, c["roof"], Y0 - 0.12, Y1 + 0.12, 1.3, WALL_TOP, 0.2, 0.09)
@@ -185,8 +184,8 @@ def body_ends(P):
     yw = Y0 - 0.02
     K_ycyl(P, c["red"], 0.35, 2.2, yw + 0.0, yw + 0.05, 0.24, 14)
     K_ycyl(P, c["red"], 0.35, 2.2, yw - 0.02, yw + 0.0, 0.2, 14)
-    K_ycyl(P, c["glass"], 0.35, 2.2, yw - 0.035, yw - 0.02, 0.16, 12)
-    K_ycyl(P, c["brass"], 0.35, 2.2, yw - 0.02, yw - 0.012, 0.21, 14, caps=(True, True))
+    K_ycyl(P, c["glass"], 0.35, 2.2, yw - 0.035, yw - 0.005, 0.16, 12)
+    K_ycyl(P, c["brass"], 0.35, 2.2, yw - 0.026, yw - 0.012, 0.21, 14, caps=(True, True))
 
 
 def interior(P):
@@ -195,12 +194,10 @@ def interior(P):
     R = RIGHT
     x = R * 1.0
     z = OZ0
-    for k, (y, n) in enumerate(((D0 + 0.4, 3), (D0 + 1.12, 2))):
-        for j in range(n):
-            P.tone = rng.uniform(0.92, 1.1)
-            r, h = 0.21, 0.48
-            lathe(P, c["sack"], (x + rng.uniform(-0.04, 0.04), y + rng.uniform(-0.03, 0.03), z + j * 0.47), Z, X,
-                  [(0, r * 0.75, r * 0.75), (0.12 * h, r, r * 0.95), (0.55 * h, r * 1.08, r), (0.9 * h, r * 0.8, r * 0.75), (h, r * 0.3, r * 0.3)], sides=8, caps=(True, False))
+    # slumped sacks, each its own size, leaning on one another and on the dark back
+    for (y, zz, r, h, lean) in ((D0 + 0.38, z, 0.30, 0.42, (0.0, 0.05)), (D0 + 0.42, z + 0.40, 0.25, 0.38, (0.04, -0.07)), (D0 + 0.88, z, 0.27, 0.40, (-0.03, 0.02)),
+                                (D0 + 0.70, z + 0.40, 0.22, 0.34, (0.0, 0.08))):
+        K.sack(P, c["sack"], (x + rng.uniform(-0.04, 0.04), y, zz), r, h, lean, tone=rng.uniform(0.94, 1.08))
     P.tone = 1.0
     for zz, w in ((z, 0.6), (z + 0.36, 0.5)):
         box(P, c["leather"], (R * 0.95, D0 + 1.25, zz + 0.18), (0.4, w, 0.34))

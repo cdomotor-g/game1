@@ -3,10 +3,10 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 4913.4,
- "overhangAreaMm2": 7.0,
- "overhangShare": 0.00326,
- "worstLeanDeg": 89.6,
+ "volumeMm3": 4950.3,
+ "overhangAreaMm2": 7.53,
+ "overhangShare": 0.00358,
+ "worstLeanDeg": 87.8,
  "overhangSpots": [
   [
    [
@@ -14,7 +14,7 @@
     32,
     6
    ],
-   0.64
+   0.6
   ],
   [
    [
@@ -22,15 +22,7 @@
     32,
     6
    ],
-   0.63
-  ],
-  [
-   [
-    -4,
-    0,
-    6
-   ],
-   0.46
+   0.6
   ],
   [
    [
@@ -38,15 +30,7 @@
     0,
     6
    ],
-   0.45
-  ],
-  [
-   [
-    2,
-    2,
-    4
-   ],
-   0.36
+   0.42
   ],
   [
    [
@@ -54,15 +38,23 @@
     2,
     4
    ],
-   0.35
+   0.41
   ],
   [
    [
+    -4,
     0,
-    30,
-    10
+    6
    ],
-   0.27
+   0.41
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.37
   ],
   [
    [
@@ -70,29 +62,37 @@
     2,
     10
    ],
-   0.27
+   0.34
+  ],
+  [
+   [
+    -4,
+    28,
+    4
+   ],
+   0.33
   ]
  ],
  "sizeMm": [
   10.7,
   34.2,
-  19.18
+  19.39
  ],
- "heightMm": 19.18,
- "minZ": -0.0,
+ "heightMm": 19.39,
+ "minZ": -0.001,
  "offTilePoints": 0,
- "maxOverTopMm": 0.0,
- "triangles": 60000,
+ "maxOverTopMm": 0.001,
+ "triangles": 20000,
  "ownMmPerM": 4.175,
  "voxelMm": 0.1,
- "thinResidueShare": 0.0082,
+ "thinResidueShare": 0.00723,
  "nonManifoldAtMesh": 0,
  "file": "tools/blender/railway/print/carriage.stl",
- "bytes": 3000084,
+ "bytes": 1000084,
  "ok": true,
  "scaleMmPerM": 4.175,
  "label": "CARRIAGE cut under the base, 2.4 mm tall, reading along the base",
  "lengthMm": 33.4,
  "looseDropped": 0,
- "solidMm3": 4921.4
+ "solidMm3": 4957.8
 }

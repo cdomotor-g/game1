@@ -33,12 +33,12 @@ TH = 0.06
 
 def materials():
     P = K.C.palette("goods-van")
-    sf = lambda p: K.soften(p, 0.4)
+    sf = lambda p: K.soften(p, 0.2)
     return {"timber": ("timber", sf(P["timber"]), 1.0), "doorwood": ("timber", sf(P["door"]), 1.0), "iron": ("iron", P["iron"], 0.6),
             "roof": ("canvas", P["roof"], 0.8), "walkway": ("timber", sf(P["walkway"]), 0.8)}
 
 
-CFG = {"id": "goods-van", "length": L, "axles": AX, "top": 3.3, "tris": 7000, "seed": 41, "materials": None}
+CFG = {"tint": {"iron": "base", "timber": "base", "doorwood": "base", "walkway": "base"}, "id": "goods-van", "length": L, "axles": AX, "top": 3.3, "tris": 7000, "seed": 41, "materials": None}
 
 
 def roof_z(x):
@@ -93,15 +93,15 @@ def walls(P):
     c = K.CAT
     h = WALL - DECK
     for sx in (-1, 1):
-        box(P, c["timber"], (sx * (CORE - 0.02), YM, DECK + h / 2), (0.08, Y1 - Y0, h))
+        box(P, c["timber"], (sx * (CORE - 0.02), YM, DECK + (h - 0.02) / 2), (0.08, Y1 - Y0 - 0.05, h - 0.02))       # 2.5 cm short of the end boards, 2 cm under their top
         P.smooth = False
         boarded(P, c["timber"], (sx * HW, Y0 + 0.014, DECK), Y, Z, (sx, 0, 0), Y1 - Y0 - 0.028, h, 14, groove=0.012)
     for yo, sg in ((Y0, -1), (Y1, 1)):
-        box(P, c["timber"], (0, yo - sg * 0.055, DECK + h / 2), (2 * HW, 0.08, h))
+        box(P, c["timber"], (0, yo - sg * 0.075, DECK + (h - 0.03) / 2), (2 * (HW - 0.035), 0.08, h - 0.03))        # 3.5 cm in; 2.5 cm short of the side boards
         boarded(P, c["timber"], (-HW, yo, DECK), X, Z, (0, sg, 0), 2 * HW, h, 14, groove=0.012)
     for sx in (-1, 1):                                                           # a solid post in each corner closes the board ends
         for yo, sg in ((Y0, -1), (Y1, 1)):
-            box(P, c["timber"], (sx * (HW - 0.067), yo - sg * 0.067, DECK + h / 2), (0.1, 0.1, h))
+            box(P, c["timber"], (sx * (HW - 0.077), yo - sg * 0.077, DECK + (h - 0.04) / 2), (0.1, 0.1, h - 0.04))
     box(P, c["timber"], (0, YM, DECK - 0.06), (2 * HW, Y1 - Y0, 0.12))
     # the sliding plank door, shut, with vertical planks, on a top rail
     for sx in (-1, 1):
@@ -120,9 +120,11 @@ def ironwork(P):
     for sx in (-1, 1):
         xo = sx * (HW + 0.02)
         for yo, sg in ((Y0, -1), (Y1, 1)):
-            yc = yo - sg * 0.1
-            box(P, iron, (xo, yc, zc), (0.045, 0.2, h + 0.04))
-            rivets(P, iron, [(sx * (HW + 0.0425), yc, DECK + 0.1 + k * 0.28) for k in range(6)], (sx, 0, 0), 0.045, 0.014)
+            yc = yo - sg * 0.09
+            box(P, iron, (sx * (HW + 0.025), yc, zc), (0.05, 0.22, h + 0.04))                                                  # the plate wraps the corner: side ...
+            rivets(P, iron, [(sx * (HW + 0.05), yc, DECK + 0.1 + k * 0.28) for k in range(6)], (sx, 0, 0), 0.045, 0.014)
+            box(P, iron, (sx * (HW - 0.0575), yo + sg * 0.02, zc), (0.2, 0.045, h + 0.04))                        # ... and end, over the board ends
+            rivets(P, iron, [(sx * (HW - 0.1), yo + sg * 0.0425, DECK + 0.1 + k * 0.28) for k in range(6)], (0, sg, 0), 0.045, 0.014)
         for yu in UP:
             box(P, iron, (xo, yu, zc), (0.04, 0.09, h))
             rivets(P, iron, [(sx * (HW + 0.04), yu, DECK + 0.12 + k * 0.3) for k in range(5)], (sx, 0, 0), 0.04, 0.012)
@@ -143,7 +145,7 @@ def ironwork(P):
             beam(P, iron, Vector((xo, a, WALL - 0.1)), Vector((xo, b, DECK + 0.22)), 0.09, 0.035, up=X)
             for t in (0.12, 0.38, 0.62, 0.88):
                 pyramid(P, iron, (sx * (HW + 0.0375), a + (b - a) * t, WALL - 0.1 + (DECK + 0.22 - WALL + 0.1) * t), (sx, 0, 0), 0.04, 0.012)
-        box(P, iron, (xo, YM, WALL - 0.02), (0.045, Y1 - Y0, 0.05))
+        box(P, iron, (xo - 0.01, YM, WALL - 0.02), (0.045, Y1 - Y0, 0.05))
     # the front: iron ladder and a grilled vent; the back: brake wheel on a post, lantern
     for sg, yo in ((-1, Y0), (1, Y1)):
         for xx in (-0.5, 0.0, 0.5):
@@ -176,7 +178,7 @@ def ironwork(P):
     lx = -0.6
     beam(P, iron, Vector((lx, Y1 + 0.02, 2.1)), Vector((lx, Y1 + 0.3, 2.1)), 0.04, 0.05, up=Z)
     beam(P, iron, Vector((lx, Y1 + 0.05, 1.9)), Vector((lx, Y1 + 0.28, 2.08)), 0.03, 0.03, up=Z)
-    lathe(P, iron, (lx, Y1 + 0.3, 1.86), Z, X, [(0, 0.075, 0.075), (0.02, 0.09, 0.09), (0.2, 0.09, 0.09), (0.26, 0.05, 0.05), (0.3, 0.0, 0.0)], sides=6, caps=(True, False))
+    lathe(P, iron, (lx, Y1 + 0.3, 1.86), Z, X, [(0, 0.075, 0.075), (0.02, 0.09, 0.09), (0.2, 0.09, 0.09), (0.26, 0.05, 0.05), (0.3, 0.0, 0.0)], sides=8, caps=(True, False))
     # the brake lever along the right side
     xr = RIGHT * (HW + 0.07)
     box(P, iron, (RIGHT * (HW + 0.04), 1.0, 1.1), (0.08, 0.1, 0.36))
