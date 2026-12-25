@@ -1968,7 +1968,29 @@
     "figure": { "height": 2.6, "aspect": 0.62, "walkSpeed": 5, "$note": "A person - your hero, your trader, a computer player - is a sculpted person of their people (personModel.heroes; a hero dressed by characters.json figure). Only a page without docs/js/townlife.js stands them up as their character's plate, cut round the figure, `height` tall at `aspect`. They walk slower than you, so you can watch where they go." },
     "station": {
       "$note": "Where the building a train is loaded at (data/transport.json, the requires of the mode drawn on rails) stands in the middle town, in metres from its middle, the road running out along -z: beside the road with its platform along the line, so the track runs straight in off the road to the platform's end (docs/js/world.js stationHere). trackX is the line; trackFromBuildingM how far the middle of the track lies from the building's own middle, clear of its platform's edge; z where the building's middle stands; endZ where the rails end; bufferGapM what a standing train leaves before that. roomM is the room a site keeps from it, ringRoomM the room the end of a ring of buildings keeps, and trackHalfM half the line's own width.",
-      "trackX": -9.5, "trackFromBuildingM": 3.9, "z": -12, "endZ": -4.4, "bufferGapM": 1.2, "roomM": 7, "ringRoomM": 5, "trackHalfM": 2.2
+      "trackX": -9.5, "trackFromBuildingM": 3.9, "z": -12, "endZ": -4.4, "bufferGapM": 1.2, "roomM": 7, "ringRoomM": 5, "trackHalfM": 2.2,
+      "props": {
+        "$note": "What stands beside the line in a town with a station (docs/js/trackside.js): our own Blender models with their own look (tools/blender/railway/, the look sheets in docs/art/sheets/), scenery only. fromTrackM is how far right of the line's middle each stands and z how far from the town's middle, or the line's own end where there is no z; turnDeg turns it, its front being towards the town; halfM is the room it keeps, half its width and half its length. ownTrackM is the rail a buffer stop brings with it, so the line is laid up to that. The arm's piece drops dropDeg while a train is on the line and is level, for stop, when none is. A lamp comes up as it gets dark, at a named point of the model; the signal's is `colour` at stop and `go` with the arm down. The town's name is painted pale on the station's dark board, so it reads from the road. lampOutM is how far a lamp's glow stands out of its lantern towards you, so the lantern never hides it. tools/check-vehicles.mjs fails a file short of a piece or a point named here.",
+        "base": "models/railway/",
+        "lampsFrom": 0.35,
+        "lampGlow": 0.85, "lampOutM": 0.3,
+        "models": {
+          "station": {
+            "fromTrackM": 5, "z": -16, "halfM": [3.4, 4.5], "pieces": ["body", "name", "light_front", "light_back"],
+            "board": { "at": "name", "sizeM": [1.6, 0.3], "outM": 0.02, "letter": 0.78, "ink": "#EFE3C6" },
+            "lamps": { "light_front": { "colour": "#FFC873", "sizeM": 1.3 }, "light_back": { "colour": "#FFC873", "sizeM": 1.3 } }
+          },
+          "railway-signal": {
+            "fromTrackM": -3, "z": -40, "halfM": [1.4, 1.4], "pieces": ["body", "arm", "light"],
+            "arm": { "piece": "arm", "dropDeg": 45, "degPerS": 60 },
+            "lamps": { "light": { "colour": "#FF5A48", "go": "#6BE08C", "sizeM": 0.9 } }
+          },
+          "buffer-stop": {
+            "fromTrackM": 0, "turnDeg": 180, "halfM": [1.6, 2], "ownTrackM": 2, "pieces": ["body", "light"],
+            "lamps": { "light": { "colour": "#FF5A48", "sizeM": 0.8 } }
+          }
+        }
+      }
     },
     "trader": { "roadReach": 3.2, "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)." },
     "rideAlong": {

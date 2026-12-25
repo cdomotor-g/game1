@@ -1047,7 +1047,10 @@ model's own neck bone; `?sculpt=off` keeps it built), and so is the horse you
 ride. Between days a trader on the road **creeps**: it stands today's share of
 the way through today's leg, the share being your own hours spent
 (`components.json townLife.traffic.creep`), so dusk leaves it where dawn puts it. A train runs on a railway
-laid beside the road while it is in view. Each look has a sound in
+laid beside the road while it is in view. What stands beside that line in a
+town with a depot (the station with the town's name, the signal whose arm drops for
+a train, the buffer stop) is `components.json world.station.props`, stood by
+`docs/js/trackside.js`; scenery only, our own Blender models. Each look has a sound in
 `sound.json vehicles` (or null for silence); `validate-data` fails a look with
 none, and a team or a ride that names an animal the game cannot draw.
 
@@ -1266,7 +1269,7 @@ node tools/build-mint.mjs      # regenerate docs/mint/ from MINT*.md + QUEUE.md
 node tools/simulate.mjs        # check it still plays
 node tools/check-cards.mjs     # every deck and every carded screen goes through the card viewer
 node tools/check-transport.mjs # every way of carrying played there and home: road, rail, water and the fishing boat (transport-proof photographs the sheets)
-node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length
+node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length; the station, signal and buffer stop too (station-proof photographs them)
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

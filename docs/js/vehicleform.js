@@ -660,5 +660,5 @@
     return person;
   }
 
-  global.VehicleForm = { build, animate, track, rider, teamForm };
+  global.VehicleForm = { build, animate, track, rider, teamForm, load: loadVehicle };
 })(typeof window !== 'undefined' ? window : globalThis);

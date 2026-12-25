@@ -783,7 +783,9 @@
       const S = w.station, m = modelOf(stationId), depot = { x: S.trackX - S.trackFromBuildingM, z: S.z };
       return { depot, trackX: S.trackX, endZ: S.endZ,
         boxes: [{ x0: depot.x + m.bounds.x0, x1: depot.x + m.bounds.x1, z0: depot.z + m.bounds.z0, z1: depot.z + m.bounds.z1 },
-          { x0: S.trackX - S.trackHalfM, x1: S.trackX + S.trackHalfM, z0: -R * (w.trader.roadReach + 2), z1: S.endZ + S.trackHalfM }] };
+          { x0: S.trackX - S.trackHalfM, x1: S.trackX + S.trackHalfM, z0: -R * (w.trader.roadReach + 2), z1: S.endZ + S.trackHalfM },
+          /* and what stands beside the line (docs/js/trackside.js) */
+          ...Object.values((S.props || {}).models || {}).map((p) => { const x = S.trackX + p.fromTrackM, z = p.z !== undefined ? p.z : S.endZ; return { x0: x - p.halfM[0], x1: x + p.halfM[0], z0: z - p.halfM[1], z1: z + p.halfM[1] }; })] };
     }
     /** Whether a round thing `room` metres across its half, at a point, would stand on the station or its track. */
     const onStation = (x, z, room) => !!station && station.boxes.some((b) => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), z - Math.max(b.z0, Math.min(b.z1, z))) < room);
@@ -1397,6 +1399,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
       }
       station = stationHere();
+      if (trackside) trackside.stand(station, placeName(at));
       /* what the land grows round the place */
       const wild = wildPlants();
       if (wild) stage.add(wild);
@@ -1682,17 +1685,25 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* and as far out as anybody has laid rail from this end, train or no train */
       const laid = rt && t.transport && global.Table ? global.Table.railsOf(t, rt.id) : [], fromHere = rt && rt.between[0] !== at ? laid.slice().reverse() : laid;
       const open = fromHere.findIndex((x) => x === null), share = fromHere.length ? (open < 0 ? fromHere.length : open) / fromHere.length : 0;
-      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = `${railFar}|${railX}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
+      /* the signal drops for a train out on the line, going or coming, and stands level when none is */
+      if (trackside) trackside.signal([...want.values()].some((x) => x.rail && x.creep));
+      /* a buffer stop brings the last of the rails with it, so the line is laid up to those */
+      const lineEnd = station ? station.endZ - (trackside ? trackside.railsFrom() : 0) : 0;
+      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = `${railFar}|${railX}|${lineEnd}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
       if (railway && railway.userData.line !== lineKey) { actors.remove(railway); railway = null; }
       if (trainNear && !railway && global.VehicleForm) {
         const kit = D.raw.components.vehicleModel, step = kit.train.segmentM, pts = [];
-        for (let z = station ? station.endZ : signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: railY(railX, z), z });
+        for (let z = station ? lineEnd : signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: railY(railX, z), z });
         railway = global.VehicleForm.track(THREE, kit, pts);
         railway.userData.line = lineKey;
         actors.add(railway);
       }
     }
     let railway = null;
+    /* the station, the signal and the buffer stop beside the line (docs/js/trackside.js); the line is laid again once their files are in */
+    const trackside = global.Trackside && global.VehicleForm && w.station && w.station.props
+      ? global.Trackside.create(THREE, w.station.props, { H: (x, z) => H(x, z), load: (h, cb) => global.VehicleForm.load(THREE, h, cb), onLoad: () => setTimeout(() => { if (spots) placeTraffic(); }, 0) }) : null;
+    if (trackside) actors.add(trackside.group);
 
     /*
      * ---- riding along with your trader (components.json world.rideAlong,
@@ -2521,6 +2532,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         life.update(dt, { working, night: 1 - dome.light, wind: { x: windDir.x, z: windDir.y }, now: now / 1000, hidden: !!inside });
       }
       if (tray) tray.update(dt);
+      if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
@@ -2626,6 +2638,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** Riding your town's horse (components.json world.ride): riding() says whether you are up, setRide(on) gets you up or down, rideWhy() why you cannot get up, onRide(on) hears a change. */
       riding: () => ride.on, setRide, rideWhy, rideState: () => ({ on: ride.on, speed: ride.speed, gait: ride.gait ? ride.gait.id : null, eye: ride.on ? rideEye() : w.eyeHeight }), onRide: null,
       /** Every trader's vehicle in view, built (docs/js/vehicleform.js): for proofs. */
+      /** What stands beside the line (docs/js/trackside.js): for proofs. */
+      trackside: () => (trackside ? trackside.state() : null),
       vehicles: () => [...traders.values()].filter((f) => f.vehicle || f.boat).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
       /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
       alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on && !along.foot),

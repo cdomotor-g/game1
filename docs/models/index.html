@@ -9,6 +9,7 @@
   body { margin: 0; background: #EDE4D1; color: #1A1714; font: 16px/1.4 Georgia, "Times New Roman", serif; }
   main { max-width: 56rem; margin: 0 auto; padding: 16px; }
   h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 20px; margin: 24px 0 4px; }
   p { margin: 0 0 12px; }
   a { color: #1A1714; }
   input { font: inherit; padding: 6px 8px; width: 100%; box-sizing: border-box; border: 1.5px solid #1A1714; background: #fff8; margin: 4px 0 12px; }
@@ -30,10 +31,13 @@
 <h1>Building models to print</h1>
 <p><button class="big" id="zip" type="button">Download all as one zip</button> <span id="zipnote"></span></p>
 
-<p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a></p>
+<p>One <code>.stl</code> file per building, ready for a 3D printer. Each stands on its own tile and prints with no supports. Tap a building to download its file. <a href="proof.html">See them all drawn in 3D</a> · <a href="README.md">How they are made</a> · <a href="../minis/README.md">Character miniatures</a> · <a href="#railway">Railway pieces</a></p>
 <input type="search" id="q" placeholder="Find a building…" aria-label="Find a building">
 <p id="count"></p>
 <ul id="list"></ul>
+<h2 id="railway">Railway pieces</h2>
+<p>To stand beside a rail depot. The station is at the town's own scale. The signal and the buffer stop are twice that size, because at the town's scale they are too thin to print. The signal's post prints lying on its back, and its peg goes into the hole in its base.</p>
+<ul id="rail"></ul>
 </main>
 <script src="../data/bundle.js"></script>
 <script src="../js/data.js"></script>
@@ -46,6 +50,14 @@
   for (const b of GameData.raw.buildings.buildings) names[b.id] = b.name;
   const rows = Object.keys(info).map((id) => ({ id, name: names[id] || id, i: info[id] }))
     .sort((a, b) => a.name.localeCompare(b.name));
+  /* the railway's scenery: made in tools/blender/railway/, no building and no tile, so it is listed here */
+  const RAIL = [
+    { id: 'station', name: 'Station', note: '15 mm tall' },
+    { id: 'railway-signal', name: 'Signal post', note: 'lies flat, 24 mm long' },
+    { id: 'railway-signal-base', name: 'Signal base', note: '11 mm square' },
+    { id: 'buffer-stop', name: 'Buffer stop', note: '10 mm tall' },
+  ];
+  const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`));
   const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q');
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function draw() {
@@ -54,6 +66,7 @@
     list.innerHTML = shown.map((r) => `<li><a href="buildings/${esc(r.id)}.stl" download>` +
       `<b>${esc(r.name)}</b><span>${esc(r.i.shape)}, ${r.i.heightMm} mm tall · ${esc(r.id)}.stl</span></a></li>`).join('');
     count.textContent = `${shown.length} of ${rows.length} buildings`;
+    document.getElementById('rail').innerHTML = RAIL.map((r) => `<li><a href="railway/${esc(r.id)}.stl" download><b>${esc(r.name)}</b><span>${esc(r.note)} · ${esc(r.id)}.stl</span></a></li>`).join('');
   }
 
   /* one zip of every file, made here (stored, not squeezed: an STL is already compact enough) */
@@ -61,9 +74,9 @@
   const crc = (u) => { let c = ~0; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
   async function makeZip() {
     const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
-    for (const r of rows) {
-      const res = await fetch(`buildings/${r.id}.stl`); if (!res.ok) throw new Error(r.id);
-      const data = new Uint8Array(await res.arrayBuffer()), name = enc.encode(`${r.id}.stl`), c = crc(data);
+    for (const f of files) {
+      const res = await fetch(f); if (!res.ok) throw new Error(f);
+      const data = new Uint8Array(await res.arrayBuffer()), name = enc.encode(f.split('/').pop()), c = crc(data);
       const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint32(14, c, true);
       lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
       const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
@@ -71,14 +84,14 @@
       parts.push(lh.buffer, name, data); dir.push(ch.buffer, name); at += 30 + name.length + data.length;
     }
     const size = dir.reduce((n, b) => n + (b.byteLength || b.length), 0);
-    const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, rows.length, true); end.setUint16(10, rows.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+    const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
     return new Blob([...parts, ...dir, end.buffer], { type: 'application/zip' });
   }
   document.getElementById('zip').addEventListener('click', async () => {
     const note = document.getElementById('zipnote'); note.textContent = 'Gathering the files…';
     try {
       const a = document.createElement('a'); a.href = URL.createObjectURL(await makeZip()); a.download = 'building-models-stl.zip'; a.click();
-      note.textContent = `Done: ${rows.length} files.`;
+      note.textContent = `Done: ${files.length} files.`;
     } catch (e) { note.textContent = 'Could not fetch every file (open this page from the website, not from a saved copy).'; }
   });
   q.addEventListener('input', draw); draw();

@@ -35,6 +35,10 @@ blender --background --python tools/blender/print_solid.py -- <id> --report docs
 
 The print and the screen are no longer kept apart for a Blender building: its screen model and its print come from the same Blender model. The other 44 Blender buildings, in the order to convert them: `stl-batches.md`.
 
+## The railway pieces
+
+`railway/` holds the prints of the station, the railway signal (a post that lies on its back, and a base its peg goes into) and the buffer stop. They are scenery, so they have no tile and no card, and `build-models` does not make them: they come from the Blender models in `tools/blender/railway/` (`print/`, with a report each). The station is at the town's scale (2.0875 mm to the metre); the signal and the buffer stop are at twice that (4.175), being too thin to print at the town's. Each file here is a copy of the one in `print/`, and `node tools/check-vehicles.mjs` fails when the two differ.
+
 ## Printing with no supports
 
 Every model prints straight off the bed with no supports. This is checked, not hoped for: `build-models` fails a building that breaks any of these rules.

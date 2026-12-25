@@ -11,8 +11,8 @@ All three are scenery beside a town's rail depot: no rule, no card, no tile.
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets | 25 Dec 2026 | Approved, all three, models and STLs: *Approve all three*. |
-| B - models | 25 Dec 2026 | Approved: the three models and their prints (*Approved*). Not wired in yet. |
-| Wired in | | |
+| B - models | 25 Dec 2026 | Approved: the three models and their prints (*Approved*). |
+| Wired in | 25 Dec 2026 | *Put them in*. All three stand in every town with a depot (`docs/js/trackside.js`, `components.json world.station.props`); the prints are in `docs/models/railway/`, on the models page. |
 
 ## Credits
 
@@ -45,3 +45,5 @@ All three are scenery beside a town's rail depot: no rule, no card, no tile.
   name plate); the hut run before and after gives the same report and a byte-identical STL.
 - The buffer stop's wedges leave 0.3 % of its surface as 0.1 mm stair-steps under the beam's ends; the signal post has no base, so the bed
   is its base and its flat back is checked separately. No name on the signal's parts (not asked for); BUFFER / STOP fits at 2.4 mm, letters condensed.
+- Wired in, 25 Dec 2026, from the repository alone (no Blender needed): the town's name is painted pale on the station's board (ink on the dark board could not be read), the
+  arm drops while a train is on the line and is level otherwise, and the lamps glow after dark. `node tools/station-proof.mjs` photographs all of it, computer and phone.

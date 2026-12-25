@@ -12,7 +12,7 @@
  *
  *   node tools/check-vehicles.mjs
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,5 +75,20 @@ for (const [id, m] of Object.entries(H.models)) {
   }
 }
 
-console.log(failed ? `\n${failed} failed.` : '\nAll sculpted vehicles check out.');
+/* what stands beside the railway (docs/js/trackside.js): every file, every piece and point the data names, and its print */
+const props = C.world.station.props;
+for (const [id, m] of Object.entries(props.models)) {
+  const file = join(ROOT, 'docs/world', props.base, `${id}.glb`);
+  if (!existsSync(file)) { check(`${id}: file`, false, `${file} missing`); continue; }
+  const names = new Set(glb(file).nodes.map((n) => n.name));
+  const wants = new Set([...(m.pieces || []), ...Object.keys(m.lamps || {}), ...(m.arm ? [m.arm.piece] : []), ...(m.board ? [m.board.at] : [])]);
+  for (const p of wants) check(`${id}: ${p}`, names.has(p));
+}
+const PRINTS = join(ROOT, 'tools/blender/railway/print');
+for (const f of readdirSync(PRINTS).filter((x) => x.endsWith('.stl'))) {
+  const copy = join(ROOT, 'docs/models/railway', f);
+  check(`${f}: the models page has this print`, existsSync(copy) && readFileSync(copy).equals(readFileSync(join(PRINTS, f))));
+}
+
+console.log(failed ? `\n${failed} failed.` : '\nAll sculpted vehicles and the pieces beside the railway check out.');
 process.exit(failed ? 1 : 0);
