@@ -32,6 +32,7 @@ for sub in ("monsters", "living-test", "."):
     sys.path.insert(0, os.path.join(ROOT, "tools", "blender", sub))
 sys.path.insert(0, HERE)
 import build_corin_vale as C  # noqa: E402
+import villager_cloak as VK  # noqa: E402
 import villager_face as VF  # noqa: E402
 import villager_hair as VR  # noqa: E402
 import villager_head as VH  # noqa: E402
@@ -175,16 +176,16 @@ def neckerchief(arm):
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
 
-    def grid(P, uv, close=False):
+    def grid(P, uv, close=False, tile="scarf"):
         V = [[bm.verts.new(p) for p in col] for col in P]
         for i in range(len(P) - (0 if close else 1)):
             j = (i + 1) % len(P)
             for k in range(len(P[0]) - 1):
                 f = bm.faces.new([V[i][k], V[j][k], V[j][k + 1], V[i][k + 1]])
                 for l, (ii, kk) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
-                    l[uvl].uv = C.tile_uv("scarf", *uv(ii / len(P), kk / (len(P[0]) - 1)))
-    NT = 28
-    prof = [(0.001, 0.010), (0.008, 0.019), (0.019, 0.016), (0.023, 0.007), (0.018, 0.000), (0.026, -0.006), (0.028, -0.016), (0.021, -0.025), (0.008, -0.027)]     # two soft folds
+                    l[uvl].uv = C.tile_uv(tile, *uv(ii / len(P), kk / (len(P[0]) - 1)))
+    NT = 32
+    prof = [(0.001, 0.009), (0.007, 0.015), (0.014, 0.012), (0.017, 0.005), (0.012, 0.000), (0.019, -0.005), (0.021, -0.013), (0.015, -0.021), (0.004, -0.022)]     # round 8: a thin cloth, two narrow folds
     P = []
     for i in range(NT):
         th = 2 * math.pi * i / NT
@@ -194,25 +195,40 @@ def neckerchief(arm):
         col = []
         for q, (dr, dz) in enumerate(prof):
             t = q / (len(prof) - 1)
-            r = r0 + 0.004 + dr * (1 + 0.10 * math.sin(th * 7 + q)) + 0.010 * t + 0.020 * fr * t
-            z = zc + dz + 0.0018 * math.sin(th * 5 + q * 0.9)
+            r = r0 + 0.004 + dr * (1 + 0.16 * math.sin(th * 7 + q)) + 0.006 * t + 0.014 * fr * t
+            z = zc + dz * (1 - 0.18 * fr) + 0.0028 * math.sin(th * 5 + q * 0.9)
             col.append(Vector((r * math.sin(th), cy - r * math.cos(th), z)))
         P.append(col)
     grid(P, lambda u, v: ((u * 3) % 1.0 if False else 0.03 + 0.94 * abs(((u * 2) % 2) - 1), 0.55 + 0.40 * (1 - v)), close=True)
+    # round 8: the shirt's open collar under it, cream linen lying on the chest, so the dark body beneath never shows between the kerchief and the hood
+    P, na, nr = [], 24, 5
+    for i in range(na + 1):
+        th = math.radians(-125 + 250 * i / na)
+        cap = 1.552 - 0.045 * max(0.0, math.cos(th)) ** 1.2                    # just under the kerchief
+        r0 = min(0.085, r_neck(th, cap)) + 0.001
+        col = [Vector((0.015 * math.sin(th), cy - 0.015 * math.cos(th), cap + 0.006))]    # closes the hole at the foot of the neck, behind the knot
+        for k in range(nr + 1):
+            r = r0 + 0.085 * k / nr
+            x, y = r * math.sin(th), cy - r * math.cos(th)
+            h = bvh.ray_cast(Vector((x, y, cap + 0.004)), Vector((0, 0, -1)), 0.3)
+            z = h[0].z if h[0] is not None else 1.40
+            col.append(Vector((x, y, min(cap, z + 0.007) + 0.002 * math.sin(th * 9 + k))))
+        P.append(col)
+    grid(P, lambda u, v: (0.62 + 0.26 * u, 0.55 + 0.35 * v), tile="linen")
     # the knot
-    r = min(0.085, r_neck(0.0, 1.535)) + 0.036
+    r = min(0.085, r_neck(0.0, 1.535)) + 0.026
     kn = Vector((0.0, cy - r, 1.506))
-    res = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=7, radius=0.017)
+    res = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=7, radius=0.0125)
     for v in res["verts"]:
         c = v.co
-        pinch = 1 - 0.16 * math.cos(c.z / 0.017 * 3.0)
+        pinch = 1 - 0.16 * math.cos(c.z / 0.0125 * 3.0)
         v.co = kn + Vector((c.x * 1.02 * pinch, c.y * 0.80, c.z * 1.05))
     for f in {f for v in res["verts"] for f in v.link_faces}:
         for l in f.loops:
             q = l.vert.co - kn
             l[uvl].uv = C.tile_uv("scarf", 0.5 + q.x * 9, 0.30 + q.z * 6)
     # two tails: cloth gathered in the knot, fanning out to a point, one longer
-    for sg, length, width, lean in ((-1, 0.092, 0.050, 0.020), (1, 0.122, 0.054, 0.016)):
+    for sg, length, width, lean in ((-1, 0.088, 0.046, 0.036), (1, 0.124, 0.048, 0.022)):
         rows = []
         n, m = 7, 4
         for j in range(n + 1):
@@ -385,7 +401,7 @@ def build_locks(arm):
     for o in list(bpy.data.objects):
         if o.name.startswith("Corin_Hair"):
             bpy.data.objects.remove(o, do_unlink=True)
-    P, UV, F, n_lock = VR.locks(bpy.data.objects["SuperHero_Male"])
+    P, UV, F, n_lock = VR.locks(bpy.data.objects["SuperHero_Male"], hood=surface_bvh(["Corin_Hood"]))
     me = bpy.data.meshes.new("Corin_Locks")
     me.from_pydata([tuple(p) for p in P], [], F)
     lay = me.uv_layers.new(name="UVMap")
@@ -852,7 +868,7 @@ def hook(arm):
             break
     STATE["skin_uv"] = skin_uv
     scarf = neckerchief(arm)
-    build_cloak(arm, ref)
+    VK.refine(arm, build_cloak(arm, ref), cl_radius)
     build_hood(arm, ref)
     build_locks(arm)
     rebuild_satchel(ref)

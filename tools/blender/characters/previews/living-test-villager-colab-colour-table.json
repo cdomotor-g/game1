@@ -3,88 +3,88 @@
   "part": "cloak (back)",
   "sheet": "#777363",
   "spec": "#5F7773",
-  "albedo": "#808069",
-  "lit": "#515140",
-  "step": 13
+  "albedo": "#7F8169",
+  "lit": "#4E4E3E",
+  "step": 14
  },
  {
   "part": "cloak (front panel)",
   "sheet": "#735F4A",
   "spec": "#5F7773",
-  "albedo": "#7B7C66",
-  "lit": "#4B4B3D",
-  "step": 29
+  "albedo": "#7D7E67",
+  "lit": "#343327",
+  "step": 31
  },
  {
   "part": "leg wraps",
   "sheet": "#625D4F",
   "spec": "#5F7773",
-  "albedo": "#52594C",
-  "lit": "#2C2E25",
+  "albedo": "#53503F",
+  "lit": "#312E22",
   "step": 16
  },
  {
   "part": "shirt",
   "sheet": "#C7AB88",
   "spec": null,
-  "albedo": "#B8AD8F",
-  "lit": "#6F6753",
-  "step": 15
+  "albedo": "#A79D82",
+  "lit": "#322D22",
+  "step": 32
  },
  {
   "part": "waistcoat",
   "sheet": "#765A43",
   "spec": null,
-  "albedo": "#694D36",
-  "lit": "#342418",
+  "albedo": "#6A4D36",
+  "lit": "#39281A",
   "step": 13
  },
  {
   "part": "breeches",
   "sheet": "#A58763",
   "spec": null,
-  "albedo": "#A08A64",
-  "lit": "#52442F",
-  "step": 5
+  "albedo": "#9A8662",
+  "lit": "#5A4A34",
+  "step": 11
  },
  {
   "part": "neckerchief",
   "sheet": "#996E52",
   "spec": null,
-  "albedo": "#7D4835",
-  "lit": "#532E21",
-  "step": 38
+  "albedo": "#784432",
+  "lit": "#4B2C20",
+  "step": 42
  },
  {
   "part": "belt",
   "sheet": "#85694E",
   "spec": null,
-  "albedo": "#543D26",
-  "lit": "#261B10",
-  "step": 49
+  "albedo": "#553E27",
+  "lit": "#281D11",
+  "step": 48
  },
  {
   "part": "boots",
   "sheet": "#846B52",
   "spec": null,
   "albedo": "#61482E",
-  "lit": "#3D2D1C",
+  "lit": "#3E2D1C",
   "step": 36
  },
  {
   "part": "satchel",
   "sheet": "#82654C",
   "spec": null,
-  "albedo": "#7D6348",
-  "lit": "#4A3928",
-  "step": 5
+  "albedo": "#7C6247",
+  "lit": "#483827",
+  "step": 6
  },
  {
   "part": "staff",
   "sheet": "#B69876",
   "spec": null,
-  "albedo": "#AA875C",
-  "lit": "#56432C",
+  "albedo": "#AA865C",
+  "lit": "#54412A",
   "step": 26
  },
  {
@@ -92,7 +92,7 @@
   "sheet": "#C6A27C",
   "spec": null,
   "albedo": "#AD7451",
-  "lit": "#64422D",
+  "lit": "#63422D",
   "step": 46
  },
  {
@@ -100,7 +100,7 @@
   "sheet": "#BE9C76",
   "spec": null,
   "albedo": "#513C2C",
-  "lit": "#271B13",
+  "lit": "#261B13",
   "step": 109
  }
 ]

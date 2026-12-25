@@ -29,7 +29,7 @@ def arg(n, d):
 
 GLB = os.path.abspath(arg("--glb", os.path.join(HERE, "staged", "living-test-villager-colab.glb")))
 OLDER = os.path.abspath(arg("--older", os.path.join(os.environ.get("TEMP", "."), "villager-round6.glb")))       # the round before, to stand beside
-SETS = arg("--sets", "figure,faces,closeups,clips,game,versus,company").split(",")                              # split them to run several at once
+SETS = arg("--sets", "figure,faces,closeups,clips,backs,game,versus,company").split(",")                              # split them to run several at once
 OUTDIR = os.path.abspath(arg("--outdir", os.path.join(HERE, "previews")))
 P.NAME = "living-test-villager-colab"
 P.OUTDIR = OUTDIR
@@ -93,6 +93,19 @@ def clips():
         if staff.location.z < 0:
             staff.location.z = 0.0
         P.shoot(cam, "clip-" + c, (-4.8, -2.4, 1.0), (0, 0.0, 0.85), res=(420, 520))
+
+
+def backs():
+    """round 8: every clip from behind and from both sides, where the arms used to come through the cloak"""
+    sc, cam = scene()
+    arm, staff, _ = P.load(GLB)
+    for c in CLIPS:
+        a = bpy.data.actions[c]
+        f0, f1 = int(a.frame_range[0]), int(a.frame_range[1])
+        P.pose(arm, c, (f0 + f1) // 2 + (3 if c in ("Walk_Loop", "Jog_Fwd_Loop") else 0))
+        staff.hide_render = True
+        for nm, at in (("back", (0.0, 5.4, 1.1)), ("right", (-5.4, 0.0, 1.1)), ("left", (5.4, 0.0, 1.1))):
+            P.shoot(cam, "%s-%s" % (nm, c), at, (0, 0.05, 0.85), res=(380, 480))
 
 
 def versus():
@@ -284,7 +297,7 @@ def company():
     P.shoot(cam, "company-heads", (0.0, -3.4, 1.66), (0.0, 0.0, 1.62), lens=52, res=(1000, 520))
 
 
-RUN = {"figure": figure_views, "faces": faces, "closeups": closeups, "clips": clips, "game": game_views, "versus": versus, "company": company}
+RUN = {"figure": figure_views, "faces": faces, "closeups": closeups, "clips": clips, "backs": backs, "game": game_views, "versus": versus, "company": company}
 for n in SETS:
     if n != "versus" or os.path.exists(OLDER):
         RUN[n]()

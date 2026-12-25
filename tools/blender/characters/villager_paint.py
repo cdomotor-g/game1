@@ -26,7 +26,7 @@ def hexc(h):
 
 # ------------------------------------------------------------------ the palette (albedo, sRGB). Judged against the sheet and the swatches.
 PAL = {
-    "cloak": hexc("#7C8067"), "wrap": hexc("#7A8F7C"), "olive": hexc("#68694A"), "rust": hexc("#8C4D39"),
+    "cloak": hexc("#7C8067"), "wrap": hexc("#7F7E64"), "olive": hexc("#68694A"), "rust": hexc("#8C4D39"),
     "linen": hexc("#D8CBA8"), "vest": hexc("#8C6444"), "belt": hexc("#6A4C30"), "breeches": hexc("#B49B70"),
     "boot": hexc("#92683F"), "satchel": hexc("#8A6848"), "scarf": hexc("#8E503B"), "staff": hexc("#A38158"),
     "paper": hexc("#DDD2B6"), "dust": hexc("#8E8873"), "mud": hexc("#4E3E2A"), "hair": hexc("#CFCBC4"),

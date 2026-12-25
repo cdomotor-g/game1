@@ -1,6 +1,12 @@
 # Staged character models (not in the game)
 
-## living-test-villager-colab.glb: round 7, head, hood and colour (25 Dec 2026; round 6 is in git, 009a6046)
+## living-test-villager-colab.glb: round 8, cloak, back hair and leg wraps (25 Dec 2026; round 7 is in git, 0f724787)
+
+Round 8 keeps round 7's face, hood, front hair and brightness. New: the cloak lies over both arms in all seven clips, because its cloth is draped on the body in every clip's frames and then skinned to match (`villager_cloak.py`); loose uneven waves at the back of the hair, resting on the hood; grey-green leg wraps; a thinner neckerchief over an open linen collar. 29,425 triangles (the game's people are 18,800 to 32,600), 2.04 MB, 65 bones, seven clips. Not in the game: waiting for the designer.
+
+Still off: the hair is chunkier than the look sheet's fine curls; the cloak's patches are smaller than the sheet's; the neckerchief's loose ends hardly show; the bare forearm shows from behind when an arm is raised (jogging, striking, picking up). Not tried in the live game or on a phone.
+
+### Round 7 notes
 
 Round 7 rebuilt everything above the collar and recoloured the cloak; the body, the seven clips, the clothes, boots, satchel and cloak edges are round 6's. New: a friendlier weathered face with brown eyes (`villager_face.py`), parted, swept-back hair made as solid locks (`villager_hair.py`), a soft folded hood lying round both shoulders, a full neckerchief, and a grey-green cloak as bright in the game's light as the people already in the game. 22,581 triangles (the game's people are 18,800 to 32,600), 1.82 MB, 65 bones, seven clips. Not in the game: waiting for the designer.
 
