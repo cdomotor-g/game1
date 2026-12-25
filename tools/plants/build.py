@@ -2,7 +2,7 @@
 Make the plants: python3 tools/plants/build.py [id ...] [--look folder]
 
 Writes docs/world/models/plants/<id>.glb and .../index.json. Needs numpy and pillow, no Blender and no network.
-Nodes in a file are named <variant>.<level>.<part>: level near, mid or far; part wood, leaf, twig (bare trees only).
+Nodes in a file are named <variant>.<level>.<part>: level near, mid or far; part wood, leaf, bloom (flowering plants), twig (bare trees only).
 A far plant is two flat pictures, its leaf and its wood, that the game turns to face you.
 README.md beside this is how a new plant is made.
 """
@@ -19,7 +19,8 @@ VARIANTS, CELL, BARK, FAR, SEED = 3, 256, 256, 128, 1210
 
 def sheets(name, R, rand):
     if R['form'] == 'tuft': return dict(leaf=LV.sheet([LV.grass_card(rand, CELL, h) for h in (0, 3, 5, 2)], CELL))
-    draw = getattr(LV, R['sheet']); S = dict(leaf=LV.sheet([draw(rand, CELL) for _ in range(4)], CELL), wood=LV.bark(rand, R['bark'], BARK))
+    draw = getattr(LV, R['sheet']); cells = [getattr(LV, R['above'])(rand, CELL) if 'above' in R and k > 1 else draw(rand, CELL) for k in range(4)]; both = isinstance(cells[0], tuple); S = dict(leaf=LV.sheet([c[0] for c in cells] if both else cells, CELL), wood=LV.bark(rand, R['bark'], BARK))
+    if both: S['bloom'] = LV.sheet([c[1] for c in cells], CELL)
     if 'twig' in R: S['twig'] = LV.sheet([LV.twig_spray(rand, CELL) for _ in range(4)], CELL)
     return S
 
@@ -29,22 +30,27 @@ def tree(R, rand):
     lumps, trunks = R['shape'](rand); stubs = trunks[1:] if 'stub' in R else []; goals, _ = G.points_in(rand, lumps, R['goals'])
     pos, par = G.skeleton(rand, trunks, goals, R.get('step', .028), R['kill'], R['wander'], R['droop']); r, kids = G.radii(pos, par, R['trunk']); r = G.stub(pos, par, r, stubs, R.get('stub', 0)); pos = G.settle(pos, par, r)
     # stand 1 tall, foot on the ground
-    top = max((c[1] + q[1] for c, q in lumps)); k = 1 / max(top, pos[:, 1].max()); pos = pos * k; lumps = [(c * k, q * k) for c, q in lumps]; r = r * k
+    top = max((c[1] + q[1] for c, q in lumps)); k = 1 / (max(top, pos[:, 1].max()) + R.get('over', 0)); pos = pos * k; lumps = [(c * k, q * k) for c, q in lumps]; r = r * k
     tint = None
     if 'warm' in R: y, w = R['warm']; tint = lambda p, _r: 1 + (np.array(w) - 1) * np.clip((p[1] - y + .08) / .16, 0, 1)
     side = lambda big, few: (lambda a: max(3 if few else 4, min(big, int(round(a / R['trunk'] * big + 2.2)))))
     ph = rand.uniform(0, 6)
-    out = dict(near=dict(wood=G.wood(pos, par, r, R.get('fine', .006), side(9, 0), .006, R['flare'], R.get('bark_v', 4.6), tint, phase=ph)), mid=dict(wood=G.wood(pos, par, r, .012, side(5, 1), .014, R['flare'] * .6, R.get('bark_v', 4.6), tint, phase=ph)))
-    i, along = G.tips(pos, par, r, kids, .0075); P = pos[i]; C = np.array([c for c, _ in lumps]); Q = np.array([q for _, q in lumps])
+    out = dict(near=dict(wood=G.wood(pos, par, r, R.get('fine', .006), side(9, 0), .006, R['flare'], R.get('bark_v', 4.6), tint, phase=ph)), mid=dict(wood=G.wood(pos, par, r, R.get('mid_fine', min(.012, R['trunk'] * .62)), side(5, 1), .014, R['flare'] * .6, R.get('bark_v', 4.6), tint, phase=ph)))
+    i, along = G.tips(pos, par, r, kids, R.get('thin', .0075)); P = pos[i]; C = np.array([c for c, _ in lumps]); Q = np.array([q for _, q in lumps])
     own = (np.linalg.norm((P[:, None] - C) / Q, axis=2)).argmin(1); rel = np.linalg.norm((P - C[own]) / Q[own], axis=1); ok = (rel > .35) & (rel < 1.7) & (P[:, 1] > R.get('clear', 0)); P, along, own, thick = P[ok], along[ok], own[ok], r[i][ok]
     F = R['leaf']; crown = (R['crown'][0] * 1., R['crown'][1])
     def dress(part, n, size, cells, f, m=None, on=0, **kw):
         some = np.where(thick >= on)[0]; j = some[G.spread_pick(rand, P[some], n)]; o = G.unit((P[j] - C[own[j]]) / Q[own[j]]); rnd = G.unit(rand.normal(size=(len(j), 3)))
-        v = G.unit(along[j] * .5 + o * f['out'] + rnd * .7 * abs(f['up'] - 0 if f['up'] > 0 else .35) ** 0 * .55 + np.array([0, 1., 0]) * f['up'] * (1.6 if f['up'] < 0 else 1)); face = G.unit(o + np.array([0, .35 if f['up'] >= 0 else 0, 0]) + rnd * .3)
+        v = G.unit(along[j] * f.get('along', .5) + o * f['out'] + rnd * .7 * abs(f['up'] - 0 if f['up'] > 0 else .35) ** 0 * .55 + np.array([0, 1., 0]) * f['up'] * (1.6 if f['up'] < 0 else 1)); face = G.unit(o + np.array([0, .35 if f['up'] >= 0 else 0, 0]) + rnd * .3 + np.array([0, 1., 0]) * f.get('lay', 0) * 4)
         low = R.get('clear', 0); v = np.where((P[j][:, 1:2] + v[:, 1:2] * size[1] < low + .02), G.unit(v * [1, 0, 1] + [0, .35, 0]), v)  # nothing hangs into the way of a head
-        return G.cards(rand, P[j], v, face, rand.uniform(*size, len(j)), cells, crown, lumps, own[j], grid=1, m=m, spin=f['spin'], **kw)
-    out['near']['leaf'] = dress('leaf', F['near'], F['size'], LV.CELLS, F)
-    b = R['mid']; out['mid']['leaf'] = dress('leaf', b['cards'], (F['size'][0] * b['size'], F['size'][1] * b['size']), LV.CELLS, F)
+        big = rand.uniform(*size, len(j)) * (1 - f.get('by_height', 0) * np.clip(P[j][:, 1], 0, 1) ** 1.5)  # a spire's sprays are smaller toward the top
+        return G.cards(rand, P[j], v, face, big, cells, crown, lumps, own[j], grid=1, m=m, spin=f['spin'], **kw)
+    if 'above' not in R: out['near']['leaf'] = dress('leaf', F['near'], F['size'], LV.CELLS, F)
+    if 'above' in R:  # a tiered conifer: the pictures are whole boughs, laid along the boughs themselves
+        L = [np.asarray(l) * k for l in trunks]; out['near']['leaf'] = G.boughs(rand, L, LV.CELLS); out['mid']['leaf'] = G.boughs(rand, L, LV.CELLS, wide=1.3, every=2)
+    b = R['mid']; out['mid']['leaf'] = out['mid'].get('leaf') or dress('leaf', b['cards'], (F['size'][0] * b['size'], F['size'][1] * b['size']), LV.CELLS, F)
+    if 'bloom' in R:  # blossom is the same cards over again with the flowers' picture on: only the ones at the top and outside
+        for lv in ('near', 'mid'): out[lv]['bloom'] = G.some_cards(out[lv]['leaf'], R['bloom'], crown)
     if 'twig' in R:
         t = dict(F, out=.45, up=.3, spin=1.); fine = R.get('fine', .006)  # a twig grows only from wood that is drawn, or it hangs in the air
         out['near']['twig'] = dress('twig', R['twig']['near'], R['twig']['size'], LV.CELLS, t, dark=.8, on=fine); out['mid']['twig'] = dress('twig', 55, tuple(1.5 * s for s in R['twig']['size']), LV.CELLS, t, dark=.8, on=fine)
@@ -74,6 +80,7 @@ def far(parts, S, px=FAR):
     names = [n for n in ('wood', 'leaf') if n in parts]; col, who, _, nor = raster(pick(names), .6, px * k, box)
     for i, n in enumerate(names):
         if n == 'leaf': c, a = shrink(col, who == i, k); pics['leaf'] = (c, a)
+    if 'bloom' in parts: col, who, _, _ = raster(pick(names) + [(9, parts['bloom'].arrays(), tex['bloom'], .004)], .6, px * k, box); pics['bloom'] = shrink(col, who == 9, k)
     if 'wood' in parts:
         w, who, _, _ = raster(pick(['wood']), .6, px * k, box); pics['wood'] = shrink(w, who >= 0, k)
         if 'twig' in parts: w, who, _, _ = raster(pick(['wood', 'twig']), .6, px * k, box); c, a = shrink(w, who >= 0, k); pics['twig'] = (c, np.clip(a * 1.5, 0, 1))
@@ -117,11 +124,11 @@ def grey(im): return im.convert('LA') if im.mode == 'RGBA' else im.convert('L')
 
 def look(name, all_v, S, folder):
     """A quick sheet: each variant near from two sides, then mid, then bare."""
-    LEAF = {'english-oak': '#74947B', 'scots-pine': '#688575', 'river-red-gum': '#769388', 'lentisk': '#637F70', 'wild-oat': '#A0A47B'}[name]; WOOD = {'scots-pine': '#876A5A', 'river-red-gum': '#C0BCB5'}.get(name, '#625745'); rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
-    tex = {k: np.asarray(im.convert('RGBA')).astype('f4') / 255 for k, im in S.items()}; row = []; hw = 1.0 if name == 'lentisk' else .68
-    shots = [(v, 'near', 0., ('wood', 'leaf')) for v in all_v] + [(all_v[0], 'near', 1.6, ('wood', 'leaf')), (all_v[0], 'mid', 0., ('wood', 'leaf'))] + ([(all_v[0], 'near', 0., ('wood', 'twig'))] if 'twig' in S else [(all_v[0], 'near', 0., ('wood',))] if 'wood' in S else [])
+    LEAF = {'english-oak': '#74947B', 'scots-pine': '#688575', 'river-red-gum': '#769388', 'lentisk': '#637F70', 'wild-oat': '#A0A47B', 'stone-pine': '#6B8A70', 'rosemary': '#7F958F'}.get(name, '#5F7C6C'); WOOD = {'scots-pine': '#876A5A', 'river-red-gum': '#C0BCB5', 'stone-pine': '#8A705C', 'oleander': '#9A9284'}; BLOOM = {'rosemary': '#8C86B8'}.get(name, '#C98079'); WOOD = WOOD.get(name, '#625745'); rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    tex = {k: np.asarray(im.convert('RGBA')).astype('f4') / 255 for k, im in S.items()}; row = []; hw = 1.0 if name == 'lentisk' else .72 if name == 'rosemary' else .68; leafy = ('wood', 'leaf', 'bloom')
+    shots = [(v, 'near', 0., leafy) for v in all_v] + [(all_v[0], 'near', 1.6, leafy), (all_v[0], 'mid', 0., leafy)] + ([(all_v[0], 'near', 0., ('wood', 'twig'))] if 'twig' in S else [(all_v[0], 'near', 0., ('wood',))] if 'wood' in S else [])
     for v, lv, yaw, names in shots:
-        names = [n for n in names if n in v[lv]]; c, who, _, n = raster([(i, v[lv][q].arrays(), tex[q]) for i, q in enumerate(names)], yaw, 900, (hw, -.02, 1.12)); tint = np.array([rgb(WOOD if q != 'leaf' else LEAF) for q in names] + [[1, 1, 1]]) ** 2.2; n = G.unit(n); lit = .62 + .75 * np.clip(n @ G.unit(np.array([.5, .75, .45])), 0, 1); rgbv = np.clip(np.clip(c, 0, 2) ** 2.2 * tint[who] * lit[..., None] * 1.35, 0, 1) ** (1 / 2.2); rgbv, a = shrink(rgbv, who >= 0, 2); row.append(rgbv * a[..., None] + np.array([.90, .89, .84]) * (1 - a[..., None]))
+        names = [n for n in names if n in v[lv]]; c, who, _, n = raster([(i, v[lv][q].arrays(), tex[q], .004 * (q == 'bloom')) for i, q in enumerate(names)], yaw, 900, (hw, -.02, 1.12)); tint = np.array([rgb(LEAF if q == 'leaf' else BLOOM if q == 'bloom' else WOOD) for q in names] + [[1, 1, 1]]) ** 2.2; n = G.unit(n); lit = .62 + .75 * np.clip(n @ G.unit(np.array([.5, .75, .45])), 0, 1); rgbv = np.clip(np.clip(c, 0, 2) ** 2.2 * tint[who] * lit[..., None] * 1.35, 0, 1) ** (1 / 2.2); rgbv, a = shrink(rgbv, who >= 0, 2); row.append(rgbv * a[..., None] + np.array([.90, .89, .84]) * (1 - a[..., None]))
     n = 3; row += [row[0] * 0 + .9] * (-len(row) % n); im = np.concatenate([np.concatenate(row[i:i + n], 1) for i in range(0, len(row), n)], 0); Image.fromarray((im * 255).astype('u1')).save(os.path.join(folder, name + '.jpg'), quality=88)
 
 

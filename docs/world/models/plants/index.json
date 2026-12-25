@@ -16,6 +16,21 @@
   },
   "kB": 1397
  },
+ "italian-cypress": {
+  "form": "column",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 18,
+    "leaf": 576
+   },
+   "mid": {
+    "wood": 10,
+    "leaf": 190
+   }
+  },
+  "kB": 572
+ },
  "lentisk": {
   "form": "shrub",
   "variants": 3,
@@ -30,6 +45,42 @@
    }
   },
   "kB": 832
+ },
+ "norway-spruce": {
+  "form": "cone",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 814,
+    "leaf": 600,
+    "twig": 480
+   },
+   "mid": {
+    "wood": 31,
+    "leaf": 410,
+    "twig": 110
+   }
+  },
+  "kB": 1303
+ },
+ "oleander": {
+  "form": "shrub",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1003,
+    "leaf": 658,
+    "bloom": 157,
+    "twig": 117
+   },
+   "mid": {
+    "wood": 190,
+    "leaf": 190,
+    "bloom": 44,
+    "twig": 110
+   }
+  },
+  "kB": 1350
  },
  "river-red-gum": {
   "form": "gum",
@@ -46,6 +97,38 @@
   },
   "kB": 668
  },
+ "river-red-gum-next": {
+  "form": "gum",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 745,
+    "leaf": 637
+   },
+   "mid": {
+    "wood": 183,
+    "leaf": 196
+   }
+  },
+  "kB": 604
+ },
+ "rosemary": {
+  "form": "shrub",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1199,
+    "leaf": 660,
+    "bloom": 170
+   },
+   "mid": {
+    "wood": 290,
+    "leaf": 190,
+    "bloom": 48
+   }
+  },
+  "kB": 1095
+ },
  "scots-pine": {
   "form": "pine",
   "variants": 3,
@@ -60,6 +143,36 @@
    }
   },
   "kB": 637
+ },
+ "scots-pine-next": {
+  "form": "pine",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 283,
+    "leaf": 760
+   },
+   "mid": {
+    "wood": 26,
+    "leaf": 220
+   }
+  },
+  "kB": 621
+ },
+ "stone-pine": {
+  "form": "umbrella",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1093,
+    "leaf": 840
+   },
+   "mid": {
+    "wood": 106,
+    "leaf": 250
+   }
+  },
+  "kB": 771
  },
  "wild-oat": {
   "form": "tuft",

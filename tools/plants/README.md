@@ -30,6 +30,12 @@ It all runs in a cloud session.
 | Adding that pull to a species that is already yellowish | Only the difference is added (`tinted` in `docs/js/flora.js`) | Aleppo pines went autumn gold |
 | Judging from one plant close up | Four views of a wood as well: inside, its edge, far off, from a town | The faults that show in a wood (khaki, bald, repeated) don't show in one tree |
 
+| Scattering twigs on a fir | Whole boughs painted from the side and from above, laid along the branches (`above`, `boughs` in `grow.py`) | Twigs hid the tiers, and the tiers are the tree |
+| Blossom only on the highest leaves | Scatter it over the outer ones (`some_cards`), and pull its colour to the sheet as well as the leaf's | Flowers on top alone read as a hat |
+| Leaving a card that is seen along its edge | Fade it out (`edgeOn`), but not on a fir, whose boughs need theirs | Edge on, a painted twig is a streak |
+| One distance at which leaves in your face fade | Scale it to the plant | A knee-high bush went bare whenever you walked up to it |
+| Judging a model by its own species | `species`: all the species that wear it, near and far, summer and winter | The fir's top broke into floating clumps from further off, and only the line-up showed it |
+
 ## The order
 
 ### 1. Set up (once a session, outside the repository)
@@ -57,6 +63,10 @@ Heights and widths are fractions of the plant's height, so 1 is the top.
 | `clear` | no foliage below this height |
 | `leaf`, `mid`, `twig` | how many cards and how big: close to, further off, and bare in winter |
 | `fine` | the thinnest branch drawn close to; a tree that goes bare needs it small (.0032) |
+| `mid_fine` | the thinnest branch drawn from further off; a spire needs its trunk drawn right to the tip |
+| `by_height` | leaves get smaller toward the top (spires) |
+| `above` | a tiered conifer: `sheet` is a whole bough from the side, this is one from above |
+| `bloom` | the share of leaf cards that carry blossom, painted by `leaves.py` on their own picture |
 | `stub`, `warm` | dead stubs on the stem; bark that warms toward the top (pines) |
 
 A new kind of twig or bark is a new function in `leaves.py`, painted in grey: the game colours it.
@@ -81,6 +91,8 @@ nothing but height, width and colour changed: the oak is the beech and the plane
 ```bash
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> pairs   # today's plant beside the new one
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> wood    # four views of a wood, today's and new
+xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> close   # a leaf's length away, for streaks
+xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> species # every species in each waiting model, and in winter
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> weigh   # triangles and pictures at low, normal, high
 ```
 
@@ -101,7 +113,8 @@ xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> weigh   # triangles a
 
 The grown plants are on (`world.flora.sculpted.live`, approved 26 Dec 2026); `?plants=built` shows the built ones on one
 screen. A new model goes in as `"waiting": true` in `world.flora.sculpted.models`: only `?plants=new` shows it. Take the
-word off on the designer's yes only.
+word off on the designer's yes only. A live model gets a new version the same way: a recipe `<id>-next`, built beside the
+old file, and `"next": true` on its entry.
 
 ## What the first five weigh
 
@@ -116,8 +129,11 @@ A whole wood, drawn by a computer with no graphics card, so the times say nothin
 The five files are 3.9 MB to download, once. The new plants also cast shadows, which draws them a second time and is not
 counted here, and see-through leaves cost a phone more than solid ones. **Nobody has tried them on a real phone yet.**
 
+With the second batch as well (68 species), the same wood is 11,000 / 113,000 / 504,000 triangles, but more pictures are
+loaded: 11 / 23 / 24 MB. The ten files are about 8.6 MB to download, and a game fetches only the ones its land grows.
+
 ## Still to do
 
-- Species with no model stay built and look plainer beside the grown ones: firs and cypresses, umbrella pines, palms, some shrubs.
+- Species with no model stay built and look plainer beside the grown ones: palms, birches and willows, poplars, baobabs, cactus, bamboo, tree ferns, most weeds.
 - Oak crowns are a little solid, with small spiky tips.
 - The crops in a town's fields are still built.

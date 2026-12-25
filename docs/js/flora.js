@@ -486,7 +486,10 @@ gl_Position = projectionMatrix * mvPosition;`);
    * how fine their texture (components.json world.flora.lod).
    */
   /** A grown plant's leaves: the species' own colour, taken as far toward its look sheet as its model says (sculpted.models[id].leaf), less what the species already leans that way itself. */
-  const tinted = (leaf, sp, id) => { const l = ((KIT().sculpted.models || {})[id] || {}).leaf, own = sp.leaf || {}; return l ? tone(l.toward ? mix(leaf, ink(l.toward), Math.max(0, (l.by || 0) - (own.toward === l.toward ? own.by || 0 : 0))) : leaf, l.tone || 0) : leaf; };
+  const tinted = (leaf, sp, id) => { const l = modelInk(id, 'leaf'), own = sp.leaf || {}; return l ? tone(l.toward ? mix(leaf, ink(l.toward), Math.max(0, (l.by || 0) - (own.toward === l.toward ? own.by || 0 : 0))) : leaf, l.tone || 0) : leaf; };
+  const modelInk = (id, part) => ((KIT().sculpted.models || {})[id] || {})[part];
+  /** Its bark or blossom, pulled toward its look sheet the same way. */
+  const pulled = (c, id, part) => { const l = c && modelInk(id, part); return l ? tone(l.toward ? mix(c, ink(l.toward), l.by || 0) : c, l.tone || 0) : c; };
   function plant(THREE, items, uniforms, season, level) {
     const group = new THREE.Group(), lod = lodOf(level || 'normal');
     const buckets = new Map(), FF = global.FloraForm, worn = new Map(); // worn: model -> the plants that wear it
@@ -511,7 +514,7 @@ gl_Position = projectionMatrix * mvPosition;`);
       wears = FF ? FF.modelOf(it.sp) : null;
       if (wears) {
         if (!worn.has(wears)) worn.set(wears, []);
-        worn.get(wears).push({ item: it, leaf: tinted(leaf, it.sp, wears), wood: tone(col.bark, shade), scale: g, bare: sc.bare });
+        worn.get(wears).push({ item: it, leaf: tinted(leaf, it.sp, wears), wood: tone(pulled(col.bark, wears, 'wood'), shade), bloom: g >= 1 ? pulled(sc.bloom, wears, 'bloom') : null, scale: g, bare: sc.bare });
         if (FF.isReady(wears)) continue;
       }
       /* a cactus is built all of leaf mass, so its body takes the leaf colour */

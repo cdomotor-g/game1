@@ -32287,8 +32287,14 @@ window.GAME_DATA = {
           "base": "models/plants/",
           "gain": 1.4,
           "leafLight": 1.6,
+          "bloomLight": 1.25,
           "through": 0.22,
           "resortM": 3,
+          "edgeOn": {
+            "waiting": true,
+            "gone": 0.2,
+            "whole": 0.5
+          },
           "shadows": true,
           "models": {
             "english-oak": {
@@ -32299,6 +32305,7 @@ window.GAME_DATA = {
               }
             },
             "scots-pine": {
+              "next": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.17,
@@ -32306,6 +32313,7 @@ window.GAME_DATA = {
               }
             },
             "river-red-gum": {
+              "next": true,
               "leaf": {
                 "toward": "ochre",
                 "by": 0.22,
@@ -32324,6 +32332,67 @@ window.GAME_DATA = {
                 "toward": "ochre",
                 "by": 0.1,
                 "tone": 0.04
+              }
+            },
+            "norway-spruce": {
+              "waiting": true,
+              "edgeOn": false,
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.14
+              }
+            },
+            "stone-pine": {
+              "waiting": true,
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.14,
+                "tone": 0.06
+              },
+              "wood": {
+                "toward": "oxide",
+                "by": 0.12,
+                "tone": 0.1
+              }
+            },
+            "italian-cypress": {
+              "waiting": true,
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.14,
+                "tone": 0.06
+              }
+            },
+            "rosemary": {
+              "waiting": true,
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.08,
+                "tone": 0.12
+              },
+              "bloom": {
+                "toward": "paper",
+                "by": 0.38,
+                "tone": 0
+              }
+            },
+            "oleander": {
+              "waiting": true,
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.06
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.28,
+                "tone": 0
+              },
+              "bloom": {
+                "toward": "paper",
+                "by": 0.42,
+                "tone": 0
               }
             }
           },
@@ -32344,7 +32413,7 @@ window.GAME_DATA = {
               "midM": 110
             }
           },
-          "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` puts them on; a page opened with ?plants=built shows the built ones. A model that is `waiting` has not been approved yet, and only ?plants=new shows it. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf` pulls its species' colour toward its look sheet. `shadows` lets a plant near you cast one."
+          "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` puts them on; a page opened with ?plants=built shows the built ones. A model that is `waiting` has not been approved yet, and only ?plants=new shows it; one marked `next` is live with a new version of its file waiting the same way. `bloomLight` is the leaves' light for blossom, and `edgeOn` fades a card of leaves seen along its edge, where it would be a streak: `gone` and `whole` are how squarely it must face you to be drawn at all, and whole. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf`, `wood` and `bloom` pull its species' colours toward its look sheet. `shadows` lets a plant near you cast one."
         },
         "leafKinds": [
           "broad",
@@ -39269,6 +39338,7 @@ window.GAME_DATA = {
           "dry-grass"
         ],
         "form": "umbrella",
+        "model": "stone-pine",
         "heightM": 20,
         "leaf": {
           "kind": "needle",
@@ -39295,6 +39365,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "column",
+        "model": "italian-cypress",
         "heightM": 22,
         "leaf": {
           "toward": "slate",
@@ -39372,6 +39443,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 25,
         "leaf": {
           "toward": "slate",
@@ -39738,6 +39810,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 35,
         "leaf": {
           "toward": "slate",
@@ -39762,6 +39835,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 30,
         "leaf": {
           "toward": "ochre",
@@ -39861,6 +39935,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 60,
         "leaf": {
           "toward": "slate",
@@ -39919,6 +39994,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 35,
         "leaf": {
           "toward": "ochre",
@@ -39943,6 +40019,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "column",
+        "model": "italian-cypress",
         "heightM": 15,
         "leaf": {
           "kind": "needle",
@@ -40519,6 +40596,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "umbrella",
+        "model": "stone-pine",
         "heightM": 35,
         "leaf": {
           "kind": "needle",
@@ -40603,6 +40681,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 35,
         "leaf": {
           "kind": "scale",
@@ -40631,6 +40710,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 45,
         "leaf": {
           "toward": "slate",
@@ -41025,6 +41105,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 50,
         "leaf": {
           "kind": "scale",
@@ -41269,6 +41350,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "cone",
+        "model": "norway-spruce",
         "heightM": 40,
         "leaf": {
           "toward": "slate",
@@ -41320,6 +41402,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 2.5,
         "leaf": {
           "toward": "verdigris",
@@ -41346,6 +41429,7 @@ window.GAME_DATA = {
           "dry-grass"
         ],
         "form": "shrub",
+        "model": "rosemary",
         "heightM": 1,
         "leaf": {
           "toward": "slate",
@@ -41372,6 +41456,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "shrub",
+        "model": "rosemary",
         "heightM": 2,
         "leaf": {
           "toward": "verdigris",
@@ -41399,6 +41484,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 3,
         "leaf": {
           "toward": "slate",
@@ -41450,6 +41536,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 5,
         "leaf": {
           "toward": "verdigris",
@@ -41501,6 +41588,7 @@ window.GAME_DATA = {
           "sand"
         ],
         "form": "shrub",
+        "model": "rosemary",
         "heightM": 1.5,
         "leaf": {
           "toward": "slate",
@@ -41611,6 +41699,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "shrub",
+        "model": "rosemary",
         "heightM": 0.6,
         "leaf": {
           "toward": "bruise",
@@ -41714,6 +41803,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 2,
         "leaf": {
           "toward": "verdigris",
@@ -41769,6 +41859,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 4,
         "leaf": {
           "toward": "slate",
@@ -41848,6 +41939,7 @@ window.GAME_DATA = {
           "dry-grass"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 5,
         "leaf": {
           "toward": "slate",
@@ -42040,6 +42132,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 2,
         "leaf": {
           "toward": "verdigris",
@@ -42125,6 +42218,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 1.5,
         "leaf": {
           "toward": "slate",
@@ -42178,6 +42272,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 4,
         "leaf": {
           "toward": "ochre",
@@ -42206,6 +42301,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "shrub",
+        "model": "rosemary",
         "heightM": 5,
         "leaf": {
           "toward": "slate",
@@ -42295,6 +42391,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 8,
         "leaf": {
           "toward": "verdigris",
@@ -42331,6 +42428,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "shrub",
+        "model": "oleander",
         "heightM": 0.5,
         "leaf": {
           "toward": "slate",

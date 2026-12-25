@@ -4,14 +4,14 @@ import numpy as np
 
 def raster(parts, yaw, px, box, light=None):
     """
-    parts: [(id, (p, n, uv, c, f), texture as float array h,w,4)]. box: (half width, y0, y1) in view.
+    parts: [(id, (p, n, uv, c, f), texture as float array h,w,4[, how much nearer than it is])]. box: (half width, y0, y1) in view.
     Returns grey-or-colour, alpha, part id, depth - orthographic, looking level along -z after turning by yaw.
     """
     hw, y0, y1 = box; H = px; W = int(round(px * 2 * hw / (y1 - y0)))
     col = np.zeros((H, W, 3)); dep = np.full((H, W), -1e9); who = np.full((H, W), -1); nor = np.zeros((H, W, 3))
     ca, sa = np.cos(yaw), np.sin(yaw); M = np.array([[ca, 0, -sa], [0, 1, 0], [sa, 0, ca]])
-    for pid, (p, n, uv, c, f), tex in parts:
-        q = p @ M.T; nn = n @ M.T; X = (q[:, 0] + hw) / (2 * hw) * W; Y = (y1 - q[:, 1]) / (y1 - y0) * H; Z = q[:, 2]; th, tw = tex.shape[:2]
+    for pid, (p, n, uv, c, f), tex, *near in parts:
+        q = p @ M.T; nn = n @ M.T; X = (q[:, 0] + hw) / (2 * hw) * W; Y = (y1 - q[:, 1]) / (y1 - y0) * H; Z = q[:, 2] + (near[0] if near else 0); th, tw = tex.shape[:2]
         for t in f:
             x, y = X[t], Y[t]; a0, a1 = max(0, int(x.min())), min(W, int(x.max()) + 2); b0, b1 = max(0, int(y.min())), min(H, int(y.max()) + 2)
             if a0 >= a1 or b0 >= b1: continue

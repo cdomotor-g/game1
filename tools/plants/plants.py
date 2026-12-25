@@ -68,7 +68,78 @@ def shrub(rand):
     return L, T
 
 
+def spruce(rand):
+    """A narrow spire to the ground: tier on tier of boughs, drooping, turned up at the tip, longest at the foot."""
+    L, T = [], []; lean = V(rand.normal() * .008, 0, rand.normal() * .008); T.append(line(rand, [(0, 0, 0), lean * .5 + V(0, .5, 0), lean + V(0, .985, 0)], .004, 40)); a = rand.uniform(0, 6.28); n = 17
+    for k in range(n):
+        t = k / (n - 1); y = .075 + .87 * t ** .93; R = (.196 * (1 - t) ** .86 + .012) * (.88 if k == 0 else 1); m = 7 if t < .35 else 6 if t < .65 else 5 if t < .85 else 4; a += 2.4
+        for j in range(m):
+            b = a + j * 6.28 / m + rand.normal() * .16; r = R * rand.uniform(.72, 1.14); yy = y + rand.normal() * .010; d = V(np.cos(b), 0, np.sin(b)); dip = r * (.42 - .75 * t ** 1.5) * rand.uniform(.7, 1.25); s = V(0, yy, 0) + lean * yy
+            q = lambda f, up: s + d * r * f + V(0, up, 0); T.append(line(rand, [s, q(.35, -dip * .30), q(.7, -dip * .95), q(1., -dip * .85)], .004, 9))
+            for f, up in ((.52, -.62), (.84, -.95)): w = max(.016, r * .24); L.append((q(f, dip * up - .006), V(w, max(.010, r * .085), w)))
+    return L, T
+
+
+def umbrella(rand):
+    """A bare trunk for half its height, six or seven ribs, and one wide shallow dome of needles, level underneath."""
+    a0 = rand.uniform(0, 6.28); lean = V(np.cos(a0), 0, np.sin(a0)) * rand.uniform(.01, .035); fork = lean + V(0, .53, 0); T = [line(rand, [(0, 0, 0), lean * .4 + V(0, .28, 0), fork], .010, 18)]; L = []; R = .43
+    dome = lambda x, z: .775 + .165 * (1 - min(1, (x * x + z * z) / (R * R))) ** .8
+    n = 7
+    for k in range(n):
+        a = a0 + k * 6.28 / n + rand.normal() * .14; d = V(np.cos(a), 0, np.sin(a)); r = R * rand.uniform(.60, .76) if k else .05; e = lean + d * r; e[1] = dome(e[0] - lean[0], e[2] - lean[2]) - .06
+        T.append(line(rand, [fork * V(1, .985, 1), fork + (e - fork) * V(.42, .36, .42), fork + (e - fork) * V(.78, .74, .78), e], .018, 12))
+    for ring, m in ((.0, 1), (.36, 6), (.68, 11), (.93, 15)):
+        for j in range(m):
+            a = a0 + ring * 5 + j * 6.28 / m + rand.normal() * .12; x, z = np.cos(a) * R * ring * rand.uniform(.92, 1.06), np.sin(a) * R * ring * rand.uniform(.92, 1.06); w = rand.uniform(.078, .108); L.append((V(x, dome(x, z) - .012 + rand.normal() * .010, z) + lean, V(w, .046, w)))
+    return L, T
+
+
+def spindle(rand):
+    """A flame of upright sprays, seven times as tall as wide, fullest a third of the way up; a short bare foot."""
+    L = []; bend = V(rand.normal(), 0, rand.normal()) * .010; T = [line(rand, [(0, 0, 0), (0, .5, 0), bend + V(0, .97, 0)], .003, 30)]; a = rand.uniform(0, 6.28); wide = lambda y: .076 * min(1, ((y - .03) / .16)) ** .6 * (1 - max(0, (y - .34) / .68) ** 1.7)
+    for k in range(76):
+        t = k / 75; y = .085 + .87 * t; a += 2.4; w = max(.012, wide(y)); r = w * .40; L.append((V(np.cos(a) * r, y, np.sin(a) * r) + bend * y ** 3, V(w * .70, .050, w * .70) * rand.uniform(.92, 1.10)))
+    return L, T
+
+
+def wands(rand):
+    """Upright wands fanned from one twisted root, as wide as it is tall and a little over."""
+    L, T = [], []; a = rand.uniform(0, 6.28)
+    for k in range(40):
+        a += 2.4 + rand.normal() * .2; lean = (k / 39) ** .62; d = V(np.cos(a), 0, np.sin(a)); r = .58 * lean * rand.uniform(.86, 1.1); top = (1.0 - .62 * lean ** 2.4) * rand.uniform(.80, 1.0)
+        T.append(line(rand, [d * .02, d * r * .42 + V(0, top * .26, 0), d * r * .80 + V(0, top * .64, 0), d * r + V(0, top, 0)], .02, 12))
+        for f in (.42, .66, .90): L.append((V(*(d * r * (.30 + .72 * f))) + V(0, top * f, 0), V(.085, .10, .085)))
+    return L, T
+
+
+def vase(rand):
+    """Many slender stems rising from one root and arching out, leafy from a third of the way up."""
+    L, T = [], []; a = rand.uniform(0, 6.28)
+    for k in range(12):
+        a += 2.4 + rand.normal() * .15; lean = ((k + .4) / 12) ** .6; d = V(np.cos(a), 0, np.sin(a)); r = .47 * lean * rand.uniform(.9, 1.08); top = (.93 - .24 * lean ** 2.5) * rand.uniform(.9, 1.03)
+        P = [d * .03, d * r * .34 + V(0, top * .36, 0), d * r * .70 + V(0, top * .74, 0), d * r + V(0, top, 0)]; T.append(line(rand, P, .018, 14))
+        for f, w in ((.52, .11), (.72, .135), (.90, .13)):
+            c = V(*[np.interp(f, (0, .36, .74, 1), [q[i] for q in P]) for i in range(3)]); b = a + rand.uniform(-1.2, 1.2); L.append((c + V(np.cos(b), 0, np.sin(b)) * .045, V(w, w * .8, w) * rand.uniform(.88, 1.12)))
+    return L, T
+
+
+def airy(shape, k):
+    """The same plant with smaller lumps, so the sky shows between them."""
+    def f(rand): L, T = shape(rand); return [(c, q * k) for c, q in L], T
+    return f
+
+
 PLANTS = {
+    'norway-spruce': dict(form='cone', shape=spruce, sheet='spruce_bough', above='spruce_spray', bark='scales', trunk=.0165, flare=.35, goals=1150, kill=.018, wander=.35, droop=.05, step=.021, thin=.0060, warm=(-9, (1.10, .98, .92)), fine=.0027, mid_fine=.0042, bark_v=6,
+                          leaf=dict(near=600, size=(.085, .125), out=.30, up=-.20, spin=1.1, along=1.3, lay=.12, by_height=.38), mid=dict(cards=170, size=1.6), twig=dict(near=240, size=(.06, .10)), crown=(V(0, .36, 0), V(.17, .62, .17))),
+    'stone-pine': dict(form='umbrella', shape=umbrella, sheet='tuft_spray', bark='plates', trunk=.031, flare=.4, goals=640, kill=.034, wander=.35, droop=0., fine=.0042, clear=.60, warm=(.02, (1.22, .99, .80)),
+                       leaf=dict(near=420, size=(.085, .120), out=.45, up=.95, spin=1.), mid=dict(cards=125, size=1.65), crown=(V(0, .80, 0), V(.46, .17, .46))),
+    'italian-cypress': dict(form='column', shape=spindle, sheet='cypress_spray', bark='strips', trunk=.0145, flare=.5, goals=620, kill=.022, wander=.3, droop=-.35, step=.022, thin=.0075, fine=.0050, bark_v=7, clear=.075,
+                            leaf=dict(near=340, size=(.075, .115), out=.14, up=1.25, spin=.8, along=.3, by_height=.35), mid=dict(cards=95, size=1.6), crown=(V(0, .45, 0), V(.082, .56, .082))),
+    'rosemary': dict(form='shrub', shape=wands, sheet='rosemary_spray', bark='strips', trunk=.0095, flare=0, goals=420, kill=.07, wander=.3, droop=-.2, step=.05, fine=.0052, bloom=.26, over=.20,
+                     leaf=dict(near=330, size=(.27, .39), out=.12, up=.22, spin=1.4, along=1.3), mid=dict(cards=95, size=1.45), crown=(V(0, .30, 0), V(.62, .74, .62))),
+    'oleander': dict(form='shrub', shape=vase, sheet='oleander_spray', bark='smooth', trunk=.0115, flare=0, goals=480, kill=.06, wander=.35, droop=-.1, step=.045, fine=.0034, bloom=.24, over=.11,
+                     leaf=dict(near=330, size=(.19, .27), out=.60, up=.62, spin=1.1), mid=dict(cards=95, size=1.6), twig=dict(near=130, size=(.15, .24)), crown=(V(0, .56, 0), V(.56, .48, .56))),
     'english-oak': dict(form='spreading', shape=oak, sheet='oak_spray', bark='ridged', trunk=.046, flare=.55, goals=900, kill=.045, wander=.55, droop=-.05,
                         clear=.42, fine=.0032, leaf=dict(near=520, size=(.135, .185), out=.55, up=.25, spin=1.2), mid=dict(cards=130, size=1.75), twig=dict(near=170, size=(.13, .20)), crown=(V(0, .5, 0), V(.62, .5, .62))),
     'scots-pine': dict(form='pine', shape=pine, sheet='needle_spray', bark='plates', trunk=.024, flare=.3, goals=620, kill=.035, wander=.35, droop=.0, stub=.0075, warm=(.5, (1.38, .98, .66)),
@@ -79,3 +150,6 @@ PLANTS = {
                     leaf=dict(near=440, size=(.19, .29), out=.9, up=.4, spin=1.2), mid=dict(cards=110, size=1.75), crown=(V(0, .28, 0), V(.92, .72, .92))),
     'wild-oat': dict(form='tuft', sheet='grass_card', grass=dict(near=7, mid=3)),
 }
+# the next version of a live plant is a recipe of its own until the designer's yes; then it takes the live one's place
+PLANTS['scots-pine-next'] = dict(PLANTS['scots-pine'], shape=airy(pine, .84), leaf=dict(PLANTS['scots-pine']['leaf'], near=380, size=(.082, .118)), mid=dict(cards=110, size=1.65))
+PLANTS['river-red-gum-next'] = dict(PLANTS['river-red-gum'], shape=airy(gum, .84), leaf=dict(PLANTS['river-red-gum']['leaf'], near=330, size=(.090, .138)), mid=dict(cards=98, size=1.6))

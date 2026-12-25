@@ -229,6 +229,34 @@ def cards(rand, at, along, face, size, cells, crown, lumps, own, bend=.18, base=
     return m
 
 
+def boughs(rand, lines, cells, wide=1., every=1, sides=True):
+    """
+    A tiered conifer's leaf: each bough is one picture seen from the side (cells 0 and 1), one from above
+    (cells 2 and 3), and one hung across it, so the tiers show from every way round. The first line is the
+    trunk: its top is a leader of three crossed sprays.
+    """
+    m = Mesh(); f = [[0, 1, 2], [1, 3, 2]]; R = max(np.hypot(*(l[-1] - l[0])[[0, 2]]) for l in lines[1:])
+    def quad(o, ex, ey, cell, root, tip, flip=False):
+        P = np.array([o, o + ex, o + ey, o + ex + ey]); x = (1, 0, 1, 0) if flip else (0, 1, 0, 1); U = [[cell[0] + cell[2] * x[k], cell[1] + cell[3] * (1 - (k > 1))] for k in range(4)]
+        d = P * np.array([1, 0, 1]); far = np.hypot(P[:, 0], P[:, 2]) / R; n = unit(d / max(.02, np.abs(d).max()) + UP * .55); g = np.array([root, tip, root, tip]) if not flip else np.array([tip, root, tip, root]); low = np.array([.72, .72, 1.06, 1.06])
+        c = np.clip(g * low * (.84 + .2 * P[:, 1]) * rand.uniform(.92, 1.08), .2, 1.3); m.add(P, n, U, np.repeat(c[:, None], 3, 1), f)
+    for k, l in enumerate(lines[1:]):
+        if k % every and l[0][1] < .60: continue  # thinned from further off, but never at the top, where a gap is sky
+        a, b = l[0], l[-1]; v = b - a; L = np.linalg.norm(v); e = v / L; flat = unit(e * [1, 0, 1]); side = np.cross(UP, flat); up = unit(np.cross(e, -side)); up = up * np.sign(up[1]); w = L * 1.12; h = min(w * .80 * (.8 + .2 * wide), max(.03, (min(a[1], b[1]) - .004) / .74)); s = side * rand.uniform(-.10, .10)
+        quad(a - up * h * .78, unit(e + s) * w, up * h, cells[int(rand.integers(2))], .50, 1.08)                               # from the side
+        q = w * wide * .78; o = a + v * .16 - up * L * .06; quad(o - side * q / 2, side * q, unit(e + s) * w * .92, cells[2 + int(rand.integers(2))], .92, .92)  # from above
+        if sides: q = w * wide * .92; o = a + v * rand.uniform(.60, .78); t = rand.random() < .5; t2 = min(q * .52, o[1] - .004); quad(o - side * q * .5 - UP * t2, side * q, UP * (q * .20 + t2) + flat * q * .10, cells[2 + int(rand.integers(2))], .80, .80, t)   # hung across it
+    top = lines[0][-1]; H = R * .52
+    for k in range(3): a = k * np.pi / 3; d = np.array([np.cos(a), 0, np.sin(a)]); quad(top - UP * H * .86 - d * H * .34, d * H * .68, UP * H, cells[2 + k % 2], 1., 1.)
+    return m
+
+
+def some_cards(m, share, crown):
+    """A share of a mesh's cards over again, the highest and furthest out, for the blossom to be drawn on."""
+    p, n, uv, c, f = m.arrays(); k = 4; q = p.reshape(-1, k, 3); o = (q.mean(1) - crown[0]) / crown[1]; w = np.linalg.norm(o, axis=1) + .45 * o[:, 1]; m_ = int(len(q) * share); i = np.argsort(-w)[:int(m_ * 1.7)]; i = np.sort(i[(np.arange(len(i)) * 7919) % len(i) < m_]); j = (i[:, None] * k + np.arange(k)).ravel()
+    out = Mesh(); out.add(p[j], n[j], uv[j], np.clip(c[j] * .55 + .45, 0, 1.1), (np.array([[0, 1, 2], [1, 3, 2]])[None] + np.arange(len(i))[:, None, None] * k).reshape(-1, 3)); return out
+
+
 def spread_pick(rand, P, n):
     """n of the points, spaced as evenly as they allow."""
     if len(P) <= n: return np.arange(len(P))

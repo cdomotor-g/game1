@@ -11,10 +11,13 @@
  *
  * Every picture in the file is grey, so a species' own bark and leaf colours,
  * the season and its own small shade tint it, exactly as they tint the built
- * plants. Nothing here names a species or a model.
+ * plants; a flowering plant's blossom is a part of its own, in the species'
+ * bloom colour, left out when it is not in flower. Nothing here names a species
+ * or a model.
  *
  * `?plants=built` shows the built ones instead. A model marked `waiting` is
- * still to be approved: only `?plants=new` shows it.
+ * still to be approved: only `?plants=new` shows it. One marked `next` is live
+ * with a new version waiting (`<model>-next.glb`), which `?plants=new` shows.
  */
 (function (global) {
   'use strict';
@@ -30,6 +33,9 @@
     return m && on() && (!m.waiting || asked === 'new') && global.THREE && global.THREE.GLTFLoader ? sp.model : null;
   };
 
+  /** The file a model is read from: its next version, where one waits and was asked for. */
+  const fileOf = (id) => (asked === 'new' && ((SPEC().models || {})[id] || {}).next ? `${id}-next` : id);
+
   /* ---------------------------------------------------------------- the files */
 
   const files = new Map(); // id -> { ready, parts, failed, waiting }
@@ -38,7 +44,7 @@
     let f = files.get(id);
     if (!f) {
       f = { ready: null, waiting: [] }; files.set(id, f);
-      new THREE.GLTFLoader().load(`${SPEC().base || 'models/plants/'}${id}.glb`, (gltf) => {
+      new THREE.GLTFLoader().load(`${SPEC().base || 'models/plants/'}${fileOf(id)}.glb`, (gltf) => {
         const variants = [];
         gltf.scene.traverse((o) => {
           const m = o.isMesh && /^(\d+)(near|mid|far)([a-z]+)$/.exec(o.name.replace(/[^a-z0-9]/g, ''));
@@ -64,20 +70,22 @@
    * facing away; a cut-out is kept as thick far off as near, where the smaller
    * copies of its picture would thin it away; a far picture is turned to the eye.
    */
-  function paint(THREE, uniforms, part, level, map) {
+  function paint(THREE, uniforms, part, level, map, id) {
     let set = materials.get(uniforms); if (!set) materials.set(uniforms, (set = new Map()));
-    const leafy = part === 'leaf', cut = part !== 'wood' || level === 'far', key = `${map.uuid}|${cut}|${leafy}|${level === 'far'}`;
+    const leafy = part === 'leaf' || part === 'bloom', bloom = part === 'bloom', cut = part !== 'wood' || level === 'far', key = `${map.uuid}|${cut}|${leafy}|${bloom}|${level === 'far'}`;
     if (set.has(key)) return set.get(key);
-    const S = SPEC(), gain = (S.gain || 1.4) * (leafy ? S.leafLight || 1 : 1);
+    const S = SPEC(), gain = (S.gain || 1.4) * (bloom ? S.bloomLight || 1 : leafy ? S.leafLight || 1 : 1);
+    const E = S.edgeOn && (!S.edgeOn.waiting || asked === 'new') ? S.edgeOn : null, edge = E && (S.models[id] || {}).edgeOn !== false && cut && level !== 'far' ? E : null;
     map.anisotropy = 4;
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.42 : 0 });
     m.color.setRGB(gain, gain, gain);
     m.extensions = { derivatives: true };
+    if (bloom) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; } // the blossom is drawn on its spray's own card
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
-varying float vFNear;
+varying float vFNear; varying float vFReach;
 uniform float uFTime; uniform vec2 uFWind; uniform float uFAmount; uniform float uFSpeed;
 ${level === 'far' ? `mat3 fFace() {
   vec3 eye = -(viewMatrix[3].xyz * mat3(viewMatrix));
@@ -93,12 +101,14 @@ ${level === 'far' ? `mat3 fFace() {
   vec3 fBy = vec3(uFWind.x, 0.0, uFWind.y) * mat3(instanceMatrix) / dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz);
   transformed += fBy * (fY * fY) * length(instanceMatrix[1].xyz) * uFAmount * fSw;
 }`)
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvFNear = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFNear;').replace('#include <map_fragment>', `#include <map_fragment>
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvFNear = -mvPosition.z; vFReach = ' + (E ? 'min(1.0, length(instanceMatrix[1].xyz) / 8.0)' : '1.0') + ';');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFNear; varying float vFReach;').replace('#include <map_fragment>', `#include <map_fragment>
 ${cut ? `{
   vec2 fDx = dFdx(vUv) * ${(map.image && map.image.width) || 512}.0, fDy = dFdy(vUv) * ${(map.image && map.image.height) || 512}.0;
   diffuseColor.a *= 1.0 + 0.16 * clamp(0.5 * log2(max(dot(fDx, fDx), dot(fDy, fDy))), 0.0, 5.0);
-  diffuseColor.a *= smoothstep(0.5, 1.7, vFNear); // a spray in your face draws back
+  diffuseColor.a *= smoothstep(0.5 * vFReach, 1.7 * vFReach, vFNear); // a spray in your face draws back, a small bush's only when you are in it
+${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+  diffuseColor.a *= smoothstep(${edge.gone.toFixed(3)}, ${edge.whole.toFixed(3)}, abs(dot(fFlat, normalize(vViewPosition)))); // one seen along its edge would be a streak` : ''}
 }` : ''}`);
       /* sun through the leaves: the side turned from the sun is not dark, it glows a little */
       if (leafy) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -107,7 +117,7 @@ ${cut ? `{
 #endif`);
       if (cut) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;');
     };
-    m.customProgramCacheKey = () => `flora-form|${cut}|${leafy}|${level === 'far'}|${map.image && map.image.width}`;
+    m.customProgramCacheKey = () => `flora-form|${cut}|${leafy}|${!!E}|${!!edge}|${level === 'far'}|${map.image && map.image.width}`;
     set.set(key, m);
     return m;
   }
@@ -115,8 +125,10 @@ ${cut ? `{
   /* ---------------------------------------------------------------- standing them up */
 
   const linear = (THREE, c) => new THREE.Color().setRGB(c[0], c[1], c[2]).convertSRGBToLinear();
+  /** What a plant shows: `bare`, `leaf`, or `bloom` over its leaf where it is in flower and its model has blossom. */
+  const dressOf = (p, parts) => (p.bare ? 'bare' : p.bloom && parts.bloom ? 'bloom' : 'leaf');
   /**
-   * Stand up a list of { item, leaf, wood, scale, bare } that all wear model `id`,
+   * Stand up a list of { item, leaf, wood, bloom, scale, bare } that all wear model `id`,
    * whose file is here. Returns a group that sorts its own plants into near, mid
    * and far as the eye moves; `userData.tally()` counts what it draws.
    */
@@ -129,27 +141,28 @@ ${cut ? `{
       const it = p.item, h = it.h * p.scale, wide = 0.92 + 0.16 * hash(it.x, it.z, 21);
       q.setFromAxisAngle(up, it.turn || 0);
       m4.compose(new THREE.Vector3(it.x, it.y, it.z), q, size.set(h * wide, h, h * wide));
-      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bare: !!p.bare, level: -1 });
+      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bloom: p.bloom ? linear(THREE, p.bloom).toArray() : null, bare: !!p.bare, level: -1 });
     }
     const sets = [];
     stands.forEach((plants, v) => {
       if (!plants.length) return;
       for (const lv of LEVELS) {
         const parts = variants[v][lv]; if (!parts) continue;
-        /* the leafy and the bare of one variant are two sets: a bare tree has no leaves and shows its twigs */
-        for (const bare of [false, true]) {
-          const n = plants.filter((p) => p.bare === bare).length; if (!n) continue;
+        /* the leafy, the flowering and the bare of one variant are sets of their own: a bare tree has no leaves and shows its twigs */
+        for (const dress of ['leaf', 'bloom', 'bare']) {
+          const mine = plants.filter((p) => dressOf(p, parts) === dress), n = mine.length; if (!n) continue;
           const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), tint = {};
-          const meshes = Object.entries(parts).filter(([part]) => (bare ? part !== 'leaf' : part !== 'twig')).map(([part, { geo, map }]) => {
-            const mesh = new THREE.InstancedMesh(geo, paint(THREE, uniforms, part, lv, map), 0), ink = part === 'leaf' ? 'leaf' : 'wood';
+          const meshes = Object.entries(parts).filter(([part]) => (part === 'leaf' ? dress !== 'bare' : part === 'bloom' ? dress === 'bloom' : part === 'twig' ? dress === 'bare' : true)).map(([part, { geo, map }]) => {
+            const mesh = new THREE.InstancedMesh(geo, paint(THREE, uniforms, part, lv, map, id), 0), ink = part === 'leaf' || part === 'bloom' ? part : 'wood';
             mesh.instanceMatrix = at;
             mesh.instanceColor = tint[ink] = tint[ink] || new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
             mesh.frustumCulled = false; mesh.count = 0;
-            mesh.castShadow = lv === 'near' && S.shadows !== false; mesh.receiveShadow = lv === 'near' && part === 'wood';
+            mesh.castShadow = lv === 'near' && part !== 'bloom' && S.shadows !== false; mesh.receiveShadow = lv === 'near' && part === 'wood';
+            if (part === 'bloom') mesh.renderOrder = 1;
             mesh.name = `${id}.${v}.${lv}.${part}`;
             group.add(mesh); return mesh;
           });
-          sets.push({ plants, lv: LEVELS.indexOf(lv), bare, at, tint, meshes });
+          sets.push({ plants: mine, lv: LEVELS.indexOf(lv), at, tint, meshes });
         }
       }
     });
@@ -161,7 +174,7 @@ ${cut ? `{
       for (const s of sets) {
         let n = 0;
         for (const p of s.plants) {
-          if (p.level !== s.lv || p.bare !== s.bare) continue;
+          if (p.level !== s.lv) continue;
           s.at.array.set(p.m, n * 16);
           for (const ink of Object.keys(s.tint)) s.tint[ink].array.set(p[ink], n * 3);
           n++;
