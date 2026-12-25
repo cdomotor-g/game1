@@ -1,11 +1,11 @@
 ---
 name: art-pipeline
-description: Take a batch of buildings, creatures (monsters) or vehicles from look sheet to a Blender model in the game - sheet, swatches, palette, brief, Blender, previews, checks, push - stopping for the designer twice per batch (the sheets, then the built models). Use when asked to run the art pipeline, make look sheets or models for a batch, or build a named building, monster or vehicle in Blender.
+description: Take a batch of buildings, creatures (monsters), people (heroes, villagers) or vehicles from look sheet to a Blender model in the game - sheet, swatches, palette, brief, Blender, previews, checks, push - stopping for the designer twice per batch (the sheets, then the built models). Use when asked to run the art pipeline, make look sheets or models for a batch, or build a named building, monster, person or vehicle in Blender.
 argument-hint: <batch name> <id> [<id> ...]   e.g.  monsters-2 barrow-troll ash-drake  |  batch-14 sand-pit mine oil-derrick
 ---
 
 You are the designer's hands on one **art batch** in this repository: a few buildings,
-creatures or vehicles taken together from look sheet to a model standing in the game.
+creatures, people or vehicles taken together from look sheet to a model standing in the game.
 The method is written down already and binding; this skill only puts it in order and
 says where to stop. Read what each step names; do not restate it to the designer.
 
@@ -15,6 +15,7 @@ says where to stop. Read what each step names; do not restate it to the designer
 | `tools/blender/GUIDE.md` | how a building is modelled, its previews, swatches, putting it in the game |
 | `tools/blender/monsters/README.md` | how a creature is modelled on its pack skeleton |
 | `tools/blender/vehicles/README.md` | how a vehicle is built from named pieces |
+| `tools/blender/characters/README.md` | how a person is made, from the body to the running game, and the checklist before Stop B |
 | `docs/art/swatches/README.md` | every swatch, and how a new one is drawn and fixed |
 | `prompts.md` (beside this file) | the picture prompts, settings and what each costs |
 
@@ -26,6 +27,9 @@ session re-reads its whole history on every turn, which costs far more than star
 clean. A fresh session needs nothing carried over: the repository, the batch log and
 `tools/art-pipeline.mjs` already say where the batch stands. When this run stops for the
 designer, finish the session; the next step starts a new one with this skill.
+
+**A person is the exception to SilverDell**: they are built in a cloud session (`tools/blender/bpy_run.py`), no PC needed.
+Still a fresh session per person.
 
 ## 0. Where the batch stands
 
@@ -86,6 +90,10 @@ will be built to them.
 **Creature.** Same, as `docs/art/sheets/monster-<id>.md`, *Creature sheet* prompt,
 16:9 1K, the monster's own plate (`docs/book/art/monster-<id>.jpg`) as the reference.
 
+**Person.** Same, as `docs/art/sheets/character-<id>.md`, 16:9 1K, laid out like
+`character-corin-vale.md`, their own card plate as the reference. The spec also says which body they
+start from, their height, how each loose piece moves, and what differs from Corin.
+
 Write the slips you can see into the spec (the spec wins over the picture). Leave the
 Status line as `**Status: waiting for the designer.**` Commit the sheets and specs the
 day they are drawn, push, and make one contact strip of the batch's sheets
@@ -122,7 +130,8 @@ same commit. Cards are shown at Stop B with the models.
 Build exactly as the guide for its kind says: one item at a time, one 1024 px atlas,
 at most two materials, never BLEND. Limits: a building under 1 MB with walls at least
 97% of its hall either way; a creature under 8,000 triangles and 1.5 MB on its pack's
-own skeleton with every clip kept; a vehicle under 10,000 triangles and 1 MB in named
+own skeleton with every clip kept; a person 20,000 to 33,000 triangles and about 2 MB, all
+65 bones and seven clips (`check_person.py`); a vehicle under 10,000 triangles and 1 MB in named
 pieces. **Darkness check** against the sheet before export (painted swatches come out
 pale), and glows strong. Take the previews the guide lists for that kind, then:
 
@@ -131,7 +140,7 @@ python tools/blender/contact_sheet.py <id>              # building
 python tools/blender/contact_sheet.py --monster <id>    # creature
 ```
 
-(vehicles: the contact sheet in `tools/blender/vehicles/previews/`). Look at every
+(a person: `preview_person.py`, then the guide's own checklist and picture set; vehicles: the contact sheet in `tools/blender/vehicles/previews/`). Look at every
 preview yourself and fix what is wrong before anyone else sees it. Commit the script,
 the model and the previews; push.
 
@@ -151,7 +160,7 @@ or arcade, eaves over the notch, stilts) and what it does. Interiors never go in
 STL. `tools/blender/GUIDE.md`, *The printable STL*, has the detail.
 
 **Until it is wired in, a model waits in `staged/`**: `tools/blender/staged/`,
-`tools/blender/monsters/staged/` or `tools/blender/vehicles/staged/`, never in
+`tools/blender/monsters/staged/`, `tools/blender/characters/staged/` or `tools/blender/vehicles/staged/`, never in
 `docs/world/models/`. A file there that no `components.json` entry names fails
 `build-animals --check`, which the site's deploy runs. At wire-in, the script writes
 it to `docs/world/models/` and the entry goes in with it, in one commit.
@@ -169,7 +178,7 @@ designer says yes.
 
 As the guide for the kind says (*Putting it in the game*): a building's `hero` in
 `data/buildings.json` plus `components.json buildingModel.heroes.models`; a creature's
-`figure.hero` plus `animalModel.heroes.models`; a vehicle's look `hero` plus
+`figure.hero` plus `animalModel.heroes.models`; a person as their guide's *Into the game* says; a vehicle's look `hero` plus
 `vehicleModel.heroes`. Move the model out of `staged/` (run its script again), move a building's approved STL
 over `docs/models/buildings/<id>.stl` (`build-models` keeps it), then the checks below, the proofs that need Chromium where the
 PC has it, commit, `git pull --rebase origin main`, push, and mark the item wired in
@@ -183,12 +192,14 @@ node tools/validate-data.mjs
 node tools/build-data.mjs
 node tools/build-models.mjs        # buildings
 node tools/build-animals.mjs --check   # creatures
+node tools/build-people.mjs --check    # people
 node tools/check-vehicles.mjs      # vehicles
 node tools/check-world.mjs
 node tools/validate-art.mjs
 ```
 
-and after wiring in: `node tools/sculpt-proof.mjs`, `node tools/monster-proof.mjs` or
+and after wiring in: `node tools/sculpt-proof.mjs`, `node tools/monster-proof.mjs`,
+`xvfb-run -a node tools/nobrowser/hero-proof.cjs <id> <folder>` (a person; needs no browser) or
 `node tools/vehicle-proof.mjs`. A check that cannot run here (no Chromium) is said so in
 the report, never skipped quietly.
 

@@ -62,6 +62,7 @@ A real card from `data/events.json` at print size, in both editions.
 | [07-ai-agent-brief.md](07-ai-agent-brief.md) | **Generating art with a model — start here for that** |
 | [08-influences-and-distance.md](08-influences-and-distance.md) | Where the influences stop |
 | [LOOK.md](LOOK.md) | **What a building looks like**: door on a gable end, chimney, windows, roof, card view, Krea prompt. [Audit](LOOK-AUDIT.md) of plates that break it |
+| [Making a person](../../tools/blender/characters/README.md) | **What a person in the 3D game is built from**, the order, and the checklist before the designer sees it |
 | [palette.json](palette.json) | All of it as data |
 | [framing.json](framing.json) | Where the subject sits on each accepted plate, for anything that crops one |
 

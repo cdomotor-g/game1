@@ -1,0 +1,178 @@
+# Making a person: the guide
+
+How a person (a hero, a villager, anybody who walks) gets their own model in the 3D game. Written
+25 Dec 2026, the day Corin Vale went in after eight rounds. Most of those rounds were spent on things this page now
+says up front. The aim is **right in one or two rounds**. Every person follows this page; the other guides point here.
+
+A building is `../GUIDE.md`, a creature `../monsters/README.md`, a vehicle `../vehicles/README.md`.
+
+## The short version
+
+1. The approved look sheet and its spec (`docs/art/sheets/character-<id>.md`) are the master. No approved sheet, no model.
+2. **Start from the game's own body**, with its skeleton and movements. Never from a picture-to-3D shape.
+3. Measure that body, then build in this order: **clothes, face, hair, cloak, carried things**.
+4. Judge it **in the game's light, beside people already in the game**, before anything else.
+5. Look at the final picture from every side and in **every movement, above all from behind**, and fix what you see. Then show the designer.
+6. In the game only on the designer's yes, then photograph it **in the running game**.
+
+It all runs in a cloud session. No PC, no Blender program, no fresh SilverDell session, nothing to pay.
+
+## What worked, what to skip
+
+| Skip | Do instead | Why |
+| --- | --- | --- |
+| A shape made from a picture (Hunyuan3D, TRELLIS, TripoSR), however good its front | `ranger-man` or `ranger-woman`, re-dressed | Four rounds and three tools: good fronts; lumpy sides, backs and faces every time; no skeleton; a licence with conditions. The first round on the clean body was *much better* |
+| Fixing a bad head by hand, or widening it | The pack's own head, its face moved gently and painted over | A widened head smears the nose and eyes. A clean head already has lids, lips and ears |
+| Hair as flat cut-out cards, or one shell | Solid tapered locks, laid from a parting | Cards made a fringe, then flat sheets; a shell made a cap or a bowl. Three rounds lost |
+| A few thick locks at the back | About 26 thin, uneven ones that come to rest on the hood or shoulders | Thick ones read as ropes, all-even ones as wires |
+| An 8,000-triangle limit (that is for creatures) | **20,000 to 33,000**, like the people already there | Cutting down to 8,000 tore the boots and starved the hair and face |
+| A cloak as a tube that copies the nearest body weights | Cloth draped over the body in every movement, then taught to the skeleton | Copied weights let the arms through. Making the tube wider made it worse |
+| Fat shapes for the shoulders when draping | The body's own measured sizes | Fat ones gave him shoulder pads |
+| Choosing colours in a neutral preview, or off the sheet's picture | The spec's colours, judged in the game's light beside the peasant and ranger | Grey-green came out teal; then too dark. The sheet is washed over warm paper, so every colour measured off it is too brown |
+| Reporting from one frame of each movement, from the front | Four moments of each, front and back (`moves`) | The arms had come through the cloak for two rounds before anybody looked from behind |
+| Fixing one thing and re-sending | Fix everything the checklist finds, then send once | A round costs the designer an evening |
+
+## The order
+
+### 1. Set up (once a session, outside the repository)
+
+```bash
+python3.13 -m venv ~/bv && ~/bv/bin/python -m pip install bpy numpy pillow
+export TEMP=~/tmp && mkdir -p $TEMP
+~/bv/bin/python tools/blender/bpy_run.py <script> -- <its options>     # instead of: blender --background --python
+```
+
+### 2. Read the sheet, choose the body
+
+Read the spec part by part and write down, for each: **kept** from the body, **re-shaped** from it, or **new**.
+Decide it for the whole person before building any of it. The spec wins over the picture; the slips are listed in it.
+
+| Body (`assets/models/quaternius-universal-people/`) | For |
+| --- | --- |
+| `ranger-man`, `ranger-woman` | Anybody in fitted clothes and boots. Every part comes off on its own, and the hood hides nothing you need |
+| `peasant-man`, `peasant-woman`, `peasant-man-bearded` | Bare forearms, a loose shirt, or a **beard** to start from |
+
+All five share one skeleton (65 bones, the same names) and the same seven movements: `Idle_Loop`, `Walk_Loop`,
+`Jog_Fwd_Loop`, `Fixing_Kneeling`, `Sword_Attack`, `Interact`, `PickUp_Table`. **Never rename, move or add a bone, and
+keep all seven.**
+
+### 3. Measure
+
+```bash
+~/bv/bin/python tools/blender/bpy_run.py tools/blender/characters/measure_body.py -- ranger-man ranger-woman
+```
+
+It prints both bodies side by side: joints, how wide and deep the trunk is at each height, how thick each limb is in
+its clothes, the skull. **Every number table in Corin's scripts was measured on `ranger-man`.** The woman's neck is 3 to
+5 cm lower, her shoulders 4 cm narrower each side, her chest 4 cm further forward: copy a table across and nothing fits.
+
+### 4. Build, in this order
+
+Copy the shape of `build_villager_rebuild.py` into `build_<id>.py`; import what it can from the files below. Each step
+gets one quick picture before the next begins.
+
+1. **Clothes.** Keep the body's parts that fit, re-shape them, throw the rest away. One 1024 px picture holds all the
+   cloth and leather (`villager_paint.py`: weave, creased leather, wear, dirt, stitches, patches). Bake the soft shadows
+   into it (`apply_ao`), or everything looks like plastic.
+2. **Face.** The pack's own head: move it gently (`warp`), paint over it (`paint`). Older means deeper lines and a
+   heavier brow and jaw, not a different skull. Friendly is raised cheeks and lifted mouth corners, and warm eyes.
+3. **Hair.** Solid tapered locks (`villager_hair.py`), all moving with the head. Front first, then sides, then the back
+   as its own job.
+4. **Collar, scarf, hood.** Low enough for the chin in every movement: `chin_check` must stay over 10 mm (kneeling is
+   the tightest). Close the neck all the way round, or there is a dark hole at the throat.
+5. **Cloak**, last of the cloth (`villager_cloak.py`): cut to hang over both arms, drape it in every movement, teach it
+   to the skeleton. The rows under the hood keep their place, and the shoulders slope down from it.
+6. **Carried things** (staff, spear): their own piece, not joined to the body, named plainly (`staff`), its grip at the origin.
+
+What is there to reuse:
+
+| File | What another person can take from it |
+| --- | --- |
+| `build_corin_vale.py` | Loading and re-dressing the body; `transfer_weights`, `set_weights`, `mesh_from_grid`, `make_material`, `save_image`, `finish` (the export) |
+| `build_villager_rebuild.py` | `decimate_free`, `drop_small_islands`, `vertex_ao` / `raster_ao` / `apply_ao`, `neckerchief`, `build_hood` (two short tables give its shape), `chin_check` |
+| `villager_paint.py` | `cloth`, `hide`, `rubbed`, `dirt`, `stitch`, `patch`: any colour in, worn cloth or leather out |
+| `villager_face.py` | `warp`, `make_brows`, `paint`, `make`: a man's face from the pack's head |
+| `villager_hair.py` | `locks`: parting, lengths, waves; `paint_locks` |
+| `villager_cloak.py` | `solids` (the body as simple shapes), `drape`, `teach`, `skin`, `refine`: any cloth that hangs |
+| `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody |
+
+### 5. Check it, then look at it
+
+```bash
+python3 tools/blender/characters/check_person.py <person.glb>
+~/bv/bin/python tools/blender/bpy_run.py tools/blender/characters/preview_person.py -- --glb <person.glb> --name <id> --outdir <folder> --samples 8
+~/bv/bin/python tools/blender/characters/picture_sheet.py <out.jpg> 8 180 <folder>/<id>-move-*.png
+```
+
+`company` first (beside three people, in the game's light), then `moves` (seven movements, four moments, front and
+back). 8 samples while working, 48 or more for what the designer sees: a grainy picture hides faults. Its `game` set and
+its close-ups are aimed at Corin.
+
+## Before the designer sees it
+
+Every line, on the **final** file, in full-quality pictures. If one fails, fix it first.
+
+- [ ] `check_person.py` passes: bones, movements, no loose points, triangles, size.
+- [ ] Beside the peasant and the ranger in the game's light: same size of head and hands, as bright, as detailed.
+- [ ] At playing distance (`company-far`) you can still tell who it is.
+- [ ] Each colour named in the spec, seen in the game's light, is that colour.
+- [ ] Face from the front, both sides and three-quarter: eyes level, nothing smeared, the look the spec asks for.
+- [ ] Hair from **behind and both sides**: no bald patch, flat sheet, rope or cap edge.
+- [ ] Throat and neck closed all round. Chin clear of the collar when kneeling.
+- [ ] All seven movements, four moments each, **front and back**: no arm, knee or elbow through the cloth.
+- [ ] Kneeling: nothing sunk far under the ground. Boots whole. Hems and edges clean where the spec says so.
+- [ ] Side by side with the sheet, view by view: write down what still differs, and say it in the report.
+
+**The pictures to send** (JPG, five at most): in the game's light with company; the figure beside the sheet; the head from
+four sides; every movement from behind; before and after, from the second round on. Then two or three lines: what
+is right, what is still off, one question.
+
+## Into the game, on the designer's yes
+
+Until then the file waits in `staged/`.
+
+1. Copy it to `assets/models/quaternius-universal-people/<id>.glb`, with a line in that folder's README.
+2. `data/components.json personModel.heroes.models.<id>`: `source`, `hair`, and **`carries`** naming anything held.
+   A held thing left out of `carries` counts as height: Corin's staff did, and he stood 1.1 m tall instead of 1.7.
+3. `data/characters.json`: `figure` = `{"model": "<id>", "held": "staff"}`. No `cloak`, or the game dyes the clothes.
+4. `node tools/build-people.mjs`, `node tools/build-data.mjs`, then the checks in `CLAUDE.md`.
+5. **Photograph them in the running game**, from the cloud (`tools/nobrowser/README.md`), and look at all 18:
+   `xvfb-run -a node tools/nobrowser/hero-proof.cjs <id> <folder>`.
+6. Push, wait for the site, and look that it serves the new file. A phone and a real browser are still the designer's to try: say so.
+
+The game looks for some names. A material with `Superhero` or `Regular` in its name is **skin** and is tinted to the
+person's people, so paint faces for a plain human tone (#C9A27E). One with `Hair` in it is tinted to their hair colour;
+name it anything else (`Corin_Locks`) to keep your own paint.
+
+## What Corin's scripts do not cover yet
+
+Each is new work for the next person who needs it. Put what you learn back on this page.
+
+| Need | Where it stands |
+| --- | --- |
+| **A woman's body** | Nothing measured. Collar, hood, cloak cut, body shapes, face and scalp tables all need making again from `measure_body.py` |
+| **Their own height** | The game sizes a person by their *people* (human 1.7 m). An immortal has no people entry, so they come out 1.7 m. 1.78 or 1.82 m needs a small addition to `loadPerson` / `wearHero` in `docs/js/townlife.js` |
+| **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Use the cloak's way (drape, then teach) with the leg shapes; never half the weight to each leg by hand. A full jog stretches it most |
+| **Beard and moustache** | Not made. `peasant-man-bearded` has a flat-card one to start from; solid locks like the hair are the better bet. Fix it to the head and check it against the collar |
+| **Short, wild, thinning or grey hair** | `locks` lays shoulder-length parted hair. The hairline and the lengths need their own tables |
+| **Plaits, pinned hair** | Not made. Solid tubes fixed to the head, clear of the shoulders |
+| **Bare arms and legs** | The ranger's skin is only modelled where it shows. Take limbs from a peasant body, or model them, and match the hands' skin |
+| **Sandals, bare feet** | Every body wears boots. Feet are new modelling |
+| **Fur, goatskin** | A swatch exists (`docs/art/swatches/fur.png`). On a person, try solid tufts at the edge first; cards failed for hair |
+| **Rope belt, pouch, brooch** | Small and new. Rigid, riding the hips or chest |
+| **A spear or anything longer than a staff** | Works like the staff. Look at its foot against the ground, and at doorways |
+| **Dwarf, elf, orc, halfling** | The game reshapes ears, tusks and build on the pack's own face. Not tried on a repainted one |
+
+## How Corin got here
+
+| Round | What it tried | What it taught |
+| --- | --- | --- |
+| 1 to 3b | Shapes made from the picture, then a carved head, then a wider one | Skip the whole route |
+| 4 | A real head grafted on the generated body | Good face; hair a cap, scarf a plate |
+| 5 | Rebuilt on `ranger-man` | *Much better*. Colour off, hood lost, boots torn by the triangle limit |
+| 6 | Cloth, colour, older face, still under 8,000 triangles | The limit was the problem |
+| 7 | Solid hair, soft hood, brighter cloak, 22,600 triangles | Big step up. Arms through the cloak, back of the hair flat |
+| 8 | Draped cloak, waves at the back, 29,400 triangles | Approved: *This will do. Put him in* |
+
+Still off, and accepted: his hair is chunkier than the sheet's fine curls, his cloak's patches are smaller, and a bare
+forearm shows from behind when an arm is raised.

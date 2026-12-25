@@ -8,6 +8,7 @@ takes its card as the sheet's reference). Left to right: front, right side, back
 hero sheet, for the Blender character trial (`tools/blender/briefs/character-1-corin-vale.md`).
 
 **Status: approved by the designer, 19 Dec 2026, on the man's ranger body (`ranger-man`).** Model from it.
+The model was approved on 25 Dec 2026 and is in the game (`tools/blender/characters/README.md`).
 
 ## Spec
 

@@ -98,3 +98,14 @@ Ears only. Face, skin, body, roots, brooch, dagger and the villager untouched. S
 - Checked against the sheet from the front, side, three-quarter and back.
 - Still different from the sheet: its ears have a sharper point and are a little larger; our folds are painted dark and a few low-poly steps, not fine carved wrinkles; the side view reads as a curled shell more than a pointed ear;
   from behind the ear sits under the moss fringe cards. Round 4's other gaps (pitting painted not lit, head lumps broader than the sheet's nodules) are unchanged.
+
+## Villager rounds 4 to 8: from a generated body to the game (25 Dec 2026)
+
+- **Round 4**: a real CC0 head grafted on the generated body. Good face; the hair sat like a cap and the neckerchief like a plate.
+- **Round 5**: the generated body dropped, the figure rebuilt on `ranger-man` with his own clothes and skeleton. *Much better.* The cloak came out teal, the hood was lost, the boots were torn by the cut to 8,000 triangles.
+- **Round 6**: an older face, worn cloth and leather, a cleaner cloak, still 7,898 triangles.
+- **Round 7** (the designer: *Agreed, another round on head etc*): friendlier face, solid locks for hair, a soft hood, the cloak as bright as the game's people. 22,581 triangles.
+- **Round 8** (*Agreed. Another round*): a cloak draped over both arms in every movement, loose waves at the back, grey-green leg wraps, a slimmer neckerchief. 29,425 triangles.
+- **In the game** (*This will do. Put him in*): the new Corin Vale replaces the first one. Photographing him in the running game showed that he, and the first one before him, stood 1.1 m tall because his staff was counted in his height; fixed in `docs/js/townlife.js`.
+
+What it all taught is `tools/blender/characters/README.md`, the guide for the next person.

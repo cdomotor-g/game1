@@ -1,11 +1,20 @@
-"""Previews of the rebuilt villager (staged GLB), round 6: whole figure front / right / back (transparent, to sit beside the look sheet), the head from four sides,
-close-ups (cloak, hood, hem, front edge, leather, boots and wraps), a frame of each of the seven clips, round 5 beside round 6 at the same scale, and the
-GAME-LIGHT pass: the figure lit the way docs/js/world.js lights people (a hemisphere light, white sky over a dark-earth ground, intensity 0.55, and a white sun,
-0.5, from (30, 60, 20)), with the same view drawn flat (albedo) and as a part-ID map, so the colour table can be sampled by part.
+"""Previews of any person's GLB, to be looked at before anybody else sees them (README.md here says which sets, and what to look for).
 
-    blender --background --python tools/blender/characters/preview_villager_rebuild.py -- [--glb PATH] [--round5 PATH] [--outdir DIR] [--samples 24]
+    python tools/blender/bpy_run.py tools/blender/characters/preview_person.py -- --glb PATH --name corin-vale [--older PATH] [--outdir DIR] [--samples 24]
+                                                                                    [--sets company,backs,moves,figure,faces,closeups,clips,game,versus]
 
-Writes <outdir>/living-test-villager-colab-<view>.png. Then: python tools/blender/characters/villager_rebuild_sheet.py
+  company   beside the peasant, the ranger and the woman ranger, all in the GAME'S light (docs/js/world.js: a hemisphere light, white over dark earth, 0.55, and
+            a white sun, 0.5, from (30, 60, 20)): the set to judge size, colour and brightness by. Look at this one first.
+  moves     every clip at four moments, from the front and from behind: where an arm or a knee comes through the clothes
+  backs     every clip's middle, from behind and from both sides
+  figure    front, both sides, back and three-quarter, on nothing, to lay beside the look sheet
+  faces     the head from the front, both sides, three-quarter and behind
+  closeups  eight places close up. They are aimed at Corin's things (hood, satchel, wraps): change them for another person's
+  clips     every clip's middle, three-quarter
+  versus    beside the round before (--older)
+  game      the colour table's three passes (lit, flat, part map). Corin's atlas only: TILES below is his
+
+Writes <outdir>/<name>-<view>.png; picture_sheet.py lays them out. villager_rebuild_sheet.py is Corin's own contact sheet, made from all the sets.
 """
 import math
 import os
@@ -29,13 +38,19 @@ def arg(n, d):
 
 GLB = os.path.abspath(arg("--glb", os.path.join(HERE, "staged", "living-test-villager-colab.glb")))
 OLDER = os.path.abspath(arg("--older", os.path.join(os.environ.get("TEMP", "."), "villager-round6.glb")))       # the round before, to stand beside
-SETS = arg("--sets", "figure,faces,closeups,clips,backs,game,versus,company").split(",")                              # split them to run several at once
+SETS = arg("--sets", "company,moves,backs,figure,faces,closeups,clips,game,versus").split(",")                              # split them to run several at once
 OUTDIR = os.path.abspath(arg("--outdir", os.path.join(HERE, "previews")))
-P.NAME = "living-test-villager-colab"
+NAME = arg("--name", "living-test-villager-colab")
+P.NAME = NAME
 P.OUTDIR = OUTDIR
 P.SAMPLES = int(arg("--samples", "24"))
 os.makedirs(OUTDIR, exist_ok=True)
 CLIPS = ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Fixing_Kneeling", "Sword_Attack", "Interact", "PickUp_Table"]
+
+
+def head_mesh():
+    """the head: the skinned mesh wearing the pack's head skin (MI_Superhero_...), whatever it is called"""
+    return next(o for o in bpy.data.objects if o.type == "MESH" and any(m and "Superhero" in m.name for m in o.data.materials))
 
 
 def scene(transparent=False, ground=True):
@@ -68,7 +83,7 @@ def faces():
     P.hold(arm, staff)
     import numpy as np
     dg = bpy.context.evaluated_depsgraph_get()
-    hd = bpy.data.objects["SuperHero_Male"].evaluated_get(dg)
+    hd = head_mesh().evaluated_get(dg)
     pts = np.array([(hd.matrix_world @ v.co)[:] for v in hd.data.vertices])
     up = pts[pts[:, 2] > pts[:, 2].max() - 0.20]                        # the head itself, not the neck
     c = (up.min(0) + up.max(0)) / 2
@@ -90,7 +105,7 @@ def clips():
         f0, f1 = int(a.frame_range[0]), int(a.frame_range[1])
         P.pose(arm, c, (f0 + f1) // 2 + (3 if c in ("Walk_Loop", "Jog_Fwd_Loop") else 0))
         P.hold(arm, staff)
-        if staff.location.z < 0:
+        if staff is not None and staff.location.z < 0:
             staff.location.z = 0.0
         P.shoot(cam, "clip-" + c, (-4.8, -2.4, 1.0), (0, 0.0, 0.85), res=(420, 520))
 
@@ -103,9 +118,24 @@ def backs():
         a = bpy.data.actions[c]
         f0, f1 = int(a.frame_range[0]), int(a.frame_range[1])
         P.pose(arm, c, (f0 + f1) // 2 + (3 if c in ("Walk_Loop", "Jog_Fwd_Loop") else 0))
-        staff.hide_render = True
+        if staff is not None:
+            staff.hide_render = True
         for nm, at in (("back", (0.0, 5.4, 1.1)), ("right", (-5.4, 0.0, 1.1)), ("left", (5.4, 0.0, 1.1))):
             P.shoot(cam, "%s-%s" % (nm, c), at, (0, 0.05, 0.85), res=(380, 480))
+
+
+def moves():
+    """every clip at four moments, front and back: one frame of a clip hides the frame where the arm comes through"""
+    sc, cam = scene()
+    arm, staff, _ = P.load(GLB)
+    for c in CLIPS:
+        a = bpy.data.actions[c]
+        f0, f1 = a.frame_range
+        for k in range(4):
+            P.pose(arm, c, int(round(f0 + (f1 - f0) * (k + 0.5) / 4)))
+            P.hold(arm, staff)
+            for nm, at in (("front", (-2.2, -4.9, 1.1)), ("back", (1.4, 5.2, 1.1))):
+                P.shoot(cam, "move-%s-%s-%d" % (nm, c, k + 1), at, (0, 0.05, 0.95), lens=78, res=(300, 400))
 
 
 def versus():
@@ -242,7 +272,7 @@ def game_views():
     for mode in ("lit", "flat", "id"):
         sc, cam = game_scene(transparent=True, ground=False)
         if mode == "lit":
-            P.NAME = "living-test-villager-colab"
+            P.NAME = NAME
         arm, staff, new = P.load(GLB)
         P.pose(arm, "Idle_Loop", 8)
         P.hold(arm, staff)
@@ -279,11 +309,11 @@ def game_views():
 
 
 def company():
-    """In the game's own light beside people already in it: the peasant and the ranger from docs/world/models/people/.
+    """In the game's own light beside people already in it: the peasant, the ranger and the woman ranger from docs/world/models/people/.
     Each stands in its idle (P.load tints their hair as the page does)."""
     PEOPLE = os.path.join(HERE, "..", "..", "..", "docs", "world", "models", "people")
     sc, cam = game_scene(transparent=False, ground=True)
-    who = [(os.path.join(PEOPLE, "peasant-man.glb"), -0.95), (GLB, 0.0), (os.path.join(PEOPLE, "ranger-man.glb"), 0.95)]
+    who = [(os.path.join(PEOPLE, "peasant-man.glb"), -0.95), (GLB, 0.0), (os.path.join(PEOPLE, "ranger-man.glb"), 0.95), (os.path.join(PEOPLE, "ranger-woman.glb"), 1.9)]
     for path, dx in who:
         before = set(bpy.data.actions)
         arm, staff, new = P.load(path, dx=dx)
@@ -291,13 +321,13 @@ def company():
         P.pose(arm, idle.name, 8)
         if staff is not None:
             P.hold(arm, staff)
-    P.shoot(cam, "company", (0.0, -6.2, 1.25), (0, 0.0, 0.98), res=(1000, 760))
-    P.shoot(cam, "company-back", (0.0, 6.2, 1.25), (0, 0.0, 0.98), res=(1000, 760))
-    P.shoot(cam, "company-far", (-4.5, -12.5, 3.2), (0, 0.0, 0.9), res=(1000, 560))                              # about as far off as a player sees him
-    P.shoot(cam, "company-heads", (0.0, -3.4, 1.66), (0.0, 0.0, 1.62), lens=52, res=(1000, 520))
+    P.shoot(cam, "company", (0.45, -6.2, 1.25), (0.45, 0.0, 0.98), res=(1200, 760))
+    P.shoot(cam, "company-back", (0.45, 6.2, 1.25), (0.45, 0.0, 0.98), res=(1200, 760))
+    P.shoot(cam, "company-far", (-4.05, -12.5, 3.2), (0.45, 0.0, 0.9), res=(1000, 560))                              # about as far off as a player sees him
+    P.shoot(cam, "company-heads", (0.45, -3.9, 1.66), (0.45, 0.0, 1.62), lens=52, res=(1000, 520))
 
 
-RUN = {"figure": figure_views, "faces": faces, "closeups": closeups, "clips": clips, "backs": backs, "game": game_views, "versus": versus, "company": company}
+RUN = {"figure": figure_views, "faces": faces, "closeups": closeups, "clips": clips, "backs": backs, "game": game_views, "versus": versus, "company": company, "moves": moves}
 for n in SETS:
     if n != "versus" or os.path.exists(OLDER):
         RUN[n]()

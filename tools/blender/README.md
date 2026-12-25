@@ -3,6 +3,9 @@
 Models built from code with Blender, exported as `.glb` for the 3D world.
 Each script is plain Python (`bpy` + `numpy`), so a model is a diff, not a binary.
 Before making a new one, read [GUIDE.md](GUIDE.md): what the first house taught us.
+A person: [characters/README.md](characters/README.md). A creature: [monsters/README.md](monsters/README.md). A vehicle: [vehicles/README.md](vehicles/README.md).
+
+**No Blender on this machine?** `bpy_run.py` runs any of these scripts with only Python and the `bpy` package, so a cloud session can do it.
 
 ## Run
 

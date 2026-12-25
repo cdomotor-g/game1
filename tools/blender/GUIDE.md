@@ -10,6 +10,8 @@ to do the job well.
 A **vehicle** follows this guide too, except that it is a few named pieces that turn
 (wheels, front axle, pole), not one mesh: `tools/blender/vehicles/README.md`.
 
+A **person** does not follow this guide: `tools/blender/characters/README.md`.
+
 0. **The look sheet is the master.** Start from the building's approved look sheet and
    spec in `docs/art/sheets/<building>.png` and `.md`: front, side and back, drawn in the
    card style. Match every side of it, and where the picture and the spec disagree, follow

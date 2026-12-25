@@ -23,7 +23,7 @@ Round 6 (`tools/blender/briefs/living-colab-villager-round6.md`): an older, weat
 ### Round 5 notes
 
 Corin Vale's clean ranger-man body and clothes with round 4's face. Built by `tools/blender/characters/build_villager_rebuild.py`
-(which runs `build_corin_vale.py` in the same Blender session through three small hooks), previewed by `preview_villager_rebuild.py`
+(which runs `build_corin_vale.py` in the same Blender session through three small hooks), previewed by `preview_person.py`
 and `villager_rebuild_sheet.py`.
 
 (round 5: 7,909 triangles) one 1024 px JPEG atlas (quality 74) plus two cutout PNGs (cloak 256 x 512, hair 256 x 256, `alphaMode: MASK`), 1.35 MB.

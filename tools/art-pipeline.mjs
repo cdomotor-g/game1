@@ -3,6 +3,7 @@
 //
 //   node tools/art-pipeline.mjs sand-pit mine oil-derrick
 //   node tools/art-pipeline.mjs barrow-troll ash-drake
+//   node tools/art-pipeline.mjs corin-vale
 //   node tools/art-pipeline.mjs vehicle:cart          (kind:id when the id alone does not say)
 //   node tools/art-pipeline.mjs --json ...
 //
@@ -24,15 +25,17 @@ const has = (p) => existsSync(at(p));
 const buildings = json('data/buildings.json');
 const buildingList = Array.isArray(buildings) ? buildings : buildings.buildings;
 const monsters = json('data/monsters.json').monsters;
+const people = json('data/characters.json').characters;
 const components = json('data/components.json');
 const looks = components.townLife?.traffic?.looks ?? {};
 const briefs = readdirSync(at('tools/blender/briefs')).filter((f) => f.endsWith('.md'));
 
 function kindOf(token) {
-  const m = /^(building|creature|monster|vehicle):(.+)$/.exec(token);
+  const m = /^(building|creature|monster|person|vehicle):(.+)$/.exec(token);
   if (m) return { kind: m[1] === 'monster' ? 'creature' : m[1], id: m[2] };
   if (buildingList.some((b) => b.id === token)) return { kind: 'building', id: token };
   if (monsters.some((x) => x.id === token)) return { kind: 'creature', id: token };
+  if (people.some((x) => x.id === token)) return { kind: 'person', id: token };
   if (looks[token] || Object.values(looks).some((l) => l?.hero === token) || has(`tools/blender/vehicles/build_${token.replace(/-/g, '_')}.py`)) {
     return { kind: 'vehicle', id: token };
   }
@@ -76,6 +79,17 @@ function steps({ kind, id }) {
       ['wired in', m?.figure?.hero === id],
     ];
   }
+  if (kind === 'person') {
+    // a person can have more than one sheet (character-athena-mentor, character-athena-herself): the approved one is the one that counts
+    const sheets = readdirSync(at('docs/art/sheets')).filter((f) => f === `character-${id}.md` || f.startsWith(`character-${id}-`) && f.endsWith('.md')).map((f) => `docs/art/sheets/${f}`);
+    const source = components.personModel.heroes.models[id];
+    return [
+      ['spec + sheet', sheets.some((f) => has(f.replace(/\.md$/, '.png')))],
+      ['sheet approved', sheets.some(approved)],
+      ['model built', has(`tools/blender/characters/build_${u}.py`) && (!!source || has(`tools/blender/characters/staged/${id}.glb`))],
+      ['wired in', !!source && people.find((x) => x.id === id)?.figure?.model === id],
+    ];
+  }
   if (kind === 'vehicle') {
     const sheet = `docs/art/sheets/${id}`;
     return [
@@ -109,7 +123,7 @@ if (asJson) {
   console.log(JSON.stringify(report, null, 2));
 } else {
   for (const r of report) {
-    if (!r.kind) { console.log(`${r.id}: not a building, monster or vehicle this repository knows (try kind:id)`); continue; }
+    if (!r.kind) { console.log(`${r.id}: not a building, monster, person or vehicle this repository knows (try kind:id)`); continue; }
     console.log(`${r.id} (${r.kind}) - next: ${r.next}`);
     for (const [name, done] of Object.entries(r.steps)) console.log(`  ${done ? '✓' : '○'} ${name}`);
   }

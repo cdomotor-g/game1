@@ -2,7 +2,7 @@
 beside the sheet under the GAME'S light, the head from four sides, close-ups (cloak, hood, hem, front edge, leather, satchel, boots), a frame of each clip, the
 round before beside this one, him beside two people already in the game, and the colour table (sheet colour, albedo, colour as lit in the game). Under 1.5 MB.
 
-    python tools/blender/characters/villager_rebuild_sheet.py        (after preview_villager_rebuild.py)
+    python tools/blender/characters/villager_rebuild_sheet.py        (after preview_person.py)
 
 Also writes living-test-villager-colab-colour-table.png and the table as colour-table.json beside it.
 """

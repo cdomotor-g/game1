@@ -82,7 +82,7 @@ Make every material read as **worn, earthy cloth and leather**, like the swatche
 - **The game-light view** beside the sheet, and the **colour table** (sheet hex beside render hex) as an image.
 - A **clip strip** (a frame each of the seven clips), and **round 5 beside round 6** at the same scale.
 - Contact sheet, whole-figure rows first, replacing
-  `tools/blender/characters/previews/living-test-villager-colab-contact-sheet.png` (extend `preview_villager_rebuild.py`
+  `tools/blender/characters/previews/living-test-villager-colab-contact-sheet.png` (extend `preview_person.py`
   and `villager_rebuild_sheet.py`).
 - Push straight to `main` (no PR). Report triangle count, atlas and file size, why the cloak was blue, what happened to the
   hood, how the face was reshaped, the colour table, and anything that still differs from the sheet. **Then stop.** The

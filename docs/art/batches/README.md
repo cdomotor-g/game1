@@ -10,7 +10,7 @@ Copy this into a new file:
 ```markdown
 # <batch>: <items>
 
-Kind: building | creature | vehicle. Started <date>.
+Kind: building | creature | person | vehicle. Started <date>.
 
 ## Stops
 
