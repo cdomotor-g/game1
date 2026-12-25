@@ -898,6 +898,21 @@
       grain(X, t + 0.5, 2600, 5, 0.02, 0.06 * v);
       return 1.0;
     },
+    /* one stroke of the engine you are driving, played by its wheels (docs/js/drive.js) */
+    chuff(X, o) {
+      const t = X.t, v = o.vel || 1, d = 0.26;
+      const s = X.n(t, d, true), f = X.f('bandpass', 900, 0.8), g = X.g(0);
+      f.frequency.setValueAtTime(rnd(900, 1050), t); f.frequency.exponentialRampToValueAtTime(340, t + 0.22);
+      X.env(g.gain, t, 0.006, 0.6 * v, 0.23); X.chain(s, f, g, X.out);
+      thump(X, t, 95, 48, 0.13, 0.32 * v);
+      return d;
+    },
+    'steam-hiss'(X, o) {
+      const t = X.t, v = o.vel || 1, d = 1.5;
+      const s = X.n(t, d, true), f = X.f('bandpass', rnd(3000, 3800), 0.7), g = X.g(0);
+      X.env(g.gain, t, 0.06, 0.22 * v, 0.9, 0.5); X.chain(s, f, g, X.out);
+      return d;
+    },
     'steam-whistle'(X, o) {
       const t = X.t, d = rnd(1.1, 1.6), v = o.vel || 1, bus = X.g(0);
       X.env(bus.gain, t, 0.12, 0.28 * v, 0.45, d - 0.55); bus.connect(X.out);

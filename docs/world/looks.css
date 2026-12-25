@@ -553,3 +553,61 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .look-table .pad { --pad: 84px; --pad-bottom: 108px; --use: 44px; }
   .look-table .pad .use { left: calc(100% + 10px); bottom: calc(50% - var(--use) / 2); margin-left: 0; }
 }
+
+/* ================================================================== the cab: driving your trader's train (docs/js/cab.js) */
+/* the walking controls, the bar and the floating cards stand aside while you drive; the ride's own card and the toast stay */
+.driving .bar, .driving .pad, .driving .cross, .driving .prompt, .driving .hud-dock > :not(#ridecard):not(#toast) { display: none !important; }
+.cab { --lever-w: 74px; --lever-h: 206px; --dial: 88px; --gap: 10px; --edge: max(10px, env(safe-area-inset-left)); --low: max(12px, env(safe-area-inset-bottom)); }
+.cab-lever, .cab-mid, .cab-way { position: fixed; z-index: 18; background: var(--cab-plate); color: var(--cab-ink); border: var(--cab-rim); border-radius: var(--cab-round); box-shadow: var(--cab-shade); user-select: none; -webkit-user-select: none; touch-action: none; font: 13px/1.2 var(--cab-face); }
+.cab b { font: 600 12px/1.1 var(--cab-face); letter-spacing: var(--cab-track, .03em); }
+.cab-lever { bottom: var(--low); width: var(--lever-w); height: var(--lever-h); display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 6px 8px; cursor: ns-resize; }
+.cab-regulator { left: var(--edge); }
+.cab-brake { right: var(--edge); }
+.cab-lever .slot { position: relative; display: block; flex: 1; width: 18px; margin: 9px 0 11px; border-radius: 9px; background: var(--cab-slot); box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+.cab-lever .fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--at, 0) * 100%); border-radius: 9px; background: var(--cab-go); opacity: .85; }
+.cab-brake .fill { background: var(--cab-stop); }
+.cab-lever .grip { position: absolute; left: 50%; bottom: calc(var(--at, 0) * 100%); width: 54px; height: 24px; margin: 0 0 -12px -27px; border-radius: 12px; background: var(--cab-grip); border: 1.5px solid var(--cab-edge); box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+.cab-brake .grip { background: var(--cab-grip-stop); }
+.cab-mid { bottom: var(--low); left: calc(var(--edge) + var(--lever-w) + var(--gap)); right: calc(var(--edge) + var(--lever-w) + var(--gap)); max-width: 440px; margin: 0 auto; height: var(--lever-h); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.cab-dials { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.cab-dial { position: relative; flex: none; width: var(--dial); height: var(--dial); border-radius: 50%; background: radial-gradient(circle, var(--cab-face-hi) 60%, var(--cab-face-lo)); border: 4px solid var(--cab-bezel); color: #1a1714; box-shadow: 0 2px 6px rgba(0,0,0,.4), inset 0 1px 4px rgba(0,0,0,.35); }
+/* twelve ticks round the 240 degrees, and the last of them red: where the safety valve lifts */
+.cab-dial::before, .cab-dial .red { content: ''; position: absolute; inset: 4px; border-radius: 50%; }
+.cab-dial::before { background: repeating-conic-gradient(from -120.8deg, #1a1714 0 1.6deg, transparent 1.6deg 20deg); -webkit-mask: radial-gradient(circle, transparent 80%, #000 81%), conic-gradient(from -122deg, #000 0 244deg, transparent 244deg); -webkit-mask-composite: source-in; mask: radial-gradient(circle, transparent calc(70% - 9px), #000 calc(70% - 8px)), conic-gradient(from -122deg, #000 0 244deg, transparent 244deg); mask-composite: intersect; }
+.cab-dial .red { background: conic-gradient(from 104deg, #a33b26 0 17deg, transparent 17deg); -webkit-mask: radial-gradient(circle, transparent calc(70% - 7px), #000 calc(70% - 6px)); mask: radial-gradient(circle, transparent calc(70% - 7px), #000 calc(70% - 6px)); }
+.cab-dial .needle { position: absolute; left: 50%; top: 12%; width: 3px; height: 38%; margin-left: -1.5px; background: #7a1f12; border-radius: 2px; transform-origin: 50% 100%; transition: transform .12s linear; }
+.cab-dial::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--cab-bezel); border: 1px solid #1a1714; }
+.cab-dial b { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: 11px; }
+.cab-dial.low, .cab-tube.low .glass { outline: 3px solid var(--cab-warn); outline-offset: 1px; }
+.cab-tube { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.cab-tube .glass { position: relative; display: block; width: 20px; height: calc(var(--dial) - 20px); border-radius: 10px; background: var(--cab-slot); border: 2px solid var(--cab-bezel); overflow: hidden; }
+.cab-tube .glass i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#9cc9de, #4f8fb0); transition: height .2s linear; }
+.cab-tube .glass u { position: absolute; left: 0; right: 0; bottom: 33%; height: 2px; background: #a33b26; }
+.cab-fire .glass i { background: linear-gradient(#ffd66b, #e8742a 55%, #a33b26); }
+.cab-tube.filling .glass i { background: linear-gradient(#c9e8f4, #6db2d4); }
+.cab-buttons { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cab-buttons button { min-height: 44px; padding: 4px 2px; border-radius: var(--cab-key-round); border: var(--cab-key-rim); background: var(--cab-key); color: var(--cab-key-ink); box-shadow: var(--cab-key-shade); touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden; }
+.cab-buttons button b { font-size: 12.5px; }
+.cab-buttons button.on, .cab-buttons button:active { background: var(--cab-key-on); color: var(--cab-key-on-ink); }
+.cab-way { left: 50%; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top)); width: min(460px, calc(100vw - 20px)); padding: 13px 14px 8px; touch-action: auto; }
+.cab-way p { display: flex; justify-content: space-between; gap: 12px; margin: 9px 0 0; }
+.cab-way .far { font-size: 15px; }
+.cab-way .speed { font: 600 15px/1.1 var(--cab-face); }
+.cab-way .say { display: block; min-height: 17px; margin-top: 5px; font-size: 14px; }
+.cab-line { position: relative; height: 6px; border-radius: 3px; background: var(--cab-slot); margin: 0 6px; }
+.cab-line .run { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--cab-go); }
+.cab-line .mark { position: absolute; top: -6px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--cab-stop); }
+.cab-line .train { position: absolute; top: -4px; width: 20px; height: 14px; margin-left: -10px; border-radius: 4px 7px 3px 3px; background: var(--cab-grip); border: 1.5px solid var(--cab-edge); }
+.look-brass { --cab-plate: linear-gradient(180deg, color-mix(in srgb, var(--navy) 92%, #fff), var(--navy)); --cab-ink: #f3e6c4; --cab-rim: 1.5px solid var(--brass-dk); --cab-round: 12px; --cab-shade: 0 6px 18px rgba(0,0,0,.45); --cab-face: 'Oswald', sans-serif; --cab-slot: #14181d; --cab-go: var(--brass); --cab-stop: #c2492f; --cab-grip: linear-gradient(#fff0c2, var(--brass) 45%, var(--brass-dk)); --cab-grip-stop: linear-gradient(#f0a08c, #b8432b 45%, #7a2716); --cab-edge: #2a1c0a; --cab-bezel: var(--brass); --cab-face-hi: #f6ecd2; --cab-face-lo: #dccaa0; --cab-warn: #e2644a; --cab-key: linear-gradient(color-mix(in srgb, var(--navy) 78%, #fff), color-mix(in srgb, var(--navy) 94%, #fff)); --cab-key-ink: #f3e6c4; --cab-key-rim: 1px solid var(--brass-dk); --cab-key-round: 8px; --cab-key-shade: 0 2px 4px rgba(0,0,0,.4); --cab-key-on: linear-gradient(#f3dca0, var(--brass-dk)); --cab-key-on-ink: #1b2630; }
+.look-table { --cab-plate: linear-gradient(#c9a273, #b98d5c); --cab-ink: var(--soot); --cab-rim: 2px solid var(--wood-dk); --cab-round: 10px; --cab-shade: 0 5px 0 var(--wood-dk), 0 10px 18px rgba(0,0,0,.35); --cab-face: 'Oswald', sans-serif; --cab-slot: #4a2f1a; --cab-go: var(--ochre-ink); --cab-stop: var(--oxide-ink); --cab-grip: #e8cfa4; --cab-grip-stop: #c96a55; --cab-edge: var(--wood-dk); --cab-bezel: var(--wood-dk); --cab-face-hi: var(--tallow); --cab-face-lo: var(--foxing); --cab-warn: var(--oxide-ink); --cab-key: var(--tallow); --cab-key-ink: var(--soot); --cab-key-rim: 2px solid var(--wood-dk); --cab-key-round: 7px; --cab-key-shade: 0 3px 0 var(--wood-dk); --cab-key-on: var(--ochre-ink); --cab-key-on-ink: var(--soot); }
+.look-pop { --cab-plate: rgba(255,250,240,.94); --cab-ink: var(--plum); --cab-rim: 3px solid #fff; --cab-round: 22px; --cab-shade: 0 8px 24px rgba(45,36,64,.25); --cab-face: 'Alegreya Sans', sans-serif; --cab-slot: #ded6ee; --cab-go: var(--mint); --cab-stop: #ff8a75; --cab-grip: #fff; --cab-grip-stop: #ffc2b5; --cab-edge: #b9acd8; --cab-bezel: #cfc4ea; --cab-face-hi: #fff; --cab-face-lo: #f1ebff; --cab-warn: #ff6b52; --cab-key: #efe8ff; --cab-key-ink: var(--plum); --cab-key-rim: 0; --cab-key-round: 14px; --cab-key-shade: 0 3px 0 rgba(45,36,64,.15); --cab-key-on: var(--butter); --cab-key-on-ink: var(--plum); }
+@media (hover: none), (max-width: 640px) { .cab kbd { display: none; } }
+@media (max-width: 480px) { .cab { --lever-w: 66px; --dial: 80px; --gap: 7px; } .cab-dials { gap: 9px; } .cab-lever .grip { width: 50px; margin-left: -25px; } }
+/* a phone on its side: the gauges and the buttons stand side by side, and the strip along the top is one line */
+@media (max-height: 480px) {
+  .cab { --lever-h: 168px; --dial: 78px; }
+  .cab-mid { height: 104px; max-width: 600px; flex-direction: row; align-items: center; }
+  .cab-dials { flex: none; } .cab-buttons { flex: 1; }
+  .cab-buttons button { min-height: 40px; }
+  .cab-way { top: 6px; padding: 11px 12px 6px; } .cab-way p { margin-top: 7px; } .cab-way .say { margin-top: 3px; }
+}

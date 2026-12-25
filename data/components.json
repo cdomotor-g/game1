@@ -2018,7 +2018,28 @@
       "boiler": { "ember": 0.12, "burnPerS": 0.0095, "burnIdle": 0.35, "shovel": 0.16, "catchPerS": 0.05, "raisePerS": 0.021, "steamPerS": 0.0165, "drawStart": 0.35, "leakPerS": 0.0012, "whistlePerS": 0.012, "blowPerS": 0.03, "blowStopsAt": 0.95, "floor": 0.22,
         "waterPerS": 0.0088, "fillPerS": 0.05, "fillCools": 0.007, "fillStopsAt": 0.85, "lowWater": 0.25, "primesAbove": 0.93, "plugFire": 0.2, "plugClearsAt": 0.2 },
       "crew": { "coalAt": 0.5, "waterAt": 0.45, "pace": 0.85, "brakeEase": 0.4 },
-      "platform": { "starsWithinM": [1.5, 5], "markFromBuffersM": 3, "hardHitMps": 1.5, "roomPastM": 9 }
+      "platform": { "starsWithinM": [1.5, 5], "markFromBuffersM": 3, "hardHitMps": 1.5, "roomPastM": 9, "settleS": 1.2 },
+      "line": { "evenOverM": 14, "halfM": 1.9, "batter": 1.4, "clearM": 5, "colour": "#8A7B5C" },
+      "views": {
+        "cab": { "yawDeg": 15, "pitchDeg": -12, "towards": [0.55, 0.62], "belowM": 0.12, "downMostDeg": 19 },
+        "lean": { "yawDeg": -3, "pitchDeg": -4, "outM": 0.18, "foreM": 0.35 },
+        "outside": { "yawDeg": -38, "pitchDeg": -13, "awayM": 15, "upM": 2.2, "backM": 7 },
+        "rockM": 0.018, "widthDeg": 58, "tallestDeg": 88
+      },
+      "fittings": { "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",
+        "model": "cab-fittings", "base": "models/vehicles/next/", "proudM": 0.02, "steamAtFull": 0.92, "speedAtFull": 15,
+        "glass": { "colour": "#DCEBEA", "alpha": 0.28, "water": "#5B8FA8" },
+        "fire": { "cold": "#241009", "low": "#B8371A", "hot": "#FF9C38", "openS": 1.6, "ajar": 0.3, "light": 1.1, "reachM": 3.2, "at": [-0.5, 0.45] } },
+      "sounds": {
+        "inCab": 0.7,
+        "chuff": { "voice": "chuff", "gain": 0.9 },
+        "whistle": { "voice": "steam-whistle", "gain": 1, "everyS": 1.6 },
+        "valve": { "voice": "steam-hiss", "gain": 0.5, "everyS": 1.5 },
+        "coal": { "voice": "shovel", "gain": 0.8 },
+        "water": { "voice": "bucket", "gain": 0.6 },
+        "brake": { "voice": "steam-hiss", "gain": 0.35, "pitch": 1.5, "everyS": 1.2 },
+        "buffers": { "voice": "anvil", "gain": 0.8, "pitch": 0.55 }
+      }
     },
     "rideAlong": {
       "$note": "Riding along with your trader (docs/js/journey.js, docs/js/world.js along, docs/world/index.html rideAlong; design note 17, 'Going between towns'). Looks only: the trip is still the order you gave, and every night that passes is the same night the table turns when you wait (Table.wait). One day of the road is played in secondsPerDay seconds, the cart creeping today's share of today's leg, then the night turns in nightMs; Skip turns the nights left at once, so the same days go by. The camera rides behindM behind the cart and sideM beside it, eyeLiftM above the ground. piecesBehind and piecesAhead are how many hexes of the road are laid round the cart, each the region board's own terrain in its wash (data/terrain.json), lifted `lift` over the ground and cut `cuts` times so it follows the hills; `props` is what grows or lies on each kind of country, and nothing stands within clearM of the road. Where the stage has real ground (data/ground.json) the real ground shows. The far town's gate (`gate`) stands where the road reaches it. slackDays caps a ride at the nights left plus this many, in case the road is held. `skipKey` presses Skip.",

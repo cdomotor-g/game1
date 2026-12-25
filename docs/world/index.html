@@ -131,6 +131,8 @@
 <script src="../js/monsterform.js"></script>
 <script src="../js/townlife.js"></script>
 <script src="../js/steam.js"></script>
+<script src="../js/drive.js"></script>
+<script src="../js/cab.js"></script>
 <script src="../js/vehicleform.js"></script>
 <script src="../js/trackside.js"></script>
 <script src="../js/groundwork.js"></script>
@@ -1242,6 +1244,7 @@
   const RAW = () => D.raw.tutorial.wayfinding.ride;
   const fillIn = (text, o) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (o[k] !== undefined ? o[k] : m));
   const dayWord = (n) => `${n} day${n === 1 ? '' : 's'}`;
+  let cab = null;      // the cab's controls while you drive a train (docs/js/cab.js)
   let riding = null;   // { from, fromT, to, total, days, first, busy, skip }
   /** Why you cannot ride along now, or null. */
   function rideAlongWhy() {
@@ -1252,13 +1255,18 @@
     const tp = Journey.trip(D, t, me);
     if (!tp) return RAW().noTrip;
     const L = Traffic.lookOf(D, tp.mode);
-    if (Traffic.onWater(L.spec) || L.spec.shape === 'airship' || Traffic.onRails(L.spec)) return RAW().landOnly;
+    if (Traffic.onWater(L.spec) || L.spec.shape === 'airship' || (Traffic.onRails(L.spec) && !canDrive())) return RAW().landOnly;
     if (view.at() !== tp.from && view.at() !== tp.to) return RAW().notHere;
     return null;
   }
+  /* driving your trader's train yourself (docs/js/drive.js, docs/js/cab.js, components.json world.drive): the same ride, with the cab's controls */
+  const canDrive = () => !!(window.Steam && Steam.on() && window.Drive && window.Cab);
+  const byRail = (tp) => Traffic.onRails(Traffic.lookOf(D, tp.mode).spec);
+  const RDW = () => D.raw.tutorial.wayfinding.drive;
   function rideButton() {
     if (rideAlongWhy()) return '';
     const tp = Journey.trip(D, t, me), home = tp.to === t.seats[me].place;
+    if (byRail(tp)) return `<p><button class="go" data-ridealong="1" title="${esc(RDW().hint)}">${esc(fillIn(home ? RDW().buttonHome : RDW().button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(RDW().hint)}</p>`;
     return `<p><button class="go" data-ridealong="1" title="${esc(RAW().hint)}">${esc(fillIn(home ? RAW().buttonHome : RAW().button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(RAW().hint)}</p>`;
   }
   function rideCard() {
@@ -1274,7 +1282,7 @@
     const why = rideAlongWhy();
     if (why) { toast(why, true); return; }
     const tp = Journey.trip(D, t, me);
-    const err = view.alongStart();
+    const err = view.alongStart({ drive: byRail(tp) });
     if (err) { toast(err, true); return; }
     /* your hero rides too, when they stand where the trader set out from today (P-113.3a, docs/js/hero.js ride) */
     let rodeToo = '';
@@ -1288,13 +1296,16 @@
     dayOver = true;
     duskSnap = Paper.snap(E, t, me);
     riding = { from: t.seats[me].town.log.length, fromT: t.log.length, to: tp.to, total: tp.legsLeft, days: 0, first: true, busy: false, skip: false };
+    const dr = view.driving && view.driving();
+    if (dr) { view.onDriveDue(rideNight); document.body.classList.add('driving'); cab = Cab.create({ drive: dr, spec: D.raw.components.world.drive, words: RDW(), home: riding.to === t.seats[me].place, to: placeName(riding.to) }); }
     rideCard(); hud();
+    if (dr) { toast(rodeToo ? `${rodeToo} ${RDW().start}` : RDW().start); return; }
     toast(rodeToo ? `${rodeToo} ${RAW().hint}` : RAW().hint);
     rideDay();
   }
   /** Creep the cart to the end of today's leg, at the day's pace. */
   function rideDay() {
-    if (!riding) return;
+    if (!riding || (view.driving && view.driving())) return;      // driving, the train says when the day's line is passed
     const st = view.alongState(), end = st.total - st.legsLeft + 1;
     view.alongTo(end, RAK().secondsPerDay * 1000 * Math.max(0.15, end - st.legs), rideNight);
   }
@@ -1328,6 +1339,8 @@
   }
   function rideEnd() {
     const r = riding; riding = null;
+    const dr = view.driving && view.driving(), stop = dr && dr.run.arrived && !r.skip ? dr.run.score() : null;
+    if (cab) { cab.close(); cab = null; document.body.classList.remove('driving'); }
     view.alongStop();
     rideCard();
     const tr = t.seats[me].town.trader, home = t.seats[me].place;
@@ -1336,7 +1349,9 @@
     else if (reached) view.visit(null);
     game.round = t.round; save();
     const days = dayWord(r.days);
-    nightSheet(reached ? fillIn(r.to === home ? RAW().arrivedHome : RAW().arrived, { to: placeName(r.to), days }) : RAW().held, r.from, r.fromT);
+    const W = dr ? RDW() : RAW();
+    const how = stop ? ` ${'★'.repeat(stop.stars)}${'☆'.repeat(3 - stop.stars)} ${W.stops[stop.say]}` : '';
+    nightSheet(reached ? fillIn(r.to === home ? W.arrivedHome : W.arrived, { to: placeName(r.to), days }) + how : RAW().held, r.from, r.fromT);
   }
 
   /*
@@ -1656,6 +1671,7 @@
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (CardView.isOpen()) return; /* a card or your cards is open: its own keys (docs/js/cardview.js) */
     const k = e.key.toLowerCase();
+    if (cab && !e.ctrlKey && !e.metaKey && !e.altKey && cab.key(e, true)) { e.preventDefault(); return; }
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
     if (k === 'escape') { if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
@@ -1679,7 +1695,7 @@
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g' || k === 'x')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away', x: 'b-dig' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
   });
-  addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); });
+  addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); if (cab) cab.key(e, false); });
   $('use').onclick = use;
   /* the stockpile folds to its first lines (its fold button, or a press on it); the HUD folds it for you when there is no room */
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };

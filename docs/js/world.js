@@ -1604,7 +1604,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), new THREE.MeshBasicMaterial({ map: labelTexture(label, true), side: THREE.DoubleSide }));
       tag.position.y = spec.shape === 'airship' ? (spec.altitudeM || 20) + (spec.lengthM || 12) * 0.25 : TRF.onRails && TRF.onRails(spec) ? 4.6 : spec.shape === 'submarine' ? 3 : (spec.lengthM || 8) * 0.85;
       tag.userData = { kind: 'figure', seat: i, faceCamera: true };
-      g.add(tag);
+      g.add(tag); g.userData.tag = tag;
       actors.add(g);
       return g;
     }
@@ -1658,7 +1658,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const x = TRF.idleTrains(D, t, at)[0];
         if (x) { const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, at the platform`; want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: railX, z: 0 }, noseZ: headOut(0), spec: x.spec, load: {}, craft: true, rail: true, still: true }); }
       }
-      for (const [k, f] of traders) if (!want.has(k) || want.get(k).sig !== f.sig) { actors.remove(f.group); traders.delete(k); }
+      /* while you drive, your train is the drive's to place, and the line is clear of every other */
+      const driven = along && along.drive ? `${seat}` : null;
+      if (driven) for (const [k, x] of [...want]) if (x.rail || k === driven) want.delete(k);
+      for (const [k, f] of traders) if (k !== driven && (!want.has(k) || want.get(k).sig !== f.sig)) { actors.remove(f.group); traders.delete(k); }
       for (const [k, x] of want) {
         let f = traders.get(k);
         if (!f) {
@@ -1686,12 +1689,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const laid = rt && t.transport && global.Table ? global.Table.railsOf(t, rt.id) : [], fromHere = rt && rt.between[0] !== at ? laid.slice().reverse() : laid;
       const open = fromHere.findIndex((x) => x === null), share = fromHere.length ? (open < 0 ? fromHere.length : open) / fromHere.length : 0;
       /* the signal drops for a train out on the line, going or coming, and stands level when none is */
-      if (trackside) trackside.signal([...want.values()].some((x) => x.rail && x.creep));
+      if (trackside) trackside.signal(!!driven || [...want.values()].some((x) => x.rail && x.creep));
       /* a buffer stop brings the last of the rails with it, so the line is laid up to those */
       const lineEnd = station ? station.endZ - (trackside ? trackside.railsFrom() : 0) : 0;
-      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = `${railFar}|${railX}|${lineEnd}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
+      const railFar = [...want.values()].some((x) => x.rail) ? 1 : share, trainNear = railFar > 0 || !!station, lineKey = driven ? 'driven' : `${railFar}|${railX}|${lineEnd}|${roadKnown.map((k) => (k.known ? 1 : 0)).join('')}`;
       if (railway && railway.userData.line !== lineKey) { actors.remove(railway); railway = null; }
-      if (trainNear && !railway && global.VehicleForm) {
+      if (trainNear && !railway && !driven && global.VehicleForm) {
         const kit = D.raw.components.vehicleModel, step = kit.train.segmentM, pts = [];
         for (let z = station ? lineEnd : signAt.z - w.road.width * 2; z >= signAt.z - (reach + R * 0.3) * railFar; z -= step) pts.push({ x: railX, y: railY(railX, z), z });
         railway = global.VehicleForm.track(THREE, kit, pts);
@@ -1720,9 +1723,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const HA = (x, z) => { if (!ground) return 0; const m = ground.half - 1; return H(Math.max(-m, Math.min(m, x)), Math.max(-m, Math.min(m, z))); };
     /** The middle of the road at `s` hexes out from the place on view: the first hex past yours starts at its edge. */
     const zOf = (s) => -(s + 0.5) * SQ3 * R;
-    function alongS() { const J = JR(); return along && along.foot ? along.d : along && along.trip ? J.fromHere(along.trip, at, J.along(along.trip, along.legs)) : 0; }
+    function alongS() { const J = JR(); return along && along.drive ? drivenS() : along && along.foot ? along.d : along && along.trip ? J.fromHere(along.trip, at, J.along(along.trip, along.legs)) : 0; }
     /** Get up beside your trader's cart: the trip is read off the table, and the stage's road becomes the trader's road. */
-    function alongStart() {
+    function alongStart(o) {
       const J = JR(); if (!J || !RA()) return 'riding along is not in this page';
       const tp = J.trip(D, t, seat);
       if (!tp) return 'your trader is not on the road';
@@ -1730,8 +1733,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (inside) leave();
       if (ride.on) setRide(false);
       if (aloft.on) setAloft(false);
-      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null };
+      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null, wants: !!(o && o.drive) };
       build();
+      if (along.wants) driveStart();
       return null;
     }
     /** Creep the cart to `legs` (legs done of the trip) over `ms`; `done` hears it get there. */
@@ -1751,6 +1755,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!along) return;
       if (along.pieces) stage.remove(along.pieces);
       if (along.gate) stage.remove(along.gate);
+      if (along.drive) driveStop();
       along = null;
       const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = true;
       you.x = 0; you.z = R * 0.25; you.yaw = Math.PI; you.pitch = -0.05;
@@ -1759,14 +1764,16 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function standJourney(force) {
       const J = JR(), A = RA();
       if (!along || !J) return;
-      const s = alongS(), step = Math.floor(Math.max(0, Math.min(along.trip.n - 1, s)));
+      const s = alongS(), step = Math.floor(Math.max(0, Math.min(along.trip.n - (along.wants ? 0 : 1), s)));
       const key = `${at}|${along.trip.route}|${step}`;
       if (!force && key === along.key) return;
       along.key = key;
       if (along.pieces) stage.remove(along.pieces);
       if (along.gate) { stage.remove(along.gate); along.gate = null; }
-      const list = J.pieces(along.trip, at, s, A.piecesBehind, A.piecesAhead);
+      /* driving, the line runs on into a last hex past the road's own, where the far station stands */
+      const list = along.wants ? J.pieces(farTrip(along.trip), at, s, A.piecesBehind, A.piecesAhead) : J.pieces(along.trip, at, s, A.piecesBehind, A.piecesAhead);
       along.pieces = J.stand({
+        rail: along.wants ? { x: lineX(), clearM: DRV().line.clearM } : null,
         THREE, list, radius: R, heightAt: HA, spec: A, rock: A.props.mountain.colour,
         centreOf: (k) => ({ x: 0, z: zOf(k + 0.5) }),
         real: (x, z) => (ground ? Math.abs(x) < ground.half && Math.abs(z) < ground.half : Math.hypot(x, z) < R * SQ3 * 1.05),
@@ -1785,6 +1792,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** A frame of the ride: the cart where the trip says, the camera behind it, the road laid ahead. */
     function alongStep(dt) {
       const A = RA(), tw = along.tween;
+      if (along.drive) {
+        if (tw) { along.tween = null; if (tw.done) tw.done(); if (!along) return; }
+        along.drive.step(dt); standJourney(false);
+        if (along.onDue && along.drive.run.due(along.trip)) along.onDue();
+        return;
+      }
       if (tw) {
         const k = Math.min(1, (performance.now() - tw.t0) / tw.ms);
         along.legs = tw.a + (tw.b - tw.a) * k;
@@ -1807,6 +1820,34 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw = out ? Math.PI : 0; you.pitch = -Math.atan2(A.eyeLiftM - 1.2, A.behindM) * 0.6;
       standJourney(false);
     }
+    /*
+     * ---- driving your trader's train (components.json world.drive, docs/js/drive.js):
+     * the same ride, with you at the regulator. The trip is still the table's; the
+     * drive only says where the train is, and calls onDue when a day's line is passed
+     * (or, on the last day, when it has stopped at the platform) for the page to turn the night.
+     */
+    const DRV = () => w.drive;
+    const lineX = () => (station ? station.trackX : w.station ? w.station.trackX : -(w.road.width / 2 + w.road.width * 0.9));
+    /** The trip with one more hex past its far end, for the far station to stand in. */
+    const farTrip = (tp) => ({ ...tp, n: tp.n + 1, hexes: at === tp.from ? [...tp.hexes, tp.hexes[tp.n - 1]] : [tp.hexes[0], ...tp.hexes] });
+    const drivenS = () => Math.max(0, -along.drive.nose() / (SQ3 * R) - 0.5);
+    function driveStart() {
+      const f = traders.get(`${seat}`), tp = along.trip;
+      if (!f || !f.vehicle || !w.station) { along.wants = false; return; }
+      const gap = w.station.bufferGapM, near = station ? station.endZ - gap : signAt.z - gap;
+      along.figs = [f]; along.figs.sig = f.sig;
+      along.drive = global.Drive.stage({
+        THREE, tp, along: JR().along, legs: along.legs, spec: DRV(), out: at === tp.from, fig: f.group, vehicle: f.vehicle, kit: D.raw.components.vehicleModel, you,
+        line: { x: lineX(), near, far: -(tp.n + 1) * SQ3 * R - (station ? w.station.endZ - gap : near) }, heightAt: HA,
+        props: w.station.props, bufferGapM: gap, stationEndZ: w.station.endZ, nearStands: !!station,
+        names: { near: placeName(at), far: placeName(at === tp.from ? tp.to : tp.from) },
+        load: (h, cb) => global.VehicleForm.load(THREE, h, cb), sound: (id, x) => { if (ws) ws.play(id, x); },
+      });
+      actors.add(along.drive.group);
+      if (f.group.userData.tag) f.group.userData.tag.visible = false;      // its name board would hang in front of the driver
+      placeTraffic();
+    }
+    function driveStop() { actors.remove(along.drive.group); along.drive.dispose(); traders.delete(`${seat}`); actors.remove(along.figs[0].group); you.keys.clear(); }
     /*
      * ---- walking the road with your hero (components.json world.walkRoad, P-113):
      * the same road in pieces round you, on foot. The page hands in the leg the
@@ -2147,6 +2188,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
     function look3() {
+      if (along && along.drive && !inside) { along.drive.camera(camera); return; }
       camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : H(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
@@ -2411,7 +2453,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         you: { x: you.x, z: you.z, yaw: you.yaw }, moving: riding ? Math.abs(ride.speed) > 0.3 : moving, creeping: creep && !riding,
         speed: riding ? Math.abs(ride.speed) : w.walkSpeed * (inside ? 0.5 : 1) * padPush() * (creep && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1),
         riding: riding && ride.gait ? { gait: ride.gait.id, beats: ride.gait.beats } : null,
-        vehicles: inside ? [] : [...traders.values()].filter((f) => f.look).map((f, n) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!(f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
+        vehicles: inside ? [] : [...traders].filter(([k, f]) => f.look && !(along && along.drive && k === `${seat}`)).map(([, f]) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!(f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
         underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),
         inside: inside ? (inside.grand ? inside.grand.inst.room : inside.I.room) : null,
         organ: !!(inside && inside.grand),
@@ -2533,6 +2575,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
       if (tray) tray.update(dt);
       if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
+      if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
+      if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);
       if (global.VehicleForm) for (const f of traders.values()) if (f.rail && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
@@ -2644,9 +2688,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       vehicles: () => [...traders.values()].filter((f) => f.vehicle || f.boat).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
       /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
       alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on && !along.foot),
+      /** Driving your trader's train (components.json world.drive): the drive in hand, or null, and what to do when a day's line is passed. */
+      driving: () => (along && along.drive) || null, onDriveDue: (fn) => { if (along) along.onDue = fn; },
       /** Walking the road with your hero (components.json world.walkRoad, P-113): footStart(leg) puts you on the road at the start of today's leg, footState() says how far you have come, alongStop() takes you back to the place on view. */
       footStart, footState, walkingRoad: () => !!(along && along.foot),
-      alongState: () => (along ? { on: along.on, route: along.trip.route, from: along.trip.from, to: along.trip.to, legs: along.legs, s: alongS(), legsLeft: along.trip.legsLeft, total: along.trip.total, n: along.trip.n, pieces: along.pieces ? along.pieces.children.map((c) => c.userData.step) : [], gate: !!along.gate } : null),
+      alongState: () => (along ? { on: along.on, route: along.trip.route, from: along.trip.from, to: along.trip.to, legs: along.legs, s: alongS(), legsLeft: along.trip.legsLeft, total: along.trip.total, plan: along.trip.plan, n: along.trip.n, pieces: along.pieces ? along.pieces.children.map((c) => c.userData.step) : [], gate: !!along.gate } : null),
       /** The compass: { target: { kind: 'sign' | 'town', name, angle, m | days }, north } - angles in radians from straight ahead, clockwise. */
       compass };
     global.World.current = handle;

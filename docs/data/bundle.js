@@ -31079,7 +31079,105 @@ window.GAME_DATA = {
           ],
           "markFromBuffersM": 3,
           "hardHitMps": 1.5,
-          "roomPastM": 9
+          "roomPastM": 9,
+          "settleS": 1.2
+        },
+        "line": {
+          "evenOverM": 14,
+          "halfM": 1.9,
+          "batter": 1.4,
+          "clearM": 5,
+          "colour": "#8A7B5C"
+        },
+        "views": {
+          "cab": {
+            "yawDeg": 15,
+            "pitchDeg": -12,
+            "towards": [
+              0.55,
+              0.62
+            ],
+            "belowM": 0.12,
+            "downMostDeg": 19
+          },
+          "lean": {
+            "yawDeg": -3,
+            "pitchDeg": -4,
+            "outM": 0.18,
+            "foreM": 0.35
+          },
+          "outside": {
+            "yawDeg": -38,
+            "pitchDeg": -13,
+            "awayM": 15,
+            "upM": 2.2,
+            "backM": 7
+          },
+          "rockM": 0.018,
+          "widthDeg": 58,
+          "tallestDeg": 88
+        },
+        "fittings": {
+          "$note": "the dials, levers, fire and gauge glass in the cab: one model for every engine, hung at its `backhead` mark (tools/blender/vehicles/build_cab_fittings.py). steamAtFull: how far round the dial full steam stands (the red line); speedAtFull: the speed at the end of the other dial, metres a second. fire: its colour cold, low and hot, how long the doors stand open for a shovelful, how far ajar otherwise, and the light it throws.",
+          "model": "cab-fittings",
+          "base": "models/vehicles/next/",
+          "proudM": 0.02,
+          "steamAtFull": 0.92,
+          "speedAtFull": 15,
+          "glass": {
+            "colour": "#DCEBEA",
+            "alpha": 0.28,
+            "water": "#5B8FA8"
+          },
+          "fire": {
+            "cold": "#241009",
+            "low": "#B8371A",
+            "hot": "#FF9C38",
+            "openS": 1.6,
+            "ajar": 0.3,
+            "light": 1.1,
+            "reachM": 3.2,
+            "at": [
+              -0.5,
+              0.45
+            ]
+          }
+        },
+        "sounds": {
+          "inCab": 0.7,
+          "chuff": {
+            "voice": "chuff",
+            "gain": 0.9
+          },
+          "whistle": {
+            "voice": "steam-whistle",
+            "gain": 1,
+            "everyS": 1.6
+          },
+          "valve": {
+            "voice": "steam-hiss",
+            "gain": 0.5,
+            "everyS": 1.5
+          },
+          "coal": {
+            "voice": "shovel",
+            "gain": 0.8
+          },
+          "water": {
+            "voice": "bucket",
+            "gain": 0.6
+          },
+          "brake": {
+            "voice": "steam-hiss",
+            "gain": 0.35,
+            "pitch": 1.5,
+            "everyS": 1.2
+          },
+          "buffers": {
+            "voice": "anvil",
+            "gain": 0.8,
+            "pitch": 0.55
+          }
         }
       },
       "rideAlong": {
@@ -42157,6 +42255,102 @@ window.GAME_DATA = {
         "landOnly": "You can ride along only with a trader going by land.",
         "notHere": "Ride along from either end of the road: your town, or the town your trader is going to."
       },
+      "drive": {
+        "$note": "Driving your trader's train (docs/js/drive.js, docs/js/cab.js; components.json world.drive). Shown only while driving is on.",
+        "button": "Drive the train to {to}",
+        "buttonHome": "Drive the train home",
+        "hint": "Take the regulator yourself. Each day's line you pass is a night, just as if you had waited, and the trip takes the same days however you drive.",
+        "start": "The brake is on. Let it off, then ease the regulator up.",
+        "arrived": "You have brought the train in to {to}. It took {days}, the same as sending it.",
+        "arrivedHome": "You have brought the train home. It took {days}.",
+        "stops": {
+          "neat": "Stopped right on the mark.",
+          "good": "A good stop, a few steps off the mark.",
+          "short": "Stopped short of the mark.",
+          "long": "Ran a little past the mark.",
+          "touched": "You touched the buffers.",
+          "hit": "You hit the buffers hard. Nobody is hurt, but the tea is on the floor."
+        },
+        "toGo": "{m} m to {to}",
+        "past": "{m} m past the mark",
+        "speed": "{n} km/h",
+        "backing": "Backward",
+        "levers": {
+          "regulator": {
+            "name": "Throttle",
+            "hint": "The regulator. Up lets steam into the cylinders, and the wheels turn."
+          },
+          "brake": {
+            "name": "Brake",
+            "hint": "Up puts the brakes on. They stay where you leave them."
+          }
+        },
+        "gauges": {
+          "steam": {
+            "name": "Steam",
+            "hint": "Boiler pressure. In the red, the safety valve lets the extra go."
+          },
+          "water": {
+            "name": "Water",
+            "hint": "Water in the boiler. Keep it above the line and short of the top."
+          },
+          "fire": {
+            "name": "Fire",
+            "hint": "How big the fire is. A bigger fire makes more steam."
+          }
+        },
+        "buttons": {
+          "coal": {
+            "name": "Coal",
+            "hint": "A shovel of coal on the fire. The number is how many are left."
+          },
+          "water": {
+            "name": "Water",
+            "hint": "Water into the boiler. Press again to stop."
+          },
+          "whistle": {
+            "name": "Whistle",
+            "hint": "Hold it down to blow the whistle."
+          },
+          "view": {
+            "name": "View",
+            "hint": "Look from the cab, lean out, or watch from beside the line."
+          },
+          "reverse": {
+            "name": "Forward",
+            "hint": "Which way the engine pulls. Only when you have stopped."
+          },
+          "crew": {
+            "name": "Crew",
+            "hint": "Who does the work: you alone, a fireman for the coal and water, or the crew drive while you watch."
+          }
+        },
+        "views": {
+          "cab": "In the cab",
+          "lean": "Lean out",
+          "outside": "Outside"
+        },
+        "crews": {
+          "me": "Just you",
+          "fireman": "Fireman",
+          "crew": "Crew drives"
+        },
+        "say": {
+          "start": "Let the brake off, then ease the throttle up.",
+          "brakeOn": "The brake is still on.",
+          "slipping": "The wheels are slipping. Ease the throttle.",
+          "priming": "Too much water. Shut it off.",
+          "shut": "Shut the throttle and brake for the platform.",
+          "braking": "Brake for the platform.",
+          "back": "Too far. Stop, then back up to the mark.",
+          "plug": "The boiler is dry. Put water in.",
+          "water": "Water is low.",
+          "coal": "The fire is low. Put coal on.",
+          "blowing": "Plenty of steam. The safety valve is lifting.",
+          "stopFirst": "Stop first, then change direction.",
+          "arrived": "You are in."
+        }
+      },
       "walk": {
         "$note": "Walking the road with your hero (components.json world.walkRoad, P-113). `button` sits in the road panel when your hero can walk today; `card` is the small card shown while you walk, with {name}, {to}, {left} (hexes still to go after the ones you have walked), {pace} and {full} (the pace track), and {ground} (the kind of country ahead). `wall` shows when the pace track is spent for today; `camp` and `campTitle` are the Camp button; `camped` is said once you camp, with {hexes} walked today. `sleep` turns the night. `arrived` and `arrivedHome` end the walk, with {to} and {days}. `refused` is said if you try to run the town while you walk. `speakHome` and `speakHomeTitle` are the button on the card that casts Farspeak home (P-114), with {cost}, {spell} and {hexes}; `spokeHome` replaces the card's line once it is cast. The rest say why you cannot walk now.",
         "button": "Walk the road to {to}",
@@ -44725,6 +44919,18 @@ window.GAME_DATA = {
         "name": "Steam engine",
         "channel": "places",
         "summary": "An engine's chuff: steam let out of the cylinders through the chimney, four to a turn of the wheels."
+      },
+      {
+        "id": "chuff",
+        "name": "One beat of a steam engine",
+        "channel": "places",
+        "summary": "One stroke of the pistons let out up the chimney: a sharp breath of steam over a low knock. While you drive, one for every beat of the wheels."
+      },
+      {
+        "id": "steam-hiss",
+        "name": "Steam let go",
+        "channel": "places",
+        "summary": "Steam rushing out of a valve: a bright hiss that comes on quickly and dies away."
       },
       {
         "id": "steam-whistle",

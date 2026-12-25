@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cab's Controls</title>
+<link rel="stylesheet" href="looks.css">
+<style>
+  /* The controls for driving a train (docs/js/cab.js) on their own: on a phone's screen, upright and on its side, in every look.
+     ?one=1 is a single screen of them to work with, run by the real sums and with no 3D; without it, a wall of framed screens.
+     set= is a line of numbers to stand them at (what Drive.stage state() gives), bg= a colour behind, looks= and sizes= pick the wall's. */
+  html, body { margin: 0; min-height: 100%; }
+  body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
+  body.wall h1 { font-size: 1.2em; margin: 0 0 4px; } body.wall p { margin: 0 0 12px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .screens iframe { border: 0; border-radius: 26px; box-shadow: 0 0 0 6px #1a1714; background: #9fb7a5; display: block; }
+</style>
+</head>
+<body>
+<script src="../data/bundle.js"></script>
+<script src="../js/steam.js"></script>
+<script src="../js/journey.js"></script>
+<script src="../js/drive.js"></script>
+<script src="../js/cab.js"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), D = window.GAME_DATA || window.DATA || {}, raw = D.raw || D;
+  const spec = raw.components.world.drive, words = raw.tutorial.wayfinding.drive;
+  if (!q.has('one')) {
+    document.body.className = 'wall';
+    const looks = (q.get('looks') || 'brass,table,pop').split(','), sizes = (q.get('sizes') || '390x844,844x390').split(','), keep = ['set', 'bg'].filter((k) => q.has(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('');
+    document.body.innerHTML = '<h1>The cab\'s controls</h1><p>What you drive a train with, on a phone\'s screen, in each look. They work: slide the throttle and the brake.</p><div class="screens"></div>';
+    const wall = document.querySelector('.screens');
+    for (const s of sizes) for (const l of looks) { const f = document.createElement('iframe'), [w, h] = s.split('x'); f.width = w; f.height = h; f.title = `${l}, ${s}`; f.src = `cab.html?one=1&look=${l}${keep}`; wall.appendChild(f); }
+    return;
+  }
+  document.body.classList.add(`look-${q.get('look') || 'brass'}`, 'driving');
+  document.documentElement.style.background = document.body.style.background = q.get('bg') || '#9fb7a5';
+  /* one hex of line, and an engine on it */
+  const hex = Math.sqrt(3) * raw.components.world.hexRadius, tp = { n: 6, plan: [3, 3], total: 2, legsLeft: 2 };
+  const run = Drive.run({ tp, along: Journey.along, legs: 0, room: 7 * hex, length: 30, spec });
+  let view = 'cab';
+  const fixed = q.has('set') ? JSON.parse(q.get('set')) : null;
+  const drive = {
+    run, setView: () => (view = Drive.VIEWS[(Drive.VIEWS.indexOf(view) + 1) % Drive.VIEWS.length]),
+    setCrew: (n) => (run.crew = n || Drive.CREWS[(Drive.CREWS.indexOf(run.crew) + 1) % Drive.CREWS.length]),
+    state() { const e = run.e, c = run.c; return { ...e, ...c, crew: run.crew, view, togo: run.togo(), x: run.x, mark: run.mark, arrived: run.arrived, hit: run.hit, ...(fixed || {}) }; },
+  };
+  if (fixed) { for (const k of ['regulator', 'brake', 'whistle', 'back']) if (k in fixed) run.c[k] = fixed[k]; if (fixed.crew) run.crew = fixed.crew; if (fixed.view) view = fixed.view; if ('togo' in fixed) fixed.x = run.mark - fixed.togo; }
+  const cab = Cab.create({ drive, spec, words, home: false, to: 'Saltmarsh Harbour', still: !!fixed });
+  addEventListener('keydown', (e) => { if (cab.key(e, true)) e.preventDefault(); }); addEventListener('keyup', (e) => cab.key(e, false));
+  if (!fixed) setInterval(() => { run.step(0.05); while (run.due(tp) && tp.legsLeft > 0) tp.legsLeft--; }, 50);
+})();
+</script>
+</body>
+</html>
