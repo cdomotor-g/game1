@@ -98,6 +98,9 @@ What is there to reuse:
 | `athena_mentor_*.py`, `build_athena_mentor.py` | An old man in plain clothes: tunic, scarf, rope belt, leg wraps, ragged cloak, all over the ranger's hull |
 | `athena_goddess_body.py` | Bare arms, chest, legs and feet from closed simple shapes; laced sandals; plaits and a parted cap of hair on a woman's head |
 | `athena_goddess_cloth.py` | A long gown open at one side (`skirt`, `over_knees`), a sleeveless top on bare skin (`bodice`), a fur cape, a cloak over a gown |
+| `odysseus_head.py` | A full beard and moustache, heavy brows, wild wavy hair with grey streaks, a weathered face |
+| `odysseus_body.py` | A man's open chest, bare shins and feet, and the paint for all bare skin (hair, nails, dust) |
+| `build_odysseus.py` | A sleeveless coat open in front and belted behind, ragged shoulder flaps, rolled sleeves and trousers, a strap, a belt, a sheathed sword, a coil of rope |
 | `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody |
 
 ### 5. Check it, then look at it
@@ -174,13 +177,13 @@ Each is new work for the next person who needs it. Put what you learn back on th
 | **A woman's body** | Nothing measured. Collar, hood, cloak cut, body shapes, face and scalp tables all need making again from `measure_body.py` |
 | **Their own height** | The game sizes a person by their *people* (human 1.7 m). An immortal has no people entry, so they come out 1.7 m. 1.78 or 1.82 m needs a small addition to `loadPerson` / `wearHero` in `docs/js/townlife.js` |
 | **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Use the cloak's way (drape, then teach) with the leg shapes; never half the weight to each leg by hand. A full jog stretches it most |
-| **Beard and moustache** | Not made. `peasant-man-bearded` has a flat-card one to start from; solid locks like the hair are the better bet. Fix it to the head and check it against the collar |
-| **Short, wild, thinning or grey hair** | `locks` lays shoulder-length parted hair. The hairline and the lengths need their own tables |
+| **Beard and moustache** | Made (`odysseus_head.py`). See *A beard, bare skin and a belted coat* below |
+| **Short, wild, thinning or grey hair** | Wild, wavy and streaked grey is made (`odysseus_head.py`). Short or thinning still needs its own hairline and lengths |
 | **Plaits, pinned hair** | Made (`athena_goddess_hair.py`). See *Plaits, brows and gowns* below. They ride on the head and do not swing |
-| **Bare arms and legs** | The ranger's skin is only modelled where it shows. Take limbs from a peasant body, or model them, and match the hands' skin |
-| **Sandals, bare feet** | Every body wears boots. Feet are new modelling |
+| **Bare arms and legs** | Made twice: `athena_goddess_body.py`, and `odysseus_body.py` for a man (open chest, forearms, shins). All bare skin shares one picture, so the arms and legs match |
+| **Sandals, bare feet** | Made: laced sandals (`athena_goddess_body.py`), plain bare feet with toes and nails (`odysseus_body.py`) |
 | **Fur, goatskin** | A swatch exists (`docs/art/swatches/fur.png`). On a person, try solid tufts at the edge first; cards failed for hair |
-| **Rope belt, pouch, brooch** | Small and new. Rigid, riding the hips or chest |
+| **Rope belt, pouch, brooch** | A leather belt, a sheathed sword and a coil of rope are made (`build_odysseus.py`). Pouch and brooch: small and new |
 | **A spear or anything longer than a staff** | Works like the staff. Look at its foot against the ground, and at doorways |
 | **Dwarf, elf, orc, halfling** | The game reshapes ears, tusks and build on the pack's own face. Not tried on a repainted one |
 
@@ -200,6 +203,24 @@ Each is new work for the next person who needs it. Put what you learn back on th
 - **Count the skin that comes through, in every motion**, instead of hunting for it in pictures. Compare the count with the last build.
 - **A sleeveless armhole**: the skin in front of the armpit swells when the arm hangs down. Sink it 2 to 3 cm, and look at more than one cut: a round hole tore along the edge, a plain slanted one did not.
 - **Look at the shoulder close up inside the game**, not only in Blender. That is where the torn edge showed.
+
+## A beard, bare skin and a belted coat: what Odysseus taught
+
+- **A beard is a shell first, locks second.** Loose locks alone read as fingers or a pine cone. Lay one combed shell over the jaw with a
+  ragged lower edge, then about 27 thin locks on it and a moustache of its own. Paint the beard's grey on the skin under it, so no pink
+  shows, and stop that paint along the jaw. All of it rides the head alone.
+- **Wavy hair**: flat four-sided locks, not round ones, with one to one and a half waves each. A few whole locks grey, not every lock a
+  bit grey. Keep the grey close to the brown, or it reads as paint.
+- **Bare skin is one piece of work.** Chest, forearms, shins and feet share one picture (`paint_skin`). Arms with a flat colour of their own
+  came out brown beside orange legs.
+- **Where the chest meets the head**, take the rim from the head's own mesh, slip the chest's top edge just inside it, and give that edge
+  **the rim's own weights** (`NECK_K` in `build_odysseus.py`). Weights of its own let the chest through the neck as a dark patch when he
+  turned his head, seen only close up in the running game. Leave the baked shade off that hidden edge as well.
+- **A coat belted over trousers** has to follow the thighs as fully as the trousers do. Held back even a little, the thigh comes through
+  when he jogs, kneels or strikes. Handing over from left leg to right within about 45 mm of the middle keeps the back whole.
+- **What hangs over the coat goes where the coat goes.** The rope follows the left thigh; the sheath is half hips, half right thigh,
+  the same all along, so it stays straight. Fixed to the hips alone, the coat swallowed both.
+- **Cut away what is hidden**: legs above the trouser rolls, arms inside the sleeves, shirt under the coat. Hidden parts are what pokes through.
 
 ## How Corin got here
 

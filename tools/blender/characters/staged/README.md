@@ -4,6 +4,16 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 (the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
 `assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
+## odysseus.glb (26 Dec 2026): waiting for the designer
+
+Odysseus (CHR-09), built on `ranger-man` by `build_odysseus.py` from his approved sheet. 32,694 triangles, 2.79 MB, 65 bones, seven clips. **Not in
+the game.** Photographed in a private copy of the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
+
+Still off: his hair is chunkier than the sheet's; a faint line shows on the neck close up; the cord across his chest is thinner than drawn; a kneeling left
+thigh comes out in front of the open coat.
+
+**Licence.** The body, head and clips are CC0 (Quaternius); everything else was made in this repository.
+
 ## living-test-villager-colab.glb: round 8, cloak, back hair and leg wraps (25 Dec 2026; round 7 is in git, 0f724787)
 
 Round 8 keeps round 7's face, hood, front hair and brightness. New: the cloak lies over both arms in all seven clips, because its cloth is draped on the body in every clip's frames and then skinned to match (`villager_cloak.py`); loose uneven waves at the back of the hair, resting on the hood; grey-green leg wraps; a thinner neckerchief over an open linen collar. 29,425 triangles (the game's people are 18,800 to 32,600), 2.04 MB, 65 bones, seven clips. Approved and in the game, 25 Dec 2026.
