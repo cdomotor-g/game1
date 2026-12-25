@@ -105,8 +105,8 @@
     /** An arrow for a wind: which way it pushes as you look ahead, how hard, and whether it helps you on your way. */
     function blow(id, w, h, s) {
       const n = N.blow[id], v = Math.hypot(w.along, w.cross), help = w.along * Math.cos(s.mast) + w.cross * Math.sin(s.mast);
-      set(n, 'bottom', up(h)); n.classList.toggle('with', help > 0.6); n.classList.toggle('against', help < -0.6);
-      set(n.firstChild, 'transform', `rotate(${(Math.atan2(w.cross, w.along) - s.psi) * DEG}deg) scale(${clamp(0.42 + v * 0.13, 0.42, 1.15).toFixed(2)})`);
+      set(n, 'bottom', up(h)); n.classList.toggle('with', help > 0.3); n.classList.toggle('against', help < -0.3);
+      set(n.firstChild, 'transform', `rotate(${(Math.atan2(w.cross, w.along) - s.psi) * DEG}deg) scale(${clamp(0.62 + v * 0.12, 0.62, 1.2).toFixed(2)})`);
     }
     function draw() {
       const s = d.state(), along = clamp((100 * s.hexes) / r.tp.n, 0, 100);
