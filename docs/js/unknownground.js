@@ -49,8 +49,9 @@
       list.push({
         step, hex, code: rt.ground[hex], known,
         here: standsOn === hex,
-        lair: known ? f.lairs.find((l) => l.route === rt.id && l.hex === hex) || null : null,
-        finds: known ? f.finds.filter((x) => x.route === rt.id && x.hex === hex) : [],
+        lair: known ? f.lairs.find((l) => l.route === rt.id && l.hex === hex && !(l.shut && l.battle !== seat)) || null : null,
+        /* the holder of a card that puts a cave on the map (P-122) knows where it is before walking there */
+        finds: f.finds.filter((x) => x.route === rt.id && x.hex === hex && (known || (x.quest && x.holder === seat))),
       });
     }
     return list;
@@ -238,8 +239,8 @@
           dots.push(0, heightAt(0, z) + spec.lift + 0.15, z, 0, heightAt(0, z1) + spec.lift + 0.15, z1);
         }
         group.add(outline(THREE, dots, colours.soot, spec.roadOpacity, true));
-        continue;
-      }
+        if (!x.finds.length) continue;
+      } else
       /* known ground: the real ground shows through; on the flat stage it is painted in its terrain's wash */
       if (o.flat && x.step > 0) {
         const m = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.98, 6), new THREE.MeshLambertMaterial({ color: colours.terrain(x.code) }));
@@ -247,7 +248,7 @@
         m.position.set(c.x, -0.02, c.z);
         group.add(m);
       }
-      group.add(outline(THREE, edgePoints(radius, c, heightAt, 0.08), colours.soot, spec.knownGridOpacity));
+      if (x.known) group.add(outline(THREE, edgePoints(radius, c, heightAt, 0.08), colours.soot, spec.knownGridOpacity));
       const face = { x: 0, z: c.z };
       if (x.lair && o.monster) {
         const at = { x: c.x + spec.lair.across, z: c.z };
@@ -265,7 +266,7 @@
         thing.userData = { kind: 'find', find: f.kind, step: x.step, hex: x.hex };
         group.add(thing);
         if (o.tag) {
-          const words = f.kind === 'cave' ? (f.spent ? 'A spent cave' : 'A cave mouth') : 'A trace';
+          const words = f.kind === 'cave' ? (f.quest ? `The ${D.raw.monsters.monsters.find((m) => m.id === f.monster).name}'s cave` : f.spent ? 'A spent cave' : 'A cave mouth') : 'A trace';
           const t2 = o.tag(`${words} - hex ${x.hex + 1}`, { x: at.x, y: y + s.tagAt, z: at.z }, face);
           group.add(t2.group); pick.push(...t2.pick);
         }

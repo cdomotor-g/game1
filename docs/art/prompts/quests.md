@@ -469,3 +469,26 @@ The stool, the lyre and the folded cloak, and the moored ship, well inside the
 middle 90% of the page height; the full width survives the crop. The sea and the
 islands may run to the margins.
 ```
+
+## quest-the-bull-in-the-hill — The Bull in the Hill *(mini, QST-21)*
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **866 px on the long side** (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi); 1299 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/quest-the-bull-in-the-hill.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A bare limestone hillside at dusk, seen from the sheep track at middle distance.
+A cave mouth stands black in the slope, taller than a man, its lower lip worn
+smooth. On the flat stone before it a shepherd's clay lamp lies on its side,
+gone out, beside a crook - drawn precisely and set where the eye lands. The
+grass at the entrance is trodden to mud and marked with two or three broad
+cloven prints. A few sheep keep well off on the far slope, all facing the cave.
+High horizon in the top third, last light on the ridge, no sun in the picture.
+Wash: dry ochre on the slope, soot in the cave mouth, cold slate blue on the far
+ridge, dusty grey-green on the scrub, flat.
+
+FRAMING. Landscape 3:2, whole page drawn edge to edge.
+The cave mouth, the lamp and the crook well inside the middle 90% of the page
+height; the full width survives the crop. The slope and the far ridge may run to
+the margins.
+```

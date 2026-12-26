@@ -16,6 +16,9 @@
  *   - two people at one table share one deck: a card one holds is offered to nobody else
  *   - a story quest plays the Odyssey beside a free-play town (the towns are not held
  *     still, the event deck still turns), a deed for every chapter finished
+ *   - a card that shuts a monster in a cave (P-122): who may hold it, where the tile
+ *     goes, nobody else let in, nobody met on the road, losing and trying again,
+ *     winning, giving up, and a game kept from before it untouched
  *   - a game kept as seed and moves replays to the same quests
  *
  *   node tools/check-quests.mjs
@@ -27,10 +30,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
 shim.window = shim;
-for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/campaign.js', 'docs/js/quests.js', 'docs/js/bots.js', 'docs/js/worldgame.js']) {
+for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js', 'docs/js/data.js', 'docs/js/engine.js', 'docs/js/tableevents.js', 'docs/js/clock.js', 'docs/js/table.js', 'docs/js/hero.js', 'docs/js/battle.js', 'docs/js/arcana.js', 'docs/js/atlas.js', 'docs/js/voyage.js', 'docs/js/campaign.js', 'docs/js/quests.js', 'docs/js/bots.js', 'docs/js/worldgame.js', 'docs/js/unknownground.js']) {
   new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
 }
-const { GameData: D, Table: T, Quests: Q, Bots: B, WorldGame: W } = shim;
+const { GameData: D, Table: T, Quests: Q, Bots: B, WorldGame: W, Heroes, TableEvents: TE, UnknownGround: UG } = shim;
 const R = D.rules;
 
 let failed = 0;
@@ -131,6 +134,168 @@ function holding(id, o) {
   check('a monster slain on somebody else\'s road does not count', !t.seats[0].quests.done.length);
   Q.slain(t, 0, 'dust-devil', D.raw.places.routes.find((r) => r.between.includes('vale')).id);
   check('a monster slain on a road out of your town does', t.seats[0].quests.done.includes('beast-on-the-road'));
+}
+
+/* ------------------------------------------------------------ a monster shut in a cave (Law 15.1, P-122): The Bull in the Hill */
+{
+  const BULL = 'the-bull-in-the-hill', card = qOf(BULL), HILLS = ['H', 'M'];
+  const bull = D.raw.monsters.monsters.find((m) => m.id === 'minotaur');
+  const hero = (t, i, a) => T.act(t, i, { kind: 'hero', ...a });
+  const said = (t, i) => t.seats[i].town.log.map((l) => l.text).join('\n');
+  const day = (t) => passAll(t);
+  /* a table set with the card, its seat 0 at level 4 and holding it */
+  const bullTable = (o = {}) => {
+    const t = table({ caveQuests: true, ...o }), s = t.seats[0];
+    s.hero.level = 4; s.quests.held = [];
+    t.quests.people = t.quests.people.filter((id) => id !== BULL);
+    for (const x of t.seats) x.quests.offers = x.quests.offers.filter((q) => q.id !== BULL);
+    s.quests.offers = [{ id: BULL, how: 'notice', round: t.round }];
+    return t;
+  };
+  const armed = (h, x = {}) => { h.kit = [{ id: 'lantern', wear: null, uses: null }, { id: 'dagger', wear: null, uses: null }]; Object.assign(h, x); };
+  /* onto the cave's hex by the hero's own moves, a day at a time, stopping short on it; whatever the road turns up on the way is put aside */
+  const walkTo = (t, i, hex) => {
+    const s = t.seats[i], h = s.hero, r = D.raw.places.routes.find((x) => x.between.includes(s.place)), far = r.between.find((x) => x !== s.place);
+    for (let k = 0; k < 12 && !(h.road && h.road.hex === hex); k++) {
+      if (h.walked === t.round) { day(t); continue; }
+      const n = Heroes.legPlan(t, i, { to: far }).steps.findIndex((x) => x.hex === hex) + 1;
+      hero(t, i, h.road ? { do: 'walk', hexes: n || undefined } : { do: 'go', to: far, hexes: n || undefined });
+      if (h.battle) { t.lairs = (t.lairs || []).filter((l) => l.id !== h.battle.lair); h.battle = null; }
+      h.health = h.box.health; h.fallen = false;
+    }
+    return !!(h.road && h.road.hex === hex);
+  };
+
+  check('the card pays 120 coin and 2,000 points at level 4, and names the Minotaur', card.minLevel === 4 && card.reward.coin === 120 && card.reward.vp === 2000 && card.goal.monster === 'minotaur' && !!bull && bull.unique);
+
+  /* he turned up in this seat's log, other than by name on the quest card itself */
+  const fell = (x) => x.town.log.some((l) => /Minotaur/.test(l.text) && !/QST-21/.test(l.text));
+
+  /* who is dealt it */
+  const plain = table(), set = table({ caveQuests: true });
+  check('a table set with it deals the card', [...set.quests.people, ...set.seats[0].quests.offers.map((o) => o.id)].includes(BULL));
+  check('...and one kept from before does not, and deals the deck it always had', ![...plain.quests.people, ...plain.quests.computer].includes(BULL) && !plain.gaps.some((g) => /QST-21/.test(g.text || '')));
+  const wants = (place) => D.raw.places.routes.filter((r) => r.between.includes(place)).some((r) => r.ground.some((c) => HILLS.includes(c)));
+  const towns = [...new Set(D.raw.places.routes.flatMap((r) => r.between))];
+  const dealtAt = (place) => { const t = T.newTable({ seed: 3, heroes: true, quests: true, caveQuests: true, seats: [{ peopleId: 'human', name: 'Ada', place }] }); return [...t.quests.people, ...t.seats[0].quests.offers.map((o) => o.id)].includes(BULL); };
+  check('every town with hills or a mountain on its road is dealt it, and no other', towns.every((p) => dealtAt(p) === wants(p)), `${towns.filter(wants).length} of ${towns.length} towns`);
+  {
+    const flat = towns.find((p) => !wants(p));
+    const t = T.newTable({ seed: 3, heroes: true, quests: true, caveQuests: true, seats: [{ peopleId: 'human', name: 'Ada', place: 'vale' }, { peopleId: 'human', name: 'Bee', place: flat }] });
+    let got = false;
+    for (let k = 0; k < 40; k++) { t.seats[1].quests.offers = []; Q.omen(t, 1); got = got || t.seats[1].quests.offers.some((o) => o.id === BULL); t.quests.people.push(...t.seats[1].quests.offers.map((o) => o.id)); }
+    check('at a shared table, the town with no hills never draws it, and may not accept it', !got && (t.seats[1].quests.offers = [{ id: BULL, how: 'omen', round: 1 }], t.seats[1].hero.level = 4, !!Q.refusal(t, 1, BULL)), flat);
+  }
+  {
+    const t = bullTable({ extra: [{ peopleId: 'human', name: 'Bot', place: 'vale', computer: true }] });
+    check('a computer player is never dealt it, and never takes it', !t.quests.computer.includes(BULL) && (t.seats[1].quests.offers = [{ id: BULL, how: 'omen', round: 1 }], t.seats[1].hero.level = 4, !!Q.refusal(t, 1, BULL)));
+    t.seats[0].hero.level = 3;
+    check('a hero below level 4 may not accept it', /level 4/.test(Q.refusal(t, 0, BULL) || '') && !quest(t, 0, 'accept', BULL).ok && !(t.finds || []).length);
+    const h = t.seats[0].hero; t.seats[0].hero = null;
+    check('nor may a town with no hero', /no hero/.test(Q.refusal(t, 0, BULL) || '') && !quest(t, 0, 'accept', BULL).ok && !(t.finds || []).length);
+    t.seats[0].hero = h;
+  }
+
+  /* the cave */
+  const t = bullTable({ extra: [{ peopleId: 'human', name: 'Bee', place: 'vale' }] }), s = t.seats[0], h = s.hero, bee = t.seats[1];
+  const road = D.raw.places.routes.find((r) => r.between.includes('vale')), far = road.ground.map((c, k) => (HILLS.includes(c) ? k : -1)).filter((k) => k >= 0).pop();
+  check('accepted at level 4', quest(t, 0, 'accept', BULL).ok && s.quests.held.some((q) => q.id === BULL));
+  const cave = () => (t.finds || []).find((f) => f.kind === 'cave' && f.route === road.id && f.hex === far);
+  check('...it puts a cave tile on the furthest hills hex of the road out of town', !!cave() && cave().quest === BULL && cave().holder === 0 && t.finds.length === 1, `hex ${far + 1}`);
+  check('...and its progress says where', new RegExp(`hex ${far + 1} of the road`).test(Q.view(t, 0).held.find((q) => q.id === BULL).progress));
+  const seen = (seat) => UG.road(t, seat, road.id, 'vale').find((x) => x.hex === far).finds.length;
+  check('the holder sees the cave on the road before walking there, and nobody else does', seen(0) === 1 && seen(1) === 0);
+  check('the Minotaur is not on the road: no lair until somebody goes in', !(t.lairs || []).some((l) => l.monster === 'minotaur'));
+
+  /* nobody else */
+  armed(h, { answer: 'flee' }); armed(bee.hero); bee.hero.level = 9;
+  check('another player\'s hero walks to the hex', walkTo(t, 1, far));
+  const inBefore = bee.hero.kit.length;
+  check('...and may not go in while the card is held', !hero(t, 1, { do: 'cave' }).ok && !bee.hero.battle && bee.hero.caved !== t.round && bee.hero.kit.length === inBefore && /nobody else may go in/.test(said(t, 1)));
+  check('no light, no way in (Law 11.2.7)', walkTo(t, 0, far) && (h.kit = [], !hero(t, 0, { do: 'cave' }).ok));
+
+  /* in, and losing */
+  armed(h, { health: h.box.health, strength: 1, armour: 0 });
+  check('the holder goes in with a lantern and meets the Minotaur, no card drawn, even one who would rather run', hero(t, 0, { do: 'cave' }).ok && /No card is drawn/.test(said(t, 0)) && ((h.battle && h.battle.monster === 'minotaur') || h.health <= 0));
+  let fought = !!h.battle;
+  if (h.battle) {
+    check('the card cannot be given up in the middle of the fight', !quest(t, 0, 'abandon', BULL).ok && s.quests.held.some((q) => q.id === BULL));
+    check('...nor is he seen from the road by anybody else', !UG.road(t, 1, road.id, 'vale').some((x) => x.lair));
+  }
+  h.health = 1; h.strength = 0; h.kit = h.kit.filter((k) => k.id === 'dagger' || k.id === 'lantern');
+  for (let k = 0; k < 12 && !h.fallen; k++) { if (h.battle) { h.health = Math.min(h.health, 1); h.strength = 0; hero(t, 0, { do: 'fight' }); } day(t); }
+  check('a hero who loses falls, is carried to a settlement and keeps only a dagger (Law 14.3.1)', fought && h.fallen && !h.road && h.kit.every((k) => k.id === 'dagger'), h.at);
+  check('...the card is still held, the cave still theirs', s.quests.held.some((q) => q.id === BULL) && cave().holder === 0);
+  check('...and he has not come out after them', !(t.lairs || []).some((l) => l.monster === 'minotaur'));
+  let days = 0;
+  while (h.fallen && days < 20) { day(t); days++; }
+  check('...somebody tends the hero, who is up again in a few days (R-112)', !h.fallen && days <= 6 && !h.tended, `${days} days`);
+
+  /* the hex itself is ordinary ground: a hundred legs end there, by heroes and by traders, and none meets him */
+  {
+    let met = 0, legs = 0;
+    for (let k = 0; k < 150; k++) {
+      const v = bullTable({ seed: 1000 + k, extra: [{ peopleId: 'human', name: 'Bee', place: 'vale' }] });
+      quest(v, 0, 'accept', BULL);
+      const b = v.seats[1];
+      armed(b.hero); b.hero.road = { route: road.id, from: 'vale', to: 'harbour', order: road.ground.map((_, q) => q), next: far, hex: far - 1 }; b.hero.at = null; b.hero.walked = 0; b.hero.pace = 9;
+      hero(v, 1, { do: 'walk', hexes: 1 });
+      if (b.hero.road && b.hero.road.hex === far) legs++;
+      if ((b.hero.battle && b.hero.battle.monster === 'minotaur') || fell(b)) met++;
+      const tr = { route: road.id, mode: 'cart', at: null, from: 'vale', to: 'harbour', pack: { stock: { grain: 2 }, coin: 5 } };
+      for (let q = 0; q < 4; q++) TE.discover(v, 1, tr, far);
+      if (fell(b)) met++;
+    }
+    check('a leg that ends on the cave\'s hex, a hero\'s or a trader\'s, never meets him', legs > 100 && met === 0, `${legs} heroes' legs, 600 traders' rolls`);
+  }
+  {
+    let met = 0, rolls = 0;
+    for (const id of ['hills', 'mountain']) for (let k = 0; k < 400; k++) {
+      const v = table({ seed: 5000 + k }), b = v.seats[0];
+      b.hero.road = { route: road.id, from: 'vale', to: 'harbour', order: road.ground.map((_, q) => q), next: far, hex: far - 1 }; b.hero.at = null;
+      hero(v, 0, { do: 'walk', hexes: 1 }); rolls++;
+      if (fell(b)) met++;
+      if (id === 'mountain') break;
+    }
+    check('a new hero in the hills never stumbles into him, card or no card (Law 11.2.5)', met === 0, `${rolls} heroes`);
+  }
+
+  /* and trying again, and winning */
+  h.health = h.box.health; h.owed = []; h.at = 'vale'; h.road = null; h.walked = 0;
+  armed(h, { armour: 0 });
+  const sum = () => Object.values(s.town.points).reduce((a, b) => a + b, 0), back = walkTo(t, 0, far);
+  s.quests.offers = [];
+  const coin0 = s.town.coin, pts0 = sum(), level0 = h.level, deeds0 = h.deeds;
+  check('the hero may go back and try again', back && (armed(h, { health: h.box.health, strength: bull.armour + 1 }), hero(t, 0, { do: 'cave' }).ok) && /Minotaur/.test(said(t, 0)));
+  check('...and he is whole again: 12 health, less only what this visit has cost him', !!h.battle && h.battle.healthBox === bull.health && h.battle.exchanges === 1);
+  /* the last blow, struck the same day so that nothing but the card moves the town's purse */
+  h.battle.last = null; h.strength = 99; h.health = h.box.health;
+  hero(t, 0, { do: 'fight' });
+  const deedPts = D.raw.score.points.find((p) => p.id === 'deed').scores;
+  check('slain: the card is done, once', s.quests.done.filter((id) => id === BULL).length === 1 && !s.quests.held.some((q) => q.id === BULL));
+  check('...it pays its 120 coin', s.town.coin - coin0 === 120, `${s.town.coin - coin0} coin`);
+  check('...its 2,000 points and 5 deeds, beside the bounty on him', sum() - pts0 === 2000 + 5 * deedPts + h.fought.bounty && h.fought.bounty >= 1900 && (h.level > level0 || h.deeds === deeds0 + 5), `${sum() - pts0} points in all, level ${level0} to ${h.level}`);
+  check('...and the cave is an ordinary one, open to anybody', !!cave() && !cave().quest && !(t.lairs || []).some((l) => l.monster === 'minotaur'));
+
+  /* giving up */
+  {
+    const v = bullTable({ extra: [{ peopleId: 'human', name: 'Bee', place: 'vale' }] });
+    quest(v, 0, 'accept', BULL);
+    check('given up before going in: free, and the card leaves the game', quest(v, 0, 'abandon', BULL).ok && v.seats[0].quests.gone.includes(BULL) && !v.quests.people.includes(BULL) && !v.seats.some((x) => x.quests.offers.some((o) => o.id === BULL)));
+    check('...and the cave tile stays, an ordinary cave', v.finds.length === 1 && !v.finds[0].quest);
+  }
+  {
+    const v = bullTable();
+    v.finds = [{ kind: 'cave', route: road.id, hex: far, round: 1, seat: 0, by: 'Ada', spent: false }];
+    quest(v, 0, 'accept', BULL);
+    check('a cave tile already on that hex is the one used', v.finds.length === 1 && v.finds[0].quest === BULL);
+  }
+  /* kept as seed and moves */
+  {
+    const g = { seed: 77, name: 'Ada', people: 'human', place: 'vale', dayMinutes: 0, bots: [], heroes: true, quests: true, caveQuests: true, questFirst: BULL, moves: [{ a: { kind: 'quest', do: 'accept', id: BULL } }, { a: { kind: 'pass' } }] };
+    const a = W.replay(g), b = W.replay({ ...g, caveQuests: undefined, questFirst: undefined, moves: [] });
+    check('a game kept with it replays with it, and one kept without it without', a.caveQuests && a.quests.people.concat(a.seats[0].quests.offers.map((o) => o.id)).includes(BULL) && !b.quests.people.includes(BULL));
+  }
 }
 
 /* ------------------------------------------------------------ computer players, and two people */

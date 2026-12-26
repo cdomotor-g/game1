@@ -255,7 +255,8 @@
   /* ------------------------------------------------------------ the day */
 
   const bad = (town, t, text) => { town.log.push({ round: t.round, kind: 'bad', text }); return false; };
-  const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text }); return true; };
+  /* The Minotaur, The Hoarwyrm: a name with its own article takes no second one */
+  const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text: text.replace(/\b([Tt]he) The /g, '$1 ').replace(/\b[Aa] The /g, 'The ') }); return true; };
 
   /**
    * One hero move. `a.do` is one of:
@@ -726,7 +727,8 @@
   }
 
   const findAt = (t, kind, route, hex) => (t.finds || []).find((f) => f.kind === kind && f.route === route && f.hex === hex) || null;
-  const lairAt = (t, route, hex) => (t.lairs || []).find((x) => x.route === route && x.hex === hex) || null;
+  /* a monster a quest shuts in a cave (P-122) is on this list only while it is being fought, and never attacks anybody on the hex */
+  const lairAt = (t, route, hex) => (t.lairs || []).find((x) => x.route === route && x.hex === hex && !x.shut) || null;
   /** Every find a roll has left, and every lair, for the screen (ADVENTURE.md step 4). */
   const finds = (t) => ({ finds: (t.finds || []).slice(), lairs: (t.lairs || []).filter((l) => l.route) });
 
@@ -842,16 +844,17 @@
   function meet(t, i, foe, gap, inCave = false, sea = null) {
     if (sea) return meetAtSea(t, i, foe, gap, sea);
     const s = t.seats[i], h = s.hero, town = s.town, r = h.road, route = routeOf(r.route), hex = r.hex;
-    const who = `${foe.card ? 'A' : 'The'} ${foe.name}`;
+    const who = `${foe.card && !foe.shut ? 'A' : 'The'} ${foe.name}`;
     const stats = `S${foe.strength} A${foe.armour}${foe.pace !== undefined ? ` P${foe.pace}` : ''}${foe.health !== null ? ` H${foe.health}` : ''}`;
     /* Law 11.1.5.3: a lit lantern under a Blood Moon may always withdraw before the encounter begins. */
-    if (t.holds && t.holds.some((x) => x.kind === 'band' && x.value > 0) && h.kit.some((k) => k.id === 'lantern')) {
+    if (!foe.shut && t.holds && t.holds.some((x) => x.kind === 'band' && x.value > 0) && h.kit.some((k) => k.id === 'lantern')) {
       say(town, t, `${who} (${stats}), and under the blood moon ${h.name}'s lantern shows it in time to withdraw.`);
       return true;
     }
     const running = runningAt(t, i, route.id, hex);
-    const can = E.canFlee(running, foe);
-    if (h.answer !== 'fight' && can) {
+    /* whoever goes into a quest's cave has gone in to fight (P-122): the standing answer is for what the road turns up */
+    const stands = h.answer === 'fight' || !!foe.shut, can = E.canFlee(running, foe);
+    if (!stands && can) {
       say(town, t, `${who} (${stats})! ${h.name} runs at ${running} against its ${foe.pace ?? 0} and gets away, ${inCave ? 'out of the cave' : 'back the way they came'}; it stays on hex ${hex + 1}, a lair.`, 'bad');
       if (foe.pace === undefined) gap(i, 'hero-beast-pace', `${foe.name} came off an event card, which prints a strength and no pace, so anybody outruns it (R-123).`);
       leaveLair(t, i, foe, route, hex);
@@ -859,7 +862,7 @@
       if (!inCave) flee(t, i);
       return true;
     }
-    say(town, t, `${who} (${stats})! ${h.answer !== 'fight' ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
+    say(town, t, `${who} (${stats})! ${!stands ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
     return global.Battles.begin(t, i, foe, { kind: 'road', route: route.id, hex, cave: inCave }, gap);
   }
 
@@ -911,8 +914,8 @@
   function leaveLair(t, i, foe, route, hex) {
     if (foe.lair) return foe.lair;
     /* One lair to a hex: a second monster left standing where one already lairs (met in a cave under it) goes back into the deck. */
-    if (lairAt(t, route.id, hex)) { say(t.seats[i].town, t, `A ${foe.name} already has its lair here; this one will go back into the dark when the fight is done.`); return null; }
-    const lair = { id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: route.id, hex, place: null, from: t.seats[i].hero.name, health: foe.health };
+    if (!foe.shut && lairAt(t, route.id, hex)) { say(t.seats[i].town, t, `A ${foe.name} already has its lair here; this one will go back into the dark when the fight is done.`); return null; }
+    const lair = { id: `${foe.card.id}-${t.round}-${i}`, name: foe.name, strength: foe.strength, armour: foe.armour, pace: foe.pace, monster: foe.card.id, route: route.id, hex, place: null, from: t.seats[i].hero.name, health: foe.health, ...(foe.shut ? { shut: true } : {}) };
     (t.lairs = t.lairs || []).push(lair);
     return lair;
   }
@@ -936,11 +939,19 @@
     const route = routeOf(r.route), c = findAt(t, 'cave', route.id, r.hex);
     if (!c) return bad(town, t, `There is no cave on hex ${r.hex + 1}.`);
     if (c.spent) return bad(town, t, 'This cave is spent: a known camp now, and nothing in it.');
+    /* Law 15.1 (P-122): while a card that shuts a monster in this cave is held, only its holder's hero goes in */
+    const den = c.quest && t.quests ? D.raw.monsters.monsters.find((m) => m.id === c.monster) : null;
+    if (den && c.holder !== i) return bad(town, t, `This cave is ${t.seats[c.holder].name}'s while they hold ${D.raw.quests.quests.find((q) => q.id === c.quest).name}: nobody else may go in.`);
     if (h.caved === t.round) return bad(town, t, `${h.name} has been in once today.`);
     const lantern = h.kit.find((k) => k.id === 'lantern') || (global.Arcana && global.Arcana.lit(t, h) ? { id: 'spell' } : null), torch = h.kit.find((k) => k.id === 'torch' && k.uses > 0);
     if (!lantern && !torch) return bad(town, t, 'A cave is entered with a lit torch or lantern (Law 11.2.7).');
     h.caved = t.round;
     if (!lantern) { torch.uses -= 1; if (!torch.uses) h.kit.splice(h.kit.indexOf(torch), 1); }
+    if (den) {
+      say(town, t, `${h.name} goes into the cave by ${lantern ? 'lantern' : 'torchlight'}${lantern ? '' : torch.uses ? ` (${torch.uses} left)` : ' (the last of it)'}. No card is drawn: the ${den.name} is here.`);
+      global.Quests.caved(t, i);
+      return meet(t, i, { card: den, name: den.name, strength: den.strength, armour: den.armour || 0, pace: den.pace, health: den.health, wounds: 0, lair: null, shut: true }, gap, true);
+    }
     const table = discoveryTable('cave'), n = roll(t, dieFaces()), result = readFace(t, route, r.hex, table, n);
     say(town, t, `${h.name} goes into the cave by ${lantern ? 'lantern' : 'torchlight'}${lantern ? '' : torch.uses ? ` (${torch.uses} left)` : ' (the last of it)'} and draws ${n}: ${resultOf(result).name}.`);
     if (global.Quests) global.Quests.caved(t, i);
@@ -1005,7 +1016,8 @@
       if (h.hunger >= R.upkeep.hunger.limit) { h.health += R.upkeep.hunger.atLimit.health; say(town, t, `${h.name} is starving: health ${h.health}.`, 'bad'); }
       if (h.thirst >= R.upkeep.thirst.limit) { h.health += R.upkeep.thirst.atLimit.health; say(town, t, `${h.name} is parched: health ${h.health}.`, 'bad'); }
       /* Medical aid: a rest asked for, or a hero who is down and lies where there is care. */
-      const aid = aidHere(t, i);
+      if (!h.fallen && h.health > 0) delete h.tended;
+      const aid = h.fallen && h.tended ? { per: R.rest.medicalAid.physicianPerRound, coin: 0, by: 'somebody who sits up with them' } : aidHere(t, i);
       if (aid && (h.resting === t.round || h.fallen) && h.health < h.box.health) {
         const can = aid.coin ? coinOf(t, i) >= aid.coin : true;
         if (can) {
@@ -1014,7 +1026,7 @@
           say(town, t, `${aid.by[0].toUpperCase()}${aid.by.slice(1)} mends ${h.name}: health ${h.health} of ${h.box.health}.`, 'good');
         } else say(town, t, `${h.name} cannot pay for care tonight (${aid.coin}${sym()}).`, 'bad');
       }
-      if (h.fallen && h.health * 2 >= h.box.health) { h.fallen = false; say(town, t, `${h.name} is on their feet again.`, 'good'); }
+      if (h.fallen && h.health * 2 >= h.box.health) { h.fallen = false; delete h.tended; say(town, t, `${h.name} is on their feet again.`, 'good'); }
       if (!h.fallen && h.health <= 0) fall(t, i, gap);
       else if (h.fallen && !aid) gap(i, 'hero-no-aid', `${h.name} is down where there is no medical aid, and Book I has them stay "until healed to half" (Law 14.3.1, 8.6.2), which here is never (R-112).`);
       /* A night's sleep, a camp or a bed: strength back in full, and drink worn off (Law 8.6.1.3, 16.6.1.2). */

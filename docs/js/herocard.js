@@ -150,6 +150,12 @@
           html += `<p class="key">The road ${esc(placeName(from))} to ${esc(placeName(r.between.find((x) => x !== from)))}: ${c.known} of ${list.length} hexes walked${c.hidden ? `, ${c.hidden} still blank parchment` : ''}${seen.length ? `; found there: ${seen.join(', ')}` : ''}.</p>`;
           const cave = road && list.find((x) => x.here && x.finds.some((f) => f.kind === 'cave' && !f.spent));
           if (cave && !h.fallen) html += `<p><button data-hdo="cave" title="In with a lit torch or lantern (Law 11.2.7)">Go into the cave</button></p>`;
+          /* a held card's cave (P-122): walk there and stop, where today's leg can end on it (Law 8.4.3) */
+          const den = list.find((x) => !x.here && x.finds.some((f) => f.quest && f.holder === i));
+          if (den) {
+            const to = road ? road.to : r.between.find((x) => x !== here), plan = !h.fallen && !h.battle && !today && !h.drunk && H.legPlan(tb, i, { to }), n = plan ? plan.steps.findIndex((s) => s.hex === den.hex) + 1 : 0;
+            html += `<p class="key">Your cave is on hex ${den.hex + 1}, ${den.step + 1} out from ${esc(placeName(from))}.</p>` + (n ? `<p><button class="go" data-hstop="${n}" data-hto="${esc(to)}" title="Walk ${n} hex${n === 1 ? '' : 'es'} and end today's leg at the cave">Walk to the cave and stop there</button></p>` : '');
+          }
         }
       }
       /* where the hero stands: the merchant, the inn, meals, care */
@@ -180,6 +186,7 @@
       if (now && keep) now.scrollTop = keep;
       sheet.querySelector('#hc-close').onclick = close;
       for (const b of sheet.querySelectorAll('[data-hdo]')) b.onclick = () => { if (b.dataset.hdo === 'shop') merchant = true; act({ do: b.dataset.hdo }); };
+      for (const b of sheet.querySelectorAll('[data-hstop]')) b.onclick = () => { act({ ...(hero().road ? { do: 'walk' } : { do: 'go', to: b.dataset.hto }), hexes: Number(b.dataset.hstop) }); };
       for (const b of sheet.querySelectorAll('[data-hgo]')) b.onclick = () => { const c = sheet.querySelector(`[data-hcoin="${b.dataset.hgo}"]`); act({ do: 'go', to: b.dataset.hgo, coin: c ? Number(c.value) || 0 : 0 }); };
       for (const b of sheet.querySelectorAll('[data-hbuy]')) b.onclick = () => act({ do: 'buy-item', id: b.dataset.hbuy });
       for (const b of sheet.querySelectorAll('[data-hdrop]')) b.onclick = () => act({ do: 'drop', id: b.dataset.hdrop });

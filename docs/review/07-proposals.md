@@ -1343,3 +1343,19 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 **Played.** In the 3D game since 27 December 2026 (`docs/js/keep.js`, `docs/js/castle.js`; `components.json world.castle.live`). Every new game on the 3D page has it, `?castle=off` starts one without it, and a game kept from before plays on as it was. `tools/check-castle.mjs` checks the rules and the walking, and `tools/nobrowser/castle-proof.cjs` walks it and photographs it.
 
 **The data.** `data/castle.json`, with the switch and the colours in `components.json`. The five cards stay out of `quests.json` until this is adopted, so the printed deck does not change.
+
+### P-122 · The Bull in the Hill: a monster shut in a cave — amends Law 15.1 (Quests) · adopted 2026-12-27
+
+**The rule.** *The cave.* A card that shuts a monster in a cave puts a cave tile on the hex its task names when a player accepts it, or uses the cave tile already there. For *The Bull in the Hill* that is the hills or mountain hex furthest out on a road from the player's town. *Going in.* A hero who ends a leg there with a lit torch or a lantern goes in and meets the monster in place of the draw on the cave table. They have gone in to fight. Only the hero of the player holding the card may go in, and the monster never comes out. *Falling there.* The hero loses what any fallen hero loses and is nursed for nothing at the settlement they are carried to, 2 health a round. The card stays with the player, the monster heals, and the hero may go in again on a later day. *Giving up.* At any time but the middle of the fight; the tile then stays as an ordinary cave. *Who draws it.* A player with no hero, or with no hills or mountain hex on a road out of their town, draws again.
+
+**Why.** The Minotaur is a unique monster, and P-94 keeps those off the discovery roll, so nobody could meet him. This is the first card that names one in free play. The nursing is there because a fallen hero mends only under medical aid, and one carried with an empty purse to a town that charges for it never gets up (R-112). A card a hero could try only once would be a poor one.
+
+**What it earns.** 120 coin, 2,000 points and 5 deeds, beside the 1,900 points of the monster's own bounty, from level 4.
+
+**What it leaves alone.** Every other quest, the cave table and the discovery roll. R-112 stands for a hero who falls anywhere else (P-48).
+
+**The designer's.** The name, the story, the task and the pay were shown to the designer and approved: *Put the quest in*. The wording of the rule was not, and neither was the nursing. The Minotaur's card says he is shut in a maze; he lives in a cave until the Labyrinth is built (P-120).
+
+**Played.** In the 3D game since 27 December 2026 (`docs/js/quests.js`, `docs/js/hero.js`, `docs/js/battle.js`). Every new game has the card in its deck, and a game kept from before deals the deck it had. The computer players are never dealt it. `tools/check-quests.mjs` checks each part of the rule; it has not been watched on the page or played through by people. A trader's discovery roll could turn up a unique monster, against P-94: it no longer turns up the Minotaur.
+
+**The data.** `data/quests.json`, QST-21: `cave: true` on a `slay` goal.

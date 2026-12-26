@@ -503,7 +503,7 @@
       const plan = T.tripLegs(t, i, route.id, mode, at) || [];
       for (const leg of plan.slice(0, -1)) {
         const hex = leg[leg.length - 1];
-        for (const l of t.lairs || []) if (l.route === route.id && l.hex === hex) met.push(l);
+        for (const l of t.lairs || []) if (l.route === route.id && l.hex === hex && !l.shut) met.push(l);
       }
     }
     return met.sort((a, b) => b.strength - a.strength)[0] || null;

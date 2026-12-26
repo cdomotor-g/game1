@@ -23,6 +23,8 @@ There are {{count:quests.quests}} quests in the deck, from an errand with a wage
 
 A **campaign quest** has stages, taken in order, each with its own task and its own reward; the card prints the stage names and what the whole thing pays, and the tasks are in Annex I, *The campaigns, stage by stage*. Some stage rewards stand for the rest of the game — a route surveyed, a pass proved — and the card says so. Every stage done is worth the campaign quest's complexity in deeds.
 
+A card that **shuts a monster in a cave** (*The Bull in the Hill*) puts a cave tile on the hex its task names when you accept it, or uses the cave tile already there. The monster is inside, and never comes out. End a leg on that hex and go in with a lit torch or lantern: your hero meets it in place of the draw on the cave table, and has gone in to fight. Only the hero of the player holding the card may go in. If your hero falls there, they lose what any fallen hero loses and are nursed for nothing at the settlement they are carried to; the card stays yours, the monster heals to its full health, and your hero may go in again on a later day. You may give the card up at any time but the middle of the fight. When the card is done or given up, the tile stays as an ordinary cave. If you have no hero, or no road out of your town has a hills or mountain hex, put the card on the bottom of the deck and draw again.
+
 {{fig:map:earth-mediterranean|wide|The Mediterranean, whose places the quest cards name}}
 
 Place names on the quest cards are the Mediterranean's; a campaign board brings quest cards of its own or none.

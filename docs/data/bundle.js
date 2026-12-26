@@ -24167,7 +24167,7 @@ window.GAME_DATA = {
     ]
   },
   "quests": {
-    "$comment": "The quest deck: mini-quests and campaigns. A quest reaches a player through a quest-omen discovery result, or by paying 5 coin at any inn to hear a rumour (draw one). The player reads it and ACCEPTS or DECLINES on the spot; declined cards go to the bottom of the deck for someone else. An accepted quest sits face up by the player's board until completed or abandoned - abandoning is free but the card is discarded from the game, and some campaigns say otherwise. Complexity runs 1 (an errand) to 5 (a campaign that shapes a whole game); the deck is meant to grow at every complexity. Place names refer to The Mediterranean (data/maps/earth-mediterranean.json), the first Region board of the real Earth; a campaign board brings quest cards of its own or none. Until 2026-12-03 these cards named the Korvane Reach, which is shelved (manifest.json maps.shelved); the cards kept their codes, their tasks and their rewards, and moved to the nearest real place that does the same job. Card codes QST-nn. A quest's `goal` says its task again as data, for the twin (docs/js/quests.js): `deliver` (a good and how many, or one item of a list, at a place), `carry` (from one place to another), `slay` (a monster at a place, or any monster on a road out of your town), `cave`, `lay` (road hexes), and `story` (a campaign played beside your town). `at: nearest` is the nearest settlement that is not yours; `within` is the rounds it must be done inside, counted from the round it was accepted. A campaign quest's stages carry no goal yet, so the twin does not deal them. A `story` quest is Law 15.1's story quest (rules.json quests.story). A quest may name a `minLevel` (0 when it does not): a hero whose L marker is below it may not accept the card, and it goes to the bottom of the deck for somebody else (rules.json level.questGate). It is a gate on ACCEPTING, never on finishing, and the card prints it in its kicker.",
+    "$comment": "The quest deck: mini-quests and campaigns. A quest reaches a player through a quest-omen discovery result, or by paying 5 coin at any inn to hear a rumour (draw one). The player reads it and ACCEPTS or DECLINES on the spot; declined cards go to the bottom of the deck for someone else. An accepted quest sits face up by the player's board until completed or abandoned - abandoning is free but the card is discarded from the game, and some campaigns say otherwise. Complexity runs 1 (an errand) to 5 (a campaign that shapes a whole game); the deck is meant to grow at every complexity. Place names refer to The Mediterranean (data/maps/earth-mediterranean.json), the first Region board of the real Earth; a campaign board brings quest cards of its own or none. Until 2026-12-03 these cards named the Korvane Reach, which is shelved (manifest.json maps.shelved); the cards kept their codes, their tasks and their rewards, and moved to the nearest real place that does the same job. Card codes QST-nn. A quest's `goal` says its task again as data, for the twin (docs/js/quests.js): `deliver` (a good and how many, or one item of a list, at a place), `carry` (from one place to another), `slay` (a monster at a place, or any monster on a road out of your town), `cave`, `lay` (road hexes), and `story` (a campaign played beside your town). `at: nearest` is the nearest settlement that is not yours; `within` is the rounds it must be done inside, counted from the round it was accepted. `cave: true` on a `slay` shuts the monster in a cave on the furthest hills or mountain hex of a road out of the holder's town (Law 15.1, P-122): it is dealt only at a table set with `caveQuests`, so a game kept from before replays with the deck it had. A campaign quest's stages carry no goal yet, so the twin does not deal them. A `story` quest is Law 15.1's story quest (rules.json quests.story). A quest may name a `minLevel` (0 when it does not): a hero whose L marker is below it may not accept the card, and it goes to the bottom of the deck for somebody else (rules.json level.questGate). It is a gate on ACCEPTING, never on finishing, and the card prints it in its kicker.",
     "version": "0.1.0",
     "quests": [
       {
@@ -24413,6 +24413,26 @@ window.GAME_DATA = {
           "note": "Each chapter finished is 1 deed for your hero."
         },
         "notes": "One table seat at a time may hold it."
+      },
+      {
+        "id": "the-bull-in-the-hill",
+        "cardCode": "QST-21",
+        "minLevel": 4,
+        "type": "mini",
+        "complexity": 5,
+        "name": "The Bull in the Hill",
+        "hook": "Something in the hills lows like a bull after dark, and no farm for miles has lost one. The shepherd who went in to look came out without his lamp, and has taken up fishing.",
+        "task": "Put a cave tile on the furthest hills or mountain hex of the road out of your town. Go in with a lit torch or lantern: the Minotaur is inside. Slay him. He never leaves the cave, and nobody else may go in while you hold this card.",
+        "goal": {
+          "kind": "slay",
+          "monster": "minotaur",
+          "on": "home-road",
+          "cave": true
+        },
+        "reward": {
+          "coin": 120,
+          "vp": 2000
+        }
       },
       {
         "id": "alpine-road",

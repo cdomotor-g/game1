@@ -56,7 +56,8 @@
   const PLAYED = ['flees', 'range'];
 
   const bad = (town, t, text) => { town.log.push({ round: t.round, kind: 'bad', text }); return false; };
-  const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text }); return true; };
+  /* The Minotaur, The Hoarwyrm: a name with its own article takes no second one */
+  const say = (town, t, text, kind = '') => { town.log.push({ round: t.round, kind, text: text.replace(/\b([Tt]he) The /g, '$1 ').replace(/\b[Aa] The /g, 'The ') }); return true; };
 
   /** The seat that runs the monster: the player to the left of whoever met it (Law 11.3.1.3). */
   const runner = (t, i) => (i + 1) % t.seats.length;
@@ -100,7 +101,7 @@
     h.battle = {
       monster: foe.card ? foe.card.id : null, name: foe.name, ...board,
       lair: lair ? lair.id : null, runBy: runner(t, i), site,
-      began: t.round, last: null, exchanges: 0, tried: null,
+      began: t.round, last: null, exchanges: 0, tried: null, ...(foe.shut ? { shut: true } : {}),
     };
     const m = foe.card;
     say(town, t, `${h.name} and the ${foe.name} face each other: its board reads H${board.health ?? '-'} S${board.strength} A${board.armour} P${board.pace ?? '-'}, bounty ${board.bounty}, run by ${t.seats[h.battle.runBy].name || `seat ${h.battle.runBy + 1}`} (Law 11.3.1.3).`, 'bad');
@@ -173,7 +174,7 @@
     }
     /* Wrecked under the hero (the hull walked to 0), or the hero at nothing: the battle is over, and the monster waits where it stands (Law 12.2.7). */
     if (b.site.kind === 'sea' && !h.sea) return leave(t, i, `${h.name} is carried off the sea, and the ${b.name} keeps the water`, gap, 'wrecked');
-    if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing on its hex`, gap, 'down');
+    if (h.health <= 0) return leave(t, i, `${h.name} is down, and the ${b.name} is left standing ${stands(b)}`, gap, 'down');
     /* Law 12.2.6 (P-87, adopted): a monster stays until it is slain, enslaved or befriended, or the party leaves it; its runner only rolls its dice. */
     return true;
   }
@@ -187,10 +188,15 @@
     h.fought = { monster: b.monster, name: b.name, how, round: t.round, exchanges: b.exchanges, bounty: b.bounty, wounds: b.wounds, health: b.health, healthBox: b.healthBox, roll: b.roll || null, site: b.site.kind };
   }
 
+  const stands = (b) => (b.shut ? 'in its cave' : 'on its hex');
   /** The battle ends with the monster on its hex: a lair, back at its full H once its board is cleared (Law 12.2.7, P-88 adopted). */
   function leave(t, i, text, gap, how = 'left') {
     const s = t.seats[i], h = s.hero, b = h.battle, lair = lairOf(t, b);
     if (lair) { lair.health = fullHealth(b); lair.wounds = 0; delete lair.battle; }
+    /* one a quest shuts in a cave (P-122) goes back into the dark, whole again, and is no lair on the road */
+    if (lair && lair.shut) t.lairs = t.lairs.filter((x) => x !== lair);
+    /* and a hero it brought down is tended where they are carried, or no card that sends one in there could be tried twice (R-112) */
+    if (b.shut && h.health <= 0) h.tended = true;
     ended(t, i, how);
     h.battle = null;
     say(s.town, t, `${text}${b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
@@ -221,7 +227,7 @@
     ended(t, i, 'slain');
     if (global.Quests) global.Quests.slain(t, i, b.monster, fell);
     h.battle = null;
-    E.addPoints(town, b.bounty, 'renown', `the ${b.name} slain by ${h.name}`);
+    E.addPoints(town, b.bounty, 'renown', `the ${b.name.replace(/^The /, '')} slain by ${h.name}`);
     let mana = '';
     if (m) {
       /* One kind of mana, whatever the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
@@ -267,7 +273,7 @@
     const running = runningPace(t, i, gap);
     if (!E.canFlee(running, { pace: b.pace ?? 0 })) return bad(town, t, `${h.name} runs at ${running}, no faster than the ${b.name}'s ${b.pace ?? 0}, and may not run (Law 12.1.5.1).`);
     const site = b.site;
-    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays on its hex, a lair`, gap, 'fled');
+    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays ${b.shut ? 'in its cave' : 'on its hex, a lair'}`, gap, 'fled');
     if (site.kind === 'sea') V().seaSite(t, i, gap).flee();
     else if (!site.cave) H().flee(t, i);
     return true;
@@ -381,7 +387,7 @@
   function end(t, i, gap, why) {
     const h = t.seats[i].hero;
     if (!h || !h.battle) return false;
-    return leave(t, i, `${why}, and the ${h.battle.name} is left on its hex`, gap);
+    return leave(t, i, `${why}, and the ${h.battle.name} is left ${stands(h.battle)}`, gap);
   }
 
   /**

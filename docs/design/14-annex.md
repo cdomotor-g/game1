@@ -1186,6 +1186,7 @@ their kit slots, and that is a thing they can change.
 | QST-13 | The Beast on the Road | mini | 2 |  | Slay any monster on a hex of a road out of your town. |
 | QST-14 | Into the Dark | mini | 2 |  | Go into a cave with a lit torch or lantern. |
 | QST-15 | The Long Way Home | story | 5 |  | Play Homer's Odyssey beside your town, one chapter card at a time. |
+| QST-21 | The Bull in the Hill | mini | 5 | 4 | Put a cave tile on the furthest hills or mountain hex of the road out of your town. Go in with a lit torch or lantern: the Minotaur is inside. Slay him. He never leaves the cave, and nobody else may go in while you hold this card. |
 | QST-07 | The Alpine Road | campaign | 4 | 3 | 3 stages: Survey the Pass → Prove the Road → The Thing in the Tunnel |
 | QST-08 | The Drowned Bell of Thessaloniki | campaign | 5 | 4 | 3 stages: The Tale at the Inn → The Sounding → What Rings It |
 

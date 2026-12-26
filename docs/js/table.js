@@ -156,6 +156,8 @@
     t.botany = !!o.botany;
     /* The middle castle (docs/js/keep.js, P-121, proposed): only a table set with it has its finds and its five quest cards. */
     if (o.castle) t.castle = true;
+    /* A quest card that shuts a monster in a cave (Law 15.1, P-122, docs/js/quests.js) is dealt only at a table set with it: a game kept before it replays as it was. */
+    if (o.caveQuests) t.caveQuests = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));

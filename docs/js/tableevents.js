@@ -1018,7 +1018,7 @@
     state(t);
     const town = t.seats[i].town, route = wayOf(tr), where = byWater(tr.mode) ? 'On the water' : 'On the road';
     if (hex === undefined || hex === null || !route) return;
-    const lair = (t.lairs || []).find((x) => x.route === route.id && x.hex === hex);
+    const lair = (t.lairs || []).find((x) => x.route === route.id && x.hex === hex && !x.shut);
     /* A monster this seat's hero befriended guards its hex for them (Law 12.1.3, docs/js/battle.js): their trader goes by. */
     if (lair && lair.friend === i) return;
     let foe = null;
@@ -1038,7 +1038,8 @@
         return;
       }
       const ground = (D.raw.terrain.terrains || []).find((x) => x.code === groundFor(route, tr.mode)[hex]);
-      const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && (m.terrains || []).includes(ground && ground.id));
+      /* one a quest shuts in a cave never leaves it (Law 15.1, P-122) */
+      const deck = D.raw.monsters.monsters.filter((m) => !m.campaign && !D.raw.quests.quests.some((q) => q.goal && q.goal.cave && q.goal.monster === m.id) && (m.terrains || []).includes(ground && ground.id));
       if (!deck.length) return;
       const m = deck[Math.floor(t.rng() * deck.length)];
       foe = { name: m.name, strength: m.strength, armour: m.armour };

@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 354/427 · maps 1/1 · building tiles 61/61**
+**cards 354/428 · maps 1/1 · building tiles 61/61**
 
-> **Note.** cards: 46 of 427 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 428 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 42 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -40,7 +40,7 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**354 of 427 minted.** 2 waiting on a brief, 71 waiting on art, 0 waiting on frame.
+**354 of 428 minted.** 2 waiting on a brief, 72 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer — 2 cards
 
@@ -51,7 +51,7 @@ These exist in the data with no brief. Write one into `docs/art/prompts/` under 
 | `VEH-24` | Hob and Nob | Vehicles | `vehicle-veh-24` | · | · | · |
 | `VEH-25` | The Reed Duchess | Vehicles | `vehicle-veh-25` | · | · | · |
 
-### 2 · DRAW — the artist — 71 cards
+### 2 · DRAW — the artist — 72 cards
 
 The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 866 px on the long side for A4 landscape, 3:2 or square (1299 px if it can be had), and at least 1260 px on the long side for A4 portrait (1890 px if it can be had) — the marker under each brief's heading says that subject's own figure, derived rather than typed, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
 
@@ -92,6 +92,7 @@ The brief is written and there is no plate. Generate it at **the deck’s declar
 | `QST-13` | The Beast on the Road | Quests | `quest-beast-on-the-road` | ✓ | · | · |
 | `QST-14` | Into the Dark | Quests | `quest-into-the-dark` | ✓ | · | · |
 | `QST-15` | The Long Way Home | Quests | `quest-the-long-way-home` | ✓ | · | · |
+| `QST-21` | The Bull in the Hill | Quests | `quest-the-bull-in-the-hill` | ✓ | · | · |
 | `QST-07` | The Alpine Road | Quests | `quest-alpine-road` | ✓ | · | · |
 | `QST-08` | The Drowned Bell of Thessaloniki | Quests | `quest-drowned-bell` | ✓ | · | · |
 | `TSK-01` | Read the Old Stones | Tasks | `task-read-the-old-stones` | ✓ | · | · |

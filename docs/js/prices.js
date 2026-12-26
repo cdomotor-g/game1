@@ -285,7 +285,7 @@
     let safe = 1;
     for (const h of stops) { const band = TE().monsterBand(t, route, h, undefined, mode.id); if (band) safe *= 1 - band.chance; }
     if (stops.length) out.risks.push({ kind: 'monster', text: `${stops.length} night${stops.length === 1 ? '' : 's'} on the road: about ${Math.round((1 - safe) * 100)}% chance of meeting a monster at least once (Law 11.1). If it wins, it scatters ${Math.round(R.conflict.lootFraction * 100)}% of the pack. An escort from the inn turns most away.` });
-    const lairs = (t.lairs || []).filter((x) => x.route === route.id && stops.includes(x.hex));
+    const lairs = (t.lairs || []).filter((x) => !x.shut && x.route === route.id && stops.includes(x.hex));
     for (const l of lairs) out.risks.push({ kind: 'lair', bad: true, text: `A ${l.name}'s lair is where a day's walk ends, on hex ${l.hex + 1} of the road: it attacks.` });
     const held = TE().stoppedBy(t, mode.id, route);
     if (held) out.risks.push({ kind: 'held', bad: true, text: `${held.from} holds the road for ${held.rounds} more round${held.rounds === 1 ? '' : 's'}: a ${mode.name} cannot set out.` });
