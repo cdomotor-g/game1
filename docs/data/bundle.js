@@ -74234,6 +74234,21 @@ window.GAME_DATA = {
           0.32
         ]
       },
+      "tile-observatory": {
+        "file": "art/renders/tile-observatory.png",
+        "width": 2496,
+        "height": 1664,
+        "subject": [
+          0.16,
+          0.1,
+          0.65,
+          0.78
+        ],
+        "focal": [
+          0.72,
+          0.24
+        ]
+      },
       "tile-oil-derrick": {
         "file": "art/renders/tile-oil-derrick.png",
         "width": 1536,
