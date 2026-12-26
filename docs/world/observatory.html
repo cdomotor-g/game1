@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Observatory's Telescope</title>
+<link rel="stylesheet" href="looks.css">
+<style>
+  /* The Observatory's telescope (docs/js/stargaze.js) on its own: the real night sky on a phone's screen, upright and on its side, in every look.
+     ?one=1 is a single screen of it to work with; without it, a wall of framed screens. do= is a list of things to do to it first, for a picture:
+     look:<find>, card:<find>, log:<find>, lens:<wide|eye|low|high>, jump:<eclipse>, tour:<tour>, next, time, tours, book, tap:x,y, wait:<seconds>.
+     at= is the moment it thinks it is, lat= lon= town= where it stands. room=1 is the room itself (docs/js/observatory.js). looks= and sizes= pick the wall's. */
+  html, body { margin: 0; min-height: 100%; }
+  body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
+  body.wall h1 { font-size: 1.2em; margin: 0 0 4px; } body.wall p { margin: 0 0 12px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .screens iframe { border: 0; border-radius: 26px; box-shadow: 0 0 0 6px #1a1714; background: #04070f; display: block; }
+</style>
+</head>
+<body>
+<script src="../data/bundle.js"></script>
+<script src="vendor/astronomy.min.js"></script>
+<script src="sky/stars.js"></script>
+<script src="../js/nightsky.js"></script>
+<script src="../js/skydraw.js"></script>
+<script src="../js/stargaze.js"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), D = window.GAME_DATA || window.DATA || {}, raw = D.raw || D;
+  if (!q.has('one')) {
+    document.body.className = 'wall';
+    const keep = ['at', 'lat', 'lon', 'town'].filter((k) => q.has(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join(''), shots = q.has('do') ? q.getAll('do') : [''];
+    document.body.innerHTML = '<h1>The Observatory\'s telescope</h1><p>The real night sky, on a phone\'s screen, in each look. It works: drag the sky, pull the lever, tap a star.</p><div class="screens"></div>';
+    const wall = document.querySelector('.screens');
+    for (const s of (q.get('sizes') || '390x844,844x390').split(',')) for (const l of (q.get('looks') || 'brass,table,pop').split(',')) for (const d of shots) { const f = document.createElement('iframe'), [w, h] = s.split('x'); f.width = w; f.height = h; f.title = `${l}, ${s}`; f.src = `observatory.html?one=1&look=${l}${keep}${d ? `&do=${encodeURIComponent(d)}` : ''}`; wall.appendChild(f); }
+    return;
+  }
+  document.body.classList.add(`look-${q.get('look') || 'brass'}`);
+  const spec = raw.components.world.observatory, K = NightSky.create({ A: Astronomy, S: SkyStars, data: raw.nightsky, spec });
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const place = { name: q.get('town') || 'Brisbane', lat: Number(q.get('lat') || -27.4698), lon: Number(q.get('lon') || 153.0251), tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  if (!q.has('lat')) place.tz = 'Australia/Brisbane';
+  const g = window.gaze = Stargaze.create({ K, D: SkyDraw.create({ K, make, words: raw.nightsky.words }), place, faint: 'sky/faint.js', now: q.has('at') ? Date.parse(q.get('at')) : undefined, leave: () => {} });
+  addEventListener('keydown', (e) => { if (g.key(e, true)) e.preventDefault(); }); addEventListener('keyup', (e) => g.key(e, false));
+  const run = (n) => { for (let i = 0; i < n * 10; i++) g.frame(0.1); };
+  for (const step of (q.get('do') || '').split(';').filter(Boolean)) {
+    const [what, arg] = step.split(':');
+    if (what === 'look') g.visit(K.targets.get(arg)); else if (what === 'card') g.card(arg); else if (what === 'log') { g.visit(K.targets.get(arg)); run(12); g.log(arg); } else if (what === 'lens') g.lens(arg); else if (what === 'jump') g.jump(arg);
+    else if (what === 'tour') g.start(arg); else if (what === 'next') g.next(); else if (what === 'time') g.show('time'); else if (what === 'tours') g.show('tours'); else if (what === 'book') g.show('log'); else if (what === 'tap') g.tap(...arg.split(',').map(Number)); else if (what === 'wait') run(Number(arg));
+    if (what !== 'wait') run(8);
+  }
+})();
+</script>
+</body>
+</html>

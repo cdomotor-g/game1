@@ -1,0 +1,1708 @@
+{
+  "$comment": "The real night sky, as the Observatory's telescope shows it (docs/js/nightsky.js, docs/js/stargaze.js; components.json world.observatory is the switch and the numbers). Words and lists only: where a thing stands is worked out, never written here, except a star or a cloud that does not move (ra, dec: degrees, J2000). Nothing here is a rule: no card, clause or table reads it. Each target says three things the way a lesson does (docs/design/18-lessons-in-play.md): see (what to look at), name (what it is called and why), deeper (the science). `from` names its sources below. A story belongs to the people named with it, is told as theirs, and is short on purpose: the source is where to read it whole.",
+  "sources": {
+    "stars": {
+      "name": "Star places, names, lines and the Milky Way: d3-celestial by Olaf Frohn (BSD-3-Clause), from the XHIP catalogue",
+      "url": "https://github.com/ofrohn/d3-celestial"
+    },
+    "engine": {
+      "name": "Sun, Moon, planets, Jupiter's moons and eclipses: Astronomy Engine by Don Cross (MIT)",
+      "url": "https://github.com/cosinekitty/astronomy"
+    },
+    "nasa": {
+      "name": "NASA Science: the Solar System",
+      "url": "https://science.nasa.gov/solar-system/"
+    },
+    "esa": {
+      "name": "ESA/Hubble picture archive",
+      "url": "https://esahubble.org/images/"
+    },
+    "eso": {
+      "name": "European Southern Observatory",
+      "url": "https://www.eso.org/public/"
+    },
+    "iau": {
+      "name": "International Astronomical Union: the constellations",
+      "url": "https://www.iau.org/public/themes/constellations/"
+    },
+    "emu": {
+      "name": "Fuller, Anderson, Norris and Trudgett: The Emu Sky Knowledge of the Kamilaroi and Euahlayi Peoples (2014)",
+      "url": "https://arxiv.org/abs/1403.0304"
+    },
+    "canoe": {
+      "name": "Norris and Hamacher: Djulpan, the Celestial Canoe (2011)",
+      "url": "https://aboriginalastronomy.blogspot.com/2011/07/djulpan-celestial-canoe.html"
+    },
+    "matariki": {
+      "name": "Te Papa Tongarewa, Museum of New Zealand: Matariki",
+      "url": "https://www.tepapa.govt.nz/matariki-star-cluster-are-there-seven-or-nine-stars"
+    },
+    "hokulea": {
+      "name": "Polynesian Voyaging Society: Hawaiian star lines",
+      "url": "https://archive.hokulea.com/navigate/stars.html"
+    },
+    "teara": {
+      "name": "Te Ara, the Encyclopedia of New Zealand: navigating by the Southern Cross",
+      "url": "https://teara.govt.nz/en/diagram/7486/navigating-by-the-southern-cross"
+    },
+    "galileo": {
+      "name": "Galileo Galilei: Sidereus Nuncius, The Starry Messenger (1610)",
+      "url": "https://bertie.ccsu.edu/naturesci/Cosmology/GalileoStarry.html"
+    },
+    "eclipses": {
+      "name": "Eclipse times compared with NASA, timeanddate and the Astronomical Association of Queensland (docs/world/sky/README.md)",
+      "url": "https://eclipse.aaq.org.au/five-australian-eclipses/the-eclipse-of-13-july-2037"
+    }
+  },
+  "targets": [
+    {
+      "id": "moon",
+      "kind": "moon",
+      "body": "Moon",
+      "name": "The Moon",
+      "say": "Look along the edge of the shadow: that is where the craters stand out.",
+      "best": 10,
+      "text": {
+        "see": "Dark patches and bright, bumpy ground. The dark patches are flat, and make shapes: a rabbit, a face.",
+        "name": "The dark patches are called seas, or maria, but they never held water. They are old, cold lava.",
+        "deeper": "It is about 384,000 kilometres away, and it always keeps the same face to us, because it turns once for each trip around the Earth."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "mercury",
+      "kind": "planet",
+      "body": "Mercury",
+      "name": "Mercury",
+      "say": "Never far from the Sun: look low, just after sunset or just before dawn.",
+      "best": 5,
+      "text": {
+        "see": "A small, quick point of light, low in the twilight.",
+        "name": "Named for the Roman messenger god, because it moves the fastest of all the planets.",
+        "deeper": "Its year is only 88 of our days. With no air to keep it warm, it bakes by day and freezes by night."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "venus",
+      "kind": "planet",
+      "body": "Venus",
+      "name": "Venus",
+      "say": "The brightest thing up there after the Sun and the Moon.",
+      "best": 9,
+      "text": {
+        "see": "A dazzling white light that does not twinkle much. In the telescope it has a shape, like a little Moon.",
+        "name": "The evening star and the morning star are both Venus. It took people a long time to be sure.",
+        "deeper": "It is the hottest planet, hot enough to melt lead, because its thick air holds the heat in."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "mars",
+      "kind": "planet",
+      "body": "Mars",
+      "name": "Mars",
+      "say": "Look for a steady orange light.",
+      "best": 8,
+      "text": {
+        "see": "An orange dot. In a big telescope: a small disc with a white cap of ice.",
+        "name": "The Romans named it for their god of war, because it is red like blood.",
+        "deeper": "The red is rust, in dust as fine as flour. Mars has a volcano more than twice as tall as Mount Everest."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "jupiter",
+      "kind": "planet",
+      "body": "Jupiter",
+      "name": "Jupiter",
+      "say": "Press Its moons, and count them.",
+      "best": 10,
+      "text": {
+        "see": "A bright cream light. In the telescope: stripes, and up to four little stars in a row beside it.",
+        "name": "Those little stars are moons: Io, Europa, Ganymede and Callisto. Galileo found them in 1610.",
+        "deeper": "Eleven Earths would fit side by side across it. The stripes are clouds, blown along by winds that never stop."
+      },
+      "from": [
+        "nasa",
+        "galileo",
+        "engine"
+      ]
+    },
+    {
+      "id": "saturn",
+      "kind": "planet",
+      "body": "Saturn",
+      "name": "Saturn",
+      "say": "The one everybody remembers: put the eyepiece on High.",
+      "best": 10,
+      "text": {
+        "see": "A small gold ball with a ring right around it.",
+        "name": "Galileo saw a bump on each side and took them for two moons. Christiaan Huygens worked out that it was a ring.",
+        "deeper": "The rings are countless pieces of ice, from grains to lumps as big as a house. They tip towards us and away again over 29 years, and look thin when they are edge on."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "uranus",
+      "kind": "planet",
+      "body": "Uranus",
+      "name": "Uranus",
+      "say": "Just bright enough to see by eye, if the night is very dark.",
+      "best": 4,
+      "text": {
+        "see": "A tiny blue-green disc.",
+        "name": "William Herschel found it from his garden in 1781. It was the first planet anybody ever discovered.",
+        "deeper": "It lies on its side, so each pole has about 42 years of light and then 42 years of dark."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "neptune",
+      "kind": "planet",
+      "body": "Neptune",
+      "name": "Neptune",
+      "say": "Too faint for your eyes alone. You need the telescope for this one.",
+      "best": 3,
+      "text": {
+        "see": "A very small blue dot that looks almost like a star.",
+        "name": "Named for the Roman god of the sea.",
+        "deeper": "It was found with sums before it was seen. Something was pulling Uranus off course, so people worked out where to look, and in 1846 there it was."
+      },
+      "from": [
+        "nasa",
+        "engine"
+      ]
+    },
+    {
+      "id": "sun-eclipse",
+      "kind": "sun-eclipse",
+      "body": "Sun",
+      "name": "An eclipse of the Sun",
+      "say": "The Moon goes in front of the Sun.",
+      "best": 0,
+      "hint": "Press Time, and jump to one.",
+      "text": {
+        "see": "A bite out of the Sun that grows. If it is total, day turns to night and a white crown shines around a black Moon.",
+        "name": "The white crown is called the corona. It is the Sun's own outer air, and it is there every day, lost in the glare.",
+        "deeper": "The Sun is about 400 times wider than the Moon, and about 400 times further away. That is why the one can just cover the other."
+      },
+      "from": [
+        "eclipses",
+        "engine",
+        "nasa"
+      ]
+    },
+    {
+      "id": "moon-eclipse",
+      "kind": "moon-eclipse",
+      "body": "Moon",
+      "name": "An eclipse of the Moon",
+      "say": "The Moon goes through the Earth's shadow.",
+      "best": 0,
+      "hint": "Press Time, and jump to one.",
+      "text": {
+        "see": "A dark, curved bite crosses the Moon. If it is total, the whole Moon glows copper red.",
+        "name": "People call it a blood moon.",
+        "deeper": "The red is the light of every sunrise and sunset on Earth, bent through our air and onto the Moon. The curved edge was one of the first clues that the Earth is round."
+      },
+      "from": [
+        "eclipses",
+        "engine",
+        "nasa"
+      ]
+    },
+    {
+      "id": "orion",
+      "kind": "constellation",
+      "con": "Ori",
+      "name": "Orion, the Hunter",
+      "say": "Three stars in a row are his belt.",
+      "south": "Upside down from here! Many Australians call his belt and sword the Saucepan.",
+      "best": 9,
+      "text": {
+        "see": "Three stars in a short straight row, with four bright stars around them.",
+        "name": "To the ancient Greeks he was Orion, a giant hunter. The row is his belt.",
+        "deeper": "The stars are not really together. Some are five times as far away as others, and only look like neighbours from here."
+      },
+      "from": [
+        "stars",
+        "iau"
+      ]
+    },
+    {
+      "id": "crux",
+      "kind": "constellation",
+      "con": "Cru",
+      "name": "The Southern Cross",
+      "say": "Two bright Pointers beside it show you have the right cross.",
+      "best": 10,
+      "text": {
+        "see": "Four bright stars in a small kite, and a faint fifth one.",
+        "name": "Its proper name is Crux, Latin for cross. It is the smallest of all 88 constellations.",
+        "deeper": "It is on the flags of Australia, New Zealand, Brazil, Papua New Guinea and Samoa. It shows the way south, because no bright star sits over the South Pole."
+      },
+      "from": [
+        "stars",
+        "iau",
+        "teara"
+      ]
+    },
+    {
+      "id": "scorpius",
+      "kind": "constellation",
+      "con": "Sco",
+      "name": "Scorpius, the Scorpion",
+      "say": "A long hook of stars with a red one near the top.",
+      "best": 9,
+      "text": {
+        "see": "A curved tail like a fish hook, and a red star for the heart.",
+        "name": "In the Greek story this scorpion stung Orion, so one climbs up as the other sinks.",
+        "deeper": "In Hawaii the same curve is the fish hook that Māui used to pull islands up out of the sea."
+      },
+      "from": [
+        "stars",
+        "iau",
+        "hokulea"
+      ]
+    },
+    {
+      "id": "sagittarius",
+      "kind": "constellation",
+      "con": "Sgr",
+      "name": "Sagittarius, the Archer",
+      "say": "Look for a teapot.",
+      "best": 6,
+      "text": {
+        "see": "Eight stars that make a teapot, with the Milky Way like steam from its spout.",
+        "name": "The Greeks saw an archer, half man and half horse.",
+        "deeper": "When you look past the spout you are looking at the middle of our whole galaxy."
+      },
+      "from": [
+        "stars",
+        "iau"
+      ]
+    },
+    {
+      "id": "taurus",
+      "kind": "constellation",
+      "con": "Tau",
+      "name": "Taurus, the Bull",
+      "say": "The V of stars is the bull's face.",
+      "best": 6,
+      "text": {
+        "see": "A V of stars with one orange star, Aldebaran, for an eye.",
+        "name": "Aldebaran is Arabic for the follower, because it follows the Seven Sisters across the sky.",
+        "deeper": "Most of the V is one family of stars, the Hyades. Aldebaran is not in it: it only stands in the way, less than half as far off."
+      },
+      "from": [
+        "stars",
+        "iau"
+      ]
+    },
+    {
+      "id": "leo",
+      "kind": "constellation",
+      "con": "Leo",
+      "name": "Leo, the Lion",
+      "say": "The lion's head is a question mark the wrong way round.",
+      "best": 6,
+      "text": {
+        "see": "A hook of stars for his mane, and a triangle for his back legs.",
+        "name": "The brightest star is Regulus, Latin for little king.",
+        "deeper": "The Sun, the Moon and the planets all pass through Leo. Twelve of the constellations on that road are called the zodiac."
+      },
+      "from": [
+        "stars",
+        "iau"
+      ]
+    },
+    {
+      "id": "ursa-major",
+      "kind": "constellation",
+      "con": "UMa",
+      "name": "The Great Bear",
+      "say": "Seven of its stars are the Plough, or the Big Dipper.",
+      "best": 7,
+      "text": {
+        "see": "Seven bright stars like a saucepan with a bent handle.",
+        "name": "Its proper name is Ursa Major, the Great Bear. The saucepan is only the bear's back and tail.",
+        "deeper": "Follow the two stars at the end of the pan and they point to Polaris, the star that shows north."
+      },
+      "from": [
+        "stars",
+        "iau"
+      ]
+    },
+    {
+      "id": "cassiopeia",
+      "kind": "constellation",
+      "con": "Cas",
+      "name": "Cassiopeia, the Queen",
+      "say": "Five stars that make a W, or an M.",
+      "best": 6,
+      "text": {
+        "see": "A bright zigzag of five stars.",
+        "name": "In the Greek story she was a boastful queen, tied to her chair and sent round and round the pole.",
+        "deeper": "In 1572 a new star blazed here, bright enough to see by day. Tycho Brahe measured it and showed that the heavens can change. It was a star blowing up."
+      },
+      "from": [
+        "stars",
+        "iau"
+      ]
+    },
+    {
+      "id": "emu",
+      "kind": "figure",
+      "figure": "emu",
+      "ra": 224,
+      "dec": -56,
+      "span": 70,
+      "name": "The Emu in the Sky",
+      "say": "Do not join the stars. Look at the dark between them.",
+      "best": 8,
+      "text": {
+        "see": "A long dark bird lying in the Milky Way. Its head is the dark patch beside the Southern Cross.",
+        "name": "The Kamilaroi and Euahlayi peoples of eastern Australia know it as the emu, and so do many other Aboriginal peoples.",
+        "deeper": "It keeps a calendar. When the emu seems to run, after sunset in April and May, real emus are pairing up and beginning to lay. The dark is clouds of dust that hide the stars behind."
+      },
+      "from": [
+        "emu",
+        "stars"
+      ]
+    },
+    {
+      "id": "sirius",
+      "kind": "star",
+      "star": "Sirius",
+      "name": "Sirius",
+      "say": "The brightest star of all.",
+      "best": 8,
+      "text": {
+        "see": "A brilliant white star. Low in the sky it flashes red and green.",
+        "name": "It is called the Dog Star, because it is in the Great Dog, at Orion's heel. The flashing is only our air.",
+        "deeper": "It is bright because it is near: 8.6 light years. It has a tiny partner, a dead star about the size of the Earth and as heavy as the Sun."
+      },
+      "from": [
+        "stars",
+        "nasa"
+      ]
+    },
+    {
+      "id": "canopus",
+      "kind": "star",
+      "star": "Canopus",
+      "name": "Canopus",
+      "say": "The second brightest star, and one for the south.",
+      "best": 6,
+      "text": {
+        "see": "A steady white star, high in the south.",
+        "name": "It was the great star of the ship Argo, which is now split into a keel, a stern and sails.",
+        "deeper": "It looks half as bright as Sirius but is about 36 times as far off, so it is really a giant. Spacecraft have steered by it."
+      },
+      "from": [
+        "stars",
+        "nasa"
+      ]
+    },
+    {
+      "id": "alpha-centauri",
+      "kind": "star",
+      "star": "Rigil Kentaurus",
+      "name": "Alpha Centauri",
+      "say": "The brighter Pointer. Our next door neighbour.",
+      "best": 8,
+      "text": {
+        "see": "One gold star by eye. In a telescope it splits into two.",
+        "name": "Its other name, Rigil Kentaurus, is Arabic for the centaur's foot.",
+        "deeper": "Two suns circle each other every 80 years, and a third small one, Proxima, is the closest star to us after the Sun: 4.2 light years."
+      },
+      "from": [
+        "stars",
+        "eso"
+      ]
+    },
+    {
+      "id": "betelgeuse",
+      "kind": "star",
+      "star": "Betelgeuse",
+      "name": "Betelgeuse",
+      "say": "A red, swollen star near the end of its life.",
+      "best": 7,
+      "text": {
+        "see": "An orange-red star at Orion's shoulder. Compare it with blue Rigel.",
+        "name": "The name comes from Arabic and went through a spelling mistake on the way. Many people say it like beetle juice.",
+        "deeper": "If it stood where our Sun is, it would swallow the Earth and Mars. One day it will blow up, perhaps in 100,000 years."
+      },
+      "from": [
+        "stars",
+        "esa"
+      ]
+    },
+    {
+      "id": "rigel",
+      "kind": "star",
+      "star": "Rigel",
+      "name": "Rigel",
+      "say": "A blue-white star, far hotter than the Sun.",
+      "best": 5,
+      "text": {
+        "see": "A sharp blue-white star at Orion's foot.",
+        "name": "Rigel is from the Arabic for foot.",
+        "deeper": "Colour is heat. Blue stars are the hottest and red ones the coolest. Rigel gives out about a hundred thousand times as much light as the Sun."
+      },
+      "from": [
+        "stars",
+        "esa"
+      ]
+    },
+    {
+      "id": "antares",
+      "kind": "star",
+      "star": "Antares",
+      "name": "Antares",
+      "say": "The scorpion's red heart.",
+      "best": 6,
+      "text": {
+        "see": "A red star with a fainter one on each side.",
+        "name": "The name means rival of Mars, because it is as red, and Mars sometimes passes close by.",
+        "deeper": "It is a red supergiant about 550 light years away. The light you see set out when Europe was printing its first books."
+      },
+      "from": [
+        "stars",
+        "eso"
+      ]
+    },
+    {
+      "id": "achernar",
+      "kind": "star",
+      "star": "Achernar",
+      "name": "Achernar",
+      "say": "A lonely bright star that helps you find south.",
+      "best": 4,
+      "text": {
+        "see": "A blue-white star with nothing bright near it.",
+        "name": "From the Arabic for the end of the river. It ends Eridanus, the river of stars.",
+        "deeper": "It spins so fast that it is squashed. It is far wider across its middle than from pole to pole."
+      },
+      "from": [
+        "stars",
+        "eso"
+      ]
+    },
+    {
+      "id": "arcturus",
+      "kind": "star",
+      "star": "Arcturus",
+      "name": "Arcturus",
+      "say": "An orange star, the brightest one north of the sky's middle line.",
+      "best": 5,
+      "text": {
+        "see": "A bright golden-orange star.",
+        "name": "Greek for the guardian of the bear, because it follows the Great Bear.",
+        "deeper": "It is an old star, about 37 light years off, that has swollen to about 25 times as wide as the Sun. Our Sun will do that too, in about 5 billion years."
+      },
+      "from": [
+        "stars",
+        "nasa"
+      ]
+    },
+    {
+      "id": "vega",
+      "kind": "star",
+      "star": "Vega",
+      "name": "Vega",
+      "say": "It was the North Star once, and will be again.",
+      "best": 5,
+      "text": {
+        "see": "A bright blue-white star in a very small harp.",
+        "name": "The harp is Lyra, the lyre that Orpheus played.",
+        "deeper": "The Earth wobbles like a slow top, once in about 26,000 years. So the pole wanders, and in about 12,000 years it will be near Vega."
+      },
+      "from": [
+        "stars",
+        "nasa"
+      ]
+    },
+    {
+      "id": "polaris",
+      "kind": "star",
+      "star": "Polaris",
+      "name": "Polaris, the North Star",
+      "say": "The whole sky turns around it.",
+      "best": 5,
+      "hint": "You cannot see it from the south. Press Time and pick a northern city.",
+      "text": {
+        "see": "A middling star, not a bright one. It stays put while the others go round.",
+        "name": "Its name is from Latin, for the star of the pole.",
+        "deeper": "Its height above flat ground is your latitude, near enough. That one star told northern sailors how far north they were."
+      },
+      "from": [
+        "stars",
+        "nasa"
+      ]
+    },
+    {
+      "id": "orion-nebula",
+      "kind": "deep",
+      "ra": 83.82,
+      "dec": -5.39,
+      "size": 65,
+      "mag": 4.0,
+      "look": "nebula",
+      "tint": [
+        236,
+        150,
+        190
+      ],
+      "name": "The Orion Nebula",
+      "say": "A cloud where stars are being born.",
+      "best": 9,
+      "text": {
+        "see": "A soft, misty patch in Orion's sword. In a telescope it opens like a wing.",
+        "name": "Nebula is Latin for mist.",
+        "deeper": "It is gas and dust, about 1,300 light years away, lit up by four hot young stars in the middle. New suns are forming in there now."
+      },
+      "from": [
+        "esa",
+        "stars"
+      ]
+    },
+    {
+      "id": "pleiades",
+      "kind": "deep",
+      "ra": 56.75,
+      "dec": 24.12,
+      "size": 110,
+      "mag": 1.6,
+      "look": "cluster",
+      "real": true,
+      "name": "The Seven Sisters",
+      "say": "How many can you count? Most people get six.",
+      "best": 9,
+      "text": {
+        "see": "A tiny, tight bunch of blue stars.",
+        "name": "The Greeks called them the Pleiades, seven sisters. To Māori they are Matariki, and in Japan they are Subaru.",
+        "deeper": "They are a real family, born together about 100 million years ago. There are more than a thousand, and only the brightest show by eye."
+      },
+      "from": [
+        "matariki",
+        "esa",
+        "stars"
+      ]
+    },
+    {
+      "id": "omega-centauri",
+      "kind": "deep",
+      "ra": 201.7,
+      "dec": -47.48,
+      "size": 36,
+      "mag": 3.9,
+      "look": "globular",
+      "tint": [
+        255,
+        232,
+        196
+      ],
+      "name": "Omega Centauri",
+      "say": "By eye, a fuzzy star. In the telescope, millions of them.",
+      "best": 7,
+      "text": {
+        "see": "A fuzzy ball that breaks up into a swarm of tiny stars.",
+        "name": "It has a star's name because people first took it for one.",
+        "deeper": "About 10 million stars, packed in a ball, some 17,000 light years away. It may be the heart of a small galaxy that ours swallowed."
+      },
+      "from": [
+        "esa",
+        "stars"
+      ]
+    },
+    {
+      "id": "47-tucanae",
+      "kind": "deep",
+      "ra": 6.02,
+      "dec": -72.08,
+      "size": 31,
+      "mag": 4.1,
+      "look": "globular",
+      "tint": [
+        255,
+        226,
+        180
+      ],
+      "name": "47 Tucanae",
+      "say": "A ball of old stars beside the Small Cloud.",
+      "best": 5,
+      "text": {
+        "see": "A bright ball of stars, crowded at the middle.",
+        "name": "It is number 47 on an old list of stars in Tucana, the Toucan.",
+        "deeper": "Its stars are more than twice as old as the Sun. In the middle they are so close that night there would never be dark."
+      },
+      "from": [
+        "esa",
+        "stars"
+      ]
+    },
+    {
+      "id": "large-cloud",
+      "kind": "deep",
+      "ra": 80.89,
+      "dec": -69.76,
+      "size": 600,
+      "mag": 0.1,
+      "look": "cloud",
+      "tint": [
+        206,
+        214,
+        236
+      ],
+      "name": "The Large Magellanic Cloud",
+      "say": "It looks like a bit of the Milky Way that broke off.",
+      "best": 6,
+      "text": {
+        "see": "A pale patch the size of your fist held out, and it never drifts away like a cloud.",
+        "name": "Named for the voyage of Magellan, though people in the south always knew it.",
+        "deeper": "It is another galaxy, about 160,000 light years off. In 1987 a star blew up in it, and people could see that with no telescope at all."
+      },
+      "from": [
+        "eso",
+        "stars"
+      ]
+    },
+    {
+      "id": "small-cloud",
+      "kind": "deep",
+      "ra": 13.19,
+      "dec": -72.83,
+      "size": 280,
+      "mag": 2.7,
+      "look": "cloud",
+      "tint": [
+        206,
+        214,
+        236
+      ],
+      "name": "The Small Magellanic Cloud",
+      "say": "The smaller of the two clouds.",
+      "best": 4,
+      "text": {
+        "see": "A faint, pale smudge near Achernar.",
+        "name": "The two clouds are a pair of small galaxies, and neighbours of ours.",
+        "deeper": "Henrietta Leavitt studied stars here that pulse. She found that slow ones are brighter, and that gave us a way to measure the universe."
+      },
+      "from": [
+        "eso",
+        "nasa"
+      ]
+    },
+    {
+      "id": "andromeda",
+      "kind": "deep",
+      "ra": 10.68,
+      "dec": 41.27,
+      "size": 178,
+      "mag": 3.4,
+      "look": "galaxy",
+      "tilt": 35,
+      "flat": 0.32,
+      "tint": [
+        228,
+        220,
+        214
+      ],
+      "name": "The Andromeda Galaxy",
+      "say": "The furthest thing most people ever see with their own eyes.",
+      "best": 7,
+      "text": {
+        "see": "A long, faint smudge, brighter in the middle.",
+        "name": "It is in the constellation of Andromeda, the princess that Perseus saved.",
+        "deeper": "The light in your eye left it 2.5 million years ago, before there were people like us. It holds even more stars than our own Milky Way."
+      },
+      "from": [
+        "esa",
+        "stars"
+      ]
+    },
+    {
+      "id": "carina-nebula",
+      "kind": "deep",
+      "ra": 161.27,
+      "dec": -59.87,
+      "size": 120,
+      "mag": 1.0,
+      "look": "nebula",
+      "tint": [
+        240,
+        158,
+        140
+      ],
+      "name": "The Carina Nebula",
+      "say": "Bigger and brighter than Orion's, but only the south sees it well.",
+      "best": 7,
+      "text": {
+        "see": "A glowing patch in the Milky Way, cut by a dark V.",
+        "name": "Carina is the keel of the ship Argo.",
+        "deeper": "In it is Eta Carinae, a huge star that is close to blowing up. In 1843 it flared, and for a while it was the second brightest star in the sky."
+      },
+      "from": [
+        "eso",
+        "stars"
+      ]
+    },
+    {
+      "id": "jewel-box",
+      "kind": "deep",
+      "ra": 193.42,
+      "dec": -60.37,
+      "size": 10,
+      "mag": 4.2,
+      "look": "cluster",
+      "tint": [
+        190,
+        212,
+        255
+      ],
+      "spark": [
+        255,
+        150,
+        100
+      ],
+      "name": "The Jewel Box",
+      "say": "Right beside the Southern Cross. Look for the red one.",
+      "best": 6,
+      "text": {
+        "see": "A pinch of blue stars with one orange-red one among them.",
+        "name": "John Herschel looked at it from South Africa in the 1830s and said it was like a box of coloured jewels.",
+        "deeper": "All its stars were born together. The red one was among the heaviest, so it has already grown old."
+      },
+      "from": [
+        "eso",
+        "stars"
+      ]
+    },
+    {
+      "id": "crab",
+      "kind": "deep",
+      "ra": 83.63,
+      "dec": 22.01,
+      "size": 7,
+      "mag": 8.4,
+      "look": "nebula",
+      "tint": [
+        214,
+        190,
+        160
+      ],
+      "name": "The Crab Nebula",
+      "say": "What is left of a star that blew up in the year 1054.",
+      "best": 4,
+      "text": {
+        "see": "A small, dim, ragged smudge near the bull's horn.",
+        "name": "Lord Rosse drew it in the 1840s, and his drawing looked like a crab.",
+        "deeper": "Chinese sky watchers wrote down a new star here in 1054, bright enough to see by day. In the middle is a dead star that spins 30 times every second."
+      },
+      "from": [
+        "esa",
+        "nasa"
+      ]
+    },
+    {
+      "id": "heart",
+      "kind": "deep",
+      "ra": 266.42,
+      "dec": -29.01,
+      "size": 300,
+      "mag": 1.5,
+      "look": "none",
+      "name": "The heart of the Milky Way",
+      "say": "You are looking at the middle of our galaxy.",
+      "best": 7,
+      "text": {
+        "see": "The widest, brightest part of the Milky Way, between the Scorpion's tail and the Teapot's spout.",
+        "name": "Our galaxy is named for how it looks: a spill of milk across the sky.",
+        "deeper": "It is about 26,000 light years to the middle. A black hole sits there, as heavy as 4 million suns. In 2022 we got its picture."
+      },
+      "from": [
+        "eso",
+        "stars"
+      ]
+    }
+  ],
+  "figures": {
+    "$note": "Shapes drawn over the sky that are not stick figures between stars, as [ra, dec] in degrees, J2000. The emu is our own outline laid along the places its source gives: head the Coalsack, neck past the two Pointers to Norma, body widest in the tail of Scorpius and thinning to Sagittarius, legs toward Ophiuchus.",
+    "emu": {
+      "name": "The Emu",
+      "closed": true,
+      "at": [
+        [
+          187.5,
+          -64.2
+        ],
+        [
+          184.2,
+          -63.2
+        ],
+        [
+          188,
+          -61.6
+        ],
+        [
+          194,
+          -60.6
+        ],
+        [
+          200,
+          -60.6
+        ],
+        [
+          208,
+          -59.4
+        ],
+        [
+          218,
+          -58.6
+        ],
+        [
+          228,
+          -55.6
+        ],
+        [
+          238,
+          -51
+        ],
+        [
+          245,
+          -45
+        ],
+        [
+          249,
+          -38
+        ],
+        [
+          253,
+          -32.5
+        ],
+        [
+          258,
+          -28
+        ],
+        [
+          264,
+          -24
+        ],
+        [
+          271,
+          -20.5
+        ],
+        [
+          276,
+          -20
+        ],
+        [
+          274.5,
+          -24
+        ],
+        [
+          272,
+          -28
+        ],
+        [
+          271,
+          -33
+        ],
+        [
+          269,
+          -39
+        ],
+        [
+          264,
+          -44.5
+        ],
+        [
+          256,
+          -48.5
+        ],
+        [
+          247,
+          -53
+        ],
+        [
+          238,
+          -57.5
+        ],
+        [
+          228,
+          -60.8
+        ],
+        [
+          218,
+          -62.6
+        ],
+        [
+          208,
+          -63
+        ],
+        [
+          200,
+          -64
+        ],
+        [
+          194,
+          -64.8
+        ]
+      ],
+      "legs": [
+        [
+          [
+            262,
+            -24.5
+          ],
+          [
+            257,
+            -19
+          ],
+          [
+            251,
+            -17
+          ],
+          [
+            252,
+            -12
+          ]
+        ],
+        [
+          [
+            267,
+            -21.5
+          ],
+          [
+            262,
+            -14.5
+          ],
+          [
+            256,
+            -12.5
+          ],
+          [
+            257,
+            -8
+          ]
+        ]
+      ]
+    }
+  },
+  "tours": [
+    {
+      "id": "best",
+      "name": "Tonight's best",
+      "line": "Five things that are up now",
+      "auto": "best",
+      "count": 5
+    },
+    {
+      "id": "south",
+      "name": "Find your way south",
+      "line": "The Southern Cross and its Pointers",
+      "lead": "crux",
+      "borrow": "brisbane",
+      "draw": "south",
+      "steps": [
+        {
+          "to": "crux",
+          "zoom": "eye",
+          "say": "Here is the Southern Cross. Four bright stars and a faint one, like a kite."
+        },
+        {
+          "to": "alpha-centauri",
+          "zoom": "eye",
+          "say": "These two bright stars are the Pointers. They point at the Cross, so you know you have the real one."
+        },
+        {
+          "to": "pole",
+          "zoom": "eye",
+          "say": "Run a line down the long side of the Cross, and go on four and a half times as far. This empty spot is the pole of the sky."
+        },
+        {
+          "to": "south",
+          "zoom": "eye",
+          "say": "Now drop straight down to the ground. That way is south. Sailors and drovers have long used it."
+        }
+      ],
+      "from": [
+        "teara"
+      ]
+    },
+    {
+      "id": "planets",
+      "name": "The wandering planets",
+      "line": "Every planet you can see tonight",
+      "auto": "planets",
+      "intro": "Planets go round the Sun, as we do. So they wander from star to star, night by night. The stars are so far away that they seem to stay put."
+    },
+    {
+      "id": "stars",
+      "name": "Life of a star",
+      "line": "From a cloud of gas to a big bang",
+      "lead": "betelgeuse",
+      "borrow": "brisbane",
+      "steps": [
+        {
+          "to": "orion-nebula",
+          "zoom": "low",
+          "say": "A star begins in a cloud like this. The gas falls together, gets hot, and lights up."
+        },
+        {
+          "to": "pleiades",
+          "zoom": "low",
+          "say": "Young stars, still with the brothers and sisters they were born with. The dinosaurs were already here when these lit up."
+        },
+        {
+          "to": "sirius",
+          "zoom": "eye",
+          "say": "A star in its prime. It shines steadily for a very long time, though our Sun will last ten times longer."
+        },
+        {
+          "to": "betelgeuse",
+          "zoom": "eye",
+          "say": "This one is near its end. Big stars live fast. It has run low on fuel, swollen up and turned red."
+        },
+        {
+          "to": "crab",
+          "zoom": "high",
+          "say": "And this is after. A big star blows up, and its dust goes to make new stars, and planets, and you."
+        }
+      ],
+      "from": [
+        "nasa",
+        "esa"
+      ]
+    },
+    {
+      "id": "pictures",
+      "name": "One sky, many pictures",
+      "line": "One night sky, seen by six peoples",
+      "steps": [
+        {
+          "to": "orion",
+          "zoom": "eye",
+          "at": {
+            "place": "athens",
+            "on": "2027-01-20",
+            "hour": 21.5
+          },
+          "say": "Over Greece. The ancient Greeks saw a giant hunter, with a belt and a sword.",
+          "from": "iau"
+        },
+        {
+          "to": "orion",
+          "zoom": "eye",
+          "at": {
+            "place": "yirrkala",
+            "on": "2027-01-20",
+            "hour": 21
+          },
+          "draw": "canoe",
+          "say": "Over Arnhem Land. The Yolŋu see Djulpan, a canoe. The three stars are three brothers, out fishing.",
+          "from": "canoe"
+        },
+        {
+          "to": "pleiades",
+          "zoom": "low",
+          "at": {
+            "place": "wellington",
+            "on": "2027-07-02",
+            "hour": 6.2
+          },
+          "say": "Over New Zealand, before dawn in winter. When Matariki comes back, for many Māori the new year begins.",
+          "from": "matariki"
+        },
+        {
+          "to": "emu",
+          "zoom": "wide",
+          "at": {
+            "place": "goodooga",
+            "on": "2027-05-05",
+            "hour": 21
+          },
+          "say": "Over the country of the Euahlayi and Kamilaroi. Not a shape in the stars: an emu in the dark.",
+          "from": "emu"
+        },
+        {
+          "to": "scorpius",
+          "zoom": "eye",
+          "at": {
+            "place": "honolulu",
+            "on": "2027-07-10",
+            "hour": 22
+          },
+          "say": "Over Hawaii. The Greeks' scorpion is Manaiakalani here, the great fish hook of Māui.",
+          "from": "hokulea"
+        }
+      ],
+      "from": [
+        "canoe",
+        "matariki",
+        "emu",
+        "hokulea"
+      ]
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo's nights",
+      "line": "January 1610, and four new moons",
+      "steps": [
+        {
+          "to": "jupiter",
+          "zoom": "moons",
+          "at": {
+            "utc": "1610-01-07T17:30:00Z",
+            "place": "padua"
+          },
+          "say": "7 January 1610, in Padua. Galileo sees three little stars in a line with Jupiter: two on one side, one on the other. (Io and Europa were so close that he saw one.)",
+          "sees": "2 east, 1 west"
+        },
+        {
+          "to": "jupiter",
+          "zoom": "moons",
+          "at": {
+            "utc": "1610-01-08T17:30:00Z",
+            "place": "padua"
+          },
+          "say": "The next night he sees three on the same side. Stars do not do that. (He missed Callisto, far out on the other side.)",
+          "sees": "3 west"
+        },
+        {
+          "to": "jupiter",
+          "zoom": "moons",
+          "at": {
+            "utc": "1610-01-10T17:30:00Z",
+            "place": "padua"
+          },
+          "say": "10 January. Only two, and both on the other side. He guesses that one is hiding behind Jupiter.",
+          "sees": "2 east"
+        },
+        {
+          "to": "jupiter",
+          "zoom": "moons",
+          "at": {
+            "utc": "1610-01-13T17:30:00Z",
+            "place": "padua"
+          },
+          "say": "13 January. Now there are four! They are moons, going round Jupiter. So not everything goes round the Earth.",
+          "sees": "3 west, 1 east"
+        }
+      ],
+      "from": [
+        "galileo"
+      ]
+    }
+  ],
+  "eclipses": [
+    {
+      "id": "1504",
+      "kind": "moon",
+      "near": "1504-03-11T00:40:00Z",
+      "place": "jamaica",
+      "year": "1504",
+      "name": "Columbus",
+      "say": "Jamaica, 29 February 1504. Stranded and hungry, Columbus knew from his almanac that this was coming. He told the Taíno people that his god was angry, to make them bring food. It was a trick."
+    },
+    {
+      "id": "1919",
+      "kind": "sun",
+      "near": "1919-05-29T13:08:00Z",
+      "place": "principe",
+      "year": "1919",
+      "name": "Einstein",
+      "say": "The island of Príncipe, 29 May 1919. Arthur Eddington photographed the stars beside the dark Sun. The Sun had bent their light, just as Einstein said."
+    },
+    {
+      "id": "2012",
+      "kind": "sun",
+      "near": "2012-11-13T22:12:00Z",
+      "place": "cairns",
+      "year": "2012",
+      "name": "Cairns",
+      "say": "Cairns, 14 November 2012, about an hour after sunrise. Thousands of people stood on the beaches to see it."
+    },
+    {
+      "id": "2037",
+      "kind": "sun",
+      "near": "2037-07-13T02:40:00Z",
+      "place": "brisbane",
+      "year": "2037",
+      "name": "Brisbane",
+      "say": "Brisbane, 13 July 2037. The city is right at the edge of the shadow, so it goes dark for only about a minute. The Gold Coast gets three."
+    }
+  ],
+  "places": [
+    {
+      "id": "brisbane",
+      "name": "Brisbane",
+      "lat": -27.47,
+      "lon": 153.03,
+      "tz": "Australia/Brisbane",
+      "city": true
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "lat": -33.87,
+      "lon": 151.21,
+      "tz": "Australia/Sydney",
+      "city": true
+    },
+    {
+      "id": "melbourne",
+      "name": "Melbourne",
+      "lat": -37.81,
+      "lon": 144.96,
+      "tz": "Australia/Melbourne",
+      "city": true
+    },
+    {
+      "id": "hobart",
+      "name": "Hobart",
+      "lat": -42.88,
+      "lon": 147.33,
+      "tz": "Australia/Hobart",
+      "city": true
+    },
+    {
+      "id": "adelaide",
+      "name": "Adelaide",
+      "lat": -34.93,
+      "lon": 138.6,
+      "tz": "Australia/Adelaide",
+      "city": true
+    },
+    {
+      "id": "perth",
+      "name": "Perth",
+      "lat": -31.95,
+      "lon": 115.86,
+      "tz": "Australia/Perth",
+      "city": true
+    },
+    {
+      "id": "darwin",
+      "name": "Darwin",
+      "lat": -12.46,
+      "lon": 130.84,
+      "tz": "Australia/Darwin",
+      "city": true
+    },
+    {
+      "id": "cairns",
+      "name": "Cairns",
+      "lat": -16.92,
+      "lon": 145.77,
+      "tz": "Australia/Brisbane",
+      "city": true
+    },
+    {
+      "id": "wellington",
+      "name": "Wellington",
+      "lat": -41.29,
+      "lon": 174.78,
+      "tz": "Pacific/Auckland",
+      "city": true
+    },
+    {
+      "id": "honolulu",
+      "name": "Honolulu",
+      "lat": 21.31,
+      "lon": -157.86,
+      "tz": "Pacific/Honolulu",
+      "city": true
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "lat": 35.68,
+      "lon": 139.69,
+      "tz": "Asia/Tokyo",
+      "city": true
+    },
+    {
+      "id": "singapore",
+      "name": "Singapore",
+      "lat": 1.35,
+      "lon": 103.82,
+      "tz": "Asia/Singapore",
+      "city": true
+    },
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "lat": 28.61,
+      "lon": 77.21,
+      "tz": "Asia/Kolkata",
+      "city": true
+    },
+    {
+      "id": "cairo",
+      "name": "Cairo",
+      "lat": 30.04,
+      "lon": 31.24,
+      "tz": "Africa/Cairo",
+      "city": true
+    },
+    {
+      "id": "cape-town",
+      "name": "Cape Town",
+      "lat": -33.92,
+      "lon": 18.42,
+      "tz": "Africa/Johannesburg",
+      "city": true
+    },
+    {
+      "id": "athens",
+      "name": "Athens",
+      "lat": 37.98,
+      "lon": 23.73,
+      "tz": "Europe/Athens",
+      "city": true
+    },
+    {
+      "id": "london",
+      "name": "London",
+      "lat": 51.51,
+      "lon": -0.13,
+      "tz": "Europe/London",
+      "city": true
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "lat": 40.71,
+      "lon": -74.01,
+      "tz": "America/New_York",
+      "city": true
+    },
+    {
+      "id": "rio",
+      "name": "Rio de Janeiro",
+      "lat": -22.91,
+      "lon": -43.17,
+      "tz": "America/Sao_Paulo",
+      "city": true
+    },
+    {
+      "id": "yirrkala",
+      "name": "Yirrkala",
+      "lat": -12.25,
+      "lon": 136.89,
+      "tz": "Australia/Darwin"
+    },
+    {
+      "id": "goodooga",
+      "name": "Goodooga",
+      "lat": -29.11,
+      "lon": 147.45,
+      "tz": "Australia/Sydney"
+    },
+    {
+      "id": "padua",
+      "name": "Padua",
+      "lat": 45.41,
+      "lon": 11.88,
+      "solar": true
+    },
+    {
+      "id": "jamaica",
+      "name": "Jamaica",
+      "lat": 18.44,
+      "lon": -77.2,
+      "solar": true
+    },
+    {
+      "id": "principe",
+      "name": "Príncipe",
+      "lat": 1.67,
+      "lon": 7.38,
+      "solar": true
+    }
+  ],
+  "constellations": {
+    "$note": "What each of the 88 constellations is, in a word or two.",
+    "And": "the Princess",
+    "Ant": "the Air Pump",
+    "Aps": "the Bird of Paradise",
+    "Aqr": "the Water Carrier",
+    "Aql": "the Eagle",
+    "Ara": "the Altar",
+    "Ari": "the Ram",
+    "Aur": "the Charioteer",
+    "Boo": "the Herdsman",
+    "Cae": "the Chisel",
+    "Cam": "the Giraffe",
+    "Cnc": "the Crab",
+    "CVn": "the Hunting Dogs",
+    "CMa": "the Great Dog",
+    "CMi": "the Little Dog",
+    "Cap": "the Sea Goat",
+    "Car": "the Keel",
+    "Cas": "the Queen",
+    "Cen": "the Centaur",
+    "Cep": "the King",
+    "Cet": "the Sea Monster",
+    "Cha": "the Chameleon",
+    "Cir": "the Compasses",
+    "Col": "the Dove",
+    "Com": "Berenice's Hair",
+    "CrA": "the Southern Crown",
+    "CrB": "the Northern Crown",
+    "Crv": "the Crow",
+    "Crt": "the Cup",
+    "Cru": "the Southern Cross",
+    "Cyg": "the Swan",
+    "Del": "the Dolphin",
+    "Dor": "the Dolphinfish",
+    "Dra": "the Dragon",
+    "Equ": "the Little Horse",
+    "Eri": "the River",
+    "For": "the Furnace",
+    "Gem": "the Twins",
+    "Gru": "the Crane",
+    "Her": "Hercules",
+    "Hor": "the Clock",
+    "Hya": "the Water Snake",
+    "Hyi": "the Little Water Snake",
+    "Ind": "the Indian",
+    "Lac": "the Lizard",
+    "Leo": "the Lion",
+    "LMi": "the Little Lion",
+    "Lep": "the Hare",
+    "Lib": "the Scales",
+    "Lup": "the Wolf",
+    "Lyn": "the Lynx",
+    "Lyr": "the Harp",
+    "Men": "the Table Mountain",
+    "Mic": "the Microscope",
+    "Mon": "the Unicorn",
+    "Mus": "the Fly",
+    "Nor": "the Set Square",
+    "Oct": "the Octant",
+    "Oph": "the Snake Holder",
+    "Ori": "the Hunter",
+    "Pav": "the Peacock",
+    "Peg": "the Winged Horse",
+    "Per": "the Hero",
+    "Phe": "the Phoenix",
+    "Pic": "the Easel",
+    "Psc": "the Fishes",
+    "PsA": "the Southern Fish",
+    "Pup": "the Stern",
+    "Pyx": "the Ship's Compass",
+    "Ret": "the Eyepiece Net",
+    "Sge": "the Arrow",
+    "Sgr": "the Archer",
+    "Sco": "the Scorpion",
+    "Scl": "the Sculptor",
+    "Sct": "the Shield",
+    "Ser": "the Snake",
+    "Sex": "the Sextant",
+    "Tau": "the Bull",
+    "Tel": "the Telescope",
+    "Tri": "the Triangle",
+    "TrA": "the Southern Triangle",
+    "Tuc": "the Toucan",
+    "UMa": "the Great Bear",
+    "UMi": "the Little Bear",
+    "Vel": "the Sails",
+    "Vir": "the Maiden",
+    "Vol": "the Flying Fish",
+    "Vul": "the Fox"
+  },
+  "words": {
+    "$note": "Everything else the telescope says. {n}, {name}, {place}, {time} are filled in.",
+    "tonight": "Tonight",
+    "now": "Now",
+    "ring": "What is in the ring",
+    "empty": "Dark sky. Turn the telescope, or tap a star.",
+    "below": "It has gone below the ground. The Earth turned away from it.",
+    "levers": {
+      "tilt": {
+        "name": "Tilt",
+        "up": "up",
+        "down": "down",
+        "hint": "Hold it up or down. Let go and it stops."
+      },
+      "turn": {
+        "name": "Turn",
+        "left": "Left",
+        "right": "Right",
+        "hint": "Spin the wheel, or hold a button."
+      }
+    },
+    "dials": {
+      "compass": "Which way it points. The green part is the opening in the dome.",
+      "height": "How far up it points",
+      "up": "up from flat"
+    },
+    "buttons": {
+      "eyepiece": "Eyepiece",
+      "names": "Names",
+      "follow": "Follow",
+      "time": "Time",
+      "tours": "Tours",
+      "logbook": "Logbook"
+    },
+    "hints": {
+      "eyepiece": "A stronger eyepiece shows a smaller, bigger-looking piece of sky",
+      "names": "Names and lines on or off",
+      "follow": "The clock turns the telescope to keep up with the sky",
+      "time": "Another night, another city, or an eclipse",
+      "tours": "The astronomer shows you round",
+      "logbook": "What you have found"
+    },
+    "eyepieces": {
+      "wide": "Wide",
+      "eye": "By eye",
+      "low": "Low",
+      "high": "High",
+      "moons": "Its moons"
+    },
+    "card": {
+      "see": "See it",
+      "name": "Name it",
+      "deeper": "Go deeper",
+      "log": "Put in logbook",
+      "logged": "In your logbook",
+      "back": "Back to the sky",
+      "from": "Where this comes from"
+    },
+    "star": {
+      "see": "A star in {con}.",
+      "far": "It takes no special telescope to find: {bright}.",
+      "bright": [
+        "one of the brightest in the sky",
+        "a bright one",
+        "an easy one on a clear night",
+        "a faint one",
+        "about as faint as eyes can see"
+      ],
+      "colour": {
+        "blue": "It is blue-white, so it is hotter than our Sun.",
+        "white": "It is white, and hotter than our Sun.",
+        "yellow": "It is yellow-white, about as hot as our Sun.",
+        "orange": "It is orange, so it is cooler than our Sun.",
+        "red": "It is red, so it is one of the cool ones."
+      }
+    },
+    "time": {
+      "title": "Time",
+      "back": "Back",
+      "pause": "Pause",
+      "play": "Play",
+      "forward": "Forward",
+      "tonight": "Tonight",
+      "jump": "Jump to",
+      "next": "Next one here",
+      "where": "The sky over",
+      "town": "Your town",
+      "safe": "For real eclipses, wear eclipse glasses. Never look at the Sun through a telescope.",
+      "bite": "First bite",
+      "dark": "All dark",
+      "most": "Most covered",
+      "last": "Last bite",
+      "covered": "{n}% covered",
+      "red": "All in shadow",
+      "none": "None soon",
+      "sunset": "Sunset",
+      "sunrise": "Sunrise",
+      "live": "As it happens",
+      "stopped": "Stopped",
+      "fast": "{n} times faster",
+      "backward": "{n} times faster, backward",
+      "day": "Day",
+      "month": "Month",
+      "corona": "The glow is the corona, the Sun's outer air."
+    },
+    "tours": {
+      "title": "Star tours",
+      "line": "The astronomer steers. Take the wheel any time.",
+      "go": "Go",
+      "done": "Done",
+      "next": "Next",
+      "end": "Finish",
+      "step": "{i} of {n}",
+      "borrowed": "It never gets high over {place}, so this is the sky over {there}.",
+      "moved": "Moved to {time}, when it is up.",
+      "over": "That is the end of the tour. The telescope is yours.",
+      "yours": "You have the wheel.",
+      "none": "None of them is up tonight.",
+      "wheel": "Take the wheel",
+      "home": "Back to the telescope"
+    },
+    "log": {
+      "title": "Night sky logbook",
+      "count": "{n} of {of} found",
+      "unknown": "Not found yet",
+      "up": "Up now",
+      "later": "Up tonight from {time}",
+      "season": "Best in {month}",
+      "never": "Never seen from {place}",
+      "stamp": "{date}, {time}, {place}",
+      "note": "Tap a sketch to point the telescope at it.",
+      "home": "Back to the telescope",
+      "added": "In your logbook: {n} of {of} found",
+      "all": "All {of} found. You know this sky."
+    },
+    "room": {
+      "eyepiece": "Look through the telescope",
+      "enter": "The astronomer is asleep. The telescope is yours.",
+      "leave": "Step back"
+    },
+    "pole": "The south pole of the sky",
+    "compass": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "ways": [
+      "north",
+      "north-east",
+      "east",
+      "south-east",
+      "south",
+      "south-west",
+      "west",
+      "north-west"
+    ],
+    "where": "{n} degrees up, looking {way}.",
+    "light": "Looking {way}. The light you see left it {t} ago.",
+    "spans": {
+      "min": "{n} minutes",
+      "hour": "about {n} hours"
+    },
+    "sun": "That is the Sun. Never look at it through a real telescope: it would blind you.",
+    "day": "The Sun is up, so its light hides the stars. Press Time to go to tonight.",
+    "when": "{date}, {time}",
+    "lens": "{name} eyepiece"
+  }
+}
