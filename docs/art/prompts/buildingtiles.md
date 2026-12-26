@@ -2181,7 +2181,7 @@ them there.
 
 ## tile-lighthouse — two cells, 3:2 landscape
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **1084 px on the long side** (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2169 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-lighthouse.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-lighthouse.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -2225,7 +2225,7 @@ them there.
 
 ## tile-observatory — two cells, 3:2 landscape
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **1084 px on the long side** (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2169 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-observatory.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-observatory.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -2267,7 +2267,7 @@ them there.
 
 ## tile-stables — three cells, square
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-stables.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-stables.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
@@ -2309,7 +2309,7 @@ them there.
 
 ## tile-theatre — three cells, square
 
-> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-theatre.png` — see `docs/art/AGENTS.md` for how.
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-theatre.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
 
 ```text
 [PREAMBLE]
