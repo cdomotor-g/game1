@@ -3,7 +3,8 @@
 ![Front, right side and back of the observatory](observatory.png)
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
-sheet as the style and layout reference. Left to right: front, right side, back. First drawing.
+sheet as the style and layout reference. Left to right: front, right side, back. Second drawing: the
+designer asked for the telescope to be made *shorter and fatter*, and nothing else changed.
 
 **Status: waiting for the designer.** Nothing is modelled, and nothing in the game has changed.
 
@@ -30,7 +31,8 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 | Size | Hall 6 m wide, 5.5 m long, 4.6 m to the ridge. Drum 6 m across, 5 m to the foot of the dome, 8.2 m to its top. First guesses. |
 | Walls | Pale limestone blocks, with a plain stone band round the drum between its two storeys. |
 | Hall roof | Blue-grey slate, red ridge tiles. No chimney. |
-| Dome | Green weathered copper sheets with raised ribs. One tall slit, open, facing the back, with a sliding cover either side of it and a brass telescope pointing up out of it. |
+| Dome | Green weathered copper sheets with raised ribs. One tall slit, open, facing the back, with a sliding cover either side of it and the telescope pointing up out of it. |
+| Telescope | Short and fat: a brass barrel 1.3 m across, 2.6 m of it in view, with a wide glass lens, a heavy rim and two raised bands. Its lens end reaches no more than 1 m past the drum's wall. |
 | Door | One rust-red plank door, centred on the front gable, one stone step, a small star carved above it. |
 | Front | One small-paned window each side of the door. The dome stands up behind the hall. |
 | Right side | Two small-paned windows in the hall; one in the drum's upper storey. |
@@ -43,4 +45,5 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 
 1. **The slit**: open at the back in the side view, nearly shut and off to the right in the front and back views. There is one slit, and it is open and faces the back.
 2. **Telescope**: missing from the back view, where it would show. Blender keeps it.
-3. **Slate**: drawn a violet blue. It is the same blue-grey as the game's other slate roofs.
+3. **Barrel**: the second drawing turned it to wooden staves with brass bands. The designer asked only for its shape, so it stays brass unless they say they like the wood.
+4. **Slate**: drawn a violet blue. It is the same blue-grey as the game's other slate roofs.

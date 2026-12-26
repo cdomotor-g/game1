@@ -10,7 +10,7 @@ designer's word before a card or a model is made.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets and rules | 26 Dec 2026 | Drawn and written. Waiting for the designer. |
+| A - sheets and rules | 26 Dec 2026 | Drawn and written. *Make telescope shorter and fatter*: the observatory is redrawn. Waiting for the designer on all four. |
 | B - cards, models, print files | | |
 | Wired in | | Only on the designer's yes. |
 
@@ -31,9 +31,10 @@ checks them once the buildings are in the data.
 | Picture | Credits | US cents |
 | --- | --- | --- |
 | Sheets: all four (Krea 3, 21:9 1K, one reference each) | 4 x 294 | 21.4 |
-| **Total** | 1,176 | 21.4 |
+| Redraw: observatory (Krea 3, its first sheet as the reference) | 294 | 5.3 |
+| **Total** | 1,470 | 26.7 |
 
 ## Notes
 
-- One drawing each, no redraws. The slips are in each spec and the spec wins.
+- One drawing each, and one redraw, the observatory's telescope. The slips are in each spec and the spec wins.
 - Krea draws slate too blue, will not make an eight-sided ring, and turns a long side view to a three-quarter angle.
