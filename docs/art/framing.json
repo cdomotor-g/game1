@@ -1676,6 +1676,19 @@
       ],
       "note": "The long thatched stable from the front left: the open cart doors under the hay loft on the gable, four half doors down the side with a horse and a donkey looking out, the trough at the far end. Drawn wide, so the triad trims the thatch at both ends. Focal on the horse and the doors. Drawn 26 Dec 2026 from the approved look sheet, docs/art/sheets/stables.md."
     },
+    "tile-theatre": {
+      "subject": [
+        0.16,
+        0.065,
+        0.69,
+        0.76
+      ],
+      "focal": [
+        0.52,
+        0.45
+      ],
+      "note": "The round thatched playhouse seen over its own wall into the yard, the stage tower and its pennant at the back, the two masks over the red doors at the front. Focal on the yard and the stage. Drawn 26 Dec 2026 from the approved look sheet, docs/art/sheets/theatre.md."
+    },
     "tile-bank": {
       "subject": [
         0.19,
