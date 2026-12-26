@@ -140,6 +140,22 @@ screen. A new model goes in as `"waiting": true` in `world.flora.sculpted.models
 word off once every check in 7 is ticked, and send the designer the pictures. A live model gets a new version the same way: a recipe `<id>-next`, built beside the
 old file, and `"next": true` on its entry.
 
+### 9. A crop is a field, not a plant
+
+The five crops are in `crops.py`. A crop's model has **three stages** where a wild plant's has variants: 0 the
+seedling, 1 grown and green (in ear, in flower), 2 ripe. The kitchen garden has a **kind a row** instead (cabbage,
+carrot, leek, beet), which only grow bigger. There is no flat far picture: past `sculpted.lod.cropM` a bed wears its
+plainer cards.
+
+- How a bed is planted (rows, plants to a row, height, colours by stage, hop poles, the tilled soil) is
+  `data/components.json townLife.field.crops` and `.till`. `TownLife.field` reads it, `FloraForm.sow` stands it.
+- Draw a crop on the `Field` sheet: it leaves room at the sides and top, or the ears are cut off straight.
+- Real rows make it read as a field, and soil in ridges does as much as the plants. Keep the furrows above the ground
+  they lie on (`till.lowM`), or grass and road show through.
+- `sculpted.pictures.*.cropsMB` is room kept for all five crops at once, inside the same limit as the wild plants.
+- Look with `plants-proof.cjs <folder> crops`: seedling, half grown and ripe beside the old bed. `weigh` puts a wood and
+  all five ripe beds together, grown against built.
+
 ## What the first five weigh
 
 A whole wood, drawn by a computer with no graphics card, so the times say nothing about a phone.
@@ -165,4 +181,3 @@ With the low plants (batch 5) the wood weighs the same, 10,000 / 63,000 / 253,00
 
 - One species is still built, on purpose: yareta, a cushion of moss-like green that the built lump already suits.
 - Oak crowns are a little solid, with small spiky tips.
-- The crops in a town's fields are still built.

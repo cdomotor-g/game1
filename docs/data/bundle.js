@@ -30254,6 +30254,118 @@ window.GAME_DATA = {
         "soil": "#6B5440",
         "green": "#5E7A3A",
         "ripe": "#C9A84A",
+        "till": {
+          "colour": "#64503C",
+          "lowM": 0.13,
+          "ridgeM": 0.09,
+          "surface": {
+            "pattern": "clods",
+            "tileM": 0.6
+          }
+        },
+        "crops": {
+          "grain": {
+            "model": "crop-grain",
+            "rows": 8,
+            "perRow": 9,
+            "grownM": 1.05,
+            "leaf": [
+              "#7E9A45",
+              "#8A9E4C",
+              "#CDAE58"
+            ],
+            "bloom": [
+              null,
+              "#A9B25A",
+              "#DDB65C"
+            ]
+          },
+          "flax": {
+            "model": "crop-flax",
+            "rows": 6,
+            "perRow": 8,
+            "grownM": 0.9,
+            "leaf": [
+              "#7F9C62",
+              "#83A067",
+              "#B9A765"
+            ],
+            "bloom": [
+              null,
+              "#7C9BD6",
+              "#B58A4E"
+            ]
+          },
+          "cotton": {
+            "model": "crop-cotton",
+            "rows": 4,
+            "perRow": 5,
+            "grownM": 1.15,
+            "leaf": [
+              "#6F9148",
+              "#62843F",
+              "#8A7748"
+            ],
+            "bloom": [
+              null,
+              "#F0E7BE",
+              "#F6F3EA"
+            ]
+          },
+          "hops": {
+            "model": "crop-hops",
+            "rows": 3,
+            "perRow": 4,
+            "grownM": 3,
+            "poleM": 3.15,
+            "pole": "#7A6248",
+            "leaf": [
+              "#74963F",
+              "#64893A",
+              "#6C8A3C"
+            ],
+            "bloom": [
+              null,
+              null,
+              "#C5CB74"
+            ]
+          },
+          "vegetables": {
+            "model": "crop-vegetables",
+            "rows": 5,
+            "kinds": [
+              {
+                "stage": 0,
+                "perRow": 6,
+                "grownM": 0.4,
+                "leaf": "#7F9C84",
+                "bloom": "#B4C98C"
+              },
+              {
+                "stage": 1,
+                "perRow": 9,
+                "grownM": 0.42,
+                "leaf": "#6B9240",
+                "bloom": "#D9803A"
+              },
+              {
+                "stage": 2,
+                "perRow": 9,
+                "grownM": 0.55,
+                "leaf": "#6F9384",
+                "bloom": "#EEF0DC"
+              },
+              {
+                "stage": 3,
+                "perRow": 8,
+                "grownM": 0.4,
+                "leaf": "#5E8238",
+                "bloom": "#A8324A"
+              }
+            ]
+          },
+          "$note": "Each crop's own plants (tools/plants/crops.py), stood in place of the built ones: `leaf` and `bloom` are its colours as a seedling, grown and ripe, and the bloom is its ear, flower, boll or cone. A kitchen garden has a kind a row instead. A crop whose model has not come yet, or a reader who asks for ?plants=built, sees the bed as it was."
+        },
         "$note": "A sown crop as a tilled bed, its plants grown to the fraction of its rounds gone, green until ripe."
       },
       "pop": {
@@ -32706,17 +32818,55 @@ window.GAME_DATA = {
           "pictures": {
             "low": {
               "small": true,
-              "limitMB": 16
+              "limitMB": 16,
+              "cropsMB": 1.7
             },
             "normal": {
-              "limitMB": 24
+              "limitMB": 24,
+              "cropsMB": 6.7
             },
             "high": {
-              "limitMB": 48
+              "limitMB": 48,
+              "cropsMB": 6.7
             },
-            "$note": "The most memory the pictures of all the plants at one place may take on the graphics card, in megabytes, at each detail level; low and normal are what an older iPhone can spare. A model's `mb` is what its two files take, [whole, small]: check-flora holds it to the files, and adds up the plants of every zone and realm. `small` wears the small file always; otherwise a model has the whole one while there is room (floraform.js choose)."
+            "$note": "`cropsMB` of it is kept for the crops of the fields. The most memory the pictures of all the plants at one place may take on the graphics card, in megabytes, at each detail level; low and normal are what an older iPhone can spare. A model's `mb` is what its two files take, [whole, small]: check-flora holds it to the files, and adds up the plants of every zone and realm. `small` wears the small file always; otherwise a model has the whole one while there is room (floraform.js choose)."
           },
           "models": {
+            "crop-grain": {
+              "mb": [
+                1.33,
+                0.33
+              ],
+              "crop": true
+            },
+            "crop-flax": {
+              "mb": [
+                1.33,
+                0.33
+              ],
+              "crop": true
+            },
+            "crop-cotton": {
+              "mb": [
+                1.33,
+                0.33
+              ],
+              "crop": true
+            },
+            "crop-hops": {
+              "mb": [
+                1.33,
+                0.33
+              ],
+              "crop": true
+            },
+            "crop-vegetables": {
+              "mb": [
+                1.33,
+                0.33
+              ],
+              "crop": true
+            },
             "english-oak": {
               "mb": [
                 2.26,
@@ -33282,7 +33432,8 @@ window.GAME_DATA = {
               "asM": 10,
               "least": 0.6,
               "most": 1.5
-            }
+            },
+            "cropM": 26
           },
           "$note": "The plants we grow ourselves (tools/plants/README.md), worn by every species that names one of `models` as its `model` (data/flora.json) in place of the form built in the page. `live` puts them on; a page opened with ?plants=built shows the built ones. A model that is `waiting` has not been approved yet, and only ?plants=new shows it; one marked `next` is live with a new version of its file waiting the same way. `bloomLight` is the leaves' light for blossom, and `edgeOn` fades a card of leaves seen along its edge, where it would be a streak: `gone` and `whole` are how squarely it must face you to be drawn at all, and whole. A plant within `nearM` metres of the EYE is drawn whole, within `midM` thinned, and past that as a flat picture of itself turned to face you; those distances are for a plant `tall.asM` metres high, and are longer for a taller one and shorter for a bush, between `least` and `most` times; the plants are sorted again when the eye has gone `resortM` metres. `gain` is how much brighter than its paint a plant may be (its light and shade are stored under it). `leafLight` lifts the leaves alone, `through` is how much sun comes through them, and a model's own `leaf`, `wood` and `bloom` pull its species' colours toward its look sheet. `shadows` lets a plant near you cast one."
         },

@@ -60,17 +60,26 @@
    * model after it. Returns the megabytes of pictures the whole place now wears.
    */
   function choose(models, level) {
-    const P = (SPEC().pictures || {})[level] || {}, room = P.limitMB || Infinity;
+    const P = (SPEC().pictures || {})[level] || {}, room = P.limitMB || Infinity, sown = P.cropsMB || 0; // the crops of the fields have a corner of the room kept for them (`till`)
     const fresh = Object.keys(models).filter((id) => !here.has(id)).sort((a, b) => models[b] - models[a] || (a < b ? -1 : 1));
-    let worn = 0, rest = 0; for (const [id, small] of here) worn += weight(id, small);
+    let worn = 0, rest = 0; for (const [id, small] of here) if (!isCrop(id)) worn += weight(id, small);
     for (const id of fresh) rest += weight(id, true);
     for (const id of fresh) {
       rest -= weight(id, true);
-      const small = !!P.small || worn + weight(id, false) + rest > room;
+      const small = !!P.small || worn + weight(id, false) + rest > room - sown;
       here.set(id, small); worn += weight(id, small);
     }
     return worn;
   }
+  const isCrop = (id) => !!((SPEC().models || {})[id] || {}).crop;
+  /** Choose the file a crop of the field is worn from: whole where the room kept for crops takes every crop whole. */
+  function till(id) {
+    if (here.has(id)) return;
+    const P = (SPEC().pictures || {})[(air && air.level) || 'normal'] || {}, all = Object.keys(SPEC().models || {}).filter(isCrop);
+    here.set(id, !!P.small || all.reduce((m, c) => m + weight(c, false), 0) > (P.cropsMB || 0) + 0.01);
+  }
+  let air = null; // the world's wind and detail level, for what is stood up outside a wood
+  const breathe = (uniforms, level) => { air = { uniforms, level }; };
   /** Let go of every file this place does not wear: its pictures, shapes and paints leave the graphics card. */
   function settle() {
     const keep = new Set([...here.keys()].map(fileOf));
@@ -265,8 +274,32 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
     return group;
   }
 
+  /**
+   * A crop in its bed (docs/js/townlife.js field): `plants` is a list of { stage, x, y, z, h, turn, leaf, bloom },
+   * stood in the bed's own frame, so a bed may be turned any way. A crop's file has a node a stage where a wild
+   * plant's has one a variant, and no flat picture: past `lod.cropM` a bed is drawn with its plainer cards.
+   */
+  function sow(THREE, id, f, plants) {
+    const lod = new THREE.LOD(), low = air && air.level === 'low', q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4(), size = new THREE.Vector3(), at = new THREE.Vector3();
+    const uniforms = (air && air.uniforms) || (still = still || { uFTime: { value: 0 }, uFWind: { value: new THREE.Vector2(0, 1) }, uFAmount: { value: 0 }, uFSpeed: { value: 1 } });
+    for (const lv of low ? ['mid'] : ['near', 'mid']) {
+      const g = new THREE.Group();
+      for (const stage of new Set(plants.map((p) => p.stage))) for (const part of ['leaf', 'bloom']) {
+        const shape = ((f.ready[stage] || {})[lv] || {})[part], mine = plants.filter((p) => p.stage === stage && p[part]); if (!shape || !mine.length) continue;
+        const mesh = new THREE.InstancedMesh(shape.geo, paint(THREE, uniforms, part, lv, shape.map, id), mine.length);
+        mine.forEach((p, n) => { q.setFromAxisAngle(up, p.turn || 0); mesh.setMatrixAt(n, m4.compose(at.set(p.x, p.y, p.z), q, size.set(p.h, p.h, p.h))); mesh.setColorAt(n, linear(THREE, p[part])); });
+        mesh.frustumCulled = false; if (part === 'bloom') mesh.renderOrder = 1; else if (lv === 'near' && SPEC().shadows !== false) { mesh.castShadow = true; mesh.customDepthMaterial = mesh.material.userData.shade; }
+        mesh.name = `${id}.${stage}.${lv}.${part}`; g.add(mesh);
+      }
+      lod.addLevel(g, lv === 'near' || low ? 0 : (SPEC().lod || {}).cropM || 26);
+    }
+    lod.userData.sculpted = id;
+    return lod;
+  }
+  let still = null;
+
   /** What the pictures of the plants on view may take, what they are counted at, and what is really held. */
   const memory = () => { const seen = new Set(); let held = 0; for (const f of files.values()) for (const v of f.ready || []) for (const lv of Object.values(v)) for (const { map } of Object.values(lv)) if (!seen.has(map)) { seen.add(map); held += (map.image.width * map.image.height * 4 * (two ? (map.format === global.THREE.RedFormat ? 1 : 2) : 4)) / 3 / 1048576; } return { worn: Object.fromEntries(here), counted: choose({}, ''), held }; };
 
-  global.FloraForm = { on, card, modelOf, arrive, choose, settle, memory, load, isReady, stand };
+  global.FloraForm = { on, card, modelOf, arrive, choose, settle, memory, load, isReady, stand, till, breathe, sow, wears: (id) => modelOf({ model: id }) };
 })(typeof window !== 'undefined' ? window : globalThis);

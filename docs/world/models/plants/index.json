@@ -155,6 +155,101 @@
    0.52
   ]
  },
+ "crop-cotton": {
+  "form": "crop",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "leaf": 29,
+    "bloom": 29
+   },
+   "mid": {
+    "leaf": 4,
+    "bloom": 4
+   }
+  },
+  "kB": 298,
+  "pictureMB": [
+   1.33,
+   0.33
+  ]
+ },
+ "crop-flax": {
+  "form": "crop",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "leaf": 29,
+    "bloom": 29
+   },
+   "mid": {
+    "leaf": 4,
+    "bloom": 4
+   }
+  },
+  "kB": 310,
+  "pictureMB": [
+   1.33,
+   0.33
+  ]
+ },
+ "crop-grain": {
+  "form": "crop",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "leaf": 29,
+    "bloom": 29
+   },
+   "mid": {
+    "leaf": 4,
+    "bloom": 4
+   }
+  },
+  "kB": 320,
+  "pictureMB": [
+   1.33,
+   0.33
+  ]
+ },
+ "crop-hops": {
+  "form": "crop",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "leaf": 56,
+    "bloom": 56
+   },
+   "mid": {
+    "leaf": 9,
+    "bloom": 9
+   }
+  },
+  "kB": 269,
+  "pictureMB": [
+   1.33,
+   0.33
+  ]
+ },
+ "crop-vegetables": {
+  "form": "crop",
+  "variants": 4,
+  "triangles": {
+   "near": {
+    "leaf": 80,
+    "bloom": 60
+   },
+   "mid": {
+    "leaf": 12,
+    "bloom": 12
+   }
+  },
+  "kB": 311,
+  "pictureMB": [
+   1.33,
+   0.33
+  ]
+ },
  "dandelion": {
   "form": "tuft",
   "variants": 3,

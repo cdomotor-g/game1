@@ -13,7 +13,7 @@ const doing = (j) => !jobs.length || jobs.includes(j);
 fs.mkdirSync(out, { recursive: true });
 let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${x ? ` - ${x}` : ''}`); if (!ok) bad++; };
 const DATA = path.join(__dirname, '../../data'), json = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f)));
-const EYE = json('components.json').world.eyeHeight, MODELS = Object.keys(json('components.json').world.flora.sculpted.models).filter((id) => !process.env.ONLY || process.env.ONLY.split(',').includes(id)); // ONLY=beech,baobab looks at those alone
+const EYE = json('components.json').world.eyeHeight, MODELS = Object.keys(json('components.json').world.flora.sculpted.models).filter((id) => !/^crop-/.test(id) && (!process.env.ONLY || process.env.ONLY.split(',').includes(id))); // ONLY=beech,baobab looks at those alone
 
 async function game(plants, detail) {
   const p = await open(`?seed=6&hero=athena${plants ? `&plants=${plants}` : ''}`, { w: 1280, h: 800, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': detail || 'normal', 'game1.world.weather': 'clear' } });
@@ -108,6 +108,20 @@ function open_(at, x, z) {
     }
     check('no page errors (species)', !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
   }
+  // what a thing costs to draw: how many separate things, and how many triangles, counting only the copy that is showing
+  const cost = (o) => { let draws = 0, tri = 0; o.updateMatrixWorld(true); o.traverseVisible((m) => { if (!m.isMesh || m.material.visible === false) return; for (let q = m.parent; q; q = q.parent) if (q.isLOD && q.levels[0].object !== m.parent && q.levels.some((l) => l.object === m.parent)) return; draws++; tri += (m.isInstancedMesh ? m.count : 1) * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return { draws, tri }; };
+  if (doing('crops')) for (const detail of ['normal', 'low']) { // every crop's bed as a seedling, half grown and ripe, today's beside the built one, and what each costs to draw
+    const g = await game('', detail), TL = g.W.TownLife, F = g.W.GameData.raw.components.townLife.field, all = F.crops, x0 = -4, z0 = 28;
+    for (const id of Object.keys(all).filter((c) => !c.startsWith('$') && (!process.env.ONLY || process.env.ONLY.split(',').includes(c)))) for (const [name, left] of [['seedling', 5], ['half', 2.4], ['ripe', 0]]) {
+      const crop = { crop: id, rounds: 6, roundsLeft: left }, group = new g.T.Group(), fresh = TL.field(g.T, crop); fresh.position.x = 3; F.crops = {}; const old = TL.field(g.T, crop); F.crops = all; old.position.x = -3; group.add(fresh, old);
+      await g.look(x0, z0, 0, 1.7, 0, 44); group.position.set(x0, g.cur().camera.position.y - 1.7, z0); g.cur().scene.add(group); for (let k = 0; k < 10; k++) await g.p.pump(1, 60);
+      const tall = (fresh.userData.topM || 1) > 2; const a = cost(fresh), b = cost(old);
+      if (detail === 'normal' || name === 'ripe') { await g.look(x0, z0 - (tall ? 9.5 : 8), 0, tall ? 2 : 2.4, tall ? -0.05 : -0.24, 44, `crop-${id}-${name}${detail === 'low' ? '-low' : ''}.png`); if (detail === 'normal') await g.look(x0 + 3, z0 - 3.6, 0, tall ? 1.8 : 1.2, tall ? 0 : -0.22, 44, `crop-${id}-${name}-close.png`); }
+      check(`${detail} ${id} ${name}: grown bed takes no more separate draws than the built one`, fresh.children.length && a.draws <= b.draws, `${a.draws} draws ${Math.round(a.tri)} triangles, was ${b.draws} draws ${Math.round(b.tri)}`); g.cur().scene.remove(group);
+    }
+    check(`no page errors (crops ${detail})`, !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
+  }
+  const total = {};
   if (doing('weigh')) for (const detail of ['low', 'normal', 'high']) for (const which of ['built', 'new']) {
     const g = await game(which, detail); let count = 0, tri = 0, draws = 0, pic = new Set(); const plants = new Set();
     g.cur().scene.traverse((o) => { if (o.userData.count && o.type === 'Group') { count = o.userData.count; plants.add(o); } });
@@ -115,7 +129,13 @@ function open_(at, x, z) {
     for (const p of plants) p.traverse((m) => { if (!m.isInstancedMesh || !m.count) return; draws++; tri += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; const t = m.material.map; if (t) pic.add(t); });
     const bytes = [...pic].reduce((n, t) => n + t.image.width * t.image.height * ({ 1028: 1, 1030: 2 }[t.format] || 4) * 1.33, 0);
     const t0 = process.hrtime.bigint(); for (let k = 0; k < 5; k++) await g.p.pump(1, 16); const ms = Number(process.hrtime.bigint() - t0) / 5e6;
+    const kinds = Object.keys(g.W.GameData.raw.components.townLife.field.crops).filter((c) => !c.startsWith('$')), bed = (crop) => g.W.TownLife.field(g.T, { crop, rounds: 6, roundsLeft: 0 }); kinds.forEach(bed);
+    for (let k = 0; k < 30; k++) { await new Promise((r) => setTimeout(r, 100)); await g.p.pump(1, 60); }
+    const beds = kinds.map((crop) => cost(bed(crop))).reduce((n, c) => ({ draws: n.draws + c.draws, tri: n.tri + c.tri }), { draws: 0, tri: 0 });
+    total[which] = { draws: draws + beds.draws, tri: tri + beds.tri };
+    console.log(`${detail.padEnd(6)} ${which.padEnd(5)} five ripe beds: ${beds.draws} draws, ${Math.round(beds.tri)} triangles; wood and beds together ${total[which].draws} draws, ${Math.round(total[which].tri / 1000)}k triangles`);
     console.log(`${detail.padEnd(6)} ${which.padEnd(5)} ${count} plants, ${draws} draws, ${Math.round(tri / 1000)}k triangles, ${(bytes / 1048576).toFixed(1)} MB of pictures, ${ms.toFixed(0)} ms a picture here (no graphics card)`);
+    if (which === 'new') check(`${detail}: the wood and all five beds are no heavier grown than built`, total.new.draws <= total.built.draws && total.new.tri <= total.built.tri, `${total.new.draws} draws and ${Math.round(total.new.tri / 1000)}k triangles, was ${total.built.draws} and ${Math.round(total.built.tri / 1000)}k`);
     check(`no page errors (${detail} ${which})`, !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
   }
   console.log(`pictures in ${out}`); process.exit(bad ? 1 : 0);

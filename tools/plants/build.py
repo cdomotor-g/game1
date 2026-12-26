@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import grow as G, leaves as LV
 from raster import raster, shrink
 from plants import PLANTS
+from crops import CROPS, make as sow
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); OUT = os.path.join(ROOT, 'docs/world/models/plants')
 VARIANTS, CELL, BARK, SEED = 3, 256, 256, 1210
 FAR = [(.75, 128, 256), (1.5, 192, 192), (9, 256, 160)]  # a flat picture's width and height in dots, by how wide the plant is for its height: a spire's is a tall one
@@ -230,8 +231,20 @@ def look(name, all_v, S, folder):
     n = 3; row += [row[0] * 0 + .9] * (-len(row) % n); im = np.concatenate([np.concatenate(row[i:i + n], 1) for i in range(0, len(row), n)], 0); Image.fromarray((im * 255).astype('u1')).save(os.path.join(folder, name + '.jpg'), quality=88)
 
 
+def crop(name, index, folder):
+    """A crop of the field (crops.py): its stages in place of variants, no flat pictures, and every stage in the small file too."""
+    seed = SEED + sum(map(ord, name)); S, V = sow(name, np.random.default_rng(seed)); images = {k: grey(im) for k, im in S.items()}; less = {k: halved(im) for k, im in images.items()}
+    nodes = [(f'{v}.{lv}.{part}', m, part) for v, T in enumerate(V) for lv, parts in T.items() for part, m in parts.items() if not (part == 'bloom' and v == 0 and name != 'crop-vegetables')]; path = os.path.join(OUT, name + '.glb'); glb(path, nodes, images); glb(os.path.join(OUT, name + '-s.glb'), nodes, less)
+    tri = {lv: {p: int(np.mean([T[lv][p].tris for T in V])) for p in V[0][lv]} for lv in V[0]}; index[name] = dict(form='crop', variants=len(V), triangles=tri, kB=os.path.getsize(path) // 1024, pictureMB=[mb(images), mb(less)]); print(name, tri, index[name]['kB'], 'kB', *index[name]['pictureMB'], 'MB of pictures', flush=True)
+    if folder:
+        for k, im in S.items(): im.save(os.path.join(folder, f'{name}-{k}.png'))
+        look(name, V, S, folder)
+
+
 def main(argv):
     folder = argv[argv.index('--look') + 1] if '--look' in argv else None; ids = [a for a in argv if a in PLANTS] or list(PLANTS); os.makedirs(OUT, exist_ok=True); ix = os.path.join(OUT, 'index.json'); index = json.load(open(ix)) if os.path.exists(ix) else {}
+    if any(a in CROPS for a in argv): ids = [a for a in argv if a in PLANTS]
+    for name in [a for a in argv if a in CROPS] if any(a in CROPS or a in PLANTS for a in argv) else list(CROPS): crop(name, index, folder)
     for name in ids:
         R = PLANTS[name]; seed = SEED + sum(map(ord, R.get('seed', name))); S = sheets(name, R, np.random.default_rng(seed)); nodes, V, pics = [], [], []
         for v in range(VARIANTS):

@@ -911,28 +911,98 @@
 
   /* ------------------------------------------------------------ a field, and scaffolding */
 
+  /**
+   * The grown plants of a crop's bed (components.json townLife.field.crops), or null where it has none or the
+   * reader asked for the built ones. A crop's model has three stages: the seedling, the plant grown and green
+   * (in ear, in flower) and the ripe one; a kitchen garden has a kind a row instead, which only grow bigger.
+   */
+  function cropPlants(THREE, crop, F, frac, ripe) {
+    const C = (F.crops || {})[crop.crop], FF = global.FloraForm;
+    if (!C || !FF || !FF.wears(C.model)) return null;
+    const [w, d] = F.sizeM, plants = [], stage = ripe ? 2 : frac >= 0.5 ? 1 : 0;
+    const roll = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const ink = (hex, t) => { const n = parseInt(hex.slice(1), 16); return [16, 8, 0].map((s) => Math.min(1, (((n >> s) & 255) / 255) * t)); };
+    let topM = 0; const feet = [];
+    for (let r = 0; r < C.rows; r++) {
+      const K = C.kinds ? C.kinds[r % C.kinds.length] : C, n = K.perRow, tall = F.sproutM + (K.grownM - F.sproutM) * frac;
+      for (let k = 0; k < n; k++) {
+        const h = tall * (0.88 + 0.2 * roll(k, r, 1)), t = 0.93 + 0.14 * roll(k, r, 2), step = [w * 0.92 / n, d * 0.92 / C.rows], st = C.kinds ? K.stage : stage;
+        const leaf = Array.isArray(K.leaf) ? K.leaf[stage] : K.leaf, bloom = Array.isArray(K.bloom) ? K.bloom[stage] : K.bloom;
+        const x = -w * 0.46 + step[0] * (k + 0.5 + 0.22 * (roll(k, r, 3) - 0.5)), z = -d * 0.46 + step[1] * (r + 0.5 + 0.1 * (roll(k, r, 4) - 0.5));
+        plants.push({ stage: st, x, y: F.till.lowM + F.till.ridgeM - 0.02, z, h, turn: 6.283 * roll(k, r, 5), leaf: ink(leaf, t), bloom: bloom ? ink(bloom, t) : null });
+        feet.push([x, z]); topM = Math.max(topM, h);
+      }
+    }
+    let poles = null;
+    if (C.poleM) { // hops climb: a pole to every plant, up from the day it is sown
+      poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.05, C.poleM, 5), mat(THREE, C.pole), feet.length);
+      feet.forEach(([x, z], n) => poles.setMatrixAt(n, new THREE.Matrix4().makeTranslation(x, C.poleM / 2, z)));
+      poles.frustumCulled = false; poles.castShadow = true; topM = Math.max(topM, C.poleM);
+    }
+    return { model: C.model, plants, poles, topM };
+  }
+
+  /** The tilled soil a grown crop stands in: a ridge a row with furrows between, in the drawn surface components.json field.till names. One for all beds with as many rows. */
+  const tilths = new Map();
+  function tilth(THREE, F, rows) {
+    if (tilths.has(rows)) return tilths.get(rows);
+    const [w, d] = F.sizeM, S = F.till, out = [], n = rows * 6;
+    const up = (t) => (S.lowM + S.ridgeM * (0.5 - 0.5 * Math.cos(6.2832 * Math.max(0, Math.min(rows, ((t - 0.04) / 0.92) * rows)))));
+    const at = [0]; for (let k = 0; k <= n; k++) at.push(0.02 + (0.96 * k) / n); at.push(1);
+    const xs = [-w / 2, -w / 2 + 0.12, w / 2 - 0.12, w / 2], y = (i, k) => (i === 0 || i === 3 || k === 0 || k === at.length - 1 ? -0.1 : up(at[k]));
+    for (let k = 0; k < at.length - 1; k++) for (let i = 0; i < 3; i++) {
+      const P = (a, b) => [xs[a], y(a, b), -d / 2 + d * at[b]];
+      out.push(...P(i, k), ...P(i, k + 1), ...P(i + 1, k + 1), ...P(i, k), ...P(i + 1, k + 1), ...P(i + 1, k));
+    }
+    const geo = new THREE.BufferGeometry(), SF = global.Surfaces; geo.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); geo.computeVertexNormals();
+    let m = mat(THREE, S.colour);
+    if (SF) {
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(out.flatMap((v, k) => (k % 3 === 0 ? [v / S.surface.tileM, out[k + 2] / S.surface.tileM] : [])), 2));
+      if (!tilths.has('paint')) {
+        const px = 256, t = new THREE.DataTexture(SF.draw(S.surface, S.colour, px, { hatch: false, seed: 11 }).colour, px, px, THREE.RGBAFormat);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.encoding = THREE.sRGBEncoding; t.needsUpdate = true;
+        tilths.set('paint', new THREE.MeshLambertMaterial({ map: t }));
+      }
+      m = tilths.get('paint');
+    }
+    tilths.set(rows, { geo, m });
+    return tilths.get(rows);
+  }
+
   /** A sown crop as a tilled bed, its plants grown to the share of its rounds gone, green until ripe. */
   function field(THREE, crop) {
     const F = TL().field, g = new THREE.Group();
     const [w, d] = F.sizeM;
     const total = Math.max(1, crop.rounds || crop.roundsLeft || 1);
     const frac = crop.roundsLeft <= 0 ? 1 : Math.max(0, Math.min(1, 1 - crop.roundsLeft / total));
-    const bed = box(THREE, w, 0.12, d, F.soil); bed.position.y = 0.04; g.add(bed);
+    const bed = box(THREE, w, 0.12, d, F.soil); bed.position.y = 0.04;
     const ripe = crop.roundsLeft <= 0;
     const colour = ripe ? F.ripe : F.green;
     const h = F.sproutM + (F.grownM - F.sproutM) * frac;
+    const grown = cropPlants(THREE, crop, F, frac, ripe), FF = global.FloraForm, cones = new THREE.Group();
+    if (!grown) g.add(bed);
+    g.userData.frac = frac; g.userData.topM = grown ? grown.topM : h;
+    if (grown) { // what the bed is pointed at by: a box as tall as the crop, never drawn
+      const feel = new THREE.Mesh(new THREE.BoxGeometry(w, Math.max(0.2, grown.topM), d), new THREE.MeshBasicMaterial({ visible: false }));
+      feel.position.y = Math.max(0.2, grown.topM) / 2; g.add(feel);
+      const soil = tilth(THREE, F, F.crops[crop.crop].rows), earth = new THREE.Mesh(soil.geo, soil.m); earth.receiveShadow = true; g.add(earth);
+      FF.till(grown.model);
+      const stand = (f) => { g.remove(cones); g.add(FF.sow(THREE, grown.model, f, grown.plants)); if (grown.poles) g.add(grown.poles); };
+      if (FF.isReady(grown.model)) { FF.load(THREE, grown.model, stand); return g; }
+      FF.load(THREE, grown.model, stand);
+    }
+    g.add(cones);
     const geo = new THREE.ConeGeometry(0.11 + 0.1 * frac, 1, 5);
     for (let r = 0; r < F.rows; r++) {
-      const ridge = box(THREE, w * 0.94, 0.07, 0.18, darker(THREE, F.soil, 0.8)); ridge.position.set(0, 0.13, -d / 2 + (d * (r + 0.5)) / F.rows); g.add(ridge);
+      const ridge = box(THREE, w * 0.94, 0.07, 0.18, darker(THREE, F.soil, 0.8)); ridge.position.set(0, 0.13, -d / 2 + (d * (r + 0.5)) / F.rows); if (!grown) cones.add(ridge);
       for (let k = 0; k < F.plantsPerRow; k++) {
         const m = new THREE.Mesh(geo, mat(THREE, (k + r) % 4 ? colour : darker(THREE, colour, 0.85)));
         const hh = h * (0.85 + 0.3 * (((k * 7 + r * 3) % 5) / 5));
         m.scale.set(1, hh, 1);
         m.position.set(-w / 2 + (w * (k + 0.5)) / F.plantsPerRow, 0.16 + hh / 2, -d / 2 + (d * (r + 0.5)) / F.rows);
-        g.add(m);
+        cones.add(m);
       }
     }
-    g.userData.frac = frac;
     return g;
   }
 

@@ -193,17 +193,22 @@ const fellN = (s, n) => { for (let k = 0; k < n; k++) E.runJob(s, 'fell-timber')
   const worn = [...new Set(F.species.map((sp) => sp.model).filter(Boolean))], ids = Object.keys(S.models);
   check('every grown model a plant names is one we have', worn.every((id) => ids.includes(id)), worn.filter((id) => !ids.includes(id)).join(', '));
   const names = (id) => { try { const b = readFileSync(join(ROOT, `docs/world/models/plants/${id}.glb`)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).nodes.map((n) => n.name || ''); } catch { return []; } };
-  const bad = ids.filter((id) => !ix[id] && !(ix.plants || {})[id] || !['near', 'mid', 'far'].every((l) => names(id).some((n) => n.split('.')[1] === l)));
+  const bad = ids.filter((id) => !ix[id] && !(ix.plants || {})[id] || !['near', 'mid', ...(S.models[id].crop ? [] : ['far'])].every((l) => names(id).some((n) => n.split('.')[1] === l)));
   check('every grown model is built, near, mid and far', !bad.length, bad.join(', '));
   /* the memory its pictures take, read off the files themselves, and added up for the plants of every part of the Earth */
   const weigh = (file) => { const b = readFileSync(join(ROOT, `docs/world/models/plants/${file}.glb`)), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n).toString()); return J.images.reduce((m, im) => { const at = 28 + n + (J.bufferViews[im.bufferView].byteOffset || 0); return m + (b.readUInt32BE(at + 16) * b.readUInt32BE(at + 20) * (b[at + 25] === 0 ? 1 : 2) * 4) / 3 / 1048576; /* the byte says grey (bark: one channel) or colour (a cut-out: two) */ }, 0); };
   const off = ids.filter((id) => !Array.isArray(S.models[id].mb) || ['', '-s'].some((f, k) => { try { return Math.abs(weigh(id + f) - S.models[id].mb[k]) > 0.011; } catch { return true; } }));
   check('every grown model says what its two files take in memory, and says it right', !off.length, off.join(', '));
+  { // a crop's bed (components.json townLife.field.crops): its model has every stage the bed asks for, near and mid
+    const crops = Object.entries(D.raw.components.townLife.field.crops).filter(([k]) => !k.startsWith('$')), sown = [...new Set(JSON.stringify(D.raw.recipes).match(/"cropStage": ?"[a-z]+"/g) || [])].map((m) => m.split('"')[3]);
+    const lacks = crops.filter(([, c]) => !(S.models[c.model] || {}).crop || [0, 1, 2, ...(c.kinds || []).map((k) => k.stage)].some((st) => ['near', 'mid'].some((l) => !names(c.model).includes(`${st}.${l}.leaf`)))).map(([k]) => k);
+    check('every crop grows from its own model, seedling to ripe', !lacks.length && sown.every((c) => crops.some(([k]) => k === c)), [...lacks, ...sown].join(', '));
+  }
   const most = {};
   for (let lat = -55; lat <= 75; lat += 5) for (let lon = -180; lon < 180; lon += 10) {
     const many = {};
     for (const heightM of [0, 800, 1600, 2400]) for (const c of D.raw.ground.covers) for (const kind of ['tree', 'shrub', 'weed']) for (const wild of [false, true]) for (const sp of FL.candidates({ lat, lon, heightM }, c.id, kind, wild)) if (sp.model) many[sp.model] = (many[sp.model] || 0) + 1;
-    for (const level of Object.keys(S.pictures).filter((k) => !k.startsWith('$'))) { FF.arrive(`${lat}|${lon}|${level}`); const mb = FF.choose(many, level); if (!most[level] || mb > most[level].mb) most[level] = { mb, lat, lon, n: Object.keys(many).length }; }
+    for (const level of Object.keys(S.pictures).filter((k) => !k.startsWith('$'))) { FF.arrive(`${lat}|${lon}|${level}`); FF.breathe(null, level); const wild = FF.choose(many, level); for (const id of ids) if (S.models[id].crop) FF.till(id); const mb = wild + ids.filter((id) => S.models[id].crop).reduce((m, id) => m + S.models[id].mb[S.pictures[level].small || S.pictures[level].cropsMB < 6.6 ? 1 : 0], 0); if (!most[level] || mb > most[level].mb) most[level] = { mb, lat, lon, n: Object.keys(many).length }; }
   }
   check('the pictures of all the plants of any place, from the shore to the snow, stay inside the room for them', Object.entries(most).every(([l, m]) => m.mb <= S.pictures[l].limitMB), Object.entries(most).map(([l, m]) => `${l} ${m.mb.toFixed(1)} of ${S.pictures[l].limitMB} MB (${m.n} models)`).join(', '));
 }

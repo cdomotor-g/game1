@@ -181,7 +181,7 @@
     bed.traverse((o) => { if (o.isMesh) o.userData = data; });
     g.add(bed);
     const tag = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.6), new THREE.MeshBasicMaterial({ map: labelTexture(view.label, true), side: THREE.DoubleSide }));
-    tag.position.y = 1.9; tag.userData = Object.assign({}, data, { faceCamera: true });
+    tag.position.y = Math.max(1.9, (bed.userData.topM || 0) + 0.7); tag.userData = Object.assign({}, data, { faceCamera: true });
     g.add(tag);
     g.position.set(at.x, at.y || 0, at.z);
     const f = toward || { x: 0, z: 0 };
@@ -1458,7 +1458,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       groundHeard = null;
       station = stationHere();
       standGround();
-      if (global.FloraForm && florasAt !== `${at}|${detailLevel}`) { florasAt = `${at}|${detailLevel}`; floraMeshes.clear(); global.FloraForm.arrive(florasAt); }
+      if (global.FloraForm && florasAt !== `${at}|${detailLevel}`) { florasAt = `${at}|${detailLevel}`; floraMeshes.clear(); global.FloraForm.arrive(florasAt); global.FloraForm.breathe(floraU, detailLevel); }
       const tw = town();
       if (ground) {
         stage.add(groundMesh());
