@@ -1155,7 +1155,9 @@ It keeps the built model's tile, room and door: it is scaled to the depth of the
 hall the door is in, its front on that hall's front and its door slid as near the
 built door as the hall allows (`docs/js/world.js` `sculptOf`), and the built model
 stays in place, hidden, as what you point at. `?sculpt=off` draws every building
-built. A building with no `hero` is built exactly as below, on screen and in print,
+built. `?seed=7&stand=lighthouse,theatre` (with `&hour=night`) stands those buildings
+finished in a seeded town that is never saved, with you in front of the first, so a
+new one can be looked at on the published page. A building with no `hero` is built exactly as below, on screen and in print,
 and a building not yet converted prints as built. The interior is never printed.
 
 **Two kinds of sculpted model, and only one keeps its own look.** A model **we make

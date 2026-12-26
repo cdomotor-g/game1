@@ -446,6 +446,7 @@
   function beginNow(g) {
     game = g;
     t = replay(g);
+    const standing = params.has('seed') && !params.has('keep') ? standIn() : [];
     if (net) t.seats.forEach((x, i) => { x.person = g.seats[i].who === 'person'; });
     $('start').style.display = 'none';
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
@@ -459,8 +460,28 @@
     view.onRide = () => hud();
     view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
     dawn();
+    if (standing.length) { lookAtStand(standing[0]); return; }
     tut.start();
     journal.reach(t.seats[me].place, 'you');
+  }
+  /* ?seed=7&stand=lighthouse,theatre (&hour=night): finished buildings stood in your town for a look, with you in front of the first of them.
+     Only in a seeded game that is not kept, so no saved town ever holds a building nobody paid for. */
+  function standIn() {
+    const ids = (params.get('stand') || '').split(',').filter((id) => D.byId.building.has(id));
+    ids.forEach((id) => t.seats[me].town.buildings.push({ id, uid: `stand-${id}` }));
+    return ids;
+  }
+  function lookAtStand(id) {
+    if (params.get('hour') === 'night') sky('night');
+    if (view.skipDice) view.skipDice();
+    let g = null;
+    view.scene.traverse((o) => { if (!g && o.userData && o.userData.kind === 'building' && o.userData.id === id) g = o; });
+    while (g && g.parent && !g.userData.signPick) g = g.parent;
+    if (!g || !g.userData.signPick) return;
+    /* its front, turned as the model is (docs/js/world.js, model) */
+    const h = D.raw.components.buildingModel.heroes.models[D.byId.building.get(id).hero], q = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion), yaw = Math.atan2(q.x, q.z) + (((h && h.turn) || 0) * Math.PI) / 180 + 0.5;
+    const x = g.position.x + Math.sin(yaw) * 17, z = g.position.z + Math.cos(yaw) * 17;
+    Object.assign(view.you, { x, z, yaw: Math.atan2(g.position.x - x, g.position.z - z), pitch: 0.12 });
   }
 
   /* ---- the computer players: every move a Table move, kept with yours */
