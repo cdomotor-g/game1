@@ -37,5 +37,8 @@ repository.
 skeletons and clips: Athena's two forms, by `tools/blender/characters/build_athena_mentor.py` and `build_athena_goddess.py`,
 copied here from `tools/blender/characters/staged/`. They are worn only while `personModel.heroes.forms` is switched on.
 
+**`odysseus.glb` is ours as well**, on `ranger-man`'s body, skeleton and clips, by `tools/blender/characters/build_odysseus.py`
+(approved 26 Dec 2026), copied here from `tools/blender/characters/staged/`.
+
 The packs' earlier stand-ins, six chunky RPG characters, stay in
 `../quaternius-rpg-characters/`, kept and unused.

@@ -6,7 +6,7 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from his own card plate
 `docs/book/art/character-chr-09.jpg` as its reference (LOOK.md: a thing with an approved card
 takes its card as the sheet's reference). Left to right: front, right side, back.
 
-**Status: approved by the designer, 26 Dec 2026** ("Build Odysseus"). The model waits in `tools/blender/characters/staged/odysseus.glb` for a separate yes. He is drawn with
+**Status: approved by the designer, 26 Dec 2026** ("Build Odysseus"). He is in the game since the same day ("Put him in the game"). He is drawn with
 Penelope and Telemachus so the family belongs together; he is modelled first.
 
 ## Spec

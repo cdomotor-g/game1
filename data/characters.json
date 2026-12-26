@@ -44,7 +44,7 @@
       "traits": ["Hedge Magic: spells cost Keswick 1 less mana, minimum 1.", "Second Sight: once per round she may look at the top card of the event deck."],
       "startsWith": ["talisman-bone-charm"],
       "story": "Every fen village has a Mother Keswick and this is the one the others were named after. She trades in warts cursed, weather guessed and truths nobody thanked her for, and her bone charm was old when the Reach was young." },
-    { "id": "odysseus", "start": { "burden": 12, "charisma": 5, "wisdom": 6, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-09", "figure": {"model": "ranger-man", "cloak": "#5D6E78"}, "name": "Odysseus", "people": "human", "calling": "King of Ithaca", "temperament": "merchant", "campaign": "homers-odyssey",
+    { "id": "odysseus", "start": { "burden": 12, "charisma": 5, "wisdom": 6, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-09", "figure": {"model": "odysseus"}, "name": "Odysseus", "people": "human", "calling": "King of Ithaca", "temperament": "merchant", "campaign": "homers-odyssey",
       "strength": 4, "health": 12, "startingGold": 40, "manaCapacity": 0, "manaElement": "water",
       "traits": ["Man of many turns: once per round, re-roll one of his blue dice and keep the second roll.", "Nobody: once per game, after a battle, he gives a false name - the monster does not pursue, whatever its pace. (Book IX.)"],
       "startsWith": ["sword"],

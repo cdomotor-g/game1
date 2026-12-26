@@ -22962,8 +22962,7 @@ window.GAME_DATA = {
         },
         "cardCode": "CHR-09",
         "figure": {
-          "model": "ranger-man",
-          "cloak": "#5D6E78"
+          "model": "odysseus"
         },
         "name": "Odysseus",
         "people": "human",
@@ -29904,6 +29903,11 @@ window.GAME_DATA = {
               "staff": "staff"
             },
             "$note": "Athena as herself, in the goatskin and helmet (docs/art/sheets/character-athena-herself.md, tools/blender/characters/)."
+          },
+          "odysseus": {
+            "source": "odysseus.glb",
+            "hair": "man",
+            "$note": "Odysseus (CHR-09) as his approved sheet draws him (docs/art/sheets/character-odysseus.md, tools/blender/characters/build_odysseus.py), in the game since 26 Dec 2026, on the ranger-man body and clips. His own colours, so his figure names no cloak. Nothing is in his hand: the sword stays in its sheath."
           },
           "corin-vale": {
             "source": "corin-vale.glb",

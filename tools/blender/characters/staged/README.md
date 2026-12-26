@@ -4,10 +4,10 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 (the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
 `assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
-## odysseus.glb (26 Dec 2026): waiting for the designer
+## odysseus.glb: in the game (26 Dec 2026)
 
-Odysseus (CHR-09), built on `ranger-man` by `build_odysseus.py` from his approved sheet. 32,694 triangles, 2.79 MB, 65 bones, seven clips. **Not in
-the game.** Photographed in a private copy of the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
+Odysseus (CHR-09), built on `ranger-man` by `build_odysseus.py` from his approved sheet. 32,694 triangles, 2.79 MB, 65 bones, seven clips. Approved
+("Put him in the game"): the same file is `assets/models/quaternius-universal-people/odysseus.glb`. Photographed in the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
 
 Still off: his hair is chunkier than the sheet's; a faint line shows on the neck close up; the cord across his chest is thinner than drawn; a kneeling left
 thigh comes out in front of the open coat.
