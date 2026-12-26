@@ -113,7 +113,7 @@ function open_(at, x, z) {
     g.cur().scene.traverse((o) => { if (o.userData.count && o.type === 'Group') { count = o.userData.count; plants.add(o); } });
     await g.look(0, 26, 0, 1.7, 0, 62);
     for (const p of plants) p.traverse((m) => { if (!m.isInstancedMesh || !m.count) return; draws++; tri += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; const t = m.material.map; if (t) pic.add(t); });
-    const bytes = [...pic].reduce((n, t) => n + t.image.width * t.image.height * 4 * 1.33, 0);
+    const bytes = [...pic].reduce((n, t) => n + t.image.width * t.image.height * ({ 1028: 1, 1030: 2 }[t.format] || 4) * 1.33, 0);
     const t0 = process.hrtime.bigint(); for (let k = 0; k < 5; k++) await g.p.pump(1, 16); const ms = Number(process.hrtime.bigint() - t0) / 5e6;
     console.log(`${detail.padEnd(6)} ${which.padEnd(5)} ${count} plants, ${draws} draws, ${Math.round(tri / 1000)}k triangles, ${(bytes / 1048576).toFixed(1)} MB of pictures, ${ms.toFixed(0)} ms a picture here (no graphics card)`);
     check(`no page errors (${detail} ${which})`, !g.p.errs.length, g.p.errs.slice(0, 3).join(' | '));
