@@ -158,6 +158,8 @@
     if (o.castle) t.castle = true;
     /* A quest card that shuts a monster in a cave (Law 15.1, P-122, docs/js/quests.js) is dealt only at a table set with it: a game kept before it replays as it was. */
     if (o.caveQuests) t.caveQuests = true;
+    /* The library's picture books and the quest reading helps with (data/library.json, P-123, proposed and switched off): they are read in the castle. */
+    if (o.books && o.castle) t.books = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));

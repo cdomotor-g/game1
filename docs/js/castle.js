@@ -175,6 +175,7 @@
       for (const [room, list] of Object.entries(S.shafts)) for (const [at, dir] of list) shafts.push(shaft(room, at, dir));
       for (const k of ['bookcase', 'tun', 'lid', 'slab', 'cat', 'bellrope']) if (N[k]) N[k].userData.rest = { p: N[k].position.clone(), r: N[k].rotation.clone() };
       holder.add(root);
+      for (const f of opts.furniture || []) { N[f.name] = f.make(THREE); N[f.name].userData.rooms = f.rooms; holder.add(N[f.name]); }   // what else stands in a room: the library's reading stand (P-123)
       const stand = (key, role) => { const q = S.people[key]; try { const g = opts.TownLife.person(THREE, { people: opts.people, role, seed: q.seed, built: true, ...(q.dress ? { dress: q.dress } : {}) }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.rooms = q.rooms; indoorCloth(g); if (q.scale) g.scale.multiplyScalar(q.scale); holder.add(g); N[`who_${key}`] = g; } catch (e) { /* an empty room */ } };
       stand('lord', 'leader'); stand('cook', 'worker');
       show('hall');
@@ -197,7 +198,7 @@
       for (const [k, o] of Object.entries(N)) {
         const m = /^(?:room|glass)_([a-z]+)$/.exec(k) || /^suit_\d_([a-z]+)$/.exec(k);
         if (m) o.visible = st.seen.has(m[1]);
-        else if (k.startsWith('who_')) o.visible = o.userData.rooms.some((x) => st.seen.has(x));
+        else if (k.startsWith('who_') || k.startsWith('put_')) o.visible = o.userData.rooms.some((x) => st.seen.has(x));
         else if (S.with[k]) o.visible = S.with[k].some((x) => st.seen.has(x));
       }
       for (const f of fires) if (rooms.has(f.room) && !rooms.get(f.room).out) f.s.visible = f.g.visible = st.seen.has(f.room);

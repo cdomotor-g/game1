@@ -71,10 +71,13 @@
           : c.kind === 'slay' ? 'Your hero walks the road (Y, then set out); a monster met on a road out of your town counts.'
           : c.kind === 'cave' ? 'Your hero needs a lit torch or a lantern and a cave on the road (Y).'
           : c.kind === 'lay' ? 'The signpost lays road, a hex at a time, on the road out of your town.'
-          : c.kind === 'castle' ? 'Walk to the castle beside your village: the bridge is down and the gate is open.' : '';
+          : c.kind === 'castle' ? 'Walk to the castle beside your village: the bridge is down and the gate is open.'
+          : c.kind === 'shepherd' ? c.tip || 'You have read about him, and know the way out of his cave.' : '';
         row = '<p class="qs-prog"><b>So far:</b> ' + esc(c.progress) + '</p>' + (hint ? '<p class="qs-prog">' + esc(hint) + '</p>' : '') + '<div class="qs-row">' +
           (c.story ? '<button class="go" data-qs="story" title="The story screen: the chapter card open now and what it asks of you">Open the story</button>' : '') +
-          '<button data-qs="abandon" data-id="' + esc(c.id) + '" title="Give it up: it costs nothing but its deeds, and the card leaves the game">Give up</button></div>';
+          (c.ways || []).map(function (w) { return '<button class="go" data-qs="way" data-way="' + esc(w.way) + '" data-id="' + esc(c.id) + '"' + (w.why ? ' disabled title="' + esc(w.why) + '"' : '') + '>' + esc(w.name) + '</button>'; }).join('') +
+          '<button data-qs="abandon" data-id="' + esc(c.id) + '" title="Give it up: it costs nothing but its deeds, and the card leaves the game">Give up</button></div>' +
+          (c.ways || []).map(function (w) { return w.why; }).filter(function (w, k, l) { return w && l.indexOf(w) === k; }).map(function (w) { return '<p class="qs-why">' + esc(w) + '</p>'; }).join('');
       }
       /* the quest's own card beside it, tap for it big (docs/js/cardview.js) */
       var pic = global.CardView ? global.CardView.thumb(D, 'card', c.code, { size: 72 }) : '';
@@ -110,7 +113,7 @@
           var what = b.dataset.qs;
           if (what === 'close') return close();
           if (what === 'story') { close(); if (page.openStory) page.openStory(); return; }
-          page.act({ kind: 'quest', do: what, id: b.dataset.id });
+          page.act(what === 'way' ? { kind: 'quest', do: what, id: b.dataset.id, way: b.dataset.way } : { kind: 'quest', do: what, id: b.dataset.id });
           if (what === 'accept' && current() && current().story && page.openStory) { close(); page.openStory(); return; }
           refresh();
         };

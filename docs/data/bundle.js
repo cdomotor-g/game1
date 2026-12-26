@@ -390,6 +390,13 @@ window.GAME_DATA = {
         "summary": "The middle castle (P-121, PROPOSED - no chapter prints it yet, but every new 3D game has it): its rooms and where you may stand in them, the things in it you can use, its three finds and its five quest cards. Where the ring and the cup are hidden is fixed by the seed. Nothing multiplies."
       },
       {
+        "key": "library",
+        "file": "library.json",
+        "collection": "books",
+        "idField": "id",
+        "summary": "The library's picture books (P-123, PROPOSED and switched off - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
+      },
+      {
         "key": "digs",
         "file": "digs.json",
         "collection": "finds",
@@ -35255,6 +35262,10 @@ window.GAME_DATA = {
           3600
         ]
       },
+      "library": {
+        "live": false,
+        "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them, and is off until the designer says yes; ?books=on is a new game with them, and docs/world/book.html opens a book on its own."
+      },
       "castle": {
         "live": true,
         "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
@@ -65409,6 +65420,674 @@ window.GAME_DATA = {
       "tunIn": "The front of the barrel stands open, and a passage goes back into the dark behind it.",
       "dark": "You sit against the warm side of the basket and watch the light go off the hills. It takes an hour.",
       "torch": "You take a brand from the fire. It will burn until the day is out."
+    }
+  },
+  "library": {
+    "$comment": "The library's picture books, and the one quest that reading helps with (P-123, PROPOSED: off for every game until components.json world.library live; ?books=on is a new game with it). `books`: each page is a picture without its words (docs/world/books/<art>/NN.webp) and the words set over it by docs/js/library.js, in the picture's own pixels (w by h). An item is `text` (lines at x 66 or centred with `mid`; `cap` is a red capital, `x` where its first two lines start, `quote` hangs an opening mark; `uncial` and `red` are the heading) or `say` (lines centred in a scroll, `box` x0 y0 x1 y1). `alt` says what the picture shows, `more` is there for whoever taps it, `lesson` is the line that goes in the field book when the book has been read to its last page. Reading is free, never a quiz and never a gate: `spot` is where the book lies in the castle's library, and the quest can be done without it.",
+    "version": 1,
+    "books": [
+      {
+        "id": "cyclops",
+        "name": "Nobody",
+        "sub": "The Cave of the Cyclops",
+        "source": "Homer’s Odyssey, book nine",
+        "retold": "Retold in our own words from the ninth book of Homer’s Odyssey.",
+        "code": "MON-15",
+        "art": "cyclops",
+        "w": 880,
+        "h": 1420,
+        "lesson": {
+          "title": "Go out under the sheep",
+          "text": "A man who is only after the flock is not worth looking under it for. Odysseus and his men left the Cyclops’s cave slung beneath his own rams."
+        },
+        "pages": [
+          {
+            "n": 1,
+            "alt": "A dark cave in a hillside at night, with a round stone beside the door and footprints leading in.",
+            "items": [
+              {
+                "k": "text",
+                "y": 205,
+                "size": 138,
+                "lines": [
+                  "Nobody"
+                ],
+                "mid": 1,
+                "uncial": 1,
+                "red": 1
+              },
+              {
+                "k": "text",
+                "y": 285,
+                "size": 52,
+                "lines": [
+                  "The Cave of the Cyclops"
+                ],
+                "mid": 1
+              },
+              {
+                "k": "text",
+                "y": 345,
+                "size": 36,
+                "lines": [
+                  "from Homer’s Odyssey"
+                ],
+                "mid": 1
+              }
+            ]
+          },
+          {
+            "n": 2,
+            "alt": "Twelve ships in a sheltered bay, with goats on the grass. Across the water, a thread of smoke rises from a hill.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "roy had fallen, and Odysseus wanted",
+                  "only to go home. But across the water",
+                  "there was smoke, and he had never been able",
+                  "to leave a question alone."
+                ],
+                "cap": "T",
+                "x": 146.5
+              }
+            ]
+          },
+          {
+            "n": 3,
+            "alt": "Odysseus leads twelve worried men up a hill path. He holds a fat wineskin.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "e took twelve men, and a skin of wine",
+                  "so strong it was drunk with twenty",
+                  "parts of water."
+                ],
+                "cap": "H",
+                "x": 166.8
+              },
+              {
+                "k": "say",
+                "who": "Antiphus",
+                "box": [
+                  70,
+                  300,
+                  350,
+                  362
+                ],
+                "size": 36,
+                "lines": [
+                  "What’s that for?"
+                ]
+              },
+              {
+                "k": "say",
+                "who": "Odysseus",
+                "box": [
+                  58,
+                  560,
+                  424,
+                  622
+                ],
+                "size": 36,
+                "lines": [
+                  "Manners. Or trouble."
+                ]
+              }
+            ]
+          },
+          {
+            "n": 4,
+            "alt": "Inside the cave: shelves of huge cheeses, jars, and a pen of lambs. Odysseus folds his arms while three men point at the way out.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "ake the cheeses and run,” the men",
+                  "begged him. It was good advice."
+                ],
+                "cap": "T",
+                "quote": 1,
+                "x": 146.5
+              },
+              {
+                "k": "say",
+                "who": "Odysseus",
+                "box": [
+                  76,
+                  246,
+                  560,
+                  392
+                ],
+                "size": 36,
+                "lines": [
+                  "I want to see who lives here.",
+                  "A good host gives his guests",
+                  "a present."
+                ]
+              }
+            ]
+          },
+          {
+            "n": 5,
+            "alt": "A giant with one great eye stands in the cave mouth at sunset, a bundle of logs on his shoulder. Tiny men run and hide.",
+            "items": [
+              {
+                "k": "text",
+                "y": 1192,
+                "size": 40,
+                "lines": [
+                  "e came home with the sunset. He drove",
+                  "his ewes inside, then set a stone in the",
+                  "doorway. Twenty-two wagons could not",
+                  "have dragged it away."
+                ],
+                "cap": "H",
+                "x": 166.8
+              }
+            ]
+          },
+          {
+            "n": 6,
+            "alt": "The giant milks a ewe by the fire, with two lambs beside her. Below, thirteen frightened faces look out from behind a rock.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "is name was Polyphemus. He milked",
+                  "his ewes, one by one, and put each",
+                  "lamb to its mother. He was gentle with them."
+                ],
+                "cap": "H",
+                "x": 166.8
+              },
+              {
+                "k": "text",
+                "y": 1040,
+                "size": 40,
+                "lines": [
+                  "Then he lit his fire, and it shone",
+                  "on thirteen faces."
+                ]
+              }
+            ]
+          },
+          {
+            "n": 7,
+            "alt": "Odysseus stands by the fire with his hand out. The giant sits above him, laughing.",
+            "more": {
+              "title": "The law of guests",
+              "text": "The Greeks called it xenia. You fed a stranger first and asked questions after. The poem judges every place Odysseus lands by it, and here both sides break it."
+            },
+            "items": [
+              {
+                "k": "say",
+                "who": "Odysseus",
+                "box": [
+                  72,
+                  170,
+                  412,
+                  318
+                ],
+                "size": 34,
+                "lines": [
+                  "Strangers are sent",
+                  "by Zeus, and a host",
+                  "must be kind to them."
+                ]
+              },
+              {
+                "k": "say",
+                "who": "The giant",
+                "box": [
+                  492,
+                  214,
+                  824,
+                  362
+                ],
+                "size": 34,
+                "lines": [
+                  "We don’t mind Zeus",
+                  "here. Where did you",
+                  "leave your ship?"
+                ]
+              },
+              {
+                "k": "say",
+                "who": "Odysseus",
+                "box": [
+                  240,
+                  590,
+                  408,
+                  652
+                ],
+                "size": 36,
+                "lines": [
+                  "Wrecked."
+                ]
+              },
+              {
+                "k": "text",
+                "y": 1290,
+                "size": 40,
+                "lines": [
+                  "It was a lie, and a wise one."
+                ],
+                "mid": 1
+              }
+            ]
+          },
+          {
+            "n": 8,
+            "alt": "The giant is only a great shadow on the wall. The men hold on to each other beside a small fire.",
+            "items": [
+              {
+                "k": "text",
+                "y": 1206,
+                "size": 40,
+                "lines": [
+                  "e asked nothing more. He reached",
+                  "down, and two men did not see the",
+                  "morning. In the morning there were two",
+                  "fewer again."
+                ],
+                "cap": "H",
+                "x": 166.8
+              }
+            ]
+          },
+          {
+            "n": 9,
+            "alt": "Odysseus stands thinking in front of the huge stone in the doorway. A long olive trunk lies at his feet.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "dysseus could have used his sword",
+                  "that night. But who would move the",
+                  "stone? So he waited, and he looked about",
+                  "him, and he found an olive trunk as big as",
+                  "a mast. They cut a length, sharpened it,",
+                  "and hid it."
+                ],
+                "cap": "O",
+                "x": 163.5
+              }
+            ]
+          },
+          {
+            "n": 10,
+            "alt": "Odysseus pours wine into the giant’s huge bowl.",
+            "more": {
+              "title": "The joke",
+              "text": "In Greek he says Outis, “nobody”. When the neighbours say “if nobody”, the words sound like metis, “cunning”. Homer has hidden the answer in the joke."
+            },
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "hat evening two more were gone.",
+                  "Then Odysseus filled the giant’s",
+                  "bowl, three times."
+                ],
+                "cap": "T",
+                "x": 146.5
+              },
+              {
+                "k": "say",
+                "who": "The giant",
+                "box": [
+                  72,
+                  232,
+                  398,
+                  336
+                ],
+                "size": 37,
+                "lines": [
+                  "What’s your name,",
+                  "little man?"
+                ]
+              },
+              {
+                "k": "say",
+                "who": "Odysseus",
+                "box": [
+                  62,
+                  392,
+                  418,
+                  494
+                ],
+                "size": 37,
+                "lines": [
+                  "Nobody.",
+                  "My name is Nobody."
+                ]
+              },
+              {
+                "k": "text",
+                "y": 1290,
+                "size": 40,
+                "lines": [
+                  "The giant shook with laughter. “Then here",
+                  "is your present. I’ll eat Nobody last!”"
+                ]
+              }
+            ]
+          },
+          {
+            "n": 11,
+            "alt": "Five men carry a long sharpened stake from the fire. Behind them the giant is fast asleep.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "he wine did its work. Five of them",
+                  "lifted the stake out of the fire, and they",
+                  "did not stop to think."
+                ],
+                "cap": "T",
+                "x": 146.5
+              },
+              {
+                "k": "text",
+                "y": 1290,
+                "size": 40,
+                "lines": [
+                  "After that night the giant never saw again."
+                ],
+                "mid": 1
+              }
+            ]
+          },
+          {
+            "n": 12,
+            "alt": "Three one-eyed neighbours stand outside the cave at night. One holds a torch, one scratches his head, one listens at the stone.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "is shout woke the",
+                  "whole hillside."
+                ],
+                "cap": "H",
+                "x": 166.8
+              },
+              {
+                "k": "say",
+                "who": "A neighbour",
+                "box": [
+                  62,
+                  420,
+                  402,
+                  482
+                ],
+                "size": 36,
+                "lines": [
+                  "Who’s hurting you?"
+                ]
+              },
+              {
+                "k": "say",
+                "who": "The giant",
+                "box": [
+                  440,
+                  236,
+                  800,
+                  340
+                ],
+                "size": 36,
+                "lines": [
+                  "NOBODY! Nobody",
+                  "is hurting me!"
+                ]
+              },
+              {
+                "k": "text",
+                "y": 1284,
+                "size": 40,
+                "lines": [
+                  "“Then go to sleep,” they said, and went home",
+                  "to bed."
+                ]
+              }
+            ]
+          },
+          {
+            "n": 13,
+            "alt": "Three rams roped side by side, seen from the front. A man looks out from under the middle one.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "t dawn the flock would have to go",
+                  "out to graze. Odysseus tied the rams",
+                  "together in threes, with a man under each",
+                  "middle one."
+                ],
+                "cap": "A",
+                "x": 155.8
+              },
+              {
+                "k": "text",
+                "y": 1260,
+                "size": 40,
+                "lines": [
+                  "Nobody ever looks under a sheep."
+                ],
+                "mid": 1
+              }
+            ]
+          },
+          {
+            "n": 14,
+            "alt": "The blind giant sits in the doorway, his eye bandaged, and rests a gentle hand on the back of the great ram. Odysseus hangs on underneath.",
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "e felt along every back as it passed.",
+                  "The great ram came last, slow with",
+                  "its load."
+                ],
+                "cap": "H",
+                "x": 166.8
+              },
+              {
+                "k": "say",
+                "who": "The giant",
+                "box": [
+                  62,
+                  300,
+                  446,
+                  446
+                ],
+                "size": 34,
+                "lines": [
+                  "Dear old fellow,",
+                  "you’re always first.",
+                  "Are you sad for my eye?"
+                ]
+              },
+              {
+                "k": "text",
+                "y": 1282,
+                "size": 40,
+                "lines": [
+                  "And he let it go."
+                ],
+                "mid": 1
+              }
+            ]
+          },
+          {
+            "n": 15,
+            "alt": "Odysseus shouts from his ship. On the cliff above, the blinded giant lifts a boulder over his head.",
+            "more": {
+              "title": "The price",
+              "text": "Polyphemus asks for four things: that Odysseus come home late, alone, in someone else’s ship, and find trouble in his house. All four come true."
+            },
+            "items": [
+              {
+                "k": "text",
+                "y": 84,
+                "size": 40,
+                "lines": [
+                  "hey were safe. Then",
+                  "Odysseus shouted:"
+                ],
+                "cap": "T",
+                "x": 146.5
+              },
+              {
+                "k": "say",
+                "who": "Odysseus",
+                "box": [
+                  112,
+                  300,
+                  452,
+                  404
+                ],
+                "size": 38,
+                "lines": [
+                  "It was Odysseus",
+                  "of Ithaca!"
+                ]
+              },
+              {
+                "k": "text",
+                "y": 1200,
+                "size": 40,
+                "lines": [
+                  "It felt wonderful. It gave the giant a name to",
+                  "curse, and his father was the god of the sea.",
+                  "Home was years further off than it had been",
+                  "that morning."
+                ]
+              }
+            ]
+          },
+          {
+            "n": 16,
+            "alt": "An elephant’s skull on a table, with a drawing of the giant, a pen and a magnifying glass.",
+            "items": [
+              {
+                "k": "text",
+                "y": 112,
+                "size": 62,
+                "lines": [
+                  "True, or told?"
+                ],
+                "mid": 1,
+                "uncial": 1,
+                "red": 1
+              },
+              {
+                "k": "text",
+                "y": 192,
+                "size": 38,
+                "lines": [
+                  "It is a legend. In 1914 a scientist named",
+                  "Othenio Abel wondered if skulls like this one,",
+                  "from Sicily, began it: the hole for the trunk",
+                  "looks like one great eye."
+                ]
+              },
+              {
+                "k": "text",
+                "y": 1262,
+                "size": 38,
+                "lines": [
+                  "It is a clever guess. Nobody has proved it."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "spots": [
+      {
+        "id": "nobody",
+        "room": "library",
+        "at": [
+          -10,
+          5.5,
+          4.75
+        ],
+        "do": "shelf",
+        "book": "cyclops",
+        "name": "Read “Nobody”, a picture book",
+        "m": 2.6
+      }
+    ],
+    "blocks": [
+      {
+        "room": "library",
+        "y": 4.4,
+        "rects": [
+          [
+            -10.4,
+            -9.6,
+            4.45,
+            5.1
+          ]
+        ]
+      }
+    ],
+    "quests": [
+      {
+        "id": "the-shepherd-with-one-eye",
+        "cardCode": "QST-22",
+        "type": "mini",
+        "complexity": 2,
+        "name": "The Shepherd with One Eye",
+        "hook": "A one-eyed giant has folded his flock across the only road out of town, and the next town along has run out of salt.",
+        "task": "Get the salt cart waiting at your gate past the giant on your road. Your hero may fight him, or bring him a barrel of wine and wait for the snoring. Anybody who has read about him in the castle library may know a third way.",
+        "goal": {
+          "kind": "shepherd",
+          "monster": "polyphemus",
+          "book": "cyclops",
+          "gift": {
+            "good": "wine",
+            "qty": 1
+          }
+        },
+        "reward": {
+          "coin": 40
+        }
+      }
+    ],
+    "words": {
+      "fight": "Fight him",
+      "wine": "Give him the wine",
+      "sheep": "Go out under the sheep",
+      "wineDone": "He puts the barrel down empty before you have finished being polite. He says something kind about you, lies down across his own fire pit and snores. The salt cart rolls past on tiptoe, if a cart can.",
+      "sheepDone": "You rope the rams in threes, and the salt goes slung underneath, a sack to each. The giant feels along every woolly back as it passes and counts his flock twice. Nobody ever looks under a sheep.",
+      "fightDone": "The giant is down and the road is open. The salt cart goes by with its driver looking straight ahead.",
+      "unread": "There is a book about him in the castle library. Whoever has read it knows another way.",
+      "again": "You have read it before, and it is as good the second time.",
+      "first": "You close the book. It goes in your field book: {lesson}."
     }
   },
   "digs": {

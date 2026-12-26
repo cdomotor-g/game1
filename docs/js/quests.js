@@ -32,6 +32,7 @@
  *   quest rumour              pay rumourCoin at an inn where your hero stands, and draw
  *   quest give {id}           hand a delivery over where it is due (it also happens by itself)
  *   quest abandon {id}        give it up: the card leaves the game
+ *   quest way {id, way}       a card with more than one way through (goal kind `shepherd`, P-123): fight, wine or sheep
  * A story quest's own moves are `story` moves (campaign.js), routed here.
  */
 (function (global) {
@@ -46,8 +47,10 @@
   const castleCards = () => (D.raw.castle ? D.raw.castle.quests : []);
   /* a card that shuts a monster in a cave (Law 15.1, P-122) is in the deck only at a table set with `caveQuests`: a game kept from before deals the deck it had */
   const printed = (t) => (t && !t.caveQuests ? D.raw.quests.quests.filter((q) => !(q.goal && q.goal.cave)) : D.raw.quests.quests);
-  const all = (t) => (t && t.castle ? [...printed(t), ...castleCards()] : printed(t));
-  const qOf = (id) => all().find((q) => q.id === id) || castleCards().find((q) => q.id === id) || null;
+  /* and the library's one (data/library.json quests, P-123, proposed) at a table set with the books */
+  const libraryCards = () => (D.raw.library ? D.raw.library.quests : []);
+  const all = (t) => [...printed(t), ...(t && t.castle ? castleCards() : []), ...(t && t.books ? libraryCards() : [])];
+  const qOf = (id) => [...all(), ...castleCards(), ...libraryCards()].find((q) => q.id === id) || null;
   const placeOf = (id) => D.raw.places.places.find((p) => p.id === id) || null;
   const placeName = (id) => (placeOf(id) || { name: id }).name;
   const routeOf = (id) => D.raw.places.routes.find((r) => r.id === id) || null;
@@ -125,13 +128,14 @@
     if (g.kind === 'story') return !!(global.Campaigns && D.raw.campaigns.campaigns.some((c) => c.id === g.campaign));
     if (g.kind === 'castle') return !!(t.castle && global.Keep);
     if (g.cave) return !!t.caveQuests && t.seats.some((s, i) => !s.computer && caveSite(t, i));
+    if (g.kind === 'shepherd') return !!(t.books && t.heroes && global.Battles && t.seats.some((_, i) => nearestOf(t, i)));
     if (g.at === 'nearest') return t.seats.some((_, i) => nearestOf(t, i));
     if (g.kind === 'carry') return inPlay(t, g.from) && inPlay(t, g.at);
     if (g.at) return inPlay(t, g.at);
     return true;
   }
   /** Whether seat i could ever do it: a delivery due at its own place is no errand. */
-  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); if (q.goal.cave) return !!t.seats[i].hero && !t.seats[i].computer && !!caveSite(t, i); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
+  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); if (q.goal.kind === 'shepherd') return !!(t.seats[i].hero && nearestOf(t, i)); if (q.goal.cave) return !!t.seats[i].hero && !t.seats[i].computer && !!caveSite(t, i); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
 
   function setUp(t, o, gap) {
     t.quests = { rolls: 0, people: [], computer: [], story: null, gap };
@@ -139,7 +143,7 @@
     const left = all(t).filter((q) => !deal.includes(q));
     if (left.length) gap(null, 'quest-deck', `The twin leaves ${left.map((q) => q.cardCode).join(', ')} out of the deck: ${left.some((q) => q.stages) ? 'a campaign quest\'s stages carry no goal yet, and ' : ''}a card naming a place not in play at this table could never be done here.`);
     t.quests.people = shuffle(t, deal.map((q) => q.id));
-    t.quests.computer = shuffle(t, deal.filter((q) => q.goal.kind !== 'story' && q.goal.kind !== 'castle' && !q.goal.cave).map((q) => q.id));
+    t.quests.computer = shuffle(t, deal.filter((q) => !['story', 'castle', 'shepherd'].includes(q.goal.kind) && !q.goal.cave).map((q) => q.id));
     if (t.seats.some((s) => s.computer)) gap(null, 'quest-computer-deck', 'Computer players draw from a quest deck of their own, so none of them ever takes a card a person could have had (the designer\'s ask, 2026-12-14). Book I has no computer players.');
     /* a game may begin with one card on top: the start sheet's "free play with the Odyssey" */
     if (o.questFirst && t.quests.people.includes(o.questFirst)) t.quests.people = [o.questFirst, ...t.quests.people.filter((x) => x !== o.questFirst)];
@@ -323,12 +327,56 @@
     const s = t.seats[i], r = route && routeOf(route);
     for (const hq of s.quests.held.slice()) {
       const q = qOf(hq.id), g = q.goal;
+      if (g.kind === 'shepherd' && g.monster === monster) { say(t, i, D.raw.library.words.fightDone, 'good'); complete(t, i, hq); continue; }
       if (g.kind !== 'slay') continue;
       if (g.monster && g.monster !== monster) continue;
       if (g.on === 'home-road' && !(r && r.between.includes(s.place))) continue;
       if (g.at && !(r && r.between.includes(g.at))) continue;
       complete(t, i, hq);
     }
+  }
+  /**
+   * A card with more than one way through it (goal kind `shepherd`, P-123): a monster
+   * sits on the road out of the seat's town, and the hero, standing at home, may fight
+   * it, give it what it likes, or - having read the book about it - go the book's way.
+   * Each way with why it may not be taken now, or null. The book is never needed.
+   */
+  function waysOf(t, i, q) {
+    const s = t.seats[i], h = s.hero, g = q.goal, W = D.raw.library.words, name = D.name('commodity', g.gift.good).toLowerCase();
+    const m = D.raw.monsters.monsters.find((x) => x.id === g.monster);
+    const not = !h ? 'This game has no heroes.' : h.fallen ? `${h.name} is down, and in no state for it.` : h.battle ? (h.battle.monster === m.id ? 'You are in the fight already: see it out, or run.' : `${h.name} is in a fight.`)
+      : h.road || h.sea || h.port || h.at !== s.place ? `The cart waits at your own gate: ${h.name} must be at ${placeName(s.place)}.` : null;
+    const held = (s.town.stock[g.gift.good] || 0) + (h ? h.pack[g.gift.good] || 0 : 0);
+    return [
+      { way: 'fight', name: `${W.fight} (strength ${m.strength}, health ${m.health})`, why: not },
+      { way: 'wine', name: W.wine, why: not || (held < g.gift.qty ? `That takes ${g.gift.qty} ${(D.byId.commodity.get(g.gift.good) || {}).unit || ''} of ${name}, from your store or ${h.name}'s pack: you have ${held}.` : null) },
+      ...(global.Keep.hasRead(t, i, g.book) ? [{ way: 'sheep', name: W.sheep, why: not }] : []),
+    ];
+  }
+  function takeWay(t, i, a, gap) {
+    const s = t.seats[i], h = s.hero, hq = s.quests.held.find((x) => x.id === a.id), q = hq && qOf(hq.id);
+    if (!hq || q.goal.kind !== 'shepherd') return bad(t, i, 'You hold no such quest.');
+    const g = q.goal, W = D.raw.library.words, w = waysOf(t, i, q).find((x) => x.way === a.way);
+    if (!w) return bad(t, i, a.way === 'sheep' ? W.unread : 'He may be fought, or given wine.');
+    if (w.why) return bad(t, i, w.why);
+    const to = nearestOf(t, i), r = D.raw.places.routes.find((x) => x.between.includes(s.place) && x.between.includes(to)), lairs = (t.lairs || []).filter((x) => x.route === r.id);
+    const mine = (x) => x.monster === g.monster && x.route === r.id;
+    /* the hex he sits on: the nearest one to your gate that no other monster lairs on */
+    const order = r.ground.map((_, k) => k); if (r.between[0] !== s.place) order.reverse();
+    const his = lairs.find(mine), free = order.find((k) => !lairs.some((x) => x.hex === k)), hex = his ? his.hex : free === undefined ? order[0] : free;
+    if (a.way === 'fight') {
+      const m = D.raw.monsters.monsters.find((x) => x.id === g.monster);
+      return global.Battles.begin(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour, pace: m.pace, health: m.health, ...(his ? { lair: his } : {}) }, { kind: 'road', route: r.id, hex, cave: true }, gap);   // `cave`: whoever runs, runs home, not along the road
+    }
+    if (a.way === 'wine') {
+      let left = g.gift.qty;
+      const pack = Math.min(left, h.pack[g.gift.good] || 0);
+      if (pack) { h.pack[g.gift.good] -= pack; if (!h.pack[g.gift.good]) delete h.pack[g.gift.good]; left -= pack; }
+      if (left) E.take(s.town, g.gift.good, left);
+    }
+    if (t.lairs) t.lairs = t.lairs.filter((x) => !mine(x));   // a fight lost earlier had left him sitting there
+    say(t, i, a.way === 'wine' ? W.wineDone : W.sheepDone, 'good');
+    return complete(t, i, hq);
   }
   /** A cave entered by seat i's hero. */
   function caved(t, i) {
@@ -492,6 +540,7 @@
     if (!t.quests) return bad(t, i, 'This game was set without the quest deck.');
     t.quests.gap = gap;
     const what = a.do || '';
+    if (what === 'way' && t.books) return takeWay(t, i, a, gap);
     if (!VERBS.includes(what)) return bad(t, i, `A quest move is one of: quest, accept, decline, rumour, give, abandon.`);
     switch (what) {
       case '': case 'look': return show(t, i);
@@ -529,6 +578,7 @@
       case 'slay': if (g.cave) { const c = caveOf(t, q.id), r = c && routeOf(c.route); return r ? `${beast(g.monster)}, in the cave on hex ${c.hex + 1} of the road to ${placeName(r.between.find((x) => x !== t.seats[i].place))}` : `${beast(g.monster)}, in his cave`; } return g.monster ? `the ${(D.raw.monsters.monsters.find((m) => m.id === g.monster) || { name: g.monster }).name}, near ${placeName(g.at)}` : 'any monster on a road out of your town';
       case 'cave': return 'any cave, with a light';
       case 'castle': return g.what === 'ring' ? (global.Keep.view(t, i).carry.includes('ring') ? 'found: hand it to the lord' : `at the castle: ${global.Keep.clue(t, i, 'ring').split(': ').pop()}`) : 'at the castle beside your village';
+      case 'shepherd': return `the giant sits on the road out of ${placeName(t.seats[i].place)}`;
       case 'story': { const st = t.quests.story; const ca = st && storyTable(t).campaign; return ca ? `${ca.told.length} of ${D.raw.campaigns.cards.filter((k) => k.campaign === g.campaign).length} chapters finished${ca.lost ? ' - the rounds ran out' : ''}` : 'not begun'; }
       default: return '';
     }
@@ -544,7 +594,7 @@
     const s = t.seats[i];
     const card = (q) => ({ id: q.id, code: q.cardCode, name: q.name, hook: q.hook, task: taskText(t, i, q), pays: paysText(q), kind: q.goal.kind, minLevel: q.minLevel || 0, complexity: q.complexity, story: q.goal.kind === 'story', ...(q.goal.cave ? { cave: true } : {}) });
     return {
-      held: s.quests.held.map((hq) => { const q = qOf(hq.id); return { ...card(q), since: hq.since, progress: progressText(t, i, hq, q), at: target(t, i, q.goal) }; }),
+      held: s.quests.held.map((hq) => { const q = qOf(hq.id); return { ...card(q), since: hq.since, progress: progressText(t, i, hq, q), at: target(t, i, q.goal), ...(q.goal.kind === 'shepherd' ? { ways: waysOf(t, i, q), tip: global.Keep.hasRead(t, i, q.goal.book) ? null : D.raw.library.words.unread } : {}) }; }),
       offers: s.quests.offers.map((o) => ({ ...card(qOf(o.id)), how: o.how, why: refusal(t, i, o.id) })),
       done: s.quests.done.map((id) => card(qOf(id))),
       gone: s.quests.gone.map((id) => card(qOf(id))),

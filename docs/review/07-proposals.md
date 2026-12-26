@@ -1359,3 +1359,21 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 **Played.** In the 3D game since 27 December 2026 (`docs/js/quests.js`, `docs/js/hero.js`, `docs/js/battle.js`). Every new game has the card in its deck, and a game kept from before deals the deck it had. The computer players are never dealt it. `tools/check-quests.mjs` checks each part of the rule; it has not been watched on the page or played through by people. A trader's discovery roll could turn up a unique monster, against P-94: it no longer turns up the Minotaur.
 
 **The data.** `data/quests.json`, QST-21: `cave: true` on a `slay` goal.
+
+### P-123 · The library's picture books: read a story, know another way through — amends Law 15.1 (Quests) · proposed
+
+**The rule.** *Read there.* The castle's library (P-121) has a reading stand with a picture book on it, open to every player whose way in the castle is open. Reading costs no hours and nothing else, and a book may be read as often as you like. *What stays with you.* A player who reads a book to its last page keeps what they learnt: a card in the field book, for good. *One card that reading helps with.* *The Shepherd with One Eye* (QST-22) puts the Cyclops on the road out of the player's town with a salt cart waiting behind him. The hero may fight him, or give him a barrel of wine. A player who has read the book may also go out under the sheep, which costs nothing. The card pays the same whichever way is taken, and it says on its face that there is a third way for anybody who has read about him.
+
+**What it earns.** 40 coin, about the price of the barrel of wine, so the wine is a way out of the job rather than a trade. The fight earns the Cyclops's own bounty as well, as any fight with him does. There is no payment for reading.
+
+**What it leaves alone.** Everything else. A table without the books deals the deck it had, and nobody is asked a question about what they read. That is the rule of [note 18](../design/18-lessons-in-play.md) kept here: never a quiz, never a gate. The computer players do not read, and are never dealt the card.
+
+**The designer's.** The idea is the designer's: *read abridged versions graphic novels of classic texts*, in the castle's library or one of its own, to *feed into quests etc as a research step*. So is starting with *One book first*, and the look: ink on old parchment with *Faint colour*. The book's words, the quest and its pay are first guesses the designer has not played.
+
+**Not adopted.** Questions at the end of the book, or a quest that cannot be done without reading: both turn a story into homework. Paying coin for reading, which would have players turning pages for money.
+
+**Left for later.** More books, and the Library building (P-42) with a shelf of its own.
+
+**Played.** Not in the game yet: built and switched off since 27 December 2026 (`components.json world.library.live`). `?books=on` starts a game on the 3D page with it, and `docs/world/book.html` opens the book by itself. `tools/check-library.mjs` plays all three ways through the quest, reads the book, and walks to the shelf.
+
+**The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.

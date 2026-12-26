@@ -1503,7 +1503,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const castleOut = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(castle.matrix), castleIn = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(castle.matrix.clone().invert());
     function standCastle() {
       if (!castleAt) { if (castle) { castle.group.visible = false; castleGone(); } return; }
-      if (!castle) castle = global.Castle.create(THREE, { C: D.raw.castle, spec: w.castle, base: 'models/castle/', renderer, TownLife: global.TownLife, people: me().peopleId, weathered, phone: onPhone, onOutside: () => build() });
+      if (!castle) castle = global.Castle.create(THREE, { ...(t.books && global.Library ? { C: global.Library.furnish(D.raw.castle), furniture: D.raw.library.spots.map((s) => ({ name: `put_${s.id}`, rooms: [s.room], make: (X) => global.Library.lectern(X, s, D.raw.castle.rooms.find((r) => r.id === s.room).floor) })) } : { C: D.raw.castle }), spec: w.castle, base: 'models/castle/', renderer, TownLife: global.TownLife, people: me().peopleId, weathered, phone: onPhone, onOutside: () => build() });
       castle.place(castleAt); castle.group.visible = true;
       stage.add(castle.group); picks.push(...castle.picks);
       castle.sync(global.Keep ? global.Keep.view(t, seat) : null);

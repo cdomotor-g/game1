@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>A book from the castle library</title>
+<!-- One picture book on its own, with no game round it (P-123, proposed): ?book=cyclops&page=10. docs/js/library.js is the reader. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #1c130b; color: #e6d3a8; font: 18px/1.5 Georgia, serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 16px; box-sizing: border-box; }
+  button { font: inherit; min-height: 44px; padding: 6px 20px; color: #3a2414; background: #e6d3a8; border: 1px solid #7a5a34; border-radius: 3px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main><div id="about"></div><button id="again">Open the book</button></main>
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/framing.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/library.js"></script>
+<script>
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search), id = Library.bookOf(params.get('book')) ? params.get('book') : GameData.raw.library.books[0].id, b = Library.bookOf(id);
+  const reader = Library.mount(GameData, { base: 'books/' });
+  document.title = `${b.name}: ${b.sub}`;
+  document.getElementById('about').textContent = `${b.name}: ${b.sub}. ${b.retold}`;
+  document.getElementById('again').onclick = () => reader.open(id);
+  reader.open(id, Number(params.get('page')) || 0);
+})();
+</script>
+</body>
+</html>

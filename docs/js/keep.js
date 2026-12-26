@@ -9,7 +9,7 @@
  * other die in the game moves for it.
  *
  * A seat keeps `seat.castle`: { round, today, searched, found, given, bookcase,
- * tun, torch, dark, beacon, guess, riddles, asked, noise }.
+ * tun, torch, dark, beacon, guess, riddles, asked, noise, read }.
  *
  * Moves (through Table.act, kind `castle`):
  *   search {spot}      look in a suit of armour or under a floor stone (three a day)
@@ -23,6 +23,7 @@
  *   box                open the strongbox in the vault
  *   wait               wait on the tower top for the dark (an hour)
  *   beacon             light the beacon, after dark
+ *   read {book}        a library book read to its last page (P-123, only at a table set with `books: true`)
  *
  * No DOM. Read by docs/js/table.js, the 3D page and tools/check-castle.mjs.
  */
@@ -63,6 +64,7 @@
       carry: ['ring', 'cup'].filter((k) => b.found[k] && !b.given[k]), bookcase: !!b.bookcase, tun: !!b.tun, noise: !!b.noise,
       torch: on('torch'), dark: on('dark'), beacon: on('beacon'), guessed: on('guess'), asked: on('asked'), riddle: riddle(t, i),
       quest: t.quests && seat.quests ? { held: heldOf(t, i).map((q) => q.goal.what) } : null,
+      ...(t.books ? { read: { ...b.read } } : {}),
     };
   }
   const questOf = (id) => C().quests.find((q) => q.id === id);
@@ -151,12 +153,24 @@
       if (b.beacon === t.round) return bad('It is burning well already.');
       b.beacon = t.round; good(C().words.beacon); done(t, i, 'beacon'); return true;
     },
+    /* reading is free, any number of times: it costs no hours and asks nothing back (P-123) */
+    read(t, i, a, b, bad, good) {
+      const L = D.raw.library, book = L.books.find((x) => x.id === a.book);
+      if (!book) return bad(`The library has no book called ${a.book}.`);
+      if (b.read && b.read[book.id]) return say(t.seats[i].town, t.round, '', L.words.again);
+      (b.read = b.read || {})[book.id] = t.round;
+      return good(L.words.first.replace('{lesson}', book.lesson.title));
+    },
   };
+
+  /** Whether seat i has read a library book to its last page. */
+  const hasRead = (t, i, book) => !!(t.seats[i].castle && t.seats[i].castle.read && t.seats[i].castle.read[book]);
 
   function act(t, i, a) {
     const seat = t.seats[i], town = seat.town, bad = (text) => say(town, t.round, 'bad', text), good = (text) => say(town, t.round, 'good', text);
     if (!t.castle) return bad('This table is set without the castle.');
-    if (!Object.prototype.hasOwnProperty.call(MOVES, a.do)) return bad(`A castle move is one of: ${Object.keys(MOVES).join(', ')}.`);
+    const can = Object.keys(MOVES).filter((k) => k !== 'read' || t.books);
+    if (!can.includes(a.do)) return bad(`A castle move is one of: ${can.join(', ')}.`);
     return MOVES[a.do](t, i, a, bag(seat, t.round), bad, good);
   }
 
@@ -173,5 +187,5 @@
     return s.name;
   }
 
-  global.Keep = { act, view, bag, hiding, clue, choices, open, holding, nameOf, roomName, MOVES: Object.keys(MOVES) };
+  global.Keep = { act, view, bag, hasRead, hiding, clue, choices, open, holding, nameOf, roomName, MOVES: Object.keys(MOVES) };
 })(typeof window !== 'undefined' ? window : globalThis);
