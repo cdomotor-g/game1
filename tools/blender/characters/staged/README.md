@@ -10,8 +10,8 @@ Telemachus (CHR-15), built on `ranger-man` by `build_telemachus.py` from his app
 the game.** Photographed with `tools/nobrowser/hero-proof.cjs` in a private copy of the game where he was switched on, 1.74 m tall (`heightM`); not tried on
 a phone or in a real browser.
 
-Still off: his curls are chunkier than the sheet's; the scarf-cloak is plainer cloth than the drawing's and falls straighter; kneeling, the front of
-the cloak reaches the ground.
+Still off: his curls are chunkier than the sheet's; the scarf-cloak is plainer cloth than the drawing's and falls straighter; the pack
+is longer and slimmer, and the sword a little shorter; kneeling, the front of the cloak goes into the ground; a faint line shows at the base of the neck close up.
 
 **Licence.** The body, head and clips are CC0 (Quaternius); everything else was made in this repository.
 
